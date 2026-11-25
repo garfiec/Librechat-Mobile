@@ -289,7 +289,6 @@ private fun copyMessageToClipboard(
     messageId: String,
     secondary: Boolean = false,
 ) {
-    // Asynchronous: a message with tool-call previews fetches their full parts before anything is copied.
     actions.copyMessage(messageId, secondary) { text -> clipboard.copy(text, "Message") }
 }
 
