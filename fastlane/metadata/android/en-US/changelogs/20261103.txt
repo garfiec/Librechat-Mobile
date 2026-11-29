@@ -1,0 +1,9 @@
+- A working Files screen with photos in the demo's Workspace
+- Open the Files screen in grid view by default
+- Show only the Material look in the hero
+- Live artifacts, diagrams and agent questions in the demo
+- Add the Switchboard website and a live browser demo of the real app UI
+- Support LibreChat v0.8.9
+- Sign in through an Authelia gate in front of the server
+- Trim the email before registering
+- And 38 more; see the release notes on GitHub.
