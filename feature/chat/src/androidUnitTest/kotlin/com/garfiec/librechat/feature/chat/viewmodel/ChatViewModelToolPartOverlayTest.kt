@@ -139,20 +139,29 @@ class ChatViewModelToolPartOverlayTest {
     }
 
     @Test
-    fun copyOfACompareReplyFetchesLaneAsFullCallAndOmitsLaneB() = runTest(testDispatcher) {
-        val laneRef = ToolCallPartRef("r-2", "call-1", "step-1", "Mock__mock-slow")
-        coEvery { fixture.messageRepository.storedToolCallParts("conv-2", listOf(laneRef)) } returns
-            mapOf(laneRef to full)
-        val viewModel = buildWithCompareReply(
-            compareReply("r-2", MessageContentPart(type = ContentType.TOOL_CALL, toolCall = preview)),
+    fun copyingAReplyWithAPreviewedCallCopiesItsTextWithoutAFetch() = runTest(testDispatcher) {
+        val reply = messages[1].copy(
+            content = listOf(
+                MessageContentPart(type = ContentType.TOOL_CALL, toolCall = preview),
+                MessageContentPart(type = ContentType.TEXT, text = "Done."),
+            ),
         )
+        with(fixture) {
+            every { messageRepository.observeMessages(any()) } returns flowOf(listOf(messages[0], reply))
+            coEvery { messageRepository.storedToolCallParts(any(), any()) } returns emptyMap()
+            coEvery { messageRepository.getToolCallPart(any(), any(), any(), any(), any(), any()) } returns
+                Result.Error(message = "offline")
+        }
+        val viewModel = fixture.build(defaultDispatcher = testDispatcher, initialConversationId = "conv-1")
+        advanceUntilIdle()
+        val errorBefore = viewModel.uiState.value.error
+
+        var written: String? = null
+        viewModel.copyMessage("r-1") { written = it }
         advanceUntilIdle()
 
-        val text = viewModel.getMessageClipboardText("r-2")
-
-        // The clipboard holds the call as JSON, so the full output's newlines are escaped.
-        assertThat(text).contains("x".repeat(600))
-        assertThat(text).doesNotContain(laneB)
+        assertEquals("Done.", written)
+        assertEquals(errorBefore, viewModel.uiState.value.error)
         coVerify(exactly = 0) { fixture.messageRepository.getToolCallPart(any(), any(), any(), any(), any(), any()) }
     }
 }

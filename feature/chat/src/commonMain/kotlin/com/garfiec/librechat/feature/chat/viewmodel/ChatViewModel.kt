@@ -1623,39 +1623,23 @@ class ChatViewModel(
     /**
      * What Read Aloud speaks for a message: its answer, never its reasoning (upstream
      * `getSpeechText`, see [speechTextOf]), and of a Compare reply only the primary lane, the one
-     * offering Read aloud. NOT the copy path — whole-message copy goes through
-     * [getMessageClipboardText], which serializes every part of the lane.
+     * offering Read aloud.
      */
     fun getSpeechText(messageId: String): String {
         val message = _uiState.value.messages.find { it.messageId == messageId } ?: return ""
         return speechTextOf(messageForLane(message, secondary = false))
     }
 
-    /**
-     * The clipboard serialization of a whole message — tool calls, reasoning and media parts as
-     * labeled blocks, not just its text. Mirrors web `serializeMessageForClipboard`.
-     */
+    /** Copies a message's answer text; see [serializeMessageForClipboard]. */
     override fun copyMessage(messageId: String, secondary: Boolean, write: (String) -> Unit) {
-        viewModelScope.launch {
-            val text = getMessageClipboardText(messageId, secondary)
-            if (text.isNotBlank()) write(text)
-        }
+        val text = getMessageClipboardText(messageId, secondary)
+        if (text.isNotBlank()) write(text)
     }
 
     /** A Compare reply copies only the lane its pane shows ([secondary]), as [messageForLane] scopes it. */
-    internal suspend fun getMessageClipboardText(messageId: String, secondary: Boolean = false): String {
-        val stored = _uiState.value.messages.find { it.messageId == messageId } ?: return ""
-        val message = messageForLane(stored, secondary)
-        if (message.content.orEmpty().none { it.toolCall?.isPreview == true }) {
-            return serializeMessageForClipboard(message)
-        }
-        // A previewed call would copy shortened output: fetch the full parts first, or copy nothing.
-        val full = toolPartDelegate.fullMessage(messageId)
-        if (full == null) {
-            stateHandle.update { copy(error = ChatNotice.COPY_TOOL_CONTENT_FAILED.marker()) }
-            return ""
-        }
-        return serializeMessageForClipboard(messageForLane(full, secondary))
+    internal fun getMessageClipboardText(messageId: String, secondary: Boolean = false): String {
+        val message = _uiState.value.messages.find { it.messageId == messageId } ?: return ""
+        return serializeMessageForClipboard(messageForLane(message, secondary))
     }
 
     /** Tool-call previews: what each card whose full content is not in place shows. */
