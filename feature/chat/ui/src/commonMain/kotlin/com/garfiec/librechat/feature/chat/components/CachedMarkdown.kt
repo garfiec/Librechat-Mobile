@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -7,6 +8,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.mikepenz.markdown.compose.MarkdownElement
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.ImageTransformer
@@ -16,7 +19,16 @@ import com.mikepenz.markdown.model.MarkdownInlineContent
 import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.State
 import com.mikepenz.markdown.model.markdownInlineContent
+import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
+
+/**
+ * Vertical gap between top-level markdown blocks (paragraphs, headings, lists, quotes). The
+ * renderer emits it *before* every block, so the same value also opens a message unless the first
+ * block is drawn without a spacer (see [MarkdownWithImages]). 12dp is half a bodyLarge line at
+ * 24sp: enough to separate paragraphs without stretching a long reply into a scroll marathon.
+ */
+internal val MarkdownBlockSpacing = 12.dp
 
 /**
  * Renders markdown via the m3 [Markdown] composable, backed by the session-wide
@@ -47,8 +59,8 @@ import com.mikepenz.markdown.model.rememberMarkdownState
  * of partial-content entries into the shared LRU and evict other messages'
  * settled ASTs. The terminal content is cached once the reply renders as settled.
  *
- * Padding/dimens/etc are left at library defaults — callers that need to
- * customize those should fall back to invoking [Markdown] directly.
+ * Paragraph spacing is ours: [MarkdownBlockSpacing] replaces the library's 2dp block default, and
+ * the first block draws without the leading spacer so a message doesn't open with it.
  *
  * [immediate] parses the *initial* content synchronously (no Loading frame on
  * first paint) — used for fully-settled artifact content. It only affects the
@@ -174,10 +186,20 @@ private fun MarkdownWithImages(
             colors = colors,
             typography = typography,
             modifier = modifier,
+            padding = markdownPadding(block = MarkdownBlockSpacing),
             annotator = annotator,
             inlineContent = inlineContent,
             components = components,
             imageTransformer = imageTransformer,
+            // The library's default success puts the block spacer before every node, including
+            // the first, which would add that whole gap above the message's opening line.
+            success = { successState, successComponents, successModifier ->
+                Column(successModifier) {
+                    successState.node.children.forEachIndexed { index, node ->
+                        MarkdownElement(node, successComponents, successState.content, includeSpacer = index > 0)
+                    }
+                }
+            },
         )
     }
 }
