@@ -355,12 +355,18 @@ class ServerUrlViewModel(
                 // abandoned attempt is dropped so no staged state outlives it.
                 if (addAccount) accountSwitcher.cancelAdd()
                 val gateBlock = resolution.error.exception as? AccessGatewayException
-                // A refused stored token (407) names no portal; the one it was signed in at does.
-                val portal = gateBlock?.let { it.portalUrl ?: gateAccess?.signInDetails(url)?.portalUrl }
-                if (portal != null && gateAccess != null) {
-                    showGate(url, portal)
-                } else {
-                    showError(resolution.reason.toServerUrlError(resolution.error))
+                val serverUrlError = resolution.reason.toServerUrlError(resolution.error)
+                when {
+                    gateBlock == null || gateAccess == null -> showError(serverUrlError)
+                    // Cloudflare Access refusing the user's gateway headers (a service token) is
+                    // theirs to fix in those headers; without any, the user signs in on the server.
+                    gateBlock.signInAtServer ->
+                        if (probeHeaders.isEmpty()) showGateAtServer(url, gateBlock.portalUrl) else showError(serverUrlError)
+                    else -> {
+                        // A refused stored token (407) names no portal; the one it was signed in at does.
+                        val portal = gateBlock.portalUrl ?: gateAccess.signInDetails(url)?.portalUrl
+                        if (portal != null) showGate(url, portal) else showError(serverUrlError)
+                    }
                 }
             }
             is ServerResolution.Resolved -> {
@@ -405,21 +411,32 @@ class ServerUrlViewModel(
         }
     }
 
-    private fun showGate(serverUrl: String, portalUrl: String) {
+    /**
+     * Cloudflare Access: its page sign-in starts at the server itself, the only address that stays
+     * valid for a later sign-in; [accessLogin], when the rejection named it, only says where. It has
+     * no browser sign-in to look for.
+     */
+    private fun showGateAtServer(serverUrl: String, accessLogin: String?) {
+        showGate(serverUrl, portalUrl = serverUrl, shownAt = accessLogin ?: serverUrl, browserSignIn = false)
+    }
+
+    private fun showGate(serverUrl: String, portalUrl: String, shownAt: String = portalUrl, browserSignIn: Boolean? = null) {
         val previous = _uiState.value.gate
         _uiState.value = _uiState.value.copy(
             isLoading = false,
             error = null,
             gate = GateUi(
-                portalHost = portalUrl.substringAfter("://").substringBefore('/').substringBefore('?')
+                portalHost = shownAt.substringAfter("://").substringBefore('/').substringBefore('?')
                     .substringAfterLast('@').substringBefore(':'),
                 isAuthelia = portalUrl.substringAfter('?', "").split('&').any { it.startsWith("rm=") },
+                browserSignIn = browserSignIn,
                 clientId = previous?.clientId.orEmpty(),
                 portalUrl = portalUrl,
                 serverUrl = serverUrl,
             ),
         )
         val access = gateAccess ?: return
+        if (browserSignIn != null) return
         viewModelScope.launch {
             val storedClient = access.signInDetails(serverUrl)?.clientId
             val offersBrowser = access.offersBrowserSignIn(portalUrl)

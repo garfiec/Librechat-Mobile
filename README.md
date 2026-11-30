@@ -161,7 +161,7 @@ Without this setting, the server's violation system may accumulate ban points ag
 ### Notes
 
 - **Registration** — The app respects your server's registration settings. If registration is disabled server-side, only the login form is shown.
-- **Access gateways** — Behind Authelia, the app offers to sign you in to it when you connect; the admin registers the app once (see [FAQ.md](FAQ.md#can-i-use-switchboard-behind-authelia)). For gateways that authenticate on static headers, such as Cloudflare Access service tokens, add them under **Advanced** on the server URL screen, or later in **Settings → Advanced → Server connection**.
+- **Access gateways** — Behind Authelia, the app offers to sign you in to it when you connect; the admin registers the app once (see [FAQ.md](FAQ.md#can-i-use-switchboard-behind-authelia)). Behind Cloudflare Access, you sign in on Access's page inside the app (see [FAQ.md](FAQ.md#can-i-use-switchboard-behind-cloudflare-access)). For gateways that authenticate on static headers, such as Cloudflare Access service tokens, add them under **Advanced** on the server URL screen, or later in **Settings → Advanced → Server connection**.
 - **Self-signed TLS certificates** — Both platforms enforce certificate requirements stricter than browsers. Install your private CA on the device and the app trusts it; on Android, sign-in and **Settings → About** say when a server relies on one. See [FAQ.md](FAQ.md#can-i-use-a-self-signed-tls-certificate) for the requirements and setup.
 
 ## Requirements

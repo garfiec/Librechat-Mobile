@@ -1110,6 +1110,82 @@ class ServerUrlViewModelTest {
         assertThat(viewModel.uiState.value.isValidated).isFalse()
     }
 
+    private val accessLogin =
+        "https://team.cloudflareaccess.com/cdn-cgi/access/login/b.example.com?kid=k&redirect_url=%2Fapi%2Fconfig&meta=m"
+
+    private fun accessBlock(portalUrl: String? = accessLogin) = ServerResolution.Failed(
+        Result.Error(
+            AccessGatewayException(portalUrl = portalUrl, signInAtServer = true),
+            "gateway",
+            FailureKind.AccessGateway,
+        ),
+        ServerProbeFailure.AccessGateway,
+    )
+
+    /**
+     * Cloudflare Access is signed in to on the server's own address, which Access redirects to a login
+     * URL it mints per request; the login URL from the rejection only names where.
+     */
+    @Test
+    fun `Cloudflare Access signs in on the server's page and stores the server as where to sign in`() =
+        runTest(testDispatcher) {
+            var gateSignedIn = false
+            coEvery { serverRepository.headersForServer(pendingUrl) } returns null
+            coEvery { configRepository.resolveServer(any(), any()) } coAnswers {
+                if (gateSignedIn) ServerResolution.Resolved(pendingUrl, config) else accessBlock()
+            }
+            coEvery { gateAccess.savePageSignIn(pendingUrl, pendingUrl, "CF_Authorization=jwt") } coAnswers {
+                gateSignedIn = true
+            }
+            val viewModel = createViewModel(addAccount = false)
+            viewModel.onUrlChanged(pendingUrl)
+            viewModel.validateAndConnect()
+            advanceUntilIdle()
+
+            val gate = viewModel.uiState.value.gate
+            assertThat(viewModel.uiState.value.error).isNull()
+            assertThat(gate?.portalHost).isEqualTo("team.cloudflareaccess.com")
+            assertThat(gate?.portalUrl).isEqualTo(pendingUrl)
+            assertThat(gate?.browserSignIn).isFalse()
+            coVerify(exactly = 0) { gateAccess.offersBrowserSignIn(any()) }
+
+            viewModel.signInToGate()
+            assertThat(viewModel.uiState.value.gate?.pageSignIn).isTrue()
+            viewModel.onGatePageSignedIn("CF_Authorization=jwt")
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.isValidated).isTrue()
+        }
+
+    @Test
+    fun `a bare Cloudflare Access challenge names the server as where to sign in`() = runTest(testDispatcher) {
+        coEvery { serverRepository.headersForServer(pendingUrl) } returns null
+        coEvery { configRepository.resolveServer(any(), any()) } returns accessBlock(portalUrl = null)
+        val viewModel = createViewModel(addAccount = false)
+
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gate?.portalHost).isEqualTo("b.example.com")
+        assertThat(viewModel.uiState.value.gate?.portalUrl).isEqualTo(pendingUrl)
+    }
+
+    /** A service token the gateway refuses is fixed in the headers, as before page sign-in existed. */
+    @Test
+    fun `Cloudflare Access refusing gateway headers stays an error about them`() = runTest(testDispatcher) {
+        coEvery { serverRepository.headersForServer(pendingUrl) } returns liveHeaders
+        coEvery { configRepository.resolveServer(any(), any()) } returns accessBlock()
+        val viewModel = createViewModel(addAccount = false)
+
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gate).isNull()
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.AccessGateway)
+    }
+
     @Test
     fun `editing the address drops the gate`() = runTest(testDispatcher) {
         coEvery { configRepository.resolveServer(any(), any()) } returns gateBlock
