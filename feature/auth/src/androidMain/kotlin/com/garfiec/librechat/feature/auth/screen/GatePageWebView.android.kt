@@ -1,7 +1,6 @@
 package com.garfiec.librechat.feature.auth.screen
 
 import android.annotation.SuppressLint
-import android.net.Uri
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
@@ -26,7 +25,6 @@ internal actual fun GatePageWebView(
 ) {
     val currentOnSignedIn by rememberUpdatedState(onSignInComplete)
     val currentOnFailed by rememberUpdatedState(onFail)
-    val server = Uri.parse(serverUrl)
 
     AndroidView(
         modifier = modifier,
@@ -41,6 +39,7 @@ internal actual fun GatePageWebView(
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 var finished = false
+                val completion = GatePageCompletion(serverUrl)
 
                 fun finish(view: WebView) {
                     if (finished) return
@@ -54,21 +53,17 @@ internal actual fun GatePageWebView(
                     if (captured != null) currentOnSignedIn(captured) else currentOnFailed()
                 }
 
-                fun reachesServer(url: Uri): Boolean =
-                    url.scheme.equals(server.scheme, ignoreCase = true) &&
-                        url.host.equals(server.host, ignoreCase = true) &&
-                        url.port == server.port
-
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        if (!request.isForMainFrame || !reachesServer(request.url)) return false
+                        if (!request.isForMainFrame || !completion.endsSignIn(request.url.toString())) return false
                         finish(view)
                         return true
                     }
 
                     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                         super.doUpdateVisitedHistory(view, url, isReload)
-                        if (!finished && reachesServer(Uri.parse(url))) finish(view)
+                        // A redirect the page commits without asking shouldOverrideUrlLoading.
+                        if (!finished && completion.endsSignIn(url)) finish(view)
                     }
 
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

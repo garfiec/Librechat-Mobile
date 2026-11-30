@@ -51,6 +51,7 @@ private class GatePageDelegate(
     private val serverPath = server?.path?.takeIf { it.isNotEmpty() } ?: "/"
     private val secureServer = serverUrl.startsWith("https://", ignoreCase = true)
     private var finished = false
+    private val completion = GatePageCompletion(serverUrl)
 
     override fun webView(
         webView: WKWebView,
@@ -59,7 +60,8 @@ private class GatePageDelegate(
     ) {
         val url = decidePolicyForNavigationAction.request.URL
         val mainFrame = decidePolicyForNavigationAction.targetFrame?.mainFrame == true
-        if (url == null || !mainFrame || !reachesServer(url)) {
+        val ends = url != null && mainFrame && completion.endsSignIn(url.absoluteString.orEmpty())
+        if (!ends) {
             decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
             return
         }
@@ -82,13 +84,6 @@ private class GatePageDelegate(
         if (finished || error.code == NSURL_ERROR_CANCELLED) return
         finished = true
         callbacks.value.onFailed()
-    }
-
-    private fun reachesServer(url: NSURL): Boolean {
-        val target = server ?: return false
-        return url.scheme.equals(target.scheme, ignoreCase = true) &&
-            url.host.equals(target.host, ignoreCase = true) &&
-            url.port?.intValue == target.port?.intValue
     }
 
     private fun finish(webView: WKWebView) {

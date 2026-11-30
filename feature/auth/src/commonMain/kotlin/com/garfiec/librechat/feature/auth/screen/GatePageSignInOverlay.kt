@@ -28,8 +28,8 @@ fun GatePageSignInOverlay(
 
 /**
  * Loads [portalUrl] in an in-app web view, with a cleared cookie jar, and reports the cookies set
- * for [serverUrl] (the app's own excluded) once a navigation reaches [serverUrl]'s authority.
- * [onFail] when the page can't load or the gate set no cookie.
+ * for [serverUrl] (the app's own excluded) once the sign-in comes back to [serverUrl]'s authority
+ * ([GatePageCompletion]). [onFail] when the page can't load or the gate set no cookie.
  */
 @Composable
 internal expect fun GatePageWebView(
