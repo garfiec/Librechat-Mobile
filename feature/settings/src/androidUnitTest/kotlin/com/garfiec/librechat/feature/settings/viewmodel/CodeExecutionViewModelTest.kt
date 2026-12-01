@@ -260,7 +260,7 @@ class CodeExecutionViewModelTest {
     }
 
     @Test
-    fun `pausing stops the poll, also for a read in flight, and resuming reads once`() = runTest {
+    fun `a read in flight at pause completes without re-arming the poll, and resuming reads once`() = runTest {
         var reads = 0
         coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
             reads++
@@ -278,6 +278,31 @@ class CodeExecutionViewModelTest {
         advanceTimeBy(501)
         assertThat(reads).isEqualTo(2)
         advanceTimeBy(2_001)
+        assertThat(reads).isEqualTo(3)
+        setup.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `pausing cancels an armed poll and a poll read in flight`() = runTest {
+        var reads = 0
+        coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
+            reads++
+            if (reads == 3) delay(500)
+            setupAttempt("provisioning")
+        }
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users)
+        advanceTimeBy(1_000)
+        assertThat(reads).isEqualTo(1)
+        setup.pause()
+        advanceTimeBy(10_000)
+        assertThat(reads).isEqualTo(1)
+        setup.resume()
+        advanceTimeBy(1)
+        assertThat(reads).isEqualTo(2)
+        advanceTimeBy(2_100)
+        assertThat(reads).isEqualTo(3)
+        setup.pause()
+        advanceTimeBy(10_000)
         assertThat(reads).isEqualTo(3)
         setup.viewModelScope.cancel()
     }

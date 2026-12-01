@@ -116,7 +116,7 @@
   permissions and `canEdit`; Delete only with `canDelete`; Connect VM only when `controlPlanes` exist.
   Every change refreshes `/api/endpoints` so the composer's machine list follows.
 - Setup approval (`CodeSetup(attemptId)`, also `librechat://code-setup/<id>`): polls every 2 s while the
-  attempt can move; nothing is approved until a control plane is picked and Approve tapped. The routes
+  attempt can move and the page is resumed; nothing is approved until a control plane is picked and Approve tapped. The routes
   run `requireSameOrigin`, which passes because the app sends no `Origin` or `Sec-Fetch-Site`: don't
   add either.
 
