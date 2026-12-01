@@ -7,9 +7,7 @@ import com.garfiec.librechat.core.common.extensions.serverHostLabel
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.identity.serverOrigin
 import com.garfiec.librechat.core.common.result.AccessGatewayException
-import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
-import com.garfiec.librechat.core.common.result.message
 import com.garfiec.librechat.core.common.result.suspendRunCatching
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
@@ -19,6 +17,7 @@ import com.garfiec.librechat.core.data.gate.GateSignInResult
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.HeaderWriteResult
+import com.garfiec.librechat.core.data.repository.ServerProbeFailure
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerResolution
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
@@ -240,14 +239,14 @@ class ServerUrlViewModel(
     fun validateAndConnect() {
         val url = cleanServerUrl(_uiState.value.url)
         if (url.isBlank()) {
-            _uiState.value = _uiState.value.copy(error = "Please enter a server URL")
+            _uiState.value = _uiState.value.copy(error = ServerUrlError.EmptyUrl)
             return
         }
 
         // Show warning dialog if user enters an HTTP URL
         if (url.startsWith("http://", ignoreCase = true)) {
             if (cleartextBlockedForDomainNames && hostIsQualifiedDomainName(url)) {
-                _uiState.value = _uiState.value.copy(error = FailureKind.CleartextBlocked.message())
+                _uiState.value = _uiState.value.copy(error = ServerUrlError.Cleartext)
                 return
             }
             _uiState.value = _uiState.value.copy(showHttpWarning = true)
@@ -355,7 +354,11 @@ class ServerUrlViewModel(
                 val gateBlock = resolution.error.exception as? AccessGatewayException
                 // A refused stored token (407) names no portal; the one it was signed in at does.
                 val portal = gateBlock?.let { it.portalUrl ?: gateAccess?.signInDetails(url)?.portalUrl }
-                if (portal != null && gateAccess != null) showGate(url, portal) else showError(resolution.error)
+                if (portal != null && gateAccess != null) {
+                    showGate(url, portal)
+                } else {
+                    showError(resolution.reason.toServerUrlError(resolution.error))
+                }
             }
             is ServerResolution.Resolved -> {
                 val winner = resolution.url
@@ -384,7 +387,7 @@ class ServerUrlViewModel(
                 } else {
                     val prepared = suspendRunCatching { accountSwitcher.prepareForSignIn(winner) }
                     if (prepared.isFailure) {
-                        showError(Result.Error(prepared.exceptionOrNull()))
+                        showError(ServerUrlError.Generic)
                         return
                     }
                     configRepository.publishStartupConfig(resolution.config)
@@ -481,24 +484,33 @@ class ServerUrlViewModel(
         doValidateAndConnect(serverUrl)
     }
 
-    private fun showError(error: Result.Error) {
-        _uiState.value = _uiState.value.copy(
-            isLoading = false,
-            error = error.message ?: "Could not connect to server",
-        )
+    private fun showError(error: ServerUrlError) {
+        _uiState.value = _uiState.value.copy(isLoading = false, error = error)
     }
 
     /** Starts the add session on [url] with its config attached; the error when it can't. */
-    private suspend fun commitPendingServer(url: String, config: StartupConfig): Result.Error? {
+    private suspend fun commitPendingServer(url: String, config: StartupConfig): ServerUrlError? {
         // beginAdd requires a resolved active account; the switcher only offers "add" while one is
         // live, but a logout/expiry racing the tap must surface as an error, not a crash.
         val begun = suspendRunCatching { accountSwitcher.beginAdd(url) }
         if (begun.isFailure) {
-            return Result.Error(begun.exceptionOrNull(), "Could not start adding an account. Try again.")
+            return ServerUrlError.AddAccountFailed
         }
         accountSwitcher.attachPendingConfig(config)
         return null
     }
+}
+
+private fun ServerProbeFailure.toServerUrlError(error: Result.Error): ServerUrlError = when (this) {
+    ServerProbeFailure.Unreachable -> ServerUrlError.Unreachable
+    ServerProbeFailure.Timeout -> ServerUrlError.Timeout
+    ServerProbeFailure.Tls -> ServerUrlError.Tls
+    ServerProbeFailure.Cleartext -> ServerUrlError.Cleartext
+    ServerProbeFailure.AccessGateway -> ServerUrlError.AccessGateway
+    ServerProbeFailure.NotLibreChat -> ServerUrlError.NotLibreChat
+    ServerProbeFailure.ServerError -> ServerUrlError.ServerError
+    ServerProbeFailure.RedirectLoop -> ServerUrlError.RedirectLoop
+    ServerProbeFailure.HttpStatus -> error.message?.let(ServerUrlError::Unlocalized) ?: ServerUrlError.Generic
 }
 
 /**

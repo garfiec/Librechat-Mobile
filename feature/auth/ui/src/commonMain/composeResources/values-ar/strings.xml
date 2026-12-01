@@ -180,4 +180,16 @@
     <string name="gate_setup_guide">دليل الإعداد للمسؤولين</string>
     <string name="gate_client_id_label">معرّف عميل Authelia</string>
     <string name="gate_page_close">إغلاق</string>
+    <!-- Server URL errors -->
+    <string name="server_url_error_empty">يُرجى إدخال عنوان URL للخادم</string>
+    <string name="server_url_error_unreachable">تعذّر الوصول إلى الخادم. تحقّق من عنوان URL ومن اتصالك.</string>
+    <string name="server_url_error_timeout">انتهت مهلة الاتصال. تحقّق من عنوان URL وحاول مرة أخرى.</string>
+    <string name="server_url_error_tls">رُفضت شهادة الأمان لهذا الخادم: فهي غير موثوقة على هذا الجهاز، أو منتهية الصلاحية، أو صادرة لعنوان مختلف. إذا كان الخادم يستخدم مرجع تصديق خاصًا، فثبّت شهادة ذلك المرجع على هذا الجهاز.</string>
+    <string name="server_url_error_cleartext">يتطلب iOS استخدام https:// لهذا العنوان. استخدم https، أو عنوان IP المحلي للخادم أو اسمه .local.</string>
+    <string name="server_url_error_access_gateway">رفضت بوابة الوصول الخاصة بخادمك هذا الطلب. تحقّق من ترويسات البوابة ضمن «متقدم».</string>
+    <string name="server_url_error_not_librechat">لا يبدو أن هذا خادم LibreChat</string>
+    <string name="server_url_error_server_error">خطأ في الخادم. يُرجى المحاولة لاحقًا.</string>
+    <string name="server_url_error_redirect_loop">هذا العنوان يعيد التوجيه مرات كثيرة جدًا.</string>
+    <string name="server_url_error_add_account_failed">تعذّر بدء إضافة حساب. حاول مرة أخرى.</string>
+    <string name="server_url_error_generic">تعذّر الاتصال بالخادم</string>
 </resources>

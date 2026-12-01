@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
-import com.garfiec.librechat.core.common.result.message
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -14,6 +13,7 @@ import com.garfiec.librechat.core.data.gate.GateSignInResult
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.HeaderWriteResult
+import com.garfiec.librechat.core.data.repository.ServerProbeFailure
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerResolution
 import com.garfiec.librechat.core.model.config.StartupConfig
@@ -65,6 +65,7 @@ class ServerUrlViewModelTest {
     private val portal = "https://auth.example.com/?rd=https%3A%2F%2Fb.example.com%2Fapi%2Fconfig&rm=GET"
     private val gateBlock = ServerResolution.Failed(
         Result.Error(AccessGatewayException(portalUrl = portal), "gateway", FailureKind.AccessGateway),
+        ServerProbeFailure.AccessGateway,
     )
 
     private val liveUrl = "https://live.example.com"
@@ -167,7 +168,7 @@ class ServerUrlViewModelTest {
 
         assertThat(viewModel.uiState.value.isValidated).isFalse()
         assertThat(viewModel.uiState.value.isLoading).isFalse()
-        assertThat(viewModel.uiState.value.error).isNotNull()
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.Generic)
         coVerify(exactly = 0) { configRepository.publishStartupConfig(any()) }
         coVerify(exactly = 0) { serverDataStore.setServerUrl(any()) }
     }
@@ -232,7 +233,7 @@ class ServerUrlViewModelTest {
     fun `add mode validation failure cancels the pending session and surfaces the error`() =
         runTest(testDispatcher) {
             coEvery { configRepository.resolveServer(any(), any()) } returns
-                ServerResolution.Failed(Result.Error(message = "not librechat"))
+                ServerResolution.Failed(Result.Error(message = "not librechat"), ServerProbeFailure.NotLibreChat)
             val viewModel = createViewModel(addAccount = true)
             advanceUntilIdle()
 
@@ -241,7 +242,7 @@ class ServerUrlViewModelTest {
             advanceUntilIdle()
 
             assertThat(viewModel.uiState.value.isValidated).isFalse()
-            assertThat(viewModel.uiState.value.error).isEqualTo("not librechat")
+            assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.NotLibreChat)
             coVerify(exactly = 1) { accountSwitcher.cancelAdd() }
             coVerify(exactly = 0) { accountSwitcher.beginAdd(any()) }
             coVerify(exactly = 0) { accountSwitcher.prepareForSignIn(any()) }
@@ -259,13 +260,13 @@ class ServerUrlViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.isValidated).isFalse()
-        assertThat(viewModel.uiState.value.error).isNotNull()
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.AddAccountFailed)
     }
 
     @Test
     fun `normal mode never stores a URL that failed to resolve`() = runTest(testDispatcher) {
         coEvery { configRepository.resolveServer(any(), any()) } returns
-            ServerResolution.Failed(Result.Error(message = "nope"))
+            ServerResolution.Failed(Result.Error(message = "nope"), ServerProbeFailure.Unreachable)
         val viewModel = createViewModel(addAccount = false)
         advanceUntilIdle()
 
@@ -273,11 +274,68 @@ class ServerUrlViewModelTest {
         viewModel.validateAndConnect()
         advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.error).isEqualTo("nope")
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.Unreachable)
         coVerify(exactly = 0) { accountSwitcher.prepareForSignIn(any()) }
         coVerify(exactly = 0) { serverDataStore.setServerUrl(any()) }
         coVerify(exactly = 0) { configRepository.publishStartupConfig(any()) }
         coVerify(exactly = 0) { accountSwitcher.beginAdd(any()) }
+    }
+
+    @Test
+    fun `each probe failure reaches the screen as its reason, not the repository's sentence`() =
+        runTest(testDispatcher) {
+            val expected = mapOf(
+                ServerProbeFailure.Unreachable to ServerUrlError.Unreachable,
+                ServerProbeFailure.Timeout to ServerUrlError.Timeout,
+                ServerProbeFailure.Tls to ServerUrlError.Tls,
+                ServerProbeFailure.Cleartext to ServerUrlError.Cleartext,
+                ServerProbeFailure.AccessGateway to ServerUrlError.AccessGateway,
+                ServerProbeFailure.NotLibreChat to ServerUrlError.NotLibreChat,
+                ServerProbeFailure.ServerError to ServerUrlError.ServerError,
+                ServerProbeFailure.RedirectLoop to ServerUrlError.RedirectLoop,
+            )
+            assertThat(expected.keys + ServerProbeFailure.HttpStatus).containsExactlyElementsIn(ServerProbeFailure.entries)
+            val viewModel = createViewModel(addAccount = false)
+            advanceUntilIdle()
+
+            for ((reason, error) in expected) {
+                coEvery { configRepository.resolveServer(any(), any()) } returns
+                    ServerResolution.Failed(Result.Error(message = "An English sentence"), reason)
+                viewModel.onUrlChanged(pendingUrl)
+                viewModel.validateAndConnect()
+                advanceUntilIdle()
+
+                assertWithMessage(reason.name).that(viewModel.uiState.value.error).isEqualTo(error)
+            }
+        }
+
+    @Test
+    fun `another HTTP status keeps its own text`() = runTest(testDispatcher) {
+        coEvery { configRepository.resolveServer(any(), any()) } returns ServerResolution.Failed(
+            Result.Error(message = "Request failed (HTTP 401)"),
+            ServerProbeFailure.HttpStatus,
+        )
+        val viewModel = createViewModel(addAccount = false)
+        advanceUntilIdle()
+
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.Unlocalized("Request failed (HTTP 401)"))
+    }
+
+    @Test
+    fun `an address that cleans to nothing asks for a server URL`() = runTest(testDispatcher) {
+        val viewModel = createViewModel(addAccount = false)
+        advanceUntilIdle()
+
+        viewModel.onUrlChanged("#x")
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.EmptyUrl)
+        coVerify(exactly = 0) { configRepository.resolveServer(any(), any()) }
     }
 
     /** The config's cache key derives from the live URL, so the URL has to be stored first. */
@@ -655,7 +713,7 @@ class ServerUrlViewModelTest {
             advanceUntilIdle()
 
             assertThat(viewModel.uiState.value.showHttpWarning).isFalse()
-            assertThat(viewModel.uiState.value.error).isEqualTo(FailureKind.CleartextBlocked.message())
+            assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.Cleartext)
             coVerify(exactly = 0) { configRepository.resolveServer(any(), any()) }
         }
 
@@ -985,6 +1043,7 @@ class ServerUrlViewModelTest {
     fun `a refused stored gate token shows the gate it was signed in at`() = runTest(testDispatcher) {
         coEvery { configRepository.resolveServer(any(), any()) } returns ServerResolution.Failed(
             Result.Error(AccessGatewayException(), "gateway", FailureKind.AccessGateway),
+            ServerProbeFailure.AccessGateway,
         )
         coEvery { gateAccess.signInDetails(pendingUrl) } returns
             GateSignInDetails(portal, "switchboard", usesBrowserSignIn = true)

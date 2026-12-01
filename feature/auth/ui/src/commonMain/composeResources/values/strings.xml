@@ -180,4 +180,16 @@
     <string name="gate_setup_guide">Setup guide for admins</string>
     <string name="gate_client_id_label">Authelia client ID</string>
     <string name="gate_page_close">Close</string>
+    <!-- Server URL errors -->
+    <string name="server_url_error_empty">Please enter a server URL</string>
+    <string name="server_url_error_unreachable">Could not reach the server. Check the URL and your connection.</string>
+    <string name="server_url_error_timeout">Connection timed out. Check the URL and try again.</string>
+    <string name="server_url_error_tls">This server's security certificate was rejected: it isn't trusted by this device, has expired, or was issued for a different address. If the server uses a private certificate authority, install that authority's certificate on this device.</string>
+    <string name="server_url_error_cleartext">iOS requires https:// for this address. Use https, or the server's local IP or .local name.</string>
+    <string name="server_url_error_access_gateway">Your server's access gateway rejected this request. Check the gateway headers under Advanced.</string>
+    <string name="server_url_error_not_librechat">This doesn't appear to be a LibreChat server</string>
+    <string name="server_url_error_server_error">Server error. Please try again later.</string>
+    <string name="server_url_error_redirect_loop">This address redirects too many times.</string>
+    <string name="server_url_error_add_account_failed">Could not start adding an account. Try again.</string>
+    <string name="server_url_error_generic">Could not connect to server</string>
 </resources>

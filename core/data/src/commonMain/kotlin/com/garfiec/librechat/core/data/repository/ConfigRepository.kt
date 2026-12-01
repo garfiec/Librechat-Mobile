@@ -32,7 +32,22 @@ sealed interface ServerResolution {
      */
     data class Resolved(val url: String, val config: StartupConfig) : ServerResolution
 
-    data class Failed(val error: Result.Error) : ServerResolution
+    data class Failed(val error: Result.Error, val reason: ServerProbeFailure) : ServerResolution
+}
+
+/** Why a server check failed. A screen words it from this: the error's message is English. */
+enum class ServerProbeFailure {
+    Unreachable,
+    Timeout,
+    Tls,
+    Cleartext,
+    AccessGateway,
+    NotLibreChat,
+    ServerError,
+
+    /** Any other HTTP status: the error's message is the server's or `:core:network`'s own text. */
+    HttpStatus,
+    RedirectLoop,
 }
 
 /** A startup config with the server it was read from or fetched for (`deriveServerId`). */

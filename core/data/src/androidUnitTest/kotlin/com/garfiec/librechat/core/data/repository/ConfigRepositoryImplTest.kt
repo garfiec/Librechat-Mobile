@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.network.client.PendingRequestIdentity
 import com.garfiec.librechat.core.network.client.ServerRedirectException
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.call.NoTransformationFoundException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.Url
 import io.mockk.coEvery
@@ -74,6 +75,8 @@ class ConfigRepositoryImplTest {
 
     private fun ServerResolution.error(): Result.Error = (this as ServerResolution.Failed).error
 
+    private fun ServerResolution.reason(): ServerProbeFailure = (this as ServerResolution.Failed).reason
+
     /** What Ktor throws when `text/html` comes back where the config JSON was expected. */
     private fun webPage() =
         NoTransformationFoundException(mockk<HttpResponse>(relaxed = true), String::class, StartupConfig::class)
@@ -117,6 +120,7 @@ class ConfigRepositoryImplTest {
         val result = repo.resolve("https://b.example.com")
 
         assertThat(result.error().message).contains("LibreChat")
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.NotLibreChat)
     }
 
     /** A web page answering 200 at the path: Ktor has no transformation for text/html into the config. */
@@ -128,6 +132,7 @@ class ConfigRepositoryImplTest {
         val result = repo.resolve("https://b.example.com")
 
         assertThat(result.error().message).contains("LibreChat")
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.NotLibreChat)
     }
 
     /**
@@ -159,7 +164,7 @@ class ConfigRepositoryImplTest {
             typed to { throw ApiException(500, "Failed to load startup config") },
             origin to { validConfig },
         )
-        assertThat(repo.resolve(typed, origin)).isInstanceOf(ServerResolution.Failed::class.java)
+        assertThat(repo.resolve(typed, origin).reason()).isEqualTo(ServerProbeFailure.ServerError)
         // Same host, same outcome: a 5xx is not a reason to try the origin.
         assertThat(probed).containsExactly(typed)
     }
@@ -306,9 +311,11 @@ class ConfigRepositoryImplTest {
         coEvery { configApi.probeStartupConfig() } throws AccessGatewayException()
         val repo = repository()
 
-        val error = repo.resolve("https://b.example.com").error()
+        val result = repo.resolve("https://b.example.com")
+        val error = result.error()
 
         assertThat(error.kind).isEqualTo(FailureKind.AccessGateway)
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.AccessGateway)
         assertThat(error.message).doesNotContain("Could not reach the server")
         // Not the shared post-login wording: it points at Settings, which needs the sign-in the
         // gateway is blocking.
@@ -340,8 +347,10 @@ class ConfigRepositoryImplTest {
         coEvery { configApi.probeStartupConfig() } throws ConnectException("Failed to connect")
         val repo = repository()
 
-        val logged = captureProbeLogs { repo.resolve("https://b.example.com") }
+        lateinit var result: ServerResolution
+        val logged = captureProbeLogs { result = repo.resolve("https://b.example.com") }
 
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.Unreachable)
         val (severity, entry) = logged.single()
         assertThat(severity).isEqualTo(Severity.Warn)
         assertThat(entry.attrs).containsExactly(
@@ -364,6 +373,7 @@ class ConfigRepositoryImplTest {
         val error = result.error()
         assertThat(error.kind).isEqualTo(FailureKind.Tls)
         assertThat(error.message).contains("certificate")
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.Tls)
         assertThat(logged.single().second.attrs).containsEntry("reason", "tls")
     }
 
@@ -378,6 +388,7 @@ class ConfigRepositoryImplTest {
         val error = result.error()
         assertThat(error.kind).isEqualTo(FailureKind.CleartextBlocked)
         assertThat(error.message).isEqualTo(FailureKind.CleartextBlocked.message())
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.Cleartext)
         assertThat(logged.single().second.attrs).containsEntry("reason", "cleartext")
     }
 
@@ -392,6 +403,7 @@ class ConfigRepositoryImplTest {
         val logged = captureProbeLogs { result = repo.resolve("https://b.example.com") }
 
         assertThat(result.error().kind).isNotEqualTo(FailureKind.Tls)
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.Unreachable)
         assertThat(logged.single().second.attrs).containsEntry("reason", "unreachable")
     }
 
@@ -400,8 +412,10 @@ class ConfigRepositoryImplTest {
         coEvery { configApi.probeStartupConfig() } throws ApiException(502, "Bad gateway")
         val repo = repository()
 
-        val logged = captureProbeLogs { repo.resolve("https://b.example.com") }
+        lateinit var result: ServerResolution
+        val logged = captureProbeLogs { result = repo.resolve("https://b.example.com") }
 
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.ServerError)
         val (_, entry) = logged.single()
         assertThat(entry.attrs).containsEntry("reason", "http_status")
         assertThat(entry.attrs).containsEntry("status", "502")
@@ -416,6 +430,26 @@ class ConfigRepositoryImplTest {
         val logged = captureProbeLogs { repo.resolve("https://b.example.com") }
 
         assertThat(logged).isEmpty()
+    }
+
+    @Test
+    fun `a timeout is reported as a timeout`() = runTest {
+        coEvery { configApi.probeStartupConfig() } throws HttpRequestTimeoutException("https://b.example.com/api/config", 10_000)
+
+        val result = repository().resolve("https://b.example.com")
+
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.Timeout)
+        assertThat(result.error().message).contains("timed out")
+    }
+
+    @Test
+    fun `another 4xx keeps its reason and text`() = runTest {
+        coEvery { configApi.probeStartupConfig() } throws ApiException(401, "Request failed (HTTP 401)")
+
+        val result = repository().resolve("https://b.example.com")
+
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.HttpStatus)
+        assertThat(result.error().message).isEqualTo("Request failed (HTTP 401)")
     }
 
     // --- Which candidate wins -------------------------------------------------------------------
@@ -528,7 +562,11 @@ class ConfigRepositoryImplTest {
         )
         val repo = repository()
 
-        val logged = captureProbeLogs { assertThat(repo.resolve(typed, origin).error().message).contains("LibreChat") }
+        lateinit var result: ServerResolution
+        val logged = captureProbeLogs { result = repo.resolve(typed, origin) }
+
+        assertThat(result.error().message).contains("LibreChat")
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.NotLibreChat)
 
         assertThat(logged.map { it.first to it.second.attrs["candidate"] }).containsExactly(
             Severity.Info to "typed",
@@ -542,7 +580,10 @@ class ConfigRepositoryImplTest {
         answering(typed to { throw ApiException(404, "Not Found") }, origin to { throw AccessGatewayException() })
         val repo = repository()
 
-        assertThat(repo.resolve(typed, origin).error().kind).isEqualTo(FailureKind.AccessGateway)
+        val result = repo.resolve(typed, origin)
+
+        assertThat(result.error().kind).isEqualTo(FailureKind.AccessGateway)
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.AccessGateway)
     }
 
     // --- A server that redirects ----------------------------------------------------------------
@@ -605,6 +646,7 @@ class ConfigRepositoryImplTest {
         val result = repository().resolve("https://a.example.com")
 
         assertThat(result.error().message).contains("redirects too many times")
+        assertThat(result.reason()).isEqualTo(ServerProbeFailure.RedirectLoop)
         assertThat(tried).containsExactly("https://a.example.com", "https://b.example.com").inOrder()
     }
 

@@ -63,6 +63,7 @@ import com.garfiec.librechat.feature.auth.resources.Res
 import com.garfiec.librechat.feature.auth.viewmodel.GateUi
 import com.garfiec.librechat.feature.auth.viewmodel.HeaderFieldError
 import com.garfiec.librechat.feature.auth.viewmodel.KnownServer
+import com.garfiec.librechat.feature.auth.viewmodel.ServerUrlError
 import com.garfiec.librechat.feature.auth.viewmodel.ServerUrlUiState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -132,7 +133,7 @@ fun ServerUrlContent(
                 singleLine = true,
                 isError = uiState.error != null,
                 supportingText = uiState.error?.let { error ->
-                    { Text(text = error, color = MaterialTheme.colorScheme.error) }
+                    { Text(text = serverUrlErrorText(error), color = MaterialTheme.colorScheme.error) }
                 },
                 keyboardOptions = UrlKeyboardOptions.copy(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { if (uiState.url.isNotBlank()) actions.onConnect() }),
@@ -363,6 +364,22 @@ private fun CustomHeadersSection(
             enabled = enabled,
         )
     }
+}
+
+@Composable
+internal fun serverUrlErrorText(error: ServerUrlError): String = when (error) {
+    ServerUrlError.EmptyUrl -> stringResource(Res.string.server_url_error_empty)
+    ServerUrlError.Unreachable -> stringResource(Res.string.server_url_error_unreachable)
+    ServerUrlError.Timeout -> stringResource(Res.string.server_url_error_timeout)
+    ServerUrlError.Tls -> stringResource(Res.string.server_url_error_tls)
+    ServerUrlError.Cleartext -> stringResource(Res.string.server_url_error_cleartext)
+    ServerUrlError.AccessGateway -> stringResource(Res.string.server_url_error_access_gateway)
+    ServerUrlError.NotLibreChat -> stringResource(Res.string.server_url_error_not_librechat)
+    ServerUrlError.ServerError -> stringResource(Res.string.server_url_error_server_error)
+    ServerUrlError.RedirectLoop -> stringResource(Res.string.server_url_error_redirect_loop)
+    ServerUrlError.AddAccountFailed -> stringResource(Res.string.server_url_error_add_account_failed)
+    ServerUrlError.Generic -> stringResource(Res.string.server_url_error_generic)
+    is ServerUrlError.Unlocalized -> error.text
 }
 
 /**
