@@ -503,6 +503,19 @@ class MessageEditingDelegateTest {
     }
 
     @Test
+    fun `editing a quoted user turn resubmits its quotes`() = runTest {
+        val f = Fixture(listOf(userTurn.copy(quotes = listOf("quoted"))))
+
+        f.delegate.startEditing("u1")
+        f.delegate.onEditTextChanged("summarize this briefly")
+        f.delegate.rerunEdit()
+
+        val sent = f.chatRepository.sent.single()
+        assertThat(sent.quotes).containsExactly("quoted")
+        assertThat(f.state.messages.single { it.messageId == sent.userMessageId }.quotes).containsExactly("quoted")
+    }
+
+    @Test
     fun `a rerun with no user turn to replay sends nothing`() = runTest {
         // An imported reply chained onto another reply: its parent is not the user's.
         val orphan = Message(messageId = "a2", conversationId = "c1", parentMessageId = "a1", text = "chained")
@@ -589,6 +602,24 @@ class MessageEditingDelegateTest {
         assertThat(sent.editedContent).isNull()
         assertThat(sent.isRegenerate).isFalse()
         assertThat(sent.userMessageId).isNotNull()
+    }
+
+    @Test
+    fun `a quoted user turn with content parts reruns with its quotes`() = runTest {
+        val userParts = Message(
+            messageId = "u2",
+            conversationId = "c1",
+            isCreatedByUser = true,
+            content = listOf(textPart("a")),
+            quotes = listOf("quoted"),
+        )
+        val f = Fixture(listOf(userParts))
+
+        f.delegate.startEditing("u2")
+        f.delegate.onEditPartTextChanged(0, "a edited")
+        f.delegate.rerunEdit()
+
+        assertThat(f.chatRepository.sent.single().quotes).containsExactly("quoted")
     }
 
     @Test
