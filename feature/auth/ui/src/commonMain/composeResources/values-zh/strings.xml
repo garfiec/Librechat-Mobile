@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">密码至少需要 %1$d 个字符。</string>
     <string name="register_error_password_mismatch">两次输入的密码不一致。</string>
     <string name="register_error_email_taken">此邮箱已注册账户，请直接登录。</string>
+    <string name="register_error_failed">注册失败。</string>
+    <string name="forgot_error_missing_email">请输入你的电子邮箱。</string>
+    <string name="forgot_error_failed">无法发送重置邮件。请检查网络连接后重试。</string>
+    <string name="reset_error_missing_password">请输入新密码。</string>
+    <string name="reset_error_invalid_link">此重置链接无效。请重新申请一个。</string>
+    <string name="reset_error_failed">无法重置你的密码。链接可能已过期。</string>
     <string name="confirm_password_label">确认密码</string>
     <string name="sign_up">注册</string>
     <string name="have_account_sign_in">已有账户？登录</string>

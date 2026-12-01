@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">Пароль должен содержать не менее %1$d символов.</string>
     <string name="register_error_password_mismatch">Пароли не совпадают.</string>
     <string name="register_error_email_taken">Аккаунт с этим адресом уже существует. Войдите в него.</string>
+    <string name="register_error_failed">Не удалось зарегистрироваться.</string>
+    <string name="forgot_error_missing_email">Введите эл. почту.</string>
+    <string name="forgot_error_failed">Не удалось отправить письмо для сброса. Проверьте подключение и повторите попытку.</string>
+    <string name="reset_error_missing_password">Введите новый пароль.</string>
+    <string name="reset_error_invalid_link">Эта ссылка для сброса недействительна. Запросите новую.</string>
+    <string name="reset_error_failed">Не удалось сбросить пароль. Возможно, срок действия ссылки истёк.</string>
     <string name="confirm_password_label">Подтвердите пароль</string>
     <string name="sign_up">Зарегистрироваться</string>
     <string name="have_account_sign_in">Уже есть аккаунт? Войти</string>

@@ -122,7 +122,7 @@ class AuthRefusalTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.refusal).isEqualTo(AuthRefusal.TenantRequired)
-        assertThat(viewModel.uiState.value.error).isNotNull()
+        assertThat(viewModel.uiState.value.resetError).isEqualTo(ResetPasswordError.Failed)
     }
 
     @Test
@@ -138,6 +138,7 @@ class AuthRefusalTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.refusal).isNull()
+        assertThat(viewModel.uiState.value.resetError).isEqualTo(ResetPasswordError.Failed)
     }
 
     private fun tenantError() = Result.Error(

@@ -39,14 +39,15 @@ class ForgotPasswordViewModel(
     }
 
     fun onEmailChanged(email: String) {
-        _uiState.value = _uiState.value.copy(email = email, error = null)
+        _uiState.value = _uiState.value.copy(email = email, error = null, forgotError = null)
     }
 
     fun requestReset() {
         val email = _uiState.value.email.trim()
         if (email.isBlank()) {
             _uiState.value = _uiState.value.copy(
-                error = "Please enter your email",
+                error = null,
+                forgotError = ForgotPasswordError.MissingEmail,
                 offerDiagnosticLog = false,
                 refusal = null,
             )
@@ -54,7 +55,7 @@ class ForgotPasswordViewModel(
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null, offerDiagnosticLog = false)
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null, forgotError = null, offerDiagnosticLog = false)
             when (val result = authRepository.requestPasswordReset(email)) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(isLoading = false, isSent = true)
@@ -62,8 +63,8 @@ class ForgotPasswordViewModel(
                 is Result.Error -> {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        error = result.message
-                            ?: "Could not send reset email. Please check your connection and try again.",
+                        error = result.message,
+                        forgotError = ForgotPasswordError.Failed.takeIf { result.message == null },
                         refusal = result.authRefusalOrNull(),
                         offerDiagnosticLog = result.offersDiagnosticLog(),
                     )

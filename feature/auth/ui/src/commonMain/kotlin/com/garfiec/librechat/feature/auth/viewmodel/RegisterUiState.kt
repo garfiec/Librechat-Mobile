@@ -29,7 +29,7 @@ data class RegisterUiState(
     val banner: Banner? = null,
 )
 
-enum class RegisterError { MissingFields, PasswordTooShort, PasswordMismatch, EmailTaken }
+enum class RegisterError { MissingFields, PasswordTooShort, PasswordMismatch, EmailTaken, Failed }
 
 sealed interface RegisterOutcome {
     /** The server mailed a verification link to [email]. */

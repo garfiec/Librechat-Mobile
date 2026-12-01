@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">A senha deve ter pelo menos %1$d caracteres.</string>
     <string name="register_error_password_mismatch">As senhas não coincidem.</string>
     <string name="register_error_email_taken">Já existe uma conta com este e-mail. Entre nela.</string>
+    <string name="register_error_failed">Não foi possível concluir o cadastro.</string>
+    <string name="forgot_error_missing_email">Digite seu e-mail.</string>
+    <string name="forgot_error_failed">Não foi possível enviar o e-mail de redefinição. Verifique sua conexão e tente novamente.</string>
+    <string name="reset_error_missing_password">Digite uma nova senha.</string>
+    <string name="reset_error_invalid_link">Este link de redefinição não é válido. Solicite um novo.</string>
+    <string name="reset_error_failed">Não foi possível redefinir sua senha. O link pode ter expirado.</string>
     <string name="confirm_password_label">Confirmar senha</string>
     <string name="sign_up">Cadastrar-se</string>
     <string name="have_account_sign_in">Já tem uma conta? Entre</string>

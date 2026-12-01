@@ -284,7 +284,7 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `registration failure with null message uses default`() = runTest {
+    fun `registration failure with null message is worded by the screen`() = runTest {
         coEvery {
             authRepository.register(any(), any(), any(), any())
         } returns Result.Error(message = null)
@@ -296,7 +296,8 @@ class RegisterViewModelTest {
         viewModel.register()
         advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.error).isEqualTo("Registration failed")
+        assertThat(viewModel.uiState.value.registerError).isEqualTo(RegisterError.Failed)
+        assertThat(viewModel.uiState.value.error).isNull()
     }
 
     @Test

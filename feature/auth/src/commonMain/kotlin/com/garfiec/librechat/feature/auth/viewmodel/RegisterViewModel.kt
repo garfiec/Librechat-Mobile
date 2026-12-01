@@ -135,7 +135,8 @@ class RegisterViewModel(
     private fun showError(result: Result.Error) {
         _uiState.value = _uiState.value.copy(
             isLoading = false,
-            error = result.message ?: "Registration failed",
+            error = result.message,
+            registerError = RegisterError.Failed.takeIf { result.message == null },
             refusal = result.authRefusalOrNull(),
             offerDiagnosticLog = result.offersDiagnosticLog(),
         )

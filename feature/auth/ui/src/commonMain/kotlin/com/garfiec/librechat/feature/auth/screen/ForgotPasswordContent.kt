@@ -33,6 +33,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.feature.auth.resources.*
 import com.garfiec.librechat.feature.auth.resources.Res
+import com.garfiec.librechat.feature.auth.viewmodel.ForgotPasswordError
 import com.garfiec.librechat.feature.auth.viewmodel.ForgotPasswordUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -124,6 +125,10 @@ fun ForgotPasswordContent(
                     )
                     Spacer(modifier = Modifier.height(32.dp))
 
+                    val errorText = authErrorText(
+                        uiState.refusal,
+                        uiState.error ?: uiState.forgotError?.let { forgotPasswordErrorText(it) },
+                    )
                     AdaptiveOutlinedTextField(
                         value = uiState.email,
                         onValueChange = onEmailChange,
@@ -134,8 +139,8 @@ fun ForgotPasswordContent(
                             keyboardType = KeyboardType.Email,
                             autoCorrectEnabled = false,
                         ),
-                        isError = uiState.error != null,
-                        supportingText = authErrorText(uiState.refusal, uiState.error)?.let { error ->
+                        isError = errorText != null,
+                        supportingText = errorText?.let { error ->
                             { Text(text = error, color = MaterialTheme.colorScheme.error) }
                         },
                         enabled = !uiState.isLoading,
@@ -152,7 +157,7 @@ fun ForgotPasswordContent(
                         Text(stringResource(if (uiState.isLoading) Res.string.progress_sending else Res.string.send_reset_link))
                     }
 
-                    if (uiState.error != null && uiState.offerDiagnosticLog) {
+                    if (errorText != null && uiState.offerDiagnosticLog) {
                         Spacer(modifier = Modifier.height(8.dp))
                         diagnosticLogLink()
                     }
@@ -162,4 +167,10 @@ fun ForgotPasswordContent(
             }
         }
     }
+}
+
+@Composable
+private fun forgotPasswordErrorText(error: ForgotPasswordError): String = when (error) {
+    ForgotPasswordError.MissingEmail -> stringResource(Res.string.forgot_error_missing_email)
+    ForgotPasswordError.Failed -> stringResource(Res.string.forgot_error_failed)
 }
