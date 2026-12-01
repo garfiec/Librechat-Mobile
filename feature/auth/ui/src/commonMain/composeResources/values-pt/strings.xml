@@ -176,4 +176,16 @@
     <string name="gate_setup_guide">Guia de configuração para administradores</string>
     <string name="gate_client_id_label">ID do cliente Authelia</string>
     <string name="gate_page_close">Fechar</string>
+    <!-- Server URL errors -->
+    <string name="server_url_error_empty">Insira o URL de um servidor</string>
+    <string name="server_url_error_unreachable">Não foi possível acessar o servidor. Verifique o URL e sua conexão.</string>
+    <string name="server_url_error_timeout">A conexão expirou. Verifique o URL e tente novamente.</string>
+    <string name="server_url_error_tls">O certificado de segurança deste servidor foi recusado: este dispositivo não confia nele, ele expirou ou foi emitido para outro endereço. Se o servidor usa uma autoridade certificadora privada, instale o certificado dessa autoridade neste dispositivo.</string>
+    <string name="server_url_error_cleartext">O iOS exige https:// para este endereço. Use https, ou o IP local ou o nome .local do servidor.</string>
+    <string name="server_url_error_access_gateway">O gateway de acesso do seu servidor recusou esta solicitação. Verifique os cabeçalhos do gateway em Avançado.</string>
+    <string name="server_url_error_not_librechat">Este não parece ser um servidor LibreChat</string>
+    <string name="server_url_error_server_error">Erro no servidor. Tente novamente mais tarde.</string>
+    <string name="server_url_error_redirect_loop">Este endereço redireciona vezes demais.</string>
+    <string name="server_url_error_add_account_failed">Não foi possível começar a adicionar uma conta. Tente novamente.</string>
+    <string name="server_url_error_generic">Não foi possível conectar ao servidor</string>
 </resources>

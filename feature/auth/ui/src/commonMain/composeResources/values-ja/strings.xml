@@ -175,4 +175,16 @@
     <string name="gate_setup_guide">管理者向けセットアップガイド</string>
     <string name="gate_client_id_label">Authelia クライアント ID</string>
     <string name="gate_page_close">閉じる</string>
+    <!-- Server URL errors -->
+    <string name="server_url_error_empty">サーバー URL を入力してください</string>
+    <string name="server_url_error_unreachable">サーバーに接続できませんでした。URL と接続状況を確認してください。</string>
+    <string name="server_url_error_timeout">接続がタイムアウトしました。URL を確認して、もう一度お試しください。</string>
+    <string name="server_url_error_tls">このサーバーのセキュリティ証明書は拒否されました。このデバイスで信頼されていないか、有効期限が切れているか、別のアドレス向けに発行されています。サーバーがプライベート認証局を使用している場合は、その認証局の証明書をこのデバイスにインストールしてください。</string>
+    <string name="server_url_error_cleartext">このアドレスには iOS で https:// が必要です。https を使用するか、サーバーのローカル IP または .local 名を使用してください。</string>
+    <string name="server_url_error_access_gateway">サーバーのアクセスゲートウェイがこのリクエストを拒否しました。詳細設定でゲートウェイのヘッダーを確認してください。</string>
+    <string name="server_url_error_not_librechat">LibreChat サーバーではないようです</string>
+    <string name="server_url_error_server_error">サーバーエラーです。しばらくしてからもう一度お試しください。</string>
+    <string name="server_url_error_redirect_loop">このアドレスはリダイレクトが多すぎます。</string>
+    <string name="server_url_error_add_account_failed">アカウントの追加を開始できませんでした。もう一度お試しください。</string>
+    <string name="server_url_error_generic">サーバーに接続できませんでした</string>
 </resources>

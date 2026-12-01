@@ -28,7 +28,7 @@ data class KnownServer(
 data class ServerUrlUiState(
     val url: String = "",
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: ServerUrlError? = null,
     val isValidated: Boolean = false,
     val showHttpWarning: Boolean = false,
     val showAdvanced: Boolean = false,
@@ -71,6 +71,24 @@ data class GateUi(
     val portalUrl: String = "",
     val serverUrl: String = "",
 )
+
+/** Why Connect failed, worded by the screen in the app language. */
+sealed interface ServerUrlError {
+    data object EmptyUrl : ServerUrlError
+    data object Unreachable : ServerUrlError
+    data object Timeout : ServerUrlError
+    data object Tls : ServerUrlError
+    data object Cleartext : ServerUrlError
+    data object AccessGateway : ServerUrlError
+    data object NotLibreChat : ServerUrlError
+    data object ServerError : ServerUrlError
+    data object RedirectLoop : ServerUrlError
+    data object AddAccountFailed : ServerUrlError
+    data object Generic : ServerUrlError
+
+    /** Text the app doesn't own (a server's own error or an HTTP status), shown as it came. */
+    data class Unlocalized(val text: String) : ServerUrlError
+}
 
 sealed interface GateProblem {
     /** The gate's OAuth provider has no usable public client by that id. */

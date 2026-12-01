@@ -178,4 +178,16 @@
     <string name="gate_setup_guide">Руководство по настройке для администраторов</string>
     <string name="gate_client_id_label">ID клиента Authelia</string>
     <string name="gate_page_close">Закрыть</string>
+    <!-- Server URL errors -->
+    <string name="server_url_error_empty">Введите URL сервера</string>
+    <string name="server_url_error_unreachable">Не удалось связаться с сервером. Проверьте URL и подключение.</string>
+    <string name="server_url_error_timeout">Время ожидания подключения истекло. Проверьте URL и повторите попытку.</string>
+    <string name="server_url_error_tls">Сертификат безопасности этого сервера отклонён: это устройство ему не доверяет, срок его действия истёк или он выдан для другого адреса. Если сервер использует частный центр сертификации, установите сертификат этого центра на это устройство.</string>
+    <string name="server_url_error_cleartext">iOS требует https:// для этого адреса. Используйте https либо локальный IP-адрес или имя .local сервера.</string>
+    <string name="server_url_error_access_gateway">Шлюз доступа вашего сервера отклонил этот запрос. Проверьте заголовки шлюза в разделе «Дополнительно».</string>
+    <string name="server_url_error_not_librechat">Похоже, это не сервер LibreChat</string>
+    <string name="server_url_error_server_error">Ошибка сервера. Повторите попытку позже.</string>
+    <string name="server_url_error_redirect_loop">Этот адрес перенаправляет слишком много раз.</string>
+    <string name="server_url_error_add_account_failed">Не удалось начать добавление аккаунта. Повторите попытку.</string>
+    <string name="server_url_error_generic">Не удалось подключиться к серверу</string>
 </resources>

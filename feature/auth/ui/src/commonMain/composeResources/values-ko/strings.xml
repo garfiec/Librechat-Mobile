@@ -175,4 +175,16 @@
     <string name="gate_setup_guide">관리자용 설정 가이드</string>
     <string name="gate_client_id_label">Authelia 클라이언트 ID</string>
     <string name="gate_page_close">닫기</string>
+    <!-- Server URL errors -->
+    <string name="server_url_error_empty">서버 URL을 입력하세요</string>
+    <string name="server_url_error_unreachable">서버에 연결할 수 없습니다. URL과 연결 상태를 확인하세요.</string>
+    <string name="server_url_error_timeout">연결 시간이 초과되었습니다. URL을 확인하고 다시 시도하세요.</string>
+    <string name="server_url_error_tls">이 서버의 보안 인증서가 거부되었습니다. 이 기기에서 신뢰하지 않거나, 만료되었거나, 다른 주소용으로 발급된 인증서입니다. 서버가 사설 인증 기관을 사용하는 경우 해당 기관의 인증서를 이 기기에 설치하세요.</string>
+    <string name="server_url_error_cleartext">iOS에서는 이 주소에 https://가 필요합니다. https를 사용하거나 서버의 로컬 IP 또는 .local 이름을 사용하세요.</string>
+    <string name="server_url_error_access_gateway">서버의 액세스 게이트웨이가 이 요청을 거부했습니다. 고급에서 게이트웨이 헤더를 확인하세요.</string>
+    <string name="server_url_error_not_librechat">LibreChat 서버가 아닌 것 같습니다</string>
+    <string name="server_url_error_server_error">서버 오류입니다. 나중에 다시 시도하세요.</string>
+    <string name="server_url_error_redirect_loop">이 주소는 리디렉션이 너무 많습니다.</string>
+    <string name="server_url_error_add_account_failed">계정 추가를 시작할 수 없습니다. 다시 시도하세요.</string>
+    <string name="server_url_error_generic">서버에 연결할 수 없습니다</string>
 </resources>
