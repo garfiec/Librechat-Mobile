@@ -789,7 +789,8 @@ neither `codeEnvironmentMode` nor `codeWorkspaces` is sealed "No workspace" for 
 - The saved decision is read live (no Room), only when a coding agent is in the chat, and again when
   a run ends. Read the live value before re-fetching (`combine` can hand a superseded `Pending`).
 - Poll every 10 s only while visible and foregrounded; 30 s after a 429/503/504; never after a 404; read
-  once whenever the machine set changes. Compare the poll target before launching: on an immediate
+  once whenever the machine set changes while the chat is in front, otherwise on return; never read
+  while the chat is paused. Compare the poll target before launching: on an immediate
   dispatcher the launch runs inline and re-enters `retarget`.
 - `code_workspace_unavailable` rejections carry their `reason` in the marker;
   `required`/`missing`/`worker_unavailable` also refresh status and tint the workspace chip.

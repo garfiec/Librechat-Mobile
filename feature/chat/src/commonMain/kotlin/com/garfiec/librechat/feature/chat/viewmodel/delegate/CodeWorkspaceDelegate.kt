@@ -63,9 +63,10 @@ import kotlin.time.Instant
  *   the chat has a coding agent, and again whenever a run ends: the first turn is what records it.
  *   Until it is known the send waits; if it cannot be read the send carries nothing, which keeps
  *   whatever the server recorded.
- * - **Status is polled every [POLL_MS]** while the row is visible and the app is in front, 30 s
- *   after a 429/503/504, and never again for a machine that answered 404. One read is always made when
- *   the set of machines changes, since the row's visibility itself depends on it.
+ * - **Status is read only while the chat is in front** (not paused): every [POLL_MS] while the row is visible,
+ *   30 s after a 429/503/504, and never again for a machine that answered 404. One read is always made
+ *   when the set of machines changes (or on return, if it changed while paused), since the row's
+ *   visibility itself depends on it.
  * - **A saved chat's decision changes only through a transition** (move, attach, detach, recover:
  *   `PATCH …/decision`). The send waits while one is in flight, and the server's answer becomes the
  *   saved decision. A refusal as `locked`, or a write whose outcome is unknown, re-reads it.
@@ -453,7 +454,7 @@ class CodeWorkspaceDelegate(
         if (target == pollTarget) return
         pollTarget = target
         pollJob?.cancel()
-        if (ids.isEmpty()) return
+        if (ids.isEmpty() || !foreground.value) return
         pollJob = handle.scope.launch { poll(ids, active) }
     }
 
