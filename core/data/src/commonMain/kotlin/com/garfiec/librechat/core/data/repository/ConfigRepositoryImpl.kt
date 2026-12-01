@@ -21,6 +21,7 @@ import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.endpoint.isAssistantsEndpoint
 import com.garfiec.librechat.core.model.response.Category
 import com.garfiec.librechat.core.network.api.ConfigApi
 import com.garfiec.librechat.core.network.client.ClientLimitsHolder
@@ -445,10 +446,12 @@ class ConfigRepositoryImpl(
 
     /**
      * Agents come from `/api/agents`: an `agents` key or a repeated model here duplicates a model
-     * selector LazyColumn key, which crashes (#541).
+     * selector LazyColumn key, which crashes (#541). Assistants endpoints are dropped too: they are
+     * reached through assistants, not raw models, and no client route sends to them.
      */
     private fun Map<String, List<String>>.normalizedModels(): Map<String, List<String>> =
-        filterKeys { it != EndpointConstants.AGENTS }.mapValues { (_, models) -> models.distinct() }
+        filterKeys { it != EndpointConstants.AGENTS && !isAssistantsEndpoint(it) }
+            .mapValues { (_, models) -> models.distinct() }
 
     /**
      * Checks the backend version against the supported version. See [detectVersion] for how the

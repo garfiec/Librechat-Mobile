@@ -278,6 +278,24 @@ class ConfigRepositoryImplTest {
     }
 
     @Test
+    fun `fetchModels drops assistants endpoints before publishing and caching`() = runTest {
+        coEvery { configApi.getModels() } returns mapOf(
+            "assistants" to listOf("gpt-5.2"),
+            "azureAssistants" to listOf("gpt-4o"),
+            "openAI" to listOf("gpt-4o"),
+        )
+        coEvery { configCache.loadAvailableModels() } returns null
+        val repo = repository()
+
+        val result = repo.fetchModels()
+
+        val expected = mapOf("openAI" to listOf("gpt-4o"))
+        assertThat((result as Result.Success).data).isEqualTo(expected)
+        assertThat(repo.availableModels.value).isEqualTo(expected)
+        coVerify { configCache.saveAvailableModels(expected) }
+    }
+
+    @Test
     fun `fetchModels normalizes a cached map served while the network is down`() = runTest {
         // A cache written by an older build still carries the agents key.
         coEvery { configCache.loadAvailableModels() } returns mapOf("agents" to listOf("agent_1"), "openAI" to listOf("o3"))
