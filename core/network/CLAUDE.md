@@ -17,9 +17,9 @@ implemented in `:core:data`.
 - Non-2xx becomes an exception in `HttpResponseValidator`; repositories catch via `safeApiCall`
   (`core/common/CLAUDE.md`). Respect `429` + `Retry-After` on auth endpoints.
 - **Retry** (`configureRetryPolicy`): GET/HEAD/OPTIONS are re-sent twice on a transient 5xx (not
-  501/505) or transport failure. A caller with its own 5xx backoff opts out with
+  501/505) or transport failure. A caller that polls or has its own 5xx backoff opts out with
   `noServerErrorRetry()`, a request attribute both predicates read (never match by path: subpath
-  deployments); today only `CodeEnvironmentsApi.status`. Transport failures still retry.
+  deployments). Transport failures still retry.
 - **TLS failure (`FailureKind.Tls`) is terminal** in `configureRetryPolicy` and `SseClient`, Android
   only, and only from the certificate exception *beneath* the TLS failure: a bare
   `SSLHandshakeException` can be a mid-handshake reset or `https://` to a plain-HTTP port and must stay

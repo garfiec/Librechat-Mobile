@@ -150,6 +150,30 @@ class HttpRetryScopingTest {
     }
 
     @Test
+    fun `sends a setup attempt read once on 503, as a response or as an ApiException`() = runTest {
+        var responseAttempts = 0
+        val responding = countingClient(
+            MockEngine {
+                responseAttempts++
+                respond("busy", HttpStatusCode.ServiceUnavailable)
+            },
+        )
+        var thrownAttempts = 0
+        val throwing = countingClient(
+            MockEngine {
+                thrownAttempts++
+                throw ApiException(statusCode = 503, message = "busy")
+            },
+        )
+
+        runCatching { CodeEnvironmentsApi(responding).setupAttempt("A".repeat(43)) }
+        runCatching { CodeEnvironmentsApi(throwing).setupAttempt("A".repeat(43)) }
+
+        assertThat(responseAttempts).isEqualTo(1)
+        assertThat(thrownAttempts).isEqualTo(1)
+    }
+
+    @Test
     fun `still retries a machine status read that failed in transport`() = runTest {
         var attempts = 0
         val client = countingClient(

@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
 import com.garfiec.librechat.core.data.repository.CodeMachinesRepository
 import com.garfiec.librechat.core.data.repository.CodePairingOutcome
+import com.garfiec.librechat.core.data.repository.CodeSetupError
 import com.garfiec.librechat.core.data.repository.CodeSetupOutcome
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
@@ -33,14 +34,18 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class CodeExecutionViewModelTest {
     private val machines = mockk<CodeMachinesRepository>()
@@ -213,5 +218,119 @@ class CodeExecutionViewModelTest {
         assertThat(setup.uiState.value.decisionOpen).isFalse()
         // The page polls while approved; end it so the poll doesn't outlive the test.
         setup.viewModelScope.cancel()
+    }
+
+    private fun setupAttempt(status: String, expiresAt: String = "2999-01-01T00:00:00.000Z") = CodeSetupOutcome.Attempt(
+        CodeSetupAttempt(attemptId = SETUP_ID, status = status, expiresAt = expiresAt, machineName = "laptop"),
+    )
+
+    @Test
+    fun `a failed poll after an attempt is shown offers Retry, and Retry resumes polling`() = runTest {
+        var reads = 0
+        coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
+            reads++
+            if (reads == 2) CodeSetupOutcome.Failed(CodeSetupError.FAILED) else setupAttempt("provisioning")
+        }
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users)
+        advanceTimeBy(2_001)
+        assertThat(setup.uiState.value.loadFailed).isTrue()
+        setup.load()
+        assertThat(setup.uiState.value.status).isEqualTo(CodeSetupStatusText.PROVISIONING)
+        assertThat(setup.uiState.value.loadFailed).isFalse()
+        advanceTimeBy(2_001)
+        assertThat(reads).isEqualTo(4)
+        setup.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `an approved attempt past its deadline is re-read every two seconds`() = runTest {
+        var reads = 0
+        coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
+            reads++
+            setupAttempt(if (reads >= 6) "completed" else "approved", expiresAt = "2026-01-01T00:00:00.000Z")
+        }
+        val clock = object : Clock {
+            override fun now() = Instant.parse("2026-01-01T00:01:00.000Z")
+        }
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users, clock)
+        assertThat(reads).isEqualTo(1)
+        advanceTimeBy(2_001)
+        assertThat(reads).isEqualTo(2)
+        setup.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `a read in flight at pause completes without re-arming the poll, and resuming reads once`() = runTest {
+        var reads = 0
+        coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
+            reads++
+            if (reads == 1) delay(500)
+            setupAttempt("provisioning")
+        }
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users)
+        setup.resume()
+        assertThat(reads).isEqualTo(1)
+        setup.pause()
+        advanceTimeBy(10_000)
+        assertThat(reads).isEqualTo(1)
+        assertThat(setup.uiState.value.status).isEqualTo(CodeSetupStatusText.PROVISIONING)
+        setup.resume()
+        advanceTimeBy(501)
+        assertThat(reads).isEqualTo(2)
+        advanceTimeBy(2_001)
+        assertThat(reads).isEqualTo(3)
+        setup.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `pausing cancels an armed poll and a poll read in flight`() = runTest {
+        var reads = 0
+        coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
+            reads++
+            if (reads == 3) delay(500)
+            setupAttempt("provisioning")
+        }
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users)
+        advanceTimeBy(1_000)
+        assertThat(reads).isEqualTo(1)
+        setup.pause()
+        advanceTimeBy(10_000)
+        assertThat(reads).isEqualTo(1)
+        setup.resume()
+        advanceTimeBy(1)
+        assertThat(reads).isEqualTo(2)
+        advanceTimeBy(2_100)
+        assertThat(reads).isEqualTo(3)
+        setup.pause()
+        advanceTimeBy(10_000)
+        assertThat(reads).isEqualTo(3)
+        setup.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `a pending attempt is re-read once at its deadline and then shown expired`() = runTest {
+        var reads = 0
+        coEvery { machines.setupAttempt(SETUP_ID) } coAnswers {
+            reads++
+            setupAttempt("pending", expiresAt = "1970-01-01T00:00:01.000Z")
+        }
+        val clock = object : Clock {
+            override fun now() = Instant.fromEpochMilliseconds(testScheduler.currentTime)
+        }
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users, clock)
+        assertThat(reads).isEqualTo(1)
+        assertThat(setup.uiState.value.status).isEqualTo(CodeSetupStatusText.PENDING)
+        assertThat(setup.uiState.value.decisionOpen).isTrue()
+        advanceTimeBy(1_001)
+        assertThat(reads).isEqualTo(2)
+        assertThat(setup.uiState.value.status).isEqualTo(CodeSetupStatusText.EXPIRED)
+        assertThat(setup.uiState.value.decisionOpen).isFalse()
+        advanceTimeBy(4_000)
+        assertThat(reads).isEqualTo(2)
+        setup.viewModelScope.cancel()
+    }
+
+    private companion object {
+        val SETUP_ID = "E".repeat(43)
     }
 }
