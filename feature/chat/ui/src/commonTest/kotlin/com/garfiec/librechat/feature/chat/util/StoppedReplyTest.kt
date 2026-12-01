@@ -45,6 +45,7 @@ class StoppedReplyTest {
     fun aToolCallLimitReplyGetsNoChip() {
         // The server saves a step-limit reply unfinished; the notice offers its own ways on.
         assertNull(id(stopped.copy(finishReason = "tool_call_limit")))
+        assertNull(id(stopped.copy(content = parallel, finishReason = "tool_call_limit"), comparing = true))
     }
 
     @Test
