@@ -306,8 +306,6 @@
     <string name="cd_generated_image">Image générée</string>
 
     <!-- Log content -->
-    <string name="cd_collapse_log">Réduire %1$s</string>
-    <string name="cd_expand_log">Développer %1$s</string>
 
     <!-- Table dialog -->
     <string name="cd_expand_table">Développer le tableau</string>
@@ -917,7 +915,6 @@
     <string name="artifact_library_change">Modifier</string>
     <string name="cd_code_block">Bloc de code</string>
     <string name="cd_code_block_language">Bloc de code %1$s</string>
-    <string name="log_output_title">Sortie du journal</string>
     <string name="cd_attached_image">Image jointe</string>
     <string name="model_selector_search">Rechercher des modèles…</string>
     <string name="model_selector_my_agents">Mes agents</string>

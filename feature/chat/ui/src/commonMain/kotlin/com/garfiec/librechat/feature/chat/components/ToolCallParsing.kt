@@ -61,16 +61,14 @@ internal fun isBashToolCall(toolNameLower: String): Boolean = toolNameLower in B
 
 /**
  * True for tool calls that render as the code-execution card: the code interpreter, `execute_code`,
- * the bash tool, and programmatic tool-calling (Python/bash). Matches upstream ExecuteCode/BashCall
- * routing. `run_tools_with_code`/`run_tools_with_bash` don't contain "execute", so they're matched
- * by exact name.
+ * the bash tool, and programmatic tool-calling (Python/bash). Exact names, as upstream routes them:
+ * an MCP tool such as `execute_sql_mcp_postgres` keeps the generic card with its name and args.
  */
-internal fun isCodeExecutionToolCall(toolNameLower: String): Boolean {
-    if (toolNameLower.contains(ToolConstants.CODE_INTERPRETER) || toolNameLower.contains("execute")) {
-        return true
-    }
-    return toolNameLower == ToolConstants.PROGRAMMATIC_TOOL_CALLING || toolNameLower in BASH_TOOL_NAMES
-}
+internal fun isCodeExecutionToolCall(toolNameLower: String): Boolean =
+    toolNameLower == ToolConstants.CODE_INTERPRETER ||
+        toolNameLower == ToolConstants.EXECUTE_CODE ||
+        toolNameLower == ToolConstants.PROGRAMMATIC_TOOL_CALLING ||
+        toolNameLower in BASH_TOOL_NAMES
 
 /**
  * Web-search-style tool calls that render as the "Searched the web" sources card. `file_search`
@@ -629,35 +627,6 @@ private fun parseImageGenArgs(argsJson: String?): Pair<String?, String?> {
     } catch (e: Exception) {
         log.d(e) { "Failed to parse streaming image gen args" }
         null to null
-    }
-}
-
-@Suppress("TooGenericExceptionCaught") // untrusted tool output; a malformed shape degrades to null, empty or the raw output
-internal fun parseLogContent(toolCall: AgentToolCall?): LogContent {
-    if (toolCall == null) return LogContent()
-    return try {
-        val outputStr = toolCall.output ?: toolCall.function?.output
-        val toolName = toolCall.name ?: toolCall.function?.name
-
-        if (!outputStr.isNullOrBlank()) {
-            try {
-                val outputObj = toolCallJson.parseToJsonElement(outputStr).jsonObject
-                val title = outputObj["title"]?.jsonPrimitive?.contentOrNull ?: toolName
-                val content = outputObj["content"]?.jsonPrimitive?.contentOrNull
-                    ?: outputObj["log"]?.jsonPrimitive?.contentOrNull
-                    ?: outputObj["text"]?.jsonPrimitive?.contentOrNull
-                    ?: outputStr
-                LogContent(title = title, content = content)
-            } catch (e: Exception) {
-                log.d(e) { "Log output is not structured JSON, using raw string" }
-                LogContent(title = toolName, content = outputStr)
-            }
-        } else {
-            LogContent(title = toolName)
-        }
-    } catch (e: Exception) {
-        log.d(e) { "Failed to parse log content tool call" }
-        LogContent()
     }
 }
 

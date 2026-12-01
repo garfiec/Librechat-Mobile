@@ -23,12 +23,14 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.google.common.truth.Truth.assertThat
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,6 +100,32 @@ class MessageBubbleTest {
         composeRule.onNodeWithContentDescription("Agent handoff from unknown to Booking Agent").assertExists()
         composeRule.onAllNodesWithText(HANDOFF_TARGET, substring = true).assertCountEquals(0)
         composeRule.onAllNodesWithContentDescription(HANDOFF_TARGET, substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun anExecuteNamedMcpToolKeepsTheGenericCardWithItsNameAndArgs() {
+        showThread(SQL_TOOL_THREAD, userKeyErrors = null)
+
+        composeRule.onNodeWithContentDescription("Expand tool call $SQL_TOOL").performClick()
+        composeRule.onNodeWithText("Input:").assertExists()
+        composeRule.onNodeWithText("SELECT count(*) FROM users", substring = true).assertExists()
+    }
+
+    @Test
+    fun aLogNamedToolKeepsTheGenericCardWithItsArgsAndFailure() {
+        showThread(BLOG_TOOL_THREAD, userKeyErrors = null)
+
+        composeRule.onNodeWithContentDescription("Failed").assertExists()
+        composeRule.onNodeWithContentDescription("Expand tool call $BLOG_TOOL").performClick()
+        composeRule.onNodeWithText("Input:").assertExists()
+    }
+
+    @Test
+    fun aSavedAgentToolCallShowsItsInput() {
+        showThread(LOOKUP_TOOL_THREAD, userKeyErrors = null)
+
+        composeRule.onNodeWithContentDescription("Expand tool call lookup").performClick()
+        composeRule.onNodeWithText("Input:").assertExists()
     }
 
     private fun showThread(
@@ -206,6 +234,40 @@ class MessageBubbleTest {
                 ),
                 MessageContentPart(type = ContentType.TEXT, text = LAST_TEXT),
             ),
+        )
+
+        const val SQL_TOOL = "execute_sql_mcp_postgres"
+        const val BLOG_TOOL = "getBlogPosts_action_blog---example---com"
+
+        fun toolThread(call: AgentToolCall) = THREAD.take(1) + THREAD[1].copy(
+            content = listOf(
+                MessageContentPart(type = ContentType.TOOL_CALL, toolCall = call),
+                MessageContentPart(type = ContentType.TEXT, text = LAST_TEXT),
+            ),
+        )
+
+        val SQL_TOOL_THREAD = toolThread(
+            AgentToolCall(
+                id = "call_sql",
+                name = SQL_TOOL,
+                args = JsonPrimitive("""{"sql":"SELECT count(*) FROM users"}"""),
+                output = "42",
+                runStepStatus = RunStepStatus.COMPLETED,
+            ),
+        )
+
+        val BLOG_TOOL_THREAD = toolThread(
+            AgentToolCall(
+                id = "call_blog",
+                name = BLOG_TOOL,
+                args = JsonPrimitive("""{"limit":5}"""),
+                output = "Error: 500 upstream",
+                runStepStatus = RunStepStatus.FAILED,
+            ),
+        )
+
+        val LOOKUP_TOOL_THREAD = toolThread(
+            AgentToolCall(id = "call_lookup", name = "lookup", args = JsonPrimitive("""{"q":"oauth"}"""), output = "found"),
         )
 
         val THREAD_WITH_THINKING = THREAD.take(1) + THREAD[1].copy(

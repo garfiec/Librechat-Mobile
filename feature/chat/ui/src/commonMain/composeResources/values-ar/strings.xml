@@ -312,8 +312,6 @@
     <string name="cd_generated_image">صورة مُنشأة</string>
 
     <!-- Log content -->
-    <string name="cd_collapse_log">طي %1$s</string>
-    <string name="cd_expand_log">توسيع %1$s</string>
 
     <!-- Table dialog -->
     <string name="cd_expand_table">توسيع الجدول</string>
@@ -963,7 +961,6 @@
     <string name="artifact_library_change">تغيير</string>
     <string name="cd_code_block">كتلة شيفرة</string>
     <string name="cd_code_block_language">كتلة شيفرة %1$s</string>
-    <string name="log_output_title">مخرجات السجل</string>
     <string name="cd_attached_image">صورة مرفقة</string>
     <string name="model_selector_search">البحث عن النماذج…</string>
     <string name="model_selector_my_agents">وكلائي</string>

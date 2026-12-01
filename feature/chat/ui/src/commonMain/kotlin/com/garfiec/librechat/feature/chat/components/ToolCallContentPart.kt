@@ -191,7 +191,8 @@ private fun ToolCallDispatcherContent(
     val displayName = intent ?: toolName
     // Once it is the card's title, leaving it in the expanded argument dump prints it twice.
     val displayArgs = remember(toolCall, intent) {
-        if (intent == null) toolCall?.function?.arguments else argsWithoutIntent(toolCall?.function?.arguments)
+        val raw = toolCall?.argsText()
+        if (intent == null) raw else argsWithoutIntent(raw)
     }
 
     val isImageGen = isImageGenToolCall(toolNameLower)
@@ -391,10 +392,6 @@ private fun ToolCallDispatcherContent(
                 } else {
                     GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
                 }
-            }
-            toolNameLower.contains("log") -> {
-                val logContent = remember(toolCall) { parseLogContent(toolCall) }
-                LogContentCard(log = logContent, modifier = cardModifier)
             }
             else -> {
                 GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
