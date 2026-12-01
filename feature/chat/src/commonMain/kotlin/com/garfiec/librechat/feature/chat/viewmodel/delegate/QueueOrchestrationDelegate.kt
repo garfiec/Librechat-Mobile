@@ -281,14 +281,15 @@ class QueueOrchestrationDelegate(
             reportQueueBusy()
             return
         }
-        uploadIntakeDelegate.withUploadGate(handle.state.inputText.trim()) { text ->
+        uploadIntakeDelegate.withUploadGate(handle.state.inputText.trim()) {
             // The upload wait is async — bail if the edit was cancelled (or replaced) meanwhile.
             if (handle.state.editingQueuedItem != session) return@withUploadGate
             if (withdrawingForEdit != null) {
                 reportQueueBusy()
                 return@withUploadGate
             }
-            val edited = sendDispatchDelegate.buildSendSpec(text)?.let { spec ->
+            // Read at fire time: the field stays editable while the upload wait runs.
+            val edited = sendDispatchDelegate.buildSendSpec(handle.state.inputText.trim())?.let { spec ->
                 spec.copy(
                     localId = session.original.localId,
                     quotes = handle.state.pendingQuotes.takeIf { quotesSupportedOn(spec.endpoint) }.orEmpty(),

@@ -1460,8 +1460,9 @@ class ChatViewModel(
             return
         }
         val text = _uiState.value.inputText.trim()
+        // Read at fire time, not from [text]: the field stays editable while the send waits.
         uploadIntakeDelegate.withUploadGate(text) {
-            sendReadinessDelegate.runWhenSendReady { sendDispatchDelegate.sendNow(it) }
+            sendReadinessDelegate.runWhenSendReady { sendDispatchDelegate.sendNow(_uiState.value.inputText.trim()) }
         }
     }
 
@@ -1486,7 +1487,9 @@ class ChatViewModel(
         if (!_uiState.value.isStreaming) return
         if (_uiState.value.conversationId == null) return
         val text = _uiState.value.inputText.trim()
-        uploadIntakeDelegate.withUploadGate(text) { queueOrchestrationDelegate.enqueueNow(it) }
+        uploadIntakeDelegate.withUploadGate(text) {
+            queueOrchestrationDelegate.enqueueNow(_uiState.value.inputText.trim())
+        }
     }
 
     /**

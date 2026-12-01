@@ -21,6 +21,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.PickedFile
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformFileHandler
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.RoutedFile
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ShareData
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.awaitUploadsThenSend
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.every
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -344,6 +346,36 @@ class ChatViewModelUploadRoutingTest {
                     any(),
                 )
             }
+        }
+
+    @Test
+    fun `text typed while a send waits on an upload is what goes out`() =
+        routingTest(endpoint = "anthropic") { vm ->
+            val uploading = AttachedFile(uri = "content://a.png", name = "a.png", uploadProgress = 0.4f)
+            tray.value = listOf(uploading)
+            routeWaitThroughTray()
+            val sent = slot<String>()
+            every {
+                chatRepository.startChat(
+                    capture(sent), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(),
+                )
+            } returns MutableSharedFlow()
+
+            vm.onInputChanged("hello")
+            vm.sendMessage()
+            runCurrent()
+            assertThat(vm.uiState.value.composer.isAwaitingUploadSend).isTrue()
+            assertThat(sent.isCaptured).isFalse()
+
+            vm.onInputChanged("hello world")
+            tray.value = listOf(uploading.copy(uploadProgress = 1f, fileId = "file-1"))
+            advanceTimeBy(250)
+            runCurrent()
+
+            assertThat(sent.captured).isEqualTo("hello world")
+            assertThat(vm.uiState.value.inputText).isEmpty()
         }
 
     @Test
@@ -692,6 +724,15 @@ class ChatViewModelUploadRoutingTest {
 
             verify(exactly = 0) { fileHandler.onFilesSelected(any()) }
         }
+
+    /** Parks a gated send on the real upload wait over [tray], as both platform handlers do. */
+    private fun routeWaitThroughTray() {
+        every { fileHandler.hasPendingUploads() } answers { tray.value.any { it.isUploading } }
+        every { fileHandler.pendingUploadSendJob } returns null
+        coEvery { fileHandler.waitForUploadsAndSend(any(), any()) } coAnswers {
+            tray.awaitUploadsThenSend(firstArg(), setError = {}, doSend = secondArg())
+        }
+    }
 
     /** Picks files in manual mode and leaves the batch staged. */
     private fun stage(vm: ChatViewModel, vararg files: Pair<String, String>) {
