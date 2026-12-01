@@ -1066,6 +1066,7 @@
     <string name="code_approval_full_access">Vollzugriff</string>
     <string name="code_approval_full_access_description">Bearbeitet und führt Befehle aus; Sandbox-Grenzen gelten</string>
     <string name="notice_queue_withdraw_refused">Die eingereihte Nachricht konnte nicht vom Server zurückgezogen werden.</string>
+    <string name="notice_queue_withdraw_unconfirmed">Die eingereihte Nachricht konnte nicht zurückgezogen werden.</string>
     <string name="notice_queue_withdraw_busy">Die vorherige Nachricht wird noch zurückgezogen. Versuche es gleich noch einmal.</string>
     <string name="notice_queue_edit_overtaken">Die eingereihte Nachricht wurde bereits gesendet, daher wurde deine Änderung nicht übernommen.</string>
     <string name="notice_queue_edit_waits_for_uploads">Warte, bis deine Anhänge fertig sind, und bearbeite dann die eingereihte Nachricht.</string>

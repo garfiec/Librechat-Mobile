@@ -22,6 +22,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
+import com.garfiec.librechat.feature.chat.viewmodel.hasNotice
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -593,6 +594,25 @@ class ModelSelectionDelegateTest {
 
         assertThat(handle.state.error).isNull()
         assertThat(handle.state.agents).hasSize(1)
+    }
+
+    @Test
+    fun agentsRetrySuccessKeepsNoticeQueuedBehindItsFailure() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope, uiState(error = "other notice"))
+        val delegate = newDelegate(handle)
+        allowAgents()
+        coEvery { agentRepository.getAgents() } returns Result.Error(RuntimeException("boom"))
+
+        delegate.loadAgents(isNewConversation = false)
+        advanceUntilIdle()
+
+        coEvery { agentRepository.getAgents() } returns Result.Success(listOf(Agent(id = "agent_1")))
+        delegate.retryAgentsIfFailed(isNewConversation = false)
+        advanceUntilIdle()
+
+        assertThat(handle.state.error).isEqualTo("other notice")
+        assertThat(handle.state.hasNotice("Could not load available agents")).isFalse()
     }
 
     @Test

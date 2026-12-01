@@ -34,6 +34,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.CodeCheckoutMode
 import com.garfiec.librechat.feature.chat.viewmodel.CodeConfirming
 import com.garfiec.librechat.feature.chat.viewmodel.CodeWorkspaceHandle
+import com.garfiec.librechat.feature.chat.viewmodel.latestNotice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -216,8 +217,8 @@ class CodeWorkspaceDelegate(
         // A rejection that names the workspace: refresh the machines and tint the chip. A failed
         // turn that carried a decision also re-reads what the server recorded.
         handle.scope.launch {
-            handle.stateFlow.map { it.error }.distinctUntilChanged().collect { error ->
-                if (error != null) reconcileAfterFailedTurn()
+            handle.stateFlow.map { it.latestNotice }.distinctUntilChanged().collect { error ->
+                if (error != null) reconcileAfterFailedTurn(error)
                 val reason = error?.let(StreamErrorType::codeWorkspaceReasonOfMarker) ?: return@collect
                 if (reason.needsWorkspaceAttention) {
                     attention.value = true
@@ -228,12 +229,12 @@ class CodeWorkspaceDelegate(
     }
 
     /** Web's `reconcileFailedCodeDecision`: only a turn that sent a decision, once it has ended. */
-    private fun reconcileAfterFailedTurn() {
+    private fun reconcileAfterFailedTurn(notice: String?) {
         val state = handle.state
         val conversationId = state.conversationId ?: return
         // A notice (`CODE_WORKSPACE_SENT_WITHOUT`, an upload or rename failure, a refused send) is
         // not a turn the server ran and failed: nothing it did can have changed the decision.
-        val failedTurn = state.error?.startsWith(ChatNotice.MARKER_PREFIX) == false
+        val failedTurn = notice?.startsWith(ChatNotice.MARKER_PREFIX) == false
         if (!sentDecision || state.isStreaming || !failedTurn) return
         sentDecision = false
         startReconcile(conversationId)
@@ -333,7 +334,7 @@ class CodeWorkspaceDelegate(
         }
         if (wasStreaming && !streaming && conversationId != null) {
             saved.value = null
-            reconcileAfterFailedTurn()
+            reconcileAfterFailedTurn(handle.state.latestNotice)
             // Settled either way: a later error (a notice, an unrelated failure) is not this turn's.
             sentDecision = false
         }

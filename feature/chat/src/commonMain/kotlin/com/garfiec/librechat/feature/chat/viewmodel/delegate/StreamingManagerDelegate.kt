@@ -840,7 +840,8 @@ class StreamingManagerDelegate(
                     // Without this the payload itself is what reaches the user — a raw
                     // `{"type":"resource_recovery_required", …}` where a sentence telling them to
                     // reattach their files belongs.
-                    error = if (keyError != null) null else StreamErrorType.markerOrText(reason.message)
+                    // A key error shows inline instead; writing null here would clear every queued notice.
+                    if (keyError == null) error = StreamErrorType.markerOrText(reason.message)
                 }
                 comparisonDelegate.endStreaming()
                 // Don't auto-drain into a failed turn — hold the queue for the user.

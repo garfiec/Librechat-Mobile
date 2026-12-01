@@ -240,7 +240,7 @@ class QueueOrchestrationDelegate(
         // address to withdraw (its POST unanswered or unconfirmed) could never be committed, so it
         // is refused now rather than after the user has typed. Same refusal the × gives.
         if (!item.isWithdrawable()) {
-            reportWithdrawRefused()
+            reportWithdrawRefused(item)
             return
         }
         beginQueuedEdit(item, index)
@@ -351,7 +351,7 @@ class QueueOrchestrationDelegate(
         handle.scope.launch {
             try {
                 if (!queuedTurnDelegate.cancel(current)) {
-                    reportWithdrawRefused()
+                    reportWithdrawRefused(current)
                     return@launch
                 }
                 // A withdrawal that landed applied a receipt, which retires the row. One still
@@ -426,9 +426,16 @@ class QueueOrchestrationDelegate(
         handle.setError(ChatNotice.QUEUE_WITHDRAW_BUSY.marker())
     }
 
-    /** A withdrawal the server declined. Shared, so the × and the tap-to-edit read the same. */
-    private fun reportWithdrawRefused() {
-        handle.setError(ChatNotice.QUEUE_WITHDRAW_REFUSED.marker())
+    /**
+     * A withdrawal of [row] that was refused. Shared, so the × and the tap-to-edit read the same;
+     * "from the server" only for a row the server confirmed holding.
+     */
+    private fun reportWithdrawRefused(row: QueuedMessage) {
+        val notice = when (row.server?.id) {
+            null -> ChatNotice.QUEUE_WITHDRAW_UNCONFIRMED
+            else -> ChatNotice.QUEUE_WITHDRAW_REFUSED
+        }
+        handle.setError(notice.marker())
     }
 
     fun cancelQueued(localId: String) {
@@ -481,7 +488,7 @@ class QueueOrchestrationDelegate(
                     // be handed one, so its × is a permanent no-op while the row itself refuses
                     // every drain. Silence made that read as a dead button on a row the UI has
                     // already labelled as needing attention.
-                    reportWithdrawRefused()
+                    reportWithdrawRefused(item)
                     return@launch
                 }
                 // Re-checked after the round trip, not only before it: an edit session opened while

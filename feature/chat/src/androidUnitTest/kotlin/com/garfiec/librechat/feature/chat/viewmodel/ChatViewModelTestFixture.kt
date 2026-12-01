@@ -203,6 +203,10 @@ internal class ChatViewModelTestFixture {
         every { configRepository.detectedBackend } returns MutableStateFlow(null)
         every { configRepository.endpointConfigs } returns MutableStateFlow(emptyMap())
         every { configRepository.availableModels } returns MutableStateFlow(emptyMap())
+        // A relaxed mock fails these, and that load notice would sit ahead of every notice a test reads.
+        coEvery { configRepository.fetchEndpoints() } returns Result.Success(emptyMap())
+        coEvery { configRepository.fetchModels() } returns Result.Success(emptyMap())
+        coEvery { messageRepository.getMessages(any(), any()) } returns Result.Success(emptyList())
         every { roleRepository.userPermissions } returns MutableStateFlow(null)
         every { memoryRepository.memoriesEnabled } returns memoriesEnabled
         // The real repository's contract: run the caller's profile GET and publish the opt-out it

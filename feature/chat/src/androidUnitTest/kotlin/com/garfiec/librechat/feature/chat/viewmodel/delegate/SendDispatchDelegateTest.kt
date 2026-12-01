@@ -167,6 +167,16 @@ class SendDispatchDelegateTest {
     }
 
     @Test
+    fun `a send clears every notice, queued ones too`() = dispatchTest(streaming = false) { flow, delegate, _ ->
+        flow.value = flow.value.copy(error = "a", queuedNotices = listOf("b", "c"))
+
+        delegate.sendNow("hello")
+
+        assertThat(flow.value.error).isNull()
+        assertThat(flow.value.queuedNotices).isEmpty()
+    }
+
+    @Test
     fun `a committed send takes the chips and turns Skills on`() =
         dispatchTest(streaming = false) { flow, delegate, recorder ->
             delegate.sendNow("hello")
