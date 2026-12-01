@@ -211,7 +211,7 @@ class NavHostViewModel(
         // Undispatched so the in-flight flag is set before this returns: a second tap sees it.
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             termsRequirement.decline(
-                revoke = authRepository::revokeActiveSession,
+                revoke = { authRepository.revokeActiveSession(latchExpiryReport = true) },
                 // Skipped when an expiry already ended it or a failover moved off the declining account.
                 endSession = {
                     endActiveSessionForSignIn { _isLoggedIn.value && activeAccountId() == declining }

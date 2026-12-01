@@ -35,10 +35,11 @@ class AuthGateClassificationTest {
     private class RecordingTokenManager : TokenManager {
         val expiries = mutableListOf<SessionEndReason>()
         val gates = mutableListOf<AuthGate>()
+        var current: String? = "bearer"
 
         override val isAuthenticated: Boolean get() = true
-        override suspend fun getAccessToken(): String = "bearer"
-        override suspend fun getAccessTokenFor(accountId: String): String = "bearer"
+        override suspend fun getAccessToken(): String? = current
+        override suspend fun getAccessTokenFor(accountId: String): String? = current
         override suspend fun setTokens(accessToken: String, refreshToken: String) = Unit
         override suspend fun refreshAccessToken(usedAccessToken: String?): RefreshResult = RefreshResult.Transient
         override suspend fun refreshAccessTokenFor(
@@ -73,7 +74,11 @@ class AuthGateClassificationTest {
         override fun getBaseUrl(): String = "https://chat.example.com"
     }
 
-    private suspend fun respondingTo(body: String, status: HttpStatusCode = HttpStatusCode.Forbidden): RecordingTokenManager {
+    private suspend fun respondingTo(
+        body: String,
+        status: HttpStatusCode = HttpStatusCode.Forbidden,
+        beforeResponse: RecordingTokenManager.() -> Unit = {},
+    ): RecordingTokenManager {
         val tokens = RecordingTokenManager()
         val client = LibreChatHttpClient.create(
             engineFactory = object : HttpClientEngineFactory<MockEngineConfig> {
@@ -82,6 +87,7 @@ class AuthGateClassificationTest {
                         MockEngineConfig().apply(block).apply {
                             dispatcher = Dispatchers.Unconfined
                             addHandler {
+                                tokens.beforeResponse()
                                 respond(body, status, headersOf("Content-Type", ContentType.Application.Json.toString()))
                             }
                         },
@@ -107,6 +113,21 @@ class AuthGateClassificationTest {
 
         assertThat(tokens.gates).containsExactly(AuthGate.TwoFactorSetupRequired(null, "setup-jwt"))
         assertThat(tokens.expiries).isEmpty()
+    }
+
+    @Test
+    fun `an enrollment 403 on a bearer the store has since dropped or replaced raises nothing`() = runTest {
+        val enrollment = """{"code":"TWO_FACTOR_ENROLLMENT_REQUIRED","twoFAPending":true,"tempToken":"setup-jwt"}"""
+
+        assertThat(respondingTo(enrollment) { current = null }.gates).isEmpty()
+        assertThat(respondingTo(enrollment) { current = "rotated" }.gates).isEmpty()
+    }
+
+    @Test
+    fun `a terms 403 still raises the terms gate after its bearer was replaced`() = runTest {
+        val tokens = respondingTo("""{"code":"terms_not_accepted","message":"x"}""") { current = "rotated" }
+
+        assertThat(tokens.gates).containsExactly(AuthGate.TermsNotAccepted(null))
     }
 
     @Test

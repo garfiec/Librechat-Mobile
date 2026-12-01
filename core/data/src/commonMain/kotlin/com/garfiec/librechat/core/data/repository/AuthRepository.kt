@@ -28,8 +28,11 @@ interface AuthRepository {
      * Revokes the active account's server session, best-effort, and changes nothing locally: the
      * caller ends the local session itself (declining required terms signs out of this account
      * only, with no failover, which [logout]'s teardown would do).
+     *
+     * [latchExpiryReport] latches the account's expiry report first, as [logout] does; pass true only
+     * when the caller's local teardown always follows, since nothing else re-arms the report.
      */
-    suspend fun revokeActiveSession()
+    suspend fun revokeActiveSession(latchExpiryReport: Boolean = false)
 
     /**
      * Revokes [accountId]'s server session, best-effort, then removes the account and its local data.
