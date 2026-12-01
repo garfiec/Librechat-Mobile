@@ -158,8 +158,8 @@ class SteeringDelegate(
         val spec: QueuedMessage?,
         /**
          * Excerpts a SERVER report handed over for a steer with no local spec (a reconnect,
-         * another device, a terminal report). Claim-on-read: the server drops its copy, so these
-         * are the only remaining one and must reach the follow-up the re-home builds.
+         * another device, a terminal report). They must reach the follow-up the re-home builds,
+         * or the user's selections are lost.
          */
         val reportedQuotes: List<String> = emptyList(),
         /** The turn this steer was sent into; see [turnEpoch]. */
@@ -585,8 +585,9 @@ class SteeringDelegate(
     /**
      * The server parks every steer a run leaves behind even when a report already delivered it, so
      * each conversion claims that copy once its records are settled, or a later open queues it again.
-     * Called after the records are tombstoned (the claim dedupes against them) and before anything
-     * that can start a drain; UNDISPATCHED so the GET is issued before that drain's start POST.
+     * Called after the records are tombstoned (the claim dedupes against them) and before the queue
+     * can drain: [reclaim] enqueues first, but its queue cannot drain while the run is still
+     * streaming. UNDISPATCHED so the GET is issued before that drain's start POST.
      * Never call it from [reclaimParked], which is the claim itself.
      */
     private fun claimParkedCopy() {

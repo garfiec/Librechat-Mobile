@@ -457,9 +457,8 @@ class StreamingManagerDelegate(
             is StreamEvent.ContentDelta -> buffer.appendText(event.chunk)
             is StreamEvent.ThinkingDelta -> buffer.appendThinking(event.chunk)
             is StreamEvent.Final -> {
-                // Claim-on-read: the server dropped its copy writing this frame. Claimed here,
-                // outside handleFinal, so none of its early returns can skip it. Promoted steers
-                // first: the server runs those, so no re-home may touch them.
+                // Reclaimed here, outside handleFinal, so none of its early returns can skip it.
+                // Promoted steers first: the server runs those, so no re-home may touch them.
                 steeringDelegate.adoptPromoted(event.promotedSteers)
                 if (event.aborted) {
                     steeringDelegate.reclaimAborted(event.pendingSteers)
