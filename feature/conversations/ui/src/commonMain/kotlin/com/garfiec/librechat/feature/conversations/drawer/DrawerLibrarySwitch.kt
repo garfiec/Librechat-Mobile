@@ -118,15 +118,15 @@ internal class LibrarySwitch(private val scope: CoroutineScope, tab: DrawerTab) 
 
     /**
      * Settles a drag on the side it was flung toward, or else the nearer one, and returns that tab.
-     * Both velocities are in panels per second. A drag shorter than [tapSlop] panels settles on the
-     * cell it was pressed on: a mouse starts a drag at a fraction of the touch slop, so a click that
-     * moves a pixel would otherwise do nothing.
+     * Both velocities are in panels per second. A drag that isn't flung and is shorter than [tapSlop]
+     * panels settles on the cell it was pressed on: a mouse starts a drag at a fraction of the touch
+     * slop, so a click that moves a pixel would otherwise do nothing.
      */
     fun release(velocity: Float, flingVelocity: Float, tapSlop: Float): DrawerTab {
         val tab = when {
-            travel < tapSlop -> pressed
             velocity > flingVelocity -> DrawerTab.Projects
             velocity < -flingVelocity -> DrawerTab.Chats
+            travel < tapSlop -> pressed
             dragAt >= 0.5f -> DrawerTab.Projects
             else -> DrawerTab.Chats
         }
