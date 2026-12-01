@@ -22,6 +22,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
+import com.garfiec.librechat.feature.chat.viewmodel.hasNotice
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -611,6 +612,7 @@ class ModelSelectionDelegateTest {
         advanceUntilIdle()
 
         assertThat(handle.state.error).isEqualTo("other notice")
+        assertThat(handle.state.hasNotice("Could not load available agents")).isFalse()
     }
 
     @Test

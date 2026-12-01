@@ -347,7 +347,7 @@ class UploadIntakeDelegate(
         // agent may route it to a tool — but warn about images the vision encoder will skip so a
         // picked image doesn't silently do nothing on a vision model (issue #252).
         val unreadable = visionUnreadableImageNames(files)
-        if (unreadable.isNotEmpty() && handle.state.error == null) {
+        if (unreadable.isNotEmpty()) {
             handle.setError(unreadableImageWarning(unreadable))
         }
         val baseUrl = serverUrl()
