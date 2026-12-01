@@ -83,9 +83,16 @@ class CodeEnvironmentsApi constructor(
     suspend fun remove(environmentId: String): CodeEnvironmentResponse =
         client.delete { url { path("api/code-environments/${environmentId.encodeURLPathPart()}") } }.body()
 
-    /** A worker's setup request. Errors are `{code}` only: 404 `SETUP_NOT_FOUND` (or another account's). */
+    /**
+     * A worker's setup request. Errors are `{code}` only: 404 `SETUP_NOT_FOUND` (or another account's).
+     * A 5xx is not retried here: each read of a provisioning attempt drives the server's Code API
+     * bridge, and the setup page polls on its own.
+     */
     suspend fun setupAttempt(attemptId: String): CodeSetupAttempt =
-        client.get { url { path("api/code-environments/setup/${attemptId.encodeURLPathPart()}") } }.body()
+        client.get {
+            noServerErrorRetry()
+            url { path("api/code-environments/setup/${attemptId.encodeURLPathPart()}") }
+        }.body()
 
     /**
      * Approves the attempt for [CodeSetupApprovalRequest.controlPlaneId]. Behind `requireSameOrigin`,

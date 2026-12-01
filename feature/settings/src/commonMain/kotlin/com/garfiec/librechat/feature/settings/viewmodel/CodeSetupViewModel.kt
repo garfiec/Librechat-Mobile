@@ -20,8 +20,9 @@ import kotlin.time.Instant
 
 /**
  * Approves or denies a machine's setup request, web's `client/src/components/Code/Setup.tsx`. The
- * attempt is re-read every [POLL_MS] while it is pending, provisioning or approved, and flips to
- * expired at its deadline. Nothing is approved until the user taps Approve with a plane picked.
+ * attempt is re-read every [POLL_MS] while it is pending, provisioning or approved and the page is in
+ * front, and a pending one flips to expired at its deadline. Nothing is approved until the user taps
+ * Approve with a plane picked.
  */
 class CodeSetupViewModel(
     private val attemptId: String,
@@ -34,6 +35,7 @@ class CodeSetupViewModel(
 
     private var attempt: CodeSetupAttempt? = null
     private var pollJob: Job? = null
+    private var paused = false
 
     init {
         viewModelScope.launch {
@@ -46,6 +48,24 @@ class CodeSetupViewModel(
     fun load() {
         _uiState.update { it.copy(loadFailed = false, loading = attempt == null) }
         viewModelScope.launch { apply(machines.setupAttempt(attemptId), fromDecision = false) }
+    }
+
+    /** The page left the screen: stop polling, also for a read already in flight. */
+    fun pause() {
+        paused = true
+        pollJob?.cancel()
+    }
+
+    /** The page is back: one read, which re-arms the poll if the attempt can still move. */
+    fun resume() {
+        if (!paused) return
+        paused = false
+        when (_uiState.value.status) {
+            CodeSetupStatusText.PENDING, CodeSetupStatusText.PROVISIONING,
+            CodeSetupStatusText.APPROVED, CodeSetupStatusText.RETRYABLE,
+            -> load()
+            else -> Unit
+        }
     }
 
     fun selectPlane(id: String) = _uiState.update { it.copy(selectedPlaneId = id) }
@@ -83,7 +103,7 @@ class CodeSetupViewModel(
                     when {
                         outcome.error == CodeSetupError.UNAVAILABLE -> it.copy(loading = false, unavailable = true, decisionOpen = false)
                         fromDecision -> it.copy(loading = false, decisionFailed = true)
-                        else -> it.copy(loading = false, loadFailed = attempt == null)
+                        else -> it.copy(loading = false, loadFailed = true)
                     }
                 }
             }
@@ -133,15 +153,23 @@ class CodeSetupViewModel(
         else -> if (attempt.failure?.retryable == true && !expired) CodeSetupStatusText.RETRYABLE else CodeSetupStatusText.FAILED
     }
 
-    /** Poll while the attempt can still move; re-read once at its deadline. */
+    /**
+     * Poll while the attempt can still move. Only a pending or retryable attempt is re-read at its
+     * deadline: an approved or provisioning one stays so past it until the server moves it on, so
+     * capping its wait by the deadline would re-read it back to back.
+     */
     private fun schedule(status: CodeSetupStatusText, expiresAt: Instant?) {
         pollJob?.cancel()
-        val moving = status == CodeSetupStatusText.PENDING || status == CodeSetupStatusText.PROVISIONING ||
-            status == CodeSetupStatusText.APPROVED
-        if (!moving && status != CodeSetupStatusText.RETRYABLE) return
+        if (paused) return
+        val untilExpiry = expiresAt?.let { (it - clock.now()).inWholeMilliseconds }?.coerceAtLeast(0L) ?: Long.MAX_VALUE
+        val wait = when (status) {
+            CodeSetupStatusText.PROVISIONING, CodeSetupStatusText.APPROVED -> POLL_MS
+            CodeSetupStatusText.PENDING -> minOf(POLL_MS, untilExpiry)
+            CodeSetupStatusText.RETRYABLE -> untilExpiry
+            else -> return
+        }
         pollJob = viewModelScope.launch {
-            val untilExpiry = expiresAt?.let { (it - clock.now()).inWholeMilliseconds } ?: Long.MAX_VALUE
-            delay(if (moving) minOf(POLL_MS, untilExpiry.coerceAtLeast(0L)) else untilExpiry.coerceAtLeast(0L))
+            delay(wait)
             apply(machines.setupAttempt(attemptId), fromDecision = false)
         }
     }
