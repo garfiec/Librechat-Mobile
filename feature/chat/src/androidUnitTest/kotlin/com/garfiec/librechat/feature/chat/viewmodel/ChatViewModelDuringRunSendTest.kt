@@ -785,6 +785,53 @@ class ChatViewModelDuringRunSendTest {
         }
 
     /**
+     * The server parks a handed-back steer even though the Final delivered it, and a ViewModel
+     * opened later claims that copy and holds it as a second queued row. The read that claims it
+     * here must go out before the follow-up starts: the server keeps the copy while a run is active.
+     */
+    @Test
+    fun `a steer handed back on a clean finish claims the parked copy before the follow-up starts`() {
+        val calls = mutableListOf<String>()
+        duringRunTest(
+            preference = DuringRunAction.STEER,
+            arrange = {
+                coEvery { chatRepository.checkStreamStatus(eq(CONVERSATION_ID), any()) } coAnswers {
+                    calls += "status"
+                    if (calls.count { it == "status" } == 1) {
+                        ChatStatusResponse(active = true)
+                    } else {
+                        arg<(List<PendingSteer>) -> Unit>(1)(
+                            listOf(PendingSteer(steerId = "steer-1", text = TEXT, createdAt = 1L)),
+                        )
+                        ChatStatusResponse(active = false)
+                    }
+                }
+                every {
+                    chatRepository.startChat(
+                        any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                        any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                        any(),
+                    )
+                } answers {
+                    calls += "start"
+                    MutableSharedFlow()
+                }
+            },
+        ) { vm ->
+            vm.onInputChanged(TEXT)
+            vm.sendDuringRun()
+            runCurrent()
+
+            resumedStream.emit(cleanFinal(listOf(PendingSteer(steerId = "steer-1", text = TEXT, createdAt = 1L))))
+            runCurrent()
+
+            assertThat(calls).containsExactly("status", "status", "start").inOrder()
+            assertThat(vm.uiState.value.messageQueue).isEmpty()
+            assertThat(vm.uiState.value.isQueuePaused).isFalse()
+        }
+    }
+
+    /**
      * The same hand-back into a queue already HELD (here by a refused steer) is not sent after the
      * reply — the clean finish leaves a paused queue alone — so saying it will be would be untrue.
      */

@@ -226,7 +226,8 @@ class ChatRepositoryImpl(
                 },
             ) { safeApiCall { chatApi.abortChat(streamId, isTemporary) } }
         ) {
-            // Claimed here, not at the call site: the server dropped its copy writing this ack.
+            // Claimed here, not at the call site: this ack is the run's report of the steers it
+            // never injected, and every caller must hand them on.
             is Result.Success -> {
                 claimSteers(result.data.pendingSteers)
                 Result.Success(result.data.copy(pendingSteers = emptyList()))

@@ -261,11 +261,12 @@ object AskUserQuestionLimits {
  * - `resumeState.pendingSteers` on the sync frame — still queued, still going to be injected;
  * - `pendingSteers` on the `final` frame and on the `POST /api/agents/chat/abort` response —
  *   the run ended without injecting them;
- * - `unrecoveredSteers` on `GET /api/agents/chat/status` — acknowledged steers the server
- *   parked because no subscriber was live to receive them.
+ * - `unrecoveredSteers` on `GET /api/agents/chat/status` — leftover steers the server parked
+ *   for a few minutes when the run ended.
  *
- * The last two are **claim-on-read**: the server drops its copy as it hands them over, so a
- * client that parses and ignores them loses the user's words permanently.
+ * The status read is **claim-on-read**: the server drops its parked copy as it hands it over.
+ * The final and abort reports leave that copy parked until a status read claims it. A client
+ * that parses and ignores these reports loses the user's words.
  *
  * Upstream also carries a `files` array on a steer. Mobile does not model it: steering here is
  * text-only, and a reclaimed steer becomes a queued follow-up carrying its text alone.
@@ -278,8 +279,8 @@ data class PendingSteer(
     /**
      * The excerpts the steer was sent with (v0.8.8-rc2).
      *
-     * Claim-on-read like the rest of the report: the server hands these over as it drops its own
-     * copy, so a client that re-homes the text without them loses the user's selections for good.
+     * Part of the report like the text: a client that re-homes the text without them loses the
+     * user's selections.
      */
     val quotes: List<String> = emptyList(),
     /** This client's own id for the steer, when the server learned it. Correlates a report with
