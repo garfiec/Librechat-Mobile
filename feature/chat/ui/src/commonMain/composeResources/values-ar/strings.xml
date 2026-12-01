@@ -311,8 +311,6 @@
     <string name="image_generated">تم إنشاء الصورة</string>
     <string name="cd_generated_image">صورة مُنشأة</string>
 
-    <!-- Log content -->
-
     <!-- Table dialog -->
     <string name="cd_expand_table">توسيع الجدول</string>
     <string name="dialog_table">جدول</string>

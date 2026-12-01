@@ -301,8 +301,6 @@
     <string name="image_generated">画像を生成しました</string>
     <string name="cd_generated_image">生成された画像</string>
 
-    <!-- Log content -->
-
     <!-- Table dialog -->
     <string name="cd_expand_table">表を展開</string>
     <string name="dialog_table">表</string>

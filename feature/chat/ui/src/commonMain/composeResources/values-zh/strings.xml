@@ -301,8 +301,6 @@
     <string name="image_generated">图片已生成</string>
     <string name="cd_generated_image">生成的图片</string>
 
-    <!-- Log content -->
-
     <!-- Table dialog -->
     <string name="cd_expand_table">展开表格</string>
     <string name="dialog_table">表格</string>

@@ -307,8 +307,6 @@
     <string name="image_generated">Изображение сгенерировано</string>
     <string name="cd_generated_image">Сгенерированное изображение</string>
 
-    <!-- Log content -->
-
     <!-- Table dialog -->
     <string name="cd_expand_table">Развернуть таблицу</string>
     <string name="dialog_table">Таблица</string>

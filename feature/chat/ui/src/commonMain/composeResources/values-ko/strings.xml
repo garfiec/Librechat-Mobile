@@ -301,8 +301,6 @@
     <string name="image_generated">이미지 생성됨</string>
     <string name="cd_generated_image">생성된 이미지</string>
 
-    <!-- Log content -->
-
     <!-- Table dialog -->
     <string name="cd_expand_table">표 펼치기</string>
     <string name="dialog_table">표</string>

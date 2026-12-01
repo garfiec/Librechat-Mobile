@@ -305,8 +305,6 @@
     <string name="image_generated">Image générée</string>
     <string name="cd_generated_image">Image générée</string>
 
-    <!-- Log content -->
-
     <!-- Table dialog -->
     <string name="cd_expand_table">Développer le tableau</string>
     <string name="dialog_table">Tableau</string>
