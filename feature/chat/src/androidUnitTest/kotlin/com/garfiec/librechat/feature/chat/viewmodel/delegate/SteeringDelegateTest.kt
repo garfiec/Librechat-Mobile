@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
 import com.garfiec.librechat.core.model.request.SteerCancelRequest
 import com.garfiec.librechat.core.model.request.SteerRequest
+import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.core.model.response.SteerCancelResponse
 import com.garfiec.librechat.core.model.response.SteerResponse
 import com.garfiec.librechat.core.model.steer.SteerRejectionCodes
@@ -34,7 +35,10 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SteeringDelegateTest {
 
-    private val chatRepository = mockk<ChatRepository>()
+    private val chatRepository = mockk<ChatRepository>().also {
+        // A run end that converted steers reads status once to claim the server's parked copy.
+        coEvery { it.checkStreamStatus(any(), any()) } returns ChatStatusResponse(active = false)
+    }
 
     /**
      * Both enqueue callbacks land here. These fakes cover the delegate's DECISIONS — which steer
@@ -61,24 +65,37 @@ class SteeringDelegateTest {
     private fun delegateWith(
         scope: TestScope,
         isStreaming: Boolean = true,
+        streaming: () -> Boolean = { isStreaming },
+        conversationId: String? = "conv-1",
+        buildFollowUp: (String) -> QueuedMessage? = { text -> spec(text) },
+        enqueueFollowUp: (QueuedMessage) -> Unit = { enqueued += it },
     ): Pair<SteeringDelegate, MutableStateFlow<ChatUiState>> {
         val flow = MutableStateFlow(
-            ChatUiState(conversation = ConversationMetaState(conversationId = "conv-1")),
+            ChatUiState(conversation = ConversationMetaState(conversationId = conversationId)),
         )
         val root = ChatStateHandle(flow, scope)
         val delegate = SteeringDelegate(
             handle = SteeringHandle(root),
             chatRepository = chatRepository,
-            buildFollowUp = { text -> spec(text) },
-            enqueueFollowUp = { enqueued += it },
+            buildFollowUp = buildFollowUp,
+            enqueueFollowUp = enqueueFollowUp,
             enqueueParked = { enqueued += it },
             pauseQueue = { queuePaused = true },
             holdQueueForRefusal = { _ -> },
             onQueuedAsFollowUp = { _ -> },
-            isStreaming = { isStreaming },
+            isStreaming = streaming,
             restageQuotes = { restaged += it },
         )
         return delegate to flow
+    }
+
+    /** The server's parked copy of [steers], handed over by the next `/chat/status` read. */
+    private fun statusClaims(steers: List<PendingSteer>, onRead: () -> Unit = {}) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } answers {
+            onRead()
+            arg<(List<PendingSteer>) -> Unit>(1)(steers)
+            ChatStatusResponse(active = false)
+        }
     }
 
     private fun rejection(code: String) = Result.Error(
@@ -178,21 +195,7 @@ class SteeringDelegateTest {
             val ack = CompletableDeferred<Result<SteerResponse>>()
             coEvery { chatRepository.steerChat(any()) } coAnswers { ack.await() }
             var streaming = true
-            val flow = MutableStateFlow(
-                ChatUiState(conversation = ConversationMetaState(conversationId = "conv-1")),
-            )
-            val delegate = SteeringDelegate(
-                handle = SteeringHandle(ChatStateHandle(flow, this)),
-                chatRepository = chatRepository,
-                buildFollowUp = { spec(it) },
-                enqueueFollowUp = { enqueued += it },
-                enqueueParked = { enqueued += it },
-                pauseQueue = { queuePaused = true },
-                holdQueueForRefusal = { _ -> },
-                onQueuedAsFollowUp = { _ -> },
-                isStreaming = { streaming },
-                restageQuotes = { restaged += it },
-            )
+            val (delegate, flow) = delegateWith(this, streaming = { streaming })
 
             delegate.steer("conv-1", spec("be brief"))
             // Exactly what endStream does: convert the settled chips, then wipe session state —
@@ -426,6 +429,89 @@ class SteeringDelegateTest {
         }
 
     @Test
+    fun `a reported leftover claims the server's parked copy without queueing it twice`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val (delegate, _) = delegateWith(this)
+            val report = listOf(PendingSteer(steerId = "st-1", text = "be brief", createdAt = 1))
+            statusClaims(report)
+
+            delegate.reclaim(report)
+
+            coVerify(exactly = 1) { chatRepository.checkStreamStatus("conv-1", any()) }
+            assertThat(enqueued.map { it.text }).containsExactly("be brief")
+            assertThat(queuePaused).isFalse()
+        }
+
+    @Test
+    fun `a stopped run's report claims the parked copy too`() = runTest(UnconfinedTestDispatcher()) {
+        val (delegate, _) = delegateWith(this)
+        val report = listOf(PendingSteer(steerId = "st-1", text = "be brief", createdAt = 1))
+        statusClaims(report)
+
+        delegate.reclaimAborted(report)
+
+        coVerify(exactly = 1) { chatRepository.checkStreamStatus("conv-1", any()) }
+        assertThat(enqueued.map { it.text }).containsExactly("be brief")
+        assertThat(queuePaused).isFalse()
+    }
+
+    @Test
+    fun `a locally converted chip claims the parked copy`() = runTest(UnconfinedTestDispatcher()) {
+        coEvery { chatRepository.steerChat(any()) } returns Result.Success(SteerResponse(steerId = "st-1"))
+        val (delegate, _) = delegateWith(this)
+        statusClaims(listOf(PendingSteer(steerId = "st-1", text = "be brief", createdAt = 1)))
+        delegate.steer("conv-1", spec("be brief"))
+
+        delegate.reclaimLocalChips()
+
+        coVerify(exactly = 1) { chatRepository.checkStreamStatus("conv-1", any()) }
+        assertThat(enqueued.map { it.text }).containsExactly("be brief")
+        assertThat(queuePaused).isFalse()
+    }
+
+    @Test
+    fun `an ack that lands after the run ended claims the parked copy`() = runTest(UnconfinedTestDispatcher()) {
+        val ack = CompletableDeferred<Result<SteerResponse>>()
+        coEvery { chatRepository.steerChat(any()) } coAnswers { ack.await() }
+        val order = mutableListOf<String>()
+        statusClaims(listOf(PendingSteer(steerId = "st-1", text = "be brief", createdAt = 1))) { order += "status" }
+        var streaming = true
+        val (delegate, _) = delegateWith(
+            this,
+            streaming = { streaming },
+            enqueueFollowUp = {
+                order += "enqueue"
+                enqueued += it
+            },
+        )
+
+        delegate.steer("conv-1", spec("be brief"))
+        streaming = false
+        delegate.reclaimLocalChips()
+        delegate.clear()
+        ack.complete(Result.Success(SteerResponse(steerId = "st-1")))
+        runCurrent()
+
+        // The follow-up can start the moment it is queued, and the server won't hand over the
+        // parked copy while a run is active, so the read has to go out first.
+        assertThat(order).containsExactly("status", "enqueue").inOrder()
+        coVerify(exactly = 1) { chatRepository.checkStreamStatus("conv-1", any()) }
+        assertThat(enqueued.map { it.text }).containsExactly("be brief")
+        assertThat(queuePaused).isFalse()
+    }
+
+    @Test
+    fun `an empty report reads nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val (delegate, _) = delegateWith(this)
+
+        delegate.reclaim(emptyList())
+        delegate.reclaimAborted(emptyList())
+        delegate.reclaimLocalChips()
+
+        coVerify(exactly = 0) { chatRepository.checkStreamStatus(any(), any()) }
+    }
+
+    @Test
     fun `a steer posts its text, conversation and correlation id, and no model selection`() =
         runTest(UnconfinedTestDispatcher()) {
             // The server injects into the ORIGINATING run and re-derives its identity from job
@@ -472,21 +558,10 @@ class SteeringDelegateTest {
         runTest(UnconfinedTestDispatcher()) {
             coEvery { chatRepository.steerChat(any()) } returns
                 Result.Success(SteerResponse(steerId = "st-1"))
-            val flow = MutableStateFlow(
-                ChatUiState(conversation = ConversationMetaState(conversationId = "conv-1")),
-            )
-            val delegate = SteeringDelegate(
-                handle = SteeringHandle(ChatStateHandle(flow, this)),
-                chatRepository = chatRepository,
-                // A rebuilt spec is distinguishable from the one minted at send time.
+            // A rebuilt spec is distinguishable from the one minted at send time.
+            val (delegate, flow) = delegateWith(
+                this,
                 buildFollowUp = { text -> spec(text).copy(choice = ModelChoice.Raw("agents", "model-at-failure-time")) },
-                enqueueFollowUp = { enqueued += it },
-                enqueueParked = { enqueued += it },
-                pauseQueue = { queuePaused = true },
-                holdQueueForRefusal = { _ -> },
-                onQueuedAsFollowUp = { _ -> },
-                isStreaming = { true },
-                restageQuotes = { restaged += it },
             )
 
             delegate.steer("conv-1", spec("be brief").copy(choice = ModelChoice.Raw("agents", "model-at-send-time")))
@@ -642,21 +717,7 @@ class SteeringDelegateTest {
             val ack = CompletableDeferred<Result<SteerResponse>>()
             coEvery { chatRepository.steerChat(any()) } coAnswers { ack.await() }
             var streaming = true
-            val flow = MutableStateFlow(
-                ChatUiState(conversation = ConversationMetaState(conversationId = "conv-1")),
-            )
-            val delegate = SteeringDelegate(
-                handle = SteeringHandle(ChatStateHandle(flow, this)),
-                chatRepository = chatRepository,
-                buildFollowUp = { spec(it) },
-                enqueueFollowUp = { enqueued += it },
-                enqueueParked = { enqueued += it },
-                pauseQueue = { queuePaused = true },
-                holdQueueForRefusal = { _ -> },
-                onQueuedAsFollowUp = { _ -> },
-                isStreaming = { streaming },
-                restageQuotes = { restaged += it },
-            )
+            val (delegate, flow) = delegateWith(this, streaming = { streaming })
 
             delegate.steer("conv-1", spec("be brief"))
             // The SSE event wins the race, naming an id this client has not learned yet.
@@ -685,19 +746,7 @@ class SteeringDelegateTest {
             coEvery { chatRepository.cancelSteer(any()) } returns
                 Result.Success(SteerCancelResponse(removed = true))
             // The conversation was switched out from under the in-flight steer.
-            val flow = MutableStateFlow(ChatUiState())
-            val delegate = SteeringDelegate(
-                handle = SteeringHandle(ChatStateHandle(flow, this)),
-                chatRepository = chatRepository,
-                buildFollowUp = { spec(it) },
-                enqueueFollowUp = { enqueued += it },
-                enqueueParked = { enqueued += it },
-                pauseQueue = { queuePaused = true },
-                holdQueueForRefusal = { _ -> },
-                onQueuedAsFollowUp = { _ -> },
-                isStreaming = { true },
-                restageQuotes = { restaged += it },
-            )
+            val (delegate, flow) = delegateWith(this, conversationId = null)
 
             delegate.steer("conv-1", spec("be brief"))
             delegate.cancel(flow.value.pendingSteers.single().steerId)
@@ -721,21 +770,7 @@ class SteeringDelegateTest {
             coEvery { chatRepository.steerChat(match { it.text == "one" }) } coAnswers { first.await() }
             coEvery { chatRepository.steerChat(match { it.text == "two" }) } coAnswers { second.await() }
             var streaming = true
-            val flow = MutableStateFlow(
-                ChatUiState(conversation = ConversationMetaState(conversationId = "conv-1")),
-            )
-            val delegate = SteeringDelegate(
-                handle = SteeringHandle(ChatStateHandle(flow, this)),
-                chatRepository = chatRepository,
-                buildFollowUp = { spec(it) },
-                enqueueFollowUp = { enqueued += it },
-                enqueueParked = { enqueued += it },
-                pauseQueue = { queuePaused = true },
-                holdQueueForRefusal = { _ -> },
-                onQueuedAsFollowUp = { _ -> },
-                isStreaming = { streaming },
-                restageQuotes = { restaged += it },
-            )
+            val (delegate, flow) = delegateWith(this, streaming = { streaming })
 
             delegate.steer("conv-1", spec("one"))
             delegate.steer("conv-1", spec("two"))
