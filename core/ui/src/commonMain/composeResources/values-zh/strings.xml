@@ -351,7 +351,9 @@
     <string name="pr_checks_none">无</string>
     <string name="pr_state">状态：%1$s</string>
     <string name="pr_checks">检查：%1$s</string>
-    <string name="pr_menu_subtitle">%1$s · 检查%2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · 检查通过</string>
+    <string name="pr_menu_subtitle_failing">%1$s · 检查失败</string>
+    <string name="pr_menu_subtitle_running">%1$s · 检查运行中</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · 无检查</string>
     <string name="pr_open_in_github">在 GitHub 中打开</string>
     <string name="pr_open_in_gitlab">在 GitLab 中打开</string>

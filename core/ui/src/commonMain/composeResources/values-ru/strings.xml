@@ -369,7 +369,9 @@
     <string name="pr_checks_none">Нет</string>
     <string name="pr_state">Статус: %1$s</string>
     <string name="pr_checks">Проверки: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · Проверки: %2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · Проверки: пройдены</string>
+    <string name="pr_menu_subtitle_failing">%1$s · Проверки: не пройдены</string>
+    <string name="pr_menu_subtitle_running">%1$s · Проверки: выполняются</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · Нет проверок</string>
     <string name="pr_open_in_github">Открыть в GitHub</string>
     <string name="pr_open_in_gitlab">Открыть в GitLab</string>

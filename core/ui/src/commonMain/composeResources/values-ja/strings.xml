@@ -351,7 +351,9 @@
     <string name="pr_checks_none">なし</string>
     <string name="pr_state">状態: %1$s</string>
     <string name="pr_checks">チェック: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · チェック%2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · チェック成功</string>
+    <string name="pr_menu_subtitle_failing">%1$s · チェック失敗</string>
+    <string name="pr_menu_subtitle_running">%1$s · チェック実行中</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · チェックなし</string>
     <string name="pr_open_in_github">GitHub で開く</string>
     <string name="pr_open_in_gitlab">GitLab で開く</string>

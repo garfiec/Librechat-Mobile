@@ -381,7 +381,9 @@
     <string name="pr_checks_none">لا يوجد</string>
     <string name="pr_state">الحالة: %1$s</string>
     <string name="pr_checks">الفحوصات: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · الفحوصات %2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · الفحوصات ناجحة</string>
+    <string name="pr_menu_subtitle_failing">%1$s · الفحوصات فاشلة</string>
+    <string name="pr_menu_subtitle_running">%1$s · الفحوصات قيد التشغيل</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · لا توجد فحوصات</string>
     <string name="pr_open_in_github">فتح في GitHub</string>
     <string name="pr_open_in_gitlab">فتح في GitLab</string>

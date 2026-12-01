@@ -357,7 +357,9 @@
     <string name="pr_checks_none">Keine</string>
     <string name="pr_state">Status: %1$s</string>
     <string name="pr_checks">Checks: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · Checks %2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · Checks erfolgreich</string>
+    <string name="pr_menu_subtitle_failing">%1$s · Checks fehlgeschlagen</string>
+    <string name="pr_menu_subtitle_running">%1$s · Checks laufen</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · Keine Checks</string>
     <string name="pr_open_in_github">In GitHub öffnen</string>
     <string name="pr_open_in_gitlab">In GitLab öffnen</string>

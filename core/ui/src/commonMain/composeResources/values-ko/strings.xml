@@ -351,7 +351,9 @@
     <string name="pr_checks_none">없음</string>
     <string name="pr_state">상태: %1$s</string>
     <string name="pr_checks">검사: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · 검사 %2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · 검사 통과</string>
+    <string name="pr_menu_subtitle_failing">%1$s · 검사 실패</string>
+    <string name="pr_menu_subtitle_running">%1$s · 검사 실행 중</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · 검사 없음</string>
     <string name="pr_open_in_github">GitHub에서 열기</string>
     <string name="pr_open_in_gitlab">GitLab에서 열기</string>
