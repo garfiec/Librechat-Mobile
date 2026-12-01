@@ -311,6 +311,27 @@ class ModelSelectionDelegateTest {
     }
 
     @Test
+    fun filterModelsByEndpointNeverYieldsAnAssistantsGroup() {
+        val raw = mapOf(
+            "assistants" to listOf("gpt-5.2"),
+            "azureAssistants" to listOf("gpt-4o"),
+            "openAI" to listOf("gpt-4o"),
+        )
+
+        assertThat(filterModelsByEndpoint(raw, emptyMap())).containsExactly("openAI", listOf("gpt-4o"))
+        assertThat(
+            filterModelsByEndpoint(
+                raw,
+                mapOf(
+                    "assistants" to EndpointConfig(),
+                    "azureAssistants" to EndpointConfig(),
+                    "openAI" to EndpointConfig(),
+                ),
+            ),
+        ).containsExactly("openAI", listOf("gpt-4o"))
+    }
+
+    @Test
     fun refilterOnAnAgentsOnlyServerCorrectsAVanishedEndpoint() = runTest {
         // An agents-only server lists no models, so filtered is empty. The endpoint configs alone
         // must still let refilter move a chat off an endpoint the server no longer offers.

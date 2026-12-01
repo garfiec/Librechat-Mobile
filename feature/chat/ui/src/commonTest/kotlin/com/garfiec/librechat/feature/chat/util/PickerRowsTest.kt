@@ -53,6 +53,27 @@ class PickerRowsTest {
     }
 
     @Test
+    fun anAssistantsEndpointGetsNoSectionOrStarredRow() {
+        val rows = pickerRows(
+            PickerInputs(
+                endpointConfigs = mapOf(
+                    "openAI" to EndpointConfig(),
+                    "assistants" to EndpointConfig(userProvide = true),
+                ),
+                availableModels = mapOf("openAI" to listOf("gpt-4o"), "assistants" to listOf("gpt-5.2")),
+                endpointKeyStates = mapOf(
+                    "assistants" to KeyState.Set(expiresAt = null, neverExpires = true, wire = "never"),
+                ),
+                favoriteModelKeys = setOf("assistants::gpt-5.2"),
+                starredDisplay = StarredModelsDisplay.TOP,
+                expandAll = true,
+            ),
+        )
+        assertEquals(emptyList(), rows.map { it.key }.filter { "assistants" in it })
+        assertTrue(rows.any { it.key == "hdr:ep:openAI" })
+    }
+
+    @Test
     fun anEndpointNamedStarredDoesNotCollideWithTheStarredSection() {
         val inputs = PickerInputs(
             availableModels = mapOf("starred" to listOf("m1")),

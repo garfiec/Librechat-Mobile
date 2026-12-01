@@ -79,5 +79,5 @@ private fun reachableEndpoints(
 private fun isAgentsEndpoint(name: String): Boolean = name == EModelEndpoint.AGENTS.toSerialName()
 
 /** Upstream `isAssistantsEndpoint`: any name ending in `assistants`, ignoring case. */
-private fun isAssistantsEndpoint(name: String): Boolean =
+fun isAssistantsEndpoint(name: String): Boolean =
     name.lowercase().endsWith(EModelEndpoint.ASSISTANTS.toSerialName())
