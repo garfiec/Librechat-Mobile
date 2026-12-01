@@ -31,6 +31,7 @@ import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
 import com.garfiec.librechat.feature.chat.util.AskAnswerDraft
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PickedFile
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformFileHandler
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.awaitUploadsThenSend
 import com.google.common.truth.Truth.assertThat
 import io.mockk.CapturingSlot
 import io.mockk.coEvery
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -333,6 +335,70 @@ class ChatViewModelDuringRunSendTest {
             val queued = vm.uiState.value.messageQueue.single()
             assertThat(queued.text).isEqualTo(TEXT)
             assertThat(queued.attachments.map { it.fileId }).containsExactly("file-1")
+        }
+    }
+
+    @Test
+    fun `text typed while a queued message waits on an upload is what is queued`() {
+        val tray = MutableStateFlow(listOf(UPLOADING))
+        return duringRunTest(
+            preference = DuringRunAction.QUEUE,
+            arrange = { routeWaitThroughTray(tray) },
+        ) { vm ->
+            vm.onInputChanged(TEXT)
+            vm.queueMessage()
+            runCurrent()
+            assertThat(vm.uiState.value.messageQueue).isEmpty()
+
+            vm.onInputChanged("$TEXT edited")
+            tray.value = listOf(UPLOADING.copy(uploadProgress = 1f, fileId = "file-1"))
+            advanceTimeBy(250)
+            runCurrent()
+
+            val queued = vm.uiState.value.messageQueue.single()
+            assertThat(queued.text).isEqualTo("$TEXT edited")
+            assertThat(queued.attachments.map { it.fileId }).containsExactly("file-1")
+            assertThat(vm.uiState.value.inputText).isEmpty()
+        }
+    }
+
+    @Test
+    fun `text typed while a queued edit waits on an upload is what the item keeps`() {
+        val tray = MutableStateFlow<List<AttachedFile>>(emptyList())
+        return duringRunTest(
+            preference = DuringRunAction.QUEUE,
+            arrange = { routeWaitThroughTray(tray) },
+        ) { vm ->
+            vm.onInputChanged(TEXT)
+            vm.queueMessage()
+            runCurrent()
+            val queued = vm.uiState.value.messageQueue.single()
+
+            vm.editQueued(queued.localId)
+            runCurrent()
+            tray.value = listOf(UPLOADING)
+            vm.onInputChanged("edited")
+            vm.commitQueuedEdit()
+            runCurrent()
+            assertThat(vm.uiState.value.isEditingQueued).isTrue()
+
+            vm.onInputChanged("edited again")
+            tray.value = listOf(UPLOADING.copy(uploadProgress = 1f, fileId = "file-1"))
+            advanceTimeBy(250)
+            runCurrent()
+
+            assertThat(vm.uiState.value.messageQueue.single().text).isEqualTo("edited again")
+            assertThat(vm.uiState.value.isEditingQueued).isFalse()
+        }
+    }
+
+    /** Parks a gated send on the real upload wait over [tray], as both platform handlers do. */
+    private fun routeWaitThroughTray(tray: MutableStateFlow<List<AttachedFile>>) {
+        every { fileHandler.attachedFiles } returns tray
+        every { fileHandler.hasPendingUploads() } answers { tray.value.any { it.isUploading } }
+        every { fileHandler.pendingUploadSendJob } returns null
+        coEvery { fileHandler.waitForUploadsAndSend(any(), any()) } coAnswers {
+            tray.awaitUploadsThenSend(firstArg(), setError = {}, doSend = secondArg())
         }
     }
 
@@ -1068,5 +1134,6 @@ class ChatViewModelDuringRunSendTest {
         const val MODEL = "claude-haiku-4-5"
         const val TEXT = "Answer only in French."
         const val SETTLED_ID = "assistant-1"
+        val UPLOADING = AttachedFile(uri = "content://a.pdf", name = "a.pdf", uploadProgress = 0.4f)
     }
 }
