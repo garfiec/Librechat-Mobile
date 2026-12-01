@@ -88,7 +88,7 @@ data class VisibleBreakdown(
     val subagentTokens: Int,
     /** A separate Cost section; null when hidden, or when the costs sit in the usage block headers. */
     val cost: CostRows?,
-    /** The tail reply's usage, above Totals; null when Totals are hidden or the chat has no reply yet. */
+    /** The tail reply's usage, above Totals; null when Totals are hidden. */
     val lastTurn: LastTurnUsage? = null,
     /** This branch's cost in the Totals header, when the costs sit there ([ContextCostScope.BOTH]). */
     val totalsCost: Double? = null,
@@ -148,13 +148,9 @@ private fun headerCosts(sections: ContextDetailSections, costEnabled: Boolean): 
 
 private fun UsageAmount.knownCost(): Double? = cost.takeIf { costKnown && it.isFinite() }
 
-/**
- * Last turn shows once the chat has something to report on: a reply in progress, a reply with
- * usage, or a branch that has usage (so a reply saved without any reads "not available").
- */
-private fun lastTurnUsage(totals: ContextUsageTotals, headerCosts: Boolean): LastTurnUsage? {
+/** Shown whenever Totals are on (as upstream); with no usage it reads waiting or "not available". */
+private fun lastTurnUsage(totals: ContextUsageTotals, headerCosts: Boolean): LastTurnUsage {
     val usage = totals.lastTurn
-    if (!totals.turnInProgress && usage == null && !totals.hasUsage) return null
     return LastTurnUsage(
         usage = usage,
         inProgress = totals.turnInProgress,

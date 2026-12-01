@@ -124,8 +124,12 @@ class ContextDetailTest {
         )
         // A settled branch whose tail reply has no usage: not available.
         assertEquals(LastTurnUsage(null, inProgress = false, cost = null), visible(ContextDetailPreset.DETAILED).lastTurn)
-        // Nothing to report on yet, and Totals hidden: no block.
-        assertNull(visible(ContextDetailPreset.DETAILED, totals = ContextUsageTotals()).lastTurn)
+        // No usage anywhere on the branch: still not available.
+        assertEquals(
+            LastTurnUsage(null, inProgress = false, cost = null),
+            visible(ContextDetailPreset.DETAILED, totals = ContextUsageTotals()).lastTurn,
+        )
+        // Totals hidden: no block.
         assertNull(visible(ContextDetailPreset.STANDARD, totals = totals.copy(lastTurn = turn)).lastTurn)
     }
 
