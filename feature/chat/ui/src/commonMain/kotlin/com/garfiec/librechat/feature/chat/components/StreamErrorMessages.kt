@@ -137,6 +137,7 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.CODE_WORKSPACE_MOVE_BUSY -> Res.string.code_workspace_move_busy
         ChatNotice.CODE_WORKSPACE_MOVE_FAILED -> Res.string.code_workspace_move_error
         ChatNotice.QUEUE_WITHDRAW_REFUSED -> Res.string.notice_queue_withdraw_refused
+        ChatNotice.QUEUE_WITHDRAW_UNCONFIRMED -> Res.string.notice_queue_withdraw_unconfirmed
         ChatNotice.QUEUE_WITHDRAW_BUSY -> Res.string.notice_queue_withdraw_busy
         ChatNotice.QUEUE_EDIT_OVERTAKEN -> Res.string.notice_queue_edit_overtaken
         ChatNotice.QUEUE_EDIT_WAITS_FOR_UPLOADS -> Res.string.notice_queue_edit_waits_for_uploads

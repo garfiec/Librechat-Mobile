@@ -19,6 +19,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ConversationActionsHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
 import com.garfiec.librechat.feature.chat.viewmodel.ForkNotice
 import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
+import com.garfiec.librechat.feature.chat.viewmodel.latestNotice
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -113,7 +114,7 @@ class ConversationActionsDelegateForkTest {
             Result.Error(ApiException(statusCode = 500, message = "raw"), "raw")
         delegate.forkFromMessage("a1", ForkOption.DIRECT_PATH)
         runCurrent()
-        assertThat(root.state.error).isEqualTo(ChatNotice.FORK_FAILED.marker())
+        assertThat(root.state.latestNotice).isEqualTo(ChatNotice.FORK_FAILED.marker())
     }
 
     @Test

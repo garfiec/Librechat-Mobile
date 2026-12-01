@@ -596,6 +596,24 @@ class ModelSelectionDelegateTest {
     }
 
     @Test
+    fun agentsRetrySuccessKeepsNoticeQueuedBehindItsFailure() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope, uiState(error = "other notice"))
+        val delegate = newDelegate(handle)
+        allowAgents()
+        coEvery { agentRepository.getAgents() } returns Result.Error(RuntimeException("boom"))
+
+        delegate.loadAgents(isNewConversation = false)
+        advanceUntilIdle()
+
+        coEvery { agentRepository.getAgents() } returns Result.Success(listOf(Agent(id = "agent_1")))
+        delegate.retryAgentsIfFailed(isNewConversation = false)
+        advanceUntilIdle()
+
+        assertThat(handle.state.error).isEqualTo("other notice")
+    }
+
+    @Test
     fun loadAgentsSuccessPreservesUnrelatedError() = runTest {
         // The error slot is shared with other delegates — a successful agent load must
         // clear only its own failure banner, never someone else's message.

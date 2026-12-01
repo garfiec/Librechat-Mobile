@@ -1047,6 +1047,7 @@
     <string name="code_approval_full_access">フルアクセス</string>
     <string name="code_approval_full_access_description">編集とコマンド実行を行います。サンドボックスの制限は適用されます</string>
     <string name="notice_queue_withdraw_refused">キュー内のメッセージをサーバーから取り消せませんでした。</string>
+    <string name="notice_queue_withdraw_unconfirmed">キュー内のメッセージを取り消せませんでした。</string>
     <string name="notice_queue_withdraw_busy">前のメッセージの取り消しを処理中です。しばらくしてからもう一度お試しください。</string>
     <string name="notice_queue_edit_overtaken">キュー内のメッセージはすでに送信されたため、編集は適用されませんでした。</string>
     <string name="notice_queue_edit_waits_for_uploads">添付ファイルの処理が終わってから、キュー内のメッセージを編集してください。</string>

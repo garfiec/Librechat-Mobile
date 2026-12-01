@@ -562,11 +562,30 @@ class ChatViewModelQueuedTurnTest {
 
         // Dropping it locally here is how the server runs a turn nothing on screen knows about.
         assertThat(vm.uiState.value.messageQueue).hasSize(1)
+        // Nothing the server confirmed holding, so the refusal doesn't say "from the server".
+        assertThat(vm.uiState.value.error).isEqualTo(ChatNotice.QUEUE_WITHDRAW_UNCONFIRMED.marker())
 
         enqueueGate.complete(Unit)
         runCurrent()
         assertThat(vm.uiState.value.messageQueue.single().server?.status)
             .isEqualTo(QueuedTurnServerState.Status.Queued)
+    }
+
+    @Test
+    fun `a refused withdraw of a row the server holds says it was the server`() = queuedTurnTest { vm ->
+        vm.onInputChanged(TEXT)
+        vm.queueMessage()
+        runCurrent()
+        val row = vm.uiState.value.messageQueue.single()
+        assertThat(row.server?.id).isNotNull()
+        coEvery { queuedTurnRepository.cancel(any()) } returns
+            QueuedTurnOutcome.Indeterminate(statusCode = 503, code = null, message = "unavailable")
+
+        vm.cancelQueued(row.localId)
+        runCurrent()
+
+        assertThat(vm.uiState.value.error).isEqualTo(ChatNotice.QUEUE_WITHDRAW_REFUSED.marker())
+        assertThat(vm.uiState.value.messageQueue).hasSize(1)
     }
 
     @Test
@@ -843,6 +862,30 @@ class ChatViewModelQueuedTurnTest {
         assertThat(vm.uiState.value.error).isEqualTo(ChatNotice.QUEUE_RESTORED_TO_COMPOSER.marker())
         coVerify { fixture.draftRepository.deleteDraft("queued:$CONVERSATION_ID") }
         coVerify { fixture.draftRepository.saveDraft(CONVERSATION_ID, "half-typed\n\nlost follow-up") }
+    }
+
+    /** Reopened offline: the agents fetch fails too, and both notices reach the user in turn. */
+    @Test
+    fun `a notice restored after process death survives a failed agents load`() = queuedTurnTest(
+        arrange = {
+            localQueueOnly()
+            // The relaxed gate denies AGENTS.USE, which skips the fetch this test needs to fail.
+            coEvery { fixture.permissionGate.awaitRole() } returns null
+            coEvery { fixture.agentRepository.getAgents(any()) } returns Result.Error(RuntimeException("offline"))
+            coEvery { fixture.draftRepository.awaitDraft("queued:$CONVERSATION_ID") } returns "lost follow-up"
+        },
+    ) { vm ->
+        val seen = mutableListOf<String>()
+        repeat(10) {
+            val notice = vm.uiState.value.error ?: return@repeat
+            seen += notice
+            vm.dismissError()
+            runCurrent()
+        }
+        assertThat(seen).containsAtLeast(
+            ChatNotice.QUEUE_RESTORED_TO_COMPOSER.marker(),
+            "Could not load available agents",
+        )
     }
 
     /** Opening the edit touches nothing on the server: the row stays queued there and here. */
@@ -1552,7 +1595,7 @@ class ChatViewModelQueuedTurnTest {
             runCurrent()
             assertThat(vm.uiState.value.messageQueue).hasSize(1)
             assertThat(vm.uiState.value.isEditingQueued).isFalse()
-            assertThat(vm.uiState.value.error).isEqualTo(ChatNotice.QUEUE_WITHDRAW_REFUSED.marker())
+            assertThat(vm.uiState.value.error).isEqualTo(ChatNotice.QUEUE_WITHDRAW_UNCONFIRMED.marker())
 
             vm.cancelQueued(row.localId)
             runCurrent()

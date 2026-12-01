@@ -14,7 +14,13 @@ class ChatStateHandle(
 ) {
     val state: ChatUiState get() = stateFlow.value
 
+    /** A transform that writes `error` queues that notice behind any already showing; null clears them all. */
     fun update(transform: ChatUiState.() -> ChatUiState) {
-        stateFlow.update { it.transform() }
+        stateFlow.update { before -> before.transform().reconcileNotices(before) }
+    }
+
+    /** Withdraws [notice] wherever it is in the queue. */
+    fun retractNotice(notice: String) {
+        stateFlow.update { it.withoutNotice(notice) }
     }
 }

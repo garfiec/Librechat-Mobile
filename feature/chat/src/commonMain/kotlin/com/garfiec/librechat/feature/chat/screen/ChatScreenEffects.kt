@@ -65,11 +65,14 @@ internal fun ChatScreenEffects(
         }
     }
 
-    val errorMessage = uiState.error?.let { localizedStreamError(it) }
+    // Shows the head of the notice queue; dismissing it by its raw value lets the next one through,
+    // and keying on the raw value too restarts the effect for a queued notice with the same text.
+    val shownNotice = uiState.error
+    val errorMessage = shownNotice?.let { localizedStreamError(it) }
     val dismissLabel = stringResource(CoreUiRes.string.snackbar_dismiss)
-    LaunchedEffect(errorMessage) {
-        if (errorMessage != null) {
-            Diag.d(tag = NOTICE_TAG, attrs = mapOf("notice" to noticeLabel(uiState.error))) {
+    LaunchedEffect(shownNotice, errorMessage) {
+        if (shownNotice != null && errorMessage != null) {
+            Diag.d(tag = NOTICE_TAG, attrs = mapOf("notice" to noticeLabel(shownNotice))) {
                 "snackbar shown on ${uiState.conversationId ?: "landing"}"
             }
             snackbarHostState.showSnackbar(
@@ -77,7 +80,7 @@ internal fun ChatScreenEffects(
                 actionLabel = dismissLabel,
                 duration = SnackbarDuration.Long,
             )
-            viewModel.dismissError()
+            viewModel.dismissNotice(shownNotice)
         }
     }
 

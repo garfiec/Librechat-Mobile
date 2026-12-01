@@ -117,7 +117,10 @@ data class ChatUiState(
      */
     val settingChips: SettingChips = SettingChips.EMPTY,
     val conversation: ConversationMetaState = ConversationMetaState(),
+    /** The notice on screen; [queuedNotices] wait behind it. Write it, never the tail: see `reconcileNotices`. */
     val error: String? = null,
+    /** Notices waiting behind [error], oldest first. Empty whenever [error] is null. */
+    val queuedNotices: List<String> = emptyList(),
     // Model comparison state
     val comparisonState: ComparisonState = ComparisonState(),
     /** The composer's attached-machine workspace row; written only by `CodeWorkspaceDelegate`. */

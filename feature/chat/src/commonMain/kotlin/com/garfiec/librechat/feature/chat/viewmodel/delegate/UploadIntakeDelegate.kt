@@ -345,8 +345,7 @@ class UploadIntakeDelegate(
         if (files.isEmpty()) return
         // Attach every pick — the server keeps a heightless image as a plain file record, and an
         // agent may route it to a tool — but warn about images the vision encoder will skip so a
-        // picked image doesn't silently do nothing on a vision model (issue #252). Yield to any
-        // real error already showing so the heads-up can't clobber a more important notice.
+        // picked image doesn't silently do nothing on a vision model (issue #252).
         val unreadable = visionUnreadableImageNames(files)
         if (unreadable.isNotEmpty() && handle.state.error == null) {
             handle.setError(unreadableImageWarning(unreadable))

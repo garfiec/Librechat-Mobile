@@ -29,7 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * `error` is intentionally writable from every handle — it is a shared, transient banner
  * channel, not a per-delegate slice. Set it inside an `update` block alongside a slice write,
- * or via [DelegateHandle.setError] on its own.
+ * or via [DelegateHandle.setError] on its own. A notice written there queues behind any already
+ * showing, and null clears them all; to withdraw only your own, use [DelegateHandle.retractNotice].
  */
 
 /**
@@ -42,6 +43,7 @@ abstract class DelegateHandle(protected val root: ChatStateHandle) {
     val state: ChatUiState get() = root.state
     val scope: CoroutineScope get() = root.scope
     fun setError(message: String?) = root.update { copy(error = message) }
+    fun retractNotice(notice: String) = root.retractNotice(notice)
 }
 
 // ── StreamingManagerDelegate ──────────────────────────────────────────────

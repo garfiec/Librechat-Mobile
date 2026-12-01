@@ -535,6 +535,28 @@ class CodeWorkspaceDelegateTest {
     }
 
     @Test
+    fun `a failed turn queued behind a notice still holds the send`() {
+        val environments = FakeEnvironments(ready(switchboard), saved = Result.Error())
+        withDelegate(state(), environments) { flow, delegate ->
+            assertThat(delegate.submissionForSend()?.mode).isEqualTo(CodeEnvironmentMode.ATTACHED)
+            flow.update {
+                it.copy(
+                    conversation = it.conversation.copy(conversationId = "c1"),
+                    content = MessagesState(isStreaming = true),
+                )
+            }
+            flow.update {
+                it.copy(
+                    content = MessagesState(isStreaming = false),
+                    error = ChatNotice.QUEUE_RESTORED_TO_COMPOSER.marker(),
+                    queuedNotices = listOf("boom"),
+                )
+            }
+            assertThat(flow.value.codeWorkspace.confirming).isEqualTo(CodeConfirming.FAILED)
+        }
+    }
+
+    @Test
     fun `a turn that succeeded is not confirmed again when an error shows later`() {
         val environments = FakeEnvironments(ready(switchboard), saved = Result.Error())
         withDelegate(state(), environments) { flow, delegate ->

@@ -11,12 +11,14 @@ import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.model.response.toolResource
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
 import com.garfiec.librechat.feature.chat.viewmodel.ErrorOnlyHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
+import com.garfiec.librechat.feature.chat.viewmodel.latestNotice
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.every
@@ -110,6 +112,27 @@ class FileAttachmentDelegateTest {
         assertThat(tray.first().route).isEqualTo(UploadRoute.TEXT)
         // The retry went with the route on the row, not one re-derived from the selection.
         assertThat(toolResources.last()).isEqualTo(UploadRoute.TEXT.toolResource())
+    }
+
+    @Test
+    fun `each failed upload keeps its own notice`() {
+        val repository = mockk<FileRepository> {
+            coEvery {
+                uploadFile(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            } returns Result.Error(message = "offline")
+        }
+        val state = MutableStateFlow(ChatUiState())
+        val delegate = uploadingDelegate(repository, state)
+
+        delegate.onFilesSelected(
+            listOf(
+                RoutedFile(PickedFile(mockk<Uri>(), "notes.txt", "text/plain"), UploadRoute.TEXT),
+                RoutedFile(PickedFile(mockk<Uri>(), "other.txt", "text/plain"), UploadRoute.TEXT),
+            ),
+        )
+
+        assertThat(state.value.error).isEqualTo(ChatNotice.uploadFailed("notes.txt", "offline"))
+        assertThat(state.value.latestNotice).isEqualTo(ChatNotice.uploadFailed("other.txt", "offline"))
     }
 
     @Test

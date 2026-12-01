@@ -1087,14 +1087,10 @@ class ModelSelectionDelegate(
                     // one-emission window before the flag flips.
                     agentsFetchedNonEmpty = result.data.isNotEmpty()
                     agentsLoaded.value = true
-                    handle.update {
-                        selection = selection.copy(agents = result.data, agentsLoaded = true)
-                        // A successful retry must not leave the failure banner from
-                        // the attempt it just recovered next to the populated list.
-                        // Clear only our own message — the error slot is shared
-                        // with other delegates.
-                        error = error.takeUnless { it == AGENTS_LOAD_ERROR }
-                    }
+                    handle.update { selection = selection.copy(agents = result.data, agentsLoaded = true) }
+                    // A successful retry must not leave the failure notice from the attempt it
+                    // recovered. Withdraw only our own: the notice queue is shared with other delegates.
+                    handle.retractNotice(AGENTS_LOAD_ERROR)
                 }
                 is Result.Error -> {
                     Logger.e(result.exception) { "Failed to load agents" }

@@ -20,7 +20,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.NOTICE_TAG
 import com.garfiec.librechat.feature.chat.viewmodel.NewChatSelectionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.SendCompletionHandle
+import com.garfiec.librechat.feature.chat.viewmodel.hasNotice
 import com.garfiec.librechat.feature.chat.viewmodel.isRealTitle
+import com.garfiec.librechat.feature.chat.viewmodel.latestNotice
 import com.garfiec.librechat.feature.chat.viewmodel.noticeLabel
 import com.garfiec.librechat.feature.chat.viewmodel.shouldRequestTitleGeneration
 import kotlinx.coroutines.NonCancellable
@@ -112,14 +114,14 @@ class SendCompletionDelegate(
                 optimisticUserMessage,
                 skillsToggle = sent.skillsToggle.takeIf { !sent.specGovernsSkills },
                 stagedManualSkills = staged,
-                skillsNotSentNotice = staged.isNotEmpty() && sent.error == ChatNotice.SKILLS_NOT_SENT.marker(),
-                sentWithoutWorkspaceNotice = navigatesNow && sent.error == ChatNotice.CODE_WORKSPACE_SENT_WITHOUT.marker(),
+                skillsNotSentNotice = staged.isNotEmpty() && sent.hasNotice(ChatNotice.SKILLS_NOT_SENT.marker()),
+                sentWithoutWorkspaceNotice = navigatesNow && sent.hasNotice(ChatNotice.CODE_WORKSPACE_SENT_WITHOUT.marker()),
                 modelParameters = sent.modelParameters,
                 specTools = sent.selection.specTools,
             )
             Diag.d(
                 tag = NOTICE_TAG,
-                attrs = mapOf("navigatesNow" to navigatesNow.toString(), "notice" to noticeLabel(sent.error)),
+                attrs = mapOf("navigatesNow" to navigatesNow.toString(), "notice" to noticeLabel(sent.latestNotice)),
             ) { "handoff put for $conversationId" }
             carrySkillsToggle(conversationId, isTemporary)
             if (navigatesNow) {
