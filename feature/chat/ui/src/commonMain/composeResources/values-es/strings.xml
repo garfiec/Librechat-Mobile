@@ -305,10 +305,6 @@
     <string name="image_generated">Imagen generada</string>
     <string name="cd_generated_image">Imagen generada</string>
 
-    <!-- Log content -->
-    <string name="cd_collapse_log">Contraer %1$s</string>
-    <string name="cd_expand_log">Expandir %1$s</string>
-
     <!-- Table dialog -->
     <string name="cd_expand_table">Expandir tabla</string>
     <string name="dialog_table">Tabla</string>
@@ -917,7 +913,6 @@
     <string name="artifact_library_change">Cambiar</string>
     <string name="cd_code_block">Bloque de código</string>
     <string name="cd_code_block_language">Bloque de código %1$s</string>
-    <string name="log_output_title">Salida del registro</string>
     <string name="cd_attached_image">Imagen adjunta</string>
     <string name="model_selector_search">Buscar modelos…</string>
     <string name="model_selector_my_agents">Mis agentes</string>

@@ -309,10 +309,6 @@
     <string name="image_generated">Image generated</string>
     <string name="cd_generated_image">Generated image</string>
 
-    <!-- Log content -->
-    <string name="cd_collapse_log">Collapse %1$s</string>
-    <string name="cd_expand_log">Expand %1$s</string>
-
     <!-- Table dialog -->
     <string name="cd_expand_table">Expand table</string>
     <string name="dialog_table">Table</string>
@@ -954,7 +950,6 @@
     <string name="artifact_library_change">Change</string>
     <string name="cd_code_block">Code block</string>
     <string name="cd_code_block_language">%1$s code block</string>
-    <string name="log_output_title">Log Output</string>
     <string name="cd_attached_image">Attached image</string>
     <string name="model_selector_search">Search models…</string>
     <string name="model_selector_my_agents">My Agents</string>

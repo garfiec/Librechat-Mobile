@@ -34,6 +34,14 @@ class ToolCallRoutingTest {
     }
 
     @Test
+    fun `tools whose names only contain execute or code_interpreter do not route to code card`() {
+        assertThat(isCodeExecutionToolCall("execute_sql_mcp_postgres")).isFalse()
+        assertThat(isCodeExecutionToolCall("execute_command_mcp_desktop-commander")).isFalse()
+        assertThat(isCodeExecutionToolCall("run_python_execute")).isFalse()
+        assertThat(isCodeExecutionToolCall("code_interpreter_mcp_x")).isFalse()
+    }
+
+    @Test
     fun `a handoff names a listed agent and nothing else`() {
         val names = mapOf("agent_B1" to "Booking Agent")
         assertThat(handoffTargetName("lc_transfer_to_agent_B1", names)).isEqualTo("Booking Agent")

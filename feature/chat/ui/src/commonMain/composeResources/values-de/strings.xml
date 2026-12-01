@@ -303,10 +303,6 @@
     <string name="image_generated">Bild generiert</string>
     <string name="cd_generated_image">Generiertes Bild</string>
 
-    <!-- Log content -->
-    <string name="cd_collapse_log">%1$s einklappen</string>
-    <string name="cd_expand_log">%1$s ausklappen</string>
-
     <!-- Table dialog -->
     <string name="cd_expand_table">Tabelle ausklappen</string>
     <string name="dialog_table">Tabelle</string>
@@ -907,7 +903,6 @@
     <string name="artifact_library_change">Ändern</string>
     <string name="cd_code_block">Codeblock</string>
     <string name="cd_code_block_language">%1$s-Codeblock</string>
-    <string name="log_output_title">Protokollausgabe</string>
     <string name="cd_attached_image">Angehängtes Bild</string>
     <string name="model_selector_search">Modelle suchen…</string>
     <string name="model_selector_my_agents">Meine Agenten</string>

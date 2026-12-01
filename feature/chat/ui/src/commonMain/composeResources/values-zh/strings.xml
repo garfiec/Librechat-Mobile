@@ -301,10 +301,6 @@
     <string name="image_generated">图片已生成</string>
     <string name="cd_generated_image">生成的图片</string>
 
-    <!-- Log content -->
-    <string name="cd_collapse_log">收起 %1$s</string>
-    <string name="cd_expand_log">展开 %1$s</string>
-
     <!-- Table dialog -->
     <string name="cd_expand_table">展开表格</string>
     <string name="dialog_table">表格</string>
@@ -893,7 +889,6 @@
     <string name="artifact_library_change">更改</string>
     <string name="cd_code_block">代码块</string>
     <string name="cd_code_block_language">%1$s 代码块</string>
-    <string name="log_output_title">日志输出</string>
     <string name="cd_attached_image">附加的图片</string>
     <string name="model_selector_search">搜索模型…</string>
     <string name="model_selector_my_agents">我的智能体</string>
