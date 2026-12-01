@@ -493,6 +493,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">この回答を残す</string>
     <string name="reply_stopped">停止しました</string>
+    <string name="tool_call_limit_title">このターンのツール呼び出し上限に達しました</string>
+    <string name="tool_call_limit_body">エージェントは 1 ターンで使えるステップをすべて使ったため、完了前に停止しました。ここまでの内容は保存されています。続け方を選んでください。</string>
+    <string name="tool_call_limit_continue">続ける</string>
+    <string name="tool_call_limit_continue_prompt">止まったところから続けてください。</string>
+    <string name="tool_call_limit_answer">今すぐ回答</string>
+    <string name="tool_call_limit_answer_prompt">ツールの使用をやめて、今ある情報で回答してください。確認しきれなかった点を簡単に教えてください。</string>
     <string name="action_continue_reply">続ける</string>
     <string name="action_keep_and_continue">残して続ける</string>
 

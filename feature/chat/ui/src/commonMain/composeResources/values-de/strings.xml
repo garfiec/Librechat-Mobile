@@ -499,6 +499,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">Diese Antwort behalten</string>
     <string name="reply_stopped">Angehalten</string>
+    <string name="tool_call_limit_title">Limit für Tool-Aufrufe in diesem Antwortdurchlauf erreicht</string>
+    <string name="tool_call_limit_body">Der Agent hat alle für einen einzelnen Antwortdurchlauf verfügbaren Schritte verwendet und wurde daher vor Abschluss angehalten. Alles oben ist gespeichert. Wähle aus, wie du fortfahren möchtest.</string>
+    <string name="tool_call_limit_continue">Fortfahren</string>
+    <string name="tool_call_limit_continue_prompt">Fahre dort fort, wo du aufgehört hast.</string>
+    <string name="tool_call_limit_answer">Jetzt antworten</string>
+    <string name="tool_call_limit_answer_prompt">Verwende keine weiteren Tools und antworte jetzt mit den bereits vorliegenden Informationen. Erwähne kurz, was du nicht abschließend prüfen konntest.</string>
     <string name="action_continue_reply">Fortsetzen</string>
     <string name="action_keep_and_continue">Behalten und fortsetzen</string>
 

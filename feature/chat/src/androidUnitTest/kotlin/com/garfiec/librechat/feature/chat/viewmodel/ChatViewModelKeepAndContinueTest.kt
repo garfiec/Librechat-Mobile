@@ -468,6 +468,16 @@ class ChatViewModelKeepAndContinueTest {
         }
     }
 
+    @Test
+    fun `a reply that hit the tool-call limit gets the notice, not the chip`() {
+        coEvery { chatRepository.checkStreamStatus(CONVERSATION_ID, any()) } returns ChatStatusResponse(active = false)
+        vmTest(seed = listOf(USER, STOPPED.copy(finishReason = "tool_call_limit"))) { vm ->
+            assertThat(vm.uiState.value.displayMessages).hasSize(2)
+            assertThat(vm.uiState.value.continuableReplyId).isNull()
+            assertThat(vm.uiState.value.toolCallLimitReplyId).isEqualTo(STOPPED.messageId)
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────
 
     /**

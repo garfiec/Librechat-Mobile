@@ -502,6 +502,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">Conservar esta respuesta</string>
     <string name="reply_stopped">Detenida</string>
+    <string name="tool_call_limit_title">Se alcanzó el límite de llamadas a herramientas en este turno</string>
+    <string name="tool_call_limit_body">El agente usó todos los pasos permitidos en un solo turno, así que se detuvo antes de terminar. Todo lo anterior está guardado. Elige cómo continuar.</string>
+    <string name="tool_call_limit_continue">Seguir</string>
+    <string name="tool_call_limit_continue_prompt">Sigue desde donde te quedaste.</string>
+    <string name="tool_call_limit_answer">Responder ahora</string>
+    <string name="tool_call_limit_answer_prompt">Deja de usar herramientas y responde ahora con lo que ya tienes. Di brevemente qué no pudiste terminar de comprobar.</string>
     <string name="action_continue_reply">Continuar</string>
     <string name="action_keep_and_continue">Conservar y continuar</string>
 

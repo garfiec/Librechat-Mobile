@@ -502,6 +502,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">Garder cette réponse</string>
     <string name="reply_stopped">Arrêtée</string>
+    <string name="tool_call_limit_title">Limite d'appels d'outils atteinte pour ce tour</string>
+    <string name="tool_call_limit_body">L'agent a utilisé toutes les étapes autorisées en un seul tour, il s'est donc arrêté avant de terminer. Tout ce qui précède est enregistré. Choisissez comment continuer.</string>
+    <string name="tool_call_limit_continue">Continuer</string>
+    <string name="tool_call_limit_continue_prompt">Reprends là où tu t'es arrêté.</string>
+    <string name="tool_call_limit_answer">Répondre maintenant</string>
+    <string name="tool_call_limit_answer_prompt">Arrête d'utiliser des outils et réponds maintenant avec ce que tu as déjà. Indique brièvement ce que tu n'as pas pu finir de vérifier.</string>
     <string name="action_continue_reply">Continuer</string>
     <string name="action_keep_and_continue">Garder et continuer</string>
 

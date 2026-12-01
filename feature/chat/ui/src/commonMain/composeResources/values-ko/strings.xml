@@ -493,6 +493,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">이 답변 유지</string>
     <string name="reply_stopped">중지됨</string>
+    <string name="tool_call_limit_title">이번 턴의 도구 호출 한도에 도달했습니다</string>
+    <string name="tool_call_limit_body">에이전트가 한 턴에 허용된 단계를 모두 사용해 완료하기 전에 멈췄습니다. 위의 내용은 모두 저장되어 있습니다. 계속할 방법을 선택하세요.</string>
+    <string name="tool_call_limit_continue">계속하기</string>
+    <string name="tool_call_limit_continue_prompt">멈춘 곳에서 계속해 줘.</string>
+    <string name="tool_call_limit_answer">지금 답변</string>
+    <string name="tool_call_limit_answer_prompt">도구 사용을 멈추고 지금까지 얻은 정보로 바로 답변해 줘. 끝까지 확인하지 못한 점은 간단히 알려 줘.</string>
     <string name="action_continue_reply">계속하기</string>
     <string name="action_keep_and_continue">유지하고 계속하기</string>
 

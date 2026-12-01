@@ -493,6 +493,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">保留此回答</string>
     <string name="reply_stopped">已停止</string>
+    <string name="tool_call_limit_title">已达到本轮的工具调用上限</string>
+    <string name="tool_call_limit_body">智能体已用完单轮允许的全部步骤，因此在完成前停止。以上内容均已保存。请选择如何继续。</string>
+    <string name="tool_call_limit_continue">继续</string>
+    <string name="tool_call_limit_continue_prompt">从你停下的地方继续。</string>
+    <string name="tool_call_limit_answer">立即回答</string>
+    <string name="tool_call_limit_answer_prompt">停止使用工具，现在就根据已有的信息回答。简要说明你没能完成核实的内容。</string>
     <string name="action_continue_reply">继续</string>
     <string name="action_keep_and_continue">保留并继续</string>
 

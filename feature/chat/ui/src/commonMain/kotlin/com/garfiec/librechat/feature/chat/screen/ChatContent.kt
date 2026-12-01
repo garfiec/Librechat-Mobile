@@ -33,11 +33,14 @@ import com.garfiec.librechat.feature.chat.components.MessageList
 import com.garfiec.librechat.feature.chat.components.MessagesUnavailable
 import com.garfiec.librechat.feature.chat.components.StoppedReplyAction
 import com.garfiec.librechat.feature.chat.components.ThreadScrollTarget
+import com.garfiec.librechat.feature.chat.components.ToolCallLimitNoticeAction
 import com.garfiec.librechat.feature.chat.components.threadScrollTarget
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_continue_reply
 import com.garfiec.librechat.feature.chat.resources.chat_agent_fallback_label
 import com.garfiec.librechat.feature.chat.resources.sender_assistant
+import com.garfiec.librechat.feature.chat.resources.tool_call_limit_answer_prompt
+import com.garfiec.librechat.feature.chat.resources.tool_call_limit_continue_prompt
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.collapseParallelToPrimary
 import com.garfiec.librechat.feature.chat.util.iconSource
@@ -47,6 +50,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
+import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
 import com.garfiec.librechat.feature.chat.viewmodel.withoutStreamingText
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
@@ -322,11 +326,20 @@ private fun ChatMessageListPane(
     modifier: Modifier = Modifier,
 ) {
     val continueLabel = stringResource(Res.string.action_continue_reply)
+    val keepGoingPrompt = stringResource(Res.string.tool_call_limit_continue_prompt)
+    val answerNowPrompt = stringResource(Res.string.tool_call_limit_answer_prompt)
     MessageList(
         listState = listState,
         canResubmit = uiState.canStartRun,
         stoppedReply = uiState.continuableReplyId?.let { id ->
             StoppedReplyAction(id, continueLabel, actions::continueGeneration)
+        },
+        toolCallLimitNotice = uiState.toolCallLimitReplyId?.let { id ->
+            ToolCallLimitNoticeAction(
+                messageId = id,
+                onKeepGoing = { actions.sendAppMessage(keepGoingPrompt) },
+                onAnswerNow = { actions.sendAppMessage(answerNowPrompt) },
+            )
         },
         displayMessages = displayMessages,
         isStreaming = isStreaming,
