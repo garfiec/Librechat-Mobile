@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.model.auth.AuthCookies
+import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,9 +27,11 @@ class SsoLoginViewModel(
     /** The server this screen signs into: the pending add target when set, else the live one. */
     val serverUrl: String = accountSwitcher.pendingAdd?.serverUrl ?: serverDataStore.getBaseUrl()
 
-    /** Whether the round-trip may reuse the provider's session: only to re-authenticate the account
-     *  whose session ended. Any other sign-in must reach the provider's account chooser. */
-    val keepProviderSession: Boolean = accountSwitcher.signInReauthenticatesActive()
+    /** Whether the round-trip may reuse the provider's session: to re-authenticate the account whose
+     *  session ended, or with the session a gate page sign-in on this server just left
+     *  ([GatePageSession], taken here once). Any other sign-in must reach the provider's account chooser. */
+    val keepProviderSession: Boolean =
+        GatePageSession.take(serverUrl).let { handedOver -> handedOver || accountSwitcher.signInReauthenticatesActive() }
 
     private var tokenConsumed = false
 

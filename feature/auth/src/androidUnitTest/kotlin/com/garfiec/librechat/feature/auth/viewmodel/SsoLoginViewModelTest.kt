@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.PendingAddSession
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.auth.AuthCookies
+import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -41,6 +42,7 @@ class SsoLoginViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { serverDataStore.getBaseUrl() } returns LIVE_SERVER
         every { accountSwitcher.pendingAdd } returns null
+        GatePageSession.take("")
     }
 
     @After
@@ -67,6 +69,25 @@ class SsoLoginViewModelTest {
 
         every { accountSwitcher.signInReauthenticatesActive() } returns false
         assertThat(createViewModel().keepProviderSession).isFalse()
+    }
+
+    /** The gate in front of the server and its SSO share a provider: the user signs in to it once. */
+    @Test
+    fun `takes the provider session a gate page sign-in on this server left, once`() = runTest {
+        every { accountSwitcher.signInReauthenticatesActive() } returns false
+        GatePageSession.keep(LIVE_SERVER)
+
+        assertThat(createViewModel().keepProviderSession).isTrue()
+        assertThat(createViewModel().keepProviderSession).isFalse()
+    }
+
+    @Test
+    fun `a gate page sign-in on another server hands nothing over`() = runTest {
+        every { accountSwitcher.signInReauthenticatesActive() } returns false
+        GatePageSession.keep(ADD_SERVER)
+
+        assertThat(createViewModel().keepProviderSession).isFalse()
+        assertThat(GatePageSession.take(ADD_SERVER)).isFalse()
     }
 
     @Test

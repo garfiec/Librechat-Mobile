@@ -87,6 +87,12 @@ class ServerUrlViewModel(
     /** Whether the user has interacted at all, which makes the async prefill stale rather than late. */
     private var userEdited = false
 
+    /**
+     * A gate page sign-in filled the web view's cookie jar from empty for the address being
+     * connected: the sign-in keeps those cookies, whose provider session the server's SSO reuses.
+     */
+    private var gatePageSignedIn = false
+
     init {
         restoreDraft()
         viewModelScope.launch {
@@ -127,6 +133,7 @@ class ServerUrlViewModel(
     fun connectTo(url: String) {
         userEdited = true
         headersEdited = false
+        gatePageSignedIn = false
         _uiState.value = _uiState.value.copy(
             url = url,
             error = null,
@@ -145,6 +152,7 @@ class ServerUrlViewModel(
         // Deliberately does not re-key the saved headers: this fires per keystroke, and deriveServerId
         // throws on partial input. The header set is committed against the final URL on Connect.
         userEdited = true
+        gatePageSignedIn = false
         _uiState.value = _uiState.value.copy(url = url, error = null, gate = null)
         saveDraft()
     }
@@ -391,7 +399,9 @@ class ServerUrlViewModel(
                         return
                     }
                 } else {
-                    val prepared = suspendRunCatching { accountSwitcher.prepareForSignIn(winner) }
+                    val prepared = suspendRunCatching {
+                        accountSwitcher.prepareForSignIn(winner, keepWebSession = gatePageSignedIn)
+                    }
                     if (prepared.isFailure) {
                         showError(ServerUrlError.Generic)
                         return
@@ -490,6 +500,7 @@ class ServerUrlViewModel(
         val gate = _uiState.value.gate ?: return
         val access = gateAccess ?: return
         updateGate { it.copy(pageSignIn = false, busy = true) }
+        gatePageSignedIn = true
         viewModelScope.launch {
             access.savePageSignIn(gate.serverUrl, gate.portalUrl, cookies)
             reconnectThroughGate(gate.serverUrl)

@@ -1102,6 +1102,8 @@ class ServerUrlViewModelTest {
             advanceUntilIdle()
 
             assertThat(viewModel.uiState.value.isValidated).isTrue()
+            // The page's provider session stays for the server's SSO, which follows.
+            coVerify(exactly = 1) { accountSwitcher.prepareForSignIn(pendingUrl, keepWebSession = true) }
         }
 
     @Test
