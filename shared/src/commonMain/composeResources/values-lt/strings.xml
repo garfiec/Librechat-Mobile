@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Nesutampa serverio versija</string>
+    <string name="version_mismatch_message">Programėlė skirta „LibreChat“ v%1$s, o serveryje veikia v%2$s. Kai kurios funkcijos gali veikti netinkamai.</string>
+    <string name="dismiss">Uždaryti</string>
+    <string name="dont_warn_again">Daugiau neįspėti</string>
+    <string name="session_expired_title">Atsijungta</string>
+    <string name="session_expired_message">Sesija baigėsi. Norėdami tęsti, prisijunkite dar kartą.</string>
+    <string name="session_expired_message_named">Jūsų sesija (%1$s) baigėsi. Norėdami tęsti, prisijunkite dar kartą.</string>
+    <string name="session_expired_switched_named">Jūsų sesija (%1$s) baigėsi, todėl dabar naudojate %2$s. Paskyrų perjungimo meniu vėl prisijunkite prie %1$s.</string>
+    <string name="session_expired_switched">Sesija baigėsi, todėl dabar naudojate %1$s. Paskyrų perjungimo meniu prisijunkite dar kartą.</string>
+    <string name="session_banned_title">Paskyra apribota</string>
+    <string name="session_banned_message">Serveris laikinai apribojo šią paskyrą, pavyzdžiui, dėl per daug užklausų ar taisyklių pažeidimo. Kol galioja apribojimas, negalite siųsti žinučių, naudoti agentų ar įkelti failų. Taip pat galite būti atjungti. Jei apribojimas nepanaikinamas, kreipkitės į serverio administratorių.</string>
+    <string name="session_banned_message_named">Serveris laikinai apribojo paskyrą %1$s, pavyzdžiui, dėl per daug užklausų ar taisyklių pažeidimo. Kol galioja apribojimas, negalite siųsti žinučių, naudoti agentų ar įkelti failų. Taip pat galite būti atjungti. Jei apribojimas nepanaikinamas, kreipkitės į serverio administratorių.</string>
+    <string name="session_renewal_blocked_message">Nepavyko pratęsti sesijos: serveris atmetė atnaujinimo užklausą.</string>
+    <string name="session_renewal_sign_in_again">Prisijungti dar kartą</string>
+    <string name="gate_sign_in_expired_message">„Authelia“ prisijungimo prie %1$s sesija baigėsi.</string>
+    <string name="gate_sign_in_expired_action">Prisijungti</string>
+    <string name="shared_link_switch_title">Perjungti paskyrą?</string>
+    <string name="shared_link_switch_message">Šis bendrinamas pokalbis yra serveryje %1$s, prie kurio prisijungėte kaip %2$s. Perjunkite paskyrą, kad atidarytumėte pokalbį čia.</string>
+    <string name="shared_link_switch_confirm">Perjungti</string>
+    <string name="shared_link_open_in_browser">Atidaryti naršyklėje</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Atsakymai</string>
+    <string name="channel_replies_description">Kai atsakymas paruošiamas jums nesant</string>
+    <string name="reply_title_fallback">Jūsų pokalbis</string>
+    <string name="reply_body_finished">Atsakymas paruoštas</string>
+    <string name="reply_body_failed">Rengiant atsakymą įvyko klaida</string>
+    <string name="reply_public_body">Naujas atsakymas</string>
+    <string name="reply_snackbar_finished">„%1$s“: atsakymas paruoštas</string>
+    <string name="reply_snackbar_failed">„%1$s“: nepavyko parengti atsakymo</string>
+    <string name="reply_snackbar_open">Atidaryti</string>
+    <string name="ask_reply_notifications">Gauti pranešimą, kai atsakymas paruošiamas jums nesant?</string>
+    <string name="ask_reply_notifications_allow">Leisti</string>
+    <string name="channel_scheduled">Suplanuoti pokalbiai</string>
+    <string name="channel_scheduled_description">Kai suplanuotas pokalbis paleidžiamas arba serveris jį pristabdo</string>
+    <string name="scheduled_title_fallback">Suplanuotas pokalbis</string>
+    <string name="scheduled_body_finished">Baigta</string>
+    <string name="scheduled_body_failed">Vykdant įvyko klaida</string>
+    <string name="scheduled_body_needs_approval">Laukiama jūsų patvirtinimo</string>
+    <string name="scheduled_body_skipped_balance">Praleista: nepakanka lėšų</string>
+    <string name="scheduled_body_paused">Serveris pristabdė pokalbį. Priežastį rasite skiltyje „Suplanuoti pokalbiai“.</string>
+    <string name="scheduled_public_body">Įvykdytas suplanuotas pokalbis</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Gauti pranešimą, kai paleidžiamas suplanuotas pokalbis?</string>
+</resources>
