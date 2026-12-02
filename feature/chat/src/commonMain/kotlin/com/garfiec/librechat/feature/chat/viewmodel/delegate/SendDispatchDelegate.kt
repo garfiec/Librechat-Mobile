@@ -169,9 +169,10 @@ class SendDispatchDelegate(
     }
 
     /**
-     * Sends an MCP App's approved message as a user turn on the chat's current selection, as
-     * web's `ask` with every composer override emptied: only [text]. The composer's draft, staged
-     * files, quotes, skill chips and one-turn reasoning choice are not read, taken or cleared.
+     * Sends an MCP App's approved message or a tool-call-limit notice's prompt as a user turn on the
+     * chat's current selection, as web's `ask` with every composer override emptied: only [text].
+     * The composer's draft, staged files, quotes, skill chips and one-turn reasoning choice are not
+     * read, taken or cleared.
      * False when the chat can't start a run now (a reply is running), so the App gets an error.
      */
     fun sendAppText(text: String): Boolean {

@@ -1467,9 +1467,10 @@ class ChatViewModel(
     }
 
     /**
-     * An MCP App's approved `ui/message`: sends only [text] as a new user turn and leaves the
-     * composer as it is. Refused (false) while a reply runs, or before a run can start, as web's
-     * `ask` refuses; once it returns true the turn is the chat's and a later App abort can't undo it.
+     * An MCP App's approved `ui/message` or a tool-call-limit notice's prompt: sends only [text] as a
+     * new user turn and leaves the composer as it is. Refused (false) while a reply runs, or before a
+     * run can start, as web's `ask` refuses; once it returns true the turn is the chat's and a later
+     * App abort can't undo it.
      */
     override fun sendAppMessage(text: String): Boolean {
         val state = _uiState.value

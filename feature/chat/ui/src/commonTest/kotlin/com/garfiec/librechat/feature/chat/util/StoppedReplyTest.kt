@@ -38,9 +38,30 @@ class StoppedReplyTest {
         val cut = stopped.copy(unfinished = false, finishReason = "length")
         assertEquals("a1", id(cut))
         assertNull(id(cut.copy(finishReason = "stop")))
-        // The tool-call-limit notice offers its own ways on.
-        assertNull(id(cut.copy(finishReason = "tool_call_limit")))
         assertNull(id(stopped.copy(unfinished = false)))
+    }
+
+    @Test
+    fun aToolCallLimitReplyGetsNoChip() {
+        // The server saves a step-limit reply unfinished; the notice offers its own ways on.
+        assertNull(id(stopped.copy(finishReason = "tool_call_limit")))
+        assertNull(id(stopped.copy(content = parallel, finishReason = "tool_call_limit"), comparing = true))
+    }
+
+    @Test
+    fun aToolCallLimitReplyGetsTheNotice() {
+        val limited = stopped.copy(finishReason = "tool_call_limit")
+        fun notice(vararg messages: Message, streaming: Boolean = false, pending: Boolean = false, settled: Boolean = true) =
+            toolCallLimitReplyId(path(*messages), streaming, pending, runStatusSettled = settled)
+
+        assertEquals("a1", notice(turn, limited))
+        assertNull(notice(turn, limited, streaming = true))
+        assertNull(notice(turn, limited, pending = true))
+        assertNull(notice(turn, limited, settled = false))
+        assertNull(notice(turn, stopped))
+        assertNull(notice(turn, limited.copy(unfinished = false)))
+        // Only the tail: once a turn follows it, the notice is gone.
+        assertNull(notice(turn, limited, Message(messageId = "u2", conversationId = "c1", parentMessageId = "a1", isCreatedByUser = true)))
     }
 
     @Test

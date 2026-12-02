@@ -514,6 +514,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">Keep this answer</string>
     <string name="reply_stopped">Stopped</string>
+    <string name="tool_call_limit_title">Reached the tool call limit for this turn</string>
+    <string name="tool_call_limit_body">The agent used every step allowed in a single turn, so it stopped before finishing. Everything above is saved. Choose how to carry on.</string>
+    <string name="tool_call_limit_continue">Keep going</string>
+    <string name="tool_call_limit_continue_prompt">Keep going from where you stopped.</string>
+    <string name="tool_call_limit_answer">Answer now</string>
+    <string name="tool_call_limit_answer_prompt">Stop using tools and answer now with what you already have. Say briefly what you could not finish checking.</string>
     <string name="action_continue_reply">Continue</string>
     <string name="action_keep_and_continue">Keep and continue</string>
 

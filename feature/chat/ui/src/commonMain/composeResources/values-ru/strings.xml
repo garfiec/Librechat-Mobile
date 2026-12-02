@@ -511,6 +511,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">Оставить этот ответ</string>
     <string name="reply_stopped">Остановлено</string>
+    <string name="tool_call_limit_title">Достигнут лимит вызовов инструментов за этот ход</string>
+    <string name="tool_call_limit_body">Агент использовал все шаги, доступные за один ход, поэтому остановился, не закончив. Всё, что выше, сохранено. Выберите, как продолжить.</string>
+    <string name="tool_call_limit_continue">Продолжить</string>
+    <string name="tool_call_limit_continue_prompt">Продолжай с того места, где остановился.</string>
+    <string name="tool_call_limit_answer">Ответить сейчас</string>
+    <string name="tool_call_limit_answer_prompt">Больше не используй инструменты и ответь сейчас на основе того, что у тебя уже есть. Кратко скажи, что ты не успел проверить.</string>
     <string name="action_continue_reply">Продолжить</string>
     <string name="action_keep_and_continue">Оставить и продолжить</string>
 

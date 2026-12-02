@@ -502,6 +502,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">Manter esta resposta</string>
     <string name="reply_stopped">Interrompida</string>
+    <string name="tool_call_limit_title">Limite de chamadas de ferramentas atingido neste turno</string>
+    <string name="tool_call_limit_body">O agente usou todos os passos permitidos em um único turno, por isso parou antes de terminar. Tudo acima está salvo. Escolha como continuar.</string>
+    <string name="tool_call_limit_continue">Continuar</string>
+    <string name="tool_call_limit_continue_prompt">Continue de onde você parou.</string>
+    <string name="tool_call_limit_answer">Responder agora</string>
+    <string name="tool_call_limit_answer_prompt">Pare de usar ferramentas e responda agora com o que você já tem. Diga brevemente o que não conseguiu terminar de verificar.</string>
     <string name="action_continue_reply">Continuar</string>
     <string name="action_keep_and_continue">Manter e continuar</string>
 

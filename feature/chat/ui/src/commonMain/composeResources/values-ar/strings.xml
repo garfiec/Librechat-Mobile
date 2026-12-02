@@ -523,6 +523,12 @@
     <!-- Comparison mode -->
     <string name="keep_this_answer">الاحتفاظ بهذه الإجابة</string>
     <string name="reply_stopped">تم الإيقاف</string>
+    <string name="tool_call_limit_title">تم بلوغ حد استدعاءات الأدوات لهذه الجولة</string>
+    <string name="tool_call_limit_body">استخدم الوكيل كل الخطوات المسموح بها في جولة واحدة، لذا توقف قبل أن ينتهي. كل ما سبق محفوظ. اختر كيف تتابع.</string>
+    <string name="tool_call_limit_continue">متابعة</string>
+    <string name="tool_call_limit_continue_prompt">تابع من حيث توقفت.</string>
+    <string name="tool_call_limit_answer">أجب الآن</string>
+    <string name="tool_call_limit_answer_prompt">توقف عن استخدام الأدوات وأجب الآن بما لديك بالفعل. اذكر باختصار ما لم تتمكن من إكمال التحقق منه.</string>
     <string name="action_continue_reply">متابعة</string>
     <string name="action_keep_and_continue">الاحتفاظ والمتابعة</string>
 
