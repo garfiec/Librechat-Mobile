@@ -138,15 +138,17 @@ class AccountSwitcher(
      * Enter normal sign-in on [serverUrl], ending any identity left behind by a sign-in route.
      * Clear the old credentials and persisted binding before publishing the new URL, under the same
      * barrier as account switches. Roster entries and account data remain available for re-auth.
-     * Add-account uses [beginAdd] instead and retains the live session.
+     * Add-account uses [beginAdd] instead and retains the live session. [keepWebSession] when a gate
+     * page sign-in for [serverUrl] just filled the WebView cookie jar from empty: its identity
+     * provider session is kept for the server's own sign-in ([SwitchCacheCleaner.clearOnSwitchKeepingCookies]).
      */
-    suspend fun prepareForSignIn(serverUrl: String) = switchGate.withSwitch {
+    suspend fun prepareForSignIn(serverUrl: String, keepWebSession: Boolean = false) = switchGate.withSwitch {
         withContext(NonCancellable) {
             pendingAdd = null
             activeAccountProvider.clear()
             tokenManager.onAccountCleared()
             roster.deactivate()
-            switchCacheCleaner.clearOnSwitch()
+            if (keepWebSession) switchCacheCleaner.clearOnSwitchKeepingCookies() else switchCacheCleaner.clearOnSwitch()
             serverDataStore.setServerUrl(serverUrl)
         }
     }

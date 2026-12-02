@@ -43,7 +43,8 @@ private class GatePageCallbacks(val onSignedIn: (String) -> Unit, val onFailed: 
  */
 @OptIn(ExperimentalForeignApi::class)
 private class GatePageDelegate(
-    serverUrl: String,
+    private val serverUrl: String,
+    private val keepProviderSession: Boolean,
     private val scope: CoroutineScope,
     private val callbacks: State<GatePageCallbacks>,
 ) : NSObject(), WKNavigationDelegateProtocol {
@@ -104,6 +105,10 @@ private class GatePageDelegate(
                 .distinctBy { it.name }
                 .joinToString("; ") { "${it.name}=${it.value}" }
             val captured = gateCookies(header)
+            // The store holds only this sign-in: the SSO web view on this server takes it.
+            if (captured != null && keepProviderSession) {
+                GatePageSession.keep(serverUrl, webView.configuration.websiteDataStore)
+            }
             if (captured != null) callbacks.value.onSignedIn(captured) else callbacks.value.onFailed()
         }
     }
@@ -114,18 +119,22 @@ private class GatePageDelegate(
 internal actual fun GatePageWebView(
     portalUrl: String,
     serverUrl: String,
+    keepProviderSession: Boolean,
     onSignInComplete: (String) -> Unit,
     onFail: () -> Unit,
     modifier: Modifier,
 ) {
     val callbacks = rememberUpdatedState(GatePageCallbacks(onSignInComplete, onFail))
     val scope = rememberCoroutineScope()
-    val delegate = remember(serverUrl) { GatePageDelegate(serverUrl, scope, callbacks) }
+    val delegate = remember(serverUrl, keepProviderSession) {
+        GatePageDelegate(serverUrl, keepProviderSession, scope, callbacks)
+    }
 
     UIKitView(
         modifier = modifier,
         factory = {
-            // Non-persistent: starts empty and dies with the view, so no earlier session is reused.
+            // Non-persistent: starts empty and dies with the view (unless handed to GatePageSession),
+            // so no earlier session is reused.
             val config = WKWebViewConfiguration().apply {
                 websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
                 defaultWebpagePreferences.allowsContentJavaScript = true

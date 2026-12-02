@@ -26,4 +26,10 @@ class AndroidSwitchCacheCleaner : SwitchCacheCleaner {
             }
         }.onFailure { Logger.w(it) { "Switch cache clear failed" } }
     }
+
+    override suspend fun clearOnSwitchKeepingCookies() {
+        runCatching {
+            withContext(Dispatchers.Main) { WebStorage.getInstance().deleteAllData() }
+        }.onFailure { Logger.w(it) { "Switch cache clear failed" } }
+    }
 }

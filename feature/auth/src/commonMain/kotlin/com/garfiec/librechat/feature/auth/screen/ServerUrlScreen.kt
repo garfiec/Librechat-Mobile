@@ -63,6 +63,7 @@ fun ServerUrlScreen(
                 serverUrl = gate.serverUrl,
                 onSignInComplete = viewModel::onGatePageSignedIn,
                 onClose = viewModel::dismissGatePage,
+                keepProviderSession = true,
             )
         },
     )

@@ -19,6 +19,7 @@ import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
 internal actual fun GatePageWebView(
     portalUrl: String,
     serverUrl: String,
+    keepProviderSession: Boolean,
     onSignInComplete: (String) -> Unit,
     onFail: () -> Unit,
     modifier: Modifier,
@@ -48,8 +49,13 @@ internal actual fun GatePageWebView(
                     val cookies = CookieManager.getInstance()
                     val captured = gateCookies(cookies.getCookie(serverUrl))
                     view.loadUrl("about:blank")
-                    // The jar is process-wide and the SSO web view starts from it too.
-                    cookies.removeAllCookies(null)
+                    if (captured != null && keepProviderSession) {
+                        // The jar holds only this sign-in: the SSO web view on this server takes it.
+                        GatePageSession.keep(serverUrl)
+                    } else {
+                        // The jar is process-wide and the SSO web view starts from it too.
+                        cookies.removeAllCookies(null)
+                    }
                     if (captured != null) currentOnSignedIn(captured) else currentOnFailed()
                 }
 

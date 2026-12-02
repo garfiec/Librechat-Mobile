@@ -72,10 +72,11 @@ class SignInServerIsolationTest {
         )
         val gate = SwitchGate(provider, server, tokens, accountReadyGate = null)
         val purger = mockk<AccountDataPurger>(relaxed = true)
+        val cacheCleaner = mockk<SwitchCacheCleaner>(relaxed = true)
         val switcher = AccountSwitcher(
             roster, server, tokens, provider, gate,
             claimReconciler = mockk(relaxed = true),
-            switchCacheCleaner = mockk(relaxed = true),
+            switchCacheCleaner = cacheCleaner,
             accountDataPurger = purger,
             prefsPurger = AccountScopedPrefsPurger(preferences),
             sessionCacheCleaner = mockk(relaxed = true),
@@ -98,6 +99,31 @@ class SignInServerIsolationTest {
             server.awaitBaseUrl()
             roster.upsertAndActivate(AccountEntry(accountA.value, serverA, "Account A", lastActiveAt = 1))
         }
+    }
+
+    @Test
+    fun `normal sign in clears the web view cookie jar`() = runTest {
+        val h = Harness(this)
+        h.seed()
+
+        h.switcher.prepareForSignIn(serverB)
+
+        coVerify(exactly = 1) { h.cacheCleaner.clearOnSwitch() }
+        coVerify(exactly = 0) { h.cacheCleaner.clearOnSwitchKeepingCookies() }
+    }
+
+    /** A gate page sign-in just filled the jar from empty; its provider session is the next sign-in's. */
+    @Test
+    fun `sign in after a gate page keeps the web view cookies it set`() = runTest {
+        val h = Harness(this)
+        h.seed()
+
+        h.switcher.prepareForSignIn(serverB, keepWebSession = true)
+
+        coVerify(exactly = 1) { h.cacheCleaner.clearOnSwitchKeepingCookies() }
+        coVerify(exactly = 0) { h.cacheCleaner.clearOnSwitch() }
+        assertThat(h.provider.state.value).isEqualTo(Resolved(null))
+        assertThat(h.tokens.getAccessTokenFor(accountA.value)).isNull()
     }
 
     @Test
