@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.auth.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
@@ -44,6 +45,7 @@ class SsoLoginViewModel(
                     _uiState.update { it.copy(isLoading = false, isLoggedIn = true) }
                 is Result.Error ->
                     _uiState.update {
+                        if (result.kind == FailureKind.AccessGateway) return@update it.copy(isLoading = false, gateBlocked = true)
                         it.copy(
                             isLoading = false,
                             error = if (result.exception is ApiException) {

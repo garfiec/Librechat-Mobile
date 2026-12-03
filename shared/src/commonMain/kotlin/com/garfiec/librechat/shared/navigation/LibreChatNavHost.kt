@@ -62,6 +62,7 @@ import androidx.navigation3.ui.NavDisplay
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.garfiec.librechat.core.common.conversation.OpenConversationRegistry
+import com.garfiec.librechat.core.common.extensions.serverHostLabel
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.lifecycle.DeferredWorkWindow
 import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
@@ -93,6 +94,7 @@ import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
 import com.garfiec.librechat.core.ui.theme.AppLocale
 import com.garfiec.librechat.feature.agents.navigation.agentsEntries
 import com.garfiec.librechat.feature.auth.navigation.AddAccountServerUrl
+import com.garfiec.librechat.feature.auth.navigation.GateReturn
 import com.garfiec.librechat.feature.auth.navigation.ServerUrl
 import com.garfiec.librechat.feature.auth.navigation.SignInEscape
 import com.garfiec.librechat.feature.auth.navigation.Terms
@@ -100,6 +102,7 @@ import com.garfiec.librechat.feature.auth.navigation.authEntries
 import com.garfiec.librechat.feature.auth.navigation.isAddAccountFlowRoute
 import com.garfiec.librechat.feature.auth.navigation.signUpEntries
 import com.garfiec.librechat.feature.auth.screen.GatePageSignInOverlay
+import com.garfiec.librechat.feature.auth.screen.GateProblemDialog
 import com.garfiec.librechat.feature.chat.components.LocalChatContentRenderers
 import com.garfiec.librechat.feature.chat.components.rememberPlatformChatContentRenderers
 import com.garfiec.librechat.feature.chat.navigation.Chat
@@ -453,6 +456,18 @@ fun LibreChatNavHost(
                         )
                     }
                 }
+            }
+
+            val gateProblem by navHostViewModel.gateSession.problem.collectAsStateWithLifecycle()
+            gateProblem?.let { failed ->
+                val portalHost = remember(failed.portalUrl) { failed.portalUrl.serverHostLabel() }
+                GateProblemDialog(
+                    problem = failed.problem,
+                    portalHost = portalHost,
+                    onRetry = navHostViewModel.gateSession::signIn,
+                    onPageSignIn = navHostViewModel.gateSession::openPageInstead,
+                    onDismiss = navHostViewModel.gateSession::dismissProblem,
+                )
             }
 
             // Version mismatch warning dialog
@@ -841,6 +856,9 @@ fun MainNavDisplay(
     val signInEscape = remember(navHostViewModel) {
         SignInEscape(navHostViewModel.signInEscapeAvailable, open = { signInSwitcherOpen = true })
     }
+    val gateReturn = remember(navigator) {
+        GateReturn { navigator.popWhile { it !is ServerUrl && it !is AddAccountServerUrl } }
+    }
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
@@ -882,11 +900,13 @@ fun MainNavDisplay(
                 onTermsDeclined = navHostViewModel::declineTerms,
                 termsDeclining = navHostViewModel.termsRequirement.declining,
                 signInEscape = signInEscape,
+                gateReturn = gateReturn,
             )
             signUpEntries(
                 onReplace = { route, replacement -> navigator.replace(route, replacement) },
                 onBack = { navigator.goBack() },
                 onAuthComplete = onAuthComplete,
+                gateReturn = gateReturn,
             )
             chatEntries(
                 onNavigate = { navigator.navigate(it) },

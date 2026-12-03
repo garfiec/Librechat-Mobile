@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.feature.auth.diagnostics.DiagnosticLogLink
+import com.garfiec.librechat.feature.auth.navigation.GateReturn
 import com.garfiec.librechat.feature.auth.viewmodel.ServerUrlViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -17,9 +18,12 @@ fun ServerUrlScreen(
     onBack: (() -> Unit)? = null,
     /** Opens the switcher on the other signed-in accounts; null hides it. */
     onUseAnotherAccount: (() -> Unit)? = null,
+    /** A sign-in screen's return here after the access gateway refused it; connects again. */
+    gateReturn: GateReturn? = null,
     viewModel: ServerUrlViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    gateReturn?.OnReturn(viewModel::reconnectForGate)
     val currentOnServerValidated by rememberUpdatedState(onServerValidate)
 
     LaunchedEffect(uiState.isValidated) {

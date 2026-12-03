@@ -1,7 +1,9 @@
 package com.garfiec.librechat.feature.auth.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -16,6 +18,7 @@ import com.garfiec.librechat.feature.auth.screen.TwoFactorScreen
 import com.garfiec.librechat.feature.auth.screen.TwoFactorSetupScreen
 import com.garfiec.librechat.feature.auth.screen.VerifyEmailScreen
 import com.garfiec.librechat.feature.auth.viewmodel.RegisterOutcome
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -88,6 +91,33 @@ class SignInEscape(val available: StateFlow<Boolean>, val open: () -> Unit) {
     }
 }
 
+/**
+ * The way back from a sign-in screen the access gateway refused: [send] pops to the server screen,
+ * which connects again so its gate sign-in shows. [popToServer] pops to the nearest server screen.
+ */
+class GateReturn(private val popToServer: () -> Unit) {
+    private val pending = MutableStateFlow(false)
+
+    fun send() {
+        pending.value = true
+        popToServer()
+    }
+
+    /** Runs [reconnect] once per [send], on the server screen. */
+    @Composable
+    internal fun OnReturn(reconnect: () -> Unit) {
+        val returned by pending.collectAsStateWithLifecycle()
+        val currentReconnect by rememberUpdatedState(reconnect)
+        LaunchedEffect(returned) {
+            if (returned) {
+                pending.value = false
+                currentReconnect()
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList")
 fun EntryProviderScope<NavKey>.authEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
@@ -97,11 +127,13 @@ fun EntryProviderScope<NavKey>.authEntries(
     /** The shell's decline in flight. A flow read inside the entry, so the screen sees it change. */
     termsDeclining: StateFlow<Boolean>,
     signInEscape: SignInEscape,
+    gateReturn: GateReturn,
 ) {
     entry<ServerUrl> {
         ServerUrlScreen(
             onServerValidate = { onNavigate(Login) },
             onUseAnotherAccount = signInEscape.actionOrNull(),
+            gateReturn = gateReturn,
         )
     }
     entry<AddAccountServerUrl> {
@@ -110,6 +142,7 @@ fun EntryProviderScope<NavKey>.authEntries(
         ServerUrlScreen(
             onServerValidate = { onNavigate(AddAccountLogin) },
             onBack = onBack,
+            gateReturn = gateReturn,
             viewModel = koinViewModel(parameters = { parametersOf(true) }),
         )
     }
@@ -127,6 +160,7 @@ fun EntryProviderScope<NavKey>.authEntries(
             onNavigateToTwoFactorSetup = { tempToken -> onNavigate(TwoFactorSetup(tempToken = tempToken)) },
             onNavigateToSso = { provider -> onNavigate(SsoLogin(provider)) },
             onNavigateToVerifyEmail = { email -> onNavigate(VerifyEmail(email, sendNow = true)) },
+            onReturnToGate = gateReturn::send,
             onBack = onBack,
         )
     }
@@ -141,6 +175,7 @@ fun EntryProviderScope<NavKey>.authEntries(
             onNavigateToTwoFactorSetup = { tempToken -> onNavigate(TwoFactorSetup(tempToken = tempToken)) },
             onNavigateToSso = { provider -> onNavigate(SsoLogin(provider)) },
             onNavigateToVerifyEmail = { email -> onNavigate(VerifyEmail(email, sendNow = true)) },
+            onReturnToGate = gateReturn::send,
             onUseAnotherAccount = signInEscape.actionOrNull(),
         )
     }
@@ -148,12 +183,14 @@ fun EntryProviderScope<NavKey>.authEntries(
         SsoLoginScreen(
             provider = key.provider,
             onLoginSuccess = onAuthComplete,
+            onReturnToGate = gateReturn::send,
             onBack = onBack,
         )
     }
     entry<ForgotPassword> {
         ForgotPasswordScreen(
             onBack = onBack,
+            onReturnToGate = gateReturn::send,
         )
     }
     entry<TwoFactor> { key ->
@@ -200,6 +237,7 @@ fun EntryProviderScope<NavKey>.signUpEntries(
     onReplace: (NavKey, NavKey) -> Unit,
     onBack: () -> Unit,
     onAuthComplete: () -> Unit,
+    gateReturn: GateReturn,
 ) {
     entry<Register> { key ->
         RegisterScreen(
@@ -213,6 +251,7 @@ fun EntryProviderScope<NavKey>.signUpEntries(
                 }
             },
             onNavigateToLogin = onBack,
+            onReturnToGate = gateReturn::send,
         )
     }
     entry<VerifyEmail> { key ->

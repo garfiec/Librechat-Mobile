@@ -30,4 +30,6 @@ data class SsoLoginUiState(
     val isLoading: Boolean = false,
     val error: SsoLoginError? = null,
     val isLoggedIn: Boolean = false,
+    /** The access gateway refused the request: the screen goes back to the server screen's gate sign-in. */
+    val gateBlocked: Boolean = false,
 )

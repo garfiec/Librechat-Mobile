@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
+import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
@@ -245,6 +247,21 @@ class PasswordResetPolicyLinksTest {
         assertThat(viewModel.uiState.value.error).isNull()
 
         viewModel.onEmailChanged("a@example.com")
+        assertThat(viewModel.uiState.value.forgotError).isNull()
+    }
+
+    @Test
+    fun `a reset request the access gateway refuses goes back to the gate instead of an error`() = runTest {
+        val viewModel = forgotPassword()
+        viewModel.onEmailChanged("a@example.com")
+        coEvery { authRepository.requestPasswordReset(any()) } returns
+            Result.Error(AccessGatewayException(), "gateway", FailureKind.AccessGateway)
+
+        viewModel.requestReset()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gateBlocked).isTrue()
+        assertThat(viewModel.uiState.value.error).isNull()
         assertThat(viewModel.uiState.value.forgotError).isNull()
     }
 

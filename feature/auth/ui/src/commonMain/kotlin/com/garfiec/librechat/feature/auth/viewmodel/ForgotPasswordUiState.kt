@@ -15,6 +15,8 @@ data class ForgotPasswordUiState(
     /** A problem the screen words itself; [error] carries the server's own text instead. */
     val forgotError: ForgotPasswordError? = null,
     val isSent: Boolean = false,
+    /** The access gateway refused the request: the screen goes back to the server screen's gate sign-in. */
+    val gateBlocked: Boolean = false,
     /** The server has no mail transport, so it sends no reset link: the user asks an administrator. */
     val emailUnavailable: Boolean = false,
     /** The server's published policy links, as the sign-in footer shows them; null hides each. */

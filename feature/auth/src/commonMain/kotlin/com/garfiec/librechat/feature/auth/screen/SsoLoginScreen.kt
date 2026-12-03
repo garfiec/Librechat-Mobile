@@ -15,11 +15,17 @@ fun SsoLoginScreen(
     provider: String,
     onLoginSuccess: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The access gateway refused the sign-in: back to the server screen's gate sign-in. */
+    onReturnToGate: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     viewModel: SsoLoginViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnLoginSuccess by rememberUpdatedState(onLoginSuccess)
+    val currentOnReturnToGate by rememberUpdatedState(onReturnToGate)
+    LaunchedEffect(uiState.gateBlocked) {
+        if (uiState.gateBlocked) currentOnReturnToGate()
+    }
 
     LaunchedEffect(uiState.isLoggedIn) {
         if (uiState.isLoggedIn) {
