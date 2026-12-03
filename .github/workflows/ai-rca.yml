@@ -85,7 +85,10 @@ jobs:
 
       - name: Start the API key proxy
         env:
+          # Backup keys, tried in order when one is invalid or out of credit; unset ones are skipped.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY_2: ${{ secrets.ANTHROPIC_API_KEY_2 }}
+          ANTHROPIC_API_KEY_3: ${{ secrets.ANTHROPIC_API_KEY_3 }}
         run: |
           nohup .github/ai-rca/proxy.py 8765 claude-opus-5-5,claude-haiku-5-5 > "$RUNNER_TEMP/proxy.log" 2>&1 &
           echo "ANTHROPIC_BASE_URL=http://127.0.0.1:8765" >> "$GITHUB_ENV"
