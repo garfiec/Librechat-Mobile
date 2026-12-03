@@ -15,8 +15,8 @@
     <string name="action_duplicate">Dublikuoti</string>
     <string name="action_copy_link">Kopijuoti nuorodą</string>
     <string name="new_chat">Naujas pokalbis</string>
-    <string name="load_preset">Įkelti išankstinį nustatymą</string>
-    <string name="save_as_preset">Išsaugoti kaip išankstinį nustatymą</string>
+    <string name="load_preset">Įkelti šabloną</string>
+    <string name="save_as_preset">Išsaugoti kaip šabloną</string>
     <string name="saving">Išsaugoma…</string>
     <string name="rerun">Paleisti iš naujo</string>
     <string name="update_and_rerun">Atnaujinti ir paleisti iš naujo</string>
@@ -28,7 +28,7 @@
     <string name="edit_status_rerun_discards_changes">Paleidus iš naujo bus sugeneruotas naujas atsakymas, o jūsų pakeitimai bus atmesti.</string>
     <string name="edit_status_rerun_needs_user_turn">Norint paleisti iš naujo, reikia ankstesnės naudotojo žinutės.</string>
     <string name="notice_message_save_failed">Nepavyko išsaugoti pakeitimo.</string>
-    <string name="preset_name_label">Išankstinio nustatymo pavadinimas</string>
+    <string name="preset_name_label">Šablono pavadinimas</string>
     <string name="code">Kodas</string>
     <string name="preview">Peržiūra</string>
     <string name="select_model">Pasirinkti modelį</string>
@@ -148,7 +148,7 @@
     <string name="subagent_threads_event_origin">Paleista gavus įvykį</string>
     <string name="subagent_guidance_label">Subagentui dirbant išsiųsti nurodymai</string>
     <plurals name="subagent_activity_dropped">
-        <item quantity="one">Kol tiesioginė transliacija neveikė, nebuvo parodytas vienas veiklos atnaujinimas. Jis išsaugotas galutiniame išraše.</item>
+        <item quantity="one">Kol tiesioginė transliacija neveikė, nebuvo parodytas %1$d veiklos atnaujinimas. Jis išsaugotas galutiniame išraše.</item>
         <item quantity="few">Kol tiesioginė transliacija neveikė, nebuvo parodyti %1$d veiklos atnaujinimai. Jie išsaugoti galutiniame išraše.</item>
         <item quantity="other">Kol tiesioginė transliacija neveikė, nebuvo parodyta %1$d veiklos atnaujinimų. Jie išsaugoti galutiniame išraše.</item>
     </plurals>
@@ -330,9 +330,9 @@
     <string name="cd_set_api_key">Pridėti %1$s raktą</string>
     <string name="model_selector_needs_key">Reikia jūsų rakto</string>
     <string name="model_selector_key_expired">Rakto galiojimas baigėsi</string>
-    <string name="select_preset">Pasirinkti išankstinį nustatymą</string>
-    <string name="no_presets_saved">Dar nėra išsaugotų išankstinių nustatymų</string>
-    <string name="presets_load_failed">Nepavyko įkelti jūsų išankstinių nustatymų.</string>
+    <string name="select_preset">Pasirinkti šabloną</string>
+    <string name="no_presets_saved">Dar nėra išsaugotų šablonų</string>
+    <string name="presets_load_failed">Nepavyko įkelti jūsų šablonų.</string>
     <string name="cd_edit_preset">Redaguoti %1$s</string>
     <string name="cd_delete_preset">Ištrinti %1$s</string>
     <string name="preset_endpoint">API prieigos taškas: %1$s</string>
@@ -523,7 +523,7 @@
     <string name="error_model_not_found">Pasirinkto modelio šis teikėjas neteikia. Pasirinkite kitą modelį arba paprašykite administratoriaus patikrinti teikėjo nustatymus.</string>
     <string name="error_missing_model">Modelis nepasirinktas. Pasirinkite modelį ir bandykite dar kartą.</string>
     <string name="error_models_not_loaded">Nepavyko įkelti modelių sąrašo. Patraukite žemyn, kad atnaujintumėte sąrašą, ir bandykite dar kartą.</string>
-    <string name="error_endpoint_models_not_loaded">Nepavyko įkelti šios prieigos modelių. Patraukite žemyn, kad atnaujintumėte sąrašą, ir bandykite dar kartą.</string>
+    <string name="error_endpoint_models_not_loaded">Nepavyko įkelti šio API prieigos taško modelių. Patraukite žemyn, kad atnaujintumėte sąrašą, ir bandykite dar kartą.</string>
     <string name="error_invalid_agent_provider">Šio agento teikėjas šiame serveryje neleidžiamas. Paprašykite administratoriaus jį įjungti.</string>
     <string name="error_refusal">Modelis atsisakė atsakyti. Pabandykite kitaip suformuluoti prašymą.</string>
     <string name="error_input_length">Ši žinutė modeliui per ilga. Sutrumpinkite ją ir bandykite dar kartą.</string>
@@ -710,9 +710,9 @@
     <string name="notice_delete_failed">Nepavyko ištrinti pokalbio</string>
     <string name="notice_archive_failed">Nepavyko archyvuoti pokalbio</string>
     <string name="notice_duplicate_failed">Nepavyko nukopijuoti pokalbio</string>
-    <string name="notice_preset_save_failed">Nepavyko išsaugoti nustatymų rinkinio</string>
-    <string name="notice_preset_delete_failed">Nepavyko ištrinti nustatymų rinkinio</string>
-    <string name="notice_preset_update_failed">Nepavyko atnaujinti nustatymų rinkinio</string>
+    <string name="notice_preset_save_failed">Nepavyko išsaugoti šablono</string>
+    <string name="notice_preset_delete_failed">Nepavyko ištrinti šablono</string>
+    <string name="notice_preset_update_failed">Nepavyko atnaujinti šablono</string>
     <string name="notice_prompt_resolve_failed">Nepavyko įkelti šio raginimo teksto. Bandykite dar kartą.</string>
     <string name="notice_continue_response_failed">Nepavyko tęsti pasirinkto atsakymo</string>
     <string name="notice_favorites_limit">Mėgstamiausiųjų prisegimo riba: %1$d.</string>
@@ -875,7 +875,7 @@
     <string name="shared_chat_subtitle">Bendrinamas pokalbis · %1$s</string>
     <string name="shared_chat_continue">Tęsti šį pokalbį</string>
     <string name="shared_chat_open_in_browser">Atidaryti naršyklėje</string>
-    <string name="shared_chat_langfuse">Peržiūrėti seansą Langfuse</string>
+    <string name="shared_chat_langfuse">Peržiūrėti sesiją „Langfuse“</string>
     <string name="shared_chat_link_updated">Ši nuoroda atnaujinta. Dabar rodoma naujausia versija.</string>
     <string name="shared_chat_continue_rate_limited">Per daug užklausų pokalbiams tęsti. Bandykite vėliau.</string>
     <string name="shared_chat_continue_failed">Nepavyko tęsti šio pokalbio</string>
@@ -891,7 +891,7 @@
     <string name="shared_chat_rate_limited_description">Po akimirkos bandykite dar kartą.</string>
     <string name="shared_chat_blocked">Jūsų serveris užblokavo šį bendrinamą pokalbį</string>
     <string name="shared_chat_load_failed">Nepavyko įkelti šio bendrinamo pokalbio</string>
-    <string name="shared_chat_user">Vartotojas</string>
+    <string name="shared_chat_user">Naudotojas</string>
     <string name="shared_chat_file_failed">Nepavyko atidaryti šio failo</string>
     <string name="web_searching">Ieškoma internete</string>
     <string name="web_searching_again">Ieškoma internete dar kartą</string>
@@ -1183,8 +1183,8 @@
     </plurals>
     <string name="web_search_keys_setup">Nustatyti „LibreChat“ paiešką</string>
     <string name="web_search_keys_fallback">Naudojama %1$s paieška, kol pridėsite raktus</string>
-    <string name="web_search_keys_add">Pridėkite savo paieškos raktus</string>
-    <string name="web_search_keys_title">Paieškos raktai</string>
+    <string name="web_search_keys_add">Pridėkite paieškos API raktus</string>
+    <string name="web_search_keys_title">Paieškos API raktai</string>
     <string name="prompt_editor_creating">Kuriama…</string>
     <string name="prompt_editor_saving">Įrašoma…</string>
 </resources>

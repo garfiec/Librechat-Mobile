@@ -108,7 +108,7 @@
     <string name="date_group_today">Šiandien</string>
     <string name="date_group_yesterday">Vakar</string>
     <string name="date_group_previous_7_days">Ankstesnės 7 dienos</string>
-    <string name="date_group_previous_30_days">Ankstesnės 30 dienų</string>
+    <string name="date_group_previous_30_days">Per pastarąsias 30 dienų</string>
     <string name="date_group_unknown">Nežinoma</string>
     <string name="file_kind_spreadsheet">Skaičiuoklė</string>
     <string name="file_kind_document">Dokumentas</string>
@@ -386,7 +386,7 @@
     <string name="mcp_vars_keep">Palikti</string>
     <string name="mcp_vars_save_failed">Nepavyko išsaugoti. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="mcp_vars_remove_failed">Nepavyko pašalinti reikšmių. Bandykite dar kartą.</string>
-    <string name="web_search_keys_title">Paieškos raktai</string>
+    <string name="web_search_keys_title">Paieškos API raktai</string>
     <string name="web_search_keys_body">„LibreChat“ paieška naudoja jūsų raktus. Jie saugomi jūsų „LibreChat“ serveryje.</string>
     <string name="web_search_keys_keep_hint">Jei norite palikti išsaugotą raktą, lauką palikite tuščią.</string>
     <string name="web_search_keys_section_providers">Paieškos teikėjas</string>

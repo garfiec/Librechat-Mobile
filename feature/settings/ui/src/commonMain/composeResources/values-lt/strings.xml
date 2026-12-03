@@ -24,7 +24,7 @@
     <string name="cd_create_api_key">Sukurti API raktą</string>
     <string name="cd_current_avatar">Dabartinis avataras</string>
     <string name="cd_delete_api_key">Ištrinti API raktą</string>
-    <string name="cd_delete_preset">Ištrinti išankstinį nustatymą</string>
+    <string name="cd_delete_preset">Ištrinti šabloną</string>
     <string name="memory_redacted_key">Paslėptas įrašas</string>
     <string name="memory_redacted_value">Šio serverio turinio politika slepia čia saugomą informaciją. Vis tiek galite ją ištrinti.</string>
     <string name="memory_redacted_value_no_delete">Šio serverio turinio politika slepia čia saugomą informaciją.</string>
@@ -118,7 +118,7 @@
     <string name="title_api_keys">API raktai</string>
     <string name="title_memories">Prisiminimai</string>
     <string name="title_mcp_servers">MCP serveriai</string>
-    <string name="title_presets">Išankstiniai nustatymai</string>
+    <string name="title_presets">Šablonai</string>
     <string name="title_settings">Nustatymai</string>
     <string name="category_account">Paskyra</string>
     <string name="theme_system">Numatytoji sistemos tema</string>
@@ -144,8 +144,8 @@
     <string name="status_disabled">Išjungta</string>
     <string name="api_keys">API raktai</string>
     <string name="api_keys_subtitle">Tvarkyti API raktus programinei prieigai</string>
-    <string name="presets">Išankstiniai nustatymai</string>
-    <string name="presets_subtitle">Tvarkyti pokalbių išankstinius nustatymus</string>
+    <string name="presets">Šablonai</string>
+    <string name="presets_subtitle">Tvarkyti pokalbių šablonus</string>
     <string name="favorites">Mėgstamiausi</string>
     <string name="favorites_subtitle">Tvarkyti prisegtus agentus ir modelius</string>
     <string name="favorites_title">Mėgstamiausi</string>
@@ -357,7 +357,7 @@
     <string name="otp_use_otp_code">Vietoj jo naudoti OTP kodą</string>
     <string name="dialog_title_backup_codes">Atsarginiai kodai</string>
     <string name="backup_codes_instructions">Išsaugokite šiuos atsarginius kodus saugioje vietoje. Kiekvieną kodą galima panaudoti tik vieną kartą.</string>
-    <string name="twofa_sessions_incomplete">Dviejų veiksnių autentifikavimas įjungtas, bet kai kurie kiti seansai gali likti aktyvūs, kol baigsis jų galiojimas. Išsaugokite atsarginius kodus ir prisijunkite iš naujo.</string>
+    <string name="twofa_sessions_incomplete">Dviejų veiksnių autentifikavimas įjungtas, bet kai kurios kitos sesijos gali likti aktyvios, kol baigsis jų galiojimas. Išsaugokite atsarginius kodus ir prisijunkite iš naujo.</string>
     <string name="twofa_other_sessions_signed_out">Dviejų veiksnių autentifikavimas įjungtas. Paskyra atjungta visuose kituose įrenginiuose.</string>
     <string name="twofa_sign_in_again_to_enable">Prisijunkite iš naujo, kad įjungtumėte dviejų veiksnių autentifikavimą.</string>
     <string name="twofa_code_rejected">Kodas netinka. Įveskite dabar autentifikavimo programėlėje rodomą kodą.</string>
@@ -534,11 +534,11 @@
     <string name="dialog_title_api_key_created">API raktas sukurtas</string>
     <string name="api_key_created_warning">API raktas sukurtas. Nukopijuokite jį dabar – vėliau jo nebematysite.</string>
     <string name="copied_to_clipboard">Nukopijuota į iškarpinę</string>
-    <string name="no_presets">Ruošinių nėra</string>
-    <string name="no_presets_desc">Išsaugokite ruošinius pokalbio lange, kad galėtumėte juos tvarkyti čia</string>
-    <string name="dialog_title_delete_preset">Ištrinti ruošinį</string>
+    <string name="no_presets">Šablonų nėra</string>
+    <string name="no_presets_desc">Išsaugokite šablonus pokalbio lange, kad galėtumėte juos tvarkyti čia</string>
+    <string name="dialog_title_delete_preset">Ištrinti šabloną</string>
     <string name="dialog_delete_preset_message">Ar tikrai norite ištrinti \"%1$s\"?</string>
-    <string name="mcp_oauth_secret_reentry_required">Pasikeitė „OAuth“ galiniai adresai, todėl išsaugotas slaptasis raktas nebetinka. Įveskite jį iš naujo.</string>
+    <string name="mcp_oauth_secret_reentry_required">Pasikeitė „OAuth“ API prieigos taškai, todėl išsaugotas slaptasis raktas nebetinka. Įveskite jį iš naujo.</string>
     <string name="mcp_api_key_reentry_required">Pasikeitė ryšio nustatymai, todėl išsaugotas API raktas nebetinka. Įveskite jį iš naujo.</string>
     <string name="dialog_title_delete_shared_link">Ištrinti bendrą nuorodą</string>
     <string name="dialog_delete_shared_link_message">Bendra nuoroda į \"%1$s\" bus pašalinta. Turintieji nuorodą turinio nebepasieks.</string>
@@ -567,7 +567,7 @@
     <string name="provider_keys_field_google_paste_only_hint">Įklijuokite paslaugos paskyros JSON toliau.</string>
     <string name="provider_keys_field_bedrock_access_key_id">Prieigos rakto ID</string>
     <string name="provider_keys_field_bedrock_secret_access_key">Slaptasis prieigos raktas</string>
-    <string name="provider_keys_field_bedrock_session_token">Seanso žetonas</string>
+    <string name="provider_keys_field_bedrock_session_token">Sesijos žetonas</string>
     <string name="provider_keys_field_bedrock_session_token_optional_suffix">(Nebūtina)</string>
     <string name="provider_keys_field_bedrock_bearer_token">„Bearer“ žetonas</string>
     <string name="provider_keys_field_bedrock_bearer_token_placeholder">„Bedrock“ API raktas</string>
@@ -589,8 +589,8 @@
     <string name="provider_keys_expiry_7d">7 dienos</string>
     <string name="provider_keys_expiry_30d">30 dienų</string>
     <string name="provider_keys_expiry_never">Niekada</string>
-    <string name="provider_keys_empty_title">Nėra galinių taškų, kuriems reikia jūsų raktų</string>
-    <string name="provider_keys_empty_desc">Čia bus rodomi galiniai taškai, kuriems reikia jūsų API rakto.</string>
+    <string name="provider_keys_empty_title">Nėra API prieigos taškų, kuriems reikia jūsų raktų</string>
+    <string name="provider_keys_empty_desc">Čia bus rodomi API prieigos taškai, kuriems reikia jūsų API rakto.</string>
     <string name="provider_keys_load_failed_title">Nepavyko įkelti paslaugų teikėjų</string>
     <string name="provider_keys_load_failed_desc">Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="provider_keys_status_never_expires">Galioja neribotai</string>
@@ -687,7 +687,7 @@
     <string name="context_settings_detail">Detalumas</string>
     <string name="context_settings_compacting">Glaudinimas</string>
     <string name="context_settings_preview">Peržiūra</string>
-    <string name="context_settings_custom_in_use">Naudojamas pasirinktinis rinkinys. Norėdami naudoti ruošinį, išjunkite išplėstinius nustatymus.</string>
+    <string name="context_settings_custom_in_use">Naudojamas pasirinktinis rinkinys. Norėdami naudoti šabloną, išjunkite išplėstinius nustatymus.</string>
     <string name="context_settings_advanced">Išplėstiniai nustatymai</string>
     <string name="context_settings_advanced_desc">Patys pasirinkite, kurias išklotinės dalis rodyti</string>
     <string name="context_preset_simple">Paprastas</string>
@@ -1009,7 +1009,7 @@
     <string name="settings_home_advanced_summary">Atvaizdavimas, įkėlimas, serveris, žurnalai</string>
     <string name="advanced_intro">Patyrusiems naudotojams. Daugumai tinka numatytieji nustatymai.</string>
     <string name="advanced_chat_settings">Išplėstiniai pokalbių nustatymai</string>
-    <string name="advanced_chat_settings_summary">Atsakymų generavimas, įkėlimas, nustatymų rinkiniai</string>
+    <string name="advanced_chat_settings_summary">Atsakymų generavimas, įkėlimas, šablonai</string>
     <string name="advanced_data_settings">Išplėstiniai duomenų nustatymai</string>
     <string name="section_listening">Kalbos atpažinimas</string>
     <string name="section_speaking">Kalbos sintezė</string>

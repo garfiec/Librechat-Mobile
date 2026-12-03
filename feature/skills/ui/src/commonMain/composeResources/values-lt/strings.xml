@@ -49,14 +49,14 @@
     <string name="skill_conflict_dismiss">Gerai</string>
     <string name="skill_acl_no_grants">Dar su niekuo nebendrinta.</string>
     <string name="skill_acl_grant_dialog_title">Bendrinti įgūdį</string>
-    <string name="skill_acl_search_hint">Ieškoti vartotojų, grupių ar vaidmenų</string>
+    <string name="skill_acl_search_hint">Ieškoti naudotojų, grupių ar vaidmenų</string>
     <string name="skill_acl_search_empty">Atitikmenų nėra</string>
-    <string name="skill_acl_search_all_shared">Visi rasti vartotojai, grupės ir vaidmenys jau turi prieigą.</string>
+    <string name="skill_acl_search_all_shared">Visi rasti naudotojai, grupės ir vaidmenys jau turi prieigą.</string>
     <string name="skill_acl_role">Vaidmuo</string>
     <string name="skill_acl_revoke">Atšaukti prieigą</string>
     <string name="skill_acl_public_label">Viešas</string>
     <string name="skill_acl_public_description">Šį įgūdį gali naudoti visi, turintys prieigą prie šio serverio.</string>
-    <string name="skill_acl_principal_user">Vartotojas</string>
+    <string name="skill_acl_principal_user">Naudotojas</string>
     <string name="skill_acl_principal_group">Grupė</string>
     <string name="skill_acl_principal_role">Vaidmuo</string>
     <string name="skill_import_failed_title">Importuoti nepavyko</string>
