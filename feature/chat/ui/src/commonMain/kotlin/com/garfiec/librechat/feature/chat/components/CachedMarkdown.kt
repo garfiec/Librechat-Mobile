@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -21,14 +23,35 @@ import com.mikepenz.markdown.model.State
 import com.mikepenz.markdown.model.markdownInlineContent
 import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
+import org.intellij.markdown.MarkdownElementTypes
+import org.intellij.markdown.MarkdownTokenTypes
+import org.intellij.markdown.ast.ASTNode
 
 /**
- * Vertical gap between top-level markdown blocks (paragraphs, headings, lists, quotes). The
- * renderer emits it *before* every block, so the same value also opens a message unless the first
- * block is drawn without a spacer (see [MarkdownWithImages]). 12dp is half a bodyLarge line at
- * 24sp: enough to separate paragraphs without stretching a long reply into a scroll marathon.
+ * Gap before every top-level block of a reply except its first, whether the markdown renderer or a
+ * segment (code, table, LaTeX, text) in MarkdownContent draws it. Both must use this value.
  */
-internal val MarkdownBlockSpacing = 12.dp
+internal val MarkdownBlockSpacing = 16.dp
+
+/**
+ * A heading gets more space above it and less below than [MarkdownBlockSpacing], so it reads as part
+ * of the section it opens. The heading's line height already leaves room under its text.
+ */
+private val HeadingAboveSpacing = 20.dp
+private val HeadingBelowSpacing = 4.dp
+
+private val SpacingTokens = setOf(MarkdownTokenTypes.EOL, MarkdownTokenTypes.WHITE_SPACE)
+
+private val HeadingTypes = setOf(
+    MarkdownElementTypes.ATX_1,
+    MarkdownElementTypes.ATX_2,
+    MarkdownElementTypes.ATX_3,
+    MarkdownElementTypes.ATX_4,
+    MarkdownElementTypes.ATX_5,
+    MarkdownElementTypes.ATX_6,
+    MarkdownElementTypes.SETEXT_1,
+    MarkdownElementTypes.SETEXT_2,
+)
 
 /**
  * Renders markdown via the m3 [Markdown] composable, backed by the session-wide
@@ -191,15 +214,26 @@ private fun MarkdownWithImages(
             inlineContent = inlineContent,
             components = components,
             imageTransformer = imageTransformer,
-            // The library's default success puts the block spacer before every node, including
-            // the first, which would add that whole gap above the message's opening line.
+            // Mirrors the library's MarkdownSuccess (recheck on a renderer bump) but draws the
+            // gaps itself: the library spaces every top-level node, and each blank line between
+            // blocks is two EOL nodes that would each add another full gap.
             success = { successState, successComponents, successModifier ->
+                val blocks = remember(successState.node) {
+                    successState.node.children.filter { it.type !in SpacingTokens }
+                }
                 Column(successModifier) {
-                    successState.node.children.forEachIndexed { index, node ->
-                        MarkdownElement(node, successComponents, successState.content, includeSpacer = index > 0)
+                    blocks.forEachIndexed { index, node ->
+                        if (index > 0) Spacer(Modifier.height(gapBefore(node, blocks[index - 1])))
+                        MarkdownElement(node, successComponents, successState.content, includeSpacer = false)
                     }
                 }
             },
         )
     }
+}
+
+private fun gapBefore(node: ASTNode, previous: ASTNode) = when {
+    previous.type in HeadingTypes -> HeadingBelowSpacing
+    node.type in HeadingTypes -> HeadingAboveSpacing
+    else -> MarkdownBlockSpacing
 }

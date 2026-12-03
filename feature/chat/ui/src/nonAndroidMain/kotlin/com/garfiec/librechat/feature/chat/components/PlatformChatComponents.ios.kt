@@ -667,6 +667,7 @@ actual fun MarkdownContent(
                     )
                 }
                 is MarkdownSegment.TextBlock -> {
+                    if (index > 0) Spacer(modifier = Modifier.height(MarkdownBlockSpacing))
                     if (isSearchActive) {
                         // Markdown stays rendered with find open; matches are marked in what it
                         // displays (see SearchableMarkdown).
