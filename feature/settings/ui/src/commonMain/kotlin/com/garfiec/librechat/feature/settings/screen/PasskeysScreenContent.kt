@@ -438,8 +438,8 @@ private fun RemovePasskeyDialog(
     onDismiss: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
-    val password = rememberDraftField(draft.password, resetKey = draft.id)
-    LaunchedEffect(draft.showPasswordField) {
+    val password = rememberDraftField(draft.password, resetKey = draft.id to draft.passwordResets)
+    LaunchedEffect(draft.showPasswordField, draft.passwordResets) {
         if (draft.showPasswordField) focusRequester.requestFocus()
     }
     AdaptiveAlertDialog(

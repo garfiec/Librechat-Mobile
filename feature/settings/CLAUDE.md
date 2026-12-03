@@ -128,8 +128,9 @@
   needs a per-server entitlement). Don't add a Credential Manager / ASAuthorization path until upstream
   accepts native origins.
 - Remove: a local account gives its password (`ContentType.Password`, not `SecretTextField`); a non-local
-  one sends none until a 403 demands it. 403 = wrong password inline, 404 = already gone, 429 = wait;
-  errors render inside the dialog. A list 404 refetches `/api/config`.
+  one sends none until a 403 demands it. 403 after a password = wrong password inline (field cleared and
+  refocused); 403 after none = show the field with no error; 404 = already gone; 429 = wait; errors render
+  inside the dialog. A list 404 refetches `/api/config`.
 
 ## Pull request account (Account › Connected accounts)
 - `PullRequestAccountViewModel` over `PullRequestConnectionRepository`; shown when

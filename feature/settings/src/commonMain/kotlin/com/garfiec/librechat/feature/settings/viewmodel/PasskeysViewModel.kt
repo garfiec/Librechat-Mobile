@@ -167,15 +167,22 @@ class PasskeysViewModel(
                     }
                     refreshOnReturn()
                 }
-                // The step-up refused: a wrong password, or a passwordless guess the server overruled
-                // (upstream `serverDemandedPassword`), so the field appears and the credential stays removable.
+                // The step-up refused. After a password it was wrong: clear and refocus the field. After
+                // none the passwordless guess was overruled: show the field without calling anything wrong.
                 result is Result.Error && result.isHttpStatus(HTTP_FORBIDDEN) -> _uiState.update { state ->
                     state.copy(
-                        remove = state.remove?.copy(
-                            isRemoving = false,
-                            showPasswordField = true,
-                            error = PasskeyRemoveError.IncorrectPassword,
-                        ),
+                        remove = state.remove?.let { current ->
+                            if (draft.showPasswordField) {
+                                current.copy(
+                                    isRemoving = false,
+                                    password = "",
+                                    passwordResets = current.passwordResets + 1,
+                                    error = PasskeyRemoveError.IncorrectPassword,
+                                )
+                            } else {
+                                current.copy(isRemoving = false, showPasswordField = true, error = null)
+                            }
+                        },
                     )
                 }
                 else -> _uiState.update { state ->
