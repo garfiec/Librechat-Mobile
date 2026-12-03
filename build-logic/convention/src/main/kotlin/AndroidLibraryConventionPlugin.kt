@@ -21,6 +21,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
             extensions.configure<LibraryExtension> {
                 compileSdk = BuildConstants.COMPILE_SDK
+                compileSdkMinor = BuildConstants.COMPILE_SDK_MINOR
                 defaultConfig {
                     minSdk = BuildConstants.MIN_SDK
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
