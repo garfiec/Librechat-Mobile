@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">パスワードは %1$d 文字以上にしてください。</string>
     <string name="register_error_password_mismatch">パスワードが一致しません。</string>
     <string name="register_error_email_taken">このメールアドレスのアカウントは既に存在します。サインインしてください。</string>
+    <string name="register_error_failed">登録できませんでした。</string>
+    <string name="forgot_error_missing_email">メールアドレスを入力してください。</string>
+    <string name="forgot_error_failed">リセット用のメールを送信できませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="reset_error_missing_password">新しいパスワードを入力してください。</string>
+    <string name="reset_error_invalid_link">このリセットリンクは無効です。新しいリンクをリクエストしてください。</string>
+    <string name="reset_error_failed">パスワードをリセットできませんでした。リンクの有効期限が切れている可能性があります。</string>
     <string name="confirm_password_label">パスワードの確認</string>
     <string name="sign_up">サインアップ</string>
     <string name="have_account_sign_in">すでにアカウントをお持ちですか？サインイン</string>

@@ -34,7 +34,12 @@ class ResetPasswordViewModel(
     init {
         viewModelScope.launch {
             authServerConfig(configRepository, accountSwitcher, serverDataStore).collect { (config, url) ->
-                _uiState.update { it.copy(policyLinks = PolicyLinks.from(config, url)) }
+                _uiState.update {
+                    it.copy(
+                        policyLinks = PolicyLinks.from(config, url),
+                        minPasswordLength = config.minPasswordLength ?: DEFAULT_MIN_PASSWORD_LENGTH,
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -44,35 +49,29 @@ class ResetPasswordViewModel(
     }
 
     fun onPasswordChanged(password: String) {
-        _uiState.value = _uiState.value.copy(password = password, error = null)
+        _uiState.value = _uiState.value.copy(password = password, error = null, resetError = null)
     }
 
     fun onConfirmPasswordChanged(confirmPassword: String) {
-        _uiState.value = _uiState.value.copy(confirmPassword = confirmPassword, error = null)
+        _uiState.value = _uiState.value.copy(confirmPassword = confirmPassword, error = null, resetError = null)
     }
 
     fun resetPassword() {
-        val state = _uiState.value.copy(offerDiagnosticLog = false, refusal = null)
-
-        if (state.password.isBlank()) {
-            _uiState.value = state.copy(error = "Please enter a new password")
-            return
+        val state = _uiState.value.copy(offerDiagnosticLog = false, refusal = null, error = null, resetError = null)
+        val formError = when {
+            state.password.isBlank() -> ResetPasswordError.MissingPassword
+            state.password.length < state.minPasswordLength -> ResetPasswordError.PasswordTooShort
+            state.password != state.confirmPassword -> ResetPasswordError.PasswordMismatch
+            userId.isBlank() || token.isBlank() -> ResetPasswordError.InvalidLink
+            else -> null
         }
-        if (state.password.length < 8) {
-            _uiState.value = state.copy(error = "Password must be at least 8 characters")
-            return
-        }
-        if (state.password != state.confirmPassword) {
-            _uiState.value = state.copy(error = "Passwords do not match")
-            return
-        }
-        if (userId.isBlank() || token.isBlank()) {
-            _uiState.value = state.copy(error = "Invalid reset link. Please request a new one.")
+        if (formError != null) {
+            _uiState.value = state.copy(resetError = formError)
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null, offerDiagnosticLog = false)
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null, resetError = null, offerDiagnosticLog = false)
             when (val result = authRepository.resetPassword(userId, token, state.password, state.confirmPassword)) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(
@@ -83,10 +82,11 @@ class ResetPasswordViewModel(
                 is Result.Error -> if (result.isCredentialRetirementIncomplete()) {
                     _uiState.value = _uiState.value.copy(isLoading = false, isReset = true, sessionsNotRetired = true)
                 } else {
+                    val rateLimitMessage = result.rateLimitMessageOrNull()
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        error = result.rateLimitMessageOrNull()
-                            ?: "Could not reset password. The link may have expired.",
+                        error = rateLimitMessage,
+                        resetError = ResetPasswordError.Failed.takeIf { rateLimitMessage == null },
                         refusal = result.authRefusalOrNull(),
                         offerDiagnosticLog = result.offersDiagnosticLog(),
                     )

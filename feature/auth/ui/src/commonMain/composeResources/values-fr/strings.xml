@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">Le mot de passe doit contenir au moins %1$d caractères.</string>
     <string name="register_error_password_mismatch">Les mots de passe ne correspondent pas.</string>
     <string name="register_error_email_taken">Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.</string>
+    <string name="register_error_failed">L'inscription a échoué.</string>
+    <string name="forgot_error_missing_email">Saisissez votre e-mail.</string>
+    <string name="forgot_error_failed">Impossible d'envoyer l'e-mail de réinitialisation. Vérifiez votre connexion et réessayez.</string>
+    <string name="reset_error_missing_password">Saisissez un nouveau mot de passe.</string>
+    <string name="reset_error_invalid_link">Ce lien de réinitialisation n'est pas valide. Demandez-en un nouveau.</string>
+    <string name="reset_error_failed">Impossible de réinitialiser votre mot de passe. Le lien a peut-être expiré.</string>
     <string name="confirm_password_label">Confirmer le mot de passe</string>
     <string name="sign_up">S'inscrire</string>
     <string name="have_account_sign_in">Vous avez déjà un compte ? Connectez-vous</string>

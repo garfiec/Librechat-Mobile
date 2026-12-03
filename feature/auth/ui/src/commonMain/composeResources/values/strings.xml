@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">Password must be at least %1$d characters.</string>
     <string name="register_error_password_mismatch">Passwords don't match.</string>
     <string name="register_error_email_taken">An account with this email already exists. Sign in instead.</string>
+    <string name="register_error_failed">Registration failed.</string>
+    <string name="forgot_error_missing_email">Enter your email.</string>
+    <string name="forgot_error_failed">Couldn't send the reset email. Check your connection and try again.</string>
+    <string name="reset_error_missing_password">Enter a new password.</string>
+    <string name="reset_error_invalid_link">This reset link isn't valid. Request a new one.</string>
+    <string name="reset_error_failed">Couldn't reset your password. The link may have expired.</string>
     <string name="confirm_password_label">Confirm password</string>
     <string name="sign_up">Sign up</string>
     <string name="have_account_sign_in">Already have an account? Sign in</string>

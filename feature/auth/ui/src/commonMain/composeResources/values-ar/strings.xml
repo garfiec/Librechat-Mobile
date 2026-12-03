@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">يجب ألا تقل كلمة المرور عن %1$d أحرف.</string>
     <string name="register_error_password_mismatch">كلمتا المرور غير متطابقتين.</string>
     <string name="register_error_email_taken">يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بدلًا من ذلك.</string>
+    <string name="register_error_failed">تعذّر إكمال التسجيل.</string>
+    <string name="forgot_error_missing_email">أدخل بريدك الإلكتروني.</string>
+    <string name="forgot_error_failed">تعذّر إرسال رسالة إعادة التعيين. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="reset_error_missing_password">أدخل كلمة مرور جديدة.</string>
+    <string name="reset_error_invalid_link">رابط إعادة التعيين هذا غير صالح. اطلب رابطًا جديدًا.</string>
+    <string name="reset_error_failed">تعذّرت إعادة تعيين كلمة المرور. ربما انتهت صلاحية الرابط.</string>
     <string name="confirm_password_label">تأكيد كلمة المرور</string>
     <string name="sign_up">سجّل الآن</string>
     <string name="have_account_sign_in">لديك حساب بالفعل؟ سجّل الدخول</string>

@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">Das Passwort muss mindestens %1$d Zeichen lang sein.</string>
     <string name="register_error_password_mismatch">Die Passwörter stimmen nicht überein.</string>
     <string name="register_error_email_taken">Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Melde dich stattdessen an.</string>
+    <string name="register_error_failed">Die Registrierung ist fehlgeschlagen.</string>
+    <string name="forgot_error_missing_email">Gib deine E-Mail-Adresse ein.</string>
+    <string name="forgot_error_failed">Die E-Mail zum Zurücksetzen konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="reset_error_missing_password">Gib ein neues Passwort ein.</string>
+    <string name="reset_error_invalid_link">Dieser Link zum Zurücksetzen ist ungültig. Fordere einen neuen an.</string>
+    <string name="reset_error_failed">Dein Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise abgelaufen.</string>
     <string name="confirm_password_label">Passwort bestätigen</string>
     <string name="sign_up">Registrieren</string>
     <string name="have_account_sign_in">Bereits ein Konto? Anmelden</string>

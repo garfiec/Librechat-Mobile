@@ -9,10 +9,13 @@ data class ResetPasswordUiState(
     val confirmPassword: String = "",
     val isLoading: Boolean = false,
     val error: String? = null,
-    /** [error] came from a failure the diagnostic log can help with; see `offersDiagnosticLog`. */
+    /** The failure shown is one the diagnostic log can help with; see `offersDiagnosticLog`. */
     val offerDiagnosticLog: Boolean = false,
-    /** A coded refusal ([AuthRefusal]) the screen words itself, in place of [error], while [error] is set. */
+    /** A coded refusal ([AuthRefusal]) the screen words itself, in place of [error] or [resetError]. */
     val refusal: AuthRefusal? = null,
+    /** A problem the screen words itself; [error] carries the server's own text instead. */
+    val resetError: ResetPasswordError? = null,
+    val minPasswordLength: Int = DEFAULT_MIN_PASSWORD_LENGTH,
     val isReset: Boolean = false,
     /** The new password is active, but some earlier sessions may stay signed in until they expire. */
     val sessionsNotRetired: Boolean = false,
@@ -20,3 +23,5 @@ data class ResetPasswordUiState(
     val policyLinks: PolicyLinks = PolicyLinks(),
     val banner: Banner? = null,
 )
+
+enum class ResetPasswordError { MissingPassword, PasswordTooShort, PasswordMismatch, InvalidLink, Failed }

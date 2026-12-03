@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">La contraseña debe tener al menos %1$d caracteres.</string>
     <string name="register_error_password_mismatch">Las contraseñas no coinciden.</string>
     <string name="register_error_email_taken">Ya existe una cuenta con este correo. Inicia sesión en su lugar.</string>
+    <string name="register_error_failed">No se pudo completar el registro.</string>
+    <string name="forgot_error_missing_email">Introduce tu correo.</string>
+    <string name="forgot_error_failed">No se pudo enviar el correo de restablecimiento. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="reset_error_missing_password">Introduce una nueva contraseña.</string>
+    <string name="reset_error_invalid_link">Este enlace de restablecimiento no es válido. Solicita uno nuevo.</string>
+    <string name="reset_error_failed">No se pudo restablecer tu contraseña. Es posible que el enlace haya caducado.</string>
     <string name="confirm_password_label">Confirmar contraseña</string>
     <string name="sign_up">Regístrate</string>
     <string name="have_account_sign_in">¿Ya tienes una cuenta? Inicia sesión</string>

@@ -32,6 +32,12 @@
     <string name="register_error_password_too_short">비밀번호는 %1$d자 이상이어야 합니다.</string>
     <string name="register_error_password_mismatch">비밀번호가 일치하지 않습니다.</string>
     <string name="register_error_email_taken">이 이메일로 된 계정이 이미 있습니다. 대신 로그인하세요.</string>
+    <string name="register_error_failed">가입하지 못했습니다.</string>
+    <string name="forgot_error_missing_email">이메일을 입력하세요.</string>
+    <string name="forgot_error_failed">재설정 이메일을 보내지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="reset_error_missing_password">새 비밀번호를 입력하세요.</string>
+    <string name="reset_error_invalid_link">이 재설정 링크는 유효하지 않습니다. 새 링크를 요청하세요.</string>
+    <string name="reset_error_failed">비밀번호를 재설정하지 못했습니다. 링크가 만료되었을 수 있습니다.</string>
     <string name="confirm_password_label">비밀번호 확인</string>
     <string name="sign_up">회원가입</string>
     <string name="have_account_sign_in">이미 계정이 있으신가요? 로그인</string>

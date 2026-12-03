@@ -38,6 +38,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.components.withIosTextContentType
 import com.garfiec.librechat.feature.auth.resources.*
 import com.garfiec.librechat.feature.auth.resources.Res
+import com.garfiec.librechat.feature.auth.viewmodel.ResetPasswordError
 import com.garfiec.librechat.feature.auth.viewmodel.ResetPasswordUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -157,7 +158,10 @@ fun ResetPasswordContent(
                         enabled = !uiState.isLoading,
                     )
 
-                    val errorText = authErrorText(uiState.refusal, uiState.error)
+                    val errorText = authErrorText(
+                        uiState.refusal,
+                        uiState.error ?: uiState.resetError?.let { resetPasswordErrorText(it, uiState.minPasswordLength) },
+                    )
                     if (errorText != null) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
@@ -187,4 +191,13 @@ fun ResetPasswordContent(
             }
         }
     }
+}
+
+@Composable
+private fun resetPasswordErrorText(error: ResetPasswordError, minPasswordLength: Int): String = when (error) {
+    ResetPasswordError.MissingPassword -> stringResource(Res.string.reset_error_missing_password)
+    ResetPasswordError.PasswordTooShort -> stringResource(Res.string.register_error_password_too_short, minPasswordLength)
+    ResetPasswordError.PasswordMismatch -> stringResource(Res.string.register_error_password_mismatch)
+    ResetPasswordError.InvalidLink -> stringResource(Res.string.reset_error_invalid_link)
+    ResetPasswordError.Failed -> stringResource(Res.string.reset_error_failed)
 }
