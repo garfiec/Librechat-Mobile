@@ -40,7 +40,8 @@
   (`AccountSwitcher.signInReauthenticatesActive()`), or the first SSO after a gate page sign-in on the same
   server (`GatePageSession`, taken once), expires every cookie on the server's origin and keeps the
   provider's, so the provider can skip its form. That page started from an empty jar, and the server
-  screen's `prepareForSignIn(keepWebSession = true)` keeps it; the shell's re-sign-in page clears it. A
+  screen's `prepareForSignIn(keepWebSession = true)` keeps it; the shell's re-sign-in page clears it.
+  Whatever else ends that sign-in clears it too (`GatePageSession.drop`). A
   round-trip that ends without a completed sign-in wipes the jar whole, and so do account switches and a
   sign-in that resolves to another account. iOS uses `nonPersistentDataStore()`.
   The token cookie is expired again at capture (with `HttpOnly`, or Chromium refuses the overwrite).

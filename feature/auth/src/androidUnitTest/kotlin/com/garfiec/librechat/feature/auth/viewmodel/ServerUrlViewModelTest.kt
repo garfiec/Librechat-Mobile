@@ -20,6 +20,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
+import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import io.mockk.coEvery
@@ -75,6 +76,7 @@ class ServerUrlViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        GatePageSession.drop()
         // A relaxed default is not HeaderWriteResult.Saved, and Connect stops on anything else —
         // reading it as "the credential never reached disk". Default to a store that works; the
         // tests about failure say so.
@@ -1127,14 +1129,14 @@ class ServerUrlViewModelTest {
      * URL it mints per request; the login URL from the rejection only names where.
      */
     @Test
-    fun `Cloudflare Access signs in on the server's page and stores the server as where to sign in`() =
+    fun `Cloudflare Access signs in on the server's page and stores the refused address as where to sign in`() =
         runTest(testDispatcher) {
             var gateSignedIn = false
             coEvery { serverRepository.headersForServer(pendingUrl) } returns null
             coEvery { configRepository.resolveServer(any(), any()) } coAnswers {
                 if (gateSignedIn) ServerResolution.Resolved(pendingUrl, config) else accessBlock()
             }
-            coEvery { gateAccess.savePageSignIn(pendingUrl, pendingUrl, "CF_Authorization=jwt") } coAnswers {
+            coEvery { gateAccess.savePageSignIn(pendingUrl, "$pendingUrl/api/config", "CF_Authorization=jwt") } coAnswers {
                 gateSignedIn = true
             }
             val viewModel = createViewModel(addAccount = false)
@@ -1145,12 +1147,14 @@ class ServerUrlViewModelTest {
             val gate = viewModel.uiState.value.gate
             assertThat(viewModel.uiState.value.error).isNull()
             assertThat(gate?.portalHost).isEqualTo("team.cloudflareaccess.com")
-            assertThat(gate?.portalUrl).isEqualTo(pendingUrl)
+            assertThat(gate?.portalUrl).isEqualTo("$pendingUrl/api/config")
             assertThat(gate?.browserSignIn).isFalse()
             coVerify(exactly = 0) { gateAccess.offersBrowserSignIn(any()) }
 
             viewModel.signInToGate()
             assertThat(viewModel.uiState.value.gate?.pageSignIn).isTrue()
+            // What the page does as it finishes.
+            GatePageSession.keep(pendingUrl)
             viewModel.onGatePageSignedIn("CF_Authorization=jwt")
             advanceUntilIdle()
 
@@ -1160,7 +1164,7 @@ class ServerUrlViewModelTest {
         }
 
     @Test
-    fun `a bare Cloudflare Access challenge names the server as where to sign in`() = runTest(testDispatcher) {
+    fun `a bare Cloudflare Access challenge shows the server as where to sign in`() = runTest(testDispatcher) {
         coEvery { serverRepository.headersForServer(pendingUrl) } returns null
         coEvery { configRepository.resolveServer(any(), any()) } returns accessBlock(portalUrl = null)
         val viewModel = createViewModel(addAccount = false)
@@ -1170,7 +1174,41 @@ class ServerUrlViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.gate?.portalHost).isEqualTo("b.example.com")
-        assertThat(viewModel.uiState.value.gate?.portalUrl).isEqualTo(pendingUrl)
+        assertThat(viewModel.uiState.value.gate?.portalUrl).isEqualTo("$pendingUrl/api/config")
+    }
+
+    @Test
+    fun `a header that is not an Access credential still offers the Access sign-in`() = runTest(testDispatcher) {
+        coEvery { serverRepository.headersForServer(pendingUrl) } returns mapOf("X-Api-Key" to "k")
+        coEvery { configRepository.resolveServer(any(), any()) } returns accessBlock()
+        val viewModel = createViewModel(addAccount = false)
+
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.gate?.portalUrl).isEqualTo("$pendingUrl/api/config")
+    }
+
+    /** The server's own sign-in never comes, so the provider session the page left must not stay. */
+    @Test
+    fun `a reconnect that fails after the page sign-in clears its provider session`() = runTest(testDispatcher) {
+        coEvery { serverRepository.headersForServer(pendingUrl) } returns null
+        coEvery { configRepository.resolveServer(any(), any()) } returns accessBlock()
+        val viewModel = createViewModel(addAccount = false)
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+        var cleared = false
+        // What the page does as it finishes.
+        GatePageSession.keep(pendingUrl) { cleared = true }
+
+        viewModel.onGatePageSignedIn("CF_Authorization=jwt")
+        advanceUntilIdle()
+
+        assertThat(cleared).isTrue()
+        assertThat(GatePageSession.take(pendingUrl)).isFalse()
     }
 
     /** A service token the gateway refuses is fixed in the headers, as before page sign-in existed. */

@@ -152,9 +152,8 @@ from the `RequestIdentity` snapshot (rendered by `sseCustomHeaderLines`).
   302/303/307 off-authority **with an `rd` return address** (forward-auth portals). Never a bare
   off-authority redirect: presigned downloads 302 to object storage.
 - **Cloudflare Access is signed in to at the server** (`AccessGatewayException.signInAtServer`): the
-  page sign-in loads the server URL, which Access redirects to a login URL it mints per request. That
-  login URL may be shown, never stored as the portal. Unless the user has gateway headers (a service
-  token): then it stays the headers error.
+  page sign-in loads the server's `/api/config`, which Access redirects to a login URL it mints per
+  request. That login URL may be shown, never stored as the portal.
 - **Terminal, never retried — three separate opt-outs**: `SseClient` and the refresh loop each exit on
   it, and `configureRetryPolicy` excludes it in `retryOnExceptionIf` (`HttpRequestRetry` is installed
   first, so it's outermost and sees the throw). Exclude by predicate, not by install order.
