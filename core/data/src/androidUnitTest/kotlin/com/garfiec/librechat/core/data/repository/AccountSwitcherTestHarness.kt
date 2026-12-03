@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AccountScopedPrefsPurger
+import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.network.client.RefreshResult
 import com.garfiec.librechat.core.network.client.SessionEndReason
@@ -117,6 +118,7 @@ internal class SwitcherHarness(
     val dataPurger = mockk<AccountDataPurger>(relaxed = true)
     val prefsPurger = AccountScopedPrefsPurger(dataStore)
     val sessionCacheCleaner = RecordingSessionCacheCleaner()
+    val configCache = ConfigCacheDataStore(dataStore, json, serverDataStore)
     val switcher = AccountSwitcher(
         roster = roster,
         serverDataStore = serverDataStore,
@@ -128,5 +130,6 @@ internal class SwitcherHarness(
         accountDataPurger = dataPurger,
         prefsPurger = prefsPurger,
         sessionCacheCleaner = sessionCacheCleaner,
+        configCache = configCache,
     )
 }

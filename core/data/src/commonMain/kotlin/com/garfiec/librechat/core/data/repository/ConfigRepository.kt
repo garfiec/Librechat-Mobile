@@ -123,9 +123,10 @@ interface ConfigRepository {
 
     /**
      * Replaces the in-memory config state with the active server's cached entries (empty when
-     * none), leaving every server's disk cache untouched. Called after an account switch: the
-     * in-memory StateFlows are server-blind, so once the URL flips they still hold the outgoing
-     * server's config until this reseeds them from the incoming server's srv:-keyed cache.
+     * none), leaving every server's disk cache untouched. Called after an account switch and after
+     * a sign-in moves to another server: the in-memory StateFlows are server-blind, so once the URL
+     * flips they still hold the outgoing server's config until this reseeds them from the incoming
+     * server's srv:-keyed cache.
      */
     suspend fun reloadForActiveServer()
 
@@ -149,7 +150,4 @@ interface ConfigRepository {
      * an i18n key; `value` is what's persisted as the skill/prompt category.
      */
     suspend fun getCategories(): Result<List<Category>>
-
-    /** Clear all cached config state (in-memory + disk). Called on logout. */
-    suspend fun clear()
 }

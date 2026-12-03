@@ -390,6 +390,7 @@ class ServerUrlViewModel(
                         showError(ServerUrlError.Generic)
                         return
                     }
+                    configRepository.reloadForActiveServer()
                     configRepository.publishStartupConfig(resolution.config)
                 }
                 _uiState.value = _uiState.value.copy(url = winner, isLoading = false, isValidated = true)

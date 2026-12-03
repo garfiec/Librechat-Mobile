@@ -607,15 +607,6 @@ class ConfigRepositoryImpl(
         configApi.getCategories()
     }
 
-    override suspend fun clear() {
-        _endpointConfigs.value = emptyMap()
-        _availableModels.value = emptyMap()
-        setStartupConfig(null, null)
-        publishDetectedBackend(null)
-        loggedConfigSignature = null
-        configCache.clear()
-    }
-
     private companion object {
         const val CONFIG_PATH = "/api/config"
 

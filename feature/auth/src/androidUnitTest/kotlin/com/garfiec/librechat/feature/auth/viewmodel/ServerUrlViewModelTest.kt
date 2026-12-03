@@ -340,21 +340,23 @@ class ServerUrlViewModelTest {
 
     /** The config's cache key derives from the live URL, so the URL has to be stored first. */
     @Test
-    fun `normal mode stores the resolved URL, then publishes its config`() = runTest(testDispatcher) {
-        val viewModel = createViewModel(addAccount = false)
-        advanceUntilIdle()
+    fun `normal mode stores the resolved URL, reseeds config from that server's cache, then publishes its config`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel(addAccount = false)
+            advanceUntilIdle()
 
-        viewModel.onUrlChanged(pendingUrl)
-        viewModel.validateAndConnect()
-        advanceUntilIdle()
+            viewModel.onUrlChanged(pendingUrl)
+            viewModel.validateAndConnect()
+            advanceUntilIdle()
 
-        coVerifyOrder {
-            configRepository.resolveServer(listOf(pendingUrl), any())
-            accountSwitcher.prepareForSignIn(pendingUrl)
-            configRepository.publishStartupConfig(config)
+            coVerifyOrder {
+                configRepository.resolveServer(listOf(pendingUrl), any())
+                accountSwitcher.prepareForSignIn(pendingUrl)
+                configRepository.reloadForActiveServer()
+                configRepository.publishStartupConfig(config)
+            }
+            assertThat(viewModel.uiState.value.isValidated).isTrue()
         }
-        assertThat(viewModel.uiState.value.isValidated).isTrue()
-    }
 
     /**
      * Add mode starts empty: the live server is a known-server row instead. Its headers are a

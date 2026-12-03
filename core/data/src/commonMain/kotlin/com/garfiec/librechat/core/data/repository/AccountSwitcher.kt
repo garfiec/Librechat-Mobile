@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.common.identity.deriveServerId
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AccountScopedPrefsPurger
+import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.config.StartupConfig
@@ -42,9 +43,10 @@ class PendingAddSession internal constructor(
 ) {
     private val _startupConfig = MutableStateFlow<StartupConfig?>(null)
 
-    /** The pending server's validated startup config, probed under the pending identity and never
-     *  written to the live server's config state/cache ([ConfigRepository.resolveServer]) — the
-     *  add-mode login screen reads its feature flags (registration, social logins) from here. */
+    /** The pending server's validated startup config, probed under the pending identity and kept off
+     *  the live server's config state/cache ([ConfigRepository.resolveServer]) until
+     *  [AccountSwitcher.completeAdd] seeds the added server's cache with it when that server has none.
+     *  The add-mode login screen reads its feature flags (registration, social logins) from here. */
     val startupConfig: StateFlow<StartupConfig?> = _startupConfig.asStateFlow()
 
     internal fun attachConfig(config: StartupConfig) {
@@ -113,6 +115,7 @@ class AccountSwitcher(
     private val accountDataPurger: AccountDataPurger,
     private val prefsPurger: AccountScopedPrefsPurger,
     private val sessionCacheCleaner: SessionCacheCleaner,
+    private val configCache: ConfigCacheDataStore,
     // Trailing + defaulted: several test harnesses construct this positionally, and an add-account
     // flow against a server with no gateway in front of it needs nothing from here.
     private val serverHeadersProvider: ServerHeadersProvider = EmptyServerHeadersProvider,
@@ -307,6 +310,11 @@ class AccountSwitcher(
             var flipped = false
             try {
                 serverDataStore.setServerUrl(pending.serverUrl)
+                // Only an empty slot: this is the unauthenticated probe, and a server already in use
+                // holds the signed-in config, which must not be replaced by the login-page one.
+                if (configCache.loadStartupConfig() == null) {
+                    pending.startupConfig.value?.let { configCache.saveStartupConfig(it) }
+                }
                 tokenManager.onAccountResolved(accountId.value)
                 roster.upsertAndActivate(
                     AccountEntry(
