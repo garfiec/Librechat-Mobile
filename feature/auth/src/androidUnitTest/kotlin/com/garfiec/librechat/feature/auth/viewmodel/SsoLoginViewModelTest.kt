@@ -42,7 +42,7 @@ class SsoLoginViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { serverDataStore.getBaseUrl() } returns LIVE_SERVER
         every { accountSwitcher.pendingAdd } returns null
-        GatePageSession.take("")
+        GatePageSession.drop()
     }
 
     @After
@@ -75,18 +75,23 @@ class SsoLoginViewModelTest {
     @Test
     fun `takes the provider session a gate page sign-in on this server left, once`() = runTest {
         every { accountSwitcher.signInReauthenticatesActive() } returns false
-        GatePageSession.keep(LIVE_SERVER)
+        var cleared = false
+        GatePageSession.keep(LIVE_SERVER) { cleared = true }
 
         assertThat(createViewModel().keepProviderSession).isTrue()
         assertThat(createViewModel().keepProviderSession).isFalse()
+        GatePageSession.drop()
+        assertThat(cleared).isFalse()
     }
 
     @Test
-    fun `a gate page sign-in on another server hands nothing over`() = runTest {
+    fun `a gate page sign-in on another server is cleared, not handed over`() = runTest {
         every { accountSwitcher.signInReauthenticatesActive() } returns false
-        GatePageSession.keep(ADD_SERVER)
+        var cleared = false
+        GatePageSession.keep(ADD_SERVER) { cleared = true }
 
         assertThat(createViewModel().keepProviderSession).isFalse()
+        assertThat(cleared).isTrue()
         assertThat(GatePageSession.take(ADD_SERVER)).isFalse()
     }
 

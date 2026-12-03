@@ -50,8 +50,9 @@ internal actual fun GatePageWebView(
                     val captured = gateCookies(cookies.getCookie(serverUrl))
                     view.loadUrl("about:blank")
                     if (captured != null && keepProviderSession) {
-                        // The jar holds only this sign-in: the SSO web view on this server takes it.
-                        GatePageSession.keep(serverUrl)
+                        // The jar holds only this sign-in: the SSO web view on this server takes it,
+                        // and anything else that ends the sign-in empties it.
+                        GatePageSession.keep(serverUrl) { cookies.removeAllCookies(null) }
                     } else {
                         // The jar is process-wide and the SSO web view starts from it too.
                         cookies.removeAllCookies(null)

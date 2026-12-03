@@ -6,8 +6,8 @@ package com.garfiec.librechat.feature.auth.screen
  * main-frame navigation, and stop the one it ends on before it loads.
  *
  * - **Not before the page has left the server.** Cloudflare Access is signed in to by loading the
- *   server itself, which Access redirects to its login page; ending on that first navigation would end
- *   the sign-in before it started.
+ *   server address it refused, which Access redirects to its login page; ending on that first
+ *   navigation would end the sign-in before it started.
  * - **`/cdn-cgi/access/` on the server is Access's, not the server's.** `/cdn-cgi/access/authorized`
  *   is the response that sets `CF_Authorization` on the server's host before redirecting to the page
  *   asked for: stopping it ends the sign-in with no cookie. It loads, and the navigation after it ends
