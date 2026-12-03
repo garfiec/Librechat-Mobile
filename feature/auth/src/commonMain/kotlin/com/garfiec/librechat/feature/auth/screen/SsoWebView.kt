@@ -25,7 +25,8 @@ import com.garfiec.librechat.core.model.auth.AuthCookies
  *  always starts empty, by construction, from its non-persistent store. [signedIn] is whether the
  *  captured token completed a sign-in; Android wipes the jar when the view goes without one.
  *
- *  Exactly one of [onTokenCapture], [onOAuthError] or [onCaptureFail] fires per round-trip.
+ *  Exactly one of [onTokenCapture], [onOAuthError], [onCaptureFail] or [onGatewayBlock] fires
+ *  per round-trip.
  *  [onCaptureFail] is the primary failure signal — since upstream dropped `failureMessage`, a
  *  rejected callback is a bare redirect carrying no `error` parameter at all. */
 @Composable
@@ -37,5 +38,6 @@ expect fun SsoWebView(
     onTokenCapture: (AuthCookies) -> Unit,
     onOAuthError: (String?) -> Unit,
     onCaptureFail: () -> Unit,
+    onGatewayBlock: () -> Unit,
     modifier: Modifier = Modifier,
 )

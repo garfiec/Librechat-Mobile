@@ -52,4 +52,34 @@ class AccessGatewaySignalTest {
         assertFalse(AccessGatewaySignal.isGatewayChallenge("Bearer realm=\"api\""))
         assertFalse(AccessGatewaySignal.isGatewayChallenge("Basic realm=\"proxy\""))
     }
+
+    private fun refusal(status: Int, vararg headers: Pair<String, String>): Boolean {
+        val map = headers.toMap()
+        return isAccessGatewayRefusal(status) { name -> map.entries.firstOrNull { it.key.equals(name, true) }?.value }
+    }
+
+    /** A service-token-only policy refuses a browser navigation with a 403 page and no challenge. */
+    @Test
+    fun `an Access 403 is a gateway refusal`() {
+        assertTrue(refusal(403, "Cf-Access-Aud" to "abc123", "Cf-Access-Domain" to "team.cloudflareaccess.com"))
+        assertTrue(refusal(403, "cf-access-domain" to "team.cloudflareaccess.com"))
+    }
+
+    @Test
+    fun `an Access challenge is a gateway refusal`() {
+        assertTrue(refusal(401, "WWW-Authenticate" to "Cloudflare-Access"))
+    }
+
+    /** Every response through Cloudflare's CDN carries `cf-ray`, so it says nothing about Access. */
+    @Test
+    fun `a Cloudflare response without Access headers is not a gateway refusal`() {
+        assertFalse(refusal(404, "cf-ray" to "8a1b2c3d4e5f-ORD", "server" to "cloudflare"))
+        assertFalse(refusal(500, "CF-RAY" to "8a1b2c3d4e5f-ORD"))
+        assertFalse(refusal(401, "WWW-Authenticate" to "Bearer realm=\"api\""))
+    }
+
+    @Test
+    fun `Access headers on a success are not a gateway refusal`() {
+        assertFalse(refusal(200, "cf-access-aud" to "abc123"))
+    }
 }

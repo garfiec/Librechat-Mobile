@@ -184,6 +184,33 @@ class SsoLoginViewModelTest {
     }
 
     @Test
+    fun `a gateway block fails with the gateway error`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onGatewayBlocked()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(SsoLoginError.GatewayBlocked)
+        coVerify(exactly = 0) { authRepository.loginWithOAuthToken(any()) }
+    }
+
+    @Test
+    fun `a late gateway block does not clobber a completed sign-in`() = runTest {
+        coEvery { authRepository.loginWithOAuthToken(AuthCookies(TOKEN)) } returns Result.Success(user)
+        val viewModel = createViewModel()
+
+        viewModel.onTokenCapture(AuthCookies(TOKEN))
+        advanceUntilIdle()
+        viewModel.onGatewayBlocked()
+        advanceUntilIdle()
+
+        with(viewModel.uiState.value) {
+            assertThat(isLoggedIn).isTrue()
+            assertThat(error).isNull()
+        }
+    }
+
+    @Test
     fun `a late error does not clobber a completed sign-in`() = runTest {
         coEvery { authRepository.loginWithOAuthToken(AuthCookies(TOKEN)) } returns Result.Success(user)
         val viewModel = createViewModel()

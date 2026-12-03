@@ -41,6 +41,7 @@ fun SsoLoginScreen(
                 onTokenCapture = viewModel::onTokenCapture,
                 onOAuthError = viewModel::onOAuthError,
                 onCaptureFail = viewModel::onCaptureFailed,
+                onGatewayBlock = viewModel::onGatewayBlocked,
                 modifier = webViewModifier,
             )
         },
