@@ -395,9 +395,13 @@
     <string name="pr_state">State: %1$s</string>
     <!-- Badge with the pull request's checks. %1$s is a checks value, e.g. "Running" -->
     <string name="pr_checks">Checks: %1$s</string>
-    <!-- Second line of the chat menu's pull request item. %1$s is the state, %2$s the checks in lowercase, e.g. "Open · Checks running" -->
-    <string name="pr_menu_subtitle">%1$s · Checks %2$s</string>
-    <!-- Second line of the chat menu's pull request item when the repository has no checks. %1$s is the state -->
+    <!-- Second line of the chat menu's pull request item, and the composer's pull request chip. %1$s is the state or the pull request label, e.g. "Open · Checks passing" / "PR #482 · Checks passing" -->
+    <string name="pr_menu_subtitle_passing">%1$s · Checks passing</string>
+    <!-- Second line of the chat menu's pull request item, and the composer's pull request chip. %1$s is the state or the pull request label, e.g. "Open · Checks failing" / "PR #482 · Checks failing" -->
+    <string name="pr_menu_subtitle_failing">%1$s · Checks failing</string>
+    <!-- Second line of the chat menu's pull request item, and the composer's pull request chip. %1$s is the state or the pull request label, e.g. "Open · Checks running" / "PR #482 · Checks running" -->
+    <string name="pr_menu_subtitle_running">%1$s · Checks running</string>
+    <!-- Second line of the chat menu's pull request item, and the composer's pull request chip, when the repository has no checks. %1$s is the state or the pull request label, e.g. "Open · No checks" / "PR #482 · No checks" -->
     <string name="pr_menu_subtitle_no_checks">%1$s · No checks</string>
     <!-- Button that opens the pull request on GitHub -->
     <string name="pr_open_in_github">Open in GitHub</string>

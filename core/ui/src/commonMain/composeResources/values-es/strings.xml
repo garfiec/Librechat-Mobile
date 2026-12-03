@@ -363,7 +363,9 @@
     <string name="pr_checks_none">Ninguna</string>
     <string name="pr_state">Estado: %1$s</string>
     <string name="pr_checks">Comprobaciones: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · Comprobaciones: %2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · Comprobaciones: correctas</string>
+    <string name="pr_menu_subtitle_failing">%1$s · Comprobaciones: con fallos</string>
+    <string name="pr_menu_subtitle_running">%1$s · Comprobaciones: en curso</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · Sin comprobaciones</string>
     <string name="pr_open_in_github">Abrir en GitHub</string>
     <string name="pr_open_in_gitlab">Abrir en GitLab</string>

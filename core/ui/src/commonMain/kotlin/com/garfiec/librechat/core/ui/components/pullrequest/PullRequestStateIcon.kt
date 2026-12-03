@@ -28,8 +28,10 @@ import com.garfiec.librechat.core.ui.resources.pr_checks_passing
 import com.garfiec.librechat.core.ui.resources.pr_checks_running
 import com.garfiec.librechat.core.ui.resources.pr_label
 import com.garfiec.librechat.core.ui.resources.pr_label_gitlab
-import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle
+import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle_failing
 import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle_no_checks
+import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle_passing
+import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle_running
 import com.garfiec.librechat.core.ui.resources.pr_open_in_bitbucket
 import com.garfiec.librechat.core.ui.resources.pr_open_in_github
 import com.garfiec.librechat.core.ui.resources.pr_open_in_gitlab
@@ -104,14 +106,23 @@ fun pullRequestChecksText(label: PullRequestChecksLabel): String = stringResourc
 
 /** The overflow item's second line: "Open · Checks running", or "Open · No checks". */
 @Composable
-fun pullRequestMenuSubtitle(presentation: PullRequestPresentation): String {
-    val state = pullRequestStateText(presentation.state)
-    return if (presentation.checks == PullRequestChecksLabel.NONE) {
-        stringResource(Res.string.pr_menu_subtitle_no_checks, state)
-    } else {
-        stringResource(Res.string.pr_menu_subtitle, state, pullRequestChecksText(presentation.checks).lowercase())
-    }
-}
+fun pullRequestMenuSubtitle(presentation: PullRequestPresentation): String =
+    pullRequestChecksLine(pullRequestStateText(presentation.state), presentation.checks)
+
+/**
+ * "[lead] · Checks running". One whole string per checks state: a translated checks word spliced into
+ * another sentence can't take that sentence's case or agreement.
+ */
+@Composable
+fun pullRequestChecksLine(lead: String, checks: PullRequestChecksLabel): String = stringResource(
+    when (checks) {
+        PullRequestChecksLabel.PASSING -> Res.string.pr_menu_subtitle_passing
+        PullRequestChecksLabel.FAILING -> Res.string.pr_menu_subtitle_failing
+        PullRequestChecksLabel.RUNNING -> Res.string.pr_menu_subtitle_running
+        PullRequestChecksLabel.NONE -> Res.string.pr_menu_subtitle_no_checks
+    },
+    lead,
+)
 
 /** "Open in GitHub" (or GitLab, Bitbucket). */
 @Composable

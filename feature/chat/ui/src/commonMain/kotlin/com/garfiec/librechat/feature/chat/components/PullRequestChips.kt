@@ -36,19 +36,14 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
-import com.garfiec.librechat.core.model.pullrequest.PullRequestChecksLabel
 import com.garfiec.librechat.core.model.pullrequest.PullRequestPresentation
 import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
 import com.garfiec.librechat.core.ui.components.AdaptiveChipDefaults
 import com.garfiec.librechat.core.ui.components.pullrequest.PullRequestStateIcon
-import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestChecksText
+import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestChecksLine
 import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestLabel
 import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestSummary
-import com.garfiec.librechat.core.ui.resources.Res
-import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle
-import com.garfiec.librechat.core.ui.resources.pr_menu_subtitle_no_checks
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The pull request chip in the chat bar on a wide pane: the state glyph with its CI dot, then the
@@ -147,11 +142,7 @@ internal fun PullRequestComposerChip(
 ) {
     val summary = pullRequestSummary(state.pullRequest, state.presentation)
     val label = pullRequestLabel(state.pullRequest, state.presentation)
-    val text = if (state.presentation.checks == PullRequestChecksLabel.NONE) {
-        stringResource(Res.string.pr_menu_subtitle_no_checks, label)
-    } else {
-        stringResource(Res.string.pr_menu_subtitle, label, pullRequestChecksText(state.presentation.checks).lowercase())
-    }
+    val text = pullRequestChecksLine(label, state.presentation.checks)
     val onSeen by rememberUpdatedState(state.onSeen)
     LaunchedEffect(state.expanded, keyboardUp, state.presentation.state, state.presentation.checks) {
         if (state.expanded && !keyboardUp) {
