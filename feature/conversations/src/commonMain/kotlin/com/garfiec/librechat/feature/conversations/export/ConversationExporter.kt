@@ -3,11 +3,15 @@ package com.garfiec.librechat.feature.conversations.export
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.ConversationExport
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.ToolCallType
+import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.content.containsToolCallPreview
 import com.garfiec.librechat.core.model.content.withoutUnsetToolCallPreviewFields
+import com.garfiec.librechat.core.model.newestBranch
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -23,6 +27,7 @@ class ConversationExporter(
     private val conversationRepository: ConversationRepository,
     private val messageRepository: MessageRepository,
     private val ioDispatcher: CoroutineDispatcher,
+    private val markdownLabels: suspend () -> MarkdownExportLabels = ::loadMarkdownExportLabels,
 ) {
     private val json = Json {
         prettyPrint = true
@@ -87,6 +92,13 @@ class ConversationExporter(
             is Result.Loading -> return Result.Error(message = "Unexpected loading state")
         }
 
+        val path = messages.newestBranch()
+        // Same rule as the JSON export: cached rows read offline can be previews.
+        if (path.containsToolCallPreview()) {
+            return Result.Error(IllegalStateException("Messages hold tool-call previews"))
+        }
+        val labels = markdownLabels()
+
         val markdown = withContext(ioDispatcher) {
             val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
             val month = now.monthNumber.toString().padStart(2, '0')
@@ -100,10 +112,10 @@ class ConversationExporter(
             sb.appendLine("Exported on $exportDate")
             sb.appendLine()
 
-            for (message in messages) {
+            for (message in path) {
                 val role = if (message.isCreatedByUser) "User" else "Assistant"
                 sb.appendLine("## $role")
-                sb.appendLine(extractMessageText(message))
+                sb.appendLine(markdownBody(message, labels))
                 sb.appendLine()
             }
             sb.toString().trimEnd()
@@ -112,16 +124,42 @@ class ConversationExporter(
         return Result.Success(markdown)
     }
 
-    private fun extractMessageText(message: Message): String {
-        // Prefer content parts if available, otherwise fall back to text
+    /** The message's parts in web's export format (`format.ts`), then its error and unfinished marks. */
+    private fun markdownBody(message: Message, labels: MarkdownExportLabels): String {
         val parts = message.content
-        if (!parts.isNullOrEmpty()) {
-            return parts.mapNotNull { part ->
-                part.text ?: part.think?.let { "[Thinking] $it" }
-            }.joinToString("\n")
+        val blocks = if (parts.isNullOrEmpty()) {
+            listOfNotNull(message.text.takeIf { it.isNotBlank() }).toMutableList()
+        } else {
+            parts.mapNotNullTo(mutableListOf()) { markdownPart(it, labels) }
         }
-        return message.text
+        if (message.error) blocks.add("*(${labels.errorMark})*")
+        if (message.unfinished) blocks.add("*(${labels.unfinishedMark})*")
+        return blocks.joinToString("\n\n")
     }
+
+    private fun markdownPart(part: MessageContentPart, labels: MarkdownExportLabels): String? = when (part.type) {
+        ContentType.TEXT -> part.text?.takeIf { it.isNotBlank() }
+        ContentType.THINK -> part.think?.let { "[Thinking] $it" }
+        ContentType.ERROR -> part.error ?: part.text
+        ContentType.TOOL_CALL -> {
+            val label = when (part.toolCall?.type) {
+                ToolCallType.CODE_INTERPRETER -> labels.runCode
+                ToolCallType.RETRIEVAL -> labels.retrieval
+                ToolCallType.FILE_SEARCH -> labels.fileSearch
+                else -> labels.tool
+            }
+            "**$label**\n${compactJson.encodeToString(part.toolCall)}"
+        }
+        ContentType.IMAGE_FILE -> "**${labels.image}**\n${compactJson.encodeToString(part.imageFile)}"
+        ContentType.IMAGE_URL ->
+            "**${labels.image}**\n${part.imageUrl?.url ?: compactJson.encodeToString(part.imageUrl)}"
+        else -> part.text ?: part.think?.let { "[Thinking] $it" }
+    }
+}
+
+private val compactJson = Json {
+    encodeDefaults = false
+    explicitNulls = false
 }
 
 private val IMPORT_OPTION_KEYS = setOf(

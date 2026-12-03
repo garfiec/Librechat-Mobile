@@ -407,4 +407,11 @@
     <string name="project_available_search">Поиск по вашим файлам</string>
     <string name="project_available_empty">Нет файлов, доступных для поиска. Загрузите файл, чтобы добавить его сюда.</string>
     <string name="project_available_load_failed">Не удалось загрузить ваши файлы</string>
+    <string name="export_md_tool">Инструмент</string>
+    <string name="export_md_run_code">Выполнить код</string>
+    <string name="export_md_retrieval">Извлечение</string>
+    <string name="export_md_file_search">Поиск по файлам</string>
+    <string name="export_md_image">Изображение</string>
+    <string name="export_md_error_mark">Это сообщение об ошибке</string>
+    <string name="export_md_unfinished_mark">Это незавершённое сообщение</string>
 </resources>

@@ -65,6 +65,35 @@ class ConversationExportPreviewTest {
     }
 
     @Test
+    fun aMarkdownExportThatWouldHoldPreviewsFails() = runTest {
+        coEvery { conversationRepository.getConversation("c1", null) } returns Result.Success(Conversation(conversationId = "c1"))
+        coEvery { messageRepository.fetchMessagesFull("c1") } returns
+            Result.Success(listOf(message(AgentToolCall(id = "t", output = "head", outputTruncated = true))))
+
+        val result = ConversationExporter(conversationRepository, messageRepository, UnconfinedTestDispatcher(testScheduler))
+            .exportAsMarkdown("c1")
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat((result as Result.Error).message).isNull()
+    }
+
+    @Test
+    fun aPreviewOnlyOnAnOlderSiblingDoesNotFailTheMarkdownExport() = runTest {
+        val older = message(AgentToolCall(id = "t", output = "head", outputTruncated = true))
+        val newer = Message(messageId = "m2", conversationId = "c1", text = "Regenerated")
+        coEvery { conversationRepository.getConversation("c1", null) } returns Result.Success(Conversation(conversationId = "c1"))
+        coEvery { messageRepository.fetchMessagesFull("c1") } returns Result.Success(listOf(older, newer))
+
+        val labels =
+            MarkdownExportLabels("Tool", "Run Code", "Retrieval", "File Search", "Image", "Error", "Unfinished")
+
+        val result = ConversationExporter(conversationRepository, messageRepository, UnconfinedTestDispatcher(testScheduler)) { labels }
+            .exportAsMarkdown("c1")
+
+        assertThat((result as Result.Success).data).contains("Regenerated")
+    }
+
+    @Test
     fun theImporterRefusesAFileHoldingPreviews() = runTest {
         val file = """{"exportedAt":1,"version":1,"conversation":{"conversationId":"c1"},"messages":[{"messageId":"m1","conversationId":"c1",
             "content":[{"type":"tool_call","tool_call":{"id":"t","output":"head","argsTruncated":true}}]}]}"""

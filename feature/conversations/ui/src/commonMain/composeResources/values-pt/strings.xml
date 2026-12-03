@@ -399,4 +399,11 @@
     <string name="project_available_search">Pesquisar seus arquivos</string>
     <string name="project_available_empty">Nenhum arquivo pesquisável disponível. Envie um arquivo para adicioná-lo aqui.</string>
     <string name="project_available_load_failed">Não foi possível carregar seus arquivos</string>
+    <string name="export_md_tool">Ferramenta</string>
+    <string name="export_md_run_code">Executar código</string>
+    <string name="export_md_retrieval">Recuperação</string>
+    <string name="export_md_file_search">Busca de Arquivos</string>
+    <string name="export_md_image">Imagem</string>
+    <string name="export_md_error_mark">Esta é uma mensagem de erro</string>
+    <string name="export_md_unfinished_mark">Esta é uma mensagem incompleta</string>
 </resources>

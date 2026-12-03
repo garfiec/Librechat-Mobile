@@ -421,4 +421,11 @@
     <string name="project_available_search">البحث في ملفاتك</string>
     <string name="project_available_empty">لا توجد ملفات قابلة للبحث. ارفع ملفًا لإضافته هنا.</string>
     <string name="project_available_load_failed">تعذّر تحميل ملفاتك</string>
+    <string name="export_md_tool">أداة</string>
+    <string name="export_md_run_code">تنفيذ الشفرة</string>
+    <string name="export_md_retrieval">استرجاع</string>
+    <string name="export_md_file_search">البحث في الملفات</string>
+    <string name="export_md_image">صورة</string>
+    <string name="export_md_error_mark">هذه رسالة خطأ</string>
+    <string name="export_md_unfinished_mark">هذه رسالة غير مكتملة</string>
 </resources>
