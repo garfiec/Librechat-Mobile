@@ -224,6 +224,21 @@ class AgentEditorUnsavedChangesTest {
         assertThat(loaded().copy(fileSearchEnabled = true).hasUnsavedChanges()).isTrue()
     }
 
+    @Test
+    fun `removing the chain is an edit and the update clears agent_ids`() = runTest(dispatcher) {
+        // setUp's endpoint config lists no `chain` capability, as on a default 0.8.9 server.
+        coEvery { agentRepository.getAgentForEditing(agent.id) } returns Result.Success(agent.copy(agentIds = listOf("x")))
+        val viewModel = editor()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.chainAgentIds).containsExactly("x")
+
+        viewModel.clearChain()
+        advanceUntilIdle()
+
+        assertThat(viewModel.hasUnsavedChanges.value).isTrue()
+        assertThat(viewModel.uiState.value.toUpdateAgentRequest().agentIds).isEqualTo(emptyList<String>())
+    }
+
     /** A save navigates when it lands; leaving first would let it pop the screen behind this one. */
     @Test
     fun `back is held while a save is in flight`() = runTest(dispatcher) {

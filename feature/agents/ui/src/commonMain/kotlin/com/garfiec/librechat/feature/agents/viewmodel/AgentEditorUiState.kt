@@ -154,8 +154,6 @@ data class AgentEditorUiState(
     val canUseRunCode: Boolean = true,
     val canUseWebSearch: Boolean = true,
     val canUseFileSearch: Boolean = true,
-    /** Whether chain (sequential multi-agent) is enabled in the agents endpoint capabilities. */
-    val isChainAvailable: Boolean = false,
     /** Whether the handoffs graph feature is supported (v0.8.5+). */
     val isHandoffsAvailable: Boolean = false,
     /** Whether the granular ACL sharing API is supported (v0.8.5+). */
@@ -401,9 +399,6 @@ data class AgentInferenceEndpoint(
     val defaultParamsEndpoint: String? = null,
     val declaredKeys: Set<String> = emptySet(),
 )
-
-/** Upstream caps chain (sequential multi-agent) at 10 entries. */
-const val AGENT_CHAIN_MAX = 10
 
 /** Upstream `MAX_SUBAGENTS` (limits.ts): the cap when the server sends no `agents.maxSubagents`. */
 const val AGENT_MAX_SUBAGENTS = 10

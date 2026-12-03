@@ -417,9 +417,7 @@ class AgentEditorViewModel(
 
     // --- Chain (sequential multi-agent) ---
 
-    fun addChainAgent(agentId: String) = capabilitiesDelegate.addChainAgent(agentId)
-
-    fun removeChainAgent(agentId: String) = capabilitiesDelegate.removeChainAgent(agentId)
+    fun clearChain() = capabilitiesDelegate.clearChain()
 
     // --- Handoffs (graph edges) ---
 

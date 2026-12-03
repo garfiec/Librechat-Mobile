@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">チェーンエージェント（%1$d）</string>
-    <string name="chain_description">このエージェントの後に順番に実行されるエージェント。上限は %1$d です。</string>
-    <string name="no_chain_agents">チェーンエージェントが設定されていません。</string>
-    <string name="add_chain_agent">チェーンエージェントを追加</string>
-    <string name="chain_full">チェーンエージェントの最大数に達しました。</string>
+    <string name="chain_deprecated">エージェントチェーンは非推奨です。既存のチェーンは引き続き実行されます。</string>
+    <string name="chain_migrate">新しいオーケストレーションにはサブエージェントまたは引き継ぎを使用してください。移行する前にこのチェーンを削除してください。</string>
+    <string name="remove_chain">チェーンを削除</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">引き継ぎエッジ（%1$d）</string>
     <string name="handoff_edges_description">動的なマルチエージェント引き継ぎのためのグラフルーティングエッジ。</string>

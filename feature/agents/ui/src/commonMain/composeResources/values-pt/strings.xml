@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">Agentes em cadeia (%1$d)</string>
-    <string name="chain_description">Agentes que executam em sequência após este. O limite é %1$d.</string>
-    <string name="no_chain_agents">Nenhum agente em cadeia configurado.</string>
-    <string name="add_chain_agent">Adicionar agente em cadeia</string>
-    <string name="chain_full">Número máximo de agentes em cadeia atingido.</string>
+    <string name="chain_deprecated">As cadeias de agentes estão obsoletas. As cadeias existentes continuam funcionando.</string>
+    <string name="chain_migrate">Use subagentes ou transferências para novas orquestrações. Remova esta cadeia antes de migrar.</string>
+    <string name="remove_chain">Remover cadeia</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">Arestas de transferência (%1$d)</string>
     <string name="handoff_edges_description">Arestas de roteamento do grafo para transferência dinâmica entre múltiplos agentes.</string>
