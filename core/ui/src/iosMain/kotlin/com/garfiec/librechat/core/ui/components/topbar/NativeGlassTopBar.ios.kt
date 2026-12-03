@@ -124,6 +124,7 @@ internal data class BarSnapshot(
     val navSymbol: String?,
     val navLabel: String?,
     val titleText: String?,
+    val titleSubtitle: String?,
     val titleStyle: BarTitleStyle,
     val titleAlignment: BarTitleAlignment,
     val titleTappable: Boolean,
@@ -149,6 +150,7 @@ internal fun AdaptiveTopBarSpec.snapshot() = BarSnapshot(
     navSymbol = navigation?.icon?.sfSymbol,
     navLabel = navigation?.contentDescription,
     titleText = title.text,
+    titleSubtitle = title.subtitle,
     titleStyle = title.style,
     titleAlignment = title.alignment,
     titleTappable = title.onClick != null || title.rename != null,
@@ -284,6 +286,7 @@ private class NativeBarContainer(
             item.titleView = null
             item.title = text
         }
+        item.subtitle = snapshot.titleSubtitle
 
         // UIKit lays right-hand items out from the trailing edge inward.
         item.rightBarButtonItems = snapshot.actions.reversed().map { barButton(it) }

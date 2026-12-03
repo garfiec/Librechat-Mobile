@@ -202,13 +202,16 @@ private fun MaterialTopBarContent(spec: AdaptiveTopBarSpec, style: MaterialBarSt
         val text = spec.title.text
         if (text != null) {
             val onTitleClick = spec.title.onClick ?: spec.title.rename?.let { { renaming = true } }
-            Text(
-                text = text,
-                maxLines = spec.title.lines,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = if (spec.title.alignment == BarTitleAlignment.CENTER) TextAlign.Center else null,
-                modifier = if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier,
-            )
+            Column(horizontalAlignment = spec.title.columnAlignment) {
+                Text(
+                    text = text,
+                    maxLines = spec.title.lines,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = if (spec.title.alignment == BarTitleAlignment.CENTER) TextAlign.Center else null,
+                    modifier = if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier,
+                )
+                spec.title.subtitle?.let { BarSubtitle(it) }
+            }
         }
     }
     val navigationIcon: @Composable () -> Unit = {
@@ -534,34 +537,38 @@ private fun SimulatedGlassTopBarContent(spec: AdaptiveTopBarSpec) {
             if (text != null) {
                 val onTitleClick = title.onClick ?: title.rename?.let { { renaming = true } }
                 val fill = title.alignment == BarTitleAlignment.FILL
-                Text(
-                    text = text,
-                    style = glassTitleStyle(),
-                    maxLines = title.lines,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = if (title.alignment == BarTitleAlignment.CENTER) TextAlign.Center else null,
-                    modifier = Modifier
-                        .then(if (fill) Modifier.fillMaxWidth() else Modifier)
-                        .then(
-                            if (title.style == BarTitleStyle.CHIP) {
-                                Modifier.glassSurface(style, CircleShape, backdrop)
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier)
-                        .then(
-                            // A title that may wrap keeps the controls' height and spends its padding on the second line.
-                            if (title.lines > 1) {
-                                Modifier
-                                    .padding(start = 16.dp, end = title.glassEndPadding)
-                                    .heightIn(min = ControlSize)
-                                    .wrapContentHeight()
-                            } else {
-                                Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                            },
-                        ),
-                )
+                val subtitle = title.subtitle
+                Column(horizontalAlignment = title.columnAlignment) {
+                    Text(
+                        text = text,
+                        style = glassTitleStyle(),
+                        maxLines = title.lines,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = if (title.alignment == BarTitleAlignment.CENTER) TextAlign.Center else null,
+                        modifier = Modifier
+                            .then(if (fill) Modifier.fillMaxWidth() else Modifier)
+                            .then(
+                                if (title.style == BarTitleStyle.CHIP) {
+                                    Modifier.glassSurface(style, CircleShape, backdrop)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier)
+                            .then(
+                                // A title that may wrap keeps the controls' height and spends its padding on the second line.
+                                if (title.lines > 1) {
+                                    Modifier
+                                        .padding(start = 16.dp, end = title.glassEndPadding)
+                                        .heightIn(min = ControlSize)
+                                        .wrapContentHeight()
+                                } else {
+                                    Modifier.padding(horizontal = 16.dp, vertical = if (subtitle != null) 4.dp else 12.dp)
+                                },
+                            ),
+                    )
+                    if (subtitle != null) BarSubtitle(subtitle, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp))
+                }
             }
         }
 
@@ -585,6 +592,22 @@ private fun SimulatedGlassTopBarContent(spec: AdaptiveTopBarSpec) {
         if (renaming) BarRenameDialog(rename = rename, onDismiss = { renaming = false })
     }
 }
+
+/** [BarTitle.subtitle], drawn the same in every renderer. */
+@Composable
+internal fun BarSubtitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
+}
+
+internal val BarTitle.columnAlignment: Alignment.Horizontal
+    get() = if (alignment == BarTitleAlignment.CENTER) Alignment.CenterHorizontally else Alignment.Start
 
 /**
  * The lines the title is drawn on. A fixed title may take [BarTitle.maxLines] before it ellipsizes.

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.viewinterop.UIKitView
+import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppSession
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cValue
@@ -214,6 +215,9 @@ internal actual fun rememberIsRecreatingUi(): () -> Boolean = remember { { false
 
 /** WebKit refuses geolocation to opaque origins, which every App frame is. */
 internal actual val mcpAppLocationSupported: Boolean = false
+
+internal actual fun mcpAppFullScreenDialogProperties(): DialogProperties =
+    DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, usePlatformInsets = false)
 
 @Composable
 internal actual fun rememberCoarseLocationRequester(onResult: (granted: Boolean) -> Unit): () -> Unit {
