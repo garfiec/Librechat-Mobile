@@ -14,8 +14,9 @@ class PresetRepositoryImpl(
     // Account-keyed in-memory cache: the only isolation tier for presets (no Room/accountId scoping).
     private val cache = AccountKeyedCache<List<Preset>>(activeAccountProvider)
 
-    override suspend fun getAll(): Result<List<Preset>> {
+    override suspend fun getAll(forceRefresh: Boolean): Result<List<Preset>> {
         return safeApiCall {
+            if (forceRefresh) cache.invalidate()
             cache.getOrFetch { presetsApi.getPresets() }
         }
     }

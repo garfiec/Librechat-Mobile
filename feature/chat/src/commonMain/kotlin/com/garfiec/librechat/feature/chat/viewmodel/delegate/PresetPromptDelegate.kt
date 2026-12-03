@@ -42,9 +42,9 @@ class PresetPromptDelegate(
     private var requestedRevision: Long? = null
     private var loadJob: Job? = null
 
-    fun loadPresets() {
+    fun loadPresets(forceRefresh: Boolean = false) {
         handle.scope.launch {
-            when (val result = presetRepository.getAll()) {
+            when (val result = presetRepository.getAll(forceRefresh)) {
                 is Result.Success -> {
                     cachedPresets = result.data
                     handle.update {
@@ -63,9 +63,7 @@ class PresetPromptDelegate(
         }
     }
 
-    fun reloadPresetsIfFailed() {
-        if (handle.state.presetPrompts.presetsLoadFailed) loadPresets()
-    }
+    fun refreshPresets() = loadPresets(forceRefresh = true)
 
     /**
      * Loads every visible prompt group for the composer's `/` picker.

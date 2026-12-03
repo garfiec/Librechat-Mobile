@@ -25,7 +25,7 @@ class PresetManagerViewModel(
     private fun loadPresets() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            when (val result = presetRepository.getAll()) {
+            when (val result = presetRepository.getAll(forceRefresh = true)) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(
                         presets = result.data.map { it.toDisplayData() },
@@ -46,7 +46,7 @@ class PresetManagerViewModel(
     fun refresh() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isRefreshing = true)
-            when (val result = presetRepository.getAll()) {
+            when (val result = presetRepository.getAll(forceRefresh = true)) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(
                         presets = result.data.map { it.toDisplayData() },

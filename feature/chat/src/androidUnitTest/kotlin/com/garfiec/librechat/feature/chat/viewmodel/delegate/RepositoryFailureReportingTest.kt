@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
 import com.garfiec.librechat.feature.chat.viewmodel.PresetPromptHandle
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
@@ -106,7 +107,7 @@ class RepositoryFailureReportingTest {
     @Test
     fun `a failed preset load is a failure, not no presets, and reopening the picker retries it`() {
         val presetRepository = mockk<PresetRepository>()
-        coEvery { presetRepository.getAll() } returns Result.Error(message = "offline")
+        coEvery { presetRepository.getAll(any()) } returns Result.Error(message = "offline")
         val flow = MutableStateFlow(ChatUiState())
         val delegate = PresetPromptDelegate(
             handle = PresetPromptHandle(
@@ -120,10 +121,36 @@ class RepositoryFailureReportingTest {
         delegate.loadPresets()
         assertThat(flow.value.presetPrompts.presetsLoadFailed).isTrue()
 
-        coEvery { presetRepository.getAll() } returns Result.Success(listOf(Preset(presetId = "p1", title = "Mine")))
-        delegate.reloadPresetsIfFailed()
+        coEvery { presetRepository.getAll(any()) } returns Result.Success(listOf(Preset(presetId = "p1", title = "Mine")))
+        delegate.refreshPresets()
 
         assertThat(flow.value.presetPrompts.presetsLoadFailed).isFalse()
         assertThat(flow.value.presets.map { it.title }).containsExactly("Mine")
+    }
+
+    @Test
+    fun `reopening the picker re-reads presets after a successful load`() {
+        val presetRepository = mockk<PresetRepository>()
+        coEvery { presetRepository.getAll(any()) } returnsMany listOf(
+            Result.Success(listOf(Preset(presetId = "p1", title = "Mine"))),
+            Result.Success(
+                listOf(Preset(presetId = "p1", title = "Mine"), Preset(presetId = "p2", title = "From web")),
+            ),
+        )
+        val flow = MutableStateFlow(ChatUiState())
+        val delegate = PresetPromptDelegate(
+            handle = PresetPromptHandle(
+                ChatStateHandle(flow, CoroutineScope(Dispatchers.Unconfined)),
+                persistDraft = {},
+            ),
+            presetRepository = presetRepository,
+            promptRepository = mockk<PromptRepository>(relaxed = true),
+        )
+
+        delegate.loadPresets()
+        delegate.refreshPresets()
+
+        assertThat(flow.value.presets.map { it.title }).containsExactly("Mine", "From web")
+        coVerify { presetRepository.getAll(forceRefresh = true) }
     }
 }

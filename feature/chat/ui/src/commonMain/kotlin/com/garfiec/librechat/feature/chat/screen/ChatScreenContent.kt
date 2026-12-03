@@ -856,7 +856,7 @@ ChatComposerParams(
 ChatTopBarParams(
                             uiState = uiState,
                             onLoadPreset = {
-                                actions.reloadPresetsIfFailed()
+                                actions.refreshPresets()
                                 showPresetPicker = true
                             },
                             onSavePreset = { showSavePresetDialog = true },

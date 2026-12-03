@@ -146,7 +146,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun sendQueuedNow() {}
     override fun savePreset(name: String) {}
     override fun loadPreset(displayData: PresetDisplayData) {}
-    override fun reloadPresetsIfFailed() {}
+    override fun refreshPresets() {}
     override fun deletePreset(presetId: String) {}
     override fun selectPickerItem(item: ComposerPickerItem) {}
     override fun consumePendingPromptInsertion() {}

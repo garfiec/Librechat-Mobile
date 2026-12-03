@@ -255,7 +255,7 @@ interface ChatActions {
 
     fun loadPreset(displayData: PresetDisplayData)
 
-    fun reloadPresetsIfFailed()
+    fun refreshPresets()
 
     fun deletePreset(presetId: String)
 
