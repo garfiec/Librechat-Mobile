@@ -246,6 +246,27 @@ class AuthRepositoryImplLogoutTest {
         assertThat(latchedBeforePost).isTrue()
     }
 
+    @Test
+    fun `revoking for a terms decline latches the expiry report before the POST`() = runTest {
+        var latchedBeforePost = false
+        coEvery { tokenManager.beginSignOut(ACCOUNT_A) } answers {
+            latchedBeforePost = engine.requestHistory.isEmpty()
+        }
+
+        repo().revokeActiveSession(latchExpiryReport = true)
+
+        assertThat(engine.requestHistory).isNotEmpty()
+        assertThat(latchedBeforePost).isTrue()
+    }
+
+    @Test
+    fun `revoking without the latch leaves the expiry report armed`() = runTest {
+        repo().revokeActiveSession()
+
+        assertThat(engine.requestHistory).isNotEmpty()
+        coVerify(exactly = 0) { tokenManager.beginSignOut(any()) }
+    }
+
     /**
      * A session no roster entry names (Keychain items that outlived an iOS reinstall): no account
      * resolves, nothing can be revoked, and sign-out must still clear the token store and route out.

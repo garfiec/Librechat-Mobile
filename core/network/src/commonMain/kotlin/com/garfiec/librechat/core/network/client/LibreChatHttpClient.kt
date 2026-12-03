@@ -239,11 +239,17 @@ object LibreChatHttpClient {
      * Scoped to the request's account like the ban report; a pending add-flow request is the add
      * flow's own business (its sign-in answers the enrollment 200 itself).
      */
-    private fun reportAuthGate(tokenManager: TokenManager, response: HttpResponse, bodyText: String) {
+    private suspend fun reportAuthGate(tokenManager: TokenManager, response: HttpResponse, bodyText: String) {
         val identity = response.call.request.attributes.getOrNull(RequestIdentityKey)
         if (identity?.isPending == true) return
         val accountId = identity?.accountId
         val setupToken = ServerErrorCode.twoFactorEnrollmentToken(bodyText)
+        if (setupToken != null) {
+            // An enrollment 403 on a bearer the store no longer holds describes a session already
+            // ended or replaced; raising it would tear down the setup that replaced it.
+            val sent = response.call.request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
+            if (sent == null || sent != tokenManager.getRequestAuthFor(accountId).bearer) return
+        }
         val gate = when {
             setupToken != null -> AuthGate.TwoFactorSetupRequired(accountId, setupToken)
             ServerErrorCode.isTermsNotAccepted(bodyText) -> AuthGate.TermsNotAccepted(accountId)
