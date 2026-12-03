@@ -565,7 +565,7 @@ actual fun MarkdownContent(
 
             when (segment) {
                 is MarkdownSegment.CodeBlock -> {
-                    if (index > 0) Spacer(modifier = Modifier.height(8.dp))
+                    if (index > 0) Spacer(modifier = Modifier.height(MarkdownBlockSpacing))
                     if (segment.language?.lowercase() == "mermaid") {
                         ChatMermaid(
                             code = segment.code,
@@ -583,19 +583,18 @@ actual fun MarkdownContent(
                             run = rememberCodeRunTarget(segment, streaming),
                         )
                     }
-                    if (index < segments.lastIndex) Spacer(modifier = Modifier.height(8.dp))
                 }
                 is MarkdownSegment.LatexBlock -> {
-                    if (index > 0) Spacer(modifier = Modifier.height(8.dp))
+                    if (index > 0) Spacer(modifier = Modifier.height(MarkdownBlockSpacing))
                     ChatMath(
                         latex = segment.latex,
                         display = true,
                         modifier = Modifier.padding(vertical = 4.dp),
                         useKatex = useKatex,
                     )
-                    if (index < segments.lastIndex) Spacer(modifier = Modifier.height(8.dp))
                 }
                 is MarkdownSegment.InlineLatexText -> {
+                    if (index > 0) Spacer(modifier = Modifier.height(MarkdownBlockSpacing))
                     Column {
                         // Rebase again per Text run within the segment.
                         var inlineOffset = 0
@@ -655,7 +654,7 @@ actual fun MarkdownContent(
                     }
                 }
                 is MarkdownSegment.Table -> {
-                    if (index > 0) Spacer(modifier = Modifier.height(8.dp))
+                    if (index > 0) Spacer(modifier = Modifier.height(MarkdownBlockSpacing))
                     IosMarkdownTableWithFullscreen(
                         headers = segment.headers,
                         alignments = segment.alignments,
@@ -666,9 +665,9 @@ actual fun MarkdownContent(
                         searchFocusedOccurrence = focusedInSegment,
                         onFocusedMatchPosition = onFocusedOccurrencePosition,
                     )
-                    if (index < segments.lastIndex) Spacer(modifier = Modifier.height(8.dp))
                 }
                 is MarkdownSegment.TextBlock -> {
+                    if (index > 0) Spacer(modifier = Modifier.height(MarkdownBlockSpacing))
                     if (isSearchActive) {
                         // Markdown stays rendered with find open; matches are marked in what it
                         // displays (see SearchableMarkdown).

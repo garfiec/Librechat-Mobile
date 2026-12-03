@@ -1,5 +1,8 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -7,6 +10,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.mikepenz.markdown.compose.MarkdownElement
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.ImageTransformer
@@ -16,7 +21,37 @@ import com.mikepenz.markdown.model.MarkdownInlineContent
 import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.State
 import com.mikepenz.markdown.model.markdownInlineContent
+import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
+import org.intellij.markdown.MarkdownElementTypes
+import org.intellij.markdown.MarkdownTokenTypes
+import org.intellij.markdown.ast.ASTNode
+
+/**
+ * Gap before every top-level block of a reply except its first, whether the markdown renderer or a
+ * segment (code, table, LaTeX, text) in MarkdownContent draws it. Both must use this value.
+ */
+internal val MarkdownBlockSpacing = 16.dp
+
+/**
+ * A heading gets more space above it and less below than [MarkdownBlockSpacing], so it reads as part
+ * of the section it opens. The heading's line height already leaves room under its text.
+ */
+private val HeadingAboveSpacing = 20.dp
+private val HeadingBelowSpacing = 4.dp
+
+private val SpacingTokens = setOf(MarkdownTokenTypes.EOL, MarkdownTokenTypes.WHITE_SPACE)
+
+private val HeadingTypes = setOf(
+    MarkdownElementTypes.ATX_1,
+    MarkdownElementTypes.ATX_2,
+    MarkdownElementTypes.ATX_3,
+    MarkdownElementTypes.ATX_4,
+    MarkdownElementTypes.ATX_5,
+    MarkdownElementTypes.ATX_6,
+    MarkdownElementTypes.SETEXT_1,
+    MarkdownElementTypes.SETEXT_2,
+)
 
 /**
  * Renders markdown via the m3 [Markdown] composable, backed by the session-wide
@@ -47,8 +82,8 @@ import com.mikepenz.markdown.model.rememberMarkdownState
  * of partial-content entries into the shared LRU and evict other messages'
  * settled ASTs. The terminal content is cached once the reply renders as settled.
  *
- * Padding/dimens/etc are left at library defaults — callers that need to
- * customize those should fall back to invoking [Markdown] directly.
+ * Paragraph spacing is ours: [MarkdownBlockSpacing] replaces the library's 2dp block default, and
+ * the first block draws without the leading spacer so a message doesn't open with it.
  *
  * [immediate] parses the *initial* content synchronously (no Loading frame on
  * first paint) — used for fully-settled artifact content. It only affects the
@@ -174,10 +209,31 @@ private fun MarkdownWithImages(
             colors = colors,
             typography = typography,
             modifier = modifier,
+            padding = markdownPadding(block = MarkdownBlockSpacing),
             annotator = annotator,
             inlineContent = inlineContent,
             components = components,
             imageTransformer = imageTransformer,
+            // Mirrors the library's MarkdownSuccess (recheck on a renderer bump) but draws the
+            // gaps itself: the library spaces every top-level node, and each blank line between
+            // blocks is two EOL nodes that would each add another full gap.
+            success = { successState, successComponents, successModifier ->
+                val blocks = remember(successState.node) {
+                    successState.node.children.filter { it.type !in SpacingTokens }
+                }
+                Column(successModifier) {
+                    blocks.forEachIndexed { index, node ->
+                        if (index > 0) Spacer(Modifier.height(gapBefore(node, blocks[index - 1])))
+                        MarkdownElement(node, successComponents, successState.content, includeSpacer = false)
+                    }
+                }
+            },
         )
     }
+}
+
+private fun gapBefore(node: ASTNode, previous: ASTNode) = when {
+    previous.type in HeadingTypes -> HeadingBelowSpacing
+    node.type in HeadingTypes -> HeadingAboveSpacing
+    else -> MarkdownBlockSpacing
 }
