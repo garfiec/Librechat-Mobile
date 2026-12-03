@@ -396,4 +396,11 @@
     <string name="project_available_search">Search your files</string>
     <string name="project_available_empty">No searchable files available. Upload a file to add it here.</string>
     <string name="project_available_load_failed">Couldn't load your files</string>
+    <string name="export_md_tool">Tool</string>
+    <string name="export_md_run_code">Run Code</string>
+    <string name="export_md_retrieval">Retrieval</string>
+    <string name="export_md_file_search">File Search</string>
+    <string name="export_md_image">Image</string>
+    <string name="export_md_error_mark">This is an error message</string>
+    <string name="export_md_unfinished_mark">This is an unfinished message</string>
 </resources>

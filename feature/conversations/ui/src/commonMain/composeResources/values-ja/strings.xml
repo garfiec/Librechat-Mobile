@@ -386,4 +386,11 @@
     <string name="project_available_search">ファイルを検索</string>
     <string name="project_available_empty">検索可能なファイルがありません。ファイルをアップロードするとここに追加できます。</string>
     <string name="project_available_load_failed">ファイルを読み込めませんでした</string>
+    <string name="export_md_tool">ツール</string>
+    <string name="export_md_run_code">コードを実行</string>
+    <string name="export_md_retrieval">検索</string>
+    <string name="export_md_file_search">ファイル検索</string>
+    <string name="export_md_image">画像</string>
+    <string name="export_md_error_mark">これはエラーメッセージです</string>
+    <string name="export_md_unfinished_mark">これは未完了のメッセージです</string>
 </resources>

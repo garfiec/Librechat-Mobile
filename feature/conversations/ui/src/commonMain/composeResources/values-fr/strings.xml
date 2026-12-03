@@ -399,4 +399,11 @@
     <string name="project_available_search">Rechercher dans vos fichiers</string>
     <string name="project_available_empty">Aucun fichier indexable disponible. Téléversez un fichier pour l'ajouter ici.</string>
     <string name="project_available_load_failed">Impossible de charger vos fichiers</string>
+    <string name="export_md_tool">Outil</string>
+    <string name="export_md_run_code">Exécuter le code</string>
+    <string name="export_md_retrieval">Récupération</string>
+    <string name="export_md_file_search">Recherche de fichiers</string>
+    <string name="export_md_image">Image</string>
+    <string name="export_md_error_mark">Ceci est un message d’erreur</string>
+    <string name="export_md_unfinished_mark">Ceci est un message inachevé</string>
 </resources>

@@ -386,4 +386,11 @@
     <string name="project_available_search">搜索你的文件</string>
     <string name="project_available_empty">没有可搜索的文件。上传文件即可将其添加到此处。</string>
     <string name="project_available_load_failed">无法加载你的文件</string>
+    <string name="export_md_tool">工具</string>
+    <string name="export_md_run_code">运行代码</string>
+    <string name="export_md_retrieval">检索</string>
+    <string name="export_md_file_search">文件搜索</string>
+    <string name="export_md_image">图片</string>
+    <string name="export_md_error_mark">这是一条错误消息</string>
+    <string name="export_md_unfinished_mark">这是一条未完成的消息</string>
 </resources>

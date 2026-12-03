@@ -393,4 +393,11 @@
     <string name="project_available_search">Deine Dateien durchsuchen</string>
     <string name="project_available_empty">Keine durchsuchbaren Dateien verfügbar. Lade eine Datei hoch, um sie hier hinzuzufügen.</string>
     <string name="project_available_load_failed">Deine Dateien konnten nicht geladen werden</string>
+    <string name="export_md_tool">Tool</string>
+    <string name="export_md_run_code">Code ausführen</string>
+    <string name="export_md_retrieval">Informationsabruf</string>
+    <string name="export_md_file_search">Dateisuche</string>
+    <string name="export_md_image">Bild</string>
+    <string name="export_md_error_mark">Dies ist eine Fehlermeldung</string>
+    <string name="export_md_unfinished_mark">Dies ist eine unvollständige Nachricht</string>
 </resources>

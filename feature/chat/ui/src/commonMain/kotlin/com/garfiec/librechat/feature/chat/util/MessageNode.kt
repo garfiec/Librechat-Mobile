@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.util
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.childrenByTreeParent
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.request.NO_PARENT
 
@@ -55,7 +56,7 @@ fun buildActiveMessagePath(
     if (messages.isEmpty()) return emptyList()
 
     val messageIds = messages.mapTo(mutableSetOf()) { it.messageId }
-    val childrenByParent = childrenByTreeParent(messages, messageIds)
+    val childrenByParent = childrenByTreeParent(messages)
 
     // Ancestor chain of the streaming leaf (inclusive), so the walk can follow it
     // and stop there regardless of activeBranches. Each level on the way to the leaf
@@ -124,29 +125,6 @@ fun buildActiveMessagePath(
 }
 
 /**
- * Children grouped under the key the walk and `activeBranches` use: the parent id, with a missing,
- * blank or [NO_PARENT] parent mapped to [NO_PARENT], and orphans (a parent not in the list, e.g. a
- * system root the API didn't return) moved under [NO_PARENT] too. Siblings keep input order.
- */
-private fun childrenByTreeParent(messages: List<Message>, messageIds: Set<String>): Map<String, List<Message>> {
-    val childrenByParent = mutableMapOf<String, MutableList<Message>>()
-    for (message in messages) {
-        val parentId = message.parentMessageId
-            ?.takeIf { it != NO_PARENT && it.isNotBlank() }
-            ?: NO_PARENT
-        childrenByParent.getOrPut(parentId) { mutableListOf() }.add(message)
-    }
-    val orphanParents = childrenByParent.keys.filter { it != NO_PARENT && it !in messageIds }
-    if (orphanParents.isNotEmpty()) {
-        val roots = childrenByParent.getOrPut(NO_PARENT) { mutableListOf() }
-        for (orphanParentId in orphanParents) {
-            childrenByParent.remove(orphanParentId)?.let { roots.addAll(it) }
-        }
-    }
-    return childrenByParent
-}
-
-/**
  * The path without the partial the server saved for the reply a resumed stream is writing
  * ([replyId], `MessagesState.resumedReplyId`), which the streaming bubble already shows. Only an
  * `unfinished` copy goes: the finished reply arrives under the same id. The same list when nothing
@@ -180,7 +158,7 @@ fun treeParentKeyOf(messages: List<Message>, messageId: String): String? {
 fun branchSelectionFor(messages: List<Message>, targetId: String): Map<String, Int>? {
     val byId = messages.associateBy { it.messageId }
     if (targetId !in byId) return null
-    val childrenByParent = childrenByTreeParent(messages, byId.keys)
+    val childrenByParent = childrenByTreeParent(messages)
     val parentKeyOf = HashMap<String, String>(messages.size)
     childrenByParent.forEach { (parentKey, children) -> children.forEach { parentKeyOf[it.messageId] = parentKey } }
     val selection = HashMap<String, Int>()
