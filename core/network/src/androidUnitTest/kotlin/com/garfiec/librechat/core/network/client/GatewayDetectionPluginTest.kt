@@ -69,6 +69,26 @@ class GatewayDetectionPluginTest {
         // The gateway's URL and JWT must not ride along on the exception the UI classifies.
         assertThat(failure.message.orEmpty()).doesNotContain("cloudflareaccess")
         assertThat(failure.message.orEmpty()).doesNotContain("meta=")
+        // Signed in on the server's own page, which Access redirects to a fresh login URL.
+        assertThat(failure.signInAtServer).isTrue()
+        assertThat(failure.portalUrl).isEqualTo(ACCESS_LOGIN)
+    }
+
+    /** Access may answer a non-browser request with its challenge and no redirect. */
+    @Test
+    fun `a bare Cloudflare Access challenge is signed in at the server`() = runTest {
+        val engine = MockEngine {
+            respond(
+                content = "Forbidden",
+                status = HttpStatusCode.Forbidden,
+                headers = headersOf(HttpHeaders.WWWAuthenticate to listOf(CF_CHALLENGE)),
+            )
+        }
+
+        val failure = assertFailsWith<AccessGatewayException> { clientWith(engine).get("$SERVER/api/config") }
+
+        assertThat(failure.signInAtServer).isTrue()
+        assertThat(failure.portalUrl).isNull()
     }
 
     /** An ordinary successful call must be untouched — this interceptor runs on every response. */
@@ -190,6 +210,7 @@ class GatewayDetectionPluginTest {
         val failure = assertFailsWith<AccessGatewayException> { clientWith(engine).get("$SERVER/api/config") }
 
         assertThat(failure.portalUrl).isEqualTo(AUTHELIA_PORTAL)
+        assertThat(failure.signInAtServer).isFalse()
     }
 
     /** A POST is answered with a 303 to the same portal; Ktor doesn't follow it, so the hop is all there is. */

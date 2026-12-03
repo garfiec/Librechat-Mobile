@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.network.client.CustomHeaderRules
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 import com.garfiec.librechat.core.ui.components.toPairs
+import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -127,6 +128,7 @@ class ServerUrlViewModel(
     fun connectTo(url: String) {
         userEdited = true
         headersEdited = false
+        GatePageSession.drop()
         _uiState.value = _uiState.value.copy(
             url = url,
             error = null,
@@ -145,6 +147,7 @@ class ServerUrlViewModel(
         // Deliberately does not re-key the saved headers: this fires per keystroke, and deriveServerId
         // throws on partial input. The header set is committed against the final URL on Connect.
         userEdited = true
+        GatePageSession.drop()
         _uiState.value = _uiState.value.copy(url = url, error = null, gate = null)
         saveDraft()
     }
@@ -348,16 +351,23 @@ class ServerUrlViewModel(
         val candidates = listOf(url, serverOrigin(url)).distinct()
         when (val resolution = configRepository.resolveServer(candidates, probeHeaders)) {
             is ServerResolution.Failed -> {
+                GatePageSession.drop()
                 // Nothing was stored for this attempt. An add session left over from an earlier,
                 // abandoned attempt is dropped so no staged state outlives it.
                 if (addAccount) accountSwitcher.cancelAdd()
                 val gateBlock = resolution.error.exception as? AccessGatewayException
-                // A refused stored token (407) names no portal; the one it was signed in at does.
-                val portal = gateBlock?.let { it.portalUrl ?: gateAccess?.signInDetails(url)?.portalUrl }
-                if (portal != null && gateAccess != null) {
-                    showGate(url, portal)
-                } else {
-                    showError(resolution.reason.toServerUrlError(resolution.error))
+                val serverUrlError = resolution.reason.toServerUrlError(resolution.error)
+                when {
+                    gateBlock == null || gateAccess == null -> showError(serverUrlError)
+                    // Cloudflare Access refusing the user's own Access credential (a service token)
+                    // is theirs to fix in those headers; without one, the user signs in on the server.
+                    gateBlock.signInAtServer ->
+                        if (sendsAccessCredential(probeHeaders)) showError(serverUrlError) else showGateAtServer(url, gateBlock.portalUrl)
+                    else -> {
+                        // A refused stored token (407) names no portal; the one it was signed in at does.
+                        val portal = gateBlock.portalUrl ?: gateAccess.signInDetails(url)?.portalUrl
+                        if (portal != null) showGate(url, portal) else showError(serverUrlError)
+                    }
                 }
             }
             is ServerResolution.Resolved -> {
@@ -385,7 +395,10 @@ class ServerUrlViewModel(
                         return
                     }
                 } else {
-                    val prepared = suspendRunCatching { accountSwitcher.prepareForSignIn(winner) }
+                    // A gate page sign-in for this address filled the jar from empty: it keeps the
+                    // provider session the server's SSO reuses.
+                    val keepWebSession = GatePageSession.isKeptFor(winner)
+                    val prepared = suspendRunCatching { accountSwitcher.prepareForSignIn(winner, keepWebSession) }
                     if (prepared.isFailure) {
                         showError(ServerUrlError.Generic)
                         return
@@ -397,21 +410,34 @@ class ServerUrlViewModel(
         }
     }
 
-    private fun showGate(serverUrl: String, portalUrl: String) {
+    /**
+     * Cloudflare Access: its page sign-in starts at the address the probe was refused at, the server's
+     * `/api/config`, which stays valid for a later sign-in and is behind Access even when the
+     * application covers only some paths; [accessLogin], when the rejection named it, only says
+     * where. It has no browser sign-in to look for.
+     */
+    private fun showGateAtServer(serverUrl: String, accessLogin: String?) {
+        val probed = serverUrl.trimEnd('/') + "/api/config"
+        showGate(serverUrl, portalUrl = probed, shownAt = accessLogin ?: serverUrl, browserSignIn = false)
+    }
+
+    private fun showGate(serverUrl: String, portalUrl: String, shownAt: String = portalUrl, browserSignIn: Boolean? = null) {
         val previous = _uiState.value.gate
         _uiState.value = _uiState.value.copy(
             isLoading = false,
             error = null,
             gate = GateUi(
-                portalHost = portalUrl.substringAfter("://").substringBefore('/').substringBefore('?')
+                portalHost = shownAt.substringAfter("://").substringBefore('/').substringBefore('?')
                     .substringAfterLast('@').substringBefore(':'),
                 isAuthelia = portalUrl.substringAfter('?', "").split('&').any { it.startsWith("rm=") },
+                browserSignIn = browserSignIn,
                 clientId = previous?.clientId.orEmpty(),
                 portalUrl = portalUrl,
                 serverUrl = serverUrl,
             ),
         )
         val access = gateAccess ?: return
+        if (browserSignIn != null) return
         viewModelScope.launch {
             val storedClient = access.signInDetails(serverUrl)?.clientId
             val offersBrowser = access.offersBrowserSignIn(portalUrl)
@@ -485,6 +511,7 @@ class ServerUrlViewModel(
     }
 
     private fun showError(error: ServerUrlError) {
+        GatePageSession.drop()
         _uiState.value = _uiState.value.copy(isLoading = false, error = error)
     }
 
@@ -531,6 +558,12 @@ internal fun hostIsQualifiedDomainName(url: String): Boolean {
 }
 
 private const val KEY_DRAFT = "server_url_draft"
+
+/** Cloudflare Access's own credential headers: a service token's pair, or an Access JWT. */
+private val ACCESS_CREDENTIAL_HEADERS = setOf("cf-access-client-id", "cf-access-client-secret", "cf-access-token")
+
+private fun sendsAccessCredential(headers: Map<String, String>): Boolean =
+    headers.keys.any { it.lowercase() in ACCESS_CREDENTIAL_HEADERS }
 
 @Serializable
 private data class ServerUrlDraft(val url: String, val headers: List<SavedHeader>, val headersEdited: Boolean)

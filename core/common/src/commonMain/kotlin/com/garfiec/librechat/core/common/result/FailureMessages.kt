@@ -13,6 +13,13 @@ class AccessGatewayException(
      * `https://auth.example.com/?rd=…`). Kept off [message]: it carries the request URL.
      */
     val portalUrl: String? = null,
+    /**
+     * The gateway is Cloudflare Access, signed in to by loading the server itself in a web view: Access
+     * redirects it to a login URL it mints per request, and sets its session cookie on the server's
+     * host on the way back. [portalUrl] is then that login URL when the response named one, to show
+     * where the user signs in, never to load or store: its query is per-request.
+     */
+    val signInAtServer: Boolean = false,
 ) : Exception("Access gateway rejected the request", cause)
 
 /**

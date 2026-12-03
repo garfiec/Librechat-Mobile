@@ -300,17 +300,16 @@ actual class SseHttpTransport(
                                     // Must stay above the status check: a rejection is a non-2xx, so
                                     // below it the challenge is lost and it becomes a bare 302 that
                                     // SseClient retries five times before blaming the network.
-                                    // Parser headers are lower-cased.
-                                    if (AccessGatewaySignal.isGatewayChallenge(event.headers["www-authenticate"])) {
-                                        handleError(AccessGatewayException())
-                                        return@librechat_nw_connection_receive
-                                    }
-                                    AccessGatewaySignal.forwardAuthRejection(
+                                    // Parser headers are lower-cased, and repeated lines folded into one.
+                                    AccessGatewaySignal.rejection(
                                         status = event.statusCode,
+                                        wwwAuthenticate = listOfNotNull(event.headers["www-authenticate"]),
                                         location = event.headers["location"],
                                         requestUrl = Url(fullUrl),
                                     )?.let {
-                                        handleError(AccessGatewayException(portalUrl = it.portalUrl))
+                                        handleError(
+                                            AccessGatewayException(portalUrl = it.portalUrl, signInAtServer = it.signInAtServer),
+                                        )
                                         return@librechat_nw_connection_receive
                                     }
                                     if (event.statusCode !in SUCCESS_LOW..SUCCESS_HIGH) {
