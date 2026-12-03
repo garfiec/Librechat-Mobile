@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.network.api.McpAppsApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 
 /**
@@ -47,7 +48,11 @@ enum class McpAppFailure {
     /** 403 `{error:"MCP Apps are disabled"}`: the server's policy turned Apps off. */
     APPS_DISABLED,
 
-    /** 401 `{error:"invalid_token"}`: the MCP server's own sign-in needs renewing, not the session. */
+    /**
+     * 401 `{error:"invalid_token"}`, or 403 `{error:"invalid_token"}` whose `connectionRefreshed` isn't
+     * true: the MCP server's own sign-in needs renewing, not the session. A refreshed one is FORBIDDEN:
+     * the server asks for a retry, not a sign-in.
+     */
     REAUTH_REQUIRED,
 
     /** Any other 403, typically no MCP permission. */
@@ -69,20 +74,25 @@ enum class McpAppFailure {
 
         fun of(throwable: Throwable): McpAppFailure {
             val api = throwable as? ApiException ?: return UNAVAILABLE
-            val code = errorCode(api.body)
+            val body = bodyObject(api.body)
+            val code = (body?.get("error") as? JsonPrimitive)?.takeIf { it.isString }?.content
             return when (api.statusCode) {
                 400 -> REJECTED
                 401 -> if (code == INVALID_TOKEN_ERROR) REAUTH_REQUIRED else OTHER
-                403 -> if (code == APPS_DISABLED_ERROR) APPS_DISABLED else FORBIDDEN
+                403 -> when {
+                    code == APPS_DISABLED_ERROR -> APPS_DISABLED
+                    code == INVALID_TOKEN_ERROR &&
+                        (body?.get("connectionRefreshed") as? JsonPrimitive)?.booleanOrNull != true -> REAUTH_REQUIRED
+                    else -> FORBIDDEN
+                }
                 429, 502, 503, 504 -> BUSY
                 else -> OTHER
             }
         }
 
-        private fun errorCode(body: String?): String? {
+        private fun bodyObject(body: String?): JsonObject? {
             if (body.isNullOrBlank()) return null
-            val obj = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return null
-            return (obj["error"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            return runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
         }
     }
 }

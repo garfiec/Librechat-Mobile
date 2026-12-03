@@ -240,6 +240,12 @@ class McpAppsViewModel(
 
     fun retry(id: Long) {
         val current = session(id) ?: return
+        // Not through SessionCallbacks.notice, which would also mark Apps as turned off by the server.
+        if (!policy.value.enabled) {
+            val serverName = current.occurrence.resource.serverName.orEmpty()
+            _events.trySend(McpAppEvent.Notice(McpAppNotice.APPS_DISABLED, serverName))
+            return close(id)
+        }
         // The old web view's question goes with it.
         refuseLocationOf(id)
         current.host.close()

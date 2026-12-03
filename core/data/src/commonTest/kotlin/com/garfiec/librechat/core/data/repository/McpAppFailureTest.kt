@@ -17,6 +17,20 @@ class McpAppFailureTest {
     }
 
     @Test
+    fun `a 403 rejected bearer asks for the MCP server's sign-in unless the connection was refreshed`() {
+        val rejected = """{"error":"invalid_token","code":"MCP_AUTHENTICATION_REJECTED",""" +
+            """"message":"MCP server \"x\" rejected the bearer credential. Please sign in again.","""
+        assertEquals(
+            McpAppFailure.REAUTH_REQUIRED,
+            failure(403, rejected + """"retryable":false,"connectionRefreshed":false}"""),
+        )
+        assertEquals(
+            McpAppFailure.FORBIDDEN,
+            failure(403, rejected + """"retryable":true,"connectionRefreshed":true}"""),
+        )
+    }
+
+    @Test
     fun `a 401 invalid_token asks for the MCP server's sign-in any other 401 does not`() {
         assertEquals(McpAppFailure.REAUTH_REQUIRED, failure(401, """{"error":"invalid_token"}"""))
         assertEquals(McpAppFailure.OTHER, failure(401, """{"message":"jwt expired"}"""))
