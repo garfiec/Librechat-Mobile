@@ -60,7 +60,7 @@ fun ChatScreenDialogs(
         PresetPicker(
             presets = uiState.presets,
             loadFailed = uiState.presetsLoadFailed,
-            onRetry = actions::reloadPresetsIfFailed,
+            onRetry = actions::refreshPresets,
             onPresetSelect = { preset ->
                 actions.loadPreset(preset)
                 onSetShowPresetPicker(false)

@@ -2199,7 +2199,7 @@ class ChatViewModel(
     // Presets and prompts
     override fun savePreset(name: String) = presetPromptDelegate.savePreset(name)
     override fun loadPreset(displayData: PresetDisplayData) = presetPromptDelegate.loadPreset(displayData)
-    override fun reloadPresetsIfFailed() = presetPromptDelegate.reloadPresetsIfFailed()
+    override fun refreshPresets() = presetPromptDelegate.refreshPresets()
     override fun deletePreset(presetId: String) = presetPromptDelegate.deletePreset(presetId)
     fun editPreset(preset: Preset) = presetPromptDelegate.editPreset(preset)
     fun handleSlashCommand(displayData: PromptMentionDisplayData) = presetPromptDelegate.handleSlashCommand(displayData)

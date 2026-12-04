@@ -166,4 +166,25 @@ class RepositoryCacheMutexTest {
         assertThat((result as Result.Success).data).isEqualTo(second)
         coVerify(exactly = 2) { presetsApi.getPresets() }
     }
+
+    @Test
+    fun `PresetRepositoryImpl - getAll(forceRefresh = true) re-fetches a hydrated cache`() = runTest {
+        val presetsApi = mockk<PresetsApi>()
+        val first = listOf(Preset(presetId = "p1", title = "One"))
+        val second = listOf(
+            Preset(presetId = "p1", title = "One"),
+            Preset(presetId = "p2", title = "Two"),
+        )
+        coEvery { presetsApi.getPresets() } returnsMany listOf(first, second)
+
+        val repository = PresetRepositoryImpl(
+            presetsApi = presetsApi,
+            activeAccountProvider = InMemoryActiveAccountProvider(),
+        )
+        repository.getAll()
+        val result = repository.getAll(forceRefresh = true)
+
+        assertThat((result as Result.Success).data).isEqualTo(second)
+        coVerify(exactly = 2) { presetsApi.getPresets() }
+    }
 }
