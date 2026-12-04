@@ -23,15 +23,16 @@ kotlin {
             export(project(":core:network"))
             export(project(":core:data"))
             // TEMPORARY: Kotlin 2.4.10's Release optimization passes exceed the CI heap limit:
-            // StaticInitializersOptimization, then DevirtualizationAnalysis's constraint graph.
-            // Skipping these optimizations preserves correctness, with possible binary-size and
-            // runtime costs. The static-initializer issue is KT-89519, fixed by KT-87570 starting
+            // StaticInitializersOptimization, DevirtualizationAnalysis's constraint graph, then
+            // EscapeAnalysis's call graph. Skipping these optimizations preserves correctness, with
+            // possible binary-size and runtime costs (skipping EscapeAnalysis turns off stack
+            // allocation). The static-initializer issue is KT-89519, fixed by KT-87570 starting
             // in Kotlin 2.5.0-Beta2; the devirtualization failure needs separate verification.
             // After a compiler upgrade, re-enable each phase only after the CI OOM canary links
             // within its usual time at the unchanged heap limit.
             if (buildType == NativeBuildType.RELEASE) {
                 freeCompilerArgs += "-Xdisable-phases=" +
-                    "RemoveRedundantCallsToStaticInitializersPhase,DevirtualizationAnalysis"
+                    "RemoveRedundantCallsToStaticInitializersPhase,DevirtualizationAnalysis,EscapeAnalysis"
             }
         }
     }
