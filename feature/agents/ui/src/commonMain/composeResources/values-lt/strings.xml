@@ -58,7 +58,7 @@
     <string name="unknown_author">Nežinoma</string>
     <string name="agent_title">Agentas</string>
     <string name="delete_agent">Ištrinti agentą</string>
-    <string name="delete_agent_confirm">Ar tikrai norite ištrinti \"%1$s\"? Šio veiksmo atšaukti negalima.</string>
+    <string name="delete_agent_confirm">Ar tikrai norite ištrinti „%1$s“? Šio veiksmo atšaukti negalima.</string>
     <string name="delete_this_agent">šį agentą</string>
     <string name="label_category">Kategorija</string>
     <string name="label_model">Modelis</string>
@@ -242,7 +242,7 @@
     <string name="agent_tools_title">Agento įrankiai</string>
     <string name="select_tools_description">Pasirinkite įrankius, kuriuos naudos agentas</string>
     <string name="search_tools_hint">Ieškoti įrankių\u2026</string>
-    <string name="no_tools_matching">Nėra įrankių, atitinkančių \"%1$s\"</string>
+    <string name="no_tools_matching">Nėra įrankių, atitinkančių „%1$s“</string>
     <string name="no_tools_available">Nėra pasiekiamų įrankių</string>
     <string name="add_file">Pridėti failą</string>
     <string name="agent_files_save_first">Prieš pridėdami failus, išsaugokite agentą</string>
@@ -260,7 +260,7 @@
     <string name="add_skills">Pridėti įgūdžių</string>
     <string name="select_skills">Pasirinkti įgūdžius</string>
     <string name="search_skills_hint">Ieškoti įgūdžių…</string>
-    <string name="no_skills_matching">Nėra įgūdžių, atitinkančių \"%1$s\"</string>
+    <string name="no_skills_matching">Nėra įgūdžių, atitinkančių „%1$s“</string>
     <string name="no_skills_available">Nėra pasiekiamų įgūdžių</string>
     <string name="skills_done">Atlikta</string>
     <string name="label_subagents">Subagentai</string>
@@ -271,7 +271,7 @@
     <string name="tools_marketplace_title">Įrankiai</string>
     <string name="tools_marketplace_description">Pasirinkite, ką šis agentas gali daryti</string>
     <string name="tools_marketplace_search_hint">Ieškoti įrankių, serverių ir įgūdžių\u2026</string>
-    <string name="tools_marketplace_no_matches">Nėra atitikmenų pagal \"%1$s\"</string>
+    <string name="tools_marketplace_no_matches">Nėra atitikmenų pagal „%1$s“</string>
     <string name="tools_marketplace_no_favorites">Pažymėkite įrankį žvaigždute, kad jį čia prisegtumėte</string>
     <string name="tools_marketplace_empty">Kol kas nieko nėra</string>
     <string name="tools_filter_all">Visi</string>

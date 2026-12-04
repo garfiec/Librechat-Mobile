@@ -514,7 +514,7 @@
     <string name="mcp_oauth_scope">Apimtis</string>
     <string name="mcp_oauth_scope_placeholder">read execute</string>
     <string name="dialog_title_delete_server">Ištrinti serverį</string>
-    <string name="dialog_delete_server_message">Ar tikrai norite ištrinti \"%1$s\"?</string>
+    <string name="dialog_delete_server_message">Ar tikrai norite ištrinti „%1$s“?</string>
     <string name="error_failed_to_load_servers">Nepavyko įkelti serverių</string>
     <string name="no_tools_available">Nėra pasiekiamų įrankių</string>
     <string name="hint_search_languages">Ieškoti kalbų</string>
@@ -525,7 +525,7 @@
     <string name="no_api_keys">API raktų nėra</string>
     <string name="no_api_keys_desc">Sukurkite API raktą, kad galėtumėte pasiekti API programiškai.</string>
     <string name="dialog_title_delete_api_key">Ištrinti API raktą</string>
-    <string name="dialog_delete_api_key_message">Ar tikrai norite ištrinti API raktą \"%1$s\"? Šio veiksmo atšaukti negalima.</string>
+    <string name="dialog_delete_api_key_message">Ar tikrai norite ištrinti API raktą „%1$s“? Šio veiksmo atšaukti negalima.</string>
     <string name="created_prefix">Sukurta: %1$s</string>
     <string name="dialog_title_create_api_key">Sukurti API raktą</string>
     <string name="api_key_name_hint">Parinkite pavadinimą, iš kurio būtų aiški API rakto paskirtis.</string>
@@ -537,11 +537,11 @@
     <string name="no_presets">Šablonų nėra</string>
     <string name="no_presets_desc">Išsaugokite šablonus pokalbio lange, kad galėtumėte juos tvarkyti čia</string>
     <string name="dialog_title_delete_preset">Ištrinti šabloną</string>
-    <string name="dialog_delete_preset_message">Ar tikrai norite ištrinti \"%1$s\"?</string>
+    <string name="dialog_delete_preset_message">Ar tikrai norite ištrinti „%1$s“?</string>
     <string name="mcp_oauth_secret_reentry_required">Pasikeitė „OAuth“ API prieigos taškai, todėl išsaugotas slaptasis raktas nebetinka. Įveskite jį iš naujo.</string>
     <string name="mcp_api_key_reentry_required">Pasikeitė ryšio nustatymai, todėl išsaugotas API raktas nebetinka. Įveskite jį iš naujo.</string>
     <string name="dialog_title_delete_shared_link">Ištrinti bendrą nuorodą</string>
-    <string name="dialog_delete_shared_link_message">Bendra nuoroda į \"%1$s\" bus pašalinta. Turintieji nuorodą turinio nebepasieks.</string>
+    <string name="dialog_delete_shared_link_message">Bendra nuoroda į „%1$s“ bus pašalinta. Turintieji nuorodą turinio nebepasieks.</string>
     <string name="error_failed_to_load_memories">Nepavyko įkelti atsiminimų</string>
     <string name="provider_keys_title">Paslaugų teikėjo API raktai</string>
     <string name="provider_keys_subtitle">Nurodykite savo raktus ten, kur jų reikia</string>
@@ -794,7 +794,7 @@
     <string name="shared_chats_load_failed">Nepavyko įkelti bendrinamų pokalbių</string>
     <string name="shared_chats_load_failed_description">Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="shared_chats_load_more_failed">Nepavyko įkelti daugiau pokalbių</string>
-    <string name="shared_chats_no_match">Nerasta nuorodų pagal užklausą \"%1$s\"</string>
+    <string name="shared_chats_no_match">Nerasta nuorodų pagal užklausą „%1$s“</string>
     <string name="shared_chats_refresh_failed">Nepavyko atnaujinti bendrinamų pokalbių</string>
     <string name="shared_chats_delete_failed">Nepavyko ištrinti nuorodos</string>
     <string name="passkeys_title">Prieigos raktai</string>

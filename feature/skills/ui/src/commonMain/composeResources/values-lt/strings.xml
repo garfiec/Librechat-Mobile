@@ -28,7 +28,7 @@
     <string name="skill_delete">Ištrinti</string>
     <string name="skill_version_label">%1$d versija</string>
     <string name="skill_delete_confirm_title">Ištrinti įgūdį?</string>
-    <string name="skill_delete_confirm_message">\"%1$s\" bus ištrintas visam laikui. Šio veiksmo atšaukti negalima.</string>
+    <string name="skill_delete_confirm_message">„%1$s“ bus ištrintas visam laikui. Šio veiksmo atšaukti negalima.</string>
     <string name="skill_empty_body">Šis įgūdis neturi turinio.</string>
     <string name="skill_editor_create_title">Naujas įgūdis</string>
     <string name="skill_editor_edit_title">Redaguoti įgūdį</string>
@@ -83,7 +83,7 @@
     <string name="skills_importing">Importuojamas įgūdis…</string>
     <string name="skills_empty_body">Įgūdžiai nurodo asistentui, kaip atlikti užduotis. Sukurkite įgūdį arba importuokite jo failą.</string>
     <string name="skills_empty_body_no_create">Čia bus rodomi su jumis bendrinami įgūdžiai.</string>
-    <string name="skills_no_results">Nėra įgūdžių, atitinkančių \"%1$s\"</string>
+    <string name="skills_no_results">Nėra įgūdžių, atitinkančių „%1$s“</string>
     <string name="skills_load_more_failed">Nepavyko įkelti daugiau įgūdžių.</string>
     <string name="skills_owner_you">Jūs</string>
     <string name="skills_badge_public">Viešas</string>
@@ -121,17 +121,17 @@
     <string name="skill_file_options">Failo parinktys: %1$s</string>
     <string name="skill_file_remove">Pašalinti</string>
     <string name="skill_file_remove_confirm_title">Pašalinti failą?</string>
-    <string name="skill_file_remove_confirm_message">\"%1$s\" bus pašalintas iš šio įgūdžio. Šio veiksmo atšaukti negalima.</string>
+    <string name="skill_file_remove_confirm_message">„%1$s“ bus pašalintas iš šio įgūdžio. Šio veiksmo atšaukti negalima.</string>
     <string name="skill_file_replace_confirm_title">Pakeisti failą?</string>
-    <string name="skill_file_replace_confirm_message">Šis įgūdis jau turi failą pavadinimu \"%1$s\". Pridėjus naują failą, senasis bus pakeistas, o jo turinio atkurti nepavyks.</string>
+    <string name="skill_file_replace_confirm_message">Šis įgūdis jau turi failą pavadinimu „%1$s“. Pridėjus naują failą, senasis bus pakeistas, o jo turinio atkurti nepavyks.</string>
     <string name="skill_file_replace">Pakeisti</string>
     <plurals name="skill_share_shared">
         <item quantity="one">Bendrinama su %1$d asmeniu ar grupe</item>
         <item quantity="few">Bendrinama su %1$d asmenimis ar grupėmis</item>
         <item quantity="other">Prieigą turi %1$d asmenų ar grupių</item>
     </plurals>
-    <string name="skill_field_name_reserved_prefix">Pavadinimas negali prasidėti \"anthropic-\" arba \"claude-\".</string>
-    <string name="skill_field_name_reserved_word">\"%1$s\" yra rezervuotas pavadinimas.</string>
+    <string name="skill_field_name_reserved_prefix">Pavadinimas negali prasidėti „anthropic-“ arba „claude-“.</string>
+    <string name="skill_field_name_reserved_word">„%1$s“ yra rezervuotas pavadinimas.</string>
     <string name="skill_field_display_title_error">Naudokite ne daugiau kaip 128 ženklus.</string>
     <string name="skill_editor_conflict">Atvėrus įgūdį, jis buvo pakeistas serveryje. Jūsų pakeitimai išsaugoti. Jei norite perrašyti serverio versiją, išsaugokite dar kartą.</string>
     <string name="skill_error_load_skill">Nepavyko įkelti šio įgūdžio.</string>

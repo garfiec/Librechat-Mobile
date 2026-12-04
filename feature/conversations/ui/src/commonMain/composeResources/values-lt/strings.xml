@@ -46,7 +46,7 @@
     <string name="project_sort_created">Neseniai sukurti</string>
     <string name="projects_title">Projektai</string>
     <string name="project_delete">Ištrinti projektą</string>
-    <string name="project_delete_confirm">Ištrinti projektą \"%1$s\"? Pokalbiai bus pašalinti tik iš projekto.</string>
+    <string name="project_delete_confirm">Ištrinti projektą „%1$s“? Pokalbiai bus pašalinti tik iš projekto.</string>
     <string name="project_unassigned">Be projekto</string>
     <string name="projects_all">Visi projektai</string>
     <string name="project_new">Naujas projektas</string>
@@ -66,14 +66,14 @@
     <string name="project_move_up">Perkelti aukštyn</string>
     <string name="project_move_down">Perkelti žemyn</string>
     <string name="projects_empty_description">Projektas sujungia tos pačios temos pokalbius. Pokalbį į projektą galite perkelti iš jo meniu.</string>
-    <string name="projects_no_match">Pagal \"%1$s\" projektų nerasta</string>
+    <string name="projects_no_match">Pagal „%1$s“ projektų nerasta</string>
     <string name="rename_conversation">Pervadinti pokalbį</string>
     <string name="rename_dialog_message">Įveskite naują pokalbio pavadinimą.</string>
     <string name="rename_not_ready">Pokalbį galėsite pervadinti tik sukūrus jo pavadinimą. Bandykite dar kartą, kai atsakymas bus baigtas.</string>
     <string name="rename_not_found">Šio pokalbio nebėra, todėl jo pervadinti negalima.</string>
     <string name="title_label">Pavadinimas</string>
     <string name="delete_conversation">Ištrinti pokalbį</string>
-    <string name="delete_confirmation_message">Ar tikrai norite ištrinti \"%1$s\"? Šio veiksmo atšaukti negalima.</string>
+    <string name="delete_confirmation_message">Ar tikrai norite ištrinti „%1$s“? Šio veiksmo atšaukti negalima.</string>
     <string name="this_conversation">šį pokalbį</string>
     <string name="export_format">Eksportavimo formatas</string>
     <string name="format_json">JSON</string>

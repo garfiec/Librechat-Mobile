@@ -34,7 +34,7 @@
     <string name="could_not_load_files">Nepavyko įkelti failų sąrašo</string>
     <string name="action_cannot_be_undone">Šio veiksmo atšaukti negalima.</string>
     <string name="delete_file_question">Ištrinti failą?</string>
-    <string name="delete_file_message">Ištrinti \"%1$s\"? Šio veiksmo atšaukti negalima.</string>
+    <string name="delete_file_message">Ištrinti „%1$s“? Šio veiksmo atšaukti negalima.</string>
     <string name="this_file">šį failą</string>
     <string name="loading_pdf">Įkeliamas PDF…</string>
     <string name="page_of">%1$d puslapis iš %2$d</string>
