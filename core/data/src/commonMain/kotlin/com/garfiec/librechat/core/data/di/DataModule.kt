@@ -282,6 +282,7 @@ val dataModule = module {
             accountDataPurger = get(),
             prefsPurger = get(),
             sessionCacheCleaner = get(),
+            configCache = get(),
             serverHeadersProvider = get(),
         )
     }

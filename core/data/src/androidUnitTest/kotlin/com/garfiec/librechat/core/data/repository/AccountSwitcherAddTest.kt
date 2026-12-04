@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.identity.deriveAccountId
 import com.garfiec.librechat.core.common.identity.deriveServerId
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.model.User
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -140,6 +141,37 @@ class AccountSwitcherAddTest {
             assertThat(h.provider.state.value).isEqualTo(Resolved(accountA))
             assertThat(h.switcher.pendingAdd).isNotNull()
         }
+
+    @Test
+    fun `completeAdd seeds a new server's empty config cache with the pending config`() =
+        runTest(testDispatcher) {
+            val h = harness()
+            h.serverDataStore.setServerUrl(serverA)
+            h.switcher.beginAdd(serverB)
+            val config = StartupConfig(serverDomain = serverB)
+            h.switcher.attachPendingConfig(config)
+            h.tokenManager.setTokens("b-access", "b-refresh")
+
+            h.switcher.completeAdd(userB())
+
+            assertThat(h.configCache.loadStartupConfig()).isEqualTo(config)
+        }
+
+    @Test
+    fun `completeAdd keeps the added server's existing config cache`() = runTest(testDispatcher) {
+        val h = harness()
+        h.serverDataStore.setServerUrl(serverB)
+        val cached = StartupConfig(serverDomain = serverB, sharedLinksEnabled = true)
+        h.configCache.saveStartupConfig(cached)
+        h.serverDataStore.setServerUrl(serverA)
+        h.switcher.beginAdd(serverB)
+        h.switcher.attachPendingConfig(StartupConfig(serverDomain = serverB))
+        h.tokenManager.setTokens("b-access", "b-refresh")
+
+        h.switcher.completeAdd(userB())
+
+        assertThat(h.configCache.loadStartupConfig()).isEqualTo(cached)
+    }
 
     @Test
     fun `cancelAdd drops the staged tokens and rebinds the active account`() = runTest(testDispatcher) {

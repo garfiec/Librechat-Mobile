@@ -278,7 +278,6 @@ class GateProbeDeviceTest {
         override suspend fun fetchModels() = error("unused")
         override suspend fun checkBackendVersion() = error("unused")
         override suspend fun getCategories(): Result<List<Category>> = error("unused")
-        override suspend fun clear() = Unit
     }
 
     private companion object {

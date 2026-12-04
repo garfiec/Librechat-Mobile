@@ -61,21 +61,6 @@ class ConfigCacheDataStore(
     suspend fun loadSearchEnabled(): Boolean? =
         load(SEARCH_ENABLED, "search availability") { it.toBooleanStrictOrNull() }
 
-    suspend fun clear() {
-        // Scope to the logged-out server only: logout keeps the base URL, so serverId() still
-        // resolves to it. Other retained accounts may sit on different servers whose cached
-        // config must survive — a blanket wipe across all servers would strip a retained
-        // account's endpoints/models. Legacy bare (pre-keying) entries are dropped
-        // unconditionally.
-        val serverId = serverId()
-        bestEffortCache({ Logger.w(it) { "Failed to clear cached config" } }) {
-            dataStore.edit { prefs ->
-                serverId?.let { id -> BASES.forEach { prefs.remove(key(id, it)) } }
-                BASES.forEach { prefs.remove(stringPreferencesKey(it)) }
-            }
-        }
-    }
-
     private suspend fun save(base: String, label: String, serialize: () -> String) {
         val serverId = serverId() ?: return
         bestEffortCache({ Logger.w(it) { "Failed to cache $label" } }) {
@@ -108,7 +93,6 @@ class ConfigCacheDataStore(
         const val AVAILABLE_MODELS = "cached_available_models"
         const val TOKEN_CONFIG = "cached_token_config"
         const val SEARCH_ENABLED = "cached_search_enabled"
-        val BASES = listOf(STARTUP_CONFIG, ENDPOINT_CONFIGS, AVAILABLE_MODELS, TOKEN_CONFIG, SEARCH_ENABLED)
 
         val endpointSerializer = MapSerializer(String.serializer(), EndpointConfig.serializer())
         val modelsSerializer = MapSerializer(String.serializer(), ListSerializer(String.serializer()))
