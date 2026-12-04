@@ -62,6 +62,8 @@ class SsoLoginViewModel(
 
     fun onCaptureFailed() = fail(SsoLoginError.CaptureFailed)
 
+    fun onGatewayBlocked() = fail(SsoLoginError.GatewayBlocked)
+
     private fun fail(error: SsoLoginError) {
         if (tokenConsumed) return
         _uiState.update { it.copy(isLoading = false, error = error) }

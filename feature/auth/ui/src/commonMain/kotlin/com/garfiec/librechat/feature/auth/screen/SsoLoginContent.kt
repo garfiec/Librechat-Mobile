@@ -78,6 +78,7 @@ private fun SsoErrorPane(error: SsoLoginError, onBack: (() -> Unit)?, diagnostic
         SsoLoginError.ExchangeRejected -> stringResource(Res.string.sso_error_exchange_rejected)
         is SsoLoginError.Provider -> refusal?.let { authRefusalText(it) } ?: fallback
         SsoLoginError.CaptureFailed -> fallback
+        SsoLoginError.GatewayBlocked -> stringResource(Res.string.server_url_error_access_gateway)
     }
     // Only a code the app can't word is shown, for a report; `auth_failed` says no more than the fallback.
     val code = (error as? SsoLoginError.Provider)?.code?.takeIf { refusal == null && it != AUTH_FAILED_CODE }

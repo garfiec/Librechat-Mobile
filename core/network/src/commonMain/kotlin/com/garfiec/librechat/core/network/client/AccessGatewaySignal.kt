@@ -58,6 +58,16 @@ internal object AccessGatewaySignal {
 }
 
 /**
+ * Whether a response is Cloudflare Access refusing the request: its challenge, or a 401/403 carrying
+ * Access's own `Cf-Access-Aud`/`Cf-Access-Domain` headers (the token-only policy's answer to a browser
+ * navigation). [header] must look names up case-insensitively. Never keys on `cf-ray`, which every
+ * response through Cloudflare's CDN carries.
+ */
+fun isAccessGatewayRefusal(status: Int, header: (String) -> String?): Boolean =
+    AccessGatewaySignal.isGatewayChallenge(header("WWW-Authenticate")) ||
+        (status == 401 || status == 403) && (header("cf-access-aud") != null || header("cf-access-domain") != null)
+
+/**
  * Marker for an engine-level exception that stands for a 407 the engine refused to hand back as a
  * response (OkHttp throws on a 407 when no proxy is in use). Matched on the cause chain.
  */
