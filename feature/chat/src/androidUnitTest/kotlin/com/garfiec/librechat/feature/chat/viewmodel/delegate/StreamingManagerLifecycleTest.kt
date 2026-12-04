@@ -120,7 +120,7 @@ class StreamingManagerLifecycleTest {
     @Test
     fun `stop then background still delivers the partial and resume touches nothing`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(this)
             delegate.launchStream(events.receiveAsFlow())
@@ -234,7 +234,7 @@ class StreamingManagerLifecycleTest {
     @Test
     fun `a stop during the resume reattach window preserves the partial`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
             val statusGate = CompletableDeferred<ChatStatusResponse>()
             coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers { statusGate.await() }
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
@@ -507,7 +507,7 @@ class StreamingManagerLifecycleTest {
         runTest(StandardTestDispatcher()) {
             val staleAck = CompletableDeferred<Result<ChatAbortResponse>>()
             var abortCalls = 0
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } coAnswers {
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } coAnswers {
                 abortCalls++
                 if (abortCalls == 1) staleAck.await() else Result.Success(ChatAbortResponse())
             }
@@ -577,7 +577,7 @@ class StreamingManagerLifecycleTest {
     fun `resumeActiveStreamIfNeeded defers while a stop is pending`() =
         runTest(StandardTestDispatcher()) {
             val gate = CompletableDeferred<Result<ChatAbortResponse>>()
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } coAnswers { gate.await() }
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } coAnswers { gate.await() }
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(this)
             delegate.launchStream(events.receiveAsFlow())

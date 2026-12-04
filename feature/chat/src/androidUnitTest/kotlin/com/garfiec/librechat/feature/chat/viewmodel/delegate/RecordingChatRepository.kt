@@ -107,6 +107,7 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
     override suspend fun abortChat(
         streamId: String?,
         isTemporary: Boolean,
+        generationCreatedAt: Long?,
         claimSteers: (List<PendingSteer>) -> Unit,
     ): Result<ChatAbortResponse> = unused()
 

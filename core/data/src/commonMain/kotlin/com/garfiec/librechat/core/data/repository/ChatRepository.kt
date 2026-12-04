@@ -77,6 +77,9 @@ interface ChatRepository {
      * [isTemporary] is forwarded so the server stamps the partial it persists with the temp-chat
      * expiry; omitting it leaves the row with no TTL. See [ChatAbortRequest].
      *
+     * [generationCreatedAt] is the run's epoch: on a mismatch the server aborts nothing and answers
+     * 409 `RUN_REPLACED`, returned here as an error.
+     *
      * The ack carries `pendingSteers` — steers the aborted run never injected, handed over
      * claim-on-read. [claimSteers] receives them before this returns and the returned response
      * has the list emptied, so the hand-over cannot be skipped by a caller that only reads
@@ -85,6 +88,7 @@ interface ChatRepository {
     suspend fun abortChat(
         streamId: String?,
         isTemporary: Boolean = false,
+        generationCreatedAt: Long? = null,
         claimSteers: (List<PendingSteer>) -> Unit,
     ): Result<ChatAbortResponse>
 

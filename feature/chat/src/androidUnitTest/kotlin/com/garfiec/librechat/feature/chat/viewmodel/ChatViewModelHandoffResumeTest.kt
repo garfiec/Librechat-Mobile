@@ -524,7 +524,7 @@ class ChatViewModelHandoffResumeTest {
         stored.value = listOf(user, reply)
         coEvery { fixture.chatRepository.checkStreamStatus(eq(CONVERSATION_ID), any()) } returns
             ChatStatusResponse(active = false)
-        coEvery { fixture.chatRepository.abortChat(CONVERSATION_ID, any(), any()) } returns
+        coEvery { fixture.chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } returns
             Result.Success(ChatAbortResponse())
         val socketClosed = CompletableDeferred<Unit>()
         every {
@@ -576,7 +576,7 @@ class ChatViewModelHandoffResumeTest {
      */
     @Test
     fun `a new chat whose stream ends cleanly while a stop is pending does not reload`() = runTest(testDispatcher) {
-        coEvery { fixture.chatRepository.abortChat(any(), any(), any()) } returns
+        coEvery { fixture.chatRepository.abortChat(any(), any(), any(), any()) } returns
             Result.Success(ChatAbortResponse())
         var fetches = 0
         coEvery { fixture.messageRepository.getMessages(NEW_CONVERSATION_ID, any()) } coAnswers {

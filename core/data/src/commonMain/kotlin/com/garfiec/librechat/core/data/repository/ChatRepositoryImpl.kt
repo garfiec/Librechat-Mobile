@@ -212,6 +212,7 @@ class ChatRepositoryImpl(
     override suspend fun abortChat(
         streamId: String?,
         isTemporary: Boolean,
+        generationCreatedAt: Long?,
         claimSteers: (List<PendingSteer>) -> Unit,
     ): Result<ChatAbortResponse> =
         when (
@@ -224,7 +225,7 @@ class ChatRepositoryImpl(
                     it.statusCode == HTTP_CONFLICT &&
                         it.generationErrorCode in RETRYABLE_ABORT_CODES
                 },
-            ) { safeApiCall { chatApi.abortChat(streamId, isTemporary) } }
+            ) { safeApiCall { chatApi.abortChat(streamId, isTemporary, generationCreatedAt) } }
         ) {
             // Claimed here, not at the call site: this ack is the run's report of the steers it
             // never injected, and every caller must hand them on.

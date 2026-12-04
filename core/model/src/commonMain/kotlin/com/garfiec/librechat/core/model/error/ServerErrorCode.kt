@@ -55,6 +55,12 @@ object ServerErrorCode {
     const val RUN_ALREADY_SETTLED = "RUN_ALREADY_SETTLED"
 
     /**
+     * 409 from `/chat/abort` when the run it targeted has been replaced by a newer one on the same
+     * id (a stale `generationCreatedAt`, or a replacement mid-abort): the newer run was left alone.
+     */
+    const val RUN_REPLACED = "RUN_REPLACED"
+
+    /**
      * 400 from every `/api/agents/chat` route (v0.8.9-rc1, `validateChatMessageIds`): a turn id in
      * the body (`messageId`, `responseMessageId`, `parentMessageId`, `overrideUserMessageId`,
      * `overrideParentMessageId`) is present but not 1-256 characters of `[A-Za-z0-9_:.-]`
