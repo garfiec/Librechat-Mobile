@@ -49,6 +49,8 @@
     <string name="send_reset_link">Send reset link</string>
     <string name="check_your_email">Check your email</string>
     <string name="reset_link_sent">We've sent a password reset link to %1$s</string>
+    <string name="reset_link_label">Reset link</string>
+    <string name="reset_link_paste_hint">Copy the link from the email and paste it here to set your new password in the app.</string>
     <string name="reset_password_unavailable">Email delivery is not configured. Contact your administrator to reset your password.</string>
     <string name="back_to_sign_in">Back to sign in</string>
 

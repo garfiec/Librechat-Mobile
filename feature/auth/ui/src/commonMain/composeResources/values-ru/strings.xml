@@ -49,6 +49,8 @@
     <string name="send_reset_link">Отправить ссылку для сброса</string>
     <string name="check_your_email">Проверьте почту</string>
     <string name="reset_link_sent">Мы отправили ссылку для сброса пароля на %1$s</string>
+    <string name="reset_link_label">Ссылка для сброса</string>
+    <string name="reset_link_paste_hint">Скопируйте ссылку из письма и вставьте её сюда, чтобы задать новый пароль в приложении.</string>
     <string name="reset_password_unavailable">Отправка почты не настроена. Чтобы сбросить пароль, обратитесь к администратору.</string>
     <string name="back_to_sign_in">Назад к входу</string>
 

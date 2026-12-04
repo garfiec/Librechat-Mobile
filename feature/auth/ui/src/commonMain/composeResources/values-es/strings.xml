@@ -49,6 +49,8 @@
     <string name="send_reset_link">Enviar enlace de restablecimiento</string>
     <string name="check_your_email">Revisa tu correo</string>
     <string name="reset_link_sent">Hemos enviado un enlace para restablecer la contraseña a %1$s</string>
+    <string name="reset_link_label">Enlace de restablecimiento</string>
+    <string name="reset_link_paste_hint">Copia el enlace del correo y pégalo aquí para establecer tu nueva contraseña en la app.</string>
     <string name="reset_password_unavailable">El envío de correo no está configurado. Contacta con tu administrador para restablecer tu contraseña.</string>
     <string name="back_to_sign_in">Volver a iniciar sesión</string>
 

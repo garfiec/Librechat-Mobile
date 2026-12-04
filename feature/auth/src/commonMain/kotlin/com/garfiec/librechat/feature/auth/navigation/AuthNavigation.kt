@@ -117,9 +117,14 @@ class GateReturn(private val popToServer: () -> Unit) {
     }
 }
 
+/**
+ * The sign-in screens. [onReplace] swaps the first route for the second while the first is on top:
+ * a pasted reset link replaces ForgotPassword, so leaving the reset screen lands on sign-in.
+ */
 @Suppress("LongParameterList")
 fun EntryProviderScope<NavKey>.authEntries(
     onNavigate: (NavKey) -> Unit,
+    onReplace: (NavKey, NavKey) -> Unit,
     onBack: () -> Unit,
     onAuthComplete: () -> Unit,
     onTermsAccepted: () -> Unit,
@@ -187,9 +192,10 @@ fun EntryProviderScope<NavKey>.authEntries(
             onBack = onBack,
         )
     }
-    entry<ForgotPassword> {
+    entry<ForgotPassword> { key ->
         ForgotPasswordScreen(
             onBack = onBack,
+            onOpenResetLink = { userId, token -> onReplace(key, ResetPassword(userId, token)) },
             onReturnToGate = gateReturn::send,
         )
     }

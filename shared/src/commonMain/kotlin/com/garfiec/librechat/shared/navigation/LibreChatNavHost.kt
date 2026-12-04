@@ -890,6 +890,7 @@ fun MainNavDisplay(
             }
             authEntries(
                 onNavigate = { navigator.navigate(it) },
+                onReplace = { route, replacement -> navigator.replace(route, replacement) },
                 onBack = { navigator.goBack() },
                 onAuthComplete = onAuthComplete,
                 onTermsAccepted = {

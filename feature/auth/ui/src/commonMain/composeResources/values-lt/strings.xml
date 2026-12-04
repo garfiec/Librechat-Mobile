@@ -36,6 +36,8 @@
     <string name="send_reset_link">Siųsti atkūrimo nuorodą</string>
     <string name="check_your_email">Patikrinkite el. paštą</string>
     <string name="reset_link_sent">Slaptažodžio atkūrimo nuorodą išsiuntėme adresu %1$s</string>
+    <string name="reset_link_label">Atkūrimo nuoroda</string>
+    <string name="reset_link_paste_hint">Nukopijuokite nuorodą iš el. laiško ir įklijuokite ją čia, kad nustatytumėte naują slaptažodį programėlėje.</string>
     <string name="reset_password_unavailable">El. laiškų siuntimas nesukonfigūruotas. Dėl slaptažodžio atkūrimo kreipkitės į administratorių.</string>
     <string name="back_to_sign_in">Grįžti į prisijungimo langą</string>
     <string name="reset_password_screen_title">Atkurti slaptažodį</string>

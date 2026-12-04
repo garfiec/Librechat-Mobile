@@ -282,4 +282,26 @@ class PasswordResetPolicyLinksTest {
         assertThat(viewModel.uiState.value.error).isEqualTo("No route to host")
         assertThat(viewModel.uiState.value.forgotError).isNull()
     }
+
+    @Test
+    fun `a pasted reset link opens the reset screen with its user and token`() = runTest {
+        val viewModel = forgotPassword()
+        viewModel.onResetLinkChanged("  http://localhost:3150/reset-password?token=abc123&userId=6b12  ")
+
+        assertThat(viewModel.resetLinkTarget()).isEqualTo(ResetLinkTarget(userId = "6b12", token = "abc123"))
+        assertThat(viewModel.uiState.value.resetLinkInvalid).isFalse()
+    }
+
+    @Test
+    fun `a pasted text that isn't a reset link is refused`() = runTest {
+        val viewModel = forgotPassword()
+        for (text in listOf("hello", "https://chat.example.com/c/new", "https://chat.example.com/reset-password?token=abc")) {
+            viewModel.onResetLinkChanged(text)
+            assertThat(viewModel.resetLinkTarget()).isNull()
+            assertThat(viewModel.uiState.value.resetLinkInvalid).isTrue()
+        }
+
+        viewModel.onResetLinkChanged("x")
+        assertThat(viewModel.uiState.value.resetLinkInvalid).isFalse()
+    }
 }

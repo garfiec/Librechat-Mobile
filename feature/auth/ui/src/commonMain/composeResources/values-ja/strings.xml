@@ -49,6 +49,8 @@
     <string name="send_reset_link">リセットリンクを送信</string>
     <string name="check_your_email">メールをご確認ください</string>
     <string name="reset_link_sent">%1$s にパスワードリセットリンクを送信しました</string>
+    <string name="reset_link_label">リセットリンク</string>
+    <string name="reset_link_paste_hint">メールのリンクをコピーしてここに貼り付けると、アプリで新しいパスワードを設定できます。</string>
     <string name="reset_password_unavailable">メール送信が設定されていません。パスワードをリセットするには管理者に連絡してください。</string>
     <string name="back_to_sign_in">サインインに戻る</string>
 
