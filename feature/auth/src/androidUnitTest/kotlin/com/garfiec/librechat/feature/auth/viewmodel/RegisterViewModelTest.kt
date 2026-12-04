@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
+import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
@@ -281,6 +283,22 @@ class RegisterViewModelTest {
         assertThat(state.error).isEqualTo("Email already exists")
         assertThat(state.outcome).isNull()
         assertThat(state.isLoading).isFalse()
+    }
+
+    @Test
+    fun `a registration the access gateway refuses goes back to the gate instead of an error`() = runTest {
+        coEvery { authRepository.register(any(), any(), any(), any()) } returns
+            Result.Error(AccessGatewayException(), "gateway", FailureKind.AccessGateway)
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        fillValidFields()
+        viewModel.register()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gateBlocked).isTrue()
+        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.registerError).isNull()
     }
 
     @Test

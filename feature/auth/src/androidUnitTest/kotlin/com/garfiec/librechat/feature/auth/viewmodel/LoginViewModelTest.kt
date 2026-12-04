@@ -1,7 +1,9 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -867,6 +869,14 @@ class LoginViewModelTest {
         val state = loginWith("user@example.com", "pass-word", apiError(403, "Cross-site request rejected", body))
         assertThat(state.refusal).isEqualTo(AuthRefusal.CrossOrigin)
         assertThat(state.emailLoginEnabled).isTrue()
+    }
+
+    @Test
+    fun `a request the access gateway refuses goes back to the gate instead of an error`() = runTest {
+        val error = Result.Error(AccessGatewayException(), "gateway", FailureKind.AccessGateway)
+        val state = loginWith("user@example.com", "pass-word", error)
+        assertThat(state.gateBlocked).isTrue()
+        assertThat(state.error).isNull()
     }
 
     @Test

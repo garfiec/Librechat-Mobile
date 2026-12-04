@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
+import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
@@ -124,6 +126,19 @@ class SsoLoginViewModelTest {
             assertThat(isLoggedIn).isFalse()
             assertThat(isLoading).isFalse()
         }
+    }
+
+    @Test
+    fun `a token exchange the access gateway refuses goes back to the gate instead of an error`() = runTest {
+        coEvery { authRepository.loginWithOAuthToken(AuthCookies(TOKEN)) } returns
+            Result.Error(AccessGatewayException(), "gateway", FailureKind.AccessGateway)
+        val viewModel = createViewModel()
+
+        viewModel.onTokenCapture(AuthCookies(TOKEN))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gateBlocked).isTrue()
+        assertThat(viewModel.uiState.value.error).isNull()
     }
 
     @Test

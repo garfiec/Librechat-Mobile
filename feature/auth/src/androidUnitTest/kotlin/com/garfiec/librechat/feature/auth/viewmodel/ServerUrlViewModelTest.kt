@@ -27,6 +27,7 @@ import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1057,6 +1058,39 @@ class ServerUrlViewModelTest {
 
         assertThat(viewModel.uiState.value.gate?.portalHost).isEqualTo("auth.example.com")
         assertThat(viewModel.uiState.value.error).isNull()
+    }
+
+    /** Back from a sign-in screen the gate refused; on an expiry this ViewModel is created on return. */
+    @Test
+    fun `reconnecting for the gate waits for the stored address and shows its gate`() = runTest(testDispatcher) {
+        val stored = CompletableDeferred<String>()
+        coEvery { serverDataStore.awaitBaseUrl() } coAnswers { stored.await() }
+        coEvery { configRepository.resolveServer(any(), any()) } returns gateBlock
+        val viewModel = createViewModel(addAccount = false)
+
+        viewModel.reconnectForGate()
+        advanceUntilIdle()
+        stored.complete(pendingUrl)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gate?.serverUrl).isEqualTo(pendingUrl)
+        assertThat(viewModel.uiState.value.error).isNull()
+    }
+
+    @Test
+    fun `reconnecting for the gate in add mode shows the gate for the validated address`() = runTest(testDispatcher) {
+        val viewModel = createViewModel(addAccount = true)
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+        viewModel.consumeValidated()
+        coEvery { configRepository.resolveServer(any(), any()) } returns gateBlock
+
+        viewModel.reconnectForGate()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gate?.serverUrl).isEqualTo(pendingUrl)
+        assertThat(viewModel.uiState.value.isValidated).isFalse()
     }
 
     @Test

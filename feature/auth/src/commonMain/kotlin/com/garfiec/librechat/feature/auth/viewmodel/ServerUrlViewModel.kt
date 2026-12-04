@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.network.client.CustomHeaderRules
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 import com.garfiec.librechat.core.ui.components.toPairs
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,6 +88,8 @@ class ServerUrlViewModel(
     /** Whether the user has interacted at all, which makes the async prefill stale rather than late. */
     private var userEdited = false
 
+    private val prefill: Job
+
     init {
         restoreDraft()
         viewModelScope.launch {
@@ -94,7 +97,7 @@ class ServerUrlViewModel(
                 _uiState.value = _uiState.value.copy(knownServers = knownServersOf(entries))
             }
         }
-        viewModelScope.launch {
+        prefill = viewModelScope.launch {
             if (addAccount) return@launch
             // awaitBaseUrl (not getBaseUrl) so a cold-start relaunch doesn't read "" before
             // ServerDataStore's async warm-up resolves, which would skip pre-filling the saved URL.
@@ -477,6 +480,19 @@ class ServerUrlViewModel(
         viewModelScope.launch {
             access.savePageSignIn(gate.serverUrl, gate.portalUrl, cookies)
             reconnectThroughGate(gate.serverUrl)
+        }
+    }
+
+    /**
+     * Connects again to the address in the field once it's known, after a sign-in screen found the
+     * gate in the way, so the gate card shows. The prefill is joined first: on an expiry this
+     * ViewModel is created on the way back, before the stored address has loaded.
+     */
+    fun reconnectForGate() {
+        viewModelScope.launch {
+            prefill.join()
+            val url = _uiState.value.url
+            if (url.isNotBlank()) reconnectThroughGate(url)
         }
     }
 

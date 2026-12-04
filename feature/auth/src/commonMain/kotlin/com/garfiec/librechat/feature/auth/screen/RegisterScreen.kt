@@ -17,10 +17,16 @@ fun RegisterScreen(
     onRegister: (RegisterOutcome) -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The access gateway refused the request: back to the server screen's gate sign-in. */
+    onReturnToGate: () -> Unit = {},
     viewModel: RegisterViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnRegister by rememberUpdatedState(onRegister)
+    val currentOnReturnToGate by rememberUpdatedState(onReturnToGate)
+    LaunchedEffect(uiState.gateBlocked) {
+        if (uiState.gateBlocked) currentOnReturnToGate()
+    }
     val autofillManager = LocalAutofillManager.current
 
     LaunchedEffect(uiState.outcome) {

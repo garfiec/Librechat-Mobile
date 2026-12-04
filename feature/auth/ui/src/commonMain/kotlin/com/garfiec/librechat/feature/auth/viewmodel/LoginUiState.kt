@@ -15,6 +15,8 @@ data class LoginUiState(
     /** [error] came from a failure the diagnostic log can help with; see `offersDiagnosticLog`. */
     val offerDiagnosticLog: Boolean = false,
     val isLoggedIn: Boolean = false,
+    /** The access gateway refused the request: the screen goes back to the server screen's gate sign-in. */
+    val gateBlocked: Boolean = false,
     val twoFactorTempToken: String? = null,
     /** Setup credential when the server requires 2FA enrollment; consumed by navigation. */
     val twoFactorSetupTempToken: String? = null,

@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
+import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -49,6 +50,7 @@ import com.garfiec.librechat.feature.auth.resources.gate_title_authelia
 import com.garfiec.librechat.feature.auth.resources.gate_title_generic
 import com.garfiec.librechat.feature.auth.resources.gate_unknown_client_body
 import com.garfiec.librechat.feature.auth.resources.gate_unknown_client_title
+import com.garfiec.librechat.feature.auth.resources.retry
 import com.garfiec.librechat.feature.auth.viewmodel.GateProblem
 import com.garfiec.librechat.feature.auth.viewmodel.GateUi
 import org.jetbrains.compose.resources.stringResource
@@ -90,12 +92,12 @@ internal fun GateCard(gate: GateUi, onPageSignIn: () -> Unit, modifier: Modifier
                 Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = gateTitle(gate),
+                    text = gateTitle(gate.problem, gate.portalHost, gate.isAuthelia),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                 )
             }
-            Text(text = gateBody(gate), style = MaterialTheme.typography.bodyMedium)
+            Text(text = gateBody(gate.problem, gate.portalHost), style = MaterialTheme.typography.bodyMedium)
             val uriHandler = LocalUriHandler.current
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (problem is GateProblem.UnknownClient || problem is GateProblem.RedirectNotRegistered) {
@@ -116,20 +118,63 @@ internal fun GateCard(gate: GateUi, onPageSignIn: () -> Unit, modifier: Modifier
 }
 
 @Composable
-private fun gateTitle(gate: GateUi): String = when (gate.problem) {
-    null -> stringResource(if (gate.isAuthelia) Res.string.gate_title_authelia else Res.string.gate_title_generic)
+private fun gateTitle(problem: GateProblem?, portalHost: String, isAuthelia: Boolean): String = when (problem) {
+    null -> stringResource(if (isAuthelia) Res.string.gate_title_authelia else Res.string.gate_title_generic)
     is GateProblem.UnknownClient -> stringResource(Res.string.gate_unknown_client_title)
     is GateProblem.RedirectNotRegistered -> stringResource(Res.string.gate_redirect_title)
-    is GateProblem.Refused, GateProblem.Failed -> stringResource(Res.string.gate_refused_title, gate.portalHost)
+    is GateProblem.Refused, GateProblem.Failed -> stringResource(Res.string.gate_refused_title, portalHost)
 }
 
 @Composable
-private fun gateBody(gate: GateUi): String = when (val problem = gate.problem) {
-    null -> stringResource(Res.string.gate_body, gate.portalHost)
-    is GateProblem.UnknownClient -> stringResource(Res.string.gate_unknown_client_body, gate.portalHost, problem.clientId)
-    is GateProblem.RedirectNotRegistered -> stringResource(Res.string.gate_redirect_body, gate.portalHost, problem.clientId)
+private fun gateBody(problem: GateProblem?, portalHost: String): String = when (problem) {
+    null -> stringResource(Res.string.gate_body, portalHost)
+    is GateProblem.UnknownClient -> stringResource(Res.string.gate_unknown_client_body, portalHost, problem.clientId)
+    is GateProblem.RedirectNotRegistered -> stringResource(Res.string.gate_redirect_body, portalHost, problem.clientId)
     is GateProblem.Refused -> problem.description ?: stringResource(Res.string.gate_failed_body)
     GateProblem.Failed -> stringResource(Res.string.gate_failed_body)
+}
+
+/**
+ * A gate sign-in from the signed-in app that didn't complete: why, a retry, the setup guide for a
+ * client problem, and the gate's own page instead.
+ */
+@Composable
+fun GateProblemDialog(
+    problem: GateProblem,
+    portalHost: String,
+    onRetry: () -> Unit,
+    onPageSignIn: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val uriHandler = LocalUriHandler.current
+    AdaptiveAlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("gate_problem_dialog"),
+        title = { Text(gateTitle(problem, portalHost, isAuthelia = false)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(gateBody(problem, portalHost))
+                if (problem is GateProblem.UnknownClient || problem is GateProblem.RedirectNotRegistered) {
+                    AdaptiveTextButton(onClick = { uriHandler.openUri(GATE_SETUP_GUIDE_URL) }) {
+                        Text(stringResource(Res.string.gate_setup_guide))
+                    }
+                }
+                AdaptiveTextButton(onClick = onPageSignIn, modifier = Modifier.testTag("gate_problem_page")) {
+                    Text(stringResource(Res.string.gate_page_instead))
+                }
+            }
+        },
+        confirmButton = {
+            AdaptiveTextButton(onClick = onRetry, modifier = Modifier.testTag("gate_problem_retry")) {
+                Text(stringResource(Res.string.retry))
+            }
+        },
+        dismissButton = {
+            AdaptiveTextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.gate_page_close))
+            }
+        },
+    )
 }
 
 /** The OAuth client id field, under Advanced, once a gate has been found. */

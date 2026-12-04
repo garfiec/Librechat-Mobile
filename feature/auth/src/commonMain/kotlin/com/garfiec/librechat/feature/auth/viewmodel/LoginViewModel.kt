@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.auth.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.suspendRunCatching
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -260,6 +261,10 @@ class LoginViewModel(
                     }
                 }
                 is Result.Error -> {
+                    if (result.kind == FailureKind.AccessGateway) {
+                        _uiState.value = _uiState.value.copy(isLoading = false, gateBlocked = true)
+                        return@launch
+                    }
                     val refusal = result.loginRefusalOrNull()
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
