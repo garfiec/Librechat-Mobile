@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">Агенты в цепочке (%1$d)</string>
-    <string name="chain_description">Агенты, выполняющиеся последовательно после этого. Предел — %1$d.</string>
-    <string name="no_chain_agents">Агенты в цепочке не настроены.</string>
-    <string name="add_chain_agent">Добавить агента в цепочку</string>
-    <string name="chain_full">Достигнуто максимальное число агентов в цепочке.</string>
+    <string name="chain_deprecated">Цепочки агентов устарели. Существующие цепочки продолжают работать.</string>
+    <string name="chain_migrate">Для новой оркестрации используйте субагентов или передачу. Удалите эту цепочку перед переходом.</string>
+    <string name="remove_chain">Удалить цепочку</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">Рёбра передачи (%1$d)</string>
     <string name="handoff_edges_description">Рёбра маршрутизации графа для динамической передачи между агентами.</string>

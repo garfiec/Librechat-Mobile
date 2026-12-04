@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">链式智能体（%1$d）</string>
-    <string name="chain_description">在此智能体之后依次运行的智能体。上限为 %1$d。</string>
-    <string name="no_chain_agents">未配置链式智能体。</string>
-    <string name="add_chain_agent">添加链式智能体</string>
-    <string name="chain_full">已达到链式智能体的最大数量。</string>
+    <string name="chain_deprecated">智能体链已弃用。现有链仍会运行。</string>
+    <string name="chain_migrate">新的编排请使用子智能体或交接。迁移前请先移除此链。</string>
+    <string name="remove_chain">移除链</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">交接边（%1$d）</string>
     <string name="handoff_edges_description">用于动态多智能体交接的图路由边。</string>

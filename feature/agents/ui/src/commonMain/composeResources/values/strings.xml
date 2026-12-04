@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">Chain Agents (%1$d)</string>
-    <string name="chain_description">Agents that run in sequence after this one. Cap is %1$d.</string>
-    <string name="no_chain_agents">No chain agents configured.</string>
-    <string name="add_chain_agent">Add Chain Agent</string>
-    <string name="chain_full">Maximum number of chain agents reached.</string>
+    <string name="chain_deprecated">Agent chains are deprecated. Existing chains still run.</string>
+    <string name="chain_migrate">Use subagents or handoffs for new orchestration. Remove this chain before migrating.</string>
+    <string name="remove_chain">Remove chain</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">Handoff Edges (%1$d)</string>
     <string name="handoff_edges_description">Graph routing edges for dynamic multi-agent handoff.</string>

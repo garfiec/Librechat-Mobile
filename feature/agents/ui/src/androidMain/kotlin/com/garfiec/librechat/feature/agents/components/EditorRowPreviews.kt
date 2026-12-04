@@ -64,9 +64,7 @@ private fun EditorHeadersHost() {
         AgentChainSection(
             chainAgentIds = listOf("a", "b"),
             availableAgents = emptyList(),
-            chainMax = 10,
-            onAddAgent = {},
-            onRemoveAgent = {},
+            onRemoveChain = {},
         )
         AgentHandoffsSection(
             edges = emptyList(),

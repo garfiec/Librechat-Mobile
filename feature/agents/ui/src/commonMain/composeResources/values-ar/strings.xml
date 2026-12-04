@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">وكلاء السلسلة (%1$d)</string>
-    <string name="chain_description">الوكلاء الذين يعملون بالتسلسل بعد هذا الوكيل. الحد الأقصى هو %1$d.</string>
-    <string name="no_chain_agents">لا توجد وكلاء سلسلة مُهيأون.</string>
-    <string name="add_chain_agent">إضافة وكيل سلسلة</string>
-    <string name="chain_full">تم الوصول إلى الحد الأقصى لعدد وكلاء السلسلة.</string>
+    <string name="chain_deprecated">سلاسل الوكلاء مهملة. لا تزال السلاسل الحالية تعمل.</string>
+    <string name="chain_migrate">استخدم الوكلاء الفرعيين أو التسليم لتنسيق جديد. أزل هذه السلسلة قبل الانتقال.</string>
+    <string name="remove_chain">إزالة السلسلة</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">حواف التسليم (%1$d)</string>
     <string name="handoff_edges_description">حواف توجيه الرسم البياني للتسليم الديناميكي متعدد الوكلاء.</string>

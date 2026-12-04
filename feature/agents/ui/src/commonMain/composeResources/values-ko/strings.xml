@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">체인 에이전트 (%1$d)</string>
-    <string name="chain_description">이 에이전트 이후에 순차적으로 실행되는 에이전트입니다. 한도는 %1$d개입니다.</string>
-    <string name="no_chain_agents">구성된 체인 에이전트가 없습니다.</string>
-    <string name="add_chain_agent">체인 에이전트 추가</string>
-    <string name="chain_full">체인 에이전트의 최대 수에 도달했습니다.</string>
+    <string name="chain_deprecated">에이전트 체인은 더 이상 사용되지 않습니다. 기존 체인은 계속 실행됩니다.</string>
+    <string name="chain_migrate">새로운 오케스트레이션에는 서브에이전트 또는 인계를 사용하세요. 마이그레이션하기 전에 이 체인을 제거하세요.</string>
+    <string name="remove_chain">체인 제거</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">인계 엣지 (%1$d)</string>
     <string name="handoff_edges_description">동적 다중 에이전트 인계를 위한 그래프 라우팅 엣지.</string>

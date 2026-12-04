@@ -208,10 +208,9 @@
 
     <!-- Chain (sequential multi-agent) -->
     <string name="chain_agents_count">Ketten-Agenten (%1$d)</string>
-    <string name="chain_description">Agenten, die nach diesem in Reihenfolge ausgeführt werden. Limit ist %1$d.</string>
-    <string name="no_chain_agents">Keine Ketten-Agenten konfiguriert.</string>
-    <string name="add_chain_agent">Ketten-Agent hinzufügen</string>
-    <string name="chain_full">Maximale Anzahl an Ketten-Agenten erreicht.</string>
+    <string name="chain_deprecated">Agentenketten sind veraltet. Bestehende Ketten funktionieren weiterhin.</string>
+    <string name="chain_migrate">Verwende für neue Abläufe Subagenten oder Übergaben. Entferne diese Kette vor der Umstellung.</string>
+    <string name="remove_chain">Kette entfernen</string>
     <!-- Handoffs (graph edges) -->
     <string name="handoff_edges_count">Übergabe-Kanten (%1$d)</string>
     <string name="handoff_edges_description">Graph-Routing-Kanten für dynamische Multi-Agent-Übergabe.</string>

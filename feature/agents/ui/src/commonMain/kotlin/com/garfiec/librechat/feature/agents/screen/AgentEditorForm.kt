@@ -60,7 +60,6 @@ import com.garfiec.librechat.feature.agents.components.InstructionsSourceChoice
 import com.garfiec.librechat.feature.agents.components.ToolApprovalModeButton
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
-import com.garfiec.librechat.feature.agents.viewmodel.AGENT_CHAIN_MAX
 import com.garfiec.librechat.feature.agents.viewmodel.AgentCodeSectionView
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
 import com.garfiec.librechat.feature.agents.viewmodel.AgentFileSlot
@@ -557,14 +556,12 @@ internal fun AgentEditorForm(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Chain (sequential multi-agent), gated on agents-endpoint capabilities
-        if (uiState.isChainAvailable) {
+        // A saved chain still runs on every server, whatever its capabilities, so it shows whenever there is one.
+        if (uiState.chainAgentIds.isNotEmpty()) {
             AgentChainSection(
                 chainAgentIds = uiState.chainAgentIds,
                 availableAgents = uiState.allAgents,
-                chainMax = AGENT_CHAIN_MAX,
-                onAddAgent = actions.onAddChainAgent,
-                onRemoveAgent = actions.onRemoveChainAgent,
+                onRemoveChain = actions.onRemoveChain,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
