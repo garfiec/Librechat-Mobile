@@ -112,7 +112,7 @@ EXPECTED_MODULES = (
     "shared",
 )
 
-EXPECTED_LOCALES = ("ar", "de", "es", "fr", "ja", "ko", "pt", "ru", "zh")
+EXPECTED_LOCALES = ("ar", "de", "es", "fr", "ja", "ko", "lt", "pt", "ru", "zh")
 
 # Parity findings that are defects of SHAPE rather than of a single key. They survive
 # --summary (lowest volume, highest signal) and are counted in structural_total. Named
@@ -132,7 +132,7 @@ EXPECTED_MIN_BASE_KEYS = 1213
 # entirely on this partition, and deriving it from Unicode ranges of the tag is fragile.
 # A locale in neither set is an advisory, forcing a human decision.
 NON_LATIN_LOCALES = frozenset({"ar", "ja", "ko", "ru", "zh"})
-LATIN_LOCALES = frozenset({"de", "es", "fr", "pt"})
+LATIN_LOCALES = frozenset({"de", "es", "fr", "lt", "pt"})
 
 # --------------------------------------------------------------------------------------
 # Locale-directory predicate

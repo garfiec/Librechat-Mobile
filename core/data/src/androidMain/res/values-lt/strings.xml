@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Prisijungimas</string>
+    <string name="gate_sign_in_title">Jungiamasi per serverio prieigos vartus</string>
+    <string name="gate_sign_in_text">Užbaikite prisijungimą naršyklėje, kad grįžtumėte į „Switchboard“.</string>
+</resources>
