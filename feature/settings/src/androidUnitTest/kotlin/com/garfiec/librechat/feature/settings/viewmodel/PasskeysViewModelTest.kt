@@ -14,6 +14,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -148,6 +149,8 @@ class PasskeysViewModelTest {
 
         assertThat(viewModel.uiState.value.remove?.error).isEqualTo(PasskeyRemoveError.IncorrectPassword)
         assertThat(viewModel.uiState.value.remove?.isRemoving).isFalse()
+        assertThat(viewModel.uiState.value.remove?.password).isEqualTo("")
+        assertThat(viewModel.uiState.value.remove?.passwordResets).isEqualTo(1)
     }
 
     @Test
@@ -166,6 +169,25 @@ class PasskeysViewModelTest {
 
         coVerify { passkeyRepository.remove("b", null) }
         assertThat(viewModel.uiState.value.remove?.showPasswordField).isTrue()
+        assertThat(viewModel.uiState.value.remove?.error).isNull()
+        assertThat(viewModel.uiState.value.remove?.passwordResets).isEqualTo(0)
+    }
+
+    @Test
+    fun `a slow profile lookup asks for the password without calling it wrong`() = runTest {
+        coEvery { userRepository.getUser() } coAnswers { awaitCancellation() }
+        coEvery { passkeyRepository.remove("b", null) } returns status(403)
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.startRemove("b")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.remove?.showPasswordField).isFalse()
+        viewModel.confirmRemove()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.remove?.showPasswordField).isTrue()
+        assertThat(viewModel.uiState.value.remove?.error).isNull()
     }
 
     @Test

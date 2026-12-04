@@ -44,6 +44,8 @@ data class PasskeyRemoveDraft(
     val password: String = "",
     val isRemoving: Boolean = false,
     val error: PasskeyRemoveError? = null,
+    /** Bumped when a wrong password clears the field, so the dialog refocuses it. */
+    val passwordResets: Int = 0,
 ) {
     val canRemove: Boolean get() = !isRemoving && (!showPasswordField || password.isNotEmpty())
 }
