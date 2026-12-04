@@ -519,8 +519,10 @@ Models write both the private-use character and its literal escape: convert the 
 | `StreamingCursor` | Live insertion point; `StreamingWaitIndicator` before the first delta |
 
 ## Prompts
-- `PromptsViewModel` loads **every** group (unpaginated `/api/prompts/all`) because sort and filter
-  run client-side; don't page it.
+- `PromptsViewModel` loads **every** `/api/prompts/groups` page (`PromptRepository.getLibraryGroups`)
+  because sort and filter run client-side; the loop follows `has_more`/`after` only, as a page can be
+  empty with more to come. The `/` picker and agent instructions stay on `/api/prompts/all`, which
+  omits groups the content filter blocks.
 - **`PromptRepository.revision` is the single reload path after a mutation**, bumped inside the
   repository after success. A ViewModel mutation must **not** also call `refresh()`. Consumers reload
   from composition (`refreshIfStale`, keyed on the revision), cancel-replace. Each records the revision

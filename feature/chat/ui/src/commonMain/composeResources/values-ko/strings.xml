@@ -466,6 +466,7 @@
     <string name="prompt_managed_in_langfuse_named">Langfuse에서 관리됩니다(프롬프트 %1$s). Langfuse에서 편집하세요.</string>
     <string name="prompt_managed_in_langfuse">Langfuse에서 관리됩니다. Langfuse에서 편집하세요.</string>
     <string name="prompt_text_unavailable">이 프롬프트의 텍스트를 불러올 수 없습니다.</string>
+    <string name="prompt_blocked_by_filter">콘텐츠 필터에 의해 차단됨</string>
     <string name="prompt_managed_externally">LibreChat 외부에서 관리되므로 여기에서 변경할 수 없습니다.</string>
     <string name="prompt_sort_label">정렬: %1$s</string>
 

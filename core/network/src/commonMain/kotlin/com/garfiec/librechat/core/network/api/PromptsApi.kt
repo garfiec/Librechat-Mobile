@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.model.request.CreatePromptRequest
 import com.garfiec.librechat.core.model.request.UpdatePromptGroupRequest
 import com.garfiec.librechat.core.model.response.AddPromptToGroupResponse
 import com.garfiec.librechat.core.model.response.CreatePromptResponse
+import com.garfiec.librechat.core.model.response.PromptGroupListResponse
 import com.garfiec.librechat.core.model.response.PromptRevisionChoices
 import com.garfiec.librechat.core.model.response.ResolvedPromptResponse
 import com.garfiec.librechat.core.network.client.noServerErrorRetry
@@ -37,8 +38,8 @@ class PromptsApi constructor(
     private val json: Json,
 ) {
     /**
-     * Every prompt group the user can see, unpaginated, so neither the composer's `/` picker nor the
-     * library is silently truncated to one page.
+     * Every prompt group the user can use, unpaginated, for the composer's `/` picker and agent
+     * instructions. Omits a group whose production body the content filter blocks.
      *
      * A bare JSON array, with each group's production body attached as `productionPrompt`. The
      * server's projection omits `command`, so match on name/oneliner.
@@ -46,6 +47,18 @@ class PromptsApi constructor(
     suspend fun getAllPromptGroups(): List<PromptGroup> =
         client.get {
             url { path("api/prompts/all") }
+        }.body()
+
+    /**
+     * One page of the prompt library, after [cursor] (the previous page's `after`; null for the
+     * first). Unlike [getAllPromptGroups] it keeps a group whose production body the content filter
+     * blocks, redacted and marked `contentFilterBlocked`.
+     */
+    suspend fun getPromptGroupsPage(cursor: String?): PromptGroupListResponse =
+        client.get {
+            url { path("api/prompts/groups") }
+            parameter("pageSize", LIBRARY_PAGE_SIZE)
+            if (cursor != null) parameter("cursor", cursor)
         }.body()
 
     /**
@@ -147,4 +160,9 @@ class PromptsApi constructor(
             url { path("api/prompts/groups/$groupId/revisions") }
             noServerErrorRetry()
         }.body()
+
+    private companion object {
+        /** The server clamps a larger page to this. */
+        const val LIBRARY_PAGE_SIZE = 100
+    }
 }

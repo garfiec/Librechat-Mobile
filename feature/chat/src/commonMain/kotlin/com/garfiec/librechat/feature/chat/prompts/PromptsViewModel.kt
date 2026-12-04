@@ -112,8 +112,9 @@ class PromptsViewModel(
             error = if (surfaceErrors) null else _uiState.value.error,
         )
         // Every group, not a page: sorting, the category filter and the category chips all run
-        // here over the whole list, and the server's paged route orders by popularity, then recency.
-        when (val result = promptRepository.getAllGroups()) {
+        // here over the whole list. The library route, not the picker's, so a group the content
+        // filter blocks stays listed for its owner to fix or delete.
+        when (val result = promptRepository.getLibraryGroups()) {
             is Result.Success -> {
                 val groups = result.data
                 rawGroups = groups
@@ -365,6 +366,7 @@ private fun PromptGroup.toDisplayData(): PromptGroupDisplayData {
         authorName = authorName,
         command = command,
         promptText = promptText,
+        contentFilterBlocked = productionPrompt?.contentFilterBlocked == true,
     )
 }
 
@@ -385,5 +387,6 @@ private fun PromptGroup.toDetailDisplayData(): PromptGroupDetailDisplayData {
         } else {
             null
         },
+        contentFilterBlocked = productionPrompt?.contentFilterBlocked == true,
     )
 }

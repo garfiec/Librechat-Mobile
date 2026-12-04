@@ -484,6 +484,7 @@
     <string name="prompt_managed_in_langfuse_named">Управляется в Langfuse (промпт %1$s). Редактируйте его в Langfuse.</string>
     <string name="prompt_managed_in_langfuse">Управляется в Langfuse. Редактируйте его в Langfuse.</string>
     <string name="prompt_text_unavailable">Не удалось загрузить текст этого промпта.</string>
+    <string name="prompt_blocked_by_filter">Заблокировано фильтром содержимого</string>
     <string name="prompt_managed_externally">Управляется вне LibreChat, поэтому его нельзя изменить здесь.</string>
     <string name="prompt_sort_label">Сортировка: %1$s</string>
 

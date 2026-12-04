@@ -475,6 +475,7 @@
     <string name="prompt_managed_in_langfuse_named">Géré dans Langfuse (invite %1$s). Modifiez-la dans Langfuse.</string>
     <string name="prompt_managed_in_langfuse">Géré dans Langfuse. Modifiez-la dans Langfuse.</string>
     <string name="prompt_text_unavailable">Impossible de charger le texte de cette invite.</string>
+    <string name="prompt_blocked_by_filter">Bloqué par le filtre de contenu</string>
     <string name="prompt_managed_externally">Géré en dehors de LibreChat, il ne peut donc pas être modifié ici.</string>
     <string name="prompt_sort_label">Tri : %1$s</string>
 

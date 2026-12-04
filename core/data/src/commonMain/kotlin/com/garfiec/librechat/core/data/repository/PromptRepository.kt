@@ -23,8 +23,18 @@ interface PromptRepository {
      */
     val revision: StateFlow<Long>
 
-    /** Every visible prompt group in one call, for surfaces that must not truncate. */
+    /**
+     * Every usable prompt group in one call, for the reuse surfaces (the `/` picker, agent
+     * instructions). Omits groups the content filter blocks; the library reads [getLibraryGroups].
+     */
     suspend fun getAllGroups(): Result<List<PromptGroup>>
+
+    /**
+     * Every prompt group the user can see, for the library: every page, including groups whose
+     * production body the content filter blocks (redacted, marked `contentFilterBlocked`). A failed
+     * page fails the whole call.
+     */
+    suspend fun getLibraryGroups(): Result<List<PromptGroup>>
 
     /**
      * Success with a null group means the server withheld it behind a content filter — a state,

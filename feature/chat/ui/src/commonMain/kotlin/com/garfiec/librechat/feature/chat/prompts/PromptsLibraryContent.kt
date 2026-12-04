@@ -346,7 +346,14 @@ private fun PromptGroupItem(
                 }
             }
             val promptText = group.promptText
-            if (!promptText.isNullOrBlank()) {
+            if (group.contentFilterBlocked) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.prompt_blocked_by_filter),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (!promptText.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = promptText,

@@ -31,6 +31,22 @@ class PromptRepositoryImpl(
         }
     }
 
+    override suspend fun getLibraryGroups(): Result<List<PromptGroup>> = safeApiCall {
+        val first = promptsApi.getPromptGroupsPage(cursor = null)
+        // No has_more: a server without cursor paging, which would answer this page forever.
+        if (first.hasMore == null) return@safeApiCall promptsApi.getAllPromptGroups()
+        val groups = first.promptGroups.toMutableList()
+        var page = first
+        var cursor: String? = null
+        // Follow has_more/after only: a page can be empty or short with more to come.
+        while (page.hasMore == true && page.after != null && page.after != cursor) {
+            cursor = page.after
+            page = promptsApi.getPromptGroupsPage(cursor)
+            groups += page.promptGroups
+        }
+        groups
+    }
+
     override suspend fun getGroup(groupId: String): Result<PromptGroup?> {
         return safeApiCall {
             promptsApi.getPromptGroup(groupId)
