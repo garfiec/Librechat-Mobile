@@ -109,7 +109,7 @@ internal class SwitcherHarness(
     val dataStore: DataStore<Preferences> =
         PreferenceDataStoreFactory.create { File(tmp, "switcher.preferences_pb") }
     val roster = rosterOverride ?: AccountRoster(dataStore, json)
-    val serverDataStore = ServerDataStore(dataStore, CoroutineScope(dispatcher), dispatcher, null)
+    val serverDataStore = ServerDataStore(dataStore, CoroutineScope(dispatcher), dispatcher)
     val tokenManager = RecordingTokenManager()
     val provider = InMemoryActiveAccountProvider(initialState)
     val claimReconciler = mockk<AccountClaimReconciler>(relaxed = true)

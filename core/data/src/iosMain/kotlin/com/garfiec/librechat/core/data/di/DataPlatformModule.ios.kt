@@ -11,7 +11,6 @@ import com.garfiec.librechat.core.data.datastore.CommonTokenDataStore
 import com.garfiec.librechat.core.data.datastore.IosTokenDataStore
 import com.garfiec.librechat.core.data.datastore.PreferenceMigrationRunner
 import com.garfiec.librechat.core.data.datastore.SecureValueStore
-import com.garfiec.librechat.core.data.datastore.ServerUrlKeychainFallback
 import com.garfiec.librechat.core.data.datastore.iosAppSupportDirectory
 import com.garfiec.librechat.core.data.datastore.iosDataStoreDirectory
 import com.garfiec.librechat.core.data.datastore.iosDataStorePath
@@ -116,7 +115,6 @@ actual val dataPlatformModule: Module = module {
         // The refresh-cookie seam (ImageCookiePlugin, logout): per-account refresh-token reads, kept off
         // TokenManager so the six fakes that implement it don't gain a second credential.
         RefreshCookieCredentials::class,
-        ServerUrlKeychainFallback::class,
         CommonTokenDataStore::class,
         SecureValueStore::class,
     )

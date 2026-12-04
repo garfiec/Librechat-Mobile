@@ -129,10 +129,10 @@ class AccountRoster(
      *
      * Seeds an entry only when both the legacy [KEY_ACTIVE_ACCOUNT_ID] and a non-blank [legacyServerUrl]
      * are present **and** `deriveServerId(legacyServerUrl)` still matches the account's own serverId
-     * (its `serverId:userKey` prefix). A mismatch (the server URL was edited, or an iOS keychain
-     * reinstall left an id whose server can't be re-derived) can't be repaired — `serverId` is an
-     * irreversible hash — so the only honest action is to drop the active pointer and let the user log
-     * in again, orphaning that account's at-rest tokens/rows rather than binding them to the wrong URL.
+     * (its `serverId:userKey` prefix). A mismatch (the server URL was edited) can't be repaired —
+     * `serverId` is an irreversible hash — so the only honest action is to drop the active pointer and
+     * let the user log in again, orphaning that account's at-rest tokens/rows rather than binding them
+     * to the wrong URL.
      */
     suspend fun migrateIfNeeded(legacyServerUrl: String) {
         dataStore.edit { prefs ->

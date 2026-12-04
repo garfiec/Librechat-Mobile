@@ -41,7 +41,7 @@ class AccountRegistryTest {
         PreferenceDataStoreFactory.create { File(tmpFolder.root, "$name.preferences_pb") }
 
     private fun serverDataStore(ds: DataStore<Preferences>) =
-        ServerDataStore(ds, CoroutineScope(testDispatcher), testDispatcher, null)
+        ServerDataStore(ds, CoroutineScope(testDispatcher), testDispatcher)
 
     private fun registry(
         ds: DataStore<Preferences>,
