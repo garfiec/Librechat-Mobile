@@ -12,6 +12,8 @@ import kotlin.time.Instant
 @Suppress("TooManyFunctions") // debt: 23 functions
 interface ConversationRepository {
     fun observeConversations(isArchived: Boolean = false): Flow<Result<List<Conversation>>>
+
+    /** With no [sortBy], an archived page comes in archive order where the server supports it (v0.8.8-rc2+). */
     suspend fun loadNextPage(
         cursor: String?,
         tags: List<String>? = null,

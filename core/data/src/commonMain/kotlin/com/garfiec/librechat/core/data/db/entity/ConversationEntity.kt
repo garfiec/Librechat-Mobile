@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
     tableName = "conversations",
     indices = [
         Index(value = ["isArchived", "updatedAt"]),
+        Index(value = ["isArchived", "archivedAt"]),
     ],
 )
 data class ConversationEntity(
@@ -54,4 +55,9 @@ data class ConversationEntity(
      * server stamped `codeDecisionListed`. Null = not known, which the drawer asks about.
      */
     val isCodeConversation: Boolean? = null,
+    /**
+     * When the chat was archived (v0.8.8-rc2), epoch millis; orders the archived list. Null on older
+     * servers and on rows cached before it existed, which sort after stamped rows by `createdAt`.
+     */
+    val archivedAt: Long? = null,
 )

@@ -41,7 +41,7 @@ data class ConversationTitle(
     val isArchived: Boolean,
 )
 
-@Suppress("TooManyFunctions") // debt: 22 functions
+@Suppress("TooManyFunctions") // debt: 23 functions
 @Dao
 interface ConversationDao {
 
@@ -53,6 +53,13 @@ interface ConversationDao {
             "ORDER BY pinned DESC, updatedAt DESC",
     )
     fun observeConversationsForAccount(accountId: String, isArchived: Boolean): Flow<List<ConversationEntity>>
+
+    /** The archived list as the server pages it: newest archive first; unstamped rows last, by `createdAt`. */
+    @Query(
+        "SELECT * FROM conversations WHERE accountId = :accountId AND isArchived = 1 " +
+            "ORDER BY archivedAt DESC, createdAt DESC",
+    )
+    fun observeArchivedForAccount(accountId: String): Flow<List<ConversationEntity>>
 
     @Query("SELECT * FROM conversations WHERE conversationId = :id AND accountId = :accountId")
     suspend fun getByIdForAccount(id: String, accountId: String): ConversationEntity?
@@ -136,6 +143,7 @@ interface ConversationDao {
                     // A list row from an older replica (or a stream's stub) doesn't say; keep what a
                     // full read learned.
                     isCodeConversation = entity.isCodeConversation ?: existing.isCodeConversation,
+                    archivedAt = entity.archivedAt ?: existing.archivedAt.takeIf { entity.isArchived },
                 ).withReadStateOf(existing)
             } else {
                 entity
@@ -182,22 +190,22 @@ interface ConversationDao {
     suspend fun updateTitle(id: String, title: String, updatedAt: Long, accountId: String)
 
     /**
-     * Deliberately does NOT touch `updatedAt`.
-     *
-     * Filing a chat away is not activity, and the archived list is ordered by `updatedAt`, so
-     * stamping it here would collapse the list onto the moment of archiving and — on unarchive —
-     * restore the chat to the wrong place in the date groups. Upstream's own route passes
+     * Deliberately does NOT touch `updatedAt`: filing a chat away is not activity, and an unarchived
+     * chat must return to its place in the drawer's date groups. Upstream's own route passes
      * `preserveUpdatedAt: true` for exactly this.
      */
     @Query(
-        "UPDATE conversations SET isArchived = :isArchived " +
+        "UPDATE conversations SET isArchived = :isArchived, archivedAt = :archivedAt " +
             "WHERE conversationId = :id AND accountId = :accountId",
     )
-    suspend fun updateArchived(id: String, isArchived: Boolean, accountId: String)
+    suspend fun updateArchived(id: String, isArchived: Boolean, archivedAt: Long?, accountId: String)
 
     /** Same rule as [updateArchived], and upstream passes `timestamps: false` for the same reason. */
-    @Query("UPDATE conversations SET isArchived = 1 WHERE accountId = :accountId AND isArchived = 0")
-    suspend fun archiveAllForAccount(accountId: String)
+    @Query(
+        "UPDATE conversations SET isArchived = 1, archivedAt = :archivedAt " +
+            "WHERE accountId = :accountId AND isArchived = 0",
+    )
+    suspend fun archiveAllForAccount(accountId: String, archivedAt: Long)
 
     @Query("UPDATE conversations SET pinned = :pinned WHERE conversationId = :id AND accountId = :accountId")
     suspend fun updatePinned(id: String, pinned: Boolean, accountId: String)
