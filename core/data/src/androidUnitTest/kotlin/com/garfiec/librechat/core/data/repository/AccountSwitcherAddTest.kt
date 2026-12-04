@@ -7,8 +7,11 @@ import com.garfiec.librechat.core.common.identity.deriveServerId
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.server.HeaderWriteFailure
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -43,6 +46,8 @@ class AccountSwitcherAddTest {
         initialState: AccountState = Resolved(accountA),
         roster: AccountRoster? = null,
     ) = SwitcherHarness(tmpFolder.root, testDispatcher, json, initialState, roster)
+
+    private val typedHeaders = mapOf("X-Gateway-Key" to "typed")
 
     private fun userB() = User(id = "user-b", name = "Bea", email = "bea@example.com")
 
@@ -218,4 +223,58 @@ class AccountSwitcherAddTest {
             assertThat(identity.accountId).isNull()
             assertThat(identity.isPending).isTrue()
         }
+
+    @Test
+    fun `pending identity serves the typed headers, not the store's`() = runTest(testDispatcher) {
+        val h = harness()
+        val stored = mapOf("CF-Access-Client-Id" to "live-id")
+        every { h.serverRepository.headersFor(serverB) } returns stored
+
+        val typed = h.switcher.beginAdd(serverB, typedHeaders)
+        assertThat(typed.requestIdentity.identity().customHeaders).isEqualTo(typedHeaders)
+
+        val untyped = h.switcher.beginAdd(serverB)
+        assertThat(untyped.requestIdentity.identity().customHeaders).isEqualTo(stored)
+    }
+
+    @Test
+    fun `completeAdd stores the session's typed headers`() = runTest(testDispatcher) {
+        val h = harness()
+        h.serverDataStore.setServerUrl(serverA)
+        h.switcher.beginAdd(serverB, typedHeaders)
+
+        h.switcher.completeAdd(userB())
+
+        coVerify(exactly = 1) { h.serverRepository.setHeaders(serverB, typedHeaders) }
+        assertThat(h.provider.state.value).isEqualTo(Resolved(accountB))
+    }
+
+    @Test
+    fun `an add with nothing typed, or one cancelled, stores no headers`() = runTest(testDispatcher) {
+        val h = harness()
+        h.switcher.beginAdd(serverB, typedHeaders)
+        h.switcher.cancelAdd()
+        h.switcher.beginAdd(serverB)
+
+        h.switcher.completeAdd(userB())
+
+        coVerify(exactly = 0) { h.serverRepository.setHeaders(any(), any()) }
+    }
+
+    @Test
+    fun `completeAdd fails without flipping when the headers are refused`() = runTest(testDispatcher) {
+        val h = harness()
+        coEvery { h.serverRepository.setHeaders(any(), any()) } returns
+            HeaderWriteResult.Refused(HeaderWriteFailure.StorageUnavailable)
+        h.serverDataStore.setServerUrl(serverA)
+        h.switcher.beginAdd(serverB, typedHeaders)
+        val rosterBefore = h.roster.snapshot()
+
+        assertFailsWith<IllegalStateException> { h.switcher.completeAdd(userB()) }
+
+        assertThat(h.serverDataStore.getBaseUrl()).isEqualTo(serverA)
+        assertThat(h.provider.state.value).isEqualTo(Resolved(accountA))
+        assertThat(h.roster.snapshot()).isEqualTo(rosterBefore)
+        assertThat(h.switcher.pendingAdd).isNotNull()
+    }
 }

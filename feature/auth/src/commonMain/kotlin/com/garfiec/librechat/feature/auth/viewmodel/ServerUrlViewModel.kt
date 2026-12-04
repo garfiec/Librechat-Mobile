@@ -59,8 +59,8 @@ internal fun knownServersOf(entries: List<AccountEntry>): List<KnownServer> =
  *   publishes + caches the config.
  * - **Add-account** (`addAccount = true`): reached from the account switcher while another account
  *   is live. Must never touch the live account's state: the URL goes into a pending add session
- *   ([AccountSwitcher.beginAdd]) instead of the global store, and the config rides on that session
- *   for the add-mode login screen instead of being published. The field starts empty; the live
+ *   ([AccountSwitcher.beginAdd]) instead of the global store, and the config and typed headers ride
+ *   on that session instead of being published or stored. The field starts empty; the live
  *   server is the first of [ServerUrlUiState.knownServers].
  */
 class ServerUrlViewModel(
@@ -301,33 +301,33 @@ class ServerUrlViewModel(
                 headersSaveFailure = null,
             )
 
+            val typed = CustomHeaderRules.toHeaderMap(headers)
+            // Add mode never writes the store: it is keyed by server and feeds every live request, and
+            // the URL may be a signed-in server, so a write here would replace (or, from the editor
+            // that starts empty by design, delete) a signed-in account's credential. Typed headers ride
+            // the probe and the pending session, and AccountSwitcher.completeAdd stores them.
+            if (addAccount) {
+                val typedForAdd = headersEdited && typed.isNotEmpty()
+                val probeHeaders = if (typedForAdd) typed else serverRepository.headersForServer(url).orEmpty()
+                resolveAndCommit(url, probeHeaders, probedTyped = typedForAdd)
+                return@launch
+            }
             // Three rules here, each easy to undo:
             // - Awaited BEFORE the probe below, which is the first request to a gateway-protected
-            //   server and must already carry the headers; in add mode also before beginAdd(),
-            //   which mints the pending identity that reads them.
+            //   server and must already carry the headers.
             // - Keyed on the normalized `url`, not the raw field text: `http://` and `https://`
             //   derive different serverIds, so the credential would be filed under a server the
             //   app never contacts.
             // - Only when a row was actually edited. An empty map means "delete this server's
-            //   headers", and the editor is empty by default both in add mode (where the URL may be
-            //   a signed-in server, so Connect on the untouched editor would wipe a live session's
-            //   credential) and before the store resolves. Clearing is expressed by removing rows,
-            //   which sets the flag.
+            //   headers", and the editor is empty until the store resolves. Clearing is expressed by
+            //   removing rows, which sets the flag.
             // Stop on a refusal rather than probing anyway: the probe would go out without the
             // credential, come back as the gateway's login page, and surface as "could not connect
             // to server" — sending the user to re-check a URL that was never the problem, with the
             // typed token silently not stored and every retry failing identically. That includes the
             // store refusing to clear a value it could not read, which this screen does not
             // second-guess: the rule lives in one place and both editors write through it.
-            val typed = CustomHeaderRules.toHeaderMap(headers)
-            // Add mode's editor starts empty by design — it must not show the active server's secret
-            // — so an empty map here is "the user typed nothing", never "the user cleared their
-            // headers". The URL may be a signed-in server (a known-server row), so writing it would
-            // delete a credential belonging to a session the user is still signed in to, from a
-            // screen about a different account. There is nothing to clear in add mode: the editor
-            // never represented anything stored.
-            val wouldClearWithoutHavingLoaded = addAccount && typed.isEmpty()
-            val wroteTyped = headersEdited && !wouldClearWithoutHavingLoaded
+            val wroteTyped = headersEdited
             if (wroteTyped) {
                 val written = serverRepository.setHeaders(url, typed)
                 if (written is HeaderWriteResult.Refused) {
@@ -343,11 +343,11 @@ class ServerUrlViewModel(
             }
 
             val probeHeaders = if (wroteTyped) typed else serverRepository.headersForServer(url).orEmpty()
-            resolveAndCommit(url, probeHeaders, wroteTyped)
+            resolveAndCommit(url, probeHeaders, probedTyped = wroteTyped)
         }
     }
 
-    private suspend fun resolveAndCommit(url: String, probeHeaders: Map<String, String>, wroteTyped: Boolean) {
+    private suspend fun resolveAndCommit(url: String, probeHeaders: Map<String, String>, probedTyped: Boolean) {
         val candidates = listOf(url, serverOrigin(url)).distinct()
         when (val resolution = configRepository.resolveServer(candidates, probeHeaders)) {
             is ServerResolution.Failed -> {
@@ -365,9 +365,20 @@ class ServerUrlViewModel(
             }
             is ServerResolution.Resolved -> {
                 val winner = resolution.url
+                if (addAccount) {
+                    // Headers typed, or stored under a pasted page whose origin answered, go with the
+                    // session to the winner; otherwise the session reads the store under the winner.
+                    val sessionHeaders = probeHeaders.takeIf { (probedTyped || winner != url) && it.isNotEmpty() }
+                    commitPendingServer(winner, resolution.config, sessionHeaders)?.let {
+                        showError(it)
+                        return
+                    }
+                    _uiState.value = _uiState.value.copy(url = winner, isLoading = false, isValidated = true)
+                    return
+                }
                 // The headers were filed under what was typed; the server the app will contact is the
                 // origin, and the serverId that keys them hashes that URL. Re-keyed before anything
-                // reads them under the winner — beginAdd's pending identity among them.
+                // reads them under the winner.
                 if (winner != url && probeHeaders.isNotEmpty()) {
                     val moved = serverRepository.setHeaders(winner, probeHeaders)
                     if (moved is HeaderWriteResult.Refused) {
@@ -380,22 +391,15 @@ class ServerUrlViewModel(
                     }
                     // Only an entry this attempt wrote; one the user stored earlier under that address
                     // may belong to another account's server. Best-effort: a stale row is inert.
-                    if (wroteTyped) serverRepository.setHeaders(url, emptyMap())
+                    if (probedTyped) serverRepository.setHeaders(url, emptyMap())
                 }
-                if (addAccount) {
-                    commitPendingServer(winner, resolution.config)?.let {
-                        showError(it)
-                        return
-                    }
-                } else {
-                    val prepared = suspendRunCatching { accountSwitcher.prepareForSignIn(winner) }
-                    if (prepared.isFailure) {
-                        showError(ServerUrlError.Generic)
-                        return
-                    }
-                    configRepository.reloadForActiveServer()
-                    configRepository.publishStartupConfig(resolution.config)
+                val prepared = suspendRunCatching { accountSwitcher.prepareForSignIn(winner) }
+                if (prepared.isFailure) {
+                    showError(ServerUrlError.Generic)
+                    return
                 }
+                configRepository.reloadForActiveServer()
+                configRepository.publishStartupConfig(resolution.config)
                 _uiState.value = _uiState.value.copy(url = winner, isLoading = false, isValidated = true)
             }
         }
@@ -505,11 +509,15 @@ class ServerUrlViewModel(
         _uiState.value = _uiState.value.copy(isLoading = false, error = error)
     }
 
-    /** Starts the add session on [url] with its config attached; the error when it can't. */
-    private suspend fun commitPendingServer(url: String, config: StartupConfig): ServerUrlError? {
+    /** Starts the add session on [url] with its config and [headers] attached; the error when it can't. */
+    private suspend fun commitPendingServer(
+        url: String,
+        config: StartupConfig,
+        headers: Map<String, String>?,
+    ): ServerUrlError? {
         // beginAdd requires a resolved active account; the switcher only offers "add" while one is
         // live, but a logout/expiry racing the tap must surface as an error, not a crash.
-        val begun = suspendRunCatching { accountSwitcher.beginAdd(url) }
+        val begun = suspendRunCatching { accountSwitcher.beginAdd(url, headers) }
         if (begun.isFailure) {
             return ServerUrlError.AddAccountFailed
         }

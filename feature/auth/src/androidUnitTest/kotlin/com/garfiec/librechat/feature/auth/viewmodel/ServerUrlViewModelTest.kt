@@ -245,14 +245,14 @@ class ServerUrlViewModelTest {
             assertThat(viewModel.uiState.value.isValidated).isFalse()
             assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.NotLibreChat)
             coVerify(exactly = 1) { accountSwitcher.cancelAdd() }
-            coVerify(exactly = 0) { accountSwitcher.beginAdd(any()) }
+            coVerify(exactly = 0) { accountSwitcher.beginAdd(any(), any()) }
             coVerify(exactly = 0) { accountSwitcher.prepareForSignIn(any()) }
             coVerify(exactly = 0) { serverDataStore.setServerUrl(any()) }
         }
 
     @Test
     fun `add mode surfaces a beginAdd failure as an error instead of crashing`() = runTest(testDispatcher) {
-        coEvery { accountSwitcher.beginAdd(any()) } throws IllegalStateException("no active account")
+        coEvery { accountSwitcher.beginAdd(any(), any()) } throws IllegalStateException("no active account")
         val viewModel = createViewModel(addAccount = true)
         advanceUntilIdle()
 
@@ -279,7 +279,7 @@ class ServerUrlViewModelTest {
         coVerify(exactly = 0) { accountSwitcher.prepareForSignIn(any()) }
         coVerify(exactly = 0) { serverDataStore.setServerUrl(any()) }
         coVerify(exactly = 0) { configRepository.publishStartupConfig(any()) }
-        coVerify(exactly = 0) { accountSwitcher.beginAdd(any()) }
+        coVerify(exactly = 0) { accountSwitcher.beginAdd(any(), any()) }
     }
 
     @Test
@@ -418,12 +418,9 @@ class ServerUrlViewModelTest {
         }
     }
 
-    /**
-     * Add mode's deadline is earlier still: `beginAdd` mints the PendingRequestIdentity whose headers
-     * lambda reads the store, so a save landing after it probes with an empty header set.
-     */
+    /** The add session's identity carries the typed headers to sign-in; the store gets them at completion. */
     @Test
-    fun `add mode persists the headers before beginAdd mints the pending identity`() = runTest(testDispatcher) {
+    fun `add mode hands typed headers to beginAdd`() = runTest(testDispatcher) {
         val viewModel = createViewModel(addAccount = true)
         advanceUntilIdle()
 
@@ -435,17 +432,16 @@ class ServerUrlViewModelTest {
         advanceUntilIdle()
 
         coVerifyOrder {
-            serverRepository.setHeaders(pendingUrl, mapOf("CF-Access-Client-Id" to "id-value"))
             configRepository.resolveServer(listOf(pendingUrl), mapOf("CF-Access-Client-Id" to "id-value"))
-            accountSwitcher.beginAdd(pendingUrl)
+            accountSwitcher.beginAdd(pendingUrl, mapOf("CF-Access-Client-Id" to "id-value"))
         }
+        coVerify(exactly = 0) { serverRepository.setHeaders(any(), any()) }
     }
 
     /**
-     * The single-tap "add another account on the same server" flow the init comment advertises. Add
-     * mode prefills the ACTIVE server's URL with an empty editor, so an unconditional save writes an
-     * empty map — and an empty map means "delete this server's headers" to the store. That wipes the
-     * live session's gateway credential, which is plaintext-only and has no second copy.
+     * The single-tap "add another account on the same server" flow: the user taps the live server's
+     * known-server row with an empty editor. An empty map means "delete this server's headers" to the
+     * store, so a save would wipe the live session's gateway credential.
      */
     @Test
     fun `add mode tapping a signed-in server never writes over its headers`() =
@@ -483,22 +479,45 @@ class ServerUrlViewModelTest {
         coVerify(exactly = 0) { serverRepository.setHeaders(any(), any()) }
     }
 
-    /** Typing a credential in add mode is a real edit and must still reach the store. */
+    /**
+     * The store is keyed by server and feeds every live request, so a row typed for the live server's
+     * address would replace the signed-in account's gateway credential the moment it was written.
+     */
     @Test
-    fun `add mode still saves headers the user actually typed`() = runTest(testDispatcher) {
+    fun `add mode keeps typed headers off the live server when the probe fails`() = runTest(testDispatcher) {
+        coEvery { configRepository.resolveServer(any(), any()) } returns
+            ServerResolution.Failed(Result.Error(message = "unreachable"), ServerProbeFailure.Unreachable)
         val viewModel = createViewModel(addAccount = true)
         advanceUntilIdle()
 
-        viewModel.onUrlChanged(pendingUrl)
+        viewModel.onUrlChanged(liveUrl)
         viewModel.addHeaderRow()
-        viewModel.onHeaderNameChanged(0, "CF-Access-Client-Id")
-        viewModel.onHeaderValueChanged(0, "id-value")
+        viewModel.onHeaderNameChanged(0, "X-Typo")
+        viewModel.onHeaderValueChanged(0, "stale")
         viewModel.validateAndConnect()
         advanceUntilIdle()
 
-        coVerify(exactly = 1) {
-            serverRepository.setHeaders(pendingUrl, mapOf("CF-Access-Client-Id" to "id-value"))
-        }
+        coVerify(exactly = 0) { serverRepository.setHeaders(any(), any()) }
+        coVerify(exactly = 1) { accountSwitcher.cancelAdd() }
+    }
+
+    /** Backing out of the add-mode login after a probe that answered must leave the store as it was. */
+    @Test
+    fun `add mode keeps typed headers off the store when the probe succeeds`() = runTest(testDispatcher) {
+        val typed = mapOf("X-Typo" to "stale")
+        val viewModel = createViewModel(addAccount = true)
+        advanceUntilIdle()
+
+        viewModel.onUrlChanged(liveUrl)
+        viewModel.addHeaderRow()
+        viewModel.onHeaderNameChanged(0, "X-Typo")
+        viewModel.onHeaderValueChanged(0, "stale")
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { serverRepository.setHeaders(any(), any()) }
+        coVerify { configRepository.resolveServer(listOf(liveUrl), typed) }
+        coVerify { accountSwitcher.beginAdd(liveUrl, typed) }
     }
 
     /**
@@ -822,7 +841,7 @@ class ServerUrlViewModelTest {
      * probe would go out without it.
      */
     @Test
-    fun `typed headers follow the origin, before the add session reads them`() = runTest(testDispatcher) {
+    fun `typed headers follow the origin into the add session`() = runTest(testDispatcher) {
         originAnswers()
         val viewModel = createViewModel(addAccount = true)
         advanceUntilIdle()
@@ -835,12 +854,10 @@ class ServerUrlViewModelTest {
         advanceUntilIdle()
 
         coVerifyOrder {
-            serverRepository.setHeaders(pastedPage, typedHeaders)
             configRepository.resolveServer(listOf(pastedPage, origin), typedHeaders)
-            serverRepository.setHeaders(origin, typedHeaders)
-            serverRepository.setHeaders(pastedPage, emptyMap())
-            accountSwitcher.beginAdd(origin)
+            accountSwitcher.beginAdd(origin, typedHeaders)
         }
+        coVerify(exactly = 0) { serverRepository.setHeaders(any(), any()) }
     }
 
     /** Headers stored earlier under the typed address are carried to the probe, and to the origin. */
