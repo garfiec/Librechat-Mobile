@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
@@ -30,8 +31,11 @@ import com.garfiec.librechat.core.model.request.ForkConversationRequest
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.network.api.ConversationsApi
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -65,10 +69,20 @@ class ConversationRepositoryImpl(
     // toModels() decodes each row's tags JSON and formats two timestamps, so the whole cached list
     // is remapped on every Room emission (a rename/pin/delete re-emits). flowOn keeps that off the
     // collector's thread — all three collectors observe from the main dispatcher.
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeConversations(isArchived: Boolean): Flow<Result<List<Conversation>>> =
         activeAccountProvider.flatMapAccountOrEmpty(Result.Success(emptyList())) { account ->
             val rows = if (isArchived) {
-                conversationDao.observeArchivedForAccount(account.value)
+                // Below rc2 there is no archivedAt and archiving bumps updatedAt, which is then archive
+                // order and the order the server pages by.
+                configRepository.detectedBackend.map(::supportsArchiveSort).distinctUntilChanged()
+                    .flatMapLatest { byArchiveTime ->
+                        if (byArchiveTime) {
+                            conversationDao.observeArchivedForAccount(account.value)
+                        } else {
+                            conversationDao.observeConversationsForAccount(account.value, isArchived = true)
+                        }
+                    }
             } else {
                 conversationDao.observeConversationsForAccount(account.value, isArchived = false)
             }
@@ -93,7 +107,8 @@ class ConversationRepositoryImpl(
                 isArchived = isArchived,
                 tags = tags,
                 search = search,
-                sortBy = sortBy ?: ARCHIVE_SORT.takeIf { isArchived && supportsArchiveSort() },
+                sortBy = sortBy
+                    ?: ARCHIVE_SORT.takeIf { isArchived && supportsArchiveSort(configRepository.detectedBackend.value) },
                 sortDirection = sortDirection,
             )
             if (accountId != null) {
@@ -549,8 +564,8 @@ class ConversationRepositoryImpl(
     }
 
     // Fail closed: rc1 and older answer an unknown sort field with a 500, which would fail the whole list.
-    private fun supportsArchiveSort(): Boolean = BackendVersion.supportsFeature(
-        configRepository.detectedBackend.value,
+    private fun supportsArchiveSort(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
+        detected,
         minVersion = PINNED_FILTER_MIN_VERSION,
         landedDate = PINNED_FILTER_LANDED_DATE,
     )

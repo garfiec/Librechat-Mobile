@@ -56,8 +56,8 @@ data class ConversationEntity(
      */
     val isCodeConversation: Boolean? = null,
     /**
-     * When the chat was archived (v0.8.8-rc2), epoch millis; orders the archived list. Null on older
-     * servers and on rows cached before it existed, which sort after stamped rows by `createdAt`.
+     * When the chat was archived (v0.8.8-rc2), epoch millis; orders the archived list from rc2. Null on
+     * chats archived before then, which sort after stamped rows by `createdAt`, as the server pages them.
      */
     val archivedAt: Long? = null,
 )

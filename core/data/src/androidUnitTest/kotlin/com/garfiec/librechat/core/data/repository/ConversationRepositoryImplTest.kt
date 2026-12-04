@@ -27,6 +27,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -149,6 +150,27 @@ class ConversationRepositoryImplTest {
         detectedBackend.value = null
 
         assertThat(sortByOfFirstPage(isArchived = true)).isNull()
+    }
+
+    private suspend fun archivedIdsShown(): List<String?> {
+        coEvery { conversationDao.observeArchivedForAccount(account.value) } returns
+            flowOf(listOf(entity("by-archive-time", "[]")))
+        coEvery { conversationDao.observeConversationsForAccount(account.value, true) } returns
+            flowOf(listOf(entity("by-last-activity", "[]")))
+        val result = repository.observeConversations(isArchived = true).first()
+        return (result as Result.Success).data.map { it.conversationId }
+    }
+
+    @Test
+    fun `the archived list is in archive order on an rc2+ server`() = runTest {
+        assertThat(archivedIdsShown()).containsExactly("by-archive-time")
+    }
+
+    @Test
+    fun `the archived list keeps last-activity order below rc2, where archiving bumps it`() = runTest {
+        detectedBackend.value = DetectedBackend("0.8.7", BackendBuildClass.OFFICIAL)
+
+        assertThat(archivedIdsShown()).containsExactly("by-last-activity")
     }
 
     @Test
