@@ -118,6 +118,33 @@ class PresetSpecLoadTest {
     }
 
     @Test
+    fun `a web agent preset opens on its agent, not the current model`() = runTest {
+        val preset = Preset(presetId = "p1", endpoint = EndpointConstants.AGENTS, agentId = "agent_a")
+
+        val selection = loadPreset(preset, specs = null)
+
+        assertThat(selection.choice).isEqualTo(ModelChoice.Raw(EndpointConstants.AGENTS, "agent_a"))
+    }
+
+    @Test
+    fun `an agent preset opens on its agent_id over the model it carries`() = runTest {
+        val preset = Preset(presetId = "p1", endpoint = EndpointConstants.AGENTS, agentId = "agent_a", model = "gpt-4o")
+
+        val selection = loadPreset(preset, specs = null)
+
+        assertThat(selection.choice).isEqualTo(ModelChoice.Raw(EndpointConstants.AGENTS, "agent_a"))
+    }
+
+    @Test
+    fun `an agent preset saved by older builds, with the agent in model, still opens it`() = runTest {
+        val preset = Preset(presetId = "p1", endpoint = EndpointConstants.AGENTS, model = "agent_a")
+
+        val selection = loadPreset(preset, specs = null)
+
+        assertThat(selection.choice).isEqualTo(ModelChoice.Raw(EndpointConstants.AGENTS, "agent_a"))
+    }
+
+    @Test
     fun `a preset opening another spec drops the tools added on the first`() = runTest {
         val other = ModelSpec(name = "other", preset = Preset(endpoint = "openAI", model = "gpt-4o"))
 
