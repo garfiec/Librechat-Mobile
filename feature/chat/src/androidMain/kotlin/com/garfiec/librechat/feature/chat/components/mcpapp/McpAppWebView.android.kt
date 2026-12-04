@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.scale
 import co.touchlab.kermit.Logger
@@ -266,6 +267,9 @@ internal actual fun rememberIsRecreatingUi(): () -> Boolean {
 }
 
 internal actual val mcpAppLocationSupported: Boolean = true
+
+internal actual fun mcpAppFullScreenDialogProperties(): DialogProperties =
+    DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
 
 @Composable
 internal actual fun rememberCoarseLocationRequester(onResult: (granted: Boolean) -> Unit): () -> Unit {

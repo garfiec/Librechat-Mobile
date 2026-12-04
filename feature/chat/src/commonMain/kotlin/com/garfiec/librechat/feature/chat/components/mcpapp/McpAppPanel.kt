@@ -17,7 +17,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
@@ -70,7 +69,7 @@ internal fun McpAppPanel(
     // panel covers every row.
     AdaptiveDialog(
         onDismissRequest = onMinimize,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+        properties = mcpAppFullScreenDialogProperties(),
     ) {
         Box(
             modifier = Modifier
@@ -86,7 +85,7 @@ internal fun McpAppPanel(
                             contentDescription = stringResource(Res.string.mcp_app_minimize),
                             onClick = onMinimize,
                         ),
-                        title = BarTitle(text = toolName, maxLines = 1),
+                        title = BarTitle(text = toolName, maxLines = 1, subtitle = resource.serverName?.takeIf { it.isNotBlank() }),
                         actions = listOf(
                             BarAction.Icon(id = "close", icon = BarIcons.Close, label = closeLabel, onClick = { onClose(current.id) }),
                         ),
@@ -107,11 +106,13 @@ internal fun McpAppPanel(
                         }
                     },
                 )
-                McpAppSubtitle(
-                    serverName = resource.serverName.orEmpty(),
-                    autoRunTools = autoRunTools,
-                    onAskAgain = current.host::revokeAutoRun,
-                )
+                if (autoRunTools.isNotEmpty()) {
+                    McpAppSubtitle(
+                        serverName = resource.serverName.orEmpty(),
+                        autoRunTools = autoRunTools,
+                        onAskAgain = current.host::revokeAutoRun,
+                    )
+                }
                 key(current.id) {
                     McpAppFrame(
                         session = current,

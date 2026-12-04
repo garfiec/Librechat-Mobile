@@ -568,19 +568,22 @@ internal fun RailHeading(
                 ) {
                     if (text != null) {
                         val chip = glass?.takeIf { title.style == BarTitleStyle.CHIP }
-                        Text(
-                            text = text,
-                            style = if (glass != null) glassTitleStyle() else MaterialTheme.typography.titleLarge,
-                            maxLines = title.lines,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = if (title.alignment == BarTitleAlignment.CENTER) TextAlign.Center else null,
-                            modifier = Modifier
-                                .semantics { heading() }
-                                .then(if (title.alignment == BarTitleAlignment.FILL) Modifier.fillMaxWidth() else Modifier)
-                                .then(chip?.let { Modifier.glassSurface(it, CircleShape, LocalGlassBackdrop.current) } ?: Modifier)
-                                .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier)
-                                .then(if (chip != null) Modifier.padding(horizontal = 16.dp, vertical = 12.dp) else Modifier),
-                        )
+                        Column(horizontalAlignment = title.columnAlignment) {
+                            Text(
+                                text = text,
+                                style = if (glass != null) glassTitleStyle() else MaterialTheme.typography.titleLarge,
+                                maxLines = title.lines,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = if (title.alignment == BarTitleAlignment.CENTER) TextAlign.Center else null,
+                                modifier = Modifier
+                                    .semantics { heading() }
+                                    .then(if (title.alignment == BarTitleAlignment.FILL) Modifier.fillMaxWidth() else Modifier)
+                                    .then(chip?.let { Modifier.glassSurface(it, CircleShape, LocalGlassBackdrop.current) } ?: Modifier)
+                                    .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier)
+                                    .then(if (chip != null) Modifier.padding(horizontal = 16.dp, vertical = 12.dp) else Modifier),
+                            )
+                            title.subtitle?.let { BarSubtitle(it) }
+                        }
                     }
                 }
             }

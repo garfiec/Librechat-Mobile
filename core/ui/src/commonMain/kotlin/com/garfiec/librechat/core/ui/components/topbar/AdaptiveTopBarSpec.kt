@@ -162,6 +162,8 @@ data class BarTitle(
      * (a file name). A tappable or chip title always keeps one.
      */
     val maxLines: Int = 2,
+    /** A plain secondary line under the title (a server, a folder): one line, ellipsized. */
+    val subtitle: String? = null,
 )
 
 @Immutable

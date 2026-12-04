@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.core.model.mcp.UiResource
 import com.garfiec.librechat.core.model.mcp.isLegacyHtml
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
@@ -183,7 +182,7 @@ private fun LegacyUiFrame(
 private fun LegacyUiFullView(html: String, onMessage: (String, (Boolean) -> Unit) -> Unit, onClose: () -> Unit) {
     AdaptiveDialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+        properties = mcpAppFullScreenDialogProperties(),
     ) {
         Column(
             modifier = Modifier

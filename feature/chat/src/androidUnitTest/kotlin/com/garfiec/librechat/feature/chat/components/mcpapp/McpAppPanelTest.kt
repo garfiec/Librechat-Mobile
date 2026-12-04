@@ -1,26 +1,37 @@
 package com.garfiec.librechat.feature.chat.components.mcpapp
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.garfiec.librechat.core.data.repository.McpAppResult
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.mcp.McpAppOccurrence
 import com.garfiec.librechat.core.model.mcp.McpAppsPolicy
 import com.garfiec.librechat.core.model.mcp.UiResource
+import com.garfiec.librechat.core.model.ui.UiStyle
+import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppSession
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -72,26 +83,54 @@ class McpAppPanelTest {
     }
 
     @Test
+    fun serverNameIsTheBarsSubtitleAboveTheTabs() = assertServerNameIsTheBarsSubtitle(UiStyle.MATERIAL)
+
+    @Test
+    fun serverNameIsTheGlassBarsSubtitleAboveTheTabs() = assertServerNameIsTheBarsSubtitle(UiStyle.LIQUID_GLASS)
+
+    private fun assertServerNameIsTheBarsSubtitle(uiStyle: UiStyle) {
+        val scope = CoroutineScope(Dispatchers.Main)
+        val first = session(scope, id = 1, toolName = "show_trip_budget")
+        val second = session(scope, id = 2, toolName = "show_itinerary")
+        var expectedSubtitleHeight = 0.dp
+        var glass = false
+        composeRule.setContent {
+            LibreChatTheme(uiStyle = uiStyle) {
+                glass = rememberGlassStyle() != null
+                val measurer = rememberTextMeasurer()
+                val style = MaterialTheme.typography.labelMedium
+                expectedSubtitleHeight = with(LocalDensity.current) {
+                    measurer.measure("trip-budget", style, maxLines = 1).size.height.toDp()
+                }
+                McpAppPanel(
+                    current = first,
+                    sessions = listOf(first, second),
+                    awaiting = emptySet(),
+                    pool = NoPool,
+                    onSelect = {},
+                    onMinimize = {},
+                    onClose = {},
+                    onRetry = {},
+                    onHostContext = { _, _ -> },
+                    snackbarHostState = SnackbarHostState(),
+                    dialogs = {},
+                )
+            }
+        }
+
+        assertThat(glass).isEqualTo(uiStyle == UiStyle.LIQUID_GLASS)
+        val sub = composeRule.onNodeWithText("trip-budget").assertIsDisplayed().getBoundsInRoot()
+        val tab = composeRule.onNodeWithText("show_itinerary").getBoundsInRoot()
+        assertWithMessage("server name must sit in the bar, above the tab row").that(sub.bottom).isAtMost(tab.top)
+        assertWithMessage("bar subtitle clipped at large font").that(sub.height).isAtLeast(expectedSubtitleHeight - 0.5.dp)
+        composeRule.onAllNodesWithText("Auto-running", substring = true).assertCountEquals(0)
+        scope.cancel()
+    }
+
+    @Test
     fun noticeRaisedWhileThePanelIsUpShowsInItAndItsActionWorks() {
         val scope = CoroutineScope(Dispatchers.Main)
-        val resource = UiResource.from(
-            Json.parseToJsonElement(
-                """{"resourceId":"r1","uri":"ui://trip-budget/app","mimeType":"text/html;profile=mcp-app",
-                "text":"<p>app</p>","serverName":"trip-budget","toolName":"show_trip_budget","serverBinding":"v1.x"}""",
-            ),
-        )!!
-        // Never started, so it stays Resolving and the frame draws its loading overlay, no web view.
-        val host = McpAppHost(
-            resource = resource,
-            policy = McpAppsPolicy(enabled = true, legacyHtmlEnabled = true),
-            repository = UnusedRepository,
-            scope = scope,
-            callbacks = NoCallbacks,
-            hostInfoVersion = "1.0",
-            hostContext = JsonObject(emptyMap()),
-        )
-        val occurrence = McpAppOccurrence(Attachment(), resource, key = "k", ordinal = 1)
-        val session = McpAppSession(1, occurrence, host, attempt = 0)
+        val session = session(scope, id = 1, toolName = "show_trip_budget")
         val snackbarHostState = SnackbarHostState()
         composeRule.setContent {
             LibreChatTheme {
@@ -119,6 +158,27 @@ class McpAppPanelTest {
         composeRule.waitForIdle()
         assertThat(result).isEqualTo(SnackbarResult.ActionPerformed)
         scope.cancel()
+    }
+
+    /** Never started, so it stays Resolving and the frame draws its loading overlay, no web view. */
+    private fun session(scope: CoroutineScope, id: Long, toolName: String): McpAppSession {
+        val resource = UiResource.from(
+            Json.parseToJsonElement(
+                """{"resourceId":"r$id","uri":"ui://trip-budget/$toolName","mimeType":"text/html;profile=mcp-app",
+                "text":"<p>app</p>","serverName":"trip-budget","toolName":"$toolName","serverBinding":"v1.x"}""",
+            ),
+        )!!
+        val host = McpAppHost(
+            resource = resource,
+            policy = McpAppsPolicy(enabled = true, legacyHtmlEnabled = true),
+            repository = UnusedRepository,
+            scope = scope,
+            callbacks = NoCallbacks,
+            hostInfoVersion = "1.0",
+            hostContext = JsonObject(emptyMap()),
+        )
+        val occurrence = McpAppOccurrence(Attachment(), resource, key = "k$id", ordinal = 1)
+        return McpAppSession(id, occurrence, host, attempt = 0)
     }
 
     private object UnusedRepository : McpAppsRepository {

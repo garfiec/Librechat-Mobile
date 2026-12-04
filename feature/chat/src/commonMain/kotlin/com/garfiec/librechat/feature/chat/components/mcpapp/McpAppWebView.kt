@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppSession
 
 /**
@@ -83,3 +84,9 @@ internal expect val mcpAppLocationSupported: Boolean
  */
 @Composable
 internal expect fun rememberCoarseLocationRequester(onResult: (granted: Boolean) -> Unit): () -> Unit
+
+/**
+ * A full-screen App window that no outside tap dismisses. On iOS the window spans the safe area, so
+ * its surface reaches the screen edges: the content must pad for the system bars itself.
+ */
+internal expect fun mcpAppFullScreenDialogProperties(): DialogProperties
