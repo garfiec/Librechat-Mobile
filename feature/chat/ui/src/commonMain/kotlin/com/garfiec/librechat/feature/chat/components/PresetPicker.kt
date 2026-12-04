@@ -22,10 +22,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -38,7 +43,10 @@ import com.garfiec.librechat.core.ui.components.rememberListDragSelection
 import com.garfiec.librechat.feature.chat.model.PresetDisplayData
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.settings.resources.dialog_delete_preset_message
+import com.garfiec.librechat.feature.settings.resources.dialog_title_delete_preset
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.feature.settings.resources.Res as SettingsRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +61,7 @@ fun PresetPicker(
     onRetry: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState()
+    var pendingDelete by remember { mutableStateOf<PresetDisplayData?>(null) }
 
     AdaptiveModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -106,7 +115,7 @@ fun PresetPicker(
                             preset = preset,
                             onClick = { onPresetSelect(preset) },
                             onEdit = { onEditPreset(preset) },
-                            onDelete = { onDeletePreset(preset) },
+                            onDelete = { pendingDelete = preset },
                             dragSelection = dragSelection,
                         )
                         AdaptiveDivider(
@@ -119,6 +128,32 @@ fun PresetPicker(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    pendingDelete?.let { preset ->
+        AdaptiveAlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(SettingsRes.string.dialog_title_delete_preset)) },
+            text = {
+                Text(
+                    text = stringResource(SettingsRes.string.dialog_delete_preset_message, preset.title),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                AdaptiveTextButton(onClick = {
+                    onDeletePreset(preset)
+                    pendingDelete = null
+                }) {
+                    Text(text = stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                AdaptiveTextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
     }
 }
 
