@@ -58,7 +58,7 @@ class PromptsViewModelExternalGroupTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun open(source: String?): PromptsViewModel {
-        coEvery { promptRepository.getAllGroups() } returns Result.Success(listOf(group(source)))
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Success(listOf(group(source)))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group(source))
         coEvery { promptRepository.withResolvedText(any()) } answers {
             val g = firstArg<PromptGroup>()
@@ -85,7 +85,7 @@ class PromptsViewModelExternalGroupTest {
 
     @Test
     fun aFailedLiveReadShowsTheTextAsUnavailable() {
-        coEvery { promptRepository.getAllGroups() } returns Result.Success(listOf(group("langfuse")))
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Success(listOf(group("langfuse")))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group("langfuse"))
         coEvery { promptRepository.withResolvedText(any()) } returns Result.Error(message = "offline")
         val vm = PromptsViewModel(promptRepository, roleRepository, permissionGate).also { it.selectGroup("g-1") }
@@ -98,7 +98,7 @@ class PromptsViewModelExternalGroupTest {
 
     @Test
     fun retryAfterAFailedReadShowsTheTextOnceItLoads() {
-        coEvery { promptRepository.getAllGroups() } returns Result.Success(listOf(group("langfuse")))
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Success(listOf(group("langfuse")))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group("langfuse"))
         coEvery { promptRepository.withResolvedText(any()) } returns Result.Error(message = "offline")
         val vm = PromptsViewModel(promptRepository, roleRepository, permissionGate).also { it.selectGroup("g-1") }
@@ -122,7 +122,7 @@ class PromptsViewModelExternalGroupTest {
 
     @Test
     fun aRetryThatFailsAgainReEnablesRetry() {
-        coEvery { promptRepository.getAllGroups() } returns Result.Success(listOf(group("langfuse")))
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Success(listOf(group("langfuse")))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group("langfuse"))
         coEvery { promptRepository.withResolvedText(any()) } returns Result.Error(message = "offline")
         val vm = PromptsViewModel(promptRepository, roleRepository, permissionGate).also { it.selectGroup("g-1") }
@@ -136,7 +136,7 @@ class PromptsViewModelExternalGroupTest {
 
     @Test
     fun backDuringARetryDoesNotReopenTheDetail() {
-        coEvery { promptRepository.getAllGroups() } returns Result.Success(listOf(group("langfuse")))
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Success(listOf(group("langfuse")))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group("langfuse"))
         coEvery { promptRepository.withResolvedText(any()) } returns Result.Error(message = "offline")
         val vm = PromptsViewModel(promptRepository, roleRepository, permissionGate).also { it.selectGroup("g-1") }

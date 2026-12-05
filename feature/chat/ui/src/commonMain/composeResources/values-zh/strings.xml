@@ -466,6 +466,7 @@
     <string name="prompt_managed_in_langfuse_named">由 Langfuse 管理（提示词 %1$s）。请在 Langfuse 中编辑。</string>
     <string name="prompt_managed_in_langfuse">由 Langfuse 管理。请在 Langfuse 中编辑。</string>
     <string name="prompt_text_unavailable">无法加载此提示词的文本。</string>
+    <string name="prompt_blocked_by_filter">已被内容过滤器拦截</string>
     <string name="prompt_managed_externally">在 LibreChat 之外管理，因此无法在此更改。</string>
     <string name="prompt_sort_label">排序：%1$s</string>
 

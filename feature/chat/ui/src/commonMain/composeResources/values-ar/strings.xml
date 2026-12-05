@@ -496,6 +496,7 @@
     <string name="prompt_managed_in_langfuse_named">تتم إدارته في Langfuse (الموجّه %1$s). عدّله في Langfuse.</string>
     <string name="prompt_managed_in_langfuse">تتم إدارته في Langfuse. عدّله في Langfuse.</string>
     <string name="prompt_text_unavailable">تعذّر تحميل نص هذا الموجّه.</string>
+    <string name="prompt_blocked_by_filter">حظره عامل تصفية المحتوى</string>
     <string name="prompt_managed_externally">تتم إدارته خارج LibreChat، لذا لا يمكن تغييره هنا.</string>
     <string name="prompt_sort_label">الترتيب: %1$s</string>
 

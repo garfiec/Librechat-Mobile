@@ -475,6 +475,7 @@
     <string name="prompt_managed_in_langfuse_named">Gestionado en Langfuse (prompt %1$s). Edítalo en Langfuse.</string>
     <string name="prompt_managed_in_langfuse">Gestionado en Langfuse. Edítalo en Langfuse.</string>
     <string name="prompt_text_unavailable">No se pudo cargar el texto de este prompt.</string>
+    <string name="prompt_blocked_by_filter">Bloqueado por el filtro de contenido</string>
     <string name="prompt_managed_externally">Se gestiona fuera de LibreChat, así que no se puede cambiar aquí.</string>
     <string name="prompt_sort_label">Ordenar: %1$s</string>
 
