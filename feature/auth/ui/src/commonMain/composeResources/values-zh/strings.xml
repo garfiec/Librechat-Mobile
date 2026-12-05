@@ -49,6 +49,8 @@
     <string name="send_reset_link">发送重置链接</string>
     <string name="check_your_email">请查收你的邮箱</string>
     <string name="reset_link_sent">我们已向 %1$s 发送了密码重置链接</string>
+    <string name="reset_link_label">重置链接</string>
+    <string name="reset_link_paste_hint">从邮件中复制链接并粘贴到此处，即可在应用中设置新密码。</string>
     <string name="reset_password_unavailable">未配置邮件发送。请联系管理员重置密码。</string>
     <string name="back_to_sign_in">返回登录</string>
 

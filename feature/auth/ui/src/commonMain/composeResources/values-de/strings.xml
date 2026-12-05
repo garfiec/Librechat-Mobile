@@ -49,6 +49,8 @@
     <string name="send_reset_link">Zurücksetzungs-Link senden</string>
     <string name="check_your_email">Überprüfe deine E-Mails</string>
     <string name="reset_link_sent">Wir haben einen Link zum Zurücksetzen des Passworts an %1$s gesendet</string>
+    <string name="reset_link_label">Link zum Zurücksetzen</string>
+    <string name="reset_link_paste_hint">Kopiere den Link aus der E-Mail und füge ihn hier ein, um dein neues Passwort in der App festzulegen.</string>
     <string name="reset_password_unavailable">Der E-Mail-Versand ist nicht eingerichtet. Wende dich an deine Administration, um dein Passwort zurückzusetzen.</string>
     <string name="back_to_sign_in">Zurück zur Anmeldung</string>
 

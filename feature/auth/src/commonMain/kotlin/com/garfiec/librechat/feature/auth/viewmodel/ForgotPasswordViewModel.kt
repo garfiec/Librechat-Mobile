@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.feature.auth.diagnostics.offersDiagnosticLog
+import io.ktor.http.parseUrl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +42,17 @@ class ForgotPasswordViewModel(
 
     fun onEmailChanged(email: String) {
         _uiState.value = _uiState.value.copy(email = email, error = null, forgotError = null)
+    }
+
+    fun onResetLinkChanged(text: String) {
+        _uiState.update { it.copy(resetLink = text, resetLinkInvalid = false) }
+    }
+
+    /** The user and token the pasted reset link carries; null, and the field marked invalid, for anything else. */
+    fun resetLinkTarget(): ResetLinkTarget? {
+        val target = parseResetLink(_uiState.value.resetLink)
+        if (target == null) _uiState.update { it.copy(resetLinkInvalid = true) }
+        return target
     }
 
     fun requestReset() {
@@ -78,4 +90,19 @@ class ForgotPasswordViewModel(
             }
         }
     }
+}
+
+data class ResetLinkTarget(val userId: String, val token: String)
+
+/**
+ * The server mails `<DOMAIN_CLIENT>/reset-password?token=…&userId=…`. Any host is accepted: the web
+ * client's domain need not match the server URL the app was given; the server rejects a bad pair.
+ */
+private fun parseResetLink(text: String): ResetLinkTarget? {
+    val url = parseUrl(text.trim()) ?: return null
+    if (url.protocol.name != "http" && url.protocol.name != "https") return null
+    if (url.segments.lastOrNull { it.isNotEmpty() } != "reset-password") return null
+    val userId = url.parameters["userId"]?.takeIf { it.isNotBlank() } ?: return null
+    val token = url.parameters["token"]?.takeIf { it.isNotBlank() } ?: return null
+    return ResetLinkTarget(userId = userId, token = token)
 }

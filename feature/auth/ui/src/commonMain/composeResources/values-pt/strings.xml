@@ -49,6 +49,8 @@
     <string name="send_reset_link">Enviar link de redefinição</string>
     <string name="check_your_email">Verifique seu e-mail</string>
     <string name="reset_link_sent">Enviamos um link de redefinição de senha para %1$s</string>
+    <string name="reset_link_label">Link de redefinição</string>
+    <string name="reset_link_paste_hint">Copie o link do e-mail e cole-o aqui para definir sua nova senha no app.</string>
     <string name="reset_password_unavailable">O envio de e-mails não está configurado. Fale com o administrador para redefinir sua senha.</string>
     <string name="back_to_sign_in">Voltar para entrar</string>
 

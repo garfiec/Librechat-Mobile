@@ -49,6 +49,8 @@
     <string name="send_reset_link">Envoyer le lien de réinitialisation</string>
     <string name="check_your_email">Consultez votre e-mail</string>
     <string name="reset_link_sent">Nous avons envoyé un lien de réinitialisation du mot de passe à %1$s</string>
+    <string name="reset_link_label">Lien de réinitialisation</string>
+    <string name="reset_link_paste_hint">Copiez le lien de l'e-mail et collez-le ici pour définir votre nouveau mot de passe dans l'app.</string>
     <string name="reset_password_unavailable">L’envoi d’e-mails n’est pas configuré. Contactez votre administrateur pour réinitialiser votre mot de passe.</string>
     <string name="back_to_sign_in">Retour à la connexion</string>
 

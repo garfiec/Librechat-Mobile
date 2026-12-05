@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.VerifyTwoFactorOutcome
 import com.garfiec.librechat.core.network.api.AuthApi
 import com.garfiec.librechat.core.network.api.UserApi
+import com.garfiec.librechat.core.network.client.PendingRequestIdentity
 import com.garfiec.librechat.core.network.client.SwitchGate
 import com.garfiec.librechat.core.network.client.TokenManager
 import com.garfiec.librechat.core.network.di.librechatJson
@@ -36,6 +37,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -75,7 +77,7 @@ class AuthRepositoryImplVerifyTest {
         every { accountSwitcher.pendingAdd } returns null
     }
 
-    private fun repo(engine: MockEngine): AuthRepositoryImpl {
+    private fun repo(engine: MockEngine, authApi: AuthApi? = null): AuthRepositoryImpl {
         val client = HttpClient(engine) {
             install(ContentNegotiation) { json(librechatJson) }
             // Mirror LibreChatHttpClient: every non-2xx becomes an ApiException before body parsing,
@@ -93,7 +95,7 @@ class AuthRepositoryImplVerifyTest {
             }
         }
         return AuthRepositoryImpl(
-            authApi = AuthApi(client),
+            authApi = authApi ?: AuthApi(client),
             userApi = userApi,
             tokenManager = tokenManager,
             sessionCacheCleaner = sessionCacheCleaner,
@@ -244,6 +246,24 @@ class AuthRepositoryImplVerifyTest {
 
         assertThat((result as Result.Error).exception).isInstanceOf(MissingRefreshCookieException::class.java)
         coVerify(exactly = 0) { tokenManager.setTokens(any(), any()) }
+    }
+
+    @Test
+    fun `a password reset started while adding an account goes to the account being added`() = runTest {
+        every { accountSwitcher.pendingAdd } returns
+            PendingAddSession("https://b.example.com", PendingRequestIdentity("https://b.example.com"))
+        var resetBase: String? = null
+        val authApi = mockk<AuthApi> {
+            coEvery { resetPassword(any(), any(), any(), any()) } coAnswers {
+                resetBase = currentCoroutineContext()[PendingRequestIdentity]?.identity()?.baseUrl
+            }
+        }
+
+        val result = repo(engineReturning("{}", HttpStatusCode.OK), authApi)
+            .resetPassword(userId = "u1", token = "t1", password = "new-password", confirmPassword = "new-password")
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(resetBase).isEqualTo("https://b.example.com")
     }
 
     private companion object {
