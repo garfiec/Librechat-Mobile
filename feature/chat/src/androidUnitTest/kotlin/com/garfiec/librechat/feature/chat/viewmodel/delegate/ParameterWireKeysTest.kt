@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
@@ -215,6 +216,16 @@ class ParameterWireKeysTest {
             assertThat(sent[topPKey]?.jsonPrimitive?.content).isEqualTo("0.4")
             if (maxKey != null) assertThat(sent[maxKey]?.jsonPrimitive?.content).isEqualTo("1234")
         }
+
+    @Test
+    fun anAgentChatSavesItsAgentAsAgentId() = runTest {
+        val agent = ModelChoice.Raw(EndpointConstants.AGENTS, "agent_a")
+
+        val (json, loaded) = saveThenLoad(agent)
+
+        assertThat(json["agent_id"]?.jsonPrimitive?.content).isEqualTo("agent_a")
+        assertThat(loaded.selection.choice).isEqualTo(agent)
+    }
 
     @Test
     fun openAISavesSnakeCase() = assertRoundTrip(ModelChoice.Raw("openAI", "gpt-4.1"), "top_p", "max_tokens")

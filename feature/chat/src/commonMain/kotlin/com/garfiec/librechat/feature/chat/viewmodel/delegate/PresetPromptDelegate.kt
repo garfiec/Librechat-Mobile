@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PresetRepository
@@ -133,6 +134,8 @@ class PresetPromptDelegate(
             title = name,
             endpoint = state.selectedEndpoint.takeIf { it.isNotBlank() },
             model = state.selectedModel,
+            // On agents the selected model is the agent id; web reads the agent from agent_id only.
+            agentId = state.selectedModel.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS },
             spec = state.selectedSpec,
             // ModelParameters has non-nullable typed slots seeded with the
             // "neutral" default for each field, so we can't tell "user set
@@ -210,7 +213,10 @@ class PresetPromptDelegate(
             val specSeed = preset.spec?.takeIf { preset.endpoint == null && preset.model == null }
                 ?.let { name -> specs?.list?.find { it.name == name }?.toSeed() }
             val endpoint = specSeed?.endpoint ?: preset.endpoint ?: selection.selectedEndpoint
-            val model = specSeed?.model ?: preset.model ?: selection.selectedModel
+            val model = specSeed?.model
+                ?: preset.agentId?.takeIf { endpoint == EndpointConstants.AGENTS }
+                ?: preset.model
+                ?: selection.selectedModel
             // A preset carrying only parameters leaves the selection, spec included, as it is.
             val namesNoModel = preset.spec == null && preset.endpoint == null && preset.model == null
             val choice = if (namesNoModel) {
