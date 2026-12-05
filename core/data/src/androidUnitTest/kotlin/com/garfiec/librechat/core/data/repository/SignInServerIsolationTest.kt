@@ -80,6 +80,7 @@ class SignInServerIsolationTest {
             prefsPurger = AccountScopedPrefsPurger(preferences),
             sessionCacheCleaner = mockk(relaxed = true),
             configCache = mockk(relaxed = true),
+            serverRepository = mockk(relaxed = true),
         )
         val client = HttpClient(unconfinedMockEngine { request ->
             sent += request.url.toString() to request.headers[HttpHeaders.Authorization]

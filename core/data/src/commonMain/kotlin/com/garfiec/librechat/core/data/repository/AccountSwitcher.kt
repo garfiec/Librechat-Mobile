@@ -15,9 +15,7 @@ import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.config.StartupConfig
-import com.garfiec.librechat.core.network.client.EmptyServerHeadersProvider
 import com.garfiec.librechat.core.network.client.PendingRequestIdentity
-import com.garfiec.librechat.core.network.client.ServerHeadersProvider
 import com.garfiec.librechat.core.network.client.SessionEndReason
 import com.garfiec.librechat.core.network.client.SwitchGate
 import com.garfiec.librechat.core.network.client.TokenManager
@@ -40,6 +38,8 @@ import kotlin.time.Clock
 class PendingAddSession internal constructor(
     val serverUrl: String,
     internal val requestIdentity: PendingRequestIdentity,
+    /** Gateway headers typed for [serverUrl], stored by [AccountSwitcher.completeAdd]; null serves the store's. */
+    internal val headers: Map<String, String>? = null,
 ) {
     private val _startupConfig = MutableStateFlow<StartupConfig?>(null)
 
@@ -104,6 +104,7 @@ internal suspend fun <T> PendingAddSession?.withRequestIdentity(block: suspend (
  * purges one account's roster entry, tokens, scoped preferences, and tenant rows — flipping the
  * active identity to a successor (or the logged-out state) first when the removed account was live.
  */
+@Suppress("LongParameterList") // debt: constructor dependencies
 class AccountSwitcher(
     private val roster: AccountRoster,
     private val serverDataStore: ServerDataStore,
@@ -116,9 +117,7 @@ class AccountSwitcher(
     private val prefsPurger: AccountScopedPrefsPurger,
     private val sessionCacheCleaner: SessionCacheCleaner,
     private val configCache: ConfigCacheDataStore,
-    // Trailing + defaulted: several test harnesses construct this positionally, and an add-account
-    // flow against a server with no gateway in front of it needs nothing from here.
-    private val serverHeadersProvider: ServerHeadersProvider = EmptyServerHeadersProvider,
+    private val serverRepository: ServerRepository,
 ) {
 
     /** The in-progress add-account flow, or null. The auth repository reads this to route sign-in
@@ -204,10 +203,15 @@ class AccountSwitcher(
      * active account's token binding, then exposes the [PendingAddSession] whose [PendingRequestIdentity]
      * the flow's calls must run under.
      *
+     * [headers] are gateway headers the user typed for [serverUrl]: the flow's calls carry them and
+     * only [completeAdd] stores them, because the store is keyed by server and feeds every live
+     * request, so writing them earlier would replace the headers of a signed-in account on that
+     * server. Null sends what the store already holds for [serverUrl].
+     *
      * Callers own the lifecycle: exactly one flow at a time, ended by [completeAdd] (auth success)
      * or [cancelAdd] (user abandons / flow fails). Calling again while one is pending restarts it.
      */
-    suspend fun beginAdd(serverUrl: String): PendingAddSession {
+    suspend fun beginAdd(serverUrl: String, headers: Map<String, String>? = null): PendingAddSession {
         val active = checkNotNull(activeAccountProvider.currentAccountId()) {
             "add-account requires a resolved active account; use the plain login flow when logged out"
         }
@@ -229,11 +233,14 @@ class AccountSwitcher(
                 // added, never the live one — adding a second account on an unprotected server while
                 // signed in to a gateway-protected one must not send that gateway's secret.
                 headers = {
-                    serverHeadersProvider.awaitWarm()
-                    serverHeadersProvider.headersFor(normalizedUrl)
+                    headers ?: run {
+                        serverRepository.awaitWarm()
+                        serverRepository.headersFor(normalizedUrl)
+                    }
                 },
                 auth = { tokenManager.getStagedRequestAuth() },
             ),
+            headers = headers,
         )
         pendingAdd = session
         return session
@@ -287,9 +294,10 @@ class AccountSwitcher(
      * Re-adding an account already in the roster is inherently a switch-with-fresh-login: the upsert
      * replaces its entry and the re-home overwrites its keyed slot with the just-issued pair.
      *
-     * On failure the half-applied flip is rolled back (URL + token binding restored to the outgoing
-     * account, non-throwing, inside the still-closed gate) and the pending session stays set so the
-     * flow can retry or cancel.
+     * The session's typed headers are stored first, so a refused write fails the completion before
+     * anything flips. On failure the half-applied flip is rolled back (URL + token binding restored
+     * to the outgoing account, non-throwing, inside the still-closed gate) and the pending session
+     * stays set so the flow can retry or cancel.
      */
     suspend fun completeAdd(user: User): AccountId {
         val pending = checkNotNull(pendingAdd) { "completeAdd without a pending add-account flow" }
@@ -309,6 +317,8 @@ class AccountSwitcher(
             val rollbackAccount = activeAccountProvider.currentAccountId()
             var flipped = false
             try {
+                val written = pending.headers?.let { serverRepository.setHeaders(pending.serverUrl, it) }
+                if (written is HeaderWriteResult.Refused) error("add-account headers not stored: ${written.reason}")
                 serverDataStore.setServerUrl(pending.serverUrl)
                 // Only an empty slot: this is the unauthenticated probe, and a server already in use
                 // holds the signed-in config, which must not be replaced by the login-page one.
