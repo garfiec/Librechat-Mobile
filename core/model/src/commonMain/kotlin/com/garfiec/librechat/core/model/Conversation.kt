@@ -29,9 +29,7 @@ data class Conversation(
      * When the conversation was archived (v0.8.8-rc2), or null when it is not archived — the
      * server nulls it on unarchive and preserves the original stamp when an already-archived
      * conversation is archived again.
-     *
-     * Not cached: the archived list renders from Room, ordered by `updatedAt`, so this is present
-     * only on rows read straight off the wire.
+     * Cached; on v0.8.8-rc2+ servers the archived list is ordered by it, newest first.
      */
     @Serializable(with = LenientInstantSerializer::class)
     val archivedAt: Instant? = null,

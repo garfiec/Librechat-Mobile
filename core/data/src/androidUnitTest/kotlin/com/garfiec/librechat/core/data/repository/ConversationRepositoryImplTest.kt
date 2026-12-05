@@ -27,12 +27,14 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -122,6 +124,60 @@ class ConversationRepositoryImplTest {
         assertThat(captured.captured.single().isArchived).isTrue()
     }
 
+    private suspend fun sortByOfFirstPage(isArchived: Boolean): String? {
+        val sortBy = mutableListOf<String?>()
+        coEvery {
+            conversationsApi.getConversations(any(), any(), any(), any(), any(), captureNullable(sortBy), any())
+        } returns ConversationListResponse(conversations = emptyList(), nextCursor = null)
+        repository.loadNextPage(cursor = null, isArchived = isArchived)
+        return sortBy.single()
+    }
+
+    @Test
+    fun `loadNextPage asks an rc2+ server for the archive in archive order`() = runTest {
+        assertThat(sortByOfFirstPage(isArchived = true)).isEqualTo("archivedAt")
+    }
+
+    @Test
+    fun `loadNextPage sends no archive sort to a server below rc2`() = runTest {
+        detectedBackend.value = DetectedBackend("0.8.8-rc1", BackendBuildClass.RC)
+
+        assertThat(sortByOfFirstPage(isArchived = true)).isNull()
+    }
+
+    @Test
+    fun `loadNextPage sends no archive sort to an unplaceable server`() = runTest {
+        detectedBackend.value = null
+
+        assertThat(sortByOfFirstPage(isArchived = true)).isNull()
+    }
+
+    private suspend fun archivedIdsShown(): List<String?> {
+        coEvery { conversationDao.observeArchivedForAccount(account.value) } returns
+            flowOf(listOf(entity("by-archive-time", "[]")))
+        coEvery { conversationDao.observeConversationsForAccount(account.value, true) } returns
+            flowOf(listOf(entity("by-last-activity", "[]")))
+        val result = repository.observeConversations(isArchived = true).first()
+        return (result as Result.Success).data.map { it.conversationId }
+    }
+
+    @Test
+    fun `the archived list is in archive order on an rc2+ server`() = runTest {
+        assertThat(archivedIdsShown()).containsExactly("by-archive-time")
+    }
+
+    @Test
+    fun `the archived list keeps last-activity order below rc2, where archiving bumps it`() = runTest {
+        detectedBackend.value = DetectedBackend("0.8.7", BackendBuildClass.OFFICIAL)
+
+        assertThat(archivedIdsShown()).containsExactly("by-last-activity")
+    }
+
+    @Test
+    fun `the drawer list keeps the default sort`() = runTest {
+        assertThat(sortByOfFirstPage(isArchived = false)).isNull()
+    }
+
     @Test
     fun `getConversationsForTag asks for that tag and returns the page as the server sent it`() = runTest {
         val serverConvo = Conversation(conversationId = "convo-1", title = "Server Title")
@@ -200,8 +256,40 @@ class ConversationRepositoryImplTest {
         val result = repository.archive("convo-1", isArchived = true)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        coVerify(exactly = 1) { conversationDao.updateArchived("convo-1", true, account.value) }
+        coVerify(exactly = 1) { conversationDao.updateArchived("convo-1", true, any(), account.value) }
         coVerify(exactly = 0) { conversationDao.deleteById(any(), any()) }
+    }
+
+    @Test
+    fun `archive stamps the server's archivedAt`() = runTest {
+        val archivedAt = Instant.fromEpochMilliseconds(1_760_000_000_000)
+        coEvery { conversationsApi.archive("convo-1", true) } returns
+            Conversation(conversationId = "convo-1", isArchived = true, archivedAt = archivedAt)
+
+        repository.archive("convo-1", isArchived = true)
+
+        coVerify(exactly = 1) {
+            conversationDao.updateArchived("convo-1", true, archivedAt.toEpochMilliseconds(), account.value)
+        }
+    }
+
+    @Test
+    fun `unarchive clears the stamp`() = runTest {
+        coEvery { conversationsApi.archive("convo-1", false) } returns
+            Conversation(conversationId = "convo-1", isArchived = false)
+
+        repository.archive("convo-1", isArchived = false)
+
+        coVerify(exactly = 1) { conversationDao.updateArchived("convo-1", false, null, account.value) }
+    }
+
+    @Test
+    fun `archiveAll stamps the bulk-archived rows`() = runTest {
+        val before = Clock.System.now().toEpochMilliseconds()
+
+        repository.archiveAll()
+
+        coVerify(exactly = 1) { conversationDao.archiveAllForAccount(account.value, more(before - 1)) }
     }
 
     @Test
@@ -213,7 +301,7 @@ class ConversationRepositoryImplTest {
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
         coVerify(exactly = 1) { conversationDao.deleteById("convo-1", account.value) }
-        coVerify(exactly = 0) { conversationDao.updateArchived(any(), any(), any()) }
+        coVerify(exactly = 0) { conversationDao.updateArchived(any(), any(), any(), any()) }
     }
 
     @Test
