@@ -37,12 +37,16 @@ fun CodeExecutionScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Machine status is polled only while the page is in front, as web stops in the background.
+    // Machine status is polled only while the page is in front, as web stops in the background;
+    // the list itself is re-read on each return.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> viewModel.startPolling()
+                Lifecycle.Event.ON_RESUME -> {
+                    viewModel.refreshOnReturn()
+                    viewModel.startPolling()
+                }
                 Lifecycle.Event.ON_PAUSE -> viewModel.stopPolling()
                 else -> Unit
             }

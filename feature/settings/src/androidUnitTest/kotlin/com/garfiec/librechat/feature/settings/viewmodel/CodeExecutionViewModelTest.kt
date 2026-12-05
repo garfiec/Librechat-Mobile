@@ -145,6 +145,36 @@ class CodeExecutionViewModelTest {
     }
 
     @Test
+    fun `returning to the page lists a machine added meanwhile`() = runTest {
+        val model = viewModel()
+        model.refreshOnReturn()
+        coVerify(exactly = 1) { machines.list() }
+
+        coEvery { machines.list() } returns Result.Success(
+            CodeEnvironmentsResponse(listOf(vm, vm.copy(id = "code-2", name = "Build box")), listOf(CodeControlPlane("plane", "Main"))),
+        )
+        model.refreshOnReturn()
+        assertThat(model.uiState.value.machines.map { it.name }).containsExactly("Dev VM", "Build box").inOrder()
+        coVerify(exactly = 2) { machines.list() }
+    }
+
+    @Test
+    fun `a return reload never swaps the pairing form for a spinner or an error`() = runTest {
+        coEvery { machines.list() } returns Result.Success(
+            CodeEnvironmentsResponse(emptyList(), listOf(CodeControlPlane("plane", "Main"))),
+        )
+        val model = viewModel()
+        model.refreshOnReturn()
+        val reload = CompletableDeferred<Result<CodeEnvironmentsResponse>>()
+        coEvery { machines.list() } coAnswers { reload.await() }
+
+        model.refreshOnReturn()
+        assertThat(model.uiState.value.loading).isFalse()
+        reload.complete(Result.Error(message = "offline"))
+        assertThat(model.uiState.value.loadFailed).isFalse()
+    }
+
+    @Test
     fun `a second machine's permission saves while the first is still saving`() = runTest {
         coEvery { machines.list() } returns Result.Success(
             CodeEnvironmentsResponse(listOf(vm, vm.copy(id = "code-2", name = "Build box")), emptyList()),
