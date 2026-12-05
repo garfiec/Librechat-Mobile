@@ -1473,8 +1473,8 @@ class ChatViewModelQueuedTurnTest {
     fun `a steer the stopped run hands back is not given to the server`() = queuedTurnTest(
         arrange = {
             stubAcceptedSteer()
-            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any()) } answers {
-                thirdArg<(List<PendingSteer>) -> Unit>()(listOf(PendingSteer(steerId = "steer-1", text = TEXT)))
+            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } answers {
+                arg<(List<PendingSteer>) -> Unit>(3)(listOf(PendingSteer(steerId = "steer-1", text = TEXT)))
                 Result.Success(ChatAbortResponse())
             }
         },
@@ -1494,7 +1494,7 @@ class ChatViewModelQueuedTurnTest {
     fun `a steer the aborted final hands back is not given to the server`() = queuedTurnTest(
         arrange = {
             stubAcceptedSteer()
-            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any()) } returns
+            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } returns
                 Result.Success(ChatAbortResponse())
         },
     ) { vm ->
@@ -1520,7 +1520,7 @@ class ChatViewModelQueuedTurnTest {
     @Test
     fun `Send queued sends a turn the stopped run dead-claimed`() = queuedTurnTest(
         arrange = {
-            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any()) } returns
+            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } returns
                 Result.Success(ChatAbortResponse())
             coEvery { queuedTurnRepository.cancel(any()) } answers {
                 val cancelled = serverRows.single().copy(status = QueuedTurnStatus.CANCELLED)
@@ -1546,7 +1546,7 @@ class ChatViewModelQueuedTurnTest {
     @Test
     fun `Send queued holds a dead-claimed turn the server would not withdraw`() = queuedTurnTest(
         arrange = {
-            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any()) } returns
+            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } returns
                 Result.Success(ChatAbortResponse())
             coEvery { queuedTurnRepository.cancel(any()) } returns
                 QueuedTurnOutcome.Indeterminate(statusCode = 503, code = null, message = "unavailable")
@@ -1609,7 +1609,7 @@ class ChatViewModelQueuedTurnTest {
     @Test
     fun `Send queued keeps its control while the server still holds the row`() = queuedTurnTest(
         arrange = {
-            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any()) } returns
+            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } returns
                 Result.Success(ChatAbortResponse())
         },
     ) { vm ->

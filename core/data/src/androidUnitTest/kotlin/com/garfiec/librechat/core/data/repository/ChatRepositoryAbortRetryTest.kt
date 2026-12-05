@@ -48,26 +48,38 @@ class ChatRepositoryAbortRetryTest {
     @Test
     fun `a persistence failure is retried and the stop goes through`() = runTest {
         var attempts = 0
-        coEvery { chatApi.abortChat(any(), any()) } answers {
+        val epochs = mutableListOf<Long?>()
+        coEvery { chatApi.abortChat("conv-1", false, captureNullable(epochs)) } answers {
             attempts++
             if (attempts == 1) throw conflict("ABORT_PERSISTENCE_FAILED") else ChatAbortResponse(aborted = "conv-1")
         }
 
-        val result = repository(testScheduler).abortChat("conv-1", isTemporary = false, claimSteers = {})
+        val result = repository(testScheduler).abortChat(
+            "conv-1",
+            isTemporary = false,
+            generationCreatedAt = 1700L,
+            claimSteers = {},
+        )
 
         assertThat(attempts).isEqualTo(2)
+        assertThat(epochs).containsExactly(1700L, 1700L)
         assertThat((result as Result.Success).data.aborted).isEqualTo("conv-1")
     }
 
     @Test
     fun `a replaced run is reported rather than retried`() = runTest {
         var attempts = 0
-        coEvery { chatApi.abortChat(any(), any()) } answers {
+        coEvery { chatApi.abortChat(any(), any(), 1700L) } answers {
             attempts++
             throw conflict("RUN_REPLACED")
         }
 
-        val result = repository(testScheduler).abortChat("conv-1", isTemporary = false, claimSteers = {})
+        val result = repository(testScheduler).abortChat(
+            "conv-1",
+            isTemporary = false,
+            generationCreatedAt = 1700L,
+            claimSteers = {},
+        )
 
         assertThat(attempts).isEqualTo(1)
         assertThat(result).isInstanceOf(Result.Error::class.java)

@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.error.parseUserKeyError
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
@@ -680,6 +681,8 @@ class StreamingManagerDelegate(
         // Pin the session so the delayed failure/watchdog callbacks below can never tear down
         // a stream that started after this Stop.
         val session = streamSession
+        // Read now: endStream clears it.
+        val epoch = pendingActionDelegate.generationEpoch
         // A manual stop usually means "wait" — hold the queue instead of firing the next item.
         // Re-asserted in endStream, since anything queued between here and the final frame
         // arrives after this pause() has already no-opped on an empty queue.
@@ -690,11 +693,14 @@ class StreamingManagerDelegate(
                 // SECURITY: temp-chat data-at-rest guard — without this the partial the abort
                 // route persists gets no expiry. See ChatAbortRequest.isTemporary.
                 isTemporary = handle.state.isTemporaryChat,
+                generationCreatedAt = epoch,
                 // The ack hands back the steers the stopped run never injected — the only report
                 // for this ending. Claimed inside the call so it cannot be skipped.
                 claimSteers = steeringDelegate::reclaimAborted,
             )
-            if (abortResult is Result.Error) {
+            // RUN_REPLACED: the stopped run had already ended and the server left the newer run
+            // alone; the ended run's own Final settles the turn, with the watchdog as backstop.
+            if (abortResult is Result.Error && !abortResult.isRunReplaced()) {
                 Logger.w(abortResult.exception) { "Failed to abort chat: ${abortResult.message}" }
                 // The server never accepted the abort (404 job-not-found, offline, legacy backend
                 // with no such route), so no aborted final is coming and the stream would hang in
@@ -1354,3 +1360,6 @@ private fun MessagesState.withCreatedTurn(messageId: String, created: StreamEven
         },
     )
 }
+
+private fun Result.Error.isRunReplaced(): Boolean =
+    ServerErrorCode.generationCodeOf((exception as? ApiException)?.body) == ServerErrorCode.RUN_REPLACED

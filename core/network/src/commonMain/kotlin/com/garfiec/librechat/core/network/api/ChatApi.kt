@@ -79,8 +79,10 @@ class ChatApi constructor(
      * It must NOT be sent as an empty `abortKey` — see [ChatAbortRequest.abortKey]. `"new"` is
      * equally correct against older servers: they skipped it when choosing a job id and then took
      * the same fallback unconditionally.
+     *
+     * [generationCreatedAt] fences the abort to that run; see [ChatAbortRequest.generationCreatedAt].
      */
-    suspend fun abortChat(streamId: String?, isTemporary: Boolean): ChatAbortResponse =
+    suspend fun abortChat(streamId: String?, isTemporary: Boolean, generationCreatedAt: Long?): ChatAbortResponse =
         client.post {
             url { path("api/agents/chat/abort") }
             setBody(
@@ -89,6 +91,7 @@ class ChatApi constructor(
                     conversationId = streamId?.takeIf { it.isNotEmpty() } ?: NEW_CONVERSATION_PLACEHOLDER,
                     endpoint = "agents",
                     isTemporary = isTemporary,
+                    generationCreatedAt = generationCreatedAt,
                 ),
             )
         }.body()
