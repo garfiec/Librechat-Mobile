@@ -33,8 +33,8 @@ arrives there.
 - **Content can point the app at other hosts.** Images that your server or the AI model reference by
   full URL, and images inside AI-generated "artifacts", are fetched from wherever they are hosted.
 - **Everything the app stores on your device is deletable** by signing out, clearing the cache, or
-  uninstalling. One exception on iOS: Keychain items (your server address, and the sign-in tokens of
-  any account you did not sign out of) survive uninstalling the app (section 5). You can delete your
+  uninstalling. One exception on iOS: Keychain items (the sign-in tokens of any account you did not
+  sign out of) survive uninstalling the app (section 5). You can delete your
   account on your server from inside the app.
 
 ## 2. Who is who
@@ -117,7 +117,7 @@ non-persistent store that is discarded afterwards (iOS).
 | Data | Where | Protection | Removed when |
 |---|---|---|---|
 | Sign-in tokens (access and refresh) for each account | Android: `EncryptedSharedPreferences` (AES-256, key in the Android Keystore). iOS: Keychain, accessible after first unlock, not synced to iCloud Keychain | Encrypted at rest by the OS | You sign out (that account) or remove the account |
-| Server address and account roster | Preferences store. On iOS the server address is also mirrored to the Keychain so it survives a reinstall | App-private storage | You clear the server; iOS Keychain copy persists across uninstall until cleared |
+| Server address and account roster | Preferences store | App-private storage | You clear the server |
 | Gateway headers (section 4) | Local database, per server | App-private storage; **stored unencrypted** by design, so a broken device keystore cannot lock you out of your server | You delete them in Settings. Not removed on sign-out, because they are needed to sign back in |
 | Conversations, messages, tags, drafts | Local database (`librechat.db`), a cache of what the server holds | App-private storage | Sign out (rows for that account are deleted), remove account, or uninstall |
 | Cached agent and preset listings | Local database | App-private storage | Uninstall (not purged on sign-out; overwritten on the next fetch) |
@@ -307,7 +307,8 @@ Switchboard ignores that server setting and loads nothing.
 - *Settings → Data → Clear cache* empties images, downloads and temporary files.
 - *Settings → About → Clear diagnostic logs* deletes the diagnostic log.
 - *Uninstalling* removes everything, except that on iOS Keychain items (tokens, if you did not sign
-  out, and the server address) persist in the system Keychain until overwritten or cleared.
+  out; an earlier version also kept the server address there) persist in the system Keychain until
+  overwritten or cleared.
 
 **On your server.** Your account and content are retained by your server operator under their
 policy. Switchboard gives you the server's own controls in Settings: delete individual

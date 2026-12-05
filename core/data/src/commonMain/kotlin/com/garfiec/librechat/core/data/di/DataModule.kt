@@ -316,7 +316,6 @@ val dataModule = module {
             dataStore = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
             ioDispatcher = get(KoinQualifiers.IO),
-            keychainFallback = getOrNull(),
         )
     } bind ServerUrlProvider::class
     single { SsoRiskDataStore(dataStore = get()) }
