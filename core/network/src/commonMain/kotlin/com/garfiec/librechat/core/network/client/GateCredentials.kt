@@ -4,8 +4,9 @@ import io.ktor.http.HeadersBuilder
 import io.ktor.http.HttpHeaders
 
 /**
- * What lets a request through an access gate (Authelia) in front of the server: a bearer token the
- * app obtained by signing in to the gate, or the gate's session cookie captured from its sign-in page.
+ * What lets a request through an access gate in front of the server: a bearer token the app obtained
+ * by signing in to the gate (Authelia), or the gate's session cookie captured from its sign-in page
+ * (Authelia's, or Cloudflare Access's `CF_Authorization`).
  *
  * Keyed by server, like the gateway headers: it belongs to the deployment and is needed before any
  * account exists.

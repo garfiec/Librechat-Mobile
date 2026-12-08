@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.network.client.CertificateAuthority
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.feature.auth.diagnostics.offersDiagnosticLog
+import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -135,6 +136,14 @@ class LoginViewModel(
             val banner = publicBanner(bannerRepository, accountSwitcher)
             _uiState.update { it.copy(banner = banner) }
         }
+    }
+
+    /**
+     * The sign-in this screen ran is over (signed in, backed out, add abandoned). A gate page
+     * session its SSO did not take must not reach a later one.
+     */
+    override fun onCleared() {
+        GatePageSession.drop()
     }
 
     /**

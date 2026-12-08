@@ -1,6 +1,10 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.FailureKind
@@ -23,6 +27,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.TermsOfServiceConfig
 import com.garfiec.librechat.core.network.client.CertificateAuthority
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -67,6 +72,7 @@ class LoginViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        GatePageSession.drop()
         every { configRepository.startupConfig } returns configFlow
         // No add-account flow pending: the VM reads the global config + live server URL.
         every { accountSwitcher.pendingAdd } returns null
@@ -924,6 +930,20 @@ class LoginViewModelTest {
         val state = loginWith("jdoe", "short")
         assertThat(state.inputError).isNull()
         coVerify { authRepository.login("jdoe", "short") }
+    }
+
+    /** A password sign-in, backing out or an abandoned add: the sign-in the page kept it for is over. */
+    @Test
+    fun `leaving the screen clears a gate page session its SSO did not take`() = runTest {
+        var cleared = false
+        GatePageSession.keep("https://gated.example.com") { cleared = true }
+        val store = ViewModelStore()
+        ViewModelProvider.create(store, viewModelFactory { initializer { createViewModel() } })[LoginViewModel::class]
+
+        store.clear()
+
+        assertThat(cleared).isTrue()
+        assertThat(GatePageSession.take("https://gated.example.com")).isFalse()
     }
 
     private fun SavedStateHandle.restoredAfterProcessDeath(): SavedStateHandle =
