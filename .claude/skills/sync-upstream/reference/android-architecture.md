@@ -225,9 +225,9 @@ must exist in BOTH `androidMain` and `iosMain`. Forgetting iosMain compiles loca
 
 ## Build System
 
-- Gradle 9.8.2, AGP 9.5.1, Kotlin 2.4.20, compileSdk 37, minSdk 26
-- Compose Multiplatform 1.11.0-beta03, Compose BOM 2026.06.00
-- 13 convention plugins under `build-logic/convention/src/main/kotlin/`
+- Gradle 9.9.2, AGP 9.5.3, Kotlin 2.4.20, compileSdk 37, minSdk 26
+- Compose Multiplatform 1.13.0, Compose BOM 2026.09.00
+- 15 convention plugins under `build-logic/convention/src/main/kotlin/`
 - Version catalog: `gradle/libs.versions.toml`
 - Navigation 3 (Nav3): `NavDisplay` + `NavBackStack<NavKey>` + `entryProvider`
 - DI: Koin (KMP-ready — no Hilt anywhere)
