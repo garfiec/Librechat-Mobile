@@ -364,8 +364,17 @@ class ServerUrlViewModel(
                     gateBlock == null || gateAccess == null -> showError(serverUrlError)
                     // Cloudflare Access refusing the user's own Access credential (a service token)
                     // is theirs to fix in those headers; without one, the user signs in on the server.
-                    gateBlock.signInAtServer ->
-                        if (sendsAccessCredential(probeHeaders)) showError(serverUrlError) else showGateAtServer(url, gateBlock.portalUrl)
+                    gateBlock.signInAtServer && sendsAccessCredential(probeHeaders) -> showError(serverUrlError)
+                    // Access's page sign-in starts at the address the probe was refused at, the server's
+                    // `/api/config`, which stays valid for a later sign-in and is behind Access even when
+                    // the application covers only some paths; the login URL, when the rejection named it,
+                    // only says where. It has no browser sign-in to look for.
+                    gateBlock.signInAtServer -> showGate(
+                        url,
+                        portalUrl = url.trimEnd('/') + "/api/config",
+                        shownAt = gateBlock.portalUrl ?: url,
+                        browserSignIn = false,
+                    )
                     else -> {
                         // A refused stored token (407) names no portal; the one it was signed in at does.
                         val portal = gateBlock.portalUrl ?: gateAccess.signInDetails(url)?.portalUrl
@@ -416,17 +425,6 @@ class ServerUrlViewModel(
                 _uiState.value = _uiState.value.copy(url = winner, isLoading = false, isValidated = true)
             }
         }
-    }
-
-    /**
-     * Cloudflare Access: its page sign-in starts at the address the probe was refused at, the server's
-     * `/api/config`, which stays valid for a later sign-in and is behind Access even when the
-     * application covers only some paths; [accessLogin], when the rejection named it, only says
-     * where. It has no browser sign-in to look for.
-     */
-    private fun showGateAtServer(serverUrl: String, accessLogin: String?) {
-        val probed = serverUrl.trimEnd('/') + "/api/config"
-        showGate(serverUrl, portalUrl = probed, shownAt = accessLogin ?: serverUrl, browserSignIn = false)
     }
 
     private fun showGate(serverUrl: String, portalUrl: String, shownAt: String = portalUrl, browserSignIn: Boolean? = null) {
