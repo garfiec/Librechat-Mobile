@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Niezgodna wersja serwera</string>
+    <string name="version_mismatch_message">Ta aplikacja została zbudowana dla LibreChat v%1$s, a twój serwer działa na v%2$s. Niektóre funkcje mogą nie działać poprawnie.</string>
+    <string name="dismiss">Zamknij</string>
+    <string name="dont_warn_again">Nie ostrzegaj ponownie</string>
+    <string name="session_expired_title">Wylogowano</string>
+    <string name="session_expired_message">Twoja sesja wygasła. Zaloguj się ponownie, aby kontynuować.</string>
+    <string name="session_expired_message_named">Twoja sesja na koncie %1$s wygasła. Zaloguj się ponownie, aby kontynuować.</string>
+    <string name="session_expired_switched_named">Twoja sesja na koncie %1$s wygasła, więc teraz używasz konta %2$s. Zaloguj się ponownie na konto %1$s w przełączniku kont.</string>
+    <string name="session_expired_switched">Twoja sesja wygasła, więc teraz używasz konta %1$s. Zaloguj się ponownie w przełączniku kont.</string>
+    <string name="session_banned_title">Konto ograniczone</string>
+    <string name="session_banned_message">Twój serwer tymczasowo ograniczył to konto, na przykład po zbyt wielu żądaniach lub naruszeniu zasad. Dopóki ograniczenie trwa, nie możesz wysyłać wiadomości, używać agentów ani przesyłać plików, a także możesz zostać wylogowany. Jeśli ograniczenie nie zniknie, skontaktuj się z administratorem serwera.</string>
+    <string name="session_banned_message_named">Twój serwer tymczasowo ograniczył konto %1$s, na przykład po zbyt wielu żądaniach lub naruszeniu zasad. Dopóki ograniczenie trwa, nie możesz wysyłać wiadomości, używać agentów ani przesyłać plików, a także możesz zostać wylogowany. Jeśli ograniczenie nie zniknie, skontaktuj się z administratorem serwera.</string>
+    <string name="session_renewal_blocked_message">Nie udało się odnowić sesji — serwer odrzucił żądanie odświeżenia.</string>
+    <string name="session_renewal_sign_in_again">Zaloguj się ponownie</string>
+    <string name="gate_sign_in_expired_message">Twoje logowanie Authelia na %1$s wygasło.</string>
+    <string name="gate_sign_in_expired_action">Zaloguj się</string>
+    <string name="shared_link_switch_title">Przełączyć konto?</string>
+    <string name="shared_link_switch_message">Ten udostępniony czat jest na serwerze %1$s, na którym jesteś zalogowany jako %2$s. Przełącz się na to konto, aby go tu otworzyć.</string>
+    <string name="shared_link_switch_confirm">Przełącz</string>
+    <string name="shared_link_open_in_browser">Otwórz w przeglądarce</string>
+</resources>
