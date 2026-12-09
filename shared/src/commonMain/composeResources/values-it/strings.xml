@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Versione del backend non corrispondente</string>
+    <string name="version_mismatch_message">Questa app è stata creata per LibreChat v%1$s, ma il tuo server usa la v%2$s. Alcune funzionalità potrebbero non funzionare correttamente.</string>
+    <string name="dismiss">Ignora</string>
+    <string name="dont_warn_again">Non avvisarmi più</string>
+    <string name="session_expired_title">Sessione terminata</string>
+    <string name="session_expired_message">La tua sessione è scaduta. Accedi di nuovo per continuare.</string>
+    <string name="session_expired_message_named">La tua sessione per %1$s è scaduta. Accedi di nuovo per continuare.</string>
+    <string name="session_expired_switched_named">La tua sessione per %1$s è scaduta, quindi ora stai usando %2$s. Accedi di nuovo a %1$s dal selettore account.</string>
+    <string name="session_expired_switched">La tua sessione è scaduta, quindi ora stai usando %1$s. Accedi di nuovo dal selettore account.</string>
+    <string name="session_banned_title">Account limitato</string>
+    <string name="session_banned_message">Il tuo server ha limitato temporaneamente questo account, ad esempio dopo troppe richieste o una violazione delle regole. Finché la limitazione resta attiva, non puoi inviare messaggi, usare agenti o caricare file, e potresti essere disconnesso. Se non viene revocata, contatta l'amministratore del server.</string>
+    <string name="session_banned_message_named">Il tuo server ha limitato temporaneamente %1$s, ad esempio dopo troppe richieste o una violazione delle regole. Finché la limitazione resta attiva, non puoi inviare messaggi, usare agenti o caricare file, e potresti essere disconnesso. Se non viene revocata, contatta l'amministratore del server.</string>
+    <string name="session_renewal_blocked_message">Impossibile rinnovare la sessione — il server ha rifiutato la richiesta di rinnovo.</string>
+    <string name="session_renewal_sign_in_again">Accedi di nuovo</string>
+    <string name="gate_sign_in_expired_message">Il tuo accesso Authelia per %1$s è scaduto.</string>
+    <string name="gate_sign_in_expired_action">Accedi</string>
+    <string name="shared_link_switch_title">Cambiare account?</string>
+    <string name="shared_link_switch_message">Questa chat condivisa si trova su %1$s, dove hai eseguito l'accesso come %2$s. Passa a quell'account per aprirla qui.</string>
+    <string name="shared_link_switch_confirm">Cambia</string>
+    <string name="shared_link_open_in_browser">Apri nel browser</string>
+</resources>
