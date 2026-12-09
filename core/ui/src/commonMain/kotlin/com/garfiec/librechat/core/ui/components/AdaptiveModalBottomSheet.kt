@@ -179,7 +179,7 @@ private fun AdaptiveModalBottomSheetImpl(
     val barColumn = rememberBarColumnCover()
     ModalBottomSheet(
         onDismissRequest = onMaterialHide,
-        modifier = modifier.then(barColumn.modifier),
+        modifier = modifier.then(barColumn.modifier).blockCharacterPaletteShortcut(),
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         shape = shape,

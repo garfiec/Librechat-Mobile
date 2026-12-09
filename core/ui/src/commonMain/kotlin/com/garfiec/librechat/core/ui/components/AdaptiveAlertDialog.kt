@@ -66,7 +66,7 @@ fun AdaptiveAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = { InSeparateWindow(confirmButton) },
-        modifier = modifier,
+        modifier = modifier.blockCharacterPaletteShortcut(),
         dismissButton = dismissButton?.let { slot -> { InSeparateWindow(slot) } },
         icon = icon?.let { slot -> { InSeparateWindow(slot) } },
         title = title?.let { slot -> { InSeparateWindow(slot) } },
