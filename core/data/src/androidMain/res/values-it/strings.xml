@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Accesso</string>
+    <string name="gate_sign_in_title">Accesso al portale del server</string>
+    <string name="gate_sign_in_text">Completa l\'accesso nel browser per tornare a Switchboard.</string>
+</resources>

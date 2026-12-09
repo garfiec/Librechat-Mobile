@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Risposte</string>
+    <string name="channel_replies_description">Quando una risposta termina mentre sei altrove</string>
+    <string name="reply_title_fallback">La tua chat</string>
+    <string name="reply_body_finished">La tua risposta è pronta</string>
+    <string name="reply_body_failed">La risposta si è interrotta con un errore</string>
+    <string name="reply_public_body">Nuova risposta</string>
+    <string name="reply_snackbar_finished">Risposta pronta in «%1$s»</string>
+    <string name="reply_snackbar_failed">Risposta non riuscita in «%1$s»</string>
+    <string name="reply_snackbar_open">Apri</string>
+    <string name="ask_reply_notifications">Vuoi ricevere una notifica quando una risposta termina mentre sei altrove?</string>
+    <string name="ask_reply_notifications_allow">Consenti</string>
+    <string name="channel_scheduled">Chat pianificate</string>
+    <string name="channel_scheduled_description">Quando una chat pianificata viene eseguita o il tuo server la mette in pausa</string>
+    <string name="scheduled_title_fallback">Chat pianificata</string>
+    <string name="scheduled_body_finished">Completata</string>
+    <string name="scheduled_body_failed">L'esecuzione si è interrotta con un errore</string>
+    <string name="scheduled_body_needs_approval">In attesa della tua approvazione</string>
+    <string name="scheduled_body_skipped_balance">Saltata: saldo insufficiente</string>
+    <string name="scheduled_body_paused">Messa in pausa dal tuo server. Apri Chat pianificate per scoprire il motivo.</string>
+    <string name="scheduled_public_body">Una chat pianificata è stata eseguita</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Vuoi ricevere una notifica quando viene eseguita una chat pianificata?</string>
+</resources>
