@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Odpowiedzi</string>
+    <string name="channel_replies_description">Gdy odpowiedź zakończy się pod twoją nieobecność</string>
+    <string name="reply_title_fallback">Twój czat</string>
+    <string name="reply_body_finished">Twoja odpowiedź jest gotowa</string>
+    <string name="reply_body_failed">Odpowiedź zakończyła się błędem</string>
+    <string name="reply_public_body">Nowa odpowiedź</string>
+    <string name="reply_snackbar_finished">Odpowiedź gotowa w czacie „%1$s”</string>
+    <string name="reply_snackbar_failed">Odpowiedź nie powiodła się w czacie „%1$s”</string>
+    <string name="reply_snackbar_open">Otwórz</string>
+    <string name="ask_reply_notifications">Otrzymywać powiadomienie, gdy odpowiedź zakończy się pod twoją nieobecność?</string>
+    <string name="ask_reply_notifications_allow">Zezwól</string>
+    <string name="channel_scheduled">Zaplanowane czaty</string>
+    <string name="channel_scheduled_description">Gdy zaplanowany czat zostanie uruchomiony lub wstrzymany przez serwer</string>
+    <string name="scheduled_title_fallback">Zaplanowany czat</string>
+    <string name="scheduled_body_finished">Zakończono</string>
+    <string name="scheduled_body_failed">Uruchomienie zakończyło się błędem</string>
+    <string name="scheduled_body_needs_approval">Czeka na twoją zgodę</string>
+    <string name="scheduled_body_skipped_balance">Pominięto: za niskie saldo</string>
+    <string name="scheduled_body_paused">Wstrzymany przez twój serwer. Otwórz Zaplanowane czaty, aby sprawdzić dlaczego.</string>
+    <string name="scheduled_public_body">Uruchomiono zaplanowany czat</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Otrzymywać powiadomienie, gdy zaplanowany czat zostanie uruchomiony?</string>
+</resources>
