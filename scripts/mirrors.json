@@ -2132,10 +2132,23 @@
       },
       "kotlin": {
         "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/ServerUrlCleaner.kt",
-        "symbol": "WORKSPACE_ROUTES_WITH_ID, WEB_ROUTES_EXACT, WEB_ROUTES_WITH_ID"
+        "symbol": "WORKSPACE_ROUTES_WITH_ID, WORKSPACE_ROUTES_EXACT, WEB_ROUTES_EXACT, WEB_ROUTES_WITH_ID"
       },
       "why": "The web client's page routes, stripped off a server URL pasted from a browser so it names the deployment root. Every request resolves under the cleaned base path, so this list decides where a stored URL's API calls go.",
       "failure_mode": "A new web route is pasted as a server address and kept as a deployment path: the entry probe falls back to the origin, but a URL stored that way earlier sends every request under the page path and gets 404s. Nothing fails to decode."
+    },
+    {
+      "id": "web-client-workspace-sections",
+      "upstream": {
+        "file": "client/src/hooks/Nav/useUnifiedSidebarLinks.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/ServerUrlCleaner.kt",
+        "symbol": "WORKSPACE_ROUTES_EXACT"
+      },
+      "why": "`/workspace/:section` serves the sidebar's link ids (these, plus the side-nav ids in client/src/hooks/Nav/useSideNavLinks.ts). The URL cleaner strips only those sections, so a deployment really hosted under `/workspace/<name>` keeps its path.",
+      "failure_mode": "A new workspace section pasted as a server address is kept as a deployment path, and a URL stored that way earlier sends every request under the page path and gets 404s. Nothing fails to decode."
     },
     {
       "id": "refill-interval-units",

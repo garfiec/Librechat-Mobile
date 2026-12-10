@@ -58,6 +58,7 @@ fun serverOrigin(url: String): String {
 /** Drops one trailing web-UI route from [path] (no trailing slash), or returns it unchanged. */
 private fun stripWebRoute(path: String): String {
     stripIdRoute(path, WORKSPACE_ROUTES_WITH_ID)?.let { return it }
+    WORKSPACE_ROUTES_EXACT.firstOrNull { path.endsWith(it) }?.let { return path.removeSuffix(it) }
     WEB_ROUTES_EXACT.firstOrNull { path.endsWith(it) }?.let { return path.removeSuffix(it) }
     stripIdRoute(path, WEB_ROUTES_WITH_ID)?.let { return it }
     if (path.endsWith(RESPONSE_REVIEW_SUFFIX)) {
@@ -82,12 +83,18 @@ private const val SCHEME_SEPARATOR_LENGTH = 3
 // The web client's routes, from upstream `client/src/routes/index.tsx`. A one-segment page path
 // stored before requests resolved under the base path worked by accident (the merge dropped it), so
 // every route a browser can sit on belongs here. The dashboard's `d/*` is left out: it has no fixed
-// depth, and stripping an open-ended prefix could eat a real deployment path. The `/workspace/…` routes
-// are matched first: their last segment (`/workspace/insights`) would otherwise strip as `/insights`.
-private val WORKSPACE_ROUTES_WITH_ID = listOf("/workspace/projects/", "/workspace/marketplace/", "/workspace/")
+// depth, and stripping an open-ended prefix could eat a real deployment path. For the same reason
+// `workspace/:section` is listed by section (the sidebar link ids it serves), not as a prefix. The
+// `/workspace/…` routes are matched first: `/workspace/insights` would otherwise strip as `/insights`.
+private val WORKSPACE_ROUTES_WITH_ID = listOf("/workspace/projects/", "/workspace/marketplace/")
+
+private val WORKSPACE_ROUTES_EXACT = listOf(
+    "automations/activity", "conversations", "projects", "agents", "skills", "automations", "prompts",
+    "bookmarks", "parameters", "mcp-builder", "insights", "memories", "marketplace",
+).map { "/workspace/$it" }
 
 private val WEB_ROUTES_EXACT = listOf(
-    "/workspace/automations/activity", "/automations",
+    "/automations",
     "/events/connect", "/events", "/channels/discord/install/resume", "/channels/discord/install",
     "/channels/discord/result", "/login/2fa/setup", "/login/2fa", "/login", "/register", "/forgot-password", "/reset-password", "/verify",
     "/oauth/success", "/oauth/error", "/search", "/c", "/prompts/new", "/prompts", "/skills/new",

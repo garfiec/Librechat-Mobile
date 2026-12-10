@@ -100,6 +100,13 @@ class ServerUrlCleanerTest {
     }
 
     @Test
+    fun aDeploymentUnderAWorkspacePathIsKept() {
+        assertEquals("https://h.example/workspace/librechat", cleanServerUrl("https://h.example/workspace/librechat"))
+        assertEquals("https://h.example/workspace/librechat", cleanServerUrl("https://h.example/workspace/librechat/c/new"))
+        assertEquals("https://h.example", cleanServerUrl("https://h.example/workspace/skills"))
+    }
+
+    @Test
     fun originKeepsSchemeAndAuthorityOnly() {
         assertEquals("https://h.example", serverOrigin("https://h.example/librechat"))
         assertEquals("https://h.example:8443", serverOrigin("https://h.example:8443/a/b?x=1#f"))
