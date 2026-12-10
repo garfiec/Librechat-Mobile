@@ -280,8 +280,11 @@ preset fields. All other spec fields are honoured.
   searches only if its own spec sets `webSearch`.
 - Keep this answer loses the Stopped chip (`POST /api/messages/branch` saves `unfinished: false`).
 - A stored `url_context: true` is still sent after its control is hidden (the server skips it).
-- A preset loaded onto a spec chat keeps a spec (divergence: web nulls it): the preset's own, or the
-  chat's when the preset names no endpoint, model or spec (`PresetPromptDelegate.loadPreset`).
+- A preset loaded onto a spec chat keeps a spec: the preset's own, held by the stored-spec rule, or the
+  chat's when the preset names no endpoint, model or spec (`PresetPromptDelegate.loadPreset`). Web keeps
+  the preset's spec only while it is served on the preset's endpoint and model (`resolvePresetSpec`).
+- A preset the user pinned as default (`defaultPreset: true`) never seeds a new chat (web starts bare
+  new chats from it, ahead of a spec default, when the presets menu shows).
 - No `@` mention switches spec, model, agent or preset (`@` inserts prompts only), and web start-chat
   URLs (`/c/new?spec=…`) aren't handled; only `librechat://model?…&spec=` is.
 - Untraced (v0.8.8, web too): every continue saves a stray user message with parent `NO_PARENT`.
