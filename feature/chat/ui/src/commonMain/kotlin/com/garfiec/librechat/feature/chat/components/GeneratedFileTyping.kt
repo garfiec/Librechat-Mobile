@@ -38,7 +38,9 @@ private val OFFICE_BUCKET_BY_EXTENSION: Map<String, String> = mapOf(
     "docx" to DOCX_PREVIEW,
     "csv" to SPREADSHEET_PREVIEW,
     "xlsx" to SPREADSHEET_PREVIEW,
+    "xlsm" to SPREADSHEET_PREVIEW,
     "xls" to SPREADSHEET_PREVIEW,
+    "xlsb" to SPREADSHEET_PREVIEW,
     "ods" to SPREADSHEET_PREVIEW,
     "pptx" to PRESENTATION_PREVIEW,
     "potx" to PRESENTATION_PREVIEW,
@@ -60,7 +62,9 @@ private val OFFICE_BUCKET_BY_MIME: Map<String, String> = mapOf(
 /** Upstream `excelMimeTypes` (`packages/data-provider/src/file-config.ts`), which upstream also routes to the spreadsheet bucket. */
 private val EXCEL_MIME = Regex(
     "^application/(vnd\\.ms-excel|msexcel|x-msexcel|x-ms-excel|x-excel|x-dos_ms_excel|xls|x-xls|" +
-        "vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet)$",
+        "vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|" +
+        "vnd\\.ms-excel\\.sheet\\.macro[Ee]nabled\\.12|" +
+        "vnd\\.ms-excel\\.sheet\\.binary\\.macro[Ee]nabled\\.12)$",
 )
 
 /**
