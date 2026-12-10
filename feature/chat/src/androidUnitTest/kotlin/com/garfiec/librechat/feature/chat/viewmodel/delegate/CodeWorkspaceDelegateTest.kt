@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
@@ -92,7 +94,13 @@ class CodeWorkspaceDelegateTest {
         var saved: Result<SavedCodeDecision> = Result.Success(SavedCodeDecision(null, null)),
         var move: CodeDecisionMove = CodeDecisionMove.Failed(unknownOutcome = false),
         var savedGate: CompletableDeferred<Unit>? = null,
+        var approvalSave: Result<Unit> = Result.Success(Unit),
     ) : CodeEnvironmentRepository {
+        val approvalSaves = mutableListOf<Pair<String, String>>()
+        override suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit> {
+            approvalSaves += conversationId to mode
+            return approvalSave
+        }
         var statusCalls = 0
         var savedCalls = 0
         val moves = mutableListOf<Pair<List<CodeWorkspaceSelection>, List<CodeWorkspaceSelection>>>()
@@ -124,6 +132,7 @@ class CodeWorkspaceDelegateTest {
         decisionVersion: Int? = 1,
         moveVersions: Boolean = false,
         lastApproval: String? = null,
+        backend: DetectedBackend? = null,
         // Its own scheduler: the status poll waits 10 s between reads, and on the test's scheduler
         // runTest would keep advancing through it for ever. Unconfined runs each read at once.
         scope: TestScope = TestScope(UnconfinedTestDispatcher()),
@@ -141,6 +150,7 @@ class CodeWorkspaceDelegateTest {
                 ),
             )
         }
+        every { config.detectedBackend } returns MutableStateFlow(backend)
         val roles = mockk<RoleRepository> {
             every { userPermissions } returns MutableStateFlow<UserRolePermissions?>(null)
         }
@@ -699,5 +709,52 @@ class CodeWorkspaceDelegateTest {
         assertThat(requestedApprovalMode(null, undecided, "acceptEdits", "fullAccess")).isEqualTo("acceptEdits")
         assertThat(requestedApprovalMode(null, decided, "acceptEdits", "fullAccess")).isEqualTo("fullAccess")
         assertThat(requestedApprovalMode(null, null, null, null)).isNull()
+    }
+
+    private val attachedSaved = Result.Success(
+        SavedCodeDecision(CodeEnvironmentMode.ATTACHED, listOf(CodeWorkspaceSelection(mbp.id, "switchboard"))),
+    )
+
+    @Test
+    fun `a pick in a saved chat is stored at once where the server lets a running reply follow it`() {
+        val environments = FakeEnvironments(ready(switchboard), saved = attachedSaved)
+        val rc = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        withDelegate(
+            state(conversationId = "c1", endpoint = approvalsMachine("ask", "acceptEdits")),
+            environments,
+            backend = rc,
+        ) { flow, delegate ->
+            assertThat(flow.value.codeWorkspace.approval?.allowEditsOnCard).isFalse()
+            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+            assertThat(environments.approvalSaves).containsExactly("c1" to "acceptEdits")
+            assertThat(flow.value.codeWorkspace.approval?.allowEditsOnCard).isTrue()
+        }
+    }
+
+    @Test
+    fun `a pick is not stored before the route, nor on a new chat, and a 404 stays quiet`() {
+        val endpoint = approvalsMachine("ask", "acceptEdits")
+        val old = FakeEnvironments(ready(switchboard), saved = attachedSaved)
+        withDelegate(state(conversationId = "c1", endpoint = endpoint), old, backend = DetectedBackend("0.8.9")) { flow, delegate ->
+            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+            assertThat(old.approvalSaves).isEmpty()
+            assertThat(flow.value.codeWorkspace.approval?.allowEditsOnCard).isNull()
+        }
+        val rc = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        val fresh = FakeEnvironments(ready(switchboard), saved = attachedSaved)
+        withDelegate(state(endpoint = endpoint), fresh, backend = rc) { _, delegate ->
+            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+            assertThat(fresh.approvalSaves).isEmpty()
+        }
+        val unsaved = FakeEnvironments(ready(switchboard), saved = attachedSaved, approvalSave = Result.Error(ApiException(404, "Not found")))
+        withDelegate(state(conversationId = "c1", endpoint = endpoint), unsaved, backend = rc) { flow, delegate ->
+            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+            assertThat(flow.value.error).isNull()
+        }
+        val failing = FakeEnvironments(ready(switchboard), saved = attachedSaved, approvalSave = Result.Error(ApiException(500, "boom")))
+        withDelegate(state(conversationId = "c1", endpoint = endpoint), failing, backend = rc) { flow, delegate ->
+            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+            assertThat(flow.value.error).isEqualTo(ChatNotice.CODE_APPROVAL_MODE_NOT_SAVED.marker())
+        }
     }
 }

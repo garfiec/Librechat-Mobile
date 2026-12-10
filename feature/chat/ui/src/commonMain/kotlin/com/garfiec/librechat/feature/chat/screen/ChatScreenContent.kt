@@ -117,6 +117,7 @@ import com.garfiec.librechat.feature.chat.util.pickerModelsOf
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatPreferences
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.asString
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
 import com.garfiec.librechat.feature.chat.viewmodel.isEmptyLanding
@@ -676,6 +677,12 @@ fun ChatScreenContent(
                                     onCollapsedChange = actions::setToolPanelCollapsed,
                                     onCancelAutoAdvance = actions::cancelPausePanelAutoAdvance,
                                     onSubmit = actions::resolveToolApproval,
+                                    allowEdits = uiState.codeWorkspace.approval?.allowEditsOnCard,
+                                    onAllowEditsChange = { on ->
+                                        actions.selectCodeApprovalMode(
+                                            if (on) CodeApprovalOption.ACCEPT_EDITS else CodeApprovalOption.ASK,
+                                        )
+                                    },
                                     // Weighted, so the composer below is measured first and the panel
                                     // gets only the height it leaves.
                                     modifier = Modifier

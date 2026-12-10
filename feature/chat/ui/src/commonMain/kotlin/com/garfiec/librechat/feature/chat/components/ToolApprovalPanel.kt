@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -72,6 +73,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.VerbatimKeyboardOptions
 import com.garfiec.librechat.core.ui.components.rememberDraftField
@@ -133,6 +135,12 @@ fun ToolApprovalPanel(
     onCancelAutoAdvance: () -> Unit,
     onSubmit: (List<ToolApprovalResolution>) -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * The chat's "Allow edits in this chat" switch, shown on the server's own code actions: whether
+     * it is on, or null where the chat doesn't offer it (`CodeApprovalChip.allowEditsOnCard`).
+     */
+    allowEdits: Boolean? = null,
+    onAllowEditsChange: (Boolean) -> Unit = {},
 ) {
     if (!pendingAction.isToolApproval) return
     val payload = pendingAction.payload ?: return
@@ -158,6 +166,7 @@ fun ToolApprovalPanel(
         activeIndex = activeIndex,
         isResolving = isResolving,
         collapsed = collapsed,
+        allowEdits = allowEdits,
     )
     val actions = ToolPanelActions(
         onDraftChange = onDraftChange,
@@ -165,6 +174,7 @@ fun ToolApprovalPanel(
         onSelect = { index -> onSelectCall(calls[index].toolCallId) },
         onCollapsedChange = onCollapsedChange,
         cancelAutoAdvance = onCancelAutoAdvance,
+        onAllowEditsChange = onAllowEditsChange,
         submit = submit,
         decideAll = { decision ->
             val all = calls.associate { it.toolCallId to ToolDecisionDraft(decision = decision) }
@@ -211,8 +221,13 @@ private data class ToolPanelState(
     val activeIndex: Int,
     val isResolving: Boolean,
     val collapsed: Boolean,
+    val allowEdits: Boolean?,
 ) {
     val active: ToolApprovalRequest get() = calls[activeIndex]
+
+    /** The switch goes only on the server's own code actions, which the approval mode governs. */
+    fun allowEditsFor(call: ToolApprovalRequest): Boolean? =
+        allowEdits?.takeIf { call.source == ToolApprovalRequest.SOURCE_LIBRECHAT_CODE }
     val activeDraft: ToolDecisionDraft get() = drafts[active.toolCallId] ?: ToolDecisionDraft()
     val isBatch: Boolean get() = calls.size > 1
     val isLast: Boolean get() = activeIndex == calls.lastIndex
@@ -240,6 +255,7 @@ private class ToolPanelActions(
     val onSelect: (Int) -> Unit,
     val onCollapsedChange: (Boolean) -> Unit,
     val cancelAutoAdvance: () -> Unit,
+    val onAllowEditsChange: (Boolean) -> Unit,
     val submit: (Map<String, ToolDecisionDraft>) -> Unit,
     val decideAll: (String) -> Unit,
     val advanceOrSubmit: (fromIndex: Int, drafts: Map<String, ToolDecisionDraft>) -> Unit,
@@ -309,6 +325,8 @@ private fun CompactToolLayout(
                         onPick = { draft ->
                             actions.onPick(active.toolCallId, draft, PausePanelAutoAdvance.AdvanceOrSubmit)
                         },
+                        allowEdits = state.allowEditsFor(active),
+                        onAllowEditsChange = actions.onAllowEditsChange,
                     )
                 }
 
@@ -417,6 +435,8 @@ private fun WideToolLayout(
                             bodyMaxHeight = bodyMaxHeight,
                             onDraftChange = { draft -> actions.onDraftChange(call.toolCallId, draft) },
                             onPick = { draft -> actions.onPick(call.toolCallId, draft, PausePanelAutoAdvance.NextTab) },
+                            allowEdits = state.allowEditsFor(call),
+                            onAllowEditsChange = actions.onAllowEditsChange,
                         )
                     }
                 }
@@ -509,6 +529,8 @@ private fun ToolCallBody(
     onPick: (ToolDecisionDraft) -> Unit,
     modifier: Modifier = Modifier,
     decisionsModifier: Modifier = Modifier,
+    allowEdits: Boolean? = null,
+    onAllowEditsChange: (Boolean) -> Unit = {},
 ) {
     val arguments = remember(call.arguments) { call.arguments.asDisplayText() }
     val fieldOpen = draft.decision == ToolApprovalDecisions.EDIT ||
@@ -557,6 +579,13 @@ private fun ToolCallBody(
             (ownerApproval ?: preview?.description ?: call.description)?.takeIf { it.isNotBlank() }?.let { description ->
                 Text(
                     text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            preview?.workspace?.let { workspace ->
+                Text(
+                    text = stringResource(Res.string.tool_approval_workspace, workspace),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -612,6 +641,8 @@ private fun ToolCallBody(
             )
         }
 
+        allowEdits?.let { checked -> AllowEditsSwitch(checked, enabled = !isResolving, onCheckedChange = onAllowEditsChange) }
+
         if (draft.decision == ToolApprovalDecisions.REJECT) {
             val reason = rememberDraftField(draft.reason, resetKey = call.toolCallId)
             AdaptiveOutlinedTextField(
@@ -663,6 +694,27 @@ private fun ToolCallBody(
                 maxLines = 4,
             )
         }
+    }
+}
+
+/** Switches the chat to Accept edits (or back to Ask) from the card; the running reply follows it. */
+@Composable
+private fun AllowEditsSwitch(checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(text = stringResource(Res.string.tool_approval_allow_edits), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = stringResource(Res.string.tool_approval_allow_edits_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        AdaptiveSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

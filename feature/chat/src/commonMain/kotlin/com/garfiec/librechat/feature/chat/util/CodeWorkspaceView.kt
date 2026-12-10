@@ -366,9 +366,9 @@ internal fun CodeCheckoutMode.wire(): String? = when (this) {
 }
 
 /** The approval-mode chip for [picker]: shown only while the picker is available. */
-internal fun approvalChip(picker: CodeApproval.Picker): CodeApprovalChip? {
+internal fun approvalChip(picker: CodeApproval.Picker, appliesMidRun: Boolean = false): CodeApprovalChip? {
     val selected = picker.selected?.takeIf { picker.available }?.let(::approvalOption) ?: return null
-    return CodeApprovalChip(selected, picker.modes.mapNotNull(::approvalOption))
+    return CodeApprovalChip(selected, picker.modes.mapNotNull(::approvalOption), appliesMidRun)
 }
 
 private fun approvalOption(mode: String): CodeApprovalOption? = when (mode) {

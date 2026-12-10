@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
@@ -46,6 +48,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -136,6 +140,10 @@ class CodeWorkspaceDelegate(
     private val approvalRemembered = MutableStateFlow<String?>(null)
     private var latestApproval: CodeApproval.Picker = CodeApproval.Picker.NONE
     private var latestApprovalRequest: String? = null
+    private var approvalSavedMidRun = false
+
+    /** One chat's picks reach the server in the order they were made, so the last one is what it keeps. */
+    private val approvalSaves = Mutex()
 
     private val lastFetched = HashMap<String, Instant>()
     private val goneMachines = HashSet<String>()
@@ -155,8 +163,12 @@ class CodeWorkspaceDelegate(
             approvalRemembered.value = preferences.lastApprovalMode()
         }
         val chatInputs = handle.stateFlow.map(::chatInputsOf).distinctUntilChanged()
-        val capabilities = combine(configRepository.startupConfig, roleRepository.userPermissions) { config, role ->
-            config to role
+        val capabilities = combine(
+            configRepository.startupConfig,
+            roleRepository.userPermissions,
+            configRepository.detectedBackend,
+        ) { config, role, backend ->
+            Triple(config, role, approvalModeRouteSupported(backend))
         }.distinctUntilChanged()
 
         // Keep the draft and the saved decision keyed to the chat on screen.
@@ -175,7 +187,7 @@ class CodeWorkspaceDelegate(
                 combine(transitionDraft, moving, reconciling, approvalPick, approvalRemembered) { t, m, r, pick, last ->
                     Extras(t, m, r, pick, last)
                 },
-            ) { inputs, (config, role), quad, (b, open, att), extras ->
+            ) { inputs, (config, role, savesMode), quad, (b, open, att), extras ->
                 val transition = extras.transition
                 val isMoving = extras.moving
                 val isReconciling = extras.reconciling
@@ -207,7 +219,9 @@ class CodeWorkspaceDelegate(
                 val picker = approvalPicker(inputs, resolution, d, savedState, requested)
                 latestApproval = picker
                 latestApprovalRequest = requested
-                Pair(resolution, ui.copy(approval = approvalChip(picker)))
+                approvalSavedMidRun = savesMode
+                val appliesMidRun = savesMode && inputs.conversationId != null
+                Pair(resolution, ui.copy(approval = approvalChip(picker, appliesMidRun)))
             }.collect { (resolution, ui) ->
                 handle.update { codeWorkspace = ui }
                 retarget(resolution)
@@ -678,9 +692,20 @@ class CodeWorkspaceDelegate(
     fun selectApprovalMode(option: CodeApprovalOption) {
         val mode = option.wire()
         if (mode !in latestApproval.modes) return
-        approvalPick.value = handle.state.conversationId to mode
+        val conversationId = handle.state.conversationId
+        approvalPick.value = conversationId to mode
         approvalRemembered.value = mode
         handle.scope.launch { preferences.rememberApprovalMode(mode) }
+        // Stored on the saved chat at once, so a response already running follows the pick.
+        if (conversationId == null || !approvalSavedMidRun) return
+        handle.scope.launch {
+            val result = approvalSaves.withLock { environments.setApprovalMode(conversationId, mode) }
+            // A chat whose first turn hasn't been saved yet answers 404; the pick rides its next message.
+            val unsaved = ((result as? Result.Error)?.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND
+            if (result is Result.Error && !unsaved && handle.state.conversationId == conversationId) {
+                handle.update { error = ChatNotice.CODE_APPROVAL_MODE_NOT_SAVED.marker() }
+            }
+        }
     }
 
     /** What a send carries now, with the turn's approval mode; null while the row holds the send. */
@@ -708,6 +733,10 @@ class CodeWorkspaceDelegate(
         const val HTTP_TIMEOUT = 504
     }
 }
+
+/** `POST /api/convos/:id/code-approval-mode`, which a running response reads before each gated call. */
+internal fun approvalModeRouteSupported(backend: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(backend, minVersion = "0.8.10-rc1", landedDate = "2026-12-08")
 
 /**
  * The mode a chat asks for before policy clamps it (`CodeApproval.resolve`): this chat's pick, else

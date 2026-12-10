@@ -424,6 +424,7 @@ class ChatViewModelQueuedTurnTest {
                 from: List<CodeWorkspaceSelection>,
                 to: List<CodeWorkspaceSelection>,
             ): CodeDecisionMove = CodeDecisionMove.Failed(unknownOutcome = false)
+            override suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit> = Result.Success(Unit)
         }
     }
 

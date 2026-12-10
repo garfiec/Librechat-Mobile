@@ -116,6 +116,9 @@ enum class ChatNotice(val wire: String) {
     /** A workspace change that failed for any other reason. */
     CODE_WORKSPACE_MOVE_FAILED("code_workspace_move_failed"),
 
+    /** A code approval mode pick the server didn't store; it applies from the next message. */
+    CODE_APPROVAL_MODE_NOT_SAVED("code_approval_mode_not_saved"),
+
     /** The server declined to withdraw a queued message. */
     QUEUE_WITHDRAW_REFUSED("queue_withdraw_refused"),
 

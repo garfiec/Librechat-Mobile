@@ -1158,6 +1158,10 @@
     <string name="code_workspace_reconcile_failed">Couldn't confirm this chat's workspace decision. Sending stays paused until you retry successfully.</string>
     <string name="code_workspace_reconcile_retry">Retry workspace check</string>
     <string name="code_approval_mode">Code approval mode</string>
+    <string name="code_approval_mode_save_error">The approval mode could not be applied now. It will apply from your next message.</string>
+    <string name="tool_approval_allow_edits">Allow edits in this chat</string>
+    <string name="tool_approval_allow_edits_hint">Edits files without asking; still asks before commands</string>
+    <string name="tool_approval_workspace">Code workspace: %1$s</string>
     <string name="code_approval_ask">Ask before changes</string>
     <string name="code_approval_ask_description">Asks before edits and commands</string>
     <string name="code_approval_accept_edits">Accept edits</string>

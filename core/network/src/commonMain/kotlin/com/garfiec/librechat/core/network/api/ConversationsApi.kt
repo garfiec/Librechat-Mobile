@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.asFullDocument
 import com.garfiec.librechat.core.model.background.BackgroundTaskCancelRequest
 import com.garfiec.librechat.core.model.background.BackgroundTaskCancelResponse
 import com.garfiec.librechat.core.model.background.BackgroundTaskIndex
+import com.garfiec.librechat.core.model.code.CodeApprovalModeRequest
 import com.garfiec.librechat.core.model.request.ArchiveConversationArg
 import com.garfiec.librechat.core.model.request.ArchiveConversationRequest
 import com.garfiec.librechat.core.model.request.ConvoDeleteArg
@@ -240,4 +241,15 @@ class ConversationsApi constructor(
             url { path("api/convos/${conversationId.encodeURLPathPart()}/background-tasks/cancel") }
             setBody(BackgroundTaskCancelRequest(taskIds = taskIds))
         }.body()
+
+    /**
+     * POST /api/convos/:conversationId/code-approval-mode (0.8.10-rc1): stores the chat's mode, which
+     * a running response reads before its next gated call. `404` while the chat is not saved yet.
+     */
+    suspend fun setCodeApprovalMode(conversationId: String, mode: String) {
+        client.post {
+            url { path("api/convos/${conversationId.encodeURLPathPart()}/code-approval-mode") }
+            setBody(CodeApprovalModeRequest(mode))
+        }
+    }
 }

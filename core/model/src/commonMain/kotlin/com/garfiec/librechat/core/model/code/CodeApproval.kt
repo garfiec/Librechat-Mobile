@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.code
 
 import com.garfiec.librechat.core.model.Agent
+import kotlinx.serialization.Serializable
 
 /** `codeApprovalMode` values, in the order web offers them. MIRRORED from upstream `CODE_APPROVAL_MODES`. */
 object CodeApprovalMode {
@@ -15,6 +16,10 @@ object CodeApprovalMode {
 
     val ALL: List<String> = listOf(ASK, ACCEPT_EDITS, FULL_ACCESS)
 }
+
+/** Body of `POST /api/convos/:id/code-approval-mode`: bare, not `arg`-wrapped. */
+@Serializable
+data class CodeApprovalModeRequest(val mode: String)
 
 /**
  * The code approval mode picker's rules: web's `useCodeApprovalMode` (`client/src/hooks/Agents/`),
