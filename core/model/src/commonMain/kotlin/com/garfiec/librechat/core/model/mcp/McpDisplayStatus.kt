@@ -23,7 +23,7 @@ enum class McpDisplayStatus {
     DISCONNECTED,
     FAILED,
 
-    /** No status has been reported for it yet. */
+    /** No status has been reported for it yet, or the server can't tell (unobserved, unavailable). */
     UNKNOWN,
     ;
 
@@ -46,19 +46,33 @@ fun mcpDisplayStatus(
     if (isReinitializing) return McpDisplayStatus.CONNECTING
     if (status == null) return if (server.requestScoped) McpDisplayStatus.ON_DEMAND else McpDisplayStatus.UNKNOWN
     val authorization = status.authorizationState
+    val source = status.connectionStateSource
     return when {
         status.connectionState == "connecting" || authorization == McpAuthorizationStates.AUTHORIZING ->
             McpDisplayStatus.CONNECTING
         status.isConnected -> McpDisplayStatus.CONNECTED
         // Ahead of sign-in: reinitialize refuses a server owed variables before it starts OAuth.
         userVarsMissing -> McpDisplayStatus.NEEDS_SETUP
-        // Upstream reads requiresOAuth only while disconnected: an errored OAuth server is a failure.
-        (status.requiresOAuth && status.connectionState != "error") ||
+        status.unreadable() -> McpDisplayStatus.UNKNOWN
+        // Upstream reads requiresOAuth only while disconnected and observed: an errored OAuth server
+        // is a failure, an unobserved one unknown.
+        (status.requiresOAuth && status.connectionState != "error" && source != McpConnectionStateSources.UNOBSERVED) ||
             authorization == McpAuthorizationStates.NEEDS_AUTHORIZATION -> McpDisplayStatus.NEEDS_SIGN_IN
         status.configurationState == McpConfigurationStates.NEEDS_CONFIGURATION -> McpDisplayStatus.NEEDS_SETUP
         status.connectionState == "error" || authorization == McpAuthorizationStates.ERROR -> McpDisplayStatus.FAILED
         status.requestScoped == true || server.requestScoped -> McpDisplayStatus.ON_DEMAND
+        source == McpConnectionStateSources.UNOBSERVED -> McpDisplayStatus.UNKNOWN
         !status.error.isNullOrBlank() || !server.error.isNullOrBlank() -> McpDisplayStatus.FAILED
         else -> McpDisplayStatus.DISCONNECTED
     }
 }
+
+/**
+ * The status read failed (`unavailable`) and says nothing upstream reads ahead of that: a sign-in or
+ * setup it needs, or an authorization error.
+ */
+private fun McpServerStatus.unreadable(): Boolean =
+    connectionStateSource == McpConnectionStateSources.UNAVAILABLE &&
+        authorizationState != McpAuthorizationStates.NEEDS_AUTHORIZATION &&
+        authorizationState != McpAuthorizationStates.ERROR &&
+        configurationState != McpConfigurationStates.NEEDS_CONFIGURATION
