@@ -43,7 +43,6 @@ data class StartupConfig(
     val staticBundlerURL: String? = null,
     val sharePointFilePickerEnabled: Boolean? = null,
     val sharePointBaseUrl: String? = null,
-    val sharePointPickerGraphScope: String? = null,
     val sharePointPickerSharePointScope: String? = null,
     val openidReuseTokens: Boolean? = null,
     val conversationImportMaxFileSize: Long? = null,
