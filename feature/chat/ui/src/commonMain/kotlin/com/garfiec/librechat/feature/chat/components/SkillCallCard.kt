@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -50,6 +52,7 @@ import com.garfiec.librechat.feature.chat.resources.cd_tool_cancelled
 import com.garfiec.librechat.feature.chat.resources.cd_tool_failed
 import com.garfiec.librechat.feature.chat.resources.skill_call_fallback_name
 import com.garfiec.librechat.feature.chat.resources.skill_call_finished
+import com.garfiec.librechat.feature.chat.resources.skill_call_open
 import com.garfiec.librechat.feature.chat.resources.skill_call_running
 import com.garfiec.librechat.feature.chat.resources.state_collapsed
 import com.garfiec.librechat.feature.chat.resources.state_expanded
@@ -89,6 +92,8 @@ fun SkillCallCard(
     output: String? = null,
     // Scopes the saveable expand state: the tool call's id, so it survives the card scrolling away.
     stateKey: String = "",
+    /** Opens the skill the call loaded; null for a call saved without its skill's id. */
+    onOpenSkill: (() -> Unit)? = null,
 ) {
     val reduceMotion = rememberReduceMotion()
     var isExpanded by rememberSaveable(key = "skillcall:$stateKey") { mutableStateOf(false) }
@@ -173,6 +178,24 @@ fun SkillCallCard(
                     tint = MaterialTheme.colorScheme.error,
                 )
                 ToolCallVerdict.COMPLETED, ToolCallVerdict.RUNNING -> Unit
+            }
+            if (onOpenSkill != null) {
+                val openLabel = stringResource(Res.string.skill_call_open)
+                Box(
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .size(40.dp)
+                        .clickable(role = Role.Button, onClick = onOpenSkill)
+                        .semantics { contentDescription = openLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             if (expandable) {
                 Icon(

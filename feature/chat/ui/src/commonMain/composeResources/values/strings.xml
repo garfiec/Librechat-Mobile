@@ -708,6 +708,7 @@
     <string name="cd_skill_used">Skill used: %1$s</string>
     <string name="skill_call_running">Running %1$s</string>
     <string name="skill_call_finished">Ran %1$s</string>
+    <string name="skill_call_open">Open skill</string>
     <string name="skill_call_fallback_name">skill</string>
 
     <!-- Mid-run steering (v0.8.8): send into the reply that is still being written -->
