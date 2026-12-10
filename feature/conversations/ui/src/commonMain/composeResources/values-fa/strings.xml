@@ -351,6 +351,8 @@
     <string name="project_files_choose">انتخاب از فایل‌های شما</string>
     <string name="project_files_footer">وقتی «جستجوی فایل» فعال است، چت‌ها می‌توانند به‌جای کل فایل‌ها از بخش‌های مرتبط آن‌ها استفاده کنند. حذف یک فایل بر پیام‌های آینده اثر می‌گذارد، نه بر تاریخچه چت.</string>
     <string name="project_files_at_limit">این پروژه می‌تواند حداکثر %1$d فایل مرجع داشته باشد.</string>
+    <string name="project_limit_reached">به حداکثر تعداد پروژه‌ها رسیده‌اید. برای ساختن پروژهٔ جدید، یکی را حذف کنید.</string>
+    <string name="project_files_off">فایل‌های پروژه غیرفعال است.</string>
     <string name="project_files_load_failed">بارگیری فایل‌های پروژه ممکن نشد</string>
     <string name="project_files_retry">تلاش دوباره</string>
     <string name="project_file_ready">آماده</string>

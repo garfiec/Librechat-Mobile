@@ -74,6 +74,7 @@ import com.garfiec.librechat.feature.conversations.resources.project_description
 import com.garfiec.librechat.feature.conversations.resources.project_description_label
 import com.garfiec.librechat.feature.conversations.resources.project_edit
 import com.garfiec.librechat.feature.conversations.resources.project_length_counter
+import com.garfiec.librechat.feature.conversations.resources.project_limit_reached
 import com.garfiec.librechat.feature.conversations.resources.project_name_label
 import com.garfiec.librechat.feature.conversations.resources.project_options
 import org.jetbrains.compose.resources.stringResource
@@ -228,30 +229,40 @@ internal fun projectInitial(name: String): String {
     return if (first.isHighSurrogate() && trimmed.length > 1) trimmed.substring(0, 2) else first.uppercase()
 }
 
+/** How a project create or edit ended, as its sheet reports it. */
+enum class ProjectSaveOutcome {
+    SAVED,
+    FAILED,
+
+    /** A create refused at `projects.maxProjectsPerUser` (409 `CHAT_PROJECT_LIMIT`). */
+    LIMIT_REACHED,
+}
+
 /**
  * Create/edit sheet for a project: a name and an optional description. [initialName] empty is a
  * create. [onConfirm] gets the trimmed name and description; a blank description comes back empty,
  * which the caller turns into "none" on create and "clear it" on edit. The sheet stays up, every way
  * out held and the confirm button spinning, until the caller answers through `onResult`: saved closes
- * it, failed keeps the text and shows [failureMessage] above the buttons (a snackbar would sit behind
- * the sheet) until a field changes.
+ * it, a failure keeps the text and shows [failureMessage] (or the project-limit message) above the
+ * buttons (a snackbar would sit behind the sheet) until a field changes. A [maxDescriptionLength] of 0
+ * means descriptions are off: no description field.
  */
 @Composable
 fun ProjectEditorSheet(
     title: String,
     confirmLabel: String,
     failureMessage: String,
-    onConfirm: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    onConfirm: (name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit,
     onDismiss: () -> Unit,
     initialName: String = "",
     initialDescription: String = "",
-    /** The server's `projects.maxDescriptionLength`: it refuses a longer description with a 400. */
+    /** The server's `projects.maxDescriptionLength`: it refuses a longer description with a 400; 0 = off. */
     maxDescriptionLength: Int = ChatProjectLimits.DEFAULT_MAX_DESCRIPTION_LENGTH,
 ) {
     var name by rememberSaveable { mutableStateOf(initialName.take(ChatProjectLimits.MAX_NAME_LENGTH)) }
     var description by rememberSaveable { mutableStateOf(initialDescription) }
     var saving by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<ProjectSaveOutcome?>(null) }
     val focusRequester = remember { FocusRequester() }
     AdaptiveModalBottomSheet(
         modifier = Modifier.clearFocusOnTap(),
@@ -274,40 +285,46 @@ fun ProjectEditorSheet(
                 // The server cuts a longer name silently, so stop where it would.
                 onValueChange = {
                     name = it.take(ChatProjectLimits.MAX_NAME_LENGTH)
-                    failed = false
+                    failure = null
                 },
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 singleLine = true,
                 label = { Text(stringResource(Res.string.project_name_label)) },
             )
-            AdaptiveOutlinedTextField(
-                value = description,
-                onValueChange = {
-                    description = it.take(maxDescriptionLength)
-                    failed = false
-                },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
-                maxLines = 4,
-                label = { Text(stringResource(Res.string.project_description_label)) },
-                supportingText = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.project_description_help), modifier = Modifier.weight(1f))
-                        val localeTag = LocalDateTimeFormat.current.localeTag
-                        Text(
-                            text = stringResource(
-                                Res.string.project_length_counter,
-                                formatLocalizedNumber(description.length.toDouble(), localeTag),
-                                formatLocalizedNumber(maxDescriptionLength.toDouble(), localeTag),
-                            ),
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        )
-                    }
-                },
-            )
-            if (failed) {
+            if (maxDescriptionLength > 0) {
+                AdaptiveOutlinedTextField(
+                    value = description,
+                    onValueChange = {
+                        description = it.take(maxDescriptionLength)
+                        failure = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 4,
+                    label = { Text(stringResource(Res.string.project_description_label)) },
+                    supportingText = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(Res.string.project_description_help), modifier = Modifier.weight(1f))
+                            val localeTag = LocalDateTimeFormat.current.localeTag
+                            Text(
+                                text = stringResource(
+                                    Res.string.project_length_counter,
+                                    formatLocalizedNumber(description.length.toDouble(), localeTag),
+                                    formatLocalizedNumber(maxDescriptionLength.toDouble(), localeTag),
+                                ),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                    },
+                )
+            }
+            failure?.let { outcome ->
                 Text(
-                    text = failureMessage,
+                    text = if (outcome == ProjectSaveOutcome.LIMIT_REACHED) {
+                        stringResource(Res.string.project_limit_reached)
+                    } else {
+                        failureMessage
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -320,14 +337,14 @@ fun ProjectEditorSheet(
             ) {
                 AdaptiveTextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(Res.string.cancel)) }
                 AdaptiveButton(
-                    enabled = name.isNotBlank() && description.trim().length <= maxDescriptionLength,
+                    enabled = name.isNotBlank() && (maxDescriptionLength == 0 || description.trim().length <= maxDescriptionLength),
                     loading = saving,
                     onClick = {
                         saving = true
-                        failed = false
-                        onConfirm(name.trim(), description.trim()) { saved ->
+                        failure = null
+                        onConfirm(name.trim(), description.trim()) { outcome ->
                             saving = false
-                            if (saved) onDismiss() else failed = true
+                            if (outcome == ProjectSaveOutcome.SAVED) onDismiss() else failure = outcome
                         }
                     },
                 ) { Text(confirmLabel) }

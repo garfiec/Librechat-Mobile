@@ -363,6 +363,8 @@
     <string name="project_files_choose">从你的文件中选择</string>
     <string name="project_files_footer">开启文件搜索后，对话可以使用相关摘录而非整个文件。移除文件会影响之后的消息，但不影响聊天记录。</string>
     <string name="project_files_at_limit">此项目最多可使用 %1$d 个参考文件。</string>
+    <string name="project_limit_reached">你已达到项目数量上限。请删除一个项目后再新建。</string>
+    <string name="project_files_off">项目文件功能已关闭。</string>
     <string name="project_files_load_failed">无法加载项目文件</string>
     <string name="project_files_retry">重试</string>
     <string name="project_file_ready">就绪</string>

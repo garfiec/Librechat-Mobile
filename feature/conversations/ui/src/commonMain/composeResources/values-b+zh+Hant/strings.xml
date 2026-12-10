@@ -345,6 +345,8 @@
     <string name="project_files_choose">從我的檔案選擇</string>
     <string name="project_files_footer">啟用「檔案搜尋」時，對話可使用相關摘錄，而非整個檔案。移除檔案會影響之後的訊息，不會影響對話記錄。</string>
     <string name="project_files_at_limit">此專案最多可使用 %1$d 個參考檔案。</string>
+    <string name="project_limit_reached">你已達到專案數量上限。請刪除一個專案再建立新的。</string>
+    <string name="project_files_off">專案檔案功能已關閉。</string>
     <string name="project_files_load_failed">無法載入專案檔案</string>
     <string name="project_files_retry">重試</string>
     <string name="project_file_ready">就緒</string>

@@ -27,9 +27,11 @@ internal const val PROJECT_CONTEXT_LANDED_DATE = "2026-10-02"
 /** What the project page may offer of the project context, mapped once from config and role. */
 @Immutable
 data class ProjectContextGate(
-    /** The Instructions card (and the whole feature). */
+    /** The project context feature: the Instructions card, the Files card, or both. */
     val enabled: Boolean = false,
-    /** The Files card: the feature plus a RAG API (`startup.ragEnabled`). */
+    /** The Instructions card: the feature, with `projects.maxInstructionsLength` not 0. */
+    val showInstructions: Boolean = false,
+    /** The Files card: the feature, a RAG API (`startup.ragEnabled`) and project files on. */
     val showFiles: Boolean = false,
     /** "Upload from device": Files, the agents endpoint's `file_search` capability, FILE_SEARCH USE. */
     val canUploadFiles: Boolean = false,
@@ -44,16 +46,18 @@ internal fun projectContextGate(
 ): ProjectContextGate {
     val enabled = BackendVersion.featureSupport(backend, PROJECT_CONTEXT_MIN_VERSION, PROJECT_CONTEXT_LANDED_DATE) ==
         FeatureSupport.PRESENT
-    val showFiles = enabled && config?.ragEnabled == true
+    val limits = ChatProjectLimits.from(config?.projects)
+    val showFiles = enabled && config?.ragEnabled == true && limits.filesEnabled
     // An empty (or absent) capability list is "not stated", which web reads as its defaults, and
     // those include file search.
     val agentCapabilities = endpoints[EndpointConstants.AGENTS]?.capabilities.orEmpty()
     val fileSearchCapable = agentCapabilities.isEmpty() || ToolConstants.FILE_SEARCH in agentCapabilities
     return ProjectContextGate(
         enabled = enabled,
+        showInstructions = enabled && limits.instructionsEnabled,
         showFiles = showFiles,
         canUploadFiles = showFiles && fileSearchCapable &&
             role.hasAccessOrPermissive(PermissionType.FILE_SEARCH, Permission.USE),
-        limits = ChatProjectLimits.from(config?.projects),
+        limits = limits,
     )
 }

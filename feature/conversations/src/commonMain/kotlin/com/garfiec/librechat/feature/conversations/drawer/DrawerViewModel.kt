@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.bookmarksEnabled
+import com.garfiec.librechat.core.data.repository.isProjectLimitReached
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.model.ChatProject
@@ -43,6 +44,7 @@ import com.garfiec.librechat.core.model.permissions.canUseProjects
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.message
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
@@ -51,6 +53,7 @@ import com.garfiec.librechat.feature.conversations.resources.favorite_update_fai
 import com.garfiec.librechat.feature.conversations.resources.mark_read_failed
 import com.garfiec.librechat.feature.conversations.resources.mark_unread_failed
 import com.garfiec.librechat.feature.conversations.resources.project_create_failed
+import com.garfiec.librechat.feature.conversations.resources.project_limit_reached
 import com.garfiec.librechat.feature.conversations.resources.project_move_failed
 import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListActionsDelegate
 import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListEvent
@@ -262,6 +265,7 @@ class DrawerViewModel(
         scope = viewModelScope,
         projectRepository = projectRepository,
         emitError = { _events.emit(ConversationListEvent.ShowErrorRes(it)) },
+        limits = { projectLimits.value },
     )
 
     // Drawer "Library" tab is optimistic local state (instant toggle) with DataStore as a write-behind
@@ -933,17 +937,19 @@ class DrawerViewModel(
                 }
                 is Result.Error -> {
                     Logger.e(created.exception) { "Failed to create project" }
-                    _events.emit(ConversationListEvent.ShowErrorRes(Res.string.project_create_failed))
+                    val message =
+                        if (created.isProjectLimitReached()) Res.string.project_limit_reached else Res.string.project_create_failed
+                    _events.emit(ConversationListEvent.ShowErrorRes(message))
                 }
                 is Result.Loading -> Unit
             }
         }
     }
 
-    fun createProject(name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun createProject(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         projectActions.create(name, description, onResult)
 
-    fun editProject(projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun editProject(projectId: String, name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         projectActions.edit(projectId, name, description, onResult)
 
     fun deleteProject(projectId: String) {

@@ -369,6 +369,8 @@
     <string name="project_files_choose">Aus deinen Dateien wählen</string>
     <string name="project_files_footer">Wenn die Dateisuche aktiv ist, können Chats relevante Auszüge statt ganzer Dateien nutzen. Das Entfernen einer Datei wirkt sich auf künftige Nachrichten aus, nicht auf den Chatverlauf.</string>
     <string name="project_files_at_limit">Dieses Projekt kann bis zu %1$d Referenzdateien nutzen.</string>
+    <string name="project_limit_reached">Du hast die maximale Anzahl an Projekten erreicht. Lösche eines, um ein neues zu erstellen.</string>
+    <string name="project_files_off">Projektdateien sind deaktiviert.</string>
     <string name="project_files_load_failed">Projektdateien konnten nicht geladen werden</string>
     <string name="project_files_retry">Erneut versuchen</string>
     <string name="project_file_ready">Bereit</string>

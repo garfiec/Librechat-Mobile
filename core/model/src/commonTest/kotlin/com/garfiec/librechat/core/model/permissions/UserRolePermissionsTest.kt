@@ -19,10 +19,12 @@ class UserRolePermissionsTest {
 
     @Test
     fun projectsCreateNeedsUseAsWell() {
-        val noUse = UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to false, "CREATE" to true)))
+        val noUse =
+            UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to false, "CREATE" to true)))
         assertFalse(noUse.canUseProjects())
         assertFalse(noUse.canCreateProjects())
-        val noCreate = UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
+        val noCreate =
+            UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
         assertTrue(noCreate.canUseProjects())
         assertFalse(noCreate.canCreateProjects())
     }

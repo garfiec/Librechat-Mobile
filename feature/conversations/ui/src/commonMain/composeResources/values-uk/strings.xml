@@ -363,6 +363,8 @@
     <string name="project_files_choose">Вибрати з ваших файлів</string>
     <string name="project_files_footer">Коли «Пошук у файлах» увімкнено, чати можуть використовувати доречні фрагменти замість цілих файлів. Якщо прибрати файл, це вплине на наступні повідомлення, але не на історію чату.</string>
     <string name="project_files_at_limit">Ліміт довідкових файлів у цьому проєкті: %1$d.</string>
+    <string name="project_limit_reached">Досягнуто максимальної кількості проєктів. Видаліть один, щоб створити новий.</string>
+    <string name="project_files_off">Файли проєктів вимкнено.</string>
     <string name="project_files_load_failed">Не вдалося завантажити файли проєкту</string>
     <string name="project_files_retry">Повторити</string>
     <string name="project_file_ready">Готовий</string>

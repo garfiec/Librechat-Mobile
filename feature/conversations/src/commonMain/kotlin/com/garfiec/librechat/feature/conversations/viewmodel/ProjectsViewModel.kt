@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
 import com.garfiec.librechat.core.model.permissions.canCreateProjects
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -53,6 +54,7 @@ class ProjectsViewModel(
         scope = viewModelScope,
         projectRepository = projectRepository,
         emitError = { _events.emit(ProjectsEvent.ShowErrorRes(it)) },
+        limits = { projectLimits.value },
         onCreated = { _events.emit(ProjectsEvent.OpenProject(it.id, it.name)) },
     )
 
@@ -162,10 +164,10 @@ class ProjectsViewModel(
         }
     }
 
-    fun createProject(name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun createProject(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         actions.create(name, description, onResult)
 
-    fun editProject(projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun editProject(projectId: String, name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         actions.edit(projectId, name, description, onResult)
 
     fun deleteProject(projectId: String) = actions.delete(projectId)

@@ -374,6 +374,8 @@
     <string name="project_files_choose">Escolher entre seus arquivos</string>
     <string name="project_files_footer">Com a Busca em arquivos ativada, os chats podem usar trechos relevantes em vez dos arquivos inteiros. Remover um arquivo afeta as próximas mensagens, não o histórico do chat.</string>
     <string name="project_files_at_limit">Este projeto pode usar até %1$d arquivos de referência.</string>
+    <string name="project_limit_reached">Você atingiu o número máximo de projetos. Exclua um para criar outro.</string>
+    <string name="project_files_off">Os arquivos de projeto estão desativados.</string>
     <string name="project_files_load_failed">Não foi possível carregar os arquivos do projeto</string>
     <string name="project_files_retry">Tentar novamente</string>
     <string name="project_file_ready">Pronto</string>

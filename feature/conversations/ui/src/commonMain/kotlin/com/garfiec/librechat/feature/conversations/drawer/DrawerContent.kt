@@ -167,6 +167,7 @@ import com.garfiec.librechat.feature.conversations.components.ProjectDeleteDialo
 import com.garfiec.librechat.feature.conversations.components.ProjectEditorSheet
 import com.garfiec.librechat.feature.conversations.components.ProjectMenuButton
 import com.garfiec.librechat.feature.conversations.components.ProjectPicker
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.components.ReadStateAction
 import com.garfiec.librechat.feature.conversations.components.excludedFromReorder
@@ -291,13 +292,13 @@ fun DrawerContent(
     // Switchboard-only custom folder order: a folder was picked up / dropped in its new place.
     onPickUpProject: () -> Unit = {},
     onReorderProjects: (orderedIds: List<String>) -> Unit = {},
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit = { _, _, _ -> },
+    onCreateProject: (name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit = { _, _, _ -> },
     projectDescriptionLimit: Int = ChatProjectLimits.DEFAULT_MAX_DESCRIPTION_LENGTH,
     onEditProject: (
         projectId: String,
         name: String,
         description: String,
-        onResult: (saved: Boolean) -> Unit,
+        onResult: (ProjectSaveOutcome) -> Unit,
     ) -> Unit = { _, _, _, _ -> },
     onDeleteProject: (String) -> Unit = {},
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
@@ -1242,9 +1243,14 @@ private fun DrawerProjectsList(
     onReorderProjects: (orderedIds: List<String>) -> Unit,
     onOpenProjectsIndex: () -> Unit,
     /** Null leaves out the +, for a role without PROJECTS CREATE. */
-    onCreateProject: ((name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit)?,
+    onCreateProject: ((name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit)?,
     descriptionLimit: Int,
-    onEditProject: (projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    onEditProject: (
+        projectId: String,
+        name: String,
+        description: String,
+        onResult: (ProjectSaveOutcome) -> Unit,
+    ) -> Unit,
     onNewChatInProject: (projectId: String, projectName: String) -> Unit,
     onDeleteProject: (String) -> Unit,
     renderChat: @Composable (String, DrawerConversationDisplayData) -> Unit,

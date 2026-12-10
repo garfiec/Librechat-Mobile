@@ -357,6 +357,8 @@
     <string name="project_files_choose">Scegli tra i tuoi file</string>
     <string name="project_files_footer">Quando Ricerca file è attiva, le chat possono usare estratti pertinenti anziché file interi. La rimozione di un file influisce sui messaggi futuri, non sulla cronologia della chat.</string>
     <string name="project_files_at_limit">Questo progetto può usare fino a %1$d file di riferimento.</string>
+    <string name="project_limit_reached">Hai raggiunto il numero massimo di progetti. Eliminane uno per crearne un altro.</string>
+    <string name="project_files_off">I file di progetto sono disattivati.</string>
     <string name="project_files_load_failed">Impossibile caricare i file del progetto</string>
     <string name="project_files_retry">Riprova</string>
     <string name="project_file_ready">Pronto</string>

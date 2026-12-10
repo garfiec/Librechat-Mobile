@@ -372,6 +372,14 @@ POST   /api/projects/:projectId/files    { file_id } → ChatProject
   the upload must come back embedded:true. The attach clears the upload's temporary hold.
 DELETE /api/projects/:projectId/files/:fileId → ChatProject
   Every add/remove/instructions change bumps contextRevision; the response is the updated project.
+# 0.8.10-rc1: every /api/projects route needs role PROJECTS USE, POST / also CREATE (a role with no
+# PROJECTS entry, or a missing field, is allowed). startup.projects limits may be 0 (= that part off;
+# a description or instructions sent anyway 400s, so a rename must omit description), plus
+# files.enabled (false = files off) and maxProjectsPerUser (unset = no cap).
+#   POST /api/projects            409 { error, code: "CHAT_PROJECT_LIMIT" } at maxProjectsPerUser.
+#   POST /api/projects/:id/files  409 { error: "Project file search is disabled" } (uncoded) with no RAG API;
+#                                 403 CHAT_PROJECT_FILES_OFF, 409 CHAT_PROJECT_STORAGE_LIMIT,
+#                                 400 CHAT_PROJECT_FILE_TOO_LARGE / CHAT_PROJECT_FILE_TYPE (all { error, code }).
 # Send-time (POST /api/agents/chat in a project), before the ack:
 #   409 { code: "PROJECT_RESOURCES_CHANGED", retryable: true, error } — files moved while starting; retry.
 #   404 { error: "Conversation context unavailable" } — the project context could not be resolved.

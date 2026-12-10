@@ -75,6 +75,7 @@ import com.garfiec.librechat.feature.conversations.components.ProjectEditorSheet
 import com.garfiec.librechat.feature.conversations.components.ProjectFilesActions
 import com.garfiec.librechat.feature.conversations.components.ProjectFilesCard
 import com.garfiec.librechat.feature.conversations.components.ProjectInstructionsCard
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
 import com.garfiec.librechat.feature.conversations.export.ExportFormatPicker
@@ -119,7 +120,7 @@ fun ProjectChatsScreenContent(
     onLoadMore: () -> Unit,
     onRefresh: () -> Unit,
     onSortChange: (ProjectChatsSort) -> Unit,
-    onEditProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    onEditProject: (name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit,
     onToggleFavorite: (Conversation) -> Unit,
     onRename: (id: String, title: String) -> Unit,
     onArchive: (String) -> Unit,
@@ -215,7 +216,7 @@ fun ProjectChatsScreenContent(
                         ProjectHeader(
                             projectId = projectId,
                             name = displayName,
-                            description = uiState.project?.description,
+                            description = uiState.project?.description?.takeIf { uiState.descriptionLimit > 0 },
                         )
                     }
                     item(key = "new_chat", contentType = "new_chat") {
@@ -367,14 +368,16 @@ fun ProjectChatsScreenContent(
     }
 }
 
-/** The Instructions card and, with a RAG API on the server, the Files card. */
+/** The Instructions card unless instructions are off and, with project files on, the Files card. */
 private fun LazyListScope.projectContextItems(
     context: ProjectContextUi,
     onEditInstructions: () -> Unit,
     fileActions: ProjectFilesActions,
 ) {
-    item(key = "instructions", contentType = "instructions") {
-        ProjectInstructionsCard(instructions = context.instructions, onEdit = onEditInstructions)
+    context.instructions?.let { instructions ->
+        item(key = "instructions", contentType = "instructions") {
+            ProjectInstructionsCard(instructions = instructions, onEdit = onEditInstructions)
+        }
     }
     context.files?.let { files ->
         item(key = "files", contentType = "files") {

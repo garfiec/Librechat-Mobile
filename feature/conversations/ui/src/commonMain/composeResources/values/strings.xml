@@ -372,6 +372,8 @@
     <string name="project_files_choose">Choose from your files</string>
     <string name="project_files_footer">When File Search is on, chats can use relevant excerpts rather than whole files. Removing a file affects future messages, not chat history.</string>
     <string name="project_files_at_limit">This project can use up to %1$d reference files.</string>
+    <string name="project_limit_reached">You have reached the maximum number of projects. Delete one to create another.</string>
+    <string name="project_files_off">Project files are turned off.</string>
     <string name="project_files_load_failed">Couldn't load project files</string>
     <string name="project_files_retry">Retry</string>
     <string name="project_file_ready">Ready</string>

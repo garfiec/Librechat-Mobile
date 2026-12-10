@@ -212,7 +212,8 @@ class DrawerProjectReorderTest {
 
     @Test
     fun `PROJECTS USE without CREATE still lists projects`() = runTest(testDispatcher) {
-        val useOnly = UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
+        val useOnly =
+            UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
         val vm = viewModel(version = "0.8.9", role = useOnly)
         try {
             runCurrent()

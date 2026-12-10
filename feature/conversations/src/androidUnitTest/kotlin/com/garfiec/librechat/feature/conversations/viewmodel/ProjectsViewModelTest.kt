@@ -1,12 +1,17 @@
 package com.garfiec.librechat.feature.conversations.viewmodel
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AllProjects
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.config.ChatProjectsConfig
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.response.ProjectListResponse
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -332,12 +337,12 @@ class ProjectsViewModelTest {
         advanceUntilIdle()
         val events = mutableListOf<ProjectsEvent>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.events.collect { events += it } }
-        val answers = mutableListOf<Boolean>()
+        val answers = mutableListOf<ProjectSaveOutcome>()
 
         viewModel.createProject("Thesis", "") { answers += it }
         advanceUntilIdle()
 
-        assertThat(answers).containsExactly(false)
+        assertThat(answers).containsExactly(ProjectSaveOutcome.FAILED)
         assertThat(events).isEmpty()
     }
 
@@ -347,12 +352,12 @@ class ProjectsViewModelTest {
             Result.Success(ChatProject(id = "id-1", name = "Thesis"))
         val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
-        val answers = mutableListOf<Boolean>()
+        val answers = mutableListOf<ProjectSaveOutcome>()
 
         viewModel.editProject("id-1", "Thesis", "") { answers += it }
         advanceUntilIdle()
 
-        assertThat(answers).containsExactly(true)
+        assertThat(answers).containsExactly(ProjectSaveOutcome.SAVED)
     }
 
     @Test
@@ -365,5 +370,38 @@ class ProjectsViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.canCreate).isFalse()
+    }
+
+    @Test
+    fun `a create refused at the project cap says so`() = runTest(testDispatcher) {
+        coEvery { projectRepository.createProject("Thesis", null) } returns Result.Error(
+            exception = ApiException(409, "", body = """{"error":"Project limit reached","code":"CHAT_PROJECT_LIMIT"}"""),
+            message = "limit",
+        )
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
+        advanceUntilIdle()
+        val answers = mutableListOf<ProjectSaveOutcome>()
+
+        viewModel.createProject("Thesis", "") { answers += it }
+        advanceUntilIdle()
+
+        assertThat(answers).containsExactly(ProjectSaveOutcome.LIMIT_REACHED)
+    }
+
+    @Test
+    fun `with descriptions off a rename sends no description`() = runTest(testDispatcher) {
+        coEvery { projectRepository.updateProject(any(), any(), any()) } returns
+            Result.Success(ChatProject(id = "id-1", name = "Thesis"))
+        val config = mockk<ConfigRepository>(relaxed = true) {
+            every { startupConfig } returns MutableStateFlow(StartupConfig(projects = ChatProjectsConfig(maxDescriptionLength = 0)))
+        }
+        val viewModel = ProjectsViewModel(projectRepository, config, roleRepository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.projectLimits.collect {} }
+        advanceUntilIdle()
+
+        viewModel.editProject("id-1", "Renamed", "An old description") {}
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { projectRepository.updateProject("id-1", name = "Renamed", description = null) }
     }
 }

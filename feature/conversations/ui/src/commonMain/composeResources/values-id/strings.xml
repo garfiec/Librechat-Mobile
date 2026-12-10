@@ -345,6 +345,8 @@
     <string name="project_files_choose">Pilih dari file Anda</string>
     <string name="project_files_footer">Saat “Pencarian file” aktif, chat dapat memakai kutipan yang relevan alih-alih seluruh file. Menghapus file memengaruhi pesan berikutnya, bukan riwayat chat.</string>
     <string name="project_files_at_limit">Proyek ini dapat memakai hingga %1$d file referensi.</string>
+    <string name="project_limit_reached">Anda telah mencapai jumlah maksimum proyek. Hapus satu untuk membuat yang lain.</string>
+    <string name="project_files_off">File proyek dinonaktifkan.</string>
     <string name="project_files_load_failed">Tidak dapat memuat file proyek</string>
     <string name="project_files_retry">Coba lagi</string>
     <string name="project_file_ready">Siap</string>

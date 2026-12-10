@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.message
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
@@ -120,6 +121,7 @@ class ProjectChatsViewModel(
         scope = viewModelScope,
         projectRepository = projectRepository,
         emitError = { _events.emit(ConversationListEvent.ShowErrorRes(it)) },
+        limits = { contextGate.value.limits },
     )
 
     private val isRealProject = projectId != ChatProject.UNASSIGNED
@@ -156,11 +158,11 @@ class ProjectChatsViewModel(
         contextGate,
         projectFiles.state,
     ) { project, gate, files ->
-        if (project == null || !isRealProject || !gate.enabled) {
+        if (project == null || !isRealProject || !(gate.showInstructions || gate.showFiles)) {
             null
         } else {
             ProjectContextUi(
-                instructions = project.instructions.orEmpty(),
+                instructions = project.instructions.orEmpty().takeIf { gate.showInstructions },
                 files = files.takeIf { gate.showFiles },
                 canUploadFiles = gate.canUploadFiles,
                 maxFiles = gate.limits.maxFiles,
@@ -244,7 +246,7 @@ class ProjectChatsViewModel(
         if (state.project == null && !state.projectDeleted && projectJob?.isActive != true) loadProject()
     }
 
-    fun editProject(name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun editProject(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         projectActions.edit(projectId, name, description, onResult)
 
     private fun observeGrouped() {
