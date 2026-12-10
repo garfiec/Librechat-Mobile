@@ -8,7 +8,8 @@ data class FileDisplayData(
     val filename: String,
     val type: String,
     val formattedSize: String,
-    val createdAt: String?,
+    /** `updatedAt`, else `createdAt`: the date the Date sort orders by, so the list reads in order. */
+    val date: String?,
     val previewUrl: String?,
 )
 

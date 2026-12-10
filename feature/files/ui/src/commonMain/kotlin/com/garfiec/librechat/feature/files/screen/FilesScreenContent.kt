@@ -734,11 +734,11 @@ private fun FileItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val created = file.createdAt?.let { rememberAbsoluteTimestamp(it) }
+                val date = file.date?.let { rememberAbsoluteTimestamp(it) }
                 Text(
                     text = buildString {
                         append(file.formattedSize)
-                        created?.let { append(" \u00B7 $it") }
+                        date?.let { append(" \u00B7 $it") }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

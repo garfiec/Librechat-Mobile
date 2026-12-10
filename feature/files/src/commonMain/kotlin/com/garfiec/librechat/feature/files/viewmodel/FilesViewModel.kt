@@ -660,7 +660,7 @@ class FilesViewModel(
             filename = displayName,
             type = type,
             formattedSize = formatFileSize(bytes),
-            createdAt = createdAt,
+            date = updatedAt ?: createdAt,
             previewUrl = buildImagePreviewUrl(),
         )
     }

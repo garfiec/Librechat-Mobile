@@ -305,6 +305,9 @@ class FilesViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.displayFiles.map { it.fileId })
             .containsExactly("file-2", "file-1", "file-3").inOrder()
+        // A row shows the date that order is by: updatedAt, else createdAt.
+        assertThat(viewModel.uiState.value.displayFiles.map { it.date })
+            .containsExactly(edited.updatedAt, testFiles[0].createdAt, testFiles[2].createdAt).inOrder()
         assertThat(viewModel.uiState.value.canLoadMore).isFalse()
         coVerify(exactly = 0) { fileRepository.getFiles() }
     }
