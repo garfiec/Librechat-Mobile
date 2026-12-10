@@ -11,6 +11,7 @@ import com.garfiec.librechat.feature.settings.state.providerkeys.ProviderKeyFiel
 import com.garfiec.librechat.feature.settings.state.providerkeys.ProviderKeyFormState
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +41,9 @@ class SetProviderKeyConfigChangeRestoreTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private val keyRepository = mockk<KeyRepository>(relaxed = true)
-    private val configRepository = mockk<ConfigRepository>(relaxed = true)
+    private val configRepository = mockk<ConfigRepository>(relaxed = true) {
+        every { startupConfig } returns MutableStateFlow(null)
+    }
 
     private val capturedRequests = mutableListOf<UpdateKeyRequest>()
 

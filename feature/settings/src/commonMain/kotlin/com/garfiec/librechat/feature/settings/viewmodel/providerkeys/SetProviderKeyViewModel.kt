@@ -26,6 +26,7 @@ import com.garfiec.librechat.feature.settings.state.providerkeys.ServiceKeyValid
 import com.garfiec.librechat.feature.settings.state.providerkeys.SetProviderKeyEffect
 import com.garfiec.librechat.feature.settings.state.providerkeys.SetProviderKeyResult
 import com.garfiec.librechat.feature.settings.state.providerkeys.SetProviderKeyUiState
+import com.garfiec.librechat.feature.settings.state.providerkeys.providerKeyConfig
 import com.garfiec.librechat.feature.settings.state.providerkeys.providerKeyDisplayLabel
 import com.garfiec.librechat.feature.settings.state.providerkeys.providerKeyIcon
 import com.garfiec.librechat.feature.settings.state.providerkeys.providerKeyNeeds
@@ -121,7 +122,8 @@ class SetProviderKeyViewModel(
     private fun settleForm(): Boolean {
         val configs = configRepository.endpointConfigs.value
         if (configs.isEmpty()) return false
-        val config = configs[endpointName] ?: EndpointConfig(name = endpointName)
+        val config = providerKeyConfig(endpointName, configs, configRepository.startupConfig.value)
+            ?: EndpointConfig(name = endpointName)
         mutate {
             val settled = it.settledOn(config)
             settled.copy(form = it.heldDraft?.let { draft -> mergeDraft(settled.form, draft) } ?: settled.form)
@@ -216,7 +218,7 @@ class SetProviderKeyViewModel(
 
     /** Re-reads the endpoint config on every call — config can change after `fetchEndpoints()`. */
     private fun resolveEndpoint(): EndpointConfig =
-        configRepository.endpointConfigs.value[endpointName]
+        providerKeyConfig(endpointName, configRepository.endpointConfigs.value, configRepository.startupConfig.value)
             ?: EndpointConfig(name = endpointName)
 
     /** [config]'s form, empty. */

@@ -175,6 +175,11 @@ data class StartupConfig(
     val pullRequestsConnect: String? = null,
     /** Operator request deadlines; an absent one keeps the client's own ([ClientLimits]). */
     val clientLimits: ClientLimits? = null,
+    /**
+     * Key slots kept only to download files an Assistants chat stored with OpenAI or Azure, after
+     * the Assistants endpoints are gone: the user's key goes under [ArchiveFileKey.name].
+     */
+    val archiveFileKeys: List<ArchiveFileKey>? = null,
 ) {
     /** The resolved MCP Apps policy; [McpAppsPolicy.enabled] is the gate for every App row. */
     val mcpAppsPolicy: McpAppsPolicy
@@ -189,3 +194,7 @@ data class StartupConfig(
         get() = conversationTitleOwnershipVersion == CONVERSATION_TITLE_OWNERSHIP_VERSION &&
             interfaceConfig?.runningChatRename != false
 }
+
+/** One `archiveFileKeys` slot: `assistants` or `azureAssistants`, and whether it takes a base URL too. */
+@Serializable
+data class ArchiveFileKey(val name: String, val userProvideURL: Boolean = false)
