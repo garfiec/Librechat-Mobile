@@ -276,7 +276,21 @@ GET  /api/agents/chat/stream/:streamId?resume=true → SSE stream
 POST /api/agents/chat/abort   → abort generation
 GET  /api/agents/chat/active  → { activeJobIds }
 GET  /api/agents/chat/status/:conversationId → job status
+     0.8.10-rc1: an inactive status adds terminalOutcome { createdAt, status: complete|aborted|error,
+     userMessageId, responseMessageId, clientRequestId? } once the run's end is persisted
+POST /api/agents/chat/compact { conversationId, generationCreatedAt } (0.8.10-rc1, startup
+     queuedCompactionEnabled) → 202 { queued: true }; 400 COMPACTION_DISABLED / INVALID_COMPACTION_REQUEST,
+     404 NO_ACTIVE_RUN, 403 UNAUTHORIZED / FORBIDDEN, 409 RUN_REPLACED / COMPACTION_NOT_AVAILABLE
+GET  /api/convos/:conversationId/title/stream (0.8.10-rc1) → SSE: data {event:'title', data:{conversationId,
+     title, titleSetByUser?, titleRevision?}} then data {final:true, titleSettled}; `: keep-alive` every 15 s.
+     Answers at once when the row has a title or no attempt owns it (titleSettled false → ask
+     /gen_title, which still serves for 15.5 s). Agent titles no longer ride the chat stream.
 ```
+Frames (0.8.10-rc1): `created` adds `turn { responseMessageId, isRegenerate, compact, sourceMessageId,
+isContinued, editedContent }`; the terminal error frame and a stopped final carry
+`conversation { conversationId, lastResponseAt, lastResponseMessageId }` for the saved reply. Messages
+carry `trigger { event{type,occurredAt}, subject{kind,id}, detail, notice }` on a turn no person sent
+(owner only; left out of shares and exports); a saved `skill` tool call carries `skillId`.
 
 ### Files
 ```

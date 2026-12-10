@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
@@ -35,6 +36,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
 import com.garfiec.librechat.feature.chat.viewmodel.contentFilterNotice
+import com.garfiec.librechat.feature.chat.viewmodel.isRealTitle
 import com.garfiec.librechat.feature.chat.viewmodel.isServerCopyOf
 import com.garfiec.librechat.feature.chat.viewmodel.refusalErrorMarker
 import kotlinx.coroutines.Job
@@ -233,6 +235,9 @@ class StreamingManagerDelegate(
 
     private val isSessionEnded get() = endedSession == streamSession
 
+    /** Follows the new chat's title while its first reply streams; see [followTitle]. */
+    private var titleJob: Job? = null
+
     /** The live run's generation epoch, once the start POST or a status read named it. */
     val liveGenerationEpoch: Long? get() = pendingActionDelegate.generationEpoch
 
@@ -393,6 +398,7 @@ class StreamingManagerDelegate(
     fun reset() {
         streamJob?.cancel()
         streamJob = null
+        stopFollowingTitle()
         currentTurnSpec = null
         currentTurnManualSkills = null
         // Hard reset (conversation switch): the previous turn's steer records must not follow the
@@ -577,6 +583,7 @@ class StreamingManagerDelegate(
         // before its first human-review pause arrives.
         pendingActionDelegate.onConversationIdResolved(event.conversationId)
         pendingActionDelegate.onGenerationEpoch(event.generationCreatedAt)
+        followTitle(event.conversationId)
         completionDelegate.onConversationCreated(event.conversationId, host.isNewConversation, streamOriginAccountId)
     }
 
@@ -781,6 +788,7 @@ class StreamingManagerDelegate(
         abortWatchdogJob?.cancel()
         abortWatchdogJob = null
         abortRequested = false
+        stopFollowingTitle()
         // The run is over: its spec must not be re-pinned onto a later reconnect that finds some
         // other run (started elsewhere) still active on this conversation. Its files were cleared
         // from the composer at send, so an un-send below hands back this copy.
@@ -948,6 +956,7 @@ class StreamingManagerDelegate(
         // Normal streaming: detach as before (SSE over a backgrounded socket is unreliable);
         // onResume reconciles via the server-side stream status.
         streamJob?.cancel()
+        stopFollowingTitle()
         buffer.stopUpdater()
         return true
     }
@@ -1071,6 +1080,28 @@ class StreamingManagerDelegate(
     private fun attachToRun(conversationId: String) {
         reattachedAfterCeiling = false
         resumeStream(conversationId)
+        followTitle(conversationId)
+    }
+
+    /**
+     * Follows a new chat's pending title over the title stream (0.8.10-rc1) while its first reply
+     * streams on screen, so the top bar names the chat before the reply ends. One connection, closed
+     * with the run or when the app leaves the front; the Final's title read covers anything later.
+     */
+    private fun followTitle(conversationId: String) {
+        val state = handle.state
+        if (titleJob != null || !state.gates.titleStreamSupported || state.isTemporaryChat) return
+        if (!(host.isNewConversation || host.isHandedOffNewChat) || isRealTitle(state.conversationTitle)) return
+        titleJob = scope.launch {
+            chatRepository.followTitle(conversationId).collect { event ->
+                if (event is TitleStreamEvent.Title) liveReply.apply(StreamEvent.TitleUpdate(conversationId, event.title))
+            }
+        }
+    }
+
+    private fun stopFollowingTitle() {
+        titleJob?.cancel()
+        titleJob = null
     }
 
     /**

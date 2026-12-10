@@ -26,7 +26,15 @@ val notificationsModule = module {
     }
     single { NotificationAsk(preferences = get(), permission = get(), configRepository = get()) }
     single { ReplyReader(conversationRepository = get(), messageRepository = get()) }
-    single { ReplyWatcher(chatRepository = get(), replyReader = get(), accounts = get(), notifications = get()) }
+    single {
+        ReplyWatcher(
+            chatRepository = get(),
+            replyReader = get(),
+            accounts = get(),
+            notifications = get(),
+            configRepository = get(),
+        )
+    }
     // Eager: it re-arms the next schedule check in any process, including one started for a check.
     single(createdAtStart = true) {
         ScheduledRunWatcher(

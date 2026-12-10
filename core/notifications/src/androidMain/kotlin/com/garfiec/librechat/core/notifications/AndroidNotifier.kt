@@ -61,6 +61,12 @@ class AndroidNotifier(
     override suspend fun post(notification: ScheduledRunNotification, link: String, silent: Boolean) =
         post(Channel.Scheduled, notification.key, notification, link, silent)
 
+    override suspend fun retitle(notification: ReplyNotification, link: String) {
+        val tag = Channel.Replies.tagPrefix + notification.conversationId
+        if (manager.activeNotifications.none { it.tag == tag }) return
+        post(Channel.Replies, notification.conversationId, notification, link, silent = true)
+    }
+
     // Checks areNotificationsEnabled first; on 13+ that is false without POST_NOTIFICATIONS.
     @SuppressLint("MissingPermission")
     private suspend fun post(channel: Channel, key: String, notification: AppNotification, link: String, silent: Boolean) {

@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
@@ -133,6 +134,8 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
     ): ChatStatusResponse = unused()
 
     override fun resumeStream(conversationId: String): Flow<StreamEvent> = unused()
+
+    override fun followTitle(conversationId: String): Flow<TitleStreamEvent> = unused()
 
     override suspend fun getActiveJobIds(): Result<Set<String>> = unused()
 

@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.request.AddedConversation
@@ -288,6 +289,8 @@ class ChatRepositoryImpl(
     override suspend fun getActiveJobIds(): Result<Set<String>> = safeApiCall {
         chatApi.getActiveJobs().activeJobIds.toSet()
     }
+
+    override fun followTitle(conversationId: String): Flow<TitleStreamEvent> = sseClient.titleStream(conversationId)
 
     override fun resumeStream(conversationId: String): Flow<StreamEvent> = flow {
         val streamUrl = "api/agents/chat/stream/$conversationId"

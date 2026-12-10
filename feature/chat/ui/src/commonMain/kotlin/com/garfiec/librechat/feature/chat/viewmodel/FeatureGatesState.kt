@@ -193,6 +193,11 @@ data class FeatureGatesState(
      */
     val serverQueueReasoningRouteSupported: Boolean = false,
     /**
+     * Whether `GET /api/convos/:id/title/stream` exists (0.8.10-rc1): agent titles no longer ride the
+     * chat stream, so a new chat follows its title there while the first reply streams.
+     */
+    val titleStreamSupported: Boolean = false,
+    /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the
      * local re-home.

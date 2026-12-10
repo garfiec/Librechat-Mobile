@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.core.model.response.TerminalOutcome
@@ -455,6 +456,27 @@ class StreamingManagerLifecycleTest {
         advanceUntilIdle()
 
         verify(exactly = 0) { host.reloadConversation(any()) }
+    }
+
+    /** A just-created chat names itself from the title stream while its first reply is still streaming. */
+    @Test
+    fun `a handed-off new chat takes its title from the title stream`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(ChatStatusResponse(active = true))
+        }
+        every { chatRepository.resumeStream("conv-1") } returns Channel<StreamEvent>().receiveAsFlow()
+        every { chatRepository.followTitle("conv-1") } returns
+            flowOf(TitleStreamEvent.Title("Alpine trip", setByUser = false), TitleStreamEvent.Ended(settled = true))
+        every { host.isHandedOffNewChat } returns true
+        val state = idleState().let { it.copy(gates = it.gates.copy(titleStreamSupported = true)) }
+        val (delegate, flow) = delegateWith(this, state = state)
+
+        delegate.resumeActiveStreamIfNeeded("conv-1")
+        runCurrent()
+
+        assertThat(flow.value.conversationTitle).isEqualTo("Alpine trip")
+        delegate.reset()
+        advanceUntilIdle()
     }
 
     /** A run that started and finished while the client was away still proves the boundaries before it. */

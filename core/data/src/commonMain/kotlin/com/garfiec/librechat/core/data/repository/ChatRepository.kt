@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
@@ -149,6 +150,12 @@ interface ChatRepository {
     ): ChatStatusResponse
 
     fun resumeStream(conversationId: String): Flow<StreamEvent>
+
+    /**
+     * Follows a new conversation's pending title (0.8.10-rc1), ending with [TitleStreamEvent.Ended].
+     * `Ended(settled = false)` means nothing told the title: ask `/gen_title`.
+     */
+    fun followTitle(conversationId: String): Flow<TitleStreamEvent>
 
     /** Conversations with a live generation job for the signed-in user (running or paused for review). */
     suspend fun getActiveJobIds(): Result<Set<String>>

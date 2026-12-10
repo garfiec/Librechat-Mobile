@@ -13,6 +13,8 @@ import platform.UserNotifications.UNNotificationCategoryOptionNone
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 /** Each topic's category (what a hidden preview shows) and identifier prefix. */
 private enum class Kind(val topic: NotificationTopic, val category: String, val idPrefix: String, val hiddenBody: StringResource) {
@@ -32,6 +34,16 @@ class IosNotifier : PlatformNotifier {
 
     override suspend fun post(notification: ScheduledRunNotification, link: String, silent: Boolean) =
         post(Kind.Scheduled, notification.key, notification, link, silent)
+
+    override suspend fun retitle(notification: ReplyNotification, link: String) {
+        val id = Kind.Reply.idPrefix + notification.conversationId
+        val showing = suspendCoroutine { continuation ->
+            center.getDeliveredNotificationsWithCompletionHandler { delivered ->
+                continuation.resume(delivered.orEmpty().any { (it as? UNNotification)?.request?.identifier == id })
+            }
+        }
+        if (showing) post(Kind.Reply, notification.conversationId, notification, link, silent = true)
+    }
 
     private suspend fun post(kind: Kind, key: String, notification: AppNotification, link: String, silent: Boolean) {
         registerCategories()
