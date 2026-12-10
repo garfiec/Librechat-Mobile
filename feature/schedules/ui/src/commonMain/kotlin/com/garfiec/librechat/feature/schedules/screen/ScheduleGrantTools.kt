@@ -131,7 +131,11 @@ internal fun GrantToolsSummary(view: ScheduleMcpConsentView) {
                     Text(stringResource(Res.string.schedule_consent_asking, it.joinToString(", ")), style = note, color = noteColor)
                 }
                 view.changed[server]?.takeIf { it.isNotEmpty() }?.let {
-                    Text(stringResource(Res.string.schedule_consent_changed_tools, it.joinToString(", ")), style = note, color = statusColors().warning)
+                    Text(
+                        text = stringResource(Res.string.schedule_consent_changed_tools, it.joinToString(", ")),
+                        style = note,
+                        color = statusColors().warning,
+                    )
                 }
             }
         }

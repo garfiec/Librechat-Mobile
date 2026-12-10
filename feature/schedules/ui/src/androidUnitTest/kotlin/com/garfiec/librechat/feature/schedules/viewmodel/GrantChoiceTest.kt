@@ -87,7 +87,12 @@ class GrantChoiceTest {
 
     @Test
     fun nothing_ticked_allows_nothing() {
-        val none = GrantChoice(everything = false, allow = mapOf("github" to emptyList()), other = emptyList(), asking = emptyMap())
+        val none = GrantChoice(
+            everything = false,
+            allow = mapOf("github" to emptyList()),
+            other = emptyList(),
+            asking = emptyMap(),
+        )
 
         assertThat(none.allowsSomething).isFalse()
         assertThat(none.withOther("web_search", ticked = true).allowsSomething).isTrue()

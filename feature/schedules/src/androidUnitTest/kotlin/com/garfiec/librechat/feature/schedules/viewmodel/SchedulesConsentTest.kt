@@ -11,13 +11,13 @@ import com.garfiec.librechat.core.model.config.InterfaceConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
 import com.garfiec.librechat.core.model.schedule.ScheduleLimits
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentOffer
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
-import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpResource
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
