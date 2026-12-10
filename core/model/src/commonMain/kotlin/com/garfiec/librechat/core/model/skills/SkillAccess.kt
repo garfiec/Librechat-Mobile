@@ -37,6 +37,8 @@ private const val ADMIN_ROLE = "ADMIN"
  *   skill whose source is not inline (`upload.ts`).
  * - Any non-VIEW route on a deployment skill answers 403 "Deployment skills are read-only", ahead
  *   of the ACL and of admin (`canAccessSkillResource.js`).
+ * - From 0.8.10-rc1 `PATCH /:id` on any non-inline skill (synced from GitHub, Notion…) answers 403
+ *   "Externally managed skills are read-only" ([externalReadOnly]).
  * - `PUT /api/permissions/skill/:id` needs the ACL SHARE bit AND role SKILLS.SHARE
  *   (`accessPermissions.js` + `checkShareAccess`).
  *
@@ -56,7 +58,8 @@ data class SkillAccess(
 /**
  * Resolves [SkillAccess]. [viewer] null (the user hasn't loaded or failed to) grants no
  * owner/admin privilege; the per-skill [permissionBits] still count. [canCreate] and [canShareRole]
- * are the role's SKILLS.CREATE and SKILLS.SHARE, read fail-closed by the caller.
+ * are the role's SKILLS.CREATE and SKILLS.SHARE, read fail-closed by the caller. [externalReadOnly]:
+ * the server refuses edits to a non-inline skill.
  */
 fun resolveSkillAccess(
     author: String?,
@@ -65,14 +68,16 @@ fun resolveSkillAccess(
     permissionBits: Int,
     canCreate: Boolean,
     canShareRole: Boolean,
+    externalReadOnly: Boolean = false,
 ): SkillAccess {
     if (source == SkillSource.DEPLOYMENT) return SkillAccess.NONE
     val privileged = viewer != null && (viewer.isAdmin || isSkillOwner(author, viewer.userId))
     fun has(bit: Int) = privileged || PermissionBits.has(permissionBits, bit)
+    val inline = (source ?: SkillSource.INLINE) == SkillSource.INLINE
     return SkillAccess(
-        canEdit = canCreate && has(PermissionBits.EDIT),
+        canEdit = canCreate && has(PermissionBits.EDIT) && (inline || !externalReadOnly),
         canDelete = canCreate && has(PermissionBits.DELETE),
-        canEditFiles = (source ?: SkillSource.INLINE) == SkillSource.INLINE && has(PermissionBits.EDIT),
+        canEditFiles = inline && has(PermissionBits.EDIT),
         canShare = canShareRole && has(PermissionBits.SHARE),
     )
 }

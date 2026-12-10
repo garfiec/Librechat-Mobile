@@ -58,7 +58,8 @@ class SkillsRepositoryImpl(
                 is SkillConflict.Version -> conflict.current?.let(SkillUpdateResult::Conflict)
                     ?: SkillUpdateResult.ConflictWithoutCurrent
                 SkillConflict.NameTaken -> SkillUpdateResult.NameTaken
-                SkillConflict.Other, null -> SkillUpdateResult.Error(displayMessage(e))
+                SkillConflict.Other, null ->
+                    if (isExternallyManaged(e)) SkillUpdateResult.ReadOnly else SkillUpdateResult.Error(displayMessage(e))
             }
         }
 
@@ -165,6 +166,13 @@ class SkillsRepositoryImpl(
         }
     }
 
+    /** The 403 a PATCH gets for a skill synced from outside (upstream `handlers.ts`, uncoded). */
+    private fun isExternallyManaged(e: Exception): Boolean {
+        val api = (e as? ApiException)?.takeIf { it.statusCode == HTTP_FORBIDDEN } ?: return false
+        val body = api.body?.let { runCatching { json.parseToJsonElement(it) as? JsonObject }.getOrNull() }
+        return (body?.get("error") as? JsonPrimitive)?.takeIf { it.isString }?.content == EXTERNALLY_MANAGED_ERROR
+    }
+
     /** The states POST's 400 for too many overrides, by its `code`; null for any other failure. */
     private fun statesCapOf(e: Exception): SkillStatesUpdateResult.TooManyOverrides? {
         val api = (e as? ApiException)?.takeIf { it.statusCode == HTTP_BAD_REQUEST } ?: return null
@@ -192,6 +200,8 @@ class SkillsRepositoryImpl(
     private companion object {
         const val HTTP_CONFLICT = 409
         const val HTTP_BAD_REQUEST = 400
+        const val HTTP_FORBIDDEN = 403
+        const val EXTERNALLY_MANAGED_ERROR = "Externally managed skills are read-only"
 
         /** `code`s of the states POST's refusals for too many overrides (upstream `SkillStatesController.js`,
          *  `skillStates.ts`). */

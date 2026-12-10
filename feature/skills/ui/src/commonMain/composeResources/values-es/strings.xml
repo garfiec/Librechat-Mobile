@@ -154,6 +154,7 @@
     <string name="skill_error_delete_file">No se pudo quitar este archivo.</string>
     <string name="skill_error_create">No se pudo crear esta habilidad.</string>
     <string name="skill_error_save">No se pudo guardar esta habilidad.</string>
+    <string name="skill_error_read_only">Esta habilidad se sincroniza desde otra fuente y no se puede editar aquí.</string>
     <string name="skill_error_import">No se pudo importar esta habilidad.</string>
     <string name="skill_error_skill_md_upload">SKILL.md es el contenido de la propia habilidad. Edita la habilidad para cambiarlo.</string>
     <string name="skill_error_skill_deleting">Esta habilidad se está eliminando, así que sus archivos no se pueden cambiar.</string>

@@ -141,6 +141,7 @@
     <string name="skill_error_delete_file">Impossibile rimuovere questo file.</string>
     <string name="skill_error_create">Impossibile creare questa skill.</string>
     <string name="skill_error_save">Impossibile salvare questa skill.</string>
+    <string name="skill_error_read_only">Questa skill è sincronizzata da un'altra fonte e non può essere modificata qui.</string>
     <string name="skill_error_import">Impossibile importare questa skill.</string>
     <string name="skill_error_skill_md_upload">SKILL.md è il contenuto della skill stessa. Modifica la skill per cambiarlo.</string>
     <string name="skill_error_skill_deleting">Questa skill è in fase di eliminazione, quindi i suoi file non possono essere modificati.</string>

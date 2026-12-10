@@ -151,6 +151,7 @@
     <string name="skill_error_delete_file">このファイルを削除できませんでした。</string>
     <string name="skill_error_create">このスキルを作成できませんでした。</string>
     <string name="skill_error_save">このスキルを保存できませんでした。</string>
+    <string name="skill_error_read_only">このスキルは別のソースから同期されているため、ここでは編集できません。</string>
     <string name="skill_error_import">このスキルをインポートできませんでした。</string>
     <string name="skill_error_skill_md_upload">SKILL.md はスキル自体の内容です。変更するにはスキルを編集してください。</string>
     <string name="skill_error_skill_deleting">このスキルは削除中のため、ファイルを変更できません。</string>
