@@ -207,7 +207,8 @@ class StreamErrorTypeTest {
     /** `getRetiredConversationRefusal` and `withRetiredEndpointGuard`, 0.8.10-rc1. */
     @Test
     fun a_start_post_refused_for_a_retired_endpoint_maps_to_its_marker() {
-        val readOnly = """{"code":"CONVERSATION_ENDPOINT_RETIRED","error":"This conversation is read-only. Start a new chat to continue."}"""
+        val readOnly = """{"code":"CONVERSATION_ENDPOINT_RETIRED",""" +
+            """"error":"This conversation is read-only. Start a new chat to continue."}"""
         val gone = """{"message":"This chat endpoint has been retired"}"""
 
         assertEquals(StreamErrorType.CONVERSATION_ENDPOINT_RETIRED.marker, StreamErrorType.startFailureMarker(readOnly, 409))

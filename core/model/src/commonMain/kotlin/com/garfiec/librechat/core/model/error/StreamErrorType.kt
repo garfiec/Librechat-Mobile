@@ -288,31 +288,11 @@ enum class StreamErrorType(
                 ServerErrorCode.CONVERSATION_ENDPOINT_RETIRED -> CONVERSATION_ENDPOINT_RETIRED.marker
                 null -> PROJECT_CONTEXT_UNAVAILABLE.marker.takeIf {
                     status == HTTP_NOT_FOUND && ServerErrorCode.from(body) == ServerErrorCode.PROJECT_CONTEXT_UNAVAILABLE_MESSAGE
-                } ?: CONVERSATION_ENDPOINT_RETIRED.marker.takeIf {
-                    status == HTTP_GONE && retiredEndpointMessage(body)
-                } ?: agentRefusalMarker(body)
+                } ?: uncodedStartMarker(body, status)
                 else -> null
             }
 
         private const val HTTP_NOT_FOUND = 404
-        private const val HTTP_GONE = 410
-
-        private fun retiredEndpointMessage(body: String?): Boolean {
-            if (body.isNullOrBlank()) return false
-            val obj = runCatching { parser.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: return false
-            return (obj["message"] as? JsonPrimitive)?.contentOrNull == ServerErrorCode.RETIRED_ENDPOINT_MESSAGE
-        }
-
-        /** The agent permission check's 403/404 names its cause under `type`, beside a prose `error`. */
-        private fun agentRefusalMarker(body: String?): String? {
-            if (body.isNullOrBlank()) return null
-            val obj = runCatching { parser.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: return null
-            return when ((obj["type"] as? JsonPrimitive)?.contentOrNull) {
-                AGENT_ACCESS.wire -> AGENT_ACCESS.marker
-                AGENT_NOT_FOUND.wire -> AGENT_NOT_FOUND.marker
-                else -> null
-            }
-        }
 
         /**
          * The marker for a generation POST the server's middleware refused, or null when the
@@ -595,6 +575,26 @@ enum class StreamErrorType(
     /** The marker form of this error, for the shared string-typed error channel. */
     val marker: String get() = "$MARKER_PREFIX$wire"
 }
+
+/**
+ * The start refusals with no `code`: the retired-endpoint 410 (its `message`, with the status),
+ * and the agent permission check's 403/404, which names its cause under `type`.
+ */
+private fun uncodedStartMarker(body: String?, status: Int?): String? {
+    if (body.isNullOrBlank()) return null
+    val obj = runCatching { Json.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: return null
+    val message = (obj["message"] as? JsonPrimitive)?.contentOrNull
+    if (status == HTTP_GONE && message == ServerErrorCode.RETIRED_ENDPOINT_MESSAGE) {
+        return StreamErrorType.CONVERSATION_ENDPOINT_RETIRED.marker
+    }
+    return when ((obj["type"] as? JsonPrimitive)?.contentOrNull) {
+        StreamErrorType.AGENT_ACCESS.wire -> StreamErrorType.AGENT_ACCESS.marker
+        StreamErrorType.AGENT_NOT_FOUND.wire -> StreamErrorType.AGENT_NOT_FOUND.marker
+        else -> null
+    }
+}
+
+private const val HTTP_GONE = 410
 
 /**
  * The provider's or gateway's own message a classified [StreamErrorType.MODEL_RATE_LIMIT] or

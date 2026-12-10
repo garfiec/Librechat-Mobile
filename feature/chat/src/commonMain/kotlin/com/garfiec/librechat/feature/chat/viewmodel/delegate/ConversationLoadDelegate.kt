@@ -545,7 +545,7 @@ class ConversationLoadDelegate(
                 // placeholder must not replace the title TitleUpdate already showed.
                 handle.update {
                     if (isRealTitle(loaded.title) || !isRealTitle(conversationTitle)) conversationTitle = loaded.title
-                    endpointRetired = isRetiredEndpoint(loaded.endpoint) || isRetiredEndpoint(loaded.endpointType)
+                    endpointRetired = loaded.onRetiredEndpoint()
                 }
                 val applied = applyConversationModel(loaded)
                 // After the model, so the conversation's own parameters are what stays.
@@ -650,3 +650,5 @@ private data class MessagePathEmission(
 
 /** A conversation's tool switches this device remembered: the web-search switch, and a spec chat's tools. */
 data class RememberedTools(val webSearch: Boolean? = null, val specTools: SpecChatTools? = null)
+
+private fun Conversation.onRetiredEndpoint(): Boolean = isRetiredEndpoint(endpoint) || isRetiredEndpoint(endpointType)
