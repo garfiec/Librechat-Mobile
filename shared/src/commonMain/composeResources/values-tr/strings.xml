@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Sunucu sürümü uyuşmuyor</string>
+    <string name="version_mismatch_message">Bu uygulama LibreChat v%1$s için geliştirildi, ancak sunucunuz v%2$s sürümünü çalıştırıyor. Bazı özellikler düzgün çalışmayabilir.</string>
+    <string name="dismiss">Kapat</string>
+    <string name="dont_warn_again">Tekrar uyarma</string>
+    <string name="session_expired_title">Çıkış yapıldı</string>
+    <string name="session_expired_message">Oturumunuzun süresi doldu. Devam etmek için tekrar giriş yapın.</string>
+    <string name="session_expired_message_named">%1$s oturumunuzun süresi doldu. Devam etmek için tekrar giriş yapın.</string>
+    <string name="session_expired_switched_named">%1$s oturumunuzun süresi doldu, bu yüzden artık %2$s hesabını kullanıyorsunuz. %1$s hesabına hesap değiştiriciden tekrar giriş yapın.</string>
+    <string name="session_expired_switched">Oturumunuzun süresi doldu, bu yüzden artık %1$s hesabını kullanıyorsunuz. Hesap değiştiriciden tekrar giriş yapın.</string>
+    <string name="session_banned_title">Hesap kısıtlandı</string>
+    <string name="session_banned_message">Sunucunuz bu hesabı geçici olarak kısıtladı; örneğin çok fazla istek veya bir politika ihlali nedeniyle. Kısıtlama kalkana kadar mesaj gönderemez, ajan kullanamaz veya dosya yükleyemezsiniz; ayrıca çıkış yapılabilir. Kısıtlama kalkmazsa sunucu yöneticinize başvurun.</string>
+    <string name="session_banned_message_named">Sunucunuz %1$s hesabını geçici olarak kısıtladı; örneğin çok fazla istek veya bir politika ihlali nedeniyle. Kısıtlama kalkana kadar mesaj gönderemez, ajan kullanamaz veya dosya yükleyemezsiniz; ayrıca çıkış yapılabilir. Kısıtlama kalkmazsa sunucu yöneticinize başvurun.</string>
+    <string name="session_renewal_blocked_message">Oturumunuz yenilenemedi — sunucu yenileme isteğini reddetti.</string>
+    <string name="session_renewal_sign_in_again">Tekrar giriş yap</string>
+    <string name="gate_sign_in_expired_message">%1$s için Authelia girişinizin süresi doldu.</string>
+    <string name="gate_sign_in_expired_action">Giriş yap</string>
+    <string name="shared_link_switch_title">Hesap değiştirilsin mi?</string>
+    <string name="shared_link_switch_message">Bu paylaşılan sohbet %1$s sunucusunda; orada %2$s olarak giriş yaptınız. Burada açmak için o hesaba geçin.</string>
+    <string name="shared_link_switch_confirm">Geç</string>
+    <string name="shared_link_open_in_browser">Tarayıcıda aç</string>
+</resources>
