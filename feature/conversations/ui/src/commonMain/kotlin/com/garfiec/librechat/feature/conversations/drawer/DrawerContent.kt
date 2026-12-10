@@ -957,7 +957,7 @@ fun DrawerContent(
                 onPickUpProject = onPickUpProject,
                 onReorderProjects = onReorderProjects,
                 onOpenProjectsIndex = onOpenProjectsIndex,
-                onCreateProject = onCreateProject,
+                onCreateProject = onCreateProject.takeIf { uiState.canCreateProjects },
                 descriptionLimit = projectDescriptionLimit,
                 onEditProject = onEditProject,
                 onNewChatInProject = onNewChatInProject,
@@ -1045,7 +1045,8 @@ fun DrawerContent(
             projects = projects,
             currentProjectId = target.chatProjectId,
             onSelect = { projectId -> onMoveToProject(target.conversationId, projectId) },
-            onCreate = { name -> onCreateProjectAndAssign(target.conversationId, name) },
+            onCreate = { name: String -> onCreateProjectAndAssign(target.conversationId, name) }
+                .takeIf { uiState.canCreateProjects },
             onDismiss = { projectPickerTarget = null },
         )
     }
@@ -1240,7 +1241,8 @@ private fun DrawerProjectsList(
     onPickUpProject: () -> Unit,
     onReorderProjects: (orderedIds: List<String>) -> Unit,
     onOpenProjectsIndex: () -> Unit,
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    /** Null leaves out the +, for a role without PROJECTS CREATE. */
+    onCreateProject: ((name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit)?,
     descriptionLimit: Int,
     onEditProject: (projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
     onNewChatInProject: (projectId: String, projectName: String) -> Unit,
@@ -1339,11 +1341,13 @@ private fun DrawerProjectsList(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = { showCreateDialog = true }) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(Res.string.project_new),
-                    )
+                if (onCreateProject != null) {
+                    IconButton(onClick = { showCreateDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(Res.string.project_new),
+                        )
+                    }
                 }
             }
         }
@@ -1422,7 +1426,7 @@ private fun DrawerProjectsList(
         }
     }
 
-    if (showCreateDialog) {
+    if (showCreateDialog && onCreateProject != null) {
         ProjectEditorSheet(
             title = stringResource(Res.string.project_new),
             confirmLabel = stringResource(Res.string.project_create_confirm),

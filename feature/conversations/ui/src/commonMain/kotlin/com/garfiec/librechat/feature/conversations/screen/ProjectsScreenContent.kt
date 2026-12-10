@@ -180,7 +180,7 @@ fun ProjectsScreenContent(
         },
         floatingActionButton = {
             // The empty state carries its own create button; two would compete.
-            if (!hasNoProjects) {
+            if (!hasNoProjects && uiState.canCreate) {
                 AdaptiveFloatingActionButton(onClick = { showCreateDialog = true }) {
                     Row(
                         modifier = Modifier.padding(start = 16.dp, end = 20.dp),
@@ -251,12 +251,16 @@ fun ProjectsScreenContent(
                             description = stringResource(Res.string.projects_empty_description),
                             icon = Icons.Default.Folder,
                             modifier = Modifier.padding(vertical = 48.dp),
-                            action = {
-                                AdaptiveButton(onClick = { showCreateDialog = true }) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(Res.string.project_create))
+                            action = if (uiState.canCreate) {
+                                {
+                                    AdaptiveButton(onClick = { showCreateDialog = true }) {
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(Res.string.project_create))
+                                    }
                                 }
+                            } else {
+                                null
                             },
                         )
                     }

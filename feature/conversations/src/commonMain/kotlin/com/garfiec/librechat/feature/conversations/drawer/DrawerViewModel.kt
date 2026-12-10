@@ -36,8 +36,10 @@ import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.model.permissions.canCreateProjects
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.core.model.permissions.canReachMemoriesSettings
+import com.garfiec.librechat.core.model.permissions.canUseProjects
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
@@ -422,6 +424,7 @@ class DrawerViewModel(
             sharedLinksEnabled = actionMenu.sharedLinksEnabled,
             pinEnabled = actionMenu.pinEnabled,
             projectsEnabled = actionMenu.projectsEnabled,
+            canCreateProjects = actionMenu.canCreateProjects,
             readStateEnabled = actionMenu.readStateEnabled,
             filtersEnabled = actionMenu.filtersEnabled,
             filters = filter.filters,
@@ -521,11 +524,15 @@ class DrawerViewModel(
             val persisted = DrawerTab.fromString(preferences.settings.drawerLibraryTab.first())
             _drawerLibraryTab.update { it ?: persisted }
         }
-        // Load the Chat Projects folders once the backend is known to support them (v0.8.7-rc1+).
-        // detectedBackendVersion is a StateFlow (already conflated), so no distinctUntilChanged.
+        // Load the Chat Projects folders once the backend is known to support them (v0.8.7-rc1+)
+        // and the role may use them (every /api/projects route checks PROJECTS USE).
         viewModelScope.launch {
-            configRepository.detectedBackendVersion.collect { version ->
-                if (version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7-rc1")) {
+            combine(
+                configRepository.detectedBackendVersion,
+                roleRepository.userPermissions.map { it.canUseProjects() }.distinctUntilChanged(),
+                ::Pair,
+            ).collect { (version, canUse) ->
+                if (canUse && version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7-rc1")) {
                     loadProjects()
                 }
             }
@@ -1003,6 +1010,7 @@ private data class DrawerActionMenuState(
     val sharedLinksEnabled: Boolean = false,
     val pinEnabled: Boolean = false,
     val projectsEnabled: Boolean = false,
+    val canCreateProjects: Boolean = false,
     val schedulesEnabled: Boolean = false,
     val readStateEnabled: Boolean = false,
     val filtersEnabled: Boolean = false,
@@ -1039,7 +1047,8 @@ private fun drawerActionMenuStateOf(
         bookmarksEnabled = bookmarksEnabled(permissions, config?.interfaceConfig),
         sharedLinksEnabled = canShare,
         pinEnabled = pinSupported,
-        projectsEnabled = projectsSupported,
+        projectsEnabled = projectsSupported && permissions.canUseProjects(),
+        canCreateProjects = projectsSupported && permissions.canCreateProjects(),
         schedulesEnabled = schedulesEnabled,
         readStateEnabled = readStateSupported,
         filtersEnabled = readStateSupported,

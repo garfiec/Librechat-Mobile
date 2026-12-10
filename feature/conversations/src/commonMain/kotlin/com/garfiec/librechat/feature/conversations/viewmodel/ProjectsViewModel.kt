@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
+import com.garfiec.librechat.core.model.permissions.canCreateProjects
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -35,6 +37,7 @@ sealed interface ProjectsEvent {
 class ProjectsViewModel(
     private val projectRepository: ProjectRepository,
     configRepository: ConfigRepository,
+    roleRepository: RoleRepository,
 ) : ViewModel() {
 
     /** The create and edit sheets cap the description here; the server refuses longer with a 400. */
@@ -88,6 +91,11 @@ class ProjectsViewModel(
     }
 
     init {
+        viewModelScope.launch {
+            roleRepository.userPermissions.collect { role ->
+                _uiState.update { it.copy(canCreate = role.canCreateProjects()) }
+            }
+        }
         viewModelScope.launch {
             combine(pager.items, pager.state, ::Pair).collect { (projects, paging) ->
                 val settled = !paging.isLoading && !paging.isRefreshing
