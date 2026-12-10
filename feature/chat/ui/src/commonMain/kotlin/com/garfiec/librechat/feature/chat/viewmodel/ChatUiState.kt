@@ -570,6 +570,13 @@ data class ChatUiState(
     val conversationTitle: String? get() = conversation.conversationTitle
 
     /**
+     * An Assistants chat on a server that retired them: the thread reads only, with the composer
+     * and every action that writes or starts a run replaced by a note (web's read-only pane).
+     */
+    val isConversationReadOnly: Boolean
+        get() = conversation.endpointRetired && gates.retiredEndpointsReadOnly
+
+    /**
      * The chat is temporary: the conversation says so, or it has no id yet and the server forces
      * every new chat temporary (`retentionMode: "ephemeral"`). The second half is derived rather
      * than written so a send can't race the config; `StreamEvent.Created` latches it into the

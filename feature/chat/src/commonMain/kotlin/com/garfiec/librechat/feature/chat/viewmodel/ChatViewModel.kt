@@ -1250,6 +1250,11 @@ class ChatViewModel(
                     minVersion = "0.8.10-rc1",
                     landedDate = "2026-11-30",
                 )
+                val retiredEndpointsReadOnly = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-09",
+                )
                 _uiState.update {
                     it.copy(
                         selection = it.selection.copy(
@@ -1266,6 +1271,7 @@ class ChatViewModel(
                             serverQueueModelOnlySupported = serverQueueModelOnly,
                             serverQueueReasoningRouteSupported = serverQueueReasoningRoute,
                             titleStreamSupported = titleStream,
+                            retiredEndpointsReadOnly = retiredEndpointsReadOnly,
                             providerScopedUploadsSupported = providerScopedUploads,
                             bareBedrockClaudeReasoning = bareBedrockClaudeReasoning,
                             thinkingLevelXhighSupported = thinkingLevelXhigh,

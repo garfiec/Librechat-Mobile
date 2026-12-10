@@ -198,6 +198,11 @@ data class FeatureGatesState(
      */
     val titleStreamSupported: Boolean = false,
     /**
+     * Whether the server has retired the Assistants endpoints (0.8.10-rc1), so a chat on one opens
+     * read-only ([ChatUiState.isConversationReadOnly]).
+     */
+    val retiredEndpointsReadOnly: Boolean = false,
+    /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the
      * local re-home.

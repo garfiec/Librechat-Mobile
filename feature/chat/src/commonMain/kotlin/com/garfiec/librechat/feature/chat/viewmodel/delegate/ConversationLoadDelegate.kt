@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.config.ModelSpecs
+import com.garfiec.librechat.core.model.endpoint.isRetiredEndpoint
 import com.garfiec.librechat.core.model.hasParameters
 import com.garfiec.librechat.core.model.isCodeConversation
 import com.garfiec.librechat.core.model.parametersStale
@@ -542,7 +543,10 @@ class ConversationLoadDelegate(
             fun apply(loaded: Conversation, restore: Boolean): Boolean {
                 // A handed-off new chat's row is read while its title is still generating: a
                 // placeholder must not replace the title TitleUpdate already showed.
-                handle.update { if (isRealTitle(loaded.title) || !isRealTitle(conversationTitle)) conversationTitle = loaded.title }
+                handle.update {
+                    if (isRealTitle(loaded.title) || !isRealTitle(conversationTitle)) conversationTitle = loaded.title
+                    endpointRetired = isRetiredEndpoint(loaded.endpoint) || isRetiredEndpoint(loaded.endpointType)
+                }
                 val applied = applyConversationModel(loaded)
                 // After the model, so the conversation's own parameters are what stays.
                 if (applied && restore) restoreParameters(loaded, remembered)

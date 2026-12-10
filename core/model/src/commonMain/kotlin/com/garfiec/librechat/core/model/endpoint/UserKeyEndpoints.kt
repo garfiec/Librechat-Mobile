@@ -78,6 +78,13 @@ private fun reachableEndpoints(
 /** Upstream `isAgentsEndpoint` (`packages/data-provider/src/schemas.ts`). */
 private fun isAgentsEndpoint(name: String): Boolean = name == EModelEndpoint.AGENTS.toSerialName()
 
+/**
+ * Upstream `isRetiredEndpoint`: `assistants` or `azureAssistants`, trimmed and ignoring case. A chat
+ * on one is read-only from 0.8.10-rc1 (the Assistants API is gone).
+ */
+fun isRetiredEndpoint(name: String?): Boolean =
+    name?.trim()?.lowercase().let { it == "assistants" || it == "azureassistants" }
+
 /** Upstream `isAssistantsEndpoint`: any name ending in `assistants`, ignoring case. */
 fun isAssistantsEndpoint(name: String): Boolean =
     name.lowercase().endsWith(EModelEndpoint.ASSISTANTS.toSerialName())

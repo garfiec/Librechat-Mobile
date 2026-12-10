@@ -74,6 +74,7 @@ import com.garfiec.librechat.feature.chat.components.McpSignIn
 import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
 import com.garfiec.librechat.feature.chat.components.PickerScope
 import com.garfiec.librechat.feature.chat.components.PullRequestComposer
+import com.garfiec.librechat.feature.chat.components.ReadOnlyConversationNote
 import com.garfiec.librechat.feature.chat.components.ThinkingSheet
 import com.garfiec.librechat.feature.chat.components.ToolApprovalPanel
 import com.garfiec.librechat.feature.chat.components.ToolContentHost
@@ -683,7 +684,14 @@ fun ChatScreenContent(
                                         .padding(start = 12.dp, end = 12.dp, top = 8.dp),
                                 )
                             }
-                            if (askPause != null) {
+                            if (uiState.isConversationReadOnly) {
+                                ReadOnlyConversationNote(
+                                    modifier = Modifier
+                                        .navigationBarsPadding()
+                                        .windowInsetsPadding(WindowInsets.verticalBarColumn)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                )
+                            } else if (askPause != null) {
                                 AskUserQuestionPanel(
                                     pendingAction = askPause,
                                     isResolving = uiState.isResolvingPendingAction,

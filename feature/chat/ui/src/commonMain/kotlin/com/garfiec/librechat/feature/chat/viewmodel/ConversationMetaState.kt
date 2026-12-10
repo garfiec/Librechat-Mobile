@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
  * Identity and top-level metadata of the current conversation. Written by [ChatViewModel],
  * StreamingManagerDelegate, SendCompletionDelegate, ConversationActionsDelegate,
  * ComparisonModeDelegate and MessageTreeDelegate; [sharedLinksEnabled] by ChatConfigDelegate and
- * [conversationTitle] also by ConversationLoadDelegate.
+ * [conversationTitle] and [endpointRetired] also by ConversationLoadDelegate.
  */
 @Immutable
 data class ConversationMetaState(
@@ -20,6 +20,8 @@ data class ConversationMetaState(
      */
     val titleSetByUser: Boolean = false,
     val sharedLinksEnabled: Boolean = false,
+    /** The saved conversation's `endpoint` or `endpointType` is retired (Assistants). */
+    val endpointRetired: Boolean = false,
     /** Set at StreamEvent.Created when a new conversation's conversationId becomes available.
      *  The UI navigates to Chat(id) and then clears this via [ChatViewModel.onPendingNavigationHandled],
      *  which also resets this ViewModel to a clean landing state. */

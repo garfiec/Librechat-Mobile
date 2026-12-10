@@ -331,6 +331,7 @@ private fun ChatMessageListPane(
     MessageList(
         listState = listState,
         canResubmit = uiState.canStartRun,
+        readOnly = uiState.isConversationReadOnly,
         stoppedReply = uiState.continuableReplyId?.let { id ->
             StoppedReplyAction(id, continueLabel, actions::continueGeneration)
         },
