@@ -2041,6 +2041,24 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   `/chat/stream|status|abort` and never appear in `/chat/active`. `startupConfig.automationsUnavailable:
   "clustered"` → every schedule write but DELETE is 501 `{code:"SCHEDULES_NOT_SUPPORTED"}`. An approval
   a schedule's owner asked for has `description: "schedule_owner_approval"` (a code). (BUILT)
+- Assistants removed (0.8.10-rc1): `/api/assistants/*` is unmounted. A chat whose saved `endpoint` or
+  `endpointType` is `assistants`/`azureAssistants` answers every new turn (start, queued turn, steer)
+  and every message write with 409 `{code:"CONVERSATION_ENDPOINT_RETIRED", error}`; a chat start whose
+  body names such an endpoint gets 410 `{message:"This chat endpoint has been retired"}`, an upload 410
+  `{message:"This upload endpoint has been retired"}`. (BUILT: read-only chat, gated `supportsFeature
+  0.8.10-rc1, 2026-12-09`; both codes mapped unconditionally.)
+- Agent permission refusals on the chat start (0.8.10-rc1): 403 `{error:"Forbidden", message,
+  type:"agent_access"}`, 404 `{error:"Not Found", message, type:"agent_not_found"}`. (BUILT)
+- `POST /api/auth/refresh` (local, 0.8.10-rc1): a missing user answers 401 `{message:"Refresh token
+  expired or not found for this user"}` (was a 302 to `/login`); an expired token with no session can 403
+  with the same body (`jwt.verify` usually answers 403 "Invalid refresh token" first); a failed session lookup 503 `{code:"AUTH_SESSION_CHECK_UNAVAILABLE"}`. A 2xx with
+  no `refreshToken` cookie means another refresh already rotated the token; the presented one is
+  accepted for `REFRESH_TOKEN_GRACE_MS` (60 s). (BUILT)
+- `GET /api/api-keys` → `{keys, grants?: true}` (0.8.10-rc1): `grants` = remote integrations run in
+  delegated mode, so a key's runs use an agent's MCP tools only as granted per agent. Keys may carry
+  `bound: true` (issued to an integration; holds no grants). Grants: `GET /api/api-keys/agents` →
+  `{agents:[{id,name}]}`, then `GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent` (the
+  run-grant view and body). (BUILT: `grants` explained on the page; granting is web-only.)
 - Tool approval: `ToolReviewConfig.allow_always` / `remember_scope`, resolution `scope: "session"`
   (BUILT: `PendingAction`, `ChatResumeRequest`). `ToolApprovalRequest.source` (`librechat_code`,
   server-authored, absent for user/MCP/action tools) marks the server's own `bash_tool` /
