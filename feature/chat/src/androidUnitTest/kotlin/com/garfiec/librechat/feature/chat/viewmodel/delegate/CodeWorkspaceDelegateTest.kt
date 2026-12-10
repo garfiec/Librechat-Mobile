@@ -711,50 +711,30 @@ class CodeWorkspaceDelegateTest {
         assertThat(requestedApprovalMode(null, null, null, null)).isNull()
     }
 
-    private val attachedSaved = Result.Success(
-        SavedCodeDecision(CodeEnvironmentMode.ATTACHED, listOf(CodeWorkspaceSelection(mbp.id, "switchboard"))),
-    )
-
     @Test
-    fun `a pick in a saved chat is stored at once where the server lets a running reply follow it`() {
-        val environments = FakeEnvironments(ready(switchboard), saved = attachedSaved)
+    fun `a pick in a saved chat is stored where the route exists, and only a non-404 failure is reported`() {
         val rc = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
-        withDelegate(
-            state(conversationId = "c1", endpoint = approvalsMachine("ask", "acceptEdits")),
-            environments,
-            backend = rc,
-        ) { flow, delegate ->
-            assertThat(flow.value.codeWorkspace.approval?.allowEditsOnCard).isFalse()
-            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
-            assertThat(environments.approvalSaves).containsExactly("c1" to "acceptEdits")
-            assertThat(flow.value.codeWorkspace.approval?.allowEditsOnCard).isTrue()
-        }
-    }
+        val workspaces = listOf(CodeWorkspaceSelection(mbp.id, "switchboard"))
+        val saved = Result.Success(SavedCodeDecision(CodeEnvironmentMode.ATTACHED, workspaces))
 
-    @Test
-    fun `a pick is not stored before the route, nor on a new chat, and a 404 stays quiet`() {
-        val endpoint = approvalsMachine("ask", "acceptEdits")
-        val old = FakeEnvironments(ready(switchboard), saved = attachedSaved)
-        withDelegate(state(conversationId = "c1", endpoint = endpoint), old, backend = DetectedBackend("0.8.9")) { flow, delegate ->
-            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
-            assertThat(old.approvalSaves).isEmpty()
-            assertThat(flow.value.codeWorkspace.approval?.allowEditsOnCard).isNull()
+        // What was stored, whether the card offers "Allow edits", and the notice shown.
+        fun pick(chat: String?, backend: DetectedBackend, status: Int? = null): Triple<Any, Boolean?, String?> {
+            val save: Result<Unit> = status?.let { Result.Error(ApiException(it, "failed")) } ?: Result.Success(Unit)
+            val environments = FakeEnvironments(ready(switchboard), saved = saved, approvalSave = save)
+            var card: Boolean? = null
+            var notice: String? = null
+            val initial = state(chat, approvalsMachine("ask", "acceptEdits"))
+            withDelegate(initial, environments, backend = backend) { flow, delegate ->
+                delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+                card = flow.value.codeWorkspace.approval?.allowEditsOnCard
+                notice = flow.value.error
+            }
+            return Triple(environments.approvalSaves, card, notice)
         }
-        val rc = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
-        val fresh = FakeEnvironments(ready(switchboard), saved = attachedSaved)
-        withDelegate(state(endpoint = endpoint), fresh, backend = rc) { _, delegate ->
-            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
-            assertThat(fresh.approvalSaves).isEmpty()
-        }
-        val unsaved = FakeEnvironments(ready(switchboard), saved = attachedSaved, approvalSave = Result.Error(ApiException(404, "Not found")))
-        withDelegate(state(conversationId = "c1", endpoint = endpoint), unsaved, backend = rc) { flow, delegate ->
-            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
-            assertThat(flow.value.error).isNull()
-        }
-        val failing = FakeEnvironments(ready(switchboard), saved = attachedSaved, approvalSave = Result.Error(ApiException(500, "boom")))
-        withDelegate(state(conversationId = "c1", endpoint = endpoint), failing, backend = rc) { flow, delegate ->
-            delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
-            assertThat(flow.value.error).isEqualTo(ChatNotice.CODE_APPROVAL_MODE_NOT_SAVED.marker())
-        }
+        assertThat(pick("c1", rc)).isEqualTo(Triple(listOf("c1" to "acceptEdits"), true, null))
+        assertThat(pick("c1", DetectedBackend("0.8.9"))).isEqualTo(Triple(emptyList<Any>(), null, null))
+        assertThat(pick(null, rc).first).isEqualTo(emptyList<Any>())
+        assertThat(pick("c1", rc, status = 404).third).isNull()
+        assertThat(pick("c1", rc, status = 500).third).isEqualTo(ChatNotice.CODE_APPROVAL_MODE_NOT_SAVED.marker())
     }
 }

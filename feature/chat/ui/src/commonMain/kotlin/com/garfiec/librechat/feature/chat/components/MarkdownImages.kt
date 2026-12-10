@@ -56,13 +56,13 @@ import coil3.compose.AsyncImagePainter
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.content.CitationIndex
 import com.garfiec.librechat.core.model.files.isExpired
-import com.garfiec.librechat.core.model.media.InlineMediaTarget
 import com.garfiec.librechat.core.model.media.ConversationFiles
+import com.garfiec.librechat.core.model.media.InlineMediaTarget
 import com.garfiec.librechat.core.model.media.SandboxLink
 import com.garfiec.librechat.core.model.media.buildAttachmentsByName
 import com.garfiec.librechat.core.model.media.buildFilesByName
-import com.garfiec.librechat.core.model.media.resolveSandboxLink
 import com.garfiec.librechat.core.model.media.resolveInlineMediaTarget
+import com.garfiec.librechat.core.model.media.resolveSandboxLink
 import com.garfiec.librechat.core.ui.media.mediaThumbnail
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_embedded_image

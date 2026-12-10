@@ -16,7 +16,8 @@ import kotlin.test.assertNull
 /** Links to files a code run wrote under `/mnt/data/`: opened as the file, or text when there is none. */
 class SandboxFileLinksTest {
 
-    private val report = Attachment(fileId = "f1", filename = "report.xlsx", filepath = "/api/files/code/download/report.xlsx")
+    private val report =
+        Attachment(fileId = "f1", filename = "report.xlsx", filepath = "/api/files/code/download/report.xlsx")
     private val media = MarkdownMedia(
         byName = buildAttachmentsByName(listOf(report)),
         baseUrl = "https://chat.example.com",
