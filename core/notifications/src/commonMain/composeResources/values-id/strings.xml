@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Balasan</string>
+    <string name="channel_replies_description">Saat balasan selesai sementara Anda di luar aplikasi</string>
+    <string name="reply_title_fallback">Chat Anda</string>
+    <string name="reply_body_finished">Balasan sudah siap</string>
+    <string name="reply_body_failed">Balasan berakhir dengan kesalahan</string>
+    <string name="reply_public_body">Balasan baru</string>
+    <string name="reply_snackbar_finished">Balasan siap di “%1$s”</string>
+    <string name="reply_snackbar_failed">Balasan gagal di “%1$s”</string>
+    <string name="reply_snackbar_open">Buka</string>
+    <string name="ask_reply_notifications">Ingin menerima notifikasi saat balasan selesai sementara Anda di luar aplikasi?</string>
+    <string name="ask_reply_notifications_allow">Izinkan</string>
+    <string name="channel_scheduled">Chat terjadwal</string>
+    <string name="channel_scheduled_description">Saat chat terjadwal berjalan, atau server Anda menjedanya</string>
+    <string name="scheduled_title_fallback">Chat terjadwal</string>
+    <string name="scheduled_body_finished">Selesai</string>
+    <string name="scheduled_body_failed">Proses berakhir dengan kesalahan</string>
+    <string name="scheduled_body_needs_approval">Menunggu persetujuan Anda</string>
+    <string name="scheduled_body_skipped_balance">Dilewati: saldo tidak cukup</string>
+    <string name="scheduled_body_paused">Dijeda oleh server Anda. Buka Chat terjadwal untuk melihat alasannya.</string>
+    <string name="scheduled_public_body">Chat terjadwal telah berjalan</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Ingin menerima notifikasi saat chat terjadwal berjalan?</string>
+</resources>
