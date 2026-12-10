@@ -6706,15 +6706,15 @@
     {
       "id": "mcp-ui-action-message",
       "upstream": {
-        "file": "client/src/utils/index.ts",
-        "symbol": "handleUIAction",
+        "file": "client/src/components/MCPUIResource/actions.ts",
+        "symbol": "formatUIAction",
         "mode": "block"
       },
       "kotlin": {
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/mcpapp/LegacyUiResources.kt",
         "symbol": "legacyUiActionMessage"
       },
-      "why": "The chat message a legacy resource's tool / intent / prompt action becomes, worded for the model, and which action types are ignored (link, notify). Mobile asks before sending (web sends at once).",
+      "why": "The chat message a legacy resource's tool / intent / prompt action becomes, and which action types are ignored (link, notify). Both clients ask before sending; one over maxActionPreviewChars is refused.",
       "failure_mode": "Upstream rewords the message or handles another action type and the model gets different instructions from mobile than from web. Nothing errors."
     },
     {

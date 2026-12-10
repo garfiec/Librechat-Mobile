@@ -139,11 +139,13 @@ class McpAppsViewModel(
     private val watchers = mutableMapOf<Long, Job>()
 
     /**
-     * A legacy resource asked to send [text] (web sends it at once; here the user confirms, since the
-     * resource can fire one without a tap). A request while one is shown is refused.
+     * A legacy resource asked to send [text]; the user confirms it first. A request while one is
+     * shown is refused, as is one longer than the policy's `maxActionPreviewChars` (never truncated).
      */
     fun requestLegacyMessage(text: String, reply: (sent: Boolean) -> Unit) {
-        if (_legacyMessage.value != null || text.isBlank()) return reply(false)
+        if (_legacyMessage.value != null || text.isBlank() || text.length > policy.value.maxActionPreviewChars) {
+            return reply(false)
+        }
         legacyReply = reply
         _legacyMessage.value = LegacyUiMessageRequest(nextLegacyId++, text)
     }
