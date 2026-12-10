@@ -14,7 +14,11 @@ import com.garfiec.librechat.core.model.queuedturn.QueuedTurnOutcome
  */
 interface QueuedTurnRepository {
 
-    suspend fun enqueue(request: EnqueueQueuedTurnRequest): QueuedTurnOutcome<AgentQueuedTurnReceipt>
+    /** [reasoningRoute]: the server has `/queued-turns/v3`, the route a reasoning choice must take. */
+    suspend fun enqueue(
+        request: EnqueueQueuedTurnRequest,
+        reasoningRoute: Boolean = false,
+    ): QueuedTurnOutcome<AgentQueuedTurnReceipt>
 
     /**
      * The conversation's queue as the server sees it.

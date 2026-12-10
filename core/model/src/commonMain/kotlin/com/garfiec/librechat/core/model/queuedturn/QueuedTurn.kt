@@ -57,6 +57,12 @@ data class QueuedTurnFailure(
          * permanent quarantine as ordinary progress.
          */
         const val ADMISSION_INDETERMINATE = "ADMISSION_INDETERMINATE"
+
+        /**
+         * A `dead` row the server gave up confirming: its words may or may not have reached the
+         * run. Never resent; the user checks the chat and dismisses it.
+         */
+        const val ADMISSION_UNCONFIRMED = "ADMISSION_UNCONFIRMED"
     }
 }
 
@@ -110,6 +116,10 @@ data class AgentQueuedTurnReceipt(
     val rootPredecessor: Boolean? = null,
     /** Set on a turn the server promoted from a steer its run never applied (v0.8.9). */
     val steer: QueuedTurnSteer? = null,
+    /** The run an admitted turn started, and its user message and reply. */
+    val generationCreatedAt: Long? = null,
+    val userMessageId: String? = null,
+    val responseMessageId: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
 ) {
@@ -119,6 +129,15 @@ data class AgentQueuedTurnReceipt(
     val isAdmissionIndeterminate: Boolean
         get() = failure?.code == QueuedTurnFailure.ADMISSION_INDETERMINATE
 }
+
+private const val PROMOTED_STEER_REQUEST_PREFIX = "steer-leftover:"
+
+/** The request id the server gives the queued turn it promotes from the steer [clientSteerId]. */
+fun promotedSteerRequestId(clientSteerId: String): String = "$PROMOTED_STEER_REQUEST_PREFIX$clientSteerId"
+
+/** Whether [clientRequestId] names a steer the server promoted when its run ended. */
+fun isPromotedSteerRequestId(clientRequestId: String?): Boolean =
+    clientRequestId?.startsWith(PROMOTED_STEER_REQUEST_PREFIX) == true
 
 /**
  * The steer a queued turn was promoted from, by both its ids, so any client holding that steer can

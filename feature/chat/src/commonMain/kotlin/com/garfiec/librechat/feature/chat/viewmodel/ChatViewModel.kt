@@ -1104,7 +1104,14 @@ class ChatViewModel(
         // is the first point a follow-up can become server-owned.
         viewModelScope.launch {
             _uiState
-                .map { Triple(it.conversationId, it.selectedEndpoint, it.gates.serverQueueSupported) }
+                .map {
+                    listOf(
+                        it.conversationId,
+                        it.selectedEndpoint,
+                        it.gates.serverQueueSupported,
+                        it.gates.serverQueueModelOnlySupported,
+                    )
+                }
                 .distinctUntilChanged()
                 .collect { queueOrchestrationDelegate.refreshQueuedTurns() }
         }
@@ -1227,6 +1234,16 @@ class ChatViewModel(
                     minVersion = "0.8.9",
                     landedDate = "2026-11-11",
                 )
+                val serverQueueModelOnly = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-07",
+                )
+                val serverQueueReasoningRoute = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-29",
+                )
                 _uiState.update {
                     it.copy(
                         selection = it.selection.copy(
@@ -1240,6 +1257,8 @@ class ChatViewModel(
                             serverQueueApprovalModeSupported = serverQueueApprovalMode,
                             serverQueueEnforcedAgentSpecSupported = serverQueueEnforcedAgentSpec,
                             steerPromotionSupported = steerPromotion,
+                            serverQueueModelOnlySupported = serverQueueModelOnly,
+                            serverQueueReasoningRouteSupported = serverQueueReasoningRoute,
                             providerScopedUploadsSupported = providerScopedUploads,
                             bareBedrockClaudeReasoning = bareBedrockClaudeReasoning,
                             thinkingLevelXhighSupported = thinkingLevelXhigh,

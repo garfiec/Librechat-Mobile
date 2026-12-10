@@ -181,6 +181,16 @@ data class FeatureGatesState(
      */
     val serverQueueEnforcedAgentSpecSupported: Boolean = false,
     /**
+     * Whether the server queues follow-ups and promotes steers in model-only chats too (0.8.10-rc1).
+     * Fail-closed: older servers answer such a turn 501, and the local drain sends it.
+     */
+    val serverQueueModelOnlySupported: Boolean = false,
+    /**
+     * Whether `/queued-turns/v3` exists, the route a turn carrying `reasoningOverride` must use
+     * (0.8.10-rc1): a replica that predates the field 404s it there instead of dropping the choice.
+     */
+    val serverQueueReasoningRouteSupported: Boolean = false,
+    /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the
      * local re-home.
