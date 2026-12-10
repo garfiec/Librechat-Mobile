@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Versi backend tidak cocok</string>
+    <string name="version_mismatch_message">Aplikasi ini dibuat untuk LibreChat v%1$s, tetapi server Anda menjalankan v%2$s. Beberapa fitur mungkin tidak berfungsi dengan benar.</string>
+    <string name="dismiss">Tutup</string>
+    <string name="dont_warn_again">Jangan peringatkan lagi</string>
+    <string name="session_expired_title">Anda telah keluar</string>
+    <string name="session_expired_message">Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan.</string>
+    <string name="session_expired_message_named">Sesi Anda untuk %1$s telah berakhir. Masuk lagi untuk melanjutkan.</string>
+    <string name="session_expired_switched_named">Sesi Anda untuk %1$s telah berakhir, jadi sekarang Anda menggunakan %2$s. Masuk lagi ke %1$s dari pengalih akun.</string>
+    <string name="session_expired_switched">Sesi Anda telah berakhir, jadi sekarang Anda menggunakan %1$s. Masuk lagi dari pengalih akun.</string>
+    <string name="session_banned_title">Akun dibatasi</string>
+    <string name="session_banned_message">Server Anda membatasi akun ini untuk sementara, misalnya setelah terlalu banyak permintaan atau pelanggaran kebijakan. Selama pembatasan berlaku, Anda tidak dapat mengirim pesan, menggunakan agen, atau mengunggah file, dan Anda mungkin dikeluarkan dari akun. Jika pembatasan tidak dicabut, hubungi admin server Anda.</string>
+    <string name="session_banned_message_named">Server Anda membatasi %1$s untuk sementara, misalnya setelah terlalu banyak permintaan atau pelanggaran kebijakan. Selama pembatasan berlaku, Anda tidak dapat mengirim pesan, menggunakan agen, atau mengunggah file, dan Anda mungkin dikeluarkan dari akun. Jika pembatasan tidak dicabut, hubungi admin server Anda.</string>
+    <string name="session_renewal_blocked_message">Tidak dapat memperbarui sesi Anda — server menolak permintaan pembaruan.</string>
+    <string name="session_renewal_sign_in_again">Masuk lagi</string>
+    <string name="gate_sign_in_expired_message">Sesi masuk Authelia Anda untuk %1$s telah berakhir.</string>
+    <string name="gate_sign_in_expired_action">Masuk</string>
+    <string name="shared_link_switch_title">Beralih akun?</string>
+    <string name="shared_link_switch_message">Chat bersama ini ada di %1$s, tempat Anda masuk sebagai %2$s. Beralih ke akun tersebut untuk membukanya di sini.</string>
+    <string name="shared_link_switch_confirm">Beralih</string>
+    <string name="shared_link_open_in_browser">Buka di browser</string>
+</resources>

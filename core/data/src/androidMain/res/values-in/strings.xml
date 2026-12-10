@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Proses masuk</string>
+    <string name="gate_sign_in_title">Masuk ke gerbang server</string>
+    <string name="gate_sign_in_text">Selesaikan di browser untuk kembali ke Switchboard.</string>
+</resources>
