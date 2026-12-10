@@ -2,14 +2,18 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
+import com.garfiec.librechat.core.model.schedule.ScheduleErrorCode
 import com.garfiec.librechat.core.model.schedule.ScheduleLimits
 import com.garfiec.librechat.core.model.schedule.ScheduleTarget
 import kotlinx.coroutines.async
@@ -25,6 +29,7 @@ class ScheduleEditorViewModel(
     private val scheduleRepository: ScheduleRepository,
     private val agentRepository: AgentRepository,
     private val projectRepository: ProjectRepository,
+    private val configRepository: ConfigRepository,
     private val scheduleId: String?,
 ) : ViewModel() {
 
@@ -93,8 +98,56 @@ class ScheduleEditorViewModel(
                 // is dead either way — and reported here the user gets the message and the Reload
                 // button instead of a silently disabled button over their real schedule.
                 loadFailed = (scheduleId != null && schedule == null) || agentsResult is Result.Error,
+                authorization = null,
+            )
+            val choosesTools = BackendVersion.supportsFeature(
+                configRepository.detectedBackend.value,
+                RUN_GRANT_MIN_VERSION,
+                RUN_GRANT_LANDED,
+            )
+            if (limits.mcpConsent == true && choosesTools) loadAuthorization(draft.agentId)
+        }
+    }
+
+    /**
+     * Reads what a schedule of [agentId] could be allowed: the stored schedule's own offer while it
+     * keeps its agent, so the choice starts from its grant, else the offer for the agent alone.
+     */
+    private fun loadAuthorization(agentId: String) {
+        val stored = original?.takeIf { it.agentId == agentId }
+        if (agentId.isBlank()) {
+            _uiState.value = _uiState.value.copy(authorization = null)
+            return
+        }
+        _uiState.value = _uiState.value.copy(
+            authorization = EditorAuthorization(agentId = agentId, forStoredSchedule = stored != null),
+        )
+        viewModelScope.launch {
+            val result = if (stored != null) scheduleRepository.getMcpConsent(stored.id) else scheduleRepository.getMcpOffer(agentId)
+            val current = _uiState.value.authorization?.takeIf { it.agentId == agentId } ?: return@launch
+            _uiState.value = _uiState.value.copy(
+                authorization = when (result) {
+                    is Result.Success -> current.copy(view = result.data, choice = GrantChoice.from(result.data), isLoading = false)
+                    is Result.Error -> current.copy(isLoading = false, loadFailed = true)
+                    is Result.Loading -> current
+                },
             )
         }
+    }
+
+    fun onAuthorizationChoiceChanged(choice: GrantChoice) {
+        val current = _uiState.value.authorization ?: return
+        _uiState.value = _uiState.value.copy(authorization = current.copy(choice = choice))
+    }
+
+    fun onAuthorizationHoursChanged(text: String) {
+        val current = _uiState.value.authorization ?: return
+        _uiState.value = _uiState.value.copy(authorization = current.copy(hoursText = text))
+    }
+
+    fun retryAuthorization() {
+        val current = _uiState.value.authorization ?: return
+        loadAuthorization(current.agentId)
     }
 
     /**
@@ -119,7 +172,11 @@ class ScheduleEditorViewModel(
         }
 
     fun update(transform: (ScheduleDraft) -> ScheduleDraft) {
-        _uiState.value = _uiState.value.copy(draft = transform(_uiState.value.draft), error = null)
+        val draft = transform(_uiState.value.draft)
+        _uiState.value = _uiState.value.copy(draft = draft, error = null)
+        // A choice made for one agent is never carried to the next.
+        val authorization = _uiState.value.authorization
+        if (authorization != null && authorization.agentId != draft.agentId) loadAuthorization(draft.agentId)
     }
 
     fun save() {
@@ -135,20 +192,28 @@ class ScheduleEditorViewModel(
         _uiState.value = state.copy(isSaving = true, error = null)
         viewModelScope.launch {
             val existing = original
-            val result = if (existing == null) {
-                scheduleRepository.createSchedule(state.draft.toCreateRequest(clientRequestId))
+            val authorization = state.authorization?.request()
+            val result: Result<String> = if (existing == null) {
+                scheduleRepository.createSchedule(
+                    state.draft.toCreateRequest(clientRequestId).copy(authorization = authorization),
+                ).savedId()
             } else {
-                scheduleRepository.updateSchedule(existing.id, state.draft.diffAgainst(existing))
+                saveEdit(existing, state, authorization)
             }
             when (result) {
                 is Result.Success -> _uiState.value = _uiState.value.copy(
                     isSaving = false,
-                    savedScheduleId = result.data.id,
+                    savedScheduleId = result.data,
                 )
-                is Result.Error -> _uiState.value = if (result.code() == FIXED_TARGET_IMMUTABLE) {
-                    _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.FIXED_TARGET)
-                } else {
-                    _uiState.value.copy(
+                is Result.Error -> _uiState.value = when {
+                    result.code() == FIXED_TARGET_IMMUTABLE ->
+                        _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.FIXED_TARGET)
+                    // Nothing was written: the offer is read again, keeping the form as it is.
+                    result.code()?.startsWith(ScheduleErrorCode.CONSENT_PREFIX) == true -> {
+                        _uiState.value.authorization?.let { loadAuthorization(it.agentId) }
+                        _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.AUTHORIZATION_CHANGED)
+                    }
+                    else -> _uiState.value.copy(
                         isSaving = false,
                         error = result.message,
                         // A concurrent edit elsewhere. Retrying would send the same stale revision
@@ -171,6 +236,31 @@ class ScheduleEditorViewModel(
                 is Result.Loading -> Unit
             }
         }
+    }
+
+    /**
+     * An edit carries the owner's choice with it. A choice alone is not an edit (the route refuses a
+     * field-less PATCH), so when no field changed it goes through the consent route instead, and
+     * only when it differs from the grant in force.
+     */
+    private suspend fun saveEdit(
+        existing: Schedule,
+        state: ScheduleEditorUiState,
+        authorization: ScheduleAuthorization?,
+    ): Result<String> {
+        val diff = state.draft.diffAgainst(existing)
+        if (diff.isEmpty && authorization != null && state.authorization?.unsaved == true) {
+            return scheduleRepository.confirmMcpGrant(existing.id, authorization).let { result ->
+                if (result is Result.Error) result else Result.Success(existing.id)
+            }
+        }
+        return scheduleRepository.updateSchedule(existing.id, diff.copy(authorization = authorization)).savedId()
+    }
+
+    private fun Result<Schedule>.savedId(): Result<String> = when (this) {
+        is Result.Success -> Result.Success(data.id)
+        is Result.Error -> this
+        is Result.Loading -> Result.Loading
     }
 
     /**
@@ -220,5 +310,9 @@ class ScheduleEditorViewModel(
     private companion object {
         const val HTTP_CONFLICT = 409
         const val FIXED_TARGET_IMMUTABLE = "fixed_schedule_target_immutable"
+
+        /** Create and edit carry the owner's choice; without it they leave MCP tools refused. */
+        const val RUN_GRANT_MIN_VERSION = "0.8.10-rc1"
+        const val RUN_GRANT_LANDED = "2026-11-19"
     }
 }

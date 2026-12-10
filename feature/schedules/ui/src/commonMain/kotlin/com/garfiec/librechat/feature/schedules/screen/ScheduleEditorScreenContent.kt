@@ -29,7 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
+import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -50,7 +53,13 @@ import com.garfiec.librechat.feature.schedules.components.frequencyLabel
 import com.garfiec.librechat.feature.schedules.components.problemLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.schedule_agent
+import com.garfiec.librechat.feature.schedules.resources.schedule_authorize_title
+import com.garfiec.librechat.feature.schedules.resources.schedule_authorize_unavailable
 import com.garfiec.librechat.feature.schedules.resources.schedule_cadence_preview
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_choose_boundary
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_hours
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_hours_range
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_retry
 import com.garfiec.librechat.feature.schedules.resources.schedule_conflict
 import com.garfiec.librechat.feature.schedules.resources.schedule_cron_expression
 import com.garfiec.librechat.feature.schedules.resources.schedule_cron_hint
@@ -78,6 +87,8 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_sun
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_thu
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_tue
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_wed
+import com.garfiec.librechat.feature.schedules.viewmodel.EditorAuthorization
+import com.garfiec.librechat.feature.schedules.viewmodel.GrantChoice
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleDraft
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorUiState
 import org.jetbrains.compose.resources.StringResource
@@ -95,6 +106,7 @@ fun ScheduleEditorScreenContent(
     onReload: () -> Unit,
     onChange: ((ScheduleDraft) -> ScheduleDraft) -> Unit,
     modifier: Modifier = Modifier,
+    authorizationActions: AuthorizationActions = AuthorizationActions(),
 ) {
     // Only while dirty or saving, so a clean form keeps the predictive-back preview.
     PlatformBackHandler(enabled = uiState.hasUnsavedChanges || uiState.isSaving, onBack = onBack)
@@ -154,7 +166,7 @@ fun ScheduleEditorScreenContent(
             } else if (uiState.loadFailed) {
                 BlockedNotice(Res.string.schedule_load_failed, onReload = onReload)
             }
-            EditorBody(uiState = uiState, onChange = onChange)
+            EditorBody(uiState = uiState, onChange = onChange, authorizationActions = authorizationActions)
             uiState.problem?.let {
                 Text(
                     text = problemLabel(it, uiState.limits.minIntervalMinutes),
@@ -183,6 +195,7 @@ private fun BlockedNotice(message: StringResource, onReload: () -> Unit) {
 private fun EditorBody(
     uiState: ScheduleEditorUiState,
     onChange: ((ScheduleDraft) -> ScheduleDraft) -> Unit,
+    authorizationActions: AuthorizationActions,
     modifier: Modifier = Modifier,
 ) {
     val draft = uiState.draft
@@ -332,6 +345,8 @@ private fun EditorBody(
         )
     }
 
+    uiState.authorization?.let { AuthorizeSection(it, enabled = enabled && !uiState.isSaving, actions = authorizationActions) }
+
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(Res.string.schedule_enable), modifier = Modifier.weight(1f))
         AdaptiveSwitch(
@@ -341,6 +356,55 @@ private fun EditorBody(
         )
     }
     Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** What the editor's authorization section asks of its owner. */
+class AuthorizationActions(
+    val onChoiceChange: (GrantChoice) -> Unit = {},
+    val onHoursChange: (String) -> Unit = {},
+    val onRetry: () -> Unit = {},
+)
+
+/** What the schedule may use while its owner is away, chosen with the save (web `Authorize`). */
+@Composable
+private fun AuthorizeSection(authorization: EditorAuthorization, enabled: Boolean, actions: AuthorizationActions) {
+    val view = authorization.view
+    val choice = authorization.choice
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            authorization.isLoading -> AdaptiveCircularProgressIndicator()
+            authorization.loadFailed -> {
+                Text(
+                    text = stringResource(Res.string.schedule_authorize_unavailable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = actions.onRetry) { Text(stringResource(Res.string.schedule_consent_retry)) }
+            }
+            view?.offer != null && choice != null -> {
+                Text(stringResource(Res.string.schedule_authorize_title), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = stringResource(Res.string.schedule_consent_choose_boundary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                GrantToolsChoice(view = view, choice = choice, enabled = enabled, onChange = actions.onChoiceChange)
+                AdaptiveOutlinedTextField(
+                    value = authorization.hoursShown,
+                    onValueChange = actions.onHoursChange,
+                    label = { Text(stringResource(Res.string.schedule_consent_hours)) },
+                    supportingText = authorization.maxLifetimeHours?.let { max ->
+                        { Text(stringResource(Res.string.schedule_consent_hours_range, max)) }
+                    },
+                    isError = authorization.validHours == null,
+                    singleLine = true,
+                    enabled = enabled,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 

@@ -16,6 +16,7 @@ val schedulesFeatureModule = module {
             scheduleRepository = get(),
             agentRepository = get(),
             projectRepository = get(),
+            configRepository = get(),
             scheduleId = params.getOrNull(),
         )
     }

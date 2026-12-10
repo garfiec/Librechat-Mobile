@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.Agent
@@ -10,10 +11,12 @@ import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -30,6 +33,7 @@ class ScheduleEditorUnsavedChangesTest {
     private val scheduleRepository = mockk<ScheduleRepository>(relaxed = true)
     private val agentRepository = mockk<AgentRepository>(relaxed = true)
     private val projectRepository = mockk<ProjectRepository>(relaxed = true)
+    private val configRepository = mockk<ConfigRepository>(relaxed = true)
 
     private val schedule = Schedule(
         id = "sched-1",
@@ -43,6 +47,7 @@ class ScheduleEditorUnsavedChangesTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        every { configRepository.detectedBackend } returns MutableStateFlow(null)
         coEvery { scheduleRepository.listSchedules() } returns Result.Success(ScheduleListResponse())
         coEvery { scheduleRepository.getSchedule(schedule.id) } returns Result.Success(schedule)
         coEvery { agentRepository.getAgents() } returns
@@ -57,6 +62,7 @@ class ScheduleEditorUnsavedChangesTest {
         scheduleRepository = scheduleRepository,
         agentRepository = agentRepository,
         projectRepository = projectRepository,
+        configRepository = configRepository,
         scheduleId = scheduleId,
     )
 

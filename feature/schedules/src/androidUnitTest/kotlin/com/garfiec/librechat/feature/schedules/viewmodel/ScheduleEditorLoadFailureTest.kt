@@ -1,21 +1,34 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
+import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
+import com.garfiec.librechat.core.model.schedule.ScheduleLimits
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentOffer
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduleTarget
+import com.garfiec.librechat.core.model.schedule.ScheduledMcpResource
+import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
+import com.garfiec.librechat.core.model.schedule.ScheduledMcpToolSelection
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -40,10 +53,12 @@ class ScheduleEditorLoadFailureTest {
     private val scheduleRepository = mockk<ScheduleRepository>(relaxed = true)
     private val agentRepository = mockk<AgentRepository>(relaxed = true)
     private val projectRepository = mockk<ProjectRepository>(relaxed = true)
+    private val configRepository = mockk<ConfigRepository>(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        every { configRepository.detectedBackend } returns MutableStateFlow(null)
         coEvery { scheduleRepository.listSchedules() } returns
             Result.Success(ScheduleListResponse())
         coEvery { agentRepository.getAgents() } returns
@@ -58,6 +73,7 @@ class ScheduleEditorLoadFailureTest {
         scheduleRepository = scheduleRepository,
         agentRepository = agentRepository,
         projectRepository = projectRepository,
+        configRepository = configRepository,
         scheduleId = scheduleId,
     )
 
@@ -166,6 +182,92 @@ class ScheduleEditorLoadFailureTest {
         viewModel.save()
 
         coVerify(exactly = 1) { scheduleRepository.createSchedule(any()) }
+    }
+
+    private val offer = ScheduleMcpConsentView(
+        targets = listOf(
+            ScheduledMcpTarget(
+                resource = ScheduledMcpResource(serverName = "github"),
+                permittedTools = listOf(ScheduledMcpToolSelection(agentId = "agent-1", tools = listOf("list_prs"))),
+            ),
+        ),
+        offer = ScheduleMcpConsentOffer(digest = "d", maxLifetimeHours = 168, everything = true),
+    )
+
+    /** A 0.8.10-rc1 server whose deployment asks for consent. */
+    private fun consentServer() {
+        every { configRepository.detectedBackend } returns MutableStateFlow(DetectedBackend("0.8.10-rc1"))
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(limits = ScheduleLimits(mcpConsent = true)))
+        coEvery { scheduleRepository.getMcpOffer(any()) } returns Result.Success(offer)
+    }
+
+    @Test
+    fun `a schedule is created with what it may use, for the whole agent by default`() = runTest {
+        consentServer()
+        val sent = slot<CreateScheduleRequest>()
+        coEvery { scheduleRepository.createSchedule(capture(sent)) } returns Result.Success(existing())
+        val viewModel = editor(scheduleId = null)
+        fillInAValidDraft(viewModel)
+
+        viewModel.save()
+
+        val authorization = sent.captured.authorization!!
+        assertThat(authorization.everything).isTrue()
+        assertThat(authorization.lifetimeHours).isEqualTo(168)
+        assertThat(authorization.expectedRevision).isNull()
+    }
+
+    @Test
+    fun `nothing allowed holds the save, and another agent reads its own offer`() = runTest {
+        consentServer()
+        val viewModel = editor(scheduleId = null)
+        fillInAValidDraft(viewModel)
+        val none = viewModel.uiState.value.authorization!!.choice!!.withEverything(false)
+            .withTool(offer, "github", "list_prs", ticked = false)
+
+        viewModel.onAuthorizationChoiceChanged(none)
+        assertThat(viewModel.uiState.value.canSave).isFalse()
+
+        viewModel.update { it.copy(agentId = "agent-2") }
+        coVerify { scheduleRepository.getMcpOffer("agent-2") }
+        assertThat(viewModel.uiState.value.canSave).isTrue()
+    }
+
+    @Test
+    fun `a new choice with no field edited goes through the consent route`() = runTest {
+        consentServer()
+        coEvery { scheduleRepository.getSchedule(SCHEDULE_ID) } returns Result.Success(existing())
+        coEvery { scheduleRepository.getMcpConsent(SCHEDULE_ID) } returns
+            Result.Success(offer.copy(state = ScheduleMcpConsentState.ACTIVE, revision = "r1", everything = true))
+        coEvery { scheduleRepository.confirmMcpGrant(any(), any()) } returns Result.Success(offer)
+        val viewModel = editor(SCHEDULE_ID)
+        viewModel.onAuthorizationHoursChanged("24")
+
+        viewModel.save()
+
+        coVerify { scheduleRepository.confirmMcpGrant(SCHEDULE_ID, match { it.expectedRevision == "r1" && it.lifetimeHours == 24 }) }
+        coVerify(exactly = 0) { scheduleRepository.updateSchedule(any(), any()) }
+        assertThat(viewModel.uiState.value.savedScheduleId).isEqualTo(SCHEDULE_ID)
+    }
+
+    @Test
+    fun `a refused authorization reads the offer again instead of freezing the form`() = runTest {
+        consentServer()
+        coEvery { scheduleRepository.getSchedule(SCHEDULE_ID) } returns Result.Success(existing())
+        coEvery { scheduleRepository.getMcpConsent(SCHEDULE_ID) } returns Result.Success(offer)
+        coEvery { scheduleRepository.updateSchedule(any(), any()) } returns Result.Error(
+            exception = ApiException(statusCode = 409, message = "refused", body = """{"code":"consent_changed"}"""),
+            message = "refused",
+        )
+        val viewModel = editor(SCHEDULE_ID)
+        viewModel.update { it.copy(name = "Renamed") }
+
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.hasConflict).isFalse()
+        assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.AUTHORIZATION_CHANGED)
+        coVerify(exactly = 2) { scheduleRepository.getMcpConsent(SCHEDULE_ID) }
     }
 
     private companion object {

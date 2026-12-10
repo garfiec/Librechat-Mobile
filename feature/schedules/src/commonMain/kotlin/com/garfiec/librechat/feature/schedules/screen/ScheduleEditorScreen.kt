@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.garfiec.librechat.feature.schedules.resources.Res
+import com.garfiec.librechat.feature.schedules.resources.schedule_authorize_changed
 import com.garfiec.librechat.feature.schedules.resources.schedule_target_locked
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorNotice
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorViewModel
@@ -64,10 +65,16 @@ fun ScheduleEditorScreen(
         onReload = viewModel::reload,
         onChange = viewModel::update,
         modifier = modifier,
+        authorizationActions = AuthorizationActions(
+            onChoiceChange = viewModel::onAuthorizationChoiceChanged,
+            onHoursChange = viewModel::onAuthorizationHoursChanged,
+            onRetry = viewModel::retryAuthorization,
+        ),
     )
 }
 
 private val ScheduleEditorNotice.message: StringResource
     get() = when (this) {
         ScheduleEditorNotice.FIXED_TARGET -> Res.string.schedule_target_locked
+        ScheduleEditorNotice.AUTHORIZATION_CHANGED -> Res.string.schedule_authorize_changed
     }
