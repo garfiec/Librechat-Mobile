@@ -231,9 +231,34 @@ class MessageEditingDelegate(
      */
     fun compactConversation() {
         val state = handle.state
-        if (!state.canCompactNow || state.codeWorkspace.holdsSend) return
+        if (!state.canCompactNow) return
+        if (state.isStreaming) {
+            queueCompaction()
+            return
+        }
+        if (state.codeWorkspace.holdsSend) return
         val leaf = state.compactionLeaf ?: return
         runWhenSendReady({}) { compactConversationNow(leaf) }
+    }
+
+    /** Hands the compaction to the live run (0.8.10-rc1), which summarizes at its next safe point. */
+    private fun queueCompaction() {
+        val conversationId = handle.state.conversationId ?: return
+        val epoch = streamingManager.liveGenerationEpoch
+        if (epoch == null) {
+            handle.setError(ChatNotice.COMPACTION_QUEUE_FAILED.marker())
+            return
+        }
+        handle.update { content = content.copy(compactionQueued = true) }
+        handle.scope.launch {
+            val result = chatRepository.queueCompaction(conversationId, epoch)
+            // A run that ended meanwhile retired the flag already: nothing is left to compact into.
+            if (result is Result.Error && handle.state.isStreaming) {
+                handle.update { content = content.copy(compactionQueued = false) }
+            }
+            val notice = if (result is Result.Success) ChatNotice.COMPACTION_QUEUED else ChatNotice.COMPACTION_QUEUE_FAILED
+            handle.setError(notice.marker())
+        }
     }
 
     private fun compactConversationNow(leaf: Message) {

@@ -233,6 +233,9 @@ class StreamingManagerDelegate(
 
     private val isSessionEnded get() = endedSession == streamSession
 
+    /** The live run's generation epoch, once the start POST or a status read named it. */
+    val liveGenerationEpoch: Long? get() = pendingActionDelegate.generationEpoch
+
     /** True when the current stream is from an edit, regenerate, or continue operation. */
     var isEditOrRegenerate = false
         private set
@@ -808,8 +811,8 @@ class StreamingManagerDelegate(
         // has its resume expire would otherwise leave the action labelled "Compacting…" forever.
         // The Finalized path also clears it inside finalizeChatDisplay's atomic update, which is
         // what keeps the label and the settled message appearing in one emission.
-        if (handle.state.isCompacting) {
-            handle.update { content = content.copy(isCompacting = false) }
+        if (handle.state.isCompacting || handle.state.content.compactionQueued) {
+            handle.update { content = content.copy(isCompacting = false, compactionQueued = false) }
         }
         when (reason) {
             is StreamEndReason.Finalized -> {

@@ -106,6 +106,11 @@ data class StartupConfig(
      */
     val compactionEnabled: Boolean? = null,
     /**
+     * Compaction can be queued into a live reply (`POST /api/agents/chat/compact`, 0.8.10-rc1): it
+     * runs at the reply's next safe point. Null on older servers, which offer Compact only when idle.
+     */
+    val queuedCompactionEnabled: Boolean? = null,
+    /**
      * `ENFORCE_TWO_FACTOR_AUTHENTICATION` (v0.8.9-rc1). Every password (local/LDAP) account must have
      * 2FA, and the server refuses to disable it for them. It hides Disable 2FA; it does not decide
      * whether setup is required, which the server says per response

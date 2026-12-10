@@ -91,6 +91,8 @@ data class MessagesState(
      * an ordinary turn. Retired by whichever teardown ends the run.
      */
     val isCompacting: Boolean = false,
+    /** A compaction was queued into the live reply (0.8.10-rc1); retired with [isCompacting]. */
+    val compactionQueued: Boolean = false,
     val streamingContent: String = "",
     /**
      * The live reply's reasoning, apart from [streamingContent] so the streaming bubble renders it

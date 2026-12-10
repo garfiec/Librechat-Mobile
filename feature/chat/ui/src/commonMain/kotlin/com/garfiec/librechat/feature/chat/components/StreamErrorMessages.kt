@@ -146,6 +146,8 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.QUEUE_EDIT_WAITS_FOR_UPLOADS -> Res.string.notice_queue_edit_waits_for_uploads
         ChatNotice.QUEUE_SERVER_HOLDS -> Res.string.notice_queue_server_holds
         ChatNotice.QUEUE_RESTORED_TO_COMPOSER -> Res.string.notice_queue_restored_to_composer
+        ChatNotice.COMPACTION_QUEUED -> Res.string.notice_compaction_queued
+        ChatNotice.COMPACTION_QUEUE_FAILED -> Res.string.notice_compaction_queue_failed
         // Reached only with an unreadable argument; the generic message-limit copy still applies.
         ChatNotice.MESSAGE_LIMIT_RETRY -> Res.string.error_message_limit
     }

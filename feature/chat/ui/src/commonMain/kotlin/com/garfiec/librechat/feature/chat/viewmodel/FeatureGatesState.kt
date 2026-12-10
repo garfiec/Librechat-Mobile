@@ -100,6 +100,8 @@ data class FeatureGatesState(
      *  gate on its own and nothing stacks a version check on it — a server that does not know the
      *  flag would answer a `compact` send as an ordinary empty turn. */
     val compactionEnabled: Boolean = false,
+    /** `/api/config.queuedCompactionEnabled` (0.8.10-rc1): Compact is offered while a reply streams. */
+    val queuedCompactionEnabled: Boolean = false,
     /**
      * Context-usage gauge gate (v0.8.7). = `interface.contextUsage` AND backend ≥ 0.8.7.
      * Fails closed on older/unknown servers (the gauge has no data source there).

@@ -1142,6 +1142,8 @@
     <string name="notice_queue_edit_waits_for_uploads">Wait for your attachments to finish, then edit the queued message.</string>
     <string name="notice_queue_server_holds">The server still holds a queued message. Try again in a moment.</string>
     <string name="notice_queue_restored_to_composer">Queued messages weren't sent, so they were put back in the message box.</string>
+    <string name="notice_compaction_queued">Compaction queued. It runs at the next safe point without interrupting this reply.</string>
+    <string name="notice_compaction_queue_failed">Couldn't queue compaction for this reply. Try again after it finishes.</string>
     <string name="tool_content_loading">Loading the full tool call…</string>
     <string name="tool_content_error">Couldn't load the full tool call.</string>
     <string name="code_branch">Branch</string>

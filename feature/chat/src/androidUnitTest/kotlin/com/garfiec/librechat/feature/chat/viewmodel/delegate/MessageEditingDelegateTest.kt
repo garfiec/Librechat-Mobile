@@ -24,6 +24,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
@@ -69,6 +70,8 @@ class MessageEditingDelegateTest {
         codeWorkspace: () -> CodeWorkspaceSubmission? = { CodeWorkspaceSubmission.NONE },
         val messageRepository: MessageRepository = mockk(relaxed = true),
         val treeDelegate: MessageTreeDelegate = mockk(relaxed = true),
+        gates: FeatureGatesState = FeatureGatesState(compactionEnabled = true),
+        streamingManager: StreamingManagerDelegate = mockk(relaxed = true),
     ) {
         val flow = MutableStateFlow(
             ChatUiState(
@@ -79,7 +82,7 @@ class MessageEditingDelegateTest {
                     isStreaming = isStreaming,
                 ),
                 codeWorkspace = CodeWorkspaceUiState(holdsSend = holdsSend),
-                gates = FeatureGatesState(compactionEnabled = true),
+                gates = gates,
                 selection = ModelSelectionState(choice = ModelChoice.Raw(EndpointConstants.AGENTS, "agent_dev")),
             ),
         )
@@ -90,7 +93,7 @@ class MessageEditingDelegateTest {
             chatRepository = chatRepository,
             messageRepository = messageRepository,
             treeDelegate = treeDelegate,
-            streamingManager = mockk(relaxed = true),
+            streamingManager = streamingManager,
             requestBuilder = mockk<ChatRequestBuilder>(relaxed = true),
             // The readiness gate normally lets the send through; `refuseSend` exercises the path
             // where it does not (no model selected, a readiness timeout, Compare setup opening).
@@ -103,6 +106,37 @@ class MessageEditingDelegateTest {
             codeWorkspace = codeWorkspace,
         )
         val state get() = flow.value
+    }
+
+    // ── Compact while a reply streams (0.8.10-rc1) ───────────────────
+
+    @Test
+    fun `compact while streaming queues into the live run once`() = runTest {
+        val streaming = mockk<StreamingManagerDelegate>(relaxed = true)
+        every { streaming.liveGenerationEpoch } returns 42L
+        val f = Fixture(
+            listOf(userTurn, reply()),
+            isStreaming = true,
+            gates = FeatureGatesState(compactionEnabled = true, queuedCompactionEnabled = true),
+            streamingManager = streaming,
+        )
+
+        f.delegate.compactConversation()
+        f.delegate.compactConversation()
+
+        assertThat(f.chatRepository.queuedCompactions).containsExactly("c1" to 42L)
+        assertThat(f.chatRepository.sent).isEmpty()
+        assertThat(f.state.error).isEqualTo(ChatNotice.COMPACTION_QUEUED.marker())
+    }
+
+    @Test
+    fun `compact is not offered while streaming on a server that cannot queue it`() = runTest {
+        val f = Fixture(listOf(userTurn, reply()), isStreaming = true)
+
+        f.delegate.compactConversation()
+
+        assertThat(f.state.canCompactNow).isFalse()
+        assertThat(f.chatRepository.queuedCompactions).isEmpty()
     }
 
     // ── Save: the editor survives a refusal ──────────────────────────

@@ -113,6 +113,9 @@ interface ChatRepository {
      */
     suspend fun steerChat(request: SteerRequest): Result<SteerResponse>
 
+    /** Queues a compaction into the live run at [generationCreatedAt] (0.8.10-rc1). */
+    suspend fun queueCompaction(conversationId: String, generationCreatedAt: Long): Result<Unit>
+
     /**
      * Withdraws a queued steer before it is injected. Succeeding with `removed = false` means
      * the cancel lost its race, which is not an error — the steer is already in the reply.

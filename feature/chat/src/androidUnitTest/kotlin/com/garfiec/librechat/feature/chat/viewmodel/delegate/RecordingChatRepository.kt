@@ -50,6 +50,9 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
 
     val sent = mutableListOf<Sent>()
 
+    /** Each `queueCompaction` call, as `conversationId to generationCreatedAt`. */
+    val queuedCompactions = mutableListOf<Pair<String, Long>>()
+
     @Suppress("LongParameterList")
     override fun startChat(
         text: String,
@@ -114,6 +117,11 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
     override suspend fun resumeChat(request: ChatResumeRequest): Result<ChatResumeResponse> = unused()
 
     override suspend fun steerChat(request: SteerRequest) = unused<Nothing>()
+
+    override suspend fun queueCompaction(conversationId: String, generationCreatedAt: Long): Result<Unit> {
+        queuedCompactions += conversationId to generationCreatedAt
+        return Result.Success(Unit)
+    }
 
     override suspend fun cancelSteer(request: SteerCancelRequest) = unused<Nothing>()
 

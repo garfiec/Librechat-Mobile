@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
 import com.garfiec.librechat.core.model.request.EditedContent
 import com.garfiec.librechat.core.model.request.EphemeralAgent
+import com.garfiec.librechat.core.model.request.QueueCompactionRequest
 import com.garfiec.librechat.core.model.request.SteerArmRequest
 import com.garfiec.librechat.core.model.request.SteerCancelRequest
 import com.garfiec.librechat.core.model.request.SteerRequest
@@ -241,6 +242,9 @@ class ChatRepositoryImpl(
     override suspend fun resumeChat(request: ChatResumeRequest): Result<ChatResumeResponse> = safeApiCall {
         chatApi.resumeChat(request)
     }
+
+    override suspend fun queueCompaction(conversationId: String, generationCreatedAt: Long): Result<Unit> =
+        safeApiCall { chatApi.queueCompaction(QueueCompactionRequest(conversationId, generationCreatedAt)) }
 
     override suspend fun steerChat(request: SteerRequest): Result<SteerResponse> = safeApiCall {
         chatApi.steerChat(request)

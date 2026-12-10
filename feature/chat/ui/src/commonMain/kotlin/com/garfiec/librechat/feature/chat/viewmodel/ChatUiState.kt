@@ -375,14 +375,20 @@ data class ChatUiState(
      * The `isCompactedLeaf` term is the one that is not obvious: compacting a leaf that is already
      * a finished compaction summarizes a summary, so the action is withheld there. An interrupted
      * one — still streaming, or failed — is not finished, and stays retryable.
+     *
+     * While a reply streams it is offered only where the server queues it into the run
+     * (`queuedCompactionEnabled`), once per run.
      */
     val canCompactNow: Boolean
         get() = gates.compactionEnabled &&
             Compaction.supportsCompaction(selectedEndpoint) &&
             !conversationId.isNullOrBlank() &&
-            !isStreaming &&
             canStartRun &&
-            compactionLeaf != null
+            if (isStreaming) {
+                gates.queuedCompactionEnabled && !content.isCompacting && !content.compactionQueued
+            } else {
+                compactionLeaf != null
+            }
 
     /**
      * The branch leaf a compaction would hang off: both the summary's parent and the server-side
