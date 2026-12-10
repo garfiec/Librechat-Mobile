@@ -13,6 +13,11 @@ data class ApiKeysUiState(
     val isCreating: Boolean = false,
     val createdKey: ApiKey? = null,
     val deletingKeyId: String? = null,
+    /**
+     * The server limits a key's runs to the MCP tools its owner granted per agent; granting is done
+     * on the web, so the page says so.
+     */
+    val mcpGrantsRequired: Boolean = false,
     /** Why the last load of the list failed; the page shows it in place of an empty list. */
     val loadFailure: ApiKeysLoadFailure? = null,
 )

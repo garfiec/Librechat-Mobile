@@ -34,7 +34,8 @@ class ApiKeysViewModel(
             when (val result = apiKeyRepository.listApiKeys()) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(
-                        keys = result.data,
+                        keys = result.data.keys,
+                        mcpGrantsRequired = result.data.grants,
                         isLoading = false,
                     )
                 }
@@ -60,7 +61,8 @@ class ApiKeysViewModel(
             when (val result = apiKeyRepository.listApiKeys()) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(
-                        keys = result.data,
+                        keys = result.data.keys,
+                        mcpGrantsRequired = result.data.grants,
                         isRefreshing = false,
                     )
                 }

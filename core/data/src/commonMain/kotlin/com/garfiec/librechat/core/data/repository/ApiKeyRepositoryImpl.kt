@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.ApiKey
+import com.garfiec.librechat.core.model.ApiKeysResponse
 import com.garfiec.librechat.core.model.request.CreateApiKeyRequest
 import com.garfiec.librechat.core.network.api.ApiKeysApi
 
@@ -14,7 +15,7 @@ class ApiKeyRepositoryImpl(
         apiKeysApi.createApiKey(request)
     }
 
-    override suspend fun listApiKeys(): Result<List<ApiKey>> = safeApiCall {
+    override suspend fun listApiKeys(): Result<ApiKeysResponse> = safeApiCall {
         apiKeysApi.listApiKeys()
     }
 
