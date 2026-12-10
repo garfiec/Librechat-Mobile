@@ -456,6 +456,15 @@ class ConversationRepositoryImpl(
         return result
     }
 
+    override suspend fun stampReply(conversation: Conversation, originAccount: AccountId?) {
+        val id = conversation.conversationId?.takeIf { it.isNotBlank() } ?: return
+        val stamp = conversation.lastResponseAt ?: return
+        val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster) ?: return
+        withContext(dispatcher) {
+            conversationDao.stampReply(id, stamp.toEpochMilliseconds(), conversation.lastResponseMessageId, accountId)
+        }
+    }
+
     override suspend fun markUnread(id: String): Result<Unit> = safeApiCall {
         val accountId = activeAccountProvider.currentAccountId()?.value
         val response = conversationsApi.markUnread(id)

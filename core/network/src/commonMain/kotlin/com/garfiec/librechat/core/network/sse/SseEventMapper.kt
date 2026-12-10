@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.PendingSteer
@@ -16,6 +17,7 @@ import com.garfiec.librechat.core.model.mcp.actionOAuthId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthPromptOwnerId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthServerName
 import com.garfiec.librechat.core.model.queuedturn.PromotedSteer
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -177,6 +179,7 @@ class SseEventMapper(private val json: Json) {
             return StreamEvent.Error(
                 message = errorText,
                 code = if (errorText == GENERATION_RECONCILE_MESSAGE) StreamErrorCodes.GENERATION_RECONCILE else null,
+                conversation = decodeOrNull(Conversation.serializer(), root["conversation"]),
             )
         }
 
@@ -287,7 +290,20 @@ class SseEventMapper(private val json: Json) {
                 ?.takeIf { it.isString }?.content?.takeIf(String::isNotEmpty),
             manualSkills = messageObj?.stringList("manualSkills"),
             alwaysAppliedSkills = messageObj?.stringList("alwaysAppliedSkills"),
+            turn = decodeOrNull(CreatedTurn.serializer(), root["turn"]),
         )
+    }
+
+    /** [element] decoded as [serializer], or null when absent or malformed: one field must not fail the frame. */
+    @Suppress("TooGenericExceptionCaught")
+    private fun <T> decodeOrNull(serializer: KSerializer<T>, element: JsonElement?): T? {
+        if (element !is JsonObject) return null
+        return try {
+            json.decodeFromJsonElement(serializer, element)
+        } catch (e: Exception) {
+            Logger.w("SSE", e) { "Ignoring a malformed frame field" }
+            null
+        }
     }
 
     /**

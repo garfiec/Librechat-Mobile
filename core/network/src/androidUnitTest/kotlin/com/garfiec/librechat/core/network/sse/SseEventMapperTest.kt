@@ -524,6 +524,29 @@ class SseEventMapperTest {
     }
 
     @Test
+    fun `a terminal error frame carries the failed reply's read stamps`() {
+        val event = SseEvent(
+            event = "",
+            data = """{"error":"Generation failed","conversation":{"conversationId":"c1","lastResponseAt":"2026-12-01T10:00:00.000Z","lastResponseMessageId":"r1"}}""",
+        )
+        val result = mapper.map(event) as StreamEvent.Error
+        assertThat(result.message).isEqualTo("Generation failed")
+        assertThat(result.conversation?.lastResponseMessageId).isEqualTo("r1")
+        assertThat(result.conversation?.lastResponseAt).isNotNull()
+    }
+
+    @Test
+    fun `a created frame carries the turn's shape`() {
+        val event = SseEvent(
+            event = "",
+            data = """{"created":true,"message":{"conversationId":"c1","messageId":"u1","parentMessageId":"r0"},"turn":{"responseMessageId":"r1","isContinued":true,"sourceMessageId":"r1"}}""",
+        )
+        val turn = (mapper.map(event) as StreamEvent.Created).turn
+        assertThat(turn?.isContinued).isTrue()
+        assertThat(turn?.sourceMessageId).isEqualTo("r1")
+    }
+
+    @Test
     fun `maps sync event with aggregatedContent`() {
         val event = SseEvent(
             event = "",

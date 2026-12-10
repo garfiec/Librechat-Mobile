@@ -4,12 +4,15 @@ import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ChatRepository
+import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
+import com.garfiec.librechat.feature.chat.util.AttachedRun
+import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
@@ -593,4 +596,28 @@ class StreamingManagerLifecycleTest {
             events.close()
             advanceUntilIdle()
         }
+
+    @Test
+    fun `a continued run's created frame keeps the reply it carries on off the path`() {
+        val user = Message(messageId = "u", conversationId = "c", text = "hi", isCreatedByUser = true)
+        val stopped = Message(messageId = "r", conversationId = "c", parentMessageId = "u", text = "half")
+        val messages = listOf(user, stopped)
+        val state = MessagesState(
+            messages = messages,
+            displayMessages = buildActiveMessagePath(messages),
+            isStreaming = true,
+            attachedRun = AttachedRun(),
+        )
+        val created = StreamEvent.Created(
+            conversationId = "c",
+            messageId = "u",
+            parentMessageId = "",
+            turn = CreatedTurn(responseMessageId = "r", sourceMessageId = "r", isContinued = true),
+        )
+
+        val placed = state.placedBy(created)
+
+        assertThat(placed.attachedRun).isEqualTo(AttachedRun(requestId = "u", responseId = "r"))
+        assertThat(placed.displayMessages.map { it.message.messageId }).containsExactly("u")
+    }
 }

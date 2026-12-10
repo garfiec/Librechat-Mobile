@@ -491,6 +491,8 @@ class StreamingManagerDelegate(
                         networkWhenUnreachable = event.code == StreamErrorCodes.RETRY_EXHAUSTED,
                     )
                 } else {
+                    event.conversation?.takeIf { it.conversationId == handle.state.conversationId }
+                        ?.let { completionDelegate.stampReply(it, streamOriginAccountId) }
                     endStream(StreamEndReason.StreamError(event.message, event.isNetworkError))
                 }
             }
@@ -564,6 +566,8 @@ class StreamingManagerDelegate(
             if (createdTurnId != null) {
                 content = content.withCreatedTurn(createdTurnId, event)
             }
+            // A run this screen attached to is placed by the shape the server states for it.
+            if (content.attachedRun != null) content = content.placedBy(event)
         }
         // The conversation now has an id to key the resume pin by. A brand-new chat had none at
         // turn start, and it is precisely that chat which hands off to a different ViewModel
@@ -1352,6 +1356,28 @@ private fun StatusResumeUserMessage.toMessage(): Message? {
         isCreatedByUser = true,
         sender = "User",
         privacyRevision = privacyRevision,
+    )
+}
+
+/**
+ * The attached run re-placed by its `created` frame's turn: the reply hangs from the frame's message
+ * (a compaction's leaf, a regeneration's saved turn), and the saved reply a continued or edited turn
+ * reruns stays off the path while it streams.
+ */
+internal fun MessagesState.placedBy(created: StreamEvent.Created): MessagesState {
+    val turn = created.turn ?: return this
+    val run = AttachedRun(
+        requestId = created.messageId.takeIf { it.isNotBlank() } ?: attachedRun?.requestId,
+        responseId = turn.liveReplyId?.takeIf { it.isNotBlank() } ?: attachedRun?.responseId,
+    )
+    if (run == attachedRun) return this
+    return copy(
+        attachedRun = run,
+        displayMessages = if (run.changesPath(messages, activeBranches)) {
+            run.displayPath(messages, activeBranches)
+        } else {
+            displayMessages
+        },
     )
 }
 
