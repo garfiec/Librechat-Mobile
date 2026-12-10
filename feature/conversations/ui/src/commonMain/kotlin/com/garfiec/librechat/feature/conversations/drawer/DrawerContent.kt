@@ -656,6 +656,7 @@ fun DrawerContent(
                 onClick = { onConversationClick(data.conversationId) },
                 onToggleFavorite = { onToggleFavorite(data) },
                 showBookmarkToggle = uiState.bookmarksEnabled,
+                showIcon = uiState.conversationIcons,
                 onLongPress = { menuRowKey = rowKey },
                 onMenuCancel = { menuRowKey = null },
                 menuContent = { menuOffset, menuDrag ->
@@ -1554,6 +1555,8 @@ private fun DrawerConversationItem(
     onClick: () -> Unit,
     /** Bookmarks are on: the favorite star shows, leading (when favorited) and as the toggle. */
     showBookmarkToggle: Boolean,
+    /** The row's endpoint icon; the server can turn it off (`interface.conversationIcons`). */
+    showIcon: Boolean,
     modifier: Modifier = Modifier,
     onToggleFavorite: () -> Unit = {},
     onLongPress: () -> Unit = {},
@@ -1625,31 +1628,40 @@ private fun DrawerConversationItem(
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            Box {
-                if (showBookmarkToggle && data.isFavorite) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    EndpointIcon(
-                        endpointName = data.iconEndpoint,
-                        iconUrl = data.endpointIconUrl,
-                        provider = data.iconProvider,
-                        size = 18.dp,
-                        glyphTint = if (data.isActive) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
+            val favoriteMark = showBookmarkToggle && data.isFavorite
+            val leadingGlyph = favoriteMark || showIcon
+            // With conversation icons off, the unread dot still shows, on its own in the icon's place.
+            if (leadingGlyph || data.isUnread) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (favoriteMark) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    } else if (showIcon) {
+                        EndpointIcon(
+                            endpointName = data.iconEndpoint,
+                            iconUrl = data.endpointIconUrl,
+                            provider = data.iconProvider,
+                            size = 18.dp,
+                            glyphTint = if (data.isActive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    if (data.isUnread) {
+                        UnreadDot(
+                            if (leadingGlyph) Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp) else Modifier,
+                        )
+                    }
                 }
-                if (data.isUnread) UnreadDot(Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp))
-            }
 
-            Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+            }
 
             Column(modifier = Modifier.weight(1f)) {
                 val matchColor = searchMatchColor(isSurfaceDark())

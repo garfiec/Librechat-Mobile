@@ -39,6 +39,8 @@ fun ConversationItem(
     // Required: a call site that leaves it out would show the ★ to a gated user.
     bookmarksEnabled: Boolean,
     modifier: Modifier = Modifier,
+    /** The endpoint icon; the server can turn it off (`interface.conversationIcons`). */
+    showIcon: Boolean = true,
 ) {
     // Keyed on the reference as well as the row: the reference is what advances with the wall clock,
     // so without it in the key this memo would outlive the label's correctness (see
@@ -58,15 +60,17 @@ fun ConversationItem(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EndpointIcon(
-            endpointName = data.iconEndpoint,
-            iconUrl = data.endpointIconUrl,
-            provider = data.iconProvider,
-            size = 24.dp,
-            contentDescription = endpointLabel,
-        )
+        if (showIcon) {
+            EndpointIcon(
+                endpointName = data.iconEndpoint,
+                iconUrl = data.endpointIconUrl,
+                provider = data.iconProvider,
+                size = 24.dp,
+                contentDescription = endpointLabel,
+            )
 
-        Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+        }
 
         Column(
             modifier = Modifier.weight(1f),

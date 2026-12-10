@@ -107,6 +107,8 @@ data class DrawerUiState(
      * Favorites, the menu's Favorite and "Bookmarks…".
      */
     val bookmarksEnabled: Boolean = true,
+    /** Each row's endpoint icon (`interface.conversationIcons`, on when absent). */
+    val conversationIcons: Boolean = true,
     /** Role SKILLS.USE (permissive) AND the agents `skills` capability (fail-closed). */
     val skillsEnabled: Boolean = false,
     /** PROMPTS USE, permissive: the chat menu's Prompts gate. */

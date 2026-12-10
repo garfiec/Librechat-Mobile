@@ -268,6 +268,7 @@ fun ProjectChatsScreenContent(
                                     selectedConversation = conversationFor(displayData.conversationId)
                                 },
                                 bookmarksEnabled = uiState.bookmarksEnabled,
+                                showIcon = uiState.conversationIcons,
                             )
                             AdaptiveDivider(
                                 modifier = Modifier.padding(start = 52.dp),

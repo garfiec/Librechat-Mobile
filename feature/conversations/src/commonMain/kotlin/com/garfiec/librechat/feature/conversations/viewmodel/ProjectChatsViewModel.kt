@@ -275,6 +275,7 @@ class ProjectChatsViewModel(
                     it.copy(
                         bookmarksEnabled = bookmarksEnabled(role, config?.interfaceConfig),
                         sharedLinksEnabled = role.canCreateSharedLinks(config?.sharedLinksEnabled ?: false),
+                        conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
                     )
                 }
             }

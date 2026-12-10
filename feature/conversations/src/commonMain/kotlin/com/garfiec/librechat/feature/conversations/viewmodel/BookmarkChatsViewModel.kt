@@ -245,8 +245,11 @@ class BookmarkChatsViewModel(
     private fun observeSharing() {
         viewModelScope.launch {
             combine(roleRepository.userPermissions, configRepository.startupConfig) { role, config ->
-                role.canCreateSharedLinks(config?.sharedLinksEnabled ?: false)
-            }.collect { enabled -> _uiState.update { it.copy(sharedLinksEnabled = enabled) } }
+                role.canCreateSharedLinks(config?.sharedLinksEnabled ?: false) to
+                    (config?.interfaceConfig?.conversationIcons ?: true)
+            }.collect { (enabled, icons) ->
+                _uiState.update { it.copy(sharedLinksEnabled = enabled, conversationIcons = icons) }
+            }
         }
     }
 

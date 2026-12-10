@@ -312,6 +312,7 @@ internal fun BookmarkChatsList(
                         onClick = { onConversationClick(displayData.conversationId) },
                         onActionsClick = { onActionsClick(displayData.conversationId) },
                         bookmarksEnabled = state.bookmarksEnabled,
+                        showIcon = state.conversationIcons,
                     )
                     AdaptiveDivider(
                         modifier = Modifier.padding(start = 52.dp),

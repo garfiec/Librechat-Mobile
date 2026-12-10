@@ -172,6 +172,7 @@ class DrawerViewModel(
                 sharedLinksConfigured = config?.sharedLinksEnabled == true,
                 maxEndpointFilters = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointFilters,
                 maxEndpointNameLength = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointNameLength,
+                conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DrawerActionMenuState())
 
@@ -438,6 +439,7 @@ class DrawerViewModel(
             agentsEnabled = perms.agentsEnabled,
             marketplaceEnabled = perms.marketplaceEnabled,
             bookmarksEnabled = actionMenu.bookmarksEnabled,
+            conversationIcons = actionMenu.conversationIcons,
             skillsEnabled = perms.skillsEnabled,
             promptsEnabled = perms.promptsEnabled,
             mcpServersEnabled = perms.mcpServersEnabled,
@@ -487,6 +489,7 @@ class DrawerViewModel(
         val sharedLinksConfigured: Boolean = false,
         val maxEndpointFilters: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_FILTERS,
         val maxEndpointNameLength: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_NAME_LENGTH,
+        val conversationIcons: Boolean = true,
     )
 
     /**

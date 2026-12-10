@@ -17,8 +17,10 @@ internal data class ShareSheetControls(
     val create: Boolean = false,
     val createEnabled: Boolean = false,
     val cannotCreateReason: Boolean = false,
-    /** The URL with Copy, Share… and the QR code. */
+    /** The URL with Copy and Share…. */
     val url: String? = null,
+    /** The QR code and its show/hide row, under [url]. */
+    val qrCode: Boolean = false,
     val snapshotNote: Boolean = false,
     val reducedNote: Boolean = false,
     /** The Include files switch and its value; null hides it. */
@@ -63,6 +65,7 @@ internal data class ShareSheetControls(
             val canUpdate = state.canUpdate && !state.reduced
             return ShareSheetControls(
                 url = state.url,
+                qrCode = state.showQrCode,
                 snapshotNote = !state.reduced,
                 reducedNote = state.reduced,
                 // The switch applies only on Update, so without Update it would do nothing.
