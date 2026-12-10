@@ -290,7 +290,8 @@ class ChatRepositoryImpl(
         chatApi.getActiveJobs().activeJobIds.toSet()
     }
 
-    override fun followTitle(conversationId: String): Flow<TitleStreamEvent> = sseClient.titleStream(conversationId)
+    override fun followTitle(conversationId: String): Flow<TitleStreamEvent> =
+        sseClient.titleStream(conversationId).flowOn(dispatcher)
 
     override fun resumeStream(conversationId: String): Flow<StreamEvent> = flow {
         val streamUrl = "api/agents/chat/stream/$conversationId"
