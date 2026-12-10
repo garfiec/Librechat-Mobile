@@ -1793,6 +1793,12 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   (`pullRequestsAvailable`); the drawer's batch also needs `pullRequestsBatchVersion == 1`
   (`pullRequestBatchAvailable`). `pullRequestsMaxConcurrentLookups` (default 4) bounds batch chunks in
   flight; `pullRequestsConnect` (the provider users may connect) gates the Settings account row.
+- `GET /api/convos/:id` (0.8.10-rc1, f9d2e1ab1): a chat on a removed endpoint whose `spec` names a
+  served replacement answers with the spec's current `endpoint`/`endpointType`/`model`; when that
+  lookup fails it answers the stored record plus `targetResolutionFailed: true`, `Cache-Control:
+  no-store`. `?missing=empty` answers 204 instead of 404 for a chat not written yet. (BUILT: the flag
+  keeps the record out of Room; mobile never polls this route for a running chat, so it sends no
+  `missing`.)
 - `GET /api/convos/:id/pull-request` → `{ pullRequest: TConversationPullRequest | null }`. `null` is not
   an error (no lane, repo not allowed, feature off, another user's chat, an unconnected OAuth-only
   user). 404 `{error}` bad id; 503 `{code: NOT_CONFIGURED|RATE_LIMITED|UPSTREAM_ERROR}`; 500. Codes are
@@ -2128,6 +2134,16 @@ POST   /api/code-environments                     admin register (MANAGE_CODE_EN
   in reach; `acceptEdits` / `fullAccess` also need each machine's `configSchema.permissions` to offer
   `allow` (`CodeApproval`). Saved conversations carry `codeApprovalMode`; a chat without one opens on
   the device's last pick.
+- `POST /api/convos/:id/code-approval-mode` (0.8.10-rc1, 4da18bf62) body `{mode}` (NOT `arg`-wrapped)
+  → 200 `{conversationId, codeApprovalMode}`; 400 unknown mode, 404 not the caller's chat or not saved
+  yet. A run reads the stored mode before each gated call, so it reaches a reply already running.
+  (BUILT: a pick in a saved chat, in order; the code-approval card's "Allow edits in this chat".)
+- Multiple workspaces (0.8.10-rc1, 6cd9b6777): a selection may carry `additionalWorkspaceIds` (1–8,
+  other roots on the same machine; `workspaceId` stays the default) where the machine's
+  `configSchema.workspaces.allowAdditionalWorkspaces` is true; agents carry
+  `code_additional_workspace_ids` (LIST route). A server code action's args name its `workspace`.
+  (BUILT: round-tripped, seeded on a new chat from the agent, named on the approval card; no attach or
+  detach of extra roots.)
 - Settings › Data › Code execution (BUILT): gated on `agents.capabilities` containing
   `stateful_code_sessions`, as web's Settings is. Pairing 409 has no `code`: only the message
   "Personal code environment limit reached" tells the limit apart (mirror `code-pairing-limit-message`).
