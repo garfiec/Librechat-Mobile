@@ -628,7 +628,8 @@ class FilesViewModel(
     ): List<FileObject> {
         val sorted = when (field) {
             FileSortField.NAME -> files.sortedBy { it.displayName.lowercase() }
-            FileSortField.DATE -> files.sortedBy { it.createdAt ?: "" }
+            // The server pages a date sort by updatedAt, so loaded pages keep its order.
+            FileSortField.DATE -> files.sortedBy { it.updatedAt ?: it.createdAt ?: "" }
             FileSortField.SIZE -> files.sortedBy { it.bytes }
             FileSortField.TYPE -> files.sortedBy { it.type }
         }

@@ -284,8 +284,10 @@ class FilesViewModelTest {
     @Test
     fun `a paging server is read a page at a time, and a failed page stops paging until a refresh`() = runTest {
         detectedBackendFlow.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        // Pages come in updatedAt order, which the date sort keeps.
+        val edited = testFiles[1].copy(updatedAt = "2026-02-20T10:00:00.000Z")
         coEvery { fileRepository.getFilesPage(null, FileListSortBy.UPDATED_AT, true) } returns
-            Result.Success(FileListPage(files = testFiles.take(2), nextCursor = "c2"))
+            Result.Success(FileListPage(files = listOf(edited, testFiles[0]), nextCursor = "c2"))
         coEvery { fileRepository.getFilesPage("c2", FileListSortBy.UPDATED_AT, true) } returnsMany listOf(
             Result.Error(message = "boom"),
             Result.Success(FileListPage(files = testFiles.drop(1), nextCursor = null)),
@@ -301,7 +303,8 @@ class FilesViewModelTest {
         assertThat(viewModel.uiState.value.canLoadMore).isTrue()
         viewModel.loadMore()
         advanceUntilIdle()
-        assertThat(viewModel.uiState.value.displayFiles.map { it.fileId }).containsExactly("file-1", "file-2", "file-3")
+        assertThat(viewModel.uiState.value.displayFiles.map { it.fileId })
+            .containsExactly("file-2", "file-1", "file-3").inOrder()
         assertThat(viewModel.uiState.value.canLoadMore).isFalse()
         coVerify(exactly = 0) { fileRepository.getFiles() }
     }
