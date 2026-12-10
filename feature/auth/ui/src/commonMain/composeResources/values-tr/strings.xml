@@ -79,6 +79,8 @@
     <string name="retry">Tekrar dene</string>
     <string name="back">Geri</string>
     <string name="server_headers_advanced">Gelişmiş</string>
+    <string name="openid_review_policy">Giriş yapmak için %1$s ile devam etmeden önce bu sitenin politikalarını inceleyin.</string>
+    <string name="openid_decline">Kabul etmiyorum</string>
     <string name="sso_risk_title">Uygulama içi tarayıcıyla giriş yapılsın mı?</string>
     <string name="sso_risk_body">Google dahil bazı sağlayıcılar bunu resmi olarak desteklemez ve her an engelleyebilir. Kullanım riski size aittir.</string>
     <string name="sso_sign_in_failed">Giriş yapılamadı. Lütfen tekrar deneyin.</string>

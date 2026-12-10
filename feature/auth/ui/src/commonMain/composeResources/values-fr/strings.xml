@@ -98,6 +98,8 @@
 
     <!-- Custom server headers (issue #287) -->
     <string name="server_headers_advanced">Avancé</string>
+    <string name="openid_review_policy">Consultez les politiques de ce site avant de continuer vers %1$s pour vous connecter.</string>
+    <string name="openid_decline">Je n’accepte pas</string>
     <!-- SSO (in-app WebView) -->
     <string name="sso_risk_title">Se connecter dans un navigateur intégré ?</string>
     <string name="sso_risk_body">Certains fournisseurs, dont Google, ne le prennent pas officiellement en charge et peuvent le bloquer à tout moment. À utiliser à vos risques et périls.</string>

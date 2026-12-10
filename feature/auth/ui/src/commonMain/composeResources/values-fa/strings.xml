@@ -79,6 +79,8 @@
     <string name="retry">تلاش دوباره</string>
     <string name="back">بازگشت</string>
     <string name="server_headers_advanced">پیشرفته</string>
+    <string name="openid_review_policy">پیش از ادامه به %1$s برای ورود، سیاست‌های این سایت را بررسی کنید.</string>
+    <string name="openid_decline">نمی‌پذیرم</string>
     <string name="sso_risk_title">ورود با مرورگر درون‌برنامه‌ای؟</string>
     <string name="sso_risk_body">برخی ارائه‌دهندگان، از جمله Google، به‌طور رسمی از این روش پشتیبانی نمی‌کنند و ممکن است هر زمان آن را مسدود کنند. مسئولیت استفاده با خودتان است.</string>
     <string name="sso_sign_in_failed">ورود انجام نشد. لطفاً دوباره امتحان کنید.</string>
