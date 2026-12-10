@@ -205,7 +205,7 @@ class ConversationRepositoryImpl(
         return safeApiCall {
             val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster)
             val conversation = conversationsApi.getConversation(id)
-            if (accountId != null && !conversation.isUnsavedProjection) {
+            if (accountId != null && !conversation.isUnsavedProjection && conversation.targetResolutionFailed != true) {
                 // The single-conversation GET is the full document, tags included: the server's tags
                 // win over the cached ones. Only the list paths, which omit tags, preserve them.
                 val tags = conversation.tags.filter { it.isNotBlank() }

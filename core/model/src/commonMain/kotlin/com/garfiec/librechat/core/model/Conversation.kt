@@ -151,8 +151,14 @@ data class Conversation(
     @Transient
     val cachedIsCodeConversation: Boolean? = null,
     /**
+     * The server couldn't move this chat off its removed endpoint to its model spec's current one
+     * this time (0.8.10-rc1, `no-store`): the record is the stored one. Never cached, so the next
+     * read can resolve it.
+     */
+    val targetResolutionFailed: Boolean? = null,
+    /**
      * Local only: the single-conversation GET was answered `Cache-Control: no-store`. A proxy can add
-     * that to any answer, so only [isUnsavedProjection] decides what is cached.
+     * that to any answer, so only [isUnsavedProjection] and [targetResolutionFailed] decide what is cached.
      */
     @Transient
     val provisional: Boolean = false,

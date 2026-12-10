@@ -249,6 +249,21 @@ class ConversationRepositoryImplTest {
     }
 
     @Test
+    fun `refreshConversation does not cache a record whose spec target the server couldn't resolve`() = runTest {
+        coEvery { conversationsApi.getConversation("convo-1") } returns Conversation(
+            conversationId = "convo-1",
+            title = "Trip plan",
+            targetResolutionFailed = true,
+            provisional = true,
+        )
+
+        val result = repository.refreshConversation("convo-1", originAccount = null)
+
+        assertThat((result as Result.Success).data.title).isEqualTo("Trip plan")
+        coVerify(exactly = 0) { conversationDao.upsert(any<ConversationEntity>()) }
+    }
+
+    @Test
     fun `archive marks the cached row archived`() = runTest {
         coEvery { conversationsApi.archive("convo-1", true) } returns
             Conversation(conversationId = "convo-1", isArchived = true)
