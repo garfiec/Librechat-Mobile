@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Scheduled chat</string>
     <string name="scheduled_body_finished">Finished</string>
     <string name="scheduled_body_failed">The run ended with an error</string>
+    <string name="scheduled_body_failed_refused">Stopped: tools on %1$s were refused. Open Scheduled chats to see why.</string>
+    <string name="scheduled_body_finished_refused">Finished, but tools on %1$s were refused</string>
+    <string name="scheduled_body_finished_without">Finished without %1$s, which wasn't ready</string>
+    <string name="scheduled_body_finished_without_preview">Without %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Waiting for your approval</string>
     <string name="scheduled_body_skipped_balance">Skipped: not enough balance</string>
     <string name="scheduled_body_paused">Paused by your server. Open Scheduled chats to see why.</string>

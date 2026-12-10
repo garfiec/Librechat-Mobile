@@ -10,6 +10,13 @@
     <string name="schedule_running">Running now</string>
     <string name="schedule_next_run">Next run %1$s</string>
     <string name="schedule_last_run">Last run %1$s</string>
+    <string name="schedule_last_run_failed">Last run failed %1$s</string>
+    <string name="schedule_skipped_administrator">The last run went without %1$s: it has no credential for unattended runs. An administrator has to set one up.</string>
+    <string name="schedule_skipped_authorization">The last run went without %1$s: this schedule isn't authorized to use it. Open Authorize and confirm.</string>
+    <string name="schedule_skipped_sign_in">The last run went without %1$s: it needs sign-in. Reconnect it to have later runs use it.</string>
+    <string name="schedule_skipped_configuration">The last run went without %1$s: it isn't set up. Configure it, or remove it from the agent.</string>
+    <string name="schedule_skipped_permission">The last run went without %1$s: your role may not use MCP servers. An administrator can restore that.</string>
+    <string name="schedule_skipped_unavailable">The last run went without %1$s: it was unavailable when the run started.</string>
     <string name="schedule_blocked_sign_in">The last run was blocked: %1$s needs you to sign in again. Open the agent in a chat to reconnect it.</string>
     <string name="schedule_blocked_consent">The last run was blocked: %1$s needs your consent to run on a schedule.</string>
     <string name="schedule_blocked_administrator">The last run was blocked: %1$s has to be set up by an administrator.</string>
@@ -58,6 +65,7 @@
     <string name="schedule_agent">Agent</string>
     <string name="schedule_project">Project</string>
     <string name="schedule_project_pinned">Filed under the project this server pins schedules to.</string>
+    <string name="schedule_target_locked">Posts into one existing chat, so its agent and project can't be changed.</string>
     <string name="schedule_project_needed">Create a chat project before adding a schedule — this server files every scheduled run under one.</string>
     <string name="schedule_timezone">Time zone</string>
     <string name="schedule_repeats">Repeats</string>

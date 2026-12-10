@@ -38,9 +38,11 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
 import com.garfiec.librechat.core.model.schedule.BlockedRunRepair
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
 import com.garfiec.librechat.core.model.schedule.blockedRun
 import com.garfiec.librechat.core.model.schedule.cadenceToCron
 import com.garfiec.librechat.core.model.schedule.pausedForUnattendedMcpAuth
+import com.garfiec.librechat.core.model.schedule.skippedServers
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
@@ -55,9 +57,11 @@ import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
+import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.schedules.components.blockedRunLabel
 import com.garfiec.librechat.feature.schedules.components.disabledReasonLabel
+import com.garfiec.librechat.feature.schedules.components.skippedServerLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
@@ -65,6 +69,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_delete
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete_confirm_body
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete_confirm_title
 import com.garfiec.librechat.feature.schedules.resources.schedule_last_run
+import com.garfiec.librechat.feature.schedules.resources.schedule_last_run_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_next_run
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_running
@@ -281,12 +286,27 @@ internal fun ScheduleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            schedule.lastRun?.firedAt?.let {
+            schedule.lastRun?.let { run ->
+                val firedAt = run.firedAt ?: return@let
+                val failed = run.status == ScheduleRunStatus.ERROR || run.status == ScheduleRunStatus.INTERRUPTED
                 Text(
-                    text = stringResource(Res.string.schedule_last_run, it.asScheduleTimestamp(LocalDateTimeFormat.current)),
+                    text = stringResource(
+                        if (failed) Res.string.schedule_last_run_failed else Res.string.schedule_last_run,
+                        firedAt.asScheduleTimestamp(LocalDateTimeFormat.current),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // A schedule that is on names what its last run went without; a paused one says why below.
+                if (schedule.enabled) {
+                    run.skippedServers().forEach { skipped ->
+                        Text(
+                            text = skippedServerLabel(skipped),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = statusColors().warning,
+                        )
+                    }
+                }
             }
             // A run the server refused on an MCP receipt (v0.8.9-rc1) says why and what to do. Not
             // shown under a pause, whose own sentence already names the repair.

@@ -8,6 +8,12 @@ import com.garfiec.librechat.core.model.schedule.cadenceToCron
 @Immutable
 data class AgentChoice(val id: String, val name: String)
 
+/** A refused save the editor words itself rather than showing the server's prose. */
+enum class ScheduleEditorNotice {
+    /** `409 fixed_schedule_target_immutable`: a fixed-chat schedule keeps its agent and project. */
+    FIXED_TARGET,
+}
+
 @Immutable
 data class ScheduleEditorUiState(
     val draft: ScheduleDraft = ScheduleDraft(),
@@ -21,6 +27,9 @@ data class ScheduleEditorUiState(
     /** Set when the server reports a concurrent edit; the form must be reloaded, never retried. */
     val hasConflict: Boolean = false,
     val isEditing: Boolean = false,
+    /** The schedule appends to one existing chat: its agent and project are locked. */
+    val isFixedTarget: Boolean = false,
+    val notice: ScheduleEditorNotice? = null,
     /**
      * The row being edited could not be read.
      *

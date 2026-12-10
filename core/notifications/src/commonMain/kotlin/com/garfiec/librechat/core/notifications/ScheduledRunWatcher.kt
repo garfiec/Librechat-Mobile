@@ -13,6 +13,9 @@ import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.core.model.schedule.ScheduleTarget
+import com.garfiec.librechat.core.model.schedule.refusedServers
+import com.garfiec.librechat.core.model.schedule.skippedServers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -186,15 +189,18 @@ internal fun scheduledRunNotices(
             accountId = accountId,
             scheduleId = schedule.id,
             name = schedule.name,
-            // A run that fails or is skipped before generating has no conversation to open; the
-            // Schedules list explains it either way.
-            conversationId = run.conversationId.takeIf { outcome in OPENS_CHAT },
+            // Keyed on the conversation, not the outcome: a failed run that generated keeps its chat,
+            // and one refused before generating has none (the Schedules list explains it).
+            conversationId = run.conversationId
+                ?: schedule.targetConversationId.takeIf {
+                    schedule.target == ScheduleTarget.FIXED && outcome == ScheduledRunOutcome.NeedsApproval
+                },
             outcome = outcome,
+            skippedServers = run.skippedServers().map { it.server },
+            refusedServers = run.refusedServers(),
         )
     }
 }
-
-private val OPENS_CHAT = setOf(ScheduledRunOutcome.Finished, ScheduledRunOutcome.NeedsApproval)
 
 /**
  * When to check next: soon while a run is generating or due but not started (within

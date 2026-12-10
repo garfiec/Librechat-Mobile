@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
+import com.garfiec.librechat.core.model.schedule.ScheduleTarget
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -114,6 +115,24 @@ class ScheduleEditorLoadFailureTest {
         viewModel.save()
 
         coVerify(exactly = 0) { scheduleRepository.createSchedule(any()) }
+    }
+
+    @Test
+    fun `a fixed-chat schedule locks its agent and a refused agent change is not a conflict`() = runTest {
+        coEvery { scheduleRepository.getSchedule(SCHEDULE_ID) } returns
+            Result.Success(existing().copy(target = ScheduleTarget.FIXED, targetConversationId = "c-1"))
+        coEvery { scheduleRepository.updateSchedule(any(), any()) } returns Result.Error(
+            exception = ApiException(statusCode = 409, message = "conflict", body = """{"code":"fixed_schedule_target_immutable"}"""),
+            message = "conflict",
+        )
+        val viewModel = editor(SCHEDULE_ID)
+        assertThat(viewModel.uiState.value.isFixedTarget).isTrue()
+
+        viewModel.update { it.copy(name = "Renamed") }
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.hasConflict).isFalse()
+        assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.FIXED_TARGET)
     }
 
     @Test

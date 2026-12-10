@@ -8,8 +8,10 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleLimits
+import com.garfiec.librechat.core.model.schedule.ScheduleTarget
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -77,6 +79,7 @@ class ScheduleEditorViewModel(
                 draft = draft,
                 loadedDraft = draft,
                 limits = limits,
+                isFixedTarget = schedule?.target == ScheduleTarget.FIXED,
                 agents = agents,
                 projects = projects,
                 isLoading = false,
@@ -142,25 +145,29 @@ class ScheduleEditorViewModel(
                     isSaving = false,
                     savedScheduleId = result.data.id,
                 )
-                is Result.Error -> _uiState.value = _uiState.value.copy(
-                    isSaving = false,
-                    error = result.message,
-                    // A concurrent edit elsewhere. Retrying would send the same stale revision
-                    // again, and the payload carries a whole cadence — so the form is frozen
-                    // until it is reloaded rather than offering a Save that cannot succeed.
-                    //
-                    // Edit mode ONLY. A create's 409 is a different event: the route resolves a
-                    // replay of the SAME key with the SAME content to the original row and
-                    // answers 200, so a 409 means `clientRequestId` was reused for content that
-                    // has since CHANGED — the earlier version committed, and the one on screen
-                    // never will while it carries that key. Reload is the wrong recovery for it
-                    // twice over: the copy names a conflict that did not happen, and it blanks
-                    // the draft. But nothing else is offered either, and `clientRequestId` is
-                    // minted once per ViewModel, so Save stays enabled and every retry re-sends
-                    // the same spent key. Re-minting on this arm is the fix; it is deferred
-                    // because it makes the next Save a second schedule, which is a product call.
-                    hasConflict = existing != null && result.isConcurrentEdit(),
-                )
+                is Result.Error -> _uiState.value = if (result.code() == FIXED_TARGET_IMMUTABLE) {
+                    _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.FIXED_TARGET)
+                } else {
+                    _uiState.value.copy(
+                        isSaving = false,
+                        error = result.message,
+                        // A concurrent edit elsewhere. Retrying would send the same stale revision
+                        // again, and the payload carries a whole cadence — so the form is frozen
+                        // until it is reloaded rather than offering a Save that cannot succeed.
+                        //
+                        // Edit mode ONLY. A create's 409 is a different event: the route resolves a
+                        // replay of the SAME key with the SAME content to the original row and
+                        // answers 200, so a 409 means `clientRequestId` was reused for content that
+                        // has since CHANGED — the earlier version committed, and the one on screen
+                        // never will while it carries that key. Reload is the wrong recovery for it
+                        // twice over: the copy names a conflict that did not happen, and it blanks
+                        // the draft. But nothing else is offered either, and `clientRequestId` is
+                        // minted once per ViewModel, so Save stays enabled and every retry re-sends
+                        // the same spent key. Re-minting on this arm is the fix; it is deferred
+                        // because it makes the next Save a second schedule, which is a product call.
+                        hasConflict = existing != null && result.isConcurrentEdit(),
+                    )
+                }
                 is Result.Loading -> Unit
             }
         }
@@ -202,13 +209,16 @@ class ScheduleEditorViewModel(
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
+        _uiState.value = _uiState.value.copy(error = null, notice = null)
     }
 
     private fun Result.Error.isConcurrentEdit(): Boolean =
         (exception as? ApiException)?.statusCode == HTTP_CONFLICT
 
+    private fun Result.Error.code(): String? = ServerErrorCode.generationCodeOf((exception as? ApiException)?.body)
+
     private companion object {
         const val HTTP_CONFLICT = 409
+        const val FIXED_TARGET_IMMUTABLE = "fixed_schedule_target_immutable"
     }
 }

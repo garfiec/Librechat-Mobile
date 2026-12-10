@@ -68,6 +68,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_prompt
 import com.garfiec.librechat.feature.schedules.resources.schedule_reload
 import com.garfiec.librechat.feature.schedules.resources.schedule_repeats
 import com.garfiec.librechat.feature.schedules.resources.schedule_save
+import com.garfiec.librechat.feature.schedules.resources.schedule_target_locked
 import com.garfiec.librechat.feature.schedules.resources.schedule_time
 import com.garfiec.librechat.feature.schedules.resources.schedule_timezone
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_fri
@@ -212,9 +213,16 @@ private fun EditorBody(
         label = stringResource(Res.string.schedule_agent),
         selectedLabel = uiState.agents.firstOrNull { it.id == draft.agentId }?.name.orEmpty(),
         options = uiState.agents.map { it.id to it.name },
-        enabled = enabled,
+        enabled = enabled && !uiState.isFixedTarget,
         onSelect = { id -> onChange { it.copy(agentId = id) } },
     )
+    if (uiState.isFixedTarget) {
+        Text(
+            text = stringResource(Res.string.schedule_target_locked),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 
     Text(stringResource(Res.string.schedule_repeats), style = MaterialTheme.typography.labelLarge)
     // FlowRow, not Row: the five labels need roughly 450dp and a Row measures the overflow — here
@@ -319,7 +327,7 @@ private fun EditorBody(
             label = stringResource(Res.string.schedule_project),
             selectedLabel = uiState.projects.firstOrNull { it.id == draft.chatProjectId }?.name.orEmpty(),
             options = uiState.projects.map { it.id to it.name },
-            enabled = enabled,
+            enabled = enabled && !uiState.isFixedTarget,
             onSelect = { id -> onChange { it.copy(chatProjectId = id) } },
         )
     }
