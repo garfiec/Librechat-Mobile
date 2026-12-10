@@ -504,6 +504,7 @@
     <string name="api_keys_not_supported">Fitur ini tidak didukung oleh versi server Anda.</string>
     <string name="no_api_keys">Tidak ada kunci API</string>
     <string name="no_api_keys_desc">Buat kunci API untuk mengakses API secara terprogram.</string>
+    <string name="api_keys_mcp_grants_note">Di server ini, proses yang dimulai dengan kunci API hanya dapat menggunakan server dan alat MCP milik agen jika Anda telah memberikannya untuk agen tersebut. Atur akses MCP setiap kunci di LibreChat versi web.</string>
     <string name="dialog_title_delete_api_key">Hapus kunci API?</string>
     <string name="dialog_delete_api_key_message">Yakin ingin menghapus kunci API “%1$s”? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="created_prefix">Dibuat: %1$s</string>

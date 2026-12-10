@@ -572,6 +572,7 @@
     <string name="api_keys_not_supported">Diese Funktion wird von deiner Server-Version nicht unterstützt.</string>
     <string name="no_api_keys">Keine API-Schlüssel</string>
     <string name="no_api_keys_desc">Erstelle einen API-Schlüssel, um programmatisch auf die API zuzugreifen.</string>
+    <string name="api_keys_mcp_grants_note">Auf diesem Server kann ein mit einem API-Schlüssel gestarteter Lauf die MCP-Server und -Tools eines Agenten nur dort nutzen, wo du sie für diesen Agenten freigegeben hast. Lege den MCP-Zugriff jedes Schlüssels in LibreChat im Web fest.</string>
     <string name="dialog_title_delete_api_key">API-Schlüssel löschen</string>
     <string name="dialog_delete_api_key_message">Möchtest du den API-Schlüssel "%1$s" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="created_prefix">Erstellt: %1$s</string>

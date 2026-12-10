@@ -515,6 +515,7 @@
     <string name="api_keys_not_supported">این قابلیت در نسخه سرور شما پشتیبانی نمی‌شود.</string>
     <string name="no_api_keys">هیچ کلید API وجود ندارد</string>
     <string name="no_api_keys_desc">برای دسترسی برنامه‌نویسی به API، یک کلید API ایجاد کنید.</string>
+    <string name="api_keys_mcp_grants_note">در این سرور، اجرایی که با کلید API شروع شود فقط می‌تواند از سرورها و ابزارهای MCP ایجنتی استفاده کند که شما برای همان ایجنت اجازه داده‌اید. دسترسی MCP هر کلید را در نسخه وب LibreChat تنظیم کنید.</string>
     <string name="dialog_title_delete_api_key">حذف کلید API</string>
     <string name="dialog_delete_api_key_message">مطمئن هستید که می‌خواهید کلید API «%1$s» را حذف کنید؟ این کار قابل بازگشت نیست.</string>
     <string name="created_prefix">تاریخ ایجاد: %1$s</string>

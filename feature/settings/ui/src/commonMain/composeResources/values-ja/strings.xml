@@ -561,6 +561,7 @@
     <string name="api_keys_not_supported">この機能はお使いのサーバーバージョンではサポートされていません。</string>
     <string name="no_api_keys">APIキーがありません</string>
     <string name="no_api_keys_desc">APIにプログラムでアクセスするためのAPIキーを作成してください。</string>
+    <string name="api_keys_mcp_grants_note">このサーバーでは、APIキーで開始された実行は、そのエージェントに許可した MCP サーバーとツールのみを使用できます。各キーの MCP アクセスはウェブ版の LibreChat で設定してください。</string>
     <string name="dialog_title_delete_api_key">APIキーを削除</string>
     <string name="dialog_delete_api_key_message">APIキー「%1$s」を削除してもよろしいですか？この操作は取り消せません。</string>
     <string name="created_prefix">作成日: %1$s</string>

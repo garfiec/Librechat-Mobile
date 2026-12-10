@@ -572,6 +572,7 @@
     <string name="api_keys_not_supported">Cette fonctionnalité n'est pas prise en charge sur la version de votre serveur.</string>
     <string name="no_api_keys">Aucune clé API</string>
     <string name="no_api_keys_desc">Créez une clé API pour accéder à l'API de manière programmatique.</string>
+    <string name="api_keys_mcp_grants_note">Sur ce serveur, une exécution lancée avec une clé API ne peut utiliser les serveurs et outils MCP d'un agent que là où vous les avez accordés pour cet agent. Définissez l'accès MCP de chaque clé dans LibreChat sur le web.</string>
     <string name="dialog_title_delete_api_key">Supprimer la clé API</string>
     <string name="dialog_delete_api_key_message">Voulez-vous vraiment supprimer la clé API "%1$s" ? Cette action est irréversible.</string>
     <string name="created_prefix">Créée le : %1$s</string>

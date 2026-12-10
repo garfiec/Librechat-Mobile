@@ -561,6 +561,7 @@
     <string name="api_keys_not_supported">你的服务器版本不支持此功能。</string>
     <string name="no_api_keys">没有 API 密钥</string>
     <string name="no_api_keys_desc">创建一个 API 密钥以程序化访问 API。</string>
+    <string name="api_keys_mcp_grants_note">在此服务器上，使用 API 密钥启动的运行只能使用你已为该智能体授予的 MCP 服务器和工具。请在网页版 LibreChat 中设置每个密钥的 MCP 访问权限。</string>
     <string name="dialog_title_delete_api_key">删除 API 密钥</string>
     <string name="dialog_delete_api_key_message">确定要删除 API 密钥 "%1$s" 吗？此操作无法撤销。</string>
     <string name="created_prefix">创建于：%1$s</string>

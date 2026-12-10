@@ -526,6 +526,7 @@
     <string name="api_keys_not_supported">Jūsų serverio versija šios funkcijos nepalaiko.</string>
     <string name="no_api_keys">API raktų nėra</string>
     <string name="no_api_keys_desc">Sukurkite API raktą, kad galėtumėte pasiekti API programiškai.</string>
+    <string name="api_keys_mcp_grants_note">Šiame serveryje API raktu pradėtas vykdymas gali naudoti agento MCP serverius ir įrankius tik tiek, kiek jiems suteikėte leidimą tam agentui. Kiekvieno rakto MCP prieigą nustatykite LibreChat žiniatinklio versijoje.</string>
     <string name="dialog_title_delete_api_key">Ištrinti API raktą</string>
     <string name="dialog_delete_api_key_message">Ar tikrai norite ištrinti API raktą „%1$s“? Šio veiksmo atšaukti negalima.</string>
     <string name="created_prefix">Sukurta: %1$s</string>

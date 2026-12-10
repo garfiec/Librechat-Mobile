@@ -572,6 +572,7 @@
     <string name="api_keys_not_supported">Este recurso não é suportado na versão do seu servidor.</string>
     <string name="no_api_keys">Nenhuma chave de API</string>
     <string name="no_api_keys_desc">Crie uma chave de API para acessar a API de forma programática.</string>
+    <string name="api_keys_mcp_grants_note">Neste servidor, uma execução iniciada com uma chave de API só pode usar os servidores e ferramentas MCP de um agente onde você os concedeu para esse agente. Configure o acesso MCP de cada chave no LibreChat na web.</string>
     <string name="dialog_title_delete_api_key">Excluir chave de API</string>
     <string name="dialog_delete_api_key_message">Tem certeza de que deseja excluir a chave de API "%1$s"? Esta ação não pode ser desfeita.</string>
     <string name="created_prefix">Criada: %1$s</string>

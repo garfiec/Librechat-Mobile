@@ -561,6 +561,7 @@
     <string name="api_keys_not_supported">이 기능은 사용 중인 서버 버전에서 지원되지 않습니다.</string>
     <string name="no_api_keys">API 키 없음</string>
     <string name="no_api_keys_desc">프로그래밍 방식으로 API에 접근하려면 API 키를 생성하세요.</string>
+    <string name="api_keys_mcp_grants_note">이 서버에서는 API 키로 시작한 실행이 해당 에이전트에 허용한 MCP 서버와 도구만 사용할 수 있습니다. 각 키의 MCP 접근 권한은 웹의 LibreChat에서 설정하세요.</string>
     <string name="dialog_title_delete_api_key">API 키 삭제</string>
     <string name="dialog_delete_api_key_message">API 키 "%1$s"을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</string>
     <string name="created_prefix">생성: %1$s</string>

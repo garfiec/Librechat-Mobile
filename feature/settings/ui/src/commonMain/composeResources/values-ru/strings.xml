@@ -594,6 +594,7 @@
     <string name="api_keys_not_supported">Эта функция не поддерживается вашей версией сервера.</string>
     <string name="no_api_keys">Нет API-ключей</string>
     <string name="no_api_keys_desc">Создайте API-ключ для программного доступа к API.</string>
+    <string name="api_keys_mcp_grants_note">На этом сервере запуск с API-ключом может использовать MCP-серверы и инструменты агента только там, где вы разрешили их для этого агента. Настройте доступ к MCP для каждого ключа в веб-версии LibreChat.</string>
     <string name="dialog_title_delete_api_key">Удалить API-ключ</string>
     <string name="dialog_delete_api_key_message">Вы уверены, что хотите удалить API-ключ "%1$s"? Это действие нельзя отменить.</string>
     <string name="created_prefix">Создан: %1$s</string>
