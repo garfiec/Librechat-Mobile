@@ -61,6 +61,7 @@ private val SUPPORTED_LANGUAGES = listOf(
     LanguageOption("ja", "日本語"),
     LanguageOption("ko", "한국어"),
     LanguageOption("ar", "العربية"),
+    LanguageOption("fa", "فارسی"),
 )
 
 /** Display name (endonym) for a stored language [code], or [systemLabel] for the system sentinel. */

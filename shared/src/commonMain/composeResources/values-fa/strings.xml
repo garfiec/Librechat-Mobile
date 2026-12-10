@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">ناسازگاری نسخه سرور</string>
+    <string name="version_mismatch_message">این برنامه برای LibreChat نسخه %1$s ساخته شده است، اما سرور شما نسخه %2$s را اجرا می‌کند. ممکن است برخی قابلیت‌ها درست کار نکنند.</string>
+    <string name="dismiss">بستن</string>
+    <string name="dont_warn_again">دیگر هشدار داده نشود</string>
+    <string name="session_expired_title">از حساب خارج شدید</string>
+    <string name="session_expired_message">نشست شما منقضی شده است. برای ادامه دوباره وارد شوید.</string>
+    <string name="session_expired_message_named">نشست شما برای %1$s منقضی شده است. برای ادامه دوباره وارد شوید.</string>
+    <string name="session_expired_switched_named">نشست شما برای %1$s منقضی شده است، بنابراین اکنون از %2$s استفاده می‌کنید. از بخش تغییر حساب دوباره به %1$s وارد شوید.</string>
+    <string name="session_expired_switched">نشست شما منقضی شده است، بنابراین اکنون از %1$s استفاده می‌کنید. از بخش تغییر حساب دوباره وارد شوید.</string>
+    <string name="session_banned_title">حساب محدود شده است</string>
+    <string name="session_banned_message">سرور شما این حساب را موقتاً محدود کرده است، برای مثال پس از درخواست‌های بیش از حد یا نقض یک خط‌مشی. تا رفع محدودیت نمی‌توانید پیام ارسال کنید، از ایجنت‌ها استفاده کنید یا فایل آپلود کنید، و ممکن است از حساب خارج شوید. اگر محدودیت رفع نشد، با مدیر سرور تماس بگیرید.</string>
+    <string name="session_banned_message_named">سرور شما %1$s را موقتاً محدود کرده است، برای مثال پس از درخواست‌های بیش از حد یا نقض یک خط‌مشی. تا رفع محدودیت نمی‌توانید پیام ارسال کنید، از ایجنت‌ها استفاده کنید یا فایل آپلود کنید، و ممکن است از حساب خارج شوید. اگر محدودیت رفع نشد، با مدیر سرور تماس بگیرید.</string>
+    <string name="session_renewal_blocked_message">تمدید نشست ممکن نشد — سرور درخواست تازه‌سازی را رد کرد.</string>
+    <string name="session_renewal_sign_in_again">ورود دوباره</string>
+    <string name="gate_sign_in_expired_message">ورود Authelia شما برای %1$s منقضی شد.</string>
+    <string name="gate_sign_in_expired_action">ورود</string>
+    <string name="shared_link_switch_title">حساب تغییر کند؟</string>
+    <string name="shared_link_switch_message">این چت اشتراکی روی %1$s است، جایی که با %2$s وارد شده‌اید. برای باز کردن آن در اینجا، به آن حساب بروید.</string>
+    <string name="shared_link_switch_confirm">تغییر</string>
+    <string name="shared_link_open_in_browser">باز کردن در مرورگر</string>
+</resources>

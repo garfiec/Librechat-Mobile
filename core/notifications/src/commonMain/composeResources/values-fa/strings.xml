@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">پاسخ‌ها</string>
+    <string name="channel_replies_description">وقتی پاسخی در غیاب شما کامل می‌شود</string>
+    <string name="reply_title_fallback">چت شما</string>
+    <string name="reply_body_finished">پاسخ شما آماده است</string>
+    <string name="reply_body_failed">پاسخ با خطا پایان یافت</string>
+    <string name="reply_public_body">پاسخ جدید</string>
+    <string name="reply_snackbar_finished">پاسخ در «%1$s» آماده است</string>
+    <string name="reply_snackbar_failed">پاسخ در «%1$s» ناموفق بود</string>
+    <string name="reply_snackbar_open">باز کردن</string>
+    <string name="ask_reply_notifications">می‌خواهید وقتی پاسخی در غیاب شما کامل شد، اعلان دریافت کنید؟</string>
+    <string name="ask_reply_notifications_allow">اجازه دادن</string>
+    <string name="channel_scheduled">چت‌های زمان‌بندی‌شده</string>
+    <string name="channel_scheduled_description">وقتی یک چت زمان‌بندی‌شده اجرا می‌شود یا سرور شما آن را موقتاً متوقف می‌کند</string>
+    <string name="scheduled_title_fallback">چت زمان‌بندی‌شده</string>
+    <string name="scheduled_body_finished">انجام شد</string>
+    <string name="scheduled_body_failed">اجرا با خطا پایان یافت</string>
+    <string name="scheduled_body_needs_approval">در انتظار تأیید شما</string>
+    <string name="scheduled_body_skipped_balance">اجرا نشد: موجودی کافی نیست</string>
+    <string name="scheduled_body_paused">سرور شما آن را موقتاً متوقف کرد. برای دیدن علت، «چت‌های زمان‌بندی‌شده» را باز کنید.</string>
+    <string name="scheduled_public_body">یک چت زمان‌بندی‌شده اجرا شد</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">می‌خواهید وقتی یک چت زمان‌بندی‌شده اجرا شد، اعلان دریافت کنید؟</string>
+</resources>

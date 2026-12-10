@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">ورود</string>
+    <string name="gate_sign_in_title">در حال ورود به دروازه سرور</string>
+    <string name="gate_sign_in_text">برای بازگشت به Switchboard، ورود را در مرورگر کامل کنید.</string>
+</resources>
