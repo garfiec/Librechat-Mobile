@@ -417,6 +417,8 @@
     <string name="memory_value_label">Nilai</string>
     <string name="memory_key_hint">Gunakan hanya huruf kecil a–z dan garis bawah</string>
     <string name="memory_key_invalid">Kunci hanya boleh berisi huruf kecil a–z dan garis bawah</string>
+    <string name="memory_key_hint_digits">Gunakan hanya huruf kecil a–z, angka, dan garis bawah</string>
+    <string name="memory_key_invalid_digits">Kunci hanya boleh berisi huruf kecil a–z, angka, dan garis bawah</string>
     <string name="memory_key_exists">Memori dengan kunci ini sudah ada</string>
     <string name="memory_key_reserved">Kunci ini sudah dicadangkan. Pilih yang lain.</string>
     <string name="memory_key_too_long">Kunci maksimal %1$s karakter.</string>

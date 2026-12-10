@@ -468,6 +468,8 @@
     <string name="memory_value_label">Wert</string>
     <string name="memory_key_hint">Nur Kleinbuchstaben a–z und Unterstriche verwenden</string>
     <string name="memory_key_invalid">Der Schlüssel darf nur Kleinbuchstaben a–z und Unterstriche enthalten</string>
+    <string name="memory_key_hint_digits">Nur Kleinbuchstaben a–z, Ziffern und Unterstriche verwenden</string>
+    <string name="memory_key_invalid_digits">Der Schlüssel darf nur Kleinbuchstaben a–z, Ziffern und Unterstriche enthalten</string>
     <string name="memory_key_exists">Eine Erinnerung mit diesem Schlüssel existiert bereits</string>
     <string name="memory_key_reserved">Dieser Schlüssel ist reserviert. Wähle einen anderen.</string>
     <string name="memory_key_too_long">Schlüssel dürfen höchstens %1$s Zeichen lang sein.</string>

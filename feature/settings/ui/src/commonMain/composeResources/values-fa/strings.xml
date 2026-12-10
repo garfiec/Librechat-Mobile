@@ -424,6 +424,8 @@
     <string name="memory_value_label">مقدار</string>
     <string name="memory_key_hint">فقط از حروف کوچک a–z و زیرخط استفاده کنید</string>
     <string name="memory_key_invalid">کلیدها فقط می‌توانند شامل حروف کوچک a–z و زیرخط باشند</string>
+    <string name="memory_key_hint_digits">فقط از حروف کوچک a–z، اعداد و زیرخط استفاده کنید</string>
+    <string name="memory_key_invalid_digits">کلیدها فقط می‌توانند شامل حروف کوچک a–z، اعداد و زیرخط باشند</string>
     <string name="memory_key_exists">حافظه‌ای با این کلید از قبل وجود دارد</string>
     <string name="memory_key_reserved">این کلید رزرو شده است. کلید دیگری انتخاب کنید.</string>
     <string name="memory_key_too_long">کلیدها حداکثر می‌توانند %1$s نویسه داشته باشند.</string>

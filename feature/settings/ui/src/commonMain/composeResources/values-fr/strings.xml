@@ -468,6 +468,8 @@
     <string name="memory_value_label">Valeur</string>
     <string name="memory_key_hint">Utilisez uniquement des lettres minuscules a–z et des tirets bas</string>
     <string name="memory_key_invalid">La clé ne doit contenir que des lettres minuscules a–z et des tirets bas</string>
+    <string name="memory_key_hint_digits">Utilisez uniquement des lettres minuscules a–z, des chiffres et des tirets bas</string>
+    <string name="memory_key_invalid_digits">La clé ne doit contenir que des lettres minuscules a–z, des chiffres et des tirets bas</string>
     <string name="memory_key_exists">Une mémoire avec cette clé existe déjà</string>
     <string name="memory_key_reserved">Cette clé est réservée. Choisissez-en une autre.</string>
     <string name="memory_key_too_long">Les clés peuvent contenir au maximum %1$s caractères.</string>

@@ -417,6 +417,8 @@
     <string name="memory_value_label">值</string>
     <string name="memory_key_hint">只能使用小寫字母 a–z 和底線</string>
     <string name="memory_key_invalid">鍵只能包含小寫字母 a–z 和底線</string>
+    <string name="memory_key_hint_digits">只能使用小寫字母 a–z、數字和底線</string>
+    <string name="memory_key_invalid_digits">鍵只能包含小寫字母 a–z、數字和底線</string>
     <string name="memory_key_exists">已有使用此鍵的記憶</string>
     <string name="memory_key_reserved">此鍵為保留字，請選擇其他鍵。</string>
     <string name="memory_key_too_long">鍵最多只能有 %1$s 個字元。</string>

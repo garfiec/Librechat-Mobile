@@ -482,6 +482,8 @@
     <string name="memory_value_label">Значение</string>
     <string name="memory_key_hint">Используйте только строчные латинские буквы a–z и подчёркивания</string>
     <string name="memory_key_invalid">Ключ может содержать только строчные латинские буквы a–z и подчёркивания</string>
+    <string name="memory_key_hint_digits">Используйте только строчные латинские буквы a–z, цифры и подчёркивания</string>
+    <string name="memory_key_invalid_digits">Ключ может содержать только строчные латинские буквы a–z, цифры и подчёркивания</string>
     <string name="memory_key_exists">Запись памяти с таким ключом уже существует</string>
     <string name="memory_key_reserved">Этот ключ зарезервирован. Выберите другой.</string>
     <string name="memory_key_too_long">Ключ может содержать не более %1$s символов.</string>

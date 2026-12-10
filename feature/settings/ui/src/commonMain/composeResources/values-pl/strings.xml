@@ -438,6 +438,8 @@
     <string name="memory_value_label">Wartość</string>
     <string name="memory_key_hint">Używaj tylko małych liter a–z i podkreśleń</string>
     <string name="memory_key_invalid">Klucze mogą zawierać tylko małe litery a–z i podkreślenia</string>
+    <string name="memory_key_hint_digits">Używaj tylko małych liter a–z, cyfr i podkreśleń</string>
+    <string name="memory_key_invalid_digits">Klucze mogą zawierać tylko małe litery a–z, cyfry i podkreślenia</string>
     <string name="memory_key_exists">Wspomnienie z tym kluczem już istnieje</string>
     <string name="memory_key_reserved">Ten klucz jest zarezerwowany. Wybierz inny.</string>
     <string name="memory_key_too_long">Limit znaków w kluczu: %1$s.</string>

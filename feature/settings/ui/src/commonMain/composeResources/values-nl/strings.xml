@@ -424,6 +424,8 @@
     <string name="memory_value_label">Waarde</string>
     <string name="memory_key_hint">Gebruik alleen kleine letters a–z en underscores</string>
     <string name="memory_key_invalid">Sleutels mogen alleen kleine letters a–z en underscores bevatten</string>
+    <string name="memory_key_hint_digits">Gebruik alleen kleine letters a–z, cijfers en underscores</string>
+    <string name="memory_key_invalid_digits">Sleutels mogen alleen kleine letters a–z, cijfers en underscores bevatten</string>
     <string name="memory_key_exists">Er bestaat al een herinnering met deze sleutel</string>
     <string name="memory_key_reserved">Deze sleutel is gereserveerd. Kies een andere.</string>
     <string name="memory_key_too_long">Sleutels mogen maximaal %1$s tekens lang zijn.</string>

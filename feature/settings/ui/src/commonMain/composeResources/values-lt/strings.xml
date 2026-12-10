@@ -431,6 +431,8 @@
     <string name="memory_value_label">Reikšmė</string>
     <string name="memory_key_hint">Naudokite tik mažąsias raides a–z ir pabraukimo brūkšnius</string>
     <string name="memory_key_invalid">Raktą gali sudaryti tik mažosios raidės a–z ir pabraukimo brūkšniai</string>
+    <string name="memory_key_hint_digits">Naudokite tik mažąsias raides a–z, skaitmenis ir pabraukimo brūkšnius</string>
+    <string name="memory_key_invalid_digits">Raktą gali sudaryti tik mažosios raidės a–z, skaitmenys ir pabraukimo brūkšniai</string>
     <string name="memory_key_exists">Atsiminimas su šiuo raktu jau yra</string>
     <string name="memory_key_reserved">Šis raktas rezervuotas. Pasirinkite kitą.</string>
     <string name="memory_key_too_long">Didžiausias rakto ilgis: %1$s simb.</string>

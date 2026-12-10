@@ -22,6 +22,7 @@ import com.garfiec.librechat.feature.settings.resources.memory_error_toggle
 import com.garfiec.librechat.feature.settings.resources.memory_error_toggle_forbidden
 import com.garfiec.librechat.feature.settings.resources.memory_key_exists
 import com.garfiec.librechat.feature.settings.resources.memory_key_invalid
+import com.garfiec.librechat.feature.settings.resources.memory_key_invalid_digits
 import com.garfiec.librechat.feature.settings.resources.memory_key_reserved
 import com.garfiec.librechat.feature.settings.resources.memory_key_too_long
 import com.garfiec.librechat.feature.settings.viewmodel.MemoryFailure
@@ -88,14 +89,15 @@ internal suspend fun memoryFailureMessage(failure: MemoryFailure, operation: Mem
  * Save, and an error under the field the moment the sheet opens would scold an empty form.
  */
 @Composable
-internal fun memoryKeyErrorText(problem: MemoryKeyProblem?): String? = when (problem) {
+internal fun memoryKeyErrorText(problem: MemoryKeyProblem?, allowsDigits: Boolean): String? = when (problem) {
     null, MemoryKeyProblem.REQUIRED -> null
     MemoryKeyProblem.TOO_LONG -> {
         val localeTag = LocalDateTimeFormat.current.localeTag
         val limit = remember(localeTag) { formatLocalizedNumber(MEMORY_KEY_MAX_LENGTH.toDouble(), localeTag) }
         stringResource(Res.string.memory_key_too_long, limit)
     }
-    MemoryKeyProblem.PATTERN -> stringResource(Res.string.memory_key_invalid)
+    MemoryKeyProblem.PATTERN ->
+        stringResource(if (allowsDigits) Res.string.memory_key_invalid_digits else Res.string.memory_key_invalid)
     MemoryKeyProblem.RESERVED -> stringResource(Res.string.memory_key_reserved)
     MemoryKeyProblem.DUPLICATE -> stringResource(Res.string.memory_key_exists)
 }

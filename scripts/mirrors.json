@@ -1060,15 +1060,15 @@
     {
       "id": "memory-key-pattern",
       "upstream": {
-        "file": "packages/data-schemas/src/schema/memory.ts",
-        "symbol": "isValidMemoryKey",
+        "file": "packages/data-provider/src/memory.ts",
+        "symbol": "MEMORY_KEY_REGEX",
         "mode": "block"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/MemoryKey.kt",
         "symbol": "MEMORY_KEY_PATTERN"
       },
-      "why": "The shape a memory key must have, never served to a client. The schema validator has rejected any other key on every version, rc1 included; rc3 only moved the refusal from a bare 500 (`Failed to create memory`) to a 400 by checking in the route first. Upstream labels its own client-side copy a mirror of this validator (`client/src/utils/memory.ts`), which is the same reason this one exists. The mobile check is not version-gated: it applies to every create and rename, and an unchanged key is never sent, so a legacy key stays editable.",
+      "why": "The shape a memory key must have, never served to a client. From 0.8.10-rc1 digits are allowed (MEMORY_KEY_PATTERN); older servers refuse them (MEMORY_KEY_PATTERN_LETTERS), so the mobile check is gated on MEMORY_KEY_DIGITS_MIN_VERSION. Any other key is refused on every version (pre-rc3 as a bare 500). Upstream labels its own client-side copy a mirror of this validator. It applies to every create and rename; an unchanged key is never sent, so a legacy key stays editable.",
       "failure_mode": "A widened pattern leaves the client refusing keys the server would take, with no way for the user to tell why. A narrowed one lets a key through to a 400 the client could have prevented. Neither shows up as a decode or a version mismatch."
     },
     {

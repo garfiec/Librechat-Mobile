@@ -424,6 +424,8 @@
     <string name="memory_value_label">Değer</string>
     <string name="memory_key_hint">Yalnızca a–z küçük harfleri ve alt çizgi kullanın</string>
     <string name="memory_key_invalid">Anahtarlar yalnızca a–z küçük harfleri ve alt çizgi içerebilir</string>
+    <string name="memory_key_hint_digits">Yalnızca a–z küçük harfleri, rakam ve alt çizgi kullanın</string>
+    <string name="memory_key_invalid_digits">Anahtarlar yalnızca a–z küçük harfleri, rakam ve alt çizgi içerebilir</string>
     <string name="memory_key_exists">Bu anahtara sahip bir bellek kaydı zaten var</string>
     <string name="memory_key_reserved">Bu anahtar ayrılmış. Başka bir anahtar seçin.</string>
     <string name="memory_key_too_long">Anahtarlar en fazla %1$s karakter olabilir.</string>

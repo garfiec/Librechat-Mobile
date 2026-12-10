@@ -1,8 +1,11 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Memory
+import com.garfiec.librechat.core.model.MemoryKeyProblem
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -137,5 +140,21 @@ class MemoriesViewModelSaveGuardTest : MemoriesViewModelTestBase() {
         advanceUntilIdle()
         assertThat(viewModel.state.editor?.value).isEqualTo("Assam")
         assertThat(viewModel.state.editor?.saveFailure).isNull()
+    }
+
+    @Test
+    fun `digits in a key pass only on a server that takes them`() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.openCreate()
+        viewModel.updateEditorKey("likes_tea_2")
+        viewModel.updateEditorValue("v")
+        advanceUntilIdle()
+        assertThat(viewModel.state.editor?.keyError).isEqualTo(MemoryKeyProblem.PATTERN)
+
+        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        advanceUntilIdle()
+        assertThat(viewModel.state.editor?.keyError).isNull()
+        assertThat(viewModel.state.editor?.keyAllowsDigits).isTrue()
     }
 }

@@ -255,8 +255,8 @@ class MemoriesViewModelEditorTest : MemoriesViewModelTestBase() {
     }
 
     @Test
-    fun `the key pattern is enforced whatever the server version`() = runTest {
-        // Every version's schema refuses this key (pre-rc3 as a bare 500), so no version gate.
+    fun `the key pattern is enforced on every server`() = runTest {
+        // Every version's schema refuses this key (pre-rc3 as a bare 500).
         val viewModel = createViewModel()
         advanceUntilIdle()
         viewModel.openCreate()

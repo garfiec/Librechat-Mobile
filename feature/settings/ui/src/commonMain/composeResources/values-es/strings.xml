@@ -468,6 +468,8 @@
     <string name="memory_value_label">Valor</string>
     <string name="memory_key_hint">Usa solo letras minúsculas a–z y guiones bajos</string>
     <string name="memory_key_invalid">La clave solo puede contener letras minúsculas a–z y guiones bajos</string>
+    <string name="memory_key_hint_digits">Usa solo letras minúsculas a–z, números y guiones bajos</string>
+    <string name="memory_key_invalid_digits">La clave solo puede contener letras minúsculas a–z, números y guiones bajos</string>
     <string name="memory_key_exists">Ya existe un recuerdo con esta clave</string>
     <string name="memory_key_reserved">Esta clave está reservada. Elige otra.</string>
     <string name="memory_key_too_long">Las claves pueden tener como máximo %1$s caracteres.</string>

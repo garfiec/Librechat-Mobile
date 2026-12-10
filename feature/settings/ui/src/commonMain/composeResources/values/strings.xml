@@ -477,6 +477,8 @@
     <string name="memory_value_label">Value</string>
     <string name="memory_key_hint">Use only lowercase letters a–z and underscores</string>
     <string name="memory_key_invalid">Keys can only contain lowercase letters a–z and underscores</string>
+    <string name="memory_key_hint_digits">Use only lowercase letters a–z, numbers and underscores</string>
+    <string name="memory_key_invalid_digits">Keys can only contain lowercase letters a–z, numbers and underscores</string>
     <string name="memory_key_exists">A memory with this key already exists</string>
     <string name="memory_key_reserved">This key is reserved. Choose another.</string>
     <string name="memory_key_too_long">Keys can be at most %1$s characters.</string>
