@@ -57,6 +57,7 @@ private val SUPPORTED_LANGUAGES = listOf(
     LanguageOption("ru", "Русский"),
     LanguageOption("uk", "Українська"),
     LanguageOption("zh", "中文（简体）"),
+    LanguageOption("zh-Hant", "中文（繁體）"),
     LanguageOption("ja", "日本語"),
     LanguageOption("ko", "한국어"),
     LanguageOption("ar", "العربية"),

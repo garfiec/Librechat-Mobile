@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">回覆</string>
+    <string name="channel_replies_description">您不在時回覆完成的通知</string>
+    <string name="reply_title_fallback">您的對話</string>
+    <string name="reply_body_finished">回覆已完成</string>
+    <string name="reply_body_failed">回覆因錯誤而中止</string>
+    <string name="reply_public_body">新回覆</string>
+    <string name="reply_snackbar_finished">「%1$s」的回覆已完成</string>
+    <string name="reply_snackbar_failed">「%1$s」的回覆失敗</string>
+    <string name="reply_snackbar_open">開啟</string>
+    <string name="ask_reply_notifications">要在您不在時，於回覆完成後收到通知嗎？</string>
+    <string name="ask_reply_notifications_allow">允許</string>
+    <string name="channel_scheduled">排程對話</string>
+    <string name="channel_scheduled_description">排程對話執行或遭伺服器暫停時的通知</string>
+    <string name="scheduled_title_fallback">排程對話</string>
+    <string name="scheduled_body_finished">已完成</string>
+    <string name="scheduled_body_failed">執行因錯誤而中止</string>
+    <string name="scheduled_body_needs_approval">等待您核准</string>
+    <string name="scheduled_body_skipped_balance">已略過：餘額不足</string>
+    <string name="scheduled_body_paused">已遭伺服器暫停。請開啟「排程對話」查看原因。</string>
+    <string name="scheduled_public_body">有排程對話已執行</string>
+    <string name="scheduled_snackbar">%1$s：%2$s</string>
+    <string name="ask_scheduled_notifications">要在排程對話執行時收到通知嗎？</string>
+</resources>

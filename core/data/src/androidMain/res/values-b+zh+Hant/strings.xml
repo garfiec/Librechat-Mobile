@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">登入</string>
+    <string name="gate_sign_in_title">正在登入伺服器的存取閘道</string>
+    <string name="gate_sign_in_text">在瀏覽器中完成登入後即可返回 Switchboard。</string>
+</resources>

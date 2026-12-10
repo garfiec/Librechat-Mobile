@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Switchboard</string>
+    <string name="open_with_add_to_chat">加入 Switchboard 對話</string>
+    <string name="no_connection">沒有網際網路連線</string>
+</resources>
