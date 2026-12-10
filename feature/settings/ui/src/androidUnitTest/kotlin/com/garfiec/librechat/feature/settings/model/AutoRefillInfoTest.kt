@@ -98,4 +98,60 @@ class AutoRefillInfoTest {
         assertThat(complete.copy(refillIntervalValue = null).autoRefillInfo(utc)).isEqualTo(AutoRefillInfo.Unavailable)
         assertThat(complete.copy(refillIntervalUnit = "years").autoRefillInfo(utc)).isEqualTo(AutoRefillInfo.Unavailable)
     }
+
+    // Anchored schedules: cases from upstream `packages/data-provider/specs/balance.spec.ts`.
+
+    private fun boundary(after: String, anchor: String, value: Double, unit: RefillIntervalUnit) =
+        anchoredBoundaryAfter(Instant.parse(after), parseRefillAnchor(anchor)!!, value, unit)
+
+    @Test
+    fun `an anchor needs an explicit offset and a real date`() {
+        assertThat(parseRefillAnchor("2026-01-05T09:30:00+05:30")?.time).isEqualTo(Instant.parse("2026-01-05T04:00:00Z"))
+        assertThat(parseRefillAnchor("2026-01-05T00:00Z")?.time).isEqualTo(Instant.parse("2026-01-05T00:00:00Z"))
+        assertThat(parseRefillAnchor("2026-01-05T00:00:00.250Z")?.time).isEqualTo(Instant.parse("2026-01-05T00:00:00.250Z"))
+        listOf("2026-01-05T00:00:00", "2026-01-05", "2026-02-30T00:00:00Z", "2026-01-05T24:00:00Z", "2026-01-05T00:00:00+15:00", "")
+            .forEach { assertThat(parseRefillAnchor(it)).isNull() }
+    }
+
+    @Test
+    fun `boundaries step whole intervals from the anchor, either way`() {
+        val monday = "2026-01-05T00:00:00Z"
+        assertThat(boundary("2026-11-14T12:00:00Z", monday, 1.0, RefillIntervalUnit.WEEKS)).isEqualTo(Instant.parse("2026-11-16T00:00:00Z"))
+        assertThat(boundary("2026-11-16T00:00:00Z", monday, 1.0, RefillIntervalUnit.WEEKS)).isEqualTo(Instant.parse("2026-11-23T00:00:00Z"))
+        assertThat(boundary("2026-11-24T12:00:00Z", monday, 2.0, RefillIntervalUnit.WEEKS)).isEqualTo(Instant.parse("2026-12-07T00:00:00Z"))
+        assertThat(boundary("2026-11-14T12:00:00Z", "2027-01-04T00:00:00Z", 1.0, RefillIntervalUnit.WEEKS))
+            .isEqualTo(Instant.parse("2026-11-16T00:00:00Z"))
+        assertThat(boundary("2026-11-14T12:20:00Z", "2026-01-01T00:30:00Z", 1.0, RefillIntervalUnit.HOURS))
+            .isEqualTo(Instant.parse("2026-11-14T12:30:00Z"))
+        listOf(0.0, -1.0, 1.5).forEach { assertThat(boundary("2026-11-14T00:00:00Z", monday, it, RefillIntervalUnit.WEEKS)).isNull() }
+    }
+
+    @Test
+    fun `monthly boundaries keep the anchor's day and wall clock`() {
+        val endOfMonth = "2026-01-31T00:00:00Z"
+        val months = RefillIntervalUnit.MONTHS
+        assertThat(boundary("2026-02-10T00:00:00Z", endOfMonth, 1.0, months)).isEqualTo(Instant.parse("2026-02-28T00:00:00Z"))
+        assertThat(boundary("2026-02-28T00:00:00Z", endOfMonth, 1.0, months)).isEqualTo(Instant.parse("2026-03-31T00:00:00Z"))
+        assertThat(boundary("2028-02-01T00:00:00Z", endOfMonth, 1.0, months)).isEqualTo(Instant.parse("2028-02-29T00:00:00Z"))
+        val newYork = "2026-01-01T00:00:00-05:00"
+        assertThat(boundary("2026-03-01T04:00:00Z", newYork, 1.0, months)).isEqualTo(Instant.parse("2026-03-01T05:00:00Z"))
+        assertThat(boundary("2026-03-01T05:00:00Z", newYork, 1.0, months)).isEqualTo(Instant.parse("2026-04-01T05:00:00Z"))
+        assertThat(boundary("2026-11-14T00:00:00Z", "2027-06-01T00:00:00Z", 3.0, months))
+            .isEqualTo(Instant.parse("2026-12-01T00:00:00Z"))
+    }
+
+    @Test
+    fun `an anchored schedule's next refill is the next boundary, not an interval after the last`() {
+        val weekly = Balance(
+            autoRefillEnabled = true,
+            refillAmount = 1000.0,
+            refillMode = "reset",
+            refillIntervalValue = 1.0,
+            refillIntervalUnit = "weeks",
+            refillAnchor = "2026-01-05T00:00:00Z",
+            lastRefill = "2026-11-14T12:00:00Z",
+        )
+        assertThat((weekly.autoRefillInfo(utc) as AutoRefillInfo.On).nextRefill).isEqualTo(Instant.parse("2026-11-16T00:00:00Z"))
+        assertThat(weekly.copy(refillIntervalValue = 1.5).autoRefillInfo(utc)).isEqualTo(AutoRefillInfo.Unavailable)
+    }
 }

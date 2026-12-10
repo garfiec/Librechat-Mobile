@@ -2312,7 +2312,8 @@ GET/POST/DELETE /api/presets
 GET/POST/PUT/DELETE /api/prompts
 GET/POST/DELETE /api/tags
 GET/POST/PATCH/DELETE /api/share
-GET /api/balance            (0.8.9 adds allotment + allottedAt, always sends lastRefill)
+GET /api/balance            (0.8.9 adds allotment + allottedAt, always sends lastRefill; 0.8.10-rc1 adds
+                            refillAnchor: ISO with offset, periods aligned to it, or null)
 GET /api/search
 GET /api/user
 GET /api/banner

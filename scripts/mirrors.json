@@ -2097,6 +2097,20 @@
       "failure_mode": "Upstream changes the rule and the Balance section shows a next-refill date that differs from web's. A wrong date renders exactly like a right one."
     },
     {
+      "id": "refill-anchor-boundary",
+      "upstream": {
+        "file": "packages/data-provider/src/balance.ts",
+        "symbol": "getAnchoredBoundaryAfter",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "symbol": "anchoredBoundaryAfter / parseRefillAnchor"
+      },
+      "why": "With balance.refillAnchor set, the next refill falls on the first anchored boundary after lastRefill (whole intervals from the anchor either way; months on the anchor's offset wall clock, clamped to the month's last day), not lastRefill plus one interval. parseRefillAnchor accepts only an ISO timestamp with an explicit Z or +-HH:MM offset. The server serves only the raw anchor.",
+      "failure_mode": "Upstream changes how boundaries are counted and the Balance section's next reset date differs from web's and from when the server actually refills. A wrong date renders exactly like a right one."
+    },
+    {
       "id": "balance-display-modes",
       "upstream": {
         "file": "packages/data-provider/src/balance.ts",
