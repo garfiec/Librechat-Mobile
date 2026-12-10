@@ -489,13 +489,13 @@ class ComparisonModeDelegate(
         if (isSecondaryEvent(event.agentId)) {
             handle.update {
                 comparisonState = comparisonState.copy(
-                    secondaryActiveToolCalls = comparisonState.secondaryActiveToolCalls + newToolCall,
+                    secondaryActiveToolCalls = comparisonState.secondaryActiveToolCalls.withStarted(newToolCall),
                 )
             }
         } else {
             handle.update {
                 comparisonState = comparisonState.copy(
-                    primaryActiveToolCalls = comparisonState.primaryActiveToolCalls + newToolCall,
+                    primaryActiveToolCalls = comparisonState.primaryActiveToolCalls.withStarted(newToolCall),
                 )
             }
         }

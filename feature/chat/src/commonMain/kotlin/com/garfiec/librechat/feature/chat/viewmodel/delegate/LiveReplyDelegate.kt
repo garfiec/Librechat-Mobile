@@ -112,7 +112,7 @@ class LiveReplyDelegate(
                     input = event.input,
                     preparationStarted = event.preparing,
                 )
-                handle.update { content = content.copy(activeToolCalls = content.activeToolCalls + newToolCall) }
+                handle.update { content = content.copy(activeToolCalls = content.activeToolCalls.withStarted(newToolCall)) }
             }
             is StreamEvent.ToolCallComplete -> {
                 handle.update {
@@ -336,6 +336,16 @@ internal fun List<ActiveToolCall>.settled(id: String, settle: (ActiveToolCall) -
             else -> settle(call)
         }
     }
+
+/**
+ * Adds a started call. A sign-in prompt replaces the earlier prompt for the same server: the server
+ * keeps one step per server, and a re-issued flow must not leave the old URL on screen. Shared with
+ * the comparison panes.
+ */
+internal fun List<ActiveToolCall>.withStarted(call: ActiveToolCall): List<ActiveToolCall> {
+    val promptName = call.name.takeIf { it.isNotBlank() && isMcpOAuthPromptCall(call.id, it) } ?: return this + call
+    return filterNot { it.id != call.id && it.name == promptName && isMcpOAuthPromptCall(it.id, it.name) } + call
+}
 
 /** A subagent's child call finished, so the parent card stops offering its sign-in. */
 private fun MessagesState.withoutSubagentAuthFor(childToolCallId: String): MessagesState {
