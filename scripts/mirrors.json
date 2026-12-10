@@ -1602,8 +1602,36 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/NewChatStart.kt",
         "symbol": "withUngatedDefault"
       },
-      "why": "The startup effect stores the `default: true` spec's preset as the `defaultPreset` atom, whatever `prioritize` says, and `useNewConvo`'s `switchToConversation` starts every later plain \"New chat\" from it. The other half of default-model-spec-first-load.",
+      "why": "The startup effect stores the `default: true` spec's preset as the `defaultPreset` atom, whatever `prioritize` says, unless the user pinned a saved preset (one with a `presetId`), and `useNewConvo`'s `switchToConversation` starts every later plain \"New chat\" from it. The other half of default-model-spec-first-load.",
       "failure_mode": "Upstream stops seeding `defaultPreset` from the default spec (or gates it), and mobile opens later new chats on a spec web no longer applies."
+    },
+    {
+      "id": "pinned-preset-new-chat",
+      "upstream": {
+        "file": "client/src/utils/endpoints.ts",
+        "symbol": "getPinnedNewChatPreset",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/NewChatStart.kt",
+        "symbol": "pinnedNewChatPreset; also applyPinnedPreset (Tier 0a) in feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/ModelSelectionDelegate.kt"
+      },
+      "why": "Whether a bare new chat starts from the preset the user pinned as default: only a saved preset (`presetId`), not a saved-agent pin whose agent is confirmed gone, and under `enforce`, `prioritize` or a hidden selector only while it keeps a served spec. `useNewConvo` and `ChatRoute` apply it ahead of any spec default, where the presets menu shows (`interface.presets && interface.modelSelect`). The seeder applies it as Tier 0a.",
+      "failure_mode": "Upstream changes when a pin outranks the specs, and mobile opens new chats on the pin where web opens the admin's spec (or the reverse), with nothing failing."
+    },
+    {
+      "id": "preset-spec-resolution",
+      "upstream": {
+        "file": "client/src/utils/endpoints.ts",
+        "symbol": "resolvePresetSpec",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/NewChatStart.kt",
+        "symbol": "resolvePresetSpec"
+      },
+      "why": "The spec a saved preset keeps when applied: its own while the served list has it on the preset's endpoint and serving the same model (or agent). The pinned-preset start uses it; the presets menu's load keeps a spec by the stored-spec rule instead (`withPresetLoaded`).",
+      "failure_mode": "Upstream keeps or drops a preset's spec under other conditions, and a pinned preset starts mobile's new chats with a spec web drops (its private preset fields sent unasked) or without one web keeps."
     },
     {
       "id": "model-spec-endpoint-resolution",
