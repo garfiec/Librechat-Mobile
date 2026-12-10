@@ -38,6 +38,8 @@ data class LoginUiState(
     val usernameLogin: Boolean = false,
     /** Set while the in-app-browser warning is up; carries the provider the user picked. */
     val pendingSsoProvider: String? = null,
+    /** Set while OpenID's automatic sign-in waits for the user to review the server's policies. */
+    val openIdConsent: OpenIdConsent? = null,
     val ssoProvider: String? = null,
     val trustedViaUserCa: Boolean = false,
     /** The server's published policy links, absolute and safe to open; null hides each. */
@@ -53,6 +55,14 @@ data class LoginUiState(
     val serverLabel: String? = null,
     val banner: Banner? = null,
 )
+
+/**
+ * What the policy review before OpenID's automatic sign-in shows: [providerLabel] names the provider
+ * (the server's `openidLabel`, else "OpenID"), [terms] the terms to accept when the server asks for
+ * them in a dialog. The policy links come from [LoginUiState.policyLinks].
+ */
+@Immutable
+data class OpenIdConsent(val providerLabel: String?, val terms: String?)
 
 /** A problem with the form that the server would reject the same way, caught before sending. */
 enum class LoginInputError { MissingFields, InvalidEmail, PasswordTooShort, PasswordTooLong }

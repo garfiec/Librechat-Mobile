@@ -7541,6 +7541,20 @@
       "failure_mode": "If web changes the default (for example to off when the field is absent), the app keeps notifying on servers whose operators expect silence. Nothing errors."
     },
     {
+      "id": "openid-autoredirect-consent",
+      "upstream": {
+        "file": "client/src/components/Auth/Login.tsx",
+        "symbol": "requiresConsent",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/auth/src/commonMain/kotlin/com/garfiec/librechat/feature/auth/viewmodel/LoginViewModel.kt",
+        "symbol": "openIdConsentFor"
+      },
+      "why": "When OpenID's automatic sign-in waits for the user to review the deployment's policies: terms accepted in a dialog, or a published privacy policy or terms link.",
+      "failure_mode": "If web widens or narrows the condition, the app leaves for the provider without the review web shows, or stops on one web skips. Nothing errors."
+    },
+    {
       "id": "message-author-when-different",
       "upstream": {
         "file": "client/src/components/Chat/Menus/Endpoints/shown.ts",

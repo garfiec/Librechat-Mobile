@@ -71,6 +71,21 @@ internal fun socialProviders(config: StartupConfig): List<SocialProvider> {
     }
 }
 
+/**
+ * The policy review OpenID's automatic sign-in waits on, or null to go straight on. MIRRORED from
+ * web's `Login.tsx` `requiresConsent` (registered as `openid-autoredirect-consent`): the server asks
+ * for its terms to be accepted in a dialog, or publishes a privacy policy or terms link.
+ */
+internal fun openIdConsentFor(config: StartupConfig, policyLinks: PolicyLinks): OpenIdConsent? {
+    val terms = config.interfaceConfig?.termsOfService
+    val modal = terms?.modalAcceptance == true
+    if (!modal && policyLinks.privacyPolicyUrl == null && policyLinks.termsOfServiceUrl == null) return null
+    return OpenIdConsent(
+        providerLabel = config.openidLabel?.takeIf { it.isNotBlank() },
+        terms = terms?.modalContent?.takeIf { modal && it.isNotBlank() },
+    )
+}
+
 class LoginViewModel(
     private val authRepository: AuthRepository,
     private val configRepository: ConfigRepository,
@@ -107,6 +122,7 @@ class LoginViewModel(
         // repository layer routes the sign-in calls themselves via the same pending session.
         viewModelScope.launch {
             authServerConfig(configRepository, accountSwitcher, serverDataStore).collect { (config, url) ->
+                val policyLinks = PolicyLinks.from(config, url)
                 _uiState.value = _uiState.value.copy(
                     registrationEnabled = config.registrationEnabled,
                     socialProviders = socialProviders(config),
@@ -115,13 +131,18 @@ class LoginViewModel(
                     usernameLogin = config.ldap?.username == true,
                     ldapLogin = config.ldap?.enabled == true,
                     minPasswordLength = config.minPasswordLength ?: DEFAULT_MIN_PASSWORD_LENGTH,
-                    policyLinks = PolicyLinks.from(config, url),
+                    policyLinks = policyLinks,
                     appTitle = appTitleOf(config),
                     serverLabel = url?.takeIf { it.isNotBlank() }?.let(::serverLabel),
                 )
                 if (config.openidLoginEnabled && config.openidAutoRedirect && !autoRedirected) {
                     autoRedirected = true
-                    onSsoProviderSelected("openid")
+                    val consent = openIdConsentFor(config, policyLinks)
+                    if (consent != null) {
+                        _uiState.update { it.copy(openIdConsent = consent) }
+                    } else {
+                        onSsoProviderSelected("openid")
+                    }
                 }
             }
         }
@@ -193,6 +214,18 @@ class LoginViewModel(
                 _uiState.value = _uiState.value.copy(pendingSsoProvider = provider)
             }
         }
+    }
+
+    /** Continue on the policy review: OpenID's sign-in goes ahead, through the in-app-browser warning. */
+    fun onOpenIdConsentAccepted() {
+        if (_uiState.value.openIdConsent == null) return
+        _uiState.update { it.copy(openIdConsent = null) }
+        onSsoProviderSelected("openid")
+    }
+
+    /** Decline on the policy review leaves the user on the form, as web's does. */
+    fun onOpenIdConsentDeclined() {
+        _uiState.update { it.copy(openIdConsent = null) }
     }
 
     fun onSsoRiskAccepted() {
