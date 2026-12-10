@@ -169,6 +169,7 @@ fun ChatOptionsSheetHost(
             dropParams = remember(uiState.gates.dropParamsMap, parameterTarget) {
                 parameterTarget.dropParams(uiState.gates.dropParamsMap)
             },
+            firstPartyEndpoint = parameterTarget.firstPartyEndpoint,
             onSaveAsPreset = {
                 controller.close()
                 onShowSavePresetDialog()

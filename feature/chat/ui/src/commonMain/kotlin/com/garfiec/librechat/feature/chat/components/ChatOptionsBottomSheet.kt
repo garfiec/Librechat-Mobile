@@ -178,6 +178,8 @@ data class ModelParametersPageParams(
     val selectedModel: String? = null,
     /** Resolved `/api/config.endpointsDropParamsMap` entry; see [ModelParameterContent]. */
     val dropParams: List<String> = emptyList(),
+    /** See [ModelParameterContent]. */
+    val firstPartyEndpoint: Boolean = false,
     val onSaveAsPreset: () -> Unit = {},
     /** The server sets the parameters (an enforced spec): the page shows them read-only. */
     val setBySpec: Boolean = false,
@@ -379,6 +381,7 @@ fun ChatOptionsBottomSheet(
                             selectedProvider = parameters.selectedProvider,
                             selectedModel = parameters.selectedModel,
                             dropParams = parameters.dropParams,
+                            firstPartyEndpoint = parameters.firstPartyEndpoint,
                             onSaveAsPreset = parameters.onSaveAsPreset,
                             readOnlyNote = if (parameters.setBySpec) {
                                 stringResource(Res.string.param_set_by_spec)
