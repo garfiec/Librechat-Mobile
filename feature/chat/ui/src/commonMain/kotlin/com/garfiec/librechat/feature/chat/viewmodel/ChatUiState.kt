@@ -1103,12 +1103,6 @@ data class ChatUiState(
             return selectedAgentUploadTools()?.contains(ToolConstants.FILE_SEARCH) == true
         }
 
-    /** Web's `useAgentToolPermissions`: the VIEW route's tools, else the list's; null for an agent the list lacks. */
-    private fun selectedAgentUploadTools(): List<String>? {
-        val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return null
-        return selection.selectedAgentTools ?: agent.tools
-    }
-
     /**
      * The routes the sheet offers [mimeType], in the sheet's order: both delivery modes while
      * [uploadRouteIsAmbiguous], else the one [uploadRouteFor] picks, plus [UploadRoute.FILE_SEARCH]
@@ -1251,3 +1245,9 @@ fun DuringRunSendTarget.withStagedFiles(hasFiles: Boolean): DuringRunSendTarget 
 fun quotesSupportedOn(endpoint: String?): Boolean =
     !endpoint.equals("assistants", ignoreCase = true) &&
         !endpoint.equals("azureAssistants", ignoreCase = true)
+
+/** Web's `useAgentToolPermissions`: the VIEW route's tools, else the list's; null for an agent the list lacks. */
+private fun ChatUiState.selectedAgentUploadTools(): List<String>? {
+    val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return null
+    return selection.selectedAgentTools ?: agent.tools
+}
