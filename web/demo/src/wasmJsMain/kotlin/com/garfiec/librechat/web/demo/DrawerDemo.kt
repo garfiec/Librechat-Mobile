@@ -12,6 +12,8 @@ import com.garfiec.librechat.core.common.extensions.RelativeTimeReference
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.search.TitleMatch
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
+import com.garfiec.librechat.feature.conversations.drawer.AccountUiModel
 import com.garfiec.librechat.feature.conversations.drawer.DrawerAccountFooter
 import com.garfiec.librechat.feature.conversations.drawer.DrawerContent
 import com.garfiec.librechat.feature.conversations.drawer.DrawerConversationDisplayData
@@ -22,7 +24,6 @@ import com.garfiec.librechat.feature.conversations.drawer.InlineProjectChatsStat
 import com.garfiec.librechat.feature.conversations.drawer.ListLoad
 import com.garfiec.librechat.feature.conversations.drawer.WorkspaceDestination
 import com.garfiec.librechat.feature.conversations.drawer.workspaceUiState
-import com.garfiec.librechat.feature.conversations.drawer.AccountUiModel
 import kotlin.time.Instant
 
 /**
@@ -111,11 +112,11 @@ fun DrawerDemo(
             onReorderProjects = { order -> update { copy(projects = order.mapNotNull { id -> projects.find { it.id == id } }) } },
             onCreateProject = { name, description, onResult ->
                 saveProject(ChatProject(id = "new-${projects.size}-$name", name = name, description = description))
-                onResult(true)
+                onResult(ProjectSaveOutcome.SAVED)
             },
             onEditProject = { id, name, description, onResult ->
                 projects.find { it.id == id }?.let { saveProject(it.copy(name = name, description = description)) }
-                onResult(true)
+                onResult(ProjectSaveOutcome.SAVED)
             },
             onDeleteProject = { id -> update { copy(projects = projects.filterNot { it.id == id }) } },
             onNewChatInProject = { _, _ -> onNewChat() },
@@ -154,6 +155,7 @@ private fun sampleState(rows: List<DrawerConversationDisplayData>, query: String
         schedulesEnabled = true,
         pinEnabled = true,
         projectsEnabled = true,
+        canCreateProjects = true,
         readStateEnabled = true,
     )
 }
