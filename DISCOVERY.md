@@ -2378,6 +2378,107 @@ Gemini Hydrogen (isGeminiHydrogen, gemini-4-hydrogen in google defaultModels)  n
   and Thinking chip)
 ```
 
+### v0.8.9 +dev partial sync (untagged dev commit 0688779b, 2026-12-10) — endpoint index
+
+Range `d4e85d22..0688779b` (1,178 commits); `package.json` still reports v0.8.9, so every build in the
+range does too. The next line is assumed to be 0.8.10-rc1: every new gate is
+`supportsFeature(detected, "0.8.10-rc1", landedDate)` (VERSION_GATES.md). Built in wave 1 of this sync
+unless marked otherwise; wave 2 items are marked NOT BUILT. Entries already detailed above (paged
+files and catalog, upload types, projects, schedule run grants, Assistants removal, agent VIEW summary,
+temporary-chat memories, refresh bodies, API key grants, code approval mode, additional workspaces,
+convo spec target, title stream, compaction, `terminalOutcome`, frames, `trigger`, balance
+`refillAnchor`) are listed here without repeating their detail.
+
+**Removed endpoints**
+```
+/api/assistants/*                      unmounted (379b90d77); assistants/azureAssistants chats read-only
+GET /images/assistants/:id/avatar      removed with it
+GET /api/config sharePointPickerGraphScope   field dropped (4bcfd7804); mobile no longer decodes it
+```
+
+**New endpoints**
+```
+GET  /api/convos/:id/title/stream                  SSE title (Redis only; 404 without USE_REDIS) (BUILT)
+POST /api/convos/:id/code-approval-mode {mode}     not arg-wrapped (BUILT)
+GET|POST /api/convos/:id/files/exclusion           {fileIds, excluded} -> {excludedFiles} (NOT BUILT, wave 2)
+GET  /api/convos/:parent/subagents/:threadId/messages, …/messages/:mid/parts/:idx
+                                                   paged subagent thread (NOT BUILT, wave 2)
+POST /api/agents/chat/compact                      queued compaction (BUILT)
+POST /api/agents/chat/queued-turns/v3              a queued turn carrying reasoningOverride (BUILT)
+GET  /api/agents/chat/fixed/stream/:conversationId fixed-schedule private stream (NOT BUILT, wave 2)
+/api/agents/session-handoff/{proposals,confirmations,receipts/:id}   (NOT BUILT, wave 2)
+GET  /api/agents/handoff-targets                   (NOT BUILT)
+GET  /api/files?paged=true, GET /api/files/catalog (BUILT: paged Files screen; catalog not used)
+/api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (NOT BUILT, wave 2)
+GET|POST /api/messages/playground/:conversationId  Playground (NOT BUILT, wave 2)
+PATCH /api/user/name {name} -> {name}              display name; 403 when nameChange off (NOT BUILT, wave 2)
+GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)
+POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
+GET  /api/api-keys/agents, GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
+                                                   (granting is web-only; `grants` explained, BUILT)
+GET  /api/auth/sharepoint-download                 (web-only)
+PUT  /api/roles/:role/agent-events                 (admin, web-only)
+/api/agents/events/*, /api/agents/events/in, /api/admin/events, /api/channels/discord/*,
+/api/channels/links/*, /api/insights/*, /api/agents/v1/conversations       web-only / API-key surfaces
+```
+
+**Revised response shapes**
+```
+POST /api/agents/chat/:endpoint   start ack + parentMessageId (the server may re-parent the user turn
+                                  past background completions) + responseMessageId; 409
+                                  COMPLETION_BRANCH_CHANGED (BUILT: the Final reloads a re-parented
+                                  turn; the 409 reloads and puts the text back in the composer); 400
+                                  ASSISTANT_OUTPUT_UNSUPPORTED / TOOL_OUTPUT_UNSUPPORTED where output
+                                  protection is on (BUILT: says which turns it allows); 403 type
+                                  agent_access, 404 type
+                                  agent_not_found (BUILT)
+SSE (output protection)           finish_reason assistant_output_blocked / _failed (BUILT: a blocked
+                                  or withheld line under the reply, no Continue); deltas may be
+                                  withheld or batched, a final may arrive with no prior delta, and a
+                                  replay can end without a final (no client change)
+SSE error types                   + agent_access, agent_not_found, model_no_answer,
+                                  model_tool_call_failed, output_budget_exhausted,
+                                  subscription_run_refused (BUILT: own copy); upstream_model_error with
+                                  internal:true is not a file failure (BUILT: no Retry/Branch without
+                                  files); model_rate_limit / model_not_found `info` shows in full (BUILT)
+GET  /api/agents/chat/status      + terminalOutcome (BUILT); resumeState.pendingCompaction (NOT BUILT)
+queued-turn receipt               + generationCreatedAt, userMessageId, responseMessageId; a promoted
+                                  steer's clientRequestId is `steer-leftover:<clientSteerId>` (BUILT)
+queued turns                      model-only (non-agent, non-Assistants) chats queue and promote
+                                  steers too; before, 501 QUEUED_TURNS_UNSUPPORTED (BUILT, gated);
+                                  a row unconfirmed for 30 min fails ADMISSION_UNCONFIRMED (may have
+                                  been delivered: BUILT, no Resend, never auto-resent)
+content parts                     summary part + inline:true (inline compaction; BUILT: skipped by the
+                                  compaction predicates); tool_call + skillId (BUILT: Open skill),
+                                  subagentBackgroundRequested, PartMetadata.clientToolCall (NOT BUILT)
+GET  /api/config                  modelSpecs.list[].label / description may be a language-keyed object
+                                  (BUILT: resolved exact, base language, en, first non-empty);
+                                  endpoints.custom[].modelLabels (BUILT: display names, raw id sent);
+                                  interface.sharedLinks.qrCode, interface.conversationIcons (BUILT,
+                                  absent = true); + automationsUnavailable "clustered" (BUILT),
+                                  queuedCompactionEnabled (BUILT), archiveFileKeys [{name,
+                                  userProvideURL}] (BUILT: provider-key rows kept for archived
+                                  Assistants files), allowNameChange, sessionHandoff, productTracking,
+                                  eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
+GET  /api/convos/:id              + messageDeletionLocked (NOT BUILT, wave 2); spec target overlay,
+                                  targetResolutionFailed, ?missing=empty 204 (BUILT)
+DELETE /api/messages/:c/:m        re-parents descendants; 409 agent_/assistants_/compaction_history_locked,
+                                  conversation_busy (NOT BUILT, wave 2)
+POST /api/user/plugins (MCP vars) an empty value keeps the stored one; null clears one field (BUILT:
+                                  per-field Clear, gated)
+GET  /api/mcp/connection/status   connectionState may be `unknown` (BUILT: shown as unknown)
+GET  /api/banner                  projected to {bannerId, message, persistable} or null (every field
+                                  already optional; no change)
+POST /api/memories, PATCH /:key   keys ^[a-z0-9_]+$ (BUILT, gated)
+PATCH /api/skills/:id             403 "Externally managed skills are read-only" for synced skills (BUILT,
+                                  gated)
+POST /api/auth/logout             now behind requireSameOrigin; mobile sends neither Origin nor
+                                  Sec-Fetch-Site, so it passes
+download-url                      501 for an archived OpenAI-source file; /download serves it
+web routes                        projects, insights, automations, marketplace moved under /workspace;
+                                  Memories into Settings (BUILT: the server-URL cleaner strips them)
+```
+
 ### Other
 ```
 GET/POST/DELETE /api/presets
