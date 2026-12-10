@@ -368,7 +368,7 @@ internal fun MessageContentAndActions(
         val inlineAttachments = remember(workspace.inline, message.content) {
             workspace.inline.withSubagentFilesAdopted(message.content)
         }
-        ProvideMarkdownMedia(effectiveAttachments, baseUrl) {
+        ProvideMarkdownMedia(effectiveAttachments, baseUrl, message.messageId) {
             // Unwrapped while the parts editor is open: it puts a text field in place of each
             // editable part, and a text field must never sit inside a SelectionContainer (the
             // registrar fights its own selection handling). The read-only parts lose selection for

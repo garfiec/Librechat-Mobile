@@ -205,14 +205,14 @@
     {
       "id": "inline-media-resolver",
       "upstream": {
-        "file": "client/src/utils/media.ts",
+        "file": "packages/chat/src/core/media.ts",
         "mode": "file"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/media/InlineMedia.kt",
-        "symbol": "buildAttachmentsByName / resolveInlineMedia / resolveInlineMediaTarget"
+        "symbol": "buildAttachmentsByName / buildFilesByName / ConversationFiles / resolveSandboxLink / stripSandboxScheme / resolveInlineMedia / resolveInlineMediaTarget"
       },
-      "why": "How a markdown image source in a reply resolves to a file the turn produced: the lowercase leaf name as the key, a name two stored files claim dropped as ambiguous, any scheme and the served /api and /images paths never looked up, and the source URL-decoded with ? and # stripped. Ported with string operations rather than the upstream regexes. Not ported, deliberately: attachmentIdentity/attachmentRenderKey, which serve the web's attachment merge, not image lookup.",
+      "why": "How a markdown image source in a reply resolves to a file the turn produced: the lowercase leaf name as the key, a name two stored files claim dropped as ambiguous, any scheme and the served /api and /images paths never looked up, and the source URL-decoded with ? and # stripped; a /mnt/data/ (or sandbox:) link resolved to the turn's file of any type, then the nearest earlier turn's on the branch. Ported with string operations rather than the upstream regexes. Not ported, deliberately: attachmentIdentity/attachmentRenderKey, which serve the web's attachment merge, not image lookup.",
       "failure_mode": "A rule change upstream (a new served path, a different ambiguity policy, sandbox: support) makes the same reply show an image on the web and alt text on mobile, or the reverse, or a different file under the same name. Nothing fails to decode."
     },
     {

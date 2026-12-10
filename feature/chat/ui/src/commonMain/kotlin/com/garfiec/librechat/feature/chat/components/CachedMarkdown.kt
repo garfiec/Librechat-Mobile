@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.media.SANDBOX_PATH_PREFIX
 import com.mikepenz.markdown.compose.MarkdownElement
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.m3.Markdown
@@ -123,10 +124,15 @@ fun CachedMarkdown(
     // Citations arrive normalized (see `normalizeCitations`): only resolvable groups are left, in
     // the canonical form the annotator claims and these pills resolve.
     val citations = rememberCitationInlineContent(rendered, media.citations, typography.paragraph)
-    val annotator = when {
+    val baseAnnotator = when {
         citations.isEmpty() -> if (trailingCursor) StreamingCursorAnnotator else NoOpMarkdownAnnotator
         trailingCursor -> CursorAndCitationAnnotator
         else -> CitationAnnotator
+    }
+    val annotator = if (SANDBOX_PATH_PREFIX in rendered) {
+        remember(baseAnnotator, media) { sandboxLinkAnnotator(baseAnnotator, media) }
+    } else {
+        baseAnnotator
     }
     val inlineContent = when {
         citations.isEmpty() ->

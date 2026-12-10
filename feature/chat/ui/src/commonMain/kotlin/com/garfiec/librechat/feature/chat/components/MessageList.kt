@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.common.ChatLayoutConstants
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.PendingAction
+import com.garfiec.librechat.core.model.media.ConversationFiles
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.glassBackdropSource
@@ -560,6 +561,7 @@ fun MessageList(
     val ownerTextHost = remember(ownerTexts) { OwnerTextHost(ownerTexts) { retryOwnerTexts() } }
     // Parsed once per list; `contentType` below runs on every measure pass.
     val wakeups = remember(displayMessages) { wakeupsByMessageId(displayMessages) }
+    val conversationFiles = remember(displayMessages) { ConversationFiles(displayMessages.map { it.message }) }
 
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -589,7 +591,7 @@ fun MessageList(
         // drawing its own ancestor's recording recurses until the stack overflows (iOS SIGSEGV in
         // saveLayer). Cards in the thread draw their flat fallback, as in AdaptiveScaffold's body.
         val listBackdrop = LocalGlassBackdrop.current.takeIf { recordsGlassBackdrop }
-        CompositionLocalProvider(LocalGlassBackdrop provides null) {
+        CompositionLocalProvider(LocalGlassBackdrop provides null, LocalConversationFiles provides conversationFiles) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()

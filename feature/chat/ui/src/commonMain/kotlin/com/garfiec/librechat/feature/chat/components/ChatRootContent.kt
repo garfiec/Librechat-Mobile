@@ -216,7 +216,12 @@ fun ChatRootContent(
                         )
                     }
                 },
-                content = content,
+                content = {
+                    val openInViewer = remember(fileActions) {
+                        { attachment: Attachment -> fileActions.run(attachment, FileAction.OPEN_IN) }
+                    }
+                    CompositionLocalProvider(LocalOpenFileInViewer provides openInViewer, content = content)
+                },
             )
 
             if (siteIconsPromptRequested && siteIcons == SiteIconsState.ASK) {

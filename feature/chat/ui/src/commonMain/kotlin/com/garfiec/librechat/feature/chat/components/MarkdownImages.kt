@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.isUnspecified
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -56,7 +57,11 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.content.CitationIndex
 import com.garfiec.librechat.core.model.files.isExpired
 import com.garfiec.librechat.core.model.media.InlineMediaTarget
+import com.garfiec.librechat.core.model.media.ConversationFiles
+import com.garfiec.librechat.core.model.media.SandboxLink
 import com.garfiec.librechat.core.model.media.buildAttachmentsByName
+import com.garfiec.librechat.core.model.media.buildFilesByName
+import com.garfiec.librechat.core.model.media.resolveSandboxLink
 import com.garfiec.librechat.core.model.media.resolveInlineMediaTarget
 import com.garfiec.librechat.core.ui.media.mediaThumbnail
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -124,7 +129,16 @@ internal class MarkdownMedia(
     val baseUrl: String,
     private val approvals: RemoteImageApprovals,
     val citations: CitationIndex = CitationIndex.Empty,
+    private val files: List<Attachment>? = null,
+    private val conversationFiles: ConversationFiles = ConversationFiles.EMPTY,
+    private val messageId: String? = null,
 ) {
+    private val turnFiles by lazy { buildFilesByName(files) }
+
+    /** What a link to a sandbox file names: the turn's file, else an earlier turn's. Null for any other link. */
+    fun sandboxLink(href: String): SandboxLink? =
+        resolveSandboxLink(href, turnFiles, conversationFiles, messageId)
+
     /**
      * The gate every image in a reply loads through: [MarkdownImageSource.Ready] is the only result
      * that may be requested. Null when [src] names nothing loadable.
@@ -182,15 +196,38 @@ internal val LocalMarkdownSource = compositionLocalOf<String?> { null }
  * nothing.
  */
 @Composable
-fun ProvideMarkdownMedia(attachments: List<Attachment>?, baseUrl: String, content: @Composable () -> Unit) {
-    val media = remember(attachments, baseUrl) {
+fun ProvideMarkdownMedia(
+    attachments: List<Attachment>?,
+    baseUrl: String,
+    messageId: String? = null,
+    content: @Composable () -> Unit,
+) {
+    val conversationFiles = LocalConversationFiles.current
+    val media = remember(attachments, baseUrl, conversationFiles, messageId) {
         // An expired sandbox file would only 404: its name falls through to the alt text instead.
         val nowMs = currentTimeMs()
         val live = attachments?.filterNot { it.isExpired(nowMs) }
-        MarkdownMedia(buildAttachmentsByName(live), baseUrl, ProcessRemoteImageApprovals, CitationIndex.from(attachments))
+        MarkdownMedia(
+            buildAttachmentsByName(live),
+            baseUrl,
+            ProcessRemoteImageApprovals,
+            CitationIndex.from(attachments),
+            files = live,
+            conversationFiles = conversationFiles,
+            messageId = messageId,
+        )
     }
     val citationSheet = remember { CitationSheetState() }
-    CompositionLocalProvider(LocalMarkdownMedia provides media, LocalCitationSheet provides citationSheet) {
+    val outerUriHandler = LocalUriHandler.current
+    val openInViewer = LocalOpenFileInViewer.current ?: LocalOpenFileActions.current
+    val uriHandler = remember(outerUriHandler, media, openInViewer) {
+        SandboxLinkUriHandler(outerUriHandler, media, openInViewer)
+    }
+    CompositionLocalProvider(
+        LocalMarkdownMedia provides media,
+        LocalCitationSheet provides citationSheet,
+        LocalUriHandler provides uriHandler,
+    ) {
         content()
         CitationSourcesSheet(citationSheet)
     }
