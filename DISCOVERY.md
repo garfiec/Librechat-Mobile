@@ -303,6 +303,21 @@ POST   /api/files/speech/tts   → text-to-speech
 POST   /api/files/images/avatar → profile picture (multipart `file` + `manual=true`) → { url }
 ```
 
+- `GET /api/files?paged=true` (0.8.10-rc1, 0d4861084ddf) → `{ files, nextCursor, total?, facets? }`,
+  `sortBy=updatedAt|filename|bytes` (default `updatedAt`), `sortOrder=asc|desc` (default `desc`),
+  `cursor` (opaque, bound to its sort: another sort's cursor is a 400), `search`, `source`, `context`,
+  `limit` (default and cap `fileListLimit`, 100). Any bad value is a bare 400; trashed files are left
+  out. Without `paged` and page params the route answers the bare array as before (no `limit` = every
+  file). An older server ignores `paged` and answers the array. (BUILT: the Files screen pages behind
+  `supportsFeature(0.8.10-rc1, 2026-12-03)`, reading an array as one last page.)
+- `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.8.10-rc1) → `{ files,
+  nextCursor }`, newest `updatedAt` first, `fileListLimit` per page; `documents` = not image, audio or
+  video. Web's composer file picker. (NOT BUILT: mobile's attach picker is the Files screen.)
+- Upload types (0.8.10-rc1, cf9ddeafb058): `.xlsm` (`application/vnd.ms-excel.sheet.macroEnabled.12`)
+  and `.xlsb` (`…sheet.binary.macroenabled.12`) join `excelFileTypes` and the parser; SVG joins
+  `fullMimeTypesList`; `mimeTypeAliases` gains VBScript, reST, `.reg`, JSON Lines and `.msg` rows.
+  An older parser reads an `.xlsm` as UTF-8, so the router sends one to text only on rc1+. (BUILT)
+
 The profile-picture route is under `/api/files`, not `/api/user` (there is no `/api/user/avatar`). With
 `manual=true` the server writes `url` to the user's `avatar` itself; under local storage it is a relative
 `/images/<userId>/avatar-<ts>.<ext>?manual=true` (`<ext>` follows `imageOutputType`) and must go through `resolveAvatarUrl` before display.
@@ -2055,6 +2070,15 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   0.8.10-rc1, 2026-12-09`; both codes mapped unconditionally.)
 - Agent permission refusals on the chat start (0.8.10-rc1): 403 `{error:"Forbidden", message,
   type:"agent_access"}`, 404 `{error:"Not Found", message, type:"agent_not_found"}`. (BUILT)
+- `GET /api/agents/:id` (VIEW, 0.8.10-rc1, 93608c8216b3): `tools` holds the agent's upload tools only
+  (`file_search`, `execute_code`), and `model_parameters` the scalar chat settings (`useResponsesApi`,
+  `web_search`, `thinking`, `reasoning_effort`/`effort`/`thinkingLevel`/`thinkingBudget`,
+  `maxContextTokens`); before, `{useResponsesApi}` alone and no `tools`. The LIST route still cuts
+  `tools` to `execute_code`. (BUILT: the upload offers read the VIEW `tools`, else the list's, as web's
+  `useAgentToolPermissions`; reasoning defaults already read the VIEW parameters.)
+- Temporary turns (0.8.10-rc1, c23d6ce28e4c; `isTemporary`, or any chat under `retentionMode:
+  "ephemeral"`) read memories but never write them: no `set_memory`/`delete_memory` tools and no memory
+  processor. Server-only; no response field. (NO CHANGE: no mobile copy promises a write there.)
 - `POST /api/auth/refresh` (local, 0.8.10-rc1): a missing user answers 401 `{message:"Refresh token
   expired or not found for this user"}` (was a 302 to `/login`); an expired token with no session can 403
   with the same body (`jwt.verify` usually answers 403 "Invalid refresh token" first); a failed session lookup 503 `{code:"AUTH_SESSION_CHECK_UNAVAILABLE"}`. A 2xx with
@@ -2114,7 +2138,7 @@ POST   /api/code-environments                     admin register (MANAGE_CODE_EN
   `codeEnvironmentDecisionVersion` (1), `codeEnvironmentMoveVersion` (1),
   `codeEnvironmentTransitionVersion` (2), `codeWorkspaceRecoveryVersion` (1),
   `codeWorkspaceInheritanceVersion` (1, rc1), each matched with `==`.
-- Agent fields (`GET /api/agents` LIST route only; the VIEW route returns none of them):
+- Agent fields (`GET /api/agents` LIST route only; the VIEW route returns none of them but `tools`):
   `stateful_code_sessions`, `tools` (cut to `["execute_code"]` or `[]`), `code_environment_id`,
   `code_environment_ids` (rc1), `code_workspace_id`, `agent_ids`, `edges.from/to`, `subagents` ids.
   Mobile's agents cache is the in-memory list response, so all of them are kept.
