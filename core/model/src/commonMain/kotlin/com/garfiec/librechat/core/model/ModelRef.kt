@@ -28,17 +28,23 @@ const val SHORTCUT_CANDIDATE_FACTOR = 2
 
 /**
  * Checks recorded spec entries against the server's current [specs]: a spec the server no longer
- * offers is dropped, a kept one takes its current label, and a spec recorded under several models
- * keeps only its highest-ranked entry. Raw models pass through. A null [specs] means the config
- * isn't known yet, not that it has no specs, so the list is returned unchanged.
+ * offers is dropped, a kept one takes its current label resolved for [locales] (see
+ * `localeCandidates`), and a spec recorded under several models keeps only its highest-ranked entry.
+ * A raw model takes its endpoint's display name from [endpointConfigs] (`modelLabels`). A null
+ * [specs] means the config isn't known yet, not that it has no specs, so spec entries are kept as
+ * recorded.
  */
-fun List<ModelRef>.reconciledWith(specs: ModelSpecs?): List<ModelRef> {
-    if (specs == null) return this
-    val offered = specs.list.associateBy { it.name }
+fun List<ModelRef>.reconciledWith(
+    specs: ModelSpecs?,
+    locales: List<String> = emptyList(),
+    endpointConfigs: Map<String, EndpointConfig> = emptyMap(),
+): List<ModelRef> {
+    val offered = specs?.list?.associateBy { it.name }
     return mapNotNull { ref ->
-        val name = ref.spec ?: return@mapNotNull ref
+        val name = ref.spec ?: return@mapNotNull ref.copy(label = endpointConfigs[ref.endpoint]?.modelLabel(ref.model))
+        if (offered == null) return@mapNotNull ref
         val spec = offered[name] ?: return@mapNotNull null
-        ref.copy(label = spec.displayLabel)
+        ref.copy(label = spec.localized(locales).displayLabel)
     }.distinctBy { it.spec ?: it }
 }
 

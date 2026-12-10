@@ -42,10 +42,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.identity.ShareLinkMatcher
+import com.garfiec.librechat.core.common.locale.deviceLocaleTags
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.SHORTCUT_CANDIDATE_FACTOR
+import com.garfiec.librechat.core.model.config.localeCandidates
 import com.garfiec.librechat.core.model.offeredSpecs
 import com.garfiec.librechat.core.model.reconciledWith
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
@@ -102,13 +104,22 @@ class MainActivity : ComponentActivity() {
         // Keep home-screen model shortcuts in sync with the account's most-used models. The flow
         // emits an empty list once the account resolves logged-out, which clears the shortcuts.
         // Spec entries are checked against the server's current specs, so a removed spec loses its
-        // shortcut and a renamed one its old label; extra candidates refill the dropped slots.
+        // shortcut and a renamed one its old label; extra candidates refill the dropped slots. Titles
+        // are built outside composition, so the app language is read here, not from the UI.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
                     settingsDataStore.topUsedModels(ModelShortcuts.maxCount * SHORTCUT_CANDIDATE_FACTOR),
                     configRepository.startupConfig,
-                ) { models, config -> models.reconciledWith(config.offeredSpecs).take(ModelShortcuts.maxCount) }
+                    configRepository.endpointConfigs,
+                    settingsDataStore.selectedLanguage,
+                ) { models, config, endpoints, language ->
+                    models.reconciledWith(
+                        specs = config.offeredSpecs,
+                        locales = localeCandidates(language, deviceLocaleTags()),
+                        endpointConfigs = endpoints,
+                    ).take(ModelShortcuts.maxCount)
+                }
                     // The backing flows re-emit on every settings write and config refresh; only republish when
                     // the list actually changes to avoid redundant main-thread setDynamicShortcuts IPC.
                     .distinctUntilChanged()

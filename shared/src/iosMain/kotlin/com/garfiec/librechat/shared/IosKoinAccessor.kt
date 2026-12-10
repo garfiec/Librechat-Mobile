@@ -1,6 +1,7 @@
 package com.garfiec.librechat.shared
 
 import com.garfiec.librechat.core.common.lifecycle.DeferredWorkWindow
+import com.garfiec.librechat.core.common.locale.deviceLocaleTags
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -13,6 +14,7 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.model.ModelRef
 import com.garfiec.librechat.core.model.SHORTCUT_CANDIDATE_FACTOR
+import com.garfiec.librechat.core.model.config.localeCandidates
 import com.garfiec.librechat.core.model.offeredSpecs
 import com.garfiec.librechat.core.model.prefetch.PrefetchRunOutcome
 import com.garfiec.librechat.core.model.reconciledWith
@@ -59,12 +61,18 @@ object IosKoinAccessor {
      * Snapshot of the account's most-used models, for the Swift layer to publish as home-screen
      * quick actions (typically read when the app backgrounds). Suspends until the account resolves
      * (the flow emits nothing while warming), which is already the case by background time. Spec
-     * entries are checked against the server's current specs, as Android's shortcuts are.
+     * entries are checked against the server's current specs, and titles resolved for the app
+     * language and the device's languages, as Android's shortcuts are.
      */
     @Throws(Exception::class)
     suspend fun currentTopModels(limit: Int): List<ModelRef> {
-        val specs = koin.get<ConfigRepository>().startupConfig.value.offeredSpecs
-        return koin.get<SettingsDataStore>().topUsedModels(limit * SHORTCUT_CANDIDATE_FACTOR).first().reconciledWith(specs).take(limit)
+        val config = koin.get<ConfigRepository>()
+        val settings = koin.get<SettingsDataStore>()
+        return settings.topUsedModels(limit * SHORTCUT_CANDIDATE_FACTOR).first().reconciledWith(
+            specs = config.startupConfig.value.offeredSpecs,
+            locales = localeCandidates(settings.selectedLanguage.first(), deviceLocaleTags()),
+            endpointConfigs = config.endpointConfigs.value,
+        ).take(limit)
     }
 
     /**

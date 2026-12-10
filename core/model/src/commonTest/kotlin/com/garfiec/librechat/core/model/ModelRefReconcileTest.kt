@@ -53,4 +53,17 @@ class ModelRefReconcileTest {
         assertEquals(listOf(raw), listOf(coder, raw).reconciledWith(StartupConfig().offeredSpecs))
         assertEquals(listOf(coder, raw), listOf(coder, raw).reconciledWith((null as StartupConfig?).offeredSpecs))
     }
+
+    @Test
+    fun a_kept_spec_takes_its_label_in_the_readers_language() {
+        val label = com.garfiec.librechat.core.model.config.LocalizedString.ByLocale(mapOf("en" to "Coder", "de" to "Programmierer"))
+        val specs = ModelSpecs(list = listOf(ModelSpec(name = "coder", localizedLabel = label)))
+        assertEquals(listOf(coder.copy(label = "Programmierer")), listOf(coder).reconciledWith(specs, locales = listOf("de-DE", "en-US")))
+    }
+
+    @Test
+    fun a_raw_model_takes_its_endpoint_display_name() {
+        val configs = mapOf("openAI" to EndpointConfig(modelLabels = mapOf("gpt-5" to "GPT Five")))
+        assertEquals(listOf(raw.copy(label = "GPT Five")), listOf(raw).reconciledWith(null, endpointConfigs = configs))
+    }
 }
