@@ -514,7 +514,8 @@ private fun ToolCallBody(
     val fieldOpen = draft.decision == ToolApprovalDecisions.EDIT ||
         draft.decision == ToolApprovalDecisions.RESPOND ||
         draft.decision == ToolApprovalDecisions.REJECT
-    val canAllowAlways = reviewConfig?.canAllowAlways == true
+    // A tool its owner approves on each use is never remembered for the chat.
+    val canAllowAlways = reviewConfig?.canAllowAlways == true && !call.isOwnerApproval
     val bodyScroll = rememberScrollState()
     val detailsScroll = rememberScrollState()
     // The field opens below the arguments and decisions, so scroll the body down to it. A frame
@@ -548,7 +549,12 @@ private fun ToolCallBody(
             if (showName && title.isNotBlank()) {
                 Text(text = title, style = MaterialTheme.typography.titleSmall)
             }
-            (preview?.description ?: call.description)?.takeIf { it.isNotBlank() }?.let { description ->
+            val ownerApproval = when (call.description) {
+                ToolApprovalRequest.SCHEDULE_OWNER_APPROVAL -> stringResource(Res.string.tool_approval_schedule_owner)
+                ToolApprovalRequest.SUBSCRIPTION_OWNER_APPROVAL -> stringResource(Res.string.tool_approval_subscription_owner)
+                else -> null
+            }
+            (ownerApproval ?: preview?.description ?: call.description)?.takeIf { it.isNotBlank() }?.let { description ->
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
