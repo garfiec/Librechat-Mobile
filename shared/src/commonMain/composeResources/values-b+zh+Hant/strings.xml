@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">後端版本不符</string>
+    <string name="version_mismatch_message">此應用程式是為 LibreChat v%1$s 打造，但您的伺服器執行的是 v%2$s。部分功能可能無法正常運作。</string>
+    <string name="dismiss">關閉</string>
+    <string name="dont_warn_again">不再警告</string>
+    <string name="session_expired_title">已登出</string>
+    <string name="session_expired_message">登入已過期。請重新登入以繼續。</string>
+    <string name="session_expired_message_named">%1$s 的登入已過期。請重新登入以繼續。</string>
+    <string name="session_expired_switched_named">%1$s 的登入已過期，因此已改用 %2$s。請從帳號切換器重新登入 %1$s。</string>
+    <string name="session_expired_switched">登入已過期，因此已改用 %1$s。請從帳號切換器重新登入。</string>
+    <string name="session_banned_title">帳號受限</string>
+    <string name="session_banned_message">您的伺服器已暫時限制此帳號，原因可能是要求過多或違反政策。在限制解除前，您無法傳送訊息、使用代理或上傳檔案，也可能會被登出。如果限制一直未解除，請聯絡伺服器管理員。</string>
+    <string name="session_banned_message_named">您的伺服器已暫時限制 %1$s，原因可能是要求過多或違反政策。在限制解除前，您無法傳送訊息、使用代理或上傳檔案，也可能會被登出。如果限制一直未解除，請聯絡伺服器管理員。</string>
+    <string name="session_renewal_blocked_message">無法延長登入狀態：伺服器拒絕了更新要求。</string>
+    <string name="session_renewal_sign_in_again">重新登入</string>
+    <string name="gate_sign_in_expired_message">%1$s 的 Authelia 登入已過期。</string>
+    <string name="gate_sign_in_expired_action">登入</string>
+    <string name="shared_link_switch_title">要切換帳號嗎？</string>
+    <string name="shared_link_switch_message">此分享對話位於 %1$s，您在該處以 %2$s 登入。切換到該帳號即可在此開啟。</string>
+    <string name="shared_link_switch_confirm">切換</string>
+    <string name="shared_link_open_in_browser">在瀏覽器中開啟</string>
+</resources>
