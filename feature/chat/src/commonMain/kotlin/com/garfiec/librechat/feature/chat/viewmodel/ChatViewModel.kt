@@ -661,7 +661,7 @@ class ChatViewModel(
                     state.endpointConfigs,
                     state.agents,
                     fallbackAgentId = state.selectedModel.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS },
-                    selectedAuthorAgentId = state.selectedAuthorAgentId,
+                    selectedAuthor = state.selectedAuthor,
                 ),
             ),
             avatars = state.replyAvatars(url),

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.util
 
+import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.EndpointConfig
@@ -56,13 +57,30 @@ internal fun replyIconSource(
 }
 
 /**
- * Whether this reply leaves out its author row: [selectedAuthorAgentId] (the agent the header's
- * selector names, null when no author is hidden) wrote it. Its `model`, else the chat's agent, as
- * web's `ContentRow` reads it.
+ * The author the header's selector names, whose replies leave out their author row under
+ * `interface.messageAuthor: "whenDifferent"`: the chat's agent ([endpoint] `agents`, [model] its id), or
+ * the spec or endpoint and model it runs with the [sender] that selection writes (null when unknown).
  */
-internal fun Message.authorHiddenFor(selectedAuthorAgentId: String?): Boolean =
-    selectedAuthorAgentId != null && !isCreatedByUser &&
-        (model?.takeIf { it.isNotEmpty() } ?: selectedAuthorAgentId) == selectedAuthorAgentId
+@Immutable
+data class SelectedAuthor(val endpoint: String, val model: String, val sender: String? = null)
+
+/**
+ * Whether this reply leaves out its author row: [selected] wrote it. MIRRORED from `packages/chat`
+ * `ContentRow`'s `isSelectedAuthor` (registered as `message-author-when-different`): an agents reply
+ * by the chat's agent (its `model`, else the chat's); otherwise a reply on the selected endpoint and
+ * model, not a Compare reply, whose sender matches when both sides have one, so a reply written under
+ * another spec on the same model keeps its author.
+ */
+internal fun Message.authorHiddenFor(selected: SelectedAuthor?): Boolean {
+    if (selected == null || isCreatedByUser) return false
+    val replyModel = model?.takeIf { it.isNotEmpty() } ?: selected.model
+    if (selected.endpoint == EndpointConstants.AGENTS) return replyModel == selected.model
+    val replySender = sender?.takeIf { it.isNotEmpty() }
+    return (endpoint ?: selected.endpoint) == selected.endpoint &&
+        replyModel == selected.model &&
+        !hasParallelParts(this) &&
+        (replySender == null || selected.sender == null || replySender == selected.sender)
+}
 
 /**
  * Each node with its [MessageNode.avatar] resolved ([replyAvatar]) and [MessageNode.authorHidden]
@@ -75,12 +93,12 @@ fun List<MessageNode>.withReplyAvatars(
     endpointConfigs: Map<String, EndpointConfig>?,
     agents: List<Agent> = emptyList(),
     fallbackAgentId: String? = null,
-    selectedAuthorAgentId: String? = null,
+    selectedAuthor: SelectedAuthor? = null,
 ): List<MessageNode> {
     var changed = false
     val mapped = map { node ->
         val avatar = node.message.replyAvatar(fallbackEndpoint, serverUrl, endpointConfigs, agents, fallbackAgentId)
-        val authorHidden = node.message.authorHiddenFor(selectedAuthorAgentId)
+        val authorHidden = node.message.authorHiddenFor(selectedAuthor)
         if (avatar == node.avatar && authorHidden == node.authorHidden) {
             node
         } else {
@@ -103,7 +121,7 @@ class ReplyAvatarMemo {
     private var endpointConfigs: Map<String, EndpointConfig>? = null
     private var agents: List<Agent>? = null
     private var fallbackAgentId: String? = null
-    private var selectedAuthorAgentId: String? = null
+    private var selectedAuthor: SelectedAuthor? = null
     private var result: List<MessageNode> = emptyList()
 
     @Suppress("LongParameterList")
@@ -114,14 +132,14 @@ class ReplyAvatarMemo {
         endpointConfigs: Map<String, EndpointConfig>?,
         agents: List<Agent> = emptyList(),
         fallbackAgentId: String? = null,
-        selectedAuthorAgentId: String? = null,
+        selectedAuthor: SelectedAuthor? = null,
     ): List<MessageNode> {
         val same = nodes === this.nodes &&
             endpointConfigs === this.endpointConfigs &&
             agents === this.agents &&
             fallbackEndpoint == this.fallbackEndpoint &&
             fallbackAgentId == this.fallbackAgentId &&
-            selectedAuthorAgentId == this.selectedAuthorAgentId &&
+            selectedAuthor == this.selectedAuthor &&
             serverUrl == this.serverUrl
         if (!same) {
             result = nodes.withReplyAvatars(
@@ -130,7 +148,7 @@ class ReplyAvatarMemo {
                 endpointConfigs,
                 agents,
                 fallbackAgentId,
-                selectedAuthorAgentId,
+                selectedAuthor,
             )
             this.nodes = nodes
             this.fallbackEndpoint = fallbackEndpoint
@@ -138,7 +156,7 @@ class ReplyAvatarMemo {
             this.endpointConfigs = endpointConfigs
             this.agents = agents
             this.fallbackAgentId = fallbackAgentId
-            this.selectedAuthorAgentId = selectedAuthorAgentId
+            this.selectedAuthor = selectedAuthor
         }
         return result
     }

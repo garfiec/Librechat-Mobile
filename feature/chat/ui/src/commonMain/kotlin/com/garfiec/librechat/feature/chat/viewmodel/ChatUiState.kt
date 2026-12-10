@@ -55,6 +55,7 @@ import com.garfiec.librechat.feature.chat.util.ParameterTarget
 import com.garfiec.librechat.feature.chat.util.PendingUsage
 import com.garfiec.librechat.feature.chat.util.PtcTrace
 import com.garfiec.librechat.feature.chat.util.SETTING_TOOL_ORDER
+import com.garfiec.librechat.feature.chat.util.SelectedAuthor
 import com.garfiec.librechat.feature.chat.util.SettingChipInputs
 import com.garfiec.librechat.feature.chat.util.SettingChips
 import com.garfiec.librechat.feature.chat.util.SkillPickRules
@@ -200,13 +201,22 @@ data class ChatUiState(
     val agents: List<Agent> get() = selection.agents
 
     /**
-     * The agent whose replies leave out their author row, or null: under
+     * The author whose replies leave out their author row, or null: under
      * [FeatureGatesState.hidesSelectedAuthor], the chat's agent when the agents list knows it (web
-     * needs the agent resolved). Read where the reply view data is mapped.
+     * needs the agent resolved), else the selected endpoint and model with the sender the server
+     * writes for it (the spec's label, else the endpoint's `modelDisplayLabel`, as upstream
+     * `getEphemeralSender`). Read where the reply view data is mapped.
      */
-    val selectedAuthorAgentId: String?
-        get() = selectedModel.takeIf { id ->
-            gates.hidesSelectedAuthor && selectedEndpoint == EndpointConstants.AGENTS && agents.any { it.id == id }
+    val selectedAuthor: SelectedAuthor?
+        get() {
+            val model = selectedModel?.takeIf { gates.hidesSelectedAuthor } ?: return null
+            if (selectedEndpoint == EndpointConstants.AGENTS) {
+                return SelectedAuthor(selectedEndpoint, model).takeIf { agents.any { it.id == model } }
+            }
+            val specLabel = selectedSpec?.let { name -> modelSpecs?.list?.find { it.name == name } }?.label
+            val sender = specLabel?.takeIf { it.isNotBlank() }
+                ?: endpointConfigs[selectedEndpoint]?.modelDisplayLabel?.takeIf { it.isNotBlank() }
+            return SelectedAuthor(selectedEndpoint, model, sender)
         }
     val agentsLoaded: Boolean get() = selection.agentsLoaded
     val selectedAgentProvider: String? get() = selection.selectedAgentProvider

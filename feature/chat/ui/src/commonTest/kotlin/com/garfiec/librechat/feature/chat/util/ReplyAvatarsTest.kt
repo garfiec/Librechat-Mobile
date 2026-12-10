@@ -167,9 +167,25 @@ class ReplyAvatarsTest {
         val other = Message(messageId = "r3", conversationId = "c", endpoint = "agents", model = "agent_b")
         val user = Message(messageId = "u", conversationId = "c", isCreatedByUser = true)
         val mapped = listOf(own, inherited, other, user).map(::node)
-            .withReplyAvatars(null, server, configs, selectedAuthorAgentId = "agent_a")
+            .withReplyAvatars(null, server, configs, selectedAuthor = SelectedAuthor("agents", "agent_a"))
         assertEquals(listOf(true, true, false, false), mapped.map { it.authorHidden })
-        val shown = listOf(own).map(::node).withReplyAvatars(null, server, configs, selectedAuthorAgentId = null)
+        val shown = listOf(own).map(::node).withReplyAvatars(null, server, configs, selectedAuthor = null)
         assertEquals(false, shown.single().authorHidden)
+    }
+
+    @Test
+    fun a_reply_by_the_selected_spec_or_model_hides_its_author() {
+        val selected = SelectedAuthor("openAI", "gpt-5", sender = "Coder")
+        val own = Message(messageId = "r1", conversationId = "c", endpoint = "openAI", model = "gpt-5", sender = "Coder")
+        val noSender = Message(messageId = "r2", conversationId = "c", endpoint = "openAI", model = "gpt-5")
+        val otherSpec = own.copy(messageId = "r3", sender = "Writer")
+        val otherModel = own.copy(messageId = "r4", model = "gpt-4o")
+        val otherEndpoint = own.copy(messageId = "r5", endpoint = "azureOpenAI")
+        val mapped = listOf(own, noSender, otherSpec, otherModel, otherEndpoint).map(::node)
+            .withReplyAvatars(null, server, configs, selectedAuthor = selected)
+        assertEquals(listOf(true, true, false, false, false), mapped.map { it.authorHidden })
+        val unknownSender = listOf(otherSpec).map(::node)
+            .withReplyAvatars(null, server, configs, selectedAuthor = selected.copy(sender = null))
+        assertEquals(true, unknownSender.single().authorHidden)
     }
 }

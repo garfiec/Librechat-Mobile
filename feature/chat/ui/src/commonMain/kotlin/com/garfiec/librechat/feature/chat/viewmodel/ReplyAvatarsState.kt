@@ -15,7 +15,7 @@ import com.garfiec.librechat.feature.chat.util.replyIconSource
 data class ReplyAvatarsState(
     /** The streaming reply's: what its saved message will draw. */
     val streaming: IconSource? = null,
-    /** The streaming reply leaves out its author row, as its saved message will ([ChatUiState.selectedAuthorAgentId]). */
+    /** The streaming reply leaves out its author row, as its saved message will ([ChatUiState.selectedAuthor]). */
     val streamingAuthorHidden: Boolean = false,
     /** Compare's second lane's, for its pane's messages and its streaming reply. Null while Compare is off. */
     val laneB: IconSource? = null,
@@ -23,7 +23,8 @@ data class ReplyAvatarsState(
 
 fun ChatUiState.replyAvatars(serverUrl: String): ReplyAvatarsState = ReplyAvatarsState(
     streaming = replyAvatarFor(selectedEndpoint, selectedModel, selectedSpec, serverUrl, endpointConfigs),
-    streamingAuthorHidden = selectedAuthorAgentId != null,
+    // A Compare reply keeps its author unless an agent wrote it, as its saved message does.
+    streamingAuthorHidden = selectedAuthor?.let { it.endpoint == EndpointConstants.AGENTS || !comparisonState.isEnabled } == true,
     laneB = if (comparisonState.isEnabled) {
         replyAvatarFor(
             comparisonState.secondaryEndpoint ?: EndpointConstants.AGENTS,

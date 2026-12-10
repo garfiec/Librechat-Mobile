@@ -7551,7 +7551,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/InterfaceConfig.kt",
         "symbol": "StartupConfig.hidesSelectedAuthor"
       },
-      "why": "`interface.messageAuthor: 'whenDifferent'` leaves out the author row of a reply by the agent the header selector names, but only while that selector shows (`isModelSelectorShown`: `modelSelect` on or any model spec). Which replies it applies to (the chat's agent, resolved, not a subagent thread) is `packages/chat` `ContentRow`'s `authorHidden`, mirrored in feature/chat `authorHiddenFor`.",
+      "why": "`interface.messageAuthor: 'whenDifferent'` leaves out the author row of a reply by the agent the header selector names, but only while that selector shows (`isModelSelectorShown`: `modelSelect` on or any model spec). Which replies it applies to (the chat's resolved agent; else the selected endpoint and model under the sender the selection writes, not a Compare reply) is `packages/chat` `ContentRow`'s `isSelectedAuthor`, mirrored in feature/chat `authorHiddenFor`; the selected sender is `useSelectedSender`, approximated by `ChatUiState.selectedAuthor`.",
       "failure_mode": "Upstream widens or narrows when the row is hidden, and mobile shows an author row web leaves out, or hides one web shows. Nothing fails."
     },
     {
