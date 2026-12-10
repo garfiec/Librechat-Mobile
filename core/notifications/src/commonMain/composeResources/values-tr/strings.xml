@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Yanıtlar</string>
+    <string name="channel_replies_description">Siz uzaktayken bir yanıt tamamlandığında</string>
+    <string name="reply_title_fallback">Sohbetiniz</string>
+    <string name="reply_body_finished">Yanıtınız hazır</string>
+    <string name="reply_body_failed">Yanıt bir hatayla sona erdi</string>
+    <string name="reply_public_body">Yeni yanıt</string>
+    <string name="reply_snackbar_finished">“%1$s” sohbetinde yanıt hazır</string>
+    <string name="reply_snackbar_failed">“%1$s” sohbetinde yanıt başarısız oldu</string>
+    <string name="reply_snackbar_open">Aç</string>
+    <string name="ask_reply_notifications">Siz uzaktayken bir yanıt tamamlandığında bildirim almak ister misiniz?</string>
+    <string name="ask_reply_notifications_allow">İzin ver</string>
+    <string name="channel_scheduled">Zamanlanmış sohbetler</string>
+    <string name="channel_scheduled_description">Zamanlanmış bir sohbet çalıştığında veya sunucunuz birini duraklattığında</string>
+    <string name="scheduled_title_fallback">Zamanlanmış sohbet</string>
+    <string name="scheduled_body_finished">Tamamlandı</string>
+    <string name="scheduled_body_failed">Çalıştırma bir hatayla sona erdi</string>
+    <string name="scheduled_body_needs_approval">Onayınız bekleniyor</string>
+    <string name="scheduled_body_skipped_balance">Atlandı: yetersiz bakiye</string>
+    <string name="scheduled_body_paused">Sunucunuz tarafından duraklatıldı. Nedenini görmek için Zamanlanmış sohbetler ekranını açın.</string>
+    <string name="scheduled_public_body">Zamanlanmış bir sohbet çalıştı</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Zamanlanmış bir sohbet çalıştığında bildirim almak ister misiniz?</string>
+</resources>

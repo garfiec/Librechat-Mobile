@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Giriş</string>
+    <string name="gate_sign_in_title">Sunucunun giriş kapısında giriş yapılıyor</string>
+    <string name="gate_sign_in_text">Switchboard\'a dönmek için tarayıcıda işlemi tamamlayın.</string>
+</resources>

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.glass.GlassControlColors
 import com.garfiec.librechat.core.ui.theme.isLiquidGlass
+import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 
 /** Where a row sits in a grouped section; decides which corners round and whether a separator follows. */
 enum class GroupPosition {
@@ -133,7 +134,7 @@ private fun GlassSectionHeader(
     modifier: Modifier = Modifier,
 ) {
     BasicText(
-        text = title.uppercase(),
+        text = title.uppercaseInAppLocale(),
         style = MaterialTheme.typography.bodySmall.copy(color = GlassControlColors.secondaryLabel),
         modifier = modifier
             .fillMaxWidth()

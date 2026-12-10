@@ -102,6 +102,7 @@ import com.garfiec.librechat.core.ui.resources.context_usage_window
 import com.garfiec.librechat.core.ui.theme.LocalAppLocale
 import com.garfiec.librechat.core.ui.theme.SeriesColors
 import com.garfiec.librechat.core.ui.theme.statusColors
+import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -276,7 +277,7 @@ private fun UsageBlock(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title.uppercase(),
+                    text = title.uppercaseInAppLocale(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

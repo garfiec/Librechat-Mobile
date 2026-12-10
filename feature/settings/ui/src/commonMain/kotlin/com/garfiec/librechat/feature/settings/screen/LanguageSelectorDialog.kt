@@ -51,6 +51,7 @@ private val SUPPORTED_LANGUAGES = listOf(
     LanguageOption("lt", "Lietuvių"),
     LanguageOption("pl", "Polski"),
     LanguageOption("pt", "Português"),
+    LanguageOption("tr", "Türkçe"),
     LanguageOption("ru", "Русский"),
     LanguageOption("zh", "中文（简体）"),
     LanguageOption("ja", "日本語"),
