@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.error.parseUserKeyError
@@ -638,8 +639,10 @@ class StreamingManagerDelegate(
         }
         // Must be the LAST statement: the drain inside endStream sends the next queued item,
         // and doSendWithSpec silently no-ops while isStreaming is still true — so the finalize
-        // above has to have cleared it first.
-        endStream(StreamEndReason.Finalized(aborted))
+        // above has to have cleared it first. A manual compaction that failed holds the queue as
+        // a stop does.
+        val failedCompaction = Compaction.endedWithoutSummary(event.resolvedResponseMessage()?.content)
+        endStream(StreamEndReason.Finalized(aborted || failedCompaction))
     }
 
     /**

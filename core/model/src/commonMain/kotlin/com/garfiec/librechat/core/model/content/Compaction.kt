@@ -28,7 +28,7 @@ object Compaction {
         if (content.isNullOrEmpty()) return false
         var usable = false
         for (part in content) {
-            if (part.type != ContentType.SUMMARY) return false
+            if (part.type != ContentType.SUMMARY || part.inline == true) return false
             if (part.summarizing == true || part.failed == true || part.boundary == null) continue
             if (summaryHasText(part)) usable = true
         }
@@ -40,12 +40,37 @@ object Compaction {
      *
      * True when [message] holds a summary or error part the server marked as started by the user
      * (a manual compaction, finished or failed). Compactions stored before the marker existed
-     * carry none, so callers keep their own ancestry test as the fallback.
+     * carry none, so callers keep their own ancestry test as the fallback. An inline summary is
+     * part of an ordinary reply, never a compaction of its own.
      */
     fun isUserInitiatedCompaction(message: Message?): Boolean =
         message?.content.orEmpty().any { part ->
-            (part.type == ContentType.SUMMARY || part.type == ContentType.ERROR) && part.initiatedBy == "user"
+            (part.type == ContentType.ERROR || (part.type == ContentType.SUMMARY && part.inline != true)) &&
+                part.initiatedBy == "user"
         }
+
+    /**
+     * MIRRORED from upstream `endedWithoutSummary` (`packages/data-provider/src/messages.ts`).
+     *
+     * True when a manual compaction failed or was stopped: it recorded a user-initiated failure and
+     * no successful user-initiated summary. Such a run did not complete, so nothing queued behind
+     * it may drain on its own.
+     */
+    fun endedWithoutSummary(content: List<MessageContentPart>?): Boolean {
+        var failed = false
+        for (part in content.orEmpty()) {
+            if (part.initiatedBy != "user" || part.inline == true) continue
+            when (part.type) {
+                ContentType.SUMMARY -> {
+                    if (part.failed != true) return false
+                    failed = true
+                }
+                ContentType.ERROR -> failed = true
+                else -> Unit
+            }
+        }
+        return failed
+    }
 
     /**
      * MIRRORED from upstream `supportsCompaction`. An Assistants thread lives on the provider, so a
