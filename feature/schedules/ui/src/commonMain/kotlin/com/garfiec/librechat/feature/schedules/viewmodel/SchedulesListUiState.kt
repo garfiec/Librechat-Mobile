@@ -26,6 +26,8 @@ data class SchedulesListUiState(
     val writesUnavailable: Boolean = false,
     /** The server has the MCP consent routes (v0.8.9-rc1). Unknown version: false. */
     val consentRoutesAvailable: Boolean = false,
+    /** The consent routes take the owner's choice of tools (0.8.10-rc1). Unknown server: false. */
+    val grantChoices: Boolean = false,
     val consent: ScheduleConsentSheetState? = null,
 ) {
     val isAtLimit: Boolean
@@ -53,28 +55,42 @@ data class ScheduleConsentSheetState(
     val scheduleName: String,
     /** USE + CREATE, as the confirm route requires; inspecting and revoking need neither. */
     val canConfirm: Boolean,
+    /** The server takes the owner's choice of tools (0.8.10-rc1); before, Confirm takes the offer whole. */
+    val grantChoices: Boolean = false,
     val view: ScheduleMcpConsentView? = null,
+    /** The owner's ticks, from [view]'s offer; set with every view read under [grantChoices]. */
+    val choice: GrantChoice? = null,
     val isLoading: Boolean = true,
     /** The view could not be read: the sheet offers Retry. */
     val loadFailed: Boolean = false,
     /** A confirm or revoke is in flight. */
     val isWriting: Boolean = false,
-    /** As typed; web's default is 1 hour. */
-    val hoursText: String = DEFAULT_CONSENT_HOURS.toString(),
+    /** As typed; null until the owner types, which shows [defaultHours]. */
+    val hoursText: String? = null,
     val message: ConsentMessage? = null,
 ) {
     val maxLifetimeHours: Int? get() = view?.offer?.maxLifetimeHours
+
+    /**
+     * A grant that runs out before the next run leaves the schedule without its tools, so where the
+     * owner chooses tools it starts at the longest the operator allows; the older offer took 1 hour.
+     */
+    val defaultHours: Int get() = if (grantChoices) maxLifetimeHours ?: DEFAULT_CONSENT_HOURS else DEFAULT_CONSENT_HOURS
+
+    val hoursShown: String get() = hoursText ?: defaultHours.toString()
 
     /** The typed hours, when they are a whole number the offer allows. */
     val validHours: Int?
         get() {
             val max = maxLifetimeHours ?: return null
-            return hoursText.trim().toIntOrNull()?.takeIf { it in 1..max }
+            return hoursShown.trim().toIntOrNull()?.takeIf { it in 1..max }
         }
 
     val showsConfirm: Boolean get() = canConfirm && view?.offer != null
 
-    val canSubmitConfirm: Boolean get() = showsConfirm && validHours != null && !isWriting && !isLoading
+    val canSubmitConfirm: Boolean
+        get() = showsConfirm && validHours != null && !isWriting && !isLoading &&
+            (!grantChoices || choice?.allowsSomething == true)
 
     /** Web parity: any viewer may revoke a recorded authorization that isn't already revoked. */
     val showsRevoke: Boolean

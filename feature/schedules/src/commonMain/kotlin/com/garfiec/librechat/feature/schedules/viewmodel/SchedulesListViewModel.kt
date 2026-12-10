@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,12 +51,16 @@ class SchedulesListViewModel(
                 configRepository.detectedBackendVersion.map { version ->
                     version != null && BackendVersion.isCompatibleOrNewer(version, CONSENT_MIN_VERSION)
                 },
-            ) { role, config, consentRoutes ->
+                configRepository.detectedBackend.map { detected ->
+                    BackendVersion.supportsFeature(detected, RUN_GRANT_MIN_VERSION, RUN_GRANT_LANDED)
+                },
+            ) { role, config, consentRoutes, grantChoices ->
                 Gates(
                     canCreate = role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
                     enabled = isSchedulesEnabled(config?.interfaceConfig?.schedules),
                     writesUnavailable = config?.automationsUnavailable != null,
                     consentRoutes = consentRoutes,
+                    grantChoices = grantChoices,
                 )
             }.collect { gated ->
                 _uiState.value = _uiState.value.copy(
@@ -63,6 +68,7 @@ class SchedulesListViewModel(
                     isDisabledOnServer = !gated.enabled,
                     writesUnavailable = gated.writesUnavailable,
                     consentRoutesAvailable = gated.consentRoutes,
+                    grantChoices = gated.grantChoices,
                 )
             }
         }
@@ -154,6 +160,7 @@ class SchedulesListViewModel(
                 scheduleId = schedule.id,
                 scheduleName = schedule.name,
                 canConfirm = _uiState.value.canWrite,
+                grantChoices = _uiState.value.grantChoices,
             ),
         )
         loadConsent(schedule.id, keepMessage = false)
@@ -173,19 +180,35 @@ class SchedulesListViewModel(
         updateConsent(_uiState.value.consent?.scheduleId ?: return) { it.copy(hoursText = text) }
     }
 
+    fun onConsentChoiceChanged(choice: GrantChoice) {
+        updateConsent(_uiState.value.consent?.scheduleId ?: return) { it.copy(choice = choice) }
+    }
+
     fun confirmConsent() {
         val consent = _uiState.value.consent ?: return
         val view = consent.view ?: return
         val offer = view.offer ?: return
         val hours = consent.validHours ?: return
         if (!consent.canSubmitConfirm) return
+        val choice = consent.choice
         writeConsent(consent.scheduleId, ConsentMessage.CONFIRMED) {
-            scheduleRepository.confirmMcpConsent(
-                id = consent.scheduleId,
-                offerDigest = offer.digest,
-                expectedRevision = view.revision,
-                lifetimeHours = hours,
-            ).map { }
+            if (consent.grantChoices && choice != null) {
+                val base = ScheduleAuthorization(
+                    offerDigest = offer.digest,
+                    workspaceDigest = offer.workspaceDigest,
+                    expectedRevision = view.revision,
+                    lifetimeHours = hours,
+                    allow = emptyMap(),
+                )
+                scheduleRepository.confirmMcpGrant(consent.scheduleId, choice.applyTo(base)).map { }
+            } else {
+                scheduleRepository.confirmMcpConsent(
+                    id = consent.scheduleId,
+                    offerDigest = offer.digest,
+                    expectedRevision = view.revision,
+                    lifetimeHours = hours,
+                ).map { }
+            }
         }
     }
 
@@ -220,7 +243,12 @@ class SchedulesListViewModel(
             val result = scheduleRepository.getMcpConsent(scheduleId)
             updateConsent(scheduleId) {
                 when (result) {
-                    is Result.Success -> it.copy(view = result.data, isLoading = false)
+                    // The ticks start again from each read: after a write the stored grant is what moved.
+                    is Result.Success -> it.copy(
+                        view = result.data,
+                        choice = GrantChoice.from(result.data).takeIf { _ -> it.grantChoices },
+                        isLoading = false,
+                    )
                     is Result.Error -> it.copy(isLoading = false, loadFailed = it.view == null)
                     is Result.Loading -> it
                 }
@@ -274,10 +302,15 @@ class SchedulesListViewModel(
         val enabled: Boolean,
         val writesUnavailable: Boolean,
         val consentRoutes: Boolean,
+        val grantChoices: Boolean,
     )
 
     private companion object {
         const val CONSENT_MIN_VERSION = "0.8.9-rc1"
+
+        /** Confirm takes the owner's choice of tools (`allow`), and the old body answers 400. */
+        const val RUN_GRANT_MIN_VERSION = "0.8.10-rc1"
+        const val RUN_GRANT_LANDED = "2026-11-19"
     }
 
     private fun <T> Result<T>.map(transform: (T) -> Unit): Result<Unit> = when (this) {

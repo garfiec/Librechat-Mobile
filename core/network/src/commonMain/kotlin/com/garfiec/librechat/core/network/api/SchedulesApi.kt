@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleDeleteResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpOfferRequest
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import io.ktor.client.HttpClient
@@ -65,7 +66,17 @@ class SchedulesApi constructor(
     suspend fun getMcpConsent(id: String): ScheduleMcpConsentView =
         client.get { url { path("api/schedules/${id.encodeURLPathPart()}/mcp-consent") } }.body()
 
-    /** [body] from `confirmScheduleMcpConsentBody`, which keeps the required `expectedRevision: null`. */
+    /**
+     * What a schedule of [agentId] could be allowed before it exists, or once an edit moves it to
+     * another agent (0.8.10-rc1). Needs SCHEDULES CREATE.
+     */
+    suspend fun getMcpOffer(agentId: String): ScheduleMcpConsentView =
+        client.post {
+            url { path("api/schedules/mcp-consent/offer") }
+            setBody(ScheduleMcpOfferRequest(agentId))
+        }.body()
+
+    /** [body] from `confirmRunGrantBody` (or `confirmScheduleMcpConsentBody` before 0.8.10-rc1). */
     suspend fun confirmMcpConsent(id: String, body: JsonObject): ScheduleMcpConsentView =
         client.post {
             url { path("api/schedules/${id.encodeURLPathPart()}/mcp-consent") }

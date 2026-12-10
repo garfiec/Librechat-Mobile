@@ -80,6 +80,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedules_disabled_on_s
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_title
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
+import com.garfiec.librechat.feature.schedules.viewmodel.GrantChoice
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -95,6 +96,7 @@ class SchedulesListActions(
     val onOpenConsent: (Schedule) -> Unit = {},
     val onCloseConsent: () -> Unit = {},
     val onConsentHoursChange: (String) -> Unit = {},
+    val onConsentChoiceChange: (GrantChoice) -> Unit = {},
     val onConfirmConsent: () -> Unit = {},
     val onRevokeConsent: () -> Unit = {},
     val onReloadConsent: () -> Unit = {},
@@ -187,6 +189,7 @@ fun SchedulesListScreenContent(
             actions = ScheduleConsentActions(
                 onDismiss = actions.onCloseConsent,
                 onHoursChange = actions.onConsentHoursChange,
+                onChoiceChange = actions.onConsentChoiceChange,
                 onConfirm = actions.onConfirmConsent,
                 onRevoke = actions.onRevokeConsent,
                 onReload = actions.onReloadConsent,
