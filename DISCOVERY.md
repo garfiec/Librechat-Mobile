@@ -787,7 +787,8 @@ Not ported, and why:
   is not built. `mcp_reauth_required` / `mcp_configuration_missing` / `mcp_permission_denied` stop a
   schedule immediately, so the reason has to render — a schedule that says only "paused" leaves the
   user with nothing to act on.
-- **`target`.** Only `'new'` exists, so there is nothing to choose.
+- **Choosing a `fixed` target.** Mobile creates only `'new'` schedules; a fixed one made on the web
+  shows its agent and project locked.
 
 # Removed
 POST   /api/endpoints/context-projection  REMOVED (#13953, landing commit 376370d6, 2026-06-25). The gauge is
@@ -1997,6 +1998,27 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   `{code:"consent_not_found"}`. Offered when `limits.mcpConsent` or `schedule.hasMCPConsent`. (BUILT:
   `SchedulesApi.getMcpConsent/confirmMcpConsent/revokeMcpConsent`; the confirm body is a JsonObject so
   the null revision survives `explicitNulls = false`.)
+- Schedules run grants (0.8.10-rc1, `packages/data-provider/src/types/runGrant.ts`): `GET` now needs
+  SCHEDULES USE and `DELETE` USE + CREATE. The view (`RunGrantView`) adds `allowed`/`changed`/`asking`
+  (tools by server), `tools{offered,allowed,servers?}` (non-MCP tools; an MCP key there is
+  `<tool>_mcp_<server>`, `sys__all__sys` = every tool on the server), `everything`, `approval` (a run
+  can pause to ask), `required`, `requireAfterMs`, and `offer.everything` / `offer.workspaceDigest`.
+  The `POST` body (strict `confirmRunGrantSchema`) adds REQUIRED `allow: {server: tools[]}` (empty with
+  `everything: true`), optional `ask`, `tools`, `everything: true`, `workspaceDigest`; the old body
+  answers 400. `POST /api/schedules/mcp-consent/offer {agent_id}` (CREATE) answers the view for a
+  schedule not yet made. Create/PATCH take `authorization` (the same choice; PATCH's `expectedRevision`
+  optional, create's absent): where consent is on, a schedule created without one, or edited without
+  one (any field but `enabled`), has its MCP tools refused until confirmed. A refused choice writes
+  nothing: 403 `{code:"consent_forbidden"}`, else 409 `{code:"consent_*"}`. An `authorization` alone is
+  not an edit (400). (BUILT: `GrantChoice`, `confirmRunGrantBody`, `SchedulesApi.getMcpOffer`, the
+  editor's `EditorAuthorization`; gated `supportsFeature 0.8.10-rc1, 2026-11-19`.)
+- Schedules, 0.8.10-rc1: `lastRun.mcp[].skipped: true` marks a server the run went without (not a
+  failure); a failed run keeps its `conversationId` unless refused before generating. `target: "fixed"`
+  + `targetConversationId` appends every run to one chat; its agent and project can't change (409
+  `fixed_schedule_target_immutable`), and its private `fixed-schedule:` job ids 404 on
+  `/chat/stream|status|abort` and never appear in `/chat/active`. `startupConfig.automationsUnavailable:
+  "clustered"` → every schedule write but DELETE is 501 `{code:"SCHEDULES_NOT_SUPPORTED"}`. An approval
+  a schedule's owner asked for has `description: "schedule_owner_approval"` (a code). (BUILT)
 - Tool approval: `ToolReviewConfig.allow_always` / `remember_scope`, resolution `scope: "session"`
   (BUILT: `PendingAction`, `ChatResumeRequest`). `ToolApprovalRequest.source` (`librechat_code`,
   server-authored, absent for user/MCP/action tools) marks the server's own `bash_tool` /
