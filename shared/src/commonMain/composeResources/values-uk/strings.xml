@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Невідповідність версії сервера</string>
+    <string name="version_mismatch_message">Цей застосунок створено для LibreChat v%1$s, але на вашому сервері працює v%2$s. Деякі функції можуть працювати неправильно.</string>
+    <string name="dismiss">Закрити</string>
+    <string name="dont_warn_again">Більше не попереджати</string>
+    <string name="session_expired_title">Вихід виконано</string>
+    <string name="session_expired_message">Сесія завершилася. Увійдіть знову, щоб продовжити.</string>
+    <string name="session_expired_message_named">Сесія для %1$s завершилася. Увійдіть знову, щоб продовжити.</string>
+    <string name="session_expired_switched_named">Сесія для %1$s завершилася, тому зараз використовується %2$s. Увійдіть у %1$s знову через перемикач акаунтів.</string>
+    <string name="session_expired_switched">Сесія завершилася, тому зараз використовується %1$s. Увійдіть знову через перемикач акаунтів.</string>
+    <string name="session_banned_title">Акаунт обмежено</string>
+    <string name="session_banned_message">Ваш сервер тимчасово обмежив цей акаунт, наприклад через забагато запитів або порушення правил. Поки обмеження діє, ви не можете надсилати повідомлення, використовувати агентів чи завантажувати файли, і може бути виконано вихід з акаунта. Якщо обмеження не знімуть, зверніться до адміністратора сервера.</string>
+    <string name="session_banned_message_named">Ваш сервер тимчасово обмежив акаунт %1$s, наприклад через забагато запитів або порушення правил. Поки обмеження діє, ви не можете надсилати повідомлення, використовувати агентів чи завантажувати файли, і може бути виконано вихід з акаунта. Якщо обмеження не знімуть, зверніться до адміністратора сервера.</string>
+    <string name="session_renewal_blocked_message">Не вдалося поновити сесію — сервер відхилив запит на оновлення.</string>
+    <string name="session_renewal_sign_in_again">Увійти знову</string>
+    <string name="gate_sign_in_expired_message">Термін дії входу Authelia для %1$s минув.</string>
+    <string name="gate_sign_in_expired_action">Увійти</string>
+    <string name="shared_link_switch_title">Перемкнути акаунт?</string>
+    <string name="shared_link_switch_message">Цей спільний чат розміщено на сервері %1$s, де ви ввійшли як %2$s. Перемкніться на цей акаунт, щоб відкрити чат тут.</string>
+    <string name="shared_link_switch_confirm">Перемкнути</string>
+    <string name="shared_link_open_in_browser">Відкрити в браузері</string>
+</resources>

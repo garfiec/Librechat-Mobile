@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Відповіді</string>
+    <string name="channel_replies_description">Коли відповідь завершується, поки вас немає в застосунку</string>
+    <string name="reply_title_fallback">Ваш чат</string>
+    <string name="reply_body_finished">Відповідь готова</string>
+    <string name="reply_body_failed">Відповідь завершилася з помилкою</string>
+    <string name="reply_public_body">Нова відповідь</string>
+    <string name="reply_snackbar_finished">Відповідь готова: «%1$s»</string>
+    <string name="reply_snackbar_failed">Не вдалося отримати відповідь у «%1$s»</string>
+    <string name="reply_snackbar_open">Відкрити</string>
+    <string name="ask_reply_notifications">Отримувати сповіщення, коли відповідь завершується, поки вас немає в застосунку?</string>
+    <string name="ask_reply_notifications_allow">Дозволити</string>
+    <string name="channel_scheduled">Заплановані чати</string>
+    <string name="channel_scheduled_description">Коли запланований чат запускається або сервер його призупиняє</string>
+    <string name="scheduled_title_fallback">Запланований чат</string>
+    <string name="scheduled_body_finished">Завершено</string>
+    <string name="scheduled_body_failed">Запуск завершився з помилкою</string>
+    <string name="scheduled_body_needs_approval">Очікує на ваше схвалення</string>
+    <string name="scheduled_body_skipped_balance">Пропущено: недостатній баланс</string>
+    <string name="scheduled_body_paused">Призупинено вашим сервером. Відкрийте «Заплановані чати», щоб дізнатися причину.</string>
+    <string name="scheduled_public_body">Запланований чат виконано</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Отримувати сповіщення, коли запускається запланований чат?</string>
+</resources>
