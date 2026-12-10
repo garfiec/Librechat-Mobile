@@ -232,7 +232,7 @@
     {
       "id": "workspace-changes-partition",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/WorkspaceChanges.tsx",
+        "file": "packages/chat/src/core/attachments.ts",
         "symbol": "partitionWorkspaceChanges",
         "mode": "block"
       },
@@ -354,7 +354,7 @@
     {
       "id": "memory-tool-names",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Part.tsx",
+        "file": "packages/chat/src/components/partRenderers.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -558,8 +558,8 @@
     {
       "id": "message-limit-payload",
       "upstream": {
-        "file": "api/server/middleware/limiters/messageLimiters.js",
-        "symbol": "createHandler",
+        "file": "packages/api/src/middleware/resourceLimiters.ts",
+        "symbol": "createMessageLimiters",
         "mode": "block"
       },
       "kotlin": {
@@ -726,8 +726,8 @@
     {
       "id": "schedule-mcp-failure-reasons",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "scheduledMCPFailureReasonSchema",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "runGrantFailureReasonSchema",
         "mode": "block"
       },
       "kotlin": {
@@ -906,7 +906,7 @@
     {
       "id": "stream-error-identifier-extraction",
       "upstream": {
-        "file": "client/src/utils/json.ts",
+        "file": "packages/chat/src/core/json.ts",
         "symbol": "extractJson",
         "mode": "block"
       },
@@ -1116,7 +1116,7 @@
     {
       "id": "compaction-endpoint-support",
       "upstream": {
-        "file": "client/src/hooks/Chat/useCompactConversation.ts",
+        "file": "packages/chat/src/core/errors/endpoint.ts",
         "symbol": "supportsCompaction",
         "mode": "block"
       },
@@ -1393,7 +1393,7 @@
     {
       "id": "error-inline-detail-predicate",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/parts.tsx",
+        "file": "packages/chat/src/components/errors/parts.tsx",
         "symbol": "ErrorWithDetail",
         "mode": "block"
       },
@@ -1407,7 +1407,7 @@
     {
       "id": "error-inline-detail-length",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/parts.tsx",
+        "file": "packages/chat/src/components/errors/parts.tsx",
         "symbol": "INLINE_DETAIL_LENGTH",
         "mode": "block"
       },
@@ -1514,8 +1514,8 @@
     {
       "id": "prompt-command-input-sanitizer",
       "upstream": {
-        "file": "client/src/components/Prompts/fields/Command.tsx",
-        "symbol": "handleInputChange",
+        "file": "client/src/components/Prompts/page/values.ts",
+        "symbol": "normalizeCommand",
         "mode": "block"
       },
       "kotlin": {
@@ -2265,9 +2265,9 @@
     {
       "id": "mcp-status-badge",
       "upstream": {
-        "file": "client/src/components/SidePanel/MCPBuilder/MCPStatusBadge.tsx",
-        "symbol": "getStatusDotColor",
-        "mode": "file"
+        "file": "client/src/hooks/MCP/connection.ts",
+        "symbol": "getMCPConnectionView",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/mcp/McpDisplayStatus.kt",
@@ -2349,7 +2349,7 @@
     {
       "id": "image-gen-faux-progress",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/OpenAIImageGen/OpenAIImageGen.tsx",
+        "file": "packages/chat/src/components/parts/ImageGen.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3125,7 +3125,7 @@
       "id": "agent-permissions-route-id",
       "upstream": {
         "file": "api/server/routes/accessPermissions.js",
-        "symbol": "checkResourcePermissionAccess",
+        "symbol": "dispatchResourceAccess",
         "mode": "block"
       },
       "kotlin": {
@@ -3777,7 +3777,7 @@
     {
       "id": "skill-tool-call-name",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Part.tsx",
+        "file": "packages/chat/src/components/partRenderers.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3844,7 +3844,7 @@
     {
       "id": "citation-marker-grammar",
       "upstream": {
-        "file": "client/src/utils/citations.ts",
+        "file": "packages/chat/src/core/markdown/citations.ts",
         "mode": "file"
       },
       "kotlin": {
@@ -3967,7 +3967,7 @@
     {
       "id": "search-verticals",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/verticals.tsx",
+        "file": "packages/chat/src/components/parts/verticals.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3993,7 +3993,7 @@
     {
       "id": "search-group-label",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/ToolCallGroup.tsx",
+        "file": "packages/chat/src/components/parts/ToolCallGroup.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -4026,13 +4026,13 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ToolCallParsing.kt",
         "symbol": "parseFormattedSearchOutput"
       },
-      "why": "The web_search tool's text output is built by formatResultsForLLM in the @librechat/agents npm package (src/tools/search/format.ts), not in this repo, so the closest watch is the package pin. A Stop after the search persists that output but not the web_search attachment, and the card lists the sources by parsing its '# Search N: \"title\"' blocks and their URL / Summary / Date / Source lines. Checked identical at 3.2.01, 3.4.7, 4.2.4 and 4.2.7. When this reports DRIFT, look only at the @librechat/agents version; if it moved, diff dist/esm/tools/search/format.mjs between the two versions (unpkg) and dismiss if formatSource is unchanged.",
+      "why": "The web_search tool's text output is built by formatResultsForLLM in the @librechat/agents npm package (src/tools/search/format.ts), not in this repo, so the closest watch is the package pin. A Stop after the search persists that output but not the web_search attachment, and the card lists the sources by parsing its '# Search N: \"title\"' blocks and their URL / Summary / Date / Source lines. Checked identical at 3.2.01, 3.4.7, 4.2.4, 4.2.7 and 4.2.27. When this reports DRIFT, look only at the @librechat/agents version; if it moved, diff dist/esm/tools/search/format.mjs between the two versions (unpkg) and dismiss if formatSource is unchanged.",
       "failure_mode": "A stopped search's card shows 'Searched the web' with no sources, as upstream's web does. Nothing errors."
     },
     {
       "id": "icon-url-image-rule",
       "upstream": {
-        "file": "client/src/utils/icons.ts",
+        "file": "packages/chat/src/core/icons.ts",
         "symbol": "isImageURL",
         "mode": "block"
       },
@@ -4060,7 +4060,7 @@
     {
       "id": "provider-icon-resolution",
       "upstream": {
-        "file": "client/src/hooks/Endpoint/useProviderIcon.ts",
+        "file": "packages/chat/src/core/icons.ts",
         "symbol": "resolveProviderIcon",
         "mode": "block"
       },
@@ -4458,7 +4458,7 @@
     {
       "id": "icon-endpoint-rule",
       "upstream": {
-        "file": "client/src/utils/endpoints.ts",
+        "file": "packages/chat/src/core/icons.ts",
         "symbol": "getIconEndpoint",
         "mode": "block"
       },
@@ -4472,7 +4472,7 @@
     {
       "id": "message-icon-rule",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/MessageIcon.tsx",
+        "file": "packages/chat/src/components/icons/MessageIcon.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -4660,7 +4660,7 @@
     {
       "id": "compare-lane-id-from-part",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/ParallelContent.tsx",
+        "file": "packages/chat/src/core/parallel.ts",
         "symbol": "groupParallelContent",
         "mode": "block"
       },
@@ -5296,8 +5296,9 @@
     {
       "id": "mcp-oauth-result-pages",
       "upstream": {
-        "file": "api/server/routes/mcp.js",
-        "mode": "file"
+        "file": "packages/api/src/mcp/oauth/routes.ts",
+        "symbol": "createMCPOAuthCallbackHandler",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/mcp/McpOAuthNavigationGate.kt",
@@ -5406,7 +5407,7 @@
     {
       "id": "subagent-progress-digest-summary",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/SubagentProgress.tsx",
+        "file": "packages/chat/src/components/parts/SubagentProgress.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -5655,8 +5656,9 @@
     {
       "id": "abort-route-codes",
       "upstream": {
-        "file": "api/server/routes/agents/index.js",
-        "mode": "file"
+        "file": "packages/api/src/agents/stop.ts",
+        "symbol": "toStopResponse",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/repository/ChatRepositoryImpl.kt",
@@ -6016,8 +6018,9 @@
     {
       "id": "email-change-limiter-window",
       "upstream": {
-        "file": "api/server/middleware/limiters/emailChangeLimiter.js",
-        "mode": "file"
+        "file": "packages/api/src/auth/rateLimits.ts",
+        "symbol": "createEmailChangeLimiter",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/auth/EmailChange.kt",
@@ -6126,7 +6129,7 @@
     {
       "id": "attachment-recovery-error-patterns",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/attachments.ts",
+        "file": "packages/chat/src/core/errors/attachments.ts",
         "symbol": "attachmentErrorPatterns",
         "mode": "block"
       },
@@ -6140,7 +6143,7 @@
     {
       "id": "attachment-recovery-file-agnostic-codes",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/attachments.ts",
+        "file": "packages/chat/src/core/errors/attachments.ts",
         "symbol": "fileAgnosticErrorCodes",
         "mode": "block"
       },
@@ -6154,7 +6157,7 @@
     {
       "id": "attachment-recovery-langchain-codes",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/attachments.ts",
+        "file": "packages/chat/src/core/errors/attachments.ts",
         "symbol": "remedialLangChainCodes",
         "mode": "block"
       },
@@ -6210,8 +6213,8 @@
     {
       "id": "schedule-mcp-consent-view",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "ScheduleMCPConsentView",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "RunGrantView",
         "mode": "block"
       },
       "kotlin": {
@@ -6224,8 +6227,8 @@
     {
       "id": "schedule-mcp-credential-modes",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "scheduledMCPResourceSchema",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "runGrantResourceSchema",
         "mode": "block"
       },
       "kotlin": {
@@ -6238,8 +6241,8 @@
     {
       "id": "schedule-mcp-consent-confirm-body",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "confirmScheduleMCPConsentSchema",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "consentChoice",
         "mode": "block"
       },
       "kotlin": {
@@ -6402,7 +6405,7 @@
     {
       "id": "tool-call-with-full",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/hydration.tsx",
+        "file": "packages/chat/src/components/parts/hydration.tsx",
         "symbol": "withFullToolCall",
         "mode": "block"
       },
@@ -6556,7 +6559,7 @@
     {
       "id": "mcp-app-select-resources",
       "upstream": {
-        "file": "client/src/utils/mcpApps.ts",
+        "file": "packages/chat/src/core/apps.ts",
         "symbol": "selectToolCallUIResources",
         "mode": "block"
       },
@@ -6734,7 +6737,7 @@
     {
       "id": "mcp-ui-carousel-layout",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/UIResourceCarousel.tsx",
+        "file": "packages/chat/src/components/parts/ResourceCarousel.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -7140,7 +7143,7 @@
     {
       "id": "read-file-language-map",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/ReadFileCall.tsx",
+        "file": "packages/chat/src/components/parts/ReadFileCall.tsx",
         "symbol": "LANG_MAP",
         "mode": "block"
       },
@@ -7154,7 +7157,7 @@
     {
       "id": "file-authoring-preview",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/FileAuthoringCall.tsx",
+        "file": "packages/chat/src/components/parts/FileAuthoringCall.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -7221,7 +7224,7 @@
     {
       "id": "ptc-trace-render",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/PtcToolTrace.tsx",
+        "file": "packages/chat/src/components/parts/PtcToolTrace.tsx",
         "symbol": "STATUS_GLYPH",
         "mode": "block"
       },
@@ -7235,7 +7238,7 @@
     {
       "id": "bash-timeout-details",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/BashCall.tsx",
+        "file": "packages/chat/src/components/parts/BashCall.tsx",
         "symbol": "BashCall",
         "mode": "block"
       },
@@ -7276,7 +7279,7 @@
     {
       "id": "run-code-block",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/MarkdownComponents.tsx",
+        "file": "packages/chat/src/components/markdown/elements.tsx",
         "symbol": "code",
         "mode": "block"
       },

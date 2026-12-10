@@ -272,7 +272,7 @@ private fun UserKeyErrorPart(shown: SavedUserKeyError, onAddKey: ((String) -> Un
 
 /**
  * Whether an error detail reads in place or collapses. Mirrors upstream `ErrorWithDetail`
- * (`client/src/components/Messages/Content/Error/parts.tsx`): up to 240 characters on one line is
+ * (`packages/chat/src/components/errors/parts.tsx`): up to 240 characters on one line is
  * a sentence; anything longer, or spanning lines, is a body to open.
  */
 internal fun isInlineErrorDetail(detail: String): Boolean =

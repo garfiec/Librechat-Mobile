@@ -2,10 +2,10 @@ package com.garfiec.librechat.core.model.mcp
 
 /**
  * What an MCP server's connection means to the user, folded from [McpServerStatus] and the server's
- * own flags. MIRRORED from upstream `MCPStatusBadge` / `getStatusDotColor`
- * (`client/src/components/SidePanel/MCPBuilder/MCPStatusBadge.tsx`), split further where upstream
- * paints different situations one colour: a request-scoped server idle between chats, and one
- * waiting on per-user variables, are neither faults nor plain disconnects.
+ * own flags. MIRRORED from upstream `getMCPConnectionView` (`client/src/hooks/MCP/connection.ts`),
+ * split further where upstream paints different situations one colour: a request-scoped server
+ * idle between chats, and one waiting on per-user variables, are neither faults nor plain
+ * disconnects.
  */
 enum class McpDisplayStatus {
     CONNECTED,
