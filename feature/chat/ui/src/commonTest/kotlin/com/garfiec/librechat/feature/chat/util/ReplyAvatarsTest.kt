@@ -176,7 +176,8 @@ class ReplyAvatarsTest {
     @Test
     fun a_reply_by_the_selected_spec_or_model_hides_its_author() {
         val selected = SelectedAuthor("openAI", "gpt-5", sender = "Coder")
-        val own = Message(messageId = "r1", conversationId = "c", endpoint = "openAI", model = "gpt-5", sender = "Coder")
+        val own =
+            Message(messageId = "r1", conversationId = "c", endpoint = "openAI", model = "gpt-5", sender = "Coder")
         val noSender = Message(messageId = "r2", conversationId = "c", endpoint = "openAI", model = "gpt-5")
         val otherSpec = own.copy(messageId = "r3", sender = "Writer")
         val otherModel = own.copy(messageId = "r4", model = "gpt-4o")
