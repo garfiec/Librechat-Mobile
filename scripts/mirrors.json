@@ -3523,7 +3523,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/WebSearchRoute.kt",
         "symbol": "builtInSearchProvider"
       },
-      "why": "The conversation parameter `web_search` becomes OpenRouter's `web` plugin on an OpenRouter endpoint and otherwise moves the request to the Responses API with a `web_search` tool. That move is why the app never sends the built-in search to a custom endpoint it can't tell is OpenRouter (a custom OpenAI-compatible server may not serve the Responses API), except under `enforce` with a spec preset's `web_search`, which the server sends there anyway.",
+      "why": "The conversation parameter `web_search` becomes OpenRouter's `web` plugin on an OpenRouter endpoint and otherwise moves the request to the Responses API with a `web_search` tool, unless Chat Completions was chosen (a saved or configured `useResponsesApi: false`, a `useResponsesApi` drop, a direct Chat Completions URL), when the tool is left out; the client reads the drop. That move is why the app never sends the built-in search to a custom endpoint it can't tell is OpenRouter (a custom OpenAI-compatible server may not serve the Responses API), except under `enforce` with a spec preset's `web_search`, which the server sends there anyway.",
       "failure_mode": "If upstream adds built-in search for other providers or stops using the Responses API for it, the control hides a search the server could run, or offers one that fails."
     },
     {
