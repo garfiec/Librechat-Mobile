@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.files.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.getOrNull
@@ -14,6 +15,8 @@ import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 import com.garfiec.librechat.core.model.response.pickerMimeTypes
 import com.garfiec.librechat.core.ui.components.PdfPasswordPromptUi
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -119,6 +123,8 @@ class FilesViewModel(
             filesByFilter = list.byFilter,
             isLoading = transient.isLoading,
             isRefreshing = transient.isRefreshing,
+            canLoadMore = transient.nextCursor != null && !transient.loadMoreFailed,
+            isLoadingMore = transient.isLoadingMore,
             isUploading = transient.isUploading,
             uploadFilename = transient.uploadFilename,
             uploadProgress = transient.uploadProgress,
@@ -160,19 +166,44 @@ class FilesViewModel(
     }
 
     fun loadFiles() {
+        loadFirstPage(refreshing = false)
+    }
+
+    fun refresh() {
+        loadFirstPage(refreshing = true)
+    }
+
+    private var loadMoreJob: Job? = null
+
+    private fun loadFirstPage(refreshing: Boolean) {
+        loadMoreJob?.cancel()
+        updateTransient {
+            if (refreshing) {
+                copy(isRefreshing = true, isLoadingMore = false)
+            } else {
+                copy(isLoading = true, isLoadingMore = false, error = null)
+            }
+        }
         viewModelScope.launch {
-            updateTransient { copy(isLoading = true, error = null) }
-            when (val result = fileRepository.getFiles()) {
+            when (val result = fetchFirstPage()) {
                 is Result.Success -> {
                     displayDataCache.clear()
-                    _files.value = result.data
-                    updateTransient { copy(isLoading = false) }
+                    _files.value = result.data.files
+                    updateTransient {
+                        copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            nextCursor = result.data.nextCursor,
+                            loadMoreFailed = false,
+                        )
+                    }
                 }
                 is Result.Error -> {
                     updateTransient {
                         copy(
                             isLoading = false,
-                            error = result.message ?: "Failed to load files",
+                            isRefreshing = false,
+                            error = result.message ?: if (refreshing) "Failed to refresh files" else "Failed to load files",
                         )
                     }
                 }
@@ -181,22 +212,40 @@ class FilesViewModel(
         }
     }
 
-    fun refresh() {
-        viewModelScope.launch {
-            updateTransient { copy(isRefreshing = true) }
-            when (val result = fileRepository.getFiles()) {
+    /** A server older than paging answers the whole list as one page. */
+    private suspend fun fetchFirstPage(): Result<FileListPage> {
+        if (!pagesList()) {
+            return when (val result = fileRepository.getFiles()) {
+                is Result.Success -> Result.Success(FileListPage(files = result.data))
+                is Result.Error -> result
+                is Result.Loading -> result
+            }
+        }
+        // The first page is in the server's order, so wait for the stored sort.
+        val sort = _sort.filterNotNull().first()
+        return fileRepository.getFilesPage(cursor = null, sortBy = sort.field.serverSortBy(), descending = sort.descending)
+    }
+
+    private fun pagesList(): Boolean =
+        BackendVersion.supportsFeature(configRepository.detectedBackend.value, PAGED_LIST_MIN_VERSION, PAGED_LIST_LANDED)
+
+    /** Appends the next page; a failure stops paging until the next refresh. */
+    fun loadMore() {
+        val state = _transientState.value
+        val cursor = state.nextCursor ?: return
+        if (state.isLoadingMore || state.loadMoreFailed || state.isLoading || state.isRefreshing) return
+        val sort = _sort.value ?: DefaultSort
+        updateTransient { copy(isLoadingMore = true) }
+        loadMoreJob = viewModelScope.launch {
+            when (val result = fileRepository.getFilesPage(cursor, sort.field.serverSortBy(), sort.descending)) {
                 is Result.Success -> {
-                    displayDataCache.clear()
-                    _files.value = result.data
-                    updateTransient { copy(isRefreshing = false) }
+                    // An upload made since the first page is already at the top.
+                    val known = _files.value.mapTo(HashSet()) { it.fileId }
+                    _files.value = _files.value + result.data.files.filter { it.fileId !in known }
+                    updateTransient { copy(isLoadingMore = false, nextCursor = result.data.nextCursor) }
                 }
-                is Result.Error -> {
-                    updateTransient {
-                        copy(
-                            isRefreshing = false,
-                            error = result.message ?: "Failed to refresh files",
-                        )
-                    }
+                is Result.Error -> updateTransient {
+                    copy(isLoadingMore = false, loadMoreFailed = true, error = result.message ?: "Failed to load files")
                 }
                 is Result.Loading -> { /* no-op */ }
             }
@@ -354,7 +403,12 @@ class FilesViewModel(
     }
 
     fun setSort(field: FileSortField, order: FileSortOrder) {
+        val previous = _sort.value ?: DefaultSort
         _sort.value = SortSpec(field, order)
+        // A partly loaded list is in the server's order; ask again in the new one.
+        val serverOrderChanged = previous.field.serverSortBy() != field.serverSortBy() ||
+            previous.order != order
+        if (_transientState.value.nextCursor != null && serverOrderChanged) loadFiles()
         viewModelScope.launch {
             settingsDataStore.setFilesSort(field.toStorageString(), order.toStorageString())
         }
@@ -649,7 +703,19 @@ private data class DisplayList(
 )
 
 /** Sort field + order as one unit so a sort change is a single atomic emission. */
-private data class SortSpec(val field: FileSortField, val order: FileSortOrder)
+private data class SortSpec(val field: FileSortField, val order: FileSortOrder) {
+    val descending: Boolean get() = order == FileSortOrder.DESCENDING
+}
+
+/** The server has no type order; a type sort pages by date and sorts what has loaded. */
+private fun FileSortField.serverSortBy(): FileListSortBy = when (this) {
+    FileSortField.NAME -> FileListSortBy.FILENAME
+    FileSortField.SIZE -> FileListSortBy.BYTES
+    FileSortField.DATE, FileSortField.TYPE -> FileListSortBy.UPDATED_AT
+}
+
+private const val PAGED_LIST_MIN_VERSION = "0.8.10-rc1"
+private const val PAGED_LIST_LANDED = "2026-12-03"
 
 private val DefaultSort = SortSpec(FileSortField.DATE, FileSortOrder.DESCENDING)
 
@@ -666,4 +732,8 @@ private data class TransientState(
     val previewFile: FilePreviewDisplayData? = null,
     val mediaPreview: MediaPreviewState? = null,
     val pdfPasswordPrompt: PdfPasswordPromptUi? = null,
+    /** Where the next page starts; null once the list is whole. */
+    val nextCursor: String? = null,
+    val isLoadingMore: Boolean = false,
+    val loadMoreFailed: Boolean = false,
 )

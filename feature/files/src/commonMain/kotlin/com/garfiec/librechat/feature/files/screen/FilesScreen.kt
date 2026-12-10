@@ -54,6 +54,7 @@ fun FilesScreen(
             onConfirmSelection = { onConfirmSelection?.invoke(viewModel.confirmSelection()) },
             onFilterSettled = viewModel::setFilter,
             onRefresh = viewModel::refresh,
+            onLoadMore = viewModel::loadMore,
             onRetryLoad = {
                 viewModel.dismissError()
                 viewModel.loadFiles()

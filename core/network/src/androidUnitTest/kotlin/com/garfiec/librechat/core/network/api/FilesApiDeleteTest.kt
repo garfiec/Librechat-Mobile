@@ -3,6 +3,8 @@ package com.garfiec.librechat.core.network.api
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
 import com.garfiec.librechat.core.model.request.DeleteFilesRequest
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -81,5 +83,34 @@ class FilesApiDeleteTest {
 
         assertThat(response.deletedFileIds).containsExactly("file-1")
         assertThat(response.failedFileIds).containsExactly("file-2")
+    }
+
+    private suspend fun page(body: String, onRequest: (String) -> Unit = {}): FileListPage {
+        val engine = MockEngine { request ->
+            onRequest(request.url.encodedQuery)
+            respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val client = HttpClient(engine) { install(ContentNegotiation) { json(librechatJson) } }
+        return FilesApi(client, librechatJson).getFilesPage(cursor = "c1", sortBy = FileListSortBy.FILENAME, descending = false)
+    }
+
+    @Test
+    fun `a paged list reads its cursor and asks for the page in the given order`() = runTest {
+        var query = ""
+        val result = page(
+            """{"files":[{"file_id":"f1","filename":"a.txt","filepath":"/a","type":"text/plain","bytes":1}],"nextCursor":"c2","total":3}""",
+        ) { query = it }
+
+        assertThat(result.files.map { it.fileId }).containsExactly("f1")
+        assertThat(result.nextCursor).isEqualTo("c2")
+        assertThat(query).isEqualTo("paged=true&sortBy=filename&sortOrder=asc&cursor=c1")
+    }
+
+    @Test
+    fun `a server that ignores paging answers the bare array as one last page`() = runTest {
+        val result = page("""[{"file_id":"f1","filename":"a.txt","filepath":"/a","type":"text/plain","bytes":1}]""")
+
+        assertThat(result.files.map { it.fileId }).containsExactly("f1")
+        assertThat(result.nextCursor).isNull()
     }
 }

@@ -5,11 +5,16 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 
 interface FileRepository {
     suspend fun getFiles(): Result<List<FileObject>>
+
+    /** One page of the user's files, `GET /api/files?paged=true` (v0.8.10-rc1). */
+    suspend fun getFilesPage(cursor: String?, sortBy: FileListSortBy, descending: Boolean): Result<FileListPage>
 
     /** Fetches the server's upload config (`GET /api/files/config`), including the
      *  per-endpoint `endpoints` map. Used to gate the chat attach controls. */

@@ -6,6 +6,8 @@ import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFilesRequest
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
 import com.garfiec.librechat.core.model.response.FileDownloadURLResponse
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 import com.garfiec.librechat.core.model.response.uploadMimeType
@@ -17,6 +19,7 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -28,6 +31,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -47,6 +53,30 @@ class FilesApi constructor(
         client.get {
             url { path("api/files") }
         }.body()
+
+    /**
+     * `GET /api/files?paged=true` (v0.8.10-rc1): one page in the server's [sortBy] order, sized by
+     * the server's `fileListLimit`. A server that ignores `paged` answers the bare array, read as a
+     * single last page.
+     */
+    suspend fun getFilesPage(
+        cursor: String?,
+        sortBy: FileListSortBy,
+        descending: Boolean,
+    ): FileListPage {
+        val body: JsonElement = client.get {
+            url { path("api/files") }
+            parameter("paged", "true")
+            parameter("sortBy", sortBy.wire)
+            parameter("sortOrder", if (descending) "desc" else "asc")
+            if (cursor != null) parameter("cursor", cursor)
+        }.body()
+        return if (body is JsonArray) {
+            FileListPage(files = json.decodeFromJsonElement(body))
+        } else {
+            json.decodeFromJsonElement(body)
+        }
+    }
 
     suspend fun getFileConfig(): FileUploadConfig =
         client.get {

@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.files.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
@@ -8,6 +10,8 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 import com.garfiec.librechat.core.ui.components.PdfPasswordPromptUi
 import com.garfiec.librechat.feature.files.platform.FileReader
@@ -35,8 +39,10 @@ class FilesViewModelTest {
 
     private val fileRepository = mockk<FileRepository>(relaxed = true)
     private val backendVersionFlow = MutableStateFlow<String?>(null)
+    private val detectedBackendFlow = MutableStateFlow<DetectedBackend?>(null)
     private val configRepository = mockk<ConfigRepository>(relaxed = true) {
         every { detectedBackendVersion } returns backendVersionFlow
+        every { detectedBackend } returns detectedBackendFlow
     }
     private val fileReader = mockk<FileReader>(relaxed = true)
     private val serverDataStore = mockk<ServerDataStore>(relaxed = true)
@@ -273,6 +279,60 @@ class FilesViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.isRefreshing).isFalse()
         coVerify(exactly = 2) { fileRepository.getFiles() }
+    }
+
+    @Test
+    fun `a paging server is read a page at a time in the chosen order`() = runTest {
+        detectedBackendFlow.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        coEvery { fileRepository.getFilesPage(null, FileListSortBy.UPDATED_AT, true) } returns
+            Result.Success(FileListPage(files = testFiles.take(2), nextCursor = "c2"))
+        coEvery { fileRepository.getFilesPage("c2", FileListSortBy.UPDATED_AT, true) } returns
+            Result.Success(FileListPage(files = testFiles.drop(1), nextCursor = null))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.displayFiles).hasSize(2)
+        assertThat(viewModel.uiState.value.canLoadMore).isTrue()
+
+        viewModel.loadMore()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.displayFiles.map { it.fileId }).containsExactly("file-1", "file-2", "file-3")
+        assertThat(state.canLoadMore).isFalse()
+        coVerify(exactly = 0) { fileRepository.getFiles() }
+    }
+
+    @Test
+    fun `a sort change on a partly loaded list asks the server again in the new order`() = runTest {
+        detectedBackendFlow.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        coEvery { fileRepository.getFilesPage(null, any(), any()) } returns
+            Result.Success(FileListPage(files = testFiles.take(1), nextCursor = "c2"))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.setSort(FileSortField.NAME, FileSortOrder.ASCENDING)
+        advanceUntilIdle()
+
+        coVerify { fileRepository.getFilesPage(null, FileListSortBy.FILENAME, false) }
+    }
+
+    @Test
+    fun `a failed page stops paging until a refresh`() = runTest {
+        detectedBackendFlow.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        coEvery { fileRepository.getFilesPage(null, any(), any()) } returns
+            Result.Success(FileListPage(files = testFiles.take(1), nextCursor = "c2"))
+        coEvery { fileRepository.getFilesPage("c2", any(), any()) } returns Result.Error(message = "boom")
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.loadMore()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.canLoadMore).isFalse()
+
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.canLoadMore).isTrue()
     }
 
     @Test
