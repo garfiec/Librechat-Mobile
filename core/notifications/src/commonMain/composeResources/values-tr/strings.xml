@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Zamanlanmış sohbet</string>
     <string name="scheduled_body_finished">Tamamlandı</string>
     <string name="scheduled_body_failed">Çalıştırma bir hatayla sona erdi</string>
+    <string name="scheduled_body_failed_refused">Durduruldu: %1$s üzerindeki araçlar reddedildi. Nedenini görmek için Zamanlanmış sohbetler ekranını açın.</string>
+    <string name="scheduled_body_finished_refused">Tamamlandı, ancak %1$s üzerindeki araçlar reddedildi</string>
+    <string name="scheduled_body_finished_without">%1$s hazır olmadığı için onsuz tamamlandı</string>
+    <string name="scheduled_body_finished_without_preview">%1$s olmadan: %2$s</string>
     <string name="scheduled_body_needs_approval">Onayınız bekleniyor</string>
     <string name="scheduled_body_skipped_balance">Atlandı: yetersiz bakiye</string>
     <string name="scheduled_body_paused">Sunucunuz tarafından duraklatıldı. Nedenini görmek için Zamanlanmış sohbetler ekranını açın.</string>

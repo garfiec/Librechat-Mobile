@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">定时聊天</string>
     <string name="scheduled_body_finished">已完成</string>
     <string name="scheduled_body_failed">运行出错结束</string>
+    <string name="scheduled_body_failed_refused">已停止：%1$s 上的工具被拒绝。打开定时聊天查看原因。</string>
+    <string name="scheduled_body_finished_refused">已完成，但 %1$s 上的工具被拒绝</string>
+    <string name="scheduled_body_finished_without">已完成，但未使用 %1$s，因为它尚未就绪</string>
+    <string name="scheduled_body_finished_without_preview">未使用 %1$s：%2$s</string>
     <string name="scheduled_body_needs_approval">等待你的批准</string>
     <string name="scheduled_body_skipped_balance">已跳过：余额不足</string>
     <string name="scheduled_body_paused">已被服务器暂停。打开定时聊天查看原因。</string>

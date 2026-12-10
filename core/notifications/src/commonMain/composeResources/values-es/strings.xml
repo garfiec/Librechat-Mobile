@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Chat programado</string>
     <string name="scheduled_body_finished">Terminado</string>
     <string name="scheduled_body_failed">La ejecución terminó con un error</string>
+    <string name="scheduled_body_failed_refused">Detenido: se rechazaron las herramientas de %1$s. Abre Chats programados para ver por qué.</string>
+    <string name="scheduled_body_finished_refused">Terminado, pero se rechazaron las herramientas de %1$s</string>
+    <string name="scheduled_body_finished_without">Terminado sin %1$s, que no estaba listo</string>
+    <string name="scheduled_body_finished_without_preview">Sin %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Esperando tu aprobación</string>
     <string name="scheduled_body_skipped_balance">Omitido: saldo insuficiente</string>
     <string name="scheduled_body_paused">Pausado por tu servidor. Abre Chats programados para ver por qué.</string>

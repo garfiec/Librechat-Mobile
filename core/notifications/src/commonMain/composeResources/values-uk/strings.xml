@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Запланований чат</string>
     <string name="scheduled_body_finished">Завершено</string>
     <string name="scheduled_body_failed">Запуск завершився з помилкою</string>
+    <string name="scheduled_body_failed_refused">Зупинено: інструменти сервера %1$s відхилено. Відкрийте «Заплановані чати», щоб дізнатися причину.</string>
+    <string name="scheduled_body_finished_refused">Завершено, але інструменти сервера %1$s відхилено</string>
+    <string name="scheduled_body_finished_without">Завершено без %1$s: сервер не був готовий</string>
+    <string name="scheduled_body_finished_without_preview">Без %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Очікує на ваше схвалення</string>
     <string name="scheduled_body_skipped_balance">Пропущено: недостатній баланс</string>
     <string name="scheduled_body_paused">Призупинено вашим сервером. Відкрийте «Заплановані чати», щоб дізнатися причину.</string>

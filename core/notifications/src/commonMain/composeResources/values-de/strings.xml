@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Geplanter Chat</string>
     <string name="scheduled_body_finished">Fertig</string>
     <string name="scheduled_body_failed">Der Lauf endete mit einem Fehler</string>
+    <string name="scheduled_body_failed_refused">Gestoppt: Tools auf %1$s wurden abgelehnt. Öffne Geplante Chats, um den Grund zu sehen.</string>
+    <string name="scheduled_body_finished_refused">Fertig, aber Tools auf %1$s wurden abgelehnt</string>
+    <string name="scheduled_body_finished_without">Fertig ohne %1$s, da es nicht bereit war</string>
+    <string name="scheduled_body_finished_without_preview">Ohne %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Wartet auf deine Freigabe</string>
     <string name="scheduled_body_skipped_balance">Übersprungen: Guthaben reicht nicht</string>
     <string name="scheduled_body_paused">Von deinem Server pausiert. Öffne Geplante Chats, um den Grund zu sehen.</string>

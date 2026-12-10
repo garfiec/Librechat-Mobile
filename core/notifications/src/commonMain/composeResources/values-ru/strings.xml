@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Запланированный чат</string>
     <string name="scheduled_body_finished">Готово</string>
     <string name="scheduled_body_failed">Запуск завершился с ошибкой</string>
+    <string name="scheduled_body_failed_refused">Остановлено: инструменты сервера %1$s были отклонены. Откройте «Запланированные чаты», чтобы узнать причину.</string>
+    <string name="scheduled_body_finished_refused">Готово, но инструменты сервера %1$s были отклонены</string>
+    <string name="scheduled_body_finished_without">Готово без %1$s: сервер не был готов</string>
+    <string name="scheduled_body_finished_without_preview">Без %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Ждёт вашего одобрения</string>
     <string name="scheduled_body_skipped_balance">Пропущено: недостаточно средств</string>
     <string name="scheduled_body_paused">Приостановлено сервером. Откройте «Запланированные чаты», чтобы узнать причину.</string>

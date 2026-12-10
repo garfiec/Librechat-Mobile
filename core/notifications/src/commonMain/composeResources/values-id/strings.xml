@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Chat terjadwal</string>
     <string name="scheduled_body_finished">Selesai</string>
     <string name="scheduled_body_failed">Proses berakhir dengan kesalahan</string>
+    <string name="scheduled_body_failed_refused">Dihentikan: alat di %1$s ditolak. Buka Chat terjadwal untuk melihat alasannya.</string>
+    <string name="scheduled_body_finished_refused">Selesai, tetapi alat di %1$s ditolak</string>
+    <string name="scheduled_body_finished_without">Selesai tanpa %1$s, yang belum siap</string>
+    <string name="scheduled_body_finished_without_preview">Tanpa %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Menunggu persetujuan Anda</string>
     <string name="scheduled_body_skipped_balance">Dilewati: saldo tidak cukup</string>
     <string name="scheduled_body_paused">Dijeda oleh server Anda. Buka Chat terjadwal untuk melihat alasannya.</string>

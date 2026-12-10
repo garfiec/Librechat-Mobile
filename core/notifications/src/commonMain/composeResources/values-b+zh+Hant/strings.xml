@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">排程對話</string>
     <string name="scheduled_body_finished">已完成</string>
     <string name="scheduled_body_failed">執行因錯誤而中止</string>
+    <string name="scheduled_body_failed_refused">已停止：%1$s 上的工具遭到拒絕。請開啟「排程對話」查看原因。</string>
+    <string name="scheduled_body_finished_refused">已完成，但 %1$s 上的工具遭到拒絕</string>
+    <string name="scheduled_body_finished_without">已完成，但未使用 %1$s，因為它尚未就緒</string>
+    <string name="scheduled_body_finished_without_preview">未使用 %1$s：%2$s</string>
     <string name="scheduled_body_needs_approval">等待您核准</string>
     <string name="scheduled_body_skipped_balance">已略過：餘額不足</string>
     <string name="scheduled_body_paused">已遭伺服器暫停。請開啟「排程對話」查看原因。</string>

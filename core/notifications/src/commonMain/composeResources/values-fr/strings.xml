@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Discussion planifiée</string>
     <string name="scheduled_body_finished">Terminé</string>
     <string name="scheduled_body_failed">L’exécution s’est terminée par une erreur</string>
+    <string name="scheduled_body_failed_refused">Arrêtée : les outils de %1$s ont été refusés. Ouvrez Discussions planifiées pour savoir pourquoi.</string>
+    <string name="scheduled_body_finished_refused">Terminé, mais les outils de %1$s ont été refusés</string>
+    <string name="scheduled_body_finished_without">Terminé sans %1$s, qui n’était pas prêt</string>
+    <string name="scheduled_body_finished_without_preview">Sans %1$s : %2$s</string>
     <string name="scheduled_body_needs_approval">En attente de votre approbation</string>
     <string name="scheduled_body_skipped_balance">Ignorée : solde insuffisant</string>
     <string name="scheduled_body_paused">Mise en pause par votre serveur. Ouvrez Discussions planifiées pour savoir pourquoi.</string>

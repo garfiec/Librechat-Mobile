@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Suplanuotas pokalbis</string>
     <string name="scheduled_body_finished">Baigta</string>
     <string name="scheduled_body_failed">Vykdant įvyko klaida</string>
+    <string name="scheduled_body_failed_refused">Sustabdyta: %1$s įrankiai buvo atmesti. Priežastį rasite skiltyje „Suplanuoti pokalbiai“.</string>
+    <string name="scheduled_body_finished_refused">Baigta, bet %1$s įrankiai buvo atmesti</string>
+    <string name="scheduled_body_finished_without">Baigta be %1$s, nes jis nebuvo paruoštas</string>
+    <string name="scheduled_body_finished_without_preview">Be %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Laukiama jūsų patvirtinimo</string>
     <string name="scheduled_body_skipped_balance">Praleista: nepakanka lėšų</string>
     <string name="scheduled_body_paused">Serveris pristabdė pokalbį. Priežastį rasite skiltyje „Suplanuoti pokalbiai“.</string>
