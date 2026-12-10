@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Backendversie komt niet overeen</string>
+    <string name="version_mismatch_message">Deze app is gemaakt voor LibreChat v%1$s, maar je server draait v%2$s. Sommige functies werken mogelijk niet goed.</string>
+    <string name="dismiss">Sluiten</string>
+    <string name="dont_warn_again">Niet meer waarschuwen</string>
+    <string name="session_expired_title">Uitgelogd</string>
+    <string name="session_expired_message">Je sessie is verlopen. Log opnieuw in om door te gaan.</string>
+    <string name="session_expired_message_named">Je sessie voor %1$s is verlopen. Log opnieuw in om door te gaan.</string>
+    <string name="session_expired_switched_named">Je sessie voor %1$s is verlopen, dus je gebruikt nu %2$s. Log via de accountwisselaar opnieuw in bij %1$s.</string>
+    <string name="session_expired_switched">Je sessie is verlopen, dus je gebruikt nu %1$s. Log opnieuw in via de accountwisselaar.</string>
+    <string name="session_banned_title">Account beperkt</string>
+    <string name="session_banned_message">Je server heeft dit account tijdelijk beperkt, bijvoorbeeld na te veel verzoeken of een overtreding van het beleid. Zolang de beperking geldt, kun je geen berichten sturen, geen agents gebruiken en geen bestanden uploaden, en word je mogelijk uitgelogd. Als de beperking niet wordt opgeheven, neem dan contact op met je serverbeheerder.</string>
+    <string name="session_banned_message_named">Je server heeft %1$s tijdelijk beperkt, bijvoorbeeld na te veel verzoeken of een overtreding van het beleid. Zolang de beperking geldt, kun je geen berichten sturen, geen agents gebruiken en geen bestanden uploaden, en word je mogelijk uitgelogd. Als de beperking niet wordt opgeheven, neem dan contact op met je serverbeheerder.</string>
+    <string name="session_renewal_blocked_message">Kan je sessie niet vernieuwen — de server heeft het vernieuwingsverzoek geweigerd.</string>
+    <string name="session_renewal_sign_in_again">Opnieuw inloggen</string>
+    <string name="gate_sign_in_expired_message">Je Authelia-login voor %1$s is verlopen.</string>
+    <string name="gate_sign_in_expired_action">Inloggen</string>
+    <string name="shared_link_switch_title">Van account wisselen?</string>
+    <string name="shared_link_switch_message">Deze gedeelde chat staat op %1$s, waar je bent ingelogd als %2$s. Wissel naar dat account om hem hier te openen.</string>
+    <string name="shared_link_switch_confirm">Wisselen</string>
+    <string name="shared_link_open_in_browser">Openen in browser</string>
+</resources>
