@@ -84,6 +84,8 @@ class MessageEditingDelegate(
      * through its Room row, a temporary chat's only through a reload.
      */
     private val reloadTemporaryChat: (String) -> Unit = {},
+    /** `PendingActionDelegate.generationEpoch`: the live run's epoch, which a queued compaction names. */
+    private val liveGenerationEpoch: () -> Long? = { null },
 ) {
 
     /**
@@ -244,7 +246,7 @@ class MessageEditingDelegate(
     /** Hands the compaction to the live run (0.8.10-rc1), which summarizes at its next safe point. */
     private fun queueCompaction() {
         val conversationId = handle.state.conversationId ?: return
-        val epoch = streamingManager.liveGenerationEpoch
+        val epoch = liveGenerationEpoch()
         if (epoch == null) {
             handle.setError(ChatNotice.COMPACTION_QUEUE_FAILED.marker())
             return

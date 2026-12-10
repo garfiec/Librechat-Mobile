@@ -287,11 +287,12 @@ class SendCompletionDelegate(
 
     /**
      * Records the read stamps a stopped or failed reply's terminal frame carried (0.8.10-rc1), so
-     * the open chat acknowledges that reply as it does a completed one. Never for a temporary chat.
+     * the open chat acknowledges that reply as it does a completed one. Only for the open chat, and
+     * never for a temporary one.
      */
     fun stampReply(conversation: Conversation?, originAccount: AccountId?) {
         if (conversation?.lastResponseAt == null || conversation.isTemporary == true) return
-        if (handle.state.isTemporaryChat) return
+        if (handle.state.isTemporaryChat || conversation.conversationId != handle.state.conversationId) return
         handle.scope.launch { conversationRepository.stampReply(conversation, originAccount) }
     }
 

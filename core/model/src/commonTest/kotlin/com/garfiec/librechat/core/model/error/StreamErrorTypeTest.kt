@@ -183,7 +183,8 @@ class StreamErrorTypeTest {
     @Test
     fun a_start_post_refused_for_a_moved_branch_or_reply_protection_maps_to_its_marker() {
         val moved = """{"code":"COMPLETION_BRANCH_CHANGED","error":"Refresh the conversation before sending another message."}"""
-        val assistant = """{"code":"assistant_output_unsupported","error":"content_filter_block","message":"Start a regular text-only Agent turn"}"""
+        val assistant = """{"code":"assistant_output_unsupported","error":"content_filter_block",""" +
+            """"message":"Start a regular text-only Agent turn"}"""
         val tool = """{"code":"tool_output_unsupported","error":"content_filter_block","message":"Start a new text-only Agent chat"}"""
 
         assertEquals(StreamErrorType.COMPLETION_BRANCH_CHANGED.marker, StreamErrorType.startFailureMarker(moved, 409))

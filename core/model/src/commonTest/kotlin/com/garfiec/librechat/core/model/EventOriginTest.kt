@@ -15,7 +15,8 @@ class EventOriginTest {
         trigger = trigger,
     )
 
-    private val review = TriggerEvent(type = "github.pull_request_review.submitted", occurredAt = "2026-11-21T10:00:00Z")
+    private val review =
+        TriggerEvent(type = "github.pull_request_review.submitted", occurredAt = "2026-11-21T10:00:00Z")
     private val subscription = TriggerSubject(kind = "subscription", id = "sub-1")
 
     @Test
@@ -84,9 +85,15 @@ class EventOriginTest {
 
     @Test
     fun only_a_subscription_turn_a_person_did_not_write_has_an_origin() {
-        val schedule = MessageTrigger(event = review, subject = TriggerSubject(kind = "schedule", id = "s"), detail = TriggerDetail(item = "ENG-1"))
+        val item = TriggerDetail(item = "ENG-1")
+        val schedule = MessageTrigger(
+            event = review,
+            subject = TriggerSubject(kind = "schedule", id = "s"),
+            detail = item,
+        )
         assertNull(EventOrigin.of(message(schedule)))
-        assertNull(EventOrigin.of(message(MessageTrigger(event = review, subject = subscription, detail = TriggerDetail(item = "ENG-1")), byUser = false)))
+        val byModel = message(MessageTrigger(event = review, subject = subscription, detail = item), byUser = false)
+        assertNull(EventOrigin.of(byModel))
         assertNull(EventOrigin.of(message(null)))
     }
 }

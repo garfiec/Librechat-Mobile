@@ -572,13 +572,6 @@ class ConversationRepositoryImpl(
             .forEach { conversationDao.updatePinned(it.conversationId, false, account.value) }
     }
 
-    // Fail closed: rc1 and older answer an unknown sort field with a 500, which would fail the whole list.
-    private fun supportsArchiveSort(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
-        detected,
-        minVersion = PINNED_FILTER_MIN_VERSION,
-        landedDate = PINNED_FILTER_LANDED_DATE,
-    )
-
     // Best-effort, like the message purge: the server delete already happened, so a failed tag refresh
     // must not flip delete() to an error; the counts catch up on the next refresh. refreshTags returns
     // its failure rather than throwing, and a 403 (bookmarks not permitted) lands there too. The
@@ -606,6 +599,13 @@ class ConversationRepositoryImpl(
         // Also gates the `archivedAt` sort, which landed the same day for the same release.
         const val PINNED_FILTER_MIN_VERSION = "0.8.8-rc2"
         const val PINNED_FILTER_LANDED_DATE = "2026-08-16"
+
+        // Fail closed: rc1 and older answer an unknown sort field with a 500, which would fail the whole list.
+        fun supportsArchiveSort(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
+            detected,
+            minVersion = PINNED_FILTER_MIN_VERSION,
+            landedDate = PINNED_FILTER_LANDED_DATE,
+        )
         const val ARCHIVE_SORT = "archivedAt"
         const val PINNED_PAGE_SIZE = 100
     }

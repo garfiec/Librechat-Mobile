@@ -694,8 +694,9 @@ fun MessageList(
                     } else {
                         null
                     }
-                    val systemEvent = wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId)
-                    val origin = eventOriginFor(node.message, isEditing = editing.editingMessageId == node.message.messageId)
+                    val nodeEditing = editing.editingMessageId == node.message.messageId
+                    val systemEvent = wakeups.wakeupOf(node, isEditing = nodeEditing)
+                    val origin = eventOriginFor(node.message, isEditing = nodeEditing)
                     if (systemEvent == null && origin != null) {
                         EventOriginRow(
                             origin = origin,

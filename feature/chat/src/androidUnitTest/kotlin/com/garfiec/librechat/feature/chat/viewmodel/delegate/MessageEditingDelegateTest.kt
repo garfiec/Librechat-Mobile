@@ -24,7 +24,6 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
@@ -71,7 +70,7 @@ class MessageEditingDelegateTest {
         val messageRepository: MessageRepository = mockk(relaxed = true),
         val treeDelegate: MessageTreeDelegate = mockk(relaxed = true),
         gates: FeatureGatesState = FeatureGatesState(compactionEnabled = true),
-        streamingManager: StreamingManagerDelegate = mockk(relaxed = true),
+        liveGenerationEpoch: Long? = null,
     ) {
         val flow = MutableStateFlow(
             ChatUiState(
@@ -93,7 +92,7 @@ class MessageEditingDelegateTest {
             chatRepository = chatRepository,
             messageRepository = messageRepository,
             treeDelegate = treeDelegate,
-            streamingManager = streamingManager,
+            streamingManager = mockk(relaxed = true),
             requestBuilder = mockk<ChatRequestBuilder>(relaxed = true),
             // The readiness gate normally lets the send through; `refuseSend` exercises the path
             // where it does not (no model selected, a readiness timeout, Compare setup opening).
@@ -104,6 +103,7 @@ class MessageEditingDelegateTest {
             onComparisonSendStart = {},
             buildAddedConvo = { _, _, _ -> null },
             codeWorkspace = codeWorkspace,
+            liveGenerationEpoch = { liveGenerationEpoch },
         )
         val state get() = flow.value
     }
@@ -112,13 +112,11 @@ class MessageEditingDelegateTest {
 
     @Test
     fun `compact while streaming queues into the live run once`() = runTest {
-        val streaming = mockk<StreamingManagerDelegate>(relaxed = true)
-        every { streaming.liveGenerationEpoch } returns 42L
         val f = Fixture(
             listOf(userTurn, reply()),
             isStreaming = true,
             gates = FeatureGatesState(compactionEnabled = true, queuedCompactionEnabled = true),
-            streamingManager = streaming,
+            liveGenerationEpoch = 42L,
         )
 
         f.delegate.compactConversation()

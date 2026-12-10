@@ -941,6 +941,7 @@ class ChatViewModel(
         buildAddedConvo = comparisonDelegate::buildAddedConvo,
         codeWorkspace = codeWorkspaceDelegate::submissionForSend,
         reloadTemporaryChat = conversationLoadDelegate::reloadIfTemporary,
+        liveGenerationEpoch = { pendingActionDelegate.generationEpoch },
     )
 
     /** True when this ViewModel was opened for a brand-new chat (no conversationId from navigation). */
