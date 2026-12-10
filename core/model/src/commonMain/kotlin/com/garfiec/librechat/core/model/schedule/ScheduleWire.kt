@@ -109,6 +109,9 @@ object ScheduleErrorCode {
      */
     const val UNAVAILABLE = "SCHEDULES_UNAVAILABLE"
 
+    /** `501` — a clustered server: schedules can be read and deleted, never written or run. */
+    const val NOT_SUPPORTED = "SCHEDULES_NOT_SUPPORTED"
+
     /** Run-now preflight: an MCP server the agent needs could not be reached. */
     const val MCP_UNAVAILABLE = "mcp_unavailable"
 }

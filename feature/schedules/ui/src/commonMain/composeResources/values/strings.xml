@@ -65,6 +65,7 @@
     <string name="schedule_agent">Agent</string>
     <string name="schedule_project">Project</string>
     <string name="schedule_project_pinned">Filed under the project this server pins schedules to.</string>
+    <string name="schedules_unavailable_clustered">This server runs in clustered mode, where scheduled chats can't be created, changed or run. You can still see and delete them.</string>
     <string name="schedule_target_locked">Posts into one existing chat, so its agent and project can't be changed.</string>
     <string name="schedule_project_needed">Create a chat project before adding a schedule — this server files every scheduled run under one.</string>
     <string name="schedule_timezone">Time zone</string>

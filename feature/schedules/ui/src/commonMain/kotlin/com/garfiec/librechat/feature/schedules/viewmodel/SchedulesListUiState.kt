@@ -22,12 +22,17 @@ data class SchedulesListUiState(
     val busyScheduleId: String? = null,
     /** True once the server has said this deployment does not have the feature on at all. */
     val isDisabledOnServer: Boolean = false,
+    /** The server can't run automations (`automationsUnavailable`): schedules are read-only, delete aside. */
+    val writesUnavailable: Boolean = false,
     /** The server has the MCP consent routes (v0.8.9-rc1). Unknown version: false. */
     val consentRoutesAvailable: Boolean = false,
     val consent: ScheduleConsentSheetState? = null,
 ) {
     val isAtLimit: Boolean
         get() = limits.maxPerUser > 0 && schedules.size >= limits.maxPerUser
+
+    /** Create, edit, pause, run and confirm consent: CREATE, on a server that can run schedules. */
+    val canWrite: Boolean get() = canCreate && !writesUnavailable
 
     /**
      * Whether [schedule] offers the MCP consent sheet: an rc1+ server that asks for consent on this

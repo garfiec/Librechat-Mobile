@@ -79,6 +79,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedules_create
 import com.garfiec.librechat.feature.schedules.resources.schedules_disabled_on_server
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_title
+import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -124,7 +125,7 @@ fun SchedulesListScreenContent(
         floatingActionButton = {
             // Fail-closed on CREATE, and hidden at the deployment's cap rather than offering a
             // form whose Save is a guaranteed 400.
-            if (uiState.canCreate && !uiState.isDisabledOnServer && !uiState.isAtLimit) {
+            if (uiState.canWrite && !uiState.isDisabledOnServer && !uiState.isAtLimit) {
                 AdaptiveFloatingActionButton(onClick = actions.onCreate) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.schedules_create))
                 }
@@ -143,7 +144,15 @@ fun SchedulesListScreenContent(
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (uiState.isAtLimit) {
+                    if (uiState.writesUnavailable) {
+                        item {
+                            Text(
+                                text = stringResource(Res.string.schedules_unavailable_clustered),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else if (uiState.isAtLimit) {
                         item {
                             Text(
                                 text = stringResource(Res.string.schedules_at_limit, uiState.limits.maxPerUser),
@@ -155,7 +164,8 @@ fun SchedulesListScreenContent(
                     items(uiState.schedules, key = { it.id }) { schedule ->
                         ScheduleCard(
                             schedule = schedule,
-                            canManage = uiState.canCreate,
+                            canManage = uiState.canWrite,
+                            canDelete = uiState.canCreate,
                             offersConsent = uiState.offersConsent(schedule),
                             isBusy = uiState.busyScheduleId == schedule.id,
                             onClick = { actions.onEdit(schedule.id) },
@@ -253,6 +263,8 @@ internal fun ScheduleCard(
     onOpenConversation: (String) -> Unit,
     offersConsent: Boolean = false,
     onAuthorize: () -> Unit = {},
+    /** Delete needs CREATE alone: a server that can't run schedules still deletes them. */
+    canDelete: Boolean = canManage,
 ) {
     // Gated on the same permission as the Switch, Run now and Delete: every write route requires
     // USE **and** CREATE, and the editor itself carries no permission gate — so a USE-only user
@@ -348,7 +360,7 @@ internal fun ScheduleCard(
             }
             // Run now and Delete need CREATE; Authorize is open to anyone who can see the schedule
             // (the sheet withholds Confirm from them instead).
-            if (canManage || offersConsent) {
+            if (canManage || canDelete || offersConsent) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (canManage) {
                         AdaptiveTextButton(onClick = onRunNow, enabled = !isBusy) {
@@ -364,7 +376,7 @@ internal fun ScheduleCard(
                             Text(stringResource(Res.string.schedule_authorize))
                         }
                     }
-                    if (canManage) {
+                    if (canDelete) {
                         AdaptiveTextButton(onClick = onDelete, enabled = !isBusy) {
                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(4.dp))

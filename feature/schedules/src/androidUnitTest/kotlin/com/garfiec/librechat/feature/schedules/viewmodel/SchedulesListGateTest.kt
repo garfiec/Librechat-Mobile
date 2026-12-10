@@ -102,11 +102,22 @@ class SchedulesListGateTest {
         assertThat(vm.uiState.value.isDisabledOnServer).isTrue()
     }
 
+    @Test
+    fun a_clustered_server_keeps_delete_and_takes_every_other_write_away() = runTest(dispatcher) {
+        val vm = viewModel(element("true"), canCreate = true, automationsUnavailable = "clustered")
+
+        assertThat(vm.uiState.value.canCreate).isTrue()
+        assertThat(vm.uiState.value.writesUnavailable).isTrue()
+        assertThat(vm.uiState.value.canWrite).isFalse()
+        assertThat(viewModel(element("true"), canCreate = true).uiState.value.canWrite).isTrue()
+    }
+
     private fun element(raw: String): JsonElement = Json.parseToJsonElement(raw)
 
     private fun viewModel(
         schedules: JsonElement?,
         canCreate: Boolean = true,
+        automationsUnavailable: String? = null,
         permissions: UserRolePermissions = UserRolePermissions(
             name = "user",
             permissions = mapOf("SCHEDULES" to mapOf("USE" to true, "CREATE" to canCreate)),
@@ -115,7 +126,10 @@ class SchedulesListGateTest {
         every { roleRepository.userPermissions } returns MutableStateFlow(permissions)
         every { configRepository.detectedBackendVersion } returns MutableStateFlow(null)
         every { configRepository.startupConfig } returns MutableStateFlow(
-            StartupConfig(interfaceConfig = InterfaceConfig(schedules = schedules)),
+            StartupConfig(
+                interfaceConfig = InterfaceConfig(schedules = schedules),
+                automationsUnavailable = automationsUnavailable,
+            ),
         )
         return SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
     }

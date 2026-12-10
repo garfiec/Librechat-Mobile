@@ -180,6 +180,11 @@ data class StartupConfig(
      * the Assistants endpoints are gone: the user's key goes under [ArchiveFileKey.name].
      */
     val archiveFileKeys: List<ArchiveFileKey>? = null,
+    /**
+     * Why this server can't run automations (`"clustered"`: a legacy cluster worker). Scheduled
+     * chats stay readable and deletable, and every other write answers `501 SCHEDULES_NOT_SUPPORTED`.
+     */
+    val automationsUnavailable: String? = null,
 ) {
     /** The resolved MCP Apps policy; [McpAppsPolicy.enabled] is the gate for every App row. */
     val mcpAppsPolicy: McpAppsPolicy

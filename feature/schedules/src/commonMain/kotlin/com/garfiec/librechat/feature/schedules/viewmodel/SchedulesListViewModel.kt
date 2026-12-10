@@ -45,18 +45,24 @@ class SchedulesListViewModel(
         viewModelScope.launch {
             combine(
                 roleRepository.userPermissions,
-                configRepository.startupConfig.map { isSchedulesEnabled(it?.interfaceConfig?.schedules) },
+                configRepository.startupConfig,
                 // The consent routes are v0.8.9-rc1; schedules themselves are not version-gated.
                 configRepository.detectedBackendVersion.map { version ->
                     version != null && BackendVersion.isCompatibleOrNewer(version, CONSENT_MIN_VERSION)
                 },
-            ) { role, enabled, consentRoutes ->
-                Triple(enabled, role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE), consentRoutes)
-            }.collect { (enabled, canCreate, consentRoutes) ->
+            ) { role, config, consentRoutes ->
+                Gates(
+                    canCreate = role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
+                    enabled = isSchedulesEnabled(config?.interfaceConfig?.schedules),
+                    writesUnavailable = config?.automationsUnavailable != null,
+                    consentRoutes = consentRoutes,
+                )
+            }.collect { gated ->
                 _uiState.value = _uiState.value.copy(
-                    canCreate = canCreate,
-                    isDisabledOnServer = !enabled,
-                    consentRoutesAvailable = consentRoutes,
+                    canCreate = gated.canCreate,
+                    isDisabledOnServer = !gated.enabled,
+                    writesUnavailable = gated.writesUnavailable,
+                    consentRoutesAvailable = gated.consentRoutes,
                 )
             }
         }
@@ -109,7 +115,7 @@ class SchedulesListViewModel(
      * arm — present and future.
      */
     fun setEnabled(schedule: Schedule, enabled: Boolean) {
-        if (!_uiState.value.canCreate) return
+        if (!_uiState.value.canWrite) return
         write(schedule.id) {
             scheduleRepository.updateSchedule(
                 schedule.id,
@@ -122,7 +128,7 @@ class SchedulesListViewModel(
     }
 
     fun runNow(schedule: Schedule, onStarted: (conversationId: String) -> Unit) {
-        if (!_uiState.value.canCreate) return
+        if (!_uiState.value.canWrite) return
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(busyScheduleId = schedule.id, error = null)
             val result = scheduleRepository.runScheduleNow(schedule.id)
@@ -147,7 +153,7 @@ class SchedulesListViewModel(
             consent = ScheduleConsentSheetState(
                 scheduleId = schedule.id,
                 scheduleName = schedule.name,
-                canConfirm = _uiState.value.canCreate,
+                canConfirm = _uiState.value.canWrite,
             ),
         )
         loadConsent(schedule.id, keepMessage = false)
@@ -262,6 +268,13 @@ class SchedulesListViewModel(
             else -> _uiState.value.copy(busyScheduleId = null)
         }
     }
+
+    private data class Gates(
+        val canCreate: Boolean,
+        val enabled: Boolean,
+        val writesUnavailable: Boolean,
+        val consentRoutes: Boolean,
+    )
 
     private companion object {
         const val CONSENT_MIN_VERSION = "0.8.9-rc1"
