@@ -958,7 +958,7 @@ abstract class CommonTokenDataStore(
                 // Express's `redirect()` overwrites the status it was chained onto. This client does
                 // not follow a POST's redirect, so the 302 is what arrives here, and a server-rooted
                 // `/login` Location is LibreChat reporting that the credential's user no longer
-                // exists — terminal. A gateway's 302 points at an absolute portal URL and never
+                // exists — terminal. Only the OpenID arms still redirect; the local arm answers 401. A gateway's 302 points at an absolute portal URL and never
                 // matches; see [isLoginRedirect].
                 status in 300..399 && isLoginRedirect(httpResponse.headers[HttpHeaders.Location]) -> {
                     Diag.w(
@@ -1028,7 +1028,8 @@ abstract class CommonTokenDataStore(
      *
      * LibreChat's own refresh rejections are **terminal**: every 403 body `refreshController` sends
      * is a dead credential — `jwt.verify` threw (which is also where an expired `exp` lands), the
-     * OpenID grant was refused, or a `?retry` found no session — never the transient lookup miss
+     * OpenID grant was refused, a `?retry` found no session, or no session matched an expired
+     * token — never the transient lookup miss
      * that its *401* can mean. So these settle immediately instead of spending the ladder. Three
      * more POSTs cannot rescue a token the server has already refused to verify, and the burst they
      * make is what trips a reverse proxy's brute-force detection (#376). The controller's
@@ -1152,9 +1153,10 @@ abstract class CommonTokenDataStore(
         }
         // A 2xx carrying no token at all is malformed: recoverable, like an unparseable body.
         val accessToken = body.token?.takeIf { it.isNotBlank() } ?: return RefreshAttempt.Retryable
-        // The backend rotates the refresh token on every successful refresh and returns the new one
-        // via Set-Cookie; persist it. A 2xx without a rotated cookie means the server didn't rotate
-        // (reuse path) — the stored token stays valid, so retain it rather than dropping the slot.
+        // The backend rotates the refresh token on a successful refresh and returns the new one via
+        // Set-Cookie; persist it. A 2xx without a rotated cookie means another refresh already
+        // rotated it. The stored token is then accepted only for the server's grace window
+        // (`REFRESH_TOKEN_GRACE_MS`, 60 s by default), but it is still the only one held, so keep it.
         val cookies = try {
             CookieHelper.update(storedCookies, httpResponse.headers)
         } catch (_: IllegalStateException) {
@@ -1529,6 +1531,7 @@ abstract class CommonTokenDataStore(
             "Invalid refresh token",
             "Invalid OpenID refresh token",
             "No session found",
+            "Refresh token expired or not found for this user",
         )
 
         /** Caps on what [describeForbidden] copies out of an unattributed 403 into the log. */
