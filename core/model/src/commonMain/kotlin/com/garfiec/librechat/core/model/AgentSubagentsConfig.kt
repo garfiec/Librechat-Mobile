@@ -10,13 +10,15 @@ import kotlinx.serialization.json.JsonElement
  * to itself (when [allowSelf] is true) and/or the agents listed in [agentIds].
  *
  * Mirrors upstream `AgentSubagentsConfig`
- * (`packages/data-provider/src/types/assistants.ts`). The agent editor edits [enabled],
- * [allowSelf] and [agentIds]; [shareFiles] and [graphs] have no control and are carried through
- * a save unchanged.
+ * (`packages/data-provider/src/types/agents.ts`). The agent editor edits [enabled],
+ * [allowSelf] and [agentIds]; [shareFiles], [graphsEnabled] and [graphs] have no control and are
+ * carried through a save unchanged.
  */
 @Serializable
 data class AgentSubagentsConfig(
     val enabled: Boolean? = null,
+    /** Turns [graphs] on apart from [enabled]; null (a record saved before it) follows [enabled]. */
+    val graphsEnabled: Boolean? = null,
     /** When true (default server-side), the agent may spawn itself in an isolated context. */
     val allowSelf: Boolean? = null,
     /** Share the current turn's files with authorized descendants. Off unless enabled. */
