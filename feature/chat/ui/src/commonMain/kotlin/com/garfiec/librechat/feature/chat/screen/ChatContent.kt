@@ -434,9 +434,14 @@ internal fun ChatUiState.selectionIcon(): IconSource? {
     }
 }
 
-/** The new chat's icon: [selectionIcon]; null keeps the app tile. */
+/**
+ * The new chat's icon: [selectionIcon]; null keeps the app tile. Under `interface.landingHeading:
+ * "greeting"` it is null, as web's `Landing.tsx` drops the entity icon there.
+ */
 internal fun ChatUiState.landingHeroIcon(): LandingHeroIcon? =
-    selectionIcon()?.let { LandingHeroIcon(endpointName = it.endpointName, iconUrl = it.imageUrl, provider = it.provider) }
+    selectionIcon()
+        ?.takeUnless { gates.landingGreetingHeading }
+        ?.let { LandingHeroIcon(endpointName = it.endpointName, iconUrl = it.imageUrl, provider = it.provider) }
 
 /**
  * The name a reply in progress goes by until the server's saved one replaces it: the agent's name

@@ -138,6 +138,12 @@ class LandingTextTest {
     }
 
     @Test
+    fun greetingHeadingDropsTheHeroIcon() {
+        val base = state(agentSpec)
+        assertThat(base.copy(gates = base.gates.copy(landingGreetingHeading = true)).landingHeroIcon()).isNull()
+    }
+
+    @Test
     fun theHeroIconDrawsTheServedProviderOfACustomEndpoint() {
         val proxied = modelSpec.copy(iconURL = "Router", preset = Preset(endpoint = "Router", model = "m"))
         val state = state(proxied).let {
