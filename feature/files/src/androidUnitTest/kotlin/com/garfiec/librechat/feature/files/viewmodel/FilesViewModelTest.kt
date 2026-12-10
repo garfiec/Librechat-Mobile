@@ -117,6 +117,20 @@ class FilesViewModelTest {
     }
 
     @Test
+    fun `a generated image shows without its storage id, and a producer's name wins`() = runTest {
+        val generated = testFiles[1].copy(fileId = "img-1", filename = "img-1-sunset.png", context = "image_generation")
+        val named = testFiles[0].copy(filename = "file-1-report.pdf", originalName = "Q3 report.pdf")
+        val uploaded = testFiles[2].copy(filename = "file-3-song.mp3")
+        coEvery { fileRepository.getFiles() } returns Result.Success(listOf(generated, named, uploaded))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.displayFiles.map { it.filename })
+            .containsExactly("sunset.png", "Q3 report.pdf", "file-3-song.mp3")
+    }
+
+    @Test
     fun `loadFiles error shows error message`() = runTest {
         coEvery { fileRepository.getFiles() } returns Result.Error(message = "Network error")
 

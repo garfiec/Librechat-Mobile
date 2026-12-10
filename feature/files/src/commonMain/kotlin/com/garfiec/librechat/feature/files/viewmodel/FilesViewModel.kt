@@ -573,7 +573,7 @@ class FilesViewModel(
         order: FileSortOrder,
     ): List<FileObject> {
         val sorted = when (field) {
-            FileSortField.NAME -> files.sortedBy { it.filename.lowercase() }
+            FileSortField.NAME -> files.sortedBy { it.displayName.lowercase() }
             FileSortField.DATE -> files.sortedBy { it.createdAt ?: "" }
             FileSortField.SIZE -> files.sortedBy { it.bytes }
             FileSortField.TYPE -> files.sortedBy { it.type }
@@ -602,7 +602,7 @@ class FilesViewModel(
     private fun FileObject.toDisplayData(): FileDisplayData {
         return FileDisplayData(
             fileId = fileId,
-            filename = filename,
+            filename = displayName,
             type = type,
             formattedSize = formatFileSize(bytes),
             createdAt = createdAt,
@@ -613,7 +613,7 @@ class FilesViewModel(
     private fun FileObject.toPreviewDisplayData(): FilePreviewDisplayData {
         return FilePreviewDisplayData(
             fileId = fileId,
-            filename = filename,
+            filename = displayName,
             type = type,
             formattedSize = formatFileSize(bytes),
             createdAt = createdAt,
