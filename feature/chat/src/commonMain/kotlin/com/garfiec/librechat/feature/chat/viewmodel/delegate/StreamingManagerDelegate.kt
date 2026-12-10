@@ -967,7 +967,7 @@ class StreamingManagerDelegate(
         val session = streamSession
         scope.launch {
             suspendRunCatching {
-                val status = chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                val status = checkRunStatus(conversationId)
                 // A concurrent resume advanced the session (or it ended) while we were suspended:
                 // bail rather than redundantly restart or wipe the now-current stream.
                 if (isResumeStale(session)) return@launch
@@ -995,6 +995,15 @@ class StreamingManagerDelegate(
             }
         }
     }
+
+    /**
+     * `/chat/status` for [conversationId]. A finished run's outcome (0.8.10-rc1) proves a run started
+     * at its epoch, so the admissions it overtook retire as a live run's epoch retires them.
+     */
+    private suspend fun checkRunStatus(conversationId: String): ChatStatusResponse =
+        chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked).also { status ->
+            if (!status.active) status.terminalOutcome?.createdAt?.let(queueDelegate::retireAdmissionsBefore)
+        }
 
     /** A launched resume decision is stale once a newer stream started or this session ended. */
     private fun isResumeStale(session: Int) = streamSession != session || isSessionEnded
@@ -1099,7 +1108,7 @@ class StreamingManagerDelegate(
         }
         scope.launch {
             val status = suspendRunCatching {
-                chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                checkRunStatus(conversationId)
             }.getOrElse { e ->
                 Logger.w(e) { "Retry ceiling: could not check stream status" }
                 null
@@ -1208,7 +1217,7 @@ class StreamingManagerDelegate(
         val endedAtStart = isSessionEnded
         scope.launch {
             suspendRunCatching {
-                val status = chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                val status = checkRunStatus(conversationId)
                 statusRetry.stop()
                 val superseded = streamSession != session || (!endedAtStart && isSessionEnded)
                 if (superseded || abortRequested) {
@@ -1267,7 +1276,7 @@ class StreamingManagerDelegate(
 
         scope.launch {
             suspendRunCatching {
-                val status = chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                val status = checkRunStatus(conversationId)
                 if (status.active) {
                     // See resumeActiveStreamIfNeeded: a live server run is the fence's only
                     // evidence that the boundaries before it are closed, and a network drop is

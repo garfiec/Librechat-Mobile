@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
+import com.garfiec.librechat.core.model.response.TerminalOutcome
 import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
 import com.garfiec.librechat.feature.chat.util.AttachedRun
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
@@ -454,6 +455,22 @@ class StreamingManagerLifecycleTest {
         advanceUntilIdle()
 
         verify(exactly = 0) { host.reloadConversation(any()) }
+    }
+
+    /** A run that started and finished while the client was away still proves the boundaries before it. */
+    @Test
+    fun `a finished run's outcome retires the admissions it overtook`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(
+                ChatStatusResponse(active = false, terminalOutcome = TerminalOutcome(createdAt = successorEpoch, status = "complete")),
+            )
+        }
+        val (delegate, _) = delegateWith(this, state = idleState())
+
+        delegate.resumeActiveStreamIfNeeded("conv-1")
+        advanceUntilIdle()
+
+        verify(exactly = 1) { queueDelegate.retireAdmissionsBefore(successorEpoch) }
     }
 
     /** Nothing to retire against: a status with no epoch leaves the evidence exactly as it was. */
