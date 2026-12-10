@@ -36,6 +36,14 @@ class ApprovalPreviewTest {
     }
 
     @Test
+    fun aCodeActionNamesItsWorkspaceAndOnlyACodeActionDoes() {
+        val args = buildJsonObject { put("command", "ls"); put("workspace", "librechat") }
+        assertEquals("librechat", buildApprovalPreview(request("bash_tool", args)).workspace)
+        assertNull(buildApprovalPreview(request("bash_tool", args, source = null)).workspace)
+        assertNull(buildApprovalPreview(request("bash_tool", buildJsonObject { put("command", "ls") })).workspace)
+    }
+
+    @Test
     fun argumentsAsAJsonStringAreParsed() {
         val preview = buildApprovalPreview(request("bash_tool", JsonPrimitive("""{"command":"echo hi"}""")))
         assertEquals(Kind.COMMAND, preview.kind)

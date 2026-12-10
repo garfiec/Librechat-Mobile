@@ -123,6 +123,27 @@ class CodeWorkspaceResolverTest {
     }
 
     @Test
+    fun aNewChatAttachesTheAgentsAdditionalWorkspacesOnlyWhereTheMachineAllowsThem() {
+        val agent = dev.copy(codeAdditionalWorkspaceIds = listOf("librechat", "gone", "switchboard"))
+        val statuses = mapOf(mbp.id to ready(mbp.id, switchboard, librechat))
+        val allowing = mbp.copy(
+            configSchema = CodeEnvironmentConfigSchema(
+                CodeEnvironmentWorkspacesSchema(allowCheckoutSelection = true, allowAdditionalWorkspaces = true),
+            ),
+        )
+        val caps = capabilities()
+        val allowed = caps.copy(statefulCodeSessions = caps.statefulCodeSessions!!.copy(environments = listOf(managed, allowing, vm)))
+        assertEquals(
+            listOf(CodeWorkspaceSelection(mbp.id, "switchboard", additionalWorkspaceIds = listOf("librechat"))),
+            CodeWorkspaceResolver.resolve(allowed, newChat(), mapOf(dev.id to agent), statuses).submission?.workspaces,
+        )
+        assertEquals(
+            listOf(CodeWorkspaceSelection(mbp.id, "switchboard")),
+            CodeWorkspaceResolver.resolve(caps, newChat(), mapOf(dev.id to agent), statuses).submission?.workspaces,
+        )
+    }
+
+    @Test
     fun aRememberedPickAppliesWhenTheAgentHasNoDefaultWorkspace() {
         val agent = dev.copy(codeWorkspaceId = null)
         val result = CodeWorkspaceResolver.resolve(

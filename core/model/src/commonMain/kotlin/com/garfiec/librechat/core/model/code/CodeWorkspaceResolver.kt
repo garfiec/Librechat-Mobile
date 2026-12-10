@@ -332,7 +332,15 @@ object CodeWorkspaceResolver {
                         .firstOrNull { id -> workspaces.any { it.id == id } }
                 }
                 if (preferred != null && (machineDefaults.isNotEmpty() || workspaces.any { it.id == preferred })) {
-                    stored = CodeWorkspaceSelection(environment.id, preferred)
+                    val additional = primary?.takeIf {
+                        chat.isNewChat && it.codeEnvironmentId == environment.id && it.codeWorkspaceId == preferred &&
+                            environment.configSchema?.workspaces?.allowAdditionalWorkspaces == true
+                    }?.codeAdditionalWorkspaceIds?.filter { id -> id != preferred && workspaces.any { it.id == id } }
+                    stored = CodeWorkspaceSelection(
+                        environment.id,
+                        preferred,
+                        additionalWorkspaceIds = additional?.takeIf { it.isNotEmpty() },
+                    )
                 }
                 conflictingDefaults = machineDefaults.size > 1
             }
