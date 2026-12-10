@@ -454,6 +454,7 @@ private fun MaterialChatTopBar(
                             agents = uiState.agents,
                             selectedSpec = uiState.selectedSpec,
                             modelSpecs = uiState.modelSpecs,
+                            endpointConfigs = uiState.endpointConfigs,
                         )
                         FloatingBarLabelChip(
                             text = label.displayModel ?: stringResource(Res.string.select_model),

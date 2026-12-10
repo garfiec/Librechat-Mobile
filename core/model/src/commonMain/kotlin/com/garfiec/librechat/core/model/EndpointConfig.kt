@@ -20,6 +20,11 @@ data class EndpointConfig(
      */
     val providerId: String? = null,
     val modelDisplayLabel: String? = null,
+    /**
+     * A custom endpoint's display names by model id. Display only: the id is what is selected, stored
+     * and sent. Read through [modelLabel].
+     */
+    val modelLabels: Map<String, String>? = null,
     val name: String? = null,
     val userProvide: Boolean? = null,
     val userProvideURL: Boolean? = null,
@@ -63,6 +68,10 @@ data class EndpointConfig(
     /** The agents entry's cap on an agent's listed subagents; absent on servers before v0.8.8-rc2. */
     val maxSubagents: Int? = null,
 ) {
+    /** [modelId]'s display name, or null when it has none and shows its id (upstream `getModelLabel`). */
+    fun modelLabel(modelId: String?): String? =
+        modelId?.let { modelLabels?.get(it) }?.trim()?.takeIf { it.isNotEmpty() }
+
     /**
      * The [customParams] a reasoning control for [model] resolves against: the endpoint's own, plus a
      * `reasoning_effort` definition offering unset and the efforts [model]'s deployment declares.

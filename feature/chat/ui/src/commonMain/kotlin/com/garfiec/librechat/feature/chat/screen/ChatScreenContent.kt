@@ -247,6 +247,7 @@ fun ChatScreenContent(
         agents = uiState.agents,
         selectedSpec = uiState.selectedSpec,
         modelSpecs = uiState.modelSpecs,
+        endpointConfigs = uiState.endpointConfigs,
     )
 
     val onStartRecordingWithPermission = slots.startRecording(sttEngine, sttLanguage, coroutineScope)

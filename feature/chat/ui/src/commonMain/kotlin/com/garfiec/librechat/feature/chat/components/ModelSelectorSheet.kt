@@ -384,7 +384,7 @@ fun ModelSelectorSheetContent(
                         dragSelection = dragSelection,
                     )
                     is PickerRow.Model -> ModelListItem(
-                        model = row.model,
+                        model = row.label ?: row.model,
                         isSelected = row.isSelected,
                         enabled = row.enabled,
                         isFavorite = row.isFavorite,

@@ -119,6 +119,7 @@ internal fun rememberChatTopBarSpec(
                 agents = uiState.agents,
                 selectedSpec = uiState.selectedSpec,
                 modelSpecs = uiState.modelSpecs,
+                endpointConfigs = uiState.endpointConfigs,
             )
             BarTitle(
                 text = label.displayModel ?: stringResource(Res.string.select_model),
