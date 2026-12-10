@@ -109,7 +109,7 @@ class AgentRepositoryImpl(
     }
 
     override suspend fun getAgentForEditing(id: String): Result<Agent> {
-        // No cache read: list rows and the VIEW route both lack instructions, tools and category.
+        // No cache read: list rows and the VIEW route both lack instructions, the full tools and category.
         return safeApiCall {
             agentsApi.getAgentForEditing(id)
         }

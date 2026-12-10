@@ -1085,8 +1085,7 @@ data class ChatUiState(
             if (!fileUploadEnabled || !isCodeInterpreterAvailable || !runCodeEnabled) return false
             if (!config.resolveEndpointFileConfig(fileConfigEndpoint).legacyFileUploadUX) return false
             if (selectedEndpoint != EndpointConstants.AGENTS) return true
-            val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return false
-            return agent.tools?.contains(ToolConstants.EXECUTE_CODE) == true
+            return selectedAgentUploadTools()?.contains(ToolConstants.EXECUTE_CODE) == true
         }
 
     /**
@@ -1101,9 +1100,14 @@ data class ChatUiState(
             if (selectedEndpoint != EndpointConstants.AGENTS) {
                 return toolbarShown || ToolConstants.FILE_SEARCH in selection.effectiveTools
             }
-            val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return false
-            return agent.tools?.contains(ToolConstants.FILE_SEARCH) == true
+            return selectedAgentUploadTools()?.contains(ToolConstants.FILE_SEARCH) == true
         }
+
+    /** Web's `useAgentToolPermissions`: the VIEW route's tools, else the list's; null for an agent the list lacks. */
+    private fun selectedAgentUploadTools(): List<String>? {
+        val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return null
+        return selection.selectedAgentTools ?: agent.tools
+    }
 
     /**
      * The routes the sheet offers [mimeType], in the sheet's order: both delivery modes while

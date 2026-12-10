@@ -131,6 +131,21 @@ class ChatUiStateUploadRouteTest {
     }
 
     @Test
+    fun `a saved agent's file search comes from its VIEW tools, since the list cuts them to code`() {
+        fun agent(viewTools: List<String>?) = ChatUiState(
+            selection = ModelSelectionState(
+                choice = ModelChoice.Raw(EndpointConstants.AGENTS, "agent_1"),
+                agents = listOf(Agent(id = "agent_1", tools = listOf(ToolConstants.EXECUTE_CODE))),
+                selectedAgentTools = viewTools,
+            ),
+        )
+        assertThat(agent(listOf(ToolConstants.FILE_SEARCH)).fileSearchUploadOffered).isTrue()
+        assertThat(agent(emptyList()).fileSearchUploadOffered).isFalse()
+        // An older server's VIEW route carries no tools: the list's stand.
+        assertThat(agent(null).fileSearchUploadOffered).isFalse()
+    }
+
+    @Test
     fun `a retry keeps file search only while the selection offers it`() {
         val openAi = state(endpoint = "openAI")
         assertThat(openAi.retryUploadRoute(UploadRoute.FILE_SEARCH, docx)).isEqualTo(UploadRoute.FILE_SEARCH)

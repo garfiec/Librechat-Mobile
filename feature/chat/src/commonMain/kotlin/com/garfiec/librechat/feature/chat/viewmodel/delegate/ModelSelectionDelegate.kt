@@ -1238,12 +1238,14 @@ private data class AgentViewFacts(
     val conversationStarters: List<String>?,
     val model: String? = null,
     val reasoning: Map<String, String> = emptyMap(),
+    val tools: List<String>? = null,
 ) {
     fun applyTo(selection: ModelSelectionState) = selection.copy(
         selectedAgentProvider = provider,
         selectedAgentStarters = conversationStarters,
         selectedAgentModel = model,
         selectedAgentReasoning = reasoning,
+        selectedAgentTools = tools,
     )
 
     companion object {
@@ -1254,6 +1256,7 @@ private data class AgentViewFacts(
             conversationStarters = agent.conversationStarters,
             model = agent.model,
             reasoning = reasoningParameters(agent.modelParameters),
+            tools = agent.tools,
         )
 
         /** What [selection] currently shows. */
@@ -1262,6 +1265,7 @@ private data class AgentViewFacts(
             conversationStarters = selection.selectedAgentStarters,
             model = selection.selectedAgentModel,
             reasoning = selection.selectedAgentReasoning,
+            tools = selection.selectedAgentTools,
         )
     }
 }
