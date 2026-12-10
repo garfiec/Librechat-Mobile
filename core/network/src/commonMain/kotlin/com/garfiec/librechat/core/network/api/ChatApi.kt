@@ -117,6 +117,18 @@ class ChatApi constructor(
         }.bodyUnlessRefused()
 
     /**
+     * POST /api/agents/chat/compact (0.8.10-rc1) — queues a compaction into the live run, which
+     * summarizes at its next safe point. 202 `{queued:true}`; refusals carry a `code`
+     * (`NO_ACTIVE_RUN`, `RUN_REPLACED`, `COMPACTION_NOT_AVAILABLE`, `COMPACTION_DISABLED`).
+     */
+    suspend fun queueCompaction(request: QueueCompactionRequest) {
+        client.post {
+            url { path("api/agents/chat/compact") }
+            setBody(request)
+        }
+    }
+
+    /**
      * POST /api/agents/chat/steer — queues instruction text for injection into the live run
      * (v0.8.8 mid-run steering).
      *
@@ -130,18 +142,6 @@ class ChatApi constructor(
      * refusal by the route's message limiters or moderation, which arrives as a 200 — see
      * [ChatRefusal].
      */
-    /**
-     * POST /api/agents/chat/compact (0.8.10-rc1) — queues a compaction into the live run, which
-     * summarizes at its next safe point. 202 `{queued:true}`; refusals carry a `code`
-     * (`NO_ACTIVE_RUN`, `RUN_REPLACED`, `COMPACTION_NOT_AVAILABLE`, `COMPACTION_DISABLED`).
-     */
-    suspend fun queueCompaction(request: QueueCompactionRequest) {
-        client.post {
-            url { path("api/agents/chat/compact") }
-            setBody(request)
-        }
-    }
-
     suspend fun steerChat(request: SteerRequest): SteerResponse =
         client.post {
             url { path("api/agents/chat/steer") }
