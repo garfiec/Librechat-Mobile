@@ -422,6 +422,25 @@ class UploadRoutingTest {
     }
 
     @Test
+    fun macroEnabledWorkbooksExtractOnlyWhereTheServerParsesThem() {
+        val xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12"
+        val xlsb = "application/vnd.ms-excel.sheet.binary.macroEnabled.12"
+        for (mime in listOf(xlsm, xlsb, "application/vnd.ms-excel.sheet.macroenabled.12")) {
+            assertEquals(UploadRoute.TEXT, route(mime, "anthropic", serverVersion = "0.8.10-rc1"), mime)
+            // An older parser reads the workbook's bytes as UTF-8, so it stays on the provider.
+            assertEquals(UploadRoute.PROVIDER, route(mime, "anthropic", serverVersion = "0.8.9"), mime)
+            assertEquals(UploadRoute.PROVIDER, route(mime, "anthropic", serverVersion = null), mime)
+        }
+    }
+
+    @Test
+    fun jsonLinesAliasesToPlainText() {
+        assertEquals(UploadRoute.TEXT, route("application/x-ndjson", "anthropic"))
+        assertTrue(isTextExtractable("application/jsonl"))
+        assertFalse(isTextExtractable("application/x-msg"))
+    }
+
+    @Test
     fun preExistingAliasesAreNotVersionGated() {
         // Only the two shell-script rows landed at rc1; the rest of the table has aliased on
         // every supported server all along and must keep doing so with no version in hand —

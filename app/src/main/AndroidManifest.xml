@@ -119,6 +119,8 @@
                 <data android:mimeType="application/x-dos_ms_excel" />
                 <data android:mimeType="application/xls" />
                 <data android:mimeType="application/x-xls" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.binary.macroenabled.12" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />
                 <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet" />
                 <data android:mimeType="application/vnd.oasis.opendocument.presentation" />
