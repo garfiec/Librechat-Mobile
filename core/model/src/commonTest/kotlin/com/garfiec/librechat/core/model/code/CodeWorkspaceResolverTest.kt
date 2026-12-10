@@ -38,7 +38,7 @@ class CodeWorkspaceResolverTest {
         inheritance: Int? = 1,
         allowSelection: Boolean? = null,
         canRunCode: Boolean = true,
-        caps: List<String> = listOf("execute_code", "stateful_code_sessions"),
+        caps: List<String> = listOf("execute_code", "stateful_code_sessions", "subagents"),
     ) = Capabilities(
         canRunCode = canRunCode,
         agentsCapabilities = caps,
@@ -140,6 +140,29 @@ class CodeWorkspaceResolverTest {
         assertEquals(
             listOf(CodeWorkspaceSelection(mbp.id, "switchboard")),
             CodeWorkspaceResolver.resolve(caps, newChat(), mapOf(dev.id to agent), statuses).submission?.workspaces,
+        )
+    }
+
+    @Test
+    fun rePickingTheDefaultWorkspaceKeepsItsAdditionalWorkspaces() {
+        val agent = dev.copy(codeAdditionalWorkspaceIds = listOf("librechat"))
+        val statuses = mapOf(mbp.id to ready(mbp.id, switchboard, librechat))
+        val allowing = mbp.copy(
+            configSchema = CodeEnvironmentConfigSchema(
+                CodeEnvironmentWorkspacesSchema(allowCheckoutSelection = true, allowAdditionalWorkspaces = true),
+            ),
+        )
+        val caps = capabilities()
+        val allowed = caps.copy(statefulCodeSessions = caps.statefulCodeSessions!!.copy(environments = listOf(managed, allowing, vm)))
+        val before = CodeWorkspaceResolver.resolve(allowed, newChat(), mapOf(dev.id to agent), statuses)
+
+        assertEquals(
+            listOf(CodeWorkspaceSelection(mbp.id, "switchboard", additionalWorkspaceIds = listOf("librechat"))),
+            CodeWorkspaceResolver.selectWorkspace(before, null, CodeWorkspaceSelection(mbp.id, "switchboard")),
+        )
+        assertEquals(
+            listOf(CodeWorkspaceSelection(mbp.id, "librechat")),
+            CodeWorkspaceResolver.selectWorkspace(before, null, CodeWorkspaceSelection(mbp.id, "librechat")),
         )
     }
 

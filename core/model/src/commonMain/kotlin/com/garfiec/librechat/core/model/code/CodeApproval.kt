@@ -81,10 +81,12 @@ object CodeApproval {
         selections: List<CodeWorkspaceSelection>?,
         environmentMode: String?,
         requested: String?,
+        /** The agents endpoint's `capabilities`, which decide whether subagents spawn. */
+        agentsCapabilities: List<String>? = null,
     ): Picker {
         if (!isAgentsConversation || config == null || config.approvalsEnabled != true) return Picker.NONE
         val environments = config.environments
-        val reachable = CodeWorkspaceAgents.collectReachableAgents(roots, agentsById, rootIds)
+        val reachable = CodeWorkspaceAgents.collectReachableAgents(roots, agentsById, rootIds, agentsCapabilities)
         val codeEnvironments = reachable.agents.filter(CodeWorkspaceAgents::routesCode).map { agent ->
             CodeWorkspaceAgents.findExecutionEnvironment(agent, environments, config.allowEnvironmentSelection, selections)
         }

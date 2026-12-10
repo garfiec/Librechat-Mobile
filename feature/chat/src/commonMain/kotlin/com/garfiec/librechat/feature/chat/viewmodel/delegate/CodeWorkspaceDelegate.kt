@@ -290,6 +290,7 @@ class CodeWorkspaceDelegate(
             selections = decision?.workspaces ?: draft.selections,
             environmentMode = resolution.mode,
             requested = requested,
+            agentsCapabilities = inputs.agentsCapabilities,
         )
     }
 
