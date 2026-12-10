@@ -149,6 +149,14 @@ class NewChatStartTest {
     }
 
     @Test
+    fun a_pin_on_a_retired_assistants_endpoint_never_starts_a_chat() {
+        val assistants = Preset(presetId = "p1", defaultPreset = true, endpoint = "assistants", model = "gpt-4o")
+        assertNull(null.pinnedNewChatPreset(assistants, modelSelect = true, agentIds = null))
+        val custom = assistants.copy(endpoint = "openAI", endpointType = "azureAssistants")
+        assertNull(null.pinnedNewChatPreset(custom, modelSelect = true, agentIds = null))
+    }
+
+    @Test
     fun a_pin_whose_spec_moved_starts_raw_where_specs_are_optional() {
         val moved = pin.copy(model = "gpt-4o")
 
