@@ -530,7 +530,6 @@
     <string name="error_input_length">Questo messaggio supera la lunghezza accettata dal modello. Accorcialo e riprova.</string>
     <string name="error_moderation">Questo messaggio è stato segnalato dalla moderazione del server. Modificalo o avvia una nuova chat.</string>
     <string name="error_stream_expired">Questa risposta è terminata o scaduta prima di poter essere mostrata. Riapri la chat per caricarla.</string>
-    <string name="error_model_rate_limit">Il provider sta limitando le richieste a questo modello. Attendi un momento e riprova, o scegli un altro modello.</string>
     <string name="error_model_stream_closed">Il provider del modello ha chiuso la connessione prima del termine della risposta. Quanto già ricevuto è stato conservato. Riprova; i ragionamenti lunghi sono i più soggetti a interruzioni.</string>
     <string name="error_model_stream_stalled">Il provider del modello ha smesso di inviare la risposta e la richiesta è scaduta in attesa. Quanto già ricevuto è stato conservato. Riprova o chiedi a un amministratore di controllare il provider.</string>
     <string name="error_mcp_authentication_rejected">Un server MCP connesso ha rifiutato il tuo accesso, quindi il messaggio non è stato inviato. Riconnetti il server (o accedi di nuovo), poi invialo di nuovo.</string>

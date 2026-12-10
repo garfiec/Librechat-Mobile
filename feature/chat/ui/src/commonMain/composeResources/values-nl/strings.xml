@@ -524,7 +524,6 @@
     <string name="error_input_length">Dit bericht is langer dan het model accepteert. Maak het korter en probeer het opnieuw.</string>
     <string name="error_moderation">Dit bericht is gemarkeerd door de moderatie van de server. Bewerk het of start een nieuwe chat.</string>
     <string name="error_stream_expired">Dit antwoord was klaar of verlopen voordat het kon worden getoond. Open de chat opnieuw om het te laden.</string>
-    <string name="error_model_rate_limit">De provider beperkt het aantal verzoeken voor dit model. Wacht even en probeer het opnieuw, of kies een ander model.</string>
     <string name="error_model_stream_closed">De modelprovider heeft de verbinding verbroken voordat het antwoord klaar was. Wat al was ontvangen, is bewaard. Probeer het opnieuw; lange redeneringen worden het vaakst afgebroken.</string>
     <string name="error_model_stream_stalled">De modelprovider is gestopt met het versturen van het antwoord en het verzoek is verlopen tijdens het wachten. Wat al was ontvangen, is bewaard. Probeer het opnieuw of vraag een beheerder de provider te controleren.</string>
     <string name="error_mcp_authentication_rejected">Een verbonden MCP-server heeft je inloggegevens geweigerd, dus het bericht is niet verzonden. Verbind de server opnieuw (of log opnieuw in) en verzend het daarna nog eens.</string>

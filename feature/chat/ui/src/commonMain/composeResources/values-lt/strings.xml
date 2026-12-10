@@ -530,7 +530,6 @@
     <string name="error_input_length">Ši žinutė modeliui per ilga. Sutrumpinkite ją ir bandykite dar kartą.</string>
     <string name="error_moderation">Serverio turinio filtras pažymėjo šią žinutę. Pakeiskite ją arba pradėkite naują pokalbį.</string>
     <string name="error_stream_expired">Atsakymas buvo užbaigtas arba baigėsi jo galiojimas, kol jis dar nebuvo parodytas. Iš naujo atidarykite pokalbį, kad jį įkeltumėte.</string>
-    <string name="error_model_rate_limit">Teikėjas riboja užklausų šiam modeliui dažnį. Šiek tiek palaukite ir bandykite dar kartą arba pasirinkite kitą modelį.</string>
     <string name="error_model_stream_closed">Modelio teikėjas nutraukė ryšį, kol atsakymas dar nebuvo baigtas. Gauta dalis išsaugota. Bandykite dar kartą. Dažniausiai nutrūksta ilgai trunkanti analizė.</string>
     <string name="error_model_stream_stalled">Modelio teikėjas nustojo siųsti atsakymą, todėl baigėsi laukimo laikas. Gauta dalis išsaugota. Bandykite dar kartą arba paprašykite administratoriaus patikrinti teikėją.</string>
     <string name="error_mcp_authentication_rejected">Prijungtas MCP serveris atmetė prisijungimą, todėl žinutė neišsiųsta. Iš naujo prijunkite serverį arba prisijunkite dar kartą, tada mėginkite siųsti iš naujo.</string>

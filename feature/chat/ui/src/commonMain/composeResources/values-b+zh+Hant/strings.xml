@@ -518,7 +518,6 @@
     <string name="error_input_length">這則訊息超過模型可接受的長度。請縮短後再試一次。</string>
     <string name="error_moderation">伺服器的內容審核已標記這則訊息。請編輯訊息，或開始新對話。</string>
     <string name="error_stream_expired">這則回覆在顯示前已完成或過期。請重新開啟對話以載入回覆。</string>
-    <string name="error_model_rate_limit">提供者正在限制這個模型的要求頻率。請稍候再試，或選擇其他模型。</string>
     <string name="error_model_stream_closed">模型提供者在回覆完成前關閉了連線。已收到的內容都已保留。請再試一次；長時間的思考最容易被中斷。</string>
     <string name="error_model_stream_stalled">模型提供者停止傳送回覆，要求在等待時逾時。已收到的內容都已保留。請再試一次，或請管理員檢查提供者。</string>
     <string name="error_mcp_authentication_rejected">已連線的 MCP 伺服器拒絕了您的登入，因此訊息未傳送。請重新連線該伺服器（或重新登入），再傳送一次。</string>

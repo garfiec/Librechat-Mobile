@@ -609,7 +609,6 @@
     <string name="error_input_length">Ce message est plus long que ce que le modèle accepte. Raccourcissez-le et réessayez.</string>
     <string name="error_moderation">Ce message a été signalé par la modération du serveur. Modifiez-le ou démarrez une nouvelle conversation.</string>
     <string name="error_stream_expired">Cette réponse s'est terminée ou a expiré avant de pouvoir être affichée. Rouvrez la conversation pour la charger.</string>
-    <string name="error_model_rate_limit">Le fournisseur limite le débit de ce modèle. Patientez un instant et réessayez, ou choisissez un autre modèle.</string>
     <string name="error_model_stream_closed">Le fournisseur du modèle a fermé la connexion avant la fin de la réponse. Tout ce qui avait déjà été reçu a été conservé. Réessayez ; les longs raisonnements sont les plus susceptibles d'être interrompus.</string>
     <string name="error_model_stream_stalled">Le fournisseur du modèle a cessé d'envoyer la réponse et la requête a expiré en l'attendant. Tout ce qui avait déjà été reçu a été conservé. Réessayez ou demandez à un administrateur de vérifier le fournisseur.</string>
     <string name="error_mcp_authentication_rejected">Un serveur MCP connecté a refusé votre connexion, le message n'a donc pas été envoyé. Reconnectez le serveur (ou reconnectez-vous), puis renvoyez-le.</string>

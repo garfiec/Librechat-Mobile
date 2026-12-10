@@ -600,7 +600,6 @@
     <string name="error_input_length">このメッセージはモデルが受け付ける長さを超えています。短くしてもう一度お試しください。</string>
     <string name="error_moderation">このメッセージはサーバーのモデレーションによって検出されました。編集するか、新しい会話を始めてください。</string>
     <string name="error_stream_expired">この応答は表示される前に完了したか期限切れになりました。会話を開き直して読み込んでください。</string>
-    <string name="error_model_rate_limit">プロバイダーがこのモデルのレート制限を行っています。しばらく待ってからもう一度お試しいただくか、別のモデルを選択してください。</string>
     <string name="error_model_stream_closed">モデルプロバイダーが応答の完了前に接続を閉じました。受信済みの内容は保持されています。もう一度お試しください。長い推論ほど途中で切断されやすくなります。</string>
     <string name="error_model_stream_stalled">モデルプロバイダーが応答の送信を停止し、待機中にリクエストがタイムアウトしました。受信済みの内容は保持されています。もう一度お試しいただくか、管理者にプロバイダーの確認を依頼してください。</string>
     <string name="error_mcp_authentication_rejected">接続されている MCP サーバーがサインインを拒否したため、メッセージは送信されませんでした。サーバーを再接続する（またはもう一度サインインする）と、再送信できます。</string>

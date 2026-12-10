@@ -524,7 +524,6 @@
     <string name="error_input_length">Bu mesaj modelin kabul ettiğinden uzun. Kısaltıp tekrar deneyin.</string>
     <string name="error_moderation">Bu mesaj sunucunun denetimi tarafından işaretlendi. Mesajı düzenleyin veya yeni bir sohbet başlatın.</string>
     <string name="error_stream_expired">Bu yanıt gösterilemeden tamamlandı veya süresi doldu. Yüklemek için sohbeti yeniden açın.</string>
-    <string name="error_model_rate_limit">Sağlayıcı bu model için istek sınırı uyguluyor. Biraz bekleyip tekrar deneyin veya farklı bir model seçin.</string>
     <string name="error_model_stream_closed">Model sağlayıcısı, yanıt tamamlanmadan bağlantıyı kapattı. Alınan her şey saklandı. Tekrar deneyin; en çok uzun akıl yürütme süreçleri kesintiye uğrar.</string>
     <string name="error_model_stream_stalled">Model sağlayıcısı yanıt göndermeyi durdurdu ve istek beklerken zaman aşımına uğradı. Alınan her şey saklandı. Tekrar deneyin veya bir yöneticiden sağlayıcıyı kontrol etmesini isteyin.</string>
     <string name="error_mcp_authentication_rejected">Bağlı bir MCP sunucusu girişinizi reddettiği için mesaj gönderilmedi. Sunucuyu yeniden bağlayın (veya tekrar giriş yapın), ardından mesajı yeniden gönderin.</string>

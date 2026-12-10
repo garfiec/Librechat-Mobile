@@ -536,7 +536,6 @@
     <string name="error_input_length">Ta wiadomość jest dłuższa, niż model akceptuje. Skróć ją i spróbuj ponownie.</string>
     <string name="error_moderation">Ta wiadomość została oznaczona przez moderację serwera. Edytuj ją lub rozpocznij nowy czat.</string>
     <string name="error_stream_expired">Ta odpowiedź zakończyła się lub wygasła, zanim można było ją wyświetlić. Otwórz czat ponownie, aby ją wczytać.</string>
-    <string name="error_model_rate_limit">Dostawca ogranicza liczbę żądań do tego modelu. Zaczekaj chwilę i spróbuj ponownie lub wybierz inny model.</string>
     <string name="error_model_stream_closed">Dostawca modelu zamknął połączenie przed ukończeniem odpowiedzi. Otrzymana już treść została zachowana. Spróbuj ponownie; najczęściej przerywane jest długie rozumowanie.</string>
     <string name="error_model_stream_stalled">Dostawca modelu przestał przesyłać odpowiedź i upłynął limit czasu żądania. Otrzymana już treść została zachowana. Spróbuj ponownie lub poproś administratora o sprawdzenie dostawcy.</string>
     <string name="error_mcp_authentication_rejected">Połączony serwer MCP odrzucił twoje logowanie, więc wiadomość nie została wysłana. Połącz ponownie serwer (lub zaloguj się ponownie), a następnie wyślij ją jeszcze raz.</string>

@@ -107,6 +107,8 @@ fun ErrorContentPart(
     errorText: String,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    /** Shows [detail] in place at any length, where [isInlineErrorDetail] would fold it. */
+    detailInline: Boolean = false,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -133,7 +135,7 @@ fun ErrorContentPart(
             }
         }
         if (detail == null) return@Column
-        val inline = isInlineErrorDetail(detail)
+        val inline = detailInline || isInlineErrorDetail(detail)
         var expanded by rememberSaveable(detail) { mutableStateOf(false) }
         if (!inline) {
             // A state description, as ActivityGroup announces its own: the Row's label is already

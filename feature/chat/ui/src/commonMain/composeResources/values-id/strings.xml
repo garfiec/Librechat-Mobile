@@ -518,7 +518,6 @@
     <string name="error_input_length">Pesan ini lebih panjang dari yang dapat diterima model. Persingkat, lalu coba lagi.</string>
     <string name="error_moderation">Pesan ini ditandai oleh moderasi server. Edit pesan, atau mulai chat baru.</string>
     <string name="error_stream_expired">Balasan ini selesai atau kedaluwarsa sebelum dapat ditampilkan. Buka kembali chat untuk memuatnya.</string>
-    <string name="error_model_rate_limit">Penyedia sedang membatasi laju model ini. Tunggu sebentar lalu coba lagi, atau pilih model lain.</string>
     <string name="error_model_stream_closed">Penyedia model menutup koneksi sebelum balasan selesai. Bagian yang sudah diterima tetap disimpan. Coba lagi; proses penalaran yang panjang paling mungkin terpotong.</string>
     <string name="error_model_stream_stalled">Penyedia model berhenti mengirim balasan, dan permintaan habis waktu saat menunggunya. Bagian yang sudah diterima tetap disimpan. Coba lagi, atau minta administrator memeriksa penyedia.</string>
     <string name="error_mcp_authentication_rejected">Server MCP yang terhubung menolak proses masuk Anda, jadi pesan tidak dikirim. Hubungkan ulang server (atau masuk lagi), lalu kirim lagi.</string>

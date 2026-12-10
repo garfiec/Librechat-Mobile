@@ -70,8 +70,23 @@ enum class StreamErrorType(
     /** The admin excluded this agent's provider. */
     INVALID_AGENT_PROVIDER("invalid_agent_provider"),
 
+    /** The requester lacks permission on the selected agent; a start's 403 names it under `type`. */
+    AGENT_ACCESS("agent_access"),
+
+    /** The selected agent no longer exists; a start's 404 names it under `type`. */
+    AGENT_NOT_FOUND("agent_not_found"),
+
     /** The model declined to answer on content-policy grounds. Not a failure to retry. */
     REFUSAL("refusal"),
+
+    /** The model spent its whole output budget (on reasoning) before writing any answer text. */
+    OUTPUT_BUDGET_EXHAUSTED("output_budget_exhausted"),
+
+    /** The model stopped without an answer because it could not form a valid tool call. */
+    MODEL_TOOL_CALL_FAILED("model_tool_call_failed"),
+
+    /** The model stopped for an unusual reason without writing any answer text. */
+    MODEL_NO_ANSWER("model_no_answer"),
 
     /** The prompt is longer than the model accepts. */
     INPUT_LENGTH("INPUT_LENGTH"),
@@ -129,6 +144,12 @@ enum class StreamErrorType(
      * Reconnecting or reopening the conversation is the resolution, not retrying the send.
      */
     STREAM_EXPIRED("stream_expired"),
+
+    /**
+     * An event subscription's run was not started or not continued: the subscription was off or
+     * changed, lost what it needs, or the run had already ended.
+     */
+    SUBSCRIPTION_RUN_REFUSED("subscription_run_refused"),
 
     /**
      * The model provider itself failed the request — a 5xx, a timeout, a refusal to answer.
@@ -223,6 +244,22 @@ enum class StreamErrorType(
 
     /** The tool output protection counterpart: only a new text-only agents chat is allowed. */
     TOOL_OUTPUT_UNSUPPORTED(ServerErrorCode.TOOL_OUTPUT_UNSUPPORTED, classifiesPayload = false),
+
+    /**
+     * A chat start refused because the conversation's endpoint (Assistants) is retired: the 409
+     * [ServerErrorCode.CONVERSATION_ENDPOINT_RETIRED], or the uncoded 410 for a body naming it.
+     * Classified only from the start POST.
+     */
+    CONVERSATION_ENDPOINT_RETIRED(ServerErrorCode.CONVERSATION_ENDPOINT_RETIRED, classifiesPayload = false),
+
+    /** Reply protection withheld the reply: it could not pass the privacy checks. */
+    ASSISTANT_OUTPUT_WITHHELD("assistant_output_withheld"),
+
+    /** Tool output protection withheld a tool result that could not pass the privacy checks. */
+    TOOL_OUTPUT_WITHHELD("tool_output_withheld"),
+
+    /** Reply protection blocked the reply; only the approved text is kept. */
+    ASSISTANT_OUTPUT_BLOCKED("assistant_output_blocked"),
     ;
 
     companion object {
@@ -230,8 +267,8 @@ enum class StreamErrorType(
 
         /**
          * The marker for a chat start POST that failed up front with an MCP authentication code, a
-         * project context failure, a generation admission refusal or a refused code-workspace
-         * decision (with its reason), or null
+         * project context failure, a generation admission refusal, an agent permission refusal, a
+         * retired endpoint or a refused code-workspace decision (with its reason), or null
          * for any other start failure. [body] is the raw
          * error-response body; the code is read with [ServerErrorCode.generationCodeOf], since that
          * route's `error` key is prose. The one uncoded case, the project-context 404, is matched on
@@ -248,13 +285,34 @@ enum class StreamErrorType(
                 ServerErrorCode.COMPLETION_BRANCH_CHANGED -> COMPLETION_BRANCH_CHANGED.marker
                 ServerErrorCode.ASSISTANT_OUTPUT_UNSUPPORTED -> ASSISTANT_OUTPUT_UNSUPPORTED.marker
                 ServerErrorCode.TOOL_OUTPUT_UNSUPPORTED -> TOOL_OUTPUT_UNSUPPORTED.marker
+                ServerErrorCode.CONVERSATION_ENDPOINT_RETIRED -> CONVERSATION_ENDPOINT_RETIRED.marker
                 null -> PROJECT_CONTEXT_UNAVAILABLE.marker.takeIf {
                     status == HTTP_NOT_FOUND && ServerErrorCode.from(body) == ServerErrorCode.PROJECT_CONTEXT_UNAVAILABLE_MESSAGE
-                }
+                } ?: CONVERSATION_ENDPOINT_RETIRED.marker.takeIf {
+                    status == HTTP_GONE && retiredEndpointMessage(body)
+                } ?: agentRefusalMarker(body)
                 else -> null
             }
 
         private const val HTTP_NOT_FOUND = 404
+        private const val HTTP_GONE = 410
+
+        private fun retiredEndpointMessage(body: String?): Boolean {
+            if (body.isNullOrBlank()) return false
+            val obj = runCatching { parser.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: return false
+            return (obj["message"] as? JsonPrimitive)?.contentOrNull == ServerErrorCode.RETIRED_ENDPOINT_MESSAGE
+        }
+
+        /** The agent permission check's 403/404 names its cause under `type`, beside a prose `error`. */
+        private fun agentRefusalMarker(body: String?): String? {
+            if (body.isNullOrBlank()) return null
+            val obj = runCatching { parser.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: return null
+            return when ((obj["type"] as? JsonPrimitive)?.contentOrNull) {
+                AGENT_ACCESS.wire -> AGENT_ACCESS.marker
+                AGENT_NOT_FOUND.wire -> AGENT_NOT_FOUND.marker
+                else -> null
+            }
+        }
 
         /**
          * The marker for a generation POST the server's middleware refused, or null when the

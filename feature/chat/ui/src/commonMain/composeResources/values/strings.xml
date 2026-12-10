@@ -632,11 +632,17 @@
     <string name="error_models_not_loaded">The model list couldn't be loaded. Pull to refresh and try again.</string>
     <string name="error_endpoint_models_not_loaded">This endpoint's models couldn't be loaded. Pull to refresh and try again.</string>
     <string name="error_invalid_agent_provider">This agent's provider isn't allowed on this server. Ask an administrator to enable it.</string>
+    <string name="error_agent_access">You don't have access to this agent.</string>
+    <string name="error_agent_not_found">This agent is no longer available.</string>
     <string name="error_refusal">The model declined to answer this. Rephrasing the request may help.</string>
+    <string name="error_output_budget_exhausted">The model used its whole output budget on reasoning before answering. Lower the thinking level or raise Max Output Tokens, then try again.</string>
+    <string name="error_model_tool_call_failed">The model stopped before answering because it couldn't make a valid tool call. Try again, or rephrase your message.</string>
+    <string name="error_model_no_answer">The model stopped without writing an answer. Try again, or rephrase your message.</string>
     <string name="error_input_length">This message is longer than the model accepts. Shorten it and try again.</string>
     <string name="error_moderation">This message was flagged by the server's moderation. Edit it, or start a new conversation.</string>
     <string name="error_stream_expired">This reply finished or expired before it could be shown. Reopen the conversation to load it.</string>
-    <string name="error_model_rate_limit">The provider is rate-limiting this model. Wait a moment and try again, or pick a different model.</string>
+    <string name="error_subscription_run_refused">This run wasn't carried out. Its event subscription was turned off or changed, can no longer use what it needs, or the run had already ended.</string>
+    <string name="error_model_limit_reached">The provider declined this request because a rate or spending limit was reached. If trying again later doesn't help, ask an administrator to review the provider's limits.</string>
     <string name="error_model_stream_closed">The model provider closed the connection before the response finished. Anything already received was kept. Try again; long reasoning runs are the most likely to be cut off.</string>
     <string name="error_model_stream_stalled">The model provider stopped sending the response, and the request timed out waiting for it. Anything already received was kept. Try again, or ask an administrator to check the provider.</string>
     <string name="error_mcp_authentication_rejected">A connected MCP server rejected your sign-in, so the message was not sent. Reconnect the server (or sign in again), then send it again.</string>
@@ -649,6 +655,8 @@
     <string name="error_completion_branch_changed">New replies arrived in this chat, so the message was not sent. The chat has been refreshed; send it again.</string>
     <string name="error_assistant_output_unsupported">Reply protection on this server only allows a new text-only message. Send a new message without attachments instead of regenerating, continuing or editing.</string>
     <string name="error_tool_output_unsupported">Tool output protection on this server only allows a new text-only agent chat.</string>
+    <string name="error_tool_output_withheld">The tool result was withheld because it couldn't pass privacy checks.</string>
+    <string name="conversation_read_only">This conversation is read-only because its endpoint is no longer available. You can still export it.</string>
     <string name="reply_output_blocked">Blocked by reply privacy checks. Only the approved text is shown.</string>
     <string name="reply_output_withheld">The reply was withheld because it could not pass privacy checks. Try rephrasing your request.</string>
     <string name="error_token_balance">You don't have enough balance left for this request.</string>

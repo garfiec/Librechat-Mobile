@@ -50,6 +50,14 @@ class AttachmentRecoveryTest {
     }
 
     @Test
+    fun an_internal_model_fault_offers_no_file_recovery_unless_its_text_names_the_files() {
+        assertFalse(mayBeAttachmentError("""{"type":"upstream_model_error","internal":true}"""))
+        assertTrue(mayBeAttachmentError("""{"type":"upstream_model_error","internal":"true"}"""))
+        assertTrue(mayBeAttachmentError("""{"type":"upstream_model_error","internal":false}"""))
+        assertTrue(mayBeAttachmentError("""The attached file failed {"type":"upstream_model_error","internal":true}"""))
+    }
+
+    @Test
     fun the_langchain_code_is_the_errors_segment_of_the_langchain_token() {
         val url = "x https://js.langchain.com/docs/troubleshooting/errors/model_not_found/ y"
         assertEquals("MODEL_NOT_FOUND", parseLangChainErrorCode(url))
