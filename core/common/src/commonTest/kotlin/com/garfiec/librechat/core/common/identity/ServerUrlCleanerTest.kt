@@ -89,7 +89,10 @@ class ServerUrlCleanerTest {
             "/login/2fa", "/search", "/c", "/prompts", "/prompts/new", "/prompts/p1", "/skills", "/skills/new",
             "/skills/s1", "/projects", "/projects/p1", "/agents", "/agents/promoted", "/oauth/success",
             "/oauth/error", "/login/2fa/setup", "/insights", "/code/setup/a1", "/channels/link",
-            "/responses/r1/review",
+            "/responses/r1/review", "/workspace/projects", "/workspace/projects/p1", "/workspace/marketplace",
+            "/workspace/marketplace/promoted", "/workspace/automations/activity", "/workspace/memories",
+            "/workspace/insights", "/automations", "/events", "/events/connect", "/events/connect/github",
+            "/channels/discord/install", "/channels/discord/install/resume", "/channels/discord/result",
         ).forEach { route ->
             assertEquals("https://h.example", cleanServerUrl("https://h.example$route"), route)
             assertEquals("https://h.example/librechat", cleanServerUrl("https://h.example/librechat$route"), route)
