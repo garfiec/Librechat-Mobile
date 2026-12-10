@@ -3,7 +3,11 @@ package com.garfiec.librechat.core.data.mapper
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.MessageTrigger
 import com.garfiec.librechat.core.model.ReasoningOverride
+import com.garfiec.librechat.core.model.TriggerDetail
+import com.garfiec.librechat.core.model.TriggerEvent
+import com.garfiec.librechat.core.model.TriggerSubject
 import com.garfiec.librechat.core.model.WebSearchData
 import com.garfiec.librechat.core.model.WebSearchSource
 import com.garfiec.librechat.core.model.content.AgentToolCall
@@ -50,6 +54,17 @@ class MessageMapperTest {
     fun privacyRevision_roundTripsThroughEntity() {
         assertEquals("rev-1", baseMessage(null).copy(privacyRevision = "rev-1").toEntity().toModel().privacyRevision)
         assertNull(baseMessage(null).toEntity().toModel().privacyRevision)
+    }
+
+    @Test
+    fun trigger_roundTripsThroughEntity() {
+        val trigger = MessageTrigger(
+            event = TriggerEvent(type = "github.issue_comment.created", occurredAt = "2026-11-21T10:00:00Z"),
+            subject = TriggerSubject(kind = "subscription", id = "sub-1"),
+            detail = TriggerDetail(repo = "acme/app", number = 7, actor = "octo"),
+        )
+        assertEquals(trigger, baseMessage(null).copy(trigger = trigger).toEntity().toModel().trigger)
+        assertNull(baseMessage(null).toEntity().toModel().trigger)
     }
 
     @Test

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -68,7 +70,7 @@ internal fun systemEventFor(message: Message, isEditing: Boolean): WakeupDisplay
     if (!message.isCreatedByUser || message.isUserSubmitted == true || isEditing) {
         null
     } else {
-        WakeupMessage.parse(message.text)
+        WakeupMessage.parse(message)
     }
 
 /**
@@ -120,9 +122,57 @@ fun SystemEventRow(
     isReading: Boolean = false,
     onFork: (() -> Unit)? = null,
 ) {
-    var expanded by rememberSaveable(messageId) { mutableStateOf(false) }
     val anyFailed = display.tasks.any { it.status == WakeupTaskStatus.ERROR }
-    val headerColor = if (anyFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    SystemEventFrame(
+        messageId = messageId,
+        icon = if (display.kind == WakeupKind.SUBAGENT) Icons.Default.Groups else Icons.Default.Build,
+        label = wakeupHeaderLabel(display),
+        detail = wakeupNameSummary(display),
+        failed = anyFailed,
+        modifier = modifier,
+        footer = SystemEventFooter(siblingIndex, siblingCount, onSiblingNavigation, onCopy, onEdit, onReadAloud, isReading, onFork),
+    ) {
+        Text(
+            stringResource(Res.string.wakeup_explainer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        display.tasks.forEach { task ->
+            WakeupTaskCard(task = task, kind = display.kind, fontSizeMultiplier = fontSizeMultiplier, useKatex = useKatex)
+        }
+    }
+}
+
+/** What a system row keeps of the user bubble it replaces: the sibling switcher and the user-turn actions. */
+internal class SystemEventFooter(
+    val siblingIndex: Int = 0,
+    val siblingCount: Int = 1,
+    val onSiblingNavigation: ((Int) -> Unit)? = null,
+    val onCopy: (() -> Unit)? = null,
+    val onEdit: (() -> Unit)? = null,
+    val onReadAloud: (() -> Unit)? = null,
+    val isReading: Boolean = false,
+    val onFork: (() -> Unit)? = null,
+)
+
+/**
+ * A user turn the host wrote, drawn as a system event: a "System" label, an outlined header that a
+ * tap expands into [body], and [footer]. Collapsed, it reads as a chip at the user's edge.
+ */
+@Composable
+internal fun SystemEventFrame(
+    messageId: String,
+    icon: ImageVector,
+    label: String,
+    detail: String,
+    failed: Boolean,
+    footer: SystemEventFooter,
+    modifier: Modifier = Modifier,
+    body: @Composable ColumnScope.() -> Unit,
+) {
+    var expanded by rememberSaveable(messageId) { mutableStateOf(false) }
+    val headerColor = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     // A state description, as ActivityGroup announces its own: the header's text is already its
     // label, so a content description would read it twice.
     val expansionState = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
@@ -151,19 +201,9 @@ fun SystemEventRow(
                     .clickable(role = Role.Button) { expanded = !expanded }
                     .semantics { stateDescription = expansionState },
             ) {
-                Icon(
-                    if (display.kind == WakeupKind.SUBAGENT) Icons.Default.Groups else Icons.Default.Build,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = headerColor,
-                )
+                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = headerColor)
                 // Fills what is left, which is also what puts the chevron at the edge.
-                WakeupHeaderText(
-                    label = wakeupHeaderLabel(display),
-                    names = wakeupNameSummary(display),
-                    color = headerColor,
-                    modifier = Modifier.weight(1f),
-                )
+                WakeupHeaderText(label = label, names = detail, color = headerColor, modifier = Modifier.weight(1f))
                 Icon(
                     if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = null,
@@ -171,40 +211,32 @@ fun SystemEventRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (expanded) {
-                Text(
-                    stringResource(Res.string.wakeup_explainer),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                display.tasks.forEach { task ->
-                    WakeupTaskCard(task = task, kind = display.kind, fontSizeMultiplier = fontSizeMultiplier, useKatex = useKatex)
-                }
-            }
+            if (expanded) body()
         }
-        val navigable = siblingCount > 1 && onSiblingNavigation != null
-        if (navigable || onCopy != null || onEdit != null || onReadAloud != null || onFork != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 2.dp).testTag("message_actions"),
-            ) {
-                ActionButtons(
-                    isUser = true,
-                    onFeedback = null,
-                    currentFeedback = null,
-                    onPickFeedbackTag = {},
-                    onCopy = onCopy,
-                    onEdit = onEdit,
-                    onRegenerate = null,
-                    onReadAloud = onReadAloud,
-                    isReading = isReading,
-                    onFork = onFork,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                // A user turn is right-aligned, so its sibling switcher sits at the outer edge.
-                onSiblingNavigation?.takeIf { navigable }?.let { navigate ->
-                    SiblingNavigator(siblingIndex = siblingIndex, siblingCount = siblingCount, onNavigate = navigate)
+        val navigable = footer.siblingCount > 1 && footer.onSiblingNavigation != null
+        with(footer) {
+            if (navigable || onCopy != null || onEdit != null || onReadAloud != null || onFork != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 2.dp).testTag("message_actions"),
+                ) {
+                    ActionButtons(
+                        isUser = true,
+                        onFeedback = null,
+                        currentFeedback = null,
+                        onPickFeedbackTag = {},
+                        onCopy = onCopy,
+                        onEdit = onEdit,
+                        onRegenerate = null,
+                        onReadAloud = onReadAloud,
+                        isReading = isReading,
+                        onFork = onFork,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // A user turn is right-aligned, so its sibling switcher sits at the outer edge.
+                    onSiblingNavigation?.takeIf { navigable }?.let { navigate ->
+                        SiblingNavigator(siblingIndex = siblingIndex, siblingCount = siblingCount, onNavigate = navigate)
+                    }
                 }
             }
         }

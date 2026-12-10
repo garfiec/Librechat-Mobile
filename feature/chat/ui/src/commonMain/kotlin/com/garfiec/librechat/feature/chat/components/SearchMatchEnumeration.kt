@@ -157,10 +157,11 @@ internal fun countPartOccurrences(
  *   A match has to be reachable whatever state the row is in, a jump cannot expand a collapsed row
  *   to reach one, and the rest of the stored text (the header sentence and the JSON payload) is
  *   never drawn at all.
+ *   An event-started turn ([eventOriginFor]) is left out for the same reason.
  * Keep these two checks in step with the branches `MessageList` and `MessageContentAndActions` take.
  */
 fun countMessageOccurrences(message: Message, query: String): Int {
-    if (isPersistedTurnError(message) || systemEventFor(message, isEditing = false) != null) return 0
+    if (isPersistedTurnError(message) || isSystemRow(message)) return 0
     val parts = message.content
     return if (!parts.isNullOrEmpty()) {
         val consumed = findLateBatchLabelsConsumedByPhase(parts)
@@ -182,7 +183,7 @@ private fun countAnswerOccurrences(message: Message, answer: String, query: Stri
  * is in the message's reasoning (a THINK part, or a legacy `:::thinking` block) rather than its reply.
  */
 fun occurrencesInReasoning(message: Message, query: String): List<Boolean> {
-    if (isPersistedTurnError(message) || systemEventFor(message, isEditing = false) != null) return emptyList()
+    if (isPersistedTurnError(message) || isSystemRow(message)) return emptyList()
     val parts = message.content
     return if (!parts.isNullOrEmpty()) {
         val consumed = findLateBatchLabelsConsumedByPhase(parts)
@@ -220,3 +221,6 @@ internal fun findOccurrenceRange(text: String, query: String, occurrence: Int): 
     if (occurrence < 0 || query.isBlank() || text.isEmpty()) return null
     return occurrenceRanges(text, query).getOrNull(occurrence)
 }
+
+private fun isSystemRow(message: Message): Boolean =
+    systemEventFor(message, isEditing = false) != null || eventOriginFor(message, isEditing = false) != null

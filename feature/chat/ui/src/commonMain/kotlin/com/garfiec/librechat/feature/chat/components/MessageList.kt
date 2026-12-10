@@ -623,6 +623,7 @@ fun MessageList(
                         val role = when {
                             !node.message.isCreatedByUser -> "assistant"
                             wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId) != null -> "system"
+                            eventOriginFor(node.message, isEditing = editing.editingMessageId == node.message.messageId) != null -> "origin"
                             else -> "user"
                         }
                         "${chatLayoutStyle}_$role"
@@ -694,7 +695,29 @@ fun MessageList(
                         null
                     }
                     val systemEvent = wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId)
-                    if (systemEvent != null) {
+                    val origin = eventOriginFor(node.message, isEditing = editing.editingMessageId == node.message.messageId)
+                    if (systemEvent == null && origin != null) {
+                        EventOriginRow(
+                            origin = origin,
+                            message = node.message,
+                            fontSizeMultiplier = fontSizeMultiplier,
+                            useKatex = useKatex,
+                            footer = SystemEventFooter(
+                                siblingIndex = node.siblingIndex,
+                                siblingCount = node.siblingCount,
+                                onSiblingNavigation = { newIndex ->
+                                    lastNavigatedParentKey = node.treeParentKey
+                                    onSiblingNavigation(node.treeParentKey, newIndex)
+                                },
+                                onCopy = { onCopyMessage(node.message.messageId) },
+                                onEdit = if (resubmit && editable) {
+                                    { onEditMessage(node.message.messageId) }
+                                } else {
+                                    null
+                                },
+                            ),
+                        )
+                    } else if (systemEvent != null) {
                         SystemEventRow(
                             display = systemEvent,
                             messageId = node.message.messageId,

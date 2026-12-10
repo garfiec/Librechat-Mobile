@@ -50,7 +50,7 @@ import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
         ProjectOrderEntity::class,
         ToolCallPartEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -93,6 +93,9 @@ import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
         // 15 -> 16 adds nullable `archivedAt` on conversations and an (isArchived, archivedAt) index,
         // so the archived list is ordered by archive time; old rows read NULL until a page restamps them.
         AutoMigration(from = 15, to = 16),
+        // 16 -> 17 adds nullable `trigger` on messages, so a wake-up or an event-started turn opened
+        // from the cache still renders as the system row its trigger decides.
+        AutoMigration(from = 16, to = 17),
     ],
 )
 @TypeConverters(Converters::class)

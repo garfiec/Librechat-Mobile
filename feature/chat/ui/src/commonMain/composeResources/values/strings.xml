@@ -750,6 +750,26 @@
     <string name="wakeup_status_failed">Failed</string>
     <string name="wakeup_status_cancelled">Cancelled</string>
     <string name="wakeup_subagent_thread">Thread %1$s</string>
+    <!-- System events: turns an event subscription started -->
+    <string name="event_origin_review">Review submitted</string>
+    <string name="event_origin_review_comment">Review comment</string>
+    <string name="event_origin_comment">Comment</string>
+    <string name="event_origin_checks">Checks finished</string>
+    <string name="event_origin_closed">Pull request closed</string>
+    <string name="event_origin_issue_opened">Issue opened</string>
+    <string name="event_origin_issue_reopened">Issue reopened</string>
+    <string name="event_origin_issue_created">Issue created</string>
+    <string name="event_origin_issue_updated">Issue updated</string>
+    <string name="event_origin_generic">GitHub event</string>
+    <string name="event_origin_outside">Outside event</string>
+    <string name="event_origin_webhook">Webhook</string>
+    <string name="event_origin_mixed">%1$s across multiple items</string>
+    <string name="event_origin_open">Open %1$s</string>
+    <string name="event_origin_instructions">Instructions the agent was given</string>
+    <plurals name="event_origin_batch">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
     <string name="background_tasks_title">Background tasks</string>
     <string name="background_tasks_cd_chip">Background tasks, %1$d running</string>
     <string name="background_task_status_running">Running</string>

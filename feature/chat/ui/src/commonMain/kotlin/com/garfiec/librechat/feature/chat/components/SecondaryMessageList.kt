@@ -139,7 +139,11 @@ fun SecondaryMessageList(
                     // A wake-up renders as a system row, not a bubble; its own type keeps slot reuse
                     // from crossing the two layouts.
                     contentType = { node ->
-                        if (wakeups.wakeupOf(node, isEditing = false) != null) "system" else "message"
+                        when {
+                            wakeups.wakeupOf(node, isEditing = false) != null -> "system"
+                            eventOriginFor(node.message, isEditing = false) != null -> "origin"
+                            else -> "message"
+                        }
                     },
                 ) { node ->
                     CompositionLocalProvider(
@@ -154,12 +158,21 @@ fun SecondaryMessageList(
                     // Same branch as MessageList; this pane never edits. Its bubbles copy only, with
                     // no sibling navigation; the row takes no actions.
                     val systemEvent = wakeups.wakeupOf(node, isEditing = false)
+                    val origin = eventOriginFor(node.message, isEditing = false)
                     if (systemEvent != null) {
                         SystemEventRow(
                             display = systemEvent,
                             messageId = node.message.messageId,
                             fontSizeMultiplier = fontSizeMultiplier,
                             useKatex = useKatex,
+                        )
+                    } else if (origin != null) {
+                        EventOriginRow(
+                            origin = origin,
+                            message = node.message,
+                            fontSizeMultiplier = fontSizeMultiplier,
+                            useKatex = useKatex,
+                            footer = SystemEventFooter(),
                         )
                     } else {
                     MessageBubble(

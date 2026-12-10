@@ -1412,10 +1412,37 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/wakeup/WakeupMessage.kt",
-        "symbol": "WakeupMessage.parse / subagentTask / backgroundTask / MAX_WAKEUP_TEXT_CHARS; the parseWakeupMessage provenance gate is systemEventFor in feature/chat components/SystemEventRow.kt"
+        "symbol": "WakeupMessage.parse(text) / parse(message) and its SUBAGENT_COMPLETION / BACKGROUND_COMPLETION trigger types / subagentTask / backgroundTask / MAX_WAKEUP_TEXT_CHARS; the parseWakeupMessage provenance gate is systemEventFor in feature/chat components/SystemEventRow.kt"
       },
-      "why": "The web client's own rules for recognizing a wake-up turn, on top of the server's headers and payload fields watched by the three wakeup-* entries: the length cap, the accepted statuses, and the header-equals-payload status check. A cancelled task is valid for both kinds since v0.8.8 (a background tool the user stopped wakes the parent with a `cancelled` row). Since v0.8.9-rc1 a message the server marks `isUserSubmitted` is never a wake-up (parseWakeupMessage), whatever its text. The whole file is the parser, so it is watched file-level.",
+      "why": "The web client's own rules for recognizing a wake-up turn, on top of the server's headers and payload fields watched by the three wakeup-* entries: the length cap, the accepted statuses, and the header-equals-payload status check. A cancelled task is valid for both kinds since v0.8.8 (a background tool the user stopped wakes the parent with a `cancelled` row). Since v0.8.9-rc1 a message the server marks `isUserSubmitted` is never a wake-up (parseWakeupMessage), whatever its text. The whole file is the parser, so it is watched file-level. Since 0.8.10-rc1 a message's trigger.event.type decides where present (the KINDS map): a turn a task's completion started is a wake-up whatever its header says, any other recorded trigger is not one.",
       "failure_mode": "The client classifies a turn differently from the web: a wake-up renders as a user bubble of raw prompt JSON, or a user message collapses into a system row."
+    },
+    {
+      "id": "event-origin-parser",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/origin.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/EventOrigin.kt",
+        "symbol": "EventOrigin.of"
+      },
+      "why": "Which user turns render as an event origin card instead of a bubble: only a message the server stamped with a subscription trigger, its item spelled owner/name#number or the provider's item, http(s) links only, and a batch counted from detail.more.",
+      "failure_mode": "An event-started turn renders as a user bubble of the agent's instructions, or a link the web refuses is offered."
+    },
+    {
+      "id": "event-origin-labels",
+      "upstream": {
+        "file": "packages/chat/src/components/messages/EventOrigin.tsx",
+        "symbol": "LABELS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/EventOriginRow.kt",
+        "symbol": "EVENT_LABELS"
+      },
+      "why": "The event type ids the server's catalog lists, each with its card label. Any other type falls back to GitHub event or Outside event.",
+      "failure_mode": "A new or renamed event type is labelled generically instead of saying what happened."
     },
     {
       "id": "running-chats-group",
