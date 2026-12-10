@@ -3430,6 +3430,20 @@
       "failure_mode": "If upstream changes which side wins, the toggle shows a state the run doesn't have, or the picker offers skills the run drops."
     },
     {
+      "id": "localized-string-resolve",
+      "upstream": {
+        "file": "packages/data-provider/src/schemas.ts",
+        "symbol": "resolveLocalizedString",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/LocalizedString.kt",
+        "symbol": "LocalizedString.resolve"
+      },
+      "why": "Which entry of a language-keyed config string (a model spec's label or description) a reader sees: exact locale, then base language, then en, then the first non-empty entry.",
+      "failure_mode": "If upstream reorders the fallbacks, the picker, header and launcher shortcuts show a spec under a different language than web does. Nothing fails to decode."
+    },
+    {
       "id": "model-spec-tools",
       "upstream": {
         "file": "packages/api/src/agents/toggles.ts",

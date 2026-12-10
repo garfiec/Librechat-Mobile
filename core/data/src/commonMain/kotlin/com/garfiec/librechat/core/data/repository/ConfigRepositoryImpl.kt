@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.UnmappedBuildDetection
 import com.garfiec.librechat.core.common.generated.BackendCommitMap
 import com.garfiec.librechat.core.common.identity.deriveServerId
+import com.garfiec.librechat.core.common.locale.deviceLocaleTags
 import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.FailureKind
@@ -21,6 +22,8 @@ import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.config.localeCandidates
+import com.garfiec.librechat.core.model.config.withLocalizedSpecs
 import com.garfiec.librechat.core.model.endpoint.isAssistantsEndpoint
 import com.garfiec.librechat.core.model.response.Category
 import com.garfiec.librechat.core.network.api.ConfigApi
@@ -66,12 +69,16 @@ class ConfigRepositoryImpl(
     /**
      * The one writer of both config flows. [serverId] is captured before the cache read or request:
      * a cached config is tagged with the server whose cache it came from, and a fetched one must be
-     * dropped, not passed here, when the active server changed while it was in flight.
+     * dropped, not passed here, when the active server changed while it was in flight. Model spec
+     * labels are resolved for the device's languages here, so every reader gets them as text; returns
+     * the config as published.
      */
-    private fun setStartupConfig(config: StartupConfig?, serverId: String?) {
+    private fun setStartupConfig(raw: StartupConfig?, serverId: String?): StartupConfig? {
+        val config = raw?.withLocalizedSpecs(localeCandidates(appLanguage = null, deviceTags = deviceLocaleTags()))
         _startupConfigForServer.value = if (config != null && serverId != null) ServerStartupConfig(serverId, config) else null
         _startupConfig.value = config
         clientLimits.publish(config?.clientLimits)
+        return config
     }
 
     private suspend fun activeServerId(): String? =
@@ -134,8 +141,7 @@ class ConfigRepositoryImpl(
     }
 
     override suspend fun publishStartupConfig(config: StartupConfig) {
-        setStartupConfig(config, activeServerId())
-        _startupConfigRefreshes.tryEmit(config)
+        setStartupConfig(config, activeServerId())?.let { _startupConfigRefreshes.tryEmit(it) }
         configCache.saveStartupConfig(config)
         logConfigSnapshot(config)
     }
@@ -374,11 +380,11 @@ class ConfigRepositoryImpl(
             val config = configApi.getStartupConfig()
             // Answered after a server switch: it describes the old server, so neither publish nor cache it.
             if (activeServerId() != serverId) return@safeApiCall config
-            setStartupConfig(config, serverId)
-            _startupConfigRefreshes.tryEmit(config)
+            val published = setStartupConfig(config, serverId) ?: config
+            _startupConfigRefreshes.tryEmit(published)
             configCache.saveStartupConfig(config)
-            logConfigSnapshot(config)
-            config
+            logConfigSnapshot(published)
+            published
         }
 
         // On network failure, return cached data if available

@@ -15,6 +15,13 @@ data class ModelSpecs(
     val prioritize: Boolean? = null,
 )
 
+/** These specs with labels and descriptions resolved for [locales]. See [ModelSpec.localized]. */
+fun ModelSpecs.localized(locales: List<String>): ModelSpecs = copy(list = list.map { it.localized(locales) })
+
+/** [StartupConfig] with its model specs resolved for [locales]. */
+fun StartupConfig.withLocalizedSpecs(locales: List<String>): StartupConfig =
+    modelSpecs?.let { copy(modelSpecs = it.localized(locales)) } ?: this
+
 /** Resolves only an explicit spec identity, never an ambiguous endpoint/model match. */
 fun ModelSpecs.labelFor(specName: String?): String? {
     val spec = list.find { it.name == specName } ?: return null
