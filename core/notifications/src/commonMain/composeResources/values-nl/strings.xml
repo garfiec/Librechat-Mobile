@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Antwoorden</string>
+    <string name="channel_replies_description">Als een antwoord klaar is terwijl je weg bent</string>
+    <string name="reply_title_fallback">Je chat</string>
+    <string name="reply_body_finished">Je antwoord is klaar</string>
+    <string name="reply_body_failed">Het antwoord is met een fout geëindigd</string>
+    <string name="reply_public_body">Nieuw antwoord</string>
+    <string name="reply_snackbar_finished">Antwoord klaar in “%1$s”</string>
+    <string name="reply_snackbar_failed">Antwoord mislukt in “%1$s”</string>
+    <string name="reply_snackbar_open">Openen</string>
+    <string name="ask_reply_notifications">Een melding krijgen als een antwoord klaar is terwijl je weg bent?</string>
+    <string name="ask_reply_notifications_allow">Toestaan</string>
+    <string name="channel_scheduled">Geplande chats</string>
+    <string name="channel_scheduled_description">Als een geplande chat wordt uitgevoerd of je server er een pauzeert</string>
+    <string name="scheduled_title_fallback">Geplande chat</string>
+    <string name="scheduled_body_finished">Voltooid</string>
+    <string name="scheduled_body_failed">De uitvoering is met een fout geëindigd</string>
+    <string name="scheduled_body_needs_approval">Wacht op je goedkeuring</string>
+    <string name="scheduled_body_skipped_balance">Overgeslagen: onvoldoende saldo</string>
+    <string name="scheduled_body_paused">Gepauzeerd door je server. Open Geplande chats om te zien waarom.</string>
+    <string name="scheduled_public_body">Er is een geplande chat uitgevoerd</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Een melding krijgen als een geplande chat wordt uitgevoerd?</string>
+</resources>
