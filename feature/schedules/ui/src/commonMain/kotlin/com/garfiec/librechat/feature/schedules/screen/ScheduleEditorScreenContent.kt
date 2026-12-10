@@ -324,6 +324,7 @@ private fun EditorBody(
     )
 
     when {
+        !uiState.showsProjectField -> Unit
         // The operator pins the destination and the server ignores any choice sent, so no picker
         // is offered — showing one would imply a decision the user does not have.
         uiState.isProjectPinned -> Text(

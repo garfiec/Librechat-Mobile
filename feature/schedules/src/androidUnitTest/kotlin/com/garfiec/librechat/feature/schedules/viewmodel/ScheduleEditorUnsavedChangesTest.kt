@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.schedule.Schedule
@@ -34,6 +35,7 @@ class ScheduleEditorUnsavedChangesTest {
     private val agentRepository = mockk<AgentRepository>(relaxed = true)
     private val projectRepository = mockk<ProjectRepository>(relaxed = true)
     private val configRepository = mockk<ConfigRepository>(relaxed = true)
+    private val roleRepository = mockk<RoleRepository> { every { userPermissions } returns MutableStateFlow(null) }
 
     private val schedule = Schedule(
         id = "sched-1",
@@ -63,6 +65,7 @@ class ScheduleEditorUnsavedChangesTest {
         agentRepository = agentRepository,
         projectRepository = projectRepository,
         configRepository = configRepository,
+        roleRepository = roleRepository,
         scheduleId = scheduleId,
     )
 

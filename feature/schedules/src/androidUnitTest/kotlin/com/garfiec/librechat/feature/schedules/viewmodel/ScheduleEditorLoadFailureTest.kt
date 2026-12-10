@@ -6,8 +6,10 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
@@ -54,6 +56,8 @@ class ScheduleEditorLoadFailureTest {
     private val agentRepository = mockk<AgentRepository>(relaxed = true)
     private val projectRepository = mockk<ProjectRepository>(relaxed = true)
     private val configRepository = mockk<ConfigRepository>(relaxed = true)
+    private val permissions = MutableStateFlow<UserRolePermissions?>(null)
+    private val roleRepository = mockk<RoleRepository> { every { userPermissions } returns permissions }
 
     @Before
     fun setUp() {
@@ -74,6 +78,7 @@ class ScheduleEditorLoadFailureTest {
         agentRepository = agentRepository,
         projectRepository = projectRepository,
         configRepository = configRepository,
+        roleRepository = roleRepository,
         scheduleId = scheduleId,
     )
 
@@ -107,6 +112,18 @@ class ScheduleEditorLoadFailureTest {
 
         coVerify(exactly = 0) { scheduleRepository.createSchedule(any()) }
         coVerify(exactly = 0) { scheduleRepository.updateSchedule(any(), any()) }
+    }
+
+    @Test
+    fun `a role without PROJECTS USE gets no project choice unless the operator requires one`() = runTest {
+        permissions.value = UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to false)))
+
+        assertThat(editor(null).uiState.value.showsProjectField).isFalse()
+        coVerify(exactly = 0) { projectRepository.listProjects() }
+
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(limits = ScheduleLimits(requireProject = true)))
+        assertThat(editor(null).uiState.value.showsProjectField).isTrue()
     }
 
     @Test

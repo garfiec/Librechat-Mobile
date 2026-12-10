@@ -80,6 +80,8 @@ data class ScheduleEditorUiState(
     val limits: ScheduleLimits = ScheduleLimits(),
     val agents: List<AgentChoice> = emptyList(),
     val projects: List<ChatProject> = emptyList(),
+    /** The role has PROJECTS USE. */
+    val canUseProjects: Boolean = true,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val error: String? = null,
@@ -117,6 +119,9 @@ data class ScheduleEditorUiState(
 
     val problem: ScheduleDraftProblem?
         get() = draft.firstProblem(limits, hasNoAgents = !isLoading && agents.isEmpty())
+
+    /** A role without Chat Projects gets no project choice; a pinned or required project is the operator's. */
+    val showsProjectField: Boolean get() = canUseProjects || isProjectPinned || limits.requireProject
 
     /** A pinned deployment supplies the destination itself, so no picker is offered. */
     val isProjectPinned: Boolean get() = limits.projectId != null

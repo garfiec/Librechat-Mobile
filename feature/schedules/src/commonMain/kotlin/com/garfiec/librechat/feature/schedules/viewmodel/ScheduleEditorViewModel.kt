@@ -8,9 +8,11 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.error.ServerErrorCode
+import com.garfiec.librechat.core.model.permissions.canUseProjects
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleErrorCode
@@ -30,6 +32,7 @@ class ScheduleEditorViewModel(
     private val agentRepository: AgentRepository,
     private val projectRepository: ProjectRepository,
     private val configRepository: ConfigRepository,
+    private val roleRepository: RoleRepository,
     private val scheduleId: String?,
 ) : ViewModel() {
 
@@ -72,8 +75,10 @@ class ScheduleEditorViewModel(
             val agentsResult = agentsAsync.await()
             val agents = (agentsResult as? Result.Success)?.data.orEmpty()
             // Sequenced deliberately: a pinned deployment picks its own destination, so there is
-            // nothing to choose and the request is not worth making.
-            val projects = if (limits.projectId == null) loadProjects() else emptyList()
+            // nothing to choose and the request is not worth making. A role without PROJECTS USE
+            // would be refused it.
+            val canUseProjects = roleRepository.userPermissions.value.canUseProjects()
+            val projects = if (limits.projectId == null && canUseProjects) loadProjects() else emptyList()
 
             val draft = schedule?.let(ScheduleDraft::from)
                 ?: ScheduleDraft(
@@ -87,6 +92,7 @@ class ScheduleEditorViewModel(
                 isFixedTarget = schedule?.target == ScheduleTarget.FIXED,
                 agents = agents,
                 projects = projects,
+                canUseProjects = canUseProjects,
                 isLoading = false,
                 error = (existing as? Result.Error)?.message
                     ?: (listing as? Result.Error)?.message
