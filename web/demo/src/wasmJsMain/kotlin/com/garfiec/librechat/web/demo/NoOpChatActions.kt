@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.config.ModelSpec
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
@@ -168,8 +169,8 @@ internal open class NoOpChatActions : ChatActions {
     override fun signInMcpServer(serverName: String, openSignIn: (serverName: String, authorizationUrl: String) -> Boolean, onFailed: () -> Unit, selectWhenConnected: Boolean) {}
     override fun cancelMcpSignIn(serverName: String, onFailed: () -> Unit) {}
     override fun onMcpSignInEnded() {}
-    override suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>? = null
-    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean = false
+    override suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags? = null
+    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean = false
     override suspend fun removeMcpVariables(serverName: String): Boolean = false
     override fun setArtifactsMode(mode: ArtifactsMode) {}
     override fun toggleTool(toolName: String) {}

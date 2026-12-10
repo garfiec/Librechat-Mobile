@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.mcp.McpDisplayStatus
 import com.garfiec.librechat.core.model.mcp.McpServer
 import com.garfiec.librechat.core.model.mcp.McpServerDiscovery
 import com.garfiec.librechat.core.model.mcp.McpServerStatus
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.mcp.applyDiscoveryAuthorizationState
 import com.garfiec.librechat.core.model.mcp.mcpDisplayStatus
 import com.garfiec.librechat.feature.chat.model.McpServerDisplayData
@@ -263,14 +264,15 @@ class McpServersDelegate(
     }
 
     /** Which of [serverName]'s variables are saved, for the variables sheet; null when the read failed. */
-    suspend fun userVarFlags(serverName: String): Map<String, Boolean>? =
+    suspend fun userVarFlags(serverName: String): McpUserVarFlags? =
         (mcpRepository.getUserVarFlags(serverName) as? Result.Success)?.data
+            ?.let { McpUserVarFlags(it, canClearOne = mcpRepository.canClearOneUserVar()) }
 
     /**
      * Saves the variables sheet's [values] (none: the user only connects). False when the server refused;
      * the caller then reconnects through [signIn], which selects the server once it connects.
      */
-    suspend fun saveUserVars(serverName: String, values: Map<String, String>): Boolean {
+    suspend fun saveUserVars(serverName: String, values: Map<String, String?>): Boolean {
         if (values.isEmpty()) return true
         val result = mcpRepository.saveUserVars(serverName, values)
         if (result is Result.Error) Logger.d(result.exception) { "Failed to save MCP variables: ${result.message}" }

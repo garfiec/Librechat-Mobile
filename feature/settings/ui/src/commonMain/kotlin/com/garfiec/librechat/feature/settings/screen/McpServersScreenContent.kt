@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.McpAppLocationConsent
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
@@ -84,8 +85,8 @@ class McpServersActions(
     val setAppLocationAllowed: (serverName: String, allowed: Boolean) -> Unit,
     val openVariables: (serverName: String) -> Unit,
     val dismissVariables: () -> Unit,
-    val userVarFlags: suspend (serverName: String) -> Map<String, Boolean>?,
-    val saveVariables: suspend (serverName: String, values: Map<String, String>) -> Boolean,
+    val userVarFlags: suspend (serverName: String) -> McpUserVarFlags?,
+    val saveVariables: suspend (serverName: String, values: Map<String, String?>) -> Boolean,
     val removeVariables: suspend (serverName: String) -> Boolean,
     val dismissOAuthPrompt: () -> Unit,
     val continueOAuth: () -> Unit,

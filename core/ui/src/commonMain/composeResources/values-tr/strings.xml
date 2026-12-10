@@ -374,6 +374,11 @@
     <string name="mcp_vars_keep_hint">Kayıtlı değeri korumak için alanı boş bırakın.</string>
     <string name="mcp_vars_set">Ayarlandı</string>
     <string name="mcp_vars_not_set">Ayarlanmadı</string>
+    <string name="mcp_vars_clear">Temizle</string>
+    <string name="mcp_vars_undo">Geri al</string>
+    <string name="mcp_vars_clear_var">%1$s temizle</string>
+    <string name="mcp_vars_undo_clear_var">%1$s temizlemeyi geri al</string>
+    <string name="mcp_vars_clearing">Kaydedince temizlenir</string>
     <string name="mcp_vars_save_connect">Kaydet ve bağlan</string>
     <string name="mcp_vars_connect">Bağlan</string>
     <string name="mcp_vars_cancel">İptal</string>

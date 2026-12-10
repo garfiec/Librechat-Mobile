@@ -405,6 +405,11 @@
     <string name="mcp_vars_keep_hint">اترك الحقل فارغًا للإبقاء على القيمة المحفوظة.</string>
     <string name="mcp_vars_set">محدّد</string>
     <string name="mcp_vars_not_set">غير محدّد</string>
+    <string name="mcp_vars_clear">مسح</string>
+    <string name="mcp_vars_undo">تراجع</string>
+    <string name="mcp_vars_clear_var">مسح %1$s</string>
+    <string name="mcp_vars_undo_clear_var">التراجع عن مسح %1$s</string>
+    <string name="mcp_vars_clearing">يُمسح عند الحفظ</string>
     <string name="mcp_vars_save_connect">حفظ واتصال</string>
     <string name="mcp_vars_connect">اتصال</string>
     <string name="mcp_vars_cancel">إلغاء</string>

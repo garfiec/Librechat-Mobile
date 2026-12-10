@@ -378,6 +378,11 @@
     <string name="mcp_vars_keep_hint">Jei norite palikti išsaugotą reikšmę, lauką palikite tuščią.</string>
     <string name="mcp_vars_set">Nustatyta</string>
     <string name="mcp_vars_not_set">Nenustatyta</string>
+    <string name="mcp_vars_clear">Išvalyti</string>
+    <string name="mcp_vars_undo">Atšaukti</string>
+    <string name="mcp_vars_clear_var">Išvalyti %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Atšaukti %1$s išvalymą</string>
+    <string name="mcp_vars_clearing">Bus išvalyta išsaugant</string>
     <string name="mcp_vars_save_connect">Išsaugoti ir prisijungti</string>
     <string name="mcp_vars_connect">Prisijungti</string>
     <string name="mcp_vars_cancel">Atšaukti</string>

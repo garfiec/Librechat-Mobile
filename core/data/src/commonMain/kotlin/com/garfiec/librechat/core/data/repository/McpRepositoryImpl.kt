@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.data.repository
 
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.mcp.McpApiKeyConfig
@@ -14,6 +15,7 @@ import com.garfiec.librechat.core.network.api.McpApi
 
 class McpRepositoryImpl(
     private val mcpApi: McpApi,
+    private val configRepository: ConfigRepository,
 ) : McpRepository {
 
     override suspend fun listServers(): Result<List<McpServer>> =
@@ -65,9 +67,19 @@ class McpRepositoryImpl(
     override suspend fun getUserVarFlags(serverName: String): Result<Map<String, Boolean>> =
         safeApiCall { mcpApi.getUserVarFlags(serverName) }
 
-    override suspend fun saveUserVars(serverName: String, values: Map<String, String>): Result<Unit> =
-        safeApiCall { mcpApi.saveUserVars(serverName, values.filterValues { it.isNotBlank() }) }
+    override suspend fun saveUserVars(serverName: String, values: Map<String, String?>): Result<Unit> {
+        val clears = canClearOneUserVar()
+        val sent = values.filterValues { if (it == null) clears else it.isNotBlank() }
+        return safeApiCall { mcpApi.saveUserVars(serverName, sent) }
+    }
+
+    override fun canClearOneUserVar(): Boolean =
+        BackendVersion.supportsFeature(configRepository.detectedBackend.value, CLEAR_ONE_MIN_VERSION, CLEAR_ONE_LANDED)
 
     override suspend fun removeUserVars(serverName: String): Result<Unit> =
         safeApiCall { mcpApi.removeUserVars(serverName) }
 }
+
+/** First release where a null variable clears that one value (`landingCommit` c9041870f7e6). */
+private const val CLEAR_ONE_MIN_VERSION = "0.8.10-rc1"
+private const val CLEAR_ONE_LANDED = "2026-12-08"

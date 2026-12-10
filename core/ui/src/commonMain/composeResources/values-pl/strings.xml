@@ -386,6 +386,11 @@
     <string name="mcp_vars_keep_hint">Zostaw pole puste, aby zachować zapisaną wartość.</string>
     <string name="mcp_vars_set">Ustawiono</string>
     <string name="mcp_vars_not_set">Nie ustawiono</string>
+    <string name="mcp_vars_clear">Wyczyść</string>
+    <string name="mcp_vars_undo">Cofnij</string>
+    <string name="mcp_vars_clear_var">Wyczyść %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Cofnij czyszczenie %1$s</string>
+    <string name="mcp_vars_clearing">Zostanie wyczyszczone przy zapisie</string>
     <string name="mcp_vars_save_connect">Zapisz i połącz</string>
     <string name="mcp_vars_connect">Połącz</string>
     <string name="mcp_vars_cancel">Anuluj</string>

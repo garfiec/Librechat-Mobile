@@ -368,6 +368,11 @@
     <string name="mcp_vars_keep_hint">Biarkan kolom kosong untuk mempertahankan nilai tersimpan.</string>
     <string name="mcp_vars_set">Diatur</string>
     <string name="mcp_vars_not_set">Belum diatur</string>
+    <string name="mcp_vars_clear">Hapus</string>
+    <string name="mcp_vars_undo">Urungkan</string>
+    <string name="mcp_vars_clear_var">Hapus %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Urungkan penghapusan %1$s</string>
+    <string name="mcp_vars_clearing">Dihapus saat disimpan</string>
     <string name="mcp_vars_save_connect">Simpan dan hubungkan</string>
     <string name="mcp_vars_connect">Hubungkan</string>
     <string name="mcp_vars_cancel">Batal</string>

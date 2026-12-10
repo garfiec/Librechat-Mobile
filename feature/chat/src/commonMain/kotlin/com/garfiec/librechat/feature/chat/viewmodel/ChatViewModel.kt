@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.model.config.isTraceViewerEnabled
 import com.garfiec.librechat.core.model.content.speechTextOf
 import com.garfiec.librechat.core.model.content.stripCitations
 import com.garfiec.librechat.core.model.error.UserKeyError
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
@@ -2325,11 +2326,11 @@ class ChatViewModel(
     override fun onMcpSignInEnded() = mcpServersDelegate.onSignInEnded()
 
     /** The variables sheet's Set / Not set: see [McpServersDelegate.userVarFlags]. */
-    override suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>? =
+    override suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags? =
         mcpServersDelegate.userVarFlags(serverName)
 
     /** Runs in the ViewModel's scope, so closing the sheet doesn't cancel it: see [McpServersDelegate.saveUserVars]. */
-    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean =
+    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean =
         viewModelScope.async { mcpServersDelegate.saveUserVars(serverName, values) }.await()
 
     /** See [McpServersDelegate.removeUserVars]; in the ViewModel's scope like [saveMcpVariables]. */

@@ -374,6 +374,11 @@
     <string name="mcp_vars_keep_hint">برای حفظ مقدار ذخیره‌شده، فیلد را خالی بگذارید.</string>
     <string name="mcp_vars_set">تنظیم‌شده</string>
     <string name="mcp_vars_not_set">تنظیم‌نشده</string>
+    <string name="mcp_vars_clear">پاک کردن</string>
+    <string name="mcp_vars_undo">واگرد</string>
+    <string name="mcp_vars_clear_var">پاک کردن %1$s</string>
+    <string name="mcp_vars_undo_clear_var">واگرد پاک کردن %1$s</string>
+    <string name="mcp_vars_clearing">هنگام ذخیره پاک می‌شود</string>
     <string name="mcp_vars_save_connect">ذخیره و اتصال</string>
     <string name="mcp_vars_connect">اتصال</string>
     <string name="mcp_vars_cancel">لغو</string>

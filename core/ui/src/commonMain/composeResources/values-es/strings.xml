@@ -387,6 +387,11 @@
     <string name="mcp_vars_keep_hint">Deja un campo vacío para conservar lo guardado.</string>
     <string name="mcp_vars_set">Configurado</string>
     <string name="mcp_vars_not_set">Sin configurar</string>
+    <string name="mcp_vars_clear">Borrar</string>
+    <string name="mcp_vars_undo">Deshacer</string>
+    <string name="mcp_vars_clear_var">Borrar %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Deshacer el borrado de %1$s</string>
+    <string name="mcp_vars_clearing">Se borra al guardar</string>
     <string name="mcp_vars_save_connect">Guardar y conectar</string>
     <string name="mcp_vars_connect">Conectar</string>
     <string name="mcp_vars_cancel">Cancelar</string>

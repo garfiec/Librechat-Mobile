@@ -374,6 +374,11 @@
     <string name="mcp_vars_keep_hint">Laat een veld leeg om de opgeslagen waarde te behouden.</string>
     <string name="mcp_vars_set">Ingesteld</string>
     <string name="mcp_vars_not_set">Niet ingesteld</string>
+    <string name="mcp_vars_clear">Wissen</string>
+    <string name="mcp_vars_undo">Ongedaan maken</string>
+    <string name="mcp_vars_clear_var">%1$s wissen</string>
+    <string name="mcp_vars_undo_clear_var">Wissen van %1$s ongedaan maken</string>
+    <string name="mcp_vars_clearing">Wordt gewist bij opslaan</string>
     <string name="mcp_vars_save_connect">Opslaan en verbinden</string>
     <string name="mcp_vars_connect">Verbinden</string>
     <string name="mcp_vars_cancel">Annuleren</string>

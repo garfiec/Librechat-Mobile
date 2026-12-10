@@ -387,6 +387,11 @@
     <string name="mcp_vars_keep_hint">Laissez un champ vide pour conserver la valeur enregistrée.</string>
     <string name="mcp_vars_set">Défini</string>
     <string name="mcp_vars_not_set">Non défini</string>
+    <string name="mcp_vars_clear">Effacer</string>
+    <string name="mcp_vars_undo">Annuler</string>
+    <string name="mcp_vars_clear_var">Effacer %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Annuler l'effacement de %1$s</string>
+    <string name="mcp_vars_clearing">Effacé à l'enregistrement</string>
     <string name="mcp_vars_save_connect">Enregistrer et connecter</string>
     <string name="mcp_vars_connect">Connecter</string>
     <string name="mcp_vars_cancel">Annuler</string>
