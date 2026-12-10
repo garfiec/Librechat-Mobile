@@ -136,11 +136,12 @@ class ChatRepositoryImpl(
         if (chatProjectId != null) filedChatsPending.update { it + streamId }
 
         // Emit a Created event from the POST response so the ViewModel
-        // knows the conversationId before any SSE events arrive.
+        // knows the conversationId before any SSE events arrive. Its parent is set only when the
+        // server moved the turn under another one.
         emit(StreamEvent.Created(
             conversationId = streamId,
             messageId = "",
-            parentMessageId = "",
+            parentMessageId = startResponse.parentMessageId.orEmpty(),
             generationCreatedAt = startResponse.generationCreatedAt,
         ))
 

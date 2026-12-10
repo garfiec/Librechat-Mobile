@@ -797,6 +797,10 @@ fun MessageList(
                             modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
                         )
                     }
+                    ReplyOutputNotice(
+                        message = node.message,
+                        modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                    )
                     }
                     }
                 }

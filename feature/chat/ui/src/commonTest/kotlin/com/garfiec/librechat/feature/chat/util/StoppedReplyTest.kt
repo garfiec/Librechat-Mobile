@@ -49,6 +49,13 @@ class StoppedReplyTest {
     }
 
     @Test
+    fun aReplyEndedByReplyProtectionGetsNoChip() {
+        // The server refuses to continue a protected reply.
+        assertNull(id(stopped.copy(unfinished = false, finishReason = "assistant_output_blocked")))
+        assertNull(id(stopped.copy(finishReason = "assistant_output_failed")))
+    }
+
+    @Test
     fun aToolCallLimitReplyGetsTheNotice() {
         val limited = stopped.copy(finishReason = "tool_call_limit")
         fun notice(vararg messages: Message, streaming: Boolean = false, pending: Boolean = false, settled: Boolean = true) =

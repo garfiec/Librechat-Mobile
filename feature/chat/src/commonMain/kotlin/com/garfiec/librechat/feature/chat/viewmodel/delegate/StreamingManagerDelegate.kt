@@ -277,6 +277,12 @@ class StreamingManagerDelegate(
     private var currentTurnCreated = false
 
     /**
+     * The server moved this turn under a newer branch tip than the one sent (its start answered a
+     * different `parentMessageId`): turns this screen never loaded sit above it, so its Final reloads.
+     */
+    private var currentTurnReparented = false
+
+    /**
      * The send spec the live run was dispatched with, kept so a reconnect can re-pin the config a
      * human-review pause must be resumed against (a resume's own session boundary drops the pin,
      * and a pause routinely outlives a background/foreground cycle). Null for turns that had no
@@ -415,6 +421,7 @@ class StreamingManagerDelegate(
         // turn's optimistic id leak into it (the un-send would remove the wrong message).
         currentTurnOptimisticUserMessageId = null
         currentTurnCreated = false
+        currentTurnReparented = false
         currentTurnKeyEndpoint = null
         retryCeiling = null
         // The next resume's sync frame names its own reply.
@@ -539,6 +546,7 @@ class StreamingManagerDelegate(
         // The start POST's synthetic frame carries no message; only the server's own frame does.
         val optimisticId = currentTurnOptimisticUserMessageId
         if (optimisticId != null && event.messageId.isNotEmpty()) serverUserMessageIds[optimisticId] = event.messageId
+        if (event.messageId.isEmpty() && event.parentMessageId.isNotEmpty()) currentTurnReparented = true
         networkRecovery.disarm()
         // Read before the id lands: a forced-temporary new chat is temporary only while it has no
         // id (ChatUiState.isTemporaryChat), so the flag is latched into the slice here.
@@ -637,6 +645,8 @@ class StreamingManagerDelegate(
         if (handle.state.isStreaming) {
             handle.update { content = content.resetLiveReply(isStreaming = false) }
         }
+        // The turns the server put this one under are not on screen yet.
+        if (currentTurnReparented && !aborted && conversationId != null) host.reloadConversation(conversationId)
         // Must be the LAST statement: the drain inside endStream sends the next queued item,
         // and doSendWithSpec silently no-ops while isStreaming is still true — so the finalize
         // above has to have cleared it first. A manual compaction that failed holds the queue as

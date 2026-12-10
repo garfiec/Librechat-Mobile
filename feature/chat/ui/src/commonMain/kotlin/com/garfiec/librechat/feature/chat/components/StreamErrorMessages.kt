@@ -90,6 +90,9 @@ fun localizedStreamError(raw: String): String {
         StreamErrorType.ACCOUNT_DELETION_IN_PROGRESS -> stringResource(Res.string.error_account_deletion_in_progress)
         StreamErrorType.GENERATION_ADMISSION_UNAVAILABLE ->
             stringResource(Res.string.error_generation_admission_unavailable)
+        StreamErrorType.COMPLETION_BRANCH_CHANGED -> stringResource(Res.string.error_completion_branch_changed)
+        StreamErrorType.ASSISTANT_OUTPUT_UNSUPPORTED -> stringResource(Res.string.error_assistant_output_unsupported)
+        StreamErrorType.TOOL_OUTPUT_UNSUPPORTED -> stringResource(Res.string.error_tool_output_unsupported)
     }
 }
 

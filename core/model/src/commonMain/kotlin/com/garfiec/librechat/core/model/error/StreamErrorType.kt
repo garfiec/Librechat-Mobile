@@ -208,6 +208,21 @@ enum class StreamErrorType(
      * Nothing ran; retryable. Classified only from the start POST.
      */
     GENERATION_ADMISSION_UNAVAILABLE(ServerErrorCode.GENERATION_ADMISSION_UNAVAILABLE, classifiesPayload = false),
+
+    /**
+     * The chat start POST was refused 409 because automatic completions added turns this client has
+     * not loaded (0.8.10-rc1). Nothing ran; the chat is reloaded so the next send follows them.
+     */
+    COMPLETION_BRANCH_CHANGED(ServerErrorCode.COMPLETION_BRANCH_CHANGED, classifiesPayload = false),
+
+    /**
+     * The chat start POST was refused 400 by assistant reply protection: only a new text-only agents
+     * turn is allowed (no regenerate, continue, edit, files or quotes). Classified only from the start POST.
+     */
+    ASSISTANT_OUTPUT_UNSUPPORTED(ServerErrorCode.ASSISTANT_OUTPUT_UNSUPPORTED, classifiesPayload = false),
+
+    /** The tool output protection counterpart: only a new text-only agents chat is allowed. */
+    TOOL_OUTPUT_UNSUPPORTED(ServerErrorCode.TOOL_OUTPUT_UNSUPPORTED, classifiesPayload = false),
     ;
 
     companion object {
@@ -230,6 +245,9 @@ enum class StreamErrorType(
                 ServerErrorCode.PROJECT_RESOURCES_CHANGED -> PROJECT_RESOURCES_CHANGED.marker
                 ServerErrorCode.ACCOUNT_DELETION_IN_PROGRESS -> ACCOUNT_DELETION_IN_PROGRESS.marker
                 ServerErrorCode.GENERATION_ADMISSION_UNAVAILABLE -> GENERATION_ADMISSION_UNAVAILABLE.marker
+                ServerErrorCode.COMPLETION_BRANCH_CHANGED -> COMPLETION_BRANCH_CHANGED.marker
+                ServerErrorCode.ASSISTANT_OUTPUT_UNSUPPORTED -> ASSISTANT_OUTPUT_UNSUPPORTED.marker
+                ServerErrorCode.TOOL_OUTPUT_UNSUPPORTED -> TOOL_OUTPUT_UNSUPPORTED.marker
                 null -> PROJECT_CONTEXT_UNAVAILABLE.marker.takeIf {
                     status == HTTP_NOT_FOUND && ServerErrorCode.from(body) == ServerErrorCode.PROJECT_CONTEXT_UNAVAILABLE_MESSAGE
                 }

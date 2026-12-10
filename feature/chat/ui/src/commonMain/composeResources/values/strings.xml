@@ -646,6 +646,11 @@
     <string name="error_project_context_changed">This chat's project changed while the response was paused, so it stopped. Send your message again to continue.</string>
     <string name="error_account_deletion_in_progress">Your account is being deleted, so no new messages can be sent.</string>
     <string name="error_generation_admission_unavailable">The server couldn't start the reply right now, so the message was not sent. Try again.</string>
+    <string name="error_completion_branch_changed">New replies arrived in this chat, so the message was not sent. The chat has been refreshed; send it again.</string>
+    <string name="error_assistant_output_unsupported">Reply protection on this server only allows a new text-only message. Send a new message without attachments instead of regenerating, continuing or editing.</string>
+    <string name="error_tool_output_unsupported">Tool output protection on this server only allows a new text-only agent chat.</string>
+    <string name="reply_output_blocked">Blocked by reply privacy checks. Only the approved text is shown.</string>
+    <string name="reply_output_withheld">The reply was withheld because it could not pass privacy checks. Try rephrasing your request.</string>
     <string name="error_token_balance">You don't have enough balance left for this request.</string>
     <string name="error_agent_mcp_tools_unavailable">This agent's MCP tools aren't available. Check that its MCP servers are connected and that you can use their tools, then try again.</string>
     <string name="error_final_context_overflow">This conversation no longer fits the model's context window. Start a new conversation, or switch to a model with a larger window.</string>

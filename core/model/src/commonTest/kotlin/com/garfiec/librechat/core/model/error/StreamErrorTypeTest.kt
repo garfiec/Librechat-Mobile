@@ -179,6 +179,19 @@ class StreamErrorTypeTest {
         assertNull(StreamErrorType.parse(changed))
     }
 
+    /** `assertForegroundAppendReady` and `requireAssistantProtectionRequest`, 0.8.10-rc1. */
+    @Test
+    fun a_start_post_refused_for_a_moved_branch_or_reply_protection_maps_to_its_marker() {
+        val moved = """{"code":"COMPLETION_BRANCH_CHANGED","error":"Refresh the conversation before sending another message."}"""
+        val assistant = """{"code":"assistant_output_unsupported","error":"content_filter_block","message":"Start a regular text-only Agent turn"}"""
+        val tool = """{"code":"tool_output_unsupported","error":"content_filter_block","message":"Start a new text-only Agent chat"}"""
+
+        assertEquals(StreamErrorType.COMPLETION_BRANCH_CHANGED.marker, StreamErrorType.startFailureMarker(moved, 409))
+        assertEquals(StreamErrorType.ASSISTANT_OUTPUT_UNSUPPORTED.marker, StreamErrorType.startFailureMarker(assistant, 400))
+        assertEquals(StreamErrorType.TOOL_OUTPUT_UNSUPPORTED.marker, StreamErrorType.startFailureMarker(tool, 400))
+        assertNull(StreamErrorType.parse(assistant))
+    }
+
     /** `PROJECT_CONTEXT_CHANGED_REASON` / `PROJECT_CONTEXT_CHANGED_RESPONSE` (`packages/api/src/projects/resume.ts`). */
     @Test
     fun the_resume_project_context_reason_maps_to_its_marker() {
