@@ -109,4 +109,68 @@ class NewChatStartTest {
 
         assertEquals(listOf("soft", "marked", "first"), specs.fallbackSpecSeeds(soft).map { it.spec })
     }
+
+    // --- A saved preset's spec and the pinned preset (`resolvePresetSpec`, `getPinnedNewChatPreset`) ---
+
+    private val fastSpecs = ModelSpecs(list = listOf(spec("fast", "gpt-4.1")), prioritize = false)
+    private val pin =
+        Preset(presetId = "p1", defaultPreset = true, endpoint = "openAI", model = "gpt-4.1", spec = "fast")
+
+    @Test
+    fun a_preset_keeps_a_spec_served_on_its_endpoint_and_model() {
+        assertEquals("fast", fastSpecs.resolvePresetSpec(pin))
+    }
+
+    @Test
+    fun a_preset_drops_a_spec_now_serving_another_model() {
+        assertNull(fastSpecs.resolvePresetSpec(pin.copy(model = "gpt-4o")))
+    }
+
+    @Test
+    fun a_preset_drops_a_spec_the_list_does_not_serve() {
+        assertNull(ModelSpecs(list = emptyList()).resolvePresetSpec(pin))
+        assertNull(null.resolvePresetSpec(pin))
+    }
+
+    @Test
+    fun an_agent_preset_keeps_a_spec_serving_its_agent() {
+        val helper = ModelSpec(name = "helper", preset = Preset(endpoint = "agents", agentId = "agent_a"))
+        val specs = ModelSpecs(list = listOf(helper))
+        val preset = Preset(endpoint = "agents", agentId = "agent_a", model = "gpt-4o", spec = "helper")
+
+        assertEquals("helper", specs.resolvePresetSpec(preset))
+        assertNull(specs.resolvePresetSpec(preset.copy(agentId = "agent_b")))
+    }
+
+    @Test
+    fun only_a_saved_preset_is_a_pin() {
+        assertNull(fastSpecs.pinnedNewChatPreset(pin.copy(presetId = null), modelSelect = true, agentIds = null))
+        assertEquals(pin, fastSpecs.pinnedNewChatPreset(pin, modelSelect = true, agentIds = null))
+    }
+
+    @Test
+    fun a_pin_whose_spec_moved_starts_raw_where_specs_are_optional() {
+        val moved = pin.copy(model = "gpt-4o")
+
+        assertEquals(moved.copy(spec = null), fastSpecs.pinnedNewChatPreset(moved, modelSelect = true, agentIds = null))
+    }
+
+    @Test
+    fun a_pin_without_a_served_spec_yields_where_a_spec_is_required() {
+        val raw = pin.copy(spec = null)
+
+        assertNull(fastSpecs.copy(prioritize = true).pinnedNewChatPreset(raw, modelSelect = true, agentIds = null))
+        assertNull(fastSpecs.copy(enforce = true).pinnedNewChatPreset(raw, modelSelect = true, agentIds = null))
+        assertNull(fastSpecs.pinnedNewChatPreset(raw, modelSelect = false, agentIds = null))
+        assertEquals(pin, fastSpecs.copy(prioritize = true).pinnedNewChatPreset(pin, modelSelect = true, agentIds = null))
+    }
+
+    @Test
+    fun a_pinned_agent_is_dropped_only_once_the_loaded_list_lacks_it() {
+        val agentPin = Preset(presetId = "p1", endpoint = "agents", agentId = "agent_a")
+
+        assertEquals(agentPin, null.pinnedNewChatPreset(agentPin, modelSelect = true, agentIds = null))
+        assertEquals(agentPin, null.pinnedNewChatPreset(agentPin, modelSelect = true, agentIds = setOf("agent_a")))
+        assertNull(null.pinnedNewChatPreset(agentPin, modelSelect = true, agentIds = setOf("agent_b")))
+    }
 }

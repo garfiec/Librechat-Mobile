@@ -271,4 +271,22 @@ class PresetSpecLoadTest {
         assertThat(selection.selectedSpec).isNull()
         assertThat(selection.modelParameters.temperature).isEqualTo(0.2f)
     }
+
+    @Test
+    fun `loading the presets publishes the one pinned as default`() = runTest {
+        val pinned = Preset(presetId = "p2", defaultPreset = true, endpoint = "openAI", model = "gpt-4o")
+        val presetRepository = mockk<PresetRepository>()
+        coEvery { presetRepository.getAll() } returns Result.Success(listOf(Preset(presetId = "p1"), pinned))
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val delegate = PresetPromptDelegate(
+            handle = PresetPromptHandle(ChatStateHandle(MutableStateFlow(ChatUiState()), scope), persistDraft = {}),
+            presetRepository = presetRepository,
+            promptRepository = mockk<PromptRepository>(relaxed = true),
+        )
+
+        delegate.loadPresets()
+        advanceUntilIdle()
+
+        assertThat(delegate.pinnedPreset.value).isEqualTo(pinned)
+    }
 }

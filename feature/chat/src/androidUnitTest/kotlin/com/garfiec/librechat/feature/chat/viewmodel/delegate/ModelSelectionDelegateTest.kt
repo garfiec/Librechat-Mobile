@@ -75,6 +75,7 @@ class ModelSelectionDelegateTest {
     private val endpointConfigs = MutableStateFlow<Map<String, EndpointConfig>>(emptyMap())
     private val startupConfig = MutableStateFlow<StartupConfig?>(null)
     private val preferLastUsed = MutableStateFlow(false)
+    private val pinnedPreset = MutableStateFlow<Preset?>(null)
 
     private val configRepository = mockk<ConfigRepository>(relaxed = true).also {
         every { it.availableModels } returns availableModels
@@ -136,6 +137,7 @@ class ModelSelectionDelegateTest {
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,
         preferLastUsedModel = preferLastUsed,
+        pinnedPreset = pinnedPreset,
         initialAgentId = initialAgentId,
         initialEndpoint = initialEndpoint,
         initialModel = initialModel,
@@ -2800,6 +2802,160 @@ class ModelSelectionDelegateTest {
         handOff(handle, delegate)
 
         assertThat(handle.state.selectedSpec).isEqualTo("marked")
+    }
+
+    // --- The preset the user pinned as default ---
+
+    private val pinnedRaw =
+        Preset(presetId = "p1", defaultPreset = true, endpoint = "openAI", model = "gpt-4.1", temperature = 0.3)
+
+    @Test
+    fun aPinnedPresetStartsTheLandingWithItsParametersAheadOfAnUnprioritizedDefaultSpec() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = specConfig(modelSpec("marked", "gpt-4o", isDefault = true), prioritize = false)
+        pinnedPreset.value = pinnedRaw
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selection.choice).isEqualTo(ModelChoice.Raw("openAI", "gpt-4.1"))
+        assertThat(handle.state.modelParameters.temperature).isEqualTo(0.3f)
+    }
+
+    @Test
+    fun aPinnedPresetArrivingAfterTheLandingSeededReplacesTheSeedersChoice() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = StartupConfig()
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4o")
+
+        pinnedPreset.value = pinnedRaw
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4.1")
+    }
+
+    @Test
+    fun aPickOnTheLandingOutlastsAPinnedPresetAndTheNextNewChatStartsFromThePinAgain() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = StartupConfig()
+        pinnedPreset.value = pinnedRaw
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+        delegate.onChoiceSelected(ModelChoice.Raw("openAI", "gpt-4o"))
+        availableModels.value = mapOf("openAI" to listOf("gpt-4o", "gpt-4.1", "gpt-5"))
+        advanceUntilIdle()
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4o")
+
+        handOff(handle, delegate)
+
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4.1")
+    }
+
+    @Test
+    fun aPinnedPresetKeepsItsServedSpecAndBeatsThePrioritizedDefault() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = specConfig(modelSpec("marked", "gpt-4o", isDefault = true), modelSpec("fast", "gpt-4.1"))
+        pinnedPreset.value = pinnedRaw.copy(spec = "fast")
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selection.choice).isEqualTo(ModelChoice.Spec("fast", "openAI", "gpt-4.1"))
+    }
+
+    @Test
+    fun underPrioritizeAPinnedPresetWithoutASpecLeavesTheSpecDefault() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = specConfig(modelSpec("marked", "gpt-4o", isDefault = true))
+        pinnedPreset.value = pinnedRaw
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedSpec).isEqualTo("marked")
+    }
+
+    @Test
+    fun aPinnedPresetIsIgnoredWhereThePresetsMenuIsOff() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = StartupConfig(interfaceConfig = InterfaceConfig(presets = false))
+        pinnedPreset.value = pinnedRaw
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4o")
+    }
+
+    @Test
+    fun aPinnedAgentMissingFromTheLoadedListGivesWayToLastUsed() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        rawLastUsed()
+        startupConfig.value = StartupConfig()
+        agentsReturn("agent_other")
+        pinnedPreset.value = Preset(presetId = "p1", defaultPreset = true, endpoint = "agents", agentId = "agent_gone")
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        delegate.loadAgents(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedEndpoint).isEqualTo("openAI")
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4o")
+    }
+
+    @Test
+    fun aStartChatShortcutBeatsAPinnedPreset() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle, initialEndpoint = "openAI", initialModel = "gpt-4o")
+        rawLastUsed()
+        startupConfig.value = StartupConfig()
+        pinnedPreset.value = pinnedRaw
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4o")
+    }
+
+    @Test
+    fun myLastUsedModelStartsOnLastUsedOverAPinnedPreset() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val delegate = newDelegate(handle)
+        preferLastUsed.value = true
+        rawLastUsed()
+        startupConfig.value = StartupConfig()
+        pinnedPreset.value = pinnedRaw
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedModel).isEqualTo("gpt-4o")
     }
 
     // --- Model shortcuts recorded from a spec ---

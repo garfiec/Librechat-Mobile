@@ -355,6 +355,7 @@ class ChatViewModel(
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,
         preferLastUsedModel = preferenceStore.observe(AppPreferences.PreferLastUsedModel),
+        pinnedPreset = presetPromptDelegate.pinnedPreset,
         initialAgentId = initialAgentId,
         initialEndpoint = initialEndpoint,
         initialModel = initialModel,
