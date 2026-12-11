@@ -38,6 +38,8 @@ class DeploymentIconSyncTest {
 
     private fun withIcon(icon: String?) = StartupConfig(interfaceConfig = InterfaceConfig(logo = LogoConfig(iconUrl = icon)))
 
+    private lateinit var sync: DeploymentIconSync
+
     private suspend fun TestScope.start(): AccountRoster {
         val roster = AccountRoster(
             PreferenceDataStoreFactory.create(scope = backgroundScope) { File(tmpFolder.root, "roster.preferences_pb") },
@@ -48,7 +50,7 @@ class DeploymentIconSyncTest {
         roster.upsertAndActivate(AccountEntry("other:c", otherUrl, "Carol", lastActiveAt = 3))
         val configRepository = mockk<ConfigRepository> { every { startupConfigForServer } returns config }
         val serverDataStore = mockk<ServerDataStore> { every { currentUrlFlow } returns currentUrl }
-        DeploymentIconSync(configRepository, serverDataStore, roster, warmer, backgroundScope)
+        sync = DeploymentIconSync(configRepository, serverDataStore, roster, warmer, backgroundScope)
         return roster
     }
 
@@ -88,5 +90,17 @@ class DeploymentIconSyncTest {
         roster.upsertAndActivate(AccountEntry("$serverId:a", url, "Alice", lastActiveAt = 9))
 
         assertThat(roster.icons()["Alice"]).isEqualTo("https://cdn.example/icon.png")
+    }
+
+    @Test
+    fun rewarm_caches_every_account_icon_again() = runTest(UnconfinedTestDispatcher()) {
+        val roster = start()
+        config.value = ServerStartupConfig(serverId, withIcon("/images/icon.png"))
+        roster.updateServerIcon(otherUrl, "https://other.example.org/icon.png")
+
+        sync.rewarm()
+
+        coVerify(exactly = 2) { warmer.warm("https://chat.example.com/images/icon.png") }
+        coVerify(exactly = 1) { warmer.warm("https://other.example.org/icon.png") }
     }
 }

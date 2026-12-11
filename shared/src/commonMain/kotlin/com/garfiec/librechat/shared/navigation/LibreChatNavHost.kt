@@ -67,6 +67,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.lifecycle.DeferredWorkWindow
 import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
+import com.garfiec.librechat.core.data.datastore.DeploymentIconSync
 import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.notifications.ReplySnackbars
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -338,6 +339,7 @@ fun LibreChatNavHost(
     // flip that landed in the gap; the saved comparison catches up on whatever was missed while
     // this composition did not exist.
     val platformContext = LocalPlatformContext.current
+    val deploymentIconSync = koinInject<DeploymentIconSync>()
     val accountState by navHostViewModel.accountState.collectAsStateWithLifecycle()
     var hygieneAccountId by rememberSaveable { mutableStateOf<String?>(HYGIENE_UNRECORDED) }
     LaunchedEffect(accountState) {
@@ -348,6 +350,7 @@ fun LibreChatNavHost(
             val imageLoader = SingletonImageLoader.get(platformContext)
             imageLoader.memoryCache?.clear()
             withContext(Dispatchers.IO) { imageLoader.diskCache?.clear() }
+            deploymentIconSync.rewarm()
             // A shared link that asked for this switch is taken on every flip, so one that can't
             // open now (the flip landed signed out) can't open over some later, unrelated switch.
             val pendingSharedChat = navHostViewModel.takePendingSharedChat(current)

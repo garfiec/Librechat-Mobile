@@ -24,7 +24,7 @@ class DeploymentIconSync(
     serverDataStore: ServerDataStore,
     private val accountRoster: AccountRoster,
     private val attachmentWarmer: AttachmentWarmer,
-    appScope: CoroutineScope,
+    private val appScope: CoroutineScope,
 ) {
     private var warmed: String? = null
 
@@ -48,6 +48,17 @@ class DeploymentIconSync(
                         attachmentWarmer.warm(icon)
                     }
                 }
+        }
+    }
+
+    /**
+     * Pulls every roster account's icon back into the image cache. Call it after anything empties
+     * that cache: the notifier reads the icon from the cache alone.
+     */
+    fun rewarm() {
+        appScope.launch {
+            accountRoster.snapshot().entries.mapNotNull { it.serverIconUrl }.distinct()
+                .forEach { attachmentWarmer.warm(it) }
         }
     }
 }
