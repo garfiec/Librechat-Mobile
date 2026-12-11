@@ -713,6 +713,13 @@ fun ChatScreenContent(
                                         .padding(start = 12.dp, end = 12.dp, top = 8.dp),
                                 )
                             }
+                            if (!uiState.isConversationReadOnly && askPause == null) {
+                                slots.lowBalanceNotice(
+                                    Modifier
+                                        .windowInsetsPadding(WindowInsets.verticalBarColumn)
+                                        .padding(start = 12.dp, end = 12.dp, top = 4.dp),
+                                )
+                            }
                             if (uiState.isConversationReadOnly) {
                                 ReadOnlyConversationNote(
                                     modifier = Modifier

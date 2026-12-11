@@ -2601,7 +2601,10 @@ GET/POST/PUT/DELETE /api/prompts
 GET/POST/DELETE /api/tags
 GET/POST/PATCH/DELETE /api/share
 GET /api/balance            (0.8.9 adds allotment + allottedAt, always sends lastRefill; 0.8.10-rc1 adds
-                            refillAnchor: ISO with offset, periods aligned to it, or null)
+                            refillAnchor: ISO with offset, periods aligned to it, or null). Read only while
+                            balance.enabled; besides Settings, the drawer's Usage row (re-read on open after
+                            30 s), the chat (on open, after each turn, on a token_balance refusal) and a
+                            skipped_balance schedule notice read it, all through BalanceStatus
 GET /api/search
 GET /api/user
 GET /api/banner

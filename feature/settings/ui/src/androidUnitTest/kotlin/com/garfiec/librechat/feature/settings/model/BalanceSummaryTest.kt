@@ -1,6 +1,9 @@
 package com.garfiec.librechat.feature.settings.model
 
 import com.garfiec.librechat.core.model.Balance
+import com.garfiec.librechat.core.model.balance.BalanceDisplay
+import com.garfiec.librechat.core.model.balance.allotment
+import com.garfiec.librechat.core.model.balance.usedPercent
 import com.garfiec.librechat.core.model.config.BalanceConfig
 import com.garfiec.librechat.core.model.config.CurrencyConfig
 import com.garfiec.librechat.core.model.config.InterfaceConfig

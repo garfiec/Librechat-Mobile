@@ -7,6 +7,7 @@ import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.BackgroundTasksViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNoticeHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMediaViewModel
+import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationSeenViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.LocalQueueStash
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppsViewModel
@@ -44,6 +45,7 @@ val chatModule = module {
     viewModelOf(::BackgroundTasksViewModel)
     viewModelOf(::ConversationSeenViewModel)
     viewModelOf(::UpdateBannerViewModel)
+    viewModelOf(::ChatBalanceViewModel)
     viewModelOf(::McpSignInViewModel)
     viewModelOf(::McpAppsViewModel)
     // Koin's constructor-DSL (`viewModelOf`) wires every argument via `get()` and cannot read

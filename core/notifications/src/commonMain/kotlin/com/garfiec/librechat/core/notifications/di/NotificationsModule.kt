@@ -1,6 +1,8 @@
 package com.garfiec.librechat.core.notifications.di
 
 import com.garfiec.librechat.core.common.di.KoinQualifiers
+import com.garfiec.librechat.core.data.repository.BalanceStatus
+import com.garfiec.librechat.core.notifications.BalanceRefill
 import com.garfiec.librechat.core.notifications.NotificationAsk
 import com.garfiec.librechat.core.notifications.ReplyNotifications
 import com.garfiec.librechat.core.notifications.ReplyReader
@@ -47,6 +49,11 @@ val notificationsModule = module {
             scheduler = get(),
             foregroundSignal = get(),
             scope = get(KoinQualifiers.ApplicationScope),
+            nextBalanceRefill = {
+                get<BalanceStatus>().freshSummary()?.let { summary ->
+                    summary.nextRefill?.let { BalanceRefill(it, summary.reset) }
+                }
+            },
         )
     }
 }

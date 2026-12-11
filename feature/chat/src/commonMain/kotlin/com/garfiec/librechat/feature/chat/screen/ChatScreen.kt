@@ -12,6 +12,8 @@ import com.garfiec.librechat.core.notifications.ReplyNotificationAsk
 import com.garfiec.librechat.feature.chat.components.ChatComposer
 import com.garfiec.librechat.feature.chat.components.ChatFloatingTopBar
 import com.garfiec.librechat.feature.chat.components.ConversationSeenEffect
+import com.garfiec.librechat.feature.chat.components.LocalBalanceReset
+import com.garfiec.librechat.feature.chat.components.LowBalanceChip
 import com.garfiec.librechat.feature.chat.components.SubagentThreadsSheet
 import com.garfiec.librechat.feature.chat.components.addToChatSelectionItem
 import com.garfiec.librechat.feature.chat.components.mcpapp.LocalLegacyUiResources
@@ -21,6 +23,7 @@ import com.garfiec.librechat.feature.chat.components.mcpapp.rememberMcpApps
 import com.garfiec.librechat.feature.chat.components.rememberChatAttachmentActions
 import com.garfiec.librechat.feature.chat.components.rememberMcpSignIn
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
+import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.McpSignInViewModel
@@ -89,6 +92,8 @@ fun ChatScreen(
                 initialSpec,
             )
         }
+    val balanceViewModel: ChatBalanceViewModel = koinViewModel()
+    val balance by balanceViewModel.state.collectAsStateWithLifecycle()
     val updateBannerViewModel: UpdateBannerViewModel = koinViewModel()
     val updateBanner by updateBannerViewModel.pendingUpdate.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -122,6 +127,7 @@ fun ChatScreen(
             )
         },
         effects = { uiState ->
+            BalanceRefreshEffect(uiState, onTurnSettled = balanceViewModel::onTurnSettled)
             ChatScreenEffects(
                 uiState = uiState,
                 viewModel = viewModel,
@@ -223,36 +229,43 @@ fun ChatScreen(
             onNewChat = p.onNewChat,
             onOpenConversation = onNavigateToConversation,
         ) },
+        lowBalanceNotice = { noticeModifier ->
+            balance.lowBalance?.let { chip ->
+                LowBalanceChip(chip = chip, onDismiss = balanceViewModel::dismissLowBalance, modifier = noticeModifier)
+            }
+        },
     )
-    ChatScreenContent(
-        actions = actions,
-        uiStateFlow = viewModel.uiState,
-        attachedFilesFlow = viewModel.attachedFiles,
-        chatPreferences = viewModel.chatPreferences,
-        promptLibraryRevisionFlow = viewModel.promptLibraryRevision,
-        toolPartStatusesFlow = viewModel.toolPartStatuses,
-        specHandoffTargetsFlow = viewModel.specHandoffTargets,
-        pdfPasswordPromptsFlow = viewModel.pdfPasswordPrompts,
-        compareSyncScroll = viewModel.compareSyncScroll,
-        mermaidRenderCache = viewModel.mermaidRenderCache,
-        parsedMarkdownCache = viewModel.parsedMarkdownCache,
-        codeRunHost = viewModel.codeRunHost,
-        updateVersion = updateBanner?.version,
-        onAcknowledgeUpdate = { updateBanner?.let(updateBannerViewModel::acknowledge) },
-        snackbarHostState = snackbarHostState,
-        mcpSignIn = mcpSignIn,
-        slots = slots,
-        onNavigateToProviderKeys = onNavigateToProviderKeys,
-        modifier = modifier,
-        chatProjectName = chatProjectName,
-        onOpenDrawer = onOpenDrawer,
-        onNewChat = onNewChat,
-        onNavigateToPromptsLibrary = onNavigateToPromptsLibrary,
-        onShowAllMedia = onShowAllMedia,
-        onAttachFromServer = onAttachFromServer,
-        onOpenWhatsNew = onOpenWhatsNew,
-        onOpenMemories = onOpenMemories,
-    )
+    CompositionLocalProvider(LocalBalanceReset provides balance.reset) {
+        ChatScreenContent(
+            actions = actions,
+            uiStateFlow = viewModel.uiState,
+            attachedFilesFlow = viewModel.attachedFiles,
+            chatPreferences = viewModel.chatPreferences,
+            promptLibraryRevisionFlow = viewModel.promptLibraryRevision,
+            toolPartStatusesFlow = viewModel.toolPartStatuses,
+            specHandoffTargetsFlow = viewModel.specHandoffTargets,
+            pdfPasswordPromptsFlow = viewModel.pdfPasswordPrompts,
+            compareSyncScroll = viewModel.compareSyncScroll,
+            mermaidRenderCache = viewModel.mermaidRenderCache,
+            parsedMarkdownCache = viewModel.parsedMarkdownCache,
+            codeRunHost = viewModel.codeRunHost,
+            updateVersion = updateBanner?.version,
+            onAcknowledgeUpdate = { updateBanner?.let(updateBannerViewModel::acknowledge) },
+            snackbarHostState = snackbarHostState,
+            mcpSignIn = mcpSignIn,
+            slots = slots,
+            onNavigateToProviderKeys = onNavigateToProviderKeys,
+            modifier = modifier,
+            chatProjectName = chatProjectName,
+            onOpenDrawer = onOpenDrawer,
+            onNewChat = onNewChat,
+            onNavigateToPromptsLibrary = onNavigateToPromptsLibrary,
+            onShowAllMedia = onShowAllMedia,
+            onAttachFromServer = onAttachFromServer,
+            onOpenWhatsNew = onOpenWhatsNew,
+            onOpenMemories = onOpenMemories,
+        )
+    }
 }
 
 /**

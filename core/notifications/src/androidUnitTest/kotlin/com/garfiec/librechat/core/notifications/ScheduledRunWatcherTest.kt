@@ -254,6 +254,7 @@ class ScheduledRunWatcherTest {
         schedulesFlag: Boolean,
         stored: List<WatchedSchedule>? = null,
         detected: DetectedBackend? = null,
+        refill: BalanceRefill? = null,
     ) = run {
         val config = StartupConfig(interfaceConfig = InterfaceConfig(schedules = JsonPrimitive(schedulesFlag)))
         every { configRepository.startupConfig } returns MutableStateFlow(config)
@@ -273,7 +274,22 @@ class ScheduledRunWatcherTest {
             clock = object : Clock {
                 override fun now() = this@ScheduledRunWatcherTest.now
             },
+            nextBalanceRefill = { refill },
         )
+    }
+
+    @Test
+    fun aRunSkippedForTheBalance_saysWhenItRefills() = runTest {
+        coEvery { watchList.snapshot(alice) } returns listOf(seen())
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(listOf(server(status = ScheduleRunStatus.SKIPPED_BALANCE))))
+        val announced = slot<AppNotification>()
+        coEvery { notifications.announce(capture(announced)) } returns Unit
+        val refill = BalanceRefill(Instant.parse("2026-12-01T00:00:00Z"), reset = true)
+
+        watcher(schedulesFlag = true, refill = refill).check()
+
+        assertEquals(refill, (announced.captured as ScheduledRunNotification).balanceRefill)
     }
 
     @Test

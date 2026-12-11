@@ -1,12 +1,12 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.balance.BalanceDisplay
+import com.garfiec.librechat.core.model.balance.usedPercent
 import com.garfiec.librechat.core.model.config.CurrencyConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.feature.settings.model.AutoRefillInfo
-import com.garfiec.librechat.feature.settings.model.BalanceDisplay
 import com.garfiec.librechat.feature.settings.model.UserDisplayData
-import com.garfiec.librechat.feature.settings.model.usedPercent
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.DisplayNameDialogState
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.EmailChangeDialogState
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.EmailChangeNotice

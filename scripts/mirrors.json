@@ -2158,7 +2158,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "RefillIntervalUnit"
       },
       "why": "The auto-refill interval units the Balance section knows how to label and add to the last refill date. A unit outside the list hides the auto-refill details.",
@@ -2172,7 +2172,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "refillEligibility"
       },
       "why": "How the \"Next refill\" date is computed from lastRefill plus the interval. Known divergence, kept on purpose: month-end clamps where JS Date rolls over.",
@@ -2186,7 +2186,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "anchoredBoundaryAfter / parseRefillAnchor"
       },
       "why": "With balance.refillAnchor set, the next refill falls on the first anchored boundary after lastRefill (whole intervals from the anchor either way; months on the anchor's offset wall clock, clamped to the month's last day), not lastRefill plus one interval. parseRefillAnchor accepts only an ISO timestamp with an explicit Z or +-HH:MM offset. The server serves only the raw anchor.",
@@ -2200,7 +2200,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "BalanceDisplay / CREDITS_PER_USD"
       },
       "why": "How the Balance section shows the reading: raw credits, their currency value (credits / CREDITS_PER_USD through interface.currency), or the share of the allotment spent with no credit figure anywhere. An unknown mode reads as credits, as web's toDisplay.",
@@ -2213,10 +2213,10 @@
         "mode": "file"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
-        "symbol": "usedPercent / Balance.allotment; BalanceUiState.presentedFor in viewmodel/AccountSettingsUiState.kt"
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
+        "symbol": "usedPercent / Balance.allotment / summarize / usageFigure; BalanceUiState.presentedFor in feature/settings/ui viewmodel/AccountSettingsUiState.kt"
       },
-      "why": "The share spent (floored, held to 99 while credits remain, 100 once empty) and its allotment (the record's granted allotment, else the refill amount under auto-refill, else the config's startBalance), plus the reset-mode wording AutoRefillSettings swaps in for refillMode 'reset'. The server serves only the raw record.",
+      "why": "The share spent (floored, held to 99 while credits remain, 100 once empty) and its allotment (the record's granted allotment, else the refill amount under auto-refill, else the config's startBalance), the next refill (getNextRefillDate) and whether it is anchored to calendar boundaries, the usage figure (used against the allowance, or what remains without one or above it), plus the reset-mode wording AutoRefillSettings swaps in for refillMode 'reset'. The server serves only the raw record.",
       "failure_mode": "Upstream changes the rounding or the allotment and the percent here disagrees with web's for the same account. A wrong percent renders like a right one."
     },
     {
@@ -2227,7 +2227,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "Balance.grantedAllotment"
       },
       "why": "When the balance record's own allotment is the period's grant: positive, allottedAt and lastRefill both parse, and allottedAt is not before lastRefill (a refill by a server that predates the field leaves an older grant behind). The usage percent is measured against it first.",

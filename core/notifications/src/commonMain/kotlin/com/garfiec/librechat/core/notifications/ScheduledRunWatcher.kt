@@ -81,6 +81,8 @@ class ScheduledRunWatcher(
     foregroundSignal: ForegroundSignal,
     scope: CoroutineScope,
     private val clock: Clock = Clock.System,
+    /** The balance's next refill, read when a run is skipped for the balance. */
+    private val nextBalanceRefill: suspend () -> BalanceRefill? = { null },
 ) {
     // One check at a time: two reading the same stored list would both announce the same run.
     private val checking = Mutex()
@@ -171,10 +173,11 @@ class ScheduledRunWatcher(
 
     private suspend fun announce(notice: ScheduledRunNotification) {
         val conversationId = notice.conversationId
-        val withPreview = if (notice.outcome == ScheduledRunOutcome.Finished && conversationId != null) {
-            notice.copy(preview = replyReader.read(conversationId, notice.accountId).preview)
-        } else {
-            notice
+        val withPreview = when {
+            notice.outcome == ScheduledRunOutcome.Finished && conversationId != null ->
+                notice.copy(preview = replyReader.read(conversationId, notice.accountId).preview)
+            notice.outcome == ScheduledRunOutcome.SkippedForBalance -> notice.copy(balanceRefill = nextBalanceRefill())
+            else -> notice
         }
         notifications.announce(withPreview)
     }

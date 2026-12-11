@@ -53,6 +53,7 @@ import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepositoryImpl
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.BannerRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BookmarksGate
@@ -634,6 +635,7 @@ val dataModule = module {
     // --- Repositories (simple auto-wiring) ---
 
     singleOf(::BalanceRepositoryImpl) bind BalanceRepository::class
+    singleOf(::BalanceStatus)
     single {
         ConfigRepositoryImpl(
             configApi = get(),

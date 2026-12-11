@@ -406,4 +406,12 @@
     <string name="export_md_error_mark">This is an error message</string>
     <string name="export_md_unfinished_mark">This is an unfinished message</string>
     <string name="cd_row_watching">Watching a pull request</string>
+    <string name="usage_title">Usage</string>
+    <string name="usage_used">%1$s used</string>
+    <string name="usage_credits_used">%1$s credits used</string>
+    <string name="usage_remaining">%1$s left</string>
+    <string name="usage_unavailable">Not available</string>
+    <string name="usage_empty">Out of balance</string>
+    <string name="usage_resets_on">Resets %1$s</string>
+    <string name="usage_refills_on">Refills %1$s</string>
 </resources>

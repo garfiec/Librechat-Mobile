@@ -423,10 +423,14 @@ fun DrawerAccountFooter(
     onAccountClick: () -> Unit,
     onSwitchAccountInPlace: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** The Usage row, while the server tracks balances; null hides it. */
+    usage: DrawerUsageUi? = null,
+    onUsageClick: () -> Unit = {},
 ) {
     Column(modifier = modifier) {
         val active = accounts.firstOrNull { it.isActive }
         Spacer(modifier = Modifier.height(8.dp))
+        usage?.let { DrawerUsageRow(usage = it, onClick = onUsageClick) }
         // Footer row: Settings (icon + label) on the left takes the width; the account avatar
         // (icon only, tap to switch) sits on the right.
         //

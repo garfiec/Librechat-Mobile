@@ -125,6 +125,8 @@ import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
 import com.garfiec.librechat.feature.schedules.navigation.schedulesEntries
 import com.garfiec.librechat.feature.settings.navigation.Memories
+import com.garfiec.librechat.feature.settings.navigation.SettingsCategory
+import com.garfiec.librechat.feature.settings.navigation.SettingsCategoryKey
 import com.garfiec.librechat.feature.settings.navigation.SettingsTabbed
 import com.garfiec.librechat.feature.settings.navigation.WhatsNew
 import com.garfiec.librechat.feature.settings.navigation.mcpServersEntry
@@ -678,6 +680,10 @@ fun PhoneLayout(
                         onSettingsClick = {
                             scope.launch { drawerState.close() }
                             navigator.navigate(SettingsTabbed)
+                        },
+                        onUsageClick = {
+                            scope.launch { drawerState.close() }
+                            navigator.navigate(SettingsCategory(SettingsCategoryKey.ACCOUNT))
                         },
                         onWorkspaceClick = { destination ->
                             scope.launch { drawerState.close() }

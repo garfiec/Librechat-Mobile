@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.notifications
 
 import com.garfiec.librechat.core.common.identity.AccountId
+import kotlin.time.Instant
 
 /** Something the app tells the user about: a reply they left, or a scheduled chat's run. */
 sealed interface AppNotification {
@@ -52,7 +53,12 @@ data class ScheduledRunNotification(
     val reviewsFixedRun: Boolean = false,
     /** Set for [ScheduledRunOutcome.Missed] only; a tap opens the run history. */
     val missed: MissedRuns? = null,
+    /** For [ScheduledRunOutcome.SkippedForBalance]: when the balance next refills, if it does. */
+    val balanceRefill: BalanceRefill? = null,
 ) : AppNotification
+
+/** When the balance next refills; [reset] when the allowance replaces it rather than topping it up. */
+data class BalanceRefill(val at: Instant, val reset: Boolean)
 
 /** Where an [AppNotification] goes. */
 enum class ReplyDelivery { System, InApp, Drop }

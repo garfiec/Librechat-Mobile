@@ -60,6 +60,8 @@ import com.garfiec.librechat.core.ui.platform.FoldRegion
 import com.garfiec.librechat.core.ui.platform.LocalWindowFeatures
 import com.garfiec.librechat.feature.auth.navigation.AddAccountServerUrl
 import com.garfiec.librechat.feature.conversations.navigation.Projects
+import com.garfiec.librechat.feature.settings.navigation.SettingsCategory
+import com.garfiec.librechat.feature.settings.navigation.SettingsCategoryKey
 import com.garfiec.librechat.feature.settings.navigation.SettingsTabbed
 import com.garfiec.librechat.shared.resources.Res
 import com.garfiec.librechat.shared.resources.gate_sign_in_expired_action
@@ -249,6 +251,9 @@ fun TabletLayout(
                             },
                             onSettingsClick = {
                                 navigator.navigate(SettingsTabbed)
+                            },
+                            onUsageClick = {
+                                navigator.navigate(SettingsCategory(SettingsCategoryKey.ACCOUNT))
                             },
                             onWorkspaceClick = { destination ->
                                 navigator.navigate(destination.route())

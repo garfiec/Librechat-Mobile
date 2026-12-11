@@ -84,7 +84,10 @@ fun localizedStreamError(raw: String): String {
         )
         StreamErrorType.STATEFUL_CODE_ENVIRONMENT_NOT_ALLOWED ->
             stringResource(Res.string.error_stateful_code_environment_not_allowed)
-        StreamErrorType.TOKEN_BALANCE -> stringResource(Res.string.error_token_balance)
+        StreamErrorType.TOKEN_BALANCE -> listOfNotNull(
+            stringResource(Res.string.error_token_balance),
+            balanceResetText(LocalBalanceReset.current),
+        ).joinToString(" ")
         StreamErrorType.AGENT_EXPECTED_MCP_TOOLS_UNAVAILABLE ->
             stringResource(Res.string.error_agent_mcp_tools_unavailable)
         StreamErrorType.MCP_AUTHENTICATION_REJECTED -> stringResource(Res.string.error_mcp_authentication_rejected)

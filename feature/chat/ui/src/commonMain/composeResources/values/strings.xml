@@ -1463,4 +1463,9 @@
     <string name="web_search_keys_title">Search keys</string>
     <string name="prompt_editor_creating">Creating…</string>
     <string name="prompt_editor_saving">Saving…</string>
+    <string name="balance_low">Balance running low</string>
+    <string name="balance_out">Out of balance</string>
+    <string name="balance_low_dismiss">Dismiss until the balance resets</string>
+    <string name="balance_resets_on">Resets %1$s</string>
+    <string name="balance_refills_on">Refills %1$s</string>
 </resources>
