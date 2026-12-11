@@ -958,8 +958,9 @@ abstract class CommonTokenDataStore(
                 // Express's `redirect()` overwrites the status it was chained onto. This client does
                 // not follow a POST's redirect, so the 302 is what arrives here, and a server-rooted
                 // `/login` Location is LibreChat reporting that the credential's user no longer
-                // exists — terminal. Only the OpenID arms still redirect; the local arm answers 401. A gateway's 302 points at an absolute portal URL and never
-                // matches; see [isLoginRedirect].
+                // exists — terminal. Only the OpenID arms still redirect; the local arm answers 401.
+                // A gateway's 302 points at an absolute portal URL and never matches; see
+                // [isLoginRedirect].
                 status in 300..399 && isLoginRedirect(httpResponse.headers[HttpHeaders.Location]) -> {
                     Diag.w(
                         "Auth",

@@ -26,7 +26,6 @@ enum class ScheduleEditorNotice {
  */
 @Immutable
 data class EditorAuthorization(
-    /** The agent the offer is for. */
     val agentId: String,
     /** The offer is the stored schedule's own (same agent), so the choice names the grant it replaces. */
     val forStoredSchedule: Boolean,

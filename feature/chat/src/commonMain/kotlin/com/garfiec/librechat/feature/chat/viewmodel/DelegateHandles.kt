@@ -476,8 +476,9 @@ class ChatConfigHandle(root: ChatStateHandle) : DelegateHandle(root) {
 // ── ConversationLoadDelegate ──────────────────────────────────────────────
 // Owns the message slice wholesale (every Room emission rebuilds messages/displayMessages and
 // the load flags live there too). On the composer it may only put text and quote chips back,
-// and on the conversation slice only the title and whether its endpoint is retired: identity, temp-chat and navigation stay with
-// the ViewModel's open/reset transactions. Skill chips come back with the text the same way.
+// and on the conversation slice only the title and whether its endpoint is retired: identity,
+// temp-chat and navigation stay with the ViewModel's open/reset transactions. Skill chips come back
+// with the text the same way.
 class ConversationLoadWrites internal constructor(state: ChatUiState) {
     var content: MessagesState = state.content
     var inputText: String = state.composer.inputText

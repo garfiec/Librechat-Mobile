@@ -78,7 +78,6 @@ class ThreadScrollHandle internal constructor(private val scope: CoroutineScope)
         session = null
     }
 
-    /** Scrolls the bound thread to its last item. */
     fun jumpToEnd() {
         val list = bound?.first as? LazyListState ?: return
         cancel()
