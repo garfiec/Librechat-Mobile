@@ -47,10 +47,13 @@ class PlaygroundDelegateTest {
         selection = ModelSelectionState(choice = ModelChoice.Raw("agents", "agent_1")),
     )
 
+    private val events = mutableListOf<String>()
+
     private fun TestScope.delegate(flow: MutableStateFlow<ChatUiState>) = PlaygroundDelegate(
         handle = PlaygroundHandle(ChatStateHandle(flow, this)),
         messageRepository = repository,
         reloadThread = { reloads += it },
+        commitDeletions = { events += "deletions committed" },
     )
 
     private fun ready() {
@@ -116,6 +119,25 @@ class PlaygroundDelegateTest {
         assertThat(flow.value.history.playgroundInsert).isNull()
         assertThat(flow.value.inputText).isEqualTo("my draft")
         assertThat(reloads).containsExactly("c1")
+    }
+
+    @Test
+    fun `an insert waits for pending message deletions before it writes`() = runTest {
+        ready()
+        coEvery { repository.insertPlayground("c1", any()) } coAnswers {
+            events += "insert"
+            Result.Success("new-1")
+        }
+        val flow = MutableStateFlow(state())
+        val playground = delegate(flow)
+        playground.start("u1")
+        advanceUntilIdle()
+        flow.value = flow.value.copy(composer = flow.value.composer.copy(inputText = "Five."))
+
+        playground.submit()
+        advanceUntilIdle()
+
+        assertThat(events).containsExactly("deletions committed", "insert").inOrder()
     }
 
     @Test

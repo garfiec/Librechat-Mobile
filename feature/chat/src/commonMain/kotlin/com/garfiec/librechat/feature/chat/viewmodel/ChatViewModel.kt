@@ -890,6 +890,7 @@ class ChatViewModel(
         handle = PlaygroundHandle(stateHandle),
         messageRepository = messageRepository,
         reloadThread = { id -> conversationLoadDelegate.loadConversation(id) },
+        commitDeletions = { messageDeletionDelegate.commitAllAndAwait() },
     )
 
     private val fileExclusionDelegate = FileExclusionDelegate(
