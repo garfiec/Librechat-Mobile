@@ -273,6 +273,7 @@
     <string name="share_sheet_error_forbidden">اجازه انجام این کار را ندارید.</string>
     <string name="share_sheet_error_not_found">این لینک دیگر وجود ندارد.</string>
     <string name="share_sheet_error_rate_limited">درخواست‌های لینک اشتراکی بیش از حد است. کمی صبر کنید و دوباره امتحان کنید.</string>
+    <string name="share_sheet_error_busy">این چت در حال به‌روزرسانی است. چند لحظه دیگر دوباره امتحان کنید.</string>
     <string name="share_sheet_error_target_not_saved">ذخیره آخرین پیام هنوز تمام نشده است. چند لحظه دیگر دوباره امتحان کنید.</string>
     <string name="share_sheet_error_no_messages">این چت هنوز پیام ذخیره‌شده‌ای برای اشتراک‌گذاری ندارد.</string>
     <string name="share_sheet_error_content_blocked">سرور شما اشتراک‌گذاری این محتوا را مسدود کرد.</string>
@@ -456,4 +457,7 @@
     <string name="run_grant_hours">مدت اعتبار مجوز (ساعت)</string>
     <string name="run_grant_hours_range">1 تا %1$d</string>
     <string name="run_grant_retry">تلاش دوباره</string>
+    <string name="run_grant_changed">ایجنت، اتصال منبع یا یکی از ابزارهای مجاز تغییر کرده است. بررسی کنید و دوباره تأیید کنید.</string>
+    <string name="run_grant_unsupported">این استقرار نمی‌تواند این مجوز MCP را پردازش کند.</string>
+    <string name="run_grant_confirmed">مجوز ثبت شد.</string>
 </resources>

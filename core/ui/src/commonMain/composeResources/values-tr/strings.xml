@@ -273,6 +273,7 @@
     <string name="share_sheet_error_forbidden">Bunu yapma izniniz yok.</string>
     <string name="share_sheet_error_not_found">Bu bağlantı artık mevcut değil.</string>
     <string name="share_sheet_error_rate_limited">Çok fazla paylaşılan bağlantı isteği gönderildi. Biraz bekleyip tekrar deneyin.</string>
+    <string name="share_sheet_error_busy">Bu sohbet güncelleniyor. Birazdan tekrar deneyin.</string>
     <string name="share_sheet_error_target_not_saved">Son mesajın kaydedilmesi henüz bitmedi. Biraz sonra tekrar deneyin.</string>
     <string name="share_sheet_error_no_messages">Bu sohbetin paylaşılacak kayıtlı mesajı henüz yok.</string>
     <string name="share_sheet_error_content_blocked">Sunucunuz bu içeriğin paylaşılmasını engelledi.</string>
@@ -456,4 +457,7 @@
     <string name="run_grant_hours">Yetkilendirme ömrü (saat)</string>
     <string name="run_grant_hours_range">1 ile %1$d arası</string>
     <string name="run_grant_retry">Tekrar dene</string>
+    <string name="run_grant_changed">Ajan, kaynak bağlantısı veya izin verilen bir araç değişti. Gözden geçirip tekrar onaylayın.</string>
+    <string name="run_grant_unsupported">Bu dağıtım, bu MCP yetkilendirmesini çözümleyemiyor.</string>
+    <string name="run_grant_confirmed">Yetkilendirme kaydedildi.</string>
 </resources>

@@ -275,6 +275,7 @@
     <string name="share_sheet_error_forbidden">この操作を行う権限がありません。</string>
     <string name="share_sheet_error_not_found">このリンクはもう存在しません。</string>
     <string name="share_sheet_error_rate_limited">共有リンクのリクエストが多すぎます。しばらく待ってからもう一度お試しください。</string>
+    <string name="share_sheet_error_busy">このチャットは更新中です。しばらくしてからもう一度お試しください。</string>
     <string name="share_sheet_error_target_not_saved">最新のメッセージがまだ保存中です。少し待ってからもう一度お試しください。</string>
     <string name="share_sheet_error_no_messages">このチャットには共有できる保存済みメッセージがまだありません。</string>
     <string name="share_sheet_error_content_blocked">サーバーがこのコンテンツの共有をブロックしました。</string>
@@ -457,4 +458,7 @@
     <string name="run_grant_hours">承認の有効時間（時間）</string>
     <string name="run_grant_hours_range">1～%1$d</string>
     <string name="run_grant_retry">再試行</string>
+    <string name="run_grant_changed">エージェント、リソースの紐付け、または許可したツールが変更されました。確認して再度承認してください。</string>
+    <string name="run_grant_unsupported">このデプロイではこの MCP 承認を解決できません。</string>
+    <string name="run_grant_confirmed">承認を記録しました。</string>
 </resources>

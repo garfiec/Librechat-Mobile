@@ -67,6 +67,24 @@
     <string name="failed_to_download_file">Không thể tải tệp xuống</string>
     <string name="content_truncated">Nội dung bị cắt bớt (tệp quá lớn)</string>
     <string name="pdf_preview_unavailable_ios">Chưa hỗ trợ xem trước PDF trên iOS</string>
+    <string name="filter_trash">Thùng rác</string>
+    <string name="trash_empty">Thùng rác trống</string>
+    <string name="trash_empty_hint">Các tệp đã xóa sẽ chờ ở đây trước khi bị xóa vĩnh viễn.</string>
+    <string name="could_not_load_trash">Không thể tải Thùng rác</string>
+    <string name="trash_purge_date">Xóa vào %1$s</string>
+    <string name="cd_restore_file">Khôi phục %1$s</string>
+    <string name="cd_purge_file">Xóa vĩnh viễn %1$s</string>
+    <string name="purge_file_question">Xóa vĩnh viễn?</string>
+    <string name="purge_file_message">"%1$s" sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.</string>
+    <string name="delete_permanently">Xóa vĩnh viễn</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="trash_move_failed">Không thể chuyển vào Thùng rác. Hãy thử lại.</string>
+    <string name="trash_change_failed">Không thể cập nhật một số tệp. Hãy thử lại.</string>
+    <string name="trash_restore_failed">Không thể khôi phục. Hãy thử lại.</string>
+    <string name="trash_purge_failed">Không thể xóa vĩnh viễn. Hãy thử lại.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="other">Đã chuyển %1$d tệp vào Thùng rác</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="other">Xóa %1$d tệp?</item>
     </plurals>

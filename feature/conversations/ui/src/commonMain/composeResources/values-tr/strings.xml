@@ -384,4 +384,13 @@
     <string name="export_md_image">Görsel</string>
     <string name="export_md_error_mark">Bu bir hata mesajıdır</string>
     <string name="export_md_unfinished_mark">Bu tamamlanmamış bir mesajdır</string>
+    <string name="cd_row_watching">Bir çekme isteği takip ediliyor</string>
+    <string name="usage_title">Kullanım</string>
+    <string name="usage_used">%1$s kullanıldı</string>
+    <string name="usage_credits_used">%1$s kredi kullanıldı</string>
+    <string name="usage_remaining">%1$s kaldı</string>
+    <string name="usage_unavailable">Kullanılamıyor</string>
+    <string name="usage_empty">Bakiye bitti</string>
+    <string name="usage_resets_on">Sıfırlanma: %1$s</string>
+    <string name="usage_refills_on">Yeniden dolum: %1$s</string>
 </resources>

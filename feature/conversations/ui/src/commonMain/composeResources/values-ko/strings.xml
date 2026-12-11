@@ -395,4 +395,13 @@
     <string name="export_md_image">이미지</string>
     <string name="export_md_error_mark">오류 메시지입니다</string>
     <string name="export_md_unfinished_mark">완료되지 않은 메시지입니다</string>
+    <string name="cd_row_watching">풀 리퀘스트 지켜보는 중</string>
+    <string name="usage_title">사용량</string>
+    <string name="usage_used">%1$s 사용</string>
+    <string name="usage_credits_used">%1$s 크레딧 사용</string>
+    <string name="usage_remaining">%1$s 남음</string>
+    <string name="usage_unavailable">사용할 수 없음</string>
+    <string name="usage_empty">잔액 없음</string>
+    <string name="usage_resets_on">%1$s에 초기화</string>
+    <string name="usage_refills_on">%1$s에 충전</string>
 </resources>

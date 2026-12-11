@@ -275,6 +275,7 @@
     <string name="share_sheet_error_forbidden">이 작업을 할 권한이 없습니다.</string>
     <string name="share_sheet_error_not_found">이 링크는 더 이상 존재하지 않습니다.</string>
     <string name="share_sheet_error_rate_limited">공유 링크 요청이 너무 많습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="share_sheet_error_busy">이 채팅을 업데이트하는 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="share_sheet_error_target_not_saved">최신 메시지가 아직 저장 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="share_sheet_error_no_messages">이 채팅에는 아직 공유할 저장된 메시지가 없습니다.</string>
     <string name="share_sheet_error_content_blocked">서버에서 이 콘텐츠의 공유를 차단했습니다.</string>
@@ -457,4 +458,7 @@
     <string name="run_grant_hours">승인 유효 시간(시간)</string>
     <string name="run_grant_hours_range">1~%1$d</string>
     <string name="run_grant_retry">다시 시도</string>
+    <string name="run_grant_changed">에이전트, 리소스 연결 또는 허용된 도구가 변경되었습니다. 검토 후 다시 확인하세요.</string>
+    <string name="run_grant_unsupported">이 배포에서는 이 MCP 승인을 확인할 수 없습니다.</string>
+    <string name="run_grant_confirmed">승인이 기록되었습니다.</string>
 </resources>

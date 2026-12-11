@@ -384,4 +384,13 @@
     <string name="export_md_image">تصویر</string>
     <string name="export_md_error_mark">این یک پیام خطا است</string>
     <string name="export_md_unfinished_mark">این یک پیام ناتمام است</string>
+    <string name="cd_row_watching">در حال دنبال کردن یک درخواست ادغام</string>
+    <string name="usage_title">مصرف</string>
+    <string name="usage_used">%1$s مصرف شده</string>
+    <string name="usage_credits_used">%1$s اعتبار مصرف شده</string>
+    <string name="usage_remaining">%1$s باقی مانده</string>
+    <string name="usage_unavailable">در دسترس نیست</string>
+    <string name="usage_empty">موجودی تمام شده است</string>
+    <string name="usage_resets_on">بازنشانی در %1$s</string>
+    <string name="usage_refills_on">شارژ مجدد در %1$s</string>
 </resources>

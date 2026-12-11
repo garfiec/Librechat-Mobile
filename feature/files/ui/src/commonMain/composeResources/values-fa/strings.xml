@@ -67,6 +67,25 @@
     <string name="failed_to_download_file">دانلود فایل ناموفق بود</string>
     <string name="content_truncated">محتوا کوتاه شده است (فایل خیلی بزرگ است)</string>
     <string name="pdf_preview_unavailable_ios">پیش‌نمایش PDF هنوز در iOS در دسترس نیست</string>
+    <string name="filter_trash">سطل زباله</string>
+    <string name="trash_empty">سطل زباله خالی است</string>
+    <string name="trash_empty_hint">فایل‌های حذف‌شده پیش از حذف همیشگی اینجا می‌مانند.</string>
+    <string name="could_not_load_trash">بارگیری سطل زباله ممکن نشد</string>
+    <string name="trash_purge_date">حذف در %1$s</string>
+    <string name="cd_restore_file">بازیابی %1$s</string>
+    <string name="cd_purge_file">حذف همیشگی %1$s</string>
+    <string name="purge_file_question">برای همیشه حذف شود؟</string>
+    <string name="purge_file_message">«%1$s» برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.</string>
+    <string name="delete_permanently">حذف همیشگی</string>
+    <string name="undo">واگرد</string>
+    <string name="trash_move_failed">انتقال به سطل زباله ممکن نشد. دوباره امتحان کنید.</string>
+    <string name="trash_change_failed">برخی فایل‌ها به‌روزرسانی نشدند. دوباره امتحان کنید.</string>
+    <string name="trash_restore_failed">بازیابی ممکن نشد. دوباره امتحان کنید.</string>
+    <string name="trash_purge_failed">حذف همیشگی ممکن نشد. دوباره امتحان کنید.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">%1$d فایل به سطل زباله منتقل شد</item>
+        <item quantity="other">%1$d فایل به سطل زباله منتقل شد</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="one">حذف %1$d فایل؟</item>
         <item quantity="other">حذف %1$d فایل؟</item>

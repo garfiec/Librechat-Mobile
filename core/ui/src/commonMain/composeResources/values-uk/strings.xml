@@ -281,6 +281,7 @@
     <string name="share_sheet_error_forbidden">У вас немає дозволу на цю дію.</string>
     <string name="share_sheet_error_not_found">Цього посилання більше не існує.</string>
     <string name="share_sheet_error_rate_limited">Забагато запитів на спільні посилання. Зачекайте трохи й спробуйте ще раз.</string>
+    <string name="share_sheet_error_busy">Цей чат оновлюється. Спробуйте ще раз за мить.</string>
     <string name="share_sheet_error_target_not_saved">Останнє повідомлення ще не збережено. Спробуйте ще раз за мить.</string>
     <string name="share_sheet_error_no_messages">У цьому чаті поки немає збережених повідомлень, якими можна поділитися.</string>
     <string name="share_sheet_error_content_blocked">Ваш сервер заблокував поширення цього вмісту.</string>
@@ -468,4 +469,7 @@
     <string name="run_grant_hours">Тривалість авторизації (години)</string>
     <string name="run_grant_hours_range">Від 1 до %1$d</string>
     <string name="run_grant_retry">Повторити</string>
+    <string name="run_grant_changed">Агента, прив'язку ресурсу або дозволений інструмент змінено. Перегляньте й підтвердьте знову.</string>
+    <string name="run_grant_unsupported">Це розгортання не може визначити цю авторизацію MCP.</string>
+    <string name="run_grant_confirmed">Авторизацію записано.</string>
 </resources>

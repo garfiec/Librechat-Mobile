@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">ツールの実行完了後に停止します</string>
     <string name="label_hide_sequential_outputs">連続した出力を非表示</string>
     <string name="hide_sequential_description">中間的なツールの出力を非表示にします</string>
+    <string name="label_text_only_model">テキスト専用モデル</string>
+    <string name="text_only_model_description">このエージェントのモデルが画像を読み取れない場合にオンにします。画像ごとに短いメモが代わりに渡されます。チェーンや引き継ぎ先の他のエージェントには画像がそのまま表示されます。</string>
     <string name="label_recursion_limit">再帰の上限</string>
     <string name="recursion_limit_description">再帰的なツール呼び出しの最大回数</string>
 

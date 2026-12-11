@@ -67,6 +67,25 @@
     <string name="failed_to_download_file">Kan bestand niet downloaden</string>
     <string name="content_truncated">Inhoud ingekort (bestand te groot)</string>
     <string name="pdf_preview_unavailable_ios">PDF-voorbeeld is nog niet beschikbaar op iOS</string>
+    <string name="filter_trash">Prullenbak</string>
+    <string name="trash_empty">De prullenbak is leeg</string>
+    <string name="trash_empty_hint">Verwijderde bestanden wachten hier voordat ze definitief worden verwijderd.</string>
+    <string name="could_not_load_trash">Kan de prullenbak niet laden</string>
+    <string name="trash_purge_date">Wordt verwijderd op %1$s</string>
+    <string name="cd_restore_file">%1$s terugzetten</string>
+    <string name="cd_purge_file">%1$s definitief verwijderen</string>
+    <string name="purge_file_question">Definitief verwijderen?</string>
+    <string name="purge_file_message">“%1$s” wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_permanently">Definitief verwijderen</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="trash_move_failed">Kan niet naar de prullenbak verplaatsen. Probeer het opnieuw.</string>
+    <string name="trash_change_failed">Sommige bestanden konden niet worden bijgewerkt. Probeer het opnieuw.</string>
+    <string name="trash_restore_failed">Kan niet terugzetten. Probeer het opnieuw.</string>
+    <string name="trash_purge_failed">Kan niet definitief verwijderen. Probeer het opnieuw.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">%1$d bestand naar de prullenbak verplaatst</item>
+        <item quantity="other">%1$d bestanden naar de prullenbak verplaatst</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="one">%1$d bestand verwijderen?</item>
         <item quantity="other">%1$d bestanden verwijderen?</item>

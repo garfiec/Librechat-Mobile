@@ -50,6 +50,10 @@ key	feature/settings/ui/mcp_type_streamable_http
 # conventionally keep the acronym.
 key	feature/settings/ui/mcp_url_label
 
+# 'Top P' names the nucleus-sampling parameter as providers spell it; no locale translates
+# it (see core/ui param_label_top_p).
+key	feature/chat/ui/conversation_info_top_p
+
 # Version sigils: 'v%1$d' and 'v%1$d/%2$d'. The only translatable atom is the letter 'v',
 # which every locale but ar keeps.
 key	feature/chat/ui/version_number

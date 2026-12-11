@@ -377,4 +377,13 @@
     <string name="export_md_image">Gambar</string>
     <string name="export_md_error_mark">Ini adalah pesan kesalahan</string>
     <string name="export_md_unfinished_mark">Ini adalah pesan yang belum selesai</string>
+    <string name="cd_row_watching">Mengikuti pull request</string>
+    <string name="usage_title">Penggunaan</string>
+    <string name="usage_used">%1$s terpakai</string>
+    <string name="usage_credits_used">%1$s kredit terpakai</string>
+    <string name="usage_remaining">Sisa %1$s</string>
+    <string name="usage_unavailable">Tidak tersedia</string>
+    <string name="usage_empty">Saldo habis</string>
+    <string name="usage_resets_on">Direset pada %1$s</string>
+    <string name="usage_refills_on">Diisi ulang pada %1$s</string>
 </resources>

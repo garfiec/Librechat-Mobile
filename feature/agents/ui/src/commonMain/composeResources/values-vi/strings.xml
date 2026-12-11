@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Dừng sau khi công cụ chạy xong</string>
     <string name="label_hide_sequential_outputs">Ẩn đầu ra tuần tự</string>
     <string name="hide_sequential_description">Ẩn đầu ra trung gian của công cụ</string>
+    <string name="label_text_only_model">Mô hình chỉ văn bản</string>
+    <string name="text_only_model_description">Bật nếu mô hình của tác nhân này không đọc được hình ảnh. Mô hình sẽ nhận một ghi chú ngắn thay cho mỗi hình ảnh, trong khi các tác nhân khác trong chuỗi hoặc khi chuyển giao vẫn thấy hình ảnh đó.</string>
     <string name="label_recursion_limit">Giới hạn đệ quy</string>
     <string name="recursion_limit_description">Số lệnh gọi công cụ đệ quy tối đa</string>
     <string name="general">Chung</string>

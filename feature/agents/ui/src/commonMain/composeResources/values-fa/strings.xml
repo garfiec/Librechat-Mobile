@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">توقف پس از پایان اجرای ابزار</string>
     <string name="label_hide_sequential_outputs">پنهان کردن خروجی‌های متوالی</string>
     <string name="hide_sequential_description">پنهان کردن خروجی‌های میانی ابزار</string>
+    <string name="label_text_only_model">مدل فقط متنی</string>
+    <string name="text_only_model_description">اگر مدل این ایجنت نمی‌تواند تصویر بخواند، این گزینه را روشن کنید. به‌جای هر تصویر یک یادداشت کوتاه دریافت می‌کند، در حالی که ایجنت‌های دیگر در زنجیره یا واگذاری همچنان آن را می‌بینند.</string>
     <string name="label_recursion_limit">محدودیت بازگشت</string>
     <string name="recursion_limit_description">حداکثر تعداد فراخوانی‌های بازگشتی ابزار</string>
     <string name="general">عمومی</string>

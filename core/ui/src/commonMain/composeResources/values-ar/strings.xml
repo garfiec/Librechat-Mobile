@@ -295,6 +295,7 @@
     <string name="share_sheet_error_forbidden">ليس لديك إذن للقيام بذلك.</string>
     <string name="share_sheet_error_not_found">لم يعد هذا الرابط موجودًا.</string>
     <string name="share_sheet_error_rate_limited">طلبات روابط مشاركة كثيرة جدًا. انتظر قليلًا وحاول مرة أخرى.</string>
+    <string name="share_sheet_error_busy">يجري تحديث هذه المحادثة. حاول مرة أخرى بعد لحظات.</string>
     <string name="share_sheet_error_target_not_saved">لم يكتمل حفظ آخر رسالة بعد. حاول مرة أخرى بعد لحظات.</string>
     <string name="share_sheet_error_no_messages">لا تحتوي هذه الدردشة على رسائل محفوظة للمشاركة بعد.</string>
     <string name="share_sheet_error_content_blocked">حظر خادمك مشاركة هذا المحتوى.</string>
@@ -487,4 +488,7 @@
     <string name="run_grant_hours">مدة صلاحية التفويض (بالساعات)</string>
     <string name="run_grant_hours_range">من 1 إلى %1$d</string>
     <string name="run_grant_retry">إعادة المحاولة</string>
+    <string name="run_grant_changed">تغيّر الوكيل أو ربط المورد أو إحدى الأدوات المسموح بها. راجِع ثم أكّد مجددًا.</string>
+    <string name="run_grant_unsupported">لا يمكن لهذا النشر تحديد تفويض MCP هذا.</string>
+    <string name="run_grant_confirmed">تم تسجيل التفويض.</string>
 </resources>

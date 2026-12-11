@@ -283,6 +283,7 @@
     <string name="share_sheet_error_forbidden">Vous n'avez pas l'autorisation de faire cela.</string>
     <string name="share_sheet_error_not_found">Ce lien n'existe plus.</string>
     <string name="share_sheet_error_rate_limited">Trop de demandes de liens partagés. Patientez un instant et réessayez.</string>
+    <string name="share_sheet_error_busy">Cette discussion est en cours de mise à jour. Réessayez dans un instant.</string>
     <string name="share_sheet_error_target_not_saved">Le dernier message n'a pas fini d'être enregistré. Réessayez dans un instant.</string>
     <string name="share_sheet_error_no_messages">Cette discussion n'a pas encore de messages enregistrés à partager.</string>
     <string name="share_sheet_error_content_blocked">Votre serveur a bloqué le partage de ce contenu.</string>
@@ -469,4 +470,7 @@
     <string name="run_grant_hours">Durée de l'autorisation (heures)</string>
     <string name="run_grant_hours_range">De 1 à %1$d</string>
     <string name="run_grant_retry">Réessayer</string>
+    <string name="run_grant_changed">L'agent, la liaison de ressource ou un outil autorisé a changé. Vérifiez et confirmez de nouveau.</string>
+    <string name="run_grant_unsupported">Ce déploiement ne peut pas résoudre cette autorisation MCP.</string>
+    <string name="run_grant_confirmed">Autorisation enregistrée.</string>
 </resources>

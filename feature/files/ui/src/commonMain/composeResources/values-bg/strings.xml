@@ -67,6 +67,25 @@
     <string name="failed_to_download_file">Неуспешно изтегляне на файла</string>
     <string name="content_truncated">Съдържанието е съкратено (файлът е твърде голям)</string>
     <string name="pdf_preview_unavailable_ios">Визуализацията на PDF все още не е налична в iOS</string>
+    <string name="filter_trash">Кошче</string>
+    <string name="trash_empty">Кошчето е празно</string>
+    <string name="trash_empty_hint">Изтритите файлове остават тук, преди да бъдат премахнати окончателно.</string>
+    <string name="could_not_load_trash">Кошчето не можа да бъде заредено</string>
+    <string name="trash_purge_date">Изтриване: %1$s</string>
+    <string name="cd_restore_file">Възстановяване на %1$s</string>
+    <string name="cd_purge_file">Окончателно изтриване на %1$s</string>
+    <string name="purge_file_question">Окончателно изтриване?</string>
+    <string name="purge_file_message">„%1$s“ ще бъде изтрит окончателно. Това действие не може да бъде отменено.</string>
+    <string name="delete_permanently">Окончателно изтриване</string>
+    <string name="undo">Отмяна</string>
+    <string name="trash_move_failed">Неуспешно преместване в кошчето. Опитайте отново.</string>
+    <string name="trash_change_failed">Някои файлове не можаха да бъдат обновени. Опитайте отново.</string>
+    <string name="trash_restore_failed">Неуспешно възстановяване. Опитайте отново.</string>
+    <string name="trash_purge_failed">Неуспешно окончателно изтриване. Опитайте отново.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">%1$d файл е преместен в кошчето</item>
+        <item quantity="other">%1$d файла са преместени в кошчето</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="one">Да се изтрие ли %1$d файл?</item>
         <item quantity="other">Да се изтрият ли %1$d файла?</item>

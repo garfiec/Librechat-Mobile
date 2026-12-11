@@ -430,4 +430,13 @@
     <string name="export_md_image">صورة</string>
     <string name="export_md_error_mark">هذه رسالة خطأ</string>
     <string name="export_md_unfinished_mark">هذه رسالة غير مكتملة</string>
+    <string name="cd_row_watching">يتابع طلب سحب</string>
+    <string name="usage_title">الاستخدام</string>
+    <string name="usage_used">المستخدم: %1$s</string>
+    <string name="usage_credits_used">الأرصدة المستخدمة: %1$s</string>
+    <string name="usage_remaining">المتبقي: %1$s</string>
+    <string name="usage_unavailable">غير متاح</string>
+    <string name="usage_empty">نفد الرصيد</string>
+    <string name="usage_resets_on">يُعاد التعيين في %1$s</string>
+    <string name="usage_refills_on">يُعاد الشحن في %1$s</string>
 </resources>

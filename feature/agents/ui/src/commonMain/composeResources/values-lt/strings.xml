@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Baigti, kai įrankiai atliks darbą</string>
     <string name="label_hide_sequential_outputs">Slėpti tarpinius rezultatus</string>
     <string name="hide_sequential_description">Nerodyti tarpinių įrankių rezultatų</string>
+    <string name="label_text_only_model">Tik tekstinis modelis</string>
+    <string name="text_only_model_description">Įjunkite, jei šio agento modelis negali skaityti vaizdų. Vietoj kiekvieno vaizdo jis gauna trumpą pastabą, o kiti agentai grandinėje ar perdavime vaizdą vis tiek mato.</string>
     <string name="label_recursion_limit">Rekursijos riba</string>
     <string name="recursion_limit_description">Didžiausias rekursinių įrankių iškvietimų skaičius</string>
     <string name="general">Bendrieji</string>

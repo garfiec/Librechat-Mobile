@@ -283,6 +283,7 @@
     <string name="share_sheet_error_forbidden">Você não tem permissão para fazer isso.</string>
     <string name="share_sheet_error_not_found">Este link não existe mais.</string>
     <string name="share_sheet_error_rate_limited">Muitas solicitações de link compartilhado. Aguarde um momento e tente novamente.</string>
+    <string name="share_sheet_error_busy">Esta conversa está sendo atualizada. Tente novamente em instantes.</string>
     <string name="share_sheet_error_target_not_saved">A última mensagem ainda não terminou de ser salva. Tente novamente em instantes.</string>
     <string name="share_sheet_error_no_messages">Esta conversa ainda não tem mensagens salvas para compartilhar.</string>
     <string name="share_sheet_error_content_blocked">Seu servidor bloqueou o compartilhamento deste conteúdo.</string>
@@ -469,4 +470,7 @@
     <string name="run_grant_hours">Validade da autorização (horas)</string>
     <string name="run_grant_hours_range">De 1 a %1$d</string>
     <string name="run_grant_retry">Tentar novamente</string>
+    <string name="run_grant_changed">O agente, o vínculo de recurso ou uma ferramenta permitida mudou. Revise e confirme novamente.</string>
+    <string name="run_grant_unsupported">Esta implantação não consegue resolver esta autorização MCP.</string>
+    <string name="run_grant_confirmed">Autorização registrada.</string>
 </resources>

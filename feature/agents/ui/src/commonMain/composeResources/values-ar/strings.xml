@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">التوقف بعد اكتمال تنفيذ الأداة</string>
     <string name="label_hide_sequential_outputs">إخفاء المخرجات المتتابعة</string>
     <string name="hide_sequential_description">إخفاء مخرجات الأدوات الوسيطة</string>
+    <string name="label_text_only_model">نموذج نصي فقط</string>
+    <string name="text_only_model_description">فعّل هذا الخيار إذا كان نموذج هذا الوكيل لا يستطيع قراءة الصور. سيتلقى ملاحظة قصيرة بدلًا من كل صورة، بينما يظل الوكلاء الآخرون في السلسلة أو عند التسليم يرونها.</string>
     <string name="label_recursion_limit">حد التكرار العودي</string>
     <string name="recursion_limit_description">الحد الأقصى لعدد استدعاءات الأدوات العودية</string>
 

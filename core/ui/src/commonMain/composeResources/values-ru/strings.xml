@@ -287,6 +287,7 @@
     <string name="share_sheet_error_forbidden">У вас нет прав на это действие.</string>
     <string name="share_sheet_error_not_found">Эта ссылка больше не существует.</string>
     <string name="share_sheet_error_rate_limited">Слишком много запросов на создание общих ссылок. Подождите немного и попробуйте снова.</string>
+    <string name="share_sheet_error_busy">Этот чат обновляется. Повторите попытку чуть позже.</string>
     <string name="share_sheet_error_target_not_saved">Последнее сообщение ещё сохраняется. Повторите попытку через минуту.</string>
     <string name="share_sheet_error_no_messages">В этом чате пока нет сохранённых сообщений, которыми можно поделиться.</string>
     <string name="share_sheet_error_content_blocked">Ваш сервер заблокировал публикацию этого содержимого.</string>
@@ -475,4 +476,7 @@
     <string name="run_grant_hours">Срок действия авторизации (часы)</string>
     <string name="run_grant_hours_range">От 1 до %1$d</string>
     <string name="run_grant_retry">Повторить</string>
+    <string name="run_grant_changed">Изменились агент, привязка ресурса или разрешённый инструмент. Проверьте и подтвердите снова.</string>
+    <string name="run_grant_unsupported">Это развёртывание не может разрешить данную авторизацию MCP.</string>
+    <string name="run_grant_confirmed">Авторизация сохранена.</string>
 </resources>

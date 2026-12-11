@@ -269,6 +269,7 @@
     <string name="share_sheet_error_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
     <string name="share_sheet_error_not_found">Liên kết này không còn tồn tại.</string>
     <string name="share_sheet_error_rate_limited">Quá nhiều yêu cầu liên kết chia sẻ. Hãy đợi một lát rồi thử lại.</string>
+    <string name="share_sheet_error_busy">Cuộc trò chuyện này đang được cập nhật. Hãy thử lại sau giây lát.</string>
     <string name="share_sheet_error_target_not_saved">Tin nhắn mới nhất chưa lưu xong. Hãy thử lại sau giây lát.</string>
     <string name="share_sheet_error_no_messages">Cuộc trò chuyện này chưa có tin nhắn đã lưu nào để chia sẻ.</string>
     <string name="share_sheet_error_content_blocked">Máy chủ của bạn đã chặn chia sẻ nội dung này.</string>
@@ -450,4 +451,7 @@
     <string name="run_grant_hours">Thời hạn cấp quyền (giờ)</string>
     <string name="run_grant_hours_range">Từ 1 đến %1$d</string>
     <string name="run_grant_retry">Thử lại</string>
+    <string name="run_grant_changed">Tác nhân, liên kết tài nguyên hoặc một công cụ được cho phép đã thay đổi. Hãy xem lại và xác nhận lần nữa.</string>
+    <string name="run_grant_unsupported">Bản triển khai này không thể xử lý quyền MCP này.</string>
+    <string name="run_grant_confirmed">Đã ghi nhận quyền.</string>
 </resources>

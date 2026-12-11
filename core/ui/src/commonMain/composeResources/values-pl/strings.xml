@@ -281,6 +281,7 @@
     <string name="share_sheet_error_forbidden">Nie masz uprawnień do tej czynności.</string>
     <string name="share_sheet_error_not_found">Ten link już nie istnieje.</string>
     <string name="share_sheet_error_rate_limited">Zbyt wiele żądań dotyczących linków udostępniania. Odczekaj chwilę i spróbuj ponownie.</string>
+    <string name="share_sheet_error_busy">Ten czat jest aktualizowany. Spróbuj ponownie za chwilę.</string>
     <string name="share_sheet_error_target_not_saved">Ostatnia wiadomość nie została jeszcze zapisana. Spróbuj ponownie za chwilę.</string>
     <string name="share_sheet_error_no_messages">Ten czat nie ma jeszcze zapisanych wiadomości do udostępnienia.</string>
     <string name="share_sheet_error_content_blocked">Twój serwer zablokował udostępnianie tej treści.</string>
@@ -468,4 +469,7 @@
     <string name="run_grant_hours">Ważność autoryzacji (godziny)</string>
     <string name="run_grant_hours_range">Od 1 do %1$d</string>
     <string name="run_grant_retry">Spróbuj ponownie</string>
+    <string name="run_grant_changed">Zmienił się agent, powiązanie zasobu lub dozwolone narzędzie. Sprawdź i potwierdź ponownie.</string>
+    <string name="run_grant_unsupported">To wdrożenie nie obsługuje tej autoryzacji MCP.</string>
+    <string name="run_grant_confirmed">Zapisano autoryzację.</string>
 </resources>

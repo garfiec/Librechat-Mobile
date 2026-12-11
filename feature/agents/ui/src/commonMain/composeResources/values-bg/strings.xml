@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Спиране след приключване на изпълнението на инструментите</string>
     <string name="label_hide_sequential_outputs">Скриване на междинните резултати</string>
     <string name="hide_sequential_description">Скриване на междинните резултати от инструментите</string>
+    <string name="label_text_only_model">Модел само за текст</string>
+    <string name="text_only_model_description">Включете, ако моделът на този агент не може да чете изображения. Вместо всяко изображение той получава кратка бележка, а другите агенти във верига или при предаване продължават да го виждат.</string>
     <string name="label_recursion_limit">Лимит на рекурсията</string>
     <string name="recursion_limit_description">Максимален брой рекурсивни извиквания на инструменти</string>
     <string name="general">Общи</string>

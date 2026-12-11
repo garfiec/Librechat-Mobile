@@ -416,4 +416,13 @@
     <string name="export_md_image">Изображение</string>
     <string name="export_md_error_mark">Это сообщение об ошибке</string>
     <string name="export_md_unfinished_mark">Это незавершённое сообщение</string>
+    <string name="cd_row_watching">Отслеживает pull request</string>
+    <string name="usage_title">Расход</string>
+    <string name="usage_used">Израсходовано: %1$s</string>
+    <string name="usage_credits_used">Израсходовано кредитов: %1$s</string>
+    <string name="usage_remaining">Осталось: %1$s</string>
+    <string name="usage_unavailable">Недоступно</string>
+    <string name="usage_empty">Баланс исчерпан</string>
+    <string name="usage_resets_on">Сброс: %1$s</string>
+    <string name="usage_refills_on">Пополнение: %1$s</string>
 </resources>

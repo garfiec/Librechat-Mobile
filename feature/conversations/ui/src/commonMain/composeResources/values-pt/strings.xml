@@ -408,4 +408,13 @@
     <string name="export_md_image">Imagem</string>
     <string name="export_md_error_mark">Esta é uma mensagem de erro</string>
     <string name="export_md_unfinished_mark">Esta é uma mensagem incompleta</string>
+    <string name="cd_row_watching">Acompanhando um pull request</string>
+    <string name="usage_title">Uso</string>
+    <string name="usage_used">%1$s usados</string>
+    <string name="usage_credits_used">%1$s créditos usados</string>
+    <string name="usage_remaining">%1$s restantes</string>
+    <string name="usage_unavailable">Não disponível</string>
+    <string name="usage_empty">Sem saldo</string>
+    <string name="usage_resets_on">Redefine em %1$s</string>
+    <string name="usage_refills_on">Recarrega em %1$s</string>
 </resources>

@@ -67,6 +67,24 @@
     <string name="failed_to_download_file">Gagal mengunduh file</string>
     <string name="content_truncated">Konten terpotong (file terlalu besar)</string>
     <string name="pdf_preview_unavailable_ios">Pratinjau PDF belum tersedia di iOS</string>
+    <string name="filter_trash">Sampah</string>
+    <string name="trash_empty">Sampah kosong</string>
+    <string name="trash_empty_hint">File yang dihapus menunggu di sini sebelum dihapus permanen.</string>
+    <string name="could_not_load_trash">Tidak dapat memuat Sampah</string>
+    <string name="trash_purge_date">Dihapus pada %1$s</string>
+    <string name="cd_restore_file">Pulihkan %1$s</string>
+    <string name="cd_purge_file">Hapus %1$s secara permanen</string>
+    <string name="purge_file_question">Hapus permanen?</string>
+    <string name="purge_file_message">“%1$s” akan dihapus permanen. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="delete_permanently">Hapus permanen</string>
+    <string name="undo">Urungkan</string>
+    <string name="trash_move_failed">Tidak dapat memindahkan ke Sampah. Coba lagi.</string>
+    <string name="trash_change_failed">Beberapa file tidak dapat diperbarui. Coba lagi.</string>
+    <string name="trash_restore_failed">Tidak dapat memulihkan. Coba lagi.</string>
+    <string name="trash_purge_failed">Tidak dapat menghapus permanen. Coba lagi.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="other">%1$d file dipindahkan ke Sampah</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="other">Hapus %1$d file?</item>
     </plurals>

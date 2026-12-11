@@ -269,6 +269,7 @@
     <string name="share_sheet_error_forbidden">Anda tidak memiliki izin untuk melakukannya.</string>
     <string name="share_sheet_error_not_found">Tautan ini sudah tidak ada.</string>
     <string name="share_sheet_error_rate_limited">Terlalu banyak permintaan tautan bersama. Tunggu sebentar dan coba lagi.</string>
+    <string name="share_sheet_error_busy">Chat ini sedang diperbarui. Coba lagi sebentar lagi.</string>
     <string name="share_sheet_error_target_not_saved">Pesan terbaru belum selesai disimpan. Coba lagi sebentar lagi.</string>
     <string name="share_sheet_error_no_messages">Chat ini belum memiliki pesan tersimpan untuk dibagikan.</string>
     <string name="share_sheet_error_content_blocked">Server Anda memblokir pembagian konten ini.</string>
@@ -450,4 +451,7 @@
     <string name="run_grant_hours">Masa berlaku otorisasi (jam)</string>
     <string name="run_grant_hours_range">1 hingga %1$d</string>
     <string name="run_grant_retry">Coba lagi</string>
+    <string name="run_grant_changed">Agen, ikatan sumber daya, atau alat yang diizinkan berubah. Tinjau dan konfirmasi lagi.</string>
+    <string name="run_grant_unsupported">Deployment ini tidak dapat memproses otorisasi MCP ini.</string>
+    <string name="run_grant_confirmed">Otorisasi dicatat.</string>
 </resources>

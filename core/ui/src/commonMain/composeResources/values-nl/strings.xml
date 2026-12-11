@@ -273,6 +273,7 @@
     <string name="share_sheet_error_forbidden">Je hebt geen toestemming om dat te doen.</string>
     <string name="share_sheet_error_not_found">Deze link bestaat niet meer.</string>
     <string name="share_sheet_error_rate_limited">Te veel verzoeken voor gedeelde links. Wacht even en probeer het opnieuw.</string>
+    <string name="share_sheet_error_busy">Deze chat wordt bijgewerkt. Probeer het zo opnieuw.</string>
     <string name="share_sheet_error_target_not_saved">Het laatste bericht is nog niet helemaal opgeslagen. Probeer het zo opnieuw.</string>
     <string name="share_sheet_error_no_messages">Deze chat heeft nog geen opgeslagen berichten om te delen.</string>
     <string name="share_sheet_error_content_blocked">Je server heeft het delen van deze inhoud geblokkeerd.</string>
@@ -456,4 +457,7 @@
     <string name="run_grant_hours">Geldigheidsduur autorisatie (uren)</string>
     <string name="run_grant_hours_range">1 tot %1$d</string>
     <string name="run_grant_retry">Opnieuw proberen</string>
+    <string name="run_grant_changed">De agent, de koppeling met de bron of een toegestane tool is gewijzigd. Controleer en bevestig opnieuw.</string>
+    <string name="run_grant_unsupported">Deze installatie kan deze MCP-autorisatie niet verwerken.</string>
+    <string name="run_grant_confirmed">Autorisatie vastgelegd.</string>
 </resources>

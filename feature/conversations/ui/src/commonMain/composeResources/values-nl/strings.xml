@@ -384,4 +384,13 @@
     <string name="export_md_image">Afbeelding</string>
     <string name="export_md_error_mark">Dit is een foutmelding</string>
     <string name="export_md_unfinished_mark">Dit is een onvoltooid bericht</string>
+    <string name="cd_row_watching">Volgt een pull request</string>
+    <string name="usage_title">Gebruik</string>
+    <string name="usage_used">%1$s gebruikt</string>
+    <string name="usage_credits_used">%1$s credits gebruikt</string>
+    <string name="usage_remaining">%1$s over</string>
+    <string name="usage_unavailable">Niet beschikbaar</string>
+    <string name="usage_empty">Saldo op</string>
+    <string name="usage_resets_on">Wordt gereset op %1$s</string>
+    <string name="usage_refills_on">Wordt aangevuld op %1$s</string>
 </resources>

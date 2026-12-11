@@ -283,6 +283,7 @@
     <string name="share_sheet_error_forbidden">No tienes permiso para hacer eso.</string>
     <string name="share_sheet_error_not_found">Este enlace ya no existe.</string>
     <string name="share_sheet_error_rate_limited">Demasiadas solicitudes de enlaces compartidos. Espera un momento e inténtalo de nuevo.</string>
+    <string name="share_sheet_error_busy">Este chat se está actualizando. Inténtalo de nuevo en un momento.</string>
     <string name="share_sheet_error_target_not_saved">El último mensaje aún no se ha terminado de guardar. Inténtalo de nuevo en un momento.</string>
     <string name="share_sheet_error_no_messages">Este chat todavía no tiene mensajes guardados para compartir.</string>
     <string name="share_sheet_error_content_blocked">Tu servidor bloqueó que se comparta este contenido.</string>
@@ -469,4 +470,7 @@
     <string name="run_grant_hours">Duración de la autorización (horas)</string>
     <string name="run_grant_hours_range">De 1 a %1$d</string>
     <string name="run_grant_retry">Reintentar</string>
+    <string name="run_grant_changed">El agente, la vinculación de recursos o una herramienta permitida cambió. Revísalo y confirma de nuevo.</string>
+    <string name="run_grant_unsupported">Esta instalación no puede resolver esta autorización MCP.</string>
+    <string name="run_grant_confirmed">Autorización registrada.</string>
 </resources>

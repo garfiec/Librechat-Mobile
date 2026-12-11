@@ -273,6 +273,7 @@
     <string name="share_sheet_error_forbidden">Нямате разрешение за това.</string>
     <string name="share_sheet_error_not_found">Тази връзка вече не съществува.</string>
     <string name="share_sheet_error_rate_limited">Твърде много заявки за споделени връзки. Изчакайте малко и опитайте отново.</string>
+    <string name="share_sheet_error_busy">Този чат се обновява. Опитайте отново след малко.</string>
     <string name="share_sheet_error_target_not_saved">Последното съобщение още не е запазено. Опитайте отново след малко.</string>
     <string name="share_sheet_error_no_messages">В този чат все още няма запазени съобщения за споделяне.</string>
     <string name="share_sheet_error_content_blocked">Сървърът ви блокира споделянето на това съдържание.</string>
@@ -456,4 +457,7 @@
     <string name="run_grant_hours">Валидност на упълномощаването (часове)</string>
     <string name="run_grant_hours_range">От 1 до %1$d</string>
     <string name="run_grant_retry">Повторен опит</string>
+    <string name="run_grant_changed">Агентът, обвързването на ресурсите или разрешен инструмент се промениха. Прегледайте и потвърдете отново.</string>
+    <string name="run_grant_unsupported">Тази инсталация не може да обработи това MCP упълномощаване.</string>
+    <string name="run_grant_confirmed">Упълномощаването е записано.</string>
 </resources>

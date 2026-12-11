@@ -275,6 +275,7 @@
     <string name="share_sheet_error_forbidden">你没有执行此操作的权限。</string>
     <string name="share_sheet_error_not_found">此链接已不存在。</string>
     <string name="share_sheet_error_rate_limited">共享链接请求过多。请稍后再试。</string>
+    <string name="share_sheet_error_busy">此聊天正在更新。请稍后再试。</string>
     <string name="share_sheet_error_target_not_saved">最新消息尚未保存完成。请稍后再试。</string>
     <string name="share_sheet_error_no_messages">此聊天还没有可分享的已保存消息。</string>
     <string name="share_sheet_error_content_blocked">你的服务器阻止了分享此内容。</string>
@@ -457,4 +458,7 @@
     <string name="run_grant_hours">授权有效期（小时）</string>
     <string name="run_grant_hours_range">1 到 %1$d</string>
     <string name="run_grant_retry">重试</string>
+    <string name="run_grant_changed">智能体、资源绑定或某个已允许的工具已更改。请检查后再次确认。</string>
+    <string name="run_grant_unsupported">此部署无法解析该 MCP 授权。</string>
+    <string name="run_grant_confirmed">授权已记录。</string>
 </resources>

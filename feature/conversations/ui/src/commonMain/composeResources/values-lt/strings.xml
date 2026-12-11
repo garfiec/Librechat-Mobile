@@ -384,4 +384,13 @@
     <string name="project_available_search">Ieškoti savo failų</string>
     <string name="project_available_empty">Nėra failų, kuriuose galima ieškoti. Įkelkite failą, kad galėtumėte jį čia pridėti.</string>
     <string name="project_available_load_failed">Nepavyko įkelti jūsų failų</string>
+    <string name="cd_row_watching">Seka pakeitimų užklausą</string>
+    <string name="usage_title">Sąnaudos</string>
+    <string name="usage_used">Išnaudota: %1$s</string>
+    <string name="usage_credits_used">Išnaudota kreditų: %1$s</string>
+    <string name="usage_remaining">Liko: %1$s</string>
+    <string name="usage_unavailable">Nepasiekiama</string>
+    <string name="usage_empty">Balansas išnaudotas</string>
+    <string name="usage_resets_on">Atstatoma: %1$s</string>
+    <string name="usage_refills_on">Papildoma: %1$s</string>
 </resources>

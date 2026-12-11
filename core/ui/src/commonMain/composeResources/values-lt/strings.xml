@@ -277,6 +277,7 @@
     <string name="share_sheet_error_forbidden">Neturite leidimo atlikti šio veiksmo.</string>
     <string name="share_sheet_error_not_found">Šios nuorodos nebėra.</string>
     <string name="share_sheet_error_rate_limited">Per daug bendrinimo nuorodų užklausų. Šiek tiek palaukite ir bandykite dar kartą.</string>
+    <string name="share_sheet_error_busy">Šis pokalbis atnaujinamas. Netrukus bandykite dar kartą.</string>
     <string name="share_sheet_error_target_not_saved">Naujausia žinutė dar neišsaugota. Po akimirkos bandykite dar kartą.</string>
     <string name="share_sheet_error_no_messages">Šiame pokalbyje dar nėra išsaugotų žinučių, kurias būtų galima bendrinti.</string>
     <string name="share_sheet_error_content_blocked">Serveris neleido bendrinti šio turinio.</string>
@@ -460,4 +461,7 @@
     <string name="run_grant_hours">Leidimo galiojimo trukmė (val.)</string>
     <string name="run_grant_hours_range">Nuo 1 iki %1$d</string>
     <string name="run_grant_retry">Bandyti dar kartą</string>
+    <string name="run_grant_changed">Pasikeitė agentas, susiejimas su ištekliais arba leidžiamas įrankis. Peržiūrėkite ir patvirtinkite dar kartą.</string>
+    <string name="run_grant_unsupported">Ši serverio konfigūracija negali apdoroti šio MCP leidimo.</string>
+    <string name="run_grant_confirmed">Leidimas įrašytas.</string>
 </resources>

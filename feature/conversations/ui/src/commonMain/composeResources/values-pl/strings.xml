@@ -398,4 +398,13 @@
     <string name="export_md_image">Obraz</string>
     <string name="export_md_error_mark">To jest komunikat o błędzie</string>
     <string name="export_md_unfinished_mark">To jest niedokończona wiadomość</string>
+    <string name="cd_row_watching">Obserwuje pull request</string>
+    <string name="usage_title">Zużycie</string>
+    <string name="usage_used">Zużyto: %1$s</string>
+    <string name="usage_credits_used">Zużyte kredyty: %1$s</string>
+    <string name="usage_remaining">Pozostało: %1$s</string>
+    <string name="usage_unavailable">Niedostępne</string>
+    <string name="usage_empty">Brak salda</string>
+    <string name="usage_resets_on">Reset: %1$s</string>
+    <string name="usage_refills_on">Doładowanie: %1$s</string>
 </resources>
