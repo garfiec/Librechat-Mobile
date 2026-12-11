@@ -243,6 +243,34 @@ fun ContextBreakdownCard(
     }
 }
 
+/**
+ * One titled set of provider usage, as the breakdown draws its Totals: Input and Output, the cache
+ * rows when they hold something, and [subagentTokens] when any. [usage] null shows [unavailable]
+ * instead. Used where a single reading stands alone (a turn's usage, a conversation's).
+ */
+@Composable
+fun UsageTotalsBlock(
+    title: String,
+    usage: UsageAmount?,
+    unavailable: String,
+    cost: Double?,
+    currency: CurrencyConfig?,
+    subagentTokens: Int = 0,
+) {
+    UsageBlock(title = title, cost = cost, currency = currency) {
+        if (usage != null) {
+            UsageRows(usage)
+            if (subagentTokens > 0) UsageRow(stringResource(Res.string.context_usage_subagents_all), subagentTokens)
+        } else {
+            Text(
+                text = unavailable,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /** The reply at the tail: its usage, or a line saying why there is none yet or at all. */
 @Composable
 private fun LastTurnBlock(turn: LastTurnUsage, currency: CurrencyConfig?) {

@@ -112,6 +112,7 @@ fun ChatOptionsSheetHost(
             contextBarPlacement = uiState.contextBarPlacement,
             contextGaugeExpanded = uiState.contextGaugeExpanded,
             onContextGaugeExpandedChange = actions::setContextGaugeExpanded,
+            onOpenConversationInfo = actions::openConversationInfo.takeIf { uiState.conversationId != null },
             onSignInMcpServer = onSignInMcpServer,
             onCancelMcpSignIn = onCancelMcpSignIn,
             onSetUpMcpServer = onSetUpMcpServer,

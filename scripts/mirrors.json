@@ -1913,7 +1913,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/usage/ContextBreakdown.kt",
         "symbol": "buildContextBreakdown + visibleBreakdown (ContextDetail.kt), rendered by core/ui ContextBreakdownCard.kt"
       },
-      "why": "Which rows the context breakdown shows and how each is computed: the Messages / Tool calls split (widened by retained tool results, clamped three ways), System = system message + dynamic instructions, the per-tool clamp, the cached subtotals, the 80% / 95% pressure thresholds, the insights, and the Totals and Cost gating.",
+      "why": "Which rows the context breakdown shows and how each is computed: the Messages / Tool calls split (widened by retained tool results, clamped three ways), System = system message + dynamic instructions, the per-tool clamp, the cached subtotals, the 80% / 95% pressure thresholds, the insights, and the Totals and Cost gating. Web's breakdown no longer shows the insights, the last call's cache rows, Last turn or All branches (a reply's usage is its message's Turn usage, all branches' is Conversation info); mobile keeps them as Detailed sections, and has Turn usage and Conversation info too.",
       "failure_mode": "A row reads a different number from web for the same snapshot, a new row web added is missing, or a row shows that web hides. Nothing fails."
     },
     {
@@ -1927,7 +1927,7 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/LiveReplyDelegate.kt",
         "symbol": "foldUsage / onFinal / discardPendingUsage (math in util/UsageTotals.kt)"
       },
-      "why": "How live `on_token_usage` events become the breakdown's Totals: every bucket counts, each call once (runId:seq), the run's usage is attributed to its reply at the final frame, and a resume backfill folds through the same dedupe. Since v0.8.9-rc1 the handlers live in client/src/hooks/SSE/usage/handlers.ts (`createUsageHandlers`); useUsageHandler.ts only wires them.",
+      "why": "How live `on_token_usage` events become the breakdown's Totals: every bucket counts, each call once (runId:seq), the run's usage is attributed to its reply at the final frame, and a resume backfill folds through the same dedupe. Since v0.8.9-rc1 the handlers live in client/src/hooks/SSE/usage/handlers.ts (`createUsageHandlers`); useUsageHandler.ts only wires them. Web's `nameResponse` re-keys live usage when the first run step renames the placeholder row; mobile's live reply has no row id before the final frame, which names it, so it needs none.",
       "failure_mode": "Totals or Cost double-count a reply at completion, drop buckets web counts, or count a replayed call twice after a reconnect."
     },
     {

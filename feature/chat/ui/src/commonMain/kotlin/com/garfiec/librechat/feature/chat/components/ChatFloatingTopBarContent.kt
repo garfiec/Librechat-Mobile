@@ -187,6 +187,7 @@ fun ChatFloatingTopBarContent(
             ChatOverflowItem.CONTEXT_USAGE -> showContextSheet = true
             ChatOverflowItem.COMPACT -> showCompactConfirm = true
             ChatOverflowItem.PULL_REQUEST -> actions.openPullRequestSheet()
+            ChatOverflowItem.CONVERSATION_INFO -> actions.openConversationInfo()
             ChatOverflowItem.SHARE -> actions.shareConversation()
             ChatOverflowItem.BOOKMARKS -> actions.openBookmarks()
             ChatOverflowItem.RENAME -> onRename()
@@ -232,6 +233,7 @@ fun ChatFloatingTopBarContent(
             actions::compactConversation.takeIf { uiState.canCompactNow },
             actions::snoozeCompactNudge,
             contextRingDialogs,
+            actions::openConversationInfo.takeIf { uiState.conversationId != null },
         )
     }
 

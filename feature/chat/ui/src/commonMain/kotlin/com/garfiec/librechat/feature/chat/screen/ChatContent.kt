@@ -52,6 +52,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
+import com.garfiec.librechat.feature.chat.util.repliesWithUsage
 import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
 import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
@@ -337,11 +338,14 @@ private fun ChatMessageListPane(
         if (canDelete) MessageDeleteHost(actions::deleteMessage, Compaction.coveredByCompaction(uiState.messages)) else null
     }
     val canInsert = uiState.canInsertInHistory
-    val historyHost = remember(canInsert, uiState.messages, actions) {
-        if (canInsert) {
+    val usageShown = uiState.contextUsageEnabled
+    val historyHost = remember(canInsert, usageShown, uiState.messages, actions) {
+        if (canInsert || usageShown) {
             MessageHistoryHost(
-                onInsertBelow = actions::startPlaygroundInsert,
-                insertBlocked = Compaction.coveredByCompaction(uiState.messages),
+                onInsertBelow = actions::startPlaygroundInsert.takeIf { canInsert },
+                insertBlocked = if (canInsert) Compaction.coveredByCompaction(uiState.messages) else emptySet(),
+                onTurnUsage = actions::openTurnUsage.takeIf { usageShown },
+                usageReplies = if (usageShown) repliesWithUsage(uiState.messages) else emptySet(),
             )
         } else {
             null

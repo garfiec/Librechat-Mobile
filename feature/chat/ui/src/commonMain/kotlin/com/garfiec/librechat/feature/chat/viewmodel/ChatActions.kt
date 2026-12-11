@@ -260,6 +260,16 @@ interface ChatActions {
     /** Leaves insert mode and puts the earlier draft back. */
     fun cancelPlaygroundInsert()
 
+    /** Opens "Conversation info", read from what the chat already holds. */
+    fun openConversationInfo()
+
+    fun closeConversationInfo()
+
+    /** Opens "Turn usage" for the reply [messageId]. */
+    fun openTurnUsage(messageId: String)
+
+    fun closeTurnUsage()
+
     fun selectThinkingLevel(value: String)
 
     fun editQueued(localId: String)

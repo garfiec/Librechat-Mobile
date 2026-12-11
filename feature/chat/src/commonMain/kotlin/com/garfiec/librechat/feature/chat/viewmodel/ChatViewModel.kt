@@ -131,6 +131,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelega
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
+import com.garfiec.librechat.feature.chat.util.ConversationInfoInputs
+import com.garfiec.librechat.feature.chat.util.conversationInfoOf
+import com.garfiec.librechat.feature.chat.util.turnUsageOf
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
@@ -2276,6 +2279,48 @@ class ChatViewModel(
     override fun startPlaygroundInsert(messageId: String) = playgroundDelegate.start(messageId)
     override fun setPlaygroundInsertRole(role: InsertRole) = playgroundDelegate.setRole(role)
     override fun cancelPlaygroundInsert() = playgroundDelegate.cancel()
+
+    /** Computed once as the sheet opens, from the messages held and the cached conversation row. */
+    override fun openConversationInfo() {
+        val id = _uiState.value.conversationId ?: return
+        viewModelScope.launch {
+            val cached = conversationRepository.observeConversation(id).first()
+            val state = _uiState.value
+            if (state.conversationId != id) return@launch
+            val info = conversationInfoOf(
+                ConversationInfoInputs(
+                    conversationId = id,
+                    title = state.conversationTitle,
+                    conversation = cached,
+                    messages = state.messages,
+                    totals = state.content.contextUsageTotals,
+                    endpoint = state.selectedEndpoint,
+                    model = state.selectedModel,
+                    spec = state.selectedSpec,
+                    window = state.contextGaugeDetails?.usage?.windowTokens,
+                    usageShown = state.contextUsageEnabled,
+                    costShown = state.gates.costEnabled,
+                    currency = state.gates.currency,
+                ),
+            )
+            _uiState.update { it.copy(history = it.history.copy(conversationInfo = info)) }
+        }
+    }
+
+    override fun closeConversationInfo() {
+        _uiState.update { it.copy(history = it.history.copy(conversationInfo = null)) }
+    }
+
+    override fun openTurnUsage(messageId: String) {
+        val state = _uiState.value
+        val message = state.messages.find { it.messageId == messageId }?.takeUnless { it.isCreatedByUser } ?: return
+        val view = turnUsageOf(message, state.content.pendingUsage, state.gates.costEnabled, state.gates.currency)
+        _uiState.update { it.copy(history = it.history.copy(turnUsage = view)) }
+    }
+
+    override fun closeTurnUsage() {
+        _uiState.update { it.copy(history = it.history.copy(turnUsage = null)) }
+    }
 
     /**
      * Stages [value] from the Thinking sheet for the next message (v0.8.9-rc1); on a server that

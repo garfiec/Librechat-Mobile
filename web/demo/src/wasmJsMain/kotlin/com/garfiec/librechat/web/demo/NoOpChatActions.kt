@@ -147,6 +147,10 @@ internal open class NoOpChatActions : ChatActions {
     override fun startPlaygroundInsert(messageId: String) {}
     override fun setPlaygroundInsertRole(role: InsertRole) {}
     override fun cancelPlaygroundInsert() {}
+    override fun openConversationInfo() {}
+    override fun closeConversationInfo() {}
+    override fun openTurnUsage(messageId: String) {}
+    override fun closeTurnUsage() {}
     override fun selectThinkingLevel(value: String) {}
     override fun editQueued(localId: String) {}
     override fun commitQueuedEdit() {}

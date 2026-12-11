@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.DropdownMenuItem
@@ -106,7 +107,7 @@ class MessageDeleteHost(val onDelete: (messageId: String) -> Unit, val undeletab
 /**
  * The More menu's history entries, provided by `MessageList` like [LocalMessageDelete]: "Insert
  * below" (Playground) where [onInsertBelow] is set, except under [insertBlocked] (a saved summary
- * covers them).
+ * covers them), and "Turn usage" on the replies in [usageReplies].
  */
 internal val LocalMessageHistory = compositionLocalOf<MessageHistoryHost?> { null }
 
@@ -114,6 +115,8 @@ internal val LocalMessageHistory = compositionLocalOf<MessageHistoryHost?> { nul
 class MessageHistoryHost(
     val onInsertBelow: ((messageId: String) -> Unit)?,
     val insertBlocked: Set<String> = emptySet(),
+    val onTurnUsage: ((messageId: String) -> Unit)? = null,
+    val usageReplies: Set<String> = emptySet(),
 )
 
 /**
@@ -138,6 +141,7 @@ internal fun ActionButtons(
     modifier: Modifier = Modifier,
     onDelete: (() -> Unit)? = null,
     onInsertBelow: (() -> Unit)? = null,
+    onTurnUsage: (() -> Unit)? = null,
 ) {
     val idleTint = MaterialTheme.colorScheme.onSurfaceVariant
     val actions = buildList {
@@ -209,6 +213,9 @@ internal fun ActionButtons(
     }
     // Destructive, so never a one-tap button in the row: always picked from the More menu.
     val menuOnly = buildList {
+        if (onTurnUsage != null) {
+            add(MessageAction(Icons.Outlined.DataUsage, stringResource(Res.string.action_turn_usage), idleTint, onTurnUsage))
+        }
         if (onInsertBelow != null) {
             add(MessageAction(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(Res.string.action_insert_below), idleTint, onInsertBelow))
         }
@@ -832,9 +839,12 @@ internal fun MessageContentAndActions(
     val onInsertBelow = historyHost?.onInsertBelow
         ?.takeIf { message.messageId !in historyHost.insertBlocked }
         ?.let { insert -> { insert(message.messageId) } }
+    val onTurnUsage = historyHost?.onTurnUsage
+        ?.takeIf { message.messageId in historyHost.usageReplies }
+        ?.let { open -> { open(message.messageId) } }
     val hasActions = siblingCount > 1 || onEdit != null || onRegenerate != null ||
         onCopy != null || onFeedback != null ||
-        onReadAloud != null || onFork != null || onDelete != null || onInsertBelow != null
+        onReadAloud != null || onFork != null || onDelete != null || onInsertBelow != null || onTurnUsage != null
     if (hasActions) {
         AnimatedVisibility(
             visible = showActions,
@@ -876,6 +886,7 @@ internal fun MessageContentAndActions(
                         modifier = Modifier.weight(1f, fill = false),
                         onDelete = onDelete,
                         onInsertBelow = onInsertBelow,
+                        onTurnUsage = onTurnUsage,
                     )
                 }
             }

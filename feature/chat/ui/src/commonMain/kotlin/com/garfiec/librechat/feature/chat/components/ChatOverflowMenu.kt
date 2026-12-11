@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.DropdownMenuItem
@@ -51,6 +52,7 @@ import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestSummary
 import com.garfiec.librechat.core.ui.resources.bookmarks
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
+import com.garfiec.librechat.feature.chat.resources.action_conversation_info
 import com.garfiec.librechat.feature.chat.resources.action_duplicate
 import com.garfiec.librechat.feature.chat.resources.action_rename
 import com.garfiec.librechat.feature.chat.resources.action_search
@@ -150,6 +152,8 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.compact_nudge_menu), Icons.Outlined.Compress, select, dragTarget)
                     ChatOverflowItem.PULL_REQUEST ->
                         pullRequest?.let { PullRequestMenuItem(it, onClick = select, modifier = dragTarget) }
+                    ChatOverflowItem.CONVERSATION_INFO ->
+                        OverflowItem(stringResource(Res.string.action_conversation_info), Icons.Outlined.Info, select, dragTarget)
                     ChatOverflowItem.SHARE ->
                         OverflowItem(shareItemLabel(shareLinkActive), Icons.Outlined.Share, select, dragTarget)
                     ChatOverflowItem.BOOKMARKS ->

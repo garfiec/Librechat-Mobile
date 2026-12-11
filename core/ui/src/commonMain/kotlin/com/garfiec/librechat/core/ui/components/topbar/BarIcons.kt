@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
@@ -73,6 +74,7 @@ object BarIcons {
     val Compare = BarIcon(Icons.Outlined.Compare, "rectangle.split.2x1")
     val Trace = BarIcon(Icons.Outlined.Timeline, "point.3.connected.trianglepath.dotted")
     val ContextUsage = BarIcon(Icons.Outlined.DataUsage, "chart.pie")
+    val Info = BarIcon(Icons.Outlined.Info, "info.circle")
     val Compact = BarIcon(Icons.Outlined.Compress, "arrow.down.right.and.arrow.up.left")
     val Share = BarIcon(Icons.Outlined.Share, "square.and.arrow.up")
     val Edit = BarIcon(Icons.Outlined.Edit, "pencil")
@@ -135,6 +137,6 @@ object BarIcons {
         EditFilled, DuplicateFilled, DeleteFilled, ShareFilled, History, Sort, NewFolder, Tools, Import,
         SelectAll, GridView, ListView, Filter, Source, Rendered, Link, Star, StarFilled, OpenInBrowser,
         Bookmark, BookmarkFilled, Confirm, Attach, ClearAll, PullRequest, PullRequestMerged,
-        PullRequestDraft, PullRequestClosed, NewChat, BackgroundTasks,
+        PullRequestDraft, PullRequestClosed, NewChat, BackgroundTasks, Info,
     )
 }

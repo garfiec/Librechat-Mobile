@@ -114,6 +114,8 @@ data class ChatToolsPageParams(
     val contextBarPlacement: ContextBarPlacement = ContextBarPlacement.OPTIONS_SHEET,
     val contextGaugeExpanded: Boolean = false,
     val onContextGaugeExpandedChange: (Boolean) -> Unit = {},
+    /** A long press on the gauge opens "Conversation info"; null where the chat has none. */
+    val onOpenConversationInfo: (() -> Unit)? = null,
     /** An MCP row's "Sign in" (the server turns on once it connects) and "Cancel sign-in". */
     val onSignInMcpServer: ((String) -> Unit)? = null,
     val onCancelMcpSignIn: ((String) -> Unit)? = null,
@@ -311,6 +313,7 @@ fun ChatOptionsBottomSheet(
                         contextBarPlacement = tools.contextBarPlacement,
                         contextGaugeExpanded = tools.contextGaugeExpanded,
                         onContextGaugeExpandedChange = tools.onContextGaugeExpandedChange,
+                        onOpenConversationInfo = tools.onOpenConversationInfo,
                         mcpExpanded = mcpExpanded,
                         onMcpExpandedChange = { mcpExpanded = it },
                         scrollState = optionsScrollState,

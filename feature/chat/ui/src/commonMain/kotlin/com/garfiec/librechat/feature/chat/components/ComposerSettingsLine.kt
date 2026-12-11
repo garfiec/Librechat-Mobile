@@ -1,7 +1,8 @@
 package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +63,7 @@ import com.garfiec.librechat.core.ui.mcp.mcpStatusColor
 import com.garfiec.librechat.core.ui.mcp.mcpStatusLabel
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_context_ring
+import com.garfiec.librechat.feature.chat.resources.cd_context_ring_info
 import com.garfiec.librechat.feature.chat.resources.cd_mcp_sign_in_menu
 import com.garfiec.librechat.feature.chat.resources.cd_thinking_chip
 import com.garfiec.librechat.feature.chat.resources.compact_nudge_action
@@ -147,6 +149,8 @@ data class ContextRingState(
     val onCompact: (() -> Unit)?,
     val onSnoozeCompact: () -> Unit,
     val dialogs: ContextRingDialogs,
+    /** A long press opens "Conversation info"; null where the chat has none (the landing). */
+    val onOpenInfo: (() -> Unit)? = null,
 )
 
 /**
@@ -164,7 +168,7 @@ internal fun ComposerChrome.contextRing(): ContextRingState? {
     val dialogs = contextRingDialogs ?: return null
     if (contextBarPlacement != ContextBarPlacement.ABOVE_INPUT || !contextUsageEnabled || contextRingInRail) return null
     if (details.usage.usedTokens <= 0) return null
-    return ContextRingState(details, onCompact, onSnoozeCompact, dialogs)
+    return ContextRingState(details, onCompact, onSnoozeCompact, dialogs, onOpenConversationInfo)
 }
 
 @Composable
@@ -314,6 +318,7 @@ internal fun lockedByMessage(lockedBy: String?): StringResource =
 internal fun lockedByText(lockedBy: String?): String = stringResource(lockedByMessage(lockedBy), lockedBy.orEmpty())
 
 /** While compacting is suggested a tap opens the compact confirmation, else the breakdown; [ContextRingDialogsHost] draws both. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ContextRing(state: ContextRingState, modifier: Modifier = Modifier) {
     val details = state.details
@@ -324,11 +329,16 @@ fun ContextRing(state: ContextRingState, modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.cd_context_ring, label)
     val nudgeState = if (nudge != null) stringResource(Res.string.compact_nudge_action) else null
     val tint = pressureColor(percent) ?: MaterialTheme.colorScheme.primary
+    val infoLabel = stringResource(Res.string.cd_context_ring_info)
     Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
-            .clickable(role = Role.Button) {
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = infoLabel.takeIf { state.onOpenInfo != null },
+                onLongClick = state.onOpenInfo,
+            ) {
                 if (nudge != null) state.dialogs.compactOpen = true else state.dialogs.usageOpen = true
             }
             .semantics(mergeDescendants = true) {

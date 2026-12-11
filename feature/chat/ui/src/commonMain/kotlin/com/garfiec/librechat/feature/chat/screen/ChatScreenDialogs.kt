@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
+import com.garfiec.librechat.feature.chat.components.ConversationInfoSheet
 import com.garfiec.librechat.feature.chat.components.PresetPicker
+import com.garfiec.librechat.feature.chat.components.TurnUsageSheet
 import com.garfiec.librechat.feature.chat.components.SavePresetDialog
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -86,6 +88,14 @@ fun ChatScreenDialogs(
             },
             onDismiss = { onSetShowSavePresetDialog(false) },
         )
+    }
+
+    uiState.history.conversationInfo?.let { info ->
+        ConversationInfoSheet(info = info, onDismiss = actions::closeConversationInfo)
+    }
+
+    uiState.history.turnUsage?.let { view ->
+        TurnUsageSheet(view = view, onDismiss = actions::closeTurnUsage)
     }
 
     if (uiState.showRenameDialog) {

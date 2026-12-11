@@ -21,6 +21,9 @@ enum class ChatOverflowItem {
 
     /** "PR #482": the chat's pull request, only once a lookup found one. Opens the sheet. */
     PULL_REQUEST,
+
+    /** "Conversation info": the id, counts, model settings and usage across branches. */
+    CONVERSATION_INFO,
     SHARE,
     BOOKMARKS,
     RENAME,
@@ -69,6 +72,8 @@ fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>>
         buildList {
             // Upstream's small-screen header puts the pull request in the overflow, first.
             if (hasPullRequest) add(ChatOverflowItem.PULL_REQUEST)
+            // Web's `canShowInfo`: a saved chat; its first turn's chat isn't saved yet.
+            if (!firstTurnStreaming) add(ChatOverflowItem.CONVERSATION_INFO)
             if (sharedLinksEnabled && !firstTurnStreaming) add(ChatOverflowItem.SHARE)
             // A temporary chat is never listed or kept, and a first turn's chat isn't saved yet:
             // the server has nothing to put a bookmark on in either.

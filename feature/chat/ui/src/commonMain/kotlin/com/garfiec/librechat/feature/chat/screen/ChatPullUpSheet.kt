@@ -527,6 +527,7 @@ fun BoxScope.ChatPullUpSheetOverlay(
                 contextBarPlacement = uiState.contextBarPlacement,
                 contextGaugeExpanded = uiState.contextGaugeExpanded,
                 onContextGaugeExpandedChange = actions::setContextGaugeExpanded,
+                onOpenConversationInfo = actions::openConversationInfo.takeIf { uiState.conversationId != null },
                 mcpExpanded = mcpExpanded,
                 onMcpExpandedChange = { mcpExpanded = it },
                 onSignInMcpServer = onSignInMcpServer,

@@ -77,6 +77,8 @@ data class ComposerChrome(
     val contextRingInRail: Boolean = false,
     /** The screen's hold on the ring's dialogs, shared with the rail's ring; without it the composer draws no ring. */
     val contextRingDialogs: ContextRingDialogs? = null,
+    /** A long press on the context ring opens "Conversation info"; null on the landing. */
+    val onOpenConversationInfo: (() -> Unit)? = null,
     /** Non-null while Send writes a turn into the history (Playground) instead of starting a reply. */
     val playgroundInsert: PlaygroundInsert? = null,
     val onSetInsertRole: (InsertRole) -> Unit = {},

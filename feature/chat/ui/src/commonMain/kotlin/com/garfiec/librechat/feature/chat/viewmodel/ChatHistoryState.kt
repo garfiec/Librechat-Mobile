@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.chat.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.config.CurrencyConfig
+import com.garfiec.librechat.core.model.usage.UsageAmount
 
 /**
  * What the chat reads about its saved history beyond the thread itself. Written by the delegates
@@ -12,8 +14,49 @@ data class ChatHistoryState(
     val playgroundInsert: PlaygroundInsert? = null,
     /** File ids the conversation leaves out of later turns (0.8.10-rc1); null until read. */
     val excludedFiles: Set<String>? = null,
-    /** A change to [excludedFiles] is being saved; a send waits for it, as for an upload. */
+    /** An exclusion change from the recovery card is being saved; its buttons wait. */
     val fileExclusionSaving: Boolean = false,
+    /** The open "Conversation info" sheet, computed once when it opened; null while closed. */
+    val conversationInfo: ConversationInfo? = null,
+    /** The open "Turn usage" sheet; null while closed. */
+    val turnUsage: TurnUsageView? = null,
+)
+
+/**
+ * What "Conversation info" shows (web's `Chat/Info.tsx`), read from the messages already held and
+ * the cached conversation when the sheet opens. Dates are ISO strings, formatted where shown.
+ * [usage] is null where the server turns context usage off; [UsageAmount.EMPTY] means none recorded.
+ */
+@Immutable
+data class ConversationInfo(
+    val conversationId: String,
+    val title: String?,
+    val createdAt: String?,
+    val updatedAt: String?,
+    val messages: Int,
+    val responses: Int,
+    val endpoint: String?,
+    val model: String?,
+    val agentId: String?,
+    val spec: String?,
+    val contextLimit: Int?,
+    val maxOutputTokens: Int?,
+    val temperature: Double?,
+    val topP: Double?,
+    val usage: UsageAmount?,
+    /** All branches' cost, only where `interface.contextCost` is on and every part had one. */
+    val cost: Double?,
+    val subagentTokens: Int,
+    val currency: CurrencyConfig?,
+)
+
+/** One reply's provider usage, from its saved `metadata.usage`; [usage] null reads "not available". */
+@Immutable
+data class TurnUsageView(
+    val messageId: String,
+    val usage: UsageAmount?,
+    val cost: Double?,
+    val currency: CurrencyConfig?,
 )
 
 /** Who a turn written into the history speaks as. */

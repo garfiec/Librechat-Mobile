@@ -631,6 +631,7 @@ fun ChatScreenContent(
                         // A rail shortened by the keyboard drops the ring; the composer then draws it.
                         contextRingInRail = railShowsBottomAction(CONTEXT_RING_ACTION_ID),
                         contextRingDialogs = contextRingDialogs,
+                        onOpenConversationInfo = actions::openConversationInfo.takeIf { uiState.conversationId != null },
                         playgroundInsert = uiState.history.playgroundInsert,
                         onSetInsertRole = actions::setPlaygroundInsertRole,
                         onCancelInsert = actions::cancelPlaygroundInsert,

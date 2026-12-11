@@ -173,6 +173,8 @@ fun ChatToolsSheetContent(
     /** Persisted expanded/collapsed state of the gauge's inline breakdown. */
     contextGaugeExpanded: Boolean = false,
     onContextGaugeExpandedChange: (Boolean) -> Unit = {},
+    /** A long press on the gauge opens "Conversation info"; null where the chat has none. */
+    onOpenConversationInfo: (() -> Unit)? = null,
     /** MCP sub-list expansion, hoisted so the paged sheet keeps it across a page swap (which drops this composable). */
     mcpExpanded: Boolean = false,
     onMcpExpandedChange: (Boolean) -> Unit = {},
@@ -240,6 +242,7 @@ fun ChatToolsSheetContent(
                 onExpandedChange = onContextGaugeExpandedChange,
                 onCompact = onCompact,
                 onSnoozeCompact = onSnoozeCompact,
+                onLongClick = onOpenConversationInfo,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }

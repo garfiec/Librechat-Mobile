@@ -30,6 +30,7 @@ import com.garfiec.librechat.feature.chat.components.veil.VeilReaction
 import com.garfiec.librechat.feature.chat.components.veil.rememberVeilTarget
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
+import com.garfiec.librechat.feature.chat.resources.action_conversation_info
 import com.garfiec.librechat.feature.chat.resources.action_duplicate
 import com.garfiec.librechat.feature.chat.resources.action_rename
 import com.garfiec.librechat.feature.chat.resources.action_search
@@ -285,6 +286,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
                 subtitle = pullRequestMenuSubtitle(presentation),
             )
         }
+        ChatOverflowItem.CONVERSATION_INFO -> entry(stringResource(Res.string.action_conversation_info), BarIcons.Info)
         ChatOverflowItem.SHARE -> entry(shareItemLabel(uiState.shareLinkActive), BarIcons.Share)
         // The filled glyph, not `checked`: a checked row draws a tick, and this one opens a checklist.
         ChatOverflowItem.BOOKMARKS -> entry(
