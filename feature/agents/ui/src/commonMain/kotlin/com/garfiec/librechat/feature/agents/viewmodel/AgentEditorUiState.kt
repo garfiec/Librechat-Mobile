@@ -276,6 +276,8 @@ data class AgentEditorUiState(
      *  save so we don't clobber server-side edges with an empty list. */
     val unparsedHandoffEdges: List<JsonElement> = emptyList(),
     val allAgents: List<AgentHandoffDisplayData> = emptyList(),
+    /** Model specs offered as handoff targets (`GET /api/agents/handoff-targets`), by their spec label. */
+    val handoffSpecTargets: List<AgentHandoffDisplayData> = emptyList(),
     // Support contact
     val supportContact: SupportContactState = SupportContactState(),
     // Tool auth (Code Interpreter key entry)

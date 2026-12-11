@@ -139,6 +139,7 @@ class ChatConfigDelegate(
                     config.hidesSelectedAuthor,
                     config?.queuedCompactionEnabled == true,
                     config?.agentEventsEnabled == true,
+                    config?.sessionHandoff == true && config.modelSpecs?.enforce != true,
                 )
             }.distinctUntilChanged().collect { inputs ->
                 val role = inputs.role
@@ -198,6 +199,8 @@ class ChatConfigDelegate(
                         // Off by default upstream and fail-closed on web: nothing is asked without both.
                         eventWatchesEnabled = inputs.agentEventsEnabled &&
                             role.hasAccessStrictOrDenied(PermissionType.AGENT_EVENTS, Permission.USE),
+                        sessionHandoffEnabled = inputs.sessionHandoff &&
+                            role.hasAccessOrPermissive(PermissionType.AGENTS, Permission.USE),
                     )
                 }
             }
@@ -341,6 +344,7 @@ private data class GateInputs(
     val hidesSelectedAuthor: Boolean,
     val queuedCompactionEnabled: Boolean,
     val agentEventsEnabled: Boolean,
+    val sessionHandoff: Boolean,
 )
 
 /** What the web-search key check depends on; [changes] alone differing is a recheck. */

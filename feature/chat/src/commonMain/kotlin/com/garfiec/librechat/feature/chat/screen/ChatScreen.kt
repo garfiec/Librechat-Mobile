@@ -221,6 +221,7 @@ fun ChatScreen(
             widePane = p.widePane,
             railMode = p.railMode,
             onNewChat = p.onNewChat,
+            onOpenConversation = onNavigateToConversation,
         ) },
     )
     ChatScreenContent(
@@ -230,6 +231,7 @@ fun ChatScreen(
         chatPreferences = viewModel.chatPreferences,
         promptLibraryRevisionFlow = viewModel.promptLibraryRevision,
         toolPartStatusesFlow = viewModel.toolPartStatuses,
+        specHandoffTargetsFlow = viewModel.specHandoffTargets,
         pdfPasswordPromptsFlow = viewModel.pdfPasswordPrompts,
         compareSyncScroll = viewModel.compareSyncScroll,
         mermaidRenderCache = viewModel.mermaidRenderCache,

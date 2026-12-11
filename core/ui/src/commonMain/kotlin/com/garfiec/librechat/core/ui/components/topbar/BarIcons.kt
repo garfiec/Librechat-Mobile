@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.ForkRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
@@ -79,6 +80,7 @@ object BarIcons {
     val Share = BarIcon(Icons.Outlined.Share, "square.and.arrow.up")
     val Edit = BarIcon(Icons.Outlined.Edit, "pencil")
     val Duplicate = BarIcon(Icons.Outlined.ContentCopy, "doc.on.doc")
+    val Handoff = BarIcon(Icons.Outlined.ForkRight, "arrow.triangle.branch")
     val Archive = BarIcon(Icons.Outlined.Archive, "archivebox")
     val Delete = BarIcon(Icons.Outlined.DeleteOutline, "trash")
 

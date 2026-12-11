@@ -36,7 +36,8 @@ internal fun SubagentThreadPanel(
     controls: ArtifactViewerControls,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SubagentThreadPanelViewModel = koinViewModel(key = "subagent-thread:${thread.parentConversationId}:${thread.threadId}"),
+    viewModel: SubagentThreadPanelViewModel =
+        koinViewModel(key = "subagent-thread:${thread.parentConversationId}:${thread.threadId}"),
 ) {
     LaunchedEffect(viewModel, thread) { viewModel.open(thread) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()

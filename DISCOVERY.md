@@ -2471,8 +2471,26 @@ GET  /api/convos/:parent/subagents/:threadId/messages/:mid/parts/:idx?toolCallId
 POST /api/agents/chat/compact                      queued compaction (BUILT)
 POST /api/agents/chat/queued-turns/v3              a queued turn carrying reasoningOverride (BUILT)
 GET  /api/agents/chat/fixed/stream/:conversationId fixed-schedule private stream (NOT BUILT, wave 2)
-/api/agents/session-handoff/{proposals,confirmations,receipts/:id}   (NOT BUILT, wave 2)
-GET  /api/agents/handoff-targets                   (NOT BUILT)
+POST /api/agents/session-handoff/proposals         {conversationId, anchor, lineage (1..64 UUIDs, unique,
+                                                   ending at anchor), targetAgent (a saved agent_ id),
+                                                   input (<=64 KiB, not blank)} strict, not arg-wrapped
+                                                   -> {id, messages[{messageId, sender?, isCreatedByUser,
+                                                   text, parts[]}]}; the proposal lives 5 min
+POST /api/agents/session-handoff/confirmations     {id, input} strict -> {status: "started",
+                                                   conversationId} (agent admitted) | {copied}; send once
+GET  /api/agents/session-handoff/receipts/:id      {status: "pending"} | {status: copied|settled,
+                                                   conversationId}
+                                                   Whole router 404s unless /api/config sessionHandoff
+                                                   (served only without modelSpecs.enforce). Errors carry
+                                                   `code`: 403 HANDOFF_DENIED (+ freshProposal: true when
+                                                   the proposal is retired), 400 HANDOFF_INVALID, 409
+                                                   HANDOFF_UNCONFIRMED, 503 HANDOFF_UNAVAILABLE. A target
+                                                   must be a stored agent: a model_spec__ id is refused
+                                                   (BUILT: chat ⋮ "Hand off session")
+GET  /api/agents/handoff-targets                   specs with `handoff: true` -> [{id: model_spec__<sha256
+                                                   of name, 32 hex>, name (label), provider, model,
+                                                   avatar {filepath, source} | null}] (BUILT: names spec
+                                                   targets on handoff cards and in the agent editor)
 GET  /api/files?paged=true, GET /api/files/catalog (BUILT: paged Files screen; catalog not used)
 /api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (BUILT: batch forms + purge)
 GET|POST /api/messages/playground/:conversationId  Playground, behind interface.playground === true

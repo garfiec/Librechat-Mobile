@@ -240,6 +240,36 @@
     <string name="subagent_thread_panel_empty">This thread has no messages yet.</string>
     <string name="subagent_thread_panel_failed">Couldn’t load this thread.</string>
     <string name="subagent_thread_panel_not_found">This thread is no longer available.</string>
+
+    <!-- Session handoff -->
+    <string name="handoff_action">Hand off session</string>
+    <string name="handoff_description">Copy the visible branch through its last message as text only. Files, tools and sibling branches are not copied. The original chat stays unchanged.</string>
+    <string name="handoff_status_description">Check the recorded outcome. Checking status never copies the chat or starts the agent again.</string>
+    <string name="handoff_target">Target agent</string>
+    <string name="handoff_input">New input</string>
+    <string name="handoff_transcript">Selected transcript (oldest first)</string>
+    <string name="handoff_user">User</string>
+    <string name="handoff_assistant">Assistant</string>
+    <string name="handoff_review">Review selection</string>
+    <string name="handoff_back">Back</string>
+    <string name="handoff_confirm">Copy and start agent</string>
+    <string name="handoff_check">Check status</string>
+    <string name="handoff_close">Close</string>
+    <string name="handoff_checking">Checking handoff status…</string>
+    <string name="handoff_preparing">Preparing the transcript preview…</string>
+    <string name="handoff_confirming">Confirming the handoff…</string>
+    <string name="handoff_open_copy">Open copied chat</string>
+    <string name="handoff_agents_empty">No agents are available for handoff.</string>
+    <string name="handoff_selection_unavailable">The visible branch is not available for handoff. Wait for the chat to finish loading or responding, then open this again.</string>
+    <string name="handoff_unavailable">Could not prepare the handoff. No confirmation was sent.</string>
+    <string name="handoff_denied">The handoff was refused. The branch or agent may no longer be available.</string>
+    <string name="handoff_transcript_mismatch">The server read a different branch than the one on screen. Reload the chat and try again. No confirmation was sent.</string>
+    <string name="handoff_start_fresh">Start a new proposal</string>
+    <string name="handoff_receipt_denied">You no longer have access to this handoff status.</string>
+    <string name="handoff_unconfirmed">The outcome could not be confirmed. Do not hand off again. Check status for a recorded copy.</string>
+    <string name="handoff_copied">The chat was copied. Agent start is not confirmed.</string>
+    <string name="handoff_admitted">The agent run was admitted. Completion is not confirmed.</string>
+    <string name="handoff_settled">The agent finished and the reply was saved in the copied chat.</string>
     <string name="cd_collapse_subagent">Collapse subagent %1$s</string>
     <string name="cd_expand_subagent">Expand subagent %1$s</string>
 

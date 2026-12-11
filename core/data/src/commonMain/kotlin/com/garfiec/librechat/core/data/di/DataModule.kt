@@ -121,6 +121,7 @@ import com.garfiec.librechat.core.data.repository.SearchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ServerSessionRevoker
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareChangeSignal
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.ShareRepositoryImpl
@@ -684,6 +685,7 @@ val dataModule = module {
     factoryOf(::ShareLinkControllerFactory)
     singleOf(::SkillsRepositoryImpl) bind SkillsRepository::class
     singleOf(::SubagentRepositoryImpl) bind SubagentRepository::class
+    singleOf(::SessionHandoffRepository)
     singleOf(::BackgroundTaskRepositoryImpl) bind BackgroundTaskRepository::class
     singleOf(::SpeechRepositoryImpl) bind SpeechRepository::class
     singleOf(::PasskeyRepositoryImpl) bind PasskeyRepository::class

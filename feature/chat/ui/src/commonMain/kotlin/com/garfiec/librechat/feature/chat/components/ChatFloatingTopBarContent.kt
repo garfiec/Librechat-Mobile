@@ -83,8 +83,12 @@ import com.garfiec.librechat.feature.chat.resources.title_edit_discard
 import com.garfiec.librechat.feature.chat.resources.title_edit_discard_prompt
 import com.garfiec.librechat.feature.chat.resources.title_edit_keep_editing
 import com.garfiec.librechat.feature.chat.screen.rememberChatModelLabel
+import com.garfiec.librechat.feature.chat.util.HandoffSelection
+import com.garfiec.librechat.feature.chat.util.handoffAgentOptions
+import com.garfiec.librechat.feature.chat.util.handoffSelection
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.HandoffAgentOption
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
@@ -127,6 +131,13 @@ fun ChatFloatingTopBarContent(
     /** The trace viewer sheet for a conversation, hosted here outside the ⋮ popup. */
     traceViewerSheet: @Composable (conversationId: String, isStreaming: Boolean, onDismiss: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
+    /** The session handoff sheet for a conversation, hosted here outside the ⋮ popup. */
+    sessionHandoffSheet: @Composable (
+        conversationId: String,
+        selection: HandoffSelection?,
+        targets: List<HandoffAgentOption>,
+        onDismiss: () -> Unit,
+    ) -> Unit = { _, _, _, _ -> },
     onOpenDrawer: (() -> Unit)? = null,
     onShowAllMedia: (() -> Unit)? = null,
     onOpenPromptsLibrary: (() -> Unit)? = null,
@@ -137,6 +148,7 @@ fun ChatFloatingTopBarContent(
     var showContextSheet by remember { mutableStateOf(false) }
     var showCompactConfirm by remember { mutableStateOf(false) }
     var showTraceViewer by remember { mutableStateOf(false) }
+    var showHandoff by remember { mutableStateOf(false) }
     // Exactly one of the bar chip and the ⋮ item exists at a time; the rail keeps it in ⋮.
     val showPullRequestChip = !railMode && widePane && uiState.pullRequest.pullRequest != null
     val conversationId = uiState.conversationId
@@ -168,6 +180,7 @@ fun ChatFloatingTopBarContent(
         hasPullRequest = uiState.pullRequest.pullRequest != null && !showPullRequestChip,
         openApps = openApps,
         findInRail = railMode,
+        sessionHandoffEnabled = uiState.gates.sessionHandoffEnabled && !uiState.isConversationReadOnly,
     )
     val overflowSections = remember(overflowGates) { chatOverflowSections(overflowGates) }
     val onOverflowItem: (ChatOverflowItem) -> Unit = { item ->
@@ -192,6 +205,7 @@ fun ChatFloatingTopBarContent(
             ChatOverflowItem.BOOKMARKS -> actions.openBookmarks()
             ChatOverflowItem.RENAME -> onRename()
             ChatOverflowItem.DUPLICATE -> actions.duplicateConversation()
+            ChatOverflowItem.HANDOFF -> showHandoff = true
             ChatOverflowItem.ARCHIVE -> actions.archiveConversation()
             ChatOverflowItem.DELETE -> actions.showDeleteConfirmation()
         }
@@ -326,6 +340,17 @@ fun ChatFloatingTopBarContent(
     // a modal surface cannot open from inside the dropdown's popup.
     if (showTraceViewer && conversationId != null) {
         traceViewerSheet(conversationId, uiState.isStreaming) { showTraceViewer = false }
+    }
+    if (showHandoff && conversationId != null) {
+        // Read as the sheet opens and again as the branch changes under it: a reply that ends
+        // makes the branch available, one that starts takes it away.
+        val selection = remember(uiState.displayMessages, conversationId, uiState.isStreaming) {
+            handoffSelection(uiState.displayMessages.map { it.message }, conversationId, uiState.isStreaming)
+        }
+        val targets = remember(uiState.agents, uiState.serverUrl) {
+            uiState.agents.handoffAgentOptions(uiState.serverUrl)
+        }
+        sessionHandoffSheet(conversationId, selection, targets) { showHandoff = false }
     }
 }
 

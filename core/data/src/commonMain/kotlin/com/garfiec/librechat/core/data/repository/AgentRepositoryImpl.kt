@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
 import com.garfiec.librechat.core.model.AgentTool
 import com.garfiec.librechat.core.model.PaginatedAgents
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.request.CreateActionRequest
 import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.ResetToolApprovalsRequest
@@ -166,6 +167,9 @@ class AgentRepositoryImpl(
             agentsApi.getAgentCategories()
         }
     }
+
+    override suspend fun getHandoffTargets(): Result<List<HandoffTarget>> =
+        safeApiCall { agentsApi.getHandoffTargets() }
 
     // --- Avatar ---
 

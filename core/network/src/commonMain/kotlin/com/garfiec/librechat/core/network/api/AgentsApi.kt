@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.AgentTool
 import com.garfiec.librechat.core.model.code.CodeRunRequest
 import com.garfiec.librechat.core.model.code.CodeRunResponse
 import com.garfiec.librechat.core.model.code.ToolCallRecord
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.request.CreateActionRequest
 import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.ResetToolApprovalsRequest
@@ -161,6 +162,15 @@ class AgentsApi constructor(
     suspend fun getAgentCategories(): List<AgentCategory> =
         client.get {
             url { path("api/agents/categories") }
+        }.body()
+
+    /**
+     * The model specs offered as handoff targets (0.8.10-rc1): `model_spec__<hash>` ids with the
+     * spec's label, endpoint, model and icon. Private preset fields never come with them.
+     */
+    suspend fun getHandoffTargets(): List<HandoffTarget> =
+        client.get {
+            url { path("api/agents/handoff-targets") }
         }.body()
 
     // --- Agent Actions ---

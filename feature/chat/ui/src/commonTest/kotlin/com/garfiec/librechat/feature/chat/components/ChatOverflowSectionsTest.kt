@@ -57,12 +57,13 @@ class ChatOverflowSectionsTest {
         hasPullRequest: Boolean = false,
         openApps: Int = 0,
         findInRail: Boolean = false,
+        sessionHandoffEnabled: Boolean = false,
     ) = chatOverflowSections(
         ChatOverflowGates(
             conversationId, hasShowAllMedia, presetsEnabled, hasPromptsLibrary, promptsEnabled, multiConvoEnabled,
             traceViewerAvailable, contextUsage, contextUsageEnabled, contextBarPlacement, sharedLinksEnabled,
             compactNudgeVisible, firstTurnStreaming, bookmarksEnabled, isTemporaryChat, hasPullRequest, openApps,
-            findInRail,
+            findInRail, sessionHandoffEnabled,
         ),
     )
 
@@ -256,5 +257,13 @@ class ChatOverflowSectionsTest {
         assertEquals(listOf(ChatBarItem.PULL_REQUEST, BACKGROUND_TASKS, TEMPORARY_CHAT, OVERFLOW), items.actions)
         assertEquals(emptyList(), items.status)
         assertEquals(listOf(OVERFLOW), bar(rail = false).actions)
+    }
+
+    @Test
+    fun handoffFollowsDuplicateOnlyWhenOnAndNotOnTheFirstTurn() {
+        val conversation = sections(sessionHandoffEnabled = true)[1]
+        assertEquals(ChatOverflowItem.HANDOFF, conversation[conversation.indexOf(DUPLICATE) + 1])
+        assertFalse(ChatOverflowItem.HANDOFF in sections(sessionHandoffEnabled = false).flatten())
+        assertFalse(ChatOverflowItem.HANDOFF in sections(sessionHandoffEnabled = true, firstTurnStreaming = true).flatten())
     }
 }

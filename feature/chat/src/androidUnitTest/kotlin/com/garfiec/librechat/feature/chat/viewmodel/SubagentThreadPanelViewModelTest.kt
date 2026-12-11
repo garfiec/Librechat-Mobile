@@ -39,6 +39,12 @@ class SubagentThreadPanelViewModelTest {
     private fun message(id: String, parent: String?, text: String = id, content: List<MessageContentPart>? = null) =
         Message(messageId = id, conversationId = "child-1", parentMessageId = parent, text = text, content = content)
 
+    private fun previewCall() =
+        AgentToolCall(id = "call_1", name = "web_search", output = "short", outputTruncated = true, outputLength = 16)
+
+    private fun toolRow(call: AgentToolCall) =
+        message("m1", null, content = listOf(MessageContentPart(type = ContentType.TOOL_CALL, toolCall = call)))
+
     private fun vm() = SubagentThreadPanelViewModel(repository, mockk<FileRepository>(), mockk<UserRepository>(), serverUrl)
 
     @Before
@@ -100,7 +106,7 @@ class SubagentThreadPanelViewModelTest {
 
     @Test
     fun a_previewed_call_loads_through_the_parent_and_replaces_the_preview() = runTest(dispatcher) {
-        val preview = AgentToolCall(id = "call_1", name = "web_search", output = "short", outputTruncated = true, outputLength = 16)
+        val preview = previewCall()
         val full = AgentToolCall(id = "call_1", name = "web_search", output = "the whole output")
         val row = message(
             "m1",
@@ -125,8 +131,8 @@ class SubagentThreadPanelViewModelTest {
 
     @Test
     fun a_failed_part_reports_failure_for_the_card_to_retry() = runTest(dispatcher) {
-        val preview = AgentToolCall(id = "call_1", name = "web_search", output = "short", outputTruncated = true, outputLength = 16)
-        val row = message("m1", null, content = listOf(MessageContentPart(type = ContentType.TOOL_CALL, toolCall = preview)))
+        val preview = previewCall()
+        val row = toolRow(preview)
         coEvery { repository.getThreadMessages(any(), any(), any()) } returns Result.Success(SubagentThreadMessagesPage(listOf(row)))
         coEvery { repository.getThreadToolCallPart(any(), any(), any(), any(), any(), any(), any()) } returns
             Result.Error(message = "offline")

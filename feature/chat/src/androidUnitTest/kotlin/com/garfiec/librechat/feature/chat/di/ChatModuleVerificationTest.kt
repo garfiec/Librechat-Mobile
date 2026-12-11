@@ -38,6 +38,7 @@ import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
 import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepository
 import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
@@ -51,6 +52,7 @@ import com.garfiec.librechat.core.data.update.AppUpdateRepository
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
+import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.TraceViewerViewModel
@@ -100,6 +102,7 @@ class ChatModuleVerificationTest {
                 ShareLinkControllerFactory::class,
                 TagRepository::class,
                 SubagentRepository::class,
+                SessionHandoffRepository::class,
                 TraceRepository::class,
                 SpeechRepository::class,
                 McpRepository::class,
@@ -147,6 +150,7 @@ class ChatModuleVerificationTest {
                 module {
                     single<PromptRepository> { mockk(relaxed = true) }
                     single<SubagentRepository> { mockk(relaxed = true) }
+                    single<SessionHandoffRepository> { mockk(relaxed = true) }
                     single<TraceRepository> { mockk(relaxed = true) }
                     single<AppUpdateRepository> { mockk(relaxed = true) }
                     single<ShareRepository> { mockk(relaxed = true) }
@@ -159,6 +163,7 @@ class ChatModuleVerificationTest {
 
         assertTrue(koin.hasDefinitionFor { koin.get<PromptsViewModel>() }, "PromptsViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<SubagentThreadsViewModel>() }, "SubagentThreadsViewModel")
+        assertTrue(koin.hasDefinitionFor { koin.get<SessionHandoffViewModel>() }, "SessionHandoffViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<TraceViewerViewModel>() }, "TraceViewerViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<UpdateBannerViewModel>() }, "UpdateBannerViewModel")
         assertTrue(

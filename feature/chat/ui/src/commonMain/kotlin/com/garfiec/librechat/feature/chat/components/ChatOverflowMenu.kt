@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.ForkRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
@@ -63,6 +64,7 @@ import com.garfiec.librechat.feature.chat.resources.cd_comparison_enabled
 import com.garfiec.librechat.feature.chat.resources.compact_nudge_menu
 import com.garfiec.librechat.feature.chat.resources.compare_models
 import com.garfiec.librechat.feature.chat.resources.delete
+import com.garfiec.librechat.feature.chat.resources.handoff_action
 import com.garfiec.librechat.feature.chat.resources.load_preset
 import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.prompts_library
@@ -167,6 +169,8 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.action_rename), Icons.Outlined.Edit, select, dragTarget)
                     ChatOverflowItem.DUPLICATE ->
                         OverflowItem(stringResource(Res.string.action_duplicate), Icons.Outlined.ContentCopy, select, dragTarget)
+                    ChatOverflowItem.HANDOFF ->
+                        OverflowItem(stringResource(Res.string.handoff_action), Icons.Outlined.ForkRight, select, dragTarget)
                     ChatOverflowItem.ARCHIVE ->
                         OverflowItem(stringResource(Res.string.action_archive), Icons.Outlined.Archive, select, dragTarget)
                     ChatOverflowItem.DELETE -> DropdownMenuItem(

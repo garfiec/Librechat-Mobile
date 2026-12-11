@@ -46,9 +46,7 @@ private fun SubagentCardsSurface(style: UiStyle) {
                     toolCall = AgentToolCall(
                         id = "call_1",
                         name = "subagent",
-                        args = JsonPrimitive(
-                            """{"intent":"Comparing three hosting plans","prompt":"Compare pricing and limits of the three plans the user listed, then recommend one.","subagent_type":"agent_research"}""",
-                        ),
+                        args = JsonPrimitive(PREVIEW_ARGS),
                         output = "Done",
                         subagentIdentity = SubagentIdentity(subagentKind = "agent", subagentAgentId = "agent_research"),
                     ),
@@ -56,7 +54,11 @@ private fun SubagentCardsSurface(style: UiStyle) {
                 SubagentTraceCard(
                     persistedParts = null,
                     liveTrace = null,
-                    toolCall = AgentToolCall(id = "call_2", name = "subagent", args = JsonPrimitive("""{"prompt":"Draft the summary","subagent_type":"self"}""")),
+                    toolCall = AgentToolCall(
+                        id = "call_2",
+                        name = "subagent",
+                        args = JsonPrimitive("""{"prompt":"Draft the summary","subagent_type":"self"}"""),
+                    ),
                 )
                 SubagentProgressBlock(digest = PREVIEW_DIGEST, settled = false)
             }
@@ -64,16 +66,31 @@ private fun SubagentCardsSurface(style: UiStyle) {
     }
 }
 
+private const val PREVIEW_ARGS = """{"intent":"Comparing three hosting plans",""" +
+    """"prompt":"Compare pricing and limits of the three plans the user listed, then recommend one.",""" +
+    """"subagent_type":"agent_research"}"""
+
+private fun node(
+    path: String,
+    kind: SubagentDigestKind,
+    status: SubagentDigestStatus,
+    ms: Long,
+    label: String? = null,
+    name: String? = null,
+    summary: String? = null,
+    chars: Long? = null,
+) = SubagentDigestNode(path, kind, status = status, name = name, label = label, ms = ms, chars = chars, summary = summary)
+
 private val PREVIEW_DIGEST = SubagentDigest(
     turns = 5,
     tools = 9,
     errors = 1,
     nodes = listOf(
-        SubagentDigestNode("1-3", SubagentDigestKind.RANGE, status = SubagentDigestStatus.OK, ms = 41_000, summary = "web_search ×4, text +1 more"),
-        SubagentDigestNode("4", SubagentDigestKind.TURN, status = SubagentDigestStatus.OK, label = "Read the pricing pages", ms = 12_400, summary = "fetch ×2"),
-        SubagentDigestNode("5", SubagentDigestKind.TURN, status = SubagentDigestStatus.RUNNING, ms = 8_100),
-        SubagentDigestNode("5.1", SubagentDigestKind.TOOL, status = SubagentDigestStatus.ERROR, name = "execute_code", label = "Totalling yearly costs", ms = 3_200),
-        SubagentDigestNode("5.2", SubagentDigestKind.TEXT, status = SubagentDigestStatus.RUNNING, ms = 4_900, chars = 1_820),
+        node("1-3", SubagentDigestKind.RANGE, SubagentDigestStatus.OK, 41_000, summary = "web_search ×4, text +1 more"),
+        node("4", SubagentDigestKind.TURN, SubagentDigestStatus.OK, 12_400, label = "Read the pricing pages", summary = "fetch ×2"),
+        node("5", SubagentDigestKind.TURN, SubagentDigestStatus.RUNNING, 8_100),
+        node("5.1", SubagentDigestKind.TOOL, SubagentDigestStatus.ERROR, 3_200, label = "Totalling yearly costs", name = "execute_code"),
+        node("5.2", SubagentDigestKind.TEXT, SubagentDigestStatus.RUNNING, 4_900, chars = 1_820),
     ),
     thinking = false,
 )

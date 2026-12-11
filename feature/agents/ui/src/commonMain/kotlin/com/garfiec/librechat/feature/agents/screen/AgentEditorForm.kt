@@ -576,6 +576,7 @@ internal fun AgentEditorForm(
                 onAddEdge = actions.onAddHandoffEdge,
                 onUpdateEdge = actions.onUpdateHandoffEdge,
                 onRemoveEdge = actions.onRemoveHandoffEdge,
+                specTargets = uiState.handoffSpecTargets,
             )
         }
 

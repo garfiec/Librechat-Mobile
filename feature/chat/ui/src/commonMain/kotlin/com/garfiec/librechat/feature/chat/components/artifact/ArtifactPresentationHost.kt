@@ -138,6 +138,39 @@ class ArtifactPresentationState<T : Any> {
     }
 }
 
+/** [ArtifactPresentationHost] showing artifacts alone, in their own viewer. */
+@Composable
+fun ArtifactPresentationHost(
+    state: ArtifactPresentationState<ArtifactViewerHandoff.Entry>,
+    automatic: Boolean,
+    splitFraction: Float,
+    onSplitFractionChange: (Float) -> Unit,
+    origin: ArtifactOrigin,
+    panelScope: @Composable (panel: @Composable () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) = ArtifactPresentationHost(
+    state = state,
+    automatic = automatic,
+    splitFraction = splitFraction,
+    onSplitFractionChange = onSplitFractionChange,
+    origin = origin,
+    panelScope = panelScope,
+    viewer = { shown, controls, viewerModifier ->
+        ArtifactViewer(
+            artifact = shown.artifact,
+            versions = shown.versions,
+            inSheet = controls.inSheet,
+            onClose = state::close,
+            onExpand = controls.onExpand,
+            onCollapse = controls.onCollapse,
+            modifier = viewerModifier,
+        )
+    },
+    modifier = modifier,
+    content = content,
+)
+
 /**
  * Lays [content] (the chat) out with the open artifact as a sheet over it, a pane beside it or the
  * whole window: [automatic] picks by the window ([windowAutomaticArtifactPresentation]), otherwise

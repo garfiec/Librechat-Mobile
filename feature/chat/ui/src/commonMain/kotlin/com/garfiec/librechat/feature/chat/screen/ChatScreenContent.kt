@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
 import com.garfiec.librechat.core.model.response.pickerMimeTypes
@@ -82,8 +83,8 @@ import com.garfiec.librechat.feature.chat.components.UpdateAvailableBanner
 import com.garfiec.librechat.feature.chat.components.UploadRoutingSheet
 import com.garfiec.librechat.feature.chat.components.UserKeyErrors
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
-import com.garfiec.librechat.feature.chat.components.namesById
 import com.garfiec.librechat.feature.chat.components.avatarsById
+import com.garfiec.librechat.feature.chat.components.namesById
 import com.garfiec.librechat.feature.chat.components.parsePickerQuery
 import com.garfiec.librechat.feature.chat.components.rememberChatOptionsSheetController
 import com.garfiec.librechat.feature.chat.components.rememberDraftAdditions
@@ -164,6 +165,8 @@ fun ChatScreenContent(
      */
     onNavigateToProviderKeys: (endpointName: String?) -> Unit,
     modifier: Modifier = Modifier,
+    /** Model specs a reply handed off to, so their cards name them; null where none are read. */
+    specHandoffTargetsFlow: StateFlow<List<HandoffTarget>>? = null,
     chatProjectName: String? = null,
     onOpenDrawer: (() -> Unit)? = null,
     /** Starts a new chat, as the drawer's New chat does; shown in the side rail. Null leaves it out. */
@@ -408,8 +411,11 @@ fun ChatScreenContent(
     val userKeyErrors = remember(uiState.selection.endpointConfigs, uiState.agents) {
         UserKeyErrors(uiState.selection.endpointConfigs, uiState.agents) { currentOnNavigateToProviderKeys(it) }
     }
-    val agentNames = remember(uiState.agents) { uiState.agents.namesById() }
-    val agentAvatars = remember(uiState.agents, uiState.serverUrl) { uiState.agents.avatarsById(uiState.serverUrl) }
+    val specTargets = specHandoffTargetsFlow?.collectAsStateWithLifecycle()?.value.orEmpty()
+    val agentNames = remember(uiState.agents, specTargets) { uiState.agents.namesById() + specTargets.namesById() }
+    val agentAvatars = remember(uiState.agents, specTargets, uiState.serverUrl) {
+        uiState.agents.avatarsById(uiState.serverUrl) + specTargets.avatarsById(uiState.serverUrl)
+    }
     slots.mcpProviders {
     ChatRootContent(
         inlineArtifactPrefs = prefs.inlineArtifactPrefs,

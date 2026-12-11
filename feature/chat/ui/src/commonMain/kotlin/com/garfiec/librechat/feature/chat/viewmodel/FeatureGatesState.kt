@@ -106,6 +106,8 @@ data class FeatureGatesState(
     val playgroundEnabled: Boolean = false,
     /** `agentEventsEnabled` and AGENT_EVENTS USE: the chat lists the pull requests it follows. */
     val eventWatchesEnabled: Boolean = false,
+    /** `/api/config.sessionHandoff` (served only without `modelSpecs.enforce`) and AGENTS USE. */
+    val sessionHandoffEnabled: Boolean = false,
     /**
      * Context-usage gauge gate (v0.8.7). = `interface.contextUsage` AND backend ≥ 0.8.7.
      * Fails closed on older/unknown servers (the gauge has no data source there).

@@ -17,7 +17,8 @@ class SubagentCardHeaderTest {
 
     @Test
     fun the_brief_is_the_first_non_blank_prompt_key() {
-        val args = readSubagentArgs("""{"intent":"Check","description":" ","task":"Find the bug","subagent_type":"a1"}""")
+        val args =
+            readSubagentArgs("""{"intent":"Check","description":" ","task":"Find the bug","subagent_type":"a1"}""")
         assertEquals("Find the bug", args.prompt)
         assertEquals("a1", args.subagentType)
         assertEquals(SubagentArgs(null, null), readSubagentArgs("not json"))

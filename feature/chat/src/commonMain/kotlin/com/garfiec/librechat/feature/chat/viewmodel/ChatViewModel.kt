@@ -61,6 +61,7 @@ import com.garfiec.librechat.core.model.config.isTraceViewerEnabled
 import com.garfiec.librechat.core.model.content.speechTextOf
 import com.garfiec.librechat.core.model.content.stripCitations
 import com.garfiec.librechat.core.model.error.UserKeyError
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
 import com.garfiec.librechat.core.model.permissions.Permission
@@ -160,6 +161,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendReadinessDelega
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ShareData
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SkillPickerDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SkillsToggleDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.SpecHandoffTargetsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SteeringDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.StreamingHost
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.StreamingManagerDelegate
@@ -328,6 +330,7 @@ class ChatViewModel(
         currentAccountId = { activeAccountProvider.currentAccountId()?.value },
         defaultDispatcher = defaultDispatcher,
     )
+    private val specHandoffTargetsDelegate = SpecHandoffTargetsDelegate(viewModelScope, agentRepository)
     private val toolPartOverlay = ToolPartOverlay()
     private val searchDelegate = InConversationSearchDelegate(SearchHandle(stateHandle))
     private val jumpDelegate = JumpToMessageDelegate(JumpHandle(stateHandle), defaultDispatcher)
@@ -1135,6 +1138,9 @@ class ChatViewModel(
                 .map { (id, nodes) -> id to nodes.map { it.message } },
             connectivity = connectivityObserver.isConnected,
         )
+        specHandoffTargetsDelegate.start(
+            _uiState.map { it.content.displayMessages }.distinctUntilChanged().map { nodes -> nodes.map { it.message } },
+        )
         // The Skills toggle follows the slot this chat maps to (conversation, new chat, temp, spec).
         skillsToggleDelegate.start()
         codeWorkspaceDelegate.start()
@@ -1752,6 +1758,9 @@ class ChatViewModel(
 
     /** Tool-call previews: what each card whose full content is not in place shows. */
     val toolPartStatuses: StateFlow<Map<ToolPartKey, ToolPartStatus>> get() = toolPartDelegate.statuses
+
+    /** Model specs a reply here handed off to, for their cards' names (read only when one did). */
+    val specHandoffTargets: StateFlow<List<HandoffTarget>> get() = specHandoffTargetsDelegate.targets
 
     /** A card that shows a preview's content opened: fetch its full part (a retry from failed). */
     override fun requestToolPart(key: ToolPartKey) = toolPartDelegate.request(key)

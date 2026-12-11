@@ -177,6 +177,11 @@ data class StartupConfig(
      * run here. With `AGENT_EVENTS` USE it lets a chat list the pull requests it follows.
      */
     val agentEventsEnabled: Boolean? = null,
+    /**
+     * Session handoff (0.8.10-rc1, post-login only): `true` when the server copies a chat into a new
+     * one with another agent. Sent only while `modelSpecs.enforce` is off; absent otherwise.
+     */
+    val sessionHandoff: Boolean? = null,
     /** The batch lookup route's version; the drawer asks in batches only when it is 1. */
     val pullRequestsBatchVersion: Int? = null,
     /** How many lookups the server runs at once (default 4); bounds the batch chunks in flight. */

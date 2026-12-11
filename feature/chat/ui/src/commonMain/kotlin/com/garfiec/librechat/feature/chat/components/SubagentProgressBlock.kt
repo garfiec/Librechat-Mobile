@@ -184,7 +184,12 @@ private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Bo
             )
         }
         if (thinking) {
-            TimelineLine(first = rows.isEmpty(), last = true, hasNested = false, marker = { Marker(SubagentDigestStatus.RUNNING, range = false, finish = false) }) {
+            TimelineLine(
+                first = rows.isEmpty(),
+                last = true,
+                hasNested = false,
+                marker = { Marker(SubagentDigestStatus.RUNNING, range = false, finish = false) },
+            ) {
                 Text(
                     stringResource(Res.string.subagent_progress_thinking),
                     style = MaterialTheme.typography.bodySmall,
@@ -195,6 +200,8 @@ private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Bo
     }
 }
 
+// A line, its evicted note and its nested calls stack in the caller's Column.
+@Suppress("MultipleEmitters")
 @Composable
 private fun DigestTimelineRow(row: DigestRow, first: Boolean, last: Boolean, settled: Boolean) {
     val node = row.node

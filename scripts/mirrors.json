@@ -7722,6 +7722,48 @@
       },
       "why": "The agent editor's subagent cap when the agents entry of /api/endpoints carries no `maxSubagents` (servers before v0.8.8-rc2). The server enforces its own default on `agent_ids` either way.",
       "failure_mode": "Upstream changes the default, and on a server that sends no `agents.maxSubagents` the editor allows more subagents than the server accepts (Save fails with a 400) or fewer than it would. Nothing fails until the user saves."
+    },
+    {
+      "id": "subagent-thread-messages-page",
+      "upstream": {
+        "file": "packages/data-provider/src/data-service.ts",
+        "symbol": "SUBAGENT_THREAD_MESSAGES_PAGE",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/SubagentsApi.kt",
+        "symbol": "THREAD_MESSAGES_PAGE"
+      },
+      "why": "Rows per child-thread messages read; the server caps at the same bound (MAX_CHILD_MESSAGES_PAGE).",
+      "failure_mode": "A lower server cap silently shortens each page; paging back still reaches every row, a page at a time. Nothing errors."
+    },
+    {
+      "id": "session-handoff-proposal-schema",
+      "upstream": {
+        "file": "packages/api/src/conversations/handoffHttp.ts",
+        "symbol": "proposal",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/HandoffSelection.kt",
+        "symbol": "handoffSelection / MAX_HANDOFF_LINEAGE / SAVED_AGENT_PREFIX; viewmodel/SessionHandoffUiState.kt MAX_HANDOFF_INPUT"
+      },
+      "why": "The strict proposal schema: lineage of 1..64 unique UUIDs ending at the anchor, a saved (agent_) target, input up to 64 KiB. The client offers a handoff only for a branch that passes it, as web's selectLineage does.",
+      "failure_mode": "Upstream widens or narrows a bound and the sheet offers a branch the server refuses (400 HANDOFF_INVALID, shown as 'could not prepare'), or withholds one it would take."
+    },
+    {
+      "id": "model-spec-agent-prefix",
+      "upstream": {
+        "file": "packages/api/src/agents/specs.ts",
+        "symbol": "modelSpecAgentId",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/Constants.kt",
+        "symbol": "ToolConstants.MODEL_SPEC_AGENT_PREFIX"
+      },
+      "why": "A spec's graph id is `MODEL_SPEC_AGENT_PREFIX` + a hash of its name, so a handoff to one names `lc_transfer_to_model_spec__<hash>`; the chat reads the spec targets only when a reply carries that prefix.",
+      "failure_mode": "A renamed prefix stops the read, and a handoff card to a spec shows the generic 'Agent'. Nothing errors."
     }
   ]
 }

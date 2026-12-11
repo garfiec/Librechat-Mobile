@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.NewChatSelectionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ProjectLandingViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.PromptInsertionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ServerFileSelectionHandoff
+import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SiteIconPromptSession
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadPanelViewModel
@@ -38,6 +39,7 @@ val chatModule = module {
     viewModelOf(::PromptsViewModel)
     viewModelOf(::SubagentThreadsViewModel)
     viewModelOf(::SubagentThreadPanelViewModel)
+    viewModelOf(::SessionHandoffViewModel)
     viewModelOf(::TraceViewerViewModel)
     viewModelOf(::BackgroundTasksViewModel)
     viewModelOf(::ConversationSeenViewModel)

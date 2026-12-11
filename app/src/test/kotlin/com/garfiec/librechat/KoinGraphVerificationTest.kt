@@ -74,6 +74,7 @@ import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.SearchCapabilityRepository
 import com.garfiec.librechat.core.data.repository.SearchRepository
 import com.garfiec.librechat.core.data.repository.ServerRepository
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
@@ -121,6 +122,7 @@ import com.garfiec.librechat.core.network.api.PullRequestsApi
 import com.garfiec.librechat.core.network.api.QueuedTurnsApi
 import com.garfiec.librechat.core.network.api.SchedulesApi
 import com.garfiec.librechat.core.network.api.SearchApi
+import com.garfiec.librechat.core.network.api.SessionHandoffApi
 import com.garfiec.librechat.core.network.api.ShareApi
 import com.garfiec.librechat.core.network.api.SkillsApi
 import com.garfiec.librechat.core.network.api.SpeechApi
@@ -231,6 +233,7 @@ class KoinGraphVerificationTest {
             SkillsApi::class,
             SpeechApi::class,
             SubagentsApi::class,
+            SessionHandoffApi::class,
             TagsApi::class,
             TracesApi::class,
             UserApi::class,
@@ -297,6 +300,7 @@ class KoinGraphVerificationTest {
             ShareRepository::class,
             SkillsRepository::class,
             SubagentRepository::class,
+            SessionHandoffRepository::class,
             SpeechRepository::class,
             TagRepository::class,
             ToolFavoritesRepository::class,
