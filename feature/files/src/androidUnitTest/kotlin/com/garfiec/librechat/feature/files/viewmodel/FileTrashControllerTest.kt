@@ -68,7 +68,7 @@ class FileTrashControllerTest {
     }
 
     @Test
-    fun `a file the server could not move comes back with a notice`() = runTest {
+    fun `a file the server could not move comes back flagged on the Undo`() = runTest {
         coEvery { fileRepository.moveFilesToTrash(any()) } returns
             Result.Success(FileTrashResult(changed = listOf("file-1"), failed = listOf("file-2")))
         val trash = controller()
@@ -78,7 +78,8 @@ class FileTrashControllerTest {
 
         assertThat(listed.value.map { it.fileId }).containsExactly("file-3", "file-2")
         assertThat(trash.pendingUndo.value?.count).isEqualTo(1)
-        assertThat(notices).containsExactly(FilesNotice.TRASH_PARTIAL)
+        assertThat(trash.pendingUndo.value?.someKept).isTrue()
+        assertThat(notices).isEmpty()
     }
 
     @Test

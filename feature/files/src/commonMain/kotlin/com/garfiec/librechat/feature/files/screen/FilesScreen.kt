@@ -14,6 +14,7 @@ import com.garfiec.librechat.feature.files.platform.PdfPreview
 import com.garfiec.librechat.feature.files.platform.rememberFilePickerLauncher
 import com.garfiec.librechat.feature.files.resources.Res
 import com.garfiec.librechat.feature.files.resources.moved_to_trash
+import com.garfiec.librechat.feature.files.resources.trash_change_failed
 import com.garfiec.librechat.feature.files.resources.undo
 import com.garfiec.librechat.feature.files.viewmodel.FilesViewModel
 import org.jetbrains.compose.resources.getPluralString
@@ -65,8 +66,9 @@ fun FilesScreen(
         var undone = false
         try {
             snackbarHostState.currentSnackbarData?.dismiss()
+            val moved = getPluralString(Res.plurals.moved_to_trash, undo.count, undo.count)
             val result = snackbarHostState.showSnackbar(
-                message = getPluralString(Res.plurals.moved_to_trash, undo.count, undo.count),
+                message = if (undo.someKept) moved + "\n" + getString(Res.string.trash_change_failed) else moved,
                 actionLabel = getString(Res.string.undo),
                 duration = SnackbarDuration.Short,
             )

@@ -21,7 +21,6 @@ import com.garfiec.librechat.feature.files.resources.sort_date
 import com.garfiec.librechat.feature.files.resources.sort_name
 import com.garfiec.librechat.feature.files.resources.sort_size
 import com.garfiec.librechat.feature.files.resources.sort_type
-import com.garfiec.librechat.feature.files.resources.trash_change_failed
 import com.garfiec.librechat.feature.files.resources.trash_empty
 import com.garfiec.librechat.feature.files.resources.trash_move_failed
 import com.garfiec.librechat.feature.files.resources.trash_purge_failed
@@ -55,14 +54,17 @@ enum class FileTypeFilter(val label: StringResource, val emptyTitle: StringResou
 /** Messages the files screen shows once, as a snackbar. */
 enum class FilesNotice(val message: StringResource) {
     TRASH_FAILED(Res.string.trash_move_failed),
-    TRASH_PARTIAL(Res.string.trash_change_failed),
     RESTORE_FAILED(Res.string.trash_restore_failed),
     PURGE_FAILED(Res.string.trash_purge_failed),
 }
 
-/** Files just moved to the Trash, offered back by a snackbar's Undo until it closes. */
+/**
+ * Files just moved to the Trash, offered back by a snackbar's Undo until it closes. [someKept]: the
+ * server refused some of the files, which the Undo snackbar says itself (no separate notice, which
+ * it would replace).
+ */
 @Immutable
-data class TrashUndo(val id: Long, val count: Int)
+data class TrashUndo(val id: Long, val count: Int, val someKept: Boolean = false)
 
 /** The Trash page: loaded the first time it is shown, and again after a change elsewhere. */
 @Immutable

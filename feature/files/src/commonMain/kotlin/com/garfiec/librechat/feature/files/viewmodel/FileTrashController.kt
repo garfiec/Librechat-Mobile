@@ -47,7 +47,7 @@ internal class FileTrashController(
     private var visible = false
     private var loadJob: Job? = null
 
-    /** Any of [fileIds] the server could not move come back to the list, with a notice. */
+    /** Any of [fileIds] the server could not move come back to the list, flagged on the Undo. */
     fun moveToTrash(fileIds: List<String>) {
         val ids = fileIds.toSet()
         val removed = listed.value.filter { it.fileId in ids }
@@ -63,13 +63,12 @@ internal class FileTrashController(
             }
             val (moved, kept) = removed.partition { it.fileId in changed }
             putBack(kept)
-            when {
-                moved.isEmpty() -> onNotice(FilesNotice.TRASH_FAILED)
-                kept.isNotEmpty() -> onNotice(FilesNotice.TRASH_PARTIAL)
+            if (moved.isEmpty()) {
+                onNotice(FilesNotice.TRASH_FAILED)
+                return@launch
             }
-            if (moved.isEmpty()) return@launch
             undoFiles = moved
-            _pendingUndo.value = TrashUndo((_pendingUndo.value?.id ?: 0L) + 1, moved.size)
+            _pendingUndo.value = TrashUndo((_pendingUndo.value?.id ?: 0L) + 1, moved.size, someKept = kept.isNotEmpty())
             markStale()
         }
     }
