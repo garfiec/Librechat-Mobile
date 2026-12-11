@@ -332,14 +332,25 @@ class SubagentThreadsViewModelTest {
     }
 
     @Test
-    fun a_card_naming_its_thread_opens_the_panel_without_reading_the_index() = runTest(dispatcher) {
+    fun a_card_naming_its_thread_opens_the_panel_with_the_index_title_and_children() = runTest(dispatcher) {
         every { repository.supportsThreadMessages() } returns true
         val vm = SubagentThreadsViewModel(repository)
 
         vm.openFor("convo-1", focusParentToolCallId = null, focusThreadId = "child-2", followsInPanel = true)
 
-        assertThat(vm.uiState.value.followed?.threadId).isEqualTo("child-2")
-        coVerify(exactly = 0) { repository.getChildren(any()) }
+        // The sheet authors the thread from these children (withAuthor), so they must be read.
+        assertThat(vm.uiState.value.followed).isEqualTo(FollowedSubagentThread("convo-1", "child-2", "Inbox watcher"))
+        assertThat(vm.uiState.value.children).containsExactly(toolChild, eventChild)
+    }
+
+    @Test
+    fun a_card_naming_a_thread_the_bounded_index_left_out_still_opens_the_panel() = runTest(dispatcher) {
+        every { repository.supportsThreadMessages() } returns true
+        val vm = SubagentThreadsViewModel(repository)
+
+        vm.openFor("convo-1", focusParentToolCallId = null, focusThreadId = "child-unlisted", followsInPanel = true)
+
+        assertThat(vm.uiState.value.followed).isEqualTo(FollowedSubagentThread("convo-1", "child-unlisted", ""))
     }
 
     @Test

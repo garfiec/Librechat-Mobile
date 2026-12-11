@@ -62,13 +62,8 @@ class SubagentThreadsViewModel(
         }
         requestedFocus = focusParentToolCallId
         requestedThread = focusThreadId
-        // A card that names its thread needs no index to open it whole.
-        if (focusThreadId != null && followsInPanel && subagentRepository.supportsThreadMessages()) {
-            _uiState.value = SubagentThreadsUiState(
-                followed = FollowedSubagentThread(parentConversationId, focusThreadId, title = ""),
-            )
-            return
-        }
+        // A card that names its thread still reads the index: its title and agent (the replies'
+        // author) are there.
         // Still reading this conversation's index: there is nothing to focus against yet, and
         // restarting would throw away a request already in flight. The read lands on
         // `requestedFocus`, which the line above has just moved to this tap.
