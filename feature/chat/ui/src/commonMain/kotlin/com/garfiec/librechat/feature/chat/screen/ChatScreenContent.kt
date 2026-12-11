@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -136,8 +135,8 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 // The Scaffold's content padding is deliberately unused: the thread draws under both bars (the
 // floating top bar applies its own statusBarsPadding, the composer its own nav-bar padding) and the
-// list reserves its insets from the measured bar heights instead. contentWindowInsets is still set
-// so the snackbar clears the navigation bar.
+// list reserves its insets from the measured bar heights instead. The snackbar rises by the
+// composer's measured height (which includes its nav-bar padding), so it never covers Send.
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun ChatScreenContent(
@@ -448,26 +447,30 @@ fun ChatScreenContent(
         toolContent = toolContent,
         subagentThreadsSheet = slots.subagentThreadsSheet,
     ) {
+    // The composer overlays the message list at the bottom; the list reserves a scrollable
+    // bottom inset so its latest content rests above the bar. We measure the bar's actual
+    // height (which grows as queued ghost rows stack above it) so streaming text never hides
+    // behind the ghosts, while the list still scrolls *behind* the translucent overlay.
+    var inputBarHeightPx by remember { mutableIntStateOf(0) }
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
-        // The floating top bar draws behind the status bar itself (statusBarsPadding), so the body
-        // must extend under the status bar — only reserve the navigation-bar inset here (for the
-        // snackbar); the composer handles its own nav-bar padding.
-        contentWindowInsets = WindowInsets.navigationBars,
+        // The floating top bar draws behind the status bar itself (statusBarsPadding) and the
+        // composer handles its own nav-bar padding, so the body reserves no insets.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chatColors().canvas,
         snackbarHost = {
-            AdaptiveSnackbarHost(snackbarHostState, modifier = Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn))
+            AdaptiveSnackbarHost(
+                snackbarHostState,
+                modifier = Modifier
+                    .padding(bottom = with(LocalDensity.current) { inputBarHeightPx.toDp() })
+                    .windowInsetsPadding(WindowInsets.verticalBarColumn),
+            )
         },
     ) { _ ->
-        // The composer overlays the message list at the bottom; the list reserves a scrollable
-        // bottom inset so its latest content rests above the bar. We measure the bar's actual
-        // height (which grows as queued ghost rows stack above it) so streaming text never hides
-        // behind the ghosts, while the list still scrolls *behind* the translucent overlay. The
-        // floating top bar is measured the same way so the first message clears it while still
-        // scrolling up behind its dimming scrim.
-        var inputBarHeightPx by remember { mutableIntStateOf(0) }
+        // The floating top bar is measured like the composer so the first message clears it while
+        // still scrolling up behind its dimming scrim.
         var topBarHeightPx by remember { mutableIntStateOf(0) }
         // Floor the top inset at status bar + one chip row so content clears the bar on the first
         // frame (before onSizeChanged reports the real height), avoiding a content-under-bar flash
