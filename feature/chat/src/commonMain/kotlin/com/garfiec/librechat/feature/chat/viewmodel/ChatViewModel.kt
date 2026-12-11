@@ -131,6 +131,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelega
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageEditingDelegate
@@ -874,6 +875,12 @@ class ChatViewModel(
         reloadThread = { id -> conversationLoadDelegate.loadConversation(id) },
     )
 
+    private val fileExclusionDelegate = FileExclusionDelegate(
+        handle = FileExclusionHandle(stateHandle),
+        conversationRepository = conversationRepository,
+        resend = { id -> editingDelegate.retryWithOwnFiles(id) },
+    )
+
     private val sendReadinessDelegate = SendReadinessDelegate(
         handle = SendReadinessHandle(stateHandle),
         surfaceModelSheet = { reason -> surfaceModelSheet(reason) },
@@ -1284,6 +1291,11 @@ class ChatViewModel(
                     minVersion = "0.8.10-rc1",
                     landedDate = "2026-12-01",
                 )
+                val fileExclusion = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-20",
+                )
                 _uiState.update {
                     it.copy(
                         selection = it.selection.copy(
@@ -1302,6 +1314,7 @@ class ChatViewModel(
                             titleStreamSupported = titleStream,
                             retiredEndpointsReadOnly = retiredEndpointsReadOnly,
                             messageDeletionSupported = messageDeletion,
+                            fileExclusionSupported = fileExclusion,
                             providerScopedUploadsSupported = providerScopedUploads,
                             bareBedrockClaudeReasoning = bareBedrockClaudeReasoning,
                             thinkingLevelXhighSupported = thinkingLevelXhigh,
@@ -1687,6 +1700,13 @@ class ChatViewModel(
         if (_uiState.value.isEditingQueued) return
         editingDelegate.retryWithoutFiles(failedReplyId)
     }
+
+    override fun retryWithoutOlderFiles(failedReplyId: String) {
+        if (_uiState.value.isEditingQueued || _uiState.value.isInsertingInHistory) return
+        fileExclusionDelegate.retryWithoutOlderFiles(failedReplyId)
+    }
+
+    override fun loadFileExclusion() = fileExclusionDelegate.load()
 
     /** "Retry loading original" under a redacted user turn. */
     override fun retryOwnerTexts() = ownerTextDelegate.retry()

@@ -133,6 +133,8 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.PLAYGROUND_STALE -> Res.string.notice_playground_stale
         ChatNotice.PLAYGROUND_COMPACTED -> Res.string.notice_playground_compacted
         ChatNotice.PLAYGROUND_FAILED -> Res.string.notice_playground_failed
+        ChatNotice.RETRY_OLDER_FILES_FAILED -> Res.string.notice_retry_older_files_failed
+        ChatNotice.FILE_EXCLUSION_LIMIT -> Res.string.notice_file_exclusion_limit
         ChatNotice.FAVORITES_LIMIT -> Res.string.notice_favorites_limit
         ChatNotice.FAVORITES_UPDATE_FAILED -> Res.string.notice_favorites_update_failed
         ChatNotice.BOOKMARKS_LOAD_FAILED -> Res.string.notice_bookmarks_load_failed

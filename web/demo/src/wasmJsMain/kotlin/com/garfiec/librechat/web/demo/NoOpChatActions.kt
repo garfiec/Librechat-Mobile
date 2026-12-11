@@ -142,6 +142,8 @@ internal open class NoOpChatActions : ChatActions {
     override fun deleteMessage(messageId: String) {}
     override fun undoMessageDeletion(id: Long) {}
     override fun commitMessageDeletion(id: Long) {}
+    override fun retryWithoutOlderFiles(failedReplyId: String) {}
+    override fun loadFileExclusion() {}
     override fun startPlaygroundInsert(messageId: String) {}
     override fun setPlaygroundInsertRole(role: InsertRole) {}
     override fun cancelPlaygroundInsert() {}

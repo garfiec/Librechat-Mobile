@@ -10,6 +10,10 @@ import androidx.compose.runtime.Immutable
 data class ChatHistoryState(
     /** Non-null while the composer writes a turn into the history instead of sending one. */
     val playgroundInsert: PlaygroundInsert? = null,
+    /** File ids the conversation leaves out of later turns (0.8.10-rc1); null until read. */
+    val excludedFiles: Set<String>? = null,
+    /** A change to [excludedFiles] is being saved; a send waits for it, as for an upload. */
+    val fileExclusionSaving: Boolean = false,
 )
 
 /** Who a turn written into the history speaks as. */

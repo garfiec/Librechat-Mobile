@@ -719,3 +719,19 @@ class PlaygroundHandle(root: ChatStateHandle) : DelegateHandle(root) {
     fun update(block: PlaygroundWrites.() -> Unit) =
         root.update { PlaygroundWrites(this).apply(block).applyTo(this) }
 }
+
+// ── FileExclusionDelegate ─────────────────────────────────────────────────
+class FileExclusionWrites internal constructor(state: ChatUiState) {
+    var excludedFiles: Set<String>? = state.history.excludedFiles
+    var saving: Boolean = state.history.fileExclusionSaving
+    var error: String? = state.error
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        history = s.history.copy(excludedFiles = excludedFiles, fileExclusionSaving = saving),
+        error = error,
+    )
+}
+
+class FileExclusionHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    fun update(block: FileExclusionWrites.() -> Unit) =
+        root.update { FileExclusionWrites(this).apply(block).applyTo(this) }
+}

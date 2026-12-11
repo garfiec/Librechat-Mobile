@@ -211,6 +211,8 @@ data class FeatureGatesState(
      * deleting one keeps the turns after it. Older servers get no Delete.
      */
     val messageDeletionSupported: Boolean = false,
+    /** `GET|POST /api/convos/:id/files/exclusion` (0.8.10-rc1): a chat can leave its files out of later turns. */
+    val fileExclusionSupported: Boolean = false,
     /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the

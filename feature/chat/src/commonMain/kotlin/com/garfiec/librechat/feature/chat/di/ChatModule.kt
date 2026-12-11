@@ -69,6 +69,8 @@ val chatModule = module {
             userRepository = get(),
             serverDataStore = get(),
             defaultDispatcher = get(KoinQualifiers.Default),
+            conversationRepository = get(),
+            configRepository = get(),
         )
     }
     viewModel { params ->

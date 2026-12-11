@@ -2445,7 +2445,11 @@ GET /api/config sharePointPickerGraphScope   field dropped (4bcfd7804); mobile n
 ```
 GET  /api/convos/:id/title/stream                  SSE title (Redis only; 404 without USE_REDIS) (BUILT)
 POST /api/convos/:id/code-approval-mode {mode}     not arg-wrapped (BUILT)
-GET|POST /api/convos/:id/files/exclusion           {fileIds, excluded} -> {excludedFiles} (NOT BUILT, wave 2)
+GET|POST /api/convos/:id/files/exclusion           {fileIds (1..500 unique), excluded} -> {excludedFiles};
+                                                   not arg-wrapped; 409 {code: limit_exceeded} past 500
+                                                   left out; the read answers [] for another user's chat
+                                                   (BUILT, gated: include switches on the gallery's Files
+                                                   tab; "Retry without older files" on the recovery card)
 GET  /api/convos/:parent/subagents/:threadId/messages, …/messages/:mid/parts/:idx
                                                    paged subagent thread (NOT BUILT, wave 2)
 POST /api/agents/chat/compact                      queued compaction (BUILT)

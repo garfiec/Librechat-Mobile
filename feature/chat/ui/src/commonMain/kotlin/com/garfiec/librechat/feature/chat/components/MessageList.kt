@@ -133,6 +133,15 @@ fun MessageList(
     recoveryBusy: Boolean = false,
     onRetryWithoutFiles: (failedReplyId: String) -> Unit = {},
     onBranchWithoutFiles: (failedReplyId: String) -> Unit = {},
+    /**
+     * "Retry without older files" (0.8.10-rc1 file exclusion): [recoveryExclusionSupported] is its
+     * gate and [recoveryExcluded] what the conversation already leaves out (null until read, which
+     * [onLoadFileExclusion] asks for).
+     */
+    recoveryExclusionSupported: Boolean = false,
+    recoveryExcluded: Set<String>? = null,
+    onRetryWithoutOlderFiles: (failedReplyId: String) -> Unit = {},
+    onLoadFileExclusion: () -> Unit = {},
     /** The originals of redacted user turns (v0.8.9-rc1), for their authors' eyes only. */
     ownerTexts: Map<String, OwnerTextState> = emptyMap(),
     onRetryOwnerTexts: () -> Unit = {},
@@ -544,21 +553,37 @@ fun MessageList(
 
     val pullToRefreshState = rememberPullToRefreshState()
     val resubmit = canResubmit && !readOnly
-    val recoveryViews = remember(displayMessages, resubmit, recoveryAllowed, recoveryBranchSupported) {
+    val recoveryViews = remember(
+        displayMessages,
+        resubmit,
+        recoveryAllowed,
+        recoveryBranchSupported,
+        recoveryExclusionSupported,
+        recoveryExcluded,
+    ) {
         if (resubmit && recoveryAllowed) {
-            attachmentRecoveries(displayMessages.map { it.message }, recoveryBranchSupported)
+            attachmentRecoveries(
+                displayMessages.map { it.message },
+                recoveryBranchSupported,
+                recoveryExclusionSupported,
+                recoveryExcluded,
+            )
         } else {
             emptyMap()
         }
     }
     val retryWithoutFiles by rememberUpdatedState(onRetryWithoutFiles)
     val branchWithoutFiles by rememberUpdatedState(onBranchWithoutFiles)
+    val retryWithoutOlderFiles by rememberUpdatedState(onRetryWithoutOlderFiles)
+    val loadFileExclusion by rememberUpdatedState(onLoadFileExclusion)
     val recoveryHost = remember(recoveryViews, recoveryBusy || isStreaming) {
         AttachmentRecoveryHost(
             views = recoveryViews,
             busy = recoveryBusy || isStreaming,
             onRetry = { retryWithoutFiles(it) },
             onBranch = { branchWithoutFiles(it) },
+            onRetryWithoutOlder = { retryWithoutOlderFiles(it) },
+            onNeedsExclusionList = { loadFileExclusion() },
         )
     }
     val retryOwnerTexts by rememberUpdatedState(onRetryOwnerTexts)

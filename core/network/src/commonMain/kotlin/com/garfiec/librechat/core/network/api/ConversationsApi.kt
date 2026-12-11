@@ -7,6 +7,8 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskCancelRequest
 import com.garfiec.librechat.core.model.background.BackgroundTaskCancelResponse
 import com.garfiec.librechat.core.model.background.BackgroundTaskIndex
 import com.garfiec.librechat.core.model.code.CodeApprovalModeRequest
+import com.garfiec.librechat.core.model.files.FileExclusionRequest
+import com.garfiec.librechat.core.model.files.FileExclusionResponse
 import com.garfiec.librechat.core.model.request.ArchiveConversationArg
 import com.garfiec.librechat.core.model.request.ArchiveConversationRequest
 import com.garfiec.librechat.core.model.request.ConvoDeleteArg
@@ -252,4 +254,18 @@ class ConversationsApi constructor(
             setBody(CodeApprovalModeRequest(mode))
         }
     }
+
+    /**
+     * The files [conversationId] leaves out of later turns (0.8.10-rc1). Another user's or a missing
+     * conversation answers as one that leaves nothing out.
+     */
+    suspend fun getFileExclusion(conversationId: String): FileExclusionResponse =
+        client.get { url { path("api/convos/${conversationId.encodeURLPathPart()}/files/exclusion") } }.body()
+
+    /** Leaves [fileIds] out (or takes them back in); 409 `limit_exceeded` past the server's cap. */
+    suspend fun setFileExclusion(conversationId: String, fileIds: List<String>, excluded: Boolean): FileExclusionResponse =
+        client.post {
+            url { path("api/convos/${conversationId.encodeURLPathPart()}/files/exclusion") }
+            setBody(FileExclusionRequest(fileIds, excluded))
+        }.body()
 }

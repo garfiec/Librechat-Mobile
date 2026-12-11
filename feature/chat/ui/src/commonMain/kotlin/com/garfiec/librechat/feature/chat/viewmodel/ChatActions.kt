@@ -55,6 +55,12 @@ interface ChatActions {
 
     fun retryWithoutFiles(failedReplyId: String)
 
+    /** Leaves the earlier turns' files out of the conversation, then sends the failed turn again with its own. */
+    fun retryWithoutOlderFiles(failedReplyId: String)
+
+    /** Reads which files the conversation leaves out, once, for the recovery card. */
+    fun loadFileExclusion()
+
     fun retryOwnerTexts()
 
     fun branchWithoutFiles(failedReplyId: String)

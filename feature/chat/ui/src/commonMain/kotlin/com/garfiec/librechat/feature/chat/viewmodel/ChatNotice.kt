@@ -61,6 +61,12 @@ enum class ChatNotice(val wire: String) {
     /** A Playground read or write failed for a reason the server didn't name. */
     PLAYGROUND_FAILED("playground_failed"),
 
+    /** "Retry without older files": the files could not be left out, so nothing was sent. */
+    RETRY_OLDER_FILES_FAILED("retry_older_files_failed"),
+
+    /** 409 `limit_exceeded`: the conversation already leaves out as many files as the server allows. */
+    FILE_EXCLUSION_LIMIT("file_exclusion_limit"),
+
     /** Arg: the favorites limit. */
     FAVORITES_LIMIT("favorites_limit"),
     FAVORITES_UPDATE_FAILED("favorites_update_failed"),
