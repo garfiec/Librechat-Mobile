@@ -224,6 +224,7 @@ fun ChatToolsSheetContent(
                 onAttachFiles = onAttachFiles,
                 onAttachFromServer = onAttachFromServer,
                 onDismiss = onDismiss,
+                images = gates.imageAttachEnabled,
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -406,10 +407,12 @@ private fun AttachRow(
     onAttachFiles: () -> Unit,
     onAttachFromServer: () -> Unit,
     onDismiss: () -> Unit,
+    /** Camera and Photos; off for a model declared unable to read images. */
+    images: Boolean = true,
 ) {
-    val options = listOf(
-        Triple(Icons.Default.PhotoCamera, Res.string.tool_camera, onTakePhoto),
-        Triple(Icons.Default.PhotoLibrary, Res.string.tool_photos, onPickPhotos),
+    val options = listOfNotNull(
+        Triple(Icons.Default.PhotoCamera, Res.string.tool_camera, onTakePhoto).takeIf { images },
+        Triple(Icons.Default.PhotoLibrary, Res.string.tool_photos, onPickPhotos).takeIf { images },
         Triple(Icons.Default.AttachFile, Res.string.tool_files, onAttachFiles),
         Triple(Icons.Default.CloudDownload, Res.string.tool_server_files, onAttachFromServer),
     )

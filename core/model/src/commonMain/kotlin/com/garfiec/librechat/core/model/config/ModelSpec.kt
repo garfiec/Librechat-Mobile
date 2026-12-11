@@ -85,6 +85,8 @@ data class ModelSpec(
     val fileSearch: Boolean? = null,
     val executeCode: Boolean? = null,
     val memory: Boolean? = null,
+    /** `false`: the spec's model can't read images, so the server sends it a note in their place. */
+    val vision: Boolean? = null,
     /** Applied by the server alone: the composer has no ask-user control, and web sends none. */
     val askUserQuestion: Boolean? = null,
     /**

@@ -2601,6 +2601,14 @@ POST /api/auth/logout             now behind requireSameOrigin; mobile sends nei
 download-url                      501 for an archived OpenAI-source file; /download serves it
 web routes                        projects, insights, automations, marketplace moved under /workspace;
                                   Memories into Settings (BUILT: the server-URL cleaner strips them)
+agents (create/PATCH, /expanded) + text_only: the agent's model gets a note in place of each image;
+                                  only /expanded carries it, never the list or VIEW route (BUILT: editor
+                                  switch, gated; the chat reads /expanded for an agent the list marks
+                                  editable)
+GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides Camera/Photos and notes
+                                  an attached picture). librechat.yaml model entries may be {name,
+                                  vision} and endpoints take vision, but /api/models still serves names
+                                  and /api/endpoints serves no vision (decode tolerates both anyway)
 ```
 
 ### Other

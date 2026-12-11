@@ -281,6 +281,8 @@ data class ChatInputGates(
     /** Whether the tool controls show ([ChatUiState.toolbarShown]). */
     val showEphemeralTools: Boolean = true,
     val fileUploadEnabled: Boolean = true,
+    /** Camera and Photos: off when the selected model is declared unable to read images. */
+    val imageAttachEnabled: Boolean = true,
     /** Tools the active model spec turns on: shown on, and not switchable ([ChatUiState.lockedTools]). */
     val lockedTools: Set<String> = emptySet(),
     /** MCP servers the active model spec adds, likewise ([ChatUiState.lockedMcpServers]). */

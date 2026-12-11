@@ -7,4 +7,6 @@ data class AgentCapabilities(
     val endAfterTools: Boolean = false,
     val hideSequentialOutputs: Boolean = false,
     val recursionLimit: Int = 25,
+    /** The agent's model can't read images (`text_only`). */
+    val textOnly: Boolean = false,
 )

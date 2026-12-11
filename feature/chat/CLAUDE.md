@@ -261,6 +261,7 @@ preset fields. All other spec fields are honoured.
 | `groupIcon` | honoured | An endpoint-named icon draws that endpoint's brand (deliberate divergence) |
 | `showIconInHeader` | decoded, unused | The header chip is text-only by design |
 | `askUserQuestion` | server only | No composer control; web sends none |
+| `vision` | honoured | `false` hides Camera/Photos and notes an attached picture (`ChatUiState.modelDeclaresNoVision`) |
 | `skills` | honoured | `true` starts the Skills toggle on, `false` turns skills off (v0.8.9; not served before) |
 | `handoff` | honoured | Only gates asking `GET /api/agents/handoff-targets` (the target's id is a server-side hash) |
 | `authType` | not decoded | Dead upstream |

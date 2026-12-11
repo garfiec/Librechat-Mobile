@@ -40,6 +40,7 @@ import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.feature.agents.components.AgentActionsPanel
 import com.garfiec.librechat.feature.agents.components.AgentAdvancedPanel
 import com.garfiec.librechat.feature.agents.components.AgentCapabilitiesSection
+import com.garfiec.librechat.feature.agents.components.CapabilityToggle
 import com.garfiec.librechat.feature.agents.components.AgentCategorySelector
 import com.garfiec.librechat.feature.agents.components.AgentChainSection
 import com.garfiec.librechat.feature.agents.components.AgentCodeBackgroundRow
@@ -230,6 +231,15 @@ internal fun AgentEditorForm(
             onModelSelect = actions.onModelSelected,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (uiState.isTextOnlyAvailable) {
+            Spacer(modifier = Modifier.height(8.dp))
+            CapabilityToggle(
+                label = stringResource(Res.string.label_text_only_model),
+                description = stringResource(Res.string.text_only_model_description),
+                checked = uiState.capabilities.textOnly,
+                onCheckedChange = { actions.onCapabilitiesChanged(uiState.capabilities.copy(textOnly = it)) },
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

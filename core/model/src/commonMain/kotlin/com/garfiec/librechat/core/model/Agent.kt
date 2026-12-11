@@ -23,6 +23,11 @@ data class Agent(
     @SerialName("recursion_limit") val recursionLimit: Int? = null,
     @SerialName("hide_sequential_outputs") val hideSequentialOutputs: Boolean? = null,
     @SerialName("end_after_tools") val endAfterTools: Boolean? = null,
+    /**
+     * The agent's model can't read images: the server gives it a short note in place of each one.
+     * Only `/expanded` carries it; off or absent leaves the decision to the server's config.
+     */
+    @SerialName("text_only") val textOnly: Boolean? = null,
     val category: String? = "general",
     val author: String? = null,
     val authorName: String? = null,

@@ -611,6 +611,18 @@ data class ChatUiState(
         }
 
     /**
+     * The selected model is declared unable to read images: the spec's `vision`, else its endpoint's
+     * (the server resolves it the same way). Nothing declared means it can.
+     */
+    val modelDeclaresNoVision: Boolean
+        get() = (activeSpec?.vision ?: endpointConfigs[selectedEndpoint]?.vision) == false
+
+    /** The model this turn goes to gets a note in place of each image: [modelDeclaresNoVision] or a text-only agent. */
+    val imagesReplacedByNote: Boolean
+        get() = modelDeclaresNoVision ||
+            (selectedEndpoint == EndpointConstants.AGENTS && selection.selectedAgentTextOnly)
+
+    /**
      * The tools in use, as the toolbar, tools sheet and pinned chips show them: the selection's
      * [ModelSelectionState.effectiveTools] (web search and URL context from the parameters, or the
      * spec's tools under one), plus the per-conversation Skills toggle where it would be sent. Web
@@ -1016,6 +1028,7 @@ data class ChatUiState(
             parametersEnabled = parametersEnabled,
             showEphemeralTools = toolbarShown,
             fileUploadEnabled = fileUploadEnabled,
+            imageAttachEnabled = !modelDeclaresNoVision,
             lockedTools = lockedTools,
             lockedMcpServers = lockedMcpServers,
         )

@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
@@ -77,10 +79,13 @@ class ModelSelectionDelegateTest {
     private val preferLastUsed = MutableStateFlow(false)
     private val pinnedPreset = MutableStateFlow<Preset?>(null)
 
+    private val detectedBackend = MutableStateFlow<DetectedBackend?>(null)
+
     private val configRepository = mockk<ConfigRepository>(relaxed = true).also {
         every { it.availableModels } returns availableModels
         every { it.endpointConfigs } returns endpointConfigs
         every { it.startupConfig } returns startupConfig
+        every { it.detectedBackend } returns detectedBackend
     }
     private val agentRevision = MutableStateFlow(0L)
     private val agentRepository = mockk<AgentRepository>(relaxed = true).also {
@@ -1332,6 +1337,43 @@ class ModelSelectionDelegateTest {
         advanceUntilIdle()
 
         assertThat(handle.state.selectedAgentProvider).isEqualTo("anthropic")
+    }
+
+    @Test
+    fun anEditableTextOnlyAgentIsMarkedOnAServerWithTheSwitch() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope, uiState(selectedModel = "agent_1"))
+        val delegate = newDelegate(handle)
+        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        coEvery { agentRepository.getAgentForViewing("agent_1") } returns viewed("anthropic")
+        coEvery { agentRepository.listedEditVerdict("agent_1") } returns true
+        coEvery { agentRepository.getAgentForEditing("agent_1") } returns
+            Result.Success(Agent(id = "agent_1", provider = "anthropic", textOnly = true))
+
+        delegate.observeSelectedAgentProvider()
+        advanceUntilIdle()
+
+        assertThat(handle.state.selection.selectedAgentTextOnly).isTrue()
+        assertThat(handle.state.selectedAgentProvider).isEqualTo("anthropic")
+    }
+
+    /** Only `/expanded` carries `text_only`, and it refuses a viewer: never asked for an agent the list doesn't mark editable. */
+    @Test
+    fun aTextOnlyLookupNeedsAnEditableAgentAndTheSwitch() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope, uiState(selectedModel = "agent_1"))
+        val delegate = newDelegate(handle)
+        coEvery { agentRepository.getAgentForViewing("agent_1") } returns viewed("anthropic")
+        coEvery { agentRepository.listedEditVerdict("agent_1") } returns null
+        coEvery { agentRepository.getAgentForEditing("agent_1") } returns
+            Result.Success(Agent(id = "agent_1", textOnly = true))
+        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+
+        delegate.observeSelectedAgentProvider()
+        advanceUntilIdle()
+
+        assertThat(handle.state.selection.selectedAgentTextOnly).isFalse()
+        coVerify(exactly = 0) { agentRepository.getAgentForEditing(any()) }
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
@@ -403,6 +404,8 @@ class ModelSelectionDelegate(
                 agentViews[agentId] = facts
                 // The selection may have moved while the fetch was in flight.
                 if (currentAgentId() == agentId) publishAgentView(facts)
+                // Apart, so a caller awaiting the provider never waits on it.
+                handle.scope.launch { markTextOnly(agentId) }
                 facts
             }
 
@@ -414,6 +417,19 @@ class ModelSelectionDelegate(
 
             is Result.Loading -> null
         }
+    }
+
+    /**
+     * Whether the agent is saved `text_only`, which only `/expanded` carries: asked only for an
+     * agent the list says this account can edit, on a server with the switch. False when unknown.
+     */
+    private suspend fun markTextOnly(agentId: String) {
+        if (!BackendVersion.supportsFeature(configRepository.detectedBackend.value, "0.8.10-rc1", landedDate = "2026-11-27")) return
+        if (agentRepository.listedEditVerdict(agentId) != true) return
+        val textOnly = (agentRepository.getAgentForEditing(agentId) as? Result.Success)?.data?.textOnly == true
+        val facts = agentViews[agentId]?.takeIf { textOnly }?.copy(textOnly = true) ?: return
+        agentViews[agentId] = facts
+        if (currentAgentId() == agentId) publishAgentView(facts)
     }
 
     private fun publishAgentView(facts: AgentViewFacts) {
@@ -1297,6 +1313,7 @@ private data class AgentViewFacts(
     val model: String? = null,
     val reasoning: Map<String, String> = emptyMap(),
     val tools: List<String>? = null,
+    val textOnly: Boolean = false,
 ) {
     fun applyTo(selection: ModelSelectionState) = selection.copy(
         selectedAgentProvider = provider,
@@ -1304,6 +1321,7 @@ private data class AgentViewFacts(
         selectedAgentModel = model,
         selectedAgentReasoning = reasoning,
         selectedAgentTools = tools,
+        selectedAgentTextOnly = textOnly,
     )
 
     companion object {
@@ -1324,6 +1342,7 @@ private data class AgentViewFacts(
             model = selection.selectedAgentModel,
             reasoning = selection.selectedAgentReasoning,
             tools = selection.selectedAgentTools,
+            textOnly = selection.selectedAgentTextOnly,
         )
     }
 }

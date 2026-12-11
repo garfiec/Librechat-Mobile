@@ -190,6 +190,7 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
             endAfterTools = agent.endAfterTools ?: false,
             hideSequentialOutputs = agent.hideSequentialOutputs ?: false,
             recursionLimit = agent.recursionLimit ?: 25,
+            textOnly = agent.textOnly == true,
         ),
         advancedSettings = parseModelParameters(agent.modelParameters),
         sharingState = AgentSharingState(

@@ -44,6 +44,8 @@ data class ComposerChrome(
     val onRemoveDraftItem: (DraftItem) -> Unit = {},
     /** A strip item's tap ([com.garfiec.librechat.feature.chat.util.taps]): retry, or open the item. */
     val onDraftItemTap: (DraftItemTap) -> Unit = {},
+    /** The model gets a note in place of each image ([ChatUiState.imagesReplacedByNote]); the strip says so under a picture. */
+    val imagesReplacedByNote: Boolean = false,
     /** The tools in use, for the "+" button's dot. */
     val enabledTools: Set<String> = emptySet(),
     /** The MCP servers in use, for the "+" button's dot. */

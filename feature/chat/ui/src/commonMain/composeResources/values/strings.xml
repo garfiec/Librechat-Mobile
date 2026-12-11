@@ -1407,6 +1407,7 @@
     <!-- Composer attachment strip -->
     <string name="draft_row_uploading">Uploading…</string>
     <string name="draft_row_failed">Didn't upload · Tap to retry</string>
+    <string name="draft_images_not_seen">This model won’t see pictures. The server sends it a short note in their place.</string>
     <string name="draft_row_skill">Skill</string>
     <string name="draft_row_quote">Quote</string>
     <string name="draft_subtitle_join">%1$s · %2$s</string>

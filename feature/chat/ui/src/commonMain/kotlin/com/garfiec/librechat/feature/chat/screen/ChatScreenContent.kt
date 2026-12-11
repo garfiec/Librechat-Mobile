@@ -622,6 +622,7 @@ fun ChatScreenContent(
                         draftAdditions = draftAdditions,
                         onRemoveDraftItem = actions::removeDraftItem,
                         onDraftItemTap = onDraftItemTap,
+                        imagesReplacedByNote = uiState.imagesReplacedByNote,
                         enabledTools = uiState.effectiveEnabledTools,
                         selectedMcpServerNames = uiState.effectiveMcpServerNames,
                         settingChips = uiState.settingChips,

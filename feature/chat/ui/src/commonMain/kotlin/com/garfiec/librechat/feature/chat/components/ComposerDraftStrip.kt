@@ -86,6 +86,7 @@ import com.garfiec.librechat.feature.chat.resources.cd_remove_skill
 import com.garfiec.librechat.feature.chat.resources.cd_retry_upload
 import com.garfiec.librechat.feature.chat.resources.cd_upload_route_code
 import com.garfiec.librechat.feature.chat.resources.cd_upload_route_text
+import com.garfiec.librechat.feature.chat.resources.draft_images_not_seen
 import com.garfiec.librechat.feature.chat.resources.draft_item_attached_announcement
 import com.garfiec.librechat.feature.chat.resources.draft_row_failed
 import com.garfiec.librechat.feature.chat.resources.draft_row_quote
@@ -111,17 +112,31 @@ internal fun ComposerDraftStrip(chrome: ComposerChrome) {
         enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
         exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
     ) {
-        DraftStrip(
-            items = items,
-            onRemove = chrome.onRemoveDraftItem,
-            onTap = chrome.onDraftItemTap,
-            uploadProgress = chrome.draftUploadProgress,
-            additions = chrome.draftAdditions,
-            // While it shrinks away the items it shows are gone (sent or removed): nothing acts on them.
-            enabled = !chrome.draftItems.isEmpty,
-            modifier = Modifier.passVerticalDragsToThread(),
-        )
+        Column(modifier = Modifier.passVerticalDragsToThread()) {
+            DraftStrip(
+                items = items,
+                onRemove = chrome.onRemoveDraftItem,
+                onTap = chrome.onDraftItemTap,
+                uploadProgress = chrome.draftUploadProgress,
+                additions = chrome.draftAdditions,
+                // While it shrinks away the items it shows are gone (sent or removed): nothing acts on them.
+                enabled = !chrome.draftItems.isEmpty,
+            )
+            if (chrome.imagesReplacedByNote && items.hasPictureForModel) ImagesNotSeenNote()
+        }
     }
+}
+
+@Composable
+private fun ImagesNotSeenNote() {
+    Text(
+        text = stringResource(Res.string.draft_images_not_seen),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+    )
 }
 
 private class KeptDraftItems {
