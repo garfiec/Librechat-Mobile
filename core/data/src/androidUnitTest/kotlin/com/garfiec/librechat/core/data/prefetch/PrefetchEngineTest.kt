@@ -546,6 +546,9 @@ class PrefetchEngineTest {
         override suspend fun storedToolCallPartSizes(conversationId: String, originAccount: AccountId?) =
             emptyMap<ToolCallPartRef, Long>()
         override suspend fun cacheMessages(messages: List<Message>, originAccount: AccountId?) = Unit
+        override suspend fun deleteMessage(conversationId: String, messageId: String, originAccount: AccountId?) =
+            throw UnsupportedOperationException()
+
         override suspend fun updateFeedback(
             conversationId: String,
             messageId: String,

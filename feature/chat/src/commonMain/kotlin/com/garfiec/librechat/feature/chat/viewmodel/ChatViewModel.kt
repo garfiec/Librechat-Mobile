@@ -131,6 +131,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelega
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageEditingDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageQueueDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageTreeDelegate
@@ -160,6 +161,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ToolPartHydrationDe
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.UploadIntakeDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.serverCanOwn
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -248,6 +250,8 @@ class ChatViewModel(
     private val promptInsertionHandoff: PromptInsertionHandoff,
     private val siteIconPromptSession: SiteIconPromptSession,
     private val preferenceStore: PreferenceStore,
+    /** Outlives this ViewModel: work that must finish after the chat is left (a waiting message delete). */
+    applicationScope: CoroutineScope,
     private val replyWatchScheduler: ReplyWatchScheduler? = null,
     /** The wall clock key expiries are held against; a test moves it to stand in for a sleep. */
     clock: Clock = Clock.System,
@@ -855,9 +859,19 @@ class ChatViewModel(
         },
     )
 
+    private val messageDeletionDelegate = MessageDeletionDelegate(
+        handle = MessageDeletionHandle(stateHandle),
+        messageRepository = messageRepository,
+        activeAccountProvider = activeAccountProvider,
+        commitScope = applicationScope,
+        reloadTemporaryChat = { id, onSettled -> conversationLoadDelegate.loadConversation(id, onSettled = onSettled) },
+    )
+
     private val sendReadinessDelegate = SendReadinessDelegate(
         handle = SendReadinessHandle(stateHandle),
         surfaceModelSheet = { reason -> surfaceModelSheet(reason) },
+        deletionPending = { messageDeletionDelegate.hasPending },
+        commitDeletions = { messageDeletionDelegate.commitAllAndAwait() },
     )
 
     private val sendDispatchDelegate = SendDispatchDelegate(
@@ -1258,6 +1272,11 @@ class ChatViewModel(
                     minVersion = "0.8.10-rc1",
                     landedDate = "2026-12-09",
                 )
+                val messageDeletion = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-01",
+                )
                 _uiState.update {
                     it.copy(
                         selection = it.selection.copy(
@@ -1275,6 +1294,7 @@ class ChatViewModel(
                             serverQueueReasoningRouteSupported = serverQueueReasoningRoute,
                             titleStreamSupported = titleStream,
                             retiredEndpointsReadOnly = retiredEndpointsReadOnly,
+                            messageDeletionSupported = messageDeletion,
                             providerScopedUploadsSupported = providerScopedUploads,
                             bareBedrockClaudeReasoning = bareBedrockClaudeReasoning,
                             thinkingLevelXhighSupported = thinkingLevelXhigh,
@@ -2126,6 +2146,7 @@ class ChatViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        messageDeletionDelegate.commitAll()
         voiceDelegate.release()
         ttsDelegate.release()
         attachmentPreviewDelegate.cancelPolls()
@@ -2215,6 +2236,9 @@ class ChatViewModel(
     override fun removeDraftItem(item: DraftItem) = draftItemsDelegate.remove(item)
     override fun undoDraftRemoval(id: Long) = draftItemsDelegate.undo(id)
     override fun dropDraftUndo(id: Long) = draftItemsDelegate.dropUndo(id)
+    override fun deleteMessage(messageId: String) = messageDeletionDelegate.delete(messageId)
+    override fun undoMessageDeletion(id: Long) = messageDeletionDelegate.undo(id)
+    override fun commitMessageDeletion(id: Long) = messageDeletionDelegate.commit(id)
 
     /**
      * Stages [value] from the Thinking sheet for the next message (v0.8.9-rc1); on a server that

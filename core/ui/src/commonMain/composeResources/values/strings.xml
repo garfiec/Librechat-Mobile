@@ -297,6 +297,7 @@
     <string name="share_sheet_error_forbidden">You don't have permission to do that.</string>
     <string name="share_sheet_error_not_found">This link no longer exists.</string>
     <string name="share_sheet_error_rate_limited">Too many shared link requests. Wait a moment and try again.</string>
+    <string name="share_sheet_error_busy">This chat is being updated. Try again in a moment.</string>
     <string name="share_sheet_error_target_not_saved">The latest message hasn't finished saving. Try again in a moment.</string>
     <string name="share_sheet_error_no_messages">This chat has no saved messages to share yet.</string>
     <string name="share_sheet_error_content_blocked">Your server blocked sharing this content.</string>

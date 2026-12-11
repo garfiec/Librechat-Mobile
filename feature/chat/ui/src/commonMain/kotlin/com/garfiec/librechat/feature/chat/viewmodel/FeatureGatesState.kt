@@ -203,6 +203,11 @@ data class FeatureGatesState(
      */
     val retiredEndpointsReadOnly: Boolean = false,
     /**
+     * Whether a message can be deleted (0.8.10-rc1): the server then re-parents its children, so
+     * deleting one keeps the turns after it. Older servers get no Delete.
+     */
+    val messageDeletionSupported: Boolean = false,
+    /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the
      * local re-home.

@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.config.displayLabel
 import com.garfiec.librechat.core.model.config.labelFor
+import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.media.isImageUrl
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
@@ -29,6 +30,7 @@ import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.chat.components.BindThreadScroll
 import com.garfiec.librechat.feature.chat.components.LandingContent
 import com.garfiec.librechat.feature.chat.components.LandingHeroIcon
+import com.garfiec.librechat.feature.chat.components.MessageDeleteHost
 import com.garfiec.librechat.feature.chat.components.MessageList
 import com.garfiec.librechat.feature.chat.components.MessagesUnavailable
 import com.garfiec.librechat.feature.chat.components.StoppedReplyAction
@@ -49,6 +51,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
+import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
 import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
 import com.garfiec.librechat.feature.chat.viewmodel.withoutStreamingText
@@ -328,6 +331,10 @@ private fun ChatMessageListPane(
     val continueLabel = stringResource(Res.string.action_continue_reply)
     val keepGoingPrompt = stringResource(Res.string.tool_call_limit_continue_prompt)
     val answerNowPrompt = stringResource(Res.string.tool_call_limit_answer_prompt)
+    val canDelete = uiState.canDeleteMessages
+    val deleteHost = remember(canDelete, uiState.messages, actions) {
+        if (canDelete) MessageDeleteHost(actions::deleteMessage, Compaction.coveredByCompaction(uiState.messages)) else null
+    }
     MessageList(
         listState = listState,
         canResubmit = uiState.canStartRun,
@@ -369,6 +376,7 @@ private fun ChatMessageListPane(
         ownerTexts = uiState.ownerTexts,
         onRetryOwnerTexts = actions::retryOwnerTexts,
         onFork = actions::showForkOptions,
+        deleteHost = deleteHost,
         currentlyReadingMessageId = uiState.currentlyReadingMessageId,
         editing = uiState.editing,
         onEditTextChange = actions::onEditTextChanged,

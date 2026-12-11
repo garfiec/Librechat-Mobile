@@ -34,6 +34,21 @@ enum class ChatNotice(val wire: String) {
     /** A message edit the server refused, when it gave no reason of its own. */
     MESSAGE_SAVE_FAILED("message_save_failed"),
 
+    /** A message delete failed for a reason the server didn't name; the row is back. */
+    MESSAGE_DELETE_FAILED("message_delete_failed"),
+
+    /** 409 `conversation_busy`: a reply or another history change holds the conversation. */
+    MESSAGE_DELETE_BUSY("message_delete_busy"),
+
+    /** 409 `agent_history_locked`: an agent's execution history, read-only. */
+    MESSAGE_DELETE_AGENT_THREAD("message_delete_agent_thread"),
+
+    /** 409 `compaction_history_locked`: a saved summary includes the message. */
+    MESSAGE_DELETE_COMPACTED("message_delete_compacted"),
+
+    /** 409 `assistants_history_locked` or `CONVERSATION_ENDPOINT_RETIRED`. */
+    MESSAGE_DELETE_READ_ONLY("message_delete_read_only"),
+
     /** Arg: the favorites limit. */
     FAVORITES_LIMIT("favorites_limit"),
     FAVORITES_UPDATE_FAILED("favorites_update_failed"),

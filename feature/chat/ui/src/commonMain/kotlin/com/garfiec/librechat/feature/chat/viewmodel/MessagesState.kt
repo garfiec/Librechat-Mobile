@@ -224,6 +224,28 @@ data class MessagesState(
     val toolActiveCallId: String? = null,
     /** The docked tool-approval panel is minimized to its header. */
     val toolPanelCollapsed: Boolean = false,
+    /**
+     * Messages deleted on screen whose thread hasn't been read back from the server yet
+     * (v0.8.10-rc1), oldest first: each row is off [messages] and every path built from them. Only
+     * the newest can still be undone; the rest are committing.
+     */
+    val pendingDeletions: List<PendingMessageDeletion> = emptyList(),
+)
+
+/**
+ * A message the user deleted. Until the server's thread is read back, [removed] is left out of the
+ * messages and its children ([promoted]) hang from its parent, as the server re-parents them.
+ * [index] is its place in the messages, where an Undo puts it back.
+ */
+@Immutable
+data class PendingMessageDeletion(
+    val id: Long,
+    val conversationId: String,
+    val removed: Message,
+    val index: Int,
+    val promoted: Set<String>,
+    /** The DELETE is out; Undo no longer applies. */
+    val committing: Boolean = false,
 )
 
 @Immutable
@@ -296,3 +318,16 @@ data class ActiveToolCall(
     val isPreparing: Boolean
         get() = preparationStarted && !dispatched && !isComplete && closedStatus == null && output.isNullOrEmpty()
 }
+
+/**
+ * Whether a message's Delete is offered (web's `canDelete`): a saved chat on a server that
+ * re-parents, no reply running, not read-only or an Assistants chat, and not a history the server
+ * holds for an agent ([ConversationMetaState.messageDeletionLocked]).
+ */
+val ChatUiState.canDeleteMessages: Boolean
+    get() = gates.messageDeletionSupported && conversation.conversationId != null && !isStreaming &&
+        !isConversationReadOnly && quotesSupportedOnEndpoint && !conversation.messageDeletionLocked
+
+/** The deletion the Undo snackbar offers back: the newest one not yet sent. */
+val ChatUiState.pendingMessageDeletion: PendingMessageDeletion?
+    get() = content.pendingDeletions.lastOrNull()?.takeUnless { it.committing }

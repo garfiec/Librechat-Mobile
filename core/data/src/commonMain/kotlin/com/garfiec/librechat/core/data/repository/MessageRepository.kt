@@ -104,6 +104,13 @@ interface MessageRepository {
     suspend fun updateFeedback(conversationId: String, messageId: String, feedback: MinimalFeedback?): Result<Unit>
 
     /**
+     * Deletes one message (v0.8.10-rc1 re-parents its children server-side). Writes nothing to Room:
+     * the caller reads the thread back with [refreshMessages] so the tree is the server's. Refused
+     * without a request once [originAccount] is no longer the active account.
+     */
+    suspend fun deleteMessage(conversationId: String, messageId: String, originAccount: AccountId?): Result<Unit>
+
+    /**
      * Edits the message's flat `text`. For a reply rendered from content parts this writes a field
      * nothing displays — use [updateMessageContentPart] instead.
      */

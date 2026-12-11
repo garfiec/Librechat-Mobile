@@ -487,6 +487,7 @@ class ConversationLoadWrites internal constructor(state: ChatUiState) {
     var draftRestore: DraftRestore = state.composer.draftRestore
     var conversationTitle: String? = state.conversation.conversationTitle
     var endpointRetired: Boolean = state.conversation.endpointRetired
+    var messageDeletionLocked: Boolean = state.conversation.messageDeletionLocked
     var error: String? = state.error
     internal fun applyTo(s: ChatUiState) = s.copy(
         content = content,
@@ -496,7 +497,11 @@ class ConversationLoadWrites internal constructor(state: ChatUiState) {
             pendingManualSkills = pendingManualSkills,
             draftRestore = draftRestore,
         ),
-        conversation = s.conversation.copy(conversationTitle = conversationTitle, endpointRetired = endpointRetired),
+        conversation = s.conversation.copy(
+            conversationTitle = conversationTitle,
+            endpointRetired = endpointRetired,
+            messageDeletionLocked = messageDeletionLocked,
+        ),
         error = error,
     )
 }
@@ -506,6 +511,26 @@ class ConversationLoadHandle(root: ChatStateHandle) : DelegateHandle(root) {
     val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
     fun update(block: ConversationLoadWrites.() -> Unit) =
         root.update { ConversationLoadWrites(this).apply(block).applyTo(this) }
+}
+
+// ── MessageDeletionDelegate ───────────────────────────────────────────────
+// Owns the message slice for the optimistic removal and its Undo, and the conversation's
+// deletion lock once a 409 names it.
+class MessageDeletionWrites internal constructor(state: ChatUiState) {
+    var content: MessagesState = state.content
+    var messageDeletionLocked: Boolean = state.conversation.messageDeletionLocked
+    var error: String? = state.error
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        content = content,
+        conversation = s.conversation.copy(messageDeletionLocked = messageDeletionLocked),
+        error = error,
+    )
+}
+
+class MessageDeletionHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
+    fun update(block: MessageDeletionWrites.() -> Unit) =
+        root.update { MessageDeletionWrites(this).apply(block).applyTo(this) }
 }
 
 // ── SendReadinessDelegate ─────────────────────────────────────────────────

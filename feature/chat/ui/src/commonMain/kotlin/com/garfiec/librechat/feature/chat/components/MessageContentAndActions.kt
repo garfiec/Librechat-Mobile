@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Refresh
@@ -90,6 +91,18 @@ private const val DISABLED_ALPHA = 0.38f
 internal val LocalFeedbackEnabled = compositionLocalOf { true }
 
 /**
+ * Delete for the thread's messages (v0.8.10-rc1), provided by `MessageList` only where it is
+ * offered; null in comparison panes, shared links and chats that can't delete. A local rather than
+ * a bubble parameter because both platforms' bubbles reach the action row through
+ * [MessageContentAndActions].
+ */
+internal val LocalMessageDelete = compositionLocalOf<MessageDeleteHost?> { null }
+
+/** [onDelete] takes a message id; [undeletable] are ids the server would refuse (a saved summary covers them). */
+@Immutable
+class MessageDeleteHost(val onDelete: (messageId: String) -> Unit, val undeletable: Set<String>)
+
+/**
  * Shared action buttons row for message bubbles (copy, edit, regenerate, feedback, read aloud, fork).
  * Used by both Android and iOS MessageBubble implementations.
  *
@@ -109,6 +122,7 @@ internal fun ActionButtons(
     isReading: Boolean,
     onFork: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
 ) {
     val idleTint = MaterialTheme.colorScheme.onSurfaceVariant
     val actions = buildList {
@@ -178,10 +192,17 @@ internal fun ActionButtons(
             add(MessageAction(Icons.AutoMirrored.Filled.CallSplit, stringResource(Res.string.cd_fork_conversation), idleTint, onFork))
         }
     }
+    // Destructive, so never a one-tap button in the row: always picked from the More menu.
+    val menuOnly = buildList {
+        if (onDelete != null) {
+            val label = stringResource(Res.string.cd_delete_message)
+            add(MessageAction(Icons.Default.Delete, label, MaterialTheme.colorScheme.error, onDelete))
+        }
+    }
 
     BoxWithConstraints(modifier = modifier) {
         val slots = if (constraints.hasBoundedWidth) (maxWidth / ACTION_BUTTON_SIZE).toInt() else actions.size
-        val overflows = actions.size > slots
+        val overflows = actions.size > slots || (menuOnly.isNotEmpty() && actions.size >= slots)
         // The More button takes a slot of its own.
         val shown = if (overflows) actions.take((slots - 1).coerceAtLeast(0)) else actions
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -199,7 +220,7 @@ internal fun ActionButtons(
                     )
                 }
             }
-            if (overflows) ActionOverflowMenu(actions.drop(shown.size))
+            if (overflows || menuOnly.isNotEmpty()) ActionOverflowMenu(actions.drop(shown.size) + menuOnly)
         }
     }
 }
@@ -785,9 +806,13 @@ internal fun MessageContentAndActions(
     }
 
     // Action row: sibling nav + message actions (tap-to-reveal)
+    val deleteHost = LocalMessageDelete.current
+    val onDelete = deleteHost?.takeIf { message.messageId !in it.undeletable }?.let { host ->
+        { host.onDelete(message.messageId) }
+    }
     val hasActions = siblingCount > 1 || onEdit != null || onRegenerate != null ||
         onCopy != null || onFeedback != null ||
-        onReadAloud != null || onFork != null
+        onReadAloud != null || onFork != null || onDelete != null
     if (hasActions) {
         AnimatedVisibility(
             visible = showActions,
@@ -827,6 +852,7 @@ internal fun MessageContentAndActions(
                         isReading = isReading,
                         onFork = onFork,
                         modifier = Modifier.weight(1f, fill = false),
+                        onDelete = onDelete,
                     )
                 }
             }

@@ -238,6 +238,14 @@ interface ChatActions {
 
     fun dropDraftUndo(id: Long)
 
+    /** Deletes [messageId] on screen at once; the DELETE waits for the Undo to lapse. */
+    fun deleteMessage(messageId: String)
+
+    fun undoMessageDeletion(id: Long)
+
+    /** The deletion's Undo lapsed, or the screen left: send the DELETE now. */
+    fun commitMessageDeletion(id: Long)
+
     fun selectThinkingLevel(value: String)
 
     fun editQueued(localId: String)

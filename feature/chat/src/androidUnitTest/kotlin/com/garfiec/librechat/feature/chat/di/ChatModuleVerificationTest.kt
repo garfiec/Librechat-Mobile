@@ -55,6 +55,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.TraceViewerViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.UpdateBannerViewModel
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
 import org.junit.Test
 import org.koin.core.Koin
@@ -73,6 +74,7 @@ class ChatModuleVerificationTest {
             extraTypes = listOf(
                 Context::class,
                 Application::class,
+                CoroutineScope::class,
                 AgentRepository::class,
                 BackgroundTaskRepository::class,
                 ChatRepository::class,

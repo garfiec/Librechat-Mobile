@@ -122,6 +122,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.asString
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
 import com.garfiec.librechat.feature.chat.viewmodel.isEmptyLanding
 import com.garfiec.librechat.feature.chat.viewmodel.neutralizeStreamingChurn
+import com.garfiec.librechat.feature.chat.viewmodel.pendingMessageDeletion
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -379,6 +380,12 @@ fun ChatScreenContent(
         snackbarHostState = snackbarHostState,
         onUndo = actions::undoDraftRemoval,
         onDrop = actions::dropDraftUndo,
+    )
+    MessageDeletionSnackbarEffect(
+        pending = uiState.pendingMessageDeletion,
+        snackbarHostState = snackbarHostState,
+        onUndo = actions::undoMessageDeletion,
+        onCommit = actions::commitMessageDeletion,
     )
 
     slots.effects(uiState)

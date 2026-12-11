@@ -140,4 +140,17 @@ class CompactionTest {
             ) == "legacy top-level",
         )
     }
+
+    @Test
+    fun aCheckpointCoversItsTurnAndEveryAncestorButNotWhatFollows() {
+        val root = Message(messageId = "a", conversationId = "c1", parentMessageId = "root")
+        val asked = Message(messageId = "b", conversationId = "c1", parentMessageId = "a")
+        val compacted = Message("c", "c1", parentMessageId = "b", content = listOf(summary()))
+        val after = Message(messageId = "d", conversationId = "c1", parentMessageId = "c")
+        val failed = Message("e", "c1", parentMessageId = "a", content = listOf(summary(failed = true)))
+
+        val covered = Compaction.coveredByCompaction(listOf(root, asked, compacted, after, failed))
+
+        kotlin.test.assertEquals(setOf("a", "b", "c"), covered)
+    }
 }

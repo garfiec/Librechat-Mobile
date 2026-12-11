@@ -119,6 +119,8 @@ fun MessageList(
     readOnly: Boolean = false,
     onReadAloud: (messageId: String) -> Unit = {},
     onFork: (messageId: String) -> Unit = {},
+    /** Delete on each message's More menu; null offers none. Hidden while [readOnly] or streaming. */
+    deleteHost: MessageDeleteHost? = null,
     /**
      * Retry / branch without files under a reply the branch's files may have failed (v0.8.9-rc1).
      * Off unless the caller allows it (an Assistants chat keeps its files upstream, so neither
@@ -658,6 +660,7 @@ fun MessageList(
                         LocalExpansionScope provides expansionScope(ExpansionPane.PRIMARY, node.message.parentMessageId),
                         LocalAttachmentRecovery provides recoveryHost,
                         LocalOwnerTexts provides ownerTextHost,
+                        LocalMessageDelete provides deleteHost?.takeIf { !isStreaming && !readOnly },
                     ) {
                     // Built here, where the message is in hand: whether a rerun is possible, and
                     // whether the changes can ride it, are both questions about THIS message's parts

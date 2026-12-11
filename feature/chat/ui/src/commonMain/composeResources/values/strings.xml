@@ -31,6 +31,13 @@
     <string name="edit_status_rerun_discards_changes">Rerun regenerates this reply and discards your changes.</string>
     <string name="edit_status_rerun_needs_user_turn">Rerunning needs a user message to replay.</string>
     <string name="notice_message_save_failed">Could not save your edit.</string>
+    <string name="notice_message_delete_failed">Could not delete the message. Try again.</string>
+    <string name="notice_message_delete_busy">Wait for the response to finish before deleting a message.</string>
+    <string name="notice_message_delete_agent_thread">This agent thread is read-only. Its messages are part of the agent’s execution history.</string>
+    <string name="notice_message_delete_compacted">A saved summary includes this message. Messages after the summary can still be deleted.</string>
+    <string name="notice_message_delete_read_only">This conversation is read-only.</string>
+    <string name="message_deleted">Message deleted</string>
+    <string name="cd_delete_message">Delete message</string>
     <string name="preset_name_label">Preset name</string>
     <string name="code">Code</string>
     <string name="preview">Preview</string>

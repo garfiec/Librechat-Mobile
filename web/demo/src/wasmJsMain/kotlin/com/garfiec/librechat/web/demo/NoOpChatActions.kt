@@ -138,6 +138,9 @@ internal open class NoOpChatActions : ChatActions {
     override fun removeDraftItem(item: DraftItem) {}
     override fun undoDraftRemoval(id: Long) {}
     override fun dropDraftUndo(id: Long) {}
+    override fun deleteMessage(messageId: String) {}
+    override fun undoMessageDeletion(id: Long) {}
+    override fun commitMessageDeletion(id: Long) {}
     override fun selectThinkingLevel(value: String) {}
     override fun editQueued(localId: String) {}
     override fun commitQueuedEdit() {}

@@ -221,6 +221,18 @@ class MessageRepositoryImpl(
         }
     }
 
+    override suspend fun deleteMessage(
+        conversationId: String,
+        messageId: String,
+        originAccount: AccountId?,
+    ): Result<Unit> {
+        // The DELETE rides the live snapshot: after a switch it would reach another account's server.
+        if (!originTransportAllowed(originAccount, activeAccountProvider)) {
+            return Result.Error(IllegalStateException("Skipped message delete for a non-active account"))
+        }
+        return safeApiCall { messagesApi.deleteMessage(conversationId, messageId) }
+    }
+
     override suspend fun updateFeedback(
         conversationId: String,
         messageId: String,

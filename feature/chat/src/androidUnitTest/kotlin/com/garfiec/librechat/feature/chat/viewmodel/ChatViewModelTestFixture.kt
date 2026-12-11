@@ -64,6 +64,8 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -334,6 +336,7 @@ internal class ChatViewModelTestFixture {
         siteIconPromptSession = siteIconPromptSession,
         preferenceStore = preferenceStore,
         activeAccountProvider = activeAccountProvider,
+        applicationScope = CoroutineScope(SupervisorJob() + defaultDispatcher),
         clock = clock,
     )
 }

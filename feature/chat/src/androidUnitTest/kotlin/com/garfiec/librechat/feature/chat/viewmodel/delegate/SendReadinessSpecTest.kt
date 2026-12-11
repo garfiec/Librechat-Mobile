@@ -13,8 +13,11 @@ import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
 import com.garfiec.librechat.feature.chat.viewmodel.SendBlockReason
 import com.garfiec.librechat.feature.chat.viewmodel.SendReadinessHandle
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import kotlin.time.Instant
 
@@ -114,5 +117,30 @@ class SendReadinessSpecTest {
         assertThat(keyRefusal(KeyState.Set(expiresAt = null, neverExpires = true, wire = "never"))).isNull()
         assertThat(keyRefusal(KeyState.Loading)).isNull()
         assertThat(keyRefusal(null)).isNull()
+    }
+
+    @Test
+    fun aSendWaitsForADeletedMessageToLeaveTheServerFirst() = runTest {
+        val events = mutableListOf<String>()
+        val landed = CompletableDeferred<Unit>()
+        var pending = true
+        val handle = ChatStateHandle(MutableStateFlow(ChatUiState()), this)
+        val readiness = SendReadinessDelegate(
+            handle = SendReadinessHandle(handle),
+            deletionPending = { pending },
+            commitDeletions = {
+                events += "delete"
+                landed.await()
+                pending = false
+            },
+        ) { events += "preflight" }
+
+        readiness.runWhenSendReady {}
+        runCurrent()
+        assertThat(events).containsExactly("delete")
+
+        landed.complete(Unit)
+        runCurrent()
+        assertThat(events).containsExactly("delete", "preflight").inOrder()
     }
 }

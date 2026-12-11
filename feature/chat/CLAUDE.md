@@ -323,6 +323,13 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
   that swaps the message in; the last message parses markdown synchronously
   (`LocalImmediateMarkdown`). Reverting any of these brings back the completion flicker.
 
+### Deleting a message (v0.8.10-rc1)
+`MessageDeletionDelegate` takes the row off at once; the DELETE goes out when the Undo snackbar closes,
+the chat is left, or a run is about to start (`SendReadinessDelegate` sends and waits: the run would
+read the message otherwise). **While `MessagesState.pendingDeletions` holds a row, every read of the
+thread from Room or the server folds it out** (`withoutDeletedMessage`, as `messagePathEmission` does);
+after the DELETE the thread is read back, never re-parented locally for good.
+
 ## Editing a message
 `editShapeOf` (`util/MessageEditing.kt`) picks the editor and gates the Edit button with the same
 call: never offer a shape `MessageEditingDelegate` refuses. `PLAIN_TEXT` saves `{ text }` with no

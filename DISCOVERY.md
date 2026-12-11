@@ -268,6 +268,17 @@ PUT    /api/messages/:conversationId/:messageId → update message
 DELETE /api/messages/:conversationId/:messageId
 PUT    /api/messages/:conversationId/:messageId/feedback
 ```
+- `DELETE /api/messages/:conversationId/:messageId` (0.8.10-rc1, eda73496affa): 204, and the message's
+  children are re-parented onto its parent (the root for a self-parented row) under the history lease.
+  409 `{ error, code }` with the same value in both: `agent_history_locked` (a subagent thread, or the
+  history an agent event actor holds), `assistants_history_locked` (retired endpoint),
+  `compaction_history_locked` (a saved summary covers the message: its own turn and all ancestors),
+  `conversation_busy` (a run or another tree edit holds it); 503 when permissions can't be checked.
+  `GET /api/convos/:id` adds `messageDeletionLocked: true` while an agent event actor holds the history
+  (checkpoint, summary or open suspension). Share create/patch run under the same lease and can answer
+  409 `{ code: RESOURCE_PERMISSIONS_BUSY }`. (BUILT: Delete in each message's More menu, undoable until
+  the snackbar closes or the chat is left; the thread is read back after; hidden while a reply runs, on a
+  locked or Assistants chat and on rows a summary covers. Share busy reads as "being updated".)
 
 ### Chat (Streaming)
 ```
@@ -2473,10 +2484,10 @@ GET  /api/config                  modelSpecs.list[].label / description may be a
                                   userProvideURL}] (BUILT: provider-key rows kept for archived
                                   Assistants files), allowNameChange, sessionHandoff, productTracking,
                                   eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
-GET  /api/convos/:id              + messageDeletionLocked (NOT BUILT, wave 2); spec target overlay,
+GET  /api/convos/:id              + messageDeletionLocked (BUILT); spec target overlay,
                                   targetResolutionFailed, ?missing=empty 204 (BUILT)
 DELETE /api/messages/:c/:m        re-parents descendants; 409 agent_/assistants_/compaction_history_locked,
-                                  conversation_busy (NOT BUILT, wave 2)
+                                  conversation_busy (BUILT: Delete with Undo, gated)
 POST /api/user/plugins (MCP vars) an empty value keeps the stored one; null clears one field (BUILT:
                                   per-field Clear, gated)
 GET  /api/mcp/connection/status   connectionState may be `unknown` (BUILT: shown as unknown)
