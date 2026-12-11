@@ -3,11 +3,17 @@ package com.garfiec.librechat.feature.chat.components
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.SubagentPhase
 import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentTrace
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 
-/** What a subagent call's arguments say: its brief and the type it asked for (upstream `readSubagentArgs`). */
-internal data class SubagentArgs(val prompt: String?, val subagentType: String?)
+/**
+ * What a subagent call's arguments say: its brief and the type it asked for (upstream `readSubagentArgs`),
+ * and whether it runs detached, the only kind the server keeps a thread for.
+ */
+internal data class SubagentArgs(val prompt: String?, val subagentType: String?, val runInBackground: Boolean = false)
 
 /** Upstream `PROMPT_KEYS`: the first non-blank of these is the brief. */
 private val PROMPT_KEYS = listOf("prompt", "description", "task", "instructions")
@@ -22,7 +28,11 @@ internal fun readSubagentArgs(raw: String?): SubagentArgs {
         null
     } ?: return SubagentArgs(null, null)
     val prompt = PROMPT_KEYS.firstNotNullOfOrNull { key -> parsed.stringField(key)?.takeIf { it.isNotBlank() } }
-    return SubagentArgs(prompt, parsed.stringField("subagent_type")?.takeIf { it.isNotEmpty() })
+    return SubagentArgs(
+        prompt = prompt,
+        subagentType = parsed.stringField("subagent_type")?.takeIf { it.isNotEmpty() },
+        runInBackground = (parsed["run_in_background"] as? JsonPrimitive)?.booleanOrNull == true,
+    )
 }
 
 internal enum class SubagentCardStatus { RUNNING, COMPLETED, CANCELLED, FAILED }
@@ -37,6 +47,8 @@ internal data class SubagentCardHeader(
     val intent: String?,
     /** The task the parent gave, shown under the title. */
     val brief: String?,
+    /** The child runs detached and so has a thread on the server to open (upstream `canOpenDurablePanel`). */
+    val hasThread: Boolean = false,
 )
 
 /**
@@ -87,8 +99,18 @@ internal fun subagentCardHeader(
         status = subagentCardStatus(call, trace, isComplete),
         intent = intent,
         brief = args.prompt?.takeIf { it != intent },
+        hasThread = args.runInBackground,
     )
 }
+
+/** A live `subagent` call as the saved part it becomes, so the live and saved cards read one header. */
+internal fun ActiveToolCall.asSubagentCall(): AgentToolCall = AgentToolCall(
+    id = id,
+    name = name,
+    args = input?.let(::JsonPrimitive),
+    output = output,
+    runStepStatus = closedStatus,
+)
 
 private const val SELF_SPAWN = "self"
 private const val AGENT_KIND = "agent"

@@ -119,14 +119,16 @@ internal fun SubagentTraceCard(
     stateKey: String = "",
     /** The `subagent` call itself: its identity, arguments and closed status lead the header. */
     toolCall: AgentToolCall? = null,
+    /** Whether the call has returned, which decides the status until a live trace exists; false while it streams. */
+    callComplete: Boolean = true,
 ) {
     val parts = subagentTraceParts(persistedParts, liveTrace)
-    val openThreads = LocalSubagentThreads.current.takeIf { LocalSubagentThreadsAvailable.current }
-    val isComplete = persistedParts != null || (liveTrace?.isComplete ?: true)
+    val isComplete = persistedParts != null || (liveTrace?.isComplete ?: callComplete)
     val agentNames = LocalAgentNames.current
     val header = remember(toolCall, liveTrace, isComplete, agentNames) {
         subagentCardHeader(toolCall, liveTrace, isComplete, agentNames.keys)
     }
+    val openThreads = LocalSubagentThreads.current.takeIf { LocalSubagentThreadsAvailable.current && header.hasThread }
     val agentName = header.agentId?.let(agentNames::get)
     val agentAvatar = header.agentId?.let { LocalAgentAvatars.current[it] }
     val statusText = when (header.status) {
@@ -261,7 +263,8 @@ internal fun SubagentTraceCard(
                     // The trace above is what the parent's run saw. The viewer adds what cannot
                     // reach a tool call at all — the child's own messages, and its history across
                     // turns. Shown only where a viewer exists to open (v0.8.8-rc2 and inside the
-                    // chat screen), so nothing offers a dead affordance.
+                    // chat screen) and for a detached child (a foreground one keeps no thread), so
+                    // nothing offers a dead affordance.
                     if (openThreads != null) {
                         AdaptiveTextButton(onClick = { openThreads(parentToolCallId) }) {
                             Text(stringResource(Res.string.subagent_threads_open))

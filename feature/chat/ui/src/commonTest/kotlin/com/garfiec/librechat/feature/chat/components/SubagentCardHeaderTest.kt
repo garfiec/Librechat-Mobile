@@ -1,13 +1,17 @@
 package com.garfiec.librechat.feature.chat.components
 
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.SubagentPhase
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.SubagentIdentity
+import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentTrace
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Upstream `SubagentCall`'s header: who ran, what it was asked, and how it stands. */
 class SubagentCardHeaderTest {
@@ -64,5 +68,28 @@ class SubagentCardHeaderTest {
         )
         assertEquals("Scan the repo", header.intent)
         assertNull(header.brief)
+    }
+
+    @Test
+    fun only_a_detached_child_has_a_thread_to_open() {
+        fun header(args: String) = subagentCardHeader(call(args = args), null, isComplete = true, knownAgents = emptySet())
+        assertTrue(header("""{"prompt":"Count","run_in_background":true}""").hasThread)
+        assertFalse(header("""{"prompt":"Count"}""").hasThread)
+    }
+
+    @Test
+    fun a_live_call_reads_as_the_saved_part_it_becomes() {
+        val live = ActiveToolCall(
+            id = "c1",
+            name = "subagent",
+            input = """{"intent":"Delegating","prompt":"Count to ten","subagent_type":"a1"}""",
+        )
+        val header = subagentCardHeader(live.asSubagentCall(), null, isComplete = false, knownAgents = setOf("a1"))
+        assertEquals("a1", header.agentId)
+        assertEquals(SubagentCardStatus.RUNNING, header.status)
+        assertEquals("Delegating", header.intent)
+        assertEquals("Count to ten", header.brief)
+        val closed = live.copy(isComplete = true, closedStatus = RunStepStatus.FAILED).asSubagentCall()
+        assertEquals(SubagentCardStatus.FAILED, subagentCardStatus(closed, null, isComplete = true))
     }
 }
