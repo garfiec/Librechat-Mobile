@@ -137,6 +137,7 @@
     <string name="skill_error_delete_file">Không thể xóa tệp này.</string>
     <string name="skill_error_create">Không thể tạo kỹ năng này.</string>
     <string name="skill_error_save">Không thể lưu kỹ năng này.</string>
+    <string name="skill_error_read_only">Kỹ năng này được đồng bộ từ một nguồn khác và không thể sửa ở đây.</string>
     <string name="skill_error_import">Không thể nhập kỹ năng này.</string>
     <string name="skill_error_skill_md_upload">SKILL.md là nội dung chính của kỹ năng. Hãy sửa kỹ năng để thay đổi tệp này.</string>
     <string name="skill_error_skill_deleting">Kỹ năng này đang bị xóa nên không thể thay đổi tệp của nó.</string>

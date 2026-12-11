@@ -424,6 +424,8 @@
     <string name="memory_value_label">Стойност</string>
     <string name="memory_key_hint">Използвайте само малки букви a–z и долни черти</string>
     <string name="memory_key_invalid">Ключовете може да съдържат само малки букви a–z и долни черти</string>
+    <string name="memory_key_hint_digits">Използвайте само малки букви a–z, цифри и долни черти</string>
+    <string name="memory_key_invalid_digits">Ключовете може да съдържат само малки букви a–z, цифри и долни черти</string>
     <string name="memory_key_exists">Вече има запис с този ключ</string>
     <string name="memory_key_reserved">Този ключ е запазен. Изберете друг.</string>
     <string name="memory_key_too_long">Максимална дължина на ключа в знаци: %1$s.</string>
@@ -513,6 +515,7 @@
     <string name="api_keys_not_supported">Тази функция не се поддържа от версията на сървъра ви.</string>
     <string name="no_api_keys">Няма API ключове</string>
     <string name="no_api_keys_desc">Създайте API ключ за програмен достъп до API.</string>
+    <string name="api_keys_mcp_grants_note">На този сървър изпълнение, стартирано с API ключ, може да използва MCP сървърите и инструментите на агент само там, където сте ги разрешили за този агент. Задайте MCP достъпа на всеки ключ в LibreChat в уеб.</string>
     <string name="dialog_title_delete_api_key">Изтриване на API ключа</string>
     <string name="dialog_delete_api_key_message">Наистина ли искате да изтриете API ключа „%1$s“? Това действие не може да бъде отменено.</string>
     <string name="created_prefix">Създаден: %1$s</string>

@@ -345,6 +345,8 @@
     <string name="project_files_choose">Chọn từ tệp của bạn</string>
     <string name="project_files_footer">Khi bật Tìm kiếm tệp, cuộc trò chuyện có thể dùng các đoạn trích liên quan thay vì toàn bộ tệp. Việc gỡ tệp chỉ ảnh hưởng đến tin nhắn sau này, không ảnh hưởng đến lịch sử trò chuyện.</string>
     <string name="project_files_at_limit">Dự án này có thể dùng tối đa %1$d tệp tham khảo.</string>
+    <string name="project_limit_reached">Bạn đã đạt số lượng dự án tối đa. Hãy xóa một dự án để tạo dự án khác.</string>
+    <string name="project_files_off">Tệp của dự án đã bị tắt.</string>
     <string name="project_files_load_failed">Không thể tải tệp của dự án</string>
     <string name="project_files_retry">Thử lại</string>
     <string name="project_file_ready">Sẵn sàng</string>

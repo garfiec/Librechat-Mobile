@@ -79,6 +79,8 @@
     <string name="retry">Thử lại</string>
     <string name="back">Quay lại</string>
     <string name="server_headers_advanced">Nâng cao</string>
+    <string name="openid_review_policy">Hãy xem chính sách của trang này trước khi tiếp tục đến %1$s để đăng nhập.</string>
+    <string name="openid_decline">Tôi không đồng ý</string>
     <string name="sso_risk_title">Đăng nhập bằng trình duyệt trong ứng dụng?</string>
     <string name="sso_risk_body">Một số nhà cung cấp, kể cả Google, không hỗ trợ chính thức cách này và có thể chặn bất cứ lúc nào. Bạn tự chịu rủi ro khi dùng.</string>
     <string name="sso_sign_in_failed">Không thể đăng nhập. Hãy thử lại.</string>

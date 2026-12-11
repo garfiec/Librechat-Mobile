@@ -139,6 +139,7 @@
     <string name="skill_error_delete_file">Неуспешно премахване на файла.</string>
     <string name="skill_error_create">Неуспешно създаване на умението.</string>
     <string name="skill_error_save">Неуспешно запазване на умението.</string>
+    <string name="skill_error_read_only">Това умение е синхронизирано от друг източник и не може да се редактира тук.</string>
     <string name="skill_error_import">Неуспешно импортиране на умението.</string>
     <string name="skill_error_skill_md_upload">SKILL.md е съдържанието на самото умение. Редактирайте умението, за да го промените.</string>
     <string name="skill_error_skill_deleting">Това умение се изтрива, затова файловете му не може да бъдат променяни.</string>

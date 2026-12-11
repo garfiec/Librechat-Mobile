@@ -417,6 +417,8 @@
     <string name="memory_value_label">Giá trị</string>
     <string name="memory_key_hint">Chỉ dùng chữ thường a–z và dấu gạch dưới</string>
     <string name="memory_key_invalid">Khóa chỉ được chứa chữ thường a–z và dấu gạch dưới</string>
+    <string name="memory_key_hint_digits">Chỉ dùng chữ thường a–z, chữ số và dấu gạch dưới</string>
+    <string name="memory_key_invalid_digits">Khóa chỉ được chứa chữ thường a–z, chữ số và dấu gạch dưới</string>
     <string name="memory_key_exists">Đã có mục bộ nhớ dùng khóa này</string>
     <string name="memory_key_reserved">Khóa này đã được dành riêng. Hãy chọn khóa khác.</string>
     <string name="memory_key_too_long">Khóa chỉ được dài tối đa %1$s ký tự.</string>
@@ -502,6 +504,7 @@
     <string name="api_keys_not_supported">Phiên bản máy chủ của bạn không hỗ trợ tính năng này.</string>
     <string name="no_api_keys">Chưa có khóa API</string>
     <string name="no_api_keys_desc">Tạo khóa API để truy cập API bằng lập trình.</string>
+    <string name="api_keys_mcp_grants_note">Trên máy chủ này, một lần chạy bắt đầu bằng khóa API chỉ có thể dùng máy chủ MCP và công cụ của tác nhân ở những nơi bạn đã cấp cho tác nhân đó. Hãy đặt quyền truy cập MCP cho từng khóa trong LibreChat trên web.</string>
     <string name="dialog_title_delete_api_key">Xóa khóa API</string>
     <string name="dialog_delete_api_key_message">Bạn có chắc muốn xóa khóa API "%1$s" không? Không thể hoàn tác thao tác này.</string>
     <string name="created_prefix">Ngày tạo: %1$s</string>
