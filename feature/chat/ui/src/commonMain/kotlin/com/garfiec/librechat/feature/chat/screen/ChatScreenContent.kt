@@ -297,6 +297,7 @@ fun ChatScreenContent(
             uiState.agents,
             uiState.laneBSpec,
             uiState.modelSpecs,
+            uiState.endpointConfigs,
         )
     } else {
         null
@@ -315,6 +316,7 @@ fun ChatScreenContent(
         uiState.agents,
         uiState.selectedSpec,
         uiState.modelSpecs,
+        uiState.endpointConfigs,
     )
     val composerComparison = remember(
         secondaryModelLabel,

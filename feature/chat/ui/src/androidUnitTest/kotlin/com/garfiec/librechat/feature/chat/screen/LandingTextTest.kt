@@ -54,6 +54,18 @@ class LandingTextTest {
     }
 
     @Test
+    fun aRawModelIsCaptionedByItsDisplayName() {
+        val base = state(spec = null)
+        val labelled = base.copy(
+            selection = base.selection.copy(
+                endpointConfigs = mapOf("openAI" to EndpointConfig(modelLabels = mapOf("gpt-5" to "GPT Five"))),
+            ),
+        )
+        assertThat(labelled.landingText(agentName = null).caption).isEqualTo("GPT Five")
+        assertThat(base.landingText(agentName = null).caption).isEqualTo("gpt-5")
+    }
+
+    @Test
     fun greetingHeadingKeepsTheGreetingAndCaptionsTheAgent() {
         val base = state(agentSpec)
         val text = base.copy(gates = base.gates.copy(landingGreetingHeading = true))

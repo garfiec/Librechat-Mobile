@@ -42,7 +42,7 @@ internal fun Conversation.toDrawerDisplayData(
         conversationId = convId,
         title = title ?: "New Chat",
         model = model,
-        modelLabel = rowModelLabel(modelSpecs, agentNames),
+        modelLabel = rowModelLabel(modelSpecs, agentNames, endpointConfigs),
         endpoint = endpoint,
         updatedAt = updatedAt,
         isActive = convId == activeConversationId,

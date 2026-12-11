@@ -37,7 +37,7 @@ fun Conversation.toArchivedDisplayData(
     id = conversationId ?: "",
     title = title ?: "New Chat",
     endpoint = endpoint,
-    modelLabel = rowModelLabel(modelSpecs, agentNames),
+    modelLabel = rowModelLabel(modelSpecs, agentNames, endpointConfigs),
     updatedAt = updatedAt,
     endpointIconUrl = resolveEndpointIconUrl(endpointConfigs, serverUrl),
     iconEndpoint = iconEndpoint(endpointConfigs),

@@ -115,13 +115,15 @@ fun comparisonLaneLabel(
     endpoint: String?,
     model: String?,
     agents: List<Agent>,
-    spec: String? = null,
-    modelSpecs: ModelSpecs? = null,
+    spec: String?,
+    modelSpecs: ModelSpecs?,
+    endpointConfigs: Map<String, EndpointConfig>,
 ): String {
     val agentFallbackLabel = stringResource(Res.string.chat_agent_fallback_label)
     val selectModel = stringResource(Res.string.select_model)
     // No model means not chosen, whatever the endpoint: chatModelLabel would name an agents lane
     // "Agent" with no agent picked.
     if (model == null) return selectModel
-    return chatModelLabel(endpoint, model, agents, agentFallbackLabel, spec, modelSpecs).displayModel ?: selectModel
+    return chatModelLabel(endpoint, model, agents, agentFallbackLabel, spec, modelSpecs, endpointConfigs[endpoint])
+        .displayModel ?: selectModel
 }

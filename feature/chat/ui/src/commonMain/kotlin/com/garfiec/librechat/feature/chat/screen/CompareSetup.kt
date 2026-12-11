@@ -129,8 +129,9 @@ internal fun compareSetupLabels(pick: CompareSetupPick, uiState: ChatUiState, ch
     val stagedModel = pick.primaryModel
     val staged = stagedEndpoint != null && stagedModel != null
     val specs = uiState.modelSpecs
-    val stagedLabel = comparisonLaneLabel(stagedEndpoint, stagedModel, uiState.agents, pick.primarySpec, specs)
-    val secondLabel = comparisonLaneLabel(pick.endpoint, pick.model, uiState.agents, pick.spec, specs)
+    val configs = uiState.endpointConfigs
+    val stagedLabel = comparisonLaneLabel(stagedEndpoint, stagedModel, uiState.agents, pick.primarySpec, specs, configs)
+    val secondLabel = comparisonLaneLabel(pick.endpoint, pick.model, uiState.agents, pick.spec, specs, configs)
     return CompareSetupLabels(
         primary = if (staged) stagedLabel else chatPrimaryLabel,
         primaryEndpoint = if (staged) stagedEndpoint else uiState.selectedEndpoint,

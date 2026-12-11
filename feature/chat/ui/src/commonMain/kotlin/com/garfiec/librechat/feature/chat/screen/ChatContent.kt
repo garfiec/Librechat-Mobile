@@ -500,7 +500,8 @@ internal fun ChatUiState.landingText(agentName: String?, agentFallbackLabel: Str
     val specLabel = modelSpecs?.labelFor(selectedSpec)
     // An agent's raw "model" is its id, which says nothing.
     val modelLabel = specLabel ?: when {
-        selectedEndpoint != EndpointConstants.AGENTS -> selectedModel
+        selectedEndpoint != EndpointConstants.AGENTS ->
+            endpointConfigs[selectedEndpoint]?.modelLabel(selectedModel) ?: selectedModel
         agentName == null && selectedModel != null -> agentFallbackLabel
         else -> null
     }
