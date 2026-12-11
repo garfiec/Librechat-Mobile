@@ -9,7 +9,9 @@ import com.garfiec.librechat.core.model.response.DeleteFilesResponse
 import com.garfiec.librechat.core.model.response.FileListPage
 import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
+import com.garfiec.librechat.core.model.response.FileTrashResult
 import com.garfiec.librechat.core.model.response.FileUploadConfig
+import com.garfiec.librechat.core.model.response.TrashPage
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.model.response.toolResource
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -89,6 +91,10 @@ class IosFileHandlerRetryTest {
         override suspend fun getAgentFiles(agentId: String): Result<List<FileObject>> = error("unused")
         override suspend fun pollFilePreview(fileId: String): Result<FilePreviewResponse> = error("unused")
         override suspend fun markFilesUsed(fileIds: List<String>): Result<Unit> = error("unused")
+        override suspend fun getTrashPage(cursor: String?): Result<TrashPage> = error("unused")
+        override suspend fun moveFilesToTrash(fileIds: List<String>): Result<FileTrashResult> = error("unused")
+        override suspend fun restoreFiles(fileIds: List<String>): Result<FileTrashResult> = error("unused")
+        override suspend fun purgeFile(fileId: String): Result<Unit> = error("unused")
         override fun supportsUsageHold(): Boolean = false
         override fun clear() = Unit
     }
