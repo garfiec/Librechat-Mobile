@@ -624,6 +624,8 @@ val dataModule = module {
             dispatcher = get(KoinQualifiers.Default),
             serverDataStore = get(),
             clientLimits = get(),
+            appLanguage = get<SettingsDataStore>().selectedLanguage,
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     } bind ConfigRepository::class
     singleOf(::FileRepositoryImpl) bind FileRepository::class
