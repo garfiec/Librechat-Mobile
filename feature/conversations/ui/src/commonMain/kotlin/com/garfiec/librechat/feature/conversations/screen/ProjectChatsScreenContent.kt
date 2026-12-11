@@ -77,6 +77,7 @@ import com.garfiec.librechat.feature.conversations.components.ProjectFilesCard
 import com.garfiec.librechat.feature.conversations.components.ProjectInstructionsCard
 import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
+import com.garfiec.librechat.feature.conversations.components.conversationDividerInset
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
 import com.garfiec.librechat.feature.conversations.export.ExportFormatPicker
 import com.garfiec.librechat.feature.conversations.resources.Res
@@ -272,7 +273,7 @@ fun ProjectChatsScreenContent(
                                 showIcon = uiState.conversationIcons,
                             )
                             AdaptiveDivider(
-                                modifier = Modifier.padding(start = 52.dp),
+                                modifier = Modifier.padding(start = conversationDividerInset(uiState.conversationIcons)),
                                 color = MaterialTheme.colorScheme.outlineVariant,
                             )
                         }

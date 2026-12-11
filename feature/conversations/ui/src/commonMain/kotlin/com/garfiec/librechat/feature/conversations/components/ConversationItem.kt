@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.model.EModelEndpoint
@@ -174,3 +175,6 @@ internal fun endpointDisplayLabel(endpoint: String?): String {
         null -> endpoint
     }
 }
+
+/** Where a divider under a [ConversationItem] starts: under the title, beside the icon when it shows. */
+fun conversationDividerInset(showIcon: Boolean): Dp = if (showIcon) 52.dp else 16.dp
