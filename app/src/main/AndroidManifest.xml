@@ -85,9 +85,9 @@
 
             <!-- "Open with" from another app. content:// only: file:// can't cross apps on API 24+.
                  Types mirror upstream's fullMimeTypesList; keep in sync via scripts/mirrors.json
-                 (open-with-mime-types). Android matches these case-sensitively, so a mixed-case
-                 upstream type is listed both as written (senders that relay it verbatim) and
-                 lowercased (the system's own providers). -->
+                 (open-with-mime-types). Android matches these case-sensitively, so both Excel macro
+                 types (.xlsm, .xlsb) are listed in Office's macroEnabled spelling (senders that relay
+                 it verbatim) and lowercased (the system's own providers). -->
             <intent-filter android:label="@string/open_with_add_to_chat">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -123,6 +123,7 @@
                 <data android:mimeType="application/x-xls" />
                 <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12" />
                 <data android:mimeType="application/vnd.ms-excel.sheet.macroenabled.12" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.binary.macroEnabled.12" />
                 <data android:mimeType="application/vnd.ms-excel.sheet.binary.macroenabled.12" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />
                 <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet" />
