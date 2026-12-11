@@ -100,6 +100,7 @@ import com.garfiec.librechat.core.ui.media.mediaThumbnail
 import com.garfiec.librechat.core.ui.media.rememberSaveImageToGallery
 import com.garfiec.librechat.core.ui.media.rememberShareImage
 import com.garfiec.librechat.feature.files.FileDisplayData
+import com.garfiec.librechat.feature.files.TrashedFileDisplayData
 import com.garfiec.librechat.feature.files.components.UploadProgressCard
 import com.garfiec.librechat.feature.files.resources.*
 import com.garfiec.librechat.feature.files.resources.Res
@@ -137,6 +138,10 @@ class FilesActions(
     val onSubmitPdfPassword: (String) -> Unit = {},
     val onDismissPdfPassword: () -> Unit = {},
     val onDownloadFile: suspend (fileId: String, userId: String?) -> ByteArray? = { _, _ -> null },
+    val onRestoreTrashed: (fileId: String) -> Unit = {},
+    val onPurgeTrashed: (fileId: String) -> Unit = {},
+    val onLoadMoreTrash: () -> Unit = {},
+    val onRetryTrash: () -> Unit = {},
 )
 
 /**
@@ -159,6 +164,9 @@ fun FilesScreenContent(
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var singleDeleteFileId by remember { mutableStateOf<String?>(null) }
     var showCancelSelectionConfirmation by remember { mutableStateOf(false) }
+    var purgeTarget by remember { mutableStateOf<TrashedFileDisplayData?>(null) }
+    // With a Trash a delete is undoable, so it asks nothing; without one it is final and asks first.
+    val trashAvailable = uiState.trashAvailable
 
     // Not memoized: in the browser build, memoizing it crashes the screen's next recomposition.
     val requestExitSelection = @DontMemoize {
@@ -176,12 +184,20 @@ fun FilesScreenContent(
 
     // The pager owns the filter: a swipe or a tab tap moves it, and the view model follows once it
     // settles, so Select all and the image viewer act on the page in view.
-    val filters = FileTypeFilter.entries
-    val pagerState = rememberPagerState(initialPage = filters.indexOf(uiState.selectedFilter)) { filters.size }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { currentActions.onFilterSettled(filters[it]) }
+    // The picker attaches only live files, so it has no Trash page.
+    val filters = remember(trashAvailable, pickerMode) {
+        if (pickerMode) uiState.filters - FileTypeFilter.TRASH else uiState.filters
     }
+    val initialPage = filters.indexOf(uiState.selectedFilter).coerceAtLeast(0)
+    val pagerState = rememberPagerState(initialPage = initialPage) { filters.size }
+    val scope = rememberCoroutineScope()
+    val currentFilters by rememberUpdatedState(filters)
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            currentFilters.getOrNull(page)?.let(currentActions.onFilterSettled)
+        }
+    }
+    val onTrashPage = uiState.selectedFilter == FileTypeFilter.TRASH
 
     uiState.pdfPasswordPrompt?.let { prompt ->
         // Keyed so a re-prompt after a wrong password starts from an empty field.
@@ -288,7 +304,9 @@ fun FilesScreenContent(
                                 label = stringResource(Res.string.cd_delete_selected),
                                 tint = BarTint.DESTRUCTIVE,
                                 enabled = uiState.selectedFileIds.isNotEmpty(),
-                                onClick = { showDeleteConfirmation = true },
+                                onClick = {
+                                    if (trashAvailable) actions.onDeleteSelected() else showDeleteConfirmation = true
+                                },
                             ),
                             BarAction.Text(
                                 id = "done",
@@ -302,7 +320,9 @@ fun FilesScreenContent(
                     AdaptiveTopBarSpec(
                         navigation = onBack?.let { BarNavigation(BarIcons.Back, stringResource(Res.string.cd_back), it) },
                         title = BarTitle(stringResource(Res.string.files)),
+                        // The Trash page has nothing to select, sort or lay out as a grid.
                         actions = buildList {
+                            if (onTrashPage) return@buildList
                             if (uiState.hasFiles) {
                                 add(
                                     BarAction.Icon(
@@ -369,7 +389,8 @@ fun FilesScreenContent(
                     materialStyle = MaterialBarStyle(translucent = true),
                     belowBar = {
                         FileTypeFilterTabs(
-                            selected = filters[pagerState.selectedTabIndex()],
+                            filters = filters,
+                            selected = filters[pagerState.selectedTabIndex().coerceIn(0, filters.lastIndex)],
                             onSelect = { scope.launch { pagerState.animateScrollToPage(filters.indexOf(it)) } },
                             backdrop = LocalGlassBackdrop.current,
                             containerColor = Color.Transparent,
@@ -378,7 +399,7 @@ fun FilesScreenContent(
                 )
             },
             floatingActionButton = {
-                if (!uiState.isSelectionMode && !pickerMode) {
+                if (!uiState.isSelectionMode && !pickerMode && !onTrashPage) {
                     AdaptiveFloatingActionButton(
                         onClick = actions.onUploadClick,
                     ) {
@@ -404,6 +425,15 @@ fun FilesScreenContent(
                     val filter = filters[page]
                     val pageFiles = uiState.filesByFilter[filter].orEmpty()
                     when {
+                        filter == FileTypeFilter.TRASH -> TrashPage(
+                            trash = uiState.trash,
+                            active = onTrashPage,
+                            contentPadding = padding,
+                            onRestore = actions.onRestoreTrashed,
+                            onPurge = { purgeTarget = it },
+                            onLoadMore = actions.onLoadMoreTrash,
+                            onRetry = actions.onRetryTrash,
+                        )
                         uiState.isLoading -> {
                             Box(
                                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -443,7 +473,13 @@ fun FilesScreenContent(
                                                 isSelected = file.fileId in uiState.selectedFileIds,
                                                 // The picker must never delete — it only attaches by reference.
                                                 showDelete = !pickerMode,
-                                                onDelete = { singleDeleteFileId = file.fileId },
+                                                onDelete = {
+                                                    if (trashAvailable) {
+                                                        actions.onDeleteFile(file.fileId)
+                                                    } else {
+                                                        singleDeleteFileId = file.fileId
+                                                    }
+                                                },
                                                 onLongClick = {
                                                     if (!pickerMode) {
                                                         actions.onEnterSelectionMode(file.fileId)
@@ -627,6 +663,35 @@ fun FilesScreenContent(
         )
     }
 
+    purgeTarget?.let { target ->
+        AdaptiveAlertDialog(
+            onDismissRequest = { purgeTarget = null },
+            title = { Text(stringResource(Res.string.purge_file_question)) },
+            text = {
+                Text(
+                    text = stringResource(Res.string.purge_file_message, target.filename),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    actions.onPurgeTrashed(target.fileId)
+                    purgeTarget = null
+                }) {
+                    Text(
+                        text = stringResource(Res.string.delete_permanently),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { purgeTarget = null }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
+    }
+
     // File preview dialog
     val previewFile = uiState.previewFile
     if (previewFile != null) {
@@ -641,13 +706,13 @@ fun FilesScreenContent(
 
 @Composable
 internal fun FileTypeFilterTabs(
+    filters: List<FileTypeFilter>,
     selected: FileTypeFilter,
     onSelect: (FileTypeFilter) -> Unit,
     modifier: Modifier = Modifier,
     backdrop: GlassBackdrop? = null,
     containerColor: Color = Color.Unspecified,
 ) {
-    val filters = FileTypeFilter.entries
     AdaptiveTabRow(
         titles = filters.map { stringResource(it.label) },
         selectedIndex = filters.indexOf(selected),
@@ -667,7 +732,7 @@ private const val LOAD_MORE_KEY = "load_more"
  * beside it doesn't page through the whole library.
  */
 @Composable
-private fun LoadMoreFooter(isLoadingMore: Boolean, active: Boolean, onLoadMore: () -> Unit) {
+internal fun LoadMoreFooter(isLoadingMore: Boolean, active: Boolean, onLoadMore: () -> Unit) {
     val loadMore by rememberUpdatedState(onLoadMore)
     LaunchedEffect(isLoadingMore, active) {
         if (active && !isLoadingMore) loadMore()

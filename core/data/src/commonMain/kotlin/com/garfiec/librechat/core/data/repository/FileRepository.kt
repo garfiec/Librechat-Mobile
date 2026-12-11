@@ -8,7 +8,9 @@ import com.garfiec.librechat.core.model.response.DeleteFilesResponse
 import com.garfiec.librechat.core.model.response.FileListPage
 import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
+import com.garfiec.librechat.core.model.response.FileTrashResult
 import com.garfiec.librechat.core.model.response.FileUploadConfig
+import com.garfiec.librechat.core.model.response.TrashPage
 
 interface FileRepository {
     suspend fun getFiles(): Result<List<FileObject>>
@@ -58,6 +60,21 @@ interface FileRepository {
         toolResource: String? = null,
     ): Result<DeleteFilesResponse>
     suspend fun downloadFile(userId: String, fileId: String): Result<ByteArray>
+
+    /** One page of the Trash (v0.8.10-rc1); a null [cursor] is the first. */
+    suspend fun getTrashPage(cursor: String?): Result<TrashPage>
+
+    /**
+     * Moves [fileIds] to the Trash. A partial move answers success: the caller reads
+     * [FileTrashResult.failed]. A batch over the server's size is split as the server asks.
+     */
+    suspend fun moveFilesToTrash(fileIds: List<String>): Result<FileTrashResult>
+
+    /** Brings [fileIds] back out of the Trash, with the same partial and batching rules. */
+    suspend fun restoreFiles(fileIds: List<String>): Result<FileTrashResult>
+
+    /** Deletes a trashed file for good. A 404 (no longer in the Trash) is an error the caller reads. */
+    suspend fun purgeFile(fileId: String): Result<Unit>
 
     /**
      * Downloads a generated file's bytes. A code-output download fallback (no `file_id`, a

@@ -56,20 +56,23 @@ data class FileObject(
      * A generated image stored as `<file_id>-<name>` shows as `<name>`.
      */
     val displayName: String
-        get() {
-            originalName?.takeIf { it.isNotBlank() }?.let { return it }
-            val prefix = "$fileId-"
-            if (context == CONTEXT_IMAGE_GENERATION && fileId.isNotEmpty() &&
-                filename.startsWith(prefix) && filename.length > prefix.length
-            ) {
-                return filename.removePrefix(prefix)
-            }
-            return filename
-        }
+        get() = fileDisplayName(fileId, filename, originalName, context)
 
     companion object {
         const val CONTEXT_IMAGE_GENERATION = "image_generation"
     }
+}
+
+/** Upstream `displayName`; see [FileObject.displayName]. */
+internal fun fileDisplayName(fileId: String, filename: String, originalName: String?, context: String?): String {
+    originalName?.takeIf { it.isNotBlank() }?.let { return it }
+    val prefix = "$fileId-"
+    if (context == FileObject.CONTEXT_IMAGE_GENERATION && fileId.isNotEmpty() &&
+        filename.startsWith(prefix) && filename.length > prefix.length
+    ) {
+        return filename.removePrefix(prefix)
+    }
+    return filename
 }
 
 /** `TFile.metadata` (v0.8.6) — code-sandbox file-cache references. */

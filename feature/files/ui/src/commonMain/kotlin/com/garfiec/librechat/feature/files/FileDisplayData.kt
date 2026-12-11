@@ -23,3 +23,14 @@ data class FilePreviewDisplayData(
     val source: String?,
     val userId: String?,
 )
+
+/** A row of the Trash page. */
+@Immutable
+data class TrashedFileDisplayData(
+    val fileId: String,
+    val filename: String,
+    val type: String,
+    val formattedSize: String,
+    /** ISO time the server purges it; null when the server didn't say. */
+    val purgeAfter: String?,
+)

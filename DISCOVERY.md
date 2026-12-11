@@ -313,6 +313,19 @@ POST   /api/files/images/avatar → profile picture (multipart `file` + `manual=
 - `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.8.10-rc1) → `{ files,
   nextCursor }`, newest `updatedAt` first, `fileListLimit` per page; `documents` = not image, audio or
   video. Web's composer file picker. (NOT BUILT: mobile's attach picker is the Files screen.)
+- File Trash (0.8.10-rc1, routes mounted in 6bae83181723; service 0e200c9d9a9b). Bodies are bare,
+  not `arg`-wrapped. `POST /api/files/trash {fileIds}` and `POST /api/files/trash/actions/restore
+  {fileIds}` → 200 `{ changed, failed }` (partial answers 200); an empty or non-string id list is a
+  bare 400, over `fileTrashBatchSize` (default 100) is 413 `{ maxFiles }`. Single-file forms `POST
+  /trash/:fileId` and `/trash/:fileId/restore` answer 204/404. `GET /api/files/trash` →
+  `{ files: [{file_id, filename, originalName?, bytes, type, context?, trashedAt, purgeAfter}],
+  nextCursor, total }`, newest trashed first; `paged=true` asks for the opaque cursor (`cursor`,
+  `limit`, `search`, `sortOrder` as on the list). `DELETE /api/files/trash/:fileId` purges now: 204,
+  404 when not in the Trash, 503 when provider cleanup did not finish (retried by the sweep).
+  Retention `fileTrashRetentionDays` (default 30); a daily sweep purges what passed `purgeAfter`.
+  A trashed file leaves `GET /api/files`, and its `/images/…` path and code-output download answer
+  404. (BUILT: a delete on a gated server trashes with an Undo; Trash is a Files pager page with
+  Restore and Delete permanently. Older servers keep the confirmed `DELETE /api/files`.)
 - Upload types (0.8.10-rc1, cf9ddeafb058): `.xlsm` (`application/vnd.ms-excel.sheet.macroEnabled.12`)
   and `.xlsb` (`…sheet.binary.macroenabled.12`) join `excelFileTypes` and the parser; SVG joins
   `fullMimeTypesList`; `mimeTypeAliases` gains VBScript, reST, `.reg`, JSON Lines and `.msg` rows.
@@ -2409,7 +2422,7 @@ GET  /api/agents/chat/fixed/stream/:conversationId fixed-schedule private stream
 /api/agents/session-handoff/{proposals,confirmations,receipts/:id}   (NOT BUILT, wave 2)
 GET  /api/agents/handoff-targets                   (NOT BUILT)
 GET  /api/files?paged=true, GET /api/files/catalog (BUILT: paged Files screen; catalog not used)
-/api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (NOT BUILT, wave 2)
+/api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (BUILT: batch forms + purge)
 GET|POST /api/messages/playground/:conversationId  Playground (NOT BUILT, wave 2)
 PATCH /api/user/name {name} -> {name}              display name; 403 when nameChange off (NOT BUILT, wave 2)
 GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,6 +65,20 @@ class FilesViewModel(
     private val _viewMode = MutableStateFlow<FileViewMode?>(null)
 
     private val _transientState = MutableStateFlow(TransientState())
+
+    private val trash = FileTrashController(
+        scope = viewModelScope,
+        fileRepository = fileRepository,
+        listed = _files,
+        onNotice = { notice -> updateTransient { copy(notice = notice) } },
+        onRestored = { loadFirstPage(refreshing = true) },
+    )
+
+    private val trashAvailable: StateFlow<Boolean> = configRepository.detectedBackend
+        .map { BackendVersion.supportsFeature(it, TRASH_MIN_VERSION, TRASH_LANDED) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val trashView: Flow<TrashView> = combine(trashAvailable, trash.state, trash.pendingUndo, ::TrashView)
 
     // Null until the file config loads, so the picker is unrestricted for that first window
     // rather than briefly hiding types the server actually accepts.
@@ -117,7 +132,8 @@ class FilesViewModel(
         _transientState,
         _viewMode,
         pickerMimeTypes,
-    ) { list, transient, mode, pickerMimeTypes ->
+        trashView,
+    ) { list, transient, mode, pickerMimeTypes, trashView ->
         FilesUiState(
             displayFiles = list.files,
             filesByFilter = list.byFilter,
@@ -141,6 +157,10 @@ class FilesViewModel(
             viewMode = mode ?: FileViewMode.GRID,
             pdfPasswordPrompt = transient.pdfPasswordPrompt,
             pickerMimeTypes = pickerMimeTypes,
+            trashAvailable = trashView.available,
+            trash = trashView.page,
+            trashUndo = trashView.undo,
+            notice = transient.notice,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -171,6 +191,7 @@ class FilesViewModel(
 
     fun refresh() {
         loadFirstPage(refreshing = true)
+        if (trashAvailable.value) trash.markStale()
     }
 
     private var loadMoreJob: Job? = null
@@ -368,6 +389,10 @@ class FilesViewModel(
     }
 
     fun deleteFile(fileId: String) {
+        if (trashAvailable.value) {
+            trash.moveToTrash(listOf(fileId))
+            return
+        }
         viewModelScope.launch {
             // The route drops any entry with a falsy filepath before doing anything else, so a
             // row we cannot name a path for would be filtered away and answered 204 — a silent
@@ -400,6 +425,23 @@ class FilesViewModel(
 
     fun setFilter(filter: FileTypeFilter) {
         _selectedFilter.value = filter
+        trash.setVisible(filter == FileTypeFilter.TRASH)
+    }
+
+    fun undoTrash(undoId: Long) = trash.undo(undoId)
+
+    fun dropTrashUndo(undoId: Long) = trash.dropUndo(undoId)
+
+    fun restoreTrashed(fileId: String) = trash.restore(fileId)
+
+    fun purgeTrashed(fileId: String) = trash.purge(fileId)
+
+    fun loadMoreTrash() = trash.loadMore()
+
+    fun retryTrash() = trash.load()
+
+    fun dismissNotice() {
+        updateTransient { copy(notice = null) }
     }
 
     fun setSort(field: FileSortField, order: FileSortOrder) {
@@ -568,6 +610,11 @@ class FilesViewModel(
     fun deleteSelected() {
         val selectedIds = _transientState.value.selectedFileIds
         if (selectedIds.isEmpty()) return
+        if (trashAvailable.value) {
+            updateTransient { copy(isSelectionMode = false, selectedFileIds = emptySet()) }
+            trash.moveToTrash(selectedIds.toList())
+            return
+        }
 
         viewModelScope.launch {
             // Only rows still in the list can be named; a selection is sticky across filter
@@ -718,6 +765,9 @@ private fun FileSortField.serverSortBy(): FileListSortBy = when (this) {
 private const val PAGED_LIST_MIN_VERSION = "0.8.10-rc1"
 private const val PAGED_LIST_LANDED = "2026-12-03"
 
+private const val TRASH_MIN_VERSION = "0.8.10-rc1"
+private const val TRASH_LANDED = "2026-11-29"
+
 private val DefaultSort = SortSpec(FileSortField.DATE, FileSortOrder.DESCENDING)
 
 private data class TransientState(
@@ -737,4 +787,7 @@ private data class TransientState(
     val nextCursor: String? = null,
     val isLoadingMore: Boolean = false,
     val loadMoreFailed: Boolean = false,
+    val notice: FilesNotice? = null,
 )
+
+private data class TrashView(val available: Boolean, val page: TrashUiState, val undo: TrashUndo?)
