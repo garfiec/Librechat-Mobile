@@ -387,6 +387,11 @@
     <string name="mcp_vars_keep_hint">Deixe um campo vazio para manter o valor salvo.</string>
     <string name="mcp_vars_set">Definido</string>
     <string name="mcp_vars_not_set">Não definido</string>
+    <string name="mcp_vars_clear">Limpar</string>
+    <string name="mcp_vars_undo">Desfazer</string>
+    <string name="mcp_vars_clear_var">Limpar %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Desfazer a limpeza de %1$s</string>
+    <string name="mcp_vars_clearing">Será limpo ao salvar</string>
     <string name="mcp_vars_save_connect">Salvar e conectar</string>
     <string name="mcp_vars_connect">Conectar</string>
     <string name="mcp_vars_cancel">Cancelar</string>

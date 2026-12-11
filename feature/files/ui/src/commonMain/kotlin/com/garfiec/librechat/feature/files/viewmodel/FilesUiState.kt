@@ -104,6 +104,9 @@ data class FilesUiState(
     val filesByFilter: Map<FileTypeFilter, List<FileDisplayData>> = emptyMap(),
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
+    /** The server pages the list and has more; the selected page asks for it at its end. */
+    val canLoadMore: Boolean = false,
+    val isLoadingMore: Boolean = false,
     val isUploading: Boolean = false,
     val uploadFilename: String = "",
     val uploadProgress: Float? = null,

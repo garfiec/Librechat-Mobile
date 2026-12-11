@@ -216,6 +216,7 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
             ?.filter { it != agent.id }
             ?: emptyList(),
         subagentShareFiles = agent.subagents?.shareFiles,
+        subagentGraphsEnabled = agent.subagents?.graphsEnabled,
         subagentGraphs = agent.subagents?.graphs,
         handoffEdges = parsedEdges.typed,
         unparsedHandoffEdges = parsedEdges.unparsed,

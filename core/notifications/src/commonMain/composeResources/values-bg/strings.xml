@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Планиран чат</string>
     <string name="scheduled_body_finished">Завършено</string>
     <string name="scheduled_body_failed">Изпълнението завърши с грешка</string>
+    <string name="scheduled_body_failed_refused">Спряно: инструментите на %1$s бяха отказани. Отворете „Планирани чатове“, за да видите защо.</string>
+    <string name="scheduled_body_finished_refused">Завършено, но инструментите на %1$s бяха отказани</string>
+    <string name="scheduled_body_finished_without">Завършено без %1$s: не беше в готовност</string>
+    <string name="scheduled_body_finished_without_preview">Без %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Очаква вашето одобрение</string>
     <string name="scheduled_body_skipped_balance">Пропуснато: недостатъчен баланс</string>
     <string name="scheduled_body_paused">Поставено на пауза от сървъра ви. Отворете „Планирани чатове“, за да видите защо.</string>

@@ -27,64 +27,24 @@ data class LegacyUiResources(
 /** Null where markers can't render (the shared viewer, previews): they are stripped and draw nothing. */
 val LocalLegacyUiResources = staticCompositionLocalOf<LegacyUiResources?> { null }
 
-private val prettyJson = Json {
-    prettyPrint = true
-    prettyPrintIndent = "  "
-}
-
 /**
- * Upstream `handleUIAction` (`client/src/utils/index.ts`): the chat message a legacy MCP-UI action
- * becomes. `intent`, `tool` and `prompt` are sent; `link`, `notify` and anything else are ignored
- * (null), as on web. The wording is upstream's, byte for byte, trailing indentation included.
+ * Upstream `formatUIAction` (`client/src/components/MCPUIResource/actions.ts`): the chat message a
+ * legacy MCP-UI action becomes. A `prompt` is sent as written; a `tool` or `intent` as
+ * `Requested <type>: <name>` and its compact JSON params. `link`, `notify`, anything else and a
+ * blank prompt are ignored (null). Over `maxActionPreviewChars` it is refused by the caller.
  */
 internal fun legacyUiActionMessage(type: String?, payload: JsonObject?): String? {
-    val params = payload?.get("params")
-    return when (type) {
-        "intent" -> """The user clicked a button in an embedded UI Resource, and we got a message of type `intent`.
-The intent is `${jsText(payload?.get("intent"))}` and the params are:
-
-```json
-${jsStringify(params)}
-```
-
-Execute the intent that is mentioned in the message using the tools available to you.
-    """
-        "tool" -> """The user clicked a button in an embedded UI Resource, and we got a message of type `tool`.
-The tool name is `${jsText(payload?.get("toolName"))}` and the params are:
-
-```json
-${jsStringify(params)}
-```
-
-Execute the tool that is mentioned in the message using the tools available to you.
-    """
-        "prompt" -> """The user clicked a button in an embedded UI Resource, and we got a message of type `prompt`.
-The prompt is:
-
-```
-${jsText(payload?.get("prompt"))}
-```
-
-Execute the intention of the prompt that is mentioned in the message using the tools available to you.
-    """
-        else -> null
+    if (type == "prompt") {
+        return payload?.stringField("prompt")?.takeIf { it.isNotBlank() }
     }
+    if (type != "tool" && type != "intent") return null
+    val name = payload?.stringField(if (type == "tool") "toolName" else "intent")?.takeIf { it.isNotEmpty() } ?: return null
+    val params = payload["params"]?.takeIf { it != JsonNull } ?: JsonObject(emptyMap())
+    return "Requested $type: $name\n\n" + Json.encodeToString(JsonElement.serializer(), params)
 }
 
-/** A value as a JavaScript template literal prints it. */
-private fun jsText(value: JsonElement?): String = when (value) {
-    null -> "undefined"
-    is JsonPrimitive -> value.content
-    is JsonObject -> "[object Object]"
-    else -> value.toString()
-}
-
-/** `JSON.stringify(value, null, 2)`; `undefined` for a missing value. */
-private fun jsStringify(value: JsonElement?): String = when (value) {
-    null -> "undefined"
-    JsonNull -> "null"
-    else -> prettyJson.encodeToString(JsonElement.serializer(), value)
-}
+private fun JsonObject.stringField(key: String): String? =
+    (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
 /**
  * The host side of one legacy resource's frame (`@mcp-ui/client`'s `HTMLResourceRenderer`

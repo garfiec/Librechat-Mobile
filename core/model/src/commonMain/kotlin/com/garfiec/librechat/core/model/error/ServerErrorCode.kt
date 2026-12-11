@@ -148,6 +148,31 @@ object ServerErrorCode {
     const val GENERATION_ADMISSION_UNAVAILABLE = "GENERATION_ADMISSION_UNAVAILABLE"
 
     /**
+     * 409 from an agents chat start (0.8.10-rc1, `packages/api/src/agents/completionBranch.ts`):
+     * background completions moved the branch tip and the server could not tell where this send
+     * belongs. Nothing ran; the conversation must be reloaded before sending again.
+     */
+    const val COMPLETION_BRANCH_CHANGED = "COMPLETION_BRANCH_CHANGED"
+
+    /**
+     * 409 from a chat start, a queued or steered turn, or a message write on an Assistants chat
+     * (0.8.10-rc1): the endpoint is retired and the conversation is read-only.
+     */
+    const val CONVERSATION_ENDPOINT_RETIRED = "CONVERSATION_ENDPOINT_RETIRED"
+
+    /**
+     * The uncoded 410 body (`message`) from a chat start that names a retired endpoint
+     * (0.8.10-rc1, `withRetiredEndpointGuard`), matched only together with the 410.
+     */
+    const val RETIRED_ENDPOINT_MESSAGE = "This chat endpoint has been retired"
+
+    /** 400 from a chat start under assistant reply protection: only a new text-only agents turn. */
+    const val ASSISTANT_OUTPUT_UNSUPPORTED = "assistant_output_unsupported"
+
+    /** 400 from a chat start under tool output protection: only a new text-only agents chat. */
+    const val TOOL_OUTPUT_UNSUPPORTED = "tool_output_unsupported"
+
+    /**
      * 409 from `POST /api/agents/chat/resume` (v0.8.9-rc1, `packages/api/src/projects/resume.ts`): a
      * project chat's instructions or files changed during the pause. The run is already finalized, so
      * no retry can resume it.

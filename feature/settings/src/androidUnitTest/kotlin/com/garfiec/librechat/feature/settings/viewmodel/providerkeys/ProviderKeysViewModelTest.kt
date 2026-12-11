@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Preset
+import com.garfiec.librechat.core.model.config.ArchiveFileKey
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.config.StartupConfig
@@ -95,12 +96,15 @@ class ProviderKeysViewModelTest {
                 "bedrock" to EndpointConfig(name = "bedrock", userProvideBearerToken = true),
             ),
         )
+        // An archived-files key slot is listed after the endpoints, as web lists it.
+        startupConfig.value = StartupConfig(archiveFileKeys = listOf(ArchiveFileKey("azureAssistants", userProvideURL = true)))
         val vm = newVm()
         advanceUntilIdle()
         val names = vm.uiState.value.entries.map { it.endpointName }.toSet()
         // Base-URL-only endpoints stay (deliberately; web drops them), and a Bedrock credential
         // flag counts on its own.
-        assertThat(names).containsExactly("openAI", "google", "custom-url", "bedrock")
+        assertThat(names).containsExactly("openAI", "google", "custom-url", "bedrock", "azureAssistants")
+        assertThat(vm.uiState.value.entries.last().config.userProvideURL).isTrue()
     }
 
     @Test

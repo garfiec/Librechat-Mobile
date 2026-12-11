@@ -237,6 +237,7 @@ class SkillEditorViewModel(
                 is Result.Error, is Result.Loading -> onSaveFailed(SkillError(SkillErrorKind.CHANGED_ON_SERVER))
             }
             SkillUpdateResult.NameTaken -> onNameTaken()
+            SkillUpdateResult.ReadOnly -> onSaveFailed(SkillError(SkillErrorKind.READ_ONLY))
             is SkillUpdateResult.Error -> onSaveFailed(skillError(SkillErrorKind.SAVE_SKILL, result.message))
         }
     }

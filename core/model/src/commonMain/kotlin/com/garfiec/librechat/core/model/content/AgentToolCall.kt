@@ -41,6 +41,11 @@ data class AgentToolCall(
      */
     val inputValidationError: Boolean? = null,
     /**
+     * The id of the skill a `skill` call loaded (0.8.10-rc1): names the skill that ran, where its
+     * name could match a different one of the reader's. Public share links leave it out.
+     */
+    val skillId: String? = null,
+    /**
      * Terminal lifecycle status of the run step that produced this call (v0.8.8-rc2), stamped by
      * the server from `on_run_step_closed`. Absent on parts saved before the event existed and on
      * endpoints that never emit it, where the card falls back to inferring completion from the

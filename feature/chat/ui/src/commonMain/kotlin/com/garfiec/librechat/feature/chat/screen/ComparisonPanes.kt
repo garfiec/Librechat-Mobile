@@ -122,6 +122,7 @@ internal fun ComparisonPanes(
         uiState.agents,
         uiState.laneBSpec,
         uiState.modelSpecs,
+        uiState.endpointConfigs,
     )
     // The persisted parallel message carries only the primary's endpoint/iconURL: pane B's bubbles
     // take its own lane's avatar instead.

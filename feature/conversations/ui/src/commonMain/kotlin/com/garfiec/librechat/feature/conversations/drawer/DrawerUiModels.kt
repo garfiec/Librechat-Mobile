@@ -107,6 +107,8 @@ data class DrawerUiState(
      * Favorites, the menu's Favorite and "Bookmarks…".
      */
     val bookmarksEnabled: Boolean = true,
+    /** Each row's endpoint icon (`interface.conversationIcons`, on when absent). */
+    val conversationIcons: Boolean = true,
     /** Role SKILLS.USE (permissive) AND the agents `skills` capability (fail-closed). */
     val skillsEnabled: Boolean = false,
     /** PROMPTS USE, permissive: the chat menu's Prompts gate. */
@@ -123,8 +125,10 @@ data class DrawerUiState(
     // Version-gated (v0.8.7+): whether the pin/unpin action is offered. Older servers lack
     // POST /api/convos/pin, so the action is hidden there.
     val pinEnabled: Boolean = false,
-    // Version-gated (v0.8.7+): whether the move-to-project action is offered.
+    // Version-gated (v0.8.7+) and PROJECTS USE: whether the Projects tab and move-to-project are offered.
     val projectsEnabled: Boolean = false,
+    /** PROJECTS CREATE on top of [projectsEnabled]: the Projects tab's + and the picker's new-project row. */
+    val canCreateProjects: Boolean = false,
     /** Message hits for the current query; [DrawerMessageSearch.Idle] while not searching. */
     val messageSearch: DrawerMessageSearch = DrawerMessageSearch.Idle,
     /** Version-gated (v0.8.9-rc1): the menu's "Mark as unread" / "Mark as read". */

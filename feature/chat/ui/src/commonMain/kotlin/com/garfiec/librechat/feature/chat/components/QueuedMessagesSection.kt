@@ -46,15 +46,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.garfiec.librechat.core.model.queuedturn.isPromotedSteerRequestId
 import com.garfiec.librechat.core.ui.components.AdaptiveChipDefaults
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_cancel_queued_message
 import com.garfiec.librechat.feature.chat.resources.cd_reorder_queued_message
 import com.garfiec.librechat.feature.chat.resources.queued_attachment_only
 import com.garfiec.librechat.feature.chat.resources.queued_turn_needs_attention
+import com.garfiec.librechat.feature.chat.resources.queued_turn_promoted_interrupted
+import com.garfiec.librechat.feature.chat.resources.queued_turn_unconfirmed
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedTurnServerState
 import kotlinx.coroutines.isActive
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -88,6 +92,7 @@ fun QueuedMessagesSection(
     reorderScroll: ReorderScrollRegion? = null,
 ) {
     if (queuedMessages.isEmpty()) return
+    val threadScroll = LocalThreadScrollHandle.current
 
     // Measured per-row geometry (localId -> top Y / height, in this Column's coordinate space),
     // recorded by each row via onGloballyPositioned and read by the container's drag hit-testing.
@@ -199,7 +204,15 @@ fun QueuedMessagesSection(
                 item = item,
                 isDragging = isDragging,
                 fontSizeMultiplier = fontSizeMultiplier,
-                onTap = { onEdit(item.localId) },
+                // An unconfirmed row may already be in the thread: a tap shows the latest message
+                // instead of loading the words for a resend.
+                onTap = {
+                    if (item.server?.isAdmissionUnconfirmed == true) {
+                        threadScroll?.jumpToEnd()
+                    } else {
+                        onEdit(item.localId)
+                    }
+                },
                 onCancel = { onCancel(item.localId) },
                 modifier = Modifier
                     .onGloballyPositioned { coords ->
@@ -279,7 +292,7 @@ private fun QueuedMessageRow(
                 // line of its own, under the message, so neither squeezes the other.
                 if (item.needsAttention) {
                     Text(
-                        text = stringResource(Res.string.queued_turn_needs_attention),
+                        text = stringResource(item.attentionLabel),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 12.sp * fontSizeMultiplier,
                     )
@@ -316,6 +329,19 @@ private val QueuedMessage.needsAttention: Boolean
         QueuedTurnServerState.Status.Uncertain -> server.reconciliationExpired
         else -> false
     }
+
+/** What a row that [needsAttention] says about itself. */
+private val QueuedMessage.attentionLabel: StringResource
+    get() = when {
+        server?.isAdmissionUnconfirmed == true -> Res.string.queued_turn_unconfirmed
+        server?.status == QueuedTurnServerState.Status.Rejected &&
+            isPromotedSteerRequestId(clientRequestId) &&
+            server.errorCode in INTERRUPTED_RUN_CODES -> Res.string.queued_turn_promoted_interrupted
+        else -> Res.string.queued_turn_needs_attention
+    }
+
+/** Failures that mean the run a promoted steer waited for ended before applying it. */
+private val INTERRUPTED_RUN_CODES = setOf("PARENT_NOT_FOUND", "PREDECESSOR_ABORTED", "PREDECESSOR_FAILED")
 
 /** A scrolling region a reorder drag can scroll. [reversed] is `verticalScroll(reverseScrolling = true)`. */
 @Stable

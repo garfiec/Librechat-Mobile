@@ -27,6 +27,7 @@ class MarkdownMediaTest {
     @Test
     fun attachmentNamedByTheReplyLoadsWithoutAsking() {
         assertEquals("$base/api/files/code/download/s1/chart.png", media().urlFor("chart.png"))
+        assertEquals("$base/api/files/code/download/s1/chart.png", media().urlFor("sandbox:/mnt/data/chart.png"))
     }
 
     @Test
@@ -90,6 +91,6 @@ class MarkdownMediaTest {
     fun unresolvableSourcesAreNeitherLoadedNorAsked() {
         val media = media()
         assertNull(media.sourceFor("missing.png"))
-        assertNull(media.sourceFor("sandbox:/mnt/data/chart.png"))
+        assertNull(media.sourceFor("sandbox:/mnt/data/missing.png"))
     }
 }

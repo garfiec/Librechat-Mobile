@@ -3,7 +3,10 @@ package com.garfiec.librechat.feature.conversations.viewmodel
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.isProjectLimitReached
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.config.ChatProjectLimits
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.project_delete_failed
 import kotlinx.coroutines.CoroutineScope
@@ -22,20 +25,23 @@ class ProjectActionsDelegate(
     private val scope: CoroutineScope,
     private val projectRepository: ProjectRepository,
     private val emitError: suspend (message: StringResource) -> Unit,
+    /** The server's project limits; descriptions off (`maxDescriptionLength: 0`) sends none. */
+    private val limits: () -> ChatProjectLimits,
     private val onCreated: suspend (ChatProject) -> Unit = {},
 ) {
 
     /** A blank [description] creates the project without one. */
-    fun create(name: String, description: String, onResult: (saved: Boolean) -> Unit) {
+    fun create(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) {
         scope.launch {
-            when (val result = projectRepository.createProject(name, description.ifBlank { null })) {
+            val sent = description.takeIf { limits().descriptionsEnabled }?.ifBlank { null }
+            when (val result = projectRepository.createProject(name, sent)) {
                 is Result.Success -> {
-                    onResult(true)
+                    onResult(ProjectSaveOutcome.SAVED)
                     onCreated(result.data)
                 }
                 is Result.Error -> {
                     Logger.e(result.exception) { "Failed to create project" }
-                    onResult(false)
+                    onResult(if (result.isProjectLimitReached()) ProjectSaveOutcome.LIMIT_REACHED else ProjectSaveOutcome.FAILED)
                 }
                 is Result.Loading -> Unit
             }
@@ -44,15 +50,16 @@ class ProjectActionsDelegate(
 
     /**
      * Sends [description] as-is: the server stores `""` as "no description", so a cleared field clears
-     * it. (Null would mean "leave unchanged".)
+     * it. With descriptions off it sends none (null leaves it unchanged), as the server refuses any.
      */
-    fun edit(projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) {
+    fun edit(projectId: String, name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) {
         scope.launch {
-            when (val result = projectRepository.updateProject(projectId, name = name, description = description)) {
-                is Result.Success -> onResult(true)
+            val sent = description.takeIf { limits().descriptionsEnabled }
+            when (val result = projectRepository.updateProject(projectId, name = name, description = sent)) {
+                is Result.Success -> onResult(ProjectSaveOutcome.SAVED)
                 is Result.Error -> {
                     Logger.e(result.exception) { "Failed to update project" }
-                    onResult(false)
+                    onResult(ProjectSaveOutcome.FAILED)
                 }
                 is Result.Loading -> Unit
             }

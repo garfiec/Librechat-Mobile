@@ -104,6 +104,7 @@ import com.garfiec.librechat.feature.auth.navigation.signUpEntries
 import com.garfiec.librechat.feature.auth.screen.GatePageSignInOverlay
 import com.garfiec.librechat.feature.auth.screen.GateProblemDialog
 import com.garfiec.librechat.feature.chat.components.LocalChatContentRenderers
+import com.garfiec.librechat.feature.chat.components.LocalOpenSkill
 import com.garfiec.librechat.feature.chat.components.rememberPlatformChatContentRenderers
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.NewChat
@@ -130,6 +131,7 @@ import com.garfiec.librechat.feature.settings.navigation.WhatsNew
 import com.garfiec.librechat.feature.settings.navigation.mcpServersEntry
 import com.garfiec.librechat.feature.settings.navigation.memoriesEntry
 import com.garfiec.librechat.feature.settings.navigation.settingsEntries
+import com.garfiec.librechat.feature.skills.navigation.SkillDetail
 import com.garfiec.librechat.feature.skills.navigation.skillsEntries
 import com.garfiec.librechat.shared.resources.Res
 import com.garfiec.librechat.shared.resources.dismiss
@@ -382,6 +384,7 @@ fun LibreChatNavHost(
         }
     }
     val openSharedChat = remember(navigator) { { shareId: String -> navigator.navigateToSharedChat(shareId) } }
+    val openSkill = remember(navigator) { { skillId: String -> navigator.navigate(SkillDetail(skillId = skillId)) } }
     LaunchedEffect(navHostViewModel, platformUriHandler) {
         navHostViewModel.browserLinks.collect { url -> runCatching { platformUriHandler.openUri(url) } }
     }
@@ -396,6 +399,7 @@ fun LibreChatNavHost(
             LocalUriHandler provides sharedLinkUriHandler,
             LocalExternalUriHandler provides platformUriHandler,
             LocalOpenSharedChat provides openSharedChat,
+            LocalOpenSkill provides openSkill,
             LocalChatContentRenderers provides rememberPlatformChatContentRenderers(),
         ) {
             // Date/time format + the app-wide relative-time ticker. Inside AppLocale, which is where

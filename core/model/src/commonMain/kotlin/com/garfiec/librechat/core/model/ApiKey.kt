@@ -17,4 +17,9 @@ data class ApiKey(
 @Serializable
 data class ApiKeysResponse(
     val keys: List<ApiKey> = emptyList(),
+    /**
+     * A run started with one of these keys may use an agent's MCP tools only as the owner granted
+     * them per agent (`remoteIntegrations` delegated mode, 0.8.10-rc1); absent otherwise.
+     */
+    val grants: Boolean = false,
 )

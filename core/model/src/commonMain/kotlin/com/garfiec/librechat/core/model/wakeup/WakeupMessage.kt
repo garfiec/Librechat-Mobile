@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.wakeup
 
+import com.garfiec.librechat.core.model.Message
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -57,6 +58,27 @@ data class WakeupDisplay(
  */
 object WakeupMessage {
 
+    /**
+     * The wake-up [message] renders as. Its trigger decides where the server recorded one
+     * (0.8.10-rc1): a turn a task's completion started is a wake-up whatever its header says, and
+     * one anything else started is not. A message stored before that record is matched by [parse].
+     * The caller has already excluded messages that are not user-authored or are user-submitted.
+     */
+    @Suppress("ReturnCount")
+    fun parse(message: Message): WakeupDisplay? {
+        val type = message.trigger?.event?.type ?: return parse(message.text)
+        val text = message.text
+        if (text.isEmpty() || text.length > MAX_WAKEUP_TEXT_CHARS) return null
+        val headerEnd = text.indexOf('\n').takeIf { it >= 0 } ?: return null
+        return when (type) {
+            SUBAGENT_COMPLETION -> subagentTask(payloadLine(text, headerEnd + 1))
+                ?.let { WakeupDisplay(WakeupKind.SUBAGENT, listOf(it)) }
+            BACKGROUND_COMPLETION -> backgroundTasks(payloadLine(text, headerEnd + 1))
+                ?.let { WakeupDisplay(WakeupKind.BACKGROUND_TOOL, it) }
+            else -> null
+        }
+    }
+
     @Suppress("ReturnCount") // debt: 10 returns
     fun parse(text: String?): WakeupDisplay? {
         if (text.isNullOrEmpty() || text.length > MAX_WAKEUP_TEXT_CHARS) return null
@@ -74,10 +96,13 @@ object WakeupMessage {
         }
 
         if (!BACKGROUND_HEADER.matches(header)) return null
-        val payload = payloadLine(text, headerEnd + 1) as? JsonArray ?: return null
-        if (payload.isEmpty()) return null
-        val tasks = payload.map { backgroundTask(it) ?: return null }
+        val tasks = backgroundTasks(payloadLine(text, headerEnd + 1)) ?: return null
         return WakeupDisplay(WakeupKind.BACKGROUND_TOOL, tasks)
+    }
+
+    private fun backgroundTasks(payload: JsonElement?): List<WakeupTask>? {
+        val tasks = (payload as? JsonArray)?.takeIf { it.isNotEmpty() } ?: return null
+        return tasks.map { backgroundTask(it) ?: return null }
     }
 
     /** Index of the first newline, or null when the first line is too long to be either header. */
@@ -128,6 +153,10 @@ object WakeupMessage {
         (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     private const val MAX_WAKEUP_TEXT_CHARS = 512 * 1024
+
+    /** `trigger.event.type` of a wake-up turn, by the card it renders as (upstream `wakeup.ts` `KINDS`). */
+    private const val SUBAGENT_COMPLETION = "subagent.completion"
+    private const val BACKGROUND_COMPLETION = "background-tool.completion"
 
     /** Longer than either header line with room for any task count; a longer first line is neither. */
     private const val MAX_HEADER_CHARS = 256

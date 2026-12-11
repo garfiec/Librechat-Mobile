@@ -351,6 +351,8 @@
     <string name="project_files_choose">Dosyalarınızdan seç</string>
     <string name="project_files_footer">Dosya arama açıkken sohbetler dosyaların tamamı yerine ilgili alıntıları kullanabilir. Bir dosyayı kaldırmak sohbet geçmişini değil, sonraki mesajları etkiler.</string>
     <string name="project_files_at_limit">Bu proje en fazla %1$d başvuru dosyası kullanabilir.</string>
+    <string name="project_limit_reached">Maksimum proje sayısına ulaştınız. Yenisini oluşturmak için birini silin.</string>
+    <string name="project_files_off">Proje dosyaları kapalı.</string>
     <string name="project_files_load_failed">Proje dosyaları yüklenemedi</string>
     <string name="project_files_retry">Tekrar dene</string>
     <string name="project_file_ready">Hazır</string>

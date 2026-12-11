@@ -136,6 +136,7 @@ class ChatConfigDelegate(
                     config?.endpointsDropParamsMap,
                     config?.compactionEnabled,
                     config.hidesSelectedAuthor,
+                    config?.queuedCompactionEnabled == true,
                 )
             }.distinctUntilChanged().collect { inputs ->
                 val role = inputs.role
@@ -190,6 +191,7 @@ class ChatConfigDelegate(
                         pinnedTools = iface?.defaultPinnedTools ?: emptyList(),
                         dropParamsMap = inputs.dropParamsMap,
                         compactionEnabled = inputs.compactionEnabled == true,
+                        queuedCompactionEnabled = inputs.queuedCompactionEnabled,
                     )
                 }
             }
@@ -331,6 +333,7 @@ private data class GateInputs(
     val dropParamsMap: Map<String, JsonElement>?,
     val compactionEnabled: Boolean?,
     val hidesSelectedAuthor: Boolean,
+    val queuedCompactionEnabled: Boolean,
 )
 
 /** What the web-search key check depends on; [changes] alone differing is a recheck. */

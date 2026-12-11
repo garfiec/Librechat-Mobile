@@ -14,9 +14,12 @@ import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.Preset
 import com.garfiec.librechat.core.model.ReasoningOverrideKeys
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
+import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.config.presetsMenuEnabled
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.ui.components.ModelParameters
@@ -27,6 +30,7 @@ import com.garfiec.librechat.feature.chat.util.THINKING_SWITCH_KEY
 import com.garfiec.librechat.feature.chat.util.demotedForLastUsed
 import com.garfiec.librechat.feature.chat.util.fallbackSpecSeeds
 import com.garfiec.librechat.feature.chat.util.heldAgainst
+import com.garfiec.librechat.feature.chat.util.pinnedNewChatPreset
 import com.garfiec.librechat.feature.chat.util.reopenedPick
 import com.garfiec.librechat.feature.chat.util.requiresSpec
 import com.garfiec.librechat.feature.chat.util.resolveDefaultModelSpec
@@ -74,6 +78,8 @@ class ModelSelectionDelegate(
     private val connectivityObserver: ConnectivityObserver,
     /** The "Start new chats on: My last-used model" setting; see [demotedForLastUsed]. */
     private val preferLastUsedModel: Flow<Boolean>,
+    /** The preset the user pinned as default, which new chats start from; see [applyPinnedPreset]. */
+    private val pinnedPreset: Flow<Preset?>,
     initialAgentId: String? = null,
     initialEndpoint: String? = null,
     initialModel: String? = null,
@@ -263,6 +269,9 @@ class ModelSelectionDelegate(
      * valid. Cleared once the seeder or anyone else writes the selection.
      */
     private var reseedCarried = false
+
+    /** The pinned preset this landing last started from; cleared by [rearmModelSpecDefault]. */
+    private var appliedPin: Preset? = null
 
     /**
      * Whether the last successful [loadAgents] returned any agents. Set before [agentsLoaded]
@@ -494,7 +503,7 @@ class ModelSelectionDelegate(
                         "endpoint" to lastEndpoint,
                     ),
                 ) { "refilterModels corrective fallback → last-used" }
-                applySelection(lastUsed, reason = "refilter-lastUsed")
+                selectionWatches.configRewrite { applySelection(lastUsed, reason = "refilter-lastUsed") }
                 return
             }
         }
@@ -509,10 +518,12 @@ class ModelSelectionDelegate(
                     "endpoint" to firstEndpoint.key,
                 ),
             ) { "refilterModels corrective fallback → first model" }
-            applySelection(
-                ModelChoice.Raw(firstEndpoint.key, firstEndpoint.value.firstOrNull()),
-                reason = "refilter-firstModel",
-            )
+            selectionWatches.configRewrite {
+                applySelection(
+                    ModelChoice.Raw(firstEndpoint.key, firstEndpoint.value.firstOrNull()),
+                    reason = "refilter-firstModel",
+                )
+            }
         }
     }
 
@@ -550,9 +561,7 @@ class ModelSelectionDelegate(
                 configRepository.availableModels,
                 configRepository.endpointConfigs,
                 agentsInput(),
-                combine(configRepository.startupConfig, preferLastUsedModel) { config, preferLastUsed ->
-                    SpecConfig(config?.modelSpecs, config?.interfaceConfig?.modelSelect ?: true, preferLastUsed)
-                }.distinctUntilChanged(),
+                combine(configRepository.startupConfig, preferLastUsedModel, pinnedPreset, ::SpecConfig).distinctUntilChanged(),
             ) { lastUsed, rawModels, endpointCfgs, agents, specConfig ->
                 SeedInputs(
                     lastUsed = lastUsed,
@@ -566,6 +575,7 @@ class ModelSelectionDelegate(
                     modelSpecs = specConfig.modelSpecs,
                     modelSelect = specConfig.modelSelect,
                     preferLastUsed = specConfig.preferLastUsed,
+                    pinnedPreset = specConfig.pinnedPreset,
                 )
             }.collect { input ->
                 val onLanding = isNewConversation && input.conversationId == null
@@ -714,6 +724,9 @@ class ModelSelectionDelegate(
         // over everything (last-used / first-agent / first-model). One-shot — see [applyPendingOverride].
         if (applyPendingOverride(lastUsed, input.modelSpecs, input.modelSelect)) return
 
+        // Tier 0a: the preset the user pinned as default, ahead of any spec default.
+        if (applyPinnedPreset(input, lastUsed)) return
+
         // Tier 0b: the server's prioritized model spec, ahead of last-used.
         if (applyModelSpecDefault(specSeed, input, filtered, lastUsed)) return
 
@@ -830,6 +843,36 @@ class ModelSelectionDelegate(
         if (filtered.isEmpty()) return // WAIT for models
         val firstEntry = filtered.entries.firstOrNull() ?: return
         applySelection(ModelChoice.Raw(firstEntry.key, firstEntry.value.firstOrNull()), reason = "tier3-firstModel")
+    }
+
+    /**
+     * Tier 0a: starts the landing from the preset the user pinned as default, model, spec and
+     * parameters, as web starts every bare new chat from it ahead of any spec default
+     * ([pinnedNewChatPreset]). Returns true while the landing stands on it, so [applySeed] stops.
+     *
+     * Applied once per landing and pin, so a re-emission never resets parameters the user changed.
+     * It yields like the prioritized spec ([specYielded]), and to "Start new chats on: My last-used
+     * model" when there is a last-used to start on. A pin that stops applying (its agent turned out
+     * missing, the setting switched) sends the landing back through the tiers ([reseedCarried]).
+     */
+    private fun applyPinnedPreset(input: SeedInputs, lastUsed: ModelChoice?): Boolean {
+        val agentIds = input.agents.takeIf { input.agentsLoaded && (it.isNotEmpty() || !agentsFetchedNonEmpty) }
+            ?.mapTo(HashSet()) { it.id }
+        val pin = input.pinnedPreset
+            ?.takeUnless { specYielded || (input.preferLastUsed && lastUsed != null) }
+            ?.let { input.modelSpecs.pinnedNewChatPreset(it, input.modelSelect, agentIds) }
+        if (pin == null) {
+            if (appliedPin != null && !specYielded) reseedCarried = true
+            appliedPin = null
+            return false
+        }
+        if (pin != appliedPin) {
+            appliedPin = pin
+            lastAppliedLastUsed = lastUsed
+            reseedCarried = false
+            handle.update { selection = selection.withPresetLoaded(pin) }
+        }
+        return true
     }
 
     /**
@@ -990,32 +1033,6 @@ class ModelSelectionDelegate(
 
     private val droppedSpec = DroppedSpecMemo()
 
-    // Transport-only snapshots: no copy, destructuring or structural equality is used.
-    // Avoid generating equality/hash code over the full config and agent graphs on Native.
-    private class SeedInputs(
-        val lastUsed: LastUsedSelection,
-        val rawModels: Map<String, List<String>>,
-        val endpointConfigs: Map<String, EndpointConfig>,
-        val agents: List<Agent>,
-        val agentsLoaded: Boolean,
-        val conversationId: String?,
-        /** The server's answer, before [demotedForLastUsed]; the tiers read the demoted one. */
-        val serverSpecSeed: SpecSeed?,
-        val modelSpecs: ModelSpecs?,
-        val modelSelect: Boolean,
-        val preferLastUsed: Boolean,
-    )
-
-    // Data classes, unlike the snapshots above: `distinctUntilChanged` and the last-used re-sync
-    // compare these by value. Neither holds the agent graph; SpecConfig holds only the spec list.
-    private data class SpecConfig(val modelSpecs: ModelSpecs?, val modelSelect: Boolean, val preferLastUsed: Boolean)
-
-    private class AgentsInput(
-        val agents: List<Agent>,
-        val conversationId: String?,
-        val loaded: Boolean,
-    )
-
     /** A spec pick. Its name is stored with the pair, so new chats can reopen on it. */
     fun onSpecSelected(spec: ModelSpec) {
         val seed = spec.toSeed() ?: return
@@ -1050,6 +1067,7 @@ class ModelSelectionDelegate(
      */
     fun rearmModelSpecDefault() {
         specYielded = false
+        appliedPin = null
         lastAppliedLastUsed = null
         seederChoice = handle.state.selection.choice
         reseedCarried = true
@@ -1221,6 +1239,46 @@ class ModelSelectionDelegate(
     }
 }
 
+// Transport-only snapshots: no copy, destructuring or structural equality is used.
+// Avoid generating equality/hash code over the full config and agent graphs on Native.
+private class SeedInputs(
+    val lastUsed: LastUsedSelection,
+    val rawModels: Map<String, List<String>>,
+    val endpointConfigs: Map<String, EndpointConfig>,
+    val agents: List<Agent>,
+    val agentsLoaded: Boolean,
+    val conversationId: String?,
+    /** The server's answer, before [demotedForLastUsed]; the tiers read the demoted one. */
+    val serverSpecSeed: SpecSeed?,
+    val modelSpecs: ModelSpecs?,
+    val modelSelect: Boolean,
+    val preferLastUsed: Boolean,
+    val pinnedPreset: Preset?,
+)
+
+// Data classes, unlike the snapshots above: `distinctUntilChanged` and the last-used re-sync
+// compare these by value. Neither holds the agent graph; SpecConfig holds the spec list and the pin.
+private data class SpecConfig(
+    val modelSpecs: ModelSpecs?,
+    val modelSelect: Boolean,
+    val preferLastUsed: Boolean,
+    val pinnedPreset: Preset?,
+) {
+    constructor(config: StartupConfig?, preferLastUsed: Boolean, pin: Preset?) : this(
+        modelSpecs = config?.modelSpecs,
+        modelSelect = config?.interfaceConfig?.modelSelect ?: true,
+        preferLastUsed = preferLastUsed,
+        // A pin is honoured only where web shows the presets menu it is set from.
+        pinnedPreset = pin?.takeIf { config != null && config.interfaceConfig.presetsMenuEnabled() },
+    )
+}
+
+private class AgentsInput(
+    val agents: List<Agent>,
+    val conversationId: String?,
+    val loaded: Boolean,
+)
+
 /** The agent's saved reasoning values and thinking switch, by key, as strings: what the Thinking chip reads. */
 private fun reasoningParameters(modelParameters: JsonElement?): Map<String, String> {
     val params = modelParameters as? JsonObject ?: return emptyMap()
@@ -1238,12 +1296,14 @@ private data class AgentViewFacts(
     val conversationStarters: List<String>?,
     val model: String? = null,
     val reasoning: Map<String, String> = emptyMap(),
+    val tools: List<String>? = null,
 ) {
     fun applyTo(selection: ModelSelectionState) = selection.copy(
         selectedAgentProvider = provider,
         selectedAgentStarters = conversationStarters,
         selectedAgentModel = model,
         selectedAgentReasoning = reasoning,
+        selectedAgentTools = tools,
     )
 
     companion object {
@@ -1254,6 +1314,7 @@ private data class AgentViewFacts(
             conversationStarters = agent.conversationStarters,
             model = agent.model,
             reasoning = reasoningParameters(agent.modelParameters),
+            tools = agent.tools,
         )
 
         /** What [selection] currently shows. */
@@ -1262,6 +1323,7 @@ private data class AgentViewFacts(
             conversationStarters = selection.selectedAgentStarters,
             model = selection.selectedAgentModel,
             reasoning = selection.selectedAgentReasoning,
+            tools = selection.selectedAgentTools,
         )
     }
 }

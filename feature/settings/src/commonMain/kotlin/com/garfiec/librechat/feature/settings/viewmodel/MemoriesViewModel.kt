@@ -3,9 +3,13 @@ package com.garfiec.librechat.feature.settings.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.model.MEMORY_KEY_DIGITS_LANDED
+import com.garfiec.librechat.core.model.MEMORY_KEY_DIGITS_MIN_VERSION
 import com.garfiec.librechat.core.model.Memory
 import com.garfiec.librechat.core.model.permissions.canOpenMemories
 import com.garfiec.librechat.core.model.request.CreateMemoryRequest
@@ -39,6 +43,7 @@ import kotlinx.coroutines.launch
 class MemoriesViewModel(
     private val memoryRepository: MemoryRepository,
     private val roleRepository: RoleRepository,
+    configRepository: ConfigRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MemoriesUiState())
@@ -75,6 +80,12 @@ class MemoriesViewModel(
     private var resumedOnce = false
 
     init {
+        viewModelScope.launch {
+            configRepository.detectedBackend.collect { backend ->
+                val allowsDigits = BackendVersion.supportsFeature(backend, MEMORY_KEY_DIGITS_MIN_VERSION, MEMORY_KEY_DIGITS_LANDED)
+                _uiState.update { it.copy(keyAllowsDigits = allowsDigits) }
+            }
+        }
         val readableAtOpen = current().canRead
         load(reportFailure = false)
         refreshPreference()

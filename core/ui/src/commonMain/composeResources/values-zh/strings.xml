@@ -375,6 +375,11 @@
     <string name="mcp_vars_keep_hint">留空即可保留已保存的值。</string>
     <string name="mcp_vars_set">已设置</string>
     <string name="mcp_vars_not_set">未设置</string>
+    <string name="mcp_vars_clear">清除</string>
+    <string name="mcp_vars_undo">撤销</string>
+    <string name="mcp_vars_clear_var">清除 %1$s</string>
+    <string name="mcp_vars_undo_clear_var">撤销清除 %1$s</string>
+    <string name="mcp_vars_clearing">保存时清除</string>
     <string name="mcp_vars_save_connect">保存并连接</string>
     <string name="mcp_vars_connect">连接</string>
     <string name="mcp_vars_cancel">取消</string>

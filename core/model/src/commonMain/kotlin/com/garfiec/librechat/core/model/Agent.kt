@@ -134,6 +134,8 @@ data class Agent(
     @SerialName("git_identity") val gitIdentity: AgentGitIdentity? = null,
     /** The default workspace new chats use on the agent's machine; `""` = the last one used (v0.8.8-rc2). */
     @SerialName("code_workspace_id") val codeWorkspaceId: String? = null,
+    /** More roots on [codeEnvironmentId] a new chat attaches beside [codeWorkspaceId]. Read-only here. */
+    @SerialName("code_additional_workspace_ids") val codeAdditionalWorkspaceIds: List<String>? = null,
     /**
      * The machine this agent runs code on; absent means the deployment's default. Served by the
      * LIST route and `/expanded`, not by `GET /api/agents/:id`. The editor writes it only when the

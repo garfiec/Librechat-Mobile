@@ -49,6 +49,8 @@ data class CreateScheduleRequest(
     @SerialName("file_ids") val fileIds: List<String>? = null,
     val chatProjectId: String? = null,
     val enabled: Boolean = true,
+    /** Where the deployment asks for consent: what the schedule may use from the start (0.8.10-rc1). */
+    val authorization: ScheduleAuthorization? = null,
 )
 
 /**
@@ -75,6 +77,11 @@ data class UpdateScheduleRequest(
     val chatProjectId: String? = null,
     val enabled: Boolean? = null,
     val expectedConfigRevision: Int? = null,
+    /**
+     * Where the deployment asks for consent, the edit ends the schedule's grant: this makes it again
+     * in the same write (0.8.10-rc1). Not an edit by itself, so [isEmpty] ignores it.
+     */
+    val authorization: ScheduleAuthorization? = null,
 ) {
     /** The server refuses an update that changes nothing (`400`), so ask before sending. */
     val isEmpty: Boolean
@@ -108,6 +115,15 @@ object ScheduleErrorCode {
      * obeying a backoff would poll a condition that cannot change without operator action.
      */
     const val UNAVAILABLE = "SCHEDULES_UNAVAILABLE"
+
+    /** `501` — a clustered server: schedules can be read and deleted, never written or run. */
+    const val NOT_SUPPORTED = "SCHEDULES_NOT_SUPPORTED"
+
+    /**
+     * The prefix of every code refusing the authorization sent with a write (`403 consent_forbidden`,
+     * `409` otherwise): nothing was written, and the offer the choice was made from is stale.
+     */
+    const val CONSENT_PREFIX = "consent_"
 
     /** Run-now preflight: an MCP server the agent needs could not be reached. */
     const val MCP_UNAVAILABLE = "mcp_unavailable"

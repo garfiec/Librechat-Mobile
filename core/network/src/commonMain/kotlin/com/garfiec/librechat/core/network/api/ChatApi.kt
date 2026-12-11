@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.network.api
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.model.request.ChatAbortRequest
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
+import com.garfiec.librechat.core.model.request.QueueCompactionRequest
 import com.garfiec.librechat.core.model.request.SteerArmRequest
 import com.garfiec.librechat.core.model.request.SteerCancelRequest
 import com.garfiec.librechat.core.model.request.SteerRequest
@@ -114,6 +115,18 @@ class ChatApi constructor(
             url { path("api/agents/chat/resume") }
             setBody(request)
         }.bodyUnlessRefused()
+
+    /**
+     * POST /api/agents/chat/compact (0.8.10-rc1) — queues a compaction into the live run, which
+     * summarizes at its next safe point. 202 `{queued:true}`; refusals carry a `code`
+     * (`NO_ACTIVE_RUN`, `RUN_REPLACED`, `COMPACTION_NOT_AVAILABLE`, `COMPACTION_DISABLED`).
+     */
+    suspend fun queueCompaction(request: QueueCompactionRequest) {
+        client.post {
+            url { path("api/agents/chat/compact") }
+            setBody(request)
+        }
+    }
 
     /**
      * POST /api/agents/chat/steer — queues instruction text for injection into the live run

@@ -139,6 +139,7 @@
     <string name="skill_error_delete_file">حذف این فایل ممکن نشد.</string>
     <string name="skill_error_create">ایجاد این مهارت ممکن نشد.</string>
     <string name="skill_error_save">ذخیره این مهارت ممکن نشد.</string>
+    <string name="skill_error_read_only">این مهارت از منبع دیگری همگام‌سازی می‌شود و اینجا قابل ویرایش نیست.</string>
     <string name="skill_error_import">وارد کردن این مهارت ممکن نشد.</string>
     <string name="skill_error_skill_md_upload">فایل SKILL.md محتوای خود مهارت است. برای تغییر آن، مهارت را ویرایش کنید.</string>
     <string name="skill_error_skill_deleting">این مهارت در حال حذف است، بنابراین فایل‌های آن را نمی‌توان تغییر داد.</string>

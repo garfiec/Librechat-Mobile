@@ -381,6 +381,8 @@
     <string name="project_files_choose">Выбрать из ваших файлов</string>
     <string name="project_files_footer">Когда включён «Поиск по файлам», чаты могут использовать подходящие фрагменты, а не файлы целиком. Удаление файла влияет на будущие сообщения, но не на историю чата.</string>
     <string name="project_files_at_limit">В этом проекте можно использовать не более %1$d справочных файлов.</string>
+    <string name="project_limit_reached">Достигнуто максимальное число проектов. Удалите один, чтобы создать новый.</string>
+    <string name="project_files_off">Файлы проектов отключены.</string>
     <string name="project_files_load_failed">Не удалось загрузить файлы проекта</string>
     <string name="project_files_retry">Повторить</string>
     <string name="project_file_ready">Готов</string>

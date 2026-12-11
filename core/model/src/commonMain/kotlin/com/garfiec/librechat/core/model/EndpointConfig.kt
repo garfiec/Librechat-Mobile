@@ -20,6 +20,11 @@ data class EndpointConfig(
      */
     val providerId: String? = null,
     val modelDisplayLabel: String? = null,
+    /**
+     * A custom endpoint's display names by model id. Display only: the id is what is selected, stored
+     * and sent. Read through [modelLabel].
+     */
+    val modelLabels: Map<String, String>? = null,
     val name: String? = null,
     val userProvide: Boolean? = null,
     val userProvideURL: Boolean? = null,
@@ -58,11 +63,32 @@ data class EndpointConfig(
      * and whether a chat may pick among an agent's allowed machines.
      */
     val statefulCodeSessions: StatefulCodeSessionsConfig? = null,
+    /**
+     * An OpenAI or Azure entry's Responses API routing by model id, or by a release pattern
+     * (`gpt-6.2-sol-*`). Only `firstPartyEndpoint` is read, through [isFirstPartyFor].
+     */
+    val responsesApiRouting: Map<String, ResponsesApiRoute>? = null,
     /** An Azure entry's per-deployment reasoning efforts, by model name ([reasoningCustomParams]). */
     val modelReasoningEfforts: Map<String, List<String>>? = null,
     /** The agents entry's cap on an agent's listed subagents; absent on servers before v0.8.8-rc2. */
     val maxSubagents: Int? = null,
 ) {
+    /**
+     * Whether this endpoint is OpenAI's or Azure's own for [model], as the server routes it: the
+     * model's [responsesApiRouting] entry, else its GPT-6 release's (`<release>-*`), as upstream's
+     * `applyModelFamilyDefaults` reads it. False when the server sent no routing.
+     */
+    fun isFirstPartyFor(model: String?): Boolean {
+        val routing = responsesApiRouting ?: return false
+        val id = model ?: return false
+        val release = gpt6Release(id)
+        return routing[id]?.firstPartyEndpoint ?: release?.let { routing["$it-*"]?.firstPartyEndpoint } ?: false
+    }
+
+    /** [modelId]'s display name, or null when it has none and shows its id (upstream `getModelLabel`). */
+    fun modelLabel(modelId: String?): String? =
+        modelId?.let { modelLabels?.get(it) }?.trim()?.takeIf { it.isNotEmpty() }
+
     /**
      * The [customParams] a reasoning control for [model] resolves against: the endpoint's own, plus a
      * `reasoning_effort` definition offering unset and the efforts [model]'s deployment declares.
@@ -78,6 +104,18 @@ data class EndpointConfig(
         return base.copy(paramDefinitions = base.paramDefinitions.orEmpty() + definition)
     }
 }
+
+/** One `responsesApiRouting` entry: how the server routes a model. Only [firstPartyEndpoint] is decoded. */
+@Serializable
+data class ResponsesApiRoute(val firstPartyEndpoint: Boolean? = null)
+
+/**
+ * [model]'s GPT-6 release key without its snapshot suffix (`gpt-6.2-sol-2026-11-01` → `gpt-6.2-sol`), or
+ * null for another model. MIRRORED from upstream `gpt6Release` (`packages/data-provider/src/families.ts`).
+ */
+fun gpt6Release(model: String): String? = GPT_6_RELEASE.find(model)?.value
+
+private val GPT_6_RELEASE = Regex("""^gpt-6(?:\.\d+)?-(?:astra|sol|terra|luna)(?=-|$)""", RegexOption.IGNORE_CASE)
 
 @Serializable
 data class EndpointToolApproval(

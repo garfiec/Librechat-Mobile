@@ -1,8 +1,10 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.Memory
@@ -70,7 +72,13 @@ abstract class MemoriesViewModelTestBase {
         Dispatchers.resetMain()
     }
 
-    protected fun createViewModel() = MemoriesViewModel(memoryRepository, roleRepository)
+    protected val detectedBackend = MutableStateFlow<DetectedBackend?>(null)
+
+    protected fun createViewModel() = MemoriesViewModel(
+        memoryRepository,
+        roleRepository,
+        mockk<ConfigRepository> { every { detectedBackend } returns this@MemoriesViewModelTestBase.detectedBackend },
+    )
 
     protected fun memory(
         key: String,

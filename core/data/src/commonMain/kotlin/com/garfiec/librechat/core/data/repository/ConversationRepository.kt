@@ -136,6 +136,12 @@ interface ConversationRepository {
 
     /** `POST /api/convos/unread` (v0.8.9-rc1); the cached row takes the read state it answered with. */
     suspend fun markUnread(id: String): Result<Unit>
+
+    /**
+     * Records the reply stamps a terminal frame carried for a stopped or failed reply (0.8.10-rc1),
+     * so the open chat can acknowledge it. Cache only; a stamp older than the cached one is ignored.
+     */
+    suspend fun stampReply(conversation: Conversation, originAccount: AccountId?)
 }
 
 /**

@@ -48,8 +48,11 @@ stateless `DrawerContent(uiState…)` is in `:feature:conversations:ui`); there 
 - The project page is network-direct. **Every add, remove and instructions save bumps `contextRevision`; replace
   the held project with the response** (`ProjectFilesController.onProjectUpdated`), or the next save sends a
   stale revision and reads as a conflict. `ProjectInstructionsViewModel` re-GETs on open.
-- A save conflict is only a 409 with `code: CHAT_PROJECT_CONFLICT`; on `POST /:id/files` any 409 is the file
-  limit (`ProjectContextFailure`). Name/description edits never send `contextRevision`.
+- A save conflict is only a 409 with `code: CHAT_PROJECT_CONFLICT`; on `POST /:id/files` an uncoded 409 is the
+  file limit unless it is the RAG-off sentence (`ProjectContextFailure`). Name/description edits never send
+  `contextRevision`.
+- A `projects` limit of 0 turns that part off (`ChatProjectLimits`): no card, no field, and with descriptions
+  off no create or edit sends a description (the server 400s any).
 - Uploads run one at a time: `POST /api/files` (agents, `file_search`, `message_file`), refuse a non-`embedded`
   result, then attach. A failed attach keeps the file id; Retry repeats only the attach.
 - `ProjectFilePicker` is an expect/actual copy of the agent editor's (features can't share). iOS must read the

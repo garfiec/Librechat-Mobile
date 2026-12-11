@@ -351,6 +351,8 @@
     <string name="project_files_choose">Kies uit je bestanden</string>
     <string name="project_files_footer">Als Bestanden zoeken aan staat, kunnen chats relevante fragmenten gebruiken in plaats van hele bestanden. Een bestand verwijderen heeft invloed op toekomstige berichten, niet op de chatgeschiedenis.</string>
     <string name="project_files_at_limit">Dit project kan maximaal %1$d referentiebestanden gebruiken.</string>
+    <string name="project_limit_reached">Je hebt het maximale aantal projecten bereikt. Verwijder er een om een nieuw project te maken.</string>
+    <string name="project_files_off">Projectbestanden zijn uitgeschakeld.</string>
     <string name="project_files_load_failed">Kan projectbestanden niet laden</string>
     <string name="project_files_retry">Opnieuw proberen</string>
     <string name="project_file_ready">Gereed</string>

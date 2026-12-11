@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Geplande chat</string>
     <string name="scheduled_body_finished">Voltooid</string>
     <string name="scheduled_body_failed">De uitvoering is met een fout geëindigd</string>
+    <string name="scheduled_body_failed_refused">Gestopt: tools op %1$s zijn geweigerd. Open Geplande chats om te zien waarom.</string>
+    <string name="scheduled_body_finished_refused">Voltooid, maar tools op %1$s zijn geweigerd</string>
+    <string name="scheduled_body_finished_without">Voltooid zonder %1$s, dat nog niet klaar was</string>
+    <string name="scheduled_body_finished_without_preview">Zonder %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Wacht op je goedkeuring</string>
     <string name="scheduled_body_skipped_balance">Overgeslagen: onvoldoende saldo</string>
     <string name="scheduled_body_paused">Gepauzeerd door je server. Open Geplande chats om te zien waarom.</string>

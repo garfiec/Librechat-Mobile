@@ -74,6 +74,7 @@ import com.garfiec.librechat.feature.chat.components.McpSignIn
 import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
 import com.garfiec.librechat.feature.chat.components.PickerScope
 import com.garfiec.librechat.feature.chat.components.PullRequestComposer
+import com.garfiec.librechat.feature.chat.components.ReadOnlyConversationNote
 import com.garfiec.librechat.feature.chat.components.ThinkingSheet
 import com.garfiec.librechat.feature.chat.components.ToolApprovalPanel
 import com.garfiec.librechat.feature.chat.components.ToolContentHost
@@ -116,6 +117,7 @@ import com.garfiec.librechat.feature.chat.util.pickerModelsOf
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatPreferences
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.asString
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
 import com.garfiec.librechat.feature.chat.viewmodel.isEmptyLanding
@@ -247,6 +249,7 @@ fun ChatScreenContent(
         agents = uiState.agents,
         selectedSpec = uiState.selectedSpec,
         modelSpecs = uiState.modelSpecs,
+        endpointConfigs = uiState.endpointConfigs,
     )
 
     val onStartRecordingWithPermission = slots.startRecording(sttEngine, sttLanguage, coroutineScope)
@@ -294,6 +297,7 @@ fun ChatScreenContent(
             uiState.agents,
             uiState.laneBSpec,
             uiState.modelSpecs,
+            uiState.endpointConfigs,
         )
     } else {
         null
@@ -312,6 +316,7 @@ fun ChatScreenContent(
         uiState.agents,
         uiState.selectedSpec,
         uiState.modelSpecs,
+        uiState.endpointConfigs,
     )
     val composerComparison = remember(
         secondaryModelLabel,
@@ -674,6 +679,12 @@ fun ChatScreenContent(
                                     onCollapsedChange = actions::setToolPanelCollapsed,
                                     onCancelAutoAdvance = actions::cancelPausePanelAutoAdvance,
                                     onSubmit = actions::resolveToolApproval,
+                                    allowEdits = uiState.codeWorkspace.approval?.allowEditsOnCard,
+                                    onAllowEditsChange = { on ->
+                                        actions.selectCodeApprovalMode(
+                                            if (on) CodeApprovalOption.ACCEPT_EDITS else CodeApprovalOption.ASK,
+                                        )
+                                    },
                                     // Weighted, so the composer below is measured first and the panel
                                     // gets only the height it leaves.
                                     modifier = Modifier
@@ -682,7 +693,14 @@ fun ChatScreenContent(
                                         .padding(start = 12.dp, end = 12.dp, top = 8.dp),
                                 )
                             }
-                            if (askPause != null) {
+                            if (uiState.isConversationReadOnly) {
+                                ReadOnlyConversationNote(
+                                    modifier = Modifier
+                                        .navigationBarsPadding()
+                                        .windowInsetsPadding(WindowInsets.verticalBarColumn)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                )
+                            } else if (askPause != null) {
                                 AskUserQuestionPanel(
                                     pendingAction = askPause,
                                     isResolving = uiState.isResolvingPendingAction,

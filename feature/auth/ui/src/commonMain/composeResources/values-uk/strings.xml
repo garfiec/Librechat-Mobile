@@ -79,6 +79,8 @@
     <string name="retry">Повторити</string>
     <string name="back">Назад</string>
     <string name="server_headers_advanced">Додатково</string>
+    <string name="openid_review_policy">Перегляньте правила цього сайту, перш ніж перейти до %1$s для входу.</string>
+    <string name="openid_decline">Я не приймаю</string>
     <string name="sso_risk_title">Увійти через вбудований браузер?</string>
     <string name="sso_risk_body">Деякі провайдери, зокрема Google, офіційно цього не підтримують і можуть будь-коли це заблокувати. Використовуйте на власний ризик.</string>
     <string name="sso_sign_in_failed">Не вдалося увійти. Спробуйте ще раз.</string>

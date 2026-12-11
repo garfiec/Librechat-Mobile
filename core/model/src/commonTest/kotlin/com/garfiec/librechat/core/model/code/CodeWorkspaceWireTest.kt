@@ -26,8 +26,34 @@ class CodeWorkspaceWireTest {
         assertEquals("mbp", agent.codeEnvironmentId)
         assertEquals(listOf("vm"), agent.codeEnvironmentIds)
         assertTrue(CodeWorkspaceAgents.routesCode(agent))
-        assertEquals(listOf("b", "a", "c", "d"), CodeWorkspaceAgents.linkedAgentIds(agent))
-        assertEquals(listOf("e", "f", "g"), CodeWorkspaceAgents.subagentIds(agent))
+        assertEquals(listOf("a", "c", "d"), CodeWorkspaceAgents.linkedAgentIds(agent))
+    }
+
+    @Test
+    fun graphTeamsSpawnOnlyWhereTheirOwnSwitchAndCapabilityAllow() {
+        fun agent(id: String, subagents: String = "null") =
+            json.decodeFromString<Agent>("""{"id":"$id","subagents":$subagents}""")
+        val members = listOf("e", "f", "g", "h").associateWith { agent(it) } +
+            ("f" to agent("f", """{"enabled":true,"agent_ids":["h"]}"""))
+        val legacy = agent("a", """{"enabled":true,"agent_ids":["e"],"graphs":[{"agent_ids":["f","g"]}]}""")
+        val graphsOff = agent(
+            "a",
+            """{"enabled":true,"graphsEnabled":false,"agent_ids":["e"],"graphs":[{"agent_ids":["f","g"]}]}""",
+        )
+        val graphsOnly = agent(
+            "a",
+            """{"enabled":false,"graphsEnabled":true,"agent_ids":["e"],"graphs":[{"agent_ids":["f","g"]}]}""",
+        )
+        fun reached(root: Agent, capabilities: List<String>?) =
+            CodeWorkspaceAgents.collectReachableAgents(listOf(root), members, listOf("a"), capabilities)
+                .agents.map { it.id }.toSet()
+
+        // A graph member runs without nested orchestration: f's own subagent h is not reached.
+        assertEquals(setOf("a", "e", "f", "g"), reached(legacy, listOf("subagents")))
+        assertEquals(setOf("a"), reached(legacy, emptyList()))
+        assertEquals(setOf("a", "e"), reached(graphsOff, null))
+        assertEquals(setOf("a"), reached(graphsOnly, listOf("subagents")))
+        assertEquals(setOf("a", "f", "g"), reached(graphsOnly, listOf("subagent_graphs")))
     }
 
     @Test

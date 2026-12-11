@@ -351,6 +351,8 @@
     <string name="project_files_choose">Избор от вашите файлове</string>
     <string name="project_files_footer">Когато „Търсене във файлове“ е включено, чатовете могат да използват подходящи откъси вместо цели файлове. Премахването на файл засяга бъдещите съобщения, а не историята на чата.</string>
     <string name="project_files_at_limit">Максималният брой справочни файлове за този проект е %1$d.</string>
+    <string name="project_limit_reached">Достигнахте максималния брой проекти. Изтрийте един, за да създадете друг.</string>
+    <string name="project_files_off">Файловете на проекта са изключени.</string>
     <string name="project_files_load_failed">Неуспешно зареждане на файловете на проекта</string>
     <string name="project_files_retry">Повторен опит</string>
     <string name="project_file_ready">Готов</string>

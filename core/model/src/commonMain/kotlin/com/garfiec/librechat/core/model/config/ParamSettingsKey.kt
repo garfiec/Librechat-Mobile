@@ -33,8 +33,6 @@ private val ENDPOINT_SCHEMA_KEYS = setOf(
     "openrouter",
     "google",
     "anthropic",
-    "assistants",
-    "azureAssistants",
     "agents",
     "bedrock",
 )

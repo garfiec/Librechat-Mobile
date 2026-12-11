@@ -375,6 +375,11 @@
     <string name="mcp_vars_keep_hint">저장된 값을 유지하려면 비워 두세요.</string>
     <string name="mcp_vars_set">설정됨</string>
     <string name="mcp_vars_not_set">설정 안 됨</string>
+    <string name="mcp_vars_clear">지우기</string>
+    <string name="mcp_vars_undo">실행 취소</string>
+    <string name="mcp_vars_clear_var">%1$s 지우기</string>
+    <string name="mcp_vars_undo_clear_var">%1$s 지우기 취소</string>
+    <string name="mcp_vars_clearing">저장 시 지워짐</string>
     <string name="mcp_vars_save_connect">저장 후 연결</string>
     <string name="mcp_vars_connect">연결</string>
     <string name="mcp_vars_cancel">취소</string>

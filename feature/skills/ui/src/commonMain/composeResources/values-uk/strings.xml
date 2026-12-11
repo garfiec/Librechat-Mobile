@@ -143,6 +143,7 @@
     <string name="skill_error_delete_file">Не вдалося видалити цей файл.</string>
     <string name="skill_error_create">Не вдалося створити цю навичку.</string>
     <string name="skill_error_save">Не вдалося зберегти цю навичку.</string>
+    <string name="skill_error_read_only">Ця навичка синхронізується з іншого джерела, і її не можна змінити тут.</string>
     <string name="skill_error_import">Не вдалося імпортувати цю навичку.</string>
     <string name="skill_error_skill_md_upload">SKILL.md — це власний вміст навички. Щоб змінити його, відредагуйте навичку.</string>
     <string name="skill_error_skill_deleting">Ця навичка видаляється, тому її файли не можна змінити.</string>

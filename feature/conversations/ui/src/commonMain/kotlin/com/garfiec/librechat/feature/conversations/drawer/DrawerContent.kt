@@ -167,6 +167,7 @@ import com.garfiec.librechat.feature.conversations.components.ProjectDeleteDialo
 import com.garfiec.librechat.feature.conversations.components.ProjectEditorSheet
 import com.garfiec.librechat.feature.conversations.components.ProjectMenuButton
 import com.garfiec.librechat.feature.conversations.components.ProjectPicker
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.components.ReadStateAction
 import com.garfiec.librechat.feature.conversations.components.excludedFromReorder
@@ -291,13 +292,13 @@ fun DrawerContent(
     // Switchboard-only custom folder order: a folder was picked up / dropped in its new place.
     onPickUpProject: () -> Unit = {},
     onReorderProjects: (orderedIds: List<String>) -> Unit = {},
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit = { _, _, _ -> },
+    onCreateProject: (name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit = { _, _, _ -> },
     projectDescriptionLimit: Int = ChatProjectLimits.DEFAULT_MAX_DESCRIPTION_LENGTH,
     onEditProject: (
         projectId: String,
         name: String,
         description: String,
-        onResult: (saved: Boolean) -> Unit,
+        onResult: (ProjectSaveOutcome) -> Unit,
     ) -> Unit = { _, _, _, _ -> },
     onDeleteProject: (String) -> Unit = {},
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
@@ -656,6 +657,7 @@ fun DrawerContent(
                 onClick = { onConversationClick(data.conversationId) },
                 onToggleFavorite = { onToggleFavorite(data) },
                 showBookmarkToggle = uiState.bookmarksEnabled,
+                showIcon = uiState.conversationIcons,
                 onLongPress = { menuRowKey = rowKey },
                 onMenuCancel = { menuRowKey = null },
                 menuContent = { menuOffset, menuDrag ->
@@ -956,7 +958,7 @@ fun DrawerContent(
                 onPickUpProject = onPickUpProject,
                 onReorderProjects = onReorderProjects,
                 onOpenProjectsIndex = onOpenProjectsIndex,
-                onCreateProject = onCreateProject,
+                onCreateProject = onCreateProject.takeIf { uiState.canCreateProjects },
                 descriptionLimit = projectDescriptionLimit,
                 onEditProject = onEditProject,
                 onNewChatInProject = onNewChatInProject,
@@ -1044,7 +1046,8 @@ fun DrawerContent(
             projects = projects,
             currentProjectId = target.chatProjectId,
             onSelect = { projectId -> onMoveToProject(target.conversationId, projectId) },
-            onCreate = { name -> onCreateProjectAndAssign(target.conversationId, name) },
+            onCreate = { name: String -> onCreateProjectAndAssign(target.conversationId, name) }
+                .takeIf { uiState.canCreateProjects },
             onDismiss = { projectPickerTarget = null },
         )
     }
@@ -1239,9 +1242,15 @@ private fun DrawerProjectsList(
     onPickUpProject: () -> Unit,
     onReorderProjects: (orderedIds: List<String>) -> Unit,
     onOpenProjectsIndex: () -> Unit,
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    /** Null leaves out the +, for a role without PROJECTS CREATE. */
+    onCreateProject: ((name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit)?,
     descriptionLimit: Int,
-    onEditProject: (projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    onEditProject: (
+        projectId: String,
+        name: String,
+        description: String,
+        onResult: (ProjectSaveOutcome) -> Unit,
+    ) -> Unit,
     onNewChatInProject: (projectId: String, projectName: String) -> Unit,
     onDeleteProject: (String) -> Unit,
     renderChat: @Composable (String, DrawerConversationDisplayData) -> Unit,
@@ -1338,11 +1347,13 @@ private fun DrawerProjectsList(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = { showCreateDialog = true }) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(Res.string.project_new),
-                    )
+                if (onCreateProject != null) {
+                    IconButton(onClick = { showCreateDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(Res.string.project_new),
+                        )
+                    }
                 }
             }
         }
@@ -1421,7 +1432,7 @@ private fun DrawerProjectsList(
         }
     }
 
-    if (showCreateDialog) {
+    if (showCreateDialog && onCreateProject != null) {
         ProjectEditorSheet(
             title = stringResource(Res.string.project_new),
             confirmLabel = stringResource(Res.string.project_create_confirm),
@@ -1554,6 +1565,8 @@ private fun DrawerConversationItem(
     onClick: () -> Unit,
     /** Bookmarks are on: the favorite star shows, leading (when favorited) and as the toggle. */
     showBookmarkToggle: Boolean,
+    /** The row's endpoint icon; the server can turn it off (`interface.conversationIcons`). */
+    showIcon: Boolean,
     modifier: Modifier = Modifier,
     onToggleFavorite: () -> Unit = {},
     onLongPress: () -> Unit = {},
@@ -1625,31 +1638,40 @@ private fun DrawerConversationItem(
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            Box {
-                if (showBookmarkToggle && data.isFavorite) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    EndpointIcon(
-                        endpointName = data.iconEndpoint,
-                        iconUrl = data.endpointIconUrl,
-                        provider = data.iconProvider,
-                        size = 18.dp,
-                        glyphTint = if (data.isActive) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
+            val favoriteMark = showBookmarkToggle && data.isFavorite
+            val leadingGlyph = favoriteMark || showIcon
+            // With conversation icons off, the unread dot still shows, on its own in the icon's place.
+            if (leadingGlyph || data.isUnread) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (favoriteMark) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    } else if (showIcon) {
+                        EndpointIcon(
+                            endpointName = data.iconEndpoint,
+                            iconUrl = data.endpointIconUrl,
+                            provider = data.iconProvider,
+                            size = 18.dp,
+                            glyphTint = if (data.isActive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    if (data.isUnread) {
+                        UnreadDot(
+                            if (leadingGlyph) Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp) else Modifier,
+                        )
+                    }
                 }
-                if (data.isUnread) UnreadDot(Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp))
-            }
 
-            Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+            }
 
             Column(modifier = Modifier.weight(1f)) {
                 val matchColor = searchMatchColor(isSurfaceDark())

@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.model.config.isTraceViewerEnabled
 import com.garfiec.librechat.core.model.content.speechTextOf
 import com.garfiec.librechat.core.model.content.stripCitations
 import com.garfiec.librechat.core.model.error.UserKeyError
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
@@ -68,6 +69,7 @@ import com.garfiec.librechat.core.model.pullrequest.pullRequestsAvailable
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnReceiptSource
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.response.parsesMacroExcel
 import com.garfiec.librechat.core.notifications.ReplyWatch
 import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
 import com.garfiec.librechat.core.ui.components.ModelParameters
@@ -354,6 +356,7 @@ class ChatViewModel(
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,
         preferLastUsedModel = preferenceStore.observe(AppPreferences.PreferLastUsedModel),
+        pinnedPreset = presetPromptDelegate.pinnedPreset,
         initialAgentId = initialAgentId,
         initialEndpoint = initialEndpoint,
         initialModel = initialModel,
@@ -661,7 +664,7 @@ class ChatViewModel(
                     state.endpointConfigs,
                     state.agents,
                     fallbackAgentId = state.selectedModel.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS },
-                    selectedAuthorAgentId = state.selectedAuthorAgentId,
+                    selectedAuthor = state.selectedAuthor,
                 ),
             ),
             avatars = state.replyAvatars(url),
@@ -718,6 +721,7 @@ class ChatViewModel(
         rehydrateComparison = comparisonDelegate::rehydrateFromMessage,
         onMessagesSettled = attachmentPreviewDelegate::onMessagesSettled,
         currentModelSpecs = { configRepository.startupConfig.value?.modelSpecs },
+        currentEndpointNames = { configRepository.endpointConfigs.value.keys },
         currentAccountId = { activeAccountProvider.currentAccountId()?.value },
         pullRequestsAvailable = {
             pullRequestsAvailable(configRepository.startupConfig.value, configRepository.detectedBackendVersion.value)
@@ -940,6 +944,7 @@ class ChatViewModel(
         buildAddedConvo = comparisonDelegate::buildAddedConvo,
         codeWorkspace = codeWorkspaceDelegate::submissionForSend,
         reloadTemporaryChat = conversationLoadDelegate::reloadIfTemporary,
+        liveGenerationEpoch = { pendingActionDelegate.generationEpoch },
     )
 
     /** True when this ViewModel was opened for a brand-new chat (no conversationId from navigation). */
@@ -1103,7 +1108,14 @@ class ChatViewModel(
         // is the first point a follow-up can become server-owned.
         viewModelScope.launch {
             _uiState
-                .map { Triple(it.conversationId, it.selectedEndpoint, it.gates.serverQueueSupported) }
+                .map {
+                    listOf(
+                        it.conversationId,
+                        it.selectedEndpoint,
+                        it.gates.serverQueueSupported,
+                        it.gates.serverQueueModelOnlySupported,
+                    )
+                }
                 .distinctUntilChanged()
                 .collect { queueOrchestrationDelegate.refreshQueuedTurns() }
         }
@@ -1226,6 +1238,26 @@ class ChatViewModel(
                     minVersion = "0.8.9",
                     landedDate = "2026-11-11",
                 )
+                val serverQueueModelOnly = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-07",
+                )
+                val serverQueueReasoningRoute = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-29",
+                )
+                val titleStream = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-30",
+                )
+                val retiredEndpointsReadOnly = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-09",
+                )
                 _uiState.update {
                     it.copy(
                         selection = it.selection.copy(
@@ -1239,11 +1271,16 @@ class ChatViewModel(
                             serverQueueApprovalModeSupported = serverQueueApprovalMode,
                             serverQueueEnforcedAgentSpecSupported = serverQueueEnforcedAgentSpec,
                             steerPromotionSupported = steerPromotion,
+                            serverQueueModelOnlySupported = serverQueueModelOnly,
+                            serverQueueReasoningRouteSupported = serverQueueReasoningRoute,
+                            titleStreamSupported = titleStream,
+                            retiredEndpointsReadOnly = retiredEndpointsReadOnly,
                             providerScopedUploadsSupported = providerScopedUploads,
                             bareBedrockClaudeReasoning = bareBedrockClaudeReasoning,
                             thinkingLevelXhighSupported = thinkingLevelXhigh,
                             reasoningLastsForConversation = reasoningLastsForConversation,
                             backendVersion = detected?.version,
+                            macroExcelTextSupported = parsesMacroExcel(detected),
                         ),
                     )
                 }
@@ -2325,11 +2362,11 @@ class ChatViewModel(
     override fun onMcpSignInEnded() = mcpServersDelegate.onSignInEnded()
 
     /** The variables sheet's Set / Not set: see [McpServersDelegate.userVarFlags]. */
-    override suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>? =
+    override suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags? =
         mcpServersDelegate.userVarFlags(serverName)
 
     /** Runs in the ViewModel's scope, so closing the sheet doesn't cancel it: see [McpServersDelegate.saveUserVars]. */
-    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean =
+    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean =
         viewModelScope.async { mcpServersDelegate.saveUserVars(serverName, values) }.await()
 
     /** See [McpServersDelegate.removeUserVars]; in the ViewModel's scope like [saveMcpVariables]. */

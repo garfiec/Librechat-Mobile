@@ -91,7 +91,7 @@ internal fun parseDigestSummary(summary: String): DigestSummary {
     NESTED_SUMMARY.matchEntire(summary)?.let { return DigestSummary.Nested(it.groupValues[1], it.groupValues[2]) }
     val more = MORE_SUFFIX.find(summary)
     val body = if (more == null) summary else summary.substring(0, more.range.first)
-    val entries = body.split(", ").map { entry ->
+    val entries = body.split(", ").filter { it.isNotEmpty() }.map { entry ->
         val counted = COUNTED_ENTRY.matchEntire(entry)
         if (counted == null) {
             DigestSummary.Entry(entry, null)

@@ -42,6 +42,7 @@ sealed interface ShareSheetState {
      * @param reduced the sheet was opened on a link that is not the conversation's newest (an
      *   older or targeted link made on the web). The list carries neither its `_id` nor its stored
      *   file choice, so only URL, Copy, Share…, QR, Preview and Delete are offered.
+     * @param showQrCode false when the server turns the QR code off (`interface.sharedLinks.qrCode`).
      */
     data class Linked(
         val url: String,
@@ -53,6 +54,7 @@ sealed interface ShareSheetState {
         val canManageAccess: Boolean = false,
         val canPreview: Boolean = false,
         val reduced: Boolean = false,
+        val showQrCode: Boolean = true,
         val busy: ShareSheetBusy? = null,
         val error: ShareSheetError? = null,
     ) : ShareSheetState

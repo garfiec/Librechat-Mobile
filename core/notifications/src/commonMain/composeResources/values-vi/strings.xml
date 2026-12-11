@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Cuộc trò chuyện theo lịch</string>
     <string name="scheduled_body_finished">Hoàn tất</string>
     <string name="scheduled_body_failed">Lần chạy bị dừng do lỗi</string>
+    <string name="scheduled_body_failed_refused">Đã dừng: các công cụ trên %1$s bị từ chối. Mở Trò chuyện theo lịch để xem lý do.</string>
+    <string name="scheduled_body_finished_refused">Hoàn tất, nhưng các công cụ trên %1$s bị từ chối</string>
+    <string name="scheduled_body_finished_without">Hoàn tất mà không có %1$s vì chưa sẵn sàng</string>
+    <string name="scheduled_body_finished_without_preview">Không có %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Đang chờ bạn phê duyệt</string>
     <string name="scheduled_body_skipped_balance">Đã bỏ qua: không đủ số dư</string>
     <string name="scheduled_body_paused">Đã bị máy chủ của bạn tạm dừng. Mở Trò chuyện theo lịch để xem lý do.</string>

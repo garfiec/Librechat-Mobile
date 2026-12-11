@@ -61,9 +61,14 @@ what the cache doesn't, and after a Final a cache paint re-renders the pre-Final
 
 ## New-chat model seeding
 `ModelSelectionDelegate.seedInitialSelection` is the only thing that picks a new chat's model.
-Tiers: 0 start-chat route agent/model (one-shot) → 0b **prioritized** spec → 1 last-used → 1b
-**soft-default** spec → 2 first agent → 3 first config model. Spec choice is `util/SpecSeed.kt`, a
-mirrored port of web's `getDefaultModelSpec` + `useNewConvo`.
+Tiers: 0 start-chat route agent/model (one-shot) → 0a **pinned preset** → 0b **prioritized** spec →
+1 last-used → 1b **soft-default** spec → 2 first agent → 3 first config model. Spec choice is
+`util/SpecSeed.kt`, a mirrored port of web's `getDefaultModelSpec` + `useNewConvo`.
+- **Pinned preset** (`defaultPreset: true`, only while the presets menu shows): every new chat starts
+  from it, model, spec and parameters (`pinnedNewChatPreset`, `util/NewChatStart.kt`, a port of web's
+  `getPinnedNewChatPreset`). It keeps its spec only while served on its pair (`resolvePresetSpec`);
+  under `enforce`, `prioritize` or a hidden selector a pin without one yields to the specs. It is
+  applied once per landing, yields like the prioritized spec, and to "My last-used model".
 - **Prioritized** (`modelSpecs.prioritize`, schema default true, or `interface.modelSelect` off) is a
   standing tier: it beats last-used on every seeder emission until a pick on this landing or a Tier-0
   override yields it; `onPendingNavigationHandled` re-arms it. A spec agent the list lacks falls
@@ -280,8 +285,9 @@ preset fields. All other spec fields are honoured.
   searches only if its own spec sets `webSearch`.
 - Keep this answer loses the Stopped chip (`POST /api/messages/branch` saves `unfinished: false`).
 - A stored `url_context: true` is still sent after its control is hidden (the server skips it).
-- A preset loaded onto a spec chat keeps a spec (divergence: web nulls it): the preset's own, or the
-  chat's when the preset names no endpoint, model or spec (`PresetPromptDelegate.loadPreset`).
+- A preset loaded onto a spec chat keeps a spec: the preset's own, held by the stored-spec rule, or the
+  chat's when the preset names no endpoint, model or spec (`PresetPromptDelegate.loadPreset`). Web keeps
+  the preset's spec only while it is served on the preset's endpoint and model (`resolvePresetSpec`).
 - No `@` mention switches spec, model, agent or preset (`@` inserts prompts only), and web start-chat
   URLs (`/c/new?spec=…`) aren't handled; only `librechat://model?…&spec=` is.
 - Untraced (v0.8.8, web too): every continue saves a stray user message with parent `NO_PARENT`.

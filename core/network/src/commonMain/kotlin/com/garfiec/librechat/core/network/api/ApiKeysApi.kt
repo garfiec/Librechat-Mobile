@@ -32,16 +32,15 @@ class ApiKeysApi constructor(
         return lenientJson.decodeFromString(text)
     }
 
-    suspend fun listApiKeys(): List<ApiKey> {
+    suspend fun listApiKeys(): ApiKeysResponse {
         val response = client.get {
             url { path("api/api-keys") }
         }
         val text = response.bodyAsText()
         if (text.trimStart().startsWith("<")) {
-            return emptyList()
+            return ApiKeysResponse()
         }
-        val apiKeysResponse = lenientJson.decodeFromString<ApiKeysResponse>(text)
-        return apiKeysResponse.keys
+        return lenientJson.decodeFromString<ApiKeysResponse>(text)
     }
 
     suspend fun deleteApiKey(id: String) {

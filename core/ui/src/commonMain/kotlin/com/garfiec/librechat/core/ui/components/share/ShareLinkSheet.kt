@@ -416,12 +416,14 @@ private fun LinkedBody(
                 }
             }
         }
-        SheetRow(
-            icon = Icons.Outlined.QrCode2,
-            label = stringResource(if (showQr) Res.string.share_sheet_hide_qr else Res.string.share_sheet_show_qr),
-            onClick = { showQr = !showQr },
-        )
-        if (showQr) QrCode(url)
+        if (controls.qrCode) {
+            SheetRow(
+                icon = Icons.Outlined.QrCode2,
+                label = stringResource(if (showQr) Res.string.share_sheet_hide_qr else Res.string.share_sheet_show_qr),
+                onClick = { showQr = !showQr },
+            )
+            if (showQr) QrCode(url)
+        }
         controls.files?.let { files ->
             FilesSwitchRow(
                 files = files,

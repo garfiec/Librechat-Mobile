@@ -199,15 +199,6 @@ data class ChatUiState(
     val availableModels: Map<String, List<String>> get() = selection.availableModels
     val agents: List<Agent> get() = selection.agents
 
-    /**
-     * The agent whose replies leave out their author row, or null: under
-     * [FeatureGatesState.hidesSelectedAuthor], the chat's agent when the agents list knows it (web
-     * needs the agent resolved). Read where the reply view data is mapped.
-     */
-    val selectedAuthorAgentId: String?
-        get() = selectedModel.takeIf { id ->
-            gates.hidesSelectedAuthor && selectedEndpoint == EndpointConstants.AGENTS && agents.any { it.id == id }
-        }
     val agentsLoaded: Boolean get() = selection.agentsLoaded
     val selectedAgentProvider: String? get() = selection.selectedAgentProvider
     val selectedAgentStarters: List<String>? get() = selection.selectedAgentStarters
@@ -384,14 +375,20 @@ data class ChatUiState(
      * The `isCompactedLeaf` term is the one that is not obvious: compacting a leaf that is already
      * a finished compaction summarizes a summary, so the action is withheld there. An interrupted
      * one — still streaming, or failed — is not finished, and stays retryable.
+     *
+     * While a reply streams it is offered only where the server queues it into the run
+     * (`queuedCompactionEnabled`), once per run.
      */
     val canCompactNow: Boolean
         get() = gates.compactionEnabled &&
             Compaction.supportsCompaction(selectedEndpoint) &&
             !conversationId.isNullOrBlank() &&
-            !isStreaming &&
             canStartRun &&
-            compactionLeaf != null
+            if (isStreaming) {
+                gates.queuedCompactionEnabled && !content.isCompacting && !content.compactionQueued
+            } else {
+                compactionLeaf != null
+            }
 
     /**
      * The branch leaf a compaction would hang off: both the summary's parent and the server-side
@@ -571,6 +568,13 @@ data class ChatUiState(
     val traceViewerAvailable: Boolean
         get() = conversationId != null && gates.traceViewerConversationId == conversationId
     val conversationTitle: String? get() = conversation.conversationTitle
+
+    /**
+     * An Assistants chat on a server that retired them: the thread reads only, with the composer
+     * and every action that writes or starts a run replaced by a note (web's read-only pane).
+     */
+    val isConversationReadOnly: Boolean
+        get() = conversation.endpointRetired && gates.retiredEndpointsReadOnly
 
     /**
      * The chat is temporary: the conversation says so, or it has no id yet and the server forces
@@ -1081,8 +1085,7 @@ data class ChatUiState(
             if (!fileUploadEnabled || !isCodeInterpreterAvailable || !runCodeEnabled) return false
             if (!config.resolveEndpointFileConfig(fileConfigEndpoint).legacyFileUploadUX) return false
             if (selectedEndpoint != EndpointConstants.AGENTS) return true
-            val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return false
-            return agent.tools?.contains(ToolConstants.EXECUTE_CODE) == true
+            return selectedAgentUploadTools()?.contains(ToolConstants.EXECUTE_CODE) == true
         }
 
     /**
@@ -1097,8 +1100,7 @@ data class ChatUiState(
             if (selectedEndpoint != EndpointConstants.AGENTS) {
                 return toolbarShown || ToolConstants.FILE_SEARCH in selection.effectiveTools
             }
-            val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return false
-            return agent.tools?.contains(ToolConstants.FILE_SEARCH) == true
+            return selectedAgentUploadTools()?.contains(ToolConstants.FILE_SEARCH) == true
         }
 
     /**
@@ -1113,7 +1115,7 @@ data class ChatUiState(
         } else {
             add(uploadRouteFor(mimeType))
         }
-        if (fileSearchUploadOffered && isTextExtractable(mimeType, serverVersion = gates.backendVersion)) {
+        if (fileSearchUploadOffered && textExtractable(mimeType)) {
             add(UploadRoute.FILE_SEARCH)
         }
     }
@@ -1131,8 +1133,12 @@ data class ChatUiState(
             endpointType = endpointConfigs[selectedEndpoint]?.type,
             agentProvider = routingAgentProvider,
             serverVersion = gates.backendVersion,
+            macroExcelParsed = gates.macroExcelTextSupported,
         )
     }
+
+    private fun textExtractable(mimeType: String?): Boolean =
+        isTextExtractable(mimeType, gates.backendVersion, gates.macroExcelTextSupported)
 
     /**
      * The agent provider a routing decision may be made against.
@@ -1151,7 +1157,7 @@ data class ChatUiState(
         if (!isFileContextAvailable) return false
         // A type the server cannot extract has exactly one usable mode however capable the
         // provider is: there is no second option to offer.
-        if (!isTextExtractable(mimeType, serverVersion = gates.backendVersion)) return false
+        if (!textExtractable(mimeType)) return false
         val endpointType = endpointConfigs[selectedEndpoint]?.type
         // An unresolved provider is not a *provider-only* file. Auto still routes it to PROVIDER —
         // guessing is what this feature refuses to do — but a user who asked to be asked every time
@@ -1243,3 +1249,9 @@ fun DuringRunSendTarget.withStagedFiles(hasFiles: Boolean): DuringRunSendTarget 
 fun quotesSupportedOn(endpoint: String?): Boolean =
     !endpoint.equals("assistants", ignoreCase = true) &&
         !endpoint.equals("azureAssistants", ignoreCase = true)
+
+/** Web's `useAgentToolPermissions`: the VIEW route's tools, else the list's; null for an agent the list lacks. */
+private fun ChatUiState.selectedAgentUploadTools(): List<String>? {
+    val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return null
+    return selection.selectedAgentTools ?: agent.tools
+}

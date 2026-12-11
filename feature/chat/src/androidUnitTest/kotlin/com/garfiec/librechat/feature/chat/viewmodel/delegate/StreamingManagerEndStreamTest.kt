@@ -6,8 +6,10 @@ import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
 import com.garfiec.librechat.core.model.error.UserKeyError
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
@@ -173,6 +175,55 @@ class StreamingManagerEndStreamTest {
             events.close()
             advanceUntilIdle()
         }
+
+    /** The server moved the turn under completions this screen never loaded: its Final reloads them. */
+    @Test
+    fun `a turn the server re-parented reloads the chat at its final`() = runTest(StandardTestDispatcher()) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, _) = delegateWith(this)
+        delegate.launchStream(events.receiveAsFlow())
+
+        events.send(StreamEvent.Created(conversationId = "conv-1", messageId = "", parentMessageId = "wakeup-reply"))
+        events.send(StreamEvent.Final(responseMessage = message("r1", parentId = "u1")))
+        runCurrent()
+
+        verify(exactly = 1) { host.reloadConversation("conv-1") }
+        events.close()
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `a turn the server kept where it was sent reloads nothing at its final`() = runTest(StandardTestDispatcher()) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, _) = delegateWith(this)
+        delegate.launchStream(events.receiveAsFlow())
+
+        events.send(StreamEvent.Created(conversationId = "conv-1", messageId = "", parentMessageId = ""))
+        events.send(StreamEvent.Final(responseMessage = message("r1", parentId = "u1")))
+        runCurrent()
+
+        verify(exactly = 0) { host.reloadConversation(any()) }
+        verify(exactly = 1) { queueDelegate.drainNext(any(), any()) }
+        events.close()
+        advanceUntilIdle()
+    }
+
+    /** Upstream `endedWithoutSummary`: a failed manual compaction holds the queue as a stop does. */
+    @Test
+    fun `a final whose manual compaction failed holds the queue`() = runTest(StandardTestDispatcher()) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, _) = delegateWith(this)
+        delegate.launchStream(events.receiveAsFlow())
+
+        val failed = MessageContentPart(type = ContentType.ERROR, initiatedBy = "user")
+        events.send(StreamEvent.Final(responseMessage = message("r1", parentId = "u1").copy(content = listOf(failed))))
+        runCurrent()
+
+        verify(atLeast = 1) { queueDelegate.pause() }
+        verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
+        events.close()
+        advanceUntilIdle()
+    }
 
     @Test
     fun `the aborted final disarms the watchdog`() = runTest(StandardTestDispatcher()) {

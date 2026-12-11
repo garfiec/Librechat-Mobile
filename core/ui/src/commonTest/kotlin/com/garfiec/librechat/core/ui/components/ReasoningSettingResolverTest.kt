@@ -89,6 +89,16 @@ class ReasoningSettingResolverTest {
             ReasoningSettingResolver.resolve("google", "gemini-4-hydrogen")?.options,
         )
         assertEquals(listOf("", "minimal", "low", "medium", "high"), ReasoningSettingResolver.resolve("google", "gemini-3-pro")?.options)
+        val neon = ReasoningSettingResolver.resolve("google", "gemini-4-neon", thinkingLevelXhighSupported = true)
+        assertEquals(listOf("", "low", "medium", "high", "xhigh"), neon?.options)
+    }
+
+    @Test
+    fun gpt62SolOnAFirstPartyEndpointOffersNoNoneEffort() {
+        val sol = ReasoningSettingResolver.resolve("openAI", "gpt-6.2-sol", firstPartyEndpoint = true)
+        assertEquals("reasoning_effort", sol?.key)
+        assertTrue(sol!!.options!!.none { it == "none" || it == "minimal" })
+        assertTrue(ReasoningSettingResolver.resolve("openAI", "gpt-6.2-sol")!!.options!!.contains("none"))
     }
 
     @Test

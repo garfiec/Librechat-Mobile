@@ -84,6 +84,7 @@ import com.garfiec.librechat.core.ui.theme.chromeColors
 import com.garfiec.librechat.feature.conversations.components.ProjectDeleteDialog
 import com.garfiec.librechat.feature.conversations.components.ProjectEditorSheet
 import com.garfiec.librechat.feature.conversations.components.ProjectMenuButton
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.back
@@ -135,8 +136,13 @@ fun ProjectsScreenContent(
     onRetry: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSortChange: (ProjectSort) -> Unit,
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
-    onEditProject: (projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    onCreateProject: (name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit,
+    onEditProject: (
+        projectId: String,
+        name: String,
+        description: String,
+        onResult: (ProjectSaveOutcome) -> Unit,
+    ) -> Unit,
     onDeleteProject: (projectId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -180,7 +186,7 @@ fun ProjectsScreenContent(
         },
         floatingActionButton = {
             // The empty state carries its own create button; two would compete.
-            if (!hasNoProjects) {
+            if (!hasNoProjects && uiState.canCreate) {
                 AdaptiveFloatingActionButton(onClick = { showCreateDialog = true }) {
                     Row(
                         modifier = Modifier.padding(start = 16.dp, end = 20.dp),
@@ -251,12 +257,16 @@ fun ProjectsScreenContent(
                             description = stringResource(Res.string.projects_empty_description),
                             icon = Icons.Default.Folder,
                             modifier = Modifier.padding(vertical = 48.dp),
-                            action = {
-                                AdaptiveButton(onClick = { showCreateDialog = true }) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(Res.string.project_create))
+                            action = if (uiState.canCreate) {
+                                {
+                                    AdaptiveButton(onClick = { showCreateDialog = true }) {
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(Res.string.project_create))
+                                    }
                                 }
+                            } else {
+                                null
                             },
                         )
                     }
@@ -272,6 +282,7 @@ fun ProjectsScreenContent(
                     else -> items(uiState.projects, key = { it.id }, contentType = { "project" }) { project ->
                         ProjectCard(
                             project = project,
+                            showDescription = descriptionLimit > 0,
                             onClick = { onProjectClick(project.id, project.name) },
                             onEdit = { editTarget = project },
                             onNewChat = { onNewChatInProject(project.id, project.name) },
@@ -436,6 +447,8 @@ private fun UnassignedRow(label: String, onClick: () -> Unit) {
 @Composable
 internal fun ProjectCard(
     project: ChatProject,
+    /** False when descriptions are off on the server: stored ones are not shown. */
+    showDescription: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -468,15 +481,17 @@ internal fun ProjectCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 // Every slot keeps its height when empty, so cards in a grid row line up.
-                Text(
-                    text = project.description?.trim().orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+                if (showDescription) {
+                    Text(
+                        text = project.description?.trim().orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        minLines = 2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
                 Row(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">スケジュールされたチャット</string>
     <string name="scheduled_body_finished">完了しました</string>
     <string name="scheduled_body_failed">実行がエラーで終了しました</string>
+    <string name="scheduled_body_failed_refused">停止しました: %1$s のツールが拒否されました。理由はスケジュールされたチャットで確認できます。</string>
+    <string name="scheduled_body_finished_refused">完了しましたが、%1$s のツールが拒否されました</string>
+    <string name="scheduled_body_finished_without">%1$s の準備ができていなかったため、使用せずに完了しました</string>
+    <string name="scheduled_body_finished_without_preview">%1$s なし: %2$s</string>
     <string name="scheduled_body_needs_approval">承認待ちです</string>
     <string name="scheduled_body_skipped_balance">スキップしました：残高が不足しています</string>
     <string name="scheduled_body_paused">サーバーにより一時停止されました。理由はスケジュールされたチャットで確認できます。</string>

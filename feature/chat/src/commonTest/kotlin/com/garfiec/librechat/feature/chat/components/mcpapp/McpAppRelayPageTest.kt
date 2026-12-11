@@ -36,6 +36,13 @@ class McpAppRelayPageTest {
     }
 
     @Test
+    fun `a View gets storage stand-ins after its bootstrap and only for what its opaque origin blocks`() {
+        assertTrue("buildBootstrap(nonce) + buildStorageStandIns()" in page.relayScript)
+        assertTrue("if(blocked(function(){return window[name]}))" in page.relayScript)
+        assertTrue("if(blocked(function(){return document.cookie}))" in page.relayScript)
+    }
+
+    @Test
     fun `the relay only accepts messages from the inner frame`() {
         assertTrue("event.source !== innerFrame.contentWindow" in page.relayScript)
     }

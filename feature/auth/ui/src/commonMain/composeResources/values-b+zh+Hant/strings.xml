@@ -79,6 +79,8 @@
     <string name="retry">重試</string>
     <string name="back">返回</string>
     <string name="server_headers_advanced">進階</string>
+    <string name="openid_review_policy">繼續前往 %1$s 登入之前，請先查看此網站的政策。</string>
+    <string name="openid_decline">我不接受</string>
     <string name="sso_risk_title">要使用應用程式內瀏覽器登入嗎？</string>
     <string name="sso_risk_body">部分提供者（包括 Google）並未正式支援此方式，且隨時可能封鎖。使用風險請自行承擔。</string>
     <string name="sso_sign_in_failed">登入失敗，請再試一次。</string>

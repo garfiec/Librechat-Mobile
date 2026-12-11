@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -117,6 +118,7 @@ class FilesActions(
     val onConfirmSelection: () -> Unit = {},
     val onFilterSettled: (FileTypeFilter) -> Unit = {},
     val onRefresh: () -> Unit = {},
+    val onLoadMore: () -> Unit = {},
     val onRetryLoad: () -> Unit = {},
     val onSelectAll: () -> Unit = {},
     val onToggleViewMode: () -> Unit = {},
@@ -417,12 +419,13 @@ fun FilesScreenContent(
                                 onRetry = actions.onRetryLoad,
                             )
                         }
-                        pageFiles.isEmpty() && !uiState.isRefreshing -> {
+                        pageFiles.isEmpty() && !uiState.isRefreshing && !uiState.canLoadMore -> {
                             FilesEmptyState(filter, modifier = Modifier.padding(padding))
                         }
                         else -> {
                             // Room for the last row to scroll clear of the upload FAB.
                             val fabClearance = if (!uiState.isSelectionMode && !pickerMode) FabClearance else 0.dp
+                            val pageActive = filter == uiState.selectedFilter
                             when (uiState.viewMode) {
                                 FileViewMode.LIST -> {
                                     LazyColumn(
@@ -456,6 +459,11 @@ fun FilesScreenContent(
                                                     }
                                                 },
                                             )
+                                        }
+                                        if (uiState.canLoadMore) {
+                                            item(key = LOAD_MORE_KEY, contentType = LOAD_MORE_KEY) {
+                                                LoadMoreFooter(uiState.isLoadingMore, pageActive, actions.onLoadMore)
+                                            }
                                         }
                                     }
                                 }
@@ -492,6 +500,15 @@ fun FilesScreenContent(
                                                     }
                                                 },
                                             )
+                                        }
+                                        if (uiState.canLoadMore) {
+                                            item(
+                                                key = LOAD_MORE_KEY,
+                                                span = { GridItemSpan(maxLineSpan) },
+                                                contentType = LOAD_MORE_KEY,
+                                            ) {
+                                                LoadMoreFooter(uiState.isLoadingMore, pageActive, actions.onLoadMore)
+                                            }
                                         }
                                     }
                                 }
@@ -642,6 +659,24 @@ internal fun FileTypeFilterTabs(
     )
 }
 
+private const val LOAD_MORE_KEY = "load_more"
+
+/**
+ * The end of a paged list: composing it asks for the next page, and again each time a load
+ * settles while it is still in view. Only the pager's selected page asks, so a neighbour drawn
+ * beside it doesn't page through the whole library.
+ */
+@Composable
+private fun LoadMoreFooter(isLoadingMore: Boolean, active: Boolean, onLoadMore: () -> Unit) {
+    val loadMore by rememberUpdatedState(onLoadMore)
+    LaunchedEffect(isLoadingMore, active) {
+        if (active && !isLoadingMore) loadMore()
+    }
+    Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+        AdaptiveCircularProgressIndicator(modifier = Modifier.size(24.dp))
+    }
+}
+
 @Composable
 internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifier) {
     val emptyTitle = filter.emptyTitle
@@ -699,11 +734,11 @@ private fun FileItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val created = file.createdAt?.let { rememberAbsoluteTimestamp(it) }
+                val date = file.date?.let { rememberAbsoluteTimestamp(it) }
                 Text(
                     text = buildString {
                         append(file.formattedSize)
-                        created?.let { append(" \u00B7 $it") }
+                        date?.let { append(" \u00B7 $it") }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

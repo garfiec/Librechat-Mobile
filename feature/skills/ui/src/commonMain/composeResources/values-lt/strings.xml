@@ -141,6 +141,7 @@
     <string name="skill_error_delete_file">Nepavyko pašalinti šio failo.</string>
     <string name="skill_error_create">Nepavyko sukurti šio įgūdžio.</string>
     <string name="skill_error_save">Nepavyko išsaugoti šio įgūdžio.</string>
+    <string name="skill_error_read_only">Šis įgūdis sinchronizuojamas iš kito šaltinio, todėl jo čia redaguoti negalima.</string>
     <string name="skill_error_import">Nepavyko importuoti šio įgūdžio.</string>
     <string name="skill_error_skill_md_upload">SKILL.md yra paties įgūdžio turinys. Norėdami jį pakeisti, redaguokite įgūdį.</string>
     <string name="skill_error_skill_deleting">Šis įgūdis trinamas, todėl jo failų keisti negalima.</string>

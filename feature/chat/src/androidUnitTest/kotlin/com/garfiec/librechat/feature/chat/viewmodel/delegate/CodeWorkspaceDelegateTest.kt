@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
@@ -92,7 +94,13 @@ class CodeWorkspaceDelegateTest {
         var saved: Result<SavedCodeDecision> = Result.Success(SavedCodeDecision(null, null)),
         var move: CodeDecisionMove = CodeDecisionMove.Failed(unknownOutcome = false),
         var savedGate: CompletableDeferred<Unit>? = null,
+        var approvalSave: Result<Unit> = Result.Success(Unit),
     ) : CodeEnvironmentRepository {
+        val approvalSaves = mutableListOf<Pair<String, String>>()
+        override suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit> {
+            approvalSaves += conversationId to mode
+            return approvalSave
+        }
         var statusCalls = 0
         var savedCalls = 0
         val moves = mutableListOf<Pair<List<CodeWorkspaceSelection>, List<CodeWorkspaceSelection>>>()
@@ -124,6 +132,7 @@ class CodeWorkspaceDelegateTest {
         decisionVersion: Int? = 1,
         moveVersions: Boolean = false,
         lastApproval: String? = null,
+        backend: DetectedBackend? = null,
         // Its own scheduler: the status poll waits 10 s between reads, and on the test's scheduler
         // runTest would keep advancing through it for ever. Unconfined runs each read at once.
         scope: TestScope = TestScope(UnconfinedTestDispatcher()),
@@ -141,6 +150,7 @@ class CodeWorkspaceDelegateTest {
                 ),
             )
         }
+        every { config.detectedBackend } returns MutableStateFlow(backend)
         val roles = mockk<RoleRepository> {
             every { userPermissions } returns MutableStateFlow<UserRolePermissions?>(null)
         }
@@ -699,5 +709,32 @@ class CodeWorkspaceDelegateTest {
         assertThat(requestedApprovalMode(null, undecided, "acceptEdits", "fullAccess")).isEqualTo("acceptEdits")
         assertThat(requestedApprovalMode(null, decided, "acceptEdits", "fullAccess")).isEqualTo("fullAccess")
         assertThat(requestedApprovalMode(null, null, null, null)).isNull()
+    }
+
+    @Test
+    fun `a pick in a saved chat is stored where the route exists, and only a non-404 failure is reported`() {
+        val rc = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        val workspaces = listOf(CodeWorkspaceSelection(mbp.id, "switchboard"))
+        val saved = Result.Success(SavedCodeDecision(CodeEnvironmentMode.ATTACHED, workspaces))
+
+        // What was stored, whether the card offers "Allow edits", and the notice shown.
+        fun pick(chat: String?, backend: DetectedBackend, status: Int? = null): Triple<Any, Boolean?, String?> {
+            val save: Result<Unit> = status?.let { Result.Error(ApiException(it, "failed")) } ?: Result.Success(Unit)
+            val environments = FakeEnvironments(ready(switchboard), saved = saved, approvalSave = save)
+            var card: Boolean? = null
+            var notice: String? = null
+            val initial = state(chat, approvalsMachine("ask", "acceptEdits"))
+            withDelegate(initial, environments, backend = backend) { flow, delegate ->
+                delegate.selectApprovalMode(CodeApprovalOption.ACCEPT_EDITS)
+                card = flow.value.codeWorkspace.approval?.allowEditsOnCard
+                notice = flow.value.error
+            }
+            return Triple(environments.approvalSaves, card, notice)
+        }
+        assertThat(pick("c1", rc)).isEqualTo(Triple(listOf("c1" to "acceptEdits"), true, null))
+        assertThat(pick("c1", DetectedBackend("0.8.9"))).isEqualTo(Triple(emptyList<Any>(), null, null))
+        assertThat(pick(null, rc).first).isEqualTo(emptyList<Any>())
+        assertThat(pick("c1", rc, status = 404).third).isNull()
+        assertThat(pick("c1", rc, status = 500).third).isEqualTo(ChatNotice.CODE_APPROVAL_MODE_NOT_SAVED.marker())
     }
 }

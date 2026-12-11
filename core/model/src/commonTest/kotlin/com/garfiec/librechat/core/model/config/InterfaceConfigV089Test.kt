@@ -16,6 +16,21 @@ class InterfaceConfigV089Test {
     private fun startup(body: String) = json.decodeFromString(StartupConfig.serializer(), body)
 
     @Test
+    fun sharedLinksQrCodeIsOffOnlyWhenTheObjectSaysSo() {
+        assertTrue((null as InterfaceConfig?).sharedLinksQrCode)
+        assertTrue(iface("{}").sharedLinksQrCode)
+        assertTrue(iface("""{ "sharedLinks": false }""").sharedLinksQrCode)
+        assertTrue(iface("""{ "sharedLinks": { "create": true } }""").sharedLinksQrCode)
+        assertFalse(iface("""{ "sharedLinks": { "qrCode": false } }""").sharedLinksQrCode)
+    }
+
+    @Test
+    fun conversationIconsDefaultOn() {
+        assertTrue(iface("{}").conversationIcons)
+        assertFalse(iface("""{ "conversationIcons": false }""").conversationIcons)
+    }
+
+    @Test
     fun reconciliationWindowDefaultsWhenAbsent() {
         assertEquals(60_000, iface("{}").queuedTurnReconciliationTimeoutMs())
         assertEquals(60_000, (null as InterfaceConfig?).queuedTurnReconciliationTimeoutMs())

@@ -40,6 +40,11 @@ data class CodeWorkspaceSelection(
     val workspaceId: String,
     val checkout: String? = null,
     val agentIds: List<String>? = null,
+    /**
+     * Other roots on this machine; [workspaceId] stays the default. Kept as the server stored it:
+     * a transition's `from` that drops it reads as `locked`.
+     */
+    val additionalWorkspaceIds: List<String>? = null,
 )
 
 /** A machine as `GET /api/endpoints` serves it under `agents.statefulCodeSessions.environments`. */
@@ -110,6 +115,8 @@ data class CodeEnvironmentUserSettings(
 data class CodeEnvironmentWorkspacesSchema(
     /** Only true lets the user pick a checkout mode; upstream defaults it to false. */
     val allowCheckoutSelection: Boolean? = null,
+    /** Only true lets a chat attach more roots on this machine. */
+    val allowAdditionalWorkspaces: Boolean? = null,
     /** On unless false. */
     val linkedWorktrees: Boolean? = null,
 )

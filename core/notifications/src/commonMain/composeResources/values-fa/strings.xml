@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">چت زمان‌بندی‌شده</string>
     <string name="scheduled_body_finished">انجام شد</string>
     <string name="scheduled_body_failed">اجرا با خطا پایان یافت</string>
+    <string name="scheduled_body_failed_refused">متوقف شد: ابزارهای %1$s رد شدند. برای دیدن علت، «چت‌های زمان‌بندی‌شده» را باز کنید.</string>
+    <string name="scheduled_body_finished_refused">انجام شد، اما ابزارهای %1$s رد شدند</string>
+    <string name="scheduled_body_finished_without">بدون %1$s انجام شد، چون آماده نبود</string>
+    <string name="scheduled_body_finished_without_preview">بدون %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">در انتظار تأیید شما</string>
     <string name="scheduled_body_skipped_balance">اجرا نشد: موجودی کافی نیست</string>
     <string name="scheduled_body_paused">سرور شما آن را موقتاً متوقف کرد. برای دیدن علت، «چت‌های زمان‌بندی‌شده» را باز کنید.</string>

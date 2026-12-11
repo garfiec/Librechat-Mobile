@@ -176,7 +176,7 @@ class ChatViewModelQueuedTurnTest {
         coEvery { queuedTurnRepository.list(any(), any()) } answers {
             QueuedTurnOutcome.Committed(serverRows.toList())
         }
-        coEvery { queuedTurnRepository.enqueue(any()) } answers {
+        coEvery { queuedTurnRepository.enqueue(any(), any()) } answers {
             val receipt = receiptFor(firstArg())
             serverRows.add(receipt)
             QueuedTurnOutcome.Committed(receipt)
@@ -424,6 +424,7 @@ class ChatViewModelQueuedTurnTest {
                 from: List<CodeWorkspaceSelection>,
                 to: List<CodeWorkspaceSelection>,
             ): CodeDecisionMove = CodeDecisionMove.Failed(unknownOutcome = false)
+            override suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit> = Result.Success(Unit)
         }
     }
 
@@ -1605,6 +1606,71 @@ class ChatViewModelQueuedTurnTest {
         }
     }
 
+    /**
+     * A row the server gave up confirming may already have reached the run: Send queued never
+     * withdraws it to resend, and an edit never loads its words for one. Only × removes it.
+     */
+    @Test
+    fun `an admission the server could not confirm is never resent or edited`() = queuedTurnTest(
+        arrange = {
+            coEvery { chatRepository.abortChat(CONVERSATION_ID, any(), any(), any()) } returns
+                Result.Success(ChatAbortResponse())
+        },
+    ) { vm ->
+        val sent = captureSentTexts()
+        deadClaimAfterStop(vm, failureCode = QueuedTurnFailure.ADMISSION_UNCONFIRMED)
+        val row = vm.uiState.value.messageQueue.single()
+        assertThat(row.server?.isAdmissionUnconfirmed).isTrue()
+
+        vm.sendQueuedNow()
+        runCurrent()
+        vm.editQueued(row.localId)
+        runCurrent()
+
+        assertThat(sent).isEmpty()
+        assertThat(vm.uiState.value.isEditingQueued).isFalse()
+        coVerify(exactly = 0) { queuedTurnRepository.cancel(any()) }
+        assertThat(vm.uiState.value.messageQueue.single().localId).isEqualTo(row.localId)
+    }
+
+    /** From 0.8.10-rc1 the server queues a model-only chat's follow-up behind its live run. */
+    @Test
+    fun `a model-only chat's follow-up goes to the server on 0_8_10-rc1`() = queuedTurnTest(
+        choice = ModelChoice.Raw(MODEL_ENDPOINT, MODEL),
+        arrange = { serveModelOnly("0.8.10-rc1") },
+    ) { vm ->
+        vm.onInputChanged(TEXT)
+        vm.queueMessage()
+        runCurrent()
+
+        val request = slot<EnqueueQueuedTurnRequest>()
+        coVerify(exactly = 1) { queuedTurnRepository.enqueue(capture(request), any()) }
+        assertThat(request.captured.expectedPredecessorCreatedAt).isEqualTo(EPOCH)
+    }
+
+    @Test
+    fun `a model-only chat's follow-up stays local on an older server`() = queuedTurnTest(
+        choice = ModelChoice.Raw(MODEL_ENDPOINT, MODEL),
+        arrange = { serveModelOnly("0.8.9") },
+    ) { vm ->
+        vm.onInputChanged(TEXT)
+        vm.queueMessage()
+        runCurrent()
+
+        coVerify(exactly = 0) { queuedTurnRepository.enqueue(any(), any()) }
+        assertThat(vm.uiState.value.messageQueue.single().server).isNull()
+    }
+
+    private fun serveModelOnly(version: String) {
+        every { configRepository.detectedBackend } returns
+            MutableStateFlow(DetectedBackend(version, BackendBuildClass.RC))
+        every { configRepository.detectedBackendVersion } returns MutableStateFlow(version)
+        every { configRepository.endpointConfigs } returns
+            MutableStateFlow(mapOf(ENDPOINT to EndpointConfig(), MODEL_ENDPOINT to EndpointConfig()))
+        every { configRepository.availableModels } returns
+            MutableStateFlow(mapOf(ENDPOINT to listOf(AGENT_ID), MODEL_ENDPOINT to listOf(MODEL)))
+    }
+
     /** Tapped before the dead claim is seen, the control must stay on screen for a second try. */
     @Test
     fun `Send queued keeps its control while the server still holds the row`() = queuedTurnTest(
@@ -1631,7 +1697,7 @@ class ChatViewModelQueuedTurnTest {
     }
 
     /** Queues a server-owned follow-up, stops the run, and has the server dead-claim the row. */
-    private suspend fun TestScope.deadClaimAfterStop(vm: ChatViewModel) {
+    private suspend fun TestScope.deadClaimAfterStop(vm: ChatViewModel, failureCode: String = "PREDECESSOR_ABORTED") {
         vm.onInputChanged(TEXT)
         vm.queueMessage()
         runCurrent()
@@ -1643,7 +1709,7 @@ class ChatViewModelQueuedTurnTest {
         serverRows.replaceAll {
             it.copy(
                 status = QueuedTurnStatus.DEAD,
-                failure = QueuedTurnFailure(code = "PREDECESSOR_ABORTED", message = "aborted"),
+                failure = QueuedTurnFailure(code = failureCode, message = "aborted"),
             )
         }
         advanceTimeBy(3_000)
@@ -1839,6 +1905,8 @@ class ChatViewModelQueuedTurnTest {
         const val CONVERSATION_ID = "conv-1"
         const val ENDPOINT = "agents"
         const val AGENT_ID = "agent_abc"
+        const val MODEL_ENDPOINT = "openAI"
+        const val MODEL = "gpt-4o"
         const val USER_MESSAGE_ID = "user-1"
         const val TEXT = "and then summarise it"
         const val EPOCH = 1_758_000_000_000L

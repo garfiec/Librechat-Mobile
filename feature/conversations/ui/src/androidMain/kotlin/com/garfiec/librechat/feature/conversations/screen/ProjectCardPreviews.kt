@@ -54,7 +54,7 @@ private fun CardsHost(style: UiStyle) {
                 modifier = Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                projects.forEach { ProjectCard(project = it, onClick = {}, onEdit = {}, onDelete = {}) }
+                projects.forEach { ProjectCard(project = it, showDescription = true, onClick = {}, onEdit = {}, onDelete = {}) }
             }
         }
     }

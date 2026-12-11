@@ -617,6 +617,28 @@ class LoginViewModelTest {
     }
 
     @Test
+    fun `OpenID auto-redirect waits on the policy review, and Continue or Decline settles it`() = runTest {
+        every { ssoRiskDataStore.acknowledged } returns flowOf(true)
+        val terms = TermsOfServiceConfig(modalAcceptance = true, modalContent = "Be kind.", externalUrl = "/terms")
+        val withTerms = autoRedirectConfig.copy(openidLabel = "Corp SSO", interfaceConfig = InterfaceConfig(termsOfService = terms))
+        val state = stateFor(withTerms)
+        assertThat(state.openIdConsent).isEqualTo(OpenIdConsent(providerLabel = "Corp SSO", terms = "Be kind."))
+        assertThat(state.ssoProvider).isNull()
+
+        viewModel.onOpenIdConsentDeclined()
+        assertThat(viewModel.uiState.value.openIdConsent).isNull()
+        assertThat(viewModel.uiState.value.ssoProvider).isNull()
+
+        val linksOnly = autoRedirectConfig.copy(
+            interfaceConfig = InterfaceConfig(termsOfService = TermsOfServiceConfig(externalUrl = "/terms")),
+        )
+        assertThat(stateFor(linksOnly).openIdConsent).isEqualTo(OpenIdConsent(providerLabel = null, terms = null))
+        viewModel.onOpenIdConsentAccepted()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.ssoProvider).isEqualTo("openid")
+    }
+
+    @Test
     fun `OpenID auto-redirect fires once, so backing out of SSO stays on the form`() = runTest {
         every { ssoRiskDataStore.acknowledged } returns flowOf(true)
         stateFor(autoRedirectConfig)

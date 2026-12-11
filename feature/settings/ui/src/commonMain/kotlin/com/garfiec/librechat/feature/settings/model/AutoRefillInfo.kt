@@ -4,10 +4,22 @@ import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.model.Balance
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.asTimeZone
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** Upstream `REFILL_INTERVAL_UNITS` (`packages/data-provider/src/balance.ts`), in upstream order. */
@@ -107,9 +119,17 @@ fun Balance.autoRefillInfo(timeZone: TimeZone = TimeZone.currentSystemDefault())
     // show the last refill as the next one, so nothing is shown rather than something wrong.
     val unit = RefillIntervalUnit.fromWire(refillIntervalUnit)
     if (last == null || amount == null || value == null || unit == null) return AutoRefillInfo.Unavailable
-    // An interval too large for a calendar date throws, here or when the screen formats it.
-    val next = runCatching { refillEligibility(last, value, unit, timeZone).also { it.toLocalDateTime(timeZone) } }
-        .getOrNull() ?: return AutoRefillInfo.Unavailable
+    val anchor = parseRefillAnchor(refillAnchor)
+    // An interval too large for a calendar date throws, here or when the screen formats it. An
+    // anchored schedule with an interval no boundary can be built from has no next refill.
+    val next = runCatching {
+        val boundary = if (anchor != null) {
+            anchoredBoundaryAfter(last, anchor, value, unit)
+        } else {
+            refillEligibility(last, value, unit, timeZone)
+        }
+        boundary?.also { it.toLocalDateTime(timeZone) }
+    }.getOrNull() ?: return AutoRefillInfo.Unavailable
     return AutoRefillInfo.On(
         reset = refillMode == "reset",
         lastRefill = last,
@@ -140,3 +160,81 @@ fun refillEligibility(
 }
 
 private const val DAYS_PER_WEEK = 7
+
+/** A refill anchor's instant and the fixed UTC offset its calendar fields are read in (upstream `RefillAnchor`). */
+data class RefillAnchor(val time: Instant, val offset: UtcOffset)
+
+private val ANCHOR_PATTERN =
+    Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3})\d*)?)?(Z|([+-])(\d{2}):(\d{2}))$""")
+
+private const val MAX_ANCHOR_OFFSET_MINUTES = 14 * 60
+private const val MILLIS_DIGITS = 3
+private const val MONTHS_PER_YEAR = 12
+
+/**
+ * Port of upstream `parseRefillAnchor`: an ISO-8601 timestamp with an explicit `Z` or `±HH:MM`
+ * offset, or null for anything else, including one without an offset (its meaning would depend on
+ * the server's zone) and an impossible date.
+ */
+fun parseRefillAnchor(anchor: String?): RefillAnchor? {
+    val match = anchor?.let(ANCHOR_PATTERN::matchEntire) ?: return null
+    val g = match.groupValues
+    val offsetMinutes = if (g[9].isEmpty()) 0 else (if (g[9] == "-") -1 else 1) * (g[10].toInt() * 60 + g[11].toInt())
+    if (abs(offsetMinutes) > MAX_ANCHOR_OFFSET_MINUTES) return null
+    val wall = runCatching {
+        LocalDateTime(
+            year = g[1].toInt(),
+            month = g[2].toInt(),
+            day = g[3].toInt(),
+            hour = g[4].toInt(),
+            minute = g[5].toInt(),
+            second = g[6].ifEmpty { "0" }.toInt(),
+            nanosecond = g[7].ifEmpty { "0" }.padEnd(MILLIS_DIGITS, '0').toInt() * 1_000_000,
+        )
+    }.getOrNull() ?: return null
+    val offset = UtcOffset(minutes = offsetMinutes)
+    return RefillAnchor(wall.toInstant(offset), offset)
+}
+
+/**
+ * Port of upstream `getAnchoredBoundaryAfter`: the first period boundary strictly after [after],
+ * boundaries falling on the anchor plus whole intervals either way. Months are counted on the
+ * anchor's wall clock, a day the month lacks falling back to its last day. Null for a non-positive
+ * or fractional interval.
+ */
+fun anchoredBoundaryAfter(after: Instant, anchor: RefillAnchor, value: Double, unit: RefillIntervalUnit): Instant? {
+    if (value <= 0 || value != floor(value)) return null
+    val interval = value.toLong()
+    if (unit != RefillIntervalUnit.MONTHS) {
+        val unitMillis = unitMillis(unit)
+        if (interval > Long.MAX_VALUE / unitMillis) return null
+        val stepMillis = unitMillis * interval
+        val k = (after - anchor.time).inWholeMilliseconds.floorDiv(stepMillis) + 1
+        return anchor.time + (k * stepMillis).milliseconds
+    }
+    val wall = after.toLocalDateTime(anchor.offset.asTimeZone())
+    val anchorWall = anchor.time.toLocalDateTime(anchor.offset.asTimeZone())
+    val elapsed = (wall.year - anchorWall.year) * MONTHS_PER_YEAR + (wall.month.ordinal - anchorWall.month.ordinal)
+    var k = elapsed.toLong().floorDiv(interval)
+    while (monthlyBoundary(anchor, anchorWall, k * interval) <= after) k++
+    while (monthlyBoundary(anchor, anchorWall, (k - 1) * interval) > after) k--
+    return monthlyBoundary(anchor, anchorWall, k * interval)
+}
+
+private fun unitMillis(unit: RefillIntervalUnit): Long = when (unit) {
+    RefillIntervalUnit.SECONDS -> 1.seconds
+    RefillIntervalUnit.MINUTES -> 1.minutes
+    RefillIntervalUnit.HOURS -> 1.hours
+    RefillIntervalUnit.DAYS -> 1.days
+    RefillIntervalUnit.WEEKS -> DAYS_PER_WEEK.days
+    RefillIntervalUnit.MONTHS -> error("months are counted on the calendar")
+}.inWholeMilliseconds
+
+private fun monthlyBoundary(anchor: RefillAnchor, anchorWall: LocalDateTime, months: Long): Instant {
+    val index = anchorWall.year * MONTHS_PER_YEAR.toLong() + anchorWall.month.ordinal + months
+    val year = index.floorDiv(MONTHS_PER_YEAR.toLong()).toInt()
+    val month = Month.entries[(index - year.toLong() * MONTHS_PER_YEAR).toInt()]
+    val day = minOf(anchorWall.day, YearMonth(year, month).numberOfDays)
+    return LocalDateTime(year, month, day, anchorWall.hour, anchorWall.minute, anchorWall.second, anchorWall.nanosecond)
+        .toInstant(anchor.offset)
+}

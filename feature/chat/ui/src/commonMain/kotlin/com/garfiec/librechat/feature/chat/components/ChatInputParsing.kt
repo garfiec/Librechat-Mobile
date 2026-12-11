@@ -1,10 +1,12 @@
 package com.garfiec.librechat.feature.chat.components
 
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.PickerMcpServer
 import com.garfiec.librechat.feature.chat.model.PickerSkill
 import com.garfiec.librechat.feature.chat.model.PromptMentionDisplayData
 import com.garfiec.librechat.feature.chat.util.HeaderLabel
+import com.garfiec.librechat.feature.chat.util.ModelPick
 import com.garfiec.librechat.feature.chat.util.PickerModel
 
 /** The one type a scoped picker lists. */
@@ -120,7 +122,8 @@ private fun rankMcpServers(query: String, servers: List<PickerMcpServer>): List<
 
 /**
  * A model's section counts too, so `/model openrouter` lists that endpoint's models, and an endpoint
- * waiting for its key is found by the models it hides.
+ * waiting for its key is found by the models it hides. A model shown by its display name is found by
+ * its id as well, as the model sheet's search finds it.
  */
 private fun rankModels(query: String, models: List<PickerModel>): List<PickerModel> =
     matchSorter(
@@ -128,6 +131,7 @@ private fun rankModels(query: String, models: List<PickerModel>): List<PickerMod
         query = query,
         keys = listOf(
             { it.title },
+            { (it.pick as? ModelPick.Raw)?.takeIf { pick -> pick.endpoint != EndpointConstants.AGENTS }?.model },
             { (it.group as? HeaderLabel.Text)?.text },
             { model -> model.hiddenModels.firstOrNull { it.contains(query, ignoreCase = true) } },
         ),

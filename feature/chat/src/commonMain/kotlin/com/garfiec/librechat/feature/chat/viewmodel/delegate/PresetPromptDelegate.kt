@@ -22,9 +22,13 @@ import com.garfiec.librechat.feature.chat.util.stored
 import com.garfiec.librechat.feature.chat.util.toSeed
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
+import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
 import com.garfiec.librechat.feature.chat.viewmodel.PendingVariablePrompt
 import com.garfiec.librechat.feature.chat.viewmodel.PresetPromptHandle
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PresetPromptDelegate(
@@ -37,6 +41,11 @@ class PresetPromptDelegate(
     private var cachedPresets: List<Preset> = emptyList()
     private var cachedPromptGroups: List<PromptGroup> = emptyList()
 
+    private val _pinnedPreset = MutableStateFlow<Preset?>(null)
+
+    /** The preset the user pinned as default (`defaultPreset: true`), from the last successful load. */
+    val pinnedPreset: StateFlow<Preset?> = _pinnedPreset.asStateFlow()
+
     // The PromptRepository.revision the picker's list was built from, and the one the in-flight
     // fetch is for. Null until a load succeeds.
     private var loadedRevision: Long? = null
@@ -48,6 +57,7 @@ class PresetPromptDelegate(
             when (val result = presetRepository.getAll(forceRefresh)) {
                 is Result.Success -> {
                     cachedPresets = result.data
+                    _pinnedPreset.value = result.data.firstOrNull { it.defaultPreset == true }
                     handle.update {
                         presetPrompts = presetPrompts.copy(
                             presets = result.data.map { it.toDisplayData() },
@@ -206,59 +216,7 @@ class PresetPromptDelegate(
 
     fun loadPreset(displayData: PresetDisplayData) {
         val preset = cachedPresets.find { it.presetId == displayData.presetId } ?: return
-        handle.update {
-            val specs = selection.modelSpecs
-            // A preset that names a spec but neither endpoint nor model opens on the spec's pair, not
-            // the current one. Only whole: half of each would pair one endpoint with another's model.
-            val specSeed = preset.spec?.takeIf { preset.endpoint == null && preset.model == null }
-                ?.let { name -> specs?.list?.find { it.name == name }?.toSeed() }
-            val endpoint = specSeed?.endpoint ?: preset.endpoint ?: selection.selectedEndpoint
-            val model = specSeed?.model
-                ?: preset.agentId?.takeIf { endpoint == EndpointConstants.AGENTS }
-                ?: preset.model
-                ?: selection.selectedModel
-            // A preset carrying only parameters leaves the selection, spec included, as it is.
-            val namesNoModel = preset.spec == null && preset.endpoint == null && preset.model == null
-            val choice = if (namesNoModel) {
-                selection.choice
-            } else {
-                ModelChoice.stored(endpoint, model, preset.spec, specs)
-            }
-            // Authoritative load: a preset represents a complete saved
-            // configuration. Merging from current parameters would let
-            // unrelated fields (e.g. a temperature from the previous
-            // endpoint) leak through unchanged, producing a hybrid the
-            // user never saved. A preset that opens a spec opens on that spec's
-            // preset first, as a pick of the spec would, with its own values over it.
-            // Under `enforce` the server sends the spec's preset in place of these, so that is what the
-            // locked sheet keeps showing.
-            val enforced = specs.parametersFor(choice.spec)?.takeIf { specs.requiresSpec }
-            val loaded = enforced ?: (specSeed?.let { specs.parametersFor(preset.spec) } ?: ModelParameters.DEFAULT)
-                .let { base ->
-                    base.mergedFromPreset(preset).let { it.copy(dynamicValues = base.dynamicValues + it.dynamicValues) }
-                }
-            val next = selection.copy(
-                choice = choice,
-                // Tools added on top of a spec belong to it, as a pick of another spec drops them.
-                specTools = selection.specTools.takeIf { choice.spec != null && choice.spec == selection.choice.spec },
-                modelParameters = loaded,
-            )
-            selection = if (choice.spec == null) {
-                // A preset saved with LibreChat search on has no `web_search` (`savePreset`), so one
-                // without it leaves the chat's web-search control as it is.
-                next.copy(modelParameters = loaded.copy(webSearch = preset.webSearch ?: selection.modelParameters.webSearch))
-            } else {
-                // Under a spec web search and URL context are the chat's tools, and the parameters keep
-                // the user's own toggles for when they leave it, so the preset's go to the tools.
-                next.copy(
-                    modelParameters = loaded.copy(
-                        webSearch = selection.modelParameters.webSearch,
-                        urlContext = selection.modelParameters.urlContext,
-                    ),
-                ).withSpecTool(ToolConstants.WEB_SEARCH, preset.webSearch)
-                    .withSpecTool(ToolConstants.URL_CONTEXT, preset.urlContext)
-            }
-        }
+        handle.update { selection = selection.withPresetLoaded(preset) }
     }
 
     fun deletePreset(presetId: String) {
@@ -365,6 +323,64 @@ class PresetPromptDelegate(
                 else -> Unit
             }
         }
+    }
+}
+
+/**
+ * This selection with a saved [preset] loaded: its model, spec and parameters, as the presets menu
+ * applies it and as a new chat starts from a pinned preset.
+ */
+internal fun ModelSelectionState.withPresetLoaded(preset: Preset): ModelSelectionState {
+    val specs = modelSpecs
+    // A preset that names a spec but neither endpoint nor model opens on the spec's pair, not
+    // the current one. Only whole: half of each would pair one endpoint with another's model.
+    val specSeed = preset.spec?.takeIf { preset.endpoint == null && preset.model == null }
+        ?.let { name -> specs?.list?.find { it.name == name }?.toSeed() }
+    val endpoint = specSeed?.endpoint ?: preset.endpoint ?: selectedEndpoint
+    val model = specSeed?.model
+        ?: preset.agentId?.takeIf { endpoint == EndpointConstants.AGENTS }
+        ?: preset.model
+        ?: selectedModel
+    // A preset carrying only parameters leaves the selection, spec included, as it is.
+    val namesNoModel = preset.spec == null && preset.endpoint == null && preset.model == null
+    val choice = if (namesNoModel) {
+        this.choice
+    } else {
+        ModelChoice.stored(endpoint, model, preset.spec, specs)
+    }
+    // Authoritative load: a preset represents a complete saved
+    // configuration. Merging from current parameters would let
+    // unrelated fields (e.g. a temperature from the previous
+    // endpoint) leak through unchanged, producing a hybrid the
+    // user never saved. A preset that opens a spec opens on that spec's
+    // preset first, as a pick of the spec would, with its own values over it.
+    // Under `enforce` the server sends the spec's preset in place of these, so that is what the
+    // locked sheet keeps showing.
+    val enforced = specs.parametersFor(choice.spec)?.takeIf { specs.requiresSpec }
+    val loaded = enforced ?: (specSeed?.let { specs.parametersFor(preset.spec) } ?: ModelParameters.DEFAULT)
+        .let { base ->
+            base.mergedFromPreset(preset).let { it.copy(dynamicValues = base.dynamicValues + it.dynamicValues) }
+        }
+    val next = copy(
+        choice = choice,
+        // Tools added on top of a spec belong to it, as a pick of another spec drops them.
+        specTools = specTools.takeIf { choice.spec != null && choice.spec == this.choice.spec },
+        modelParameters = loaded,
+    )
+    return if (choice.spec == null) {
+        // A preset saved with LibreChat search on has no `web_search` (`savePreset`), so one
+        // without it leaves the chat's web-search control as it is.
+        next.copy(modelParameters = loaded.copy(webSearch = preset.webSearch ?: modelParameters.webSearch))
+    } else {
+        // Under a spec web search and URL context are the chat's tools, and the parameters keep
+        // the user's own toggles for when they leave it, so the preset's go to the tools.
+        next.copy(
+            modelParameters = loaded.copy(
+                webSearch = modelParameters.webSearch,
+                urlContext = modelParameters.urlContext,
+            ),
+        ).withSpecTool(ToolConstants.WEB_SEARCH, preset.webSearch)
+            .withSpecTool(ToolConstants.URL_CONTEXT, preset.urlContext)
     }
 }
 

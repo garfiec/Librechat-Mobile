@@ -4,12 +4,17 @@ import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ChatRepository
+import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
+import com.garfiec.librechat.core.model.response.TerminalOutcome
 import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
+import com.garfiec.librechat.feature.chat.util.AttachedRun
+import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
@@ -453,6 +458,43 @@ class StreamingManagerLifecycleTest {
         verify(exactly = 0) { host.reloadConversation(any()) }
     }
 
+    /** A just-created chat names itself from the title stream while its first reply is still streaming. */
+    @Test
+    fun `a handed-off new chat takes its title from the title stream`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(ChatStatusResponse(active = true))
+        }
+        every { chatRepository.resumeStream("conv-1") } returns Channel<StreamEvent>().receiveAsFlow()
+        every { chatRepository.followTitle("conv-1") } returns
+            flowOf(TitleStreamEvent.Title("Alpine trip", setByUser = false), TitleStreamEvent.Ended(settled = true))
+        every { host.isHandedOffNewChat } returns true
+        val state = idleState().let { it.copy(gates = it.gates.copy(titleStreamSupported = true)) }
+        val (delegate, flow) = delegateWith(this, state = state)
+
+        delegate.resumeActiveStreamIfNeeded("conv-1")
+        runCurrent()
+
+        assertThat(flow.value.conversationTitle).isEqualTo("Alpine trip")
+        delegate.reset()
+        advanceUntilIdle()
+    }
+
+    /** A run that started and finished while the client was away still proves the boundaries before it. */
+    @Test
+    fun `a finished run's outcome retires the admissions it overtook`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(
+                ChatStatusResponse(active = false, terminalOutcome = TerminalOutcome(createdAt = successorEpoch, status = "complete")),
+            )
+        }
+        val (delegate, _) = delegateWith(this, state = idleState())
+
+        delegate.resumeActiveStreamIfNeeded("conv-1")
+        advanceUntilIdle()
+
+        verify(exactly = 1) { queueDelegate.retireAdmissionsBefore(successorEpoch) }
+    }
+
     /** Nothing to retire against: a status with no epoch leaves the evidence exactly as it was. */
     @Test
     fun `an epochless status retires nothing`() = runTest(StandardTestDispatcher()) {
@@ -593,4 +635,28 @@ class StreamingManagerLifecycleTest {
             events.close()
             advanceUntilIdle()
         }
+
+    @Test
+    fun `a continued run's created frame keeps the reply it carries on off the path`() {
+        val user = Message(messageId = "u", conversationId = "c", text = "hi", isCreatedByUser = true)
+        val stopped = Message(messageId = "r", conversationId = "c", parentMessageId = "u", text = "half")
+        val messages = listOf(user, stopped)
+        val state = MessagesState(
+            messages = messages,
+            displayMessages = buildActiveMessagePath(messages),
+            isStreaming = true,
+            attachedRun = AttachedRun(),
+        )
+        val created = StreamEvent.Created(
+            conversationId = "c",
+            messageId = "u",
+            parentMessageId = "",
+            turn = CreatedTurn(responseMessageId = "r", sourceMessageId = "r", isContinued = true),
+        )
+
+        val placed = state.placedBy(created)
+
+        assertThat(placed.attachedRun).isEqualTo(AttachedRun(requestId = "u", responseId = "r"))
+        assertThat(placed.displayMessages.map { it.message.messageId }).containsExactly("u")
+    }
 }

@@ -46,6 +46,12 @@ data class McpServerStatus(
      * (v0.8.8-rc2): `configured` | `needs_configuration`. See [McpConfigurationStates].
      */
     val configurationState: String? = null,
+    /**
+     * What [connectionState] was read from (0.8.10-rc1): `transport` | `authorization` |
+     * `unobserved` (this replica holds no connection to report) | `unavailable` (the read failed).
+     * See [McpConnectionStateSources].
+     */
+    val connectionStateSource: String? = null,
 ) {
     val isConnected: Boolean get() = connectionState == "connected"
 }
@@ -54,6 +60,12 @@ data class McpServerStatus(
 object McpConfigurationStates {
     const val CONFIGURED = "configured"
     const val NEEDS_CONFIGURATION = "needs_configuration"
+}
+
+/** Values of [McpServerStatus.connectionStateSource] that say the state is not known. */
+object McpConnectionStateSources {
+    const val UNOBSERVED = "unobserved"
+    const val UNAVAILABLE = "unavailable"
 }
 
 /**

@@ -417,6 +417,8 @@
     <string name="memory_value_label">值</string>
     <string name="memory_key_hint">只能使用小寫字母 a–z 和底線</string>
     <string name="memory_key_invalid">鍵只能包含小寫字母 a–z 和底線</string>
+    <string name="memory_key_hint_digits">只能使用小寫字母 a–z、數字和底線</string>
+    <string name="memory_key_invalid_digits">鍵只能包含小寫字母 a–z、數字和底線</string>
     <string name="memory_key_exists">已有使用此鍵的記憶</string>
     <string name="memory_key_reserved">此鍵為保留字，請選擇其他鍵。</string>
     <string name="memory_key_too_long">鍵最多只能有 %1$s 個字元。</string>
@@ -502,6 +504,7 @@
     <string name="api_keys_not_supported">您的伺服器版本不支援此功能。</string>
     <string name="no_api_keys">沒有 API 金鑰</string>
     <string name="no_api_keys_desc">建立 API 金鑰，即可透過程式存取 API。</string>
+    <string name="api_keys_mcp_grants_note">在此伺服器上，以 API 金鑰啟動的執行只能使用您已為該代理授予的 MCP 伺服器與工具。請在網頁版 LibreChat 中設定每把金鑰的 MCP 存取權。</string>
     <string name="dialog_title_delete_api_key">刪除 API 金鑰</string>
     <string name="dialog_delete_api_key_message">確定要刪除 API 金鑰「%1$s」嗎？此動作無法復原。</string>
     <string name="created_prefix">建立時間：%1$s</string>

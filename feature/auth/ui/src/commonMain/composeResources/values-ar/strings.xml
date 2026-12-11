@@ -98,6 +98,8 @@
 
     <!-- Custom server headers (issue #287) -->
     <string name="server_headers_advanced">متقدم</string>
+    <string name="openid_review_policy">راجِع سياسات هذا الموقع قبل المتابعة إلى %1$s لتسجيل الدخول.</string>
+    <string name="openid_decline">لا أوافق</string>
     <!-- SSO (in-app WebView) -->
     <string name="sso_risk_title">تسجيل الدخول داخل التطبيق؟</string>
     <string name="sso_risk_body">بعض المزوّدين، ومنهم Google، لا يدعمون ذلك رسميًا وقد يحظرونه في أي وقت. استخدمه على مسؤوليتك الخاصة.</string>

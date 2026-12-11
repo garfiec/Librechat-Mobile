@@ -22,18 +22,27 @@ import com.garfiec.librechat.core.model.Attachment
  * rewriting one path reuses its id and the later record carries the newer URL.
  */
 fun buildAttachmentsByName(attachments: List<Attachment>?): Map<String, Attachment> {
+    @Suppress("UNCHECKED_CAST") // Ambiguous names are dropped, so every value is non-null.
+    return indexByName(attachments, keepAmbiguous = false, ::displayableNameKey) as Map<String, Attachment>
+}
+
+internal fun indexByName(
+    attachments: List<Attachment>?,
+    keepAmbiguous: Boolean,
+    keyOf: (Attachment) -> String?,
+): Map<String, Attachment?> {
     if (attachments.isNullOrEmpty()) return emptyMap()
-    val byName = mutableMapOf<String, Attachment>()
+    val byName = mutableMapOf<String, Attachment?>()
     val ambiguous = mutableSetOf<String>()
     for (attachment in attachments) {
-        val key = displayableNameKey(attachment)
+        val key = keyOf(attachment)
         if (key == null || key in ambiguous) continue
         val claimed = byName[key]
         if (claimed == null || fileKeyOf(claimed) == fileKeyOf(attachment)) {
             byName[key] = attachment
         } else {
             ambiguous += key
-            byName.remove(key)
+            if (keepAmbiguous) byName[key] = null else byName.remove(key)
         }
     }
     return byName.ifEmpty { emptyMap() }
@@ -172,9 +181,10 @@ private fun displayableNameKey(attachment: Attachment): String? {
 private fun fileKeyOf(attachment: Attachment): String? = attachment.fileId ?: attachment.filepath
 
 /** The final path segment, lowercased: all a markdown reference and an attachment need to agree on. */
-private fun mediaNameKey(name: String): String = name.trim().substringAfterLast('/').lowercase()
+internal fun mediaNameKey(name: String): String = name.trim().substringAfterLast('/').lowercase()
 
-private fun mediaKeyFromSource(src: String): String {
+private fun mediaKeyFromSource(raw: String): String {
+    val src = stripSandboxScheme(raw) ?: raw
     if (hasScheme(src) || src.startsWith("//") || isServedPath(src)) return ""
     // A malformed escape is not a reference we can resolve; match the raw form, as upstream does.
     val decoded = percentDecode(src) ?: src
@@ -200,7 +210,7 @@ private fun hasScheme(src: String): Boolean {
 private fun Char.isAsciiLetter(): Boolean = this in 'a'..'z' || this in 'A'..'Z'
 
 /** `decodeURIComponent`: `%XX` runs decode as UTF-8 and `+` stays. Null where that would throw. */
-private fun percentDecode(src: String): String? {
+internal fun percentDecode(src: String): String? {
     if ('%' !in src) return src
     val bytes = ArrayList<Byte>(src.length)
     var i = 0

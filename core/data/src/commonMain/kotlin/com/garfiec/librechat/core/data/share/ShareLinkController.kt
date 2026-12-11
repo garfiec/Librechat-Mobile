@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.config.sharedLinksQrCode
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -361,6 +362,7 @@ class ShareLinkController internal constructor(
             // Any live link, reduced included: the owner can always read their own link.
             canPreview = true,
             reduced = phase.reduced,
+            showQrCode = gates.qrCode,
             busy = phase.busy,
             error = phase.error,
         )
@@ -381,6 +383,7 @@ class ShareLinkController internal constructor(
         val publicAudience: ShareAudience,
         val updateKeepsUrl: Boolean,
         val canShareLinks: Boolean,
+        val qrCode: Boolean,
     )
 
     private data class LinkShareBit(val resourceId: String, val granted: Boolean)
@@ -401,6 +404,7 @@ class ShareLinkController internal constructor(
             // an unresolved version warns instead of promising it.
             updateKeepsUrl = version != null && BackendVersion.isCompatibleOrNewer(version, V0_8_8_RC1),
             canShareLinks = role.canShareLinks(),
+            qrCode = config?.interfaceConfig.sharedLinksQrCode,
         )
     }
 

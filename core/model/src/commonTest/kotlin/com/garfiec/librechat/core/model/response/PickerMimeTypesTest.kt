@@ -76,6 +76,19 @@ class PickerMimeTypesTest {
     }
 
     @Test
+    fun macroEnabledWorkbooksAndSvgAreRepresentable() {
+        assertEquals(
+            listOf("application/vnd.ms-excel.sheet.macroEnabled.12"),
+            config("^application/vnd\\.ms-excel\\.sheet\\.macroEnabled\\.12$").pickerMimeTypes(),
+        )
+        assertEquals(
+            listOf("application/vnd.ms-excel.sheet.binary.macroenabled.12"),
+            config("^application/vnd\\.ms-excel\\.sheet\\.binary\\.macro[Ee]nabled\\.12$").pickerMimeTypes(),
+        )
+        assertEquals(listOf("image/svg", "image/svg+xml"), config("^image/(svg|svg\\+xml)$").pickerMimeTypes())
+    }
+
+    @Test
     fun endpointOverrideWinsOverDefault() {
         val config = FileUploadConfig(
             endpoints = mapOf(

@@ -374,6 +374,11 @@
     <string name="mcp_vars_keep_hint">Оставете поле празно, за да остане запазената стойност.</string>
     <string name="mcp_vars_set">Зададено</string>
     <string name="mcp_vars_not_set">Не е зададено</string>
+    <string name="mcp_vars_clear">Изчистване</string>
+    <string name="mcp_vars_undo">Отмяна</string>
+    <string name="mcp_vars_clear_var">Изчистване на %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Отмяна на изчистването на %1$s</string>
+    <string name="mcp_vars_clearing">Ще се изчисти при запазване</string>
     <string name="mcp_vars_save_connect">Запазване и свързване</string>
     <string name="mcp_vars_connect">Свързване</string>
     <string name="mcp_vars_cancel">Отказ</string>

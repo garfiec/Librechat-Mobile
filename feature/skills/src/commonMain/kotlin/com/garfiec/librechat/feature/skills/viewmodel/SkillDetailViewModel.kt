@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.skills.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -17,6 +18,7 @@ import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.skills.SkillAccess
+import com.garfiec.librechat.core.model.skills.SkillSource
 import com.garfiec.librechat.core.model.skills.SkillViewer
 import com.garfiec.librechat.core.model.skills.isSkillOwner
 import com.garfiec.librechat.core.model.skills.resolveSkillAccess
@@ -248,6 +250,12 @@ class SkillDetailViewModel(
                 permissionBits = permissionBits[skill.id] ?: 0,
                 canCreate = role.hasAccessStrictOrDenied(PermissionType.SKILLS, Permission.CREATE),
                 canShareRole = role.hasAccessStrictOrDenied(PermissionType.SKILLS, Permission.SHARE),
+                externalReadOnly = isSyncedSource(skill.source) &&
+                    BackendVersion.supportsFeature(
+                        configRepository.detectedBackend.value,
+                        EXTERNAL_READ_ONLY_MIN_VERSION,
+                        EXTERNAL_READ_ONLY_LANDED,
+                    ),
             )
         } else {
             SkillAccess.NONE
@@ -370,3 +378,10 @@ class SkillDetailViewModel(
         }
     }
 }
+
+/** Edits to a skill synced from outside (GitHub, Notion…) are refused from here on (`landingCommit` ac2dbbb46534). */
+private const val EXTERNAL_READ_ONLY_MIN_VERSION = "0.8.10-rc1"
+private const val EXTERNAL_READ_ONLY_LANDED = "2026-12-09"
+
+/** Kept in sync from outside (GitHub, Notion…): neither written here nor a deployment skill. */
+private fun isSyncedSource(source: String?): Boolean = (source ?: SkillSource.INLINE) !in setOf(SkillSource.INLINE, SkillSource.DEPLOYMENT)

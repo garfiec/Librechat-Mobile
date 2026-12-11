@@ -25,6 +25,8 @@ import com.garfiec.librechat.core.model.files.isCodeDownloadFallback
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
 import com.garfiec.librechat.core.model.request.DeleteFilesRequest
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 import com.garfiec.librechat.core.network.api.FILES_USAGE_MAX_IDS
@@ -48,6 +50,12 @@ class FileRepositoryImpl(
 
     override suspend fun getFiles(): Result<List<FileObject>> =
         safeApiCall { filesApi.getFiles() }
+
+    override suspend fun getFilesPage(
+        cursor: String?,
+        sortBy: FileListSortBy,
+        descending: Boolean,
+    ): Result<FileListPage> = safeApiCall { filesApi.getFilesPage(cursor, sortBy, descending) }
 
     override suspend fun getFileConfig(): Result<FileUploadConfig> =
         safeApiCall { filesApi.getFileConfig() }

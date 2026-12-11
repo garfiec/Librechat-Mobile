@@ -164,8 +164,10 @@ fun ModelParameterContent(
     extendedEffortSupported: Boolean = false,
     /** See [EndpointParameterRegistry.getDefinitions]; offers thinkingDisplay `updates` (v0.8.8+). */
     thinkingDisplayUpdatesSupported: Boolean = false,
-    /** See [EndpointParameterRegistry.getDefinitions]; offers Gemini Hydrogen's `xhigh` (v0.8.9+). */
+    /** See [EndpointParameterRegistry.getDefinitions]; offers Gemini 4 Hydrogen's and Neon's `xhigh` (v0.8.9+). */
     thinkingLevelXhighSupported: Boolean = false,
+    /** See [EndpointParameterRegistry.getDefinitions]; GPT-6.2 Sol's first-party rules. */
+    firstPartyEndpoint: Boolean = false,
     selectedProvider: String? = null,
     selectedModel: String? = null,
     /** Resolved `/api/config.endpointsDropParamsMap` entry: controls for parameters this server
@@ -199,6 +201,7 @@ fun ModelParameterContent(
         selectedProvider,
         selectedModel,
         dropParams,
+        firstPartyEndpoint,
         hiddenKeys,
     ) {
         if (!dynamicParameterDefinitions.isNullOrEmpty()) {
@@ -212,6 +215,7 @@ fun ModelParameterContent(
                 dropParams = dropParams,
                 thinkingDisplayUpdatesSupported = thinkingDisplayUpdatesSupported,
                 thinkingLevelXhighSupported = thinkingLevelXhighSupported,
+                firstPartyEndpoint = firstPartyEndpoint,
             )
         }.filter { it.key !in hiddenKeys }
     }
@@ -224,6 +228,7 @@ fun ModelParameterContent(
         selectedProvider,
         selectedModel,
         dropParams,
+        firstPartyEndpoint,
     ) {
         if (!dynamicParameterDefinitions.isNullOrEmpty()) {
             emptyMap()
@@ -233,6 +238,7 @@ fun ModelParameterContent(
                 provider = selectedProvider,
                 model = selectedModel,
                 dropParams = dropParams,
+                firstPartyEndpoint = firstPartyEndpoint,
             )
         }
     }

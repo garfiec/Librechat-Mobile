@@ -10,6 +10,7 @@ import com.garfiec.librechat.feature.skills.resources.skill_error_import
 import com.garfiec.librechat.feature.skills.resources.skill_error_load_files
 import com.garfiec.librechat.feature.skills.resources.skill_error_load_skill
 import com.garfiec.librechat.feature.skills.resources.skill_error_load_skills
+import com.garfiec.librechat.feature.skills.resources.skill_error_read_only
 import com.garfiec.librechat.feature.skills.resources.skill_error_save
 import com.garfiec.librechat.feature.skills.resources.skill_error_skill_deleting
 import com.garfiec.librechat.feature.skills.resources.skill_error_skill_md_upload
@@ -36,6 +37,9 @@ enum class SkillErrorKind(val fallback: StringResource) {
 
     /** A file write refused because the skill is being deleted (409 `SKILL_DELETING`). */
     SKILL_DELETING(Res.string.skill_error_skill_deleting),
+
+    /** A save refused because the skill is synced from outside and read-only (403). */
+    READ_ONLY(Res.string.skill_error_read_only),
 }
 
 /**

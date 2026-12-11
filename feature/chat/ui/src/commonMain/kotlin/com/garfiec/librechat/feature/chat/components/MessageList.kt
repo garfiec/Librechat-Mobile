@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.common.ChatLayoutConstants
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.PendingAction
+import com.garfiec.librechat.core.model.media.ConversationFiles
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.glassBackdropSource
@@ -560,6 +561,7 @@ fun MessageList(
     val ownerTextHost = remember(ownerTexts) { OwnerTextHost(ownerTexts) { retryOwnerTexts() } }
     // Parsed once per list; `contentType` below runs on every measure pass.
     val wakeups = remember(displayMessages) { wakeupsByMessageId(displayMessages) }
+    val conversationFiles = remember(displayMessages) { ConversationFiles(displayMessages.map { it.message }) }
 
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -589,7 +591,7 @@ fun MessageList(
         // drawing its own ancestor's recording recurses until the stack overflows (iOS SIGSEGV in
         // saveLayer). Cards in the thread draw their flat fallback, as in AdaptiveScaffold's body.
         val listBackdrop = LocalGlassBackdrop.current.takeIf { recordsGlassBackdrop }
-        CompositionLocalProvider(LocalGlassBackdrop provides null) {
+        CompositionLocalProvider(LocalGlassBackdrop provides null, LocalConversationFiles provides conversationFiles) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -623,6 +625,7 @@ fun MessageList(
                         val role = when {
                             !node.message.isCreatedByUser -> "assistant"
                             wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId) != null -> "system"
+                            eventOriginFor(node.message, isEditing = editing.editingMessageId == node.message.messageId) != null -> "origin"
                             else -> "user"
                         }
                         "${chatLayoutStyle}_$role"
@@ -693,8 +696,31 @@ fun MessageList(
                     } else {
                         null
                     }
-                    val systemEvent = wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId)
-                    if (systemEvent != null) {
+                    val nodeEditing = editing.editingMessageId == node.message.messageId
+                    val systemEvent = wakeups.wakeupOf(node, isEditing = nodeEditing)
+                    val origin = eventOriginFor(node.message, isEditing = nodeEditing)
+                    if (systemEvent == null && origin != null) {
+                        EventOriginRow(
+                            origin = origin,
+                            message = node.message,
+                            fontSizeMultiplier = fontSizeMultiplier,
+                            useKatex = useKatex,
+                            footer = SystemEventFooter(
+                                siblingIndex = node.siblingIndex,
+                                siblingCount = node.siblingCount,
+                                onSiblingNavigation = { newIndex ->
+                                    lastNavigatedParentKey = node.treeParentKey
+                                    onSiblingNavigation(node.treeParentKey, newIndex)
+                                },
+                                onCopy = { onCopyMessage(node.message.messageId) },
+                                onEdit = if (resubmit && editable) {
+                                    { onEditMessage(node.message.messageId) }
+                                } else {
+                                    null
+                                },
+                            ),
+                        )
+                    } else if (systemEvent != null) {
                         SystemEventRow(
                             display = systemEvent,
                             messageId = node.message.messageId,
@@ -797,6 +823,10 @@ fun MessageList(
                             modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
                         )
                     }
+                    ReplyOutputNotice(
+                        message = node.message,
+                        modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                    )
                     }
                     }
                 }

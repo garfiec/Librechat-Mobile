@@ -461,6 +461,8 @@
     <string name="memory_value_label">値</string>
     <string name="memory_key_hint">半角の小文字（a–z）とアンダースコアのみ使用してください</string>
     <string name="memory_key_invalid">キーには半角の小文字（a–z）とアンダースコアのみ使用できます</string>
+    <string name="memory_key_hint_digits">半角の小文字（a–z）、数字、アンダースコアのみ使用してください</string>
+    <string name="memory_key_invalid_digits">キーには半角の小文字（a–z）、数字、アンダースコアのみ使用できます</string>
     <string name="memory_key_exists">このキーのメモリはすでに存在します</string>
     <string name="memory_key_reserved">このキーは予約されています。別のキーを選んでください。</string>
     <string name="memory_key_too_long">キーは最大 %1$s 文字までです。</string>
@@ -559,6 +561,7 @@
     <string name="api_keys_not_supported">この機能はお使いのサーバーバージョンではサポートされていません。</string>
     <string name="no_api_keys">APIキーがありません</string>
     <string name="no_api_keys_desc">APIにプログラムでアクセスするためのAPIキーを作成してください。</string>
+    <string name="api_keys_mcp_grants_note">このサーバーでは、APIキーで開始された実行は、そのエージェントに許可した MCP サーバーとツールのみを使用できます。各キーの MCP アクセスはウェブ版の LibreChat で設定してください。</string>
     <string name="dialog_title_delete_api_key">APIキーを削除</string>
     <string name="dialog_delete_api_key_message">APIキー「%1$s」を削除してもよろしいですか？この操作は取り消せません。</string>
     <string name="created_prefix">作成日: %1$s</string>

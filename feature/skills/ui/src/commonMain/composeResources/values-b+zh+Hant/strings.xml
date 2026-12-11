@@ -137,6 +137,7 @@
     <string name="skill_error_delete_file">無法移除此檔案。</string>
     <string name="skill_error_create">無法建立此技能。</string>
     <string name="skill_error_save">無法儲存此技能。</string>
+    <string name="skill_error_read_only">此技能從其他來源同步，無法在此編輯。</string>
     <string name="skill_error_import">無法匯入此技能。</string>
     <string name="skill_error_skill_md_upload">SKILL.md 是技能本身的內容。請編輯技能來變更。</string>
     <string name="skill_error_skill_deleting">此技能正在刪除中，因此無法變更其檔案。</string>

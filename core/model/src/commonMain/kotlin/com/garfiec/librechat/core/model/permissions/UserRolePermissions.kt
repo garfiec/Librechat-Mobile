@@ -70,6 +70,17 @@ fun UserRolePermissions?.canCreateSharedLinks(sharedLinksEnabled: Boolean): Bool
     sharedLinksEnabled && hasAccessOrPermissive(PermissionType.SHARED_LINKS, Permission.CREATE)
 
 /**
+ * Whether the role may see and work in Chat Projects (`PROJECTS` USE, which `/api/projects` checks on
+ * every route). Permissive on an unknown role or key: upstream reads a missing entry as allowed, since
+ * projects predate the permission.
+ */
+fun UserRolePermissions?.canUseProjects(): Boolean = hasAccessOrPermissive(PermissionType.PROJECTS, Permission.USE)
+
+/** Whether the role may also create projects: `PROJECTS` CREATE, which needs USE too. Permissive like [canUseProjects]. */
+fun UserRolePermissions?.canCreateProjects(): Boolean =
+    canUseProjects() && hasAccessOrPermissive(PermissionType.PROJECTS, Permission.CREATE)
+
+/**
  * Whether saved memories may be listed: MEMORIES USE and READ, the pair the list route
  * (`GET /api/memories`) checks. Permissive on an unknown role or key (via [hasAccessOrPermissive]).
  * Gates the Memories page's list and a chat memory card's Manage.

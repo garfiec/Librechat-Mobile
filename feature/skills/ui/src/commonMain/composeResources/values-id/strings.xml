@@ -137,6 +137,7 @@
     <string name="skill_error_delete_file">Tidak dapat menghapus file ini.</string>
     <string name="skill_error_create">Tidak dapat membuat skill ini.</string>
     <string name="skill_error_save">Tidak dapat menyimpan skill ini.</string>
+    <string name="skill_error_read_only">Skill ini disinkronkan dari sumber lain dan tidak dapat diedit di sini.</string>
     <string name="skill_error_import">Tidak dapat mengimpor skill ini.</string>
     <string name="skill_error_skill_md_upload">SKILL.md adalah konten skill itu sendiri. Edit skill untuk mengubahnya.</string>
     <string name="skill_error_skill_deleting">Skill ini sedang dihapus, jadi file di dalamnya tidak dapat diubah.</string>

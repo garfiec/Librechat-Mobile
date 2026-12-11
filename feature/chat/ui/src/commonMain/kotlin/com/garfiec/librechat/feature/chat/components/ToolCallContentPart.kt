@@ -211,6 +211,8 @@ private fun ToolCallDispatcherContent(
                 val skillName = remember(toolCall) {
                     parseSkillName(toolCall?.args) ?: parseSkillName(toolCall?.function?.arguments)
                 }
+                val openSkill = LocalOpenSkill.current
+                val skillId = toolCall?.skillId?.takeIf { it.isNotBlank() }
                 SkillCallCard(
                     skillName = skillName,
                     verdict = toolCallVerdict(toolCall?.effectiveRunStepStatus, isComplete = true),
@@ -219,6 +221,7 @@ private fun ToolCallDispatcherContent(
                     output = output,
                     stateKey = cardKey,
                     modifier = cardModifier,
+                    onOpenSkill = if (openSkill != null && skillId != null) ({ openSkill(skillId) }) else null,
                 )
             }
             toolNameLower.startsWith(ToolConstants.LC_TRANSFER_TO_PREFIX) -> {

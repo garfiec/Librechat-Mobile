@@ -159,7 +159,12 @@ fun DraftItems.taps(): Map<String, DraftItemTap?> {
     val images = items.filterIsInstance<DraftItem.Image>().filter { !it.isFailed && it.viewerSource != null }
     val media by lazy(LazyThreadSafetyMode.NONE) {
         images.map {
-            MediaItem(url = it.mediaKey, contentDescription = it.file.name, filename = it.file.name, model = it.viewerSource)
+            MediaItem(
+                url = it.mediaKey,
+                contentDescription = it.file.displayName,
+                filename = it.file.displayName,
+                model = it.viewerSource,
+            )
         }
     }
     return items.associate { item -> item.key to tapOf(item, images) { media } }
@@ -174,9 +179,10 @@ private fun tapOf(item: DraftItem, images: List<DraftItem.Image>, media: () -> L
     }
     val file = item.file
     val fileId = file.fileId ?: return null
-    val attachment = Attachment(fileId = fileId, filename = file.name, filepath = file.filepath, type = file.type)
+    val name = file.displayName
+    val attachment = Attachment(fileId = fileId, filename = name, filepath = file.filepath, type = file.type)
     return when (conversationFileTap(attachment, canOpenArtifact = false)) {
-        is ConversationFileTap.Pdf -> DraftItemTap.OpenPdf(fileId, file.name)
+        is ConversationFileTap.Pdf -> DraftItemTap.OpenPdf(fileId, name)
         else -> DraftItemTap.OpenFile(attachment)
     }
 }

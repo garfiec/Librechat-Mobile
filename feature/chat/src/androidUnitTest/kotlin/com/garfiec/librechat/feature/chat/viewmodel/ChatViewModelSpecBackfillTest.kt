@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Preset
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
@@ -12,6 +13,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -144,5 +146,49 @@ class ChatViewModelSpecBackfillTest {
         coVerify(exactly = 1) { conversationRepository.refreshConversation("bf-code", any()) }
         assertEquals("gpt-4.1", vm.uiState.value.selectedModel)
         assertEquals(0.5f, vm.uiState.value.modelParameters.temperature)
+    }
+
+    @Test
+    fun aSpecRowOnAnEndpointTheConfigNoLongerServesOpensOnTheServersTarget() = runTest(testDispatcher) {
+        every { fixture.configRepository.endpointConfigs } returns MutableStateFlow(mapOf("Mock2" to EndpointConfig()))
+        val models = MutableStateFlow<Map<String, List<String>>>(emptyMap())
+        every { fixture.configRepository.availableModels } returns models
+        // The stored row, as the list route also writes it back after any refresh.
+        val moved = Conversation(
+            conversationId = "bf-moved",
+            endpoint = "Mock3",
+            model = "gpt-x",
+            spec = "movable",
+            temperature = 0.5,
+        )
+        val overlaid = moved.copy(endpoint = "Mock2", model = "mock-chat")
+        val fetch = CompletableDeferred<Result<Conversation>>()
+        coEvery { conversationRepository.getConversation("bf-moved", any()) } returns Result.Success(moved)
+        coEvery { conversationRepository.refreshConversation("bf-moved", any()) } coAnswers { fetch.await() }
+        val served = moved.copy(conversationId = "bf-served", endpoint = "Mock2", model = "mock-chat")
+        coEvery { conversationRepository.getConversation("bf-served", any()) } returns Result.Success(served)
+        val raw = moved.copy(conversationId = "bf-raw", spec = null)
+        coEvery { conversationRepository.getConversation("bf-raw", any()) } returns Result.Success(raw)
+
+        val vm = open("bf-moved")
+        // The models land while the fetch is out, and the fallback off the dropped endpoint runs.
+        models.value = mapOf("Mock2" to listOf("other", "mock-chat"))
+        advanceUntilIdle()
+        assertEquals("other", vm.uiState.value.selectedModel)
+        fetch.complete(Result.Success(overlaid))
+        advanceUntilIdle()
+        assertEquals("Mock2", vm.uiState.value.selectedEndpoint)
+        assertEquals("mock-chat", vm.uiState.value.selectedModel)
+
+        val reopened = open("bf-moved")
+        advanceUntilIdle()
+        assertEquals("mock-chat", reopened.uiState.value.selectedModel)
+        open("bf-served")
+        open("bf-raw")
+        advanceUntilIdle()
+
+        coVerify(exactly = 2) { conversationRepository.refreshConversation("bf-moved", any()) }
+        coVerify(exactly = 0) { conversationRepository.refreshConversation("bf-served", any()) }
+        coVerify(exactly = 0) { conversationRepository.refreshConversation("bf-raw", any()) }
     }
 }

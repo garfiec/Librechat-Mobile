@@ -154,6 +154,7 @@
     <string name="skill_error_delete_file">Impossible de retirer ce fichier.</string>
     <string name="skill_error_create">Impossible de créer cette compétence.</string>
     <string name="skill_error_save">Impossible d'enregistrer cette compétence.</string>
+    <string name="skill_error_read_only">Cette compétence est synchronisée depuis une autre source et ne peut pas être modifiée ici.</string>
     <string name="skill_error_import">Impossible d'importer cette compétence.</string>
     <string name="skill_error_skill_md_upload">SKILL.md est le contenu même de la compétence. Modifiez la compétence pour le changer.</string>
     <string name="skill_error_skill_deleting">Cette compétence est en cours de suppression : ses fichiers ne peuvent pas être modifiés.</string>

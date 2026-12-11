@@ -29,17 +29,15 @@ enum class ArtifactsMode {
         }
 
     companion object {
+        /**
+         * Upstream `normalizeArtifactMode`: empty or absent is off (null), and any other value
+         * that is not `shadcnui` or `custom` (a legacy `true`, `"artifacts"`) is the default renderer.
+         */
         fun fromWire(value: String?): ArtifactsMode? = when (value) {
-            null -> null
-            "default" -> DEFAULT
+            null, "" -> null
             "shadcnui" -> SHADCN_UI
             "custom" -> CUSTOM
-            // Legacy mobile-only sentinel produced by older builds before the enum existed.
-            // Treat as DEFAULT for back-compat.
-            "artifacts" -> DEFAULT
-            // Empty string means "off" upstream -- caller maps to null.
-            "" -> null
-            else -> null
+            else -> DEFAULT
         }
     }
 }

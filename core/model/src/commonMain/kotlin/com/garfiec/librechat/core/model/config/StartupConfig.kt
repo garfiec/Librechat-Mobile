@@ -43,7 +43,6 @@ data class StartupConfig(
     val staticBundlerURL: String? = null,
     val sharePointFilePickerEnabled: Boolean? = null,
     val sharePointBaseUrl: String? = null,
-    val sharePointPickerGraphScope: String? = null,
     val sharePointPickerSharePointScope: String? = null,
     val openidReuseTokens: Boolean? = null,
     val conversationImportMaxFileSize: Long? = null,
@@ -106,6 +105,11 @@ data class StartupConfig(
      * ignores, producing an empty turn — so absent is withheld, not defaulted true.
      */
     val compactionEnabled: Boolean? = null,
+    /**
+     * Compaction can be queued into a live reply (`POST /api/agents/chat/compact`, 0.8.10-rc1): it
+     * runs at the reply's next safe point. Null on older servers, which offer Compact only when idle.
+     */
+    val queuedCompactionEnabled: Boolean? = null,
     /**
      * `ENFORCE_TWO_FACTOR_AUTHENTICATION` (v0.8.9-rc1). Every password (local/LDAP) account must have
      * 2FA, and the server refuses to disable it for them. It hides Disable 2FA; it does not decide
@@ -176,6 +180,16 @@ data class StartupConfig(
     val pullRequestsConnect: String? = null,
     /** Operator request deadlines; an absent one keeps the client's own ([ClientLimits]). */
     val clientLimits: ClientLimits? = null,
+    /**
+     * Key slots kept only to download files an Assistants chat stored with OpenAI or Azure, after
+     * the Assistants endpoints are gone: the user's key goes under [ArchiveFileKey.name].
+     */
+    val archiveFileKeys: List<ArchiveFileKey>? = null,
+    /**
+     * Why this server can't run automations (`"clustered"`: a legacy cluster worker). Scheduled
+     * chats stay readable and deletable, and every other write answers `501 SCHEDULES_NOT_SUPPORTED`.
+     */
+    val automationsUnavailable: String? = null,
 ) {
     /** The resolved MCP Apps policy; [McpAppsPolicy.enabled] is the gate for every App row. */
     val mcpAppsPolicy: McpAppsPolicy
@@ -190,3 +204,7 @@ data class StartupConfig(
         get() = conversationTitleOwnershipVersion == CONVERSATION_TITLE_OWNERSHIP_VERSION &&
             interfaceConfig?.runningChatRename != false
 }
+
+/** One `archiveFileKeys` slot: `assistants` or `azureAssistants`, and whether it takes a base URL too. */
+@Serializable
+data class ArchiveFileKey(val name: String, val userProvideURL: Boolean = false)

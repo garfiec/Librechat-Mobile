@@ -363,6 +363,8 @@
     <string name="project_files_choose">自分のファイルから選択</string>
     <string name="project_files_footer">ファイル検索がオンの場合、チャットはファイル全体ではなく関連する抜粋を使用できます。ファイルを削除すると今後のメッセージに影響しますが、チャット履歴には影響しません。</string>
     <string name="project_files_at_limit">このプロジェクトで使用できる参照ファイルは最大 %1$d 件です。</string>
+    <string name="project_limit_reached">プロジェクトの上限数に達しました。新しく作成するには、いずれかを削除してください。</string>
+    <string name="project_files_off">プロジェクトファイルは無効になっています。</string>
     <string name="project_files_load_failed">プロジェクトのファイルを読み込めませんでした</string>
     <string name="project_files_retry">再試行</string>
     <string name="project_file_ready">準備完了</string>

@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.replyNotificationSoundAllowed
 import com.garfiec.librechat.core.model.config.replyNotificationsAllowed
 import kotlinx.coroutines.CoroutineScope
@@ -78,19 +79,7 @@ class ReplyNotifications(
         // A process started just for the watch has no config yet. Without one the server's gate is
         // unknown, and an operator's `false` must win.
         val config = configRepository.startupConfig.value ?: configRepository.fetchStartupConfig().getOrNull()
-        val topic = when (notification) {
-            is ReplyNotification -> NotificationTopic.Replies
-            is ScheduledRunNotification -> NotificationTopic.ScheduledChats
-        }
-        val context = ReplyDeliveryContext(
-            activeAccountId = accounts.currentAccountId(),
-            foreground = foregroundSignal.isForeground.value,
-            openConversationId = openConversation.openConversationId.value,
-            enabled = preferences.observe(topic.toggle).first(),
-            serverAllows = config != null && config.interfaceConfig.replyNotificationsAllowed,
-            systemAllows = permission.allows(topic),
-        )
-        when (deliveryOf(notification, context)) {
+        when (deliveryOf(notification, deliveryContext(notification, config))) {
             ReplyDelivery.System -> {
                 val silent = !config?.interfaceConfig.replyNotificationSoundAllowed
                 when (notification) {
@@ -110,5 +99,30 @@ class ReplyNotifications(
             ReplyDelivery.InApp -> _inApp.tryEmit(notification)
             ReplyDelivery.Drop -> Logger.d { "Notification not shown" }
         }
+    }
+
+    /**
+     * Gives an announced reply its chat's title once the title stream delivers it. Only a system
+     * notification is replaced, silently; a snackbar already shown is not repeated.
+     */
+    suspend fun retitle(notification: ReplyNotification) {
+        val config = configRepository.startupConfig.value ?: return
+        if (deliveryOf(notification, deliveryContext(notification, config)) != ReplyDelivery.System) return
+        notifier.retitle(notification, conversationLink(notification.conversationId, notification.accountId))
+    }
+
+    private suspend fun deliveryContext(notification: AppNotification, config: StartupConfig?): ReplyDeliveryContext {
+        val topic = when (notification) {
+            is ReplyNotification -> NotificationTopic.Replies
+            is ScheduledRunNotification -> NotificationTopic.ScheduledChats
+        }
+        return ReplyDeliveryContext(
+            activeAccountId = accounts.currentAccountId(),
+            foreground = foregroundSignal.isForeground.value,
+            openConversationId = openConversation.openConversationId.value,
+            enabled = preferences.observe(topic.toggle).first(),
+            serverAllows = config != null && config.interfaceConfig.replyNotificationsAllowed,
+            systemAllows = permission.allows(topic),
+        )
     }
 }

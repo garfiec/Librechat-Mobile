@@ -30,11 +30,15 @@ data class ScheduledRunNotification(
     val scheduleId: String,
     /** The schedule's name; blank shows a generic one. */
     val name: String,
-    /** The run's chat for a finished run or one awaiting approval; null opens the Schedules list. */
+    /** The run's chat, whenever the run has one; null opens the Schedules list. */
     override val conversationId: String?,
     val outcome: ScheduledRunOutcome,
     /** Built by [notificationPreviewOf] for [ScheduledRunOutcome.Finished]; blank otherwise. */
     val preview: String = "",
+    /** MCP servers the run went without because they were not ready. */
+    val skippedServers: List<String> = emptyList(),
+    /** MCP servers whose tools the server refused this run. */
+    val refusedServers: List<String> = emptyList(),
 ) : AppNotification
 
 /** Where an [AppNotification] goes. */

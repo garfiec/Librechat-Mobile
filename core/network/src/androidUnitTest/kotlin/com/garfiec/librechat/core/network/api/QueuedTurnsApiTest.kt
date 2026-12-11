@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.queuedturn.EnqueueQueuedTurnRequest
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -19,6 +20,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
@@ -73,5 +75,17 @@ class QueuedTurnsApiTest {
         val call = sent.single()
         assertThat(call.url.encodedPath).isEqualTo("/api/agents/chat/queued-turns")
         assertThat(call.jsonBody().containsKey("codeApprovalMode")).isFalse()
+    }
+
+    @Test
+    fun `a turn with a reasoning choice goes to v3 where the server has it, even with a mode`() = runTest {
+        val reasoning = request.copy(reasoningOverride = ReasoningOverride(key = "reasoning_effort", value = JsonPrimitive("high")))
+        api.enqueueQueuedTurn(reasoning.copy(codeApprovalMode = "ask"), reasoningRoute = true)
+        api.enqueueQueuedTurn(reasoning, reasoningRoute = false)
+
+        assertThat(sent.map { it.url.encodedPath }).containsExactly(
+            "/api/agents/chat/queued-turns/v3",
+            "/api/agents/chat/queued-turns",
+        ).inOrder()
     }
 }

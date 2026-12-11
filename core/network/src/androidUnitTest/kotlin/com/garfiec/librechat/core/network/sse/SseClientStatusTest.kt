@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -65,6 +66,13 @@ class SseClientStatusTest {
         assertThat(events.filterIsInstance<StreamEvent.Error>()).isEmpty()
         assertThat(events.filterIsInstance<StreamEvent.Retrying>()).isEmpty()
         assertThat(requests).isEqualTo(1)
+    }
+
+    @Test
+    fun `a title stream the server has no route for is unsettled`() = runTest(UnconfinedTestDispatcher()) {
+        val events = clientThrowing({ SseHttpStatusException(404) }).titleStream("abc").toList()
+
+        assertThat(events).containsExactly(TitleStreamEvent.Ended(settled = false))
     }
 
     @Test

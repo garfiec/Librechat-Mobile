@@ -66,5 +66,6 @@ class SubagentProgressTreeTest {
             DigestSummary.Entries(listOf(DigestSummary.Entry("web_search", null)), more = null),
             parseDigestSummary("web_search"),
         )
+        assertEquals(DigestSummary.Entries(emptyList(), more = "2"), parseDigestSummary(" +2 more"))
     }
 }

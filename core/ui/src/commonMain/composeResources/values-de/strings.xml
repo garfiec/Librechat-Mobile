@@ -381,6 +381,11 @@
     <string name="mcp_vars_keep_hint">Lass ein Feld leer, um den gespeicherten Wert zu behalten.</string>
     <string name="mcp_vars_set">Festgelegt</string>
     <string name="mcp_vars_not_set">Nicht festgelegt</string>
+    <string name="mcp_vars_clear">Löschen</string>
+    <string name="mcp_vars_undo">Rückgängig</string>
+    <string name="mcp_vars_clear_var">%1$s löschen</string>
+    <string name="mcp_vars_undo_clear_var">Löschen von %1$s rückgängig machen</string>
+    <string name="mcp_vars_clearing">Wird beim Speichern gelöscht</string>
     <string name="mcp_vars_save_connect">Speichern und verbinden</string>
     <string name="mcp_vars_connect">Verbinden</string>
     <string name="mcp_vars_cancel">Abbrechen</string>

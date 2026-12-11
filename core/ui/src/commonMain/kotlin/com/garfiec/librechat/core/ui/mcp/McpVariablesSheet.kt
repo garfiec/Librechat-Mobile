@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
@@ -49,6 +51,9 @@ import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.mcp_vars_body
 import com.garfiec.librechat.core.ui.resources.mcp_vars_cancel
+import com.garfiec.librechat.core.ui.resources.mcp_vars_clear
+import com.garfiec.librechat.core.ui.resources.mcp_vars_clear_var
+import com.garfiec.librechat.core.ui.resources.mcp_vars_clearing
 import com.garfiec.librechat.core.ui.resources.mcp_vars_connect
 import com.garfiec.librechat.core.ui.resources.mcp_vars_keep
 import com.garfiec.librechat.core.ui.resources.mcp_vars_keep_hint
@@ -60,6 +65,8 @@ import com.garfiec.librechat.core.ui.resources.mcp_vars_save_connect
 import com.garfiec.librechat.core.ui.resources.mcp_vars_save_failed
 import com.garfiec.librechat.core.ui.resources.mcp_vars_set
 import com.garfiec.librechat.core.ui.resources.mcp_vars_title
+import com.garfiec.librechat.core.ui.resources.mcp_vars_undo
+import com.garfiec.librechat.core.ui.resources.mcp_vars_undo_clear_var
 import com.garfiec.librechat.core.ui.text.configHtmlToAnnotatedString
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -68,8 +75,10 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The values an MCP server needs from the user ([vars], its `customUserVars`), in web's form. Saved
  * values never come back from the server, so each field starts empty and shows only whether it is set
- * ([loadFlags]; null when that read failed). An empty field keeps what's saved. [onSave] gets the
- * typed values (empty when the user only connects) and closes the sheet on true; it then reconnects.
+ * ([loadFlags]; null when that read failed). An empty field keeps what's saved; where the server
+ * allows it, a saved one can be marked to clear on save. [onSave] gets the typed values and a null
+ * for each one to clear (empty when the user only connects) and closes the sheet on true; it then
+ * reconnects.
  * [onRemove] follows an in-place confirm, since the server's remove also revokes the server's OAuth
  * tokens. While a save or removal is out nothing closes the sheet; while a secret is shown the sheet is
  * `secure`, and ON_PAUSE re-masks (ON_STOP is too late for the iOS app-switcher snapshot).
@@ -78,14 +87,14 @@ import org.jetbrains.compose.resources.stringResource
 fun McpVariablesSheet(
     serverLabel: String,
     vars: List<McpUserVar>,
-    loadFlags: suspend () -> Map<String, Boolean>?,
-    onSave: suspend (Map<String, String>) -> Boolean,
+    loadFlags: suspend () -> McpUserVarFlags?,
+    onSave: suspend (Map<String, String?>) -> Boolean,
     onRemove: suspend () -> Boolean,
     onDismiss: () -> Unit,
 ) {
     var revealed by remember { mutableStateOf(emptySet<String>()) }
     var busy by remember { mutableStateOf(false) }
-    var flags by remember { mutableStateOf<Map<String, Boolean>?>(null) }
+    var flags by remember { mutableStateOf<McpUserVarFlags?>(null) }
     val currentLoadFlags by rememberUpdatedState(loadFlags)
     LaunchedEffect(Unit) { flags = currentLoadFlags() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { revealed = emptySet() }
@@ -100,7 +109,8 @@ fun McpVariablesSheet(
         McpVariablesSheetContent(
             serverLabel = serverLabel,
             vars = vars,
-            flags = flags,
+            flags = flags?.flags,
+            canClearOne = flags?.canClearOne == true,
             revealed = revealed,
             onRevealedChange = { key, show -> revealed = if (show) revealed + key else revealed - key },
             onBusyChange = { busy = it },
@@ -120,12 +130,15 @@ fun McpVariablesSheetContent(
     revealed: Set<String>,
     onRevealedChange: (String, Boolean) -> Unit,
     onBusyChange: (Boolean) -> Unit,
-    onSave: suspend (Map<String, String>) -> Boolean,
+    onSave: suspend (Map<String, String?>) -> Boolean,
     onRemove: suspend () -> Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** A saved variable can be cleared alone, sent as null. */
+    canClearOne: Boolean = false,
 ) {
     val values = remember { mutableStateMapOf<String, String>() }
+    var clearing by remember { mutableStateOf(emptySet<String>()) }
     var saving by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
@@ -133,6 +146,7 @@ fun McpVariablesSheetContent(
     val scope = rememberCoroutineScope()
     val busy = saving || removing
     val typed = values.filterValues { it.isNotBlank() }
+    val changes: Map<String, String?> = typed + clearing.filter { flags?.get(it) == true }.associateWith { null }
     val anySet = flags?.values?.any { it } == true
     // With the flags unknown the server decides; a connect with values still owed fails there and says so.
     val canSave = flags == null || vars.all { flags[it.key] == true || !values[it.key].isNullOrBlank() }
@@ -169,14 +183,24 @@ fun McpVariablesSheetContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         vars.forEach { variable ->
+            val isSet = flags?.get(variable.key)
             VariableField(
                 variable = variable,
-                isSet = flags?.get(variable.key),
+                isSet = isSet,
                 value = values[variable.key].orEmpty(),
                 revealed = variable.key in revealed,
                 enabled = !busy,
                 onValueChange = { values[variable.key] = it },
                 onRevealedChange = { onRevealedChange(variable.key, it) },
+                clearing = variable.key in clearing,
+                onClearingChange = if (canClearOne && isSet == true) {
+                    { clear ->
+                        if (clear) values[variable.key] = ""
+                        clearing = if (clear) clearing + variable.key else clearing - variable.key
+                    }
+                } else {
+                    null
+                },
             )
         }
         error?.let {
@@ -231,11 +255,11 @@ fun McpVariablesSheetContent(
                     Text(stringResource(Res.string.mcp_vars_cancel))
                 }
                 AdaptiveButton(
-                    onClick = { run({ saving = it }, Res.string.mcp_vars_save_failed) { onSave(typed) } },
+                    onClick = { run({ saving = it }, Res.string.mcp_vars_save_failed) { onSave(changes) } },
                     enabled = !busy && canSave,
                 ) {
                     if (saving) ButtonProgress()
-                    Text(stringResource(if (typed.isEmpty()) Res.string.mcp_vars_connect else Res.string.mcp_vars_save_connect))
+                    Text(stringResource(if (changes.isEmpty()) Res.string.mcp_vars_connect else Res.string.mcp_vars_save_connect))
                 }
             }
         }
@@ -251,6 +275,10 @@ private fun VariableField(
     enabled: Boolean,
     onValueChange: (String) -> Unit,
     onRevealedChange: (Boolean) -> Unit,
+    /** Marked to clear on save: the field is off and says so. */
+    clearing: Boolean,
+    /** Null offers no Clear (nothing saved, or a server that can't clear one value). */
+    onClearingChange: ((Boolean) -> Unit)?,
 ) {
     val linkColor = MaterialTheme.colorScheme.primary
     val description = remember(variable.description, linkColor) {
@@ -268,11 +296,31 @@ private fun VariableField(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f, fill = false),
             )
+            if (onClearingChange != null) {
+                val action = stringResource(
+                    if (clearing) Res.string.mcp_vars_undo_clear_var else Res.string.mcp_vars_clear_var,
+                    variable.title,
+                )
+                AdaptiveTextButton(
+                    onClick = { onClearingChange(!clearing) },
+                    enabled = enabled,
+                    modifier = Modifier.semantics { contentDescription = action },
+                ) {
+                    Text(stringResource(if (clearing) Res.string.mcp_vars_undo else Res.string.mcp_vars_clear))
+                }
+            }
             if (isSet != null) {
+                val filled = isSet && !clearing
                 Text(
-                    text = stringResource(if (isSet) Res.string.mcp_vars_set else Res.string.mcp_vars_not_set),
+                    text = stringResource(
+                        when {
+                            clearing -> Res.string.mcp_vars_clearing
+                            isSet -> Res.string.mcp_vars_set
+                            else -> Res.string.mcp_vars_not_set
+                        },
+                    ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (isSet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (filled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -289,7 +337,7 @@ private fun VariableField(
                 onValueChange = onValueChange,
                 revealed = revealed,
                 onRevealedChange = onRevealedChange,
-                enabled = enabled,
+                enabled = enabled && !clearing,
                 label = { Text(variable.title) },
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
@@ -297,7 +345,7 @@ private fun VariableField(
             AdaptiveOutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                enabled = enabled,
+                enabled = enabled && !clearing,
                 label = { Text(variable.title) },
                 singleLine = true,
                 keyboardOptions = VerbatimKeyboardOptions,

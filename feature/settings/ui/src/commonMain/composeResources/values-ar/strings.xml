@@ -496,6 +496,8 @@
     <string name="memory_value_label">القيمة</string>
     <string name="memory_key_hint">استخدم الأحرف الإنجليزية الصغيرة a–z والشرطات السفلية فقط</string>
     <string name="memory_key_invalid">يجب أن يحتوي المفتاح على أحرف إنجليزية صغيرة a–z وشرطات سفلية فقط</string>
+    <string name="memory_key_hint_digits">استخدم الأحرف الإنجليزية الصغيرة a–z والأرقام والشرطات السفلية فقط</string>
+    <string name="memory_key_invalid_digits">يجب أن يحتوي المفتاح على أحرف إنجليزية صغيرة a–z وأرقام وشرطات سفلية فقط</string>
     <string name="memory_key_exists">توجد ذكرى بهذا المفتاح بالفعل</string>
     <string name="memory_key_reserved">هذا المفتاح محجوز. اختر مفتاحًا آخر.</string>
     <string name="memory_key_too_long">يمكن أن يصل طول المفتاح إلى %1$s حرف كحد أقصى.</string>
@@ -614,6 +616,7 @@
     <string name="api_keys_not_supported">هذه الميزة غير مدعومة في إصدار خادمك.</string>
     <string name="no_api_keys">لا توجد مفاتيح API</string>
     <string name="no_api_keys_desc">أنشئ مفتاح API للوصول إلى API برمجيًا.</string>
+    <string name="api_keys_mcp_grants_note">على هذا الخادم، لا يمكن للتشغيل الذي يبدأ بمفتاح API استخدام خوادم MCP وأدواتها الخاصة بالوكيل إلا حيث منحتها لذلك الوكيل. اضبط وصول MCP لكل مفتاح في LibreChat على الويب.</string>
     <string name="dialog_title_delete_api_key">حذف مفتاح API</string>
     <string name="dialog_delete_api_key_message">هل أنت متأكد أنك تريد حذف مفتاح API "%1$s"؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="created_prefix">تم الإنشاء: %1$s</string>

@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.config.ModelSpec
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
@@ -304,9 +305,9 @@ interface ChatActions {
 
     fun onMcpSignInEnded()
 
-    suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>?
+    suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags?
 
-    suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean
+    suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean
 
     suspend fun removeMcpVariables(serverName: String): Boolean
 

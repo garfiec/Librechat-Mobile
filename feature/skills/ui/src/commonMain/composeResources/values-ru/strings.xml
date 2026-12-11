@@ -157,6 +157,7 @@
     <string name="skill_error_delete_file">Не удалось удалить этот файл.</string>
     <string name="skill_error_create">Не удалось создать этот навык.</string>
     <string name="skill_error_save">Не удалось сохранить этот навык.</string>
+    <string name="skill_error_read_only">Этот навык синхронизируется из другого источника, и его нельзя изменить здесь.</string>
     <string name="skill_error_import">Не удалось импортировать этот навык.</string>
     <string name="skill_error_skill_md_upload">SKILL.md — это содержимое самого навыка. Чтобы изменить его, отредактируйте навык.</string>
     <string name="skill_error_skill_deleting">Этот навык удаляется, поэтому его файлы нельзя изменить.</string>

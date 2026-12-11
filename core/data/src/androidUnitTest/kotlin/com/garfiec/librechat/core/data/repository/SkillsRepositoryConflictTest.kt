@@ -72,6 +72,17 @@ class SkillsRepositoryConflictTest {
     }
 
     @Test
+    fun `an edit to a skill synced from outside reads as read-only`() = runTest {
+        coEvery { api.updateSkill("sk", update) } throws ApiException(
+            statusCode = 403,
+            message = "Forbidden",
+            body = """{"error":"Externally managed skills are read-only"}""",
+        )
+
+        assertThat(repository.updateSkill("sk", update)).isEqualTo(SkillUpdateResult.ReadOnly)
+    }
+
+    @Test
     fun `effective permissions are read for the skill resource type`() = runTest {
         coEvery { permissions.getAllEffectivePermissions(ResourceType.SKILL) } returns
             Result.Success(mapOf("sk" to 15))

@@ -57,6 +57,7 @@ private fun ApiKeysEmptyHost() {
 @Composable
 private fun ApiKeyCardHost() {
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ApiKeyMcpGrantsNote()
         ApiKeyCard(
             apiKey = ApiKey(name = "Home automation bridge", keyPrefix = "sk-lc-live-7f3a9c21d0", createdAt = "2026-09-12T10:00:00Z"),
             isDeleting = false,

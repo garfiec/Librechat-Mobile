@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.PendingSteer
@@ -16,6 +17,7 @@ import com.garfiec.librechat.core.model.mcp.actionOAuthId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthPromptOwnerId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthServerName
 import com.garfiec.librechat.core.model.queuedturn.PromotedSteer
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -177,6 +179,7 @@ class SseEventMapper(private val json: Json) {
             return StreamEvent.Error(
                 message = errorText,
                 code = if (errorText == GENERATION_RECONCILE_MESSAGE) StreamErrorCodes.GENERATION_RECONCILE else null,
+                conversation = json.decodeFieldOrNull(Conversation.serializer(), root["conversation"]),
             )
         }
 
@@ -274,19 +277,16 @@ class SseEventMapper(private val json: Json) {
             else -> root["message"]?.jsonObject
         }
 
-        val conversationId = messageObj?.get("conversationId")?.jsonPrimitive?.contentOrNull ?: ""
-        val messageId = messageObj?.get("messageId")?.jsonPrimitive?.contentOrNull ?: ""
-        val parentMessageId = messageObj?.get("parentMessageId")?.jsonPrimitive?.contentOrNull ?: ""
-
         return StreamEvent.Created(
-            conversationId = conversationId,
-            messageId = messageId,
-            parentMessageId = parentMessageId,
+            conversationId = messageObj?.get("conversationId")?.jsonPrimitive?.contentOrNull ?: "",
+            messageId = messageObj?.get("messageId")?.jsonPrimitive?.contentOrNull ?: "",
+            parentMessageId = messageObj?.get("parentMessageId")?.jsonPrimitive?.contentOrNull ?: "",
             // Safe-cast: a non-primitive here must not fail the frame.
             privacyRevision = (messageObj?.get("privacyRevision") as? JsonPrimitive)
                 ?.takeIf { it.isString }?.content?.takeIf(String::isNotEmpty),
             manualSkills = messageObj?.stringList("manualSkills"),
             alwaysAppliedSkills = messageObj?.stringList("alwaysAppliedSkills"),
+            turn = json.decodeFieldOrNull(CreatedTurn.serializer(), root["turn"]),
         )
     }
 
@@ -1021,3 +1021,15 @@ private fun summaryBlocksText(summary: JsonObject): String? {
 /** A list of names under [key], or null when the key is absent or not an array. */
 private fun JsonObject.stringList(key: String): List<String>? =
     (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+
+/** [element] decoded as [serializer], or null when absent or malformed: one field must not fail the frame. */
+@Suppress("TooGenericExceptionCaught")
+private fun <T> Json.decodeFieldOrNull(serializer: KSerializer<T>, element: JsonElement?): T? {
+    if (element !is JsonObject) return null
+    return try {
+        decodeFromJsonElement(serializer, element)
+    } catch (e: Exception) {
+        Logger.w("SSE", e) { "Ignoring a malformed frame field" }
+        null
+    }
+}

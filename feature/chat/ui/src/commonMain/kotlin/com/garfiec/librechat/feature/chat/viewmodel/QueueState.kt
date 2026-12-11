@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
+import com.garfiec.librechat.core.model.queuedturn.QueuedTurnFailure
 import com.garfiec.librechat.core.model.request.EphemeralAgent
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -210,6 +211,13 @@ data class QueuedTurnServerState(
         Queued,
         Claimed,
     }
+
+    /**
+     * A row the server gave up confirming (`ADMISSION_UNCONFIRMED`): it may have reached the run,
+     * so it is never resent or edited; the user checks the chat and removes it.
+     */
+    val isAdmissionUnconfirmed: Boolean
+        get() = status == Status.Rejected && errorCode == QueuedTurnFailure.ADMISSION_UNCONFIRMED
 }
 
 /** Loads a queued item's content + config onto the composer surface when entering edit mode. */

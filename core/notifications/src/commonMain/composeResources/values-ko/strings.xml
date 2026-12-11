@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">예약 채팅</string>
     <string name="scheduled_body_finished">완료됨</string>
     <string name="scheduled_body_failed">실행이 오류로 끝났습니다</string>
+    <string name="scheduled_body_failed_refused">중지됨: %1$s의 도구가 거부되었습니다. 예약 채팅에서 이유를 확인하세요.</string>
+    <string name="scheduled_body_finished_refused">완료되었지만 %1$s의 도구가 거부되었습니다</string>
+    <string name="scheduled_body_finished_without">%1$s이(가) 준비되지 않아 사용하지 않고 완료되었습니다</string>
+    <string name="scheduled_body_finished_without_preview">%1$s 없이: %2$s</string>
     <string name="scheduled_body_needs_approval">승인을 기다리는 중</string>
     <string name="scheduled_body_skipped_balance">건너뜀: 잔액 부족</string>
     <string name="scheduled_body_paused">서버에서 일시 중지했습니다. 예약 채팅에서 이유를 확인하세요.</string>

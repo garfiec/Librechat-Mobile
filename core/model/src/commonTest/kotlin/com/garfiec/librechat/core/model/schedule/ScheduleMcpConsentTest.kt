@@ -66,4 +66,62 @@ class ScheduleMcpConsentTest {
         assertNull(view.revision)
         assertNull(view.offer)
     }
+
+    @Test
+    fun a_grant_for_the_whole_agent_sends_an_empty_allow_and_a_null_first_revision() {
+        val body = confirmRunGrantBody(
+            ScheduleAuthorization(offerDigest = "d", lifetimeHours = 168, allow = emptyMap(), everything = true),
+        )
+        val encoded = json.encodeToString(JsonObject.serializer(), body)
+
+        assertTrue(encoded.contains("\"allow\":{}"), encoded)
+        assertTrue(encoded.contains("\"everything\":true"), encoded)
+        assertTrue(encoded.contains("\"expectedRevision\":null"), encoded)
+        assertTrue(!encoded.contains("\"tools\"") && !encoded.contains("\"ask\""), encoded)
+    }
+
+    @Test
+    fun an_authorization_sent_with_a_create_leaves_expectedRevision_out() {
+        val encoded = json.encodeToString(
+            CreateScheduleRequest.serializer(),
+            CreateScheduleRequest(
+                name = "n",
+                prompt = "p",
+                agentId = "a",
+                cadence = ScheduleCadence.structured(ScheduleFrequency.DAILY, 8, 0),
+                timezone = "UTC",
+                clientRequestId = "k",
+                authorization = ScheduleAuthorization(
+                    offerDigest = "d",
+                    lifetimeHours = 2,
+                    allow = mapOf("github" to listOf("list_prs")),
+                    ask = emptyMap(),
+                    tools = listOf("web_search"),
+                ),
+            ),
+        )
+
+        assertTrue(encoded.contains("\"allow\":{\"github\":[\"list_prs\"]}"), encoded)
+        assertTrue(!encoded.contains("expectedRevision"), encoded)
+    }
+
+    @Test
+    fun the_run_grant_view_decodes_its_choice_fields() {
+        val view = json.decodeFromString(
+            ScheduleMcpConsentView.serializer(),
+            """
+            {"state":"missing","revision":null,"expiresAtMs":null,"targets":[],
+             "allowed":{},"changed":{},"asking":{"github":["merge"]},
+             "tools":{"offered":["web_search"],"allowed":[],"servers":["github"]},
+             "everything":false,"approval":true,"required":false,"requireAfterMs":1800000000000,
+             "offer":{"digest":"abc","maxLifetimeHours":168,"everything":true}}
+            """.trimIndent(),
+        )
+
+        assertEquals(listOf("web_search"), view.tools.offered)
+        assertEquals(listOf("merge"), view.asking["github"])
+        assertTrue(view.approval)
+        assertEquals(1_800_000_000_000L, view.requireAfterMs)
+        assertEquals(true, view.offer?.everything)
+    }
 }

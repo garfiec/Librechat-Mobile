@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
+import com.garfiec.librechat.core.model.normalizeTypedMemoryKey
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -45,6 +46,7 @@ import com.garfiec.librechat.feature.settings.resources.action_save
 import com.garfiec.librechat.feature.settings.resources.add_memory
 import com.garfiec.librechat.feature.settings.resources.edit_memory
 import com.garfiec.librechat.feature.settings.resources.memory_key_hint
+import com.garfiec.librechat.feature.settings.resources.memory_key_hint_digits
 import com.garfiec.librechat.feature.settings.resources.memory_key_label
 import com.garfiec.librechat.feature.settings.resources.memory_redacted_key
 import com.garfiec.librechat.feature.settings.resources.memory_token_count
@@ -118,7 +120,7 @@ internal fun MemoryEditSheetContent(
     // empty field, and show any field the filter left intact as it is.
     val hidesKey = editor.original?.hidesKey == true
     val hidesValue = editor.original?.hidesValue == true
-    val keyError = memoryKeyErrorText(editor.keyError)
+    val keyError = memoryKeyErrorText(editor.keyError, editor.keyAllowsDigits)
     val localeTag = LocalDateTimeFormat.current.localeTag
     val focusManager = LocalFocusManager.current
     val keyField = rememberDraftField(editor.key)
@@ -150,13 +152,18 @@ internal fun MemoryEditSheetContent(
         // keyboard and the sheet with it mid-save. The ViewModel ignores edits until the save answers.
         AdaptiveOutlinedTextField(
             value = if (hidesKey) TextFieldValue(stringResource(Res.string.memory_redacted_key)) else keyField.value,
-            onValueChange = { if (acceptsEdits) keyField.onValueChange(it, onKeyChange) },
+            onValueChange = { typed ->
+                if (acceptsEdits) {
+                    val fixed = normalizeTypedMemoryKey(keyField.value.text, typed.text)
+                    keyField.onValueChange(typed.copy(text = fixed), onKeyChange)
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(Res.string.memory_key_label)) },
             singleLine = true,
             readOnly = readOnly,
-            // A key is a-z and underscores: no autocorrect or capitals rewriting it, and Next moves
-            // on to the value.
+            // A key is a-z, digits and underscores: no autocorrect or capitals rewriting it (typed
+            // spaces and capitals are fixed as they land), and Next moves on to the value.
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
@@ -170,7 +177,13 @@ internal fun MemoryEditSheetContent(
                     { Text(keyError) }
                 }
                 !readOnly -> {
-                    { Text(stringResource(Res.string.memory_key_hint)) }
+                    {
+                        Text(
+                            stringResource(
+                                if (editor.keyAllowsDigits) Res.string.memory_key_hint_digits else Res.string.memory_key_hint,
+                            ),
+                        )
+                    }
                 }
                 else -> null
             },

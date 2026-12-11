@@ -23,6 +23,12 @@ interface PlatformNotifier {
     /** [link] opens the conversation (`librechat://conversation/<id>?account=…`). */
     suspend fun post(notification: ReplyNotification, link: String, silent: Boolean)
 
+    /**
+     * Replaces the reply notification posted for [notification]'s chat, silently, while it still
+     * shows; one the user dismissed stays dismissed.
+     */
+    suspend fun retitle(notification: ReplyNotification, link: String)
+
     /** [link] opens the run's conversation, or the Schedules list. */
     suspend fun post(notification: ScheduledRunNotification, link: String, silent: Boolean)
 

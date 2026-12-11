@@ -12,12 +12,14 @@ import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
 import com.garfiec.librechat.core.model.request.EditedContent
 import com.garfiec.librechat.core.model.request.EphemeralAgent
+import com.garfiec.librechat.core.model.request.QueueCompactionRequest
 import com.garfiec.librechat.core.model.request.SteerArmRequest
 import com.garfiec.librechat.core.model.request.SteerCancelRequest
 import com.garfiec.librechat.core.model.request.SteerRequest
@@ -136,11 +138,13 @@ class ChatRepositoryImpl(
         if (chatProjectId != null) filedChatsPending.update { it + streamId }
 
         // Emit a Created event from the POST response so the ViewModel
-        // knows the conversationId before any SSE events arrive.
+        // knows the conversationId before any SSE events arrive. Its parent is set only when the
+        // server moved the turn under another one: a resumed start names the parent even when it
+        // is the one sent.
         emit(StreamEvent.Created(
             conversationId = streamId,
             messageId = "",
-            parentMessageId = "",
+            parentMessageId = startResponse.parentMessageId?.takeIf { it != request.parentMessageId }.orEmpty(),
             generationCreatedAt = startResponse.generationCreatedAt,
         ))
 
@@ -241,6 +245,9 @@ class ChatRepositoryImpl(
         chatApi.resumeChat(request)
     }
 
+    override suspend fun queueCompaction(conversationId: String, generationCreatedAt: Long): Result<Unit> =
+        safeApiCall { chatApi.queueCompaction(QueueCompactionRequest(conversationId, generationCreatedAt)) }
+
     override suspend fun steerChat(request: SteerRequest): Result<SteerResponse> = safeApiCall {
         chatApi.steerChat(request)
     }
@@ -283,6 +290,9 @@ class ChatRepositoryImpl(
     override suspend fun getActiveJobIds(): Result<Set<String>> = safeApiCall {
         chatApi.getActiveJobs().activeJobIds.toSet()
     }
+
+    override fun followTitle(conversationId: String): Flow<TitleStreamEvent> =
+        sseClient.titleStream(conversationId).flowOn(dispatcher)
 
     override fun resumeStream(conversationId: String): Flow<StreamEvent> = flow {
         val streamUrl = "api/agents/chat/stream/$conversationId"

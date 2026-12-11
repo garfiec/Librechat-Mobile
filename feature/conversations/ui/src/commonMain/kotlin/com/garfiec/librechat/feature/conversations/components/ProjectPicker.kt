@@ -50,7 +50,8 @@ fun ProjectPicker(
     projects: List<ChatProject>,
     currentProjectId: String?,
     onSelect: (String?) -> Unit,
-    onCreate: (String) -> Unit,
+    /** Null leaves out the new-project row, for a role without PROJECTS CREATE. */
+    onCreate: ((String) -> Unit)?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,34 +93,36 @@ fun ProjectPicker(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AdaptiveOutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
-                    singleLine = true,
-                    placeholder = { Text(stringResource(Res.string.project_new_name)) },
-                    modifier = Modifier.weight(1f),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        imeAction = ImeAction.Done,
-                    ),
-                )
-                IconButton(
-                    onClick = {
-                        val name = newName.trim()
-                        if (name.isNotEmpty()) {
-                            onCreate(name)
-                            newName = ""
-                            onDismiss()
-                        }
-                    },
+            if (onCreate != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(Res.string.project_create),
+                    AdaptiveOutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it },
+                        singleLine = true,
+                        placeholder = { Text(stringResource(Res.string.project_new_name)) },
+                        modifier = Modifier.weight(1f),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            imeAction = ImeAction.Done,
+                        ),
                     )
+                    IconButton(
+                        onClick = {
+                            val name = newName.trim()
+                            if (name.isNotEmpty()) {
+                                onCreate(name)
+                                newName = ""
+                                onDismiss()
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(Res.string.project_create),
+                        )
+                    }
                 }
             }
         }

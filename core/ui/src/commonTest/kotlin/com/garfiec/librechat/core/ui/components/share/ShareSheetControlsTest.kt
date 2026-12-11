@@ -106,6 +106,13 @@ class ShareSheetControlsTest {
     }
 
     @Test
+    fun qrCodeShowsOnALinkUnlessTheServerTurnsItOff() {
+        assertTrue(ShareSheetControls.of(linked).qrCode)
+        assertFalse(ShareSheetControls.of(linked.copy(showQrCode = false)).qrCode)
+        assertFalse(ShareSheetControls.of(noLink).qrCode)
+    }
+
+    @Test
     fun previewAndManageAccessStayHiddenUntilTheStateAllowsThem() {
         val hidden = ShareSheetControls.of(linked)
         assertFalse(hidden.preview)

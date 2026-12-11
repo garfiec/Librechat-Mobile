@@ -151,6 +151,7 @@
     <string name="skill_error_delete_file">이 파일을 제거할 수 없습니다.</string>
     <string name="skill_error_create">이 스킬을 만들 수 없습니다.</string>
     <string name="skill_error_save">이 스킬을 저장할 수 없습니다.</string>
+    <string name="skill_error_read_only">이 스킬은 다른 소스에서 동기화되므로 여기서 편집할 수 없습니다.</string>
     <string name="skill_error_import">이 스킬을 가져올 수 없습니다.</string>
     <string name="skill_error_skill_md_upload">SKILL.md는 스킬 자체의 내용입니다. 변경하려면 스킬을 편집하세요.</string>
     <string name="skill_error_skill_deleting">이 스킬은 삭제 중이므로 파일을 변경할 수 없습니다.</string>

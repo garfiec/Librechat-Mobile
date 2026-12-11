@@ -357,6 +357,8 @@
     <string name="project_files_choose">Pasirinkti iš savo failų</string>
     <string name="project_files_footer">Įjungus failų paiešką, pokalbiuose galima naudoti tik aktualias failų ištraukas. Pašalinus failą, pasikeis tik būsimų žinučių kontekstas, o pokalbių istorija liks nepakeista.</string>
     <string name="project_files_at_limit">Didžiausias šiame projekte naudojamų šaltinio failų skaičius: %1$d.</string>
+    <string name="project_limit_reached">Pasiekėte didžiausią projektų skaičių. Ištrinkite vieną, kad sukurtumėte kitą.</string>
+    <string name="project_files_off">Projekto failai išjungti.</string>
     <string name="project_files_load_failed">Nepavyko įkelti projekto failų</string>
     <string name="project_files_retry">Bandyti dar kartą</string>
     <string name="project_file_ready">Paruoštas</string>

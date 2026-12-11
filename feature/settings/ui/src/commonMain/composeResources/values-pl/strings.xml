@@ -438,6 +438,8 @@
     <string name="memory_value_label">Wartość</string>
     <string name="memory_key_hint">Używaj tylko małych liter a–z i podkreśleń</string>
     <string name="memory_key_invalid">Klucze mogą zawierać tylko małe litery a–z i podkreślenia</string>
+    <string name="memory_key_hint_digits">Używaj tylko małych liter a–z, cyfr i podkreśleń</string>
+    <string name="memory_key_invalid_digits">Klucze mogą zawierać tylko małe litery a–z, cyfry i podkreślenia</string>
     <string name="memory_key_exists">Wspomnienie z tym kluczem już istnieje</string>
     <string name="memory_key_reserved">Ten klucz jest zarezerwowany. Wybierz inny.</string>
     <string name="memory_key_too_long">Limit znaków w kluczu: %1$s.</string>
@@ -535,6 +537,7 @@
     <string name="api_keys_not_supported">Ta funkcja nie jest obsługiwana przez wersję twojego serwera.</string>
     <string name="no_api_keys">Brak kluczy API</string>
     <string name="no_api_keys_desc">Utwórz klucz API, aby korzystać z API programowo.</string>
+    <string name="api_keys_mcp_grants_note">Na tym serwerze uruchomienie rozpoczęte kluczem API może korzystać z serwerów i narzędzi MCP agenta tylko tam, gdzie przyznano je temu agentowi. Ustaw dostęp MCP każdego klucza w LibreChat w przeglądarce.</string>
     <string name="dialog_title_delete_api_key">Usuń klucz API</string>
     <string name="dialog_delete_api_key_message">Czy na pewno chcesz usunąć klucz API „%1$s”? Tej operacji nie można cofnąć.</string>
     <string name="created_prefix">Utworzono: %1$s</string>

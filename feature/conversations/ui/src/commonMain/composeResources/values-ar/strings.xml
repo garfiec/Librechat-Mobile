@@ -393,6 +393,8 @@
     <string name="project_files_choose">الاختيار من ملفاتك</string>
     <string name="project_files_footer">عند تفعيل البحث في الملفات، يمكن للمحادثات استخدام مقتطفات ذات صلة بدلًا من الملفات كاملة. تؤثر إزالة ملف على الرسائل القادمة، لا على سجل المحادثة.</string>
     <string name="project_files_at_limit">يمكن لهذا المشروع استخدام %1$d من الملفات المرجعية كحد أقصى.</string>
+    <string name="project_limit_reached">لقد بلغت الحد الأقصى لعدد المشاريع. احذف مشروعًا لإنشاء مشروع آخر.</string>
+    <string name="project_files_off">ملفات المشاريع معطّلة.</string>
     <string name="project_files_load_failed">تعذّر تحميل ملفات المشروع</string>
     <string name="project_files_retry">إعادة المحاولة</string>
     <string name="project_file_ready">جاهز</string>

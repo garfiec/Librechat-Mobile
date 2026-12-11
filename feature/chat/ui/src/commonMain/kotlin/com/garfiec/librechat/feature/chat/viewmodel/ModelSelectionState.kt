@@ -72,6 +72,12 @@ data class ModelSelectionState(
     /** The selected agent's saved reasoning values by key (`reasoning_effort`, `effort`, …, and `thinking`). */
     val selectedAgentReasoning: Map<String, String> = emptyMap(),
     /**
+     * The selected agent's upload tools (`file_search`, `execute_code`) from `GET /api/agents/:id`
+     * (0.8.10-rc1). Null while unresolved or from an older server; [agents]' list `tools`, cut to
+     * `execute_code`, stands in then.
+     */
+    val selectedAgentTools: List<String>? = null,
+    /**
      * The OpenRouter reasoning catalog for the endpoint the selection runs on (v0.8.9-rc1), or null
      * when that endpoint takes none. Its `models` is null while unknown (loading, failed, expired):
      * no effort is offered then. Written by `ReasoningCatalogDelegate`.

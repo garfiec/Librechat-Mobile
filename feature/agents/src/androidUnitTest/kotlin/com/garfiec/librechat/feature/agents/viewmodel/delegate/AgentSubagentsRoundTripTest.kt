@@ -86,10 +86,11 @@ class AgentSubagentsRoundTripTest {
     fun `a disabled agent does not lose them either`() = runTest(UnconfinedTestDispatcher()) {
         val request = saveAfterLoading(
             this,
-            AgentSubagentsConfig(enabled = false, shareFiles = true, graphs = graphs),
+            AgentSubagentsConfig(enabled = false, graphsEnabled = true, shareFiles = true, graphs = graphs),
         )
 
         assertThat(request.subagents?.enabled).isFalse()
+        assertThat(request.subagents?.graphsEnabled).isTrue()
         assertThat(request.subagents?.graphs).isEqualTo(graphs)
         assertThat(request.subagents?.shareFiles).isTrue()
     }

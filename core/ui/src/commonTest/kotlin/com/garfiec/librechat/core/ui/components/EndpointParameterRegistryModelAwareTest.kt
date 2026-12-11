@@ -55,7 +55,11 @@ class EndpointParameterRegistryModelAwareTest {
 
     @Test
     fun geminiHydrogenDropsBudgetAndSamplingAndGetsItsOwnLevelsAndOutputCeiling() {
-        for (model in listOf("gemini-4-hydrogen", "Gemini-4-Hydrogen-preview-11-2026", "google/gemini-4-hydrogen")) {
+        val models = listOf(
+            "gemini-4-hydrogen", "Gemini-4-Hydrogen-preview-11-2026", "google/gemini-4-hydrogen", "gemini-4-neon",
+            "google/gemini-4-neon-001",
+        )
+        for (model in models) {
             val defs = google(model)
             listOf("thinkingBudget", "temperature", "topP", "topK").forEach {
                 assertFalse(keysOf(defs).contains(it), "$model still offers $it")
@@ -75,6 +79,7 @@ class EndpointParameterRegistryModelAwareTest {
         assertTrue(keysOf(argon).contains("temperature"))
         assertEquals(listOf("", "minimal", "low", "medium", "high"), argon.single { it.key == "thinkingLevel" }.options)
         assertTrue(keysOf(google("gemini-4-hydrogenic")).contains("temperature"))
+        assertTrue(keysOf(google("gemini-4-neonic")).contains("temperature"))
     }
 
     @Test
@@ -268,6 +273,29 @@ class EndpointParameterRegistryModelAwareTest {
         assertTrue(effortOf("openAI", "gpt-6-astra")!!.contains("minimal"))
         assertTrue(effortOf("openAI", "gpt-6-solar")!!.contains("minimal"))
         assertTrue(effortOf("openAI", "gpt-6.1-astra")!!.contains("minimal"))
+    }
+
+    @Test
+    fun gpt62SolOnAFirstPartyEndpointTakesNoSamplingOrNoneEffortAndCapsMaxTokens() {
+        for (model in listOf("gpt-6.2-sol", "GPT-6.2-Sol-2026-11-01")) {
+            val defs = EndpointParameterRegistry.getDefinitions(
+                endpoint = "openAI",
+                model = model,
+                extendedEffortSupported = true,
+                firstPartyEndpoint = true,
+            )
+            assertTrue(defs.none { it.key == "temperature" || it.key == "top_p" }, model)
+            val effort = defs.single { it.key == "reasoning_effort" }.options!!
+            assertFalse(effort.contains("none") || effort.contains("minimal"), model)
+            assertEquals(128_000.0, defs.single { it.key == "max_tokens" }.max)
+            val removed = EndpointParameterRegistry.modelRemovedOptions(endpoint = "openAI", model = model, firstPartyEndpoint = true)
+            assertEquals(setOf("minimal", "none"), removed["reasoning_effort"])
+        }
+        // Through a gateway, or any other Sol release, the controls stay.
+        assertTrue(keysOf(EndpointParameterRegistry.getDefinitions(endpoint = "openAI", model = "gpt-6.2-sol")).contains("temperature"))
+        assertTrue(effortOf("openAI", "gpt-6.2-sol")!!.contains("none"))
+        val sol61 = EndpointParameterRegistry.getDefinitions(endpoint = "openAI", model = "gpt-6.1-sol", firstPartyEndpoint = true)
+        assertTrue(keysOf(sol61).contains("temperature"))
     }
 
     @Test

@@ -79,6 +79,8 @@
     <string name="retry">Coba lagi</string>
     <string name="back">Kembali</string>
     <string name="server_headers_advanced">Lanjutan</string>
+    <string name="openid_review_policy">Tinjau kebijakan situs ini sebelum melanjutkan ke %1$s untuk masuk.</string>
+    <string name="openid_decline">Saya tidak menerima</string>
     <string name="sso_risk_title">Masuk dengan browser dalam aplikasi?</string>
     <string name="sso_risk_body">Beberapa penyedia, termasuk Google, tidak mendukung cara ini secara resmi dan dapat memblokirnya kapan saja. Gunakan dengan risiko Anda sendiri.</string>
     <string name="sso_sign_in_failed">Gagal masuk. Coba lagi.</string>

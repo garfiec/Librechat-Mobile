@@ -431,6 +431,8 @@
     <string name="memory_value_label">Reikšmė</string>
     <string name="memory_key_hint">Naudokite tik mažąsias raides a–z ir pabraukimo brūkšnius</string>
     <string name="memory_key_invalid">Raktą gali sudaryti tik mažosios raidės a–z ir pabraukimo brūkšniai</string>
+    <string name="memory_key_hint_digits">Naudokite tik mažąsias raides a–z, skaitmenis ir pabraukimo brūkšnius</string>
+    <string name="memory_key_invalid_digits">Raktą gali sudaryti tik mažosios raidės a–z, skaitmenys ir pabraukimo brūkšniai</string>
     <string name="memory_key_exists">Atsiminimas su šiuo raktu jau yra</string>
     <string name="memory_key_reserved">Šis raktas rezervuotas. Pasirinkite kitą.</string>
     <string name="memory_key_too_long">Didžiausias rakto ilgis: %1$s simb.</string>
@@ -524,6 +526,7 @@
     <string name="api_keys_not_supported">Jūsų serverio versija šios funkcijos nepalaiko.</string>
     <string name="no_api_keys">API raktų nėra</string>
     <string name="no_api_keys_desc">Sukurkite API raktą, kad galėtumėte pasiekti API programiškai.</string>
+    <string name="api_keys_mcp_grants_note">Šiame serveryje API raktu pradėtas vykdymas gali naudoti agento MCP serverius ir įrankius tik tiek, kiek jiems suteikėte leidimą tam agentui. Kiekvieno rakto MCP prieigą nustatykite LibreChat žiniatinklio versijoje.</string>
     <string name="dialog_title_delete_api_key">Ištrinti API raktą</string>
     <string name="dialog_delete_api_key_message">Ar tikrai norite ištrinti API raktą „%1$s“? Šio veiksmo atšaukti negalima.</string>
     <string name="created_prefix">Sukurta: %1$s</string>

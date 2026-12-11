@@ -78,6 +78,8 @@
     <string name="send_queued_messages">Send queued (%1$d)</string>
     <string name="queued_attachment_only">Attachment</string>
     <string name="queued_turn_needs_attention">Needs attention</string>
+    <string name="queued_turn_unconfirmed">Delivery not confirmed. Check the chat before sending again</string>
+    <string name="queued_turn_promoted_interrupted">Interrupted, not sent</string>
     <string name="editing_queued_message">Editing queued message</string>
     <string name="cd_cancel_edit">Cancel edit</string>
     <string name="cd_update_queued_message">Update queued message</string>
@@ -584,6 +586,8 @@
     <string name="tool_approval_response_text">Reply to send instead of running the tool</string>
     <string name="tool_approval_invalid_json">Enter valid JSON</string>
     <string name="tool_approval_always_allow">Always allow</string>
+    <string name="tool_approval_schedule_owner">You asked to approve each use of this tool when this schedule runs.</string>
+    <string name="tool_approval_subscription_owner">You asked to approve each use of this tool when this event subscription runs.</string>
     <string name="tool_approval_always_allow_hint">Always allow: this tool will run without asking for the rest of this chat.</string>
     <string name="tool_approval_reject_reason">Reason (optional)</string>
     <string name="tool_approval_remember_chat">Approving remembers this tool for this agent in this chat, including calls with different arguments. Administrator rules still apply.</string>
@@ -628,11 +632,17 @@
     <string name="error_models_not_loaded">The model list couldn't be loaded. Pull to refresh and try again.</string>
     <string name="error_endpoint_models_not_loaded">This endpoint's models couldn't be loaded. Pull to refresh and try again.</string>
     <string name="error_invalid_agent_provider">This agent's provider isn't allowed on this server. Ask an administrator to enable it.</string>
+    <string name="error_agent_access">You don't have access to this agent.</string>
+    <string name="error_agent_not_found">This agent is no longer available.</string>
     <string name="error_refusal">The model declined to answer this. Rephrasing the request may help.</string>
+    <string name="error_output_budget_exhausted">The model used its whole output budget on reasoning before answering. Lower the thinking level or raise Max Output Tokens, then try again.</string>
+    <string name="error_model_tool_call_failed">The model stopped before answering because it couldn't make a valid tool call. Try again, or rephrase your message.</string>
+    <string name="error_model_no_answer">The model stopped without writing an answer. Try again, or rephrase your message.</string>
     <string name="error_input_length">This message is longer than the model accepts. Shorten it and try again.</string>
     <string name="error_moderation">This message was flagged by the server's moderation. Edit it, or start a new conversation.</string>
     <string name="error_stream_expired">This reply finished or expired before it could be shown. Reopen the conversation to load it.</string>
-    <string name="error_model_rate_limit">The provider is rate-limiting this model. Wait a moment and try again, or pick a different model.</string>
+    <string name="error_subscription_run_refused">This run wasn't carried out. Its event subscription was turned off or changed, can no longer use what it needs, or the run had already ended.</string>
+    <string name="error_model_limit_reached">The provider declined this request because a rate or spending limit was reached. If trying again later doesn't help, ask an administrator to review the provider's limits.</string>
     <string name="error_model_stream_closed">The model provider closed the connection before the response finished. Anything already received was kept. Try again; long reasoning runs are the most likely to be cut off.</string>
     <string name="error_model_stream_stalled">The model provider stopped sending the response, and the request timed out waiting for it. Anything already received was kept. Try again, or ask an administrator to check the provider.</string>
     <string name="error_mcp_authentication_rejected">A connected MCP server rejected your sign-in, so the message was not sent. Reconnect the server (or sign in again), then send it again.</string>
@@ -642,6 +652,13 @@
     <string name="error_project_context_changed">This chat's project changed while the response was paused, so it stopped. Send your message again to continue.</string>
     <string name="error_account_deletion_in_progress">Your account is being deleted, so no new messages can be sent.</string>
     <string name="error_generation_admission_unavailable">The server couldn't start the reply right now, so the message was not sent. Try again.</string>
+    <string name="error_completion_branch_changed">New replies arrived in this chat, so the message was not sent. The chat has been refreshed; send it again.</string>
+    <string name="error_assistant_output_unsupported">Reply protection on this server only allows a new text-only message. Send a new message without attachments instead of regenerating, continuing or editing.</string>
+    <string name="error_tool_output_unsupported">Tool output protection on this server only allows a new text-only agent chat.</string>
+    <string name="error_tool_output_withheld">The tool result was withheld because it couldn't pass privacy checks.</string>
+    <string name="conversation_read_only">This conversation is read-only because its endpoint is no longer available. You can still export it.</string>
+    <string name="reply_output_blocked">Blocked by reply privacy checks. Only the approved text is shown.</string>
+    <string name="reply_output_withheld">The reply was withheld because it could not pass privacy checks. Try rephrasing your request.</string>
     <string name="error_token_balance">You don't have enough balance left for this request.</string>
     <string name="error_agent_mcp_tools_unavailable">This agent's MCP tools aren't available. Check that its MCP servers are connected and that you can use their tools, then try again.</string>
     <string name="error_final_context_overflow">This conversation no longer fits the model's context window. Start a new conversation, or switch to a model with a larger window.</string>
@@ -699,6 +716,7 @@
     <string name="cd_skill_used">Skill used: %1$s</string>
     <string name="skill_call_running">Running %1$s</string>
     <string name="skill_call_finished">Ran %1$s</string>
+    <string name="skill_call_open">Open skill</string>
     <string name="skill_call_fallback_name">skill</string>
 
     <!-- Mid-run steering (v0.8.8): send into the reply that is still being written -->
@@ -741,6 +759,26 @@
     <string name="wakeup_status_failed">Failed</string>
     <string name="wakeup_status_cancelled">Cancelled</string>
     <string name="wakeup_subagent_thread">Thread %1$s</string>
+    <!-- System events: turns an event subscription started -->
+    <string name="event_origin_review">Review submitted</string>
+    <string name="event_origin_review_comment">Review comment</string>
+    <string name="event_origin_comment">Comment</string>
+    <string name="event_origin_checks">Checks finished</string>
+    <string name="event_origin_closed">Pull request closed</string>
+    <string name="event_origin_issue_opened">Issue opened</string>
+    <string name="event_origin_issue_reopened">Issue reopened</string>
+    <string name="event_origin_issue_created">Issue created</string>
+    <string name="event_origin_issue_updated">Issue updated</string>
+    <string name="event_origin_generic">GitHub event</string>
+    <string name="event_origin_outside">Outside event</string>
+    <string name="event_origin_webhook">Webhook</string>
+    <string name="event_origin_mixed">%1$s across multiple items</string>
+    <string name="event_origin_open">Open %1$s</string>
+    <string name="event_origin_instructions">Instructions the agent was given</string>
+    <plurals name="event_origin_batch">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
     <string name="background_tasks_title">Background tasks</string>
     <string name="background_tasks_cd_chip">Background tasks, %1$d running</string>
     <string name="background_task_status_running">Running</string>
@@ -1120,6 +1158,10 @@
     <string name="code_workspace_reconcile_failed">Couldn't confirm this chat's workspace decision. Sending stays paused until you retry successfully.</string>
     <string name="code_workspace_reconcile_retry">Retry workspace check</string>
     <string name="code_approval_mode">Code approval mode</string>
+    <string name="code_approval_mode_save_error">The approval mode could not be applied now. It will apply from your next message.</string>
+    <string name="tool_approval_allow_edits">Allow edits in this chat</string>
+    <string name="tool_approval_allow_edits_hint">Edits files without asking; still asks before commands</string>
+    <string name="tool_approval_workspace">Code workspace: %1$s</string>
     <string name="code_approval_ask">Ask before changes</string>
     <string name="code_approval_ask_description">Asks before edits and commands</string>
     <string name="code_approval_accept_edits">Accept edits</string>
@@ -1133,6 +1175,8 @@
     <string name="notice_queue_edit_waits_for_uploads">Wait for your attachments to finish, then edit the queued message.</string>
     <string name="notice_queue_server_holds">The server still holds a queued message. Try again in a moment.</string>
     <string name="notice_queue_restored_to_composer">Queued messages weren't sent, so they were put back in the message box.</string>
+    <string name="notice_compaction_queued">Compaction queued. It runs at the next safe point without interrupting this reply.</string>
+    <string name="notice_compaction_queue_failed">Couldn't queue compaction for this reply. Try again after it finishes.</string>
     <string name="tool_content_loading">Loading the full tool call…</string>
     <string name="tool_content_error">Couldn't load the full tool call.</string>
     <string name="code_branch">Branch</string>

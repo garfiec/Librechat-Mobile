@@ -5,7 +5,11 @@ import com.garfiec.librechat.core.notifications.resources.reply_body_failed
 import com.garfiec.librechat.core.notifications.resources.reply_body_finished
 import com.garfiec.librechat.core.notifications.resources.reply_title_fallback
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed_refused
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_refused
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_without
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_without_preview
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_needs_approval
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_paused
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_skipped_balance
@@ -26,8 +30,19 @@ suspend fun AppNotification.bodyText(): String = when (this) {
         else -> getString(Res.string.reply_body_finished)
     }
     is ScheduledRunNotification -> when (outcome) {
-        ScheduledRunOutcome.Finished -> preview.ifBlank { getString(Res.string.scheduled_body_finished) }
-        ScheduledRunOutcome.Failed -> getString(Res.string.scheduled_body_failed)
+        ScheduledRunOutcome.Finished -> when {
+            refusedServers.isNotEmpty() -> getString(Res.string.scheduled_body_finished_refused, refusedServers.joinToString())
+            skippedServers.isNotEmpty() && preview.isBlank() ->
+                getString(Res.string.scheduled_body_finished_without, skippedServers.joinToString())
+            skippedServers.isNotEmpty() ->
+                getString(Res.string.scheduled_body_finished_without_preview, skippedServers.joinToString(), preview)
+            else -> preview.ifBlank { getString(Res.string.scheduled_body_finished) }
+        }
+        ScheduledRunOutcome.Failed -> if (refusedServers.isNotEmpty()) {
+            getString(Res.string.scheduled_body_failed_refused, refusedServers.joinToString())
+        } else {
+            getString(Res.string.scheduled_body_failed)
+        }
         ScheduledRunOutcome.NeedsApproval -> getString(Res.string.scheduled_body_needs_approval)
         ScheduledRunOutcome.SkippedForBalance -> getString(Res.string.scheduled_body_skipped_balance)
         ScheduledRunOutcome.Paused -> getString(Res.string.scheduled_body_paused)

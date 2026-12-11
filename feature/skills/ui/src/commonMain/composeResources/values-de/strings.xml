@@ -153,6 +153,7 @@
     <string name="skill_error_delete_file">Diese Datei konnte nicht entfernt werden.</string>
     <string name="skill_error_create">Dieser Skill konnte nicht erstellt werden.</string>
     <string name="skill_error_save">Dieser Skill konnte nicht gespeichert werden.</string>
+    <string name="skill_error_read_only">Dieser Skill wird aus einer anderen Quelle synchronisiert und kann hier nicht bearbeitet werden.</string>
     <string name="skill_error_import">Dieser Skill konnte nicht importiert werden.</string>
     <string name="skill_error_skill_md_upload">SKILL.md ist der Inhalt des Skills selbst. Bearbeite den Skill, um ihn zu ändern.</string>
     <string name="skill_error_skill_deleting">Dieser Skill wird gerade gelöscht, daher können seine Dateien nicht geändert werden.</string>

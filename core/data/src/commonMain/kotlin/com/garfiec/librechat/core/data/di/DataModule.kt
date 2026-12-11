@@ -150,6 +150,7 @@ import com.garfiec.librechat.core.data.update.UpdateCheckCoordinator
 import com.garfiec.librechat.core.data.update.UpdateCheckStore
 import com.garfiec.librechat.core.data.util.AccountLabelBackfillSessionTask
 import com.garfiec.librechat.core.data.util.EndpointConfigFetchSessionTask
+import com.garfiec.librechat.core.data.util.ForegroundRoleRefresh
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.data.util.RefreshTagsSessionTask
 import com.garfiec.librechat.core.data.util.RoleFetchSessionTask
@@ -502,6 +503,16 @@ val dataModule = module {
         )
     }
     single { UpdateCheckStore(dataStore = get()) }
+    // Eager, for the same reason as UpdateCheckCoordinator below.
+    single(createdAtStart = true) {
+        ForegroundRoleRefresh(
+            roleRepository = get(),
+            foregroundSignal = get(),
+            connectivityObserver = get(),
+            activeAccountProvider = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
     // Eager: a collector nobody resolves would never run the daily check.
     single(createdAtStart = true) {
         UpdateCheckCoordinator(
@@ -613,6 +624,8 @@ val dataModule = module {
             dispatcher = get(KoinQualifiers.Default),
             serverDataStore = get(),
             clientLimits = get(),
+            appLanguage = get<SettingsDataStore>().selectedLanguage,
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     } bind ConfigRepository::class
     singleOf(::FileRepositoryImpl) bind FileRepository::class

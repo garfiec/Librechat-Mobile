@@ -4,6 +4,8 @@ import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.queuedturn.PromotedSteer
 import com.garfiec.librechat.core.model.usage.ContextUsage
 import com.garfiec.librechat.core.model.usage.TokenUsage
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 sealed interface StreamEvent {
     data class ContentDelta(
@@ -304,6 +306,11 @@ sealed interface StreamEvent {
         /** See [StreamErrorCodes]. Null for an ordinary, untyped stream error. */
         val code: String? = null,
         val isNetworkError: Boolean = false,
+        /**
+         * The read stamps of the failed reply the server saved (0.8.10-rc1): `conversationId`,
+         * `lastResponseAt`, `lastResponseMessageId`. Null on other errors and older servers.
+         */
+        val conversation: Conversation? = null,
     ) : StreamEvent
 
     data class Retrying(
@@ -337,6 +344,8 @@ sealed interface StreamEvent {
          */
         val manualSkills: List<String>? = null,
         val alwaysAppliedSkills: List<String>? = null,
+        /** How the turn relates to what the conversation holds (0.8.10-rc1); null on older servers. */
+        val turn: CreatedTurn? = null,
     ) : StreamEvent
 
     /**
@@ -471,4 +480,27 @@ object StreamErrorCodes {
      * user is shown is this status error, not a network one: something did answer.
      */
     const val STATUS_RETRY_EXHAUSTED = "status_retry_exhausted"
+}
+
+/**
+ * The `created` frame's `turn` (0.8.10-rc1): what a client that did not start the turn needs to
+ * place its reply. A plain new turn carries only [responseMessageId].
+ */
+@Serializable
+data class CreatedTurn(
+    val responseMessageId: String? = null,
+    /** A new answer to an already-answered message, drawn beside the earlier one. */
+    val isRegenerate: Boolean? = null,
+    /** No user turn was made: the frame's message is the leaf a compaction summarizes up to. */
+    val compact: Boolean? = null,
+    /** The saved reply a continued or edited turn starts from. */
+    val sourceMessageId: String? = null,
+    /** The reply named by [sourceMessageId] is carried on from where it stopped, under its own id. */
+    val isContinued: Boolean? = null,
+    /** Set when the reply named by [sourceMessageId] is rerun after an edit to one of its parts. */
+    val editedContent: JsonElement? = null,
+) {
+    /** The saved reply the live one replaces on screen while it streams. */
+    val liveReplyId: String?
+        get() = if (isContinued == true || editedContent != null) sourceMessageId ?: responseMessageId else responseMessageId
 }

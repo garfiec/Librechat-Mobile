@@ -81,6 +81,7 @@ import com.garfiec.librechat.feature.conversations.resources.project_files_count
 import com.garfiec.librechat.feature.conversations.resources.project_files_footer
 import com.garfiec.librechat.feature.conversations.resources.project_files_hide_cd
 import com.garfiec.librechat.feature.conversations.resources.project_files_load_failed
+import com.garfiec.librechat.feature.conversations.resources.project_files_off
 import com.garfiec.librechat.feature.conversations.resources.project_files_retry
 import com.garfiec.librechat.feature.conversations.resources.project_files_show_cd
 import com.garfiec.librechat.feature.conversations.resources.project_files_summary
@@ -377,6 +378,7 @@ private fun failureText(failure: ProjectUploadFailure?, maxFiles: Int): String =
     ProjectUploadFailure.UNREADABLE -> stringResource(Res.string.project_file_unreadable)
     ProjectUploadFailure.NOT_SEARCHABLE -> stringResource(Res.string.project_file_not_searchable)
     ProjectUploadFailure.FILE_LIMIT -> stringResource(Res.string.project_files_at_limit, maxFiles)
+    ProjectUploadFailure.FILES_OFF -> stringResource(Res.string.project_files_off)
     ProjectUploadFailure.ATTACH_FAILED -> stringResource(Res.string.project_file_attach_failed)
     ProjectUploadFailure.UPLOAD_FAILED, null -> stringResource(Res.string.project_file_upload_failed)
 }

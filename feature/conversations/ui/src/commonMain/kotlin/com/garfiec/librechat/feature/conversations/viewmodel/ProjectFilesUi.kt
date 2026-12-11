@@ -7,7 +7,7 @@ import com.garfiec.librechat.core.model.response.AvailableProjectFile
 enum class ProjectFileStatus { READY, UNAVAILABLE, PROCESSING, FAILED }
 
 /** Why an upload row failed; the screen words each (the limit names the cap). */
-enum class ProjectUploadFailure { UNREADABLE, UPLOAD_FAILED, NOT_SEARCHABLE, FILE_LIMIT, ATTACH_FAILED }
+enum class ProjectUploadFailure { UNREADABLE, UPLOAD_FAILED, NOT_SEARCHABLE, FILE_LIMIT, FILES_OFF, ATTACH_FAILED }
 
 /**
  * One row of the Files card: an attached file, or an upload in flight or failed. [fileId] is the
@@ -55,8 +55,8 @@ data class AvailableFilesUi(
 /** The project page's Instructions and Files cards, as the screen draws them. */
 @Immutable
 data class ProjectContextUi(
-    /** The saved instructions, never a draft. Blank shows the empty-state line. */
-    val instructions: String,
+    /** The saved instructions, never a draft. Blank shows the empty-state line; null hides the card. */
+    val instructions: String?,
     /** Null hides the Files card (no RAG API on the server). */
     val files: ProjectFilesUi?,
     val canUploadFiles: Boolean,

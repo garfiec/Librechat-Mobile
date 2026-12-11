@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.datastore.SpecChatTools
@@ -12,6 +13,7 @@ import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.config.ModelSpecs
+import com.garfiec.librechat.core.model.endpoint.isRetiredEndpoint
 import com.garfiec.librechat.core.model.hasParameters
 import com.garfiec.librechat.core.model.isCodeConversation
 import com.garfiec.librechat.core.model.parametersStale
@@ -22,6 +24,7 @@ import com.garfiec.librechat.feature.chat.util.NEW_CHAT_DRAFT_KEY
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.util.displayPath
 import com.garfiec.librechat.feature.chat.util.hasParallelParts
+import com.garfiec.librechat.feature.chat.util.isEphemeralAgentId
 import com.garfiec.librechat.feature.chat.util.stabilizeMessageInstances
 import com.garfiec.librechat.feature.chat.util.withoutLivePartial
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
@@ -87,6 +90,12 @@ class ConversationLoadDelegate(
      * which the seeder fills in only after the conversation has loaded.
      */
     private val currentModelSpecs: () -> ModelSpecs?,
+    /**
+     * The endpoints config as last fetched or cached; empty while unknown. A spec row whose endpoint
+     * it lacks is read in full on every open, since only the single-conversation route overlays the
+     * spec's current target and the list route rewrites the cache back to the stored pair.
+     */
+    private val currentEndpointNames: () -> Set<String> = { emptySet() },
     /** The active account's id, which keys [specBackfillDone]: conversation ids repeat across servers. */
     private val currentAccountId: () -> String?,
     /**
@@ -542,7 +551,10 @@ class ConversationLoadDelegate(
             fun apply(loaded: Conversation, restore: Boolean): Boolean {
                 // A handed-off new chat's row is read while its title is still generating: a
                 // placeholder must not replace the title TitleUpdate already showed.
-                handle.update { if (isRealTitle(loaded.title) || !isRealTitle(conversationTitle)) conversationTitle = loaded.title }
+                handle.update {
+                    if (isRealTitle(loaded.title) || !isRealTitle(conversationTitle)) conversationTitle = loaded.title
+                    endpointRetired = loaded.onRetiredEndpoint()
+                }
                 val applied = applyConversationModel(loaded)
                 // After the model, so the conversation's own parameters are what stays.
                 if (applied && restore) restoreParameters(loaded, remembered)
@@ -554,15 +566,18 @@ class ConversationLoadDelegate(
             // without it. The list route sends no parameters, so a row it synced has none, or older
             // ones once the chat changed elsewhere. Ask the server once per process and version of
             // the chat: one that has neither there either would otherwise cost a request every open.
+            // A spec row on an endpoint no longer served is asked every open (see currentEndpointNames).
             val cached = conversation
             val backfillKey = currentAccountId()?.let { "$it:$conversationId:${cached?.updatedAt}" }
-            val selectionIncomplete = cached != null && selectionIncomplete(cached, wantsParameters)
+            val specMoved = specMayHaveMoved(cached)
+            val selectionIncomplete = selectionIncomplete(cached, wantsParameters, specMoved)
             // Whether this is a code chat (for its pull request) is learned from the fetch's row write
             // alone: it re-applies no model or parameters, so a chat opened mid-run keeps the
             // selection the cached row gave it. The row isn't read by the message observer, so the
             // write is safe mid-stream (the streaming anchor depends on the messages alone).
             val codeUnknown = cached != null && cached.isCodeConversation == null && pullRequestsAvailable()
-            if ((selectionIncomplete || codeUnknown) && backfillKey != null && backfillKey !in conversationBackfillDone) {
+            val asked = !specMoved && backfillKey in conversationBackfillDone
+            if ((selectionIncomplete || codeUnknown) && backfillKey != null && !asked) {
                 val unchanged = watchSelection()
                 val fetched = conversationRepository.refreshConversation(conversationId, originAccount = null).getOrNull()
                 // A model or parameter set while the fetch was out is the user's and stays.
@@ -601,10 +616,25 @@ class ConversationLoadDelegate(
         }
     }
 
-    /** The cached row lacks the spec an enforced server needs, or the parameters a reopen restores. */
-    private fun selectionIncomplete(cached: Conversation, wantsParameters: Boolean): Boolean =
-        (cached.spec == null && currentModelSpecs()?.enforce == true) ||
-            (wantsParameters && (!cached.hasParameters || cached.parametersStale))
+    /**
+     * The cached row lacks the spec an enforced server needs or the parameters a reopen restores, or
+     * the server may overlay its spec's current target ([specMoved]).
+     */
+    private fun selectionIncomplete(cached: Conversation?, wantsParameters: Boolean, specMoved: Boolean): Boolean =
+        cached != null && (
+            specMoved ||
+                (cached.spec == null && currentModelSpecs()?.enforce == true) ||
+                (wantsParameters && (!cached.hasParameters || cached.parametersStale))
+            )
+
+    /** A row the server overlays with its spec's current target (upstream `resolveSavedSpecTarget`). */
+    private fun specMayHaveMoved(cached: Conversation?): Boolean {
+        val endpoint = cached?.endpoint ?: return false
+        val served = currentEndpointNames()
+        return cached.spec != null && served.isNotEmpty() && endpoint !in served &&
+            endpoint != EndpointConstants.AGENTS && !isRetiredEndpoint(endpoint) &&
+            isEphemeralAgentId(cached.agentId) && cached.assistantId == null
+    }
 
     fun refreshMessages(onRefreshed: (conversationId: String) -> Unit = {}) {
         val conversationId = handle.state.conversationId ?: return
@@ -646,3 +676,5 @@ private data class MessagePathEmission(
 
 /** A conversation's tool switches this device remembered: the web-search switch, and a spec chat's tools. */
 data class RememberedTools(val webSearch: Boolean? = null, val specTools: SpecChatTools? = null)
+
+private fun Conversation.onRetiredEndpoint(): Boolean = isRetiredEndpoint(endpoint) || isRetiredEndpoint(endpointType)

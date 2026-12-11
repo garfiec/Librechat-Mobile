@@ -363,6 +363,8 @@
     <string name="project_files_choose">Wybierz spośród swoich plików</string>
     <string name="project_files_footer">Gdy wyszukiwanie plików jest włączone, czaty mogą korzystać z pasujących fragmentów zamiast całych plików. Usunięcie pliku wpływa na przyszłe wiadomości, a nie na historię czatu.</string>
     <string name="project_files_at_limit">Limit plików referencyjnych w tym projekcie: %1$d.</string>
+    <string name="project_limit_reached">Osiągnięto maksymalną liczbę projektów. Usuń jeden, aby utworzyć kolejny.</string>
+    <string name="project_files_off">Pliki projektu są wyłączone.</string>
     <string name="project_files_load_failed">Nie udało się wczytać plików projektu</string>
     <string name="project_files_retry">Spróbuj ponownie</string>
     <string name="project_file_ready">Gotowy</string>

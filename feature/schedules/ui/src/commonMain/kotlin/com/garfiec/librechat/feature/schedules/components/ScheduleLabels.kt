@@ -5,6 +5,8 @@ import com.garfiec.librechat.core.model.schedule.BlockedRun
 import com.garfiec.librechat.core.model.schedule.BlockedRunRepair
 import com.garfiec.librechat.core.model.schedule.ScheduleDisabledReason
 import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
+import com.garfiec.librechat.core.model.schedule.SkippedServer
+import com.garfiec.librechat.core.model.schedule.SkippedServerCause
 import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.schedule_blocked_access
 import com.garfiec.librechat.feature.schedules.resources.schedule_blocked_administrator
@@ -38,6 +40,12 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_problem_prompt
 import com.garfiec.librechat.feature.schedules.resources.schedule_problem_time
 import com.garfiec.librechat.feature.schedules.resources.schedule_problem_too_frequent
 import com.garfiec.librechat.feature.schedules.resources.schedule_problem_weekday
+import com.garfiec.librechat.feature.schedules.resources.schedule_skipped_administrator
+import com.garfiec.librechat.feature.schedules.resources.schedule_skipped_authorization
+import com.garfiec.librechat.feature.schedules.resources.schedule_skipped_configuration
+import com.garfiec.librechat.feature.schedules.resources.schedule_skipped_permission
+import com.garfiec.librechat.feature.schedules.resources.schedule_skipped_sign_in
+import com.garfiec.librechat.feature.schedules.resources.schedule_skipped_unavailable
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleDraftProblem
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,6 +90,20 @@ fun blockedRunLabel(blocked: BlockedRun): String = stringResource(
         BlockedRunRepair.UNKNOWN -> Res.string.schedule_blocked_unknown
     },
     blocked.server,
+)
+
+/** A server the last run went without, and how to have later runs use it. */
+@Composable
+fun skippedServerLabel(skipped: SkippedServer): String = stringResource(
+    when (skipped.cause) {
+        SkippedServerCause.ADMINISTRATOR -> Res.string.schedule_skipped_administrator
+        SkippedServerCause.AUTHORIZATION -> Res.string.schedule_skipped_authorization
+        SkippedServerCause.SIGN_IN -> Res.string.schedule_skipped_sign_in
+        SkippedServerCause.CONFIGURATION -> Res.string.schedule_skipped_configuration
+        SkippedServerCause.PERMISSION -> Res.string.schedule_skipped_permission
+        SkippedServerCause.UNAVAILABLE -> Res.string.schedule_skipped_unavailable
+    },
+    skipped.server,
 )
 
 @Composable

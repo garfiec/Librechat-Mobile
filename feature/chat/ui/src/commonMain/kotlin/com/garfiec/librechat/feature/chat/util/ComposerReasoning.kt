@@ -77,6 +77,7 @@ fun composerReasoningSetting(
         catalog = efforts,
         bareClaudeIsAnthropic = bareBedrockClaudeIsAnthropic,
         thinkingLevelXhighSupported = thinkingLevelXhighSupported,
+        firstPartyEndpoint = config?.isFirstPartyFor(model) == true,
     )
 }
 

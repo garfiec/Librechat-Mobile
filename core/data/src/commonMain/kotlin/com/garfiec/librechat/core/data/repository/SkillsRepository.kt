@@ -102,6 +102,9 @@ sealed interface SkillUpdateResult {
     /** 409: another skill already has the requested name. */
     data object NameTaken : SkillUpdateResult
 
+    /** 403: the skill is synced from outside (GitHub, Notion…) and the server refuses edits to it. */
+    data object ReadOnly : SkillUpdateResult
+
     /** [message] is the server's or transport's text when there is one; the UI words the rest. */
     data class Error(val message: String?) : SkillUpdateResult
 }

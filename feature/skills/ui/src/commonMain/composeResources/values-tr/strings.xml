@@ -139,6 +139,7 @@
     <string name="skill_error_delete_file">Bu dosya kaldırılamadı.</string>
     <string name="skill_error_create">Bu yetenek oluşturulamadı.</string>
     <string name="skill_error_save">Bu yetenek kaydedilemedi.</string>
+    <string name="skill_error_read_only">Bu yetenek başka bir kaynaktan eşitleniyor ve burada düzenlenemez.</string>
     <string name="skill_error_import">Bu yetenek içe aktarılamadı.</string>
     <string name="skill_error_skill_md_upload">SKILL.md, yeteneğin kendi içeriğidir. Değiştirmek için yeteneği düzenleyin.</string>
     <string name="skill_error_skill_deleting">Bu yetenek siliniyor; bu yüzden dosyaları değiştirilemez.</string>

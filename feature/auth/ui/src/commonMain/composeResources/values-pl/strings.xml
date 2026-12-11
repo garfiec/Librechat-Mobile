@@ -79,6 +79,8 @@
     <string name="retry">Spróbuj ponownie</string>
     <string name="back">Wstecz</string>
     <string name="server_headers_advanced">Zaawansowane</string>
+    <string name="openid_review_policy">Zapoznaj się z zasadami tej witryny, zanim przejdziesz do %1$s, aby się zalogować.</string>
+    <string name="openid_decline">Nie akceptuję</string>
     <string name="sso_risk_title">Zalogować się przez wbudowaną przeglądarkę?</string>
     <string name="sso_risk_body">Niektórzy dostawcy, w tym Google, oficjalnie tego nie obsługują i mogą to w każdej chwili zablokować. Korzystasz na własne ryzyko.</string>
     <string name="sso_sign_in_failed">Nie udało się zalogować. Spróbuj ponownie.</string>

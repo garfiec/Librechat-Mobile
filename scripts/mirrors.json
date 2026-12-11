@@ -59,7 +59,7 @@
         "file": "app/src/main/AndroidManifest.xml",
         "symbol": "VIEW intent-filter (open_with_add_to_chat)"
       },
-      "why": "Which files Android offers to open in the app from another app's \"Open with\" list. The filter carries the wildcard families (image/*, text/*, audio/*, video/*) plus every application/* and message/* member of fullMimeTypesList, including its inlined ...excelFileTypes spread (watched by excel-file-types).",
+      "why": "Which files Android offers to open in the app from another app's \"Open with\" list. The filter carries the wildcard families (image/*, text/*, audio/*, video/*) plus every application/* and message/* member of fullMimeTypesList, including its inlined ...excelFileTypes spread (watched by excel-file-types), with every type lowercased, including the mixed-case Excel macro types (.xlsm, .xlsb): the system reports MIME types lowercase and Android lint rejects a mixed-case intent-filter type.",
       "failure_mode": "A type upstream added never offers Switchboard in other apps' \"Open with\" lists, so the user cannot hand that file to a chat that way. No error; the app is just absent from the list."
     },
     {
@@ -203,22 +203,36 @@
       "failure_mode": "An extension upstream added is never indexed, so a reply naming such a file shows its alt text where the web shows the image. Nothing errors."
     },
     {
+      "id": "sandbox-file-links",
+      "upstream": {
+        "file": "packages/chat/src/core/media.ts",
+        "symbol": "resolveSandboxLink",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/media/SandboxLinks.kt",
+        "symbol": "buildFilesByName / ConversationFiles / resolveSandboxLink / stripSandboxScheme"
+      },
+      "why": "A reply's link to /mnt/data/<name> (or sandbox:/mnt/data/<name>) names a file the code run produced: the turn's file of that name, of any type, else the nearest earlier turn's on the branch, never when the turn names it ambiguously. A link naming none renders as text.",
+      "failure_mode": "Upstream changes the lookup order, the ambiguity rule or the path prefix, and the same link opens a different file on mobile than on the web, or none. Nothing errors."
+    },
+    {
       "id": "inline-media-resolver",
       "upstream": {
-        "file": "client/src/utils/media.ts",
+        "file": "packages/chat/src/core/media.ts",
         "mode": "file"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/media/InlineMedia.kt",
         "symbol": "buildAttachmentsByName / resolveInlineMedia / resolveInlineMediaTarget"
       },
-      "why": "How a markdown image source in a reply resolves to a file the turn produced: the lowercase leaf name as the key, a name two stored files claim dropped as ambiguous, any scheme and the served /api and /images paths never looked up, and the source URL-decoded with ? and # stripped. Ported with string operations rather than the upstream regexes. Not ported, deliberately: attachmentIdentity/attachmentRenderKey, which serve the web's attachment merge, not image lookup.",
+      "why": "How a markdown image source in a reply resolves to a file the turn produced: the lowercase leaf name as the key, a name two stored files claim dropped as ambiguous, any scheme and the served /api and /images paths never looked up, and the source URL-decoded with ? and # stripped; a sandbox: image source reduced to its /mnt/data/ path first. Ported with string operations rather than the upstream regexes. Not ported, deliberately: attachmentIdentity/attachmentRenderKey, which serve the web's attachment merge, not image lookup.",
       "failure_mode": "A rule change upstream (a new served path, a different ambiguity policy, sandbox: support) makes the same reply show an image on the web and alt text on mobile, or the reverse, or a different file under the same name. Nothing fails to decode."
     },
     {
       "id": "workspace-changes-partition",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/WorkspaceChanges.tsx",
+        "file": "packages/chat/src/core/attachments.ts",
         "symbol": "partitionWorkspaceChanges",
         "mode": "block"
       },
@@ -281,7 +295,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "(whole file -- per-endpoint/provider/variant parameter builders)"
       },
-      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5+ `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`.",
+      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5+ `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.8.10-rc1: Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`.",
       "failure_mode": "A parameter is offered with a stale range or default, or a newly supported one is missing. Values outside the server's accepted range are rejected at send time."
     },
     {
@@ -340,7 +354,7 @@
     {
       "id": "memory-tool-names",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Part.tsx",
+        "file": "packages/chat/src/components/partRenderers.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -544,8 +558,8 @@
     {
       "id": "message-limit-payload",
       "upstream": {
-        "file": "api/server/middleware/limiters/messageLimiters.js",
-        "symbol": "createHandler",
+        "file": "packages/api/src/middleware/resourceLimiters.ts",
+        "symbol": "createMessageLimiters",
         "mode": "block"
       },
       "kotlin": {
@@ -712,8 +726,8 @@
     {
       "id": "schedule-mcp-failure-reasons",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "scheduledMCPFailureReasonSchema",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "runGrantFailureReasonSchema",
         "mode": "block"
       },
       "kotlin": {
@@ -892,7 +906,7 @@
     {
       "id": "stream-error-identifier-extraction",
       "upstream": {
-        "file": "client/src/utils/json.ts",
+        "file": "packages/chat/src/core/json.ts",
         "symbol": "extractJson",
         "mode": "block"
       },
@@ -1060,15 +1074,15 @@
     {
       "id": "memory-key-pattern",
       "upstream": {
-        "file": "packages/data-schemas/src/schema/memory.ts",
-        "symbol": "isValidMemoryKey",
+        "file": "packages/data-provider/src/memory.ts",
+        "symbol": "MEMORY_KEY_REGEX",
         "mode": "block"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/MemoryKey.kt",
         "symbol": "MEMORY_KEY_PATTERN"
       },
-      "why": "The shape a memory key must have, never served to a client. The schema validator has rejected any other key on every version, rc1 included; rc3 only moved the refusal from a bare 500 (`Failed to create memory`) to a 400 by checking in the route first. Upstream labels its own client-side copy a mirror of this validator (`client/src/utils/memory.ts`), which is the same reason this one exists. The mobile check is not version-gated: it applies to every create and rename, and an unchanged key is never sent, so a legacy key stays editable.",
+      "why": "The shape a memory key must have, never served to a client. From 0.8.10-rc1 digits are allowed (MEMORY_KEY_PATTERN); older servers refuse them (MEMORY_KEY_PATTERN_LETTERS), so the mobile check is gated on MEMORY_KEY_DIGITS_MIN_VERSION. Any other key is refused on every version (pre-rc3 as a bare 500). Upstream labels its own client-side copy a mirror of this validator. It applies to every create and rename; an unchanged key is never sent, so a legacy key stays editable.",
       "failure_mode": "A widened pattern leaves the client refusing keys the server would take, with no way for the user to tell why. A narrowed one lets a key through to a 400 the client could have prevented. Neither shows up as a decode or a version mismatch."
     },
     {
@@ -1102,7 +1116,7 @@
     {
       "id": "compaction-endpoint-support",
       "upstream": {
-        "file": "client/src/hooks/Chat/useCompactConversation.ts",
+        "file": "packages/chat/src/core/errors/endpoint.ts",
         "symbol": "supportsCompaction",
         "mode": "block"
       },
@@ -1315,9 +1329,9 @@
       },
       "kotlin": {
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
-        "symbol": "isGeminiHydrogen / GEMINI_HYDROGEN_OUTPUT_TOKENS"
+        "symbol": "supportsGeminiXHighThinking / GEMINI_FOREGROUND_OUTPUT_TOKENS"
       },
-      "why": "Which Gemini ids are Hydrogen (the bare or provider-prefixed `gemini-4-hydrogen`, or a `gemini-4-hydrogen-` alias) and its output ceiling, which the model-aware pass uses to hide thinkingBudget and sampling, swap the thinkingLevel options and cap maxOutputTokens; ReasoningSettingResolver applies the same rule to the Thinking chip. Lives in gemini.ts, which parameter-settings does not watch.",
+      "why": "Which Gemini ids take `xhigh` and a foreground output segment (`supportsGeminiXHighThinking` / `getGeminiForegroundLimits`: the bare or provider-prefixed `gemini-4-hydrogen` or `gemini-4-neon`, or an alias of either) and their output ceiling, which the model-aware pass uses to hide thinkingBudget and sampling, swap the thinkingLevel options and cap maxOutputTokens; ReasoningSettingResolver applies the same rule to the Thinking chip. Lives in gemini.ts, which parameter-settings does not watch.",
       "failure_mode": "A new Hydrogen alias is missed or the ceiling moves: the panel offers sampling or a budget the server drops, withholds `xhigh`, or caps max output at the wrong value. Nothing errors."
     },
     {
@@ -1379,7 +1393,7 @@
     {
       "id": "error-inline-detail-predicate",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/parts.tsx",
+        "file": "packages/chat/src/components/errors/parts.tsx",
         "symbol": "ErrorWithDetail",
         "mode": "block"
       },
@@ -1393,7 +1407,7 @@
     {
       "id": "error-inline-detail-length",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/parts.tsx",
+        "file": "packages/chat/src/components/errors/parts.tsx",
         "symbol": "INLINE_DETAIL_LENGTH",
         "mode": "block"
       },
@@ -1412,10 +1426,37 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/wakeup/WakeupMessage.kt",
-        "symbol": "WakeupMessage.parse / subagentTask / backgroundTask / MAX_WAKEUP_TEXT_CHARS; the parseWakeupMessage provenance gate is systemEventFor in feature/chat components/SystemEventRow.kt"
+        "symbol": "WakeupMessage.parse(text) / parse(message) and its SUBAGENT_COMPLETION / BACKGROUND_COMPLETION trigger types / subagentTask / backgroundTask / MAX_WAKEUP_TEXT_CHARS; the parseWakeupMessage provenance gate is systemEventFor in feature/chat components/SystemEventRow.kt"
       },
-      "why": "The web client's own rules for recognizing a wake-up turn, on top of the server's headers and payload fields watched by the three wakeup-* entries: the length cap, the accepted statuses, and the header-equals-payload status check. A cancelled task is valid for both kinds since v0.8.8 (a background tool the user stopped wakes the parent with a `cancelled` row). Since v0.8.9-rc1 a message the server marks `isUserSubmitted` is never a wake-up (parseWakeupMessage), whatever its text. The whole file is the parser, so it is watched file-level.",
+      "why": "The web client's own rules for recognizing a wake-up turn, on top of the server's headers and payload fields watched by the three wakeup-* entries: the length cap, the accepted statuses, and the header-equals-payload status check. A cancelled task is valid for both kinds since v0.8.8 (a background tool the user stopped wakes the parent with a `cancelled` row). Since v0.8.9-rc1 a message the server marks `isUserSubmitted` is never a wake-up (parseWakeupMessage), whatever its text. The whole file is the parser, so it is watched file-level. Since 0.8.10-rc1 a message's trigger.event.type decides where present (the KINDS map): a turn a task's completion started is a wake-up whatever its header says, any other recorded trigger is not one.",
       "failure_mode": "The client classifies a turn differently from the web: a wake-up renders as a user bubble of raw prompt JSON, or a user message collapses into a system row."
+    },
+    {
+      "id": "event-origin-parser",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/origin.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/EventOrigin.kt",
+        "symbol": "EventOrigin.of"
+      },
+      "why": "Which user turns render as an event origin card instead of a bubble: only a message the server stamped with a subscription trigger, its item spelled owner/name#number or the provider's item, http(s) links only, and a batch counted from detail.more.",
+      "failure_mode": "An event-started turn renders as a user bubble of the agent's instructions, or a link the web refuses is offered."
+    },
+    {
+      "id": "event-origin-labels",
+      "upstream": {
+        "file": "packages/chat/src/components/messages/EventOrigin.tsx",
+        "symbol": "LABELS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/EventOriginRow.kt",
+        "symbol": "EVENT_LABELS"
+      },
+      "why": "The event type ids the server's catalog lists, each with its card label. Any other type falls back to GitHub event or Outside event.",
+      "failure_mode": "A new or renamed event type is labelled generically instead of saying what happened."
     },
     {
       "id": "running-chats-group",
@@ -1473,8 +1514,8 @@
     {
       "id": "prompt-command-input-sanitizer",
       "upstream": {
-        "file": "client/src/components/Prompts/fields/Command.tsx",
-        "symbol": "handleInputChange",
+        "file": "client/src/components/Prompts/page/values.ts",
+        "symbol": "normalizeCommand",
         "mode": "block"
       },
       "kotlin": {
@@ -1561,8 +1602,36 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/NewChatStart.kt",
         "symbol": "withUngatedDefault"
       },
-      "why": "The startup effect stores the `default: true` spec's preset as the `defaultPreset` atom, whatever `prioritize` says, and `useNewConvo`'s `switchToConversation` starts every later plain \"New chat\" from it. The other half of default-model-spec-first-load.",
+      "why": "The startup effect stores the `default: true` spec's preset as the `defaultPreset` atom, whatever `prioritize` says, unless the user pinned a saved preset (one with a `presetId`), and `useNewConvo`'s `switchToConversation` starts every later plain \"New chat\" from it. The other half of default-model-spec-first-load.",
       "failure_mode": "Upstream stops seeding `defaultPreset` from the default spec (or gates it), and mobile opens later new chats on a spec web no longer applies."
+    },
+    {
+      "id": "pinned-preset-new-chat",
+      "upstream": {
+        "file": "client/src/utils/endpoints.ts",
+        "symbol": "getPinnedNewChatPreset",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/NewChatStart.kt",
+        "symbol": "pinnedNewChatPreset; also applyPinnedPreset (Tier 0a) in feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/ModelSelectionDelegate.kt"
+      },
+      "why": "Whether a bare new chat starts from the preset the user pinned as default: only a saved preset (`presetId`), not a saved-agent pin whose agent is confirmed gone, and under `enforce`, `prioritize` or a hidden selector only while it keeps a served spec. `useNewConvo` and `ChatRoute` apply it ahead of any spec default, where the presets menu shows (`interface.presets && interface.modelSelect`). The seeder applies it as Tier 0a.",
+      "failure_mode": "Upstream changes when a pin outranks the specs, and mobile opens new chats on the pin where web opens the admin's spec (or the reverse), with nothing failing."
+    },
+    {
+      "id": "preset-spec-resolution",
+      "upstream": {
+        "file": "client/src/utils/endpoints.ts",
+        "symbol": "resolvePresetSpec",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/NewChatStart.kt",
+        "symbol": "resolvePresetSpec"
+      },
+      "why": "The spec a saved preset keeps when applied: its own while the served list has it on the preset's endpoint and serving the same model (or agent). The pinned-preset start uses it; the presets menu's load keeps a spec by the stored-spec rule instead (`withPresetLoaded`).",
+      "failure_mode": "Upstream keeps or drops a preset's spec under other conditions, and a pinned preset starts mobile's new chats with a spec web drops (its private preset fields sent unasked) or without one web keeps."
     },
     {
       "id": "model-spec-endpoint-resolution",
@@ -2063,10 +2132,23 @@
       },
       "kotlin": {
         "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/ServerUrlCleaner.kt",
-        "symbol": "WEB_ROUTES_EXACT, WEB_ROUTES_WITH_ID"
+        "symbol": "WORKSPACE_ROUTES_WITH_ID, WORKSPACE_ROUTES_EXACT, WEB_ROUTES_EXACT, WEB_ROUTES_WITH_ID"
       },
       "why": "The web client's page routes, stripped off a server URL pasted from a browser so it names the deployment root. Every request resolves under the cleaned base path, so this list decides where a stored URL's API calls go.",
       "failure_mode": "A new web route is pasted as a server address and kept as a deployment path: the entry probe falls back to the origin, but a URL stored that way earlier sends every request under the page path and gets 404s. Nothing fails to decode."
+    },
+    {
+      "id": "web-client-workspace-sections",
+      "upstream": {
+        "file": "client/src/hooks/Nav/useUnifiedSidebarLinks.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/ServerUrlCleaner.kt",
+        "symbol": "WORKSPACE_ROUTES_EXACT"
+      },
+      "why": "`/workspace/:section` serves the sidebar's link ids (these, plus the side-nav ids in client/src/hooks/Nav/useSideNavLinks.ts). The URL cleaner strips only those sections, so a deployment really hosted under `/workspace/<name>` keeps its path.",
+      "failure_mode": "A new workspace section pasted as a server address is kept as a deployment path, and a URL stored that way earlier sends every request under the page path and gets 404s. Nothing fails to decode."
     },
     {
       "id": "refill-interval-units",
@@ -2095,6 +2177,20 @@
       },
       "why": "How the \"Next refill\" date is computed from lastRefill plus the interval. Known divergence, kept on purpose: month-end clamps where JS Date rolls over.",
       "failure_mode": "Upstream changes the rule and the Balance section shows a next-refill date that differs from web's. A wrong date renders exactly like a right one."
+    },
+    {
+      "id": "refill-anchor-boundary",
+      "upstream": {
+        "file": "packages/data-provider/src/balance.ts",
+        "symbol": "getAnchoredBoundaryAfter",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "symbol": "anchoredBoundaryAfter / parseRefillAnchor"
+      },
+      "why": "With balance.refillAnchor set, the next refill falls on the first anchored boundary after lastRefill (whole intervals from the anchor either way; months on the anchor's offset wall clock, clamped to the month's last day), not lastRefill plus one interval. parseRefillAnchor accepts only an ISO timestamp with an explicit Z or +-HH:MM offset. The server serves only the raw anchor.",
+      "failure_mode": "Upstream changes how boundaries are counted and the Balance section's next reset date differs from web's and from when the server actually refills. A wrong date renders exactly like a right one."
     },
     {
       "id": "balance-display-modes",
@@ -2210,9 +2306,9 @@
     {
       "id": "mcp-status-badge",
       "upstream": {
-        "file": "client/src/components/SidePanel/MCPBuilder/MCPStatusBadge.tsx",
-        "symbol": "getStatusDotColor",
-        "mode": "file"
+        "file": "client/src/hooks/MCP/connection.ts",
+        "symbol": "getMCPConnectionView",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/mcp/McpDisplayStatus.kt",
@@ -2294,7 +2390,7 @@
     {
       "id": "image-gen-faux-progress",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/OpenAIImageGen/OpenAIImageGen.tsx",
+        "file": "packages/chat/src/components/parts/ImageGen.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3070,7 +3166,7 @@
       "id": "agent-permissions-route-id",
       "upstream": {
         "file": "api/server/routes/accessPermissions.js",
-        "symbol": "checkResourcePermissionAccess",
+        "symbol": "dispatchResourceAccess",
         "mode": "block"
       },
       "kotlin": {
@@ -3430,6 +3526,20 @@
       "failure_mode": "If upstream changes which side wins, the toggle shows a state the run doesn't have, or the picker offers skills the run drops."
     },
     {
+      "id": "localized-string-resolve",
+      "upstream": {
+        "file": "packages/data-provider/src/schemas.ts",
+        "symbol": "resolveLocalizedString",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/LocalizedString.kt",
+        "symbol": "LocalizedString.resolve"
+      },
+      "why": "Which entry of a language-keyed config string (a model spec's label or description) a reader sees: exact locale, then base language, then en, then the first non-empty entry.",
+      "failure_mode": "If upstream reorders the fallbacks, the picker, header and launcher shortcuts show a spec under a different language than web does. Nothing fails to decode."
+    },
+    {
       "id": "model-spec-tools",
       "upstream": {
         "file": "packages/api/src/agents/toggles.ts",
@@ -3509,7 +3619,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/WebSearchRoute.kt",
         "symbol": "builtInSearchProvider"
       },
-      "why": "The conversation parameter `web_search` becomes OpenRouter's `web` plugin on an OpenRouter endpoint and otherwise moves the request to the Responses API with a `web_search` tool. That move is why the app never sends the built-in search to a custom endpoint it can't tell is OpenRouter (a custom OpenAI-compatible server may not serve the Responses API), except under `enforce` with a spec preset's `web_search`, which the server sends there anyway.",
+      "why": "The conversation parameter `web_search` becomes OpenRouter's `web` plugin on an OpenRouter endpoint and otherwise moves the request to the Responses API with a `web_search` tool, unless Chat Completions was chosen (a saved or configured `useResponsesApi: false`, a `useResponsesApi` drop, a direct Chat Completions URL), when the tool is left out; the client reads the drop. That move is why the app never sends the built-in search to a custom endpoint it can't tell is OpenRouter (a custom OpenAI-compatible server may not serve the Responses API), except under `enforce` with a spec preset's `web_search`, which the server sends there anyway.",
       "failure_mode": "If upstream adds built-in search for other providers or stops using the Responses API for it, the control hides a search the server could run, or offers one that fails."
     },
     {
@@ -3708,7 +3818,7 @@
     {
       "id": "skill-tool-call-name",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Part.tsx",
+        "file": "packages/chat/src/components/partRenderers.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3775,7 +3885,7 @@
     {
       "id": "citation-marker-grammar",
       "upstream": {
-        "file": "client/src/utils/citations.ts",
+        "file": "packages/chat/src/core/markdown/citations.ts",
         "mode": "file"
       },
       "kotlin": {
@@ -3898,7 +4008,7 @@
     {
       "id": "search-verticals",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/verticals.tsx",
+        "file": "packages/chat/src/components/parts/verticals.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3924,7 +4034,7 @@
     {
       "id": "search-group-label",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/ToolCallGroup.tsx",
+        "file": "packages/chat/src/components/parts/ToolCallGroup.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -3957,13 +4067,13 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ToolCallParsing.kt",
         "symbol": "parseFormattedSearchOutput"
       },
-      "why": "The web_search tool's text output is built by formatResultsForLLM in the @librechat/agents npm package (src/tools/search/format.ts), not in this repo, so the closest watch is the package pin. A Stop after the search persists that output but not the web_search attachment, and the card lists the sources by parsing its '# Search N: \"title\"' blocks and their URL / Summary / Date / Source lines. Checked identical at 3.2.01, 3.4.7, 4.2.4 and 4.2.7. When this reports DRIFT, look only at the @librechat/agents version; if it moved, diff dist/esm/tools/search/format.mjs between the two versions (unpkg) and dismiss if formatSource is unchanged.",
+      "why": "The web_search tool's text output is built by formatResultsForLLM in the @librechat/agents npm package (src/tools/search/format.ts), not in this repo, so the closest watch is the package pin. A Stop after the search persists that output but not the web_search attachment, and the card lists the sources by parsing its '# Search N: \"title\"' blocks and their URL / Summary / Date / Source lines. Checked identical at 3.2.01, 3.4.7, 4.2.4, 4.2.7 and 4.2.27. When this reports DRIFT, look only at the @librechat/agents version; if it moved, diff dist/esm/tools/search/format.mjs between the two versions (unpkg) and dismiss if formatSource is unchanged.",
       "failure_mode": "A stopped search's card shows 'Searched the web' with no sources, as upstream's web does. Nothing errors."
     },
     {
       "id": "icon-url-image-rule",
       "upstream": {
-        "file": "client/src/utils/icons.ts",
+        "file": "packages/chat/src/core/icons.ts",
         "symbol": "isImageURL",
         "mode": "block"
       },
@@ -3991,7 +4101,7 @@
     {
       "id": "provider-icon-resolution",
       "upstream": {
-        "file": "client/src/hooks/Endpoint/useProviderIcon.ts",
+        "file": "packages/chat/src/core/icons.ts",
         "symbol": "resolveProviderIcon",
         "mode": "block"
       },
@@ -4389,7 +4499,7 @@
     {
       "id": "icon-endpoint-rule",
       "upstream": {
-        "file": "client/src/utils/endpoints.ts",
+        "file": "packages/chat/src/core/icons.ts",
         "symbol": "getIconEndpoint",
         "mode": "block"
       },
@@ -4403,7 +4513,7 @@
     {
       "id": "message-icon-rule",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/MessageIcon.tsx",
+        "file": "packages/chat/src/components/icons/MessageIcon.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -4591,7 +4701,7 @@
     {
       "id": "compare-lane-id-from-part",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/ParallelContent.tsx",
+        "file": "packages/chat/src/core/parallel.ts",
         "symbol": "groupParallelContent",
         "mode": "block"
       },
@@ -5227,8 +5337,9 @@
     {
       "id": "mcp-oauth-result-pages",
       "upstream": {
-        "file": "api/server/routes/mcp.js",
-        "mode": "file"
+        "file": "packages/api/src/mcp/oauth/routes.ts",
+        "symbol": "createMCPOAuthCallbackHandler",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/mcp/McpOAuthNavigationGate.kt",
@@ -5337,7 +5448,7 @@
     {
       "id": "subagent-progress-digest-summary",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/SubagentProgress.tsx",
+        "file": "packages/chat/src/components/parts/SubagentProgress.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -5586,8 +5697,9 @@
     {
       "id": "abort-route-codes",
       "upstream": {
-        "file": "api/server/routes/agents/index.js",
-        "mode": "file"
+        "file": "packages/api/src/agents/stop.ts",
+        "symbol": "toStopResponse",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/repository/ChatRepositoryImpl.kt",
@@ -5947,8 +6059,9 @@
     {
       "id": "email-change-limiter-window",
       "upstream": {
-        "file": "api/server/middleware/limiters/emailChangeLimiter.js",
-        "mode": "file"
+        "file": "packages/api/src/auth/rateLimits.ts",
+        "symbol": "createEmailChangeLimiter",
+        "mode": "block"
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/auth/EmailChange.kt",
@@ -6057,7 +6170,7 @@
     {
       "id": "attachment-recovery-error-patterns",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/attachments.ts",
+        "file": "packages/chat/src/core/errors/attachments.ts",
         "symbol": "attachmentErrorPatterns",
         "mode": "block"
       },
@@ -6071,7 +6184,7 @@
     {
       "id": "attachment-recovery-file-agnostic-codes",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/attachments.ts",
+        "file": "packages/chat/src/core/errors/attachments.ts",
         "symbol": "fileAgnosticErrorCodes",
         "mode": "block"
       },
@@ -6085,7 +6198,7 @@
     {
       "id": "attachment-recovery-langchain-codes",
       "upstream": {
-        "file": "client/src/components/Messages/Content/Error/attachments.ts",
+        "file": "packages/chat/src/core/errors/attachments.ts",
         "symbol": "remedialLangChainCodes",
         "mode": "block"
       },
@@ -6141,8 +6254,8 @@
     {
       "id": "schedule-mcp-consent-view",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "ScheduleMCPConsentView",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "RunGrantView",
         "mode": "block"
       },
       "kotlin": {
@@ -6155,8 +6268,8 @@
     {
       "id": "schedule-mcp-credential-modes",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "scheduledMCPResourceSchema",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "runGrantResourceSchema",
         "mode": "block"
       },
       "kotlin": {
@@ -6169,8 +6282,8 @@
     {
       "id": "schedule-mcp-consent-confirm-body",
       "upstream": {
-        "file": "packages/data-provider/src/types/scheduleConsent.ts",
-        "symbol": "confirmScheduleMCPConsentSchema",
+        "file": "packages/data-provider/src/types/runGrant.ts",
+        "symbol": "consentChoice",
         "mode": "block"
       },
       "kotlin": {
@@ -6333,7 +6446,7 @@
     {
       "id": "tool-call-with-full",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/hydration.tsx",
+        "file": "packages/chat/src/components/parts/hydration.tsx",
         "symbol": "withFullToolCall",
         "mode": "block"
       },
@@ -6487,7 +6600,7 @@
     {
       "id": "mcp-app-select-resources",
       "upstream": {
-        "file": "client/src/utils/mcpApps.ts",
+        "file": "packages/chat/src/core/apps.ts",
         "symbol": "selectToolCallUIResources",
         "mode": "block"
       },
@@ -6651,21 +6764,21 @@
     {
       "id": "mcp-ui-action-message",
       "upstream": {
-        "file": "client/src/utils/index.ts",
-        "symbol": "handleUIAction",
+        "file": "client/src/components/MCPUIResource/actions.ts",
+        "symbol": "formatUIAction",
         "mode": "block"
       },
       "kotlin": {
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/mcpapp/LegacyUiResources.kt",
         "symbol": "legacyUiActionMessage"
       },
-      "why": "The chat message a legacy resource's tool / intent / prompt action becomes, worded for the model, and which action types are ignored (link, notify). Mobile asks before sending (web sends at once).",
+      "why": "The chat message a legacy resource's tool / intent / prompt action becomes, and which action types are ignored (link, notify). Both clients ask before sending; one over maxActionPreviewChars is refused.",
       "failure_mode": "Upstream rewords the message or handles another action type and the model gets different instructions from mobile than from web. Nothing errors."
     },
     {
       "id": "mcp-ui-carousel-layout",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/UIResourceCarousel.tsx",
+        "file": "packages/chat/src/components/parts/ResourceCarousel.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -7071,7 +7184,7 @@
     {
       "id": "read-file-language-map",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/ReadFileCall.tsx",
+        "file": "packages/chat/src/components/parts/ReadFileCall.tsx",
         "symbol": "LANG_MAP",
         "mode": "block"
       },
@@ -7085,7 +7198,7 @@
     {
       "id": "file-authoring-preview",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/FileAuthoringCall.tsx",
+        "file": "packages/chat/src/components/parts/FileAuthoringCall.tsx",
         "mode": "file"
       },
       "kotlin": {
@@ -7152,7 +7265,7 @@
     {
       "id": "ptc-trace-render",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/PtcToolTrace.tsx",
+        "file": "packages/chat/src/components/parts/PtcToolTrace.tsx",
         "symbol": "STATUS_GLYPH",
         "mode": "block"
       },
@@ -7166,7 +7279,7 @@
     {
       "id": "bash-timeout-details",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/Parts/BashCall.tsx",
+        "file": "packages/chat/src/components/parts/BashCall.tsx",
         "symbol": "BashCall",
         "mode": "block"
       },
@@ -7207,7 +7320,7 @@
     {
       "id": "run-code-block",
       "upstream": {
-        "file": "client/src/components/Chat/Messages/Content/MarkdownComponents.tsx",
+        "file": "packages/chat/src/components/markdown/elements.tsx",
         "symbol": "code",
         "mode": "block"
       },
@@ -7527,6 +7640,20 @@
       "failure_mode": "If web changes the default (for example to off when the field is absent), the app keeps notifying on servers whose operators expect silence. Nothing errors."
     },
     {
+      "id": "openid-autoredirect-consent",
+      "upstream": {
+        "file": "client/src/components/Auth/Login.tsx",
+        "symbol": "requiresConsent",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/auth/src/commonMain/kotlin/com/garfiec/librechat/feature/auth/viewmodel/LoginViewModel.kt",
+        "symbol": "openIdConsentFor"
+      },
+      "why": "When OpenID's automatic sign-in waits for the user to review the deployment's policies: terms accepted in a dialog, or a published privacy policy or terms link.",
+      "failure_mode": "If web widens or narrows the condition, the app leaves for the provider without the review web shows, or stops on one web skips. Nothing errors."
+    },
+    {
       "id": "message-author-when-different",
       "upstream": {
         "file": "client/src/components/Chat/Menus/Endpoints/shown.ts",
@@ -7537,7 +7664,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/InterfaceConfig.kt",
         "symbol": "StartupConfig.hidesSelectedAuthor"
       },
-      "why": "`interface.messageAuthor: 'whenDifferent'` leaves out the author row of a reply by the agent the header selector names, but only while that selector shows (`isModelSelectorShown`: `modelSelect` on or any model spec). Which replies it applies to (the chat's agent, resolved, not a subagent thread) is `packages/chat` `ContentRow`'s `authorHidden`, mirrored in feature/chat `authorHiddenFor`.",
+      "why": "`interface.messageAuthor: 'whenDifferent'` leaves out the author row of a reply by the agent the header selector names, but only while that selector shows (`isModelSelectorShown`: `modelSelect` on or any model spec). Which replies it applies to (the chat's resolved agent; else the selected endpoint and model under the sender the selection writes, not a Compare reply) is `packages/chat` `ContentRow`'s `isSelectedAuthor`, mirrored in feature/chat `authorHiddenFor`; the selected sender is `useSelectedSender`, approximated by `ChatUiState.selectedAuthor`.",
       "failure_mode": "Upstream widens or narrows when the row is hidden, and mobile shows an author row web leaves out, or hides one web shows. Nothing fails."
     },
     {

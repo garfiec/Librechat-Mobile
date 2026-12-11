@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.toSafeError
@@ -10,6 +11,7 @@ import com.garfiec.librechat.core.model.config.InterfaceConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
 import com.garfiec.librechat.core.model.schedule.ScheduleLimits
@@ -17,11 +19,15 @@ import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentOffer
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduledMcpResource
+import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
+import com.garfiec.librechat.core.model.schedule.ScheduledMcpToolSelection
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,6 +104,42 @@ class SchedulesConsentTest {
     }
 
     @Test
+    fun on_a_run_grant_server_confirm_sends_the_choice_and_starts_at_the_longest_lifetime() = runTest(dispatcher) {
+        val offer = missing.copy(
+            offer = ScheduleMcpConsentOffer(digest = "d".repeat(64), maxLifetimeHours = 168, everything = true),
+            targets = listOf(
+                ScheduledMcpTarget(
+                    resource = ScheduledMcpResource(serverName = "github"),
+                    permittedTools = listOf(ScheduledMcpToolSelection(agentId = "a", tools = listOf("list_prs", "merge"))),
+                ),
+            ),
+            approval = true,
+        )
+        coEvery { scheduleRepository.getMcpConsent("s1") } returns Result.Success(offer)
+        val sent = slot<ScheduleAuthorization>()
+        coEvery { scheduleRepository.confirmMcpGrant("s1", capture(sent)) } returns Result.Success(offer)
+        val vm = viewModel(version = "0.8.10-rc1")
+        vm.openConsent(schedule)
+
+        val sheet = vm.uiState.value.consent!!
+        assertThat(sheet.hoursShown).isEqualTo("168")
+        assertThat(sheet.choice?.everything).isTrue()
+
+        // Tool by tool: only list_prs, asked about before each use.
+        val byTool = sheet.choice!!.withEverything(false)
+            .withTool(offer, "github", "merge", ticked = false)
+            .withAsking("github", "list_prs", asks = true)
+        vm.onConsentChoiceChanged(byTool)
+        vm.confirmConsent()
+
+        assertThat(sent.captured.allow).containsExactly("github", listOf("list_prs"))
+        assertThat(sent.captured.ask).containsExactly("github", listOf("list_prs"))
+        assertThat(sent.captured.everything).isNull()
+        assertThat(sent.captured.lifetimeHours).isEqualTo(168)
+        coVerify(exactly = 0) { scheduleRepository.confirmMcpConsent(any(), any(), any(), any()) }
+    }
+
+    @Test
     fun hours_outside_the_offer_disable_confirm() = runTest(dispatcher) {
         val vm = viewModel(version = "0.8.9-rc1")
         vm.openConsent(schedule)
@@ -170,6 +212,7 @@ class SchedulesConsentTest {
             StartupConfig(interfaceConfig = InterfaceConfig(schedules = JsonPrimitive(true))),
         )
         every { configRepository.detectedBackendVersion } returns MutableStateFlow(version)
+        every { configRepository.detectedBackend } returns MutableStateFlow(version?.let { DetectedBackend(it) })
         return SchedulesListViewModel(scheduleRepository, roleRepository, configRepository).also { it.refresh() }
     }
 }

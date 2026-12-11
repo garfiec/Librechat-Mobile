@@ -44,6 +44,20 @@ data class ChatStatusResponse(
      */
     val isTemporary: Boolean = false,
     val resumeState: StatusResumeState? = null,
+    /** How the conversation's last run ended (0.8.10-rc1), once its end is persisted; null while live. */
+    val terminalOutcome: TerminalOutcome? = null,
+)
+
+/** A finished run's identity and disposition, as `/chat/status` reports it for an inactive run. */
+@Serializable
+data class TerminalOutcome(
+    /** The run's generation epoch: proof that a run started at this time. */
+    val createdAt: Long? = null,
+    /** `complete` | `aborted` | `error`. */
+    val status: String? = null,
+    val userMessageId: String? = null,
+    val responseMessageId: String? = null,
+    val clientRequestId: String? = null,
 )
 
 @Serializable

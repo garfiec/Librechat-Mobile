@@ -49,6 +49,7 @@ fun SchedulesListScreen(
             onOpenConsent = viewModel::openConsent,
             onCloseConsent = viewModel::closeConsent,
             onConsentHoursChange = viewModel::onConsentHoursChanged,
+            onConsentChoiceChange = viewModel::onConsentChoiceChanged,
             onConfirmConsent = viewModel::confirmConsent,
             onRevokeConsent = viewModel::revokeConsent,
             onReloadConsent = viewModel::reloadConsent,

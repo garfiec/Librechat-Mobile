@@ -1,7 +1,10 @@
 package com.garfiec.librechat.feature.chat.util
 
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.data.datastore.LastUsedSelection
+import com.garfiec.librechat.core.model.Preset
 import com.garfiec.librechat.core.model.config.ModelSpecs
+import com.garfiec.librechat.core.model.endpoint.isRetiredEndpoint
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 
 /**
@@ -61,4 +64,37 @@ internal fun ModelSpecs?.fallbackSpecSeeds(seed: SpecSeed?): List<SpecSeed> {
     if (!requiresSpec) return soft
     val list = this?.list.orEmpty()
     return soft + (list.filter { it.isDefault } + list.filterNot { it.isDefault }).mapNotNull { it.toSeed() }
+}
+
+/**
+ * The spec a saved [preset] keeps when it is applied, a port of upstream's `resolvePresetSpec`
+ * (`client/src/utils/endpoints.ts`): the spec it was saved from while the served list still has it
+ * on the preset's endpoint and serving the same model (an agents spec, the same agent). Else null.
+ */
+internal fun ModelSpecs?.resolvePresetSpec(preset: Preset): String? {
+    val name = preset.spec?.takeIf { it.isNotBlank() } ?: return null
+    val specPreset = this?.list.orEmpty().firstOrNull { it.name == name }?.preset ?: return null
+    val endpoint = specPreset.endpoint?.takeIf { it.isNotBlank() } ?: return null
+    if (endpoint != preset.endpoint) return null
+    val served = if (endpoint == EndpointConstants.AGENTS) specPreset.agentId else specPreset.model
+    val saved = if (endpoint == EndpointConstants.AGENTS) preset.agentId else preset.model
+    return name.takeIf { served?.takeIf(String::isNotBlank) == saved?.takeIf(String::isNotBlank) }
+}
+
+/**
+ * The preset the user pinned as default (`defaultPreset: true`), ready to start a new chat from, or
+ * null when the specs decide instead: a port of upstream's `getPinnedNewChatPreset`. Only a saved
+ * preset counts, and never one on a retired (Assistants) endpoint. While specs are enforced,
+ * prioritized or the selector is hidden, the pin must keep a spec still offered, so a new chat still
+ * starts on a spec. [agentIds] is the loaded agent list (null while unknown); a saved-agent pin
+ * missing from it is unavailable.
+ */
+internal fun ModelSpecs?.pinnedNewChatPreset(pinned: Preset?, modelSelect: Boolean, agentIds: Set<String>?): Preset? {
+    if (pinned?.presetId == null || isRetiredEndpoint(pinned.endpoint) || isRetiredEndpoint(pinned.endpointType)) return null
+    val agentId = pinned.agentId?.takeIf { pinned.endpoint == EndpointConstants.AGENTS && it.isNotBlank() }
+    if (agentId != null && !isEphemeralAgentId(agentId) && agentIds != null && agentId !in agentIds) return null
+    val spec = resolvePresetSpec(pinned)
+    val requiresSpec = this != null && list.isNotEmpty() && (enforce || prioritize == true || !modelSelect)
+    if (requiresSpec && spec == null) return null
+    return pinned.copy(spec = spec)
 }

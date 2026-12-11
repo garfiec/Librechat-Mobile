@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.util
 
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.feature.chat.components.endedByOutputProtection
 
 /** `Constants.TOOL_CALL_LIMIT_FINISH_REASON`: the server saves such a reply `unfinished` too. */
 private const val TOOL_CALL_LIMIT_FINISH_REASON = "tool_call_limit"
@@ -58,6 +59,7 @@ internal fun toolCallLimitReplyId(
 }
 
 private fun Message.wasCutShort(): Boolean = finishReason != TOOL_CALL_LIMIT_FINISH_REASON &&
+    !endedByOutputProtection() &&
     (unfinished || (finishReason != null && finishReason != "stop"))
 
 private fun Message.isSummary(): Boolean =

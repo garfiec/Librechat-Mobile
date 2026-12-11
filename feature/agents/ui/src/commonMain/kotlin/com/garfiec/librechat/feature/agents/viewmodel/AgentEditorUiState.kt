@@ -251,11 +251,12 @@ data class AgentEditorUiState(
     /** The server's cap on [selectedSubagentIds] (agents `maxSubagents`). */
     val maxSubagents: Int = AGENT_MAX_SUBAGENTS,
     /**
-     * `subagents.shareFiles` and `subagents.graphs`, carried from the loaded agent untouched. No
+     * `subagents.shareFiles`, `graphsEnabled` and `graphs`, carried from the loaded agent untouched. No
      * control edits them, but the server `$set`s `subagents` whole, so a save that omitted them
      * would erase file sharing and any team configured on the web.
      */
     val subagentShareFiles: Boolean? = null,
+    val subagentGraphsEnabled: Boolean? = null,
     val subagentGraphs: JsonElement? = null,
     // Sharing
     val sharingState: AgentSharingState = AgentSharingState(),

@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.Feedback
 import com.garfiec.librechat.core.model.FeedbackTag
 import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.MessageTrigger
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.content.MessageContentPart
@@ -61,6 +62,7 @@ fun Message.toEntity(): MessageEntity = MessageEntity(
     alwaysAppliedSkills = alwaysAppliedSkills?.let { json.encodeToString(ListSerializer(String.serializer()), it) },
     reasoningOverride = reasoningOverride?.let { json.encodeToString(ReasoningOverride.serializer(), it) },
     privacyRevision = privacyRevision,
+    trigger = trigger?.let { json.encodeToString(MessageTrigger.serializer(), it) },
     createdAt = parseTimestamp(createdAt),
     updatedAt = parseTimestamp(updatedAt),
 )
@@ -108,6 +110,9 @@ fun MessageEntity.toModel(): Message = Message(
         try { json.decodeFromString<ReasoningOverride>(it) } catch (_: Exception) { null }
     },
     privacyRevision = privacyRevision,
+    trigger = trigger?.let {
+        try { json.decodeFromString<MessageTrigger>(it) } catch (_: Exception) { null }
+    },
     createdAt = formatTimestamp(createdAt),
     updatedAt = formatTimestamp(updatedAt),
 )

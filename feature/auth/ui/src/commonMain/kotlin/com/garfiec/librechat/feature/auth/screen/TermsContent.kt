@@ -171,7 +171,7 @@ fun TermsContent(
 
 /** The server's terms as Markdown, as web renders them; its "no content" line when it sent none. */
 @Composable
-private fun TermsBody(markdown: String, modifier: Modifier = Modifier) {
+internal fun TermsBody(markdown: String, modifier: Modifier = Modifier) {
     if (markdown.isBlank()) {
         Text(
             text = stringResource(Res.string.terms_no_content),

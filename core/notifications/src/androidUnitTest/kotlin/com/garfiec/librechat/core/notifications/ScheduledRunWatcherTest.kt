@@ -15,7 +15,11 @@ import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleDisabledReason
 import com.garfiec.librechat.core.model.schedule.ScheduleLastRun
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpFailureReason
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpOutcome
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpStatus
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.core.model.schedule.ScheduleTarget
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -86,13 +90,46 @@ class ScheduledRunWatcherTest {
         )
         val failed = noticesFor(seen(), server(status = ScheduleRunStatus.ERROR)).single()
         assertEquals(ScheduledRunOutcome.Failed, failed.outcome)
-        // A failed run may have no chat: it opens the Schedules list instead.
-        assertNull(failed.conversationId)
+        assertEquals("c2", failed.conversationId)
+        // A run refused before generating has no chat: it opens the Schedules list instead.
+        val refusedEarly = server(status = ScheduleRunStatus.ERROR).let { it.copy(lastRun = it.lastRun!!.copy(conversationId = null)) }
+        assertNull(noticesFor(seen(), refusedEarly).single().conversationId)
         assertEquals(ScheduledRunOutcome.Failed, noticesFor(seen(), server(status = ScheduleRunStatus.INTERRUPTED)).single().outcome)
         assertEquals(
             ScheduledRunOutcome.SkippedForBalance,
             noticesFor(seen(), server(status = ScheduleRunStatus.SKIPPED_BALANCE)).single().outcome,
         )
+    }
+
+    @Test
+    fun aRunThatWentWithoutAServer_orHadToolsRefused_saysSo() {
+        val run = server().lastRun!!.copy(
+            mcp = listOf(
+                ScheduleMcpOutcome(server = "github", status = ScheduleMcpStatus.READY),
+                ScheduleMcpOutcome(server = "slack", status = ScheduleMcpStatus.REAUTH_REQUIRED, skipped = true),
+                ScheduleMcpOutcome(
+                    server = "drive",
+                    status = ScheduleMcpStatus.PERMISSION_DENIED,
+                    reason = ScheduleMcpFailureReason.TOOL_POLICY_DENIED,
+                    automaticReplay = false,
+                ),
+            ),
+        )
+        val notice = noticesFor(seen(), server().copy(lastRun = run)).single()
+        assertEquals(listOf("slack"), notice.skippedServers)
+        assertEquals(listOf("drive"), notice.refusedServers)
+    }
+
+    @Test
+    fun aFixedChatRunPausedForApproval_opensItsChat() {
+        val fixed = server(status = ScheduleRunStatus.REQUIRES_ACTION).let {
+            it.copy(
+                target = ScheduleTarget.FIXED,
+                targetConversationId = "fixed-chat",
+                lastRun = it.lastRun!!.copy(conversationId = null),
+            )
+        }
+        assertEquals("fixed-chat", noticesFor(seen(), fixed).single().conversationId)
     }
 
     @Test

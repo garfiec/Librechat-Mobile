@@ -116,6 +116,9 @@ enum class ChatNotice(val wire: String) {
     /** A workspace change that failed for any other reason. */
     CODE_WORKSPACE_MOVE_FAILED("code_workspace_move_failed"),
 
+    /** A code approval mode pick the server didn't store; it applies from the next message. */
+    CODE_APPROVAL_MODE_NOT_SAVED("code_approval_mode_not_saved"),
+
     /** The server declined to withdraw a queued message. */
     QUEUE_WITHDRAW_REFUSED("queue_withdraw_refused"),
 
@@ -136,6 +139,12 @@ enum class ChatNotice(val wire: String) {
 
     /** Locally queued messages left unsent were put back in the composer. */
     QUEUE_RESTORED_TO_COMPOSER("queue_restored_to_composer"),
+
+    /** A compaction was queued into the live reply; it runs at the reply's next safe point. */
+    COMPACTION_QUEUED("compaction_queued"),
+
+    /** The server refused to queue a compaction into the live reply. */
+    COMPACTION_QUEUE_FAILED("compaction_queue_failed"),
     ;
 
     fun marker(vararg args: Any): String =

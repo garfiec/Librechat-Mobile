@@ -18,6 +18,9 @@ import com.garfiec.librechat.core.logging.LogEnvelope
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.BuildInfo
 import com.garfiec.librechat.core.model.config.ClientLimits
+import com.garfiec.librechat.core.model.config.LocalizedString
+import com.garfiec.librechat.core.model.config.ModelSpec
+import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.network.api.ConfigApi
 import com.garfiec.librechat.core.network.client.ClientLimitsHolder
@@ -31,8 +34,12 @@ import io.ktor.http.Url
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -58,12 +65,17 @@ class ConfigRepositoryImplTest {
     private val serverDataStore = mockk<ServerDataStore>(relaxed = true)
     private val clientLimits = ClientLimitsHolder()
 
-    private fun repository() = ConfigRepositoryImpl(
+    private fun repository(
+        appLanguage: Flow<String> = emptyFlow(),
+        appScope: CoroutineScope = CoroutineScope(UnconfinedTestDispatcher()),
+    ) = ConfigRepositoryImpl(
         configApi = configApi,
         configCache = configCache,
         dispatcher = UnconfinedTestDispatcher(),
         serverDataStore = serverDataStore,
         clientLimits = clientLimits,
+        appLanguage = appLanguage,
+        appScope = appScope,
     )
 
     private val validConfig = StartupConfig(serverDomain = "https://b.example.com")
@@ -193,6 +205,16 @@ class ConfigRepositoryImplTest {
 
         assertThat(repo.startupConfig.value).isEqualTo(validConfig)
         coVerify(exactly = 1) { configCache.saveStartupConfig(validConfig) }
+    }
+
+    @Test
+    fun `spec labels follow a change of app language`() = runTest(UnconfinedTestDispatcher()) {
+        val language = MutableStateFlow("en")
+        val repo = repository(language, backgroundScope)
+        val fast = ModelSpec("fast", LocalizedString.ByLocale(mapOf("en" to "Fast", "de" to "Schnell")))
+        repo.publishStartupConfig(validConfig.copy(modelSpecs = ModelSpecs(list = listOf(fast))))
+        language.value = "de"
+        assertThat(repo.startupConfig.value?.modelSpecs?.list?.single()?.label).isEqualTo("Schnell")
     }
 
     @Test

@@ -424,6 +424,8 @@
     <string name="memory_value_label">Waarde</string>
     <string name="memory_key_hint">Gebruik alleen kleine letters a–z en underscores</string>
     <string name="memory_key_invalid">Sleutels mogen alleen kleine letters a–z en underscores bevatten</string>
+    <string name="memory_key_hint_digits">Gebruik alleen kleine letters a–z, cijfers en underscores</string>
+    <string name="memory_key_invalid_digits">Sleutels mogen alleen kleine letters a–z, cijfers en underscores bevatten</string>
     <string name="memory_key_exists">Er bestaat al een herinnering met deze sleutel</string>
     <string name="memory_key_reserved">Deze sleutel is gereserveerd. Kies een andere.</string>
     <string name="memory_key_too_long">Sleutels mogen maximaal %1$s tekens lang zijn.</string>
@@ -513,6 +515,7 @@
     <string name="api_keys_not_supported">Deze functie wordt niet ondersteund door je serverversie.</string>
     <string name="no_api_keys">Geen API-sleutels</string>
     <string name="no_api_keys_desc">Maak een API-sleutel aan om de API programmatisch te gebruiken.</string>
+    <string name="api_keys_mcp_grants_note">Op deze server kan een uitvoering die met een API-sleutel is gestart de MCP-servers en -tools van een agent alleen gebruiken als je ze voor die agent hebt toegestaan. Stel de MCP-toegang van elke sleutel in via LibreChat op het web.</string>
     <string name="dialog_title_delete_api_key">API-sleutel verwijderen?</string>
     <string name="dialog_delete_api_key_message">Weet je zeker dat je de API-sleutel “%1$s” wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="created_prefix">Aangemaakt: %1$s</string>

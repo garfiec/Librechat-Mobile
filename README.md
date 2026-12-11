@@ -14,12 +14,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/LibreChat-AI/LibreChat/releases/tag/v0.8.9"><img src="https://img.shields.io/badge/LibreChat-v0.8.4_–_v0.8.9-blue" alt="LibreChat v0.8.4 – v0.8.9"></a>
+  <a href="https://github.com/LibreChat-AI/LibreChat/commit/0688779ba2286ce0047df2a55a78e2ac05cffe6d"><img src="https://img.shields.io/badge/LibreChat-v0.8.4_–_v0.8.9_%2Bdev-blue" alt="LibreChat v0.8.4 – v0.8.9 +dev"></a>
 </p>
 
 All of [LibreChat](https://www.librechat.ai/), built for Android and iOS. Switchboard keeps the experience you're used to while making it faster and more natural to use on a phone. It also brings new possibilities, from offline chats to interactive content you can keep on your home screen.
 
-> **Backend compatibility:** Tested against LibreChat **v0.8.4 – v0.8.9**. Older releases may work but are not guaranteed; newer releases are supported on a best-effort basis until the next sync.
+> **Backend compatibility:** Tested against LibreChat **v0.8.4 – v0.8.9 +dev** (partial sync to an untagged `dev` commit past v0.8.9). Older releases may work but are not guaranteed; newer releases are supported on a best-effort basis until the next sync.
 
 ## Get it
 

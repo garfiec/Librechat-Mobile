@@ -374,6 +374,8 @@
     <string name="project_files_choose">Choisir parmi vos fichiers</string>
     <string name="project_files_footer">Lorsque la Recherche de fichiers est activée, les discussions peuvent utiliser des extraits pertinents plutôt que des fichiers entiers. Retirer un fichier affecte les prochains messages, pas l'historique des discussions.</string>
     <string name="project_files_at_limit">Ce projet peut utiliser jusqu'à %1$d fichiers de référence.</string>
+    <string name="project_limit_reached">Vous avez atteint le nombre maximal de projets. Supprimez-en un pour en créer un autre.</string>
+    <string name="project_files_off">Les fichiers de projet sont désactivés.</string>
     <string name="project_files_load_failed">Impossible de charger les fichiers du projet</string>
     <string name="project_files_retry">Réessayer</string>
     <string name="project_file_ready">Prêt</string>

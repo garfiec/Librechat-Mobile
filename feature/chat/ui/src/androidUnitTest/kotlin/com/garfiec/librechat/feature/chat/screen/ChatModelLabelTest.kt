@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.screen
 
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.google.common.truth.Truth.assertThat
@@ -31,6 +32,20 @@ class ChatModelLabelTest {
             modelSpecs = specs,
         )
         assertThat(result.displayModel).isEqualTo("Second Assistant")
+    }
+
+    @Test
+    fun aRawModelShowsItsEndpointDisplayName() {
+        val config = EndpointConfig(modelLabels = mapOf("claude-opus-4-8" to "Opus 4.8"))
+        fun label(model: String) = chatModelLabel(
+            selectedEndpoint = "gateway",
+            selectedModel = model,
+            agents = emptyList(),
+            agentFallbackLabel = fallback,
+            endpointConfig = config,
+        ).displayModel
+        assertThat(label("claude-opus-4-8")).isEqualTo("Opus 4.8")
+        assertThat(label("other")).isEqualTo("other")
     }
 
     @Test

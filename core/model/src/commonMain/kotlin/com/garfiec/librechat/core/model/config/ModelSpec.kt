@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.Preset
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -26,10 +27,20 @@ import kotlinx.serialization.json.contentOrNull
 @Serializable
 data class ModelSpec(
     val name: String,
-    val label: String? = null,
+    /** The `label` as served: plain text or a language-keyed map. Read [label] or [displayLabel]. */
+    @SerialName("label") val localizedLabel: LocalizedString? = null,
+    /** The `description` as served, like [localizedLabel]. Read [description]. */
+    @SerialName("description") val localizedDescription: LocalizedString? = null,
+    /**
+     * [localizedLabel] as text. A decode resolves a map to its `en` or first entry; [localized]
+     * re-resolves it for the reader's languages, which `ConfigRepository` does on every config it
+     * publishes.
+     */
+    @Transient val label: String? = localizedLabel?.resolve(emptyList())?.ifEmpty { null },
     val preset: Preset? = null,
     val iconURL: String? = null,
-    val description: String? = null,
+    /** [localizedDescription] as text, resolved like [label]. */
+    @Transient val description: String? = localizedDescription?.resolve(emptyList())?.ifEmpty { null },
     /**
      * Whether the spec is offered in the model picker. The server drops `showInMenu: false` specs
      * from `/api/config` (`excludeHiddenModelSpecs`), so v0.8.8 never sends one; `visibleSpecs`
@@ -95,6 +106,12 @@ data class ModelSpec(
     /** The new chat's title and description become the spec's label and description. */
     val showOnLanding: Boolean? = null,
 ) {
+    /** This spec with [label] and [description] resolved for [locales] (see [localeCandidates]). */
+    fun localized(locales: List<String>): ModelSpec = copy(
+        label = localizedLabel?.resolve(locales)?.ifEmpty { null } ?: label,
+        description = localizedDescription?.resolve(locales)?.ifEmpty { null } ?: description,
+    )
+
     /**
      * The `ephemeralAgent.artifacts` this spec turns on, or null for none. As web's
      * `applyModelSpecEphemeralAgent` (`client/src/utils/endpoints.ts`, registered in

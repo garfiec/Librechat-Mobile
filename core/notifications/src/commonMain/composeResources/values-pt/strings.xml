@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Conversa agendada</string>
     <string name="scheduled_body_finished">Concluída</string>
     <string name="scheduled_body_failed">A execução terminou com um erro</string>
+    <string name="scheduled_body_failed_refused">Interrompida: as ferramentas de %1$s foram recusadas. Abra Conversas agendadas para ver o motivo.</string>
+    <string name="scheduled_body_finished_refused">Concluída, mas as ferramentas de %1$s foram recusadas</string>
+    <string name="scheduled_body_finished_without">Concluída sem %1$s, que não estava pronto</string>
+    <string name="scheduled_body_finished_without_preview">Sem %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Aguardando sua aprovação</string>
     <string name="scheduled_body_skipped_balance">Ignorada: saldo insuficiente</string>
     <string name="scheduled_body_paused">Pausada pelo seu servidor. Abra Conversas agendadas para ver o motivo.</string>

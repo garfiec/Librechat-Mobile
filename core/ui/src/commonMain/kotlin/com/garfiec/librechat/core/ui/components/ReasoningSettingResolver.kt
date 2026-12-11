@@ -73,8 +73,10 @@ object ReasoningSettingResolver {
      * @param bareClaudeIsAnthropic the server keys a provider-less Bedrock `claude` id as Anthropic
      *   (v0.8.9); an older one keys it by the raw id and refuses an override for it.
      * @param thinkingLevelXhighSupported the server's `ThinkingLevel` has `xhigh` (v0.8.9). Without
-     *   it a Gemini Hydrogen model resolves Google's shared levels, as an older server does, and no
-     *   `thinkingLevel` offers `xhigh`: the server refuses the override.
+     *   it a Gemini 4 Hydrogen or Neon model resolves Google's shared levels, as an older server does,
+     *   and no `thinkingLevel` offers `xhigh`: the server refuses the override.
+     * @param firstPartyEndpoint the endpoint is OpenAI's or Azure's own for [model] (upstream's
+     *   `responsesApiRouting` argument), where GPT-6.2 Sol takes no `none` effort.
      */
     @Suppress("CyclomaticComplexMethod", "ReturnCount", "LongParameterList")
     fun resolve(
@@ -85,6 +87,7 @@ object ReasoningSettingResolver {
         catalog: CatalogEfforts = CatalogEfforts.Generic,
         bareClaudeIsAnthropic: Boolean = false,
         thinkingLevelXhighSupported: Boolean = false,
+        firstPartyEndpoint: Boolean = false,
     ): ReasoningSetting? {
         if (model.isNullOrEmpty()) return null
         if (customParams?.reasoningFormat == CustomParams.REASONING_FORMAT_DISABLED) return null
@@ -104,7 +107,7 @@ object ReasoningSettingResolver {
         val effectiveCatalog =
             if (declared.any { it.key == ReasoningOverrideKeys.REASONING_EFFORT }) CatalogEfforts.Generic else catalog
         val modelAware =
-            applyModelAwareDefaults(base, defaultParamsEndpoint, model, effectiveCatalog, thinkingLevelXhighSupported)
+            applyModelAwareDefaults(base, defaultParamsEndpoint, model, effectiveCatalog, thinkingLevelXhighSupported, firstPartyEndpoint)
         val overlaid = modelAware.map { setting ->
             declared.firstOrNull { it.key == setting.key }?.over(setting) ?: setting
         }
@@ -169,20 +172,23 @@ object ReasoningSettingResolver {
         model: String,
         catalog: CatalogEfforts,
         thinkingLevelXhighSupported: Boolean,
+        firstPartyEndpoint: Boolean,
     ): List<ReasoningSetting> {
         val grok = EndpointParameterRegistry.grok47Efforts(model)
         val cyber = grok == null && EndpointParameterRegistry.isGpt6Cyber(defaultParamsEndpoint, model)
-        val hydrogen = defaultParamsEndpoint == GOOGLE && EndpointParameterRegistry.isGeminiHydrogen(model)
-        val hydrogenLevels = hydrogen && thinkingLevelXhighSupported
+        val xhighGemini = defaultParamsEndpoint == GOOGLE && EndpointParameterRegistry.supportsGeminiXHighThinking(model)
+        val xhighLevels = xhighGemini && thinkingLevelXhighSupported
+        val sol62 = firstPartyEndpoint && EndpointParameterRegistry.isGpt62Sol(model)
         val family = settings.mapNotNull { setting ->
             when {
-                hydrogen && setting.key == ReasoningOverrideKeys.THINKING_BUDGET -> null
-                hydrogenLevels && setting.key == ReasoningOverrideKeys.THINKING_LEVEL ->
-                    setting.copy(options = EndpointParameterRegistry.GEMINI_HYDROGEN_THINKING_LEVELS)
+                xhighGemini && setting.key == ReasoningOverrideKeys.THINKING_BUDGET -> null
+                xhighLevels && setting.key == ReasoningOverrideKeys.THINKING_LEVEL ->
+                    setting.copy(options = EndpointParameterRegistry.GEMINI_XHIGH_THINKING_LEVELS)
                 setting.key != ReasoningOverrideKeys.REASONING_EFFORT -> setting
                 grok != null -> setting.copy(options = grok)
                 cyber -> null
-                EndpointParameterRegistry.isGpt6NoMinimalTier(model) -> setting.copy(options = setting.options?.minus("minimal"))
+                EndpointParameterRegistry.isGpt6NoMinimalTier(model) ->
+                    setting.copy(options = setting.options?.filterNot { it == "minimal" || (sol62 && it == "none") })
                 else -> setting
             }
         }

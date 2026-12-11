@@ -102,8 +102,10 @@ class AgentsApi constructor(
      * [getAgent] uses `GET /api/agents/:id`, which requires only VIEW and returns id, name,
      * description, conversation_starters, avatar, provider, model, a safe subset of
      * model_parameters, isPublic, version, createdAt, updatedAt, support_contact and
-     * owner_contact (author only to the agent's author). It has no instructions, tools,
-     * category or is_promoted.
+     * owner_contact (author only to the agent's author). It has no instructions, category or
+     * is_promoted. From 0.8.10-rc1 its `tools` holds only `file_search`/`execute_code`, and its
+     * model_parameters the scalar chat settings (`useResponsesApi`, `web_search`, `thinking`, the
+     * reasoning keys, `maxContextTokens`); before that, `useResponsesApi` alone and no `tools`.
      */
     suspend fun getAgentForEditing(agentId: String): Agent {
         Logger.d("AgentsApi") { "getAgentForEditing($agentId) - using EXPANDED endpoint" }

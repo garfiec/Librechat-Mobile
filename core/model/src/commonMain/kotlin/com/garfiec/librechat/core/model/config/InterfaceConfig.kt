@@ -63,8 +63,9 @@ data class InterfaceConfig(
     /** Tool keys (and `"mcp"` / an MCP server name) pinned to the prompt bar by default.
      *  Parse-surface only — mobile has no pinned-tools prompt-bar concept yet (deferred). */
     val defaultPinnedTools: List<String>? = null,
-    /** Shared-link sub-capabilities. `bool | { create, share, public, snapshotFiles }`.
-     *  Kept as raw JSON for forward-compat, mirroring [prompts] / [agents] / [skills]. */
+    /** Shared-link sub-capabilities. `bool | { create, share, public, snapshotFiles, qrCode }`.
+     *  Kept as raw JSON for forward-compat, mirroring [prompts] / [agents] / [skills]. Read the
+     *  QR switch through [sharedLinksQrCode]. */
     val sharedLinks: JsonElement? = null,
     // --- v0.8.8-rc2 ---
     /** Whether message feedback (thumbs up/down + reason tags) is offered. Server default is
@@ -130,6 +131,8 @@ data class InterfaceConfig(
     val replyNotifications: ReplyNotificationsConfig? = null,
     /** `"always"` (default) or `"whenDifferent"`. Read through [hidesSelectedAuthor]. */
     val messageAuthor: String? = null,
+    /** False hides each conversation row's endpoint icon; a running or unread status still shows. */
+    val conversationIcons: Boolean = true,
 )
 
 /**
@@ -202,6 +205,10 @@ val StartupConfig?.hidesSelectedAuthor: Boolean
         val ui = this?.interfaceConfig ?: return false
         return ui.messageAuthor == "whenDifferent" && (ui.modelSelect || modelSpecs?.list.orEmpty().isNotEmpty())
     }
+
+/** Whether the share sheet offers the link's QR code: only `sharedLinks: { qrCode: false }` turns it off. */
+val InterfaceConfig?.sharedLinksQrCode: Boolean
+    get() = ((this?.sharedLinks as? JsonObject)?.get("qrCode") as? JsonPrimitive)?.booleanOrNull != false
 
 /** `interface.landingHeading == "greeting"`: the time-of-day greeting heads the new chat whatever is selected. */
 fun InterfaceConfig?.landingHeadingIsGreeting(): Boolean = this?.landingHeading == "greeting"

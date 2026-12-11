@@ -248,6 +248,7 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
                     allowSelf = state.subagentAllowSelf,
                     agentIds = state.selectedSubagentIds,
                     shareFiles = state.subagentShareFiles,
+                    graphsEnabled = state.subagentGraphsEnabled,
                     graphs = state.subagentGraphs,
                 )
             } else {
@@ -258,6 +259,7 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
             allowSelf = state.subagentAllowSelf,
             agentIds = state.selectedSubagentIds,
             shareFiles = state.subagentShareFiles,
+            graphsEnabled = state.subagentGraphsEnabled,
             graphs = state.subagentGraphs,
         )
     }

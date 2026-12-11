@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Zaplanowany czat</string>
     <string name="scheduled_body_finished">Zakończono</string>
     <string name="scheduled_body_failed">Uruchomienie zakończyło się błędem</string>
+    <string name="scheduled_body_failed_refused">Zatrzymano: narzędzia serwera %1$s zostały odrzucone. Otwórz Zaplanowane czaty, aby sprawdzić dlaczego.</string>
+    <string name="scheduled_body_finished_refused">Zakończono, ale narzędzia serwera %1$s zostały odrzucone</string>
+    <string name="scheduled_body_finished_without">Zakończono bez serwera %1$s, który nie był gotowy</string>
+    <string name="scheduled_body_finished_without_preview">Bez %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">Czeka na twoją zgodę</string>
     <string name="scheduled_body_skipped_balance">Pominięto: za niskie saldo</string>
     <string name="scheduled_body_paused">Wstrzymany przez twój serwer. Otwórz Zaplanowane czaty, aby sprawdzić dlaczego.</string>

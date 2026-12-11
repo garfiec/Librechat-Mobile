@@ -99,6 +99,7 @@ class SpecToolsTest {
         permissionGate = mockk<PermissionGate>(relaxed = true),
         connectivityObserver = connectivityObserver,
         preferLastUsedModel = MutableStateFlow(false),
+        pinnedPreset = MutableStateFlow(null),
         initialAgentId = null,
         initialEndpoint = null,
         initialModel = null,

@@ -424,6 +424,8 @@
     <string name="memory_value_label">Değer</string>
     <string name="memory_key_hint">Yalnızca a–z küçük harfleri ve alt çizgi kullanın</string>
     <string name="memory_key_invalid">Anahtarlar yalnızca a–z küçük harfleri ve alt çizgi içerebilir</string>
+    <string name="memory_key_hint_digits">Yalnızca a–z küçük harfleri, rakam ve alt çizgi kullanın</string>
+    <string name="memory_key_invalid_digits">Anahtarlar yalnızca a–z küçük harfleri, rakam ve alt çizgi içerebilir</string>
     <string name="memory_key_exists">Bu anahtara sahip bir bellek kaydı zaten var</string>
     <string name="memory_key_reserved">Bu anahtar ayrılmış. Başka bir anahtar seçin.</string>
     <string name="memory_key_too_long">Anahtarlar en fazla %1$s karakter olabilir.</string>
@@ -513,6 +515,7 @@
     <string name="api_keys_not_supported">Bu özellik sunucu sürümünüzde desteklenmiyor.</string>
     <string name="no_api_keys">API anahtarı yok</string>
     <string name="no_api_keys_desc">API'ye programlı olarak erişmek için bir API anahtarı oluşturun.</string>
+    <string name="api_keys_mcp_grants_note">Bu sunucuda, API anahtarıyla başlatılan bir çalıştırma bir ajanın MCP sunucularını ve araçlarını yalnızca o ajan için izin verdiğiniz yerlerde kullanabilir. Her anahtarın MCP erişimini web'deki LibreChat'ten ayarlayın.</string>
     <string name="dialog_title_delete_api_key">API anahtarını sil</string>
     <string name="dialog_delete_api_key_message">“%1$s” adlı API anahtarını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</string>
     <string name="created_prefix">Oluşturulma: %1$s</string>

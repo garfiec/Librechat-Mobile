@@ -79,6 +79,8 @@
     <string name="retry">Riprova</string>
     <string name="back">Indietro</string>
     <string name="server_headers_advanced">Avanzate</string>
+    <string name="openid_review_policy">Leggi le policy di questo sito prima di proseguire su %1$s per accedere.</string>
+    <string name="openid_decline">Non accetto</string>
     <string name="sso_risk_title">Accedere con un browser interno all'app?</string>
     <string name="sso_risk_body">Alcuni provider, tra cui Google, non lo supportano ufficialmente e potrebbero bloccarlo in qualsiasi momento. Usalo a tuo rischio.</string>
     <string name="sso_sign_in_failed">Accesso non riuscito. Riprova.</string>

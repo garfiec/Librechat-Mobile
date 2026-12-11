@@ -161,6 +161,7 @@
     <string name="skill_error_delete_file">تعذّرت إزالة هذا الملف.</string>
     <string name="skill_error_create">تعذّر إنشاء هذه المهارة.</string>
     <string name="skill_error_save">تعذّر حفظ هذه المهارة.</string>
+    <string name="skill_error_read_only">تتم مزامنة هذه المهارة من مصدر آخر ولا يمكن تعديلها هنا.</string>
     <string name="skill_error_import">تعذّر استيراد هذه المهارة.</string>
     <string name="skill_error_skill_md_upload">SKILL.md هو محتوى المهارة نفسه. عدّل المهارة لتغييره.</string>
     <string name="skill_error_skill_deleting">يجري حذف هذه المهارة، لذا لا يمكن تغيير ملفاتها.</string>

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -146,6 +149,10 @@ fun ApiKeysContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
+                            if (uiState.mcpGrantsRequired) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ApiKeyMcpGrantsNote()
+                            }
                         }
                     }
                 }
@@ -155,6 +162,9 @@ fun ApiKeysContent(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        if (uiState.mcpGrantsRequired) {
+                            item(key = "mcp_grants_note", contentType = "note") { ApiKeyMcpGrantsNote() }
+                        }
                         items(
                             items = uiState.keys,
                             key = { it.id ?: it.name },
@@ -290,6 +300,32 @@ internal fun ApiKeyCard(
         }
     }
 }
+
+/** Key runs reach an agent's MCP tools only through per-agent grants, which are set on the web. */
+@Composable
+internal fun ApiKeyMcpGrantsNote(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, NoteShape)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(Res.string.api_keys_mcp_grants_note),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private val NoteShape = RoundedCornerShape(12.dp)
 
 private fun formatDate(dateString: String): String {
     // Simple date formatting - show the date portion

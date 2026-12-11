@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
@@ -54,6 +55,12 @@ interface ScheduleRepository {
         expectedRevision: String?,
         lifetimeHours: Int,
     ): Result<ScheduleMcpConsentView>
+
+    /** Records the owner's choice from the offer (0.8.10-rc1); the authorization names the grant it replaces. */
+    suspend fun confirmMcpGrant(id: String, authorization: ScheduleAuthorization): Result<ScheduleMcpConsentView>
+
+    /** What a schedule of [agentId] could be allowed, before it exists or once it moves to that agent. */
+    suspend fun getMcpOffer(agentId: String): Result<ScheduleMcpConsentView>
 
     suspend fun revokeMcpConsent(id: String, expectedRevision: String): Result<Unit>
 }

@@ -16,6 +16,10 @@
     <string name="scheduled_title_fallback">Chat pianificata</string>
     <string name="scheduled_body_finished">Completata</string>
     <string name="scheduled_body_failed">L'esecuzione si è interrotta con un errore</string>
+    <string name="scheduled_body_failed_refused">Interrotta: gli strumenti di %1$s sono stati rifiutati. Apri Chat pianificate per scoprire il motivo.</string>
+    <string name="scheduled_body_finished_refused">Completata, ma gli strumenti di %1$s sono stati rifiutati</string>
+    <string name="scheduled_body_finished_without">Completata senza %1$s, che non era pronto</string>
+    <string name="scheduled_body_finished_without_preview">Senza %1$s: %2$s</string>
     <string name="scheduled_body_needs_approval">In attesa della tua approvazione</string>
     <string name="scheduled_body_skipped_balance">Saltata: saldo insufficiente</string>
     <string name="scheduled_body_paused">Messa in pausa dal tuo server. Apri Chat pianificate per scoprire il motivo.</string>

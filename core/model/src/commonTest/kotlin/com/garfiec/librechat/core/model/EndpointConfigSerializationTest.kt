@@ -112,4 +112,24 @@ class EndpointConfigSerializationTest {
         assertEquals(3, decoded.maxSubagents)
         assertEquals(null, json.decodeFromString(EndpointConfig.serializer(), "{}").maxSubagents)
     }
+
+    @Test
+    fun responsesRoutingNamesAFirstPartyEndpointByModelOrRelease() {
+        val config = json.decodeFromString(
+            EndpointConfig.serializer(),
+            """{"responsesApiRouting":{"gpt-6.2-sol-*":{"firstPartyEndpoint":true,"default":true,"on":true,"off":false},""" +
+                """"gpt-5":{"default":false,"on":true,"off":false}}}""",
+        )
+        assertEquals(true, config.isFirstPartyFor("gpt-6.2-sol-2026-11-01"))
+        assertEquals(false, config.isFirstPartyFor("gpt-5"))
+        assertEquals(false, EndpointConfig().isFirstPartyFor("gpt-6.2-sol"))
+    }
+
+    @Test
+    fun modelLabelsNameAModelTrimmedAndBlankIsNone() {
+        val config = json.decodeFromString(EndpointConfig.serializer(), """{"modelLabels":{"a":" Alpha ","b":"  "}}""")
+        assertEquals("Alpha", config.modelLabel("a"))
+        assertEquals(null, config.modelLabel("b"))
+        assertEquals(null, config.modelLabel("c"))
+    }
 }

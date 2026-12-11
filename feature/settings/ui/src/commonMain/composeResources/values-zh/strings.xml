@@ -461,6 +461,8 @@
     <string name="memory_value_label">值</string>
     <string name="memory_key_hint">仅可使用小写英文字母 a–z 和下划线</string>
     <string name="memory_key_invalid">键只能包含小写英文字母 a–z 和下划线</string>
+    <string name="memory_key_hint_digits">仅可使用小写英文字母 a–z、数字和下划线</string>
+    <string name="memory_key_invalid_digits">键只能包含小写英文字母 a–z、数字和下划线</string>
     <string name="memory_key_exists">已存在使用此键的记忆</string>
     <string name="memory_key_reserved">此键已被保留，请选择其他键。</string>
     <string name="memory_key_too_long">键最多只能包含 %1$s 个字符。</string>
@@ -559,6 +561,7 @@
     <string name="api_keys_not_supported">你的服务器版本不支持此功能。</string>
     <string name="no_api_keys">没有 API 密钥</string>
     <string name="no_api_keys_desc">创建一个 API 密钥以程序化访问 API。</string>
+    <string name="api_keys_mcp_grants_note">在此服务器上，使用 API 密钥启动的运行只能使用你已为该智能体授予的 MCP 服务器和工具。请在网页版 LibreChat 中设置每个密钥的 MCP 访问权限。</string>
     <string name="dialog_title_delete_api_key">删除 API 密钥</string>
     <string name="dialog_delete_api_key_message">确定要删除 API 密钥 "%1$s" 吗？此操作无法撤销。</string>
     <string name="created_prefix">创建于：%1$s</string>

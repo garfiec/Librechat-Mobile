@@ -79,6 +79,8 @@
     <string name="retry">Opnieuw proberen</string>
     <string name="back">Terug</string>
     <string name="server_headers_advanced">Geavanceerd</string>
+    <string name="openid_review_policy">Lees het beleid van deze site voordat je doorgaat naar %1$s om in te loggen.</string>
+    <string name="openid_decline">Ik ga niet akkoord</string>
     <string name="sso_risk_title">Inloggen met een in-app browser?</string>
     <string name="sso_risk_body">Sommige providers, waaronder Google, ondersteunen dit officieel niet en kunnen het op elk moment blokkeren. Gebruik op eigen risico.</string>
     <string name="sso_sign_in_failed">Inloggen mislukt. Probeer het opnieuw.</string>

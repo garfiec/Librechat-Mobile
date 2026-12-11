@@ -114,6 +114,7 @@ class QueuedTurnDelegate(
                     expectedPredecessorCreatedAt = spec.expectedPredecessorCreatedAt,
                     codeApprovalMode = spec.codeWorkspace?.approvalMode,
                 ),
+                reasoningRoute = handle.state.gates.serverQueueReasoningRouteSupported,
             )
             // The poll can resolve this id before the POST's own answer arrives. Its evidence is
             // the authoritative one, so a late failure must not overwrite it — this is the
@@ -291,6 +292,8 @@ class QueuedTurnDelegate(
             val server = item.server ?: return@forEachIndexed
             val queuedTurnId = server.id ?: return@forEachIndexed
             if (server.status != QueuedTurnServerState.Status.Rejected) return@forEachIndexed
+            // It may already have reached the run: released, it would be sent a second time.
+            if (server.isAdmissionUnconfirmed) return@forEachIndexed
             val landed = when (val outcome = repository.cancel(queuedTurnId)) {
                 // Not applied as a receipt: `cancelled` evidence drops the row, and the point of
                 // this withdrawal is to keep the words and send them locally.

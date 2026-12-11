@@ -4,6 +4,7 @@ import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -75,6 +76,15 @@ class ThreadScrollHandle internal constructor(private val scope: CoroutineScope)
     override fun cancel() {
         session?.close()
         session = null
+    }
+
+    fun jumpToEnd() {
+        val list = bound?.first as? LazyListState ?: return
+        cancel()
+        scope.launch {
+            val total = list.layoutInfo.totalItemsCount
+            if (total > 0) list.animateScrollToItem(total - 1)
+        }
     }
 
     private fun open(): Channel<ThreadDragEvent>? {

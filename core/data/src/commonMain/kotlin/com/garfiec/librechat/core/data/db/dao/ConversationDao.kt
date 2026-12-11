@@ -183,6 +183,18 @@ interface ConversationDao {
         accountId: String,
     )
 
+    /**
+     * The read stamps a stopped or failed reply's terminal frame carries, applied only when newer
+     * than the cached one. Leaves `updatedAt` and the user's catch-up alone.
+     */
+    @Query(
+        "UPDATE conversations SET lastResponseAt = :lastResponseAt, " +
+            "lastResponseMessageId = :lastResponseMessageId, lastResponseIsManual = NULL " +
+            "WHERE conversationId = :id AND accountId = :accountId " +
+            "AND (lastResponseAt IS NULL OR lastResponseAt < :lastResponseAt)",
+    )
+    suspend fun stampReply(id: String, lastResponseAt: Long, lastResponseMessageId: String?, accountId: String)
+
     @Query("DELETE FROM conversations WHERE conversationId = :id AND accountId = :accountId")
     suspend fun deleteById(id: String, accountId: String)
 

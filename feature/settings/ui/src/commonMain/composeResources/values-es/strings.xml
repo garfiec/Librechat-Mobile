@@ -468,6 +468,8 @@
     <string name="memory_value_label">Valor</string>
     <string name="memory_key_hint">Usa solo letras minúsculas a–z y guiones bajos</string>
     <string name="memory_key_invalid">La clave solo puede contener letras minúsculas a–z y guiones bajos</string>
+    <string name="memory_key_hint_digits">Usa solo letras minúsculas a–z, números y guiones bajos</string>
+    <string name="memory_key_invalid_digits">La clave solo puede contener letras minúsculas a–z, números y guiones bajos</string>
     <string name="memory_key_exists">Ya existe un recuerdo con esta clave</string>
     <string name="memory_key_reserved">Esta clave está reservada. Elige otra.</string>
     <string name="memory_key_too_long">Las claves pueden tener como máximo %1$s caracteres.</string>
@@ -570,6 +572,7 @@
     <string name="api_keys_not_supported">Esta función no es compatible con la versión de tu servidor.</string>
     <string name="no_api_keys">No hay claves de API</string>
     <string name="no_api_keys_desc">Crea una clave de API para acceder a la API de forma programática.</string>
+    <string name="api_keys_mcp_grants_note">En este servidor, una ejecución iniciada con una clave de API solo puede usar los servidores y herramientas MCP de un agente cuando los hayas concedido para ese agente. Configura el acceso MCP de cada clave en LibreChat en la web.</string>
     <string name="dialog_title_delete_api_key">Eliminar clave de API</string>
     <string name="dialog_delete_api_key_message">¿Seguro que quieres eliminar la clave de API "%1$s"? Esta acción no se puede deshacer.</string>
     <string name="created_prefix">Creada: %1$s</string>

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpCredentialMode
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
@@ -40,6 +41,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_consent_active
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_audience
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_boundary
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_changed
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_choose_boundary
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_confirm
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_confirmed
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_deadline
@@ -56,6 +58,8 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_consent_mode_r
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_mode_resource_bearer
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_mode_static
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_mode_stored_oauth
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_required
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_required_after
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_retry
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_revoke
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_revoked
@@ -64,6 +68,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_consent_title
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tools
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_unsupported
 import com.garfiec.librechat.feature.schedules.viewmodel.ConsentMessage
+import com.garfiec.librechat.feature.schedules.viewmodel.GrantChoice
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleConsentSheetState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -73,6 +78,7 @@ import kotlin.time.Instant
 internal class ScheduleConsentActions(
     val onDismiss: () -> Unit = {},
     val onHoursChange: (String) -> Unit = {},
+    val onChoiceChange: (GrantChoice) -> Unit = {},
     val onConfirm: () -> Unit = {},
     val onRevoke: () -> Unit = {},
     val onReload: () -> Unit = {},
@@ -103,7 +109,9 @@ internal fun ScheduleConsentSheet(state: ScheduleConsentSheetState, actions: Sch
                 )
             }
             Text(
-                text = stringResource(Res.string.schedule_consent_boundary),
+                text = stringResource(
+                    if (state.grantChoices) Res.string.schedule_consent_choose_boundary else Res.string.schedule_consent_boundary,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -140,10 +148,21 @@ private fun ConsentBody(state: ScheduleConsentSheetState, actions: ScheduleConse
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                view.targets.forEach { ConsentTargetCard(it) }
+                if (view.revision == null) RequiredNotice(view)
+                val choice = state.choice
+                when {
+                    !state.grantChoices -> view.targets.forEach { ConsentTargetCard(it) }
+                    state.showsConfirm && choice != null -> GrantToolsChoice(
+                        view = view,
+                        choice = choice,
+                        enabled = !state.isWriting,
+                        onChange = actions.onChoiceChange,
+                    )
+                    else -> GrantToolsSummary(view)
+                }
                 if (state.showsConfirm) {
                     AdaptiveOutlinedTextField(
-                        value = state.hoursText,
+                        value = state.hoursShown,
                         onValueChange = actions.onHoursChange,
                         label = { Text(stringResource(Res.string.schedule_consent_hours)) },
                         supportingText = state.maxLifetimeHours?.let { max ->
@@ -196,8 +215,28 @@ private fun StatusDot(color: Color) {
     Box(Modifier.size(8.dp).background(color, CircleShape))
 }
 
+/** Without a grant: whether the schedule's MCP tools are refused now, or from when. */
 @Composable
-private fun ConsentTargetCard(target: ScheduledMcpTarget) {
+private fun RequiredNotice(view: ScheduleMcpConsentView) {
+    val after = view.requireAfterMs
+    val text = when {
+        view.required -> stringResource(Res.string.schedule_consent_required)
+        after != null -> stringResource(Res.string.schedule_consent_required_after, after.asConsentDeadline(LocalDateTimeFormat.current))
+        else -> return
+    }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = statusColors().warning)
+}
+
+/**
+ * One server the offer covers: where it is and how it signs in. [showsSelections] lists which
+ * agent selected which tools (the offer before 0.8.10-rc1); [content] follows, for a choice.
+ */
+@Composable
+internal fun ConsentTargetCard(
+    target: ScheduledMcpTarget,
+    showsSelections: Boolean = true,
+    content: @Composable () -> Unit = {},
+) {
     val resource = target.resource
     val detail = MaterialTheme.typography.bodySmall
     val detailColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -217,13 +256,16 @@ private fun ConsentTargetCard(target: ScheduledMcpTarget) {
                     color = detailColor,
                 )
             }
-            target.permittedTools.forEach { selection ->
-                Text(
-                    stringResource(Res.string.schedule_consent_tools, selection.agentId, selection.tools.joinToString(", ")),
-                    style = detail,
-                    color = detailColor,
-                )
+            if (showsSelections) {
+                target.permittedTools.forEach { selection ->
+                    Text(
+                        stringResource(Res.string.schedule_consent_tools, selection.agentId, selection.tools.joinToString(", ")),
+                        style = detail,
+                        color = detailColor,
+                    )
+                }
             }
+            content()
         }
     }
 }

@@ -386,6 +386,11 @@
     <string name="mcp_vars_keep_hint">Залиште поле порожнім, щоб зберегти поточне значення.</string>
     <string name="mcp_vars_set">Задано</string>
     <string name="mcp_vars_not_set">Не задано</string>
+    <string name="mcp_vars_clear">Очистити</string>
+    <string name="mcp_vars_undo">Скасувати</string>
+    <string name="mcp_vars_clear_var">Очистити %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Скасувати очищення %1$s</string>
+    <string name="mcp_vars_clearing">Очиститься під час збереження</string>
     <string name="mcp_vars_save_connect">Зберегти й підключити</string>
     <string name="mcp_vars_connect">Підключити</string>
     <string name="mcp_vars_cancel">Скасувати</string>

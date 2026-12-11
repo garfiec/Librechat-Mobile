@@ -108,7 +108,7 @@ fun pickerModelsOf(inputs: PickerInputs, serverUrl: String): List<PickerModel> {
             is PickerRow.Model -> if (row.enabled) {
                 models += PickerModel(
                     key = row.key,
-                    title = row.model,
+                    title = row.label ?: row.model,
                     description = null,
                     group = group,
                     icon = endpointIcon(row.endpoint),

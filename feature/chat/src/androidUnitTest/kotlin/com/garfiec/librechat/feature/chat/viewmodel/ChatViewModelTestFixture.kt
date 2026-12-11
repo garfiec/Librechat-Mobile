@@ -146,6 +146,7 @@ internal class ChatViewModelTestFixture {
             from: List<com.garfiec.librechat.core.model.code.CodeWorkspaceSelection>,
             to: List<com.garfiec.librechat.core.model.code.CodeWorkspaceSelection>,
         ): CodeDecisionMove = CodeDecisionMove.Failed(unknownOutcome = false)
+        override suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit> = Result.Success(Unit)
     }
     val codeWorkspacePreferenceStore = mockk<CodeWorkspacePreferenceStore>(relaxed = true).also {
         coEvery { it.snapshot() } returns emptyMap()

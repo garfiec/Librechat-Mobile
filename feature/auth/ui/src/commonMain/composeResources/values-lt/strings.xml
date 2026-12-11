@@ -73,6 +73,8 @@
     <string name="retry">Bandyti dar kartą</string>
     <string name="back">Atgal</string>
     <string name="server_headers_advanced">Išplėstiniai nustatymai</string>
+    <string name="openid_review_policy">Prieš tęsdami prisijungimą per %1$s, peržiūrėkite šios svetainės taisykles.</string>
+    <string name="openid_decline">Nesutinku</string>
     <string name="sso_risk_title">Prisijungti per programėlės naršyklę?</string>
     <string name="sso_risk_body">Kai kurie paslaugų teikėjai, įskaitant „Google“, oficialiai nepalaiko šio prisijungimo būdo ir bet kada gali jį užblokuoti. Tęsiate savo rizika.</string>
     <string name="sso_sign_in_failed">Nepavyko prisijungti. Bandykite dar kartą.</string>

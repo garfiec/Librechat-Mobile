@@ -42,14 +42,19 @@ fun localizedStreamError(raw: String): String {
     return when (type) {
         StreamErrorType.RESOURCE_RECOVERY_REQUIRED -> stringResource(Res.string.error_resource_recovery_required)
         StreamErrorType.MODEL_NOT_FOUND -> stringResource(Res.string.error_model_not_found)
-        StreamErrorType.MODEL_RATE_LIMIT -> stringResource(Res.string.error_model_rate_limit)
+        StreamErrorType.MODEL_RATE_LIMIT -> stringResource(Res.string.error_model_limit_reached)
         StreamErrorType.MODEL_STREAM_CLOSED -> stringResource(Res.string.error_model_stream_closed)
         StreamErrorType.MODEL_STREAM_STALLED -> stringResource(Res.string.error_model_stream_stalled)
         StreamErrorType.MISSING_MODEL -> stringResource(Res.string.error_missing_model)
         StreamErrorType.MODELS_NOT_LOADED -> stringResource(Res.string.error_models_not_loaded)
         StreamErrorType.ENDPOINT_MODELS_NOT_LOADED -> stringResource(Res.string.error_endpoint_models_not_loaded)
         StreamErrorType.INVALID_AGENT_PROVIDER -> stringResource(Res.string.error_invalid_agent_provider)
+        StreamErrorType.AGENT_ACCESS -> stringResource(Res.string.error_agent_access)
+        StreamErrorType.AGENT_NOT_FOUND -> stringResource(Res.string.error_agent_not_found)
         StreamErrorType.REFUSAL -> stringResource(Res.string.error_refusal)
+        StreamErrorType.OUTPUT_BUDGET_EXHAUSTED -> stringResource(Res.string.error_output_budget_exhausted)
+        StreamErrorType.MODEL_TOOL_CALL_FAILED -> stringResource(Res.string.error_model_tool_call_failed)
+        StreamErrorType.MODEL_NO_ANSWER -> stringResource(Res.string.error_model_no_answer)
         StreamErrorType.INPUT_LENGTH -> stringResource(Res.string.error_input_length)
         StreamErrorType.FINAL_CONTEXT_OVERFLOW -> stringResource(Res.string.error_final_context_overflow)
         StreamErrorType.COMPACTION_SKIPPED -> stringResource(Res.string.error_compaction_skipped)
@@ -63,6 +68,7 @@ fun localizedStreamError(raw: String): String {
         StreamErrorType.BAN -> stringResource(Res.string.error_ban)
         StreamErrorType.CONVO_ACCESS -> stringResource(Res.string.error_convo_access)
         StreamErrorType.STREAM_EXPIRED -> stringResource(Res.string.error_stream_expired)
+        StreamErrorType.SUBSCRIPTION_RUN_REFUSED -> stringResource(Res.string.error_subscription_run_refused)
         StreamErrorType.UPSTREAM_MODEL_ERROR -> stringResource(Res.string.error_upstream_model_error)
         StreamErrorType.EMPTY_MESSAGES -> stringResource(Res.string.error_empty_messages)
         StreamErrorType.CODE_WORKSPACE_UNAVAILABLE -> stringResource(
@@ -90,6 +96,13 @@ fun localizedStreamError(raw: String): String {
         StreamErrorType.ACCOUNT_DELETION_IN_PROGRESS -> stringResource(Res.string.error_account_deletion_in_progress)
         StreamErrorType.GENERATION_ADMISSION_UNAVAILABLE ->
             stringResource(Res.string.error_generation_admission_unavailable)
+        StreamErrorType.COMPLETION_BRANCH_CHANGED -> stringResource(Res.string.error_completion_branch_changed)
+        StreamErrorType.ASSISTANT_OUTPUT_UNSUPPORTED -> stringResource(Res.string.error_assistant_output_unsupported)
+        StreamErrorType.TOOL_OUTPUT_UNSUPPORTED -> stringResource(Res.string.error_tool_output_unsupported)
+        StreamErrorType.CONVERSATION_ENDPOINT_RETIRED -> stringResource(Res.string.conversation_read_only)
+        StreamErrorType.ASSISTANT_OUTPUT_WITHHELD -> stringResource(Res.string.reply_output_withheld)
+        StreamErrorType.TOOL_OUTPUT_WITHHELD -> stringResource(Res.string.error_tool_output_withheld)
+        StreamErrorType.ASSISTANT_OUTPUT_BLOCKED -> stringResource(Res.string.reply_output_blocked)
     }
 }
 
@@ -136,6 +149,7 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.CODE_WORKSPACE_MOVE_STALE -> Res.string.code_workspace_move_stale
         ChatNotice.CODE_WORKSPACE_MOVE_BUSY -> Res.string.code_workspace_move_busy
         ChatNotice.CODE_WORKSPACE_MOVE_FAILED -> Res.string.code_workspace_move_error
+        ChatNotice.CODE_APPROVAL_MODE_NOT_SAVED -> Res.string.code_approval_mode_save_error
         ChatNotice.QUEUE_WITHDRAW_REFUSED -> Res.string.notice_queue_withdraw_refused
         ChatNotice.QUEUE_WITHDRAW_UNCONFIRMED -> Res.string.notice_queue_withdraw_unconfirmed
         ChatNotice.QUEUE_WITHDRAW_BUSY -> Res.string.notice_queue_withdraw_busy
@@ -143,6 +157,8 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.QUEUE_EDIT_WAITS_FOR_UPLOADS -> Res.string.notice_queue_edit_waits_for_uploads
         ChatNotice.QUEUE_SERVER_HOLDS -> Res.string.notice_queue_server_holds
         ChatNotice.QUEUE_RESTORED_TO_COMPOSER -> Res.string.notice_queue_restored_to_composer
+        ChatNotice.COMPACTION_QUEUED -> Res.string.notice_compaction_queued
+        ChatNotice.COMPACTION_QUEUE_FAILED -> Res.string.notice_compaction_queue_failed
         // Reached only with an unreadable argument; the generic message-limit copy still applies.
         ChatNotice.MESSAGE_LIMIT_RETRY -> Res.string.error_message_limit
     }
@@ -208,7 +224,8 @@ internal fun isPersistedTurnError(message: Message): Boolean =
  *
  * Adds what [localizedStreamError] cannot carry through a string: for an `upstream_model_error`,
  * the provider's status in the headline and, from v0.8.8-rc4, the provider's own message under it;
- * for a classified rate limit or unknown model, the gateway's `info` under the headline.
+ * for a classified rate limit or unknown model, the gateway's `info` under the headline, in full
+ * (it is often the instruction the reader needs, and the server caps its length).
  * A gateway or proxy rejection explains itself only there. The shared error channel (snackbar,
  * selector banners) keeps the headline alone; the full account is in the thread.
  *
@@ -232,7 +249,12 @@ internal fun StreamErrorPart(raw: String, modifier: Modifier = Modifier, endpoin
         localizedStreamError(classified)
     }
     val providerInfo = remember(raw) { StreamErrorType.classifiedProviderInfo(raw) }
-    ErrorContentPart(errorText = headline, detail = detail?.message ?: providerInfo, modifier = modifier)
+    ErrorContentPart(
+        errorText = headline,
+        detail = detail?.message ?: providerInfo,
+        detailInline = detail?.message == null && providerInfo != null,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -250,7 +272,7 @@ private fun UserKeyErrorPart(shown: SavedUserKeyError, onAddKey: ((String) -> Un
 
 /**
  * Whether an error detail reads in place or collapses. Mirrors upstream `ErrorWithDetail`
- * (`client/src/components/Messages/Content/Error/parts.tsx`): up to 240 characters on one line is
+ * (`packages/chat/src/components/errors/parts.tsx`): up to 240 characters on one line is
  * a sentence; anything longer, or spanning lines, is a body to open.
  */
 internal fun isInlineErrorDetail(detail: String): Boolean =

@@ -38,7 +38,7 @@ fun Conversation.toDisplayData(
     conversationId = conversationId ?: "",
     title = title ?: "New Chat",
     endpoint = endpoint,
-    model = rowModelLabel(null, agentNames),
+    model = rowModelLabel(null, agentNames, endpointConfigs),
     updatedAt = updatedAt,
     isFavorite = SAVED_TAG in tags,
     endpointIconUrl = resolveEndpointIconUrl(endpointConfigs, serverUrl),
@@ -54,6 +54,14 @@ private const val AGENT_ID_PREFIX = "agent_"
  */
 fun Conversation.agentKey(): String? = (agentId ?: model)?.takeIf { it.startsWith(AGENT_ID_PREFIX) }
 
-/** A row's model subtitle: the spec's label, else the agent's name (null until known), else the model. */
-fun Conversation.rowModelLabel(modelSpecs: ModelSpecs?, agentNames: Map<String, String>): String? =
-    modelSpecs?.labelFor(spec) ?: agentKey().let { key -> if (key == null) model else agentNames[key] }
+/**
+ * A row's model subtitle: the spec's label, else the agent's name (null until known), else the
+ * model's display name from its endpoint's `modelLabels`, else the model.
+ */
+fun Conversation.rowModelLabel(
+    modelSpecs: ModelSpecs?,
+    agentNames: Map<String, String>,
+    endpointConfigs: Map<String, EndpointConfig>,
+): String? = modelSpecs?.labelFor(spec) ?: agentKey().let { key ->
+    if (key == null) endpoint?.let { endpointConfigs[it] }?.modelLabel(model) ?: model else agentNames[key]
+}

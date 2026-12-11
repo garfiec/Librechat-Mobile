@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.network.sse
 
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -104,5 +105,28 @@ class SseClientCleanEndTest {
         assertThat(requests).hasSize(1)
         assertThat(events.filterIsInstance<StreamEvent.Error>()).hasSize(1)
         assertThat(events.filterIsInstance<StreamEvent.Retrying>()).isEmpty()
+    }
+
+    @Test
+    fun `a title stream hands over the title and ends at its settled frame`() = runTest(UnconfinedTestDispatcher()) {
+        val requests = mutableListOf<HttpRequestData>()
+        val title = "data: {\"event\":\"title\",\"data\":{\"conversationId\":\"abc\",\"title\":\"Alpine trip\"}}\n\n"
+        val settled = "data: {\"final\":true,\"titleSettled\":true}\n\n"
+        val events = client(requests, ": keep-alive\n\n" + title + settled).titleStream("abc").toList()
+
+        assertThat(requests.single().url.encodedPath).endsWith("api/convos/abc/title/stream")
+        assertThat(events).containsExactly(
+            TitleStreamEvent.Title("Alpine trip", setByUser = false),
+            TitleStreamEvent.Ended(settled = true),
+        ).inOrder()
+    }
+
+    @Test
+    fun `a title stream that closes without its end frame is unsettled and not retried`() = runTest(UnconfinedTestDispatcher()) {
+        val requests = mutableListOf<HttpRequestData>()
+        val events = client(requests, ": keep-alive\n\n").titleStream("abc").toList()
+
+        assertThat(requests).hasSize(1)
+        assertThat(events).containsExactly(TitleStreamEvent.Ended(settled = false))
     }
 }

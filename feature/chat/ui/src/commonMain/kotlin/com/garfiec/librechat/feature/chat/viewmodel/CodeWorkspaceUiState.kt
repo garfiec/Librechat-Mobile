@@ -79,7 +79,23 @@ data class CodeWorkspaceUiState(
 enum class CodeApprovalOption { ASK, ACCEPT_EDITS, FULL_ACCESS }
 
 @Immutable
-data class CodeApprovalChip(val selected: CodeApprovalOption, val options: List<CodeApprovalOption>)
+data class CodeApprovalChip(
+    val selected: CodeApprovalOption,
+    val options: List<CodeApprovalOption>,
+    /** A pick is stored on the saved chat, so a response already running follows it. */
+    val appliesMidRun: Boolean = false,
+) {
+    /**
+     * The approval card's "Allow edits in this chat" switch: whether it is on, or null where the card
+     * offers none. Only Accept edits goes there; Full access stays a deliberate pick on the chip.
+     */
+    val allowEditsOnCard: Boolean?
+        get() = if (appliesMidRun && CodeApprovalOption.ACCEPT_EDITS in options && selected != CodeApprovalOption.FULL_ACCESS) {
+            selected == CodeApprovalOption.ACCEPT_EDITS
+        } else {
+            null
+        }
+}
 
 enum class CodeConfirming { PENDING, FAILED }
 

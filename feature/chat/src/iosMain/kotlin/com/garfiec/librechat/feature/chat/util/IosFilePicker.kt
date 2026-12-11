@@ -223,31 +223,35 @@ private class CameraDelegate(
 
 // ── Utilities ──────────────────────────────────────────────────
 
-private fun guessMimeType(filename: String): String {
-    val ext = filename.substringAfterLast('.', "").lowercase()
-    return when (ext) {
-        "jpg", "jpeg" -> "image/jpeg"
-        "png" -> "image/png"
-        "gif" -> "image/gif"
-        "webp" -> "image/webp"
-        "heic", "heif" -> "image/heic"
-        "pdf" -> "application/pdf"
-        "txt" -> "text/plain"
-        "csv" -> "text/csv"
-        "json" -> "application/json"
-        "xml" -> "application/xml"
-        "zip" -> "application/zip"
-        "doc" -> "application/msword"
-        "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        "xls" -> "application/vnd.ms-excel"
-        "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        "ppt" -> "application/vnd.ms-powerpoint"
-        "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-        "potx" -> "application/vnd.openxmlformats-officedocument.presentationml.template"
-        "mp3" -> "audio/mpeg"
-        "wav" -> "audio/wav"
-        "mp4" -> "video/mp4"
-        "mov" -> "video/quicktime"
-        else -> "application/octet-stream"
-    }
-}
+private val MIME_BY_EXTENSION: Map<String, String> = mapOf(
+    "jpg" to "image/jpeg",
+    "jpeg" to "image/jpeg",
+    "png" to "image/png",
+    "gif" to "image/gif",
+    "webp" to "image/webp",
+    "heic" to "image/heic",
+    "heif" to "image/heic",
+    "svg" to "image/svg+xml",
+    "pdf" to "application/pdf",
+    "txt" to "text/plain",
+    "csv" to "text/csv",
+    "json" to "application/json",
+    "xml" to "application/xml",
+    "zip" to "application/zip",
+    "doc" to "application/msword",
+    "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xls" to "application/vnd.ms-excel",
+    "xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "xlsm" to "application/vnd.ms-excel.sheet.macroEnabled.12",
+    "xlsb" to "application/vnd.ms-excel.sheet.binary.macroenabled.12",
+    "ppt" to "application/vnd.ms-powerpoint",
+    "pptx" to "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "potx" to "application/vnd.openxmlformats-officedocument.presentationml.template",
+    "mp3" to "audio/mpeg",
+    "wav" to "audio/wav",
+    "mp4" to "video/mp4",
+    "mov" to "video/quicktime",
+)
+
+private fun guessMimeType(filename: String): String =
+    MIME_BY_EXTENSION[filename.substringAfterLast('.', "").lowercase()] ?: "application/octet-stream"

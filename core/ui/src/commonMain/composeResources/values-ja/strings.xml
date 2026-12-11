@@ -375,6 +375,11 @@
     <string name="mcp_vars_keep_hint">保存済みの値を残すには、空欄のままにしてください。</string>
     <string name="mcp_vars_set">設定済み</string>
     <string name="mcp_vars_not_set">未設定</string>
+    <string name="mcp_vars_clear">クリア</string>
+    <string name="mcp_vars_undo">元に戻す</string>
+    <string name="mcp_vars_clear_var">%1$s をクリア</string>
+    <string name="mcp_vars_undo_clear_var">%1$s のクリアを元に戻す</string>
+    <string name="mcp_vars_clearing">保存時にクリア</string>
     <string name="mcp_vars_save_connect">保存して接続</string>
     <string name="mcp_vars_connect">接続</string>
     <string name="mcp_vars_cancel">キャンセル</string>

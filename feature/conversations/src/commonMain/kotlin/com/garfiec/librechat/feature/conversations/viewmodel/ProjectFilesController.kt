@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.conversations.resources.project_file_added
 import com.garfiec.librechat.feature.conversations.resources.project_file_attach_failed
 import com.garfiec.librechat.feature.conversations.resources.project_file_remove_failed
 import com.garfiec.librechat.feature.conversations.resources.project_file_removed
+import com.garfiec.librechat.feature.conversations.resources.project_files_off
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -200,10 +201,10 @@ class ProjectFilesController(
                 Logger.w(result.exception) { "Failed to add an uploaded file to project $projectId" }
                 updateUpload(key) {
                     it.copy(
-                        failure = if (failure == ProjectContextFailure.FileLimit) {
-                            ProjectUploadFailure.FILE_LIMIT
-                        } else {
-                            ProjectUploadFailure.ATTACH_FAILED
+                        failure = when (failure) {
+                            ProjectContextFailure.FileLimit -> ProjectUploadFailure.FILE_LIMIT
+                            ProjectContextFailure.FilesOff -> ProjectUploadFailure.FILES_OFF
+                            else -> ProjectUploadFailure.ATTACH_FAILED
                         },
                     )
                 }
@@ -366,6 +367,7 @@ class ProjectFilesController(
                     when (result.toProjectFileAddFailure()) {
                         ProjectContextFailure.NotFound -> onProjectGone()
                         ProjectContextFailure.FileLimit -> _messages.tryEmit(ProjectFilesMessage.AtLimit(maxFiles()))
+                        ProjectContextFailure.FilesOff -> _messages.tryEmit(ProjectFilesMessage.Error(Res.string.project_files_off))
                         else -> _messages.tryEmit(ProjectFilesMessage.Error(Res.string.project_file_attach_failed))
                     }
                 }

@@ -368,6 +368,11 @@
     <string name="mcp_vars_keep_hint">Để trống một trường để giữ giá trị đã lưu.</string>
     <string name="mcp_vars_set">Đã đặt</string>
     <string name="mcp_vars_not_set">Chưa đặt</string>
+    <string name="mcp_vars_clear">Xóa</string>
+    <string name="mcp_vars_undo">Hoàn tác</string>
+    <string name="mcp_vars_clear_var">Xóa %1$s</string>
+    <string name="mcp_vars_undo_clear_var">Hoàn tác việc xóa %1$s</string>
+    <string name="mcp_vars_clearing">Sẽ xóa khi lưu</string>
     <string name="mcp_vars_save_connect">Lưu và kết nối</string>
     <string name="mcp_vars_connect">Kết nối</string>
     <string name="mcp_vars_cancel">Hủy</string>
