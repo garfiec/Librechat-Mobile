@@ -131,7 +131,7 @@ class AgentRepositoryImpl(
             // could answer an update with a stale 200 (upstream da390fa9, "Save reverted" on
             // web, which cached it). Invalidate-and-refetch means a stale body can at most be
             // returned to the caller, which reads only its id.
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -154,7 +154,7 @@ class AgentRepositoryImpl(
     override suspend fun revertAgent(id: String, request: RevertAgentRequest): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.revertAgent(id, request)
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -240,12 +240,16 @@ class AgentRepositoryImpl(
         agentsApi.resetToolApprovals(ResetToolApprovalsRequest(agentId = agentId, toolName = toolName))
     }
 
-    private suspend fun invalidateCache() {
+    /**
+     * [editedId]: an agent whose edit the server just accepted keeps its verdict, so a consumer that
+     * re-reads on [revision] (the chat's text-only check) still finds it editable.
+     */
+    private suspend fun invalidateCache(editedId: String? = null) {
         cache.invalidate()
         // A mutation can change who may edit what (an ACL grant rides one), so the verdicts
         // learned from the previous list are no longer evidence. Cleared rather than refreshed:
         // absence hands the decision back to the detail screen's own permission probe.
-        editVerdicts.clear()
+        editVerdicts.clear(editableId = editedId)
         // Announce it as well as clearing: consumers outside this module memoize per-agent fields
         // (upload routing reads `provider`) and cannot see the cache drop any other way.
         _revision.value += 1

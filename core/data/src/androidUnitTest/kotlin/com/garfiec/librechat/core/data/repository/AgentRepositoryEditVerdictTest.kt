@@ -73,16 +73,18 @@ class AgentRepositoryEditVerdictTest {
 
     /** A mutation can carry an ACL change, so the previous list's answers stop being evidence. */
     @Test
-    fun `a mutation drops the recorded verdicts`() = runTest {
-        coEvery { agentsApi.getAgents(null) } returns
-            AgentListResponse(data = listOf(Agent(id = "a1", isEditable = false)))
+    fun `a mutation drops the recorded verdicts but the edited agent stays editable`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returns AgentListResponse(
+            data = listOf(Agent(id = "a1", isEditable = true), Agent(id = "a2", isEditable = false)),
+        )
         coEvery { agentsApi.updateAgent("a1", any()) } returns Agent(id = "a1")
         val repository = repository()
         repository.getAgents(category = null)
 
         repository.updateAgent("a1", UpdateAgentRequest())
 
-        assertThat(repository.listedEditVerdict("a1")).isNull()
+        assertThat(repository.listedEditVerdict("a1")).isTrue()
+        assertThat(repository.listedEditVerdict("a2")).isNull()
     }
 
     /**
