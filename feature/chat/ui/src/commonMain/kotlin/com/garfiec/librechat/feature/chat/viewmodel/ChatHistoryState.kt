@@ -20,7 +20,33 @@ data class ChatHistoryState(
     val conversationInfo: ConversationInfo? = null,
     /** The open "Turn usage" sheet; null while closed. */
     val turnUsage: TurnUsageView? = null,
+    /** The pull requests this chat follows (agent events); empty where none or not allowed. */
+    val watches: EventWatchesUiState = EventWatchesUiState(),
 )
+
+/**
+ * The Watching banner (web's `Chat/Watching.tsx`). [loadFailed]: the list could not be read and
+ * none is known, so the banner says so rather than look like a chat that follows nothing.
+ */
+@Immutable
+data class EventWatchesUiState(
+    val watches: List<EventWatchView> = emptyList(),
+    val loadFailed: Boolean = false,
+    /** Watches whose Stop is out. */
+    val stopping: Set<String> = emptySet(),
+    val stopFailed: Boolean = false,
+)
+
+/** One followed pull request. [url] is an http(s) page or null; [pause] says why nothing arrives. */
+@Immutable
+data class EventWatchView(
+    val id: String,
+    val label: String,
+    val url: String?,
+    val pause: WatchPause?,
+)
+
+enum class WatchPause { SUBSCRIPTION_OFF, WATCHING_OFF, UNBOUND }
 
 /**
  * What "Conversation info" shows (web's `Chat/Info.tsx`), read from the messages already held and

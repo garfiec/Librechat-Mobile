@@ -32,6 +32,7 @@ import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.PullRequestEntry
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
 import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepository
@@ -49,6 +50,7 @@ import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.ToolAuthResult
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.code.CodeEnvironmentStatus
+import com.garfiec.librechat.core.model.events.EventWatch
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
@@ -161,6 +163,13 @@ internal class ChatViewModelTestFixture {
         override suspend fun refreshBatch(conversationIds: List<String>, maxConcurrent: Int?) = Unit
         override val revision = MutableStateFlow(0L)
         override fun invalidate() = Unit
+    }
+
+    /** Agent event watches: none known, and nothing is asked unless the gate opens. */
+    var eventWatchRepository: EventWatchRepository = object : EventWatchRepository {
+        override val watches = MutableStateFlow<Map<String, List<EventWatch>>>(emptyMap())
+        override suspend fun refresh(conversationId: String): Result<List<EventWatch>> = Result.Success(emptyList())
+        override suspend fun stop(conversationId: String, watchId: String): Result<Unit> = Result.Success(Unit)
     }
 
     /** Run Code: no stored runs, and a run answers nothing unless a test says so. */
@@ -322,6 +331,7 @@ internal class ChatViewModelTestFixture {
         codeEnvironmentRepository = codeEnvironmentRepository,
         codeWorkspacePreferenceStore = codeWorkspacePreferenceStore,
         pullRequestRepository = pullRequestRepository,
+        eventWatchRepository = eventWatchRepository,
         codeRunRepository = codeRunRepository,
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,

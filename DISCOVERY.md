@@ -2477,7 +2477,13 @@ GET  /api/api-keys/agents, GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp
                                                    (granting is web-only; `grants` explained, BUILT)
 GET  /api/auth/sharepoint-download                 (web-only)
 PUT  /api/roles/:role/agent-events                 (admin, web-only)
-/api/agents/events/*, /api/agents/events/in, /api/admin/events, /api/channels/discord/*,
+GET  /api/agents/events/watches?conversationId=    {watches: [{id, conversationId, label, url?, paused?
+                                                   subscription_off|watching_off|unbound, …}]}; behind
+                                                   AGENT_EVENTS USE; 400 watch_invalid without an id, 501
+                                                   AGENT_EVENTS_NOT_SUPPORTED where events can't run
+DELETE /api/agents/events/watches/:id              204; 404 watch_not_found when already gone (BUILT both,
+                                                   with agentEventsEnabled: Watching banner + drawer mark)
+/api/agents/events/* (rest), /api/agents/events/in, /api/admin/events, /api/channels/discord/*,
 /api/channels/links/*, /api/insights/*, /api/agents/v1/conversations       web-only / API-key surfaces
 ```
 
@@ -2517,7 +2523,8 @@ GET  /api/config                  modelSpecs.list[].label / description may be a
                                   absent = true); + automationsUnavailable "clustered" (BUILT),
                                   queuedCompactionEnabled (BUILT), archiveFileKeys [{name,
                                   userProvideURL}] (BUILT: provider-key rows kept for archived
-                                  Assistants files), allowNameChange, sessionHandoff, productTracking,
+                                  Assistants files), agentEventsEnabled (BUILT: watch gate),
+                                  allowNameChange, sessionHandoff, productTracking,
                                   eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
 GET  /api/convos/:id              + messageDeletionLocked (BUILT); spec target overlay,
                                   targetResolutionFailed, ?missing=empty 204 (BUILT)

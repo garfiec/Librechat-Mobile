@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
@@ -111,6 +112,7 @@ class DrawerViewModel(
     private val preferences: DrawerPreferences,
     private val chatRepository: ChatRepository,
     private val pullRequestRepository: PullRequestRepository,
+    private val eventWatchRepository: EventWatchRepository,
     agentRepository: AgentRepository,
     private val search: DrawerSearchSources,
     connectivityObserver: ConnectivityObserver,
@@ -190,9 +192,10 @@ class DrawerViewModel(
         val serverUrl: String,
         val pullRequests: Map<String, ConversationPullRequest> = emptyMap(),
         val agentNames: Map<String, String> = emptyMap(),
+        val watchingIds: Set<String> = emptySet(),
     ) {
         fun display(convo: Conversation, activeId: String?, runningIds: Set<String> = emptySet()) =
-            convo.toDrawerDisplayData(activeId, endpoints, serverUrl, specs, runningIds, pullRequests, agentNames)
+            convo.toDrawerDisplayData(activeId, endpoints, serverUrl, specs, runningIds, pullRequests, agentNames, watchingIds)
     }
 
     /** The rows' pull request marks and the lookups behind them. */
@@ -205,9 +208,16 @@ class DrawerViewModel(
         // Only the specs matter here: any other startup-config change would re-map the whole list.
         configRepository.startupConfig.map { it?.modelSpecs }.distinctUntilChanged(),
         configRepository.serverUrl,
-        pullRequests.marks,
+        combine(pullRequests.marks, watchingIds(), ::Pair),
         agentNames.names,
-    ) { endpoints, specs, serverUrl, marks, names -> DrawerModelConfig(endpoints, specs, serverUrl, marks, names) }
+    ) { endpoints, specs, serverUrl, (marks, watching), names ->
+        DrawerModelConfig(endpoints, specs, serverUrl, marks, names, watching)
+    }
+
+    /** Chats a pull request's events still continue, as far as this session has read them. */
+    private fun watchingIds() = eventWatchRepository.watches
+        .map { all -> all.filterValues { watches -> watches.any { it.paused == null } }.keys }
+        .distinctUntilChanged()
 
     val inlineProjectChats: StateFlow<InlineProjectChatsState> = combine(
         _expandedProjectId,

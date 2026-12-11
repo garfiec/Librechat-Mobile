@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.network.di
 import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.network.api.AgentEventsApi
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
@@ -243,6 +244,7 @@ val networkModule = module {
     singleOf(::ChatApi)
     singleOf(::CodeEnvironmentsApi)
     singleOf(::PullRequestsApi)
+    singleOf(::AgentEventsApi)
     singleOf(::ConfigApi)
     singleOf(::ConversationsApi)
     singleOf(::EndpointTokenApi)

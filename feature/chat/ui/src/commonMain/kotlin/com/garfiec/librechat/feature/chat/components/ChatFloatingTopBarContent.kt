@@ -225,6 +225,8 @@ fun ChatFloatingTopBarContent(
             onOpenPullRequest = actions::openPullRequestSheet,
             onNewChat = if (hasNewChat) ({ currentOnNewChat?.invoke() }) else null,
             onFind = actions::openSearch,
+            onStopWatch = actions::stopEventWatch,
+            onRetryWatches = actions::retryEventWatches,
         )
     }
     val contextRing = uiState.contextGaugeDetails?.let { details ->
@@ -365,19 +367,26 @@ private fun SpecChatTopBar(
         // Material's heading scrolls the thread under it, as the floating bar does.
         materialStyle = MaterialBarStyle(translucent = true),
         belowBar = {
-            AnimatedVisibility(
-                visible = uiState.isSearchOpen,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                InConvoSearchBar(
-                    query = uiState.searchQuery,
-                    onQueryChange = actions.onSearchQueryChange,
-                    currentMatchIndex = uiState.currentSearchMatchIndex,
-                    totalMatches = uiState.searchMatchIndices.size,
-                    onPreviousMatch = actions.onPreviousMatch,
-                    onNextMatch = actions.onNextMatch,
-                    onClose = actions.onCloseSearch,
+            Column {
+                AnimatedVisibility(
+                    visible = uiState.isSearchOpen,
+                    enter = expandVertically(),
+                    exit = shrinkVertically(),
+                ) {
+                    InConvoSearchBar(
+                        query = uiState.searchQuery,
+                        onQueryChange = actions.onSearchQueryChange,
+                        currentMatchIndex = uiState.currentSearchMatchIndex,
+                        totalMatches = uiState.searchMatchIndices.size,
+                        onPreviousMatch = actions.onPreviousMatch,
+                        onNextMatch = actions.onNextMatch,
+                        onClose = actions.onCloseSearch,
+                    )
+                }
+                WatchingBanner(
+                    state = uiState.history.watches,
+                    onStop = actions.onStopWatch,
+                    onRetry = actions.onRetryWatches,
                 )
             }
         },
@@ -560,6 +569,12 @@ private fun MaterialChatTopBar(
                 onClose = actions.onCloseSearch,
             )
         }
+        WatchingBanner(
+            state = uiState.history.watches,
+            onStop = actions.onStopWatch,
+            onRetry = actions.onRetryWatches,
+            modifier = Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn),
+        )
     }
 }
 
@@ -741,4 +756,6 @@ internal class ChatTopBarActions(
     /** The side rail's New chat; null leaves it out. */
     val onNewChat: (() -> Unit)?,
     val onFind: () -> Unit,
+    val onStopWatch: (watchId: String) -> Unit = {},
+    val onRetryWatches: () -> Unit = {},
 )

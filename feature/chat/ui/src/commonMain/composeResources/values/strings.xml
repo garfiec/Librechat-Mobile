@@ -72,6 +72,14 @@
     <string name="conversation_info_usage_none">No usage has been recorded for this conversation.</string>
     <string name="turn_usage_title">Turn usage</string>
     <string name="turn_usage_unavailable">Usage not available for this turn</string>
+    <string name="events_watches">Pull requests this conversation follows</string>
+    <string name="events_watching">Watching %1$s</string>
+    <string name="events_watches_error">The pull requests this conversation follows could not be loaded.</string>
+    <string name="events_watch_stop_error">Could not stop watching. Try again.</string>
+    <string name="cd_watch_stop">Stop watching %1$s</string>
+    <string name="events_watch_paused_off">Paused: the subscription is off</string>
+    <string name="events_watch_paused_watching">Paused: watching is turned off for this subscription</string>
+    <string name="events_watch_paused_unbound">Paused: the subscription no longer covers this conversation</string>
     <string name="playground_inserting_below">Inserting below “%1$s”</string>
     <string name="playground_inserting_below_untitled">Inserting below this message</string>
     <string name="playground_role_user">User</string>

@@ -98,6 +98,8 @@ import com.garfiec.librechat.core.data.repository.ProjectRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.PromptRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PullRequestConnectionRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepositoryImpl
 import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
@@ -689,6 +691,7 @@ val dataModule = module {
     singleOf(::CodeMachinesRepositoryImpl) bind CodeMachinesRepository::class
     singleOf(::CodeRunRepositoryImpl) bind CodeRunRepository::class
     single<PullRequestRepository> { PullRequestRepositoryImpl(api = get(), activeAccountProvider = get()) }
+    single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
     singleOf(::PullRequestConnectionRepository)
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(

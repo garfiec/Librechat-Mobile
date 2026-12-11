@@ -735,3 +735,16 @@ class FileExclusionHandle(root: ChatStateHandle) : DelegateHandle(root) {
     fun update(block: FileExclusionWrites.() -> Unit) =
         root.update { FileExclusionWrites(this).apply(block).applyTo(this) }
 }
+
+// ── EventWatchesDelegate ──────────────────────────────────────────────────
+class EventWatchesWrites internal constructor(state: ChatUiState) {
+    var watches: EventWatchesUiState = state.history.watches
+    internal fun applyTo(s: ChatUiState) = s.copy(history = s.history.copy(watches = watches))
+}
+
+class EventWatchesHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    /** Read-only observation: the chat id, the gate and the run's end. */
+    val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
+    fun update(block: EventWatchesWrites.() -> Unit) =
+        root.update { EventWatchesWrites(this).apply(block).applyTo(this) }
+}

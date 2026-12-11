@@ -270,6 +270,11 @@ interface ChatActions {
 
     fun closeTurnUsage()
 
+    /** Stops the conversation following one pull request (agent events). */
+    fun stopEventWatch(watchId: String)
+
+    fun retryEventWatches()
+
     fun selectThinkingLevel(value: String)
 
     fun editQueued(localId: String)

@@ -405,4 +405,5 @@
     <string name="export_md_image">Image</string>
     <string name="export_md_error_mark">This is an error message</string>
     <string name="export_md_unfinished_mark">This is an unfinished message</string>
+    <string name="cd_row_watching">Watching a pull request</string>
 </resources>

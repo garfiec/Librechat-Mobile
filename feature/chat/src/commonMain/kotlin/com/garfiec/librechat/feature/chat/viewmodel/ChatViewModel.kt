@@ -34,6 +34,7 @@ import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
 import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepository
@@ -134,6 +135,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
 import com.garfiec.librechat.feature.chat.util.ConversationInfoInputs
 import com.garfiec.librechat.feature.chat.util.conversationInfoOf
 import com.garfiec.librechat.feature.chat.util.turnUsageOf
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
@@ -241,6 +243,7 @@ class ChatViewModel(
     codeEnvironmentRepository: CodeEnvironmentRepository,
     codeWorkspacePreferenceStore: CodeWorkspacePreferenceStore,
     pullRequestRepository: PullRequestRepository,
+    eventWatchRepository: EventWatchRepository,
     codeRunRepository: CodeRunRepository,
     private val permissionGate: PermissionGate,
     private val connectivityObserver: ConnectivityObserver,
@@ -872,6 +875,11 @@ class ChatViewModel(
         reloadTemporaryChat = { id, onSettled -> conversationLoadDelegate.loadConversation(id, onSettled = onSettled) },
     )
 
+    private val eventWatchesDelegate = EventWatchesDelegate(
+        handle = EventWatchesHandle(stateHandle),
+        repository = eventWatchRepository,
+    )
+
     private val playgroundDelegate = PlaygroundDelegate(
         handle = PlaygroundHandle(stateHandle),
         messageRepository = messageRepository,
@@ -1129,6 +1137,7 @@ class ChatViewModel(
         skillsToggleDelegate.start()
         codeWorkspaceDelegate.start()
         pullRequestDelegate.start()
+        eventWatchesDelegate.start()
         // The Thinking chip's catalog, and dropping a staged choice the selection stops accepting.
         reasoningCatalogDelegate.start()
         loadSkillCatalogWhenPickerOpens()
@@ -1858,6 +1867,7 @@ class ChatViewModel(
         streamingManager.onResume()
         codeWorkspaceDelegate.onForeground(true)
         pullRequestDelegate.onForeground(true)
+        eventWatchesDelegate.onForeground()
         // A foreground is a reconciliation point, not just a stream resume: the server may have
         // admitted, dropped or added a queued turn while the app was away, and there is nothing
         // to hear it from.
@@ -2321,6 +2331,10 @@ class ChatViewModel(
     override fun closeTurnUsage() {
         _uiState.update { it.copy(history = it.history.copy(turnUsage = null)) }
     }
+
+    override fun stopEventWatch(watchId: String) = eventWatchesDelegate.stop(watchId)
+
+    override fun retryEventWatches() = eventWatchesDelegate.retry()
 
     /**
      * Stages [value] from the Thinking sheet for the next message (v0.8.9-rc1); on a server that

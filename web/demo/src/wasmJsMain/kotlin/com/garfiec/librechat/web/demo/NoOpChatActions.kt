@@ -151,6 +151,8 @@ internal open class NoOpChatActions : ChatActions {
     override fun closeConversationInfo() {}
     override fun openTurnUsage(messageId: String) {}
     override fun closeTurnUsage() {}
+    override fun stopEventWatch(watchId: String) {}
+    override fun retryEventWatches() {}
     override fun selectThinkingLevel(value: String) {}
     override fun editQueued(localId: String) {}
     override fun commitQueuedEdit() {}
