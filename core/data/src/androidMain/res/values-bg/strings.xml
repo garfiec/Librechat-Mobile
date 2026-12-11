@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Вход</string>
+    <string name="gate_sign_in_title">Влизане през портала за вход на сървъра</string>
+    <string name="gate_sign_in_text">Завършете в браузъра, за да се върнете в Switchboard.</string>
+</resources>
