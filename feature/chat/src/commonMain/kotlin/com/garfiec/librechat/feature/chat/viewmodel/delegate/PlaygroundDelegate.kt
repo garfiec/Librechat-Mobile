@@ -39,8 +39,6 @@ class PlaygroundDelegate(
     private val messageRepository: MessageRepository,
     /** Reads the thread back from the server (network-first, temporary chats in memory). */
     private val reloadThread: (conversationId: String) -> Unit,
-    /** Sends any message deletion still waiting on its Undo; the write must not land beside a deleted row. */
-    private val commitDeletions: suspend () -> Unit = {},
 ) {
     private var stashedText: String = ""
     private var revision: String? = null
@@ -96,8 +94,9 @@ class PlaygroundDelegate(
                 .takeIf { insert.role == InsertRole.ASSISTANT },
         )
         handle.update { playgroundInsert = playgroundInsert?.copy(saving = true) }
+        // Don't commit a deletion still waiting on its Undo first: a DELETE writes a new history
+        // revision, so this request would come back playground_stale.
         handle.scope.launch {
-            commitDeletions()
             when (val result = messageRepository.insertPlayground(cid, request)) {
                 is Result.Success -> {
                     val written = result.data
