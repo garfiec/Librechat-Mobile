@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Несъвместима версия на сървъра</string>
+    <string name="version_mismatch_message">Това приложение е създадено за LibreChat v%1$s, но сървърът ви работи с v%2$s. Някои функции може да не работят правилно.</string>
+    <string name="dismiss">Затваряне</string>
+    <string name="dont_warn_again">Да не се показва отново</string>
+    <string name="session_expired_title">Излязохте от профила</string>
+    <string name="session_expired_message">Сесията ви изтече. Влезте отново, за да продължите.</string>
+    <string name="session_expired_message_named">Сесията ви за %1$s изтече. Влезте отново, за да продължите.</string>
+    <string name="session_expired_switched_named">Сесията ви за %1$s изтече, затова сега използвате %2$s. Влезте отново в %1$s от превключвателя на профили.</string>
+    <string name="session_expired_switched">Сесията ви изтече, затова сега използвате %1$s. Влезте отново от превключвателя на профили.</string>
+    <string name="session_banned_title">Профилът е ограничен</string>
+    <string name="session_banned_message">Сървърът ви временно е ограничил този профил, например след твърде много заявки или нарушение на правилата. Докато ограничението е в сила, не можете да изпращате съобщения, да използвате агенти или да качвате файлове и може да бъдете изведени от профила. Ако ограничението не отпадне, свържете се с администратора на сървъра.</string>
+    <string name="session_banned_message_named">Сървърът ви временно е ограничил %1$s, например след твърде много заявки или нарушение на правилата. Докато ограничението е в сила, не можете да изпращате съобщения, да използвате агенти или да качвате файлове и може да бъдете изведени от профила. Ако ограничението не отпадне, свържете се с администратора на сървъра.</string>
+    <string name="session_renewal_blocked_message">Неуспешно подновяване на сесията — сървърът отказа заявката за опресняване.</string>
+    <string name="session_renewal_sign_in_again">Повторен вход</string>
+    <string name="gate_sign_in_expired_message">Входът ви в Authelia за %1$s изтече.</string>
+    <string name="gate_sign_in_expired_action">Вход</string>
+    <string name="shared_link_switch_title">Да се превключи ли профилът?</string>
+    <string name="shared_link_switch_message">Този споделен чат е на %1$s, където сте влезли като %2$s. Превключете към този профил, за да го отворите тук.</string>
+    <string name="shared_link_switch_confirm">Превключване</string>
+    <string name="shared_link_open_in_browser">Отваряне в браузъра</string>
+</resources>
