@@ -50,6 +50,8 @@ data class ScheduleRunsUiState(
     /** The server keeps a run history (0.8.10-rc1); false hides every way in. */
     val supported: Boolean = false,
     val isLoading: Boolean = false,
+    /** A read the user pulled for. */
+    val isRefreshing: Boolean = false,
     val loadFailed: Boolean = false,
     val isLoadingMore: Boolean = false,
     /** A further page exists. */

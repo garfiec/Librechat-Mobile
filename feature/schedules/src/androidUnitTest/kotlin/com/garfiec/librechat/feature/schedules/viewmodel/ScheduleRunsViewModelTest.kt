@@ -17,6 +17,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,5 +116,21 @@ class ScheduleRunsViewModelTest {
 
         assertThat(state.loadFailed).isTrue()
         assertThat(state.isLoading).isFalse()
+    }
+
+    @Test
+    fun a_pull_reads_the_newest_runs_and_shows_its_spinner_until_they_land() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns
+            Result.Success(ScheduleRunHistory(emptyList()))
+        val vm = ScheduleRunsViewModel(scheduleRepository, configRepository, scheduleId = null)
+        val newest = CompletableDeferred<Result<ScheduleRunHistory>>()
+        coEvery { scheduleRepository.listRunHistory(null, any()) } coAnswers { newest.await() }
+
+        vm.refresh(isUserInitiated = true)
+        assertThat(vm.uiState.value.isRefreshing).isTrue()
+        newest.complete(Result.Success(ScheduleRunHistory(listOf(run("r1")))))
+
+        assertThat(vm.uiState.value.isRefreshing).isFalse()
+        assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("r1")
     }
 }

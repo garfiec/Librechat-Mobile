@@ -55,9 +55,9 @@ class ScheduleRunsViewModel(
      * Reads the newest runs again. The screen calls it on every return: runs start and end without
      * this client. A read already under way is left to finish.
      */
-    fun refresh() {
+    fun refresh(isUserInitiated: Boolean = false) {
         if (!_uiState.value.supported || loading?.isActive == true) return
-        _uiState.update { it.copy(isLoading = true, loadFailed = false) }
+        _uiState.update { it.copy(isLoading = true, isRefreshing = isUserInitiated, loadFailed = false) }
         loading = viewModelScope.launch {
             val listed = async { scheduleRepository.listSchedules() }
             val page = readPages(before = null, wanted = if (scheduleId == null) 1 else RECENT_RUNS + 1)
@@ -65,12 +65,12 @@ class ScheduleRunsViewModel(
                 is Result.Success -> schedules = names.data.schedules
                 // Without names every row would read "Deleted schedule".
                 else -> if (schedules.isEmpty()) {
-                    _uiState.update { it.copy(isLoading = false, loadFailed = true) }
+                    _uiState.update { it.copy(isLoading = false, isRefreshing = false, loadFailed = true) }
                     return@launch
                 }
             }
             if (page == null) {
-                _uiState.update { it.copy(isLoading = false, loadFailed = true) }
+                _uiState.update { it.copy(isLoading = false, isRefreshing = false, loadFailed = true) }
                 return@launch
             }
             runs = page.first
@@ -121,6 +121,7 @@ class ScheduleRunsViewModel(
             it.copy(
                 rows = scheduleRunRows(runs, schedules),
                 isLoading = isLoading,
+                isRefreshing = false,
                 isLoadingMore = false,
                 loadFailed = false,
                 hasMore = next != null,

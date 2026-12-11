@@ -13,8 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,12 +60,14 @@ import org.jetbrains.compose.resources.stringResource
 class ScheduleRunsActions(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    val onRefresh: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
     val onOpenConversation: (conversationId: String) -> Unit = {},
     val onReview: (ScheduleRunRow) -> Unit = {},
 )
 
 /** Every run of the user's schedules, newest first (web Automations "Activity"). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleRunHistoryContent(
     uiState: ScheduleRunsUiState,
@@ -80,7 +86,11 @@ fun ScheduleRunHistoryContent(
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = actions.onRefresh,
+            modifier = Modifier.fillMaxSize().padding(padding),
+        ) {
             when {
                 uiState.isLoading && uiState.rows.isEmpty() -> LoadingIndicator()
                 uiState.loadFailed && uiState.rows.isEmpty() -> CenteredNotice(
@@ -231,8 +241,9 @@ internal fun ScheduleRunCard(
 
 @Composable
 private fun CenteredNotice(title: String, body: String?, onRetry: (() -> Unit)?) {
+    // Scrollable so a pull to refresh reaches the box from here too.
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

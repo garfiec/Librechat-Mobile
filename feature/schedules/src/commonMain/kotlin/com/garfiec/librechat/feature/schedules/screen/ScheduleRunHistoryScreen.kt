@@ -5,6 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -21,14 +23,16 @@ fun ScheduleRunHistoryScreen(
     viewModel: ScheduleRunsViewModel = koinViewModel { parametersOf(scheduleId) },
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    // Nav3 retains this ViewModel, and runs move while a chat opened from here is on top.
-    LaunchedEffect(Unit) { viewModel.refresh() }
+    // Nav3 retains this ViewModel, and runs move while a chat opened from here is on top, or while
+    // the app is away: a notification's link back here finds this entry already on top.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
     ScheduleRunHistoryContent(
         uiState = uiState,
         actions = ScheduleRunsActions(
             onBack = onBack,
-            onRetry = viewModel::refresh,
+            onRetry = { viewModel.refresh() },
+            onRefresh = { viewModel.refresh(isUserInitiated = true) },
             onLoadMore = viewModel::loadMore,
             onOpenConversation = onOpenConversation,
             onReview = onReview,
