@@ -1,7 +1,9 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.subagent.SubagentIndex
+import com.garfiec.librechat.core.model.subagent.SubagentThreadMessagesPage
 import com.garfiec.librechat.core.model.subagent.SubagentThreadView
 
 /**
@@ -42,4 +44,29 @@ interface SubagentRepository {
         threadId: String,
         cursor: String,
     ): Result<SubagentThreadView>
+
+    /**
+     * Whether the server reads a child's own messages a page at a time (v0.8.10-rc1). PRESENT only:
+     * anything else keeps the bounded thread view.
+     */
+    fun supportsThreadMessages(): Boolean
+
+    /** The child's newest page of messages, or the page before [cursor] (an `earlier` a page returned). */
+    suspend fun getThreadMessages(
+        parentConversationId: String,
+        threadId: String,
+        cursor: String?,
+    ): Result<SubagentThreadMessagesPage>
+
+    /** The full stored tool call behind a preview in one of the child's messages. */
+    @Suppress("LongParameterList")
+    suspend fun getThreadToolCallPart(
+        parentConversationId: String,
+        threadId: String,
+        messageId: String,
+        partIndex: Int,
+        toolCallId: String,
+        stepId: String?,
+        agentId: String?,
+    ): Result<AgentToolCall>
 }

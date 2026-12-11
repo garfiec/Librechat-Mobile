@@ -162,7 +162,7 @@ fun SharedChatScreen(
 }
 
 @Composable
-private fun rememberSharedChatDisplay(): SharedChatDisplay {
+internal fun rememberSharedChatDisplay(): SharedChatDisplay {
     val settings = koinInject<SettingsDataStore>()
     val preferences = koinInject<PreferenceStore>()
     val promptSession = koinInject<SiteIconPromptSession>()
@@ -202,7 +202,7 @@ private fun rememberSharedChatDisplay(): SharedChatDisplay {
 }
 
 @Composable
-private fun rememberSiteIconsChoice(): (Boolean) -> Unit {
+internal fun rememberSiteIconsChoice(): (Boolean) -> Unit {
     val preferences = koinInject<PreferenceStore>()
     val scope = rememberCoroutineScope()
     return remember(preferences, scope) {

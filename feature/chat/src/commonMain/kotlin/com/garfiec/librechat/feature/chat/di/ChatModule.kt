@@ -17,6 +17,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.PromptInsertionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ServerFileSelectionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SiteIconPromptSession
+import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadPanelViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.TraceViewerViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.UpdateBannerViewModel
@@ -36,6 +37,7 @@ val chatModule = module {
     single { LocalQueueStash() }
     viewModelOf(::PromptsViewModel)
     viewModelOf(::SubagentThreadsViewModel)
+    viewModelOf(::SubagentThreadPanelViewModel)
     viewModelOf(::TraceViewerViewModel)
     viewModelOf(::BackgroundTasksViewModel)
     viewModelOf(::ConversationSeenViewModel)

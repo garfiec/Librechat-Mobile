@@ -984,6 +984,11 @@ PORTED (v0.8.8-rc2 read-only child-thread viewing):
   for a single execution boundary and `?cursor=` for the next older page. **The two are mutually
   exclusive: sending both is a 404**, which is why the client exposes them as two methods.
 - A sheet off the existing subagent trace card, opening on the child LIST and then one child.
+- From v0.8.10-rc1 (`supportsFeature(…, "0.8.10-rc1", landedDate = "2026-11-18")`) a child opens
+  whole in the chat's panel (the artifact host: a sheet, or the pane beside the chat on a wide
+  window) from `GET …/:threadId/messages`, paged back with `earlier`, its previewed calls read from
+  `…/messages/:mid/parts/:idx`. The ordinary `/api/messages/:threadId` answers 404 for a child, so
+  every read goes through the parent. Older servers keep the bounded thread view in the sheet.
 
 NOT ported, and deliberately:
 - **Every control.** `POST …/:threadId/control` and its `SubagentControlAction` — `steer`, `queue`,
@@ -2450,8 +2455,19 @@ GET|POST /api/convos/:id/files/exclusion           {fileIds (1..500 unique), exc
                                                    left out; the read answers [] for another user's chat
                                                    (BUILT, gated: include switches on the gallery's Files
                                                    tab; "Retry without older files" on the recovery card)
-GET  /api/convos/:parent/subagents/:threadId/messages, …/messages/:mid/parts/:idx
-                                                   paged subagent thread (NOT BUILT, wave 2)
+GET  /api/convos/:parent/subagents/:threadId/messages?limit&cursor[&toolPreviews]
+                                                   a child's own rows, shaped and previewed as
+                                                   /api/messages: limit or cursor -> {messages (oldest
+                                                   first), earlier (cursor of the page before, null at
+                                                   the first row)}; neither -> bare list (pre-paging
+                                                   clients). Page <= 50 rows / 2 MiB; cursor
+                                                   `<createdAt>|<24-hex id>` else 400; 404 when the
+                                                   thread is not the parent's. An event thread's input
+                                                   rows arrive with empty text (BUILT: panel)
+GET  /api/convos/:parent/subagents/:threadId/messages/:mid/parts/:idx?toolCallId&stepId&agentId
+                                                   a previewed child call in full, authorized through
+                                                   the parent; same body as /api/messages/…/parts
+                                                   (BUILT: panel tool cards)
 POST /api/agents/chat/compact                      queued compaction (BUILT)
 POST /api/agents/chat/queued-turns/v3              a queued turn carrying reasoningOverride (BUILT)
 GET  /api/agents/chat/fixed/stream/:conversationId fixed-schedule private stream (NOT BUILT, wave 2)

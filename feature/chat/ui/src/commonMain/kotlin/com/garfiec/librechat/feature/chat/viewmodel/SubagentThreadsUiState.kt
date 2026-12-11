@@ -21,6 +21,8 @@ data class SubagentThreadsUiState(
      */
     val hasNoChildView: Boolean = false,
     val error: String? = null,
+    /** A child to open in the screen's panel; the sheet hands it over and closes. */
+    val followed: FollowedSubagentThread? = null,
 ) {
     val isShowingThread: Boolean get() = openThreadId != null
 
@@ -35,3 +37,12 @@ data class SubagentThreadsUiState(
     val olderHistoryUnavailable: Boolean
         get() = openThread?.historyUnavailable == true || (openThread?.historyTruncated == true && !canLoadOlder)
 }
+
+/** A child thread shown whole, in the panel beside or over the chat (v0.8.10-rc1). */
+@Immutable
+data class FollowedSubagentThread(
+    val parentConversationId: String,
+    val threadId: String,
+    /** The index's title for the child, else its type; empty when the index did not list it. */
+    val title: String,
+)

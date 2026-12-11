@@ -113,10 +113,10 @@ data class ArtifactViewerControls(
     val onCollapse: (() -> Unit)?,
 )
 
-/** What an [ArtifactPresentationHost] has open, and how it stands. */
+/** What an [ArtifactPresentationHost] has open ([T]: what its viewer draws), and how it stands. */
 @Stable
-class ArtifactPresentationState {
-    var entry by mutableStateOf<ArtifactViewerHandoff.Entry?>(null)
+class ArtifactPresentationState<T : Any> {
+    var entry by mutableStateOf<T?>(null)
         private set
 
     /** The user asked for the whole window from the header. */
@@ -125,7 +125,7 @@ class ArtifactPresentationState {
     var sheetFull by mutableStateOf(false)
 
     /** Opens [entry], or swaps it in for the open one, which keeps its shape. */
-    fun show(entry: ArtifactViewerHandoff.Entry, opensFull: Boolean) {
+    fun show(entry: T, opensFull: Boolean) {
         if (this.entry == null) {
             expanded = false
             sheetFull = opensFull
@@ -154,29 +154,15 @@ class ArtifactPresentationState {
  * long as this host, for what must outlast one opening (a download that lands after it closed).
  */
 @Composable
-fun ArtifactPresentationHost(
-    state: ArtifactPresentationState,
+fun <T : Any> ArtifactPresentationHost(
+    state: ArtifactPresentationState<T>,
     automatic: Boolean,
     splitFraction: Float,
     onSplitFractionChange: (Float) -> Unit,
     origin: ArtifactOrigin,
     panelScope: @Composable (panel: @Composable () -> Unit) -> Unit,
+    viewer: @Composable (shown: T, controls: ArtifactViewerControls, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
-    viewer: @Composable (
-        shown: ArtifactViewerHandoff.Entry,
-        controls: ArtifactViewerControls,
-        modifier: Modifier,
-    ) -> Unit = { shown, controls, viewerModifier ->
-        ArtifactViewer(
-            artifact = shown.artifact,
-            versions = shown.versions,
-            inSheet = controls.inSheet,
-            onClose = state::close,
-            onExpand = controls.onExpand,
-            onCollapse = controls.onCollapse,
-            modifier = viewerModifier,
-        )
-    },
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -186,7 +172,7 @@ fun ArtifactPresentationHost(
     val presentation = if (state.expanded) ArtifactPresentation.FULL_SCREEN else windowShape
     val entry = state.entry
     // Kept through the closing motion, after the entry itself has gone.
-    var lingering by remember { mutableStateOf<ArtifactViewerHandoff.Entry?>(null) }
+    var lingering by remember { mutableStateOf<T?>(null) }
     val displayed = entry ?: lingering
     val motion = remember { HostMotion() }
     val scope = rememberCoroutineScope()

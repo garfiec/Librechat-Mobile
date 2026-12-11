@@ -235,6 +235,11 @@
     <string name="subagent_threads_truncated">Some of this was too long to show in full.</string>
     <string name="subagent_threads_load_older">Load older</string>
     <string name="subagent_threads_older_unavailable">Older history is no longer available.</string>
+    <string name="subagent_thread_panel_earlier">Show earlier messages</string>
+    <string name="subagent_thread_panel_earlier_failed">Couldn’t load earlier messages.</string>
+    <string name="subagent_thread_panel_empty">This thread has no messages yet.</string>
+    <string name="subagent_thread_panel_failed">Couldn’t load this thread.</string>
+    <string name="subagent_thread_panel_not_found">This thread is no longer available.</string>
     <string name="cd_collapse_subagent">Collapse subagent %1$s</string>
     <string name="cd_expand_subagent">Expand subagent %1$s</string>
 

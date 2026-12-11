@@ -30,7 +30,7 @@ class ArtifactPresentationHostTest {
 
     @Test
     fun viewer_isComposedOnce_acrossShapes() {
-        val state = ArtifactPresentationState()
+        val state = ArtifactPresentationState<ArtifactViewerHandoff.Entry>()
         var entered = 0
         var left = 0
 
@@ -68,7 +68,7 @@ class ArtifactPresentationHostTest {
 
     @Test
     fun viewer_isComposedOnce_fromSheetToWholeWindow() {
-        val state = ArtifactPresentationState()
+        val state = ArtifactPresentationState<ArtifactViewerHandoff.Entry>()
         var entered = 0
 
         composeRule.setContent {

@@ -38,6 +38,9 @@ class SubagentThreadsViewModel(
     /** A thread a card named directly; see [focusChild]. Moves with every request, like [requestedFocus]. */
     private var requestedThread: String? = null
 
+    /** The screen can show a child's whole thread beside or over the chat; see [openThread]. */
+    private var followsInPanel: Boolean = false
+
     /**
      * Reads the conversation's children on every open: each turn can spawn children and move
      * their status, so an index read earlier would miss them.
@@ -45,13 +48,26 @@ class SubagentThreadsViewModel(
      * Skipped entirely on a server KNOWN to predate the routes; an unplaceable one is asked,
      * because it is the population most likely to have them.
      */
-    fun openFor(parentConversationId: String, focusParentToolCallId: String?, focusThreadId: String? = null) {
+    fun openFor(
+        parentConversationId: String,
+        focusParentToolCallId: String?,
+        focusThreadId: String? = null,
+        followsInPanel: Boolean = false,
+    ) {
+        this.followsInPanel = followsInPanel
         if (subagentRepository.isRuledOutForServer()) {
             _uiState.value = SubagentThreadsUiState(hasNoChildView = true)
             return
         }
         requestedFocus = focusParentToolCallId
         requestedThread = focusThreadId
+        // A card that names its thread needs no index to open it whole.
+        if (focusThreadId != null && followsInPanel && subagentRepository.supportsThreadMessages()) {
+            _uiState.value = SubagentThreadsUiState(
+                followed = FollowedSubagentThread(parentConversationId, focusThreadId, title = ""),
+            )
+            return
+        }
         // Still reading this conversation's index: there is nothing to focus against yet, and
         // restarting would throw away a request already in flight. The read lands on
         // `requestedFocus`, which the line above has just moved to this tap.
@@ -107,7 +123,21 @@ class SubagentThreadsViewModel(
         openThread(parentConversationId, target)
     }
 
+    /**
+     * Opens [threadId]: its whole thread in the screen's panel where the server pages a child's
+     * messages (v0.8.10-rc1), else the bounded thread view in this sheet.
+     */
     fun openThread(parentConversationId: String, threadId: String) {
+        if (followsInPanel && subagentRepository.supportsThreadMessages()) {
+            val title = _uiState.value.children.firstOrNull { it.threadId == threadId }?.let { child ->
+                child.title.ifBlank { child.subagentType }
+            }.orEmpty()
+            _uiState.value = _uiState.value.copy(
+                followed = FollowedSubagentThread(parentConversationId, threadId, title),
+                error = null,
+            )
+            return
+        }
         _uiState.value = _uiState.value.copy(
             openThreadId = threadId,
             openThread = null,
@@ -185,6 +215,11 @@ class SubagentThreadsViewModel(
             isLoadingOlder = false,
             error = null,
         )
+    }
+
+    /** The screen opened [SubagentThreadsUiState.followed] in its panel. */
+    fun onFollowedHandled() {
+        _uiState.value = _uiState.value.copy(followed = null)
     }
 
     fun clearError() {

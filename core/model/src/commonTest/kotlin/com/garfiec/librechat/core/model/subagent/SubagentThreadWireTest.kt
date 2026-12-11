@@ -312,4 +312,25 @@ class SubagentThreadWireTest {
         val turn = json.decodeFromString<SubagentThreadTurn>("""{"taskId":"t1","activity":[],"messages":[]}""")
         assertNull(turn.contentRecoveryAvailable)
     }
+
+    @Test
+    fun decodes_a_paged_messages_read() {
+        val body = """
+            {"messages": [{"messageId": "m1", "conversationId": "child-1", "parentMessageId": "00000000-0000-0000-0000-000000000000",
+              "isCreatedByUser": true, "text": ""},
+              {"messageId": "m2", "conversationId": "child-1", "parentMessageId": "m1", "isCreatedByUser": false, "text": "Done"}],
+             "earlier": "2026-11-18T00:00:00.000Z|0123456789abcdef01234567"}
+        """.trimIndent()
+        val page = json.decodeFromString(SubagentThreadMessagesPage.serializer(), body)
+        assertEquals(listOf("m1", "m2"), page.messages.map { it.messageId })
+        assertEquals("2026-11-18T00:00:00.000Z|0123456789abcdef01234567", page.earlier)
+    }
+
+    @Test
+    fun a_bare_list_from_a_server_before_paging_is_one_page_with_nothing_earlier() {
+        val body = """[{"messageId": "m1", "conversationId": "child-1", "isCreatedByUser": false, "text": "Hi"}]"""
+        val page = json.decodeFromString(SubagentThreadMessagesPage.serializer(), body)
+        assertEquals(listOf("m1"), page.messages.map { it.messageId })
+        assertNull(page.earlier)
+    }
 }

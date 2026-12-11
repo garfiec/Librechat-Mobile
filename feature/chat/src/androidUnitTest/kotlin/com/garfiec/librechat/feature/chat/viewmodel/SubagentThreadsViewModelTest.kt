@@ -72,6 +72,7 @@ class SubagentThreadsViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { repository.isRuledOutForServer() } returns false
+        every { repository.supportsThreadMessages() } returns false
         coEvery { repository.getChildren(any()) } returns
             Result.Success(SubagentIndex(children = listOf(toolChild, eventChild)))
         coEvery { repository.getThread(any(), any()) } answers {
@@ -314,5 +315,42 @@ class SubagentThreadsViewModelTest {
         // which the unconfined dispatcher clears between these, so this pins the cursor advancing
         // rather than the same page being asked for twice.
         coVerify(exactly = 1) { repository.getOlderPage("convo-1", "child-1", "task-0:assistant") }
+    }
+
+    @Test
+    fun on_a_server_that_pages_child_messages_opening_a_child_hands_it_to_the_panel() = runTest(dispatcher) {
+        every { repository.supportsThreadMessages() } returns true
+        val vm = SubagentThreadsViewModel(repository)
+        vm.openFor("convo-1", null, followsInPanel = true)
+
+        vm.openThread("convo-1", "child-1")
+
+        assertThat(vm.uiState.value.followed).isEqualTo(FollowedSubagentThread("convo-1", "child-1", "Research"))
+        coVerify(exactly = 0) { repository.getThread(any(), any()) }
+        vm.onFollowedHandled()
+        assertThat(vm.uiState.value.followed).isNull()
+    }
+
+    @Test
+    fun a_card_naming_its_thread_opens_the_panel_without_reading_the_index() = runTest(dispatcher) {
+        every { repository.supportsThreadMessages() } returns true
+        val vm = SubagentThreadsViewModel(repository)
+
+        vm.openFor("convo-1", focusParentToolCallId = null, focusThreadId = "child-2", followsInPanel = true)
+
+        assertThat(vm.uiState.value.followed?.threadId).isEqualTo("child-2")
+        coVerify(exactly = 0) { repository.getChildren(any()) }
+    }
+
+    @Test
+    fun without_a_panel_the_bounded_view_opens_in_the_sheet() = runTest(dispatcher) {
+        every { repository.supportsThreadMessages() } returns true
+        val vm = SubagentThreadsViewModel(repository)
+        vm.openFor("convo-1", null, followsInPanel = false)
+
+        vm.openThread("convo-1", "child-1")
+
+        assertThat(vm.uiState.value.followed).isNull()
+        assertThat(vm.uiState.value.openThread?.threadId).isEqualTo("child-1")
     }
 }
