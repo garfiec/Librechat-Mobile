@@ -368,6 +368,7 @@ class UploadIntakeDelegate(
                 AttachedFile(
                     uri = previewUrl ?: file.fileId,
                     name = file.filename,
+                    serverDisplayName = file.displayName,
                     isImage = isImage,
                     uploadProgress = 1f,
                     fileId = file.fileId,

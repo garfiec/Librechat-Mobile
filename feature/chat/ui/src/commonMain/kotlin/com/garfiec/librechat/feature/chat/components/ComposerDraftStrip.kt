@@ -201,7 +201,7 @@ private fun DraftStripItem(
     val uploading = attachment?.isUploading == true
     val tapLabel = when (tap) {
         null -> null
-        is DraftItemTap.Retry -> stringResource(Res.string.cd_retry_upload, tap.file.name)
+        is DraftItemTap.Retry -> stringResource(Res.string.cd_retry_upload, tap.file.displayName)
         else -> stringResource(Res.string.cd_open_file, item.label())
     }
     // Scrolled into view before the pop: the strip is sorted, so the newest item may land anywhere.
@@ -458,7 +458,7 @@ private fun GlyphTile(
 }
 
 internal fun DraftItem.label(): String = when (this) {
-    is DraftItem.Attachment -> file.name
+    is DraftItem.Attachment -> file.displayName
     is DraftItem.Skill -> name
     is DraftItem.Quote -> text
 }
@@ -488,9 +488,9 @@ private fun draftItemSubtitle(item: DraftItem): String = when (item) {
 @Composable
 private fun removeDescription(item: DraftItem): String = when (item) {
     is DraftItem.Attachment -> if (item.isUploading) {
-        stringResource(Res.string.cd_cancel_upload, item.file.name)
+        stringResource(Res.string.cd_cancel_upload, item.file.displayName)
     } else {
-        stringResource(Res.string.cd_remove_file, item.file.name)
+        stringResource(Res.string.cd_remove_file, item.file.displayName)
     }
 
     is DraftItem.Skill -> stringResource(Res.string.cd_remove_skill, item.name)

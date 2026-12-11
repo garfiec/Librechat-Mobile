@@ -159,7 +159,12 @@ fun DraftItems.taps(): Map<String, DraftItemTap?> {
     val images = items.filterIsInstance<DraftItem.Image>().filter { !it.isFailed && it.viewerSource != null }
     val media by lazy(LazyThreadSafetyMode.NONE) {
         images.map {
-            MediaItem(url = it.mediaKey, contentDescription = it.file.name, filename = it.file.name, model = it.viewerSource)
+            MediaItem(
+                url = it.mediaKey,
+                contentDescription = it.file.displayName,
+                filename = it.file.displayName,
+                model = it.viewerSource,
+            )
         }
     }
     return items.associate { item -> item.key to tapOf(item, images) { media } }

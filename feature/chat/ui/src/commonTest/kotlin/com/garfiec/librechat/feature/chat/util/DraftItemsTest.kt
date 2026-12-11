@@ -42,6 +42,20 @@ class DraftItemsTest {
     }
 
     @Test
+    fun aServerFileIsLabelledByItsDisplayName() {
+        val generated = AttachedFile(
+            uri = "f1",
+            name = "f1-zebra_sunset.png",
+            fileId = "f1",
+            serverDisplayName = "zebra_sunset.png",
+        )
+
+        val items = draftItemsOf(files = listOf(generated), skills = emptyList(), quotes = emptyList(), serverUrl = "")
+
+        assertEquals(listOf("zebra_sunset.png"), items.items.map { it.label() })
+    }
+
+    @Test
     fun emptyInputsAreEmpty() {
         val items = draftItemsOf(emptyList(), emptyList(), emptyList(), serverUrl = "")
         assertTrue(items.isEmpty)
