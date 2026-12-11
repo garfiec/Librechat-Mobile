@@ -2,7 +2,7 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
-import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.files.FILE_EXCLUSION_LIMIT_CODE
 import com.garfiec.librechat.feature.chat.util.collectOlderFileIds
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  */
 class FileExclusionDelegate(
     private val handle: FileExclusionHandle,
-    private val conversationRepository: ConversationRepository,
+    private val repository: FileExclusionRepository,
     private val resend: (failedReplyId: String) -> Unit,
 ) {
     private var loadedFor: String? = null
@@ -28,7 +28,7 @@ class FileExclusionDelegate(
         if (!state.gates.fileExclusionSupported || loadedFor == cid) return
         loadedFor = cid
         handle.scope.launch {
-            val result = conversationRepository.getFileExclusion(cid)
+            val result = repository.get(cid)
             if (result is Result.Success && handle.state.conversationId == cid) {
                 handle.update { excludedFiles = result.data }
             }
@@ -47,7 +47,7 @@ class FileExclusionDelegate(
         if (older.isEmpty()) return
         handle.update { saving = true }
         handle.scope.launch {
-            when (val result = conversationRepository.setFileExclusion(cid, older, excluded = true)) {
+            when (val result = repository.set(cid, older, excluded = true)) {
                 is Result.Success -> {
                     handle.update {
                         excludedFiles = result.data

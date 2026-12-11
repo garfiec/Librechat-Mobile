@@ -71,6 +71,7 @@ actual val chatPlatformModule: Module = module {
             codeWorkspacePreferenceStore = get(),
             pullRequestRepository = get(),
             eventWatchRepository = get(),
+            fileExclusionRepository = get(),
             codeRunRepository = get(),
             permissionGate = get(),
             connectivityObserver = get(),

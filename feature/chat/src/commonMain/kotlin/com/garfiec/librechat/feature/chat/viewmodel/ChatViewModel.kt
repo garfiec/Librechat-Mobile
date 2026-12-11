@@ -26,7 +26,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -34,7 +36,6 @@ import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
-import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
 import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepository
@@ -91,6 +92,7 @@ import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.pending_action_expired
 import com.garfiec.librechat.feature.chat.resources.pending_action_gone
 import com.garfiec.librechat.feature.chat.util.AskAnswerDraft
+import com.garfiec.librechat.feature.chat.util.ConversationInfoInputs
 import com.garfiec.librechat.feature.chat.util.DraftItem
 import com.garfiec.librechat.feature.chat.util.ModelPick
 import com.garfiec.librechat.feature.chat.util.ReplyAvatarMemo
@@ -102,6 +104,7 @@ import com.garfiec.librechat.feature.chat.util.ToolPartIdentity
 import com.garfiec.librechat.feature.chat.util.ToolPartKey
 import com.garfiec.librechat.feature.chat.util.ToolPartStatus
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
+import com.garfiec.librechat.feature.chat.util.conversationInfoOf
 import com.garfiec.librechat.feature.chat.util.extractBranchMedia
 import com.garfiec.librechat.feature.chat.util.isAddedAgentId
 import com.garfiec.librechat.feature.chat.util.messageForLane
@@ -113,6 +116,7 @@ import com.garfiec.librechat.feature.chat.util.reopenedParameters
 import com.garfiec.librechat.feature.chat.util.restore
 import com.garfiec.librechat.feature.chat.util.serializeMessageForClipboard
 import com.garfiec.librechat.feature.chat.util.stored
+import com.garfiec.librechat.feature.chat.util.turnUsageOf
 import com.garfiec.librechat.feature.chat.util.withAttachmentSources
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.AttachmentPreviewDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.BranchSwitch
@@ -126,19 +130,15 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationActions
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationLoadDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.DraftItemsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndpointKeyStatusDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FavoritesDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.InConversationSearchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
-import com.garfiec.librechat.feature.chat.util.ConversationInfoInputs
-import com.garfiec.librechat.feature.chat.util.conversationInfoOf
-import com.garfiec.librechat.feature.chat.util.turnUsageOf
-import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
-import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
-import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageEditingDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageQueueDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageTreeDelegate
@@ -147,6 +147,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.OwnerTextDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PendingActionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformDelegateFactory
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PresetPromptDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PullRequestDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.QueueOrchestrationDelegate
@@ -244,6 +245,7 @@ class ChatViewModel(
     codeWorkspacePreferenceStore: CodeWorkspacePreferenceStore,
     pullRequestRepository: PullRequestRepository,
     eventWatchRepository: EventWatchRepository,
+    fileExclusionRepository: FileExclusionRepository,
     codeRunRepository: CodeRunRepository,
     private val permissionGate: PermissionGate,
     private val connectivityObserver: ConnectivityObserver,
@@ -888,7 +890,7 @@ class ChatViewModel(
 
     private val fileExclusionDelegate = FileExclusionDelegate(
         handle = FileExclusionHandle(stateHandle),
-        conversationRepository = conversationRepository,
+        repository = fileExclusionRepository,
         resend = { id -> editingDelegate.retryWithOwnFiles(id) },
     )
 

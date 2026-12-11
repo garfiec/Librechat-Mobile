@@ -85,6 +85,18 @@ data class TurnUsageView(
     val currency: CurrencyConfig?,
 )
 
+/** The composer writes a turn into the history ([PlaygroundInsert]) rather than sending one. */
+val ChatUiState.isInsertingInHistory: Boolean get() = history.playgroundInsert != null
+
+/**
+ * "Insert below" is offered (web's `canOfferPlayground`): `interface.playground`, a saved chat the
+ * user can write to, nothing running, and the composer free for it.
+ */
+val ChatUiState.canInsertInHistory: Boolean
+    get() = gates.playgroundEnabled && conversation.conversationId != null && !isStreaming &&
+        !isConversationReadOnly && !conversation.endpointRetired && !comparisonState.isEnabled &&
+        !isEditingQueued && history.playgroundInsert == null
+
 /** Who a turn written into the history speaks as. */
 enum class InsertRole { USER, ASSISTANT }
 

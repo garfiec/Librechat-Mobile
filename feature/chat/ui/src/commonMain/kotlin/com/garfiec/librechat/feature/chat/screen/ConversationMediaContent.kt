@@ -30,27 +30,29 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.garfiec.librechat.core.common.extensions.formatByteSize
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.AdaptivePillChoice
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ChoiceFallback
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.LibreChatTopBar
@@ -73,17 +75,14 @@ import com.garfiec.librechat.feature.chat.components.artifact.ArtifactButton
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.resources.Res
-import com.garfiec.librechat.feature.chat.resources.retry
 import com.garfiec.librechat.feature.chat.resources.cd_close
 import com.garfiec.librechat.feature.chat.resources.cd_file_include
-import com.garfiec.librechat.feature.chat.resources.file_exclusion_load_failed
-import com.garfiec.librechat.feature.chat.resources.file_left_out
-import com.garfiec.librechat.feature.chat.resources.notice_file_exclusion_failed
-import com.garfiec.librechat.feature.chat.resources.notice_file_exclusion_limit
 import com.garfiec.librechat.feature.chat.resources.cd_image
 import com.garfiec.librechat.feature.chat.resources.cd_save_to_device
 import com.garfiec.librechat.feature.chat.resources.cd_share_image
 import com.garfiec.librechat.feature.chat.resources.expired_explainer
+import com.garfiec.librechat.feature.chat.resources.file_exclusion_load_failed
+import com.garfiec.librechat.feature.chat.resources.file_left_out
 import com.garfiec.librechat.feature.chat.resources.media_empty_artifacts
 import com.garfiec.librechat.feature.chat.resources.media_empty_files
 import com.garfiec.librechat.feature.chat.resources.media_empty_links
@@ -95,6 +94,9 @@ import com.garfiec.librechat.feature.chat.resources.media_tab_artifacts
 import com.garfiec.librechat.feature.chat.resources.media_tab_files
 import com.garfiec.librechat.feature.chat.resources.media_tab_links
 import com.garfiec.librechat.feature.chat.resources.media_tab_media
+import com.garfiec.librechat.feature.chat.resources.notice_file_exclusion_failed
+import com.garfiec.librechat.feature.chat.resources.notice_file_exclusion_limit
+import com.garfiec.librechat.feature.chat.resources.retry
 import com.garfiec.librechat.feature.chat.util.ConversationFile
 import com.garfiec.librechat.feature.chat.util.ConversationFileTap
 import com.garfiec.librechat.feature.chat.util.ConversationLink
@@ -120,9 +122,9 @@ fun ConversationMediaContent(
     downloadFileBytes: suspend (Attachment) -> ByteArray?,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onSetFileIncluded: (fileId: String, included: Boolean) -> Unit = { _, _ -> },
+    onIncludeFile: (fileId: String, include: Boolean) -> Unit = { _, _ -> },
     onRetryExclusion: () -> Unit = {},
-    onExclusionNoticeShown: () -> Unit = {},
+    onDismissExclusionNotice: () -> Unit = {},
 ) {
     val pagerState = rememberPagerState { MediaTab.entries.size }
     val scope = rememberCoroutineScope()
@@ -139,9 +141,10 @@ fun ConversationMediaContent(
     val limitNotice = stringResource(Res.string.notice_file_exclusion_limit)
     val failedNotice = stringResource(Res.string.notice_file_exclusion_failed)
     val exclusionNotice = uiState.exclusion?.notice
+    val dismissExclusionNotice by rememberUpdatedState(onDismissExclusionNotice)
     LaunchedEffect(exclusionNotice) {
         exclusionNotice ?: return@LaunchedEffect
-        onExclusionNoticeShown()
+        dismissExclusionNotice()
         showNotice(if (exclusionNotice == FileExclusionNotice.LIMIT) limitNotice else failedNotice)
     }
 
@@ -217,7 +220,7 @@ fun ConversationMediaContent(
                                         files = uiState.files,
                                         fileActions = fileActions,
                                         exclusion = uiState.exclusion,
-                                        onSetIncluded = onSetFileIncluded,
+                                        onIncludeFile = onIncludeFile,
                                         onRetryExclusion = onRetryExclusion,
                                     )
                                     MediaTab.LINKS -> LinksList(uiState.links)
@@ -288,7 +291,7 @@ private fun FilesList(
     files: List<ConversationFile>,
     fileActions: AttachmentFileActions,
     exclusion: FileExclusionView?,
-    onSetIncluded: (fileId: String, included: Boolean) -> Unit,
+    onIncludeFile: (fileId: String, include: Boolean) -> Unit,
     onRetryExclusion: () -> Unit,
 ) {
     if (files.isEmpty()) {
@@ -366,7 +369,7 @@ private fun FilesList(
                 if (fileId != null) {
                     AdaptiveSwitch(
                         checked = !leftOut,
-                        onCheckedChange = { onSetIncluded(fileId, it) },
+                        onCheckedChange = { onIncludeFile(fileId, it) },
                         enabled = fileId !in exclusion?.pending.orEmpty(),
                         modifier = Modifier
                             .padding(start = 16.dp)

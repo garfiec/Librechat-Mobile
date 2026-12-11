@@ -142,15 +142,6 @@ interface ConversationRepository {
      * so the open chat can acknowledge it. Cache only; a stamp older than the cached one is ignored.
      */
     suspend fun stampReply(conversation: Conversation, originAccount: AccountId?)
-
-    /** The file ids [id] leaves out of later turns (0.8.10-rc1). Network-direct, never cached. */
-    suspend fun getFileExclusion(id: String): Result<Set<String>>
-
-    /**
-     * Leaves [fileIds] out of [id]'s later turns, or takes them back in; answers the whole list as
-     * the server holds it after the change. 409 `limit_exceeded` past the server's cap.
-     */
-    suspend fun setFileExclusion(id: String, fileIds: List<String>, excluded: Boolean): Result<Set<String>>
 }
 
 /**

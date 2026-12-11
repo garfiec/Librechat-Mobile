@@ -47,13 +47,14 @@ import com.garfiec.librechat.feature.chat.resources.tool_call_limit_continue_pro
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.collapseParallelToPrimary
 import com.garfiec.librechat.feature.chat.util.iconSource
+import com.garfiec.librechat.feature.chat.util.repliesWithUsage
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
-import com.garfiec.librechat.feature.chat.util.repliesWithUsage
 import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
+import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
 import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
 import com.garfiec.librechat.feature.chat.viewmodel.withoutStreamingText

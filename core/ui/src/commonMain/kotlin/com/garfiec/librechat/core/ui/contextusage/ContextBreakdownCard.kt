@@ -255,9 +255,10 @@ fun UsageTotalsBlock(
     unavailable: String,
     cost: Double?,
     currency: CurrencyConfig?,
+    modifier: Modifier = Modifier,
     subagentTokens: Int = 0,
 ) {
-    UsageBlock(title = title, cost = cost, currency = currency) {
+    UsageBlock(title = title, cost = cost, currency = currency, modifier = modifier) {
         if (usage != null) {
             UsageRows(usage)
             if (subagentTokens > 0) UsageRow(stringResource(Res.string.context_usage_subagents_all), subagentTokens)
@@ -298,10 +299,11 @@ private fun UsageBlock(
     title: String,
     cost: Double?,
     currency: CurrencyConfig?,
+    modifier: Modifier = Modifier,
     subtitle: String? = null,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

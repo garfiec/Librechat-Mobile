@@ -71,8 +71,12 @@ import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.DraftRepositoryImpl
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepositoryImpl
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepositoryImpl
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
 import com.garfiec.librechat.core.data.repository.KeyRepository
@@ -98,8 +102,6 @@ import com.garfiec.librechat.core.data.repository.ProjectRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.PromptRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PullRequestConnectionRepository
-import com.garfiec.librechat.core.data.repository.EventWatchRepository
-import com.garfiec.librechat.core.data.repository.EventWatchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepositoryImpl
 import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
@@ -692,6 +694,7 @@ val dataModule = module {
     singleOf(::CodeRunRepositoryImpl) bind CodeRunRepository::class
     single<PullRequestRepository> { PullRequestRepositoryImpl(api = get(), activeAccountProvider = get()) }
     single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
+    single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(

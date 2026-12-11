@@ -36,8 +36,15 @@ class EventWatchesDelegateTest {
         }
     }
 
-    private val live = EventWatch(id = "w1", conversationId = "c1", label = "acme/app#12", url = "https://github.com/acme/app/pull/12")
-    private val paused = EventWatch(id = "w2", conversationId = "c1", label = "acme/app#13", url = "javascript:alert(1)", paused = "subscription_off")
+    private val live =
+        EventWatch(id = "w1", conversationId = "c1", label = "acme/app#12", url = "https://github.com/acme/app/pull/12")
+    private val paused = EventWatch(
+        id = "w2",
+        conversationId = "c1",
+        label = "acme/app#13",
+        url = "javascript:alert(1)",
+        paused = "subscription_off",
+    )
 
     private fun state(enabled: Boolean = true, streaming: Boolean = false) = ChatUiState(
         conversation = ConversationMetaState(conversationId = "c1"),

@@ -18,6 +18,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundHandle
 import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundInsert
+import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -89,7 +90,8 @@ class PlaygroundDelegate(
             role = if (insert.role == InsertRole.ASSISTANT) PlaygroundRole.ASSISTANT else PlaygroundRole.USER,
             text = text,
             parentMessageId = insert.anchorMessageId,
-            selection = if (insert.role == InsertRole.ASSISTANT) selectionOf(state.selectedEndpoint, state.selectedModel, state.selectedSpec) else null,
+            selection = selectionOf(state.selectedEndpoint, state.selectedModel, state.selectedSpec)
+                .takeIf { insert.role == InsertRole.ASSISTANT },
         )
         handle.update { playgroundInsert = playgroundInsert?.copy(saving = true) }
         handle.scope.launch {

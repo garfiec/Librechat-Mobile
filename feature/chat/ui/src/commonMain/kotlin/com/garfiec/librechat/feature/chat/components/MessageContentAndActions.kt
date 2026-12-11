@@ -214,10 +214,12 @@ internal fun ActionButtons(
     // Destructive, so never a one-tap button in the row: always picked from the More menu.
     val menuOnly = buildList {
         if (onTurnUsage != null) {
-            add(MessageAction(Icons.Outlined.DataUsage, stringResource(Res.string.action_turn_usage), idleTint, onTurnUsage))
+            val label = stringResource(Res.string.action_turn_usage)
+            add(MessageAction(Icons.Outlined.DataUsage, label, idleTint, onTurnUsage))
         }
         if (onInsertBelow != null) {
-            add(MessageAction(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(Res.string.action_insert_below), idleTint, onInsertBelow))
+            val label = stringResource(Res.string.action_insert_below)
+            add(MessageAction(Icons.AutoMirrored.Filled.PlaylistAdd, label, idleTint, onInsertBelow))
         }
         if (onDelete != null) {
             val label = stringResource(Res.string.cd_delete_message)

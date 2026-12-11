@@ -21,10 +21,10 @@ import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
 import com.garfiec.librechat.feature.chat.util.ToolPartIdentity
 import com.garfiec.librechat.feature.chat.util.ToolPartKey
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
-import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.CodeCheckoutMode
 import com.garfiec.librechat.feature.chat.viewmodel.ComparisonPick
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 
 /**
  * Every [ChatActions] member doing nothing, for the demo to override the ones it acts on. A member added

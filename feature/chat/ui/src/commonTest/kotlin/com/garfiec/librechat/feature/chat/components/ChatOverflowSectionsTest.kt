@@ -110,7 +110,10 @@ class ChatOverflowSectionsTest {
 
     @Test
     fun aKnownPullRequestLeadsTheConversationSectionAndIsAbsentOtherwise() {
-        assertEquals(listOf(PULL_REQUEST, CONVERSATION_INFO, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections(hasPullRequest = true)[1])
+        assertEquals(
+            listOf(PULL_REQUEST, CONVERSATION_INFO, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE),
+            sections(hasPullRequest = true)[1],
+        )
         assertFalse(PULL_REQUEST in sections().flatten())
         assertFalse(PULL_REQUEST in sections(conversationId = null, hasPullRequest = true).flatten())
     }

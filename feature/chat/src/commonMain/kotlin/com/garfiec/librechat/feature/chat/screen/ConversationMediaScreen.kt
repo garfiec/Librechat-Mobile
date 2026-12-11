@@ -26,8 +26,8 @@ fun ConversationMediaScreen(
         downloadFileBytes = remember(viewModel) { viewModel::downloadFileBytes },
         onNavigateBack = onNavigateBack,
         modifier = modifier,
-        onSetFileIncluded = viewModel::setFileIncluded,
+        onIncludeFile = viewModel::setFileIncluded,
         onRetryExclusion = viewModel::retryExclusion,
-        onExclusionNoticeShown = viewModel::clearExclusionNotice,
+        onDismissExclusionNotice = viewModel::clearExclusionNotice,
     )
 }

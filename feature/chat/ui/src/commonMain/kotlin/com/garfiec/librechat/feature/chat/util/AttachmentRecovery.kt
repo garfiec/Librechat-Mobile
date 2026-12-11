@@ -17,9 +17,9 @@ import kotlinx.serialization.json.JsonPrimitive
  *
  * MIRRORED from upstream (scripts/mirrors.json `attachment-recovery-*`):
  * `packages/chat/src/core/errors/attachments.ts` (the patterns, the two code sets,
- * `readErrorCode`, `isCountLimitError`, `findAttachmentRecovery`, `collectOlderFileIds`),
- * `messageCarriesFiles`, `messageFileIds` and `parseLangChainErrorCode`
- * (`packages/data-provider/src/messages.ts`, `langchain.ts`).
+ * `readErrorCode`, `findAttachmentRecovery`), `messageCarriesFiles` and `parseLangChainErrorCode`
+ * (`packages/data-provider/src/messages.ts`, `langchain.ts`). The file walks behind "Retry without
+ * older files" are in `AttachmentFiles.kt`.
  */
 
 /**
@@ -61,14 +61,6 @@ private const val UPSTREAM_MODEL_ERROR = "upstream_model_error"
 
 /** LangChain codes with a remedy of their own: the model, its key, or its rate limit. */
 private val REMEDIAL_LANGCHAIN_CODES = setOf("MODEL_NOT_FOUND", "MODEL_RATE_LIMIT", "MODEL_AUTHENTICATION")
-
-/**
- * A failure over the attachment count limit: every file the turn sends counts, its own included, so
- * leaving the conversation's earlier files out doesn't help.
- */
-fun isCountLimitError(text: String): Boolean = COUNT_LIMIT.containsMatchIn(text)
-
-private val COUNT_LIMIT = Regex("attachment count limit", RegexOption.IGNORE_CASE)
 
 /** Whether a failed turn's text reads as a failure caused by the conversation's files. */
 fun isAttachmentError(text: String): Boolean = ATTACHMENT_ERROR_PATTERNS.any { it.containsMatchIn(text) }
@@ -202,29 +194,12 @@ fun messageCarriesFiles(message: Message): Boolean =
         message.attachments.orEmpty().any { !it.fileId.isNullOrEmpty() } ||
         message.content.orEmpty().any { it.isFileContentPart() || it.hasContentPartFiles() }
 
-/** Every stored file id [message] references, in upstream `messageFileIds`' order (repeats kept). */
-fun messageFileIds(message: Message): List<String> {
-    val ids = mutableListOf<String>()
-    fun take(id: String?) {
-        if (!id.isNullOrEmpty()) ids += id
-    }
-    message.files?.forEach { take(it.fileId) }
-    message.attachments?.forEach { take(it.fileId) }
-    message.content?.forEach { part ->
-        take(part.imageFile?.fileId)
-        take(part.file.fileIdOrNull())
-        take(part.fileId)
-        (part.files as? JsonArray)?.forEach { take(it.fileIdOrNull()) }
-    }
-    return ids
-}
-
 private fun MessageContentPart.isFileContentPart(): Boolean =
     !imageFile?.fileId.isNullOrEmpty() || !fileId.isNullOrEmpty() || file.fileIdOrNull() != null
 
 private fun MessageContentPart.hasContentPartFiles(): Boolean = (files as? JsonArray)?.isNotEmpty() == true
 
-private fun JsonElement?.fileIdOrNull(): String? =
+internal fun JsonElement?.fileIdOrNull(): String? =
     ((this as? JsonObject)?.get("file_id")?.takeUnless { it is JsonNull } as? JsonPrimitive)
         ?.takeIf { it.isString }?.content?.takeIf(String::isNotEmpty)
 
@@ -278,24 +253,6 @@ fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentReco
     val branchTargetId = previousId.takeIf { earlierCarriesFiles && it != null && it != NO_PARENT }
     if (!canRetry && branchTargetId == null) return null
     return AttachmentRecovery(parent, canRetry, branchTargetId, olderCarryFiles)
-}
-
-/**
- * Upstream `collectOlderFileIds`: the files of the turns before [parent] on [path], without any
- * [parent] carries itself (those it would still send). Walked on the tap that needs them.
- */
-fun collectOlderFileIds(path: List<Message>, parent: Message): List<String> {
-    val byId = path.associateBy { it.messageId }
-    val own = messageFileIds(parent).toSet()
-    val older = LinkedHashSet<String>()
-    val visited = mutableSetOf(parent.messageId)
-    var currentId = parent.parentMessageId
-    while (currentId != null && currentId != NO_PARENT && visited.add(currentId)) {
-        val ancestor = byId[currentId] ?: break
-        messageFileIds(ancestor).filterTo(older) { it !in own }
-        currentId = ancestor.parentMessageId
-    }
-    return older.toList()
 }
 
 /**

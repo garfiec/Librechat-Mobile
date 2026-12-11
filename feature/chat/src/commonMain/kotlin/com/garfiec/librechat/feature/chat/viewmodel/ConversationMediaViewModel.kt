@@ -6,9 +6,9 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
-import com.garfiec.librechat.core.data.repository.ConfigRepository
-import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
@@ -46,7 +46,7 @@ class ConversationMediaViewModel(
     private val userRepository: UserRepository,
     private val serverDataStore: ServerDataStore,
     private val defaultDispatcher: CoroutineDispatcher,
-    private val conversationRepository: ConversationRepository,
+    private val fileExclusionRepository: FileExclusionRepository,
     private val configRepository: ConfigRepository,
 ) : ViewModel() {
 
@@ -144,7 +144,7 @@ class ConversationMediaViewModel(
         if (!exclusionSupported) return
         _uiState.update { it.copy(exclusion = (it.exclusion ?: FileExclusionView()).copy(loadFailed = false)) }
         viewModelScope.launch {
-            val result = conversationRepository.getFileExclusion(conversationId)
+            val result = fileExclusionRepository.get(conversationId)
             _uiState.update { state ->
                 val view = state.exclusion ?: FileExclusionView()
                 state.copy(
@@ -175,7 +175,7 @@ class ConversationMediaViewModel(
             )
         }
         viewModelScope.launch {
-            val result = conversationRepository.setFileExclusion(conversationId, listOf(fileId), excluded = !included)
+            val result = fileExclusionRepository.set(conversationId, listOf(fileId), excluded = !included)
             _uiState.update { state ->
                 val current = state.exclusion ?: return@update state
                 val pending = current.pending - fileId

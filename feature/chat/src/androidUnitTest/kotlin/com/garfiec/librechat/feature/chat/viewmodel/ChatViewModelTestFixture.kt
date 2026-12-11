@@ -23,7 +23,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -32,7 +34,6 @@ import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.PullRequestEntry
-import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
 import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepository
@@ -171,6 +172,8 @@ internal class ChatViewModelTestFixture {
         override suspend fun refresh(conversationId: String): Result<List<EventWatch>> = Result.Success(emptyList())
         override suspend fun stop(conversationId: String, watchId: String): Result<Unit> = Result.Success(Unit)
     }
+
+    var fileExclusionRepository: FileExclusionRepository = mockk(relaxed = true)
 
     /** Run Code: no stored runs, and a run answers nothing unless a test says so. */
     var codeRunRepository: CodeRunRepository = mockk(relaxed = true)
@@ -332,6 +335,7 @@ internal class ChatViewModelTestFixture {
         codeWorkspacePreferenceStore = codeWorkspacePreferenceStore,
         pullRequestRepository = pullRequestRepository,
         eventWatchRepository = eventWatchRepository,
+        fileExclusionRepository = fileExclusionRepository,
         codeRunRepository = codeRunRepository,
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,

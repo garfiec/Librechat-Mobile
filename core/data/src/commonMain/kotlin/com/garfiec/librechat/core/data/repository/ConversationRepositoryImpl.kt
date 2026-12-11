@@ -465,12 +465,6 @@ class ConversationRepositoryImpl(
         }
     }
 
-    override suspend fun getFileExclusion(id: String): Result<Set<String>> =
-        safeApiCall { conversationsApi.getFileExclusion(id).excludedFiles.toSet() }
-
-    override suspend fun setFileExclusion(id: String, fileIds: List<String>, excluded: Boolean): Result<Set<String>> =
-        safeApiCall { conversationsApi.setFileExclusion(id, fileIds, excluded).excludedFiles.toSet() }
-
     override suspend fun markUnread(id: String): Result<Unit> = safeApiCall {
         val accountId = activeAccountProvider.currentAccountId()?.value
         val response = conversationsApi.markUnread(id)

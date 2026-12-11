@@ -33,7 +33,8 @@ import org.junit.Test
 class PlaygroundDelegateTest {
 
     private val repository = mockk<MessageRepository>(relaxed = true)
-    private val ask = Message("u1", "c1", parentMessageId = NO_PARENT, text = "What is\n  two plus two?", isCreatedByUser = true)
+    private val ask =
+        Message("u1", "c1", parentMessageId = NO_PARENT, text = "What is\n  two plus two?", isCreatedByUser = true)
     private val reply = Message("a1", "c1", parentMessageId = "u1", text = "Four.")
     private val thread = listOf(ask, reply)
     private val reloads = mutableListOf<String>()
