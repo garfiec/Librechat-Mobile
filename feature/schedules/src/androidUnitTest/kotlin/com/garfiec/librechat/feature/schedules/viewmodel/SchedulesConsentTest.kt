@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpResource
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpToolSelection
+import com.garfiec.librechat.core.ui.grant.ConsentMessage
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify

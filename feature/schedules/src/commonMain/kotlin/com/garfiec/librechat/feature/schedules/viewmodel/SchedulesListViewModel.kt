@@ -16,6 +16,9 @@ import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_MIN_VERSIO
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
+import com.garfiec.librechat.core.ui.grant.ConsentMessage
+import com.garfiec.librechat.core.ui.grant.GrantChoice
+import com.garfiec.librechat.core.ui.grant.RunGrantSheetState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -165,9 +168,9 @@ class SchedulesListViewModel(
     fun openConsent(schedule: Schedule) {
         if (!_uiState.value.offersConsent(schedule)) return
         _uiState.value = _uiState.value.copy(
-            consent = ScheduleConsentSheetState(
-                scheduleId = schedule.id,
-                scheduleName = schedule.name,
+            consent = RunGrantSheetState(
+                subjectId = schedule.id,
+                subjectName = schedule.name,
                 canConfirm = _uiState.value.canWrite,
                 grantChoices = _uiState.value.grantChoices,
             ),
@@ -182,15 +185,15 @@ class SchedulesListViewModel(
     /** Retry after a failed read, and the reload after every write. */
     fun reloadConsent() {
         val consent = _uiState.value.consent ?: return
-        loadConsent(consent.scheduleId, keepMessage = false)
+        loadConsent(consent.subjectId, keepMessage = false)
     }
 
     fun onConsentHoursChanged(text: String) {
-        updateConsent(_uiState.value.consent?.scheduleId ?: return) { it.copy(hoursText = text) }
+        updateConsent(_uiState.value.consent?.subjectId ?: return) { it.copy(hoursText = text) }
     }
 
     fun onConsentChoiceChanged(choice: GrantChoice) {
-        updateConsent(_uiState.value.consent?.scheduleId ?: return) { it.copy(choice = choice) }
+        updateConsent(_uiState.value.consent?.subjectId ?: return) { it.copy(choice = choice) }
     }
 
     fun confirmConsent() {
@@ -200,7 +203,7 @@ class SchedulesListViewModel(
         val hours = consent.validHours ?: return
         if (!consent.canSubmitConfirm) return
         val choice = consent.choice
-        writeConsent(consent.scheduleId, ConsentMessage.CONFIRMED) {
+        writeConsent(consent.subjectId, ConsentMessage.CONFIRMED) {
             if (consent.grantChoices && choice != null) {
                 val base = ScheduleAuthorization(
                     offerDigest = offer.digest,
@@ -209,10 +212,10 @@ class SchedulesListViewModel(
                     lifetimeHours = hours,
                     allow = emptyMap(),
                 )
-                scheduleRepository.confirmMcpGrant(consent.scheduleId, choice.applyTo(base)).map { }
+                scheduleRepository.confirmMcpGrant(consent.subjectId, choice.applyTo(base)).map { }
             } else {
                 scheduleRepository.confirmMcpConsent(
-                    id = consent.scheduleId,
+                    id = consent.subjectId,
                     offerDigest = offer.digest,
                     expectedRevision = view.revision,
                     lifetimeHours = hours,
@@ -225,8 +228,8 @@ class SchedulesListViewModel(
         val consent = _uiState.value.consent ?: return
         val revision = consent.view?.revision ?: return
         if (!consent.showsRevoke || consent.isWriting) return
-        writeConsent(consent.scheduleId, ConsentMessage.REVOKED) {
-            scheduleRepository.revokeMcpConsent(consent.scheduleId, revision)
+        writeConsent(consent.subjectId, ConsentMessage.REVOKED) {
+            scheduleRepository.revokeMcpConsent(consent.subjectId, revision)
         }
     }
 
@@ -266,9 +269,9 @@ class SchedulesListViewModel(
     }
 
     /** Applies [transform] only while the sheet for [scheduleId] is the one open, so a late answer can't land in another. */
-    private fun updateConsent(scheduleId: String, transform: (ScheduleConsentSheetState) -> ScheduleConsentSheetState) {
+    private fun updateConsent(scheduleId: String, transform: (RunGrantSheetState) -> RunGrantSheetState) {
         val current = _uiState.value.consent ?: return
-        if (current.scheduleId != scheduleId) return
+        if (current.subjectId != scheduleId) return
         _uiState.value = _uiState.value.copy(consent = transform(current))
     }
 

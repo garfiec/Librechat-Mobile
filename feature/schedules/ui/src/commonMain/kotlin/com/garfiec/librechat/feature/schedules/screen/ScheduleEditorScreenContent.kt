@@ -49,6 +49,8 @@ import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
+import com.garfiec.librechat.core.ui.grant.GrantChoice
+import com.garfiec.librechat.core.ui.grant.GrantToolsChoice
 import com.garfiec.librechat.feature.schedules.components.frequencyLabel
 import com.garfiec.librechat.feature.schedules.components.problemLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
@@ -88,7 +90,6 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_thu
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_tue
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_wed
 import com.garfiec.librechat.feature.schedules.viewmodel.EditorAuthorization
-import com.garfiec.librechat.feature.schedules.viewmodel.GrantChoice
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleDraft
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorUiState
 import org.jetbrains.compose.resources.StringResource

@@ -1,4 +1,4 @@
-package com.garfiec.librechat.feature.schedules.screen
+package com.garfiec.librechat.core.ui.grant
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,29 +21,28 @@ import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.theme.statusColors
-import com.garfiec.librechat.feature.schedules.resources.Res
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_allow_all
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_allowed
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_ask_first
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_ask_note
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_ask_unavailable
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_asking
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_changed_tools
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_everything
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_everything_allowed
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_everything_note
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_none_selected
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_other_allowed
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_other_tools
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_server_every
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tool_changed
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tool_code
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tool_files
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tool_on_server
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tool_skills
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tool_web
-import com.garfiec.librechat.feature.schedules.resources.schedule_consent_tools_on_server
-import com.garfiec.librechat.feature.schedules.viewmodel.GrantChoice
+import com.garfiec.librechat.core.ui.resources.Res
+import com.garfiec.librechat.core.ui.resources.run_grant_allow_all
+import com.garfiec.librechat.core.ui.resources.run_grant_allowed
+import com.garfiec.librechat.core.ui.resources.run_grant_ask_first
+import com.garfiec.librechat.core.ui.resources.run_grant_ask_note
+import com.garfiec.librechat.core.ui.resources.run_grant_ask_unavailable
+import com.garfiec.librechat.core.ui.resources.run_grant_asking
+import com.garfiec.librechat.core.ui.resources.run_grant_changed_tools
+import com.garfiec.librechat.core.ui.resources.run_grant_everything
+import com.garfiec.librechat.core.ui.resources.run_grant_everything_allowed
+import com.garfiec.librechat.core.ui.resources.run_grant_everything_note
+import com.garfiec.librechat.core.ui.resources.run_grant_none_selected
+import com.garfiec.librechat.core.ui.resources.run_grant_other_allowed
+import com.garfiec.librechat.core.ui.resources.run_grant_other_tools
+import com.garfiec.librechat.core.ui.resources.run_grant_server_every
+import com.garfiec.librechat.core.ui.resources.run_grant_tool_changed
+import com.garfiec.librechat.core.ui.resources.run_grant_tool_code
+import com.garfiec.librechat.core.ui.resources.run_grant_tool_files
+import com.garfiec.librechat.core.ui.resources.run_grant_tool_on_server
+import com.garfiec.librechat.core.ui.resources.run_grant_tool_skills
+import com.garfiec.librechat.core.ui.resources.run_grant_tool_web
+import com.garfiec.librechat.core.ui.resources.run_grant_tools_on_server
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -52,7 +51,7 @@ import org.jetbrains.compose.resources.stringResource
  * allowed tool where a run can pause, and the agents' other tools.
  */
 @Composable
-internal fun GrantToolsChoice(
+fun GrantToolsChoice(
     view: ScheduleMcpConsentView,
     choice: GrantChoice,
     enabled: Boolean,
@@ -64,23 +63,23 @@ internal fun GrantToolsChoice(
     val noteColor = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!canAsk && choice.asking.values.any { it.isNotEmpty() }) {
-            Text(stringResource(Res.string.schedule_consent_ask_unavailable), style = note, color = statusColors().warning)
+            Text(stringResource(Res.string.run_grant_ask_unavailable), style = note, color = statusColors().warning)
         }
         if (standing) {
             CheckboxRow(checked = choice.everything, enabled = enabled, onChange = { onChange(choice.withEverything(it)) }) {
                 Column {
-                    Text(stringResource(Res.string.schedule_consent_everything), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(Res.string.schedule_consent_everything_note), style = note, color = noteColor)
+                    Text(stringResource(Res.string.run_grant_everything), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(Res.string.run_grant_everything_note), style = note, color = noteColor)
                 }
             }
         } else {
             AdaptiveOutlinedButton(onClick = { onChange(choice.allowingEverything(view)) }, enabled = enabled) {
-                Text(stringResource(Res.string.schedule_consent_allow_all))
+                Text(stringResource(Res.string.run_grant_allow_all))
             }
         }
         if (choice.everything) return@Column
         val askable = view.targets.any { target -> GrantChoice.offeredTools(target).any { it != MCP_ALL } }
-        if (canAsk && askable) Text(stringResource(Res.string.schedule_consent_ask_note), style = note, color = noteColor)
+        if (canAsk && askable) Text(stringResource(Res.string.run_grant_ask_note), style = note, color = noteColor)
         view.targets.forEach { target ->
             val server = target.resource.serverName
             ConsentTargetCard(target, showsSelections = false) {
@@ -99,7 +98,7 @@ internal fun GrantToolsChoice(
             }
         }
         if (view.tools.offered.isNotEmpty()) {
-            Text(stringResource(Res.string.schedule_consent_other_tools), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(Res.string.run_grant_other_tools), style = MaterialTheme.typography.labelLarge)
             view.tools.offered.forEach { tool ->
                 CheckboxRow(checked = tool in choice.other, enabled = enabled, onChange = { onChange(choice.withOther(tool, it)) }) {
                     Text(otherToolLabel(tool, view.tools.servers), style = MaterialTheme.typography.bodyMedium)
@@ -107,32 +106,32 @@ internal fun GrantToolsChoice(
             }
         }
         if (!choice.allowsSomething) {
-            Text(stringResource(Res.string.schedule_consent_none_selected), style = note, color = MaterialTheme.colorScheme.error)
+            Text(stringResource(Res.string.run_grant_none_selected), style = note, color = MaterialTheme.colorScheme.error)
         }
     }
 }
 
 /** What the stored grant allows, for a viewer who can't confirm. */
 @Composable
-internal fun GrantToolsSummary(view: ScheduleMcpConsentView) {
+fun GrantToolsSummary(view: ScheduleMcpConsentView) {
     val note = MaterialTheme.typography.bodySmall
     val noteColor = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (view.everything) Text(stringResource(Res.string.schedule_consent_everything_allowed), style = note, color = noteColor)
+        if (view.everything) Text(stringResource(Res.string.run_grant_everything_allowed), style = note, color = noteColor)
         view.targets.forEach { target ->
             val server = target.resource.serverName
             ConsentTargetCard(target, showsSelections = false) {
                 val allowed = view.allowed[server].orEmpty()
                 if (!view.everything && allowed.isNotEmpty()) {
-                    val names = allowed.map { if (it == MCP_ALL) stringResource(Res.string.schedule_consent_server_every, server) else it }
-                    Text(stringResource(Res.string.schedule_consent_allowed, names.joinToString(", ")), style = note, color = noteColor)
+                    val names = allowed.map { if (it == MCP_ALL) stringResource(Res.string.run_grant_server_every, server) else it }
+                    Text(stringResource(Res.string.run_grant_allowed, names.joinToString(", ")), style = note, color = noteColor)
                 }
                 view.asking[server]?.takeIf { it.isNotEmpty() }?.let {
-                    Text(stringResource(Res.string.schedule_consent_asking, it.joinToString(", ")), style = note, color = noteColor)
+                    Text(stringResource(Res.string.run_grant_asking, it.joinToString(", ")), style = note, color = noteColor)
                 }
                 view.changed[server]?.takeIf { it.isNotEmpty() }?.let {
                     Text(
-                        text = stringResource(Res.string.schedule_consent_changed_tools, it.joinToString(", ")),
+                        text = stringResource(Res.string.run_grant_changed_tools, it.joinToString(", ")),
                         style = note,
                         color = statusColors().warning,
                     )
@@ -141,7 +140,7 @@ internal fun GrantToolsSummary(view: ScheduleMcpConsentView) {
         }
         if (view.tools.allowed.isNotEmpty()) {
             val labels = view.tools.allowed.map { otherToolLabel(it, view.tools.servers) }
-            Text(stringResource(Res.string.schedule_consent_other_allowed, labels.joinToString(", ")), style = note, color = noteColor)
+            Text(stringResource(Res.string.run_grant_other_allowed, labels.joinToString(", ")), style = note, color = noteColor)
         }
     }
 }
@@ -171,13 +170,13 @@ private fun ServerToolsChoice(
                 onChange = { onTick(tool, it) },
             ) {
                 Text(
-                    text = if (isWhole) stringResource(Res.string.schedule_consent_server_every, server) else tool,
+                    text = if (isWhole) stringResource(Res.string.run_grant_server_every, server) else tool,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             if (tool in changed && tool !in ticked) {
                 Text(
-                    text = stringResource(Res.string.schedule_consent_tool_changed),
+                    text = stringResource(Res.string.run_grant_tool_changed),
                     style = note,
                     color = statusColors().warning,
                     modifier = Modifier.padding(start = CHECKBOX_INSET),
@@ -190,7 +189,7 @@ private fun ServerToolsChoice(
                     onChange = { onAsk(tool, it) },
                     modifier = Modifier.padding(start = CHECKBOX_INSET),
                 ) {
-                    Text(stringResource(Res.string.schedule_consent_ask_first), style = note)
+                    Text(stringResource(Res.string.run_grant_ask_first), style = note)
                 }
             }
         }
@@ -224,10 +223,10 @@ private fun CheckboxRow(
 @Composable
 private fun otherToolLabel(tool: String, servers: List<String>): String {
     when (tool) {
-        "execute_code" -> return stringResource(Res.string.schedule_consent_tool_code)
-        "web_search" -> return stringResource(Res.string.schedule_consent_tool_web)
-        "file_search" -> return stringResource(Res.string.schedule_consent_tool_files)
-        "skills" -> return stringResource(Res.string.schedule_consent_tool_skills)
+        "execute_code" -> return stringResource(Res.string.run_grant_tool_code)
+        "web_search" -> return stringResource(Res.string.run_grant_tool_web)
+        "file_search" -> return stringResource(Res.string.run_grant_tool_files)
+        "skills" -> return stringResource(Res.string.run_grant_tool_skills)
     }
     val server = servers.sortedByDescending { it.length }
         .firstOrNull { tool.endsWith(MCP_DELIMITER + it) && tool.length > (MCP_DELIMITER + it).length }
@@ -235,9 +234,9 @@ private fun otherToolLabel(tool: String, servers: List<String>): String {
         ?: return tool
     val name = tool.removeSuffix(MCP_DELIMITER + server)
     return if (name == MCP_ALL) {
-        stringResource(Res.string.schedule_consent_tools_on_server, server)
+        stringResource(Res.string.run_grant_tools_on_server, server)
     } else {
-        stringResource(Res.string.schedule_consent_tool_on_server, name, server)
+        stringResource(Res.string.run_grant_tool_on_server, name, server)
     }
 }
 

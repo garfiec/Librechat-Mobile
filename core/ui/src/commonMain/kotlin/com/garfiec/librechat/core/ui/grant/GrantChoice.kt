@@ -1,4 +1,4 @@
-package com.garfiec.librechat.feature.schedules.viewmodel
+package com.garfiec.librechat.core.ui.grant
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.schedule.MCP_ALL
