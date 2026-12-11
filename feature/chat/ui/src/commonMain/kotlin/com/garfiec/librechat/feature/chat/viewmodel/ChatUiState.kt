@@ -1115,7 +1115,7 @@ data class ChatUiState(
         } else {
             add(uploadRouteFor(mimeType))
         }
-        if (fileSearchUploadOffered && isTextExtractable(mimeType, serverVersion = gates.backendVersion)) {
+        if (fileSearchUploadOffered && textExtractable(mimeType)) {
             add(UploadRoute.FILE_SEARCH)
         }
     }
@@ -1133,8 +1133,12 @@ data class ChatUiState(
             endpointType = endpointConfigs[selectedEndpoint]?.type,
             agentProvider = routingAgentProvider,
             serverVersion = gates.backendVersion,
+            macroExcelParsed = gates.macroExcelTextSupported,
         )
     }
+
+    private fun textExtractable(mimeType: String?): Boolean =
+        isTextExtractable(mimeType, gates.backendVersion, gates.macroExcelTextSupported)
 
     /**
      * The agent provider a routing decision may be made against.
@@ -1153,7 +1157,7 @@ data class ChatUiState(
         if (!isFileContextAvailable) return false
         // A type the server cannot extract has exactly one usable mode however capable the
         // provider is: there is no second option to offer.
-        if (!isTextExtractable(mimeType, serverVersion = gates.backendVersion)) return false
+        if (!textExtractable(mimeType)) return false
         val endpointType = endpointConfigs[selectedEndpoint]?.type
         // An unresolved provider is not a *provider-only* file. Auto still routes it to PROVIDER —
         // guessing is what this feature refuses to do — but a user who asked to be asked every time

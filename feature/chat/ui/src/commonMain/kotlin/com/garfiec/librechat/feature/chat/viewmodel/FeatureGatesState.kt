@@ -249,6 +249,8 @@ data class FeatureGatesState(
      * Written by the same `detectedBackend` collector that sets [steeringSupported].
      */
     val backendVersion: String? = null,
+    /** Whether the server's parser extracts `.xlsm`/`.xlsb`, so they may route to text (`parsesMacroExcel`). */
+    val macroExcelTextSupported: Boolean = false,
 )
 
 /**

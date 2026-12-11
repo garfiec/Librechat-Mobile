@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.response
 
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 
 /**
@@ -207,8 +208,8 @@ private const val SHELL_SCRIPT_ALIAS_MIN_VERSION = "0.8.8-rc1"
 private const val CASE_INSENSITIVE_PROVIDER_MIN_VERSION = "0.8.8-rc3"
 
 /**
- * `.xlsm`/`.xlsb` in both casings upstream's `macro[Ee]nabled` matches. A server before
- * [MACRO_EXCEL_MIN_VERSION] has no parser for them and reads the bytes as UTF-8 text instead.
+ * `.xlsm`/`.xlsb` in both casings upstream's `macro[Ee]nabled` matches. A server without
+ * [parsesMacroExcel] has no parser for them and reads the bytes as UTF-8 text instead.
  */
 private val MACRO_EXCEL_MIME_TYPES: Set<String> = setOf(
     "application/vnd.ms-excel.sheet.macroEnabled.12",
@@ -219,6 +220,16 @@ private val MACRO_EXCEL_MIME_TYPES: Set<String> = setOf(
 
 /** First server version whose document parser extracts [MACRO_EXCEL_MIME_TYPES]. */
 private const val MACRO_EXCEL_MIN_VERSION = "0.8.10-rc1"
+
+/**
+ * The day after `.xlsb` (8d1f4c59c) landed, the later of the two parser commits: a same-day dev
+ * build must read as lacking the parser, or it would be sent the workbook's bytes as text.
+ */
+private const val MACRO_EXCEL_LANDED = "2026-12-04"
+
+/** Whether [detected]'s document parser extracts `.xlsm`/`.xlsb`, for [isTextExtractable]. */
+fun parsesMacroExcel(detected: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(detected, MACRO_EXCEL_MIN_VERSION, MACRO_EXCEL_LANDED)
 
 /**
  * The excel MIME variants upstream matches with `excelMimeTypes`, which is one leg of
@@ -427,13 +438,13 @@ fun isProviderCapable(
  * built-in defaults are `RegExp` arrays that cannot cross JSON, and `mergeFileConfig` only ever
  * runs server-side. Such a file routes to text and comes back as a generic 500.
  */
-fun isTextExtractable(mimeType: String?, serverVersion: String? = null): Boolean {
+fun isTextExtractable(
+    mimeType: String?,
+    serverVersion: String? = null,
+    macroExcelParsed: Boolean = false,
+): Boolean {
     val mime = normalizeMimeType(mimeType, serverVersion) ?: return false
-    if (mime in MACRO_EXCEL_MIME_TYPES &&
-        (serverVersion == null || !BackendVersion.isCompatibleOrNewer(serverVersion, MACRO_EXCEL_MIN_VERSION))
-    ) {
-        return false
-    }
+    if (mime in MACRO_EXCEL_MIME_TYPES && !macroExcelParsed) return false
     return mime.startsWith("text/") ||
         mime in DOCUMENT_PARSER_MIME_TYPES ||
         mime in TEXTUAL_APPLICATION_MIME_TYPES
@@ -459,6 +470,7 @@ fun resolveUploadRoute(
     endpointType: String? = null,
     agentProvider: String? = null,
     serverVersion: String? = null,
+    macroExcelParsed: Boolean = false,
 ): UploadRoute {
     val mime = normalizeMimeType(mimeType, serverVersion) ?: return UploadRoute.PROVIDER
 
@@ -466,5 +478,5 @@ fun resolveUploadRoute(
     if (isProviderUnknown(endpoint, endpointType, agentProvider)) return UploadRoute.PROVIDER
 
     if (isProviderCapable(mime, endpoint, endpointType, agentProvider, serverVersion)) return UploadRoute.PROVIDER
-    return if (isTextExtractable(mime, serverVersion)) UploadRoute.TEXT else UploadRoute.PROVIDER
+    return if (isTextExtractable(mime, serverVersion, macroExcelParsed)) UploadRoute.TEXT else UploadRoute.PROVIDER
 }
