@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
 import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
+import com.garfiec.librechat.core.data.datastore.DeploymentIconSync
 import com.garfiec.librechat.core.data.datastore.DeploymentThemeSync
 import com.garfiec.librechat.core.data.datastore.DrawerPinsStore
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
@@ -339,6 +340,17 @@ val dataModule = module {
             configRepository = get(),
             serverDataStore = get(),
             themeDataStore = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
+    // Eager for the same reason: the icon must be on the roster and in the image cache before a
+    // background notification asks for it.
+    single(createdAtStart = true) {
+        DeploymentIconSync(
+            configRepository = get(),
+            serverDataStore = get(),
+            accountRoster = get(),
+            attachmentWarmer = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }

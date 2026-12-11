@@ -5279,6 +5279,20 @@
       "failure_mode": "Upstream widens or narrows the allowlist and the client opens a link the web refuses (or hides one it shows). Nothing fails to decode."
     },
     {
+      "id": "safe-image-url",
+      "upstream": {
+        "file": "packages/data-provider/src/config.ts",
+        "symbol": "isSafeImageUrl",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/SafeLinkUrl.kt",
+        "symbol": "isSafeImageUrl, deploymentImageUrl"
+      },
+      "why": "Which interface.logo images (url, darkUrl, iconUrl) the app loads: an http(s) URL or an app-relative path, never scheme-relative. The server validates librechat.yaml with the same rule, but admin overrides reach the client unvalidated.",
+      "failure_mode": "Upstream widens the rule (say, to data: images) and the sign-in logo and account icon silently stop showing for those deployments, or narrows it and the app loads an image the web refuses. Nothing fails to decode."
+    },
+    {
       "id": "two-factor-policy-providers",
       "upstream": {
         "file": "packages/data-provider/src/config.ts",

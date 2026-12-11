@@ -28,6 +28,8 @@ data class RegisterUiState(
     val minPasswordLength: Int = 8,
     /** The server's published policy links, as the sign-in footer shows them; null hides each. */
     val policyLinks: PolicyLinks = PolicyLinks(),
+    /** The deployment's own logo for the header; null shows none. */
+    val logo: DeploymentLogo? = null,
     val banner: Banner? = null,
 )
 

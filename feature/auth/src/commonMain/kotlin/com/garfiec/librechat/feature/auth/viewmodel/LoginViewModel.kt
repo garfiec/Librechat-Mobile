@@ -134,6 +134,7 @@ class LoginViewModel(
                     policyLinks = policyLinks,
                     appTitle = appTitleOf(config),
                     serverLabel = url?.takeIf { it.isNotBlank() }?.let(::serverLabel),
+                    logo = DeploymentLogo.from(config, url),
                 )
                 if (config.openidLoginEnabled && config.openidAutoRedirect && !autoRedirected) {
                     autoRedirected = true

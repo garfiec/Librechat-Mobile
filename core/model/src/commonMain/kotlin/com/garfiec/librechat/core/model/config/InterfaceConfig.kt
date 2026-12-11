@@ -139,6 +139,22 @@ data class InterfaceConfig(
      * without them.
      */
     val playground: Boolean? = null,
+    /**
+     * The deployment's own images (0.8.10-rc1, also from `APP_LOGO_URL` / `APP_LOGO_DARK_URL` /
+     * `APP_ICON_URL`), served before sign-in. Read each through [deploymentImageUrl].
+     */
+    val logo: LogoConfig? = null,
+)
+
+/** `interface.logo`: each field an http(s) URL or an app-relative path, independent of the others. */
+@Serializable
+data class LogoConfig(
+    /** Replaces the logo on the sign-in and registration pages. */
+    val url: String? = null,
+    /** Shown instead of [url] in dark mode. */
+    val darkUrl: String? = null,
+    /** The deployment's icon (web: browser tab and home screen). */
+    val iconUrl: String? = null,
 )
 
 /**

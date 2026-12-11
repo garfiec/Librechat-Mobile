@@ -24,6 +24,8 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.activity.compose)
             implementation(libs.work.runtime)
+            // The server's icon as a notification's large icon, read from the app's image cache.
+            implementation(libs.coil3.core)
         }
         commonTest.dependencies {
             implementation(libs.coroutines.test)

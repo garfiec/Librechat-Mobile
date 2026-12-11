@@ -67,4 +67,31 @@ class SafeLinkUrlTest {
         assertEquals("https://cdn.example/t", absoluteLinkUrl("//cdn.example/t", root))
         assertEquals("https://host.example/terms", absoluteLinkUrl("/terms", "https://host.example/"))
     }
+
+    @Test
+    fun imageUrlsAreHttpOrAppRelativeOnly() {
+        listOf("https://cdn.example/logo.svg", "HTTP://cdn.example/a.png", "/images/logo.png", "logo.png")
+            .forEach { assertTrue(isSafeImageUrl(it), it) }
+        listOf("", "  ", "//cdn.example/logo.png", "\\\\host\\a.png", "data:image/png;base64,AA", "javascript:alert(1)", "ftp://x/a.png")
+            .forEach { assertFalse(isSafeImageUrl(it), it) }
+    }
+
+    @Test
+    fun deploymentImagesResolveAgainstTheServer() {
+        val root = "https://chat.example/librechat"
+        assertEquals("https://chat.example/images/logo.png", deploymentImageUrl("/images/logo.png", root))
+        assertEquals("https://chat.example/librechat/logo.png", deploymentImageUrl("logo.png", root))
+        assertEquals("https://cdn.example/l.svg", deploymentImageUrl(" https://cdn.example/l.svg ", root))
+        assertNull(deploymentImageUrl("//cdn.example/l.svg", root))
+        assertNull(deploymentImageUrl("data:image/png;base64,AA", root))
+        assertNull(deploymentImageUrl(null, root))
+    }
+
+    @Test
+    fun logoDecodesFromTheInterfaceBlock() {
+        val config = Json { ignoreUnknownKeys = true }.decodeFromString<StartupConfig>(
+            """{"interface":{"logo":{"url":"/l.png","darkUrl":"/d.png","iconUrl":"/i.png"}}}""",
+        )
+        assertEquals(LogoConfig(url = "/l.png", darkUrl = "/d.png", iconUrl = "/i.png"), config.interfaceConfig?.logo)
+    }
 }

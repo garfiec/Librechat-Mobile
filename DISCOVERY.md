@@ -2563,6 +2563,12 @@ GET  /api/config                  modelSpecs.list[].label / description may be a
                                   userProvideURL}] (BUILT: provider-key rows kept for archived
                                   Assistants files), agentEventsEnabled (BUILT: watch gate),
                                   allowNameChange (BUILT, post-login, absent = off),
+                                  interface.logo {url, darkUrl, iconUrl} (also APP_LOGO_URL /
+                                  APP_LOGO_DARK_URL / APP_ICON_URL), served signed out too; each an
+                                  http(s) URL or app-relative path (BUILT: sign-in and register logo,
+                                  dark variant in a dark theme; iconUrl on the roster as the switcher's
+                                  avatar fallback and badge and the Android notification large icon,
+                                  read from the image cache only; iOS shows no notification icon),
                                   sessionHandoff, productTracking,
                                   eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
 GET  /api/convos/:id              + messageDeletionLocked (BUILT); spec target overlay,

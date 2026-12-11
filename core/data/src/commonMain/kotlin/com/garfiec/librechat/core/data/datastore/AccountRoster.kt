@@ -106,6 +106,16 @@ class AccountRoster(
         updateEntry(accountId) { it.copy(displayLabel = displayLabel) }
     }
 
+    /** Set [iconUrl] on every account of [serverUrl]: the icon belongs to the deployment. */
+    suspend fun updateServerIcon(serverUrl: String, iconUrl: String?) {
+        dataStore.edit { prefs ->
+            val entries = prefs.readEntries()
+            if (entries.none { it.serverUrl == serverUrl && it.serverIconUrl != iconUrl }) return@edit
+            val updated = entries.map { if (it.serverUrl == serverUrl) it.copy(serverIconUrl = iconUrl) else it }
+            prefs[KEY_ROSTER] = json.encodeToString(listSerializer, updated)
+        }
+    }
+
     private suspend fun updateEntry(accountId: String, transform: (AccountEntry) -> AccountEntry) {
         dataStore.edit { prefs ->
             val entries = prefs.readEntries()

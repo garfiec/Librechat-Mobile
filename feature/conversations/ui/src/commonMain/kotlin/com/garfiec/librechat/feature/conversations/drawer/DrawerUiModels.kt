@@ -78,6 +78,8 @@ data class AccountUiModel(
     val serverHost: String,
     val avatarUrl: String?,
     val isActive: Boolean,
+    /** The server's own icon (`interface.logo.iconUrl`): the avatar when the user has none, else a badge. */
+    val serverIconUrl: String? = null,
     /** The session expired: the account stays listed, but needs signing in to before it's usable. */
     val needsSignIn: Boolean = false,
     /**

@@ -43,6 +43,32 @@ fun absoluteLinkUrl(url: String, deploymentRoot: String): String {
     }
 }
 
+/**
+ * Port of upstream's `isSafeImageUrl` (`packages/data-provider/src/config.ts`, 0.8.10-rc1): an image
+ * the deployment configures (`interface.logo`) is an http(s) URL or a path relative to the app.
+ * Blank and scheme-relative (`//host`, `\\host`) values are refused.
+ */
+fun isSafeImageUrl(url: String): Boolean {
+    val trimmed = url.trim()
+    if (trimmed.isEmpty() || trimmed.startsWith("//") || trimmed.startsWith("\\") ||
+        trimmed.startsWith("/\\") || trimmed.startsWith("\\/")
+    ) {
+        return false
+    }
+    val scheme = linkScheme(trimmed) ?: return true
+    return scheme == "http" || scheme == "https"
+}
+
+/**
+ * A deployment-configured image ([isSafeImageUrl]) as an absolute http(s) URL, a relative path
+ * resolved against [deploymentRoot] (the cleaned server URL) the way [absoluteLinkUrl] resolves a
+ * link; null for anything else.
+ */
+fun deploymentImageUrl(url: String?, deploymentRoot: String): String? {
+    val trimmed = url?.trim()?.takeIf(::isSafeImageUrl) ?: return null
+    return absoluteLinkUrl(trimmed, deploymentRoot).takeIf { linkScheme(it).let { s -> s == "http" || s == "https" } }
+}
+
 private const val SCHEME_SEPARATOR_LENGTH = 3
 
 /** Upstream's `/^[\u0000- \s]*([a-z][a-z\d+.\t\n\r-]*):/i`, lower-cased without tabs/newlines. */
