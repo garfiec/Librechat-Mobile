@@ -18,6 +18,7 @@ fun SchedulesListScreen(
     onEdit: (String) -> Unit,
     onOpenConversation: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenRuns: () -> Unit = {},
     viewModel: SchedulesListViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -53,6 +54,7 @@ fun SchedulesListScreen(
             onConfirmConsent = viewModel::confirmConsent,
             onRevokeConsent = viewModel::revokeConsent,
             onReloadConsent = viewModel::reloadConsent,
+            onOpenRuns = onOpenRuns,
         ),
         snackbarHostState = snackbarHostState,
         modifier = modifier,

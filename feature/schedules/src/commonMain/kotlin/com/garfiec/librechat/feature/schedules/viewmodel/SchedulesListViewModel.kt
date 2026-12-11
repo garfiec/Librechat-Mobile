@@ -11,6 +11,8 @@ import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_LANDED
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_MIN_VERSION
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
@@ -52,15 +54,21 @@ class SchedulesListViewModel(
                     version != null && BackendVersion.isCompatibleOrNewer(version, CONSENT_MIN_VERSION)
                 },
                 configRepository.detectedBackend.map { detected ->
-                    BackendVersion.supportsFeature(detected, RUN_GRANT_MIN_VERSION, RUN_GRANT_LANDED)
+                    BackendVersion.supportsFeature(detected, RUN_GRANT_MIN_VERSION, RUN_GRANT_LANDED) to
+                        BackendVersion.supportsFeature(
+                            detected,
+                            SCHEDULE_RUN_HISTORY_MIN_VERSION,
+                            SCHEDULE_RUN_HISTORY_LANDED,
+                        )
                 },
-            ) { role, config, consentRoutes, grantChoices ->
+            ) { role, config, consentRoutes, (grantChoices, runHistory) ->
                 Gates(
                     canCreate = role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
                     enabled = isSchedulesEnabled(config?.interfaceConfig?.schedules),
                     writesUnavailable = config?.automationsUnavailable != null,
                     consentRoutes = consentRoutes,
                     grantChoices = grantChoices,
+                    runHistory = runHistory,
                 )
             }.collect { gated ->
                 _uiState.value = _uiState.value.copy(
@@ -69,6 +77,7 @@ class SchedulesListViewModel(
                     writesUnavailable = gated.writesUnavailable,
                     consentRoutesAvailable = gated.consentRoutes,
                     grantChoices = gated.grantChoices,
+                    runHistory = gated.runHistory,
                 )
             }
         }
@@ -303,6 +312,7 @@ class SchedulesListViewModel(
         val writesUnavailable: Boolean,
         val consentRoutes: Boolean,
         val grantChoices: Boolean,
+        val runHistory: Boolean,
     )
 
     private companion object {

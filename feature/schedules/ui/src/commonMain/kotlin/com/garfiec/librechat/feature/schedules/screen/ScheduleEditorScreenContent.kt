@@ -107,6 +107,8 @@ fun ScheduleEditorScreenContent(
     onChange: ((ScheduleDraft) -> ScheduleDraft) -> Unit,
     modifier: Modifier = Modifier,
     authorizationActions: AuthorizationActions = AuthorizationActions(),
+    /** The schedule's recent runs, under the form of a saved schedule; filled by the stateful screen. */
+    recentRuns: @Composable () -> Unit = {},
 ) {
     // Only while dirty or saving, so a clean form keeps the predictive-back preview.
     PlatformBackHandler(enabled = uiState.hasUnsavedChanges || uiState.isSaving, onBack = onBack)
@@ -166,7 +168,12 @@ fun ScheduleEditorScreenContent(
             } else if (uiState.loadFailed) {
                 BlockedNotice(Res.string.schedule_load_failed, onReload = onReload)
             }
-            EditorBody(uiState = uiState, onChange = onChange, authorizationActions = authorizationActions)
+            EditorBody(
+                uiState = uiState,
+                onChange = onChange,
+                authorizationActions = authorizationActions,
+                recentRuns = recentRuns,
+            )
             uiState.problem?.let {
                 Text(
                     text = problemLabel(it, uiState.limits.minIntervalMinutes),
@@ -196,6 +203,7 @@ private fun EditorBody(
     uiState: ScheduleEditorUiState,
     onChange: ((ScheduleDraft) -> ScheduleDraft) -> Unit,
     authorizationActions: AuthorizationActions,
+    recentRuns: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val draft = uiState.draft
@@ -356,6 +364,7 @@ private fun EditorBody(
             enabled = enabled,
         )
     }
+    recentRuns()
     Spacer(Modifier.height(24.dp))
     }
 }

@@ -136,6 +136,7 @@ import com.garfiec.librechat.core.network.sse.SseClient
 import com.garfiec.librechat.core.notifications.NotificationPermission
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.files.platform.FileReader
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.shared.di.sharedKoinModules
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -319,6 +320,8 @@ class KoinGraphVerificationTest {
             File::class,
             // ServerUrlViewModel's addAccount mode flag, injected via parametersOf
             Boolean::class,
+            // FixedRunReviewViewModel's run, injected via parametersOf
+            FixedRunTarget::class,
         )
 
         // Types whose libraries aren't on the app test classpath (transitive

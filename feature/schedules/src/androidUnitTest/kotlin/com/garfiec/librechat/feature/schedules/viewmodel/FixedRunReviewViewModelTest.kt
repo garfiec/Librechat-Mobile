@@ -1,0 +1,174 @@
+package com.garfiec.librechat.feature.schedules.viewmodel
+
+import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
+import com.garfiec.librechat.core.model.PendingActionPayload
+import com.garfiec.librechat.core.model.PendingActionTypes
+import com.garfiec.librechat.core.model.ToolApprovalDecisions
+import com.garfiec.librechat.core.model.ToolApprovalRequest
+import com.garfiec.librechat.core.model.ToolReviewConfig
+import com.garfiec.librechat.core.model.request.ToolApprovalResolution
+import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
+import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
+import com.garfiec.librechat.core.model.schedule.ScheduleRunEntry
+import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
+import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
+import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
+import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class FixedRunReviewViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val scheduleRepository = mockk<ScheduleRepository>()
+    private val now = Instant.parse("2026-12-10T09:05:00Z")
+    private val clock = object : Clock {
+        override fun now() = this@FixedRunReviewViewModelTest.now
+    }
+    private val later = now.toEpochMilliseconds() + 3_600_000
+
+    private val pause = FixedSchedulePause(
+        conversationId = "c1",
+        scheduledFor = "2026-12-10T09:00:00Z",
+        agentId = "agent_1",
+        generationCreatedAt = 1,
+        actionId = "act_1",
+        expiresAt = later,
+        payload = PendingActionPayload(
+            type = PendingActionTypes.TOOL_APPROVAL,
+            actionRequests = listOf(ToolApprovalRequest(name = "send", toolCallId = "call_1")),
+            reviewConfigs = listOf(
+                ToolReviewConfig(toolCallId = "call_1", allowedDecisions = listOf("approve", "reject")),
+            ),
+        ),
+        approvalRef = "ref-a",
+    )
+    private val stopTarget =
+        FixedScheduleStop(conversationId = "c1", stopRef = "ref-s", expiresAt = later, paused = true)
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+        coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Success(pause)
+        coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget)
+    }
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(runId: String? = "run_1") =
+        FixedRunReviewViewModel(scheduleRepository, FixedRunTarget("s1", "c1", runId), clock)
+
+    @Test
+    fun a_notification_finds_the_waiting_run_in_the_history_and_shows_its_pause() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns Result.Success(
+            ScheduleRunHistory(
+                listOf(
+                    ScheduleRunEntry(id = "run_2", scheduleId = "s2", status = ScheduleRunStatus.REQUIRES_ACTION),
+                    ScheduleRunEntry(id = "run_1", scheduleId = "s1", status = ScheduleRunStatus.REQUIRES_ACTION, conversationId = "c1"),
+                ),
+            ),
+        )
+
+        val vm = viewModel(runId = null)
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertThat(state.phase).isEqualTo(FixedRunReviewPhase.Ready)
+        assertThat(state.showsApproval).isTrue()
+        assertThat(state.pendingAction?.actionId).isEqualTo("act_1")
+        assertThat(state.stop).isEqualTo(FixedRunStop.Available)
+    }
+
+    @Test
+    fun no_waiting_run_in_the_history_is_unavailable() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns Result.Success(
+            ScheduleRunHistory(listOf(ScheduleRunEntry(id = "run_1", scheduleId = "s1", status = ScheduleRunStatus.SUCCESS))),
+        )
+
+        val vm = viewModel(runId = null)
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Unavailable)
+        coVerify(exactly = 0) { scheduleRepository.getFixedRunPause(any()) }
+    }
+
+    @Test
+    fun a_pause_already_resolved_is_unavailable_while_another_failure_offers_retry() = runTest(dispatcher) {
+        coEvery { scheduleRepository.getFixedRunPause("run_1") } returns
+            Result.Error(ApiException(statusCode = 404, message = "not found"))
+        val gone = viewModel()
+        advanceUntilIdle()
+        assertThat(gone.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Unavailable)
+
+        coEvery { scheduleRepository.getFixedRunPause("run_1") } returns
+            Result.Error(ApiException(statusCode = 503, message = "busy"))
+        val failed = viewModel()
+        advanceUntilIdle()
+        assertThat(failed.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Failed)
+    }
+
+    @Test
+    fun approving_the_last_call_sends_the_decisions_with_the_pause() = runTest(dispatcher) {
+        coEvery { scheduleRepository.resumeFixedRun(pause, any()) } returns Result.Success(Unit)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.onPickDecision("call_1", ToolDecisionDraft(decision = ToolApprovalDecisions.APPROVE), PausePanelAutoAdvance.AdvanceOrSubmit)
+        advanceUntilIdle()
+
+        coVerify {
+            scheduleRepository.resumeFixedRun(
+                pause,
+                listOf(ToolApprovalResolution(toolCallId = "call_1", decision = ToolApprovalDecisions.APPROVE)),
+            )
+        }
+        assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Submitted)
+    }
+
+    @Test
+    fun an_expired_pause_is_not_sent() = runTest(dispatcher) {
+        coEvery { scheduleRepository.getFixedRunPause("run_1") } returns
+            Result.Success(pause.copy(expiresAt = now.toEpochMilliseconds() - 1))
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.submit(listOf(ToolApprovalResolution(toolCallId = "call_1", decision = ToolApprovalDecisions.REJECT)))
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Unavailable)
+        coVerify(exactly = 0) { scheduleRepository.resumeFixedRun(any(), any()) }
+    }
+
+    @Test
+    fun stop_sends_the_stop_reference_once() = runTest(dispatcher) {
+        coEvery { scheduleRepository.stopFixedRun("run_1", stopTarget) } returns Result.Success(Unit)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.stop()
+        vm.stop()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.stop).isEqualTo(FixedRunStop.Stopped)
+        assertThat(vm.uiState.value.showsApproval).isFalse()
+        coVerify(exactly = 1) { scheduleRepository.stopFixedRun("run_1", stopTarget) }
+    }
+}

@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.schedules.di
 
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunReviewViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorViewModel
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -21,4 +23,12 @@ val schedulesFeatureModule = module {
             scheduleId = params.getOrNull(),
         )
     }
+    viewModel { params ->
+        ScheduleRunsViewModel(
+            scheduleRepository = get(),
+            configRepository = get(),
+            scheduleId = params.getOrNull(),
+        )
+    }
+    viewModel { params -> FixedRunReviewViewModel(scheduleRepository = get(), target = params.get()) }
 }

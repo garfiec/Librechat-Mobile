@@ -54,6 +54,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
+import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
@@ -73,6 +74,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_last_run_faile
 import com.garfiec.librechat.feature.schedules.resources.schedule_next_run
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_running
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_open
 import com.garfiec.librechat.feature.schedules.resources.schedules
 import com.garfiec.librechat.feature.schedules.resources.schedules_at_limit
 import com.garfiec.librechat.feature.schedules.resources.schedules_create
@@ -100,6 +102,7 @@ class SchedulesListActions(
     val onConfirmConsent: () -> Unit = {},
     val onRevokeConsent: () -> Unit = {},
     val onReloadConsent: () -> Unit = {},
+    val onOpenRuns: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,7 +122,18 @@ fun SchedulesListScreenContent(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
                     title = BarTitle(stringResource(Res.string.schedules)),
-                    actions = emptyList(),
+                    actions = if (uiState.runHistory && !uiState.isDisabledOnServer) {
+                        listOf(
+                            BarAction.Icon(
+                                id = "activity",
+                                icon = BarIcons.History,
+                                label = stringResource(Res.string.schedule_runs_open),
+                                onClick = actions.onOpenRuns,
+                            ),
+                        )
+                    } else {
+                        emptyList()
+                    },
                 ),
             )
         },

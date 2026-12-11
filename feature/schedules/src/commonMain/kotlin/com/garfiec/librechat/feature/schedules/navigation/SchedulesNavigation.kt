@@ -2,8 +2,12 @@ package com.garfiec.librechat.feature.schedules.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleEditorScreen
+import com.garfiec.librechat.feature.schedules.screen.ScheduleRunHistoryScreen
 import com.garfiec.librechat.feature.schedules.screen.SchedulesListScreen
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -16,17 +20,32 @@ import kotlinx.serialization.modules.subclass
 /** [scheduleId] null = create a new schedule; non-null = edit an existing one. */
 @Serializable data class ScheduleEditor(val scheduleId: String? = null) : SchedulesRoute
 
+/** The run history; [scheduleId] narrows it to one schedule. */
+@Serializable data class ScheduleRunHistory(val scheduleId: String? = null) : SchedulesRoute
+
+/** The review of [scheduleId]'s fixed-chat run in [conversationId]; [runId] when already known. */
+@Serializable
+data class FixedRunReview(
+    val scheduleId: String,
+    val conversationId: String,
+    val runId: String? = null,
+) : SchedulesRoute
+
 fun EntryProviderScope<NavKey>.schedulesEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
 ) {
+    val review: (ScheduleRunRow) -> Unit = { row ->
+        row.conversationId?.let { onNavigate(FixedRunReview(row.scheduleId, it, row.id)) }
+    }
     entry<SchedulesList> {
         SchedulesListScreen(
             onBack = onBack,
             onCreate = { onNavigate(ScheduleEditor(scheduleId = null)) },
             onEdit = { id -> onNavigate(ScheduleEditor(scheduleId = id)) },
             onOpenConversation = onOpenConversation,
+            onOpenRuns = { onNavigate(ScheduleRunHistory()) },
         )
     }
     entry<ScheduleEditor> { key ->
@@ -34,6 +53,24 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             scheduleId = key.scheduleId,
             onBack = onBack,
             onSaveComplete = onBack,
+            onOpenConversation = onOpenConversation,
+            onReviewRun = review,
+            onSeeAllRuns = { id -> onNavigate(ScheduleRunHistory(scheduleId = id)) },
+        )
+    }
+    entry<ScheduleRunHistory> { key ->
+        ScheduleRunHistoryScreen(
+            scheduleId = key.scheduleId,
+            onBack = onBack,
+            onOpenConversation = onOpenConversation,
+            onReview = review,
+        )
+    }
+    entry<FixedRunReview> { key ->
+        FixedRunReviewScreen(
+            target = FixedRunTarget(key.scheduleId, key.conversationId, key.runId),
+            onBack = onBack,
+            onOpenConversation = onOpenConversation,
         )
     }
 }
@@ -42,5 +79,7 @@ val schedulesSerializersModule = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(SchedulesList::class, SchedulesList.serializer())
         subclass(ScheduleEditor::class, ScheduleEditor.serializer())
+        subclass(ScheduleRunHistory::class, ScheduleRunHistory.serializer())
+        subclass(FixedRunReview::class, FixedRunReview.serializer())
     }
 }

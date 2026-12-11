@@ -18,7 +18,8 @@ links, share-intent routing and phone/tablet branching. The shared module owns t
   `BoxWithConstraints` — only that case is covered (`MovableNavDisplayTest`).
 
 ## Deep links
-- Scheme `librechat://`; hosts `conversation/{id}`, `artifact/{uuid}`, `model?endpoint=&model=[&spec=]`, `code-setup/{id}`, `oauth`.
+- Scheme `librechat://`; hosts `conversation/{id}`, `artifact/{uuid}`, `model?endpoint=&model=[&spec=]`, `code-setup/{id}`,
+  `schedules`, `schedule-runs`, `schedule-review/{scheduleId}?conversation=`, `oauth`.
 - **Single source of truth**: `DeepLinks.resolve()` (`:shared/commonMain`) → `DeepLinkResolution`
   (`Route` / `ArtifactApp` / `Consumed` / `None`). Add a link as one branch there; do NOT reintroduce a
   per-host allowlist here.

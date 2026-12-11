@@ -28,6 +28,8 @@ data class SchedulesListUiState(
     val consentRoutesAvailable: Boolean = false,
     /** The consent routes take the owner's choice of tools (0.8.10-rc1). Unknown server: false. */
     val grantChoices: Boolean = false,
+    /** The server keeps a run history (0.8.10-rc1): the bar offers Activity. Unknown server: false. */
+    val runHistory: Boolean = false,
     val consent: ScheduleConsentSheetState? = null,
 ) {
     val isAtLimit: Boolean
