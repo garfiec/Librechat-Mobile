@@ -83,6 +83,7 @@ import com.garfiec.librechat.feature.chat.components.UploadRoutingSheet
 import com.garfiec.librechat.feature.chat.components.UserKeyErrors
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
 import com.garfiec.librechat.feature.chat.components.namesById
+import com.garfiec.librechat.feature.chat.components.avatarsById
 import com.garfiec.librechat.feature.chat.components.parsePickerQuery
 import com.garfiec.librechat.feature.chat.components.rememberChatOptionsSheetController
 import com.garfiec.librechat.feature.chat.components.rememberDraftAdditions
@@ -408,6 +409,7 @@ fun ChatScreenContent(
         UserKeyErrors(uiState.selection.endpointConfigs, uiState.agents) { currentOnNavigateToProviderKeys(it) }
     }
     val agentNames = remember(uiState.agents) { uiState.agents.namesById() }
+    val agentAvatars = remember(uiState.agents, uiState.serverUrl) { uiState.agents.avatarsById(uiState.serverUrl) }
     slots.mcpProviders {
     ChatRootContent(
         inlineArtifactPrefs = prefs.inlineArtifactPrefs,
@@ -431,6 +433,7 @@ fun ChatScreenContent(
         onOpenMemories = onOpenMemories?.takeIf { uiState.gates.memoriesPageEnabled },
         userKeyErrors = userKeyErrors,
         agentNames = agentNames,
+        agentAvatars = agentAvatars,
         mcpSignIn = mcpSignIn,
         thinkingOpenByDefault = prefs.thinkingOpenByDefault,
         collapseLongUserMessages = prefs.collapseLongUserMessages,

@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Santraukos indikatorius</string>
     <string name="cd_collapse_summary">Sutraukti santraukos bloką</string>
     <string name="cd_expand_summary">Išplėsti santraukos bloką</string>
-    <string name="label_subagent">Subagentas</string>
     <string name="subagent_threads_title">Subagento gija</string>
     <string name="subagent_threads_open">Peržiūrėti giją</string>
     <string name="subagent_threads_back">Grįžti į gijų sąrašą</string>
@@ -716,14 +715,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Baigęs darbą pagalbinis agentas pats pažadina agentą, tad papildomai tikrinti nereikia.</string>
     <string name="background_tasks_subagent_poll_guidance">Šio pagalbinio agento rezultatas automatiškai nepristatomas. Agentas jį patikrins vėliau.</string>
     <string name="background_tasks_view_activity">Peržiūrėti veiklą</string>
-    <string name="subagent_progress">Eiga</string>
-    <string name="subagent_progress_counts">Ėjimai: %1$d · Įrankių iškvietimai: %2$d · Nepavyko: %3$d</string>
     <string name="subagent_progress_nested">Ėjimai: %1$s · Įrankių iškvietimai: %2$s</string>
     <string name="subagent_progress_more">+%1$s daugiau</string>
     <string name="subagent_progress_reply">Atsakymas</string>
     <string name="subagent_progress_thinking">Mąstymas</string>
-    <string name="subagent_progress_turn">Ėjimas %1$s</string>
-    <string name="subagent_progress_turns">Ėjimai %1$s</string>
     <string name="subagent_progress_evicted">Liko tik santrauka: išsamūs šių ėjimų duomenys nebesaugomi.</string>
     <string name="subagent_progress_truncated">Kai kurie žingsniai suskleisti, kad santrauka būtų trumpesnė.</string>
     <string name="background_tasks_cancellation_requested">Atšaukimo prašymas išsiųstas. Užduotis dar gali būti vykdoma. Vėliau patikrinkite jos galutinę būseną.</string>

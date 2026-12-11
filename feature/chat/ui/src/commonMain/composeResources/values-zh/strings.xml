@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">展开摘要块</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">子智能体</string>
     <string name="subagent_threads_title">子智能体线程</string>
     <string name="subagent_threads_open">查看线程</string>
     <string name="subagent_threads_back">返回线程列表</string>
@@ -784,14 +783,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">此子智能体完成后会自行恢复智能体，因此无需再次检查。</string>
     <string name="background_tasks_subagent_poll_guidance">此子智能体的结果不会自动送达；智能体稍后会再次检查。</string>
     <string name="background_tasks_view_activity">查看活动</string>
-    <string name="subagent_progress">进度</string>
-    <string name="subagent_progress_counts">轮次 %1$d · 工具调用 %2$d · 失败 %3$d</string>
     <string name="subagent_progress_nested">轮次 %1$s · 工具调用 %2$s</string>
     <string name="subagent_progress_more">还有 %1$s 项</string>
     <string name="subagent_progress_reply">回复</string>
     <string name="subagent_progress_thinking">思考</string>
-    <string name="subagent_progress_turn">第 %1$s 轮</string>
-    <string name="subagent_progress_turns">轮次 %1$s</string>
     <string name="subagent_progress_evicted">仅摘要：这些轮次的详细内容已不再保留。</string>
     <string name="subagent_progress_truncated">部分步骤已折叠，以保持摘要简短。</string>
     <string name="background_tasks_cancellation_requested">已请求取消。任务可能仍在运行；请再次查看其最终状态。</string>

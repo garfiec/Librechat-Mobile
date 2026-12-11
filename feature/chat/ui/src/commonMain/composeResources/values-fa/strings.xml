@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">نشانگر خلاصه</string>
     <string name="cd_collapse_summary">جمع کردن بخش خلاصه</string>
     <string name="cd_expand_summary">باز کردن بخش خلاصه</string>
-    <string name="label_subagent">زیرایجنت</string>
     <string name="subagent_threads_title">رشته زیرایجنت</string>
     <string name="subagent_threads_open">مشاهده رشته</string>
     <string name="subagent_threads_back">بازگشت به رشته‌ها</string>
@@ -709,14 +708,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">این زیرایجنت پس از پایان، خودش ایجنت را از سر می‌گیرد، پس نیازی به بررسی دوباره ندارد.</string>
     <string name="background_tasks_subagent_poll_guidance">نتیجه این زیرایجنت خودکار تحویل نمی‌شود؛ ایجنت بعداً دوباره آن را بررسی می‌کند.</string>
     <string name="background_tasks_view_activity">مشاهده فعالیت</string>
-    <string name="subagent_progress">پیشرفت</string>
-    <string name="subagent_progress_counts">نوبت‌ها %1$d · فراخوانی ابزار %2$d · ناموفق %3$d</string>
     <string name="subagent_progress_nested">نوبت‌ها %1$s · فراخوانی ابزار %2$s</string>
     <string name="subagent_progress_more">+%1$s مورد دیگر</string>
     <string name="subagent_progress_reply">پاسخ</string>
     <string name="subagent_progress_thinking">استدلال</string>
-    <string name="subagent_progress_turn">نوبت %1$s</string>
-    <string name="subagent_progress_turns">نوبت‌ها %1$s</string>
     <string name="subagent_progress_evicted">فقط خلاصه: جزئیات این نوبت‌ها دیگر نگهداری نمی‌شود.</string>
     <string name="subagent_progress_truncated">برخی گام‌ها جمع شده‌اند تا این خلاصه کوتاه بماند.</string>
     <string name="background_tasks_cancellation_requested">درخواست لغو ثبت شد. ممکن است وظیفه هنوز در حال اجرا باشد؛ برای وضعیت نهایی دوباره بررسی کنید.</string>

@@ -5453,7 +5453,7 @@
       },
       "kotlin": {
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/SubagentProgressBlock.kt",
-        "symbol": "parseDigestSummary / digestParentPath / buildDigestTree / isOnDigestPath"
+        "symbol": "parseDigestSummary / digestParentPath / buildDigestTree / digestRows / digestRangeText"
       },
       "why": "The server folds a digest node's children into a model-facing English tally ('bash_tool ×3, text +2 more', '1 turn, 2 tools'); the web client takes it apart with three regexes so every fragment but a tool name is localized, rebuilds the tree from positional paths ('3.2' under '3', '1-14' at the root) and opens the branch holding the active path. None of this is served as structure.",
       "failure_mode": "The tally's wording or the path scheme changes and the progress card shows raw English fragments, or nests nodes under the wrong turn. Nothing errors."

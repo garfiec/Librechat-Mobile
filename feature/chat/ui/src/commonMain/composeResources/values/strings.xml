@@ -217,7 +217,10 @@
     <string name="cd_expand_summary">Expand summary block</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">Subagent</string>
+    <string name="subagent_card_running">Running agent</string>
+    <string name="subagent_card_complete">Ran agent</string>
+    <string name="subagent_card_failed">Agent failed</string>
+    <string name="subagent_card_cancelled">Agent stopped</string>
     <string name="subagent_threads_title">Subagent thread</string>
     <string name="subagent_threads_open">View thread</string>
     <string name="subagent_threads_back">Back to threads</string>
@@ -879,14 +882,27 @@
     <string name="background_tasks_subagent_wakeup_guidance">This subagent resumes the agent by itself when it finishes, so it does not need checking again.</string>
     <string name="background_tasks_subagent_poll_guidance">This subagent's result is not delivered automatically; the agent checks on it again later.</string>
     <string name="background_tasks_view_activity">View activity</string>
-    <string name="subagent_progress">Progress</string>
-    <string name="subagent_progress_counts">Turns %1$d · Tool calls %2$d · Failed %3$d</string>
     <string name="subagent_progress_nested">Turns %1$s · Tool calls %2$s</string>
     <string name="subagent_progress_more">+%1$s more</string>
     <string name="subagent_progress_reply">Reply</string>
     <string name="subagent_progress_thinking">Thinking</string>
-    <string name="subagent_progress_turn">Turn %1$s</string>
-    <string name="subagent_progress_turns">Turns %1$s</string>
+    <plurals name="subagent_progress_tool_calls">
+        <item quantity="one">%1$d tool call</item>
+        <item quantity="other">%1$d tool calls</item>
+    </plurals>
+    <plurals name="subagent_progress_steps">
+        <item quantity="one">across %1$d step</item>
+        <item quantity="other">across %1$d steps</item>
+    </plurals>
+    <plurals name="subagent_progress_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="subagent_progress_steps_range">Steps %1$s</string>
+    <string name="subagent_progress_calls_range">Calls %1$s</string>
+    <string name="subagent_progress_writing_reply">Writing the reply</string>
+    <string name="subagent_progress_wrote_reply">Wrote the reply</string>
+    <string name="subagent_progress_chars">%1$s characters</string>
     <string name="subagent_progress_evicted">Summary only: the detail of these turns is no longer kept.</string>
     <string name="subagent_progress_truncated">Some steps are folded to keep this summary short.</string>
     <string name="background_tasks_cancellation_requested">Cancellation requested. The task may still be running; check again for its final status.</string>

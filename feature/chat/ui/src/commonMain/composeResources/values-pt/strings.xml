@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">Expandir bloco de resumo</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">Subagente</string>
     <string name="subagent_threads_title">Thread do subagente</string>
     <string name="subagent_threads_open">Ver thread</string>
     <string name="subagent_threads_back">Voltar às threads</string>
@@ -795,14 +794,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Este subagente retoma o agente sozinho quando termina, então não precisa ser verificado de novo.</string>
     <string name="background_tasks_subagent_poll_guidance">O resultado deste subagente não é entregue automaticamente; o agente o verifica de novo mais tarde.</string>
     <string name="background_tasks_view_activity">Ver atividade</string>
-    <string name="subagent_progress">Progresso</string>
-    <string name="subagent_progress_counts">Turnos %1$d · Chamadas de ferramenta %2$d · Falhas %3$d</string>
     <string name="subagent_progress_nested">Turnos %1$s · Chamadas de ferramenta %2$s</string>
     <string name="subagent_progress_more">+%1$s a mais</string>
     <string name="subagent_progress_reply">Resposta</string>
     <string name="subagent_progress_thinking">Raciocinando</string>
-    <string name="subagent_progress_turn">Turno %1$s</string>
-    <string name="subagent_progress_turns">Turnos %1$s</string>
     <string name="subagent_progress_evicted">Apenas resumo: os detalhes destes turnos não são mais mantidos.</string>
     <string name="subagent_progress_truncated">Alguns passos foram recolhidos para manter este resumo curto.</string>
     <string name="background_tasks_cancellation_requested">Cancelamento solicitado. A tarefa ainda pode estar em execução; verifique novamente o status final.</string>

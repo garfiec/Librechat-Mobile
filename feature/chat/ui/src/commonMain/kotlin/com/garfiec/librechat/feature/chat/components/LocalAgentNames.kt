@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.runtime.compositionLocalOf
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.media.iconImageUrl
 
 /**
  * Agent id to name, provided by [ChatRootContent] from the agents the chat loaded. Empty where the reader
@@ -9,5 +10,13 @@ import com.garfiec.librechat.core.model.Agent
  */
 val LocalAgentNames = compositionLocalOf<Map<String, String>> { emptyMap() }
 
+/** Agent id to its avatar's absolute URL, beside [LocalAgentNames]; an agent without one is absent. */
+val LocalAgentAvatars = compositionLocalOf<Map<String, String>> { emptyMap() }
+
 fun List<Agent>.namesById(): Map<String, String> =
     mapNotNull { agent -> agent.name?.takeIf { it.isNotBlank() }?.let { agent.id to it } }.toMap()
+
+fun List<Agent>.avatarsById(serverUrl: String): Map<String, String> =
+    mapNotNull { agent ->
+        agent.avatarUrl?.takeIf { it.isNotBlank() }?.let { iconImageUrl(it, serverUrl) }?.let { agent.id to it }
+    }.toMap()

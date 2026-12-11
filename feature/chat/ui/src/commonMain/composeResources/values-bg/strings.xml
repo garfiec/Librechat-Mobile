@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Индикатор за обобщение</string>
     <string name="cd_collapse_summary">Свиване на блока с обобщение</string>
     <string name="cd_expand_summary">Разгъване на блока с обобщение</string>
-    <string name="label_subagent">Подагент</string>
     <string name="subagent_threads_title">Нишка на подагент</string>
     <string name="subagent_threads_open">Преглед на нишката</string>
     <string name="subagent_threads_back">Назад към нишките</string>
@@ -709,14 +708,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Този подагент сам възобновява агента, когато приключи, така че не е нужно да се проверява отново.</string>
     <string name="background_tasks_subagent_poll_guidance">Резултатът на този подагент не се доставя автоматично; агентът ще го провери отново по-късно.</string>
     <string name="background_tasks_view_activity">Преглед на активността</string>
-    <string name="subagent_progress">Напредък</string>
-    <string name="subagent_progress_counts">Размени: %1$d · Извиквания на инструменти: %2$d · Неуспешни: %3$d</string>
     <string name="subagent_progress_nested">Размени: %1$s · Извиквания на инструменти: %2$s</string>
     <string name="subagent_progress_more">още %1$s</string>
     <string name="subagent_progress_reply">Отговор</string>
     <string name="subagent_progress_thinking">Разсъждение</string>
-    <string name="subagent_progress_turn">Размяна %1$s</string>
-    <string name="subagent_progress_turns">Размени %1$s</string>
     <string name="subagent_progress_evicted">Само обобщение: подробностите за тези размени вече не се пазят.</string>
     <string name="subagent_progress_truncated">Някои стъпки са свити, за да остане обобщението кратко.</string>
     <string name="background_tasks_cancellation_requested">Поискана е отмяна. Задачата може все още да се изпълнява; проверете отново за крайния ѝ статус.</string>

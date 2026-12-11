@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">توسيع كتلة الملخص</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">وكيل فرعي</string>
     <string name="subagent_threads_title">سلسلة الوكيل الفرعي</string>
     <string name="subagent_threads_open">عرض السلسلة</string>
     <string name="subagent_threads_back">العودة إلى السلاسل</string>
@@ -819,14 +818,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">يستأنف هذا الوكيل الفرعي عمل الوكيل تلقائيًا عند انتهائه، لذا لا حاجة للتحقق منه مرة أخرى.</string>
     <string name="background_tasks_subagent_poll_guidance">لا تُسلَّم نتيجة هذا الوكيل الفرعي تلقائيًا؛ يتحقق منها الوكيل مرة أخرى لاحقًا.</string>
     <string name="background_tasks_view_activity">عرض النشاط</string>
-    <string name="subagent_progress">التقدّم</string>
-    <string name="subagent_progress_counts">الأدوار %1$d · استدعاءات الأدوات %2$d · الفاشلة %3$d</string>
     <string name="subagent_progress_nested">الأدوار %1$s · استدعاءات الأدوات %2$s</string>
     <string name="subagent_progress_more">+%1$s أخرى</string>
     <string name="subagent_progress_reply">الرد</string>
     <string name="subagent_progress_thinking">جارٍ التفكير</string>
-    <string name="subagent_progress_turn">الدور %1$s</string>
-    <string name="subagent_progress_turns">الأدوار %1$s</string>
     <string name="subagent_progress_evicted">ملخص فقط: لم تعد تفاصيل هذه الأدوار محفوظة.</string>
     <string name="subagent_progress_truncated">طُويت بعض الخطوات لإبقاء هذا الملخص قصيرًا.</string>
     <string name="background_tasks_cancellation_requested">تم طلب الإلغاء. قد تظل المهمة قيد التشغيل؛ تحقّق مرة أخرى من حالتها النهائية.</string>

@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Chỉ báo tóm tắt</string>
     <string name="cd_collapse_summary">Thu gọn khối tóm tắt</string>
     <string name="cd_expand_summary">Mở rộng khối tóm tắt</string>
-    <string name="label_subagent">Tác nhân phụ</string>
     <string name="subagent_threads_title">Luồng tác nhân phụ</string>
     <string name="subagent_threads_open">Xem luồng</string>
     <string name="subagent_threads_back">Quay lại danh sách luồng</string>
@@ -702,14 +701,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Tác nhân phụ này sẽ tự đánh thức tác nhân khi xong việc, nên không cần kiểm tra lại.</string>
     <string name="background_tasks_subagent_poll_guidance">Kết quả của tác nhân phụ này không được gửi tự động; tác nhân sẽ kiểm tra lại sau.</string>
     <string name="background_tasks_view_activity">Xem hoạt động</string>
-    <string name="subagent_progress">Tiến độ</string>
-    <string name="subagent_progress_counts">Lượt %1$d · Lệnh gọi công cụ %2$d · Lỗi %3$d</string>
     <string name="subagent_progress_nested">Lượt %1$s · Lệnh gọi công cụ %2$s</string>
     <string name="subagent_progress_more">+%1$s khác</string>
     <string name="subagent_progress_reply">Câu trả lời</string>
     <string name="subagent_progress_thinking">Suy luận</string>
-    <string name="subagent_progress_turn">Lượt %1$s</string>
-    <string name="subagent_progress_turns">Lượt %1$s</string>
     <string name="subagent_progress_evicted">Chỉ có bản tóm tắt: chi tiết của các lượt này không còn được lưu.</string>
     <string name="subagent_progress_truncated">Một số bước được thu gọn để bản tóm tắt này ngắn gọn.</string>
     <string name="background_tasks_cancellation_requested">Đã yêu cầu hủy. Tác vụ có thể vẫn đang chạy; hãy kiểm tra lại để biết trạng thái cuối cùng.</string>

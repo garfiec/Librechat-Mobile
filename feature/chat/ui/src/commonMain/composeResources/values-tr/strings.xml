@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Özet göstergesi</string>
     <string name="cd_collapse_summary">Özet bloğunu daralt</string>
     <string name="cd_expand_summary">Özet bloğunu genişlet</string>
-    <string name="label_subagent">Alt ajan</string>
     <string name="subagent_threads_title">Alt ajan akışı</string>
     <string name="subagent_threads_open">Akışı görüntüle</string>
     <string name="subagent_threads_back">Akışlara dön</string>
@@ -709,14 +708,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Bu alt ajan bittiğinde ajanı kendisi devam ettirir; tekrar kontrol edilmesi gerekmez.</string>
     <string name="background_tasks_subagent_poll_guidance">Bu alt ajanın sonucu otomatik olarak teslim edilmiyor; ajan daha sonra tekrar kontrol edecek.</string>
     <string name="background_tasks_view_activity">Etkinliği görüntüle</string>
-    <string name="subagent_progress">İlerleme</string>
-    <string name="subagent_progress_counts">Tur %1$d · Araç çağrısı %2$d · Başarısız %3$d</string>
     <string name="subagent_progress_nested">Tur %1$s · Araç çağrısı %2$s</string>
     <string name="subagent_progress_more">+%1$s daha</string>
     <string name="subagent_progress_reply">Yanıt</string>
     <string name="subagent_progress_thinking">Akıl yürütme</string>
-    <string name="subagent_progress_turn">Tur %1$s</string>
-    <string name="subagent_progress_turns">Turlar %1$s</string>
     <string name="subagent_progress_evicted">Yalnızca özet: bu turların ayrıntıları artık saklanmıyor.</string>
     <string name="subagent_progress_truncated">Bu özeti kısa tutmak için bazı adımlar daraltıldı.</string>
     <string name="background_tasks_cancellation_requested">İptal istendi. Görev hâlâ çalışıyor olabilir; son durumunu görmek için tekrar kontrol edin.</string>

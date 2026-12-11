@@ -4,10 +4,9 @@ import com.garfiec.librechat.core.model.background.SubagentDigestKind
 import com.garfiec.librechat.core.model.background.SubagentDigestNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
-/** Upstream `SubagentProgress.tsx`'s tree, open-branch and summary rules. */
+/** Upstream `SubagentProgress.tsx`'s tree, timeline-row and summary rules. */
 class SubagentProgressTreeTest {
 
     private fun node(path: String, kind: SubagentDigestKind = SubagentDigestKind.TURN) = SubagentDigestNode(path, kind)
@@ -44,11 +43,34 @@ class SubagentProgressTreeTest {
     }
 
     @Test
-    fun only_the_branch_holding_the_current_step_opens() {
-        assertTrue(isOnDigestPath("3", "3.2.1"))
-        assertTrue(isOnDigestPath("3.2", "3.2"))
-        assertFalse(isOnDigestPath("3", "30.1"))
-        assertFalse(isOnDigestPath("3", null))
+    fun a_turn_reads_as_its_calls_and_other_folds_nest_beneath_their_line() {
+        val rows = digestRows(
+            buildDigestTree(
+                listOf(
+                    node("1-2", SubagentDigestKind.RANGE),
+                    node("3"),
+                    node("3.1", SubagentDigestKind.TOOL),
+                    node("3.2", SubagentDigestKind.TOOL),
+                    node("3.2.1"),
+                    node("4"),
+                ),
+            ),
+        )
+        assertEquals(listOf("1-2", "3.1", "3.2", "4"), rows.map { it.node.path })
+        assertEquals(listOf("3.2.1"), rows[2].nested?.map { it.node.path })
+        assertNull(rows[0].nested)
+    }
+
+    @Test
+    fun a_range_heading_is_its_last_segment() {
+        assertEquals("1–14", digestRangeText("1-14"))
+        assertEquals("1–5", digestRangeText("12.1-5"))
+    }
+
+    @Test
+    fun a_tally_counts_its_entries_and_the_rest() {
+        val tally = parseDigestSummary("bash_tool ×3, text +2 more") as DigestSummary.Entries
+        assertEquals(6, digestTallyTotal(tally))
     }
 
     @Test

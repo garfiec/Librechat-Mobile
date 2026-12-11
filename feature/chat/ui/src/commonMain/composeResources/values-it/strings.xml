@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Indicatore di riepilogo</string>
     <string name="cd_collapse_summary">Comprimi il blocco di riepilogo</string>
     <string name="cd_expand_summary">Espandi il blocco di riepilogo</string>
-    <string name="label_subagent">Subagente</string>
     <string name="subagent_threads_title">Thread del subagente</string>
     <string name="subagent_threads_open">Visualizza thread</string>
     <string name="subagent_threads_back">Torna ai thread</string>
@@ -716,14 +715,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Questo subagente riattiva da solo l'agente quando termina, quindi non serve controllarlo di nuovo.</string>
     <string name="background_tasks_subagent_poll_guidance">Il risultato di questo subagente non viene consegnato in automatico; l'agente lo ricontrollerà più tardi.</string>
     <string name="background_tasks_view_activity">Visualizza attività</string>
-    <string name="subagent_progress">Avanzamento</string>
-    <string name="subagent_progress_counts">Turni %1$d · Chiamate agli strumenti %2$d · Non riuscite %3$d</string>
     <string name="subagent_progress_nested">Turni %1$s · Chiamate agli strumenti %2$s</string>
     <string name="subagent_progress_more">+%1$s altri</string>
     <string name="subagent_progress_reply">Risposta</string>
     <string name="subagent_progress_thinking">Ragionamento</string>
-    <string name="subagent_progress_turn">Turno %1$s</string>
-    <string name="subagent_progress_turns">Turni %1$s</string>
     <string name="subagent_progress_evicted">Solo riepilogo: il dettaglio di questi turni non è più conservato.</string>
     <string name="subagent_progress_truncated">Alcuni passaggi sono compressi per mantenere breve questo riepilogo.</string>
     <string name="background_tasks_cancellation_requested">Annullamento richiesto. L'attività potrebbe essere ancora in esecuzione; controlla di nuovo per lo stato finale.</string>

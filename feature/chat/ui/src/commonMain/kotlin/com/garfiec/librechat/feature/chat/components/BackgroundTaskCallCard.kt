@@ -140,7 +140,7 @@ fun BackgroundTaskCallCard(
                 Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
                     ToolContentDisclosure(open = isExpanded)
                     when (display) {
-                        is BackgroundTaskDisplay.Task -> PolledTaskBlock(display.task, stateKey)
+                        is BackgroundTaskDisplay.Task -> PolledTaskBlock(display.task)
                         is BackgroundTaskDisplay.TaskList -> {
                             Text(
                                 "${stringResource(Res.string.background_tasks_title)} · ${display.tasks.size}",
@@ -156,7 +156,7 @@ fun BackgroundTaskCallCard(
                             }
                             display.tasks.forEachIndexed { index, task ->
                                 if (index > 0) AdaptiveDivider(Modifier.padding(vertical = 8.dp))
-                                PolledTaskBlock(task, "$stateKey:$index")
+                                PolledTaskBlock(task)
                             }
                             if (display.partial || display.warning != null) {
                                 Text(
@@ -190,7 +190,7 @@ fun BackgroundTaskCallCard(
 }
 
 @Composable
-private fun PolledTaskBlock(task: PolledTask, stateKey: String) {
+private fun PolledTaskBlock(task: PolledTask) {
     val failed = task.status.isFailure
     val result = task.result?.takeIf { it.isNotBlank() }
     val error = task.error?.takeIf { it.isNotBlank() && it != result }
@@ -199,13 +199,19 @@ private fun PolledTaskBlock(task: PolledTask, stateKey: String) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
+                // A subagent's requested type names its agent when it is one the chat knows.
+                val agentName = task.subagentType?.takeIf { task.toolName == SUBAGENT_TOOL }?.let(LocalAgentNames.current::get)
                 Text(
-                    if (task.toolName == SUBAGENT_TOOL) stringResource(Res.string.background_tasks_subagent) else task.toolName,
+                    when {
+                        agentName != null -> agentName
+                        task.toolName == SUBAGENT_TOOL -> stringResource(Res.string.background_tasks_subagent)
+                        else -> task.toolName
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                task.subagentType?.let {
+                task.subagentType?.takeIf { agentName == null }?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 deliveryLabel(task.delivery, running = false)?.let {
@@ -241,7 +247,7 @@ private fun PolledTaskBlock(task: PolledTask, stateKey: String) {
         }
         noteKey?.let { Hint(stringResource(it)) }
         if (messageKey != null && messageKey != noteKey) Hint(stringResource(messageKey))
-        task.activity?.let { SubagentProgressBlock(it, stateKey = "bgtask:$stateKey:${task.taskId}") }
+        task.activity?.let { SubagentProgressBlock(it, settled = task.status !in LIVE_TASK_STATUSES) }
         // A subagent task names its durable thread, so this card can open it directly. Only where
         // a viewer exists, so nothing offers a dead affordance.
         val threadId = task.threadId.takeIf { task.toolName == SUBAGENT_TOOL }
@@ -301,3 +307,11 @@ private fun polledStatusLabel(status: PolledTaskStatus): String = stringResource
 
 private const val SUBAGENT_TOOL = "subagent"
 private const val TASK_TEXT_MAX_LINES = 40
+
+/** Statuses of a task still under way: its progress has no finish yet. */
+private val LIVE_TASK_STATUSES = setOf(
+    PolledTaskStatus.RUNNING,
+    PolledTaskStatus.STOPPING,
+    PolledTaskStatus.ACCEPTED,
+    PolledTaskStatus.DISPATCHED,
+)

@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">摘要指示器</string>
     <string name="cd_collapse_summary">收合摘要區塊</string>
     <string name="cd_expand_summary">展開摘要區塊</string>
-    <string name="label_subagent">子代理</string>
     <string name="subagent_threads_title">子代理對話串</string>
     <string name="subagent_threads_open">查看對話串</string>
     <string name="subagent_threads_back">返回對話串</string>
@@ -702,14 +701,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">此子代理完成時會自行讓代理繼續，因此不需要再次檢查。</string>
     <string name="background_tasks_subagent_poll_guidance">此子代理的結果不會自動送達；代理稍後會再次檢查。</string>
     <string name="background_tasks_view_activity">查看活動</string>
-    <string name="subagent_progress">進度</string>
-    <string name="subagent_progress_counts">輪數 %1$d · 工具呼叫 %2$d · 失敗 %3$d</string>
     <string name="subagent_progress_nested">輪數 %1$s · 工具呼叫 %2$s</string>
     <string name="subagent_progress_more">+%1$s 個</string>
     <string name="subagent_progress_reply">回覆</string>
     <string name="subagent_progress_thinking">思考</string>
-    <string name="subagent_progress_turn">第 %1$s 輪</string>
-    <string name="subagent_progress_turns">第 %1$s 輪</string>
     <string name="subagent_progress_evicted">僅顯示摘要：這幾輪對話的詳細內容已不再保留。</string>
     <string name="subagent_progress_truncated">部分步驟已摺疊，讓摘要保持簡短。</string>
     <string name="background_tasks_cancellation_requested">已要求取消。工作可能仍在執行；請再查看一次以取得最終狀態。</string>

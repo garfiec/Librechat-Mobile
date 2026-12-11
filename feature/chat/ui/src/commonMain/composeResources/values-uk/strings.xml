@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Індикатор підсумку</string>
     <string name="cd_collapse_summary">Згорнути блок підсумку</string>
     <string name="cd_expand_summary">Розгорнути блок підсумку</string>
-    <string name="label_subagent">Субагент</string>
     <string name="subagent_threads_title">Потік субагента</string>
     <string name="subagent_threads_open">Переглянути потік</string>
     <string name="subagent_threads_back">Назад до потоків</string>
@@ -723,14 +722,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Цей субагент сам відновить роботу агента, коли завершиться, тому його не потрібно перевіряти знову.</string>
     <string name="background_tasks_subagent_poll_guidance">Результат цього субагента не доставляється автоматично; агент перевірить його пізніше.</string>
     <string name="background_tasks_view_activity">Переглянути активність</string>
-    <string name="subagent_progress">Перебіг</string>
-    <string name="subagent_progress_counts">Обміни: %1$d · Виклики інструментів: %2$d · Помилки: %3$d</string>
     <string name="subagent_progress_nested">Обміни: %1$s · Виклики інструментів: %2$s</string>
     <string name="subagent_progress_more">ще %1$s</string>
     <string name="subagent_progress_reply">Відповідь</string>
     <string name="subagent_progress_thinking">Міркування</string>
-    <string name="subagent_progress_turn">Обмін %1$s</string>
-    <string name="subagent_progress_turns">Обміни %1$s</string>
     <string name="subagent_progress_evicted">Лише підсумок: подробиці цих обмінів більше не зберігаються.</string>
     <string name="subagent_progress_truncated">Деякі кроки згорнуто, щоб підсумок залишався коротким.</string>
     <string name="background_tasks_cancellation_requested">Запит на скасування надіслано. Завдання ще може виконуватися; перевірте його остаточний стан ще раз.</string>

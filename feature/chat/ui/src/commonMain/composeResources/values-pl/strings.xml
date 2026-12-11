@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Wskaźnik streszczenia</string>
     <string name="cd_collapse_summary">Zwiń blok streszczenia</string>
     <string name="cd_expand_summary">Rozwiń blok streszczenia</string>
-    <string name="label_subagent">Podagent</string>
     <string name="subagent_threads_title">Wątek podagenta</string>
     <string name="subagent_threads_open">Pokaż wątek</string>
     <string name="subagent_threads_back">Wróć do wątków</string>
@@ -723,14 +722,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Ten podagent sam wznowi agenta po zakończeniu, więc nie trzeba go ponownie sprawdzać.</string>
     <string name="background_tasks_subagent_poll_guidance">Wynik tego podagenta nie jest dostarczany automatycznie; agent sprawdzi go ponownie później.</string>
     <string name="background_tasks_view_activity">Zobacz aktywność</string>
-    <string name="subagent_progress">Postęp</string>
-    <string name="subagent_progress_counts">Tury: %1$d · Wywołania narzędzi: %2$d · Nieudane: %3$d</string>
     <string name="subagent_progress_nested">Tury: %1$s · Wywołania narzędzi: %2$s</string>
     <string name="subagent_progress_more">+%1$s więcej</string>
     <string name="subagent_progress_reply">Odpowiedź</string>
     <string name="subagent_progress_thinking">Rozumowanie</string>
-    <string name="subagent_progress_turn">Tura %1$s</string>
-    <string name="subagent_progress_turns">Tury %1$s</string>
     <string name="subagent_progress_evicted">Tylko podsumowanie: szczegóły tych tur nie są już przechowywane.</string>
     <string name="subagent_progress_truncated">Niektóre kroki są zwinięte, aby podsumowanie było krótkie.</string>
     <string name="background_tasks_cancellation_requested">Zażądano anulowania. Zadanie może nadal działać; sprawdź ponownie jego końcowy status.</string>

@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">요약 블록 펼치기</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">서브에이전트</string>
     <string name="subagent_threads_title">서브에이전트 스레드</string>
     <string name="subagent_threads_open">스레드 보기</string>
     <string name="subagent_threads_back">스레드로 돌아가기</string>
@@ -784,14 +783,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">이 서브에이전트는 완료되면 에이전트를 스스로 재개하므로 다시 확인할 필요가 없습니다.</string>
     <string name="background_tasks_subagent_poll_guidance">이 서브에이전트의 결과는 자동으로 전달되지 않습니다. 에이전트가 나중에 다시 확인합니다.</string>
     <string name="background_tasks_view_activity">활동 보기</string>
-    <string name="subagent_progress">진행 상황</string>
-    <string name="subagent_progress_counts">턴 %1$d · 도구 호출 %2$d · 실패 %3$d</string>
     <string name="subagent_progress_nested">턴 %1$s · 도구 호출 %2$s</string>
     <string name="subagent_progress_more">+%1$s개 더</string>
     <string name="subagent_progress_reply">응답</string>
     <string name="subagent_progress_thinking">사고</string>
-    <string name="subagent_progress_turn">턴 %1$s</string>
-    <string name="subagent_progress_turns">턴 %1$s</string>
     <string name="subagent_progress_evicted">요약만 표시: 이 턴의 세부 정보는 더 이상 보관되지 않습니다.</string>
     <string name="subagent_progress_truncated">요약을 짧게 유지하기 위해 일부 단계를 접었습니다.</string>
     <string name="background_tasks_cancellation_requested">취소가 요청되었습니다. 작업이 아직 실행 중일 수 있으니 최종 상태를 다시 확인하세요.</string>

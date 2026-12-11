@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Samenvattingsindicator</string>
     <string name="cd_collapse_summary">Samenvattingsblok inklappen</string>
     <string name="cd_expand_summary">Samenvattingsblok uitklappen</string>
-    <string name="label_subagent">Subagent</string>
     <string name="subagent_threads_title">Subagent-thread</string>
     <string name="subagent_threads_open">Thread bekijken</string>
     <string name="subagent_threads_back">Terug naar threads</string>
@@ -709,14 +708,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Deze subagent hervat de agent zelf als hij klaar is, dus hij hoeft niet opnieuw te worden gecontroleerd.</string>
     <string name="background_tasks_subagent_poll_guidance">Het resultaat van deze subagent wordt niet automatisch afgeleverd; de agent controleert het later opnieuw.</string>
     <string name="background_tasks_view_activity">Activiteit bekijken</string>
-    <string name="subagent_progress">Voortgang</string>
-    <string name="subagent_progress_counts">Beurten %1$d · Tool-aanroepen %2$d · Mislukt %3$d</string>
     <string name="subagent_progress_nested">Beurten %1$s · Tool-aanroepen %2$s</string>
     <string name="subagent_progress_more">+%1$s meer</string>
     <string name="subagent_progress_reply">Antwoord</string>
     <string name="subagent_progress_thinking">Aan het nadenken</string>
-    <string name="subagent_progress_turn">Beurt %1$s</string>
-    <string name="subagent_progress_turns">Beurten %1$s</string>
     <string name="subagent_progress_evicted">Alleen samenvatting: de details van deze beurten worden niet meer bewaard.</string>
     <string name="subagent_progress_truncated">Sommige stappen zijn ingeklapt om deze samenvatting kort te houden.</string>
     <string name="background_tasks_cancellation_requested">Annulering aangevraagd. De taak kan nog actief zijn; kijk later nog eens voor de definitieve status.</string>

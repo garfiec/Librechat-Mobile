@@ -141,7 +141,6 @@
     <string name="cd_summary_indicator">Indikator ringkasan</string>
     <string name="cd_collapse_summary">Ciutkan blok ringkasan</string>
     <string name="cd_expand_summary">Luaskan blok ringkasan</string>
-    <string name="label_subagent">Subagen</string>
     <string name="subagent_threads_title">Utas subagen</string>
     <string name="subagent_threads_open">Lihat utas</string>
     <string name="subagent_threads_back">Kembali ke utas</string>
@@ -702,14 +701,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Subagen ini melanjutkan agen dengan sendirinya setelah selesai, jadi tidak perlu diperiksa lagi.</string>
     <string name="background_tasks_subagent_poll_guidance">Hasil subagen ini tidak dikirim otomatis; agen akan memeriksanya lagi nanti.</string>
     <string name="background_tasks_view_activity">Lihat aktivitas</string>
-    <string name="subagent_progress">Progres</string>
-    <string name="subagent_progress_counts">Giliran %1$d · Panggilan alat %2$d · Gagal %3$d</string>
     <string name="subagent_progress_nested">Giliran %1$s · Panggilan alat %2$s</string>
     <string name="subagent_progress_more">+%1$s lainnya</string>
     <string name="subagent_progress_reply">Balasan</string>
     <string name="subagent_progress_thinking">Penalaran</string>
-    <string name="subagent_progress_turn">Giliran %1$s</string>
-    <string name="subagent_progress_turns">Giliran %1$s</string>
     <string name="subagent_progress_evicted">Hanya ringkasan: detail giliran ini tidak disimpan lagi.</string>
     <string name="subagent_progress_truncated">Beberapa langkah diciutkan agar ringkasan ini tetap singkat.</string>
     <string name="background_tasks_cancellation_requested">Pembatalan diminta. Tugas mungkin masih berjalan; periksa lagi untuk status akhirnya.</string>

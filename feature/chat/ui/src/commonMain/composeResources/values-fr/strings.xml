@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">Développer le bloc de résumé</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">Sous-agent</string>
     <string name="subagent_threads_title">Fil du sous-agent</string>
     <string name="subagent_threads_open">Voir le fil</string>
     <string name="subagent_threads_back">Retour aux fils</string>
@@ -795,14 +794,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Ce sous-agent relance lui-même l'agent lorsqu'il a terminé, il n'est donc pas nécessaire de le vérifier à nouveau.</string>
     <string name="background_tasks_subagent_poll_guidance">Le résultat de ce sous-agent n'est pas transmis automatiquement ; l'agent le vérifiera à nouveau plus tard.</string>
     <string name="background_tasks_view_activity">Voir l'activité</string>
-    <string name="subagent_progress">Progression</string>
-    <string name="subagent_progress_counts">Tours %1$d · Appels d'outils %2$d · Échecs %3$d</string>
     <string name="subagent_progress_nested">Tours %1$s · Appels d'outils %2$s</string>
     <string name="subagent_progress_more">+%1$s de plus</string>
     <string name="subagent_progress_reply">Réponse</string>
     <string name="subagent_progress_thinking">Réflexion</string>
-    <string name="subagent_progress_turn">Tour %1$s</string>
-    <string name="subagent_progress_turns">Tours %1$s</string>
     <string name="subagent_progress_evicted">Résumé uniquement : le détail de ces tours n'est plus conservé.</string>
     <string name="subagent_progress_truncated">Certaines étapes sont repliées pour garder ce résumé court.</string>
     <string name="background_tasks_cancellation_requested">Annulation demandée. La tâche peut encore être en cours ; revérifiez son statut final.</string>

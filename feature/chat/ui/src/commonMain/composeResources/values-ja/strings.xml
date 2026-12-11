@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">要約ブロックを展開</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">サブエージェント</string>
     <string name="subagent_threads_title">サブエージェントのスレッド</string>
     <string name="subagent_threads_open">スレッドを表示</string>
     <string name="subagent_threads_back">スレッド一覧に戻る</string>
@@ -784,14 +783,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">このサブエージェントは完了するとエージェントを自動的に再開するため、再確認は不要です。</string>
     <string name="background_tasks_subagent_poll_guidance">このサブエージェントの結果は自動的には届きません。エージェントが後でもう一度確認します。</string>
     <string name="background_tasks_view_activity">アクティビティを表示</string>
-    <string name="subagent_progress">進捗</string>
-    <string name="subagent_progress_counts">ターン %1$d · ツール呼び出し %2$d · 失敗 %3$d</string>
     <string name="subagent_progress_nested">ターン %1$s · ツール呼び出し %2$s</string>
     <string name="subagent_progress_more">他 %1$s 件</string>
     <string name="subagent_progress_reply">応答</string>
     <string name="subagent_progress_thinking">思考</string>
-    <string name="subagent_progress_turn">ターン %1$s</string>
-    <string name="subagent_progress_turns">ターン %1$s</string>
     <string name="subagent_progress_evicted">概要のみ：これらのターンの詳細は保持されていません。</string>
     <string name="subagent_progress_truncated">この概要を短く保つため、一部のステップは折りたたまれています。</string>
     <string name="background_tasks_cancellation_requested">キャンセルを要求しました。タスクはまだ実行中の可能性があります。最終状態をもう一度確認してください。</string>

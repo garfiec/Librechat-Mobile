@@ -131,6 +131,7 @@ private fun ToolCallDispatcherContent(
                 showImageDescriptions = showImageDescriptions,
                 parentToolCallId = toolCallId,
                 stateKey = cardKey,
+                toolCall = toolCall,
             )
             if (!hideAttachments) {
                 val owned = remember(attachments, toolCall, tracedParts) {

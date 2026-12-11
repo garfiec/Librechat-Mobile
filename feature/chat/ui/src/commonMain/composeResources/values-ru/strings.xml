@@ -157,7 +157,6 @@
     <string name="cd_expand_summary">Развернуть блок сводки</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">Субагент</string>
     <string name="subagent_threads_title">Поток субагента</string>
     <string name="subagent_threads_open">Открыть поток</string>
     <string name="subagent_threads_back">Назад к потокам</string>
@@ -805,14 +804,10 @@
     <string name="background_tasks_subagent_wakeup_guidance">Этот субагент сам возобновит работу агента, когда закончит, поэтому его не нужно проверять повторно.</string>
     <string name="background_tasks_subagent_poll_guidance">Результат этого субагента не доставляется автоматически; агент проверит его позже.</string>
     <string name="background_tasks_view_activity">Посмотреть активность</string>
-    <string name="subagent_progress">Ход работы</string>
-    <string name="subagent_progress_counts">Ходы: %1$d · Вызовы инструментов: %2$d · Ошибки: %3$d</string>
     <string name="subagent_progress_nested">Ходы: %1$s · Вызовы инструментов: %2$s</string>
     <string name="subagent_progress_more">Ещё +%1$s</string>
     <string name="subagent_progress_reply">Ответ</string>
     <string name="subagent_progress_thinking">Размышление</string>
-    <string name="subagent_progress_turn">Ход %1$s</string>
-    <string name="subagent_progress_turns">Ходы %1$s</string>
     <string name="subagent_progress_evicted">Только сводка: подробности этих ходов больше не хранятся.</string>
     <string name="subagent_progress_truncated">Некоторые шаги свёрнуты, чтобы сводка оставалась краткой.</string>
     <string name="background_tasks_cancellation_requested">Отмена запрошена. Задача может ещё выполняться; проверьте её итоговый статус позже.</string>
