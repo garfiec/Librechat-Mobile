@@ -58,6 +58,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.garfiec.librechat.core.ui.components.AdaptivePanelSurface
@@ -111,7 +113,29 @@ data class ArtifactViewerControls(
     val onExpand: (() -> Unit)?,
     /** Non-null only when expanded from another shape. */
     val onCollapse: (() -> Unit)?,
+    /** Px of the viewer below the window's bottom while it rests (a half-open sheet). Read it at layout, not in composition. */
+    val hiddenBottom: () -> Int = { 0 },
 )
+
+/**
+ * Lays the viewer out in the part of it on screen, so a half-open sheet's content ends at the
+ * window's bottom. Opt-in: an artifact keeps its full height, as a page that reflowed with every
+ * raise would jump.
+ */
+fun Modifier.fitToVisibleHeight(controls: ArtifactViewerControls): Modifier = layout { measurable, constraints ->
+    if (!constraints.hasBoundedHeight) {
+        val placeable = measurable.measure(constraints)
+        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    val hidden = controls.hiddenBottom().coerceIn(0, constraints.maxHeight)
+    val placeable = measurable.measure(
+        constraints.copy(
+            minHeight = (constraints.minHeight - hidden).coerceAtLeast(0),
+            maxHeight = constraints.maxHeight - hidden,
+        ),
+    )
+    layout(placeable.width, constraints.constrainHeight(placeable.height + hidden)) { placeable.place(0, 0) }
+}
 
 /** What an [ArtifactPresentationHost] has open ([T]: what its viewer draws), and how it stands. */
 @Stable
@@ -325,6 +349,11 @@ fun <T : Any> ArtifactPresentationHost(
     }
     val expand = remember(state) { { state.expanded = true } }
     val collapse = remember(state) { { state.expanded = false } }
+    val hiddenBottom = remember(state, motion, presentation) {
+        {
+            if (presentation == ArtifactPresentation.SHEET && !state.sheetFull) motion.halfTravel.roundToInt() else 0
+        }
+    }
     val splitOpen = displayed != null && presentation == ArtifactPresentation.SPLIT
     // Only a sheet lies over the chat; beside it or over everything there is nothing of it to sample.
     val sampledBackdrop = backdrop.takeIf { displayed != null && presentation == ArtifactPresentation.SHEET }
@@ -448,6 +477,7 @@ fun <T : Any> ArtifactPresentationHost(
                                         onCollapse = collapse.takeIf {
                                             state.expanded && windowShape != ArtifactPresentation.FULL_SCREEN
                                         },
+                                        hiddenBottom = hiddenBottom,
                                     ),
                                     Modifier.fillMaxSize(),
                                 )
@@ -489,11 +519,12 @@ fun <T : Any> ArtifactPresentationHost(
             )
             ArtifactPresentation.FULL_SCREEN -> Rect(Offset.Zero, Size(width.toFloat(), height.toFloat()))
         }
+        // Ahead of the panel's measure, which reads it (fitToVisibleHeight).
+        val halfTop = max(sheetTop, height / 2)
+        motion.halfTravel = (halfTop - sheetTop).toFloat()
         val panel = measurables.firstOrNull { it.layoutId == Slot.Panel }?.measure(
             Constraints.fixed(target.width.roundToInt(), target.height.roundToInt()),
         )
-        val halfTop = max(sheetTop, height / 2)
-        motion.halfTravel = (halfTop - sheetTop).toFloat()
         val restTop = if (state.sheetFull) sheetTop else halfTop
         motion.sheetVisibleHeight = (height - restTop).toFloat()
         // Up to full height from half; not past the top once there.

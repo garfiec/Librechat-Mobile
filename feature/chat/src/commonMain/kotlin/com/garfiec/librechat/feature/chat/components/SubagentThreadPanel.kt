@@ -15,6 +15,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerControls
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
+import com.garfiec.librechat.feature.chat.components.artifact.fitToVisibleHeight
 import com.garfiec.librechat.feature.chat.components.mcpapp.McpApps
 import com.garfiec.librechat.feature.chat.screen.rememberSharedChatDisplay
 import com.garfiec.librechat.feature.chat.screen.rememberSiteIconsChoice
@@ -104,7 +105,9 @@ internal fun SubagentThreadPanel(
         collapseLongUserMessages = display.collapseLongUserMessages,
         toolContent = toolContent,
     ) {
-        Box(modifier) {
+        // At half height the sheet stands partly below the window: the newest rows and the empty
+        // state belong in the part on screen.
+        Box(modifier.fitToVisibleHeight(controls)) {
             SubagentThreadPanelContent(
                 title = thread.title,
                 state = state,
