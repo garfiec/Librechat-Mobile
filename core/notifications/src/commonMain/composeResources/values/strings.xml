@@ -23,6 +23,11 @@
     <string name="scheduled_body_needs_approval">Waiting for your approval</string>
     <string name="scheduled_body_skipped_balance">Skipped: not enough balance</string>
     <string name="scheduled_body_paused">Paused by your server. Open Scheduled chats to see why.</string>
+    <string name="scheduled_missed_title">Scheduled chats</string>
+    <string name="scheduled_missed_body">%1$d runs while you were away</string>
+    <string name="scheduled_missed_body_failed">%1$d runs while you were away: %2$d failed</string>
+    <string name="scheduled_missed_body_waiting">%1$d runs while you were away: %2$d waiting for you</string>
+    <string name="scheduled_missed_body_failed_waiting">%1$d runs while you were away: %2$d failed, %3$d waiting for you</string>
     <string name="scheduled_public_body">A scheduled chat ran</string>
     <string name="scheduled_snackbar">%1$s: %2$s</string>
     <string name="ask_scheduled_notifications">Get a notification when a scheduled chat runs?</string>

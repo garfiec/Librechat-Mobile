@@ -15,6 +15,26 @@ fun conversationLink(conversationId: String, accountId: AccountId): String =
 /** The Schedules list, for a scheduled-chat notification with no chat to open. */
 fun schedulesLink(accountId: AccountId): String = "librechat://schedules?account=${percentEncode(accountId.value)}"
 
+/** The run history, for runs told together. */
+fun scheduleRunsLink(accountId: AccountId): String = "librechat://schedule-runs?account=${percentEncode(accountId.value)}"
+
+/** The review of [scheduleId]'s fixed-chat run waiting in [conversationId]. */
+fun fixedRunReviewLink(scheduleId: String, conversationId: String, accountId: AccountId): String =
+    "librechat://schedule-review/${percentEncode(scheduleId)}?conversation=${percentEncode(conversationId)}" +
+        "&account=${percentEncode(accountId.value)}"
+
+/** The link a tap on [this] opens, as a system notification or a snackbar's Open. */
+val AppNotification.link: String
+    get() = when (this) {
+        is ReplyNotification -> conversationLink(conversationId, accountId)
+        is ScheduledRunNotification -> when {
+            outcome == ScheduledRunOutcome.Missed -> scheduleRunsLink(accountId)
+            reviewsFixedRun && conversationId != null -> fixedRunReviewLink(scheduleId, conversationId, accountId)
+            conversationId != null -> conversationLink(conversationId, accountId)
+            else -> schedulesLink(accountId)
+        }
+    }
+
 private const val UNRESERVED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
 
 private fun percentEncode(value: String): String = buildString {
