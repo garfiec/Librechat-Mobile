@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">Câu trả lời</string>
+    <string name="channel_replies_description">Khi câu trả lời hoàn tất trong lúc bạn rời ứng dụng</string>
+    <string name="reply_title_fallback">Cuộc trò chuyện của bạn</string>
+    <string name="reply_body_finished">Câu trả lời đã sẵn sàng</string>
+    <string name="reply_body_failed">Câu trả lời bị dừng do lỗi</string>
+    <string name="reply_public_body">Câu trả lời mới</string>
+    <string name="reply_snackbar_finished">Đã có câu trả lời trong "%1$s"</string>
+    <string name="reply_snackbar_failed">Câu trả lời bị lỗi trong "%1$s"</string>
+    <string name="reply_snackbar_open">Mở</string>
+    <string name="ask_reply_notifications">Nhận thông báo khi câu trả lời hoàn tất trong lúc bạn rời ứng dụng?</string>
+    <string name="ask_reply_notifications_allow">Cho phép</string>
+    <string name="channel_scheduled">Trò chuyện theo lịch</string>
+    <string name="channel_scheduled_description">Khi một cuộc trò chuyện theo lịch chạy, hoặc khi máy chủ tạm dừng nó</string>
+    <string name="scheduled_title_fallback">Cuộc trò chuyện theo lịch</string>
+    <string name="scheduled_body_finished">Hoàn tất</string>
+    <string name="scheduled_body_failed">Lần chạy bị dừng do lỗi</string>
+    <string name="scheduled_body_needs_approval">Đang chờ bạn phê duyệt</string>
+    <string name="scheduled_body_skipped_balance">Đã bỏ qua: không đủ số dư</string>
+    <string name="scheduled_body_paused">Đã bị máy chủ của bạn tạm dừng. Mở Trò chuyện theo lịch để xem lý do.</string>
+    <string name="scheduled_public_body">Một cuộc trò chuyện theo lịch đã chạy</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">Nhận thông báo khi cuộc trò chuyện theo lịch chạy?</string>
+</resources>
