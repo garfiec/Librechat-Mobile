@@ -504,7 +504,6 @@
     <string name="api_keys_not_supported">Phiên bản máy chủ của bạn không hỗ trợ tính năng này.</string>
     <string name="no_api_keys">Chưa có khóa API</string>
     <string name="no_api_keys_desc">Tạo khóa API để truy cập API bằng lập trình.</string>
-    <string name="api_keys_mcp_grants_note">Trên máy chủ này, một lần chạy bắt đầu bằng khóa API chỉ có thể dùng máy chủ MCP và công cụ của tác nhân ở những nơi bạn đã cấp cho tác nhân đó. Hãy đặt quyền truy cập MCP cho từng khóa trong LibreChat trên web.</string>
     <string name="dialog_title_delete_api_key">Xóa khóa API</string>
     <string name="dialog_delete_api_key_message">Bạn có chắc muốn xóa khóa API "%1$s" không? Không thể hoàn tác thao tác này.</string>
     <string name="created_prefix">Ngày tạo: %1$s</string>

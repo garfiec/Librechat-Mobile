@@ -23,3 +23,10 @@ data class ApiKeysResponse(
      */
     val grants: Boolean = false,
 )
+
+/** `GET /api/api-keys/agents` (0.8.10-rc1): the agents a key's run may name, sorted by name. */
+@Serializable
+data class ApiKeyAgentsResponse(val agents: List<ApiKeyAgent> = emptyList())
+
+@Serializable
+data class ApiKeyAgent(val id: String, val name: String? = null)

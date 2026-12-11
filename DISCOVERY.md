@@ -2511,8 +2511,17 @@ PATCH /api/user/name {name} -> {name}              display name, not arg-wrapped
                                                    with allowNameChange; relabels the roster entry)
 GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)
 POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
-GET  /api/api-keys/agents, GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
-                                                   (granting is web-only; `grants` explained, BUILT)
+GET  /api/api-keys/agents                          {agents: [{id, name|null}]}, sorted by name; the agents
+                                                   a key could run (REMOTE_AGENT VIEW or AGENT SHARE)
+GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
+                                                   a key's run grant for one agent: the schedule consent
+                                                   view and bodies (createRunGrantHandlers; POST strict
+                                                   confirmRunGrantSchema with expectedRevision null
+                                                   included, DELETE {expectedRevision} -> 204, errors
+                                                   {code}). Offered while GET /api/api-keys says
+                                                   grants: true (BUILT: each key's "MCP access" sheet,
+                                                   agent picker + the shared run-grant sheet, starts at
+                                                   1 hour, re-read after every write)
 GET  /api/auth/sharepoint-download                 (web-only)
 PUT  /api/roles/:role/agent-events                 (admin, web-only)
 GET  /api/agents/events/watches?conversationId=    {watches: [{id, conversationId, label, url?, paused?
