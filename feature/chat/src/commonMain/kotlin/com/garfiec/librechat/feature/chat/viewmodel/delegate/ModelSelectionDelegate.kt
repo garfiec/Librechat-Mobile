@@ -503,7 +503,7 @@ class ModelSelectionDelegate(
                         "endpoint" to lastEndpoint,
                     ),
                 ) { "refilterModels corrective fallback → last-used" }
-                applySelection(lastUsed, reason = "refilter-lastUsed")
+                selectionWatches.configRewrite { applySelection(lastUsed, reason = "refilter-lastUsed") }
                 return
             }
         }
@@ -518,10 +518,12 @@ class ModelSelectionDelegate(
                     "endpoint" to firstEndpoint.key,
                 ),
             ) { "refilterModels corrective fallback → first model" }
-            applySelection(
-                ModelChoice.Raw(firstEndpoint.key, firstEndpoint.value.firstOrNull()),
-                reason = "refilter-firstModel",
-            )
+            selectionWatches.configRewrite {
+                applySelection(
+                    ModelChoice.Raw(firstEndpoint.key, firstEndpoint.value.firstOrNull()),
+                    reason = "refilter-firstModel",
+                )
+            }
         }
     }
 
