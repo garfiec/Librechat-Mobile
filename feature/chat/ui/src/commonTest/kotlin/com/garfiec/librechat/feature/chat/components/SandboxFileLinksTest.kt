@@ -47,7 +47,7 @@ class SandboxFileLinksTest {
     }
 
     @Test
-    fun `a sandbox link naming no file is its text, and one naming a file is left to the renderer`() {
+    fun `a sandbox link naming no file is its text and one naming a file is left to the renderer`() {
         val markdown = "See [the data](/mnt/data/missing.csv) and [the report](sandbox:/mnt/data/report.xlsx)."
         val annotator = sandboxLinkAnnotator(NoOpMarkdownAnnotator, media)
         val claimed = mutableListOf<String>()

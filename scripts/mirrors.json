@@ -59,7 +59,7 @@
         "file": "app/src/main/AndroidManifest.xml",
         "symbol": "VIEW intent-filter (open_with_add_to_chat)"
       },
-      "why": "Which files Android offers to open in the app from another app's \"Open with\" list. The filter carries the wildcard families (image/*, text/*, audio/*, video/*) plus every application/* and message/* member of fullMimeTypesList, including its inlined ...excelFileTypes spread (watched by excel-file-types), with both Excel macro types (.xlsm, .xlsb) listed in Office's macroEnabled spelling and lowercased: Android matches intent-filter MIME types case-sensitively, the system's providers report them lowercase and other senders relay upstream's or Office's spelling verbatim.",
+      "why": "Which files Android offers to open in the app from another app's \"Open with\" list. The filter carries the wildcard families (image/*, text/*, audio/*, video/*) plus every application/* and message/* member of fullMimeTypesList, including its inlined ...excelFileTypes spread (watched by excel-file-types), with every type lowercased, including the mixed-case Excel macro types (.xlsm, .xlsb): the system reports MIME types lowercase and Android lint rejects a mixed-case intent-filter type.",
       "failure_mode": "A type upstream added never offers Switchboard in other apps' \"Open with\" lists, so the user cannot hand that file to a chat that way. No error; the app is just absent from the list."
     },
     {

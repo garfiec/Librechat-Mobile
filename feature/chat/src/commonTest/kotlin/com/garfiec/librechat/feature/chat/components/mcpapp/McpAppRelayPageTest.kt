@@ -36,7 +36,7 @@ class McpAppRelayPageTest {
     }
 
     @Test
-    fun `a View gets storage stand-ins after its bootstrap, only for what its opaque origin blocks`() {
+    fun `a View gets storage stand-ins after its bootstrap and only for what its opaque origin blocks`() {
         assertTrue("buildBootstrap(nonce) + buildStorageStandIns()" in page.relayScript)
         assertTrue("if(blocked(function(){return window[name]}))" in page.relayScript)
         assertTrue("if(blocked(function(){return document.cookie}))" in page.relayScript)
