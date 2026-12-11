@@ -207,7 +207,8 @@ class DraftItemsTest {
 
     @Test
     fun onlyAPictureSentAsAnImageCountsAsOneForTheModel() {
-        fun of(vararg files: AttachedFile) = draftItemsOf(files = files.toList(), skills = emptyList(), quotes = emptyList(), serverUrl = "https://chat.example")
+        fun of(vararg files: AttachedFile) =
+            draftItemsOf(files = files.toList(), skills = emptyList(), quotes = emptyList(), serverUrl = "https://chat.example")
 
         assertTrue(of(photo).hasPictureForModel)
         assertTrue(of(photo.copy(route = UploadRoute.PROVIDER)).hasPictureForModel)

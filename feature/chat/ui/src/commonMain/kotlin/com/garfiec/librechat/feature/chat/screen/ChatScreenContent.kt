@@ -121,7 +121,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatPreferences
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.asString
+import com.garfiec.librechat.feature.chat.viewmodel.chatInputGates
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
+import com.garfiec.librechat.feature.chat.viewmodel.imagesReplacedByNote
 import com.garfiec.librechat.feature.chat.viewmodel.isEmptyLanding
 import com.garfiec.librechat.feature.chat.viewmodel.neutralizeStreamingChurn
 import com.garfiec.librechat.feature.chat.viewmodel.pendingMessageDeletion

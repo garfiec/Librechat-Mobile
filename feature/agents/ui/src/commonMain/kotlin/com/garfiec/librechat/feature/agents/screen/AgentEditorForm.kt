@@ -40,7 +40,6 @@ import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.feature.agents.components.AgentActionsPanel
 import com.garfiec.librechat.feature.agents.components.AgentAdvancedPanel
 import com.garfiec.librechat.feature.agents.components.AgentCapabilitiesSection
-import com.garfiec.librechat.feature.agents.components.CapabilityToggle
 import com.garfiec.librechat.feature.agents.components.AgentCategorySelector
 import com.garfiec.librechat.feature.agents.components.AgentChainSection
 import com.garfiec.librechat.feature.agents.components.AgentCodeBackgroundRow
@@ -56,6 +55,7 @@ import com.garfiec.librechat.feature.agents.components.AgentSkillsSection
 import com.garfiec.librechat.feature.agents.components.AgentSubagentsSection
 import com.garfiec.librechat.feature.agents.components.AgentSupportContactSection
 import com.garfiec.librechat.feature.agents.components.AgentWebSearchSection
+import com.garfiec.librechat.feature.agents.components.CapabilityToggle
 import com.garfiec.librechat.feature.agents.components.InstructionsPromptFields
 import com.garfiec.librechat.feature.agents.components.InstructionsSourceChoice
 import com.garfiec.librechat.feature.agents.components.ToolApprovalModeButton

@@ -611,18 +611,6 @@ data class ChatUiState(
         }
 
     /**
-     * The selected model is declared unable to read images: the spec's `vision`, else its endpoint's
-     * (the server resolves it the same way). Nothing declared means it can.
-     */
-    val modelDeclaresNoVision: Boolean
-        get() = (activeSpec?.vision ?: endpointConfigs[selectedEndpoint]?.vision) == false
-
-    /** The model this turn goes to gets a note in place of each image: [modelDeclaresNoVision] or a text-only agent. */
-    val imagesReplacedByNote: Boolean
-        get() = modelDeclaresNoVision ||
-            (selectedEndpoint == EndpointConstants.AGENTS && selection.selectedAgentTextOnly)
-
-    /**
      * The tools in use, as the toolbar, tools sheet and pinned chips show them: the selection's
      * [ModelSelectionState.effectiveTools] (web search and URL context from the parameters, or the
      * spec's tools under one), plus the per-conversation Skills toggle where it would be sent. Web
@@ -1016,24 +1004,6 @@ data class ChatUiState(
         } ?: messageQueue
 
     /**
-     * Bundle of the feature gates that flow into the composer ([ChatInput] →
-     * [ChatToolsSheetContent]), so the four are threaded as one value across both
-     * platforms instead of four parallel params. Built from the existing fields;
-     * see each property for its gating rule. (`presetsEnabled` is not included —
-     * it flows to the top bar, a different path.)
-     */
-    val chatInputGates: ChatInputGates
-        get() = ChatInputGates(
-            modelPickerShown = modelPickerShown,
-            parametersEnabled = parametersEnabled,
-            showEphemeralTools = toolbarShown,
-            fileUploadEnabled = fileUploadEnabled,
-            imageAttachEnabled = !modelDeclaresNoVision,
-            lockedTools = lockedTools,
-            lockedMcpServers = lockedMcpServers,
-        )
-
-    /**
      * Whether the composer's memory toggle should be offered: the role/opt-out half from
      * [FeatureGatesState.memoryEnabled], AND the agents endpoint advertising the `memory`
      * capability.
@@ -1268,3 +1238,32 @@ private fun ChatUiState.selectedAgentUploadTools(): List<String>? {
     val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return null
     return selection.selectedAgentTools ?: agent.tools
 }
+
+/**
+ * The selected model is declared unable to read images: the spec's `vision`, else its endpoint's
+ * (the server resolves it the same way). Nothing declared means it can.
+ */
+val ChatUiState.modelDeclaresNoVision: Boolean
+    get() = (activeSpec?.vision ?: endpointConfigs[selectedEndpoint]?.vision) == false
+
+/** The model this turn goes to gets a note in place of each image: [modelDeclaresNoVision] or a text-only agent. */
+val ChatUiState.imagesReplacedByNote: Boolean
+    get() = modelDeclaresNoVision || (selectedEndpoint == EndpointConstants.AGENTS && selection.selectedAgentTextOnly)
+
+/**
+ * Bundle of the feature gates that flow into the composer ([ChatInput] →
+ * [ChatToolsSheetContent]), so the four are threaded as one value across both
+ * platforms instead of four parallel params. Built from the existing fields;
+ * see each property for its gating rule. (`presetsEnabled` is not included —
+ * it flows to the top bar, a different path.)
+ */
+val ChatUiState.chatInputGates: ChatInputGates
+    get() = ChatInputGates(
+        modelPickerShown = modelPickerShown,
+        parametersEnabled = parametersEnabled,
+        showEphemeralTools = toolbarShown,
+        fileUploadEnabled = fileUploadEnabled,
+        imageAttachEnabled = !modelDeclaresNoVision,
+        lockedTools = lockedTools,
+        lockedMcpServers = lockedMcpServers,
+    )

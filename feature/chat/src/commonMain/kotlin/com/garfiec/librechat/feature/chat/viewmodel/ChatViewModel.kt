@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
@@ -1180,6 +1181,19 @@ class ChatViewModel(
         // list can't supply (its projection omits the field). Continuous — the selection moves
         // well after startup.
         modelDelegate.observeSelectedAgentProvider()
+
+        // Whether the selected agent is text-only, apart from the provider so attaching never waits on it.
+        viewModelScope.launch {
+            val selectedAgent = _uiState.map { state ->
+                state.selectedModel?.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS }
+            }.distinctUntilChanged()
+            combine(selectedAgent, agentRepository.revision) { agentId, _ -> agentId }.collectLatest { agentId ->
+                _uiState.update { it.copy(selection = it.selection.copy(selectedAgentTextOnly = false)) }
+                if (agentId != null && agentRepository.isSavedTextOnly(agentId, configRepository.detectedBackend.value)) {
+                    _uiState.update { it.copy(selection = it.selection.copy(selectedAgentTextOnly = true)) }
+                }
+            }
+        }
 
         viewModelScope.launch {
             configRepository.endpointConfigs.collect { configs ->
@@ -2620,4 +2634,14 @@ class ChatViewModel(
             }
         }
     }
+}
+
+/**
+ * Whether the agent is saved `text_only`, which only `/expanded` carries: asked only for an agent
+ * the list says this account can edit, on a server with the switch. False when unknown.
+ */
+private suspend fun AgentRepository.isSavedTextOnly(agentId: String, detected: DetectedBackend?): Boolean {
+    if (!BackendVersion.supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-11-27")) return false
+    if (listedEditVerdict(agentId) != true) return false
+    return (getAgentForEditing(agentId) as? Result.Success)?.data?.textOnly == true
 }

@@ -16,6 +16,7 @@ import com.garfiec.librechat.feature.chat.components.localizedStreamError
 import com.garfiec.librechat.feature.chat.util.keyHint
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.chatInputGates
 
 /**
  * Hosts the chat options sheet (the "+" menu, with selector/parameters as pages) for both
