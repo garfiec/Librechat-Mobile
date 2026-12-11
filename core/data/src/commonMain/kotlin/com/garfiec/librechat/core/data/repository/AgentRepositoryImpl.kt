@@ -119,7 +119,7 @@ class AgentRepositoryImpl(
     override suspend fun createAgent(request: CreateAgentRequest): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.createAgent(request)
-            invalidateCache()
+            invalidateCache(editedId = agent.id)
             agent
         }
     }
@@ -146,7 +146,7 @@ class AgentRepositoryImpl(
     override suspend fun duplicateAgent(id: String): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.duplicateAgent(id).agent
-            invalidateCache()
+            invalidateCache(editedId = agent.id)
             agent
         }
     }
@@ -180,7 +180,7 @@ class AgentRepositoryImpl(
     ): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.uploadAgentAvatar(id, imageBytes, mimeType)
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -188,7 +188,7 @@ class AgentRepositoryImpl(
     override suspend fun resetAgentAvatar(id: String): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.resetAgentAvatar(id)
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -214,7 +214,7 @@ class AgentRepositoryImpl(
             }
             val agent = json.decodeFromJsonElement(Agent.serializer(), jsonArray[0])
             val action = json.decodeFromJsonElement(AgentAction.serializer(), jsonArray[1])
-            invalidateCache()
+            invalidateCache(editedId = agentId)
             Pair(agent, action)
         }
     }
@@ -241,15 +241,13 @@ class AgentRepositoryImpl(
     }
 
     /**
-     * [editedId]: an agent whose edit the server just accepted keeps its verdict, so a consumer that
-     * re-reads on [revision] (the chat's text-only check) still finds it editable.
+     * [editedId]: an agent whose write the server just accepted, so this account can edit it.
+     * Every other verdict is kept: a write changes access to its own agent only, and a consumer
+     * that re-reads on [revision] (the chat's text-only check) must still find them.
      */
     private suspend fun invalidateCache(editedId: String? = null) {
         cache.invalidate()
-        // A mutation can change who may edit what (an ACL grant rides one), so the verdicts
-        // learned from the previous list are no longer evidence. Cleared rather than refreshed:
-        // absence hands the decision back to the detail screen's own permission probe.
-        editVerdicts.clear(editableId = editedId)
+        if (editedId != null) editVerdicts.markEditable(editedId)
         // Announce it as well as clearing: consumers outside this module memoize per-agent fields
         // (upload routing reads `provider`) and cannot see the cache drop any other way.
         _revision.value += 1
