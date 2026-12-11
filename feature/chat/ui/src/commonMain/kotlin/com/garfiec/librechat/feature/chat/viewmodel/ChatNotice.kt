@@ -49,6 +49,18 @@ enum class ChatNotice(val wire: String) {
     /** 409 `assistants_history_locked` or `CONVERSATION_ENDPOINT_RETIRED`. */
     MESSAGE_DELETE_READ_ONLY("message_delete_read_only"),
 
+    /** 409 `conversation_busy` on a Playground read or write: a reply holds the history. */
+    PLAYGROUND_BUSY("playground_busy"),
+
+    /** 409 `playground_stale`: the history moved since the insert began; the draft stays. */
+    PLAYGROUND_STALE("playground_stale"),
+
+    /** The anchor is inside a saved summary (`covered`, or 409 `compaction_history_locked`). */
+    PLAYGROUND_COMPACTED("playground_compacted"),
+
+    /** A Playground read or write failed for a reason the server didn't name. */
+    PLAYGROUND_FAILED("playground_failed"),
+
     /** Arg: the favorites limit. */
     FAVORITES_LIMIT("favorites_limit"),
     FAVORITES_UPDATE_FAILED("favorites_update_failed"),

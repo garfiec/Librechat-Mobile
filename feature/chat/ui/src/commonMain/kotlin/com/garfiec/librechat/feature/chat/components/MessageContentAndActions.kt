@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -103,6 +104,19 @@ internal val LocalMessageDelete = compositionLocalOf<MessageDeleteHost?> { null 
 class MessageDeleteHost(val onDelete: (messageId: String) -> Unit, val undeletable: Set<String>)
 
 /**
+ * The More menu's history entries, provided by `MessageList` like [LocalMessageDelete]: "Insert
+ * below" (Playground) where [onInsertBelow] is set, except under [insertBlocked] (a saved summary
+ * covers them).
+ */
+internal val LocalMessageHistory = compositionLocalOf<MessageHistoryHost?> { null }
+
+@Immutable
+class MessageHistoryHost(
+    val onInsertBelow: ((messageId: String) -> Unit)?,
+    val insertBlocked: Set<String> = emptySet(),
+)
+
+/**
  * Shared action buttons row for message bubbles (copy, edit, regenerate, feedback, read aloud, fork).
  * Used by both Android and iOS MessageBubble implementations.
  *
@@ -123,6 +137,7 @@ internal fun ActionButtons(
     onFork: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onDelete: (() -> Unit)? = null,
+    onInsertBelow: (() -> Unit)? = null,
 ) {
     val idleTint = MaterialTheme.colorScheme.onSurfaceVariant
     val actions = buildList {
@@ -194,6 +209,9 @@ internal fun ActionButtons(
     }
     // Destructive, so never a one-tap button in the row: always picked from the More menu.
     val menuOnly = buildList {
+        if (onInsertBelow != null) {
+            add(MessageAction(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(Res.string.action_insert_below), idleTint, onInsertBelow))
+        }
         if (onDelete != null) {
             val label = stringResource(Res.string.cd_delete_message)
             add(MessageAction(Icons.Default.Delete, label, MaterialTheme.colorScheme.error, onDelete))
@@ -810,9 +828,13 @@ internal fun MessageContentAndActions(
     val onDelete = deleteHost?.takeIf { message.messageId !in it.undeletable }?.let { host ->
         { host.onDelete(message.messageId) }
     }
+    val historyHost = LocalMessageHistory.current
+    val onInsertBelow = historyHost?.onInsertBelow
+        ?.takeIf { message.messageId !in historyHost.insertBlocked }
+        ?.let { insert -> { insert(message.messageId) } }
     val hasActions = siblingCount > 1 || onEdit != null || onRegenerate != null ||
         onCopy != null || onFeedback != null ||
-        onReadAloud != null || onFork != null || onDelete != null
+        onReadAloud != null || onFork != null || onDelete != null || onInsertBelow != null
     if (hasActions) {
         AnimatedVisibility(
             visible = showActions,
@@ -853,6 +875,7 @@ internal fun MessageContentAndActions(
                         onFork = onFork,
                         modifier = Modifier.weight(1f, fill = false),
                         onDelete = onDelete,
+                        onInsertBelow = onInsertBelow,
                     )
                 }
             }

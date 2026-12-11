@@ -129,6 +129,10 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.MESSAGE_DELETE_AGENT_THREAD -> Res.string.notice_message_delete_agent_thread
         ChatNotice.MESSAGE_DELETE_COMPACTED -> Res.string.notice_message_delete_compacted
         ChatNotice.MESSAGE_DELETE_READ_ONLY -> Res.string.notice_message_delete_read_only
+        ChatNotice.PLAYGROUND_BUSY -> Res.string.notice_playground_busy
+        ChatNotice.PLAYGROUND_STALE -> Res.string.notice_playground_stale
+        ChatNotice.PLAYGROUND_COMPACTED -> Res.string.notice_playground_compacted
+        ChatNotice.PLAYGROUND_FAILED -> Res.string.notice_playground_failed
         ChatNotice.FAVORITES_LIMIT -> Res.string.notice_favorites_limit
         ChatNotice.FAVORITES_UPDATE_FAILED -> Res.string.notice_favorites_update_failed
         ChatNotice.BOOKMARKS_LOAD_FAILED -> Res.string.notice_bookmarks_load_failed

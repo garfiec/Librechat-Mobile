@@ -29,7 +29,9 @@ import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.chat.viewmodel.CompactNudge
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
 import com.garfiec.librechat.feature.chat.viewmodel.DuringRunSendTarget
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
+import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundInsert
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedTurnServerState
 
@@ -91,6 +93,29 @@ private fun ComposerBarColumnMaterialPreview() = ComposerSurface(UiStyle.MATERIA
 @PreviewNarrowScreens
 @Composable
 private fun ComposerBarColumnGlassPreview() = ComposerSurface(UiStyle.LIQUID_GLASS) { BarColumn { MidRunComposerHost() } }
+
+@PreviewNarrowScreens
+@Composable
+private fun PlaygroundInsertMaterialPreview() = ComposerSurface(UiStyle.MATERIAL) { PlaygroundInsertBannerSample() }
+
+@PreviewNarrowScreens
+@Composable
+private fun PlaygroundInsertGlassPreview() = ComposerSurface(UiStyle.LIQUID_GLASS) { PlaygroundInsertBannerSample() }
+
+@Composable
+private fun PlaygroundInsertBannerSample() {
+    var role by remember { mutableStateOf(InsertRole.ASSISTANT) }
+    PlaygroundInsertBanner(
+        insert = PlaygroundInsert(
+            anchorMessageId = "m1",
+            anchorSnippet = "Can you outline the migration plan for the billing service?",
+            role = role,
+            ready = true,
+        ),
+        onSetRole = { role = it },
+        onCancel = {},
+    )
+}
 
 /** Measured the way a DropdownMenu measures its items, at the menu's widest. */
 @Preview(name = "1.3x · ja", widthDp = 360, fontScale = 1.3f, locale = "ja", showBackground = true)

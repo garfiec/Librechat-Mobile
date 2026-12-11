@@ -102,6 +102,10 @@ data class FeatureGatesState(
     val compactionEnabled: Boolean = false,
     /** `/api/config.queuedCompactionEnabled` (0.8.10-rc1): Compact is offered while a reply streams. */
     val queuedCompactionEnabled: Boolean = false,
+    /** `interface.playground` (0.8.10-rc1): the owner may write turns into the history. */
+    val playgroundEnabled: Boolean = false,
+    /** `agentEventsEnabled` and AGENT_EVENTS USE: the chat lists the pull requests it follows. */
+    val eventWatchesEnabled: Boolean = false,
     /**
      * Context-usage gauge gate (v0.8.7). = `interface.contextUsage` AND backend ≥ 0.8.7.
      * Fails closed on older/unknown servers (the gauge has no data source there).

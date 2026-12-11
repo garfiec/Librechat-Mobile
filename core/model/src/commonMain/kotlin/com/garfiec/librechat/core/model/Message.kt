@@ -65,4 +65,9 @@ data class Message(
      * server and returned to the conversation's owner only; never sent back.
      */
     val trigger: MessageTrigger? = null,
+    /**
+     * The turn was written into the history by its owner in the Playground (0.8.10-rc1), not sent
+     * to a model. Decoded only: the server reads it, and the bubble draws the same either way.
+     */
+    val playgroundOrigin: Boolean? = null,
 )

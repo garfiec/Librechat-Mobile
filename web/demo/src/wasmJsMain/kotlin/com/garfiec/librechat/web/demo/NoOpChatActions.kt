@@ -21,6 +21,7 @@ import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
 import com.garfiec.librechat.feature.chat.util.ToolPartIdentity
 import com.garfiec.librechat.feature.chat.util.ToolPartKey
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.CodeCheckoutMode
 import com.garfiec.librechat.feature.chat.viewmodel.ComparisonPick
@@ -141,6 +142,9 @@ internal open class NoOpChatActions : ChatActions {
     override fun deleteMessage(messageId: String) {}
     override fun undoMessageDeletion(id: Long) {}
     override fun commitMessageDeletion(id: Long) {}
+    override fun startPlaygroundInsert(messageId: String) {}
+    override fun setPlaygroundInsertRole(role: InsertRole) {}
+    override fun cancelPlaygroundInsert() {}
     override fun selectThinkingLevel(value: String) {}
     override fun editQueued(localId: String) {}
     override fun commitQueuedEdit() {}

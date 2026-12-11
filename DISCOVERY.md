@@ -2455,7 +2455,17 @@ GET  /api/agents/chat/fixed/stream/:conversationId fixed-schedule private stream
 GET  /api/agents/handoff-targets                   (NOT BUILT)
 GET  /api/files?paged=true, GET /api/files/catalog (BUILT: paged Files screen; catalog not used)
 /api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (BUILT: batch forms + purge)
-GET|POST /api/messages/playground/:conversationId  Playground (NOT BUILT, wave 2)
+GET|POST /api/messages/playground/:conversationId  Playground, behind interface.playground === true
+                                                   (404 otherwise). GET -> {revision, reason?, covered[]};
+                                                   POST strict {requestId (uuid), revision (null kept),
+                                                   role user|assistant, text, action "insert",
+                                                   parentMessageId, selection? {endpoint, model (agent
+                                                   id on agents), spec?}} -> {messageId}; 409 {code}
+                                                   conversation_busy / playground_stale /
+                                                   compaction_history_locked / agent_ / assistants_
+                                                   history_locked. The anchor's replies move under the
+                                                   written turn (BUILT: "Insert below" in the message
+                                                   menu, composer insert mode; no edit-in-place)
 PATCH /api/user/name {name} -> {name}              display name; 403 when nameChange off (NOT BUILT, wave 2)
 GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)
 POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
@@ -2507,6 +2517,10 @@ GET  /api/config                  modelSpecs.list[].label / description may be a
                                   eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
 GET  /api/convos/:id              + messageDeletionLocked (BUILT); spec target overlay,
                                   targetResolutionFailed, ?missing=empty 204 (BUILT)
+GET  /api/messages/:id            409 {code: conversation_busy} while a Playground write holds the
+                                  history (BUILT: asked again after 0.5/1/2 s, cached rows stay)
+messages                          + playgroundOrigin (decoded only)
+GET  /api/config                  interface.playground (schema default true; absent = older server)
 DELETE /api/messages/:c/:m        re-parents descendants; 409 agent_/assistants_/compaction_history_locked,
                                   conversation_busy (BUILT: Delete with Undo, gated)
 POST /api/user/plugins (MCP vars) an empty value keeps the stored one; null clears one field (BUILT:

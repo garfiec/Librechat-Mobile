@@ -443,6 +443,14 @@ private fun ComposerChromeStack(
             canvas = canvas,
         )
 
+        chrome.playgroundInsert?.let { insert ->
+            PlaygroundInsertBanner(
+                insert = insert,
+                onSetRole = chrome.onSetInsertRole,
+                onCancel = chrome.onCancelInsert,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
         // Edit-mode banner takes priority over the paused-queue banner.
         if (state.isEditingQueued) {
             EditingQueuedBanner(

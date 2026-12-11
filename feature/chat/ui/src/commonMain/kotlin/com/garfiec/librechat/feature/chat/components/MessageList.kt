@@ -121,6 +121,8 @@ fun MessageList(
     onFork: (messageId: String) -> Unit = {},
     /** Delete on each message's More menu; null offers none. Hidden while [readOnly] or streaming. */
     deleteHost: MessageDeleteHost? = null,
+    /** The More menu's history entries ([MessageHistoryHost]); hidden while [readOnly] or streaming. */
+    historyHost: MessageHistoryHost? = null,
     /**
      * Retry / branch without files under a reply the branch's files may have failed (v0.8.9-rc1).
      * Off unless the caller allows it (an Assistants chat keeps its files upstream, so neither
@@ -661,6 +663,7 @@ fun MessageList(
                         LocalAttachmentRecovery provides recoveryHost,
                         LocalOwnerTexts provides ownerTextHost,
                         LocalMessageDelete provides deleteHost?.takeIf { !isStreaming && !readOnly },
+                        LocalMessageHistory provides historyHost?.takeIf { !isStreaming && !readOnly },
                     ) {
                     // Built here, where the message is in hand: whether a rerun is possible, and
                     // whether the changes can ride it, are both questions about THIS message's parts

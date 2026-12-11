@@ -31,6 +31,7 @@ import com.garfiec.librechat.feature.chat.components.BindThreadScroll
 import com.garfiec.librechat.feature.chat.components.LandingContent
 import com.garfiec.librechat.feature.chat.components.LandingHeroIcon
 import com.garfiec.librechat.feature.chat.components.MessageDeleteHost
+import com.garfiec.librechat.feature.chat.components.MessageHistoryHost
 import com.garfiec.librechat.feature.chat.components.MessageList
 import com.garfiec.librechat.feature.chat.components.MessagesUnavailable
 import com.garfiec.librechat.feature.chat.components.StoppedReplyAction
@@ -335,6 +336,17 @@ private fun ChatMessageListPane(
     val deleteHost = remember(canDelete, uiState.messages, actions) {
         if (canDelete) MessageDeleteHost(actions::deleteMessage, Compaction.coveredByCompaction(uiState.messages)) else null
     }
+    val canInsert = uiState.canInsertInHistory
+    val historyHost = remember(canInsert, uiState.messages, actions) {
+        if (canInsert) {
+            MessageHistoryHost(
+                onInsertBelow = actions::startPlaygroundInsert,
+                insertBlocked = Compaction.coveredByCompaction(uiState.messages),
+            )
+        } else {
+            null
+        }
+    }
     MessageList(
         listState = listState,
         canResubmit = uiState.canStartRun,
@@ -377,6 +389,7 @@ private fun ChatMessageListPane(
         onRetryOwnerTexts = actions::retryOwnerTexts,
         onFork = actions::showForkOptions,
         deleteHost = deleteHost,
+        historyHost = historyHost,
         currentlyReadingMessageId = uiState.currentlyReadingMessageId,
         editing = uiState.editing,
         onEditTextChange = actions::onEditTextChanged,

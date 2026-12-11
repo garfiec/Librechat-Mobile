@@ -143,4 +143,28 @@ class ToolCallPreviewsApiTest {
         assertThat(response.parts.single().calls.single().id).isEqualTo("child-1")
         assertThat(response.parts.single().agentId).isEqualTo("agent_a")
     }
+
+    @Test
+    fun `a playground insert sends the strict body with a null revision`() = runTest {
+        val api = MessagesApi(client("""{"messageId":"new-1"}"""))
+        val id = api.insertPlayground(
+            "conv-1",
+            com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest(
+                requestId = "req-1",
+                revision = null,
+                role = "user",
+                text = "hi",
+                parentMessageId = "m1",
+            ),
+        ).messageId
+
+        assertThat(id).isEqualTo("new-1")
+        assertThat(requests.single().url.encodedPath).isEqualTo("/api/messages/playground/conv-1")
+        val body = (requests.single().body as io.ktor.http.content.TextContent).text
+        assertThat(librechatJson.parseToJsonElement(body)).isEqualTo(
+            librechatJson.parseToJsonElement(
+                """{"requestId":"req-1","revision":null,"role":"user","text":"hi","action":"insert","parentMessageId":"m1"}""",
+            ),
+        )
+    }
 }

@@ -133,6 +133,12 @@ data class InterfaceConfig(
     val messageAuthor: String? = null,
     /** False hides each conversation row's endpoint icon; a running or unread status still shows. */
     val conversationIcons: Boolean = true,
+    /**
+     * The conversation Playground (0.8.10-rc1): owners may write turns into their history. The
+     * schema defaults it on, so a server with the routes sends `true`; absent means an older server
+     * without them.
+     */
+    val playground: Boolean? = null,
 )
 
 /**

@@ -36,6 +36,16 @@
     <string name="notice_message_delete_agent_thread">This agent thread is read-only. Its messages are part of the agent’s execution history.</string>
     <string name="notice_message_delete_compacted">A saved summary includes this message. Messages after the summary can still be deleted.</string>
     <string name="notice_message_delete_read_only">This conversation is read-only.</string>
+    <string name="notice_playground_busy">Wait for the response to finish before changing conversation history.</string>
+    <string name="notice_playground_stale">The conversation changed. Review the current branch and try again.</string>
+    <string name="notice_playground_compacted">A saved summary includes this turn. Choose a later turn.</string>
+    <string name="notice_playground_failed">The conversation history could not be changed. Try again.</string>
+    <string name="action_insert_below">Insert below</string>
+    <string name="playground_inserting_below">Inserting below “%1$s”</string>
+    <string name="playground_inserting_below_untitled">Inserting below this message</string>
+    <string name="playground_role_user">User</string>
+    <string name="playground_role_assistant">Assistant</string>
+    <string name="cd_playground_cancel">Stop inserting</string>
     <string name="message_deleted">Message deleted</string>
     <string name="cd_delete_message">Delete message</string>
     <string name="preset_name_label">Preset name</string>

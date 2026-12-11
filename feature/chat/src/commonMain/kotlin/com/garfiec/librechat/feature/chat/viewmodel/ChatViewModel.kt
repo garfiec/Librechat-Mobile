@@ -132,6 +132,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageEditingDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageQueueDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageTreeDelegate
@@ -867,6 +868,12 @@ class ChatViewModel(
         reloadTemporaryChat = { id, onSettled -> conversationLoadDelegate.loadConversation(id, onSettled = onSettled) },
     )
 
+    private val playgroundDelegate = PlaygroundDelegate(
+        handle = PlaygroundHandle(stateHandle),
+        messageRepository = messageRepository,
+        reloadThread = { id -> conversationLoadDelegate.loadConversation(id) },
+    )
+
     private val sendReadinessDelegate = SendReadinessDelegate(
         handle = SendReadinessHandle(stateHandle),
         surfaceModelSheet = { reason -> surfaceModelSheet(reason) },
@@ -1445,7 +1452,7 @@ class ChatViewModel(
     private fun persistComposerDraft(text: String) {
         // While editing a queued item the composer holds that item, not the persisted draft —
         // don't overwrite the on-disk new-message draft (it's restored on commit/cancel).
-        if (_uiState.value.isEditingQueued) return
+        if (_uiState.value.isEditingQueued || _uiState.value.isInsertingInHistory) return
         val draftKey = _uiState.value.conversationId ?: newChatDraftKey
         viewModelScope.launch {
             draftRepository.saveDraft(draftKey, text)
@@ -1509,6 +1516,11 @@ class ChatViewModel(
             queueOrchestrationDelegate.commitQueuedEdit()
             return
         }
+        // Insert mode's Send writes into the history; it never starts a reply.
+        if (_uiState.value.isInsertingInHistory) {
+            playgroundDelegate.submit()
+            return
+        }
         if (_uiState.value.isStreaming) return
         // The composer's Send is disabled through Compare setup, but voice auto-send arrives here
         // without it: keep the text and say why it didn't go.
@@ -1542,7 +1554,7 @@ class ChatViewModel(
      * gate so a queued message with a still-uploading attachment captures it.
      */
     override fun queueMessage() {
-        if (!_uiState.value.isStreaming) return
+        if (!_uiState.value.isStreaming || _uiState.value.isInsertingInHistory) return
         if (_uiState.value.conversationId == null) return
         val text = _uiState.value.inputText.trim()
         uploadIntakeDelegate.withUploadGate(text) {
@@ -1557,6 +1569,7 @@ class ChatViewModel(
      */
     override fun sendDuringRun() {
         val state = _uiState.value
+        if (state.isInsertingInHistory) return
         // Both branches below can reach `clearComposer()` without passing `withUploadGate`, and
         // that would drop an unsettled pick on the floor — nothing uploaded, no error, sheet gone.
         if (uploadIntakeDelegate.hasUnsettledPicks()) {
@@ -2239,6 +2252,10 @@ class ChatViewModel(
     override fun deleteMessage(messageId: String) = messageDeletionDelegate.delete(messageId)
     override fun undoMessageDeletion(id: Long) = messageDeletionDelegate.undo(id)
     override fun commitMessageDeletion(id: Long) = messageDeletionDelegate.commit(id)
+
+    override fun startPlaygroundInsert(messageId: String) = playgroundDelegate.start(messageId)
+    override fun setPlaygroundInsertRole(role: InsertRole) = playgroundDelegate.setRole(role)
+    override fun cancelPlaygroundInsert() = playgroundDelegate.cancel()
 
     /**
      * Stages [value] from the Thinking sheet for the next message (v0.8.9-rc1); on a server that

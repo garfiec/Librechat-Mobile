@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.core.model.permissions.canOpenMemories
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
+import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.ui.websearch.webSearchKeysState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatConfigHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
@@ -137,6 +138,7 @@ class ChatConfigDelegate(
                     config?.compactionEnabled,
                     config.hidesSelectedAuthor,
                     config?.queuedCompactionEnabled == true,
+                    config?.agentEventsEnabled == true,
                 )
             }.distinctUntilChanged().collect { inputs ->
                 val role = inputs.role
@@ -192,6 +194,10 @@ class ChatConfigDelegate(
                         dropParamsMap = inputs.dropParamsMap,
                         compactionEnabled = inputs.compactionEnabled == true,
                         queuedCompactionEnabled = inputs.queuedCompactionEnabled,
+                        playgroundEnabled = iface?.playground == true,
+                        // Off by default upstream and fail-closed on web: nothing is asked without both.
+                        eventWatchesEnabled = inputs.agentEventsEnabled &&
+                            role.hasAccessStrictOrDenied(PermissionType.AGENT_EVENTS, Permission.USE),
                     )
                 }
             }
@@ -334,6 +340,7 @@ private data class GateInputs(
     val compactionEnabled: Boolean?,
     val hidesSelectedAuthor: Boolean,
     val queuedCompactionEnabled: Boolean,
+    val agentEventsEnabled: Boolean,
 )
 
 /** What the web-search key check depends on; [changes] alone differing is a recheck. */

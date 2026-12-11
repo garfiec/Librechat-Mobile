@@ -246,6 +246,14 @@ interface ChatActions {
     /** The deletion's Undo lapsed, or the screen left: send the DELETE now. */
     fun commitMessageDeletion(id: Long)
 
+    /** "Insert below": the composer writes a turn into the history below [messageId] (Playground). */
+    fun startPlaygroundInsert(messageId: String)
+
+    fun setPlaygroundInsertRole(role: InsertRole)
+
+    /** Leaves insert mode and puts the earlier draft back. */
+    fun cancelPlaygroundInsert()
+
     fun selectThinkingLevel(value: String)
 
     fun editQueued(localId: String)

@@ -520,6 +520,11 @@ class PrefetchEngineTest {
         }
 
         override fun observeMessages(conversationId: String) = throw UnsupportedOperationException()
+        override suspend fun getPlayground(conversationId: String) = throw UnsupportedOperationException()
+        override suspend fun insertPlayground(
+            conversationId: String,
+            request: com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest,
+        ) = throw UnsupportedOperationException()
         override suspend fun getMessages(conversationId: String, toolPreviews: Boolean) =
             throw UnsupportedOperationException()
         override suspend fun fetchMessagesFull(conversationId: String) = throw UnsupportedOperationException()

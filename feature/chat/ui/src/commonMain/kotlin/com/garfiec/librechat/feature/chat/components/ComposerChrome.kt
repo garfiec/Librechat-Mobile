@@ -13,7 +13,9 @@ import com.garfiec.librechat.feature.chat.util.SettingChip
 import com.garfiec.librechat.feature.chat.util.SettingChips
 import com.garfiec.librechat.feature.chat.util.draftItemsOf
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.PendingSteerChip
+import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundInsert
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 
 /**
@@ -75,4 +77,8 @@ data class ComposerChrome(
     val contextRingInRail: Boolean = false,
     /** The screen's hold on the ring's dialogs, shared with the rail's ring; without it the composer draws no ring. */
     val contextRingDialogs: ContextRingDialogs? = null,
+    /** Non-null while Send writes a turn into the history (Playground) instead of starting a reply. */
+    val playgroundInsert: PlaygroundInsert? = null,
+    val onSetInsertRole: (InsertRole) -> Unit = {},
+    val onCancelInsert: () -> Unit = {},
 )

@@ -698,3 +698,24 @@ class OwnerTextHandle(root: ChatStateHandle) : DelegateHandle(root) {
     fun update(block: OwnerTextWrites.() -> Unit) =
         root.update { OwnerTextWrites(this).apply(block).applyTo(this) }
 }
+
+// ── PlaygroundDelegate ────────────────────────────────────────────────────
+// Owns the insert mode, the composer text it stashes and puts back, and the branch pick it carries
+// onto the written turn.
+class PlaygroundWrites internal constructor(state: ChatUiState) {
+    var playgroundInsert: PlaygroundInsert? = state.history.playgroundInsert
+    var inputText: String = state.composer.inputText
+    var activeBranches: Map<String, Int> = state.content.activeBranches
+    var error: String? = state.error
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        history = s.history.copy(playgroundInsert = playgroundInsert),
+        composer = s.composer.copy(inputText = inputText),
+        content = s.content.copy(activeBranches = activeBranches),
+        error = error,
+    )
+}
+
+class PlaygroundHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    fun update(block: PlaygroundWrites.() -> Unit) =
+        root.update { PlaygroundWrites(this).apply(block).applyTo(this) }
+}
