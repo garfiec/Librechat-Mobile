@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Preset
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
@@ -144,5 +145,31 @@ class ChatViewModelSpecBackfillTest {
         coVerify(exactly = 1) { conversationRepository.refreshConversation("bf-code", any()) }
         assertEquals("gpt-4.1", vm.uiState.value.selectedModel)
         assertEquals(0.5f, vm.uiState.value.modelParameters.temperature)
+    }
+
+    @Test
+    fun aRowOnAnEndpointTheConfigNoLongerServesIsReadInFull() = runTest(testDispatcher) {
+        every { fixture.configRepository.endpointConfigs } returns MutableStateFlow(mapOf("Mock2" to EndpointConfig()))
+        val moved = Conversation(
+            conversationId = "bf-moved",
+            endpoint = "Mock3",
+            model = "gpt-x",
+            spec = "movable",
+            temperature = 0.5,
+        )
+        coEvery { conversationRepository.getConversation("bf-moved", any()) } returns Result.Success(moved)
+        coEvery { conversationRepository.refreshConversation("bf-moved", any()) } returns
+            Result.Success(moved.copy(endpoint = "Mock2", model = "mock-chat"))
+        val served = moved.copy(conversationId = "bf-served", endpoint = "Mock2", model = "mock-chat")
+        coEvery { conversationRepository.getConversation("bf-served", any()) } returns Result.Success(served)
+
+        val vm = open("bf-moved")
+        advanceUntilIdle()
+        open("bf-served")
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { conversationRepository.refreshConversation("bf-moved", any()) }
+        assertEquals("Mock2", vm.uiState.value.selectedEndpoint)
+        coVerify(exactly = 0) { conversationRepository.refreshConversation("bf-served", any()) }
     }
 }

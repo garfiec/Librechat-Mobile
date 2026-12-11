@@ -721,6 +721,7 @@ class ChatViewModel(
         rehydrateComparison = comparisonDelegate::rehydrateFromMessage,
         onMessagesSettled = attachmentPreviewDelegate::onMessagesSettled,
         currentModelSpecs = { configRepository.startupConfig.value?.modelSpecs },
+        currentEndpointNames = { configRepository.endpointConfigs.value.keys },
         currentAccountId = { activeAccountProvider.currentAccountId()?.value },
         pullRequestsAvailable = {
             pullRequestsAvailable(configRepository.startupConfig.value, configRepository.detectedBackendVersion.value)

@@ -88,6 +88,12 @@ class ConversationLoadDelegate(
      * which the seeder fills in only after the conversation has loaded.
      */
     private val currentModelSpecs: () -> ModelSpecs?,
+    /**
+     * The endpoints config as last fetched or cached; empty while unknown. A row whose endpoint it
+     * lacks is read once in full, since only the single-conversation route overlays a spec's
+     * current target.
+     */
+    private val currentEndpointNames: () -> Set<String> = { emptySet() },
     /** The active account's id, which keys [specBackfillDone]: conversation ids repeat across servers. */
     private val currentAccountId: () -> String?,
     /**
@@ -608,7 +614,13 @@ class ConversationLoadDelegate(
     /** The cached row lacks the spec an enforced server needs, or the parameters a reopen restores. */
     private fun selectionIncomplete(cached: Conversation, wantsParameters: Boolean): Boolean =
         (cached.spec == null && currentModelSpecs()?.enforce == true) ||
-            (wantsParameters && (!cached.hasParameters || cached.parametersStale))
+            (wantsParameters && (!cached.hasParameters || cached.parametersStale)) ||
+            endpointNotServed(cached.endpoint)
+
+    private fun endpointNotServed(endpoint: String?): Boolean {
+        val served = currentEndpointNames()
+        return endpoint != null && served.isNotEmpty() && endpoint !in served
+    }
 
     fun refreshMessages(onRefreshed: (conversationId: String) -> Unit = {}) {
         val conversationId = handle.state.conversationId ?: return
