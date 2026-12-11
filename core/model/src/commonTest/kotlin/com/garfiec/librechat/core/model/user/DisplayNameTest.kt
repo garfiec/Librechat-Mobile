@@ -30,6 +30,15 @@ class DisplayNameTest {
     }
 
     @Test
+    fun refuses_emoji_and_symbols_past_the_basic_plane_but_takes_letters_there() {
+        assertNull(validDisplayNameOrNull("Ana\uD83D\uDE00"))
+        assertNull(validDisplayNameOrNull("Ana \uD83C\uDDFA\uD83C\uDDF8"))
+        assertNull(validDisplayNameOrNull("Ana\uD83D"))
+        assertEquals("\uD840\uDC0B", validDisplayNameOrNull("\uD840\uDC0B"))
+        assertEquals("\uD835\uDC00", validDisplayNameOrNull("\uD835\uDC00"))
+    }
+
+    @Test
     fun name_change_flag_is_off_unless_the_server_sends_it() {
         val json = Json { ignoreUnknownKeys = true }
         assertFalse(json.decodeFromString<StartupConfig>("{}").allowNameChange)
