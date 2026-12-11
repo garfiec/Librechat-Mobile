@@ -1,12 +1,14 @@
 package com.garfiec.librechat.feature.schedules.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
@@ -92,42 +95,53 @@ fun FixedRunReviewContent(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Note(Res.string.fixed_run_description)
-            uiState.scheduledFor?.let { at ->
-                Note(Res.string.fixed_run_scheduled, at.asScheduleTimestamp(LocalDateTimeFormat.current))
-            }
-            ReviewStatus(uiState, onRetry = actions.onCheck)
-            if (uiState.showsApproval) {
-                val action = uiState.pendingAction
-                if (action?.payload?.actionRequests.isNullOrEmpty()) {
-                    Note(Res.string.fixed_run_approval_unavailable, error = true)
-                } else if (action != null) {
-                    ToolApprovalPanel(
-                        pendingAction = action,
-                        isResolving = uiState.isSubmitting,
-                        drafts = uiState.drafts,
-                        activeCallId = uiState.activeCallId,
-                        collapsed = uiState.collapsed,
-                        onDraftChange = actions.onDraftChange,
-                        onPickDecision = actions.onPickDecision,
-                        onSelectCall = actions.onSelectCall,
-                        onCollapsedChange = actions.onCollapsedChange,
-                        onCancelAutoAdvance = actions.onCancelAutoAdvance,
-                        onSubmit = actions.onSubmit,
-                    )
-                }
-            }
-            if (uiState.showsQuestion) Note(Res.string.fixed_run_question)
-            Controls(uiState, actions)
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            ReviewBody(uiState, actions, panelMaxHeight = maxHeight)
         }
+    }
+}
+
+/**
+ * The panel weights its call body and decisions inside its own height, so in this scrolling column
+ * it needs a finite [panelMaxHeight]: unbounded, the weighted parts measure at zero.
+ */
+@Composable
+private fun ReviewBody(uiState: FixedRunReviewUiState, actions: FixedRunReviewActions, panelMaxHeight: Dp) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Note(Res.string.fixed_run_description)
+        uiState.scheduledFor?.let { at ->
+            Note(Res.string.fixed_run_scheduled, at.asScheduleTimestamp(LocalDateTimeFormat.current))
+        }
+        ReviewStatus(uiState, onRetry = actions.onCheck)
+        if (uiState.showsApproval) {
+            val action = uiState.pendingAction
+            if (action?.payload?.actionRequests.isNullOrEmpty()) {
+                Note(Res.string.fixed_run_approval_unavailable, error = true)
+            } else if (action != null) {
+                ToolApprovalPanel(
+                    modifier = Modifier.heightIn(max = panelMaxHeight),
+                    pendingAction = action,
+                    isResolving = uiState.isSubmitting,
+                    drafts = uiState.drafts,
+                    activeCallId = uiState.activeCallId,
+                    collapsed = uiState.collapsed,
+                    onDraftChange = actions.onDraftChange,
+                    onPickDecision = actions.onPickDecision,
+                    onSelectCall = actions.onSelectCall,
+                    onCollapsedChange = actions.onCollapsedChange,
+                    onCancelAutoAdvance = actions.onCancelAutoAdvance,
+                    onSubmit = actions.onSubmit,
+                )
+            }
+        }
+        if (uiState.showsQuestion) Note(Res.string.fixed_run_question)
+        Controls(uiState, actions)
     }
 }
 
