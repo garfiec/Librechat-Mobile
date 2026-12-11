@@ -5,12 +5,17 @@ import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
+import com.garfiec.librechat.core.model.request.ChatResumeRequest
+import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
+import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
+import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
 import com.garfiec.librechat.core.model.schedule.RevokeScheduleMcpConsentRequest
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.confirmRunGrantBody
@@ -82,4 +87,37 @@ class ScheduleRepositoryImpl(
 
     override suspend fun revokeMcpConsent(id: String, expectedRevision: String): Result<Unit> =
         safeApiCall { schedulesApi.revokeMcpConsent(id, RevokeScheduleMcpConsentRequest(expectedRevision)) }
+
+    override suspend fun listRunHistory(before: String?, limit: Int?): Result<ScheduleRunHistory> =
+        safeApiCall { schedulesApi.listRunHistory(before, limit) }
+
+    override suspend fun getFixedRunPause(runId: String): Result<FixedSchedulePause> =
+        safeApiCall { schedulesApi.getFixedRunPause(runId) }
+
+    override suspend fun getFixedRunStop(runId: String): Result<FixedScheduleStop> =
+        safeApiCall { schedulesApi.getFixedRunStop(runId) }
+
+    override suspend fun stopFixedRun(runId: String, stop: FixedScheduleStop): Result<Unit> =
+        safeApiCall { schedulesApi.stopFixedRun(runId, stop.conversationId, stop.stopRef) }
+
+    override suspend fun resumeFixedRun(
+        pause: FixedSchedulePause,
+        decisions: List<ToolApprovalResolution>,
+    ): Result<Unit> = safeApiCall {
+        schedulesApi.resumeFixedRun(
+            approvalRef = pause.approvalRef,
+            request = ChatResumeRequest(
+                conversationId = pause.conversationId,
+                actionId = pause.actionId,
+                generationCreatedAt = pause.generationCreatedAt,
+                endpoint = AGENTS_ENDPOINT,
+                agentId = pause.agentId,
+                decisions = decisions,
+            ),
+        )
+    }
+
+    private companion object {
+        const val AGENTS_ENDPOINT = "agents"
+    }
 }

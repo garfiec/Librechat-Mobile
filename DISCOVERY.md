@@ -2086,6 +2086,27 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   `/chat/stream|status|abort` and never appear in `/chat/active`. `startupConfig.automationsUnavailable:
   "clustered"` → every schedule write but DELETE is 501 `{code:"SCHEDULES_NOT_SUPPORTED"}`. An approval
   a schedule's owner asked for has `description: "schedule_owner_approval"` (a code). (BUILT)
+- Schedule run history (0.8.10-rc1, 921880cce980): `GET /api/schedules/runs?before=&limit=` (SCHEDULES
+  USE) → `{ runs: [{ id, scheduleId, scheduledFor, firedAt?, status, conversationId?, durationMs? }],
+  next? }`, the caller's runs across every schedule, newest first by `firedAt` then id; only fired runs.
+  `next` is present only on a full page; a cursor the server did not issue is 400 `invalid_cursor`; a
+  read failure 500 `schedule_runs_unavailable`. `limit` is clamped to the deployment's `maxPageSize`. The
+  run's `error` is never sent. No per-schedule filter (the client picks one schedule's runs out of the
+  pages). `status` adds `skipped_cap` and `refused`; only `started|requires_action|success|error|
+  interrupted` have a chat worth opening. (BUILT: Activity screen, the editor's Recent runs, and the
+  watcher's catch-up notification, which keeps the newest run it counted per account.)
+- Fixed-chat run review (0.8.10-rc1, 3fecfb922858): `GET /api/schedules/runs/:runId/pause` → `{
+  conversationId, scheduledFor, agentId, generationCreatedAt, actionId, expiresAt, payload, approvalRef,
+  streamRef }` with fresh references on every read, 404 `FIXED_PAUSE_NOT_FOUND` once the run isn't paused,
+  503 `FIXED_PAUSE_UNAVAILABLE`. The decision goes to the ordinary `POST /api/agents/chat/resume` (`{
+  conversationId, actionId, generationCreatedAt, agent_id, endpoint:"agents", decisions }`) with header
+  `x-librechat-fixed-approval-token: <approvalRef>`; a gone or moved pause is 409
+  `FIXED_RESUME_TARGET_CHANGED`. `GET /api/schedules/runs/:runId/stop` → `{ conversationId, stopRef,
+  expiresAt, paused }`; `POST` the same path with `x-librechat-fixed-stop-token: <stopRef>` and `{
+  conversationId }` stops the run. The private stream (`GET /api/agents/chat/fixed/stream/:id` with
+  `x-librechat-fixed-stream-token`) carries only assistant text deltas and a projected `final`; a fixed
+  reference on the ordinary stream routes is a 404. (BUILT: review screen with the tool approval panel and
+  Stop; the private stream is not followed, the reply is read in the chat.)
 - Assistants removed (0.8.10-rc1): `/api/assistants/*` is unmounted. A chat whose saved `endpoint` or
   `endpointType` is `assistants`/`azureAssistants` answers every new turn (start, queued turn, steer)
   and every message write with 409 `{code:"CONVERSATION_ENDPOINT_RETIRED", error}`; a chat start whose

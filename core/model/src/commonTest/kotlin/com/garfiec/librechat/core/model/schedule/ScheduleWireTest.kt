@@ -275,4 +275,51 @@ class ScheduleWireTest {
 
         assertEquals("""{"name":"n"}""", encoded)
     }
+
+    @Test
+    fun decodes_a_run_history_page_and_opens_only_runs_that_began() {
+        val body = """
+            {
+              "runs": [
+                {"id": "r2", "scheduleId": "s1", "scheduledFor": "2026-12-02T09:00:00.000Z",
+                 "firedAt": "2026-12-02T09:00:01.000Z", "status": "success",
+                 "conversationId": "c2", "durationMs": 4200},
+                {"id": "r1", "scheduleId": "s1", "scheduledFor": "2026-12-01T09:00:00.000Z",
+                 "status": "skipped_overlap", "conversationId": "c1"}
+              ],
+              "next": "MjAyNi0xMi0wMQ"
+            }
+        """.trimIndent()
+
+        val page = json.decodeFromString<ScheduleRunHistory>(body)
+
+        assertEquals("MjAyNi0xMi0wMQ", page.next)
+        assertEquals("c2", page.runs[0].chatId)
+        assertEquals(4200L, page.runs[0].durationMs)
+        assertNull(page.runs[1].chatId)
+        assertEquals("2026-12-01T09:00:00.000Z", page.runs[1].at)
+    }
+
+    @Test
+    fun a_fixed_run_pause_reads_as_the_pending_action_it_holds() {
+        val body = """
+            {
+              "conversationId": "c1", "scheduledFor": "2026-12-08T09:00:00.000Z", "agentId": "agent_1",
+              "generationCreatedAt": 1765184400000, "actionId": "act_1", "expiresAt": 1765188000000,
+              "payload": {"type": "tool_approval",
+                "action_requests": [{"name": "send_mail", "tool_call_id": "call_1",
+                  "description": "schedule_owner_approval"}],
+                "review_configs": [{"action_name": "send_mail", "tool_call_id": "call_1",
+                  "allowed_decisions": ["approve", "reject"]}]},
+              "approvalRef": "ref-a", "streamRef": "ref-s"
+            }
+        """.trimIndent()
+
+        val action = json.decodeFromString<FixedSchedulePause>(body).asPendingAction()
+
+        assertTrue(action.isToolApproval)
+        assertEquals("act_1", action.actionId)
+        assertEquals(1765184400000L, action.createdAt)
+        assertTrue(action.payload!!.actionRequests.single().isOwnerApproval)
+    }
 }

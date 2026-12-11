@@ -1,11 +1,15 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
+import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
+import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 
@@ -63,4 +67,17 @@ interface ScheduleRepository {
     suspend fun getMcpOffer(agentId: String): Result<ScheduleMcpConsentView>
 
     suspend fun revokeMcpConsent(id: String, expectedRevision: String): Result<Unit>
+
+    /** One page of the caller's runs, newest first (0.8.10-rc1); [before] is the last page's `next`. */
+    suspend fun listRunHistory(before: String? = null, limit: Int? = null): Result<ScheduleRunHistory>
+
+    /** A fixed-chat run's pause and the references to decide it (0.8.10-rc1). */
+    suspend fun getFixedRunPause(runId: String): Result<FixedSchedulePause>
+
+    suspend fun getFixedRunStop(runId: String): Result<FixedScheduleStop>
+
+    suspend fun stopFixedRun(runId: String, stop: FixedScheduleStop): Result<Unit>
+
+    /** Sends the owner's decisions on [pause]; the run goes on in its own chat. */
+    suspend fun resumeFixedRun(pause: FixedSchedulePause, decisions: List<ToolApprovalResolution>): Result<Unit>
 }

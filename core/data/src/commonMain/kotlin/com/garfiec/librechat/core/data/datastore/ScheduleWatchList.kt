@@ -41,6 +41,13 @@ data class WatchedSchedule(
 )
 
 /**
+ * The newest run in the account's run history the app has already counted: runs after it are the
+ * ones the app has not seen. [id] is blank for a cursor set on an empty history.
+ */
+@Serializable
+data class SeenRun(val firedAt: String, val id: String)
+
+/**
  * The active account's schedules as of the last successful list. Every list is the app having seen
  * those runs, so a later run counts as new only against what is stored here.
  *
@@ -85,7 +92,27 @@ class ScheduleWatchList(
     suspend fun clear(accountId: AccountId) {
         withContext(NonCancellable) {
             bestEffortCache({ Logger.w(it) { "Failed to clear the schedule watch list" } }) {
-                dataStore.edit { it.remove(accountScopedKey(accountId.value, BASE)) }
+                dataStore.edit {
+                    it.remove(accountScopedKey(accountId.value, BASE))
+                    it.remove(accountScopedKey(accountId.value, SEEN_RUN))
+                }
+            }
+        }
+    }
+
+    /** The newest history run counted for [accountId]; null before its first read of the history. */
+    suspend fun seenRun(accountId: AccountId): SeenRun? = bestEffortCache({
+        Logger.w(it) { "Failed to read the last seen schedule run" }
+        null
+    }) {
+        dataStore.data.first()[accountScopedKey(accountId.value, SEEN_RUN)]
+            ?.let { raw -> runCatching { json.decodeFromString<SeenRun>(raw) }.getOrNull() }
+    }
+
+    suspend fun markRunSeen(accountId: AccountId, run: SeenRun) {
+        withContext(NonCancellable) {
+            bestEffortCache({ Logger.w(it) { "Failed to store the last seen schedule run" } }) {
+                dataStore.edit { it[accountScopedKey(accountId.value, SEEN_RUN)] = json.encodeToString(run) }
             }
         }
     }
@@ -95,6 +122,7 @@ class ScheduleWatchList(
 
     private companion object {
         const val BASE = "schedule_watch_list"
+        const val SEEN_RUN = "schedule_seen_run"
         val json = Json { ignoreUnknownKeys = true }
     }
 }
