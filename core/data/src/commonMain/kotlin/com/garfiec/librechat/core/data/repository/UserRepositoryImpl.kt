@@ -46,6 +46,16 @@ class UserRepositoryImpl(
         Unit
     }
 
+    override suspend fun updateDisplayName(name: String): Result<String> {
+        val accountId = activeAccountProvider.currentAccountId()
+        val result = safeApiCall { userApi.updateDisplayName(name).name }
+        if (result is Result.Success && accountId != null) {
+            suspendRunCatching { accountRoster.updateLabel(accountId.value, result.data) }
+                .onFailure { Logger.w(it) { "Display name saved but the roster entry was not updated" } }
+        }
+        return result
+    }
+
     override suspend fun resendVerification(email: String): Result<Unit> = safeApiCall {
         userApi.resendVerification(ResendVerificationRequest(email = email))
     }

@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.request.UserPreferencesRequest
 import com.garfiec.librechat.core.model.response.AvatarUploadResponse
 import com.garfiec.librechat.core.model.response.TermsAcceptResponse
 import com.garfiec.librechat.core.model.response.TermsResponse
+import com.garfiec.librechat.core.model.user.DisplayNameBody
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -67,6 +68,16 @@ class UserApi constructor(
             setBody(request)
         }
     }
+
+    /**
+     * `PATCH /api/user/name`: answers the stored name. `400` a name `displayNameSchema` refuses,
+     * `403` while `nameChange.enabled` is off, `404` an account that is gone.
+     */
+    suspend fun updateDisplayName(name: String): DisplayNameBody =
+        client.patch {
+            url { path("api/user/name") }
+            setBody(DisplayNameBody(name))
+        }.body()
 
     suspend fun getTerms(): TermsResponse =
         client.get {

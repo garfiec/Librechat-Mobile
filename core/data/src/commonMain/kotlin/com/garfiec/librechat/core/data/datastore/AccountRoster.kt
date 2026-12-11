@@ -101,6 +101,11 @@ class AccountRoster(
         updateEntry(accountId) { it.copy(avatarUrl = avatarUrl?.takeIf { url -> url.isNotBlank() }) }
     }
 
+    /** Replace only [accountId]'s display label (a display name edit). No-op if [accountId] isn't in the roster. */
+    suspend fun updateLabel(accountId: String, displayLabel: String) {
+        updateEntry(accountId) { it.copy(displayLabel = displayLabel) }
+    }
+
     private suspend fun updateEntry(accountId: String, transform: (AccountEntry) -> AccountEntry) {
         dataStore.edit { prefs ->
             val entries = prefs.readEntries()

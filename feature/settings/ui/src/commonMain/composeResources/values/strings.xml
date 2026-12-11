@@ -939,6 +939,14 @@
     <string name="email_change_error_rate_limited">Too many attempts. Try again in a few minutes.</string>
     <string name="email_change_error_network">Couldn't reach the server. Check your connection and try again.</string>
     <string name="email_change_error_unknown">The email change request failed. Try again.</string>
+    <string name="display_name_row_title">Display name</string>
+    <string name="display_name_title">Edit display name</string>
+    <string name="display_name_saving">Saving…</string>
+    <string name="display_name_invalid">Use 1 to 80 characters. Letters, marks, numbers, spaces, periods, apostrophes and hyphens are allowed.</string>
+    <string name="display_name_error_not_allowed">This server no longer lets you change your display name.</string>
+    <string name="display_name_error_account_gone">Your account could not be found. Sign in again and retry.</string>
+    <string name="display_name_error_network">Couldn't reach the server. Check your connection and try again.</string>
+    <string name="display_name_error_unknown">Your display name couldn't be saved. Try again.</string>
     <string name="code_execution_title">Code execution</string>
     <string name="code_execution_summary">Machines, pairing and workspace defaults</string>
     <string name="code_environments">Code environments</string>

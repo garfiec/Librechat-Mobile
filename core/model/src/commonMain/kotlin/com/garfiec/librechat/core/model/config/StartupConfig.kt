@@ -144,6 +144,11 @@ data class StartupConfig(
      */
     val allowEmailChange: Boolean = false,
     /**
+     * Whether the user may edit their display name (`nameChange.enabled`, default on; post-login only).
+     * Servers before `PATCH /api/user/name` don't send it, so absent is off.
+     */
+    val allowNameChange: Boolean = false,
+    /**
      * Whether the server has a RAG API (`RAG_API_URL` set; v0.8.9-rc1, post-login only). Project
      * reference files are searched through it, so web hides a project's Files section without it.
      * Null before sign-in and on older servers.

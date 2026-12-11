@@ -2504,7 +2504,11 @@ GET|POST /api/messages/playground/:conversationId  Playground, behind interface.
                                                    history_locked. The anchor's replies move under the
                                                    written turn (BUILT: "Insert below" in the message
                                                    menu, composer insert mode; no edit-in-place)
-PATCH /api/user/name {name} -> {name}              display name; 403 when nameChange off (NOT BUILT, wave 2)
+PATCH /api/user/name {name} -> {name}              display name, not arg-wrapped; no error body: 400 a
+                                                   name displayNameSchema refuses (trimmed, 1..80 of
+                                                   \p{L}\p{M}\p{N}\p{Zs} . ' ’ ʼ -), 403 nameChange off,
+                                                   404 account gone (BUILT: Account › Display name, shown
+                                                   with allowNameChange; relabels the roster entry)
 GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)
 POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
 GET  /api/api-keys/agents, GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
@@ -2558,7 +2562,8 @@ GET  /api/config                  modelSpecs.list[].label / description may be a
                                   queuedCompactionEnabled (BUILT), archiveFileKeys [{name,
                                   userProvideURL}] (BUILT: provider-key rows kept for archived
                                   Assistants files), agentEventsEnabled (BUILT: watch gate),
-                                  allowNameChange, sessionHandoff, productTracking,
+                                  allowNameChange (BUILT, post-login, absent = off),
+                                  sessionHandoff, productTracking,
                                   eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
 GET  /api/convos/:id              + messageDeletionLocked (BUILT); spec target overlay,
                                   targetResolutionFailed, ?missing=empty 204 (BUILT)
