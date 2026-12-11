@@ -179,9 +179,10 @@ private fun tapOf(item: DraftItem, images: List<DraftItem.Image>, media: () -> L
     }
     val file = item.file
     val fileId = file.fileId ?: return null
-    val attachment = Attachment(fileId = fileId, filename = file.name, filepath = file.filepath, type = file.type)
+    val name = file.displayName
+    val attachment = Attachment(fileId = fileId, filename = name, filepath = file.filepath, type = file.type)
     return when (conversationFileTap(attachment, canOpenArtifact = false)) {
-        is ConversationFileTap.Pdf -> DraftItemTap.OpenPdf(fileId, file.name)
+        is ConversationFileTap.Pdf -> DraftItemTap.OpenPdf(fileId, name)
         else -> DraftItemTap.OpenFile(attachment)
     }
 }

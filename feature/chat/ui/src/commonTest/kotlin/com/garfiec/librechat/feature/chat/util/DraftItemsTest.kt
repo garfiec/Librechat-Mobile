@@ -50,9 +50,27 @@ class DraftItemsTest {
             serverDisplayName = "zebra_sunset.png",
         )
 
-        val items = draftItemsOf(files = listOf(generated), skills = emptyList(), quotes = emptyList(), serverUrl = "")
+        val report = AttachedFile(
+            uri = "f2",
+            name = "f2-report.pdf",
+            type = "application/pdf",
+            fileId = "f2",
+            serverDisplayName = "report.pdf",
+        )
+        val rows = report.copy(uri = "f3", name = "f3-rows.csv", type = "text/csv", fileId = "f3", serverDisplayName = "rows.csv")
 
-        assertEquals(listOf("zebra_sunset.png"), items.items.map { it.label() })
+        val items = draftItemsOf(
+            files = listOf(generated, report, rows),
+            skills = emptyList(),
+            quotes = emptyList(),
+            serverUrl = "",
+        )
+
+        assertEquals(listOf("zebra_sunset.png", "report.pdf", "rows.csv"), items.items.map { it.label() })
+        // Opening one shows the same name.
+        val taps = items.taps()
+        assertEquals(DraftItemTap.OpenPdf("f2", "report.pdf"), taps.getValue(items.items[1].key))
+        assertEquals("rows.csv", (taps.getValue(items.items[2].key) as DraftItemTap.OpenFile).attachment.filename)
     }
 
     @Test
