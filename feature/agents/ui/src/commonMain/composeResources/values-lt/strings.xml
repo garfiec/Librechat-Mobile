@@ -177,10 +177,9 @@
     <string name="label_file_search">Failų paieška</string>
     <string name="file_search_description">Leisti agentui ieškoti įkeltuose failuose ir dokumentuose</string>
     <string name="chain_agents_count">Agentų grandinė (%1$d)</string>
-    <string name="chain_description">Šie agentai paleidžiami paeiliui po šio agento. Riba: %1$d.</string>
-    <string name="no_chain_agents">Agentų grandinė tuščia.</string>
-    <string name="add_chain_agent">Pridėti agentą prie grandinės</string>
-    <string name="chain_full">Pasiekta agentų grandinės riba.</string>
+    <string name="chain_deprecated">Agentų grandinės nebenaudojamos. Esamos grandinės vis dar veikia.</string>
+    <string name="chain_migrate">Naujam koordinavimui naudokite subagentus arba perdavimus. Prieš pereidami pašalinkite šią grandinę.</string>
+    <string name="remove_chain">Pašalinti grandinę</string>
     <string name="handoff_edges_count">Perdavimų jungtys (%1$d)</string>
     <string name="handoff_edges_description">Grafo jungtys, pagal kurias užduotys dinamiškai perduodamos tarp agentų.</string>
     <string name="no_handoff_edges">Perdavimų jungčių nėra.</string>

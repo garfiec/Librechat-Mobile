@@ -27,6 +27,12 @@
     <string name="register_error_password_too_short">Mažiausias slaptažodžio ilgis – %1$d simb.</string>
     <string name="register_error_password_mismatch">Slaptažodžiai nesutampa.</string>
     <string name="register_error_email_taken">Paskyra šiuo el. pašto adresu jau yra. Prisijunkite prie jos.</string>
+    <string name="register_error_failed">Registracija nepavyko.</string>
+    <string name="forgot_error_missing_email">Įveskite el. pašto adresą.</string>
+    <string name="forgot_error_failed">Nepavyko išsiųsti slaptažodžio atkūrimo laiško. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="reset_error_missing_password">Įveskite naują slaptažodį.</string>
+    <string name="reset_error_invalid_link">Ši atkūrimo nuoroda negalioja. Paprašykite naujos.</string>
+    <string name="reset_error_failed">Nepavyko atkurti slaptažodžio. Gali būti, kad nuoroda nebegalioja.</string>
     <string name="confirm_password_label">Patvirtinti slaptažodį</string>
     <string name="sign_up">Registruotis</string>
     <string name="have_account_sign_in">Jau turite paskyrą? Prisijunkite</string>

@@ -358,7 +358,9 @@
     <string name="pr_checks_none">Nėra</string>
     <string name="pr_state">Būsena: %1$s</string>
     <string name="pr_checks">Patikros: %1$s</string>
-    <string name="pr_menu_subtitle">%1$s · Patikros: %2$s</string>
+    <string name="pr_menu_subtitle_passing">%1$s · Patikros sėkmingos</string>
+    <string name="pr_menu_subtitle_failing">%1$s · Patikros nesėkmingos</string>
+    <string name="pr_menu_subtitle_running">%1$s · Patikros vykdomos</string>
     <string name="pr_menu_subtitle_no_checks">%1$s · Patikrų nėra</string>
     <string name="pr_open_in_github">Atidaryti „GitHub“ svetainėje</string>
     <string name="pr_open_in_gitlab">Atidaryti „GitLab“ svetainėje</string>
