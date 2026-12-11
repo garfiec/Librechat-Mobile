@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.SubagentRepository
+import com.garfiec.librechat.core.model.subagent.SubagentSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -112,15 +113,22 @@ class SubagentThreadsViewModel(
     /**
      * Opens [threadId] when a card named one (a background subagent task's `subagent_thread_id`,
      * v0.8.9-rc1), else the child spawned by [parentToolCallId] when the index names one. A named
-     * thread opens even when the bounded index left it out.
+     * thread opens even when the bounded index left it out. A card whose child a whole index lacks
+     * opens the panel on its "no longer available" state, not on the list.
      */
     private fun focusChild(parentConversationId: String, parentToolCallId: String?, threadId: String? = null) {
+        val state = _uiState.value
         val target = threadId
             ?: parentToolCallId
-                ?.let { id -> _uiState.value.children.firstOrNull { it.parentToolCallId == id } }
+                ?.let { id -> state.children.firstOrNull { it.parentToolCallId == id } }
                 ?.threadId
-            ?: return
-        openThread(parentConversationId, target)
+        if (target != null) {
+            openThread(parentConversationId, target)
+        } else if (parentToolCallId != null && !state.childrenTruncated && followsInPanel &&
+            subagentRepository.supportsThreadMessages()
+        ) {
+            _uiState.value = state.copy(followed = FollowedSubagentThread(parentConversationId, threadId = null, title = ""))
+        }
     }
 
     /**
@@ -232,4 +240,18 @@ class SubagentThreadsViewModel(
     private companion object {
         const val HTTP_NOT_FOUND = 404
     }
+}
+
+/**
+ * This thread with its author: the agent the index says ran it, named and drawn as the chat names
+ * that agent ([agentNames], [agentAvatars]). An agent the reader's list lacks leaves the rows as stored.
+ */
+internal fun FollowedSubagentThread.withAuthor(
+    children: List<SubagentSummary>,
+    agentNames: Map<String, String>,
+    agentAvatars: Map<String, String>,
+): FollowedSubagentThread {
+    val agentId = threadId?.let { id -> children.firstOrNull { it.threadId == id }?.agentId } ?: return this
+    val name = agentNames[agentId] ?: return this
+    return copy(authorName = name, authorAvatar = agentAvatars[agentId])
 }

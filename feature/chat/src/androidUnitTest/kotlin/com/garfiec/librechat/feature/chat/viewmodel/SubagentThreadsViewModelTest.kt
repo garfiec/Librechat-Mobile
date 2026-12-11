@@ -353,4 +353,40 @@ class SubagentThreadsViewModelTest {
         assertThat(vm.uiState.value.followed).isNull()
         assertThat(vm.uiState.value.openThread?.threadId).isEqualTo("child-1")
     }
+
+    @Test
+    fun a_card_whose_child_the_whole_index_lacks_opens_the_panel_on_its_gone_state() = runTest(dispatcher) {
+        every { repository.supportsThreadMessages() } returns true
+        val vm = SubagentThreadsViewModel(repository)
+
+        vm.openFor("convo-1", focusParentToolCallId = "call_deleted", followsInPanel = true)
+
+        assertThat(vm.uiState.value.followed).isEqualTo(FollowedSubagentThread("convo-1", threadId = null, title = ""))
+    }
+
+    @Test
+    fun a_truncated_index_that_lacks_the_child_stays_on_the_list() = runTest(dispatcher) {
+        every { repository.supportsThreadMessages() } returns true
+        coEvery { repository.getChildren(any()) } returns
+            Result.Success(SubagentIndex(children = listOf(toolChild), childrenTruncated = true))
+        val vm = SubagentThreadsViewModel(repository)
+
+        vm.openFor("convo-1", focusParentToolCallId = "call_deleted", followsInPanel = true)
+
+        assertThat(vm.uiState.value.followed).isNull()
+        assertThat(vm.uiState.value.children).containsExactly(toolChild)
+    }
+
+    @Test
+    fun the_followed_thread_is_written_by_the_agent_the_index_names() {
+        val child = toolChild.copy(agentId = "agent_1")
+        val thread = FollowedSubagentThread("convo-1", "child-1", "Research")
+
+        val authored = thread.withAuthor(listOf(child), mapOf("agent_1" to "Counter"), mapOf("agent_1" to "https://x/a.png"))
+
+        assertThat(authored.authorName).isEqualTo("Counter")
+        assertThat(authored.authorAvatar).isEqualTo("https://x/a.png")
+        // An agent the reader's list lacks leaves the stored senders.
+        assertThat(thread.withAuthor(listOf(child), emptyMap(), emptyMap())).isEqualTo(thread)
+    }
 }

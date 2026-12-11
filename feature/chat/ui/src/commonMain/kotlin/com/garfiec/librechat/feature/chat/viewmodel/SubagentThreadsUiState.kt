@@ -42,7 +42,12 @@ data class SubagentThreadsUiState(
 @Immutable
 data class FollowedSubagentThread(
     val parentConversationId: String,
-    val threadId: String,
+    /** Null when the parent's whole index no longer lists the card's child: the panel says it is gone. */
+    val threadId: String?,
     /** The index's title for the child, else its type; empty when the index did not list it. */
     val title: String,
+    /** Who wrote every child reply (web's one `childAuthor`); null leaves each row's stored sender. */
+    val authorName: String? = null,
+    /** [authorName]'s avatar as an absolute URL; null draws the agents mark. */
+    val authorAvatar: String? = null,
 )

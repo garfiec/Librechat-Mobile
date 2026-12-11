@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadsViewModel
+import com.garfiec.librechat.feature.chat.viewmodel.withAuthor
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -35,6 +36,8 @@ internal fun SubagentThreadsSheet(
     val uiState by viewModel.uiState.collectAsState()
     val openPanel = LocalOpenSubagentThreadPanel.current
     val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val agentNames by rememberUpdatedState(LocalAgentNames.current)
+    val agentAvatars by rememberUpdatedState(LocalAgentAvatars.current)
 
     LaunchedEffect(parentConversationId, focusParentToolCallId, focusThreadId) {
         viewModel.openFor(parentConversationId, focusParentToolCallId, focusThreadId, followsInPanel = openPanel != null)
@@ -42,7 +45,7 @@ internal fun SubagentThreadsSheet(
     val followed = uiState.followed
     LaunchedEffect(followed) {
         if (followed != null && openPanel != null) {
-            openPanel(followed)
+            openPanel(followed.withAuthor(uiState.children, agentNames, agentAvatars))
             viewModel.onFollowedHandled()
             currentOnDismiss()
         }

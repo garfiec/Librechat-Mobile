@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.FileRepository
@@ -11,9 +12,11 @@ import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.core.ui.media.MediaItem
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
+import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.ToolPartKey
 import com.garfiec.librechat.feature.chat.util.ToolPartStatus
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
@@ -65,21 +68,28 @@ class SubagentThreadPanelViewModel(
         earlier = null
         loadedParts = emptyMap()
         _toolStatuses.value = emptyMap()
+        if (target.threadId == null) {
+            _uiState.update {
+                SubagentThreadPanelUiState(baseUrl = it.baseUrl, isLoading = false, error = SubagentThreadPanelError.NOT_FOUND)
+            }
+            return
+        }
         _uiState.update { SubagentThreadPanelUiState(baseUrl = it.baseUrl) }
         readNewest(target)
     }
 
     /** Re-reads the newest page, for what the child wrote since. */
     fun refresh() {
-        val target = thread ?: return
+        val target = thread?.takeIf { it.threadId != null } ?: return
         if (newestJob?.isActive == true) return
         _uiState.update { it.copy(isRefreshing = it.error == null, isLoading = it.error != null, error = null) }
         readNewest(target)
     }
 
     private fun readNewest(target: FollowedSubagentThread) {
+        val threadId = target.threadId ?: return
         newestJob = viewModelScope.launch {
-            val result = subagentRepository.getThreadMessages(target.parentConversationId, target.threadId, cursor = null)
+            val result = subagentRepository.getThreadMessages(target.parentConversationId, threadId, cursor = null)
             if (thread != target) return@launch
             when (result) {
                 is Result.Success -> {
@@ -103,11 +113,12 @@ class SubagentThreadPanelViewModel(
 
     fun loadEarlier() {
         val target = thread ?: return
+        val threadId = target.threadId ?: return
         val cursor = earlier ?: return
         if (_uiState.value.isLoadingEarlier) return
         _uiState.update { it.copy(isLoadingEarlier = true, earlierFailed = false) }
         viewModelScope.launch {
-            val result = subagentRepository.getThreadMessages(target.parentConversationId, target.threadId, cursor)
+            val result = subagentRepository.getThreadMessages(target.parentConversationId, threadId, cursor)
             if (thread != target) return@launch
             when (result) {
                 is Result.Success -> {
@@ -124,6 +135,7 @@ class SubagentThreadPanelViewModel(
     /** Loads [key]'s full part unless it is loading or loaded; from a failure it retries. */
     fun requestToolPart(key: ToolPartKey) {
         val target = thread ?: return
+        val threadId = target.threadId ?: return
         if (key in loadedParts || _toolStatuses.value[key] == ToolPartStatus.LOADING) return
         val located = locate(rows, key) ?: run {
             _toolStatuses.update { it + (key to ToolPartStatus.FAILED) }
@@ -133,7 +145,7 @@ class SubagentThreadPanelViewModel(
         viewModelScope.launch {
             val result = subagentRepository.getThreadToolCallPart(
                 parentConversationId = target.parentConversationId,
-                threadId = target.threadId,
+                threadId = threadId,
                 messageId = located.message.messageId,
                 partIndex = located.index,
                 toolCallId = key.identity.toolCallId,
@@ -186,6 +198,7 @@ class SubagentThreadPanelViewModel(
     private fun publish(transform: (SubagentThreadPanelUiState) -> SubagentThreadPanelUiState) {
         val display = buildActiveMessagePath(rows)
             .withReplyAvatars(fallbackEndpoint = null, serverUrl = _uiState.value.baseUrl, endpointConfigs = null)
+            .withChildAuthor(thread?.authorName, thread?.authorAvatar)
             .withHydratedToolParts(loadedParts)
         _uiState.update { transform(it).copy(displayMessages = display, canLoadEarlier = earlier != null) }
     }
@@ -199,6 +212,18 @@ class SubagentThreadPanelViewModel(
 
     private companion object {
         const val HTTP_NOT_FOUND = 404
+    }
+}
+
+/**
+ * Every reply in a child thread is the thread's agent, as web's panel writes one author for every
+ * child turn: the row's stored sender is an agent id, not a name.
+ */
+internal fun List<MessageNode>.withChildAuthor(name: String?, avatar: String?): List<MessageNode> {
+    if (name == null) return this
+    val icon = IconSource(EndpointConstants.AGENTS, avatar)
+    return map { node ->
+        if (node.message.isCreatedByUser) node else node.copy(message = node.message.copy(sender = name), avatar = icon)
     }
 }
 

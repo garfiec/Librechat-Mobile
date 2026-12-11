@@ -105,6 +105,34 @@ class SubagentThreadPanelViewModelTest {
     }
 
     @Test
+    fun a_thread_the_index_no_longer_lists_is_gone_without_a_request() = runTest(dispatcher) {
+        val vm = vm()
+
+        vm.open(thread.copy(threadId = null))
+
+        assertThat(vm.uiState.value.error).isEqualTo(SubagentThreadPanelError.NOT_FOUND)
+        assertThat(vm.uiState.value.isLoading).isFalse()
+        coVerify(exactly = 0) { repository.getThreadMessages(any(), any(), any()) }
+    }
+
+    @Test
+    fun every_child_reply_is_written_by_the_threads_agent() = runTest(dispatcher) {
+        val user = message("m1", null).copy(isCreatedByUser = true, sender = "User")
+        val reply = message("m2", "m1").copy(sender = "agent_tBz", endpoint = "agents")
+        coEvery { repository.getThreadMessages(any(), any(), any()) } returns
+            Result.Success(SubagentThreadMessagesPage(listOf(user, reply)))
+        val vm = vm()
+
+        vm.open(thread.copy(authorName = "Counter", authorAvatar = "https://chat.example/a.png"))
+
+        val (shownUser, shownReply) = vm.uiState.value.displayMessages
+        assertThat(shownUser.message.sender).isEqualTo("User")
+        assertThat(shownReply.message.sender).isEqualTo("Counter")
+        assertThat(shownReply.avatar?.imageUrl).isEqualTo("https://chat.example/a.png")
+        assertThat(shownReply.avatar?.endpointName).isEqualTo("agents")
+    }
+
+    @Test
     fun a_previewed_call_loads_through_the_parent_and_replaces_the_preview() = runTest(dispatcher) {
         val preview = previewCall()
         val full = AgentToolCall(id = "call_1", name = "web_search", output = "the whole output")
