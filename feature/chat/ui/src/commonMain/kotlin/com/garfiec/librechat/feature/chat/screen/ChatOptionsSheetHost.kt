@@ -17,6 +17,7 @@ import com.garfiec.librechat.feature.chat.util.keyHint
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.chatInputGates
+import com.garfiec.librechat.feature.chat.viewmodel.pinnedToolsOnLine
 
 /**
  * Hosts the chat options sheet (the "+" menu, with selector/parameters as pages) for both
@@ -90,6 +91,8 @@ fun ChatOptionsSheetHost(
             onToggleTool = actions::toggleTool,
             artifactsMode = uiState.selection.artifactsMode,
             onSetArtifactsMode = actions::setArtifactsMode,
+            pinnedTools = uiState.pinnedToolsOnLine,
+            onPinTool = actions::setToolPinned,
             mcpServers = uiState.offeredMcpServers,
             selectedMcpServerNames = uiState.effectiveMcpServerNames,
             onToggleMcpServer = actions::toggleMcpServer,

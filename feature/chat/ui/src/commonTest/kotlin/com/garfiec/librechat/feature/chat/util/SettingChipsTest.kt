@@ -45,8 +45,10 @@ class SettingChipsTest {
         mcpAllowed: Boolean = true,
         specLabel: String? = null,
         thinking: ThinkingChip? = null,
+        userPins: Map<String, Boolean> = emptyMap(),
     ) = SettingChipInputs(
         toolbarShown, toolsOn, openTools, pinned, lockedTools, mcpServers, mcpOn, lockedMcpServers, mcpAllowed, specLabel, thinking,
+        userPins,
     )
 
     @Test
@@ -94,6 +96,37 @@ class SettingChipsTest {
     @Test
     fun unknownPinnedKeysAreIgnored() {
         assertTrue(settingChipsOf(inputs(pinned = listOf("mcp", "shadcnui"))).isEmpty)
+    }
+
+    @Test
+    fun theUsersPinsOutrankTheServersEitherWay() {
+        val chips = settingChipsOf(
+            inputs(
+                pinned = listOf(ToolConstants.MEMORY, ToolConstants.EXECUTE_CODE),
+                userPins = mapOf(ToolConstants.MEMORY to false, ToolConstants.FILE_SEARCH to true),
+            ),
+        ).chips
+
+        assertEquals(
+            listOf<SettingChip>(
+                SettingChip.Tool(ToolConstants.CODE_INTERPRETER, SettingChipState.PINNED_OFF, pinned = true),
+                SettingChip.Tool(ToolConstants.FILE_SEARCH, SettingChipState.PINNED_OFF, pinned = true),
+            ),
+            chips,
+        )
+    }
+
+    @Test
+    fun anUnpinnedToolStaysOnTheLineOnlyWhileOn() {
+        val unpinned = mapOf(ToolConstants.WEB_SEARCH to false)
+
+        assertEquals(
+            listOf<SettingChip>(SettingChip.Tool(ToolConstants.WEB_SEARCH, SettingChipState.ON, pinned = false)),
+            settingChipsOf(
+                inputs(toolsOn = setOf(ToolConstants.WEB_SEARCH), pinned = listOf(ToolConstants.WEB_SEARCH), userPins = unpinned),
+            ).chips,
+        )
+        assertTrue(settingChipsOf(inputs(pinned = listOf(ToolConstants.WEB_SEARCH), userPins = unpinned)).isEmpty)
     }
 
     @Test
@@ -190,7 +223,7 @@ class SettingChipsTest {
     }
 
     @Test
-    fun aTapExplainsALockTurnsOnAPinnedToolAndShowsAnythingOnInTheSheet() {
+    fun aTapExplainsALockTogglesAToolAndShowsAServerInTheSheet() {
         val line = settingChipsOf(
             inputs(
                 toolsOn = setOf(ToolConstants.WEB_SEARCH, ToolConstants.CODE_INTERPRETER, ToolConstants.MEMORY),
@@ -211,17 +244,10 @@ class SettingChipsTest {
         }
 
         assertEquals(SettingChipTap.ExplainLock("Research"), line.tapFor(byKey.getValue(ToolConstants.WEB_SEARCH)))
-        // A tap never turns a thing off: one that is on, pinned or not, opens the sheet at its row.
-        assertEquals(
-            SettingChipTap.ShowInSheet(ToolsSheetFocus.Tool(ToolConstants.CODE_INTERPRETER)),
-            line.tapFor(byKey.getValue(ToolConstants.CODE_INTERPRETER)),
-        )
-        // A pinned tool that is off turns on at once.
-        assertEquals(SettingChipTap.TurnOn, line.tapFor(byKey.getValue(ToolConstants.FILE_SEARCH)))
-        assertEquals(
-            SettingChipTap.ShowInSheet(ToolsSheetFocus.Tool(ToolConstants.MEMORY)),
-            line.tapFor(byKey.getValue(ToolConstants.MEMORY)),
-        )
+        // A tool chip is a toggle, pinned or not, on or off.
+        assertEquals(SettingChipTap.Toggle, line.tapFor(byKey.getValue(ToolConstants.CODE_INTERPRETER)))
+        assertEquals(SettingChipTap.Toggle, line.tapFor(byKey.getValue(ToolConstants.FILE_SEARCH)))
+        assertEquals(SettingChipTap.Toggle, line.tapFor(byKey.getValue(ToolConstants.MEMORY)))
         assertEquals(SettingChipTap.ShowInSheet(ToolsSheetFocus.McpServer("linear")), line.tapFor(byKey.getValue("linear")))
         assertEquals(SettingChipTap.OpenThinking, line.tapFor(byKey.getValue("thinking")))
     }

@@ -77,6 +77,8 @@ import com.garfiec.librechat.feature.chat.resources.thinking_chat_setting
 import com.garfiec.librechat.feature.chat.resources.thinking_chip_next_message
 import com.garfiec.librechat.feature.chat.resources.thinking_chip_state_conversation
 import com.garfiec.librechat.feature.chat.resources.thinking_chip_state_next
+import com.garfiec.librechat.feature.chat.resources.tool_chip_turn_off
+import com.garfiec.librechat.feature.chat.resources.tool_chip_turn_on
 import com.garfiec.librechat.feature.chat.resources.tool_set_by_spec
 import com.garfiec.librechat.feature.chat.util.SettingChip
 import com.garfiec.librechat.feature.chat.util.SettingChipState
@@ -171,16 +173,31 @@ internal fun ComposerChrome.contextRing(): ContextRingState? {
     return ContextRingState(details, onCompact, onSnoozeCompact, dialogs, onOpenConversationInfo)
 }
 
+/** A labelled toggle: a tap turns the tool off or on (a spec-locked one says who set it). */
 @Composable
 private fun ToolSettingChip(chip: SettingChip.Tool, lockedBy: String?, onClick: () -> Unit) {
     val meta = ephemeralToolMeta(chip.key) ?: return
     val locked = chip.state == SettingChipState.LOCKED
     val lockState = if (locked) lockedByText(lockedBy) else null
+    val title = stringResource(meta.titleRes)
+    val toggleLabel = stringResource(
+        if (chip.state == SettingChipState.ON) Res.string.tool_chip_turn_off else Res.string.tool_chip_turn_on,
+        title,
+    )
     AdaptiveFilterChip(
         selected = chip.state != SettingChipState.PINNED_OFF,
         onClick = onClick,
-        label = { Text(stringResource(meta.titleRes), maxLines = 1) },
-        modifier = if (lockState != null) Modifier.semantics { stateDescription = lockState } else Modifier,
+        label = { Text(title, maxLines = 1) },
+        modifier = Modifier.semantics {
+            if (lockState != null) {
+                stateDescription = lockState
+            } else {
+                onClick(label = toggleLabel) {
+                    onClick()
+                    true
+                }
+            }
+        },
         colors = AdaptiveChipDefaults.overlayFilterChipColors(),
         leadingIcon = { ChipIcon(meta.icon) },
         trailingIcon = if (locked) ({ ChipIcon(Icons.Default.Lock) }) else null,

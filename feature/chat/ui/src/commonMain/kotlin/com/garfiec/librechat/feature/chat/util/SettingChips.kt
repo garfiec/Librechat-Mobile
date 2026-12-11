@@ -6,9 +6,9 @@ import com.garfiec.librechat.core.model.mcp.McpDisplayStatus
 import com.garfiec.librechat.feature.chat.model.McpServerDisplayData
 
 /**
- * How a chip on the composer's settings line reads. [ON] is filled; [PINNED_OFF] is a server-pinned
- * tool (`interface.defaultPinnedTools`) that is off, drawn outlined so it is one tap away; [LOCKED]
- * is on because the active model spec turns it on, filled with a lock.
+ * How a chip on the composer's settings line reads. [ON] is filled; [PINNED_OFF] is a pinned tool
+ * ([pinnedToolKeys]) that is off, drawn outlined so it is one tap away; [LOCKED] is on because the
+ * active model spec turns it on, filled with a lock.
  */
 enum class SettingChipState { ON, PINNED_OFF, LOCKED }
 
@@ -17,7 +17,7 @@ sealed interface SettingChip {
     /** Null for a chip that is a button rather than a switch (Thinking). */
     val state: SettingChipState?
 
-    /** A tool from the "+" sheet; [pinned] when the server pins it, so turning it off keeps it on the line. */
+    /** A tool from the "+" sheet; [pinned] ([pinnedToolKeys]) keeps it on the line when it is turned off. */
     data class Tool(val key: String, override val state: SettingChipState, val pinned: Boolean) : SettingChip
 
     data class Mcp(val server: McpServerDisplayData, override val state: SettingChipState) : SettingChip {
@@ -78,13 +78,15 @@ data class SettingChipInputs(
     val mcpAllowed: Boolean,
     val specLabel: String?,
     val thinking: ThinkingChip?,
+    /** The user's own pins from the "+" sheet, by tool key; they outrank [pinned]. */
+    val userPins: Map<String, Boolean> = emptyMap(),
 )
 
 /** Without the tool controls (an agent, `hideBadgeRow`) only Thinking is left; the request still carries the spec's tools. */
 fun settingChipsOf(inputs: SettingChipInputs): SettingChips {
     val chips = buildList {
         if (inputs.toolbarShown) {
-            val pinned = inputs.pinned.mapNotNullTo(mutableSetOf(), ::pinnedToolKey)
+            val pinned = pinnedToolKeys(inputs.pinned, inputs.userPins)
             SETTING_TOOL_ORDER.forEach { key ->
                 if (key !in inputs.openTools) return@forEach
                 val isPinned = key in pinned
@@ -133,6 +135,15 @@ class SettingChipsMemo {
     }
 }
 
+/**
+ * The tools kept on the settings line while off: the user's pin or unpin for a tool, else the
+ * server's `defaultPinnedTools` ([serverPinned], raw). Web keeps the same per-tool choice over the default.
+ */
+fun pinnedToolKeys(serverPinned: List<String>, userPins: Map<String, Boolean>): Set<String> {
+    val byServer = serverPinned.mapNotNullTo(mutableSetOf(), ::pinnedToolKey)
+    return SETTING_TOOL_ORDER.filterTo(mutableSetOf()) { userPins[it] ?: (it in byServer) }
+}
+
 /** A pinned key as mobile names the tool (`execute_code` is the code interpreter), or null for one it has no toggle for. */
 fun pinnedToolKey(key: String): String? = when (key) {
     ToolConstants.EXECUTE_CODE, ToolConstants.CODE_INTERPRETER -> ToolConstants.CODE_INTERPRETER
@@ -153,8 +164,6 @@ val SETTING_TOOL_ORDER: List<String> = listOf(
 
 /** The row the "+" sheet opens on, scrolled into view and marked, for a settings chip's tap. */
 sealed interface ToolsSheetFocus {
-    data class Tool(val key: String) : ToolsSheetFocus
-
     data class McpServer(val name: String) : ToolsSheetFocus
 }
 
@@ -162,10 +171,10 @@ sealed interface SettingChipTap {
     /** A spec's own tool: say who set it ([specLabel], null when the spec has no label to name). */
     data class ExplainLock(val specLabel: String?) : SettingChipTap
 
-    /** A pinned tool that is off: switch it on (harmless, so one tap). */
-    data object TurnOn : SettingChipTap
+    /** A tool chip is a toggle: off when on (an unpinned one then leaves the line), on when pinned and off. */
+    data object Toggle : SettingChipTap
 
-    /** Anything that is on: open the "+" sheet at its row. A tap on the line never turns a thing off. */
+    /** An MCP server that is on: open the "+" sheet at its row, where servers are switched. */
     data class ShowInSheet(val focus: ToolsSheetFocus) : SettingChipTap
 
     data object OpenThinking : SettingChipTap
@@ -188,8 +197,7 @@ fun SettingChips.tapFor(chip: SettingChip): SettingChipTap {
         chip is SettingChip.Mcp && chip.opensMenu -> SettingChipTap.SignInMenu
         chip is SettingChip.Mcp && chip.signsInOnTap -> SettingChipTap.SignIn(chip.name)
         state == SettingChipState.LOCKED -> SettingChipTap.ExplainLock(lockedBy)
-        state == SettingChipState.PINNED_OFF -> SettingChipTap.TurnOn
-        chip is SettingChip.Tool -> SettingChipTap.ShowInSheet(ToolsSheetFocus.Tool(chip.key))
+        chip is SettingChip.Tool -> SettingChipTap.Toggle
         chip is SettingChip.Mcp -> SettingChipTap.ShowInSheet(ToolsSheetFocus.McpServer(chip.name))
         else -> SettingChipTap.OpenThinking
     }

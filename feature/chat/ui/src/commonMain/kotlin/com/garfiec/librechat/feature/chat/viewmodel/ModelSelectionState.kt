@@ -117,6 +117,8 @@ data class ModelSelectionState(
     val skillsToggle: Boolean = false,
     /** The mode the Artifacts toggle sends (Settings, or a long-press on its tile); app-wide. */
     val artifactsMode: ArtifactsMode = ArtifactsMode.DEFAULT,
+    /** The user's pins on the settings line, by tool key (`AppPreferences.ComposerToolPins`); app-wide. */
+    val toolPins: Map<String, Boolean> = emptyMap(),
     /**
      * Whether the detected backend is v0.8.5+ and therefore accepts the `xhigh`
      * and `max` values in the reasoning-effort and effort dropdowns. False on

@@ -126,6 +126,9 @@ data class ChatToolsPageParams(
     val onOpenWebSearchKeys: () -> Unit = {},
     val artifactsMode: ArtifactsMode = ArtifactsMode.DEFAULT,
     val onSetArtifactsMode: (ArtifactsMode) -> Unit = {},
+    /** The tools kept on the settings line while off; a tile's long press pins or unpins one. */
+    val pinnedTools: Set<String> = emptySet(),
+    val onPinTool: ((key: String, pinned: Boolean) -> Unit)? = null,
 )
 
 /**
@@ -325,6 +328,8 @@ fun ChatOptionsBottomSheet(
                         onOpenWebSearchKeys = tools.onOpenWebSearchKeys,
                         artifactsMode = tools.artifactsMode,
                         onOpenArtifactsMode = { goTo(ChatOptionsPage.ArtifactsMode) },
+                        pinnedTools = tools.pinnedTools,
+                        onPinTool = tools.onPinTool,
                     )
 
                     ChatOptionsPage.ModelSelector -> ModelSelectorSheetContent(

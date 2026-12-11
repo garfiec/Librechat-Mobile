@@ -72,6 +72,7 @@ import com.garfiec.librechat.feature.chat.components.ChatToolsSheetContent
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.chatInputGates
+import com.garfiec.librechat.feature.chat.viewmodel.pinnedToolsOnLine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -541,6 +542,8 @@ fun BoxScope.ChatPullUpSheetOverlay(
                     optionsController.open(ChatOptionsPage.ArtifactsMode)
                     hide()
                 },
+                pinnedTools = uiState.pinnedToolsOnLine,
+                onPinTool = actions::setToolPinned,
             )
         }
     }

@@ -71,6 +71,7 @@ import com.garfiec.librechat.feature.chat.util.composerReasoningSetting
 import com.garfiec.librechat.feature.chat.util.nearestBranchReasoning
 import com.garfiec.librechat.feature.chat.util.parameterTarget
 import com.garfiec.librechat.feature.chat.util.pickableSkills
+import com.garfiec.librechat.feature.chat.util.pinnedToolKeys
 import com.garfiec.librechat.feature.chat.util.presetTools
 import com.garfiec.librechat.feature.chat.util.reasoningTarget
 import com.garfiec.librechat.feature.chat.util.requiresSpec
@@ -798,6 +799,7 @@ data class ChatUiState(
                 mcpAllowed = mcpServersEnabled,
                 specLabel = activeSpec?.displayLabel,
                 thinking = thinkingChip,
+                userPins = selection.toolPins,
             )
         }
 
@@ -1249,6 +1251,9 @@ val ChatUiState.modelDeclaresNoVision: Boolean
 /** The model this turn goes to gets a note in place of each image: [modelDeclaresNoVision] or a text-only agent. */
 val ChatUiState.imagesReplacedByNote: Boolean
     get() = modelDeclaresNoVision || (selectedEndpoint == EndpointConstants.AGENTS && selection.selectedAgentTextOnly)
+
+/** The tools kept on the settings line while off: the user's pins over the server's ([pinnedToolKeys]). */
+val ChatUiState.pinnedToolsOnLine: Set<String> get() = pinnedToolKeys(pinnedTools, selection.toolPins)
 
 /**
  * Bundle of the feature gates that flow into the composer ([ChatInput] →

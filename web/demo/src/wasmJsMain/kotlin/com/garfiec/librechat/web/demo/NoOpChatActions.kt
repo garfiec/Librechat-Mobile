@@ -189,6 +189,8 @@ internal open class NoOpChatActions : ChatActions {
     override suspend fun removeMcpVariables(serverName: String): Boolean = false
     override fun setArtifactsMode(mode: ArtifactsMode) {}
     override fun toggleTool(toolName: String) {}
+
+    override fun setToolPinned(key: String, pinned: Boolean) {}
     override suspend fun saveWebSearchKeys(auth: Map<String, String>): Boolean = false
     override suspend fun removeWebSearchKeys(): Boolean = false
     override fun toggleSettingChip(chip: SettingChip) {}

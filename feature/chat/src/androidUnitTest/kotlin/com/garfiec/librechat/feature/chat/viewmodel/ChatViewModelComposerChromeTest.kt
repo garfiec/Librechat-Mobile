@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Message
@@ -389,6 +390,18 @@ class ChatViewModelComposerChromeTest {
             assertThat(vm.uiState.value.effectiveEnabledTools).contains(ToolConstants.MEMORY)
             // Memory is global: the chip writes the stored set, as the sheet's switch does.
             coVerify(exactly = 2) { fixture.settingsDataStore.setEnabledTools(setOf(ToolConstants.MEMORY)) }
+        }
+
+    @Test
+    fun `a pin from the sheet is stored and the stored pins reach the line`() =
+        queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
+            vm.setToolPinned(ToolConstants.MEMORY, true)
+            runCurrent()
+            coVerify { fixture.preferenceStore.update(AppPreferences.ComposerToolPins, any()) }
+
+            fixture.toolPins.value = mapOf(ToolConstants.MEMORY to true)
+            runCurrent()
+            assertThat(vm.uiState.value.selection.toolPins).containsExactly(ToolConstants.MEMORY, true)
         }
 
     @Test

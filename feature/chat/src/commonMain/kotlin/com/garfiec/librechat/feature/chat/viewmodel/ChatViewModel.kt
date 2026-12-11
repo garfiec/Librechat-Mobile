@@ -1436,6 +1436,12 @@ class ChatViewModel(
             }
         }
 
+        viewModelScope.launch {
+            preferenceStore.observe(AppPreferences.ComposerToolPins).collect { pins ->
+                _uiState.update { it.copy(selection = it.selection.copy(toolPins = pins)) }
+            }
+        }
+
         presetPromptDelegate.loadPresets()
         // Favorites is user-personal (not server-permission-gated upstream); load eagerly
         // so the chat-side pin stars and Settings → Favorites stay in sync from cold start.
@@ -2523,6 +2529,10 @@ class ChatViewModel(
         _uiState.update { it.copy(selection = it.selection.copy(artifactsMode = mode)) }
         viewModelScope.launch { settingsDataStore.setArtifactsMode(mode) }
         if (ToolConstants.ARTIFACTS !in _uiState.value.selection.effectiveTools) toggleTool(ToolConstants.ARTIFACTS)
+    }
+
+    override fun setToolPinned(key: String, pinned: Boolean) {
+        viewModelScope.launch { preferenceStore.update(AppPreferences.ComposerToolPins) { it + (key to pinned) } }
     }
 
     override fun toggleTool(toolName: String) {

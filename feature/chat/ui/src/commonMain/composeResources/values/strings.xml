@@ -1446,6 +1446,12 @@
     <string name="tools_from_spec">This model's tools are set by the server.</string>
     <string name="tool_state_on">On</string>
     <string name="tool_state_off">Off</string>
+    <string name="tool_state_pinned">Pinned</string>
+    <string name="tool_pin_to_composer">Pin to composer</string>
+    <string name="tool_unpin_from_composer">Unpin from composer</string>
+    <string name="tool_tile_options">More options</string>
+    <string name="tool_chip_turn_on">Turn on %1$s</string>
+    <string name="tool_chip_turn_off">Turn off %1$s</string>
     <plurals name="section_tools">
         <item quantity="one">Tools · %1$d on</item>
         <item quantity="other">Tools · %1$d on</item>

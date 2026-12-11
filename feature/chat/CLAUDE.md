@@ -689,8 +689,12 @@ Never show both at once. While paused, `AskUserQuestionPanel` replaces the compo
   only when a slice in `ChatUiState.settingChipSlices` is a new instance, so a new read in
   `settingChipInputs` adds its slice to that list. A tool shows only where its own gate is open
   (`ChatUiState.toolGateOpen`), in the sheet's `SETTING_TOOL_ORDER`.
-  - **A tap on the line never turns a thing off**: a chip that is on opens the "+" sheet at its row, a
-    pinned tool that is off turns on, a spec-locked one says who set it. Sign-in outranks a lock.
+  - **A tool chip is a toggle** (web's labelled tool chips): a tap turns it off or on, a spec-locked one
+    says who set it. An MCP chip only opens the "+" sheet at its row, where servers are switched.
+    Sign-in outranks a lock.
+  - **Pins** (`pinnedToolKeys`) keep a tool on the line while off: the user's choice per tool
+    (`AppPreferences.ComposerToolPins`, set from a tile's long-press menu) over `defaultPinnedTools`.
+    An unpinned tool leaves the line when turned off.
   - **MCP chips show the MCP servers page's status** (`mcpDisplayStatus`, with discovery's lapsed
     authorizations folded in; `:core:ui` `mcpStatusLabel`/`mcpStatusColor`), re-folded when the slower
     `GET /api/mcp/tools` lands, which is asked only while the chat shows the tool controls.

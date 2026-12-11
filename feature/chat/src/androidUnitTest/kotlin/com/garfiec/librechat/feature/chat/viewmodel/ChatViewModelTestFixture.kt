@@ -207,6 +207,9 @@ internal class ChatViewModelTestFixture {
     /** The per-conversation Skills toggle store, by slot (a conversation id, `new` or `__defaults__`). */
     val skillsToggles = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
+    /** The user's settings-line pins, as `AppPreferences.ComposerToolPins` reads them. */
+    val toolPins = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+
     /** Driven by hand where a test needs a prompt mutation to reach a retained ViewModel. */
     val promptRevision = MutableStateFlow(0L)
 
@@ -271,6 +274,7 @@ internal class ChatViewModelTestFixture {
         every { preferenceStore.observe(AppPreferences.SiteIcons) } returns MutableStateFlow(null)
         every { preferenceStore.observe(AppPreferences.PreferLastUsedModel) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.ComposerToolPins) } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirst
         coEvery { conversationWebSearchStore.get(any()) } returns null

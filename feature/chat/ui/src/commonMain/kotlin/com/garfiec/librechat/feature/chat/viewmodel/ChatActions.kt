@@ -352,6 +352,9 @@ interface ChatActions {
 
     fun toggleTool(toolName: String)
 
+    /** Keeps a tool on the composer's settings line while it is off, or drops it ([pinnedToolsOnLine]). */
+    fun setToolPinned(key: String, pinned: Boolean)
+
     suspend fun saveWebSearchKeys(auth: Map<String, String>): Boolean
 
     suspend fun removeWebSearchKeys(): Boolean

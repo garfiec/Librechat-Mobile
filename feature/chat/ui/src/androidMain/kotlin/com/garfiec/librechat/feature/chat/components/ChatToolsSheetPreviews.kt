@@ -73,6 +73,15 @@ private fun ToolsSheetCodeUploadMaterialPreview() = SheetSurface(UiStyle.MATERIA
 @Composable
 private fun ToolsSheetCodeUploadGlassPreview() = SheetSurface(UiStyle.LIQUID_GLASS) { ToolsSheetHost(codeUpload = true) }
 
+/** A model declared without vision: no Camera or Photos tile. */
+@PreviewNarrowScreens
+@Composable
+private fun ToolsSheetNoVisionMaterialPreview() = SheetSurface(UiStyle.MATERIAL) { ToolsSheetHost(vision = false) }
+
+@PreviewNarrowScreens
+@Composable
+private fun ToolsSheetNoVisionGlassPreview() = SheetSurface(UiStyle.LIQUID_GLASS) { ToolsSheetHost(vision = false) }
+
 /** No model picker on this server: Parameters takes a labelled row of its own. */
 @PreviewNarrowScreens
 @Composable
@@ -108,6 +117,7 @@ private fun ToolsSheetHost(
     codeUpload: Boolean = false,
     picker: Boolean = true,
     keyHint: KeyHint? = null,
+    vision: Boolean = true,
 ) {
     var gaugeExpanded by remember { mutableStateOf(false) }
     val lockedTools = if (everything) setOf(ToolConstants.WEB_SEARCH) else emptySet()
@@ -156,6 +166,7 @@ private fun ToolsSheetHost(
         gates = ChatInputGates(
             modelPickerShown = picker,
             showEphemeralTools = hidden == null,
+            imageAttachEnabled = vision,
             lockedTools = lockedTools,
             lockedMcpServers = lockedServers,
         ),
@@ -168,6 +179,9 @@ private fun ToolsSheetHost(
         onAttachToCode = if (codeUpload) ({}) else null,
         onSignInMcpServer = {},
         onCancelMcpSignIn = {},
+        // Code interpreter pinned and on, Memory pinned and off: both read "· Pinned".
+        pinnedTools = setOf(ToolConstants.CODE_INTERPRETER, ToolConstants.MEMORY),
+        onPinTool = { _, _ -> },
     )
 }
 
