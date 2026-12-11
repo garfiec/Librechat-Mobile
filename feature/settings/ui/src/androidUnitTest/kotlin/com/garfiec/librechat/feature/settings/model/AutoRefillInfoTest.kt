@@ -6,9 +6,9 @@ import com.garfiec.librechat.core.model.balance.anchoredBoundaryAfter
 import com.garfiec.librechat.core.model.balance.parseRefillAnchor
 import com.garfiec.librechat.core.model.balance.refillEligibility
 import com.google.common.truth.Truth.assertThat
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import org.junit.Test
+import kotlin.time.Instant
 
 /** Cases ported from upstream `packages/data-provider/src/balance.spec.ts`. */
 class AutoRefillInfoTest {

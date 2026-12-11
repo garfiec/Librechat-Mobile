@@ -39,6 +39,7 @@ import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.BookmarksGate
 import com.garfiec.librechat.core.data.repository.ChatRepository
@@ -262,6 +263,7 @@ class KoinGraphVerificationTest {
             ApiKeyRepository::class,
             AuthRepository::class,
             BalanceRepository::class,
+            BalanceStatus::class,
             BannerRepository::class,
             CodeEnvironmentRepository::class,
             CodeMachinesRepository::class,

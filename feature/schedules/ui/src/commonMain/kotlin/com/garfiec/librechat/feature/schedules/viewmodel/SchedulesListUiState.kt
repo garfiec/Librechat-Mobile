@@ -45,4 +45,3 @@ data class SchedulesListUiState(
     fun offersConsent(schedule: Schedule): Boolean =
         consentRoutesAvailable && (limits.mcpConsent == true || schedule.hasMcpConsent == true)
 }
-

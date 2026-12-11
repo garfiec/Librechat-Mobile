@@ -20,7 +20,6 @@ import com.garfiec.librechat.core.model.schedule.MCP_DELIMITER
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
-import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.run_grant_allow_all
 import com.garfiec.librechat.core.ui.resources.run_grant_allowed
@@ -43,6 +42,7 @@ import com.garfiec.librechat.core.ui.resources.run_grant_tool_on_server
 import com.garfiec.librechat.core.ui.resources.run_grant_tool_skills
 import com.garfiec.librechat.core.ui.resources.run_grant_tool_web
 import com.garfiec.librechat.core.ui.resources.run_grant_tools_on_server
+import com.garfiec.librechat.core.ui.theme.statusColors
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -56,12 +56,13 @@ fun GrantToolsChoice(
     choice: GrantChoice,
     enabled: Boolean,
     onChange: (GrantChoice) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val standing = view.offer?.everything == true
     val canAsk = view.approval
     val note = MaterialTheme.typography.bodySmall
     val noteColor = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!canAsk && choice.asking.values.any { it.isNotEmpty() }) {
             Text(stringResource(Res.string.run_grant_ask_unavailable), style = note, color = statusColors().warning)
         }
@@ -113,7 +114,7 @@ fun GrantToolsChoice(
 
 /** What the stored grant allows, for a viewer who can't confirm. */
 @Composable
-fun GrantToolsSummary(view: ScheduleMcpConsentView) {
+internal fun GrantToolsSummary(view: ScheduleMcpConsentView) {
     val note = MaterialTheme.typography.bodySmall
     val noteColor = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

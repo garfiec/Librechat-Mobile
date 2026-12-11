@@ -62,7 +62,8 @@ class ApiKeysApiTest {
         assertThat(requests.last().url.encodedPath).isEqualTo("/api/api-keys/key%201/agents/agent_a/mcp-consent")
         assertThat(view.state).isEqualTo("missing")
 
-        val choice = ScheduleAuthorization(offerDigest = "d1", lifetimeHours = 1, allow = mapOf("github" to listOf("search")))
+        val choice =
+            ScheduleAuthorization(offerDigest = "d1", lifetimeHours = 1, allow = mapOf("github" to listOf("search")))
         api("""{"state":"active"}""").confirmMcpGrant("k1", "agent_a", confirmRunGrantBody(choice))
         assertThat(requests.last().method).isEqualTo(HttpMethod.Post)
         assertThat(requests.last().bodyText()).contains("\"expectedRevision\":null")

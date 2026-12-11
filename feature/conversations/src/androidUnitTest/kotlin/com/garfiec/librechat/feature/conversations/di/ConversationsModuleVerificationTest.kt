@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BookmarksGate
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
@@ -38,6 +39,7 @@ class ConversationsModuleVerificationTest {
                 Application::class,
                 ConversationRepository::class,
                 ChatRepository::class,
+                BalanceStatus::class,
                 MessageRepository::class,
                 AgentRepository::class,
                 TagRepository::class,

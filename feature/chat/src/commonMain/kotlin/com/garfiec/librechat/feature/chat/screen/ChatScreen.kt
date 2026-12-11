@@ -127,7 +127,7 @@ fun ChatScreen(
             )
         },
         effects = { uiState ->
-            BalanceRefreshEffect(uiState, onTurnSettled = balanceViewModel::onTurnSettled)
+            BalanceRefreshEffect(uiState, onTurnEnd = balanceViewModel::onTurnSettled)
             ChatScreenEffects(
                 uiState = uiState,
                 viewModel = viewModel,

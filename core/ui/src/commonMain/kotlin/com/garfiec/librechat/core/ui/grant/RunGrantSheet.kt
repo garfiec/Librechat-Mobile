@@ -36,7 +36,6 @@ import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
-import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.run_grant_active
 import com.garfiec.librechat.core.ui.resources.run_grant_audience
@@ -63,6 +62,7 @@ import com.garfiec.librechat.core.ui.resources.run_grant_revoked
 import com.garfiec.librechat.core.ui.resources.run_grant_scopes
 import com.garfiec.librechat.core.ui.resources.run_grant_tools
 import com.garfiec.librechat.core.ui.resources.run_grant_unsupported
+import com.garfiec.librechat.core.ui.theme.statusColors
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -249,7 +249,7 @@ private fun RequiredNotice(view: ScheduleMcpConsentView, copy: RunGrantCopy) {
  * agent selected which tools (the offer before 0.8.10-rc1); [content] follows, for a choice.
  */
 @Composable
-fun ConsentTargetCard(
+internal fun ConsentTargetCard(
     target: ScheduledMcpTarget,
     showsSelections: Boolean = true,
     content: @Composable () -> Unit = {},

@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
 import com.garfiec.librechat.core.data.repository.CodeRunRepository
@@ -82,6 +83,7 @@ class ChatModuleVerificationTest {
                 AgentRepository::class,
                 BackgroundTaskRepository::class,
                 ChatRepository::class,
+                BalanceStatus::class,
                 MessageRepository::class,
                 ConfigRepository::class,
                 ConversationRepository::class,

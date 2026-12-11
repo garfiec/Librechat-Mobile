@@ -29,7 +29,9 @@ class DrawerUsageViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val reading = MutableStateFlow<BalanceReading?>(null)
-    private val status = mockk<BalanceStatus>(relaxed = true) { every { reading } returns this@DrawerUsageViewModelTest.reading }
+    private val status = mockk<BalanceStatus>(relaxed = true) {
+        every { reading } returns this@DrawerUsageViewModelTest.reading
+    }
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)

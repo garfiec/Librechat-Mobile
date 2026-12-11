@@ -12,8 +12,8 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
  * balance. Web reads the balance again after every turn, so the chip and the reset date follow it.
  */
 @Composable
-internal fun BalanceRefreshEffect(uiState: ChatUiState, onTurnSettled: () -> Unit) {
-    val settled = rememberUpdatedState(onTurnSettled)
+internal fun BalanceRefreshEffect(uiState: ChatUiState, onTurnEnd: () -> Unit) {
+    val settled = rememberUpdatedState(onTurnEnd)
     val wasStreaming = remember { booleanArrayOf(false) }
     val streaming = uiState.isStreaming
     LaunchedEffect(streaming) {

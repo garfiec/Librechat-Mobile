@@ -12,8 +12,6 @@ import com.garfiec.librechat.core.model.balance.BalanceDisplay
 import com.garfiec.librechat.core.model.balance.BalanceSummary
 import com.garfiec.librechat.core.model.balance.summarize
 import com.garfiec.librechat.core.model.config.CurrencyConfig
-import kotlin.time.Duration
-import kotlin.time.TimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +20,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlin.time.Duration
+import kotlin.time.TimeSource
 
 /** The balance as one surface shows it: the summary and the deployment's display currency. */
 data class BalanceReading(val summary: BalanceSummary, val currency: CurrencyConfig?)
