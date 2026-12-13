@@ -8,6 +8,8 @@ import com.garfiec.librechat.feature.schedules.screen.ScheduleRunHistoryScreen
 import com.garfiec.librechat.feature.schedules.screen.SchedulesListScreen
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -31,10 +33,12 @@ data class FixedRunReview(
     val runId: String? = null,
 ) : SchedulesRoute
 
+/** [runHistoryReloads] fires when a link opens the run history while it is already on top. */
 fun EntryProviderScope<NavKey>.schedulesEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
+    runHistoryReloads: Flow<Unit> = emptyFlow(),
 ) {
     val review: (ScheduleRunRow) -> Unit = { row ->
         row.conversationId?.let { onNavigate(FixedRunReview(row.scheduleId, it, row.id)) }
@@ -64,6 +68,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onBack = onBack,
             onOpenConversation = onOpenConversation,
             onReview = review,
+            reloads = runHistoryReloads,
         )
     }
     entry<FixedRunReview> { key ->

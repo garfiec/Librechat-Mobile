@@ -7,12 +7,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The run history of every schedule, or of [scheduleId]'s. */
+/**
+ * The run history of every schedule, or of [scheduleId]'s. [reloads] fires when a link opens this
+ * screen while it is already on top.
+ */
 @Composable
 fun ScheduleRunHistoryScreen(
     scheduleId: String?,
@@ -20,12 +31,18 @@ fun ScheduleRunHistoryScreen(
     onOpenConversation: (String) -> Unit,
     onReview: (ScheduleRunRow) -> Unit,
     modifier: Modifier = Modifier,
+    reloads: Flow<Unit> = emptyFlow(),
     viewModel: ScheduleRunsViewModel = koinViewModel { parametersOf(scheduleId) },
+    foregroundSignal: ForegroundSignal = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    // Nav3 retains this ViewModel, and runs move while a chat opened from here is on top, or while
-    // the app is away: a notification's link back here finds this entry already on top.
+    // Nav3 retains this ViewModel and runs move without this client: read again on a return inside
+    // the app (ON_RESUME), on the app's return to the front (this entry's lifecycle doesn't follow
+    // it), and on a notification's link to this entry already on top.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LaunchedEffect(viewModel, reloads, foregroundSignal) {
+        merge(foregroundSignal.isForeground.drop(1).filter { it }.map { }, reloads).collect { viewModel.refresh() }
+    }
 
     ScheduleRunHistoryContent(
         uiState = uiState,

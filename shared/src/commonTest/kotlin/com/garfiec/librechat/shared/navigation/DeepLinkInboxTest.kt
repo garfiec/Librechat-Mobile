@@ -5,6 +5,11 @@ import androidx.navigation3.runtime.NavKey
 import com.garfiec.librechat.feature.auth.navigation.ServerUrl
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.NewChat
+import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -97,5 +102,16 @@ class DeepLinkInboxTest {
         val (other, otherStack) = navigatorOn(NewChat())
         other.placeDeepLink(link, isLoggedIn = true, activeAccountId = "server:bob")
         assertEquals(listOf<NavKey>(NewChat()), otherStack.toList())
+    }
+
+    @Test
+    fun aLinkToTheScreenOnTop_isReopenedInsteadOfPushed() = runTest {
+        val (navigator, backStack) = navigatorOn(NewChat(), ScheduleRunHistory())
+        val reopened = async(start = CoroutineStart.UNDISPATCHED) { navigator.reopened.first() }
+
+        navigator.placeDeepLink(DeepLinks.resolve(link("schedule-runs")), isLoggedIn = true, activeAccountId = null)
+
+        assertEquals<NavKey>(ScheduleRunHistory(), reopened.await())
+        assertEquals(listOf<NavKey>(NewChat(), ScheduleRunHistory()), backStack.toList())
     }
 }
