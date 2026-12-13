@@ -1275,6 +1275,27 @@ class SseEventMapperTest {
     }
 
     @Test
+    fun `a resume sync re-follows a subagent call whose arguments are still streaming`() {
+        mapper.resetState()
+        mapper.mapFrame(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[{"id":"step_r","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_r","name":"subagent","args":{}}]}},{"id":"step_d","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_d","name":"subagent","args":{}}]}}],"aggregatedContent":[{"type":"tool_call","tool_call":{"id":"call_r","name":"subagent","args":"{\"description\":\"Sum 3"}},{"type":"tool_call","tool_call":{"id":"call_d","name":"subagent","args":"{\"description\":\"x\"}","output":"done"}}]}}""",
+            ),
+        )
+        fun delta(step: String, args: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"$step","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+            ),
+        )
+
+        assertThat(delta("step_r", """ and 4"""))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call_r", input = """{"description":"Sum 3 and 4"}"""))
+        assertThat(delta("step_d", """ more""")).isNull()
+    }
+
+    @Test
     fun `a subagent call's brief is emitted as it streams and its type once the value closes`() {
         mapper.map(
             SseEvent(

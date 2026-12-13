@@ -313,8 +313,9 @@ class SseEventMapper(private val json: Json) {
         // map; our client renders tool calls from a flat list keyed by id, and
         // `aggregatedContent` already carries every tool_call part (in-progress
         // with a null output, completed with its output merged in) in order — so
-        // it is the authoritative snapshot. runSteps would only duplicate it. The one thing it
-        // lacks is a pending MCP sign-in, which the server projects for us as
+        // it is the authoritative snapshot. runSteps would only duplicate it; they are read only
+        // to re-follow a subagent call still streaming its arguments (SubagentArgsTracker.onSync).
+        // The snapshot lacks a pending MCP sign-in, which the server projects for us as
         // `pendingOAuthPrompts` (read below).
         val snapshot = resumeState["aggregatedContent"]?.jsonArray?.let { aggregatedContent ->
             // The array is sparse, indexed by step: a step that reserved its index but has no
@@ -357,10 +358,9 @@ class SseEventMapper(private val json: Json) {
         // `?.let { … }` emits nothing at all in the drained case. A reconnect is the only chance
         // the client gets to drop records for steers that were injected while it was away, and
         // skipping it there leaves them live forever, to be re-sent by a later run's end.
-        val pendingSteers = StreamEvent.PendingSteersSynced(
-            parsePendingSteers(resumeState["pendingSteers"]),
-        )
+        val pendingSteers = StreamEvent.PendingSteersSynced(parsePendingSteers(resumeState["pendingSteers"]))
 
+        subagentArgs.onSync(resumeState, stepToolCallIds)
         val oauthPrompts = mapPendingOAuthPrompts(resumeState["pendingOAuthPrompts"], snapshot, stepToolCallIds::set)
         return listOfNotNull(snapshot) + oauthPrompts + listOfNotNull(contextUsage, usageBackfill, pendingAction, pendingSteers)
     }

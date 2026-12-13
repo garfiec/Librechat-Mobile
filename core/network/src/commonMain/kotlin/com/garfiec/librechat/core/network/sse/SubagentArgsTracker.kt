@@ -3,6 +3,8 @@ package com.garfiec.librechat.core.network.sse
 import com.garfiec.librechat.core.model.StreamEvent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -45,6 +47,35 @@ internal class SubagentArgsTracker(private val json: Json) {
         } else if (whole.isEmpty()) {
             streamed[toolCallId] = StringBuilder()
         }
+    }
+
+    /**
+     * Re-follows the subagent calls still streaming when a resume `sync` frame arrives: the reconnect
+     * reset this tracker and [stepToolCallIds], and their `on_run_step` came before it. Seeds each from
+     * the arguments `aggregatedContent` has gathered so far.
+     */
+    fun onSync(resumeState: JsonObject, stepToolCallIds: MutableMap<String, String>) {
+        val steps = resumeState["runSteps"] as? JsonArray ?: return
+        val gathered = (resumeState["aggregatedContent"] as? JsonArray).orEmpty()
+            .mapNotNull { (it as? JsonObject)?.get("tool_call") as? JsonObject }
+            .associateBy { (it["id"] as? JsonPrimitive)?.contentOrNull }
+        steps.mapNotNull { it as? JsonObject }.forEach { step ->
+            val stepId = (step["id"] as? JsonPrimitive)?.contentOrNull
+            val call = ((step["stepDetails"] as? JsonObject)?.get("tool_calls") as? JsonArray)?.firstOrNull() as? JsonObject
+            val toolCallId = (call?.get("id") as? JsonPrimitive)?.contentOrNull
+            val part = gathered[toolCallId]
+            val finished = part?.get("output").let { it != null && it !is JsonNull }
+            if (stepId == null || toolCallId == null || finished) return@forEach
+            if ((call["name"] as? JsonPrimitive)?.contentOrNull != SUBAGENT_TOOL_NAME) return@forEach
+            stepToolCallIds[stepId] = toolCallId
+            onStart(toolCallId, SUBAGENT_TOOL_NAME, argsText(part?.get("args") ?: call["args"]))
+        }
+    }
+
+    private fun argsText(args: JsonElement?): String = when (args) {
+        null, is JsonNull -> ""
+        is JsonPrimitive -> args.contentOrNull.orEmpty()
+        else -> args.toString()
     }
 
     fun onComplete(toolCallId: String) {
