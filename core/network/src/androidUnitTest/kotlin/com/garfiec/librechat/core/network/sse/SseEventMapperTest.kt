@@ -1245,9 +1245,10 @@ class SseEventMapperTest {
 
     @Test
     fun `a subagent call's streamed args are emitted once they parse while other tools' deltas stay dropped`() {
-        fun step(id: String, call: String, name: String) = SseEvent(
+        // The server announces the call with `"args":{}`; a blank `""` is followed the same way.
+        fun step(id: String, call: String, name: String, args: String = "{}") = SseEvent(
             event = "",
-            data = """{"event":"on_run_step","data":{"id":"$id","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"$call","name":"$name","args":""}]}}}""",
+            data = """{"event":"on_run_step","data":{"id":"$id","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"$call","name":"$name","args":$args}]}}}""",
         )
         fun delta(id: String, args: String) = SseEvent(
             event = "",
@@ -1267,6 +1268,10 @@ class SseEventMapperTest {
             ),
         )
         assertThat(mapper.map(delta("step_s", " "))).isNull()
+
+        mapper.map(step("step_e", "call_e", "subagent", args = "\"\""))
+        assertThat(mapper.map(delta("step_e", """{"subagent_type":"counter"}""")))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call_e", input = """{"subagent_type":"counter"}"""))
     }
 
     // --- Subagent update (v0.8.6) ---

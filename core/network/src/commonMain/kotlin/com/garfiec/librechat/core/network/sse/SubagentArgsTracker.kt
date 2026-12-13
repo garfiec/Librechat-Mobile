@@ -22,8 +22,15 @@ internal class SubagentArgsTracker(private val json: Json) {
 
     fun clear() = streamed.clear()
 
+    /** Follows a subagent call whose [args] are not yet known: blank, a fragment, or the empty object `{}`. */
     fun onStart(toolCallId: String, toolName: String, args: String) {
-        if (toolName == SUBAGENT_TOOL_NAME && args.parsedObjectOrNull() == null) streamed[toolCallId] = StringBuilder(args)
+        if (toolName != SUBAGENT_TOOL_NAME) return
+        val whole = args.parsedObjectOrNull()
+        if (whole == null) {
+            streamed[toolCallId] = StringBuilder(args)
+        } else if (whole.isEmpty()) {
+            streamed[toolCallId] = StringBuilder()
+        }
     }
 
     fun onComplete(toolCallId: String) {
