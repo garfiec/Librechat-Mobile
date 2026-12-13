@@ -384,4 +384,13 @@
     <string name="export_md_image">Изображение</string>
     <string name="export_md_error_mark">Това е съобщение за грешка</string>
     <string name="export_md_unfinished_mark">Това е недовършено съобщение</string>
+    <string name="cd_row_watching">Следи заявка за сливане</string>
+    <string name="usage_title">Потребление</string>
+    <string name="usage_used">Изразходвани: %1$s</string>
+    <string name="usage_credits_used">Изразходвани кредити: %1$s</string>
+    <string name="usage_remaining">Остават: %1$s</string>
+    <string name="usage_unavailable">Няма данни</string>
+    <string name="usage_empty">Балансът е изчерпан</string>
+    <string name="usage_resets_on">Нулиране: %1$s</string>
+    <string name="usage_refills_on">Презареждане: %1$s</string>
 </resources>

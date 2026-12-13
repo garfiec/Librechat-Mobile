@@ -2,6 +2,9 @@ package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
+import com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest
+import com.garfiec.librechat.core.model.playground.PlaygroundInsertResponse
+import com.garfiec.librechat.core.model.playground.PlaygroundState
 import com.garfiec.librechat.core.model.request.BranchMessageRequest
 import com.garfiec.librechat.core.model.request.FeedbackRequest
 import com.garfiec.librechat.core.model.request.OwnerTextRequest
@@ -14,6 +17,7 @@ import com.garfiec.librechat.core.model.response.ToolCallPartResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.retry
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -21,6 +25,10 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.appendPathSegments
 import io.ktor.http.path
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 
 class MessagesApi constructor(
     private val client: HttpClient,
@@ -135,6 +143,34 @@ class MessagesApi constructor(
             setBody(request)
         }.body()
 
+    /**
+     * `DELETE /api/messages/:conversationId/:messageId`: 204. From v0.8.10-rc1 the server re-parents
+     * the message's children onto its parent; 409 `{ error, code }` names why it refused
+     * (`agent_history_locked`, `assistants_history_locked`, `compaction_history_locked`,
+     * `conversation_busy`).
+     */
+    suspend fun deleteMessage(conversationId: String, messageId: String) {
+        client.delete {
+            url { appendPathSegments(listOf("api", "messages", conversationId, messageId), encodeSlash = true) }
+        }
+    }
+
+    /**
+     * `GET /api/messages/playground/:conversationId` (0.8.10-rc1): whether the history can be
+     * written now. 404 when `interface.playground` is off or the conversation isn't the caller's.
+     */
+    suspend fun getPlayground(conversationId: String): PlaygroundState =
+        client.get {
+            url { appendPathSegments(listOf("api", "messages", "playground", conversationId), encodeSlash = true) }
+        }.body()
+
+    /** `POST` to the same route: writes one turn below `parentMessageId`; 409 `{ code }` on a refusal. */
+    suspend fun insertPlayground(conversationId: String, request: PlaygroundInsertRequest): PlaygroundInsertResponse =
+        client.post {
+            url { appendPathSegments(listOf("api", "messages", "playground", conversationId), encodeSlash = true) }
+            setBody(playgroundInsertBody(request))
+        }.body()
+
     /** Submits [feedback], or clears it when null. */
     suspend fun updateFeedback(conversationId: String, messageId: String, feedback: MinimalFeedback?) {
         client.put {
@@ -158,6 +194,26 @@ class MessagesApi constructor(
          * at most: Meilisearch's default `limit`, not the route's default page of 25 conversations.
          */
         const val SERVER_DEFAULT_PAGE_SIZE: Int = 20
+    }
+}
+
+/** The strict insert body: `revision` stays even when null, which the shared `Json` would drop. */
+internal fun playgroundInsertBody(request: PlaygroundInsertRequest): JsonObject = buildJsonObject {
+    put("requestId", JsonPrimitive(request.requestId))
+    put("revision", request.revision?.let(::JsonPrimitive) ?: JsonNull)
+    put("role", JsonPrimitive(request.role))
+    put("text", JsonPrimitive(request.text))
+    put("action", JsonPrimitive("insert"))
+    put("parentMessageId", JsonPrimitive(request.parentMessageId))
+    request.selection?.let { selection ->
+        put(
+            "selection",
+            buildJsonObject {
+                put("endpoint", JsonPrimitive(selection.endpoint))
+                put("model", JsonPrimitive(selection.model))
+                selection.spec?.takeIf { it.isNotEmpty() }?.let { put("spec", JsonPrimitive(it)) }
+            },
+        )
     }
 }
 

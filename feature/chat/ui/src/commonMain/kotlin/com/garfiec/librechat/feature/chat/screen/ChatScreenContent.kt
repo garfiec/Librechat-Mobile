@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -39,6 +38,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
 import com.garfiec.librechat.core.model.response.pickerMimeTypes
@@ -82,6 +82,7 @@ import com.garfiec.librechat.feature.chat.components.UpdateAvailableBanner
 import com.garfiec.librechat.feature.chat.components.UploadRoutingSheet
 import com.garfiec.librechat.feature.chat.components.UserKeyErrors
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
+import com.garfiec.librechat.feature.chat.components.avatarsById
 import com.garfiec.librechat.feature.chat.components.namesById
 import com.garfiec.librechat.feature.chat.components.parsePickerQuery
 import com.garfiec.librechat.feature.chat.components.rememberChatOptionsSheetController
@@ -119,9 +120,12 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatPreferences
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.asString
+import com.garfiec.librechat.feature.chat.viewmodel.chatInputGates
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
+import com.garfiec.librechat.feature.chat.viewmodel.imagesReplacedByNote
 import com.garfiec.librechat.feature.chat.viewmodel.isEmptyLanding
 import com.garfiec.librechat.feature.chat.viewmodel.neutralizeStreamingChurn
+import com.garfiec.librechat.feature.chat.viewmodel.pendingMessageDeletion
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -131,8 +135,8 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 // The Scaffold's content padding is deliberately unused: the thread draws under both bars (the
 // floating top bar applies its own statusBarsPadding, the composer its own nav-bar padding) and the
-// list reserves its insets from the measured bar heights instead. contentWindowInsets is still set
-// so the snackbar clears the navigation bar.
+// list reserves its insets from the measured bar heights instead. The snackbar rises by the
+// composer's measured height (which includes its nav-bar padding), so it never covers Send.
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun ChatScreenContent(
@@ -162,6 +166,8 @@ fun ChatScreenContent(
      */
     onNavigateToProviderKeys: (endpointName: String?) -> Unit,
     modifier: Modifier = Modifier,
+    /** Model specs a reply handed off to, so their cards name them; null where none are read. */
+    specHandoffTargetsFlow: StateFlow<List<HandoffTarget>>? = null,
     chatProjectName: String? = null,
     onOpenDrawer: (() -> Unit)? = null,
     /** Starts a new chat, as the drawer's New chat does; shown in the side rail. Null leaves it out. */
@@ -380,6 +386,12 @@ fun ChatScreenContent(
         onUndo = actions::undoDraftRemoval,
         onDrop = actions::dropDraftUndo,
     )
+    MessageDeletionSnackbarEffect(
+        pending = uiState.pendingMessageDeletion,
+        snackbarHostState = snackbarHostState,
+        onUndo = actions::undoMessageDeletion,
+        onCommit = actions::commitMessageDeletion,
+    )
 
     slots.effects(uiState)
 
@@ -400,7 +412,11 @@ fun ChatScreenContent(
     val userKeyErrors = remember(uiState.selection.endpointConfigs, uiState.agents) {
         UserKeyErrors(uiState.selection.endpointConfigs, uiState.agents) { currentOnNavigateToProviderKeys(it) }
     }
-    val agentNames = remember(uiState.agents) { uiState.agents.namesById() }
+    val specTargets = specHandoffTargetsFlow?.collectAsStateWithLifecycle()?.value.orEmpty()
+    val agentNames = remember(uiState.agents, specTargets) { uiState.agents.namesById() + specTargets.namesById() }
+    val agentAvatars = remember(uiState.agents, specTargets, uiState.serverUrl) {
+        uiState.agents.avatarsById(uiState.serverUrl) + specTargets.avatarsById(uiState.serverUrl)
+    }
     slots.mcpProviders {
     ChatRootContent(
         inlineArtifactPrefs = prefs.inlineArtifactPrefs,
@@ -424,32 +440,37 @@ fun ChatScreenContent(
         onOpenMemories = onOpenMemories?.takeIf { uiState.gates.memoriesPageEnabled },
         userKeyErrors = userKeyErrors,
         agentNames = agentNames,
+        agentAvatars = agentAvatars,
         mcpSignIn = mcpSignIn,
         thinkingOpenByDefault = prefs.thinkingOpenByDefault,
         collapseLongUserMessages = prefs.collapseLongUserMessages,
         toolContent = toolContent,
         subagentThreadsSheet = slots.subagentThreadsSheet,
     ) {
+    // The composer overlays the message list at the bottom; the list reserves a scrollable
+    // bottom inset so its latest content rests above the bar. We measure the bar's actual
+    // height (which grows as queued ghost rows stack above it) so streaming text never hides
+    // behind the ghosts, while the list still scrolls *behind* the translucent overlay.
+    var inputBarHeightPx by remember { mutableIntStateOf(0) }
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
-        // The floating top bar draws behind the status bar itself (statusBarsPadding), so the body
-        // must extend under the status bar — only reserve the navigation-bar inset here (for the
-        // snackbar); the composer handles its own nav-bar padding.
-        contentWindowInsets = WindowInsets.navigationBars,
+        // The floating top bar draws behind the status bar itself (statusBarsPadding) and the
+        // composer handles its own nav-bar padding, so the body reserves no insets.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chatColors().canvas,
         snackbarHost = {
-            AdaptiveSnackbarHost(snackbarHostState, modifier = Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn))
+            AdaptiveSnackbarHost(
+                snackbarHostState,
+                modifier = Modifier
+                    .padding(bottom = with(LocalDensity.current) { inputBarHeightPx.toDp() })
+                    .windowInsetsPadding(WindowInsets.verticalBarColumn),
+            )
         },
     ) { _ ->
-        // The composer overlays the message list at the bottom; the list reserves a scrollable
-        // bottom inset so its latest content rests above the bar. We measure the bar's actual
-        // height (which grows as queued ghost rows stack above it) so streaming text never hides
-        // behind the ghosts, while the list still scrolls *behind* the translucent overlay. The
-        // floating top bar is measured the same way so the first message clears it while still
-        // scrolling up behind its dimming scrim.
-        var inputBarHeightPx by remember { mutableIntStateOf(0) }
+        // The floating top bar is measured like the composer so the first message clears it while
+        // still scrolling up behind its dimming scrim.
         var topBarHeightPx by remember { mutableIntStateOf(0) }
         // Floor the top inset at status bar + one chip row so content clears the bar on the first
         // frame (before onSizeChanged reports the real height), avoiding a content-under-bar flash
@@ -606,6 +627,7 @@ fun ChatScreenContent(
                         draftAdditions = draftAdditions,
                         onRemoveDraftItem = actions::removeDraftItem,
                         onDraftItemTap = onDraftItemTap,
+                        imagesReplacedByNote = uiState.imagesReplacedByNote,
                         enabledTools = uiState.effectiveEnabledTools,
                         selectedMcpServerNames = uiState.effectiveMcpServerNames,
                         settingChips = uiState.settingChips,
@@ -624,6 +646,10 @@ fun ChatScreenContent(
                         // A rail shortened by the keyboard drops the ring; the composer then draws it.
                         contextRingInRail = railShowsBottomAction(CONTEXT_RING_ACTION_ID),
                         contextRingDialogs = contextRingDialogs,
+                        onOpenConversationInfo = actions::openConversationInfo.takeIf { uiState.conversationId != null },
+                        playgroundInsert = uiState.history.playgroundInsert,
+                        onSetInsertRole = actions::setPlaygroundInsertRole,
+                        onCancelInsert = actions::cancelPlaygroundInsert,
                     )
                     Box(
                         modifier = Modifier
@@ -691,6 +717,13 @@ fun ChatScreenContent(
                                         .weight(1f, fill = false)
                                         .windowInsetsPadding(WindowInsets.verticalBarColumn)
                                         .padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                                )
+                            }
+                            if (!uiState.isConversationReadOnly && askPause == null) {
+                                slots.lowBalanceNotice(
+                                    Modifier
+                                        .windowInsetsPadding(WindowInsets.verticalBarColumn)
+                                        .padding(start = 12.dp, end = 12.dp, top = 4.dp),
                                 )
                             }
                             if (uiState.isConversationReadOnly) {

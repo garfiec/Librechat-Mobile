@@ -446,6 +446,7 @@ class StreamingManagerDelegate(
             is StreamEvent.ToolCallClosed,
             is StreamEvent.ToolCallAuthRequired,
             is StreamEvent.ToolCallPreparation,
+            is StreamEvent.ToolCallArgs,
             is StreamEvent.SandboxStarting,
             is StreamEvent.PtcToolCall,
             is StreamEvent.AttachmentCreated,

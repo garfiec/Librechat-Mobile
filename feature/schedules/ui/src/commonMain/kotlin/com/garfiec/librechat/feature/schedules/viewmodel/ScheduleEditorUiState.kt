@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.model.schedule.ScheduleLimits
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.cadenceToCron
+import com.garfiec.librechat.core.ui.grant.GrantChoice
 
 @Immutable
 data class AgentChoice(val id: String, val name: String)

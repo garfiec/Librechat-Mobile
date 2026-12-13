@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.config.displayLabel
 import com.garfiec.librechat.core.model.config.labelFor
+import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.media.isImageUrl
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
@@ -29,6 +30,8 @@ import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.chat.components.BindThreadScroll
 import com.garfiec.librechat.feature.chat.components.LandingContent
 import com.garfiec.librechat.feature.chat.components.LandingHeroIcon
+import com.garfiec.librechat.feature.chat.components.MessageDeleteHost
+import com.garfiec.librechat.feature.chat.components.MessageHistoryHost
 import com.garfiec.librechat.feature.chat.components.MessageList
 import com.garfiec.librechat.feature.chat.components.MessagesUnavailable
 import com.garfiec.librechat.feature.chat.components.StoppedReplyAction
@@ -44,11 +47,14 @@ import com.garfiec.librechat.feature.chat.resources.tool_call_limit_continue_pro
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.collapseParallelToPrimary
 import com.garfiec.librechat.feature.chat.util.iconSource
+import com.garfiec.librechat.feature.chat.util.repliesWithUsage
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
+import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
+import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
 import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
 import com.garfiec.librechat.feature.chat.viewmodel.withoutStreamingText
@@ -328,6 +334,24 @@ private fun ChatMessageListPane(
     val continueLabel = stringResource(Res.string.action_continue_reply)
     val keepGoingPrompt = stringResource(Res.string.tool_call_limit_continue_prompt)
     val answerNowPrompt = stringResource(Res.string.tool_call_limit_answer_prompt)
+    val canDelete = uiState.canDeleteMessages
+    val deleteHost = remember(canDelete, uiState.messages, actions) {
+        if (canDelete) MessageDeleteHost(actions::deleteMessage, Compaction.coveredByCompaction(uiState.messages)) else null
+    }
+    val canInsert = uiState.canInsertInHistory
+    val usageShown = uiState.contextUsageEnabled
+    val historyHost = remember(canInsert, usageShown, uiState.messages, actions) {
+        if (canInsert || usageShown) {
+            MessageHistoryHost(
+                onInsertBelow = actions::startPlaygroundInsert.takeIf { canInsert },
+                insertBlocked = if (canInsert) Compaction.coveredByCompaction(uiState.messages) else emptySet(),
+                onTurnUsage = actions::openTurnUsage.takeIf { usageShown },
+                usageReplies = if (usageShown) repliesWithUsage(uiState.messages) else emptySet(),
+            )
+        } else {
+            null
+        }
+    }
     MessageList(
         listState = listState,
         canResubmit = uiState.canStartRun,
@@ -363,12 +387,18 @@ private fun ChatMessageListPane(
         // file upstream, so neither a retry nor a local copy leaves them behind.
         recoveryAllowed = uiState.quotesSupportedOnEndpoint,
         recoveryBranchSupported = uiState.forkExcludeFilesSupported,
-        recoveryBusy = uiState.isForkInProgress,
+        recoveryBusy = uiState.isForkInProgress || uiState.history.fileExclusionSaving,
         onRetryWithoutFiles = actions::retryWithoutFiles,
         onBranchWithoutFiles = actions::branchWithoutFiles,
+        recoveryExclusionSupported = uiState.gates.fileExclusionSupported,
+        recoveryExcluded = uiState.history.excludedFiles,
+        onRetryWithoutOlderFiles = actions::retryWithoutOlderFiles,
+        onLoadFileExclusion = actions::loadFileExclusion,
         ownerTexts = uiState.ownerTexts,
         onRetryOwnerTexts = actions::retryOwnerTexts,
         onFork = actions::showForkOptions,
+        deleteHost = deleteHost,
+        historyHost = historyHost,
         currentlyReadingMessageId = uiState.currentlyReadingMessageId,
         editing = uiState.editing,
         onEditTextChange = actions::onEditTextChanged,

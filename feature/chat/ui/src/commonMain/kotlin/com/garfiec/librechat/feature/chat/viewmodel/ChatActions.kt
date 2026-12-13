@@ -55,6 +55,12 @@ interface ChatActions {
 
     fun retryWithoutFiles(failedReplyId: String)
 
+    /** Leaves the earlier turns' files out of the conversation, then sends the failed turn again with its own. */
+    fun retryWithoutOlderFiles(failedReplyId: String)
+
+    /** Reads which files the conversation leaves out, once, for the recovery card. */
+    fun loadFileExclusion()
+
     fun retryOwnerTexts()
 
     fun branchWithoutFiles(failedReplyId: String)
@@ -238,6 +244,37 @@ interface ChatActions {
 
     fun dropDraftUndo(id: Long)
 
+    /** Deletes [messageId] on screen at once; the DELETE waits for the Undo to lapse. */
+    fun deleteMessage(messageId: String)
+
+    fun undoMessageDeletion(id: Long)
+
+    /** The deletion's Undo lapsed, or the screen left: send the DELETE now. */
+    fun commitMessageDeletion(id: Long)
+
+    /** "Insert below": the composer writes a turn into the history below [messageId] (Playground). */
+    fun startPlaygroundInsert(messageId: String)
+
+    fun setPlaygroundInsertRole(role: InsertRole)
+
+    /** Leaves insert mode and puts the earlier draft back. */
+    fun cancelPlaygroundInsert()
+
+    /** Opens "Conversation info", read from what the chat already holds. */
+    fun openConversationInfo()
+
+    fun closeConversationInfo()
+
+    /** Opens "Turn usage" for the reply [messageId]. */
+    fun openTurnUsage(messageId: String)
+
+    fun closeTurnUsage()
+
+    /** Stops the conversation following one pull request (agent events). */
+    fun stopEventWatch(watchId: String)
+
+    fun retryEventWatches()
+
     fun selectThinkingLevel(value: String)
 
     fun editQueued(localId: String)
@@ -314,6 +351,9 @@ interface ChatActions {
     fun setArtifactsMode(mode: ArtifactsMode)
 
     fun toggleTool(toolName: String)
+
+    /** Keeps a tool on the composer's settings line while it is off, or drops it ([pinnedToolsOnLine]). */
+    fun setToolPinned(key: String, pinned: Boolean)
 
     suspend fun saveWebSearchKeys(auth: Map<String, String>): Boolean
 

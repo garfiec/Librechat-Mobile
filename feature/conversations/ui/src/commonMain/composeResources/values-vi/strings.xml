@@ -377,4 +377,13 @@
     <string name="export_md_image">Hình ảnh</string>
     <string name="export_md_error_mark">Đây là tin nhắn lỗi</string>
     <string name="export_md_unfinished_mark">Đây là tin nhắn chưa hoàn tất</string>
+    <string name="cd_row_watching">Đang theo dõi một pull request</string>
+    <string name="usage_title">Mức dùng</string>
+    <string name="usage_used">Đã dùng %1$s</string>
+    <string name="usage_credits_used">Đã dùng %1$s tín dụng</string>
+    <string name="usage_remaining">Còn %1$s</string>
+    <string name="usage_unavailable">Không khả dụng</string>
+    <string name="usage_empty">Hết số dư</string>
+    <string name="usage_resets_on">Đặt lại vào %1$s</string>
+    <string name="usage_refills_on">Nạp lại vào %1$s</string>
 </resources>

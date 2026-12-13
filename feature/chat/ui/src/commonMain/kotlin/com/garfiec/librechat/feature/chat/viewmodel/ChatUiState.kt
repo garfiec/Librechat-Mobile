@@ -71,6 +71,7 @@ import com.garfiec.librechat.feature.chat.util.composerReasoningSetting
 import com.garfiec.librechat.feature.chat.util.nearestBranchReasoning
 import com.garfiec.librechat.feature.chat.util.parameterTarget
 import com.garfiec.librechat.feature.chat.util.pickableSkills
+import com.garfiec.librechat.feature.chat.util.pinnedToolKeys
 import com.garfiec.librechat.feature.chat.util.presetTools
 import com.garfiec.librechat.feature.chat.util.reasoningTarget
 import com.garfiec.librechat.feature.chat.util.requiresSpec
@@ -128,6 +129,7 @@ data class ChatUiState(
     val codeWorkspace: CodeWorkspaceUiState = CodeWorkspaceUiState(),
     /** The chat's pull request; written only by `PullRequestDelegate`. In memory, never Room. */
     val pullRequest: PullRequestUiState = PullRequestUiState(),
+    val history: ChatHistoryState = ChatHistoryState(),
     /**
      * Open-state for the full-screen zoomable media viewer (null = closed). Computed once on
      * tap by [ChatViewModel.openMedia] from a state snapshot, so the branch-media walk never
@@ -573,8 +575,7 @@ data class ChatUiState(
      * An Assistants chat on a server that retired them: the thread reads only, with the composer
      * and every action that writes or starts a run replaced by a note (web's read-only pane).
      */
-    val isConversationReadOnly: Boolean
-        get() = conversation.endpointRetired && gates.retiredEndpointsReadOnly
+    val isConversationReadOnly: Boolean get() = conversation.endpointRetired && gates.retiredEndpointsReadOnly
 
     /**
      * The chat is temporary: the conversation says so, or it has no id yet and the server forces
@@ -798,6 +799,7 @@ data class ChatUiState(
                 mcpAllowed = mcpServersEnabled,
                 specLabel = activeSpec?.displayLabel,
                 thinking = thinkingChip,
+                userPins = selection.toolPins,
             )
         }
 
@@ -1002,23 +1004,6 @@ data class ChatUiState(
         get() = editingQueuedItem?.let { session ->
             messageQueue.filterNot { it.localId == session.original.localId }
         } ?: messageQueue
-
-    /**
-     * Bundle of the feature gates that flow into the composer ([ChatInput] →
-     * [ChatToolsSheetContent]), so the four are threaded as one value across both
-     * platforms instead of four parallel params. Built from the existing fields;
-     * see each property for its gating rule. (`presetsEnabled` is not included —
-     * it flows to the top bar, a different path.)
-     */
-    val chatInputGates: ChatInputGates
-        get() = ChatInputGates(
-            modelPickerShown = modelPickerShown,
-            parametersEnabled = parametersEnabled,
-            showEphemeralTools = toolbarShown,
-            fileUploadEnabled = fileUploadEnabled,
-            lockedTools = lockedTools,
-            lockedMcpServers = lockedMcpServers,
-        )
 
     /**
      * Whether the composer's memory toggle should be offered: the role/opt-out half from
@@ -1255,3 +1240,32 @@ private fun ChatUiState.selectedAgentUploadTools(): List<String>? {
     val agent = selection.agents.firstOrNull { it.id == selectedModel } ?: return null
     return selection.selectedAgentTools ?: agent.tools
 }
+
+/**
+ * The selected model is declared unable to read images: the spec's `vision`, else its endpoint's
+ * (the server resolves it the same way). Nothing declared means it can.
+ */
+val ChatUiState.modelDeclaresNoVision: Boolean
+    get() = (activeSpec?.vision ?: endpointConfigs[selectedEndpoint]?.vision) == false
+
+/** The model this turn goes to gets a note in place of each image: [modelDeclaresNoVision] or a text-only agent. */
+val ChatUiState.imagesReplacedByNote: Boolean
+    get() = modelDeclaresNoVision || (selectedEndpoint == EndpointConstants.AGENTS && selection.selectedAgentTextOnly)
+
+/** The tools kept on the settings line while off: the user's pins over the server's ([pinnedToolKeys]). */
+val ChatUiState.pinnedToolsOnLine: Set<String> get() = pinnedToolKeys(pinnedTools, selection.toolPins)
+
+/**
+ * The feature gates that flow into the composer ([ChatInput] → [ChatToolsSheetContent]) as one
+ * value; see each property for its gating rule. `presetsEnabled` flows to the top bar instead.
+ */
+val ChatUiState.chatInputGates: ChatInputGates
+    get() = ChatInputGates(
+        modelPickerShown = modelPickerShown,
+        parametersEnabled = parametersEnabled,
+        showEphemeralTools = toolbarShown,
+        fileUploadEnabled = fileUploadEnabled,
+        imageAttachEnabled = !modelDeclaresNoVision,
+        lockedTools = lockedTools,
+        lockedMcpServers = lockedMcpServers,
+    )

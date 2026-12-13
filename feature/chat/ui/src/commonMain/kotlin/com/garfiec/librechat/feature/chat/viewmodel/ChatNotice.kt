@@ -34,6 +34,39 @@ enum class ChatNotice(val wire: String) {
     /** A message edit the server refused, when it gave no reason of its own. */
     MESSAGE_SAVE_FAILED("message_save_failed"),
 
+    /** A message delete failed for a reason the server didn't name; the row is back. */
+    MESSAGE_DELETE_FAILED("message_delete_failed"),
+
+    /** 409 `conversation_busy`: a reply or another history change holds the conversation. */
+    MESSAGE_DELETE_BUSY("message_delete_busy"),
+
+    /** 409 `agent_history_locked`: an agent's execution history, read-only. */
+    MESSAGE_DELETE_AGENT_THREAD("message_delete_agent_thread"),
+
+    /** 409 `compaction_history_locked`: a saved summary includes the message. */
+    MESSAGE_DELETE_COMPACTED("message_delete_compacted"),
+
+    /** 409 `assistants_history_locked` or `CONVERSATION_ENDPOINT_RETIRED`. */
+    MESSAGE_DELETE_READ_ONLY("message_delete_read_only"),
+
+    /** 409 `conversation_busy` on a Playground read or write: a reply holds the history. */
+    PLAYGROUND_BUSY("playground_busy"),
+
+    /** 409 `playground_stale`: the history moved since the insert began; the draft stays. */
+    PLAYGROUND_STALE("playground_stale"),
+
+    /** The anchor is inside a saved summary (`covered`, or 409 `compaction_history_locked`). */
+    PLAYGROUND_COMPACTED("playground_compacted"),
+
+    /** A Playground read or write failed for a reason the server didn't name. */
+    PLAYGROUND_FAILED("playground_failed"),
+
+    /** "Retry without older files": the files could not be left out, so nothing was sent. */
+    RETRY_OLDER_FILES_FAILED("retry_older_files_failed"),
+
+    /** 409 `limit_exceeded`: the conversation already leaves out as many files as the server allows. */
+    FILE_EXCLUSION_LIMIT("file_exclusion_limit"),
+
     /** Arg: the favorites limit. */
     FAVORITES_LIMIT("favorites_limit"),
     FAVORITES_UPDATE_FAILED("favorites_update_failed"),

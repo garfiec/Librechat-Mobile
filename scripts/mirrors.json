@@ -1913,7 +1913,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/usage/ContextBreakdown.kt",
         "symbol": "buildContextBreakdown + visibleBreakdown (ContextDetail.kt), rendered by core/ui ContextBreakdownCard.kt"
       },
-      "why": "Which rows the context breakdown shows and how each is computed: the Messages / Tool calls split (widened by retained tool results, clamped three ways), System = system message + dynamic instructions, the per-tool clamp, the cached subtotals, the 80% / 95% pressure thresholds, the insights, and the Totals and Cost gating.",
+      "why": "Which rows the context breakdown shows and how each is computed: the Messages / Tool calls split (widened by retained tool results, clamped three ways), System = system message + dynamic instructions, the per-tool clamp, the cached subtotals, the 80% / 95% pressure thresholds, the insights, and the Totals and Cost gating. Web's breakdown no longer shows the insights, the last call's cache rows, Last turn or All branches (a reply's usage is its message's Turn usage, all branches' is Conversation info); mobile keeps them as Detailed sections, and has Turn usage and Conversation info too.",
       "failure_mode": "A row reads a different number from web for the same snapshot, a new row web added is missing, or a row shows that web hides. Nothing fails."
     },
     {
@@ -1927,7 +1927,7 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/LiveReplyDelegate.kt",
         "symbol": "foldUsage / onFinal / discardPendingUsage (math in util/UsageTotals.kt)"
       },
-      "why": "How live `on_token_usage` events become the breakdown's Totals: every bucket counts, each call once (runId:seq), the run's usage is attributed to its reply at the final frame, and a resume backfill folds through the same dedupe. Since v0.8.9-rc1 the handlers live in client/src/hooks/SSE/usage/handlers.ts (`createUsageHandlers`); useUsageHandler.ts only wires them.",
+      "why": "How live `on_token_usage` events become the breakdown's Totals: every bucket counts, each call once (runId:seq), the run's usage is attributed to its reply at the final frame, and a resume backfill folds through the same dedupe. Since v0.8.9-rc1 the handlers live in client/src/hooks/SSE/usage/handlers.ts (`createUsageHandlers`); useUsageHandler.ts only wires them. Web's `nameResponse` re-keys live usage when the first run step renames the placeholder row; mobile's live reply has no row id before the final frame, which names it, so it needs none.",
       "failure_mode": "Totals or Cost double-count a reply at completion, drop buckets web counts, or count a replayed call twice after a reconnect."
     },
     {
@@ -2158,7 +2158,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "RefillIntervalUnit"
       },
       "why": "The auto-refill interval units the Balance section knows how to label and add to the last refill date. A unit outside the list hides the auto-refill details.",
@@ -2172,7 +2172,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "refillEligibility"
       },
       "why": "How the \"Next refill\" date is computed from lastRefill plus the interval. Known divergence, kept on purpose: month-end clamps where JS Date rolls over.",
@@ -2186,7 +2186,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "anchoredBoundaryAfter / parseRefillAnchor"
       },
       "why": "With balance.refillAnchor set, the next refill falls on the first anchored boundary after lastRefill (whole intervals from the anchor either way; months on the anchor's offset wall clock, clamped to the month's last day), not lastRefill plus one interval. parseRefillAnchor accepts only an ISO timestamp with an explicit Z or +-HH:MM offset. The server serves only the raw anchor.",
@@ -2200,7 +2200,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "BalanceDisplay / CREDITS_PER_USD"
       },
       "why": "How the Balance section shows the reading: raw credits, their currency value (credits / CREDITS_PER_USD through interface.currency), or the share of the allotment spent with no credit figure anywhere. An unknown mode reads as credits, as web's toDisplay.",
@@ -2213,10 +2213,10 @@
         "mode": "file"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
-        "symbol": "usedPercent / Balance.allotment; BalanceUiState.presentedFor in viewmodel/AccountSettingsUiState.kt"
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
+        "symbol": "usedPercent / Balance.allotment / summarize / usageFigure; BalanceUiState.presentedFor in feature/settings/ui viewmodel/AccountSettingsUiState.kt"
       },
-      "why": "The share spent (floored, held to 99 while credits remain, 100 once empty) and its allotment (the record's granted allotment, else the refill amount under auto-refill, else the config's startBalance), plus the reset-mode wording AutoRefillSettings swaps in for refillMode 'reset'. The server serves only the raw record.",
+      "why": "The share spent (floored, held to 99 while credits remain, 100 once empty) and its allotment (the record's granted allotment, else the refill amount under auto-refill, else the config's startBalance), the next refill (getNextRefillDate) and whether it is anchored to calendar boundaries, the usage figure (used against the allowance, or what remains without one or above it), plus the reset-mode wording AutoRefillSettings swaps in for refillMode 'reset'. The server serves only the raw record.",
       "failure_mode": "Upstream changes the rounding or the allotment and the percent here disagrees with web's for the same account. A wrong percent renders like a right one."
     },
     {
@@ -2227,7 +2227,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/model/AutoRefillInfo.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
         "symbol": "Balance.grantedAllotment"
       },
       "why": "When the balance record's own allotment is the period's grant: positive, allottedAt and lastRefill both parse, and allottedAt is not before lastRefill (a refill by a server that predates the field leaves an older grant behind). The usage percent is measured against it first.",
@@ -5279,6 +5279,20 @@
       "failure_mode": "Upstream widens or narrows the allowlist and the client opens a link the web refuses (or hides one it shows). Nothing fails to decode."
     },
     {
+      "id": "safe-image-url",
+      "upstream": {
+        "file": "packages/data-provider/src/config.ts",
+        "symbol": "isSafeImageUrl",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/SafeLinkUrl.kt",
+        "symbol": "isSafeImageUrl, deploymentImageUrl"
+      },
+      "why": "Which interface.logo images (url, darkUrl, iconUrl) the app loads: an http(s) URL or an app-relative path, never scheme-relative. The server validates librechat.yaml with the same rule, but admin overrides reach the client unvalidated.",
+      "failure_mode": "Upstream widens the rule (say, to data: images) and the sign-in logo and account icon silently stop showing for those deployments, or narrows it and the app loads an image the web refuses. Nothing fails to decode."
+    },
+    {
       "id": "two-factor-policy-providers",
       "upstream": {
         "file": "packages/data-provider/src/config.ts",
@@ -5453,7 +5467,7 @@
       },
       "kotlin": {
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/SubagentProgressBlock.kt",
-        "symbol": "parseDigestSummary / digestParentPath / buildDigestTree / isOnDigestPath"
+        "symbol": "parseDigestSummary / digestParentPath / buildDigestTree / digestRows / digestRangeText"
       },
       "why": "The server folds a digest node's children into a model-facing English tally ('bash_tool ×3, text +2 more', '1 turn, 2 tools'); the web client takes it apart with three regexes so every fragment but a tool name is localized, rebuilds the tree from positional paths ('3.2' under '3', '1-14' at the root) and opens the branch holding the active path. None of this is served as structure.",
       "failure_mode": "The tally's wording or the path scheme changes and the progress card shows raw English fragments, or nests nodes under the wrong turn. Nothing errors."
@@ -7722,6 +7736,48 @@
       },
       "why": "The agent editor's subagent cap when the agents entry of /api/endpoints carries no `maxSubagents` (servers before v0.8.8-rc2). The server enforces its own default on `agent_ids` either way.",
       "failure_mode": "Upstream changes the default, and on a server that sends no `agents.maxSubagents` the editor allows more subagents than the server accepts (Save fails with a 400) or fewer than it would. Nothing fails until the user saves."
+    },
+    {
+      "id": "subagent-thread-messages-page",
+      "upstream": {
+        "file": "packages/data-provider/src/data-service.ts",
+        "symbol": "SUBAGENT_THREAD_MESSAGES_PAGE",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/SubagentsApi.kt",
+        "symbol": "THREAD_MESSAGES_PAGE"
+      },
+      "why": "Rows per child-thread messages read; the server caps at the same bound (MAX_CHILD_MESSAGES_PAGE).",
+      "failure_mode": "A lower server cap silently shortens each page; paging back still reaches every row, a page at a time. Nothing errors."
+    },
+    {
+      "id": "session-handoff-proposal-schema",
+      "upstream": {
+        "file": "packages/api/src/conversations/handoffHttp.ts",
+        "symbol": "proposal",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/HandoffSelection.kt",
+        "symbol": "handoffSelection / MAX_HANDOFF_LINEAGE / SAVED_AGENT_PREFIX; viewmodel/SessionHandoffUiState.kt MAX_HANDOFF_INPUT"
+      },
+      "why": "The strict proposal schema: lineage of 1..64 unique UUIDs ending at the anchor, a saved (agent_) target, input up to 64 KiB. The client offers a handoff only for a branch that passes it, as web's selectLineage does.",
+      "failure_mode": "Upstream widens or narrows a bound and the sheet offers a branch the server refuses (400 HANDOFF_INVALID, shown as 'could not prepare'), or withholds one it would take."
+    },
+    {
+      "id": "model-spec-agent-prefix",
+      "upstream": {
+        "file": "packages/api/src/agents/specs.ts",
+        "symbol": "modelSpecAgentId",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/Constants.kt",
+        "symbol": "ToolConstants.MODEL_SPEC_AGENT_PREFIX"
+      },
+      "why": "A spec's graph id is `MODEL_SPEC_AGENT_PREFIX` + a hash of its name, so a handoff to one names `lc_transfer_to_model_spec__<hash>`; the chat reads the spec targets only when a reply carries that prefix.",
+      "failure_mode": "A renamed prefix stops the read, and a handoff card to a spec shows the generic 'Agent'. Nothing errors."
     }
   ]
 }

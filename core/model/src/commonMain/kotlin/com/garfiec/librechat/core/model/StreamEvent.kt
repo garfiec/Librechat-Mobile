@@ -141,6 +141,16 @@ sealed interface StreamEvent {
         val dispatched: Boolean,
     ) : StreamEvent
 
+    /**
+     * A `subagent` call's arguments, whole, assembled from its `on_run_step_delta` chunks before
+     * the call completes. Only subagent calls get one: their card reads the brief and agent from
+     * the arguments while the child runs.
+     */
+    data class ToolCallArgs(
+        val toolCallId: String,
+        val input: String,
+    ) : StreamEvent
+
     data class ThinkingDelta(
         val chunk: String,
         val agentId: String? = null,

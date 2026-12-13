@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.util
 
+import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.feature.chat.components.AttachedFile
 import com.garfiec.librechat.feature.chat.components.label
 import kotlin.test.Test
@@ -202,5 +203,16 @@ class DraftItemsTest {
         assertEquals("f-csv", open.attachment.fileId)
         assertNull(tap("data.csv"))
         assertNull(tap("brand-voice"))
+    }
+
+    @Test
+    fun onlyAPictureSentAsAnImageCountsAsOneForTheModel() {
+        fun of(vararg files: AttachedFile) =
+            draftItemsOf(files = files.toList(), skills = emptyList(), quotes = emptyList(), serverUrl = "https://chat.example")
+
+        assertTrue(of(photo).hasPictureForModel)
+        assertTrue(of(photo.copy(route = UploadRoute.PROVIDER)).hasPictureForModel)
+        assertFalse(of(photo.copy(route = UploadRoute.FILE_SEARCH)).hasPictureForModel)
+        assertFalse(of(report).hasPictureForModel)
     }
 }

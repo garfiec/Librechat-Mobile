@@ -106,17 +106,35 @@ class MessageEditingDelegate(
      * without files" is for.
      */
     fun retryWithoutFiles(failedReplyId: String) {
-        val state = handle.state
-        if (state.isStreaming || state.codeWorkspace.holdsSend) return
-        val reply = state.messages.find { it.messageId == failedReplyId } ?: return
-        if (reply.isCreatedByUser) return
-        val parent = state.messages.find { it.messageId == reply.parentMessageId } ?: return
-        if (!parent.isCreatedByUser || parent.text.isBlank()) return
+        val parent = failedTurnOf(failedReplyId)?.takeIf { it.text.isNotBlank() } ?: return
         runWhenSendReady({}) { editUserMessage(parent, parent.text, withoutFiles = true) }
     }
 
+    /**
+     * The failed reply's user turn again, with its own files, as a new version beside it: what
+     * "Retry without older files" sends once the earlier files are left out (web's `ask` with
+     * `overrideFiles: parent.files`).
+     */
+    fun retryWithOwnFiles(failedReplyId: String) {
+        val parent = failedTurnOf(failedReplyId)
+            ?.takeIf { it.text.isNotBlank() || !it.files.isNullOrEmpty() } ?: return
+        runWhenSendReady({}) { editUserMessage(parent, parent.text, withoutFiles = false, isEdited = false) }
+    }
+
+    private fun failedTurnOf(failedReplyId: String): Message? {
+        val state = handle.state
+        if (state.isStreaming || state.codeWorkspace.holdsSend) return null
+        val reply = state.messages.find { it.messageId == failedReplyId }?.takeUnless { it.isCreatedByUser } ?: return null
+        return state.messages.find { it.messageId == reply.parentMessageId }?.takeIf { it.isCreatedByUser }
+    }
+
     @OptIn(ExperimentalUuidApi::class)
-    private fun editUserMessage(originalMessage: Message, newText: String, withoutFiles: Boolean = false) {
+    private fun editUserMessage(
+        originalMessage: Message,
+        newText: String,
+        withoutFiles: Boolean = false,
+        isEdited: Boolean = !withoutFiles,
+    ) {
         val files = if (withoutFiles) null else originalMessage.files
         // The server takes a resubmitted user turn's quotes only from the request body, so an
         // edit or retry replays the quoted excerpts (web's `overrideQuotes: message.quotes`).
@@ -162,8 +180,12 @@ class MessageEditingDelegate(
             quotes = quotes,
             manualSkills = originalMessage.manualSkills,
             reasoningOverride = originalMessage.reasoningOverride,
-            isEdited = !withoutFiles,
-            logLabel = if (withoutFiles) "retryWithoutFiles" else "editUserMessage",
+            isEdited = isEdited,
+            logLabel = when {
+                withoutFiles -> "retryWithoutFiles"
+                !isEdited -> "retryWithOwnFiles"
+                else -> "editUserMessage"
+            },
         )
     }
 

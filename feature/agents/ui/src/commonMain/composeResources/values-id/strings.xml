@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Berhenti setelah eksekusi alat selesai</string>
     <string name="label_hide_sequential_outputs">Sembunyikan output berurutan</string>
     <string name="hide_sequential_description">Sembunyikan output alat perantara</string>
+    <string name="label_text_only_model">Model khusus teks</string>
+    <string name="text_only_model_description">Aktifkan jika model agen ini tidak bisa membaca gambar. Model menerima catatan singkat sebagai pengganti setiap gambar, sementara agen lain dalam rantai atau serah terima tetap melihatnya.</string>
     <string name="label_recursion_limit">Batas rekursi</string>
     <string name="recursion_limit_description">Jumlah maksimum panggilan alat rekursif</string>
     <string name="general">Umum</string>

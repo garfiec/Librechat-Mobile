@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.network.di
 import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.network.api.AgentEventsApi
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
@@ -34,6 +35,7 @@ import com.garfiec.librechat.core.network.api.QueuedTurnsApi
 import com.garfiec.librechat.core.network.api.RolesApi
 import com.garfiec.librechat.core.network.api.SchedulesApi
 import com.garfiec.librechat.core.network.api.SearchApi
+import com.garfiec.librechat.core.network.api.SessionHandoffApi
 import com.garfiec.librechat.core.network.api.ShareApi
 import com.garfiec.librechat.core.network.api.SkillsApi
 import com.garfiec.librechat.core.network.api.SpeechApi
@@ -243,6 +245,7 @@ val networkModule = module {
     singleOf(::ChatApi)
     singleOf(::CodeEnvironmentsApi)
     singleOf(::PullRequestsApi)
+    singleOf(::AgentEventsApi)
     singleOf(::ConfigApi)
     singleOf(::ConversationsApi)
     singleOf(::EndpointTokenApi)
@@ -269,6 +272,7 @@ val networkModule = module {
     singleOf(::SkillsApi)
     singleOf(::SpeechApi)
     singleOf(::SubagentsApi)
+    singleOf(::SessionHandoffApi)
     singleOf(::TagsApi)
     singleOf(::TracesApi)
     singleOf(::UserApi)

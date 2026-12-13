@@ -109,6 +109,7 @@ import com.garfiec.librechat.core.ui.resources.share_sheet_copied
 import com.garfiec.librechat.core.ui.resources.share_sheet_copy
 import com.garfiec.librechat.core.ui.resources.share_sheet_create
 import com.garfiec.librechat.core.ui.resources.share_sheet_delete
+import com.garfiec.librechat.core.ui.resources.share_sheet_error_busy
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_content_blocked
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_forbidden
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_generic
@@ -736,6 +737,7 @@ private fun errorText(error: ShareSheetError): String = when (error) {
     ShareSheetError.Forbidden -> stringResource(Res.string.share_sheet_error_forbidden)
     ShareSheetError.NotFound -> stringResource(Res.string.share_sheet_error_not_found)
     ShareSheetError.RateLimited -> stringResource(Res.string.share_sheet_error_rate_limited)
+    ShareSheetError.Busy -> stringResource(Res.string.share_sheet_error_busy)
     ShareSheetError.TargetNotSaved -> stringResource(Res.string.share_sheet_error_target_not_saved)
     ShareSheetError.NoMessages -> stringResource(Res.string.share_sheet_error_no_messages)
     is ShareSheetError.ContentBlocked -> listOfNotNull(

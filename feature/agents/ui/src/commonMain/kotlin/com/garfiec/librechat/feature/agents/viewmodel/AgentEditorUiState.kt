@@ -184,6 +184,8 @@ data class AgentEditorUiState(
     val isThinkingDisplayUpdatesAvailable: Boolean = false,
     /** Whether Gemini Hydrogen's `thinkingLevel` list (with `xhigh`) may be offered (v0.8.9+); see AgentCapabilitiesDelegate. */
     val isThinkingLevelXhighAvailable: Boolean = false,
+    /** The "Text-only model" switch may be offered (`text_only`, v0.8.10-rc1); see AgentCapabilitiesDelegate. */
+    val isTextOnlyAvailable: Boolean = false,
     /** A removal waiting on the user's confirmation; see [agentFileRemovalDeletes]. */
     val pendingFileRemoval: PendingAgentFileRemoval? = null,
     /** `/api/config.endpointsDropParamsMap` (v0.8.8-rc3), unresolved; hides advanced-parameter
@@ -276,6 +278,8 @@ data class AgentEditorUiState(
      *  save so we don't clobber server-side edges with an empty list. */
     val unparsedHandoffEdges: List<JsonElement> = emptyList(),
     val allAgents: List<AgentHandoffDisplayData> = emptyList(),
+    /** Model specs offered as handoff targets (`GET /api/agents/handoff-targets`), by their spec label. */
+    val handoffSpecTargets: List<AgentHandoffDisplayData> = emptyList(),
     // Support contact
     val supportContact: SupportContactState = SupportContactState(),
     // Tool auth (Code Interpreter key entry)

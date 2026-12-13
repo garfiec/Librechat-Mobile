@@ -10,9 +10,9 @@ chats' runs, the permission flow, and the watchers that notice them.
   parked-steer store a status read of an ended run deletes the user's parked steers.
 - **Schedule checks are armed only from the server's `nextRunAt`**, never a time computed with
   `ScheduleCadenceRules`: the server applies timezone and cadence, and a local one drifts.
-- **A notification's link carries its account** (`conversationLink`, `schedulesLink`), and `:shared`'s
-  `placeDeepLink` drops it under any other account. Keep them and their branches of
-  `DeepLinks.resolve` in step.
+- **A notification's link carries its account** (`AppNotification.link` and the builders beside it),
+  and `:shared`'s `placeDeepLink` drops it under any other account. A snackbar's Open follows the same
+  link. Keep them and their branches of `DeepLinks.resolve` in step.
 - **Nothing asks for permission at launch.** A feature offers it at its moment through
   `NotificationAsk` (one answer per `NotificationAskTrigger`, stored by `key`: never rename one).
 - **Strings resolve outside composition.** Android sets the process locale from the stored app

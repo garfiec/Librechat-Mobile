@@ -2,9 +2,13 @@ package com.garfiec.librechat.shared.navigation
 
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.notifications.conversationLink
+import com.garfiec.librechat.core.notifications.fixedRunReviewLink
+import com.garfiec.librechat.core.notifications.scheduleRunsLink
 import com.garfiec.librechat.core.notifications.schedulesLink
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.NewChat
+import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
+import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.SchedulesList
 import com.garfiec.librechat.feature.settings.navigation.CodeSetup
 import kotlin.test.Test
@@ -174,5 +178,31 @@ class DeepLinksTest {
         val route = assertIs<DeepLinkResolution.Route>(DeepLinks.resolve(parsed))
         assertEquals(SchedulesList, route.target)
         assertEquals(account.value, route.forAccount)
+    }
+
+    @Test
+    fun runHistoryLinkFromANotification_opensTheRunHistoryForItsAccount() {
+        val account = AccountId("3f1c9a:user/42 x")
+        val parsed = assertNotNull(DeepLinkUri.parse(scheduleRunsLink(account)))
+        val route = assertIs<DeepLinkResolution.Route>(DeepLinks.resolve(parsed))
+        assertEquals(ScheduleRunHistory(), route.target)
+        assertEquals(account.value, route.forAccount)
+    }
+
+    @Test
+    fun fixedRunReviewLink_opensTheReviewOfThatRun() {
+        val account = AccountId("3f1c9a:user/42 x")
+        val conversation = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+        val schedule = "sched_0e1f2a3b-4c5d-4a7b-8c9d-a1b2c3d4e5f6"
+        val parsed = assertNotNull(DeepLinkUri.parse(fixedRunReviewLink(schedule, conversation, account)))
+        val route = assertIs<DeepLinkResolution.Route>(DeepLinks.resolve(parsed))
+        assertEquals(FixedRunReview(scheduleId = schedule, conversationId = conversation), route.target)
+        assertEquals(account.value, route.forAccount)
+    }
+
+    @Test
+    fun fixedRunReviewLinkWithoutAChat_isRefused() {
+        val parsed = assertNotNull(DeepLinkUri.parse("librechat://schedule-review/sched_1"))
+        assertEquals(DeepLinkResolution.None, DeepLinks.resolve(parsed))
     }
 }

@@ -48,21 +48,23 @@ fun extractConversationMedia(messages: List<Message>, baseUrl: String): List<Med
 
 /**
  * Pulls non-image attachments across [messages] for the **Files** tab: user-attached [Message.files]
- * and generated [Message.attachments] whose MIME type is not in the image family. Generated ones
+ * and generated [Message.attachments] whose MIME type is not in the image family (uploaded images
+ * too with [includeImages]). Generated ones
  * drop what the chat never shows as a file either: structured pseudo-attachments, the sandbox's
  * placeholder leaves and office-preview records. Deduped by [ConversationFile.key].
  */
-fun extractConversationFiles(messages: List<Message>): List<ConversationFile> {
+fun extractConversationFiles(messages: List<Message>, includeImages: Boolean = false): List<ConversationFile> {
     val files = mutableListOf<ConversationFile>()
     for (message in messages) {
-        message.files?.forEach { file -> file.toConversationFile()?.let(files::add) }
+        message.files?.forEach { file -> file.toConversationFile(includeImages)?.let(files::add) }
         message.attachments?.forEach { attachment -> attachment.toConversationFile()?.let(files::add) }
     }
     return files.distinctBy { it.key }
 }
 
-private fun FileReference.toConversationFile(): ConversationFile? {
-    if (type?.startsWith("image/") == true) return null
+/** [includeImages]: uploaded images too, where the Files tab is also where they are left out of later turns. */
+private fun FileReference.toConversationFile(includeImages: Boolean): ConversationFile? {
+    if (!includeImages && type?.startsWith("image/") == true) return null
     val id = fileId ?: return null
     return ConversationFile(
         key = id,

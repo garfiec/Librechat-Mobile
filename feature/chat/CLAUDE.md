@@ -261,7 +261,9 @@ preset fields. All other spec fields are honoured.
 | `groupIcon` | honoured | An endpoint-named icon draws that endpoint's brand (deliberate divergence) |
 | `showIconInHeader` | decoded, unused | The header chip is text-only by design |
 | `askUserQuestion` | server only | No composer control; web sends none |
+| `vision` | honoured | `false` hides Camera/Photos and notes an attached picture (`ChatUiState.modelDeclaresNoVision`) |
 | `skills` | honoured | `true` starts the Skills toggle on, `false` turns skills off (v0.8.9; not served before) |
+| `handoff` | honoured | Only gates asking `GET /api/agents/handoff-targets` (the target's id is a server-side hash) |
 | `authType` | not decoded | Dead upstream |
 | `runInBackground`, `describeIntent`, `subagents` | not decoded | Server-resolved by spec name; web reads none |
 | preset `endpointType` | unused | Taken from `EndpointConfig.type` |
@@ -322,6 +324,13 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
   bubble by the slot its final message takes; the finalize clears streaming fields in the same update
   that swaps the message in; the last message parses markdown synchronously
   (`LocalImmediateMarkdown`). Reverting any of these brings back the completion flicker.
+
+### Deleting a message (v0.8.10-rc1)
+`MessageDeletionDelegate` takes the row off at once; the DELETE goes out when the Undo snackbar closes,
+the chat is left, or a run is about to start (`SendReadinessDelegate` sends and waits: the run would
+read the message otherwise). **While `MessagesState.pendingDeletions` holds a row, every read of the
+thread from Room or the server folds it out** (`withoutDeletedMessage`, as `messagePathEmission` does);
+after the DELETE the thread is read back, never re-parented locally for good.
 
 ## Editing a message
 `editShapeOf` (`util/MessageEditing.kt`) picks the editor and gates the Edit button with the same
@@ -680,8 +689,12 @@ Never show both at once. While paused, `AskUserQuestionPanel` replaces the compo
   only when a slice in `ChatUiState.settingChipSlices` is a new instance, so a new read in
   `settingChipInputs` adds its slice to that list. A tool shows only where its own gate is open
   (`ChatUiState.toolGateOpen`), in the sheet's `SETTING_TOOL_ORDER`.
-  - **A tap on the line never turns a thing off**: a chip that is on opens the "+" sheet at its row, a
-    pinned tool that is off turns on, a spec-locked one says who set it. Sign-in outranks a lock.
+  - **A tool chip is a toggle** (web's labelled tool chips): a tap turns it off or on, a spec-locked one
+    says who set it. An MCP chip only opens the "+" sheet at its row, where servers are switched.
+    Sign-in outranks a lock.
+  - **Pins** (`pinnedToolKeys`) keep a tool on the line while off: the user's choice per tool
+    (`AppPreferences.ComposerToolPins`, set from a tile's long-press menu) over `defaultPinnedTools`.
+    An unpinned tool leaves the line when turned off.
   - **MCP chips show the MCP servers page's status** (`mcpDisplayStatus`, with discovery's lapsed
     authorizations folded in; `:core:ui` `mcpStatusLabel`/`mcpStatusColor`), re-folded when the slower
     `GET /api/mcp/tools` lands, which is asked only while the chat shows the tool controls.

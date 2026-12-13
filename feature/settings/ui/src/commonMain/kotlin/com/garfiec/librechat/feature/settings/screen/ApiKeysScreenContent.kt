@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,6 +77,8 @@ fun ApiKeysContent(
     onDismissCreateDialog: () -> Unit,
     onDeleteKey: (id: String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenGrants: (ApiKey) -> Unit = {},
+    grantActions: ApiKeyGrantActions = ApiKeyGrantActions(),
 ) {
     var keyToDelete by remember { mutableStateOf<ApiKey?>(null) }
 
@@ -174,6 +178,11 @@ fun ApiKeysContent(
                                 apiKey = apiKey,
                                 isDeleting = uiState.deletingKeyId == apiKey.id,
                                 onDeleteClick = { keyToDelete = apiKey },
+                                onGrantsClick = if (uiState.mcpGrantsRequired && apiKey.id != null) {
+                                    { onOpenGrants(apiKey) }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -214,6 +223,8 @@ fun ApiKeysContent(
         )
     }
 
+    uiState.grant?.let { grant -> ApiKeyGrantSheet(grant, grantActions) }
+
     // Create dialog
     if (uiState.showCreateDialog) {
         ApiKeyCreateDialog(
@@ -231,6 +242,8 @@ internal fun ApiKeyCard(
     isDeleting: Boolean,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the key's MCP access; null while the server doesn't limit key runs to grants. */
+    onGrantsClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -282,6 +295,16 @@ internal fun ApiKeyCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (onGrantsClick != null) {
+                    val grantsCd = stringResource(Res.string.api_key_grant_open_cd, apiKey.name)
+                    AdaptiveTextButton(
+                        onClick = onGrantsClick,
+                        contentPadding = PaddingValues(horizontal = 0.dp),
+                        modifier = Modifier.semantics { contentDescription = grantsCd },
+                    ) {
+                        Text(stringResource(Res.string.api_key_grant_open))
+                    }
+                }
             }
             if (isDeleting) {
                 AdaptiveCircularProgressIndicator(
@@ -301,7 +324,7 @@ internal fun ApiKeyCard(
     }
 }
 
-/** Key runs reach an agent's MCP tools only through per-agent grants, which are set on the web. */
+/** Key runs reach an agent's MCP tools only through per-agent grants, set from each key's card. */
 @Composable
 internal fun ApiKeyMcpGrantsNote(modifier: Modifier = Modifier) {
     Row(
@@ -318,7 +341,7 @@ internal fun ApiKeyMcpGrantsNote(modifier: Modifier = Modifier) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = stringResource(Res.string.api_keys_mcp_grants_note),
+            text = stringResource(Res.string.api_keys_mcp_grants_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

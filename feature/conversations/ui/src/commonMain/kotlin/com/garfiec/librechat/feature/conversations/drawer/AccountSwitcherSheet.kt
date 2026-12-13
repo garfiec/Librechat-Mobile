@@ -9,13 +9,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,18 +42,23 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
@@ -189,7 +198,7 @@ fun AccountChip(
             label = "accountAvatar",
         ) { acct ->
             AvatarImage(
-                imageUrl = acct.avatarUrl,
+                imageUrl = acct.avatarUrl ?: acct.serverIconUrl,
                 size = 32.dp,
                 fallbackText = acct.displayLabel,
                 fallbackBackgroundColor = avatarColorForSeed(acct.accountId),
@@ -286,14 +295,18 @@ private fun AccountRow(
             .padding(start = 24.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AvatarImage(
-            imageUrl = account.avatarUrl,
-            size = 36.dp,
-            fallbackText = account.displayLabel,
-            fallbackBackgroundColor = avatarColorForSeed(account.accountId),
-            contentDescription = null,
-            modifier = Modifier.dragSelectRowIcon(),
-        )
+        Box(modifier = Modifier.dragSelectRowIcon()) {
+            AvatarImage(
+                imageUrl = account.avatarUrl ?: account.serverIconUrl,
+                size = 36.dp,
+                fallbackText = account.displayLabel,
+                fallbackBackgroundColor = avatarColorForSeed(account.accountId),
+                contentDescription = null,
+            )
+            if (account.avatarUrl != null) {
+                ServerIconBadge(account.serverIconUrl, modifier = Modifier.align(Alignment.BottomEnd))
+            }
+        }
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -410,10 +423,14 @@ fun DrawerAccountFooter(
     onAccountClick: () -> Unit,
     onSwitchAccountInPlace: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** The Usage row, while the server tracks balances; null hides it. */
+    usage: DrawerUsageUi? = null,
+    onUsageClick: () -> Unit = {},
 ) {
     Column(modifier = modifier) {
         val active = accounts.firstOrNull { it.isActive }
         Spacer(modifier = Modifier.height(8.dp))
+        usage?.let { DrawerUsageRow(usage = it, onClick = onUsageClick) }
         // Footer row: Settings (icon + label) on the left takes the width; the account avatar
         // (icon only, tap to switch) sits on the right.
         //
@@ -454,4 +471,24 @@ fun DrawerAccountFooter(
             }
         }
     }
+}
+
+/** The server's icon on an account's avatar, telling apart accounts of different deployments; none when it fails. */
+@Composable
+private fun ServerIconBadge(url: String?, modifier: Modifier = Modifier) {
+    if (url == null) return
+    var failed by remember(url) { mutableStateOf(false) }
+    if (failed) return
+    AsyncImage(
+        model = url,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        onError = { failed = true },
+        modifier = modifier
+            .offset(x = 4.dp, y = 4.dp)
+            .size(16.dp)
+            .clip(CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            .background(MaterialTheme.colorScheme.surface),
+    )
 }

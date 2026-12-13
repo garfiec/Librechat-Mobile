@@ -65,8 +65,17 @@ class AppPreferencesTest {
             "notification_asks_answered" to everyChannel(emptyList<String>()),
             "artifact_display_mode" to everyChannel(ArtifactDisplayMode.AUTOMATIC),
             "artifact_split_fraction" to everyChannel(0.5f),
+            "composer_tool_pins" to everyChannel(emptyMap<String, Boolean>()),
         )
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun composerToolPinsRoundTripAndSkipWhatTheyCannotRead() {
+        val spec = AppPreferences.ComposerToolPins
+        val pins = mapOf("web_search" to true, "memory" to false)
+        assertEquals(pins, spec.decode(spec.encode(pins)))
+        assertEquals(mapOf("memory" to false), spec.decode("memory=0,=1,artifacts=yes,stray"))
     }
 
     private fun everyChannel(value: Any?) = DistributionChannel.entries.associateWith { value }

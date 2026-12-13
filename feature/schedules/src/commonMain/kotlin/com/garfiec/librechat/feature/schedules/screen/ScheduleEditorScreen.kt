@@ -13,6 +13,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_authorize_chan
 import com.garfiec.librechat.feature.schedules.resources.schedule_target_locked
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorNotice
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorViewModel
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
@@ -24,6 +25,9 @@ fun ScheduleEditorScreen(
     onBack: () -> Unit,
     onSaveComplete: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenConversation: (String) -> Unit = {},
+    onReviewRun: (ScheduleRunRow) -> Unit = {},
+    onSeeAllRuns: (scheduleId: String) -> Unit = {},
     viewModel: ScheduleEditorViewModel = koinViewModel { parametersOf(scheduleId) },
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -70,6 +74,16 @@ fun ScheduleEditorScreen(
             onHoursChange = viewModel::onAuthorizationHoursChanged,
             onRetry = viewModel::retryAuthorization,
         ),
+        recentRuns = {
+            if (scheduleId != null) {
+                ScheduleRecentRunsSection(
+                    scheduleId = scheduleId,
+                    onOpenConversation = onOpenConversation,
+                    onReview = onReviewRun,
+                    onSeeAll = { onSeeAllRuns(scheduleId) },
+                )
+            }
+        },
     )
 }
 

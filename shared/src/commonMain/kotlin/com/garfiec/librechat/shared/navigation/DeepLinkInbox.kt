@@ -29,7 +29,8 @@ class DeepLinkInbox {
 
 /**
  * Places a resolved link on the back stack; signed out, a route lands on sign-in instead. A route for
- * an account other than [activeAccountId] is dropped: it would open under the wrong account.
+ * an account other than [activeAccountId] is dropped: it would open under the wrong account. A route
+ * already on top is [Navigator.reopen]ed instead of being pushed again.
  */
 internal fun Navigator.placeDeepLink(resolution: DeepLinkResolution, isLoggedIn: Boolean, activeAccountId: String?) {
     when (resolution) {
@@ -50,6 +51,7 @@ internal fun Navigator.placeDeepLink(resolution: DeepLinkResolution, isLoggedIn:
                 target is NewChat -> navigateToTopLevel(target)
                 // Otherwise push, de-duping a repeat tap of the same target.
                 currentRoute != target -> navigate(target)
+                else -> reopen(target)
             }
         }
         // Pinned artifacts open outside the nav host (Android's ArtifactAppActivity); the OAuth

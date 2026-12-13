@@ -5,6 +5,7 @@ import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHand
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.BackgroundTasksViewModel
+import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNoticeHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMediaViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationSeenViewModel
@@ -15,8 +16,10 @@ import com.garfiec.librechat.feature.chat.viewmodel.NewChatSelectionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ProjectLandingViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.PromptInsertionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.ServerFileSelectionHandoff
+import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SiteIconPromptSession
+import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadPanelViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.TraceViewerViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.UpdateBannerViewModel
@@ -36,10 +39,13 @@ val chatModule = module {
     single { LocalQueueStash() }
     viewModelOf(::PromptsViewModel)
     viewModelOf(::SubagentThreadsViewModel)
+    viewModelOf(::SubagentThreadPanelViewModel)
+    viewModelOf(::SessionHandoffViewModel)
     viewModelOf(::TraceViewerViewModel)
     viewModelOf(::BackgroundTasksViewModel)
     viewModelOf(::ConversationSeenViewModel)
     viewModelOf(::UpdateBannerViewModel)
+    viewModelOf(::ChatBalanceViewModel)
     viewModelOf(::McpSignInViewModel)
     viewModelOf(::McpAppsViewModel)
     // Koin's constructor-DSL (`viewModelOf`) wires every argument via `get()` and cannot read
@@ -69,6 +75,8 @@ val chatModule = module {
             userRepository = get(),
             serverDataStore = get(),
             defaultDispatcher = get(KoinQualifiers.Default),
+            fileExclusionRepository = get(),
+            configRepository = get(),
         )
     }
     viewModel { params ->

@@ -24,6 +24,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
+import com.garfiec.librechat.core.model.balance.BalanceDisplay
+import com.garfiec.librechat.core.model.balance.CREDITS_PER_USD
+import com.garfiec.librechat.core.model.balance.RefillIntervalUnit
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionScope
@@ -31,9 +34,6 @@ import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.contextusage.formatCost
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.settings.model.AutoRefillInfo
-import com.garfiec.librechat.feature.settings.model.BalanceDisplay
-import com.garfiec.librechat.feature.settings.model.CREDITS_PER_USD
-import com.garfiec.librechat.feature.settings.model.RefillIntervalUnit
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.BalanceUiState

@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Stoppen zodra de tools klaar zijn</string>
     <string name="label_hide_sequential_outputs">Tussenuitvoer verbergen</string>
     <string name="hide_sequential_description">Tussentijdse uitvoer van tools verbergen</string>
+    <string name="label_text_only_model">Model alleen voor tekst</string>
+    <string name="text_only_model_description">Zet dit aan als het model van deze agent geen afbeeldingen kan lezen. Het krijgt een korte notitie in plaats van elke afbeelding, terwijl andere agents in een keten of overdracht die nog wel zien.</string>
     <string name="label_recursion_limit">Recursielimiet</string>
     <string name="recursion_limit_description">Maximaal aantal recursieve tool-aanroepen</string>
     <string name="general">Algemeen</string>

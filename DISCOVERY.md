@@ -268,6 +268,17 @@ PUT    /api/messages/:conversationId/:messageId → update message
 DELETE /api/messages/:conversationId/:messageId
 PUT    /api/messages/:conversationId/:messageId/feedback
 ```
+- `DELETE /api/messages/:conversationId/:messageId` (0.8.10-rc1, eda73496affa): 204, and the message's
+  children are re-parented onto its parent (the root for a self-parented row) under the history lease.
+  409 `{ error, code }` with the same value in both: `agent_history_locked` (a subagent thread, or the
+  history an agent event actor holds), `assistants_history_locked` (retired endpoint),
+  `compaction_history_locked` (a saved summary covers the message: its own turn and all ancestors),
+  `conversation_busy` (a run or another tree edit holds it); 503 when permissions can't be checked.
+  `GET /api/convos/:id` adds `messageDeletionLocked: true` while an agent event actor holds the history
+  (checkpoint, summary or open suspension). Share create/patch run under the same lease and can answer
+  409 `{ code: RESOURCE_PERMISSIONS_BUSY }`. (BUILT: Delete in each message's More menu, undoable until
+  the snackbar closes or the chat is left; the thread is read back after; hidden while a reply runs, on a
+  locked or Assistants chat and on rows a summary covers. Share busy reads as "being updated".)
 
 ### Chat (Streaming)
 ```
@@ -313,6 +324,19 @@ POST   /api/files/images/avatar → profile picture (multipart `file` + `manual=
 - `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.8.10-rc1) → `{ files,
   nextCursor }`, newest `updatedAt` first, `fileListLimit` per page; `documents` = not image, audio or
   video. Web's composer file picker. (NOT BUILT: mobile's attach picker is the Files screen.)
+- File Trash (0.8.10-rc1, routes mounted in 6bae83181723; service 0e200c9d9a9b). Bodies are bare,
+  not `arg`-wrapped. `POST /api/files/trash {fileIds}` and `POST /api/files/trash/actions/restore
+  {fileIds}` → 200 `{ changed, failed }` (partial answers 200); an empty or non-string id list is a
+  bare 400, over `fileTrashBatchSize` (default 100) is 413 `{ maxFiles }`. Single-file forms `POST
+  /trash/:fileId` and `/trash/:fileId/restore` answer 204/404. `GET /api/files/trash` →
+  `{ files: [{file_id, filename, originalName?, bytes, type, context?, trashedAt, purgeAfter}],
+  nextCursor, total }`, newest trashed first; `paged=true` asks for the opaque cursor (`cursor`,
+  `limit`, `search`, `sortOrder` as on the list). `DELETE /api/files/trash/:fileId` purges now: 204,
+  404 when not in the Trash, 503 when provider cleanup did not finish (retried by the sweep).
+  Retention `fileTrashRetentionDays` (default 30); a daily sweep purges what passed `purgeAfter`.
+  A trashed file leaves `GET /api/files`, and its `/images/…` path and code-output download answer
+  404. (BUILT: a delete on a gated server trashes with an Undo; Trash is a Files pager page with
+  Restore and Delete permanently. Older servers keep the confirmed `DELETE /api/files`.)
 - Upload types (0.8.10-rc1, cf9ddeafb058): `.xlsm` (`application/vnd.ms-excel.sheet.macroEnabled.12`)
   and `.xlsb` (`…sheet.binary.macroenabled.12`) join `excelFileTypes` and the parser; SVG joins
   `fullMimeTypesList`; `mimeTypeAliases` gains VBScript, reST, `.reg`, JSON Lines and `.msg` rows.
@@ -960,6 +984,11 @@ PORTED (v0.8.8-rc2 read-only child-thread viewing):
   for a single execution boundary and `?cursor=` for the next older page. **The two are mutually
   exclusive: sending both is a 404**, which is why the client exposes them as two methods.
 - A sheet off the existing subagent trace card, opening on the child LIST and then one child.
+- From v0.8.10-rc1 (`supportsFeature(…, "0.8.10-rc1", landedDate = "2026-11-18")`) a child opens
+  whole in the chat's panel (the artifact host: a sheet, or the pane beside the chat on a wide
+  window) from `GET …/:threadId/messages`, paged back with `earlier`, its previewed calls read from
+  `…/messages/:mid/parts/:idx`. The ordinary `/api/messages/:threadId` answers 404 for a child, so
+  every read goes through the parent. Older servers keep the bounded thread view in the sheet.
 
 NOT ported, and deliberately:
 - **Every control.** `POST …/:threadId/control` and its `SubagentControlAction` — `steer`, `queue`,
@@ -2062,6 +2091,27 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   `/chat/stream|status|abort` and never appear in `/chat/active`. `startupConfig.automationsUnavailable:
   "clustered"` → every schedule write but DELETE is 501 `{code:"SCHEDULES_NOT_SUPPORTED"}`. An approval
   a schedule's owner asked for has `description: "schedule_owner_approval"` (a code). (BUILT)
+- Schedule run history (0.8.10-rc1, 921880cce980): `GET /api/schedules/runs?before=&limit=` (SCHEDULES
+  USE) → `{ runs: [{ id, scheduleId, scheduledFor, firedAt?, status, conversationId?, durationMs? }],
+  next? }`, the caller's runs across every schedule, newest first by `firedAt` then id; only fired runs.
+  `next` is present only on a full page; a cursor the server did not issue is 400 `invalid_cursor`; a
+  read failure 500 `schedule_runs_unavailable`. `limit` is clamped to the deployment's `maxPageSize`. The
+  run's `error` is never sent. No per-schedule filter (the client picks one schedule's runs out of the
+  pages). `status` adds `skipped_cap` and `refused`; only `started|requires_action|success|error|
+  interrupted` have a chat worth opening. (BUILT: Activity screen, the editor's Recent runs, and the
+  watcher's catch-up notification, which keeps the newest run it counted per account.)
+- Fixed-chat run review (0.8.10-rc1, 3fecfb922858): `GET /api/schedules/runs/:runId/pause` → `{
+  conversationId, scheduledFor, agentId, generationCreatedAt, actionId, expiresAt, payload, approvalRef,
+  streamRef }` with fresh references on every read, 404 `FIXED_PAUSE_NOT_FOUND` once the run isn't paused,
+  503 `FIXED_PAUSE_UNAVAILABLE`. The decision goes to the ordinary `POST /api/agents/chat/resume` (`{
+  conversationId, actionId, generationCreatedAt, agent_id, endpoint:"agents", decisions }`) with header
+  `x-librechat-fixed-approval-token: <approvalRef>`; a gone or moved pause is 409
+  `FIXED_RESUME_TARGET_CHANGED`. `GET /api/schedules/runs/:runId/stop` → `{ conversationId, stopRef,
+  expiresAt, paused }`; `POST` the same path with `x-librechat-fixed-stop-token: <stopRef>` and `{
+  conversationId }` stops the run. The private stream (`GET /api/agents/chat/fixed/stream/:id` with
+  `x-librechat-fixed-stream-token`) carries only assistant text deltas and a projected `final`; a fixed
+  reference on the ordinary stream routes is a 404. (BUILT: review screen with the tool approval panel and
+  Stop; the private stream is not followed, the reply is read in the chat.)
 - Assistants removed (0.8.10-rc1): `/api/assistants/*` is unmounted. A chat whose saved `endpoint` or
   `endpointType` is `assistants`/`azureAssistants` answers every new turn (start, queued turn, steer)
   and every message write with 409 `{code:"CONVERSATION_ENDPOINT_RETIRED", error}`; a chat start whose
@@ -2400,25 +2450,87 @@ GET /api/config sharePointPickerGraphScope   field dropped (4bcfd7804); mobile n
 ```
 GET  /api/convos/:id/title/stream                  SSE title (Redis only; 404 without USE_REDIS) (BUILT)
 POST /api/convos/:id/code-approval-mode {mode}     not arg-wrapped (BUILT)
-GET|POST /api/convos/:id/files/exclusion           {fileIds, excluded} -> {excludedFiles} (NOT BUILT, wave 2)
-GET  /api/convos/:parent/subagents/:threadId/messages, …/messages/:mid/parts/:idx
-                                                   paged subagent thread (NOT BUILT, wave 2)
+GET|POST /api/convos/:id/files/exclusion           {fileIds (1..500 unique), excluded} -> {excludedFiles};
+                                                   not arg-wrapped; 409 {code: limit_exceeded} past 500
+                                                   left out; the read answers [] for another user's chat
+                                                   (BUILT, gated: include switches on the gallery's Files
+                                                   tab; "Retry without older files" on the recovery card)
+GET  /api/convos/:parent/subagents/:threadId/messages?limit&cursor[&toolPreviews]
+                                                   a child's own rows, shaped and previewed as
+                                                   /api/messages: limit or cursor -> {messages (oldest
+                                                   first), earlier (cursor of the page before, null at
+                                                   the first row)}; neither -> bare list (pre-paging
+                                                   clients). Page <= 50 rows / 2 MiB; cursor
+                                                   `<createdAt>|<24-hex id>` else 400; 404 when the
+                                                   thread is not the parent's. An event thread's input
+                                                   rows arrive with empty text (BUILT: panel)
+GET  /api/convos/:parent/subagents/:threadId/messages/:mid/parts/:idx?toolCallId&stepId&agentId
+                                                   a previewed child call in full, authorized through
+                                                   the parent; same body as /api/messages/…/parts
+                                                   (BUILT: panel tool cards)
 POST /api/agents/chat/compact                      queued compaction (BUILT)
 POST /api/agents/chat/queued-turns/v3              a queued turn carrying reasoningOverride (BUILT)
 GET  /api/agents/chat/fixed/stream/:conversationId fixed-schedule private stream (NOT BUILT, wave 2)
-/api/agents/session-handoff/{proposals,confirmations,receipts/:id}   (NOT BUILT, wave 2)
-GET  /api/agents/handoff-targets                   (NOT BUILT)
+POST /api/agents/session-handoff/proposals         {conversationId, anchor, lineage (1..64 UUIDs, unique,
+                                                   ending at anchor), targetAgent (a saved agent_ id),
+                                                   input (<=64 KiB, not blank)} strict, not arg-wrapped
+                                                   -> {id, messages[{messageId, sender?, isCreatedByUser,
+                                                   text, parts[]}]}; the proposal lives 5 min
+POST /api/agents/session-handoff/confirmations     {id, input} strict -> {status: "started",
+                                                   conversationId} (agent admitted) | {copied}; send once
+GET  /api/agents/session-handoff/receipts/:id      {status: "pending"} | {status: copied|settled,
+                                                   conversationId}
+                                                   Whole router 404s unless /api/config sessionHandoff
+                                                   (served only without modelSpecs.enforce). Errors carry
+                                                   `code`: 403 HANDOFF_DENIED (+ freshProposal: true when
+                                                   the proposal is retired), 400 HANDOFF_INVALID, 409
+                                                   HANDOFF_UNCONFIRMED, 503 HANDOFF_UNAVAILABLE. A target
+                                                   must be a stored agent: a model_spec__ id is refused
+                                                   (BUILT: chat ⋮ "Hand off session")
+GET  /api/agents/handoff-targets                   specs with `handoff: true` -> [{id: model_spec__<sha256
+                                                   of name, 32 hex>, name (label), provider, model,
+                                                   avatar {filepath, source} | null}] (BUILT: names spec
+                                                   targets on handoff cards and in the agent editor)
 GET  /api/files?paged=true, GET /api/files/catalog (BUILT: paged Files screen; catalog not used)
-/api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (NOT BUILT, wave 2)
-GET|POST /api/messages/playground/:conversationId  Playground (NOT BUILT, wave 2)
-PATCH /api/user/name {name} -> {name}              display name; 403 when nameChange off (NOT BUILT, wave 2)
+/api/files/trash, /trash/:id, /trash/actions/restore, /trash/:id/restore   File Trash (BUILT: batch forms + purge)
+GET|POST /api/messages/playground/:conversationId  Playground, behind interface.playground === true
+                                                   (404 otherwise). GET -> {revision, reason?, covered[]};
+                                                   POST strict {requestId (uuid), revision (null kept),
+                                                   role user|assistant, text, action "insert",
+                                                   parentMessageId, selection? {endpoint, model (agent
+                                                   id on agents), spec?}} -> {messageId}; 409 {code}
+                                                   conversation_busy / playground_stale /
+                                                   compaction_history_locked / agent_ / assistants_
+                                                   history_locked. The anchor's replies move under the
+                                                   written turn (BUILT: "Insert below" in the message
+                                                   menu, composer insert mode; no edit-in-place)
+PATCH /api/user/name {name} -> {name}              display name, not arg-wrapped; no error body: 400 a
+                                                   name displayNameSchema refuses (trimmed, 1..80 of
+                                                   \p{L}\p{M}\p{N}\p{Zs} . ' ’ ʼ -), 403 nameChange off,
+                                                   404 account gone (BUILT: Account › Display name, shown
+                                                   with allowNameChange; relabels the roster entry)
 GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)
 POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
-GET  /api/api-keys/agents, GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
-                                                   (granting is web-only; `grants` explained, BUILT)
+GET  /api/api-keys/agents                          {agents: [{id, name|null}]}, sorted by name; the agents
+                                                   a key could run (REMOTE_AGENT VIEW or AGENT SHARE)
+GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
+                                                   a key's run grant for one agent: the schedule consent
+                                                   view and bodies (createRunGrantHandlers; POST strict
+                                                   confirmRunGrantSchema with expectedRevision null
+                                                   included, DELETE {expectedRevision} -> 204, errors
+                                                   {code}). Offered while GET /api/api-keys says
+                                                   grants: true (BUILT: each key's "MCP access" sheet,
+                                                   agent picker + the shared run-grant sheet, starts at
+                                                   1 hour, re-read after every write)
 GET  /api/auth/sharepoint-download                 (web-only)
 PUT  /api/roles/:role/agent-events                 (admin, web-only)
-/api/agents/events/*, /api/agents/events/in, /api/admin/events, /api/channels/discord/*,
+GET  /api/agents/events/watches?conversationId=    {watches: [{id, conversationId, label, url?, paused?
+                                                   subscription_off|watching_off|unbound, …}]}; behind
+                                                   AGENT_EVENTS USE; 400 watch_invalid without an id, 501
+                                                   AGENT_EVENTS_NOT_SUPPORTED where events can't run
+DELETE /api/agents/events/watches/:id              204; 404 watch_not_found when already gone (BUILT both,
+                                                   with agentEventsEnabled: Watching banner + drawer mark)
+/api/agents/events/* (rest), /api/agents/events/in, /api/admin/events, /api/channels/discord/*,
 /api/channels/links/*, /api/insights/*, /api/agents/v1/conversations       web-only / API-key surfaces
 ```
 
@@ -2458,12 +2570,24 @@ GET  /api/config                  modelSpecs.list[].label / description may be a
                                   absent = true); + automationsUnavailable "clustered" (BUILT),
                                   queuedCompactionEnabled (BUILT), archiveFileKeys [{name,
                                   userProvideURL}] (BUILT: provider-key rows kept for archived
-                                  Assistants files), allowNameChange, sessionHandoff, productTracking,
+                                  Assistants files), agentEventsEnabled (BUILT: watch gate),
+                                  allowNameChange (BUILT, post-login, absent = off),
+                                  interface.logo {url, darkUrl, iconUrl} (also APP_LOGO_URL /
+                                  APP_LOGO_DARK_URL / APP_ICON_URL), served signed out too; each an
+                                  http(s) URL or app-relative path (BUILT: sign-in and register logo,
+                                  dark variant in a dark theme; iconUrl on the roster as the switcher's
+                                  avatar fallback and badge and the Android notification large icon,
+                                  read from the image cache only; iOS shows no notification icon),
+                                  sessionHandoff, productTracking,
                                   eventsCapabilities (NOT BUILT); - sharePointPickerGraphScope
-GET  /api/convos/:id              + messageDeletionLocked (NOT BUILT, wave 2); spec target overlay,
+GET  /api/convos/:id              + messageDeletionLocked (BUILT); spec target overlay,
                                   targetResolutionFailed, ?missing=empty 204 (BUILT)
+GET  /api/messages/:id            409 {code: conversation_busy} while a Playground write holds the
+                                  history (BUILT: asked again after 0.5/1/2 s, cached rows stay)
+messages                          + playgroundOrigin (decoded only)
+GET  /api/config                  interface.playground (schema default true; absent = older server)
 DELETE /api/messages/:c/:m        re-parents descendants; 409 agent_/assistants_/compaction_history_locked,
-                                  conversation_busy (NOT BUILT, wave 2)
+                                  conversation_busy (BUILT: Delete with Undo, gated)
 POST /api/user/plugins (MCP vars) an empty value keeps the stored one; null clears one field (BUILT:
                                   per-field Clear, gated)
 GET  /api/mcp/connection/status   connectionState may be `unknown` (BUILT: shown as unknown)
@@ -2477,6 +2601,14 @@ POST /api/auth/logout             now behind requireSameOrigin; mobile sends nei
 download-url                      501 for an archived OpenAI-source file; /download serves it
 web routes                        projects, insights, automations, marketplace moved under /workspace;
                                   Memories into Settings (BUILT: the server-URL cleaner strips them)
+agents (create/PATCH, /expanded) + text_only: the agent's model gets a note in place of each image;
+                                  only /expanded carries it, never the list or VIEW route (BUILT: editor
+                                  switch, gated; the chat reads /expanded for an agent the list marks
+                                  editable)
+GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides Camera/Photos and notes
+                                  an attached picture). librechat.yaml model entries may be {name,
+                                  vision} and endpoints take vision, but /api/models still serves names
+                                  and /api/endpoints serves no vision (decode tolerates both anyway)
 ```
 
 ### Other
@@ -2486,7 +2618,10 @@ GET/POST/PUT/DELETE /api/prompts
 GET/POST/DELETE /api/tags
 GET/POST/PATCH/DELETE /api/share
 GET /api/balance            (0.8.9 adds allotment + allottedAt, always sends lastRefill; 0.8.10-rc1 adds
-                            refillAnchor: ISO with offset, periods aligned to it, or null)
+                            refillAnchor: ISO with offset, periods aligned to it, or null). Read only while
+                            balance.enabled; besides Settings, the drawer's Usage row (re-read on open after
+                            30 s), the chat (on open, after each turn, on a token_balance refusal) and a
+                            skipped_balance schedule notice read it, all through BalanceStatus
 GET /api/search
 GET /api/user
 GET /api/banner

@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.NavKey
 import com.garfiec.librechat.core.model.code.CodeSetupAttempt
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.NewChat
+import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
+import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.SchedulesList
 import com.garfiec.librechat.feature.settings.navigation.CodeSetup
 import io.ktor.http.parseUrl
@@ -89,6 +91,9 @@ object DeepLinks {
         "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
     )
 
+    /** A schedule id is `sched_<uuid>`; matched loosely by charset and length, never interpreted. */
+    private val SCHEDULE_ID_PATTERN = Regex("^[A-Za-z0-9_-]{1,80}$")
+
     fun resolve(uri: DeepLinkUri): DeepLinkResolution = when (uri.host) {
         // `?message=<uuid>` opens the chat at that message. Without `?account=`, it resolves within
         // whichever account is active; a message that isn't there reports "not found".
@@ -131,6 +136,26 @@ object DeepLinks {
         // The Schedules list (librechat://schedules), for a scheduled-chat notification with no chat.
         // `?account=` refuses it unless that account is active, as for a conversation.
         "schedules" -> DeepLinkResolution.Route(SchedulesList, forAccount = uri.query["account"]?.takeIf { it.isNotBlank() })
+
+        // Scheduled runs told together (librechat://schedule-runs): the run history.
+        "schedule-runs" -> DeepLinkResolution.Route(
+            ScheduleRunHistory(),
+            forAccount = uri.query["account"]?.takeIf { it.isNotBlank() },
+        )
+
+        // A fixed-chat run waiting on its owner (librechat://schedule-review/<scheduleId>?conversation=<uuid>).
+        "schedule-review" -> {
+            val scheduleId = uri.pathSegments.firstOrNull()?.takeIf { SCHEDULE_ID_PATTERN.matches(it) }
+            val conversationId = uri.query["conversation"]?.takeIf { UUID_PATTERN.matches(it) }
+            if (scheduleId != null && conversationId != null) {
+                DeepLinkResolution.Route(
+                    FixedRunReview(scheduleId = scheduleId, conversationId = conversationId),
+                    forAccount = uri.query["account"]?.takeIf { it.isNotBlank() },
+                )
+            } else {
+                DeepLinkResolution.None
+            }
+        }
 
         // OAuth redirect (librechat://oauth): token comes back via cookie, not the URI — see [Consumed].
         "oauth" -> DeepLinkResolution.Consumed

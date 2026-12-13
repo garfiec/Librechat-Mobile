@@ -56,6 +56,9 @@ object ToolConstants {
      *  `AgentHandoff`). */
     const val LC_TRANSFER_TO_PREFIX = "lc_transfer_to_"
 
+    /** Prefix of a model spec's graph id as a handoff target (upstream `MODEL_SPEC_AGENT_PREFIX`). */
+    const val MODEL_SPEC_AGENT_PREFIX = "model_spec__"
+
     /**
      * The clarifying-question tool an agent calls to pause the run on the user (v0.8.8 HITL).
      *

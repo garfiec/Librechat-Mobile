@@ -28,13 +28,19 @@ import com.garfiec.librechat.core.model.response.DeleteFilesResponse
 import com.garfiec.librechat.core.model.response.FileListPage
 import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
+import com.garfiec.librechat.core.model.response.FileTrashResult
 import com.garfiec.librechat.core.model.response.FileUploadConfig
+import com.garfiec.librechat.core.model.response.TrashPage
 import com.garfiec.librechat.core.network.api.FILES_USAGE_MAX_IDS
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -234,6 +240,54 @@ class FileRepositoryImpl(
         }
     }
 
+    override suspend fun getTrashPage(cursor: String?): Result<TrashPage> =
+        safeApiCall { filesApi.getTrashPage(cursor) }
+
+    override suspend fun moveFilesToTrash(fileIds: List<String>): Result<FileTrashResult> =
+        changeTrash(fileIds, filesApi::moveToTrash)
+
+    override suspend fun restoreFiles(fileIds: List<String>): Result<FileTrashResult> =
+        changeTrash(fileIds, filesApi::restoreFromTrash)
+
+    override suspend fun purgeFile(fileId: String): Result<Unit> =
+        safeApiCall { filesApi.purgeTrashedFile(fileId) }
+
+    /**
+     * Sends [fileIds] in one request; a 413 naming a smaller `maxFiles` (the server's
+     * `fileTrashBatchSize`) is retried in batches of that size, a failed batch counting as failed.
+     */
+    private suspend fun changeTrash(
+        fileIds: List<String>,
+        call: suspend (List<String>) -> FileTrashResult,
+    ): Result<FileTrashResult> {
+        val ids = fileIds.distinct()
+        if (ids.isEmpty()) return Result.Success(FileTrashResult())
+        val whole = safeApiCall { call(ids) }
+        val limit = (whole as? Result.Error)?.let { trashBatchLimit(it) }?.takeIf { it in 1 until ids.size }
+            ?: return whole
+        val changed = mutableListOf<String>()
+        val failed = mutableListOf<String>()
+        for (batch in ids.chunked(limit)) {
+            when (val result = safeApiCall { call(batch) }) {
+                is Result.Success -> {
+                    changed += result.data.changed
+                    failed += result.data.failed
+                }
+                else -> failed += batch
+            }
+        }
+        return Result.Success(FileTrashResult(changed, failed))
+    }
+
+    private fun trashBatchLimit(error: Result.Error): Int? {
+        val api = error.exception as? ApiException ?: return null
+        if (api.statusCode != HTTP_PAYLOAD_TOO_LARGE) return null
+        val body = api.body ?: return null
+        return runCatching {
+            (Json.parseToJsonElement(body) as? JsonObject)?.get("maxFiles")?.jsonPrimitive?.intOrNull
+        }.getOrNull()
+    }
+
     /**
      * Prefers the direct/presigned download URL (v0.8.6 — S3/CloudFront) so the
      * bytes come straight from the CDN instead of proxying through LibreChat.
@@ -387,6 +441,7 @@ class FileRepositoryImpl(
         const val POLL_MAX_ATTEMPTS = 30
         const val POLL_MAX_CONSECUTIVE_ERRORS = 5
         const val HTTP_NOT_FOUND = 404
+        const val HTTP_PAYLOAD_TOO_LARGE = 413
         val DIRECT_DOWNLOAD_UNSUPPORTED_STATUSES = setOf(501, 405)
     }
 }

@@ -4,10 +4,18 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
+import coil3.SingletonImageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
+import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.model.preferences.DEFAULT_LANGUAGE
 import com.garfiec.librechat.core.notifications.resources.Res
@@ -17,7 +25,9 @@ import com.garfiec.librechat.core.notifications.resources.channel_scheduled
 import com.garfiec.librechat.core.notifications.resources.channel_scheduled_description
 import com.garfiec.librechat.core.notifications.resources.reply_public_body
 import com.garfiec.librechat.core.notifications.resources.scheduled_public_body
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.util.Locale
@@ -25,6 +35,8 @@ import java.util.Locale
 private const val REPLIES_CHANNEL_ID = "replies"
 private const val SCHEDULED_CHANNEL_ID = "scheduled"
 private const val NOTIFICATION_ID = 1
+private const val LARGE_ICON_PX = 256
+private const val LARGE_ICON_TIMEOUT_MS = 1_000L
 
 /** Each topic's channel and tag prefix. A posted notification is `notify(<prefix><key>, 1)`. */
 private enum class Channel(
@@ -51,6 +63,7 @@ internal val NotificationTopic.channelId: String
 class AndroidNotifier(
     private val context: Context,
     private val settingsDataStore: SettingsDataStore,
+    private val accountRoster: AccountRoster,
 ) : PlatformNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
@@ -96,8 +109,35 @@ class AndroidNotifier(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion)
             .setSilent(silent)
+            .apply { largeIconFor(notification)?.let(::setLargeIcon) }
             .build()
         manager.notify(channel.tagPrefix + key, NOTIFICATION_ID, built)
+    }
+
+    /**
+     * The account's server icon (`interface.logo.iconUrl`), read from the image cache only:
+     * `DeploymentIconSync` warmed it, and a post never waits on the network. None when it isn't cached.
+     */
+    @Suppress("TooGenericExceptionCaught") // a missing icon must never stop the notification
+    private suspend fun largeIconFor(notification: AppNotification): Bitmap? {
+        val url = accountRoster.snapshot().entries
+            .firstOrNull { it.accountId == notification.accountId.value }
+            ?.serverIconUrl ?: return null
+        return try {
+            withTimeoutOrNull(LARGE_ICON_TIMEOUT_MS) {
+                val request = ImageRequest.Builder(context)
+                    .data(url)
+                    .networkCachePolicy(CachePolicy.DISABLED)
+                    .allowHardware(false)
+                    .size(LARGE_ICON_PX)
+                    .build()
+                (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     override fun cancel(conversationId: String) {

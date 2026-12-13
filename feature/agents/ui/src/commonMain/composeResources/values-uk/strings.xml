@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Зупинятися, коли інструменти завершать роботу</string>
     <string name="label_hide_sequential_outputs">Приховувати проміжні результати</string>
     <string name="hide_sequential_description">Приховувати проміжні результати інструментів</string>
+    <string name="label_text_only_model">Лише текстова модель</string>
+    <string name="text_only_model_description">Увімкніть, якщо модель цього агента не може читати зображення. Замість кожного зображення вона отримає коротку примітку, а інші агенти в ланцюжку чи під час передачі й надалі його бачитимуть.</string>
     <string name="label_recursion_limit">Ліміт рекурсії</string>
     <string name="recursion_limit_description">Максимальна кількість рекурсивних викликів інструментів</string>
     <string name="general">Загальне</string>

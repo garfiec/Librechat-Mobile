@@ -9,6 +9,7 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
+import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
@@ -410,6 +411,27 @@ class ImageCookiePluginTest {
         assertThat(response.status).isEqualTo(HttpStatusCode.Forbidden)
         assertThat(seen).hasSize(1)
         assertThat(credentials.calls).isEqualTo(2)
+    }
+
+    /** The mount answers 404 for a file in the Trash: the placeholder shows, nothing asks again. */
+    @Test
+    fun `a 404 for a trashed file's image is not sent again`() = runTest {
+        val seen = mutableListOf<HttpRequestData>()
+        val engine = MockEngine { request ->
+            seen += request
+            respondError(HttpStatusCode.NotFound)
+        }
+        val credentials = FakeCredentials(TOKEN, ROTATED)
+        val client = createClient(engine, credentials).config {
+            install(HttpRequestRetry) { configureRetryPolicy() }
+        }
+
+        val response = client.get("$SERVER/images/user-1/img.png") {
+            attributes.put(RequestIdentityKey, identity())
+        }
+
+        assertThat(response.status).isEqualTo(HttpStatusCode.NotFound)
+        assertThat(seen).hasSize(1)
     }
 
     /** One shot, even when the token keeps rotating underneath. */

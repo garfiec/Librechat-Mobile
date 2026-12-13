@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">Nach Abschluss der Tool-Ausführung stoppen</string>
     <string name="label_hide_sequential_outputs">Sequenzielle Ausgaben ausblenden</string>
     <string name="hide_sequential_description">Zwischenliegende Tool-Ausgaben ausblenden</string>
+    <string name="label_text_only_model">Nur-Text-Modell</string>
+    <string name="text_only_model_description">Aktiviere dies, wenn das Modell dieses Agenten keine Bilder lesen kann. Es erhält statt jedes Bildes einen kurzen Hinweis, während andere Agenten in einer Kette oder Übergabe das Bild weiterhin sehen.</string>
     <string name="label_recursion_limit">Rekursionslimit</string>
     <string name="recursion_limit_description">Maximale Anzahl rekursiver Tool-Aufrufe</string>
 

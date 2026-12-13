@@ -47,8 +47,13 @@ internal class AgentEditVerdicts(private val activeAccountProvider: ActiveAccoun
         verdicts[id].takeIf { recordedFor == account }
     }
 
-    suspend fun clear() = mutex.withLock {
-        verdicts.clear()
-        recordedFor = null
+    /** Records [id] as editable: the server just accepted this account's write to it. */
+    suspend fun markEditable(id: String) = mutex.withLock {
+        val account = activeAccountProvider.currentAccountId()?.value
+        if (recordedFor != account) {
+            verdicts.clear()
+            recordedFor = account
+        }
+        verdicts[id] = true
     }
 }

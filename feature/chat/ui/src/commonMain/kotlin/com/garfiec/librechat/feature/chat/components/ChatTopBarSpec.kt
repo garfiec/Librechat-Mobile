@@ -30,6 +30,7 @@ import com.garfiec.librechat.feature.chat.components.veil.VeilReaction
 import com.garfiec.librechat.feature.chat.components.veil.rememberVeilTarget
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
+import com.garfiec.librechat.feature.chat.resources.action_conversation_info
 import com.garfiec.librechat.feature.chat.resources.action_duplicate
 import com.garfiec.librechat.feature.chat.resources.action_rename
 import com.garfiec.librechat.feature.chat.resources.action_search
@@ -44,6 +45,7 @@ import com.garfiec.librechat.feature.chat.resources.compare_models
 import com.garfiec.librechat.feature.chat.resources.context_usage_label
 import com.garfiec.librechat.feature.chat.resources.delete
 import com.garfiec.librechat.feature.chat.resources.dialog_title_rename
+import com.garfiec.librechat.feature.chat.resources.handoff_action
 import com.garfiec.librechat.feature.chat.resources.load_preset
 import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.new_chat
@@ -285,6 +287,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
                 subtitle = pullRequestMenuSubtitle(presentation),
             )
         }
+        ChatOverflowItem.CONVERSATION_INFO -> entry(stringResource(Res.string.action_conversation_info), BarIcons.Info)
         ChatOverflowItem.SHARE -> entry(shareItemLabel(uiState.shareLinkActive), BarIcons.Share)
         // The filled glyph, not `checked`: a checked row draws a tick, and this one opens a checklist.
         ChatOverflowItem.BOOKMARKS -> entry(
@@ -293,6 +296,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
         )
         ChatOverflowItem.RENAME -> entry(stringResource(Res.string.action_rename), BarIcons.Edit)
         ChatOverflowItem.DUPLICATE -> entry(stringResource(Res.string.action_duplicate), BarIcons.Duplicate)
+        ChatOverflowItem.HANDOFF -> entry(stringResource(Res.string.handoff_action), BarIcons.Handoff)
         ChatOverflowItem.ARCHIVE -> entry(stringResource(Res.string.action_archive), BarIcons.Archive)
         ChatOverflowItem.DELETE -> entry(stringResource(Res.string.delete), BarIcons.Delete, destructive = true)
     }

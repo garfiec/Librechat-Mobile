@@ -155,6 +155,8 @@
 
 ## API keys (`ApiKeysScreen`)
 - The key value exists only in the creation response; `ApiKeyCreateDialog` must show it immediately.
+- MCP access (`grants: true`) shows only what the server last reported: nothing is ticked on but the
+  draft choice, and every confirm or revoke re-reads the grant, refused or not.
 
 ## Server connection (`ServerHeadersDialog`, `ServerHeadersViewModel`)
 Edits the **active** server's static request headers (Advanced › Server). Pre-login

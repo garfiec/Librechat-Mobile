@@ -85,6 +85,8 @@ data class ModelSpec(
     val fileSearch: Boolean? = null,
     val executeCode: Boolean? = null,
     val memory: Boolean? = null,
+    /** `false`: the spec's model can't read images, so the server sends it a note in their place. */
+    val vision: Boolean? = null,
     /** Applied by the server alone: the composer has no ask-user control, and web sends none. */
     val askUserQuestion: Boolean? = null,
     /**
@@ -105,6 +107,12 @@ data class ModelSpec(
     val showIconInHeader: Boolean? = null,
     /** The new chat's title and description become the spec's label and description. */
     val showOnLanding: Boolean? = null,
+    /**
+     * Offered as an agent's handoff target (0.8.10-rc1), whether or not it shows in the picker. Its
+     * graph id is server-derived (`model_spec__<hash>`), so names come from `GET /api/agents/handoff-targets`;
+     * this only says whether there is anything to ask for.
+     */
+    val handoff: Boolean? = null,
 ) {
     /** This spec with [label] and [description] resolved for [locales] (see [localeCandidates]). */
     fun localized(locales: List<String>): ModelSpec = copy(

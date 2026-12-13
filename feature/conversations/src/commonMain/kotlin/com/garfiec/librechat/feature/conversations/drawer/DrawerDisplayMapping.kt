@@ -35,6 +35,7 @@ internal fun Conversation.toDrawerDisplayData(
     runningIds: Set<String> = emptySet(),
     pullRequests: Map<String, ConversationPullRequest> = emptyMap(),
     agentNames: Map<String, String> = emptyMap(),
+    watchingIds: Set<String> = emptySet(),
 ): DrawerConversationDisplayData {
     val convId = conversationId ?: ""
     val running = convId in runningIds
@@ -60,6 +61,7 @@ internal fun Conversation.toDrawerDisplayData(
         pullRequest = pullRequests[convId]
             ?.takeIf { !running && isCodeConversation != false }
             ?.let { DrawerPullRequestMark(it, presentPullRequest(it)) },
+        isWatching = convId in watchingIds,
     )
 }
 

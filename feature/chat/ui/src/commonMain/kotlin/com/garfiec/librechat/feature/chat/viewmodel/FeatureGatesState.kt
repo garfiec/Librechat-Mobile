@@ -102,6 +102,12 @@ data class FeatureGatesState(
     val compactionEnabled: Boolean = false,
     /** `/api/config.queuedCompactionEnabled` (0.8.10-rc1): Compact is offered while a reply streams. */
     val queuedCompactionEnabled: Boolean = false,
+    /** `interface.playground` (0.8.10-rc1): the owner may write turns into the history. */
+    val playgroundEnabled: Boolean = false,
+    /** `agentEventsEnabled` and AGENT_EVENTS USE: the chat lists the pull requests it follows. */
+    val eventWatchesEnabled: Boolean = false,
+    /** `/api/config.sessionHandoff` (served only without `modelSpecs.enforce`) and AGENTS USE. */
+    val sessionHandoffEnabled: Boolean = false,
     /**
      * Context-usage gauge gate (v0.8.7). = `interface.contextUsage` AND backend ≥ 0.8.7.
      * Fails closed on older/unknown servers (the gauge has no data source there).
@@ -203,6 +209,13 @@ data class FeatureGatesState(
      */
     val retiredEndpointsReadOnly: Boolean = false,
     /**
+     * Whether a message can be deleted (0.8.10-rc1): the server then re-parents its children, so
+     * deleting one keeps the turns after it. Older servers get no Delete.
+     */
+    val messageDeletionSupported: Boolean = false,
+    /** `GET|POST /api/convos/:id/files/exclusion` (0.8.10-rc1): a chat can leave its files out of later turns. */
+    val fileExclusionSupported: Boolean = false,
+    /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the
      * local re-home.
@@ -268,6 +281,8 @@ data class ChatInputGates(
     /** Whether the tool controls show ([ChatUiState.toolbarShown]). */
     val showEphemeralTools: Boolean = true,
     val fileUploadEnabled: Boolean = true,
+    /** Camera and Photos: off when the selected model is declared unable to read images. */
+    val imageAttachEnabled: Boolean = true,
     /** Tools the active model spec turns on: shown on, and not switchable ([ChatUiState.lockedTools]). */
     val lockedTools: Set<String> = emptySet(),
     /** MCP servers the active model spec adds, likewise ([ChatUiState.lockedMcpServers]). */

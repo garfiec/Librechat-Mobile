@@ -13,7 +13,9 @@ import com.garfiec.librechat.feature.chat.util.SettingChip
 import com.garfiec.librechat.feature.chat.util.SettingChips
 import com.garfiec.librechat.feature.chat.util.draftItemsOf
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.PendingSteerChip
+import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundInsert
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 
 /**
@@ -42,6 +44,8 @@ data class ComposerChrome(
     val onRemoveDraftItem: (DraftItem) -> Unit = {},
     /** A strip item's tap ([com.garfiec.librechat.feature.chat.util.taps]): retry, or open the item. */
     val onDraftItemTap: (DraftItemTap) -> Unit = {},
+    /** The model gets a note in place of each image (`imagesReplacedByNote`); the strip says so under a picture. */
+    val imagesReplacedByNote: Boolean = false,
     /** The tools in use, for the "+" button's dot. */
     val enabledTools: Set<String> = emptySet(),
     /** The MCP servers in use, for the "+" button's dot. */
@@ -75,4 +79,10 @@ data class ComposerChrome(
     val contextRingInRail: Boolean = false,
     /** The screen's hold on the ring's dialogs, shared with the rail's ring; without it the composer draws no ring. */
     val contextRingDialogs: ContextRingDialogs? = null,
+    /** A long press on the context ring opens "Conversation info"; null on the landing. */
+    val onOpenConversationInfo: (() -> Unit)? = null,
+    /** Non-null while Send writes a turn into the history (Playground) instead of starting a reply. */
+    val playgroundInsert: PlaygroundInsert? = null,
+    val onSetInsertRole: (InsertRole) -> Unit = {},
+    val onCancelInsert: () -> Unit = {},
 )

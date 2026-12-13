@@ -36,6 +36,8 @@ class ShareFailureTest {
             .isEqualTo(ShareSheetError.NotFound)
         assertThat(sheetError(api(409, """{"message":"m","code":"SHARE_REVISION_MISMATCH"}""")))
             .isEqualTo(ShareSheetError.Generic)
+        assertThat(sheetError(api(409, """{"message":"m","code":"RESOURCE_PERMISSIONS_BUSY"}""")))
+            .isEqualTo(ShareSheetError.Busy)
     }
 
     @Test

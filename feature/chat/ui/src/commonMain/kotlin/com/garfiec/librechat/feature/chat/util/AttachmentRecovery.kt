@@ -18,7 +18,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * MIRRORED from upstream (scripts/mirrors.json `attachment-recovery-*`):
  * `packages/chat/src/core/errors/attachments.ts` (the patterns, the two code sets,
  * `readErrorCode`, `findAttachmentRecovery`), `messageCarriesFiles` and `parseLangChainErrorCode`
- * (`packages/data-provider/src/messages.ts`, `langchain.ts`).
+ * (`packages/data-provider/src/messages.ts`, `langchain.ts`). The file walks behind "Retry without
+ * older files" are in `AttachmentFiles.kt`.
  */
 
 /**
@@ -198,7 +199,7 @@ private fun MessageContentPart.isFileContentPart(): Boolean =
 
 private fun MessageContentPart.hasContentPartFiles(): Boolean = (files as? JsonArray)?.isNotEmpty() == true
 
-private fun JsonElement?.fileIdOrNull(): String? =
+internal fun JsonElement?.fileIdOrNull(): String? =
     ((this as? JsonObject)?.get("file_id")?.takeUnless { it is JsonNull } as? JsonPrimitive)
         ?.takeIf { it.isString }?.content?.takeIf(String::isNotEmpty)
 
@@ -214,12 +215,14 @@ data class AttachmentRecovery(
     val parent: Message,
     val canRetry: Boolean,
     val branchTargetId: String?,
+    /** Earlier turns carry files the failed turn does not, which the conversation can leave out. */
+    val olderCarryFiles: Boolean = false,
 )
 
 /**
  * Upstream `findAttachmentRecovery`. [path] is the displayed branch: the failed reply is on it, so
  * its ancestors are the messages before it. Walks the ancestors only, newest first, and stops at
- * the first that carries files.
+ * the first carrying a file the failed turn doesn't carry itself.
  */
 fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentRecovery? {
     if (failed.isCreatedByUser) return null
@@ -228,13 +231,19 @@ fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentReco
     if (!parent.isCreatedByUser) return null
 
     var earlierCarriesFiles = false
+    var olderCarryFiles = false
+    val own by lazy { messageFileIds(parent).toSet() }
     val visited = mutableSetOf(parent.messageId)
     var currentId = parent.parentMessageId
     while (currentId != null && currentId != NO_PARENT && visited.add(currentId)) {
         val ancestor = byId[currentId] ?: break
         if (messageCarriesFiles(ancestor)) {
             earlierCarriesFiles = true
-            break
+            // A file the failed turn carries too would still be sent, so it is not one to leave out.
+            if (messageFileIds(ancestor).any { it !in own }) {
+                olderCarryFiles = true
+                break
+            }
         }
         currentId = ancestor.parentMessageId
     }
@@ -243,7 +252,7 @@ fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentReco
     val previousId = parent.parentMessageId
     val branchTargetId = previousId.takeIf { earlierCarriesFiles && it != null && it != NO_PARENT }
     if (!canRetry && branchTargetId == null) return null
-    return AttachmentRecovery(parent, canRetry, branchTargetId)
+    return AttachmentRecovery(parent, canRetry, branchTargetId, olderCarryFiles)
 }
 
 /**
@@ -264,28 +273,57 @@ data class AttachmentRecoveryView(
     val namesCause: Boolean,
     val canRetry: Boolean,
     val canBranch: Boolean,
+    /** "Retry without older files": leave the earlier turns' files out of the conversation, then resend. */
+    val canDropOlder: Boolean = false,
+    /**
+     * [canDropOlder] would be offered but the conversation's left-out list isn't known yet; the
+     * screen asks for it, as web reads it before deciding.
+     */
+    val needsExclusionList: Boolean = false,
 )
 
 /**
  * The recovery card for each failed reply on [path], keyed by reply id. [branchSupported] is the
  * rc1 gate: an older server ignores `excludeFiles` and returns an ordinary copy.
+ * [exclusionSupported] is the 0.8.10-rc1 file-exclusion gate, and [excluded] what the conversation
+ * already leaves out (null until read): a turn that failed again after its older files went is not
+ * offered to drop them again.
  */
-fun attachmentRecoveries(path: List<Message>, branchSupported: Boolean): Map<String, AttachmentRecoveryView> {
+fun attachmentRecoveries(
+    path: List<Message>,
+    branchSupported: Boolean,
+    exclusionSupported: Boolean = false,
+    excluded: Set<String>? = null,
+): Map<String, AttachmentRecoveryView> {
     if (path.none { !it.isCreatedByUser && (it.error || it.content?.any { p -> p.type == ContentType.ERROR } == true) }) {
         return emptyMap()
     }
-    return path.mapNotNull { recoveryViewFor(path, it, branchSupported) }.associateBy { it.failedMessageId }
+    return path.mapNotNull { recoveryViewFor(path, it, branchSupported, exclusionSupported, excluded) }
+        .associateBy { it.failedMessageId }
 }
 
-private fun recoveryViewFor(path: List<Message>, message: Message, branchSupported: Boolean): AttachmentRecoveryView? {
+private fun recoveryViewFor(
+    path: List<Message>,
+    message: Message,
+    branchSupported: Boolean,
+    exclusionSupported: Boolean,
+    excluded: Set<String>?,
+): AttachmentRecoveryView? {
     val text = failureText(message)?.takeIf(::mayBeAttachmentError) ?: return null
     val recovery = findAttachmentRecovery(path, message) ?: return null
     val canBranch = branchSupported && recovery.branchTargetId != null
-    if (!recovery.canRetry && !canBranch) return null
+    val parent = recovery.parent
+    val mayDropOlder = exclusionSupported && recovery.olderCarryFiles && !isCountLimitError(text) &&
+        (parent.text.isNotBlank() || !parent.files.isNullOrEmpty())
+    val canDropOlder = mayDropOlder &&
+        (excluded.isNullOrEmpty() || collectOlderFileIds(path, parent).any { it !in excluded })
+    if (!recovery.canRetry && !canBranch && !canDropOlder) return null
     return AttachmentRecoveryView(
         failedMessageId = message.messageId,
         namesCause = isAttachmentError(text),
         canRetry = recovery.canRetry,
         canBranch = canBranch,
+        canDropOlder = canDropOlder,
+        needsExclusionList = canDropOlder && excluded == null,
     )
 }

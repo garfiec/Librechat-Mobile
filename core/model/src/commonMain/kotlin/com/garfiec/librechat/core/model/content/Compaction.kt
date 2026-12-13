@@ -73,6 +73,33 @@ object Compaction {
     }
 
     /**
+     * MIRRORED from upstream `coveredByCompaction` (`packages/data-provider/src/compactionHistory.ts`).
+     *
+     * The ids a persisted checkpoint covers: every message holding a usable summary part, and all of
+     * its ancestors. The server refuses to delete one (`compaction_history_locked`). Rows the server
+     * marks `hasCheckpointSummary` without a summary part aren't decoded; its 409 covers them.
+     */
+    fun coveredByCompaction(messages: List<Message>): Set<String> {
+        val covered = HashSet<String>()
+        var parents: Map<String, String?>? = null
+        for (message in messages) {
+            if (message.content.orEmpty().none(::isUsableSummaryPart)) continue
+            val tree = parents ?: messages.associate { it.messageId to it.parentMessageId }.also { parents = it }
+            var id: String? = message.messageId
+            while (id != null && id in tree && covered.add(id)) id = tree[id]
+        }
+        return covered
+    }
+
+    /** MIRRORED from upstream `isUsableSummaryPart`: a finished, non-empty summary. */
+    private fun isUsableSummaryPart(part: MessageContentPart): Boolean =
+        part.type == ContentType.SUMMARY &&
+            part.failed != true &&
+            part.summarizing != true &&
+            !(part.content is JsonArray && part.boundary == null) &&
+            summaryHasText(part)
+
+    /**
      * MIRRORED from upstream `supportsCompaction`. An Assistants thread lives on the provider, so a
      * summary inserted into the local history would compact nothing.
      */

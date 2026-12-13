@@ -35,6 +35,15 @@ class ReplyNotificationTest {
     }
 
     @Test
+    fun aFixedChatRunWaitingOnItsOwner_isShownEvenOverItsChat() {
+        val review = ScheduledRunNotification(
+            alice, "s1", "Triage", "c1", ScheduledRunOutcome.NeedsApproval, reviewsFixedRun = true,
+        )
+        assertEquals(ReplyDelivery.InApp, deliveryOf(review, context(foreground = true, open = "c1")))
+        assertEquals("review-c1", review.key)
+    }
+
+    @Test
     fun theSameChatLeftOpenInTheBackground_stillNotifies() {
         assertEquals(ReplyDelivery.System, deliveryOf(reply, context(foreground = false, open = "c1")))
     }

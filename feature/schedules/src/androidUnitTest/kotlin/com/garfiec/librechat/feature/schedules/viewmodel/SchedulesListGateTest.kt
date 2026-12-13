@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -133,5 +135,16 @@ class SchedulesListGateTest {
             ),
         )
         return SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
+    }
+
+    @Test
+    fun activity_is_offered_only_where_the_server_keeps_a_run_history() = runTest(dispatcher) {
+        assertThat(viewModel(element("true")).uiState.value.runHistory).isFalse()
+
+        every { configRepository.detectedBackend } returns
+            MutableStateFlow(DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC))
+        val vm = SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
+
+        assertThat(vm.uiState.value.runHistory).isTrue()
     }
 }

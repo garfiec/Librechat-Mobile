@@ -65,11 +65,14 @@ class AgentCapabilitiesDelegate(
                 val updates = BackendVersion.supportsFeature(detected, "0.8.8", "2026-09-29")
                 // ThinkingLevel.xhigh: the same gate as ChatViewModel's; see VERSION_GATES.md.
                 val xhigh = BackendVersion.supportsFeature(detected, "0.8.9", "2026-11-17")
+                // text_only: see VERSION_GATES.md.
+                val textOnly = BackendVersion.supportsFeature(detected, "0.8.10-rc1", "2026-11-27")
                 stateHandle.update {
                     copy(
                         agentFileRemovalDeletes = deletes,
                         isThinkingDisplayUpdatesAvailable = updates,
                         isThinkingLevelXhighAvailable = xhigh,
+                        isTextOnlyAvailable = textOnly,
                     )
                 }
             }

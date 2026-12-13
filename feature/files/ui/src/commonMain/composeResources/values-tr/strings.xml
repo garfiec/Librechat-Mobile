@@ -67,6 +67,25 @@
     <string name="failed_to_download_file">Dosya indirilemedi</string>
     <string name="content_truncated">İçerik kısaltıldı (dosya çok büyük)</string>
     <string name="pdf_preview_unavailable_ios">PDF önizlemesi iOS'ta henüz kullanılamıyor</string>
+    <string name="filter_trash">Çöp Kutusu</string>
+    <string name="trash_empty">Çöp kutusu boş</string>
+    <string name="trash_empty_hint">Silinen dosyalar kalıcı olarak kaldırılmadan önce burada bekler.</string>
+    <string name="could_not_load_trash">Çöp kutusu yüklenemedi</string>
+    <string name="trash_purge_date">Silinme: %1$s</string>
+    <string name="cd_restore_file">Geri yükle: %1$s</string>
+    <string name="cd_purge_file">Kalıcı olarak sil: %1$s</string>
+    <string name="purge_file_question">Kalıcı olarak silinsin mi?</string>
+    <string name="purge_file_message">“%1$s” kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_permanently">Kalıcı olarak sil</string>
+    <string name="undo">Geri al</string>
+    <string name="trash_move_failed">Çöp kutusuna taşınamadı. Tekrar deneyin.</string>
+    <string name="trash_change_failed">Bazı dosyalar güncellenemedi. Tekrar deneyin.</string>
+    <string name="trash_restore_failed">Geri yüklenemedi. Tekrar deneyin.</string>
+    <string name="trash_purge_failed">Kalıcı olarak silinemedi. Tekrar deneyin.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">%1$d dosya çöp kutusuna taşındı</item>
+        <item quantity="other">%1$d dosya çöp kutusuna taşındı</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="one">%1$d dosya silinsin mi?</item>
         <item quantity="other">%1$d dosya silinsin mi?</item>

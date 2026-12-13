@@ -149,4 +149,22 @@ class MessageRepositoryRefreshProvenanceTest {
         assertThat(written.captured.map { it.accountId }).containsExactly(accountA.value)
         coVerify(exactly = 0) { messageDao.upsertAll(any()) }
     }
+
+    @Test
+    fun `a message delete started on another account is never sent`() = runTest {
+        activeAccountProvider.set(accountB)
+
+        val result = repository.deleteMessage("convo-1", "msg-1", originAccount = accountA)
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        coVerify(exactly = 0) { messagesApi.deleteMessage(any(), any()) }
+    }
+
+    @Test
+    fun `a message delete on the live account goes out`() = runTest {
+        val result = repository.deleteMessage("convo-1", "msg-1", originAccount = accountA)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        coVerify(exactly = 1) { messagesApi.deleteMessage("convo-1", "msg-1") }
+    }
 }

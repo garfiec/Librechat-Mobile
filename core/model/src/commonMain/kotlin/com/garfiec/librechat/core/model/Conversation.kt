@@ -157,6 +157,12 @@ data class Conversation(
      */
     val targetResolutionFailed: Boolean? = null,
     /**
+     * The single-conversation GET's flag (0.8.10-rc1) that the history is held by an agent event
+     * actor (a checkpoint, summary or open suspension), so the server refuses message deletes.
+     * Not cached: it changes as the actor runs.
+     */
+    val messageDeletionLocked: Boolean? = null,
+    /**
      * Local only: the single-conversation GET was answered `Cache-Control: no-store`. A proxy can add
      * that to any answer, so only [isUnsavedProjection] and [targetResolutionFailed] decide what is cached.
      */

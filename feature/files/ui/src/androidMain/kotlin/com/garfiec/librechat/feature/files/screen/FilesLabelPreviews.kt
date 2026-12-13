@@ -35,7 +35,7 @@ private fun FilesLabelsHost(style: UiStyle) {
         Surface {
             Column {
                 var filter by remember { mutableStateOf(FileTypeFilter.IMAGES) }
-                FileTypeFilterTabs(selected = filter, onSelect = { filter = it })
+                FileTypeFilterTabs(filters = FileTypeFilter.entries, selected = filter, onSelect = { filter = it })
                 Box(Modifier.height(200.dp)) {
                     FilesEmptyState(filter)
                 }

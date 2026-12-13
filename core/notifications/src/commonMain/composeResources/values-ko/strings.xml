@@ -22,7 +22,14 @@
     <string name="scheduled_body_finished_without_preview">%1$s 없이: %2$s</string>
     <string name="scheduled_body_needs_approval">승인을 기다리는 중</string>
     <string name="scheduled_body_skipped_balance">건너뜀: 잔액 부족</string>
+    <string name="scheduled_body_skipped_balance_resets">건너뜀: 잔액 부족. %1$s에 초기화</string>
+    <string name="scheduled_body_skipped_balance_refills">건너뜀: 잔액 부족. %1$s에 충전</string>
     <string name="scheduled_body_paused">서버에서 일시 중지했습니다. 예약 채팅에서 이유를 확인하세요.</string>
+    <string name="scheduled_missed_title">예약 채팅</string>
+    <string name="scheduled_missed_body">자리를 비운 동안 %1$d회 실행</string>
+    <string name="scheduled_missed_body_failed">자리를 비운 동안 %1$d회 실행: %2$d회 실패</string>
+    <string name="scheduled_missed_body_waiting">자리를 비운 동안 %1$d회 실행: %2$d회 확인 대기 중</string>
+    <string name="scheduled_missed_body_failed_waiting">자리를 비운 동안 %1$d회 실행: %2$d회 실패, %3$d회 확인 대기 중</string>
     <string name="scheduled_public_body">예약 채팅이 실행되었습니다</string>
     <string name="scheduled_snackbar">%1$s: %2$s</string>
     <string name="ask_scheduled_notifications">예약 채팅이 실행될 때 알림을 받으시겠어요?</string>

@@ -84,7 +84,10 @@ fun localizedStreamError(raw: String): String {
         )
         StreamErrorType.STATEFUL_CODE_ENVIRONMENT_NOT_ALLOWED ->
             stringResource(Res.string.error_stateful_code_environment_not_allowed)
-        StreamErrorType.TOKEN_BALANCE -> stringResource(Res.string.error_token_balance)
+        StreamErrorType.TOKEN_BALANCE -> listOfNotNull(
+            stringResource(Res.string.error_token_balance),
+            balanceResetText(LocalBalanceReset.current),
+        ).joinToString(" ")
         StreamErrorType.AGENT_EXPECTED_MCP_TOOLS_UNAVAILABLE ->
             stringResource(Res.string.error_agent_mcp_tools_unavailable)
         StreamErrorType.MCP_AUTHENTICATION_REJECTED -> stringResource(Res.string.error_mcp_authentication_rejected)
@@ -124,6 +127,17 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.PROMPT_RESOLVE_FAILED -> Res.string.notice_prompt_resolve_failed
         ChatNotice.CONTINUE_RESPONSE_FAILED -> Res.string.notice_continue_response_failed
         ChatNotice.MESSAGE_SAVE_FAILED -> Res.string.notice_message_save_failed
+        ChatNotice.MESSAGE_DELETE_FAILED -> Res.string.notice_message_delete_failed
+        ChatNotice.MESSAGE_DELETE_BUSY -> Res.string.notice_message_delete_busy
+        ChatNotice.MESSAGE_DELETE_AGENT_THREAD -> Res.string.notice_message_delete_agent_thread
+        ChatNotice.MESSAGE_DELETE_COMPACTED -> Res.string.notice_message_delete_compacted
+        ChatNotice.MESSAGE_DELETE_READ_ONLY -> Res.string.notice_message_delete_read_only
+        ChatNotice.PLAYGROUND_BUSY -> Res.string.notice_playground_busy
+        ChatNotice.PLAYGROUND_STALE -> Res.string.notice_playground_stale
+        ChatNotice.PLAYGROUND_COMPACTED -> Res.string.notice_playground_compacted
+        ChatNotice.PLAYGROUND_FAILED -> Res.string.notice_playground_failed
+        ChatNotice.RETRY_OLDER_FILES_FAILED -> Res.string.notice_retry_older_files_failed
+        ChatNotice.FILE_EXCLUSION_LIMIT -> Res.string.notice_file_exclusion_limit
         ChatNotice.FAVORITES_LIMIT -> Res.string.notice_favorites_limit
         ChatNotice.FAVORITES_UPDATE_FAILED -> Res.string.notice_favorites_update_failed
         ChatNotice.BOOKMARKS_LOAD_FAILED -> Res.string.notice_bookmarks_load_failed

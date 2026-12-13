@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.conversations.di
 import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.feature.conversations.drawer.DrawerPreferences
 import com.garfiec.librechat.feature.conversations.drawer.DrawerSearchSources
+import com.garfiec.librechat.feature.conversations.drawer.DrawerUsageViewModel
 import com.garfiec.librechat.feature.conversations.drawer.DrawerViewModel
 import com.garfiec.librechat.feature.conversations.drawer.WorkspacePinsViewModel
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
@@ -41,6 +42,7 @@ val conversationsModule = module {
     factoryOf(::DrawerPreferences)
     viewModelOf(::DrawerViewModel)
     viewModelOf(::WorkspacePinsViewModel)
+    viewModelOf(::DrawerUsageViewModel)
     // The Search screen's initial query arrives from the navigation layer via parametersOf.
     viewModel { params ->
         SearchViewModel(

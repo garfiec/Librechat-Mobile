@@ -101,6 +101,9 @@ sealed interface ShareSheetError {
     data object NotFound : ShareSheetError
     data object RateLimited : ShareSheetError
 
+    /** The chat's history or the link's permissions are being changed; worth trying again. */
+    data object Busy : ShareSheetError
+
     /** The branch tail is not saved on the server yet, even after one re-resolved retry. */
     data object TargetNotSaved : ShareSheetError
 

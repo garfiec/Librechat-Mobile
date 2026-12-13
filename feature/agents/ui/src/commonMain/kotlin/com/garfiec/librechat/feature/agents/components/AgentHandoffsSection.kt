@@ -70,7 +70,10 @@ fun AgentHandoffsSection(
     onUpdateEdge: (index: Int, edge: HandoffEdge) -> Unit,
     onRemoveEdge: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Model specs the server offers as handoff targets (0.8.10-rc1): a target only, never a source. */
+    specTargets: List<AgentHandoffDisplayData> = emptyList(),
 ) {
+    val targets = remember(availableAgents, specTargets) { availableAgents + specTargets }
     var expanded by remember { mutableStateOf(false) }
     var showAddDialog by remember { mutableStateOf(false) }
     var editingIndex by remember { mutableStateOf<Int?>(null) }
@@ -118,7 +121,7 @@ fun AgentHandoffsSection(
                 edges.forEachIndexed { index, edge ->
                     HandoffEdgeRow(
                         edge = edge,
-                        availableAgents = availableAgents,
+                        availableAgents = targets,
                         onEdit = { editingIndex = index },
                         onRemove = { onRemoveEdge(index) },
                     )
@@ -146,6 +149,7 @@ fun AgentHandoffsSection(
                 to = JsonPrimitive(""),
             ),
             availableAgents = availableAgents,
+            targetAgents = targets,
             onDismiss = { showAddDialog = false },
             onSave = { edge ->
                 onAddEdge(edge)
@@ -160,6 +164,7 @@ fun AgentHandoffsSection(
             HandoffEdgeDialog(
                 initial = edge,
                 availableAgents = availableAgents,
+                targetAgents = targets,
                 onDismiss = { editingIndex = null },
                 onSave = { updated ->
                     onUpdateEdge(idx, updated)
@@ -229,6 +234,7 @@ private fun HandoffEdgeRow(
 private fun HandoffEdgeDialog(
     initial: HandoffEdge,
     availableAgents: List<AgentHandoffDisplayData>,
+    targetAgents: List<AgentHandoffDisplayData>,
     onDismiss: () -> Unit,
     onSave: (HandoffEdge) -> Unit,
 ) {
@@ -270,7 +276,7 @@ private fun HandoffEdgeDialog(
                     AgentPickerField(
                         label = stringResource(Res.string.handoff_edge_to),
                         selectedId = toId,
-                        availableAgents = availableAgents,
+                        availableAgents = targetAgents,
                         onSelect = { toId = it },
                     )
                 } else {

@@ -24,6 +24,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.CodeCheckoutMode
 import com.garfiec.librechat.feature.chat.viewmodel.ComparisonPick
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 
 /**
  * Every [ChatActions] member doing nothing, for the demo to override the ones it acts on. A member added
@@ -138,6 +139,20 @@ internal open class NoOpChatActions : ChatActions {
     override fun removeDraftItem(item: DraftItem) {}
     override fun undoDraftRemoval(id: Long) {}
     override fun dropDraftUndo(id: Long) {}
+    override fun deleteMessage(messageId: String) {}
+    override fun undoMessageDeletion(id: Long) {}
+    override fun commitMessageDeletion(id: Long) {}
+    override fun retryWithoutOlderFiles(failedReplyId: String) {}
+    override fun loadFileExclusion() {}
+    override fun startPlaygroundInsert(messageId: String) {}
+    override fun setPlaygroundInsertRole(role: InsertRole) {}
+    override fun cancelPlaygroundInsert() {}
+    override fun openConversationInfo() {}
+    override fun closeConversationInfo() {}
+    override fun openTurnUsage(messageId: String) {}
+    override fun closeTurnUsage() {}
+    override fun stopEventWatch(watchId: String) {}
+    override fun retryEventWatches() {}
     override fun selectThinkingLevel(value: String) {}
     override fun editQueued(localId: String) {}
     override fun commitQueuedEdit() {}
@@ -174,6 +189,8 @@ internal open class NoOpChatActions : ChatActions {
     override suspend fun removeMcpVariables(serverName: String): Boolean = false
     override fun setArtifactsMode(mode: ArtifactsMode) {}
     override fun toggleTool(toolName: String) {}
+
+    override fun setToolPinned(key: String, pinned: Boolean) {}
     override suspend fun saveWebSearchKeys(auth: Map<String, String>): Boolean = false
     override suspend fun removeWebSearchKeys(): Boolean = false
     override fun toggleSettingChip(chip: SettingChip) {}

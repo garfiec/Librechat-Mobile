@@ -67,6 +67,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.lifecycle.DeferredWorkWindow
 import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
+import com.garfiec.librechat.core.data.datastore.DeploymentIconSync
 import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.notifications.ReplySnackbars
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -123,9 +124,12 @@ import com.garfiec.librechat.feature.conversations.navigation.conversationsEntri
 import com.garfiec.librechat.feature.files.navigation.FilesPicker
 import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
-import com.garfiec.librechat.feature.schedules.navigation.SchedulesList
+import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
+import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.schedulesEntries
 import com.garfiec.librechat.feature.settings.navigation.Memories
+import com.garfiec.librechat.feature.settings.navigation.SettingsCategory
+import com.garfiec.librechat.feature.settings.navigation.SettingsCategoryKey
 import com.garfiec.librechat.feature.settings.navigation.SettingsTabbed
 import com.garfiec.librechat.feature.settings.navigation.WhatsNew
 import com.garfiec.librechat.feature.settings.navigation.mcpServersEntry
@@ -151,7 +155,10 @@ import com.garfiec.librechat.shared.resources.version_mismatch_title
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -337,6 +344,7 @@ fun LibreChatNavHost(
     // flip that landed in the gap; the saved comparison catches up on whatever was missed while
     // this composition did not exist.
     val platformContext = LocalPlatformContext.current
+    val deploymentIconSync = koinInject<DeploymentIconSync>()
     val accountState by navHostViewModel.accountState.collectAsStateWithLifecycle()
     var hygieneAccountId by rememberSaveable { mutableStateOf<String?>(HYGIENE_UNRECORDED) }
     LaunchedEffect(accountState) {
@@ -347,6 +355,7 @@ fun LibreChatNavHost(
             val imageLoader = SingletonImageLoader.get(platformContext)
             imageLoader.memoryCache?.clear()
             withContext(Dispatchers.IO) { imageLoader.diskCache?.clear() }
+            deploymentIconSync.rewarm()
             // A shared link that asked for this switch is taken on every flip, so one that can't
             // open now (the flip landed signed out) can't open over some later, unrelated switch.
             val pendingSharedChat = navHostViewModel.takePendingSharedChat(current)
@@ -432,8 +441,7 @@ fun LibreChatNavHost(
                         val replySnackbarState = remember { SnackbarHostState() }
                         ReplySnackbars(
                             snackbarHostState = replySnackbarState,
-                            onOpenChat = { id -> navigator.navigateToChat(conversationId = id) },
-                            onOpenSchedules = { navigator.navigate(SchedulesList) },
+                            onOpenLink = { link -> DeepLinkUri.parse(link)?.let(deepLinkInbox::post) },
                         )
                         AdaptiveSnackbarHost(
                             hostState = replySnackbarState,
@@ -681,6 +689,10 @@ fun PhoneLayout(
                             scope.launch { drawerState.close() }
                             navigator.navigate(SettingsTabbed)
                         },
+                        onUsageClick = {
+                            scope.launch { drawerState.close() }
+                            navigator.navigate(SettingsCategory(SettingsCategoryKey.ACCOUNT))
+                        },
                         onWorkspaceClick = { destination ->
                             scope.launch { drawerState.close() }
                             navigator.navigate(destination.route())
@@ -863,6 +875,8 @@ fun MainNavDisplay(
     val gateReturn = remember(navigator) {
         GateReturn { navigator.popWhile { it !is ServerUrl && it !is AddAccountServerUrl } }
     }
+    val runHistoryReloads = remember(navigator) { navigator.reopened.filter { it is ScheduleRunHistory }.map { } }
+    val reviewReopens = remember(navigator) { navigator.reopened.filterIsInstance<FixedRunReview>() }
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
@@ -987,6 +1001,8 @@ fun MainNavDisplay(
                 onNavigate = { navigator.navigate(it) },
                 onBack = { navigator.goBack() },
                 onOpenConversation = { navigator.navigateToChat(it) },
+                runHistoryReloads = runHistoryReloads,
+                reviewReopens = reviewReopens,
             )
             filesEntries(
                 onBack = { navigator.goBack() },

@@ -39,7 +39,7 @@ fun rememberSettingChipTap(
                 SettingChipTap.SignInMenu -> Unit
                 // A reconnect or cancel is out; the chip is disabled until it ends.
                 SettingChipTap.WaitForSignIn -> Unit
-                SettingChipTap.TurnOn -> toggle(chip)
+                SettingChipTap.Toggle -> toggle(chip)
                 is SettingChipTap.ShowInSheet -> showInSheet(tap.focus)
                 is SettingChipTap.ExplainLock -> scope.launch {
                     snackbarHostState.showNotice(getString(lockedByMessage(tap.specLabel), tap.specLabel.orEmpty()))

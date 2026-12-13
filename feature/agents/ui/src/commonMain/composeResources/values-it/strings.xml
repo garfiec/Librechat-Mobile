@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Interrompi al termine dell'esecuzione degli strumenti</string>
     <string name="label_hide_sequential_outputs">Nascondi output sequenziali</string>
     <string name="hide_sequential_description">Nascondi gli output intermedi degli strumenti</string>
+    <string name="label_text_only_model">Modello solo testo</string>
+    <string name="text_only_model_description">Attiva se il modello di questo agente non può leggere le immagini. Riceve una breve nota al posto di ogni immagine, mentre gli altri agenti di una catena o di un handoff continuano a vederla.</string>
     <string name="label_recursion_limit">Limite di ricorsione</string>
     <string name="recursion_limit_description">Numero massimo di chiamate ricorsive agli strumenti</string>
     <string name="general">Generale</string>

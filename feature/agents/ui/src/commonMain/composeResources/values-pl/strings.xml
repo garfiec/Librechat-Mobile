@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Zatrzymaj się po wykonaniu narzędzi</string>
     <string name="label_hide_sequential_outputs">Ukryj wyniki pośrednie</string>
     <string name="hide_sequential_description">Ukryj pośrednie wyniki narzędzi</string>
+    <string name="label_text_only_model">Model tylko tekstowy</string>
+    <string name="text_only_model_description">Włącz, jeśli model tego agenta nie potrafi odczytywać obrazów. Zamiast każdego obrazu otrzyma krótką notatkę, a inni agenci w łańcuchu lub przy przekazaniu nadal będą go widzieć.</string>
     <string name="label_recursion_limit">Limit rekurencji</string>
     <string name="recursion_limit_description">Maksymalna liczba rekurencyjnych wywołań narzędzi</string>
     <string name="general">Ogólne</string>

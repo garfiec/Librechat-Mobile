@@ -70,6 +70,8 @@ actual val chatPlatformModule: Module = module {
             codeEnvironmentRepository = get(),
             codeWorkspacePreferenceStore = get(),
             pullRequestRepository = get(),
+            eventWatchRepository = get(),
+            fileExclusionRepository = get(),
             codeRunRepository = get(),
             permissionGate = get(),
             connectivityObserver = get(),
@@ -85,6 +87,7 @@ actual val chatPlatformModule: Module = module {
             siteIconPromptSession = get(),
             preferenceStore = get(),
             resumePinStore = get(),
+            applicationScope = get(KoinQualifiers.ApplicationScope),
             replyWatchScheduler = get(),
         )
     }

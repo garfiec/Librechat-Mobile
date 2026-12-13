@@ -83,17 +83,8 @@ class ReplyNotifications(
             ReplyDelivery.System -> {
                 val silent = !config?.interfaceConfig.replyNotificationSoundAllowed
                 when (notification) {
-                    is ReplyNotification -> notifier.post(
-                        notification = notification,
-                        link = conversationLink(notification.conversationId, notification.accountId),
-                        silent = silent,
-                    )
-                    is ScheduledRunNotification -> notifier.post(
-                        notification = notification,
-                        link = notification.conversationId?.let { conversationLink(it, notification.accountId) }
-                            ?: schedulesLink(notification.accountId),
-                        silent = silent,
-                    )
+                    is ReplyNotification -> notifier.post(notification, notification.link, silent)
+                    is ScheduledRunNotification -> notifier.post(notification, notification.link, silent)
                 }
             }
             ReplyDelivery.InApp -> _inApp.tryEmit(notification)
@@ -108,7 +99,7 @@ class ReplyNotifications(
     suspend fun retitle(notification: ReplyNotification) {
         val config = configRepository.startupConfig.value ?: return
         if (deliveryOf(notification, deliveryContext(notification, config)) != ReplyDelivery.System) return
-        notifier.retitle(notification, conversationLink(notification.conversationId, notification.accountId))
+        notifier.retitle(notification, notification.link)
     }
 
     private suspend fun deliveryContext(notification: AppNotification, config: StartupConfig?): ReplyDeliveryContext {

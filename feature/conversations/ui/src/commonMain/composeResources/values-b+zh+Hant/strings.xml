@@ -377,4 +377,13 @@
     <string name="export_md_image">圖片</string>
     <string name="export_md_error_mark">這是錯誤訊息</string>
     <string name="export_md_unfinished_mark">這是未完成的訊息</string>
+    <string name="cd_row_watching">正在追蹤 Pull Request</string>
+    <string name="usage_title">用量</string>
+    <string name="usage_used">已用 %1$s</string>
+    <string name="usage_credits_used">已用 %1$s 點</string>
+    <string name="usage_remaining">剩餘 %1$s</string>
+    <string name="usage_unavailable">無法取得</string>
+    <string name="usage_empty">餘額已用完</string>
+    <string name="usage_resets_on">%1$s 重設</string>
+    <string name="usage_refills_on">%1$s 儲值</string>
 </resources>

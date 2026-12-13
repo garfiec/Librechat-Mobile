@@ -52,6 +52,25 @@ private fun UploadRoutingGlassPreview() = PreviewSurface(UiStyle.LIQUID_GLASS) {
 @Composable
 private fun FeedbackActionsPreview() = PreviewSurface(UiStyle.MATERIAL) { FeedbackActionsHost() }
 
+/** A reply's action row with Delete, which always sits in the More menu. */
+@PreviewNarrowScreens
+@Composable
+private fun MessageActionsWithDeletePreview() = PreviewSurface(UiStyle.MATERIAL) {
+    ActionButtons(
+        isUser = false,
+        onFeedback = {},
+        currentFeedback = null,
+        onPickFeedbackTag = {},
+        onCopy = {},
+        onEdit = {},
+        onRegenerate = {},
+        onReadAloud = {},
+        isReading = false,
+        onFork = {},
+        onDelete = {},
+    )
+}
+
 @PreviewNarrowScreens
 @Composable
 private fun SetApiKeyHeaderMaterialPreview() = PreviewSurface(UiStyle.MATERIAL) { SetApiKeyHeaderHost() }

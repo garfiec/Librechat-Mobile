@@ -54,10 +54,13 @@ import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
+import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
+import com.garfiec.librechat.core.ui.grant.GrantChoice
+import com.garfiec.librechat.core.ui.grant.RunGrantActions
 import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.schedules.components.blockedRunLabel
 import com.garfiec.librechat.feature.schedules.components.disabledReasonLabel
@@ -73,6 +76,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_last_run_faile
 import com.garfiec.librechat.feature.schedules.resources.schedule_next_run
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_running
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_open
 import com.garfiec.librechat.feature.schedules.resources.schedules
 import com.garfiec.librechat.feature.schedules.resources.schedules_at_limit
 import com.garfiec.librechat.feature.schedules.resources.schedules_create
@@ -80,7 +84,6 @@ import com.garfiec.librechat.feature.schedules.resources.schedules_disabled_on_s
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_title
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
-import com.garfiec.librechat.feature.schedules.viewmodel.GrantChoice
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -100,6 +103,7 @@ class SchedulesListActions(
     val onConfirmConsent: () -> Unit = {},
     val onRevokeConsent: () -> Unit = {},
     val onReloadConsent: () -> Unit = {},
+    val onOpenRuns: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,7 +123,18 @@ fun SchedulesListScreenContent(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
                     title = BarTitle(stringResource(Res.string.schedules)),
-                    actions = emptyList(),
+                    actions = if (uiState.runHistory && !uiState.isDisabledOnServer) {
+                        listOf(
+                            BarAction.Icon(
+                                id = "activity",
+                                icon = BarIcons.History,
+                                label = stringResource(Res.string.schedule_runs_open),
+                                onClick = actions.onOpenRuns,
+                            ),
+                        )
+                    } else {
+                        emptyList()
+                    },
                 ),
             )
         },
@@ -186,7 +201,7 @@ fun SchedulesListScreenContent(
     uiState.consent?.let { consent ->
         ScheduleConsentSheet(
             state = consent,
-            actions = ScheduleConsentActions(
+            actions = RunGrantActions(
                 onDismiss = actions.onCloseConsent,
                 onHoursChange = actions.onConsentHoursChange,
                 onChoiceChange = actions.onConsentChoiceChange,

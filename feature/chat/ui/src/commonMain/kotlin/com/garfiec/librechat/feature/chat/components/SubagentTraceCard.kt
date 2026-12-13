@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,20 +33,31 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
+import com.garfiec.librechat.core.ui.components.EndpointAvatar
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_collapse
 import com.garfiec.librechat.feature.chat.resources.cd_collapse_subagent
 import com.garfiec.librechat.feature.chat.resources.cd_expand
 import com.garfiec.librechat.feature.chat.resources.cd_expand_subagent
-import com.garfiec.librechat.feature.chat.resources.label_subagent
 import com.garfiec.librechat.feature.chat.resources.subagent_activity_dropped
+import com.garfiec.librechat.feature.chat.resources.subagent_card_cancelled
+import com.garfiec.librechat.feature.chat.resources.subagent_card_complete
+import com.garfiec.librechat.feature.chat.resources.subagent_card_failed
+import com.garfiec.librechat.feature.chat.resources.subagent_card_running
 import com.garfiec.librechat.feature.chat.resources.subagent_threads_open
 import com.garfiec.librechat.feature.chat.util.steerText
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentTrace
@@ -105,13 +117,27 @@ internal fun SubagentTraceCard(
     // first nested part shared one key — the lazy item's SaveableStateHolder is keyed by
     // conversation slot, so expansion bled between unrelated cards.
     stateKey: String = "",
+    /** The `subagent` call itself: its identity, arguments and closed status lead the header. */
+    toolCall: AgentToolCall? = null,
+    /** Whether the call has returned, which decides the status until a live trace exists; false while it streams. */
+    callComplete: Boolean = true,
 ) {
     val parts = subagentTraceParts(persistedParts, liveTrace)
-    val openThreads = LocalSubagentThreads.current.takeIf { LocalSubagentThreadsAvailable.current }
-    val isComplete = persistedParts != null || (liveTrace?.isComplete ?: true)
-    val title = liveTrace?.subagentType?.takeIf { it.isNotBlank() }
-        ?: liveTrace?.label?.takeIf { it.isNotBlank() }
-        ?: stringResource(Res.string.label_subagent)
+    val isComplete = persistedParts != null || (liveTrace?.isComplete ?: callComplete)
+    val agentNames = LocalAgentNames.current
+    val header = remember(toolCall, liveTrace, isComplete, agentNames) {
+        subagentCardHeader(toolCall, liveTrace, isComplete, agentNames.keys)
+    }
+    val openThreads = LocalSubagentThreads.current.takeIf { LocalSubagentThreadsAvailable.current && header.hasThread }
+    val agentName = header.agentId?.let(agentNames::get)
+    val agentAvatar = header.agentId?.let { LocalAgentAvatars.current[it] }
+    val statusText = when (header.status) {
+        SubagentCardStatus.FAILED -> stringResource(Res.string.subagent_card_failed)
+        SubagentCardStatus.CANCELLED -> stringResource(Res.string.subagent_card_cancelled)
+        SubagentCardStatus.RUNNING -> header.intent ?: stringResource(Res.string.subagent_card_running)
+        SubagentCardStatus.COMPLETED -> header.intent ?: stringResource(Res.string.subagent_card_complete)
+    }
+    val title = agentName?.let { "$it: $statusText" } ?: statusText
 
     var isExpanded by rememberSaveable(key = "subagent:$stateKey") { mutableStateOf(false) }
     val toggleCd =
@@ -135,19 +161,56 @@ internal fun SubagentTraceCard(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    Icons.Default.AccountTree,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
+                if (agentName != null) {
+                    EndpointAvatar(
+                        imageUrl = agentAvatar,
+                        endpointName = EndpointConstants.AGENTS,
+                        provider = null,
+                        fallbackText = agentName,
+                        size = 20.dp,
+                        contentDescription = null,
+                    )
+                } else {
+                    Icon(
+                        Icons.Default.AccountTree,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = buildAnnotatedString {
+                            if (agentName != null) {
+                                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(agentName) }
+                                append("  ")
+                                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
+                                    append(statusText)
+                                }
+                            } else {
+                                append(statusText)
+                            }
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (header.status == SubagentCardStatus.FAILED) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    header.brief?.let { brief ->
+                        Text(
+                            text = brief,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 if (!isComplete) {
                     AdaptiveCircularProgressIndicator(
                         modifier = Modifier.size(14.dp),
@@ -200,7 +263,8 @@ internal fun SubagentTraceCard(
                     // The trace above is what the parent's run saw. The viewer adds what cannot
                     // reach a tool call at all — the child's own messages, and its history across
                     // turns. Shown only where a viewer exists to open (v0.8.8-rc2 and inside the
-                    // chat screen), so nothing offers a dead affordance.
+                    // chat screen) and for a detached child (a foreground one keeps no thread), so
+                    // nothing offers a dead affordance.
                     if (openThreads != null) {
                         AdaptiveTextButton(onClick = { openThreads(parentToolCallId) }) {
                             Text(stringResource(Res.string.subagent_threads_open))

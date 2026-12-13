@@ -58,6 +58,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.garfiec.librechat.core.ui.components.AdaptivePanelSurface
@@ -111,12 +113,34 @@ data class ArtifactViewerControls(
     val onExpand: (() -> Unit)?,
     /** Non-null only when expanded from another shape. */
     val onCollapse: (() -> Unit)?,
+    /** Px of the viewer below the window's bottom while it rests (a half-open sheet). Read it at layout, not in composition. */
+    val hiddenBottom: () -> Int = { 0 },
 )
 
-/** What an [ArtifactPresentationHost] has open, and how it stands. */
+/**
+ * Lays the viewer out in the part of it on screen, so a half-open sheet's content ends at the
+ * window's bottom. Opt-in: an artifact keeps its full height, as a page that reflowed with every
+ * raise would jump.
+ */
+fun Modifier.fitToVisibleHeight(controls: ArtifactViewerControls): Modifier = layout { measurable, constraints ->
+    if (!constraints.hasBoundedHeight) {
+        val placeable = measurable.measure(constraints)
+        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    val hidden = controls.hiddenBottom().coerceIn(0, constraints.maxHeight)
+    val placeable = measurable.measure(
+        constraints.copy(
+            minHeight = (constraints.minHeight - hidden).coerceAtLeast(0),
+            maxHeight = constraints.maxHeight - hidden,
+        ),
+    )
+    layout(placeable.width, constraints.constrainHeight(placeable.height + hidden)) { placeable.place(0, 0) }
+}
+
+/** What an [ArtifactPresentationHost] has open ([T]: what its viewer draws), and how it stands. */
 @Stable
-class ArtifactPresentationState {
-    var entry by mutableStateOf<ArtifactViewerHandoff.Entry?>(null)
+class ArtifactPresentationState<T : Any> {
+    var entry by mutableStateOf<T?>(null)
         private set
 
     /** The user asked for the whole window from the header. */
@@ -125,7 +149,7 @@ class ArtifactPresentationState {
     var sheetFull by mutableStateOf(false)
 
     /** Opens [entry], or swaps it in for the open one, which keeps its shape. */
-    fun show(entry: ArtifactViewerHandoff.Entry, opensFull: Boolean) {
+    fun show(entry: T, opensFull: Boolean) {
         if (this.entry == null) {
             expanded = false
             sheetFull = opensFull
@@ -137,6 +161,39 @@ class ArtifactPresentationState {
         entry = null
     }
 }
+
+/** [ArtifactPresentationHost] showing artifacts alone, in their own viewer. */
+@Composable
+fun ArtifactPresentationHost(
+    state: ArtifactPresentationState<ArtifactViewerHandoff.Entry>,
+    automatic: Boolean,
+    splitFraction: Float,
+    onSplitFractionChange: (Float) -> Unit,
+    origin: ArtifactOrigin,
+    panelScope: @Composable (panel: @Composable () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) = ArtifactPresentationHost(
+    state = state,
+    automatic = automatic,
+    splitFraction = splitFraction,
+    onSplitFractionChange = onSplitFractionChange,
+    origin = origin,
+    panelScope = panelScope,
+    viewer = { shown, controls, viewerModifier ->
+        ArtifactViewer(
+            artifact = shown.artifact,
+            versions = shown.versions,
+            inSheet = controls.inSheet,
+            onClose = state::close,
+            onExpand = controls.onExpand,
+            onCollapse = controls.onCollapse,
+            modifier = viewerModifier,
+        )
+    },
+    modifier = modifier,
+    content = content,
+)
 
 /**
  * Lays [content] (the chat) out with the open artifact as a sheet over it, a pane beside it or the
@@ -154,29 +211,15 @@ class ArtifactPresentationState {
  * long as this host, for what must outlast one opening (a download that lands after it closed).
  */
 @Composable
-fun ArtifactPresentationHost(
-    state: ArtifactPresentationState,
+fun <T : Any> ArtifactPresentationHost(
+    state: ArtifactPresentationState<T>,
     automatic: Boolean,
     splitFraction: Float,
     onSplitFractionChange: (Float) -> Unit,
     origin: ArtifactOrigin,
     panelScope: @Composable (panel: @Composable () -> Unit) -> Unit,
+    viewer: @Composable (shown: T, controls: ArtifactViewerControls, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
-    viewer: @Composable (
-        shown: ArtifactViewerHandoff.Entry,
-        controls: ArtifactViewerControls,
-        modifier: Modifier,
-    ) -> Unit = { shown, controls, viewerModifier ->
-        ArtifactViewer(
-            artifact = shown.artifact,
-            versions = shown.versions,
-            inSheet = controls.inSheet,
-            onClose = state::close,
-            onExpand = controls.onExpand,
-            onCollapse = controls.onCollapse,
-            modifier = viewerModifier,
-        )
-    },
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -186,7 +229,7 @@ fun ArtifactPresentationHost(
     val presentation = if (state.expanded) ArtifactPresentation.FULL_SCREEN else windowShape
     val entry = state.entry
     // Kept through the closing motion, after the entry itself has gone.
-    var lingering by remember { mutableStateOf<ArtifactViewerHandoff.Entry?>(null) }
+    var lingering by remember { mutableStateOf<T?>(null) }
     val displayed = entry ?: lingering
     val motion = remember { HostMotion() }
     val scope = rememberCoroutineScope()
@@ -306,6 +349,11 @@ fun ArtifactPresentationHost(
     }
     val expand = remember(state) { { state.expanded = true } }
     val collapse = remember(state) { { state.expanded = false } }
+    val hiddenBottom = remember(state, motion, presentation) {
+        {
+            if (presentation == ArtifactPresentation.SHEET && !state.sheetFull) motion.halfTravel.roundToInt() else 0
+        }
+    }
     val splitOpen = displayed != null && presentation == ArtifactPresentation.SPLIT
     // Only a sheet lies over the chat; beside it or over everything there is nothing of it to sample.
     val sampledBackdrop = backdrop.takeIf { displayed != null && presentation == ArtifactPresentation.SHEET }
@@ -429,6 +477,7 @@ fun ArtifactPresentationHost(
                                         onCollapse = collapse.takeIf {
                                             state.expanded && windowShape != ArtifactPresentation.FULL_SCREEN
                                         },
+                                        hiddenBottom = hiddenBottom,
                                     ),
                                     Modifier.fillMaxSize(),
                                 )
@@ -470,11 +519,12 @@ fun ArtifactPresentationHost(
             )
             ArtifactPresentation.FULL_SCREEN -> Rect(Offset.Zero, Size(width.toFloat(), height.toFloat()))
         }
+        // Ahead of the panel's measure, which reads it (fitToVisibleHeight).
+        val halfTop = max(sheetTop, height / 2)
+        motion.halfTravel = (halfTop - sheetTop).toFloat()
         val panel = measurables.firstOrNull { it.layoutId == Slot.Panel }?.measure(
             Constraints.fixed(target.width.roundToInt(), target.height.roundToInt()),
         )
-        val halfTop = max(sheetTop, height / 2)
-        motion.halfTravel = (halfTop - sheetTop).toFloat()
         val restTop = if (state.sheetFull) sheetTop else halfTop
         motion.sheetVisibleHeight = (height - restTop).toFloat()
         // Up to full height from half; not past the top once there.

@@ -67,6 +67,27 @@
     <string name="failed_to_download_file">Не вдалося завантажити файл</string>
     <string name="content_truncated">Вміст обрізано (файл завеликий)</string>
     <string name="pdf_preview_unavailable_ios">Попередній перегляд PDF на iOS поки недоступний</string>
+    <string name="filter_trash">Кошик</string>
+    <string name="trash_empty">Кошик порожній</string>
+    <string name="trash_empty_hint">Видалені файли зберігаються тут, перш ніж їх буде видалено назавжди.</string>
+    <string name="could_not_load_trash">Не вдалося завантажити кошик</string>
+    <string name="trash_purge_date">Буде видалено: %1$s</string>
+    <string name="cd_restore_file">Відновити «%1$s»</string>
+    <string name="cd_purge_file">Видалити «%1$s» назавжди</string>
+    <string name="purge_file_question">Видалити назавжди?</string>
+    <string name="purge_file_message">«%1$s» буде видалено назавжди. Цю дію не можна скасувати.</string>
+    <string name="delete_permanently">Видалити назавжди</string>
+    <string name="undo">Скасувати</string>
+    <string name="trash_move_failed">Не вдалося перемістити в кошик. Спробуйте ще раз.</string>
+    <string name="trash_change_failed">Не вдалося оновити деякі файли. Спробуйте ще раз.</string>
+    <string name="trash_restore_failed">Не вдалося відновити. Спробуйте ще раз.</string>
+    <string name="trash_purge_failed">Не вдалося видалити назавжди. Спробуйте ще раз.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">%1$d файл переміщено в кошик</item>
+        <item quantity="few">%1$d файли переміщено в кошик</item>
+        <item quantity="many">%1$d файлів переміщено в кошик</item>
+        <item quantity="other">%1$d файлу переміщено в кошик</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="one">Видалити %1$d файл?</item>
         <item quantity="few">Видалити %1$d файли?</item>

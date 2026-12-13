@@ -323,6 +323,15 @@ object ScheduleRunStatus {
     const val INTERRUPTED = "interrupted"
     const val SKIPPED_OVERLAP = "skipped_overlap"
     const val SKIPPED_BALANCE = "skipped_balance"
+
+    /** An event subscription's delivery its hourly cap left out (0.8.10-rc1). */
+    const val SKIPPED_CAP = "skipped_cap"
+
+    /** An event subscription's delivery refused before its run started (0.8.10-rc1). */
+    const val REFUSED = "refused"
+
+    /** The runs that began, so have a chat worth opening (web `CHAT_RUNS`). */
+    val CHAT_RUNS: Set<String> = setOf(STARTED, REQUIRES_ACTION, SUCCESS, ERROR, INTERRUPTED)
 }
 
 /**

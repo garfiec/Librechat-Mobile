@@ -72,6 +72,8 @@ data class EndpointConfig(
     val modelReasoningEfforts: Map<String, List<String>>? = null,
     /** The agents entry's cap on an agent's listed subagents; absent on servers before v0.8.8-rc2. */
     val maxSubagents: Int? = null,
+    /** `false`: the endpoint's models can't read images (a model spec's own `vision` outranks it). */
+    val vision: Boolean? = null,
 ) {
     /**
      * Whether this endpoint is OpenAI's or Azure's own for [model], as the server routes it: the

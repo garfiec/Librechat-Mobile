@@ -1,12 +1,15 @@
 package com.garfiec.librechat.feature.chat.viewmodel
 
 import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.config.ModelSpec
+import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.response.EndpointFileConfig
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
-/** [ChatUiState.fileConfigEndpoint] and the [ChatUiState.fileUploadEnabled] gate built on it. */
+/** [ChatUiState.fileConfigEndpoint], the [ChatUiState.fileUploadEnabled] gate built on it, and the vision gate. */
 class ChatUiStateFileConfigTest {
 
     private fun state(
@@ -69,5 +72,40 @@ class ChatUiStateFileConfigTest {
     @Test
     fun `no config fails open`() {
         assertThat(state(null, "openAI").fileUploadEnabled).isTrue()
+    }
+
+    private fun visionState(
+        specVision: Boolean? = null,
+        endpointVision: Boolean? = null,
+        endpoint: String = "groq",
+        agentTextOnly: Boolean = false,
+    ) = ChatUiState(
+        selection = ModelSelectionState(
+            choice = if (specVision != null) ModelChoice.Spec("s", endpoint, "m") else ModelChoice.Raw(endpoint, "m"),
+            modelSpecs = ModelSpecs(list = listOf(ModelSpec(name = "s", vision = specVision))),
+            endpointConfigs = mapOf(endpoint to EndpointConfig(vision = endpointVision)),
+            selectedAgentTextOnly = agentTextOnly,
+        ),
+    )
+
+    @Test
+    fun `a model declared without vision drops Camera and Photos`() {
+        assertThat(visionState(specVision = false).chatInputGates.imageAttachEnabled).isFalse()
+        assertThat(visionState(endpointVision = false).chatInputGates.imageAttachEnabled).isFalse()
+        assertThat(visionState().chatInputGates.imageAttachEnabled).isTrue()
+    }
+
+    @Test
+    fun `a spec's vision outranks its endpoint's`() {
+        assertThat(visionState(specVision = true, endpointVision = false).modelDeclaresNoVision).isFalse()
+    }
+
+    @Test
+    fun `a text-only agent keeps the attach tiles and notes its pictures`() {
+        val agent = visionState(endpoint = EndpointConstants.AGENTS, agentTextOnly = true)
+        assertThat(agent.chatInputGates.imageAttachEnabled).isTrue()
+        assertThat(agent.imagesReplacedByNote).isTrue()
+        // A flag left over from an agent the selection has moved off is ignored.
+        assertThat(visionState(agentTextOnly = true).imagesReplacedByNote).isFalse()
     }
 }

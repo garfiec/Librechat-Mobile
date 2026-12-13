@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.model.response.AvatarUploadResponse
+import com.garfiec.librechat.core.model.user.DisplayNameBody
 import com.garfiec.librechat.core.network.api.UserApi
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -84,5 +85,27 @@ class UserRepositoryAvatarUploadTest {
             .uploadAvatar(byteArrayOf(1), "image/jpeg", "avatar.jpg")
 
         assertThat((result as Result.Success).data).isEqualTo("/images/u/a.png")
+    }
+
+    @Test
+    fun `a saved display name relabels the active account's roster entry`() = runTest {
+        val roster = roster()
+        coEvery { userApi.updateDisplayName("Alice Liddell") } returns DisplayNameBody("Alice Liddell")
+
+        val result = UserRepositoryImpl(userApi, roster, activeAccount).updateDisplayName("Alice Liddell")
+
+        assertThat((result as Result.Success).data).isEqualTo("Alice Liddell")
+        assertThat(roster.snapshot().entries.single().displayLabel).isEqualTo("Alice Liddell")
+    }
+
+    @Test
+    fun `a refused display name leaves the roster label alone`() = runTest {
+        val roster = roster()
+        coEvery { userApi.updateDisplayName(any()) } throws IOException("offline")
+
+        val result = UserRepositoryImpl(userApi, roster, activeAccount).updateDisplayName("Alice Liddell")
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(roster.snapshot().entries.single().displayLabel).isEqualTo("Alice")
     }
 }

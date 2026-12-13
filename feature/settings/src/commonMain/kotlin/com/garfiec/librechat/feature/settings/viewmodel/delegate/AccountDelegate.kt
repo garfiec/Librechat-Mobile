@@ -7,8 +7,8 @@ import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.model.Balance
 import com.garfiec.librechat.core.model.User
+import com.garfiec.librechat.core.model.balance.allotment
 import com.garfiec.librechat.core.ui.media.AvatarImagePreparer
-import com.garfiec.librechat.feature.settings.model.allotment
 import com.garfiec.librechat.feature.settings.model.autoRefillInfo
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.resources.account_profile_load_failed

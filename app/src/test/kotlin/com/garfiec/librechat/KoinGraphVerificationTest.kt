@@ -39,6 +39,7 @@ import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.BookmarksGate
 import com.garfiec.librechat.core.data.repository.ChatRepository
@@ -49,7 +50,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
@@ -72,6 +75,7 @@ import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.SearchCapabilityRepository
 import com.garfiec.librechat.core.data.repository.SearchRepository
 import com.garfiec.librechat.core.data.repository.ServerRepository
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
@@ -119,6 +123,7 @@ import com.garfiec.librechat.core.network.api.PullRequestsApi
 import com.garfiec.librechat.core.network.api.QueuedTurnsApi
 import com.garfiec.librechat.core.network.api.SchedulesApi
 import com.garfiec.librechat.core.network.api.SearchApi
+import com.garfiec.librechat.core.network.api.SessionHandoffApi
 import com.garfiec.librechat.core.network.api.ShareApi
 import com.garfiec.librechat.core.network.api.SkillsApi
 import com.garfiec.librechat.core.network.api.SpeechApi
@@ -136,6 +141,7 @@ import com.garfiec.librechat.core.network.sse.SseClient
 import com.garfiec.librechat.core.notifications.NotificationPermission
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.files.platform.FileReader
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.shared.di.sharedKoinModules
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -228,6 +234,7 @@ class KoinGraphVerificationTest {
             SkillsApi::class,
             SpeechApi::class,
             SubagentsApi::class,
+            SessionHandoffApi::class,
             TagsApi::class,
             TracesApi::class,
             UserApi::class,
@@ -256,6 +263,7 @@ class KoinGraphVerificationTest {
             ApiKeyRepository::class,
             AuthRepository::class,
             BalanceRepository::class,
+            BalanceStatus::class,
             BannerRepository::class,
             CodeEnvironmentRepository::class,
             CodeMachinesRepository::class,
@@ -280,6 +288,8 @@ class KoinGraphVerificationTest {
             PromptRepository::class,
             PullRequestConnectionRepository::class,
             PullRequestRepository::class,
+            EventWatchRepository::class,
+            FileExclusionRepository::class,
             CodeRunRepository::class,
             QueuedTurnRepository::class,
             ReasoningCapabilitiesRepository::class,
@@ -292,6 +302,7 @@ class KoinGraphVerificationTest {
             ShareRepository::class,
             SkillsRepository::class,
             SubagentRepository::class,
+            SessionHandoffRepository::class,
             SpeechRepository::class,
             TagRepository::class,
             ToolFavoritesRepository::class,
@@ -319,6 +330,8 @@ class KoinGraphVerificationTest {
             File::class,
             // ServerUrlViewModel's addAccount mode flag, injected via parametersOf
             Boolean::class,
+            // FixedRunReviewViewModel's run, injected via parametersOf
+            FixedRunTarget::class,
         )
 
         // Types whose libraries aren't on the app test classpath (transitive

@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">Araç çalıştırması tamamlanınca durur</string>
     <string name="label_hide_sequential_outputs">Ardışık çıktıları gizle</string>
     <string name="hide_sequential_description">Ara araç çıktılarını gizler</string>
+    <string name="label_text_only_model">Yalnızca metin modeli</string>
+    <string name="text_only_model_description">Bu ajanın modeli görselleri okuyamıyorsa açın. Model her görselin yerine kısa bir not alır; bir zincirdeki veya devirdeki diğer ajanlar görseli görmeye devam eder.</string>
     <string name="label_recursion_limit">Özyineleme sınırı</string>
     <string name="recursion_limit_description">En fazla özyinelemeli araç çağrısı sayısı</string>
     <string name="general">Genel</string>

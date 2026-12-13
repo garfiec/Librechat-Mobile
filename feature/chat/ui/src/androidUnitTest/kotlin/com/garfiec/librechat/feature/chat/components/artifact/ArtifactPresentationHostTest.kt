@@ -1,8 +1,13 @@
 package com.garfiec.librechat.feature.chat.components.artifact
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.google.common.truth.Truth.assertThat
@@ -30,7 +35,7 @@ class ArtifactPresentationHostTest {
 
     @Test
     fun viewer_isComposedOnce_acrossShapes() {
-        val state = ArtifactPresentationState()
+        val state = ArtifactPresentationState<ArtifactViewerHandoff.Entry>()
         var entered = 0
         var left = 0
 
@@ -68,7 +73,7 @@ class ArtifactPresentationHostTest {
 
     @Test
     fun viewer_isComposedOnce_fromSheetToWholeWindow() {
-        val state = ArtifactPresentationState()
+        val state = ArtifactPresentationState<ArtifactViewerHandoff.Entry>()
         var entered = 0
 
         composeRule.setContent {
@@ -99,5 +104,48 @@ class ArtifactPresentationHostTest {
         composeRule.waitForIdle()
 
         assertThat(entered).isEqualTo(1)
+    }
+
+    @Test
+    fun fitted_viewer_ends_at_the_window_bottom_at_half_and_full_height() {
+        val state = ArtifactPresentationState<ArtifactViewerHandoff.Entry>()
+        var hostHeight = 0
+        var fitted: LayoutCoordinates? = null
+
+        composeRule.setContent {
+            LibreChatTheme {
+                Box(Modifier.fillMaxSize().onGloballyPositioned { hostHeight = it.size.height }) {
+                    ArtifactPresentationHost(
+                        state = state,
+                        automatic = false,
+                        splitFraction = 0.5f,
+                        onSplitFractionChange = {},
+                        origin = ArtifactOrigin(),
+                        panelScope = { panel -> panel() },
+                        viewer = { _, controls, modifier ->
+                            Box(modifier.fitToVisibleHeight(controls)) {
+                                Box(Modifier.fillMaxSize().onGloballyPositioned { fitted = it })
+                            }
+                        },
+                    ) { Text("chat") }
+                }
+            }
+        }
+
+        composeRule.runOnIdle { state.show(entry, opensFull = false) }
+        composeRule.waitForIdle()
+        val halfHeight = composeRule.runOnIdle {
+            val bounds = fitted!!.boundsInRoot()
+            assertThat(bounds.bottom).isWithin(1f).of(hostHeight.toFloat())
+            bounds.height
+        }
+
+        composeRule.runOnIdle { state.sheetFull = true }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle {
+            val bounds = fitted!!.boundsInRoot()
+            assertThat(bounds.bottom).isWithin(1f).of(hostHeight.toFloat())
+            assertThat(bounds.height).isGreaterThan(halfHeight)
+        }
     }
 }

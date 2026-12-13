@@ -14,7 +14,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual val notificationsPlatformModule: Module = module {
-    single<PlatformNotifier> { AndroidNotifier(androidContext(), settingsDataStore = get()) }
+    single<PlatformNotifier> { AndroidNotifier(androidContext(), settingsDataStore = get(), accountRoster = get()) }
     single<NotificationPermission> {
         AndroidNotificationPermission(
             context = androidContext(),

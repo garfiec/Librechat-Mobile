@@ -113,4 +113,47 @@ class FilesApiDeleteTest {
         assertThat(result.files.map { it.fileId }).containsExactly("f1")
         assertThat(result.nextCursor).isNull()
     }
+
+    @Test
+    fun `the Trash routes send bare file ids and the purge names one file`() = runTest {
+        val requests = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            val body = (request.body as? io.ktor.http.content.TextContent)?.text.orEmpty()
+            requests += "${request.method.value} ${request.url.encodedPath}?${request.url.encodedQuery} $body".trim()
+            when {
+                request.method.value == "DELETE" ->
+                    respond("", HttpStatusCode.NoContent)
+                request.method.value == "GET" -> respond(
+                    """{"files":[{"file_id":"f1","filename":"a.txt","bytes":1,"type":"text/plain",""" +
+                        """"trashedAt":"2026-12-01T00:00:00Z","purgeAfter":"2026-12-31T00:00:00Z"}],"nextCursor":null}""",
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+                else -> respond(
+                    """{"changed":["f1"],"failed":["f2"]}""",
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        }
+        val client = HttpClient(engine) {
+            install(ContentNegotiation) { json(librechatJson) }
+            defaultRequest { contentType(ContentType.Application.Json) }
+        }
+        val api = FilesApi(client, librechatJson)
+
+        val page = api.getTrashPage(cursor = "c1")
+        val moved = api.moveToTrash(listOf("f1", "f2"))
+        api.restoreFromTrash(listOf("f1"))
+        api.purgeTrashedFile("f/1")
+
+        assertThat(page.files.single().purgeAfter).isEqualTo("2026-12-31T00:00:00Z")
+        assertThat(moved.failed).containsExactly("f2")
+        assertThat(requests).containsExactly(
+            "GET /api/files/trash?paged=true&cursor=c1",
+            "POST /api/files/trash? {\"fileIds\":[\"f1\",\"f2\"]}",
+            "POST /api/files/trash/actions/restore? {\"fileIds\":[\"f1\"]}",
+            "DELETE /api/files/trash/f%2F1?",
+        ).inOrder()
+    }
 }

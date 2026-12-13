@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
+import com.garfiec.librechat.feature.agents.AgentHandoffDisplayData
 import com.garfiec.librechat.feature.agents.components.ModelOption
 import com.garfiec.librechat.feature.agents.components.model.buildAgentVersionList
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorStateHandle
@@ -51,6 +52,7 @@ class AgentLoaderDelegate(
         loadMcpTools()
         loadMcpServerTitles()
         loadAllAgents()
+        loadHandoffSpecTargets()
     }
 
     fun loadAgent(agentId: String) {
@@ -149,6 +151,20 @@ class AgentLoaderDelegate(
     private fun loadMcpServerTitles() = launchBestEffort(mcpRepository::listServers) { servers ->
         stateHandle.update {
             copy(mcpServerTitles = servers.mapNotNull { s -> s.title?.takeIf { it.isNotBlank() }?.let { s.name to it } }.toMap())
+        }
+    }
+
+    /**
+     * Asked only when the config marks a spec `handoff: true`: a server that predates spec targets
+     * strips the field, so nothing is asked of it.
+     */
+    private fun loadHandoffSpecTargets() {
+        val offered = configRepository.startupConfig.value?.modelSpecs?.list.orEmpty().any { it.handoff == true }
+        if (!offered) return
+        launchBestEffort(agentRepository::getHandoffTargets) { targets ->
+            stateHandle.update {
+                copy(handoffSpecTargets = targets.map { AgentHandoffDisplayData(it.id, it.name?.takeIf(String::isNotBlank) ?: it.id) })
+            }
         }
     }
 

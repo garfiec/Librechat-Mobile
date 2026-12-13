@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.media.resolveFileReferenceUrl
+import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.media.MediaItem
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -58,6 +59,10 @@ data class DraftItems(
 ) {
     val isEmpty: Boolean get() = items.isEmpty()
     val hasFailedUploads: Boolean get() = failedCount > 0
+
+    /** A picture that goes to the model as an image; one routed as text, to code or to file search doesn't. */
+    val hasPictureForModel: Boolean
+        get() = items.any { it is DraftItem.Image && (it.file.route == null || it.file.route == UploadRoute.PROVIDER) }
 
     companion object {
         val EMPTY = DraftItems(emptyList(), hasFiles = false, failedCount = 0, hasUploads = false)

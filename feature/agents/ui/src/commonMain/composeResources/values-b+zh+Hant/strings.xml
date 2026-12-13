@@ -159,6 +159,8 @@
     <string name="end_after_tools_description">工具執行完成後即停止</string>
     <string name="label_hide_sequential_outputs">隱藏連續輸出</string>
     <string name="hide_sequential_description">隱藏工具的中間輸出</string>
+    <string name="label_text_only_model">純文字模型</string>
+    <string name="text_only_model_description">如果此代理的模型無法讀取圖片，請開啟此選項。它會收到一則簡短說明來取代每張圖片，而鏈結或交接中的其他代理仍可看到圖片。</string>
     <string name="label_recursion_limit">遞迴上限</string>
     <string name="recursion_limit_description">遞迴工具呼叫的次數上限</string>
     <string name="general">一般</string>

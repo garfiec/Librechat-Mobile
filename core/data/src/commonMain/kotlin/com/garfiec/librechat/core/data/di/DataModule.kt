@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
 import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
+import com.garfiec.librechat.core.data.datastore.DeploymentIconSync
 import com.garfiec.librechat.core.data.datastore.DeploymentThemeSync
 import com.garfiec.librechat.core.data.datastore.DrawerPinsStore
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
@@ -52,6 +53,7 @@ import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepositoryImpl
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.BannerRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BookmarksGate
@@ -71,8 +73,12 @@ import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.DraftRepositoryImpl
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepositoryImpl
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepositoryImpl
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
 import com.garfiec.librechat.core.data.repository.KeyRepository
@@ -117,6 +123,7 @@ import com.garfiec.librechat.core.data.repository.SearchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ServerSessionRevoker
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareChangeSignal
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.ShareRepositoryImpl
@@ -334,6 +341,17 @@ val dataModule = module {
             configRepository = get(),
             serverDataStore = get(),
             themeDataStore = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
+    // Eager for the same reason: the icon must be on the roster and in the image cache before a
+    // background notification asks for it.
+    single(createdAtStart = true) {
+        DeploymentIconSync(
+            configRepository = get(),
+            serverDataStore = get(),
+            accountRoster = get(),
+            attachmentWarmer = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }
@@ -617,6 +635,7 @@ val dataModule = module {
     // --- Repositories (simple auto-wiring) ---
 
     singleOf(::BalanceRepositoryImpl) bind BalanceRepository::class
+    singleOf(::BalanceStatus)
     single {
         ConfigRepositoryImpl(
             configApi = get(),
@@ -680,6 +699,7 @@ val dataModule = module {
     factoryOf(::ShareLinkControllerFactory)
     singleOf(::SkillsRepositoryImpl) bind SkillsRepository::class
     singleOf(::SubagentRepositoryImpl) bind SubagentRepository::class
+    singleOf(::SessionHandoffRepository)
     singleOf(::BackgroundTaskRepositoryImpl) bind BackgroundTaskRepository::class
     singleOf(::SpeechRepositoryImpl) bind SpeechRepository::class
     singleOf(::PasskeyRepositoryImpl) bind PasskeyRepository::class
@@ -689,6 +709,8 @@ val dataModule = module {
     singleOf(::CodeMachinesRepositoryImpl) bind CodeMachinesRepository::class
     singleOf(::CodeRunRepositoryImpl) bind CodeRunRepository::class
     single<PullRequestRepository> { PullRequestRepositoryImpl(api = get(), activeAccountProvider = get()) }
+    single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
+    single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(

@@ -23,7 +23,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -49,6 +51,7 @@ import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.ToolAuthResult
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.code.CodeEnvironmentStatus
+import com.garfiec.librechat.core.model.events.EventWatch
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
@@ -64,6 +67,8 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -161,6 +166,15 @@ internal class ChatViewModelTestFixture {
         override fun invalidate() = Unit
     }
 
+    /** Agent event watches: none known, and nothing is asked unless the gate opens. */
+    var eventWatchRepository: EventWatchRepository = object : EventWatchRepository {
+        override val watches = MutableStateFlow<Map<String, List<EventWatch>>>(emptyMap())
+        override suspend fun refresh(conversationId: String): Result<List<EventWatch>> = Result.Success(emptyList())
+        override suspend fun stop(conversationId: String, watchId: String): Result<Unit> = Result.Success(Unit)
+    }
+
+    var fileExclusionRepository: FileExclusionRepository = mockk(relaxed = true)
+
     /** Run Code: no stored runs, and a run answers nothing unless a test says so. */
     var codeRunRepository: CodeRunRepository = mockk(relaxed = true)
 
@@ -192,6 +206,9 @@ internal class ChatViewModelTestFixture {
 
     /** The per-conversation Skills toggle store, by slot (a conversation id, `new` or `__defaults__`). */
     val skillsToggles = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+
+    /** The user's settings-line pins, as `AppPreferences.ComposerToolPins` reads them. */
+    val toolPins = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
     /** Driven by hand where a test needs a prompt mutation to reach a retained ViewModel. */
     val promptRevision = MutableStateFlow(0L)
@@ -257,6 +274,7 @@ internal class ChatViewModelTestFixture {
         every { preferenceStore.observe(AppPreferences.SiteIcons) } returns MutableStateFlow(null)
         every { preferenceStore.observe(AppPreferences.PreferLastUsedModel) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.ComposerToolPins) } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirst
         coEvery { conversationWebSearchStore.get(any()) } returns null
@@ -320,6 +338,8 @@ internal class ChatViewModelTestFixture {
         codeEnvironmentRepository = codeEnvironmentRepository,
         codeWorkspacePreferenceStore = codeWorkspacePreferenceStore,
         pullRequestRepository = pullRequestRepository,
+        eventWatchRepository = eventWatchRepository,
+        fileExclusionRepository = fileExclusionRepository,
         codeRunRepository = codeRunRepository,
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,
@@ -334,6 +354,7 @@ internal class ChatViewModelTestFixture {
         siteIconPromptSession = siteIconPromptSession,
         preferenceStore = preferenceStore,
         activeAccountProvider = activeAccountProvider,
+        applicationScope = CoroutineScope(SupervisorJob() + defaultDispatcher),
         clock = clock,
     )
 }

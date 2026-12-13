@@ -44,6 +44,8 @@
   the user can swipe between them as in Settings; the pager owns the filter and `setFilter` follows
   its settled page. `FilesUiState.filesByFilter` carries every page's list, since a page is drawn
   while it is swiped in, before it's selected; `displayFiles` is the selected page's list.
+- `FileTypeFilter.TRASH` is the last page, present only while `FilesUiState.trashAvailable` and never
+  in picker mode; read the page list from `FilesUiState.filters`, never `FileTypeFilter.entries`.
 
 ### Upload Progress
 - `UploadProgressCard` — animated card with filename, LinearProgressIndicator, cancel button

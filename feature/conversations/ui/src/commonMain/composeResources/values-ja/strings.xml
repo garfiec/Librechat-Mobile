@@ -395,4 +395,13 @@
     <string name="export_md_image">画像</string>
     <string name="export_md_error_mark">これはエラーメッセージです</string>
     <string name="export_md_unfinished_mark">これは未完了のメッセージです</string>
+    <string name="cd_row_watching">プルリクエストをウォッチ中</string>
+    <string name="usage_title">使用量</string>
+    <string name="usage_used">%1$s 使用済み</string>
+    <string name="usage_credits_used">%1$s クレジット使用済み</string>
+    <string name="usage_remaining">残り %1$s</string>
+    <string name="usage_unavailable">利用できません</string>
+    <string name="usage_empty">残高がありません</string>
+    <string name="usage_resets_on">%1$s にリセット</string>
+    <string name="usage_refills_on">%1$s に補充</string>
 </resources>

@@ -74,6 +74,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -183,6 +184,7 @@ import com.garfiec.librechat.feature.conversations.resources.cd_conversation_act
 import com.garfiec.librechat.feature.conversations.resources.cd_expand_section
 import com.garfiec.librechat.feature.conversations.resources.cd_filter_chats
 import com.garfiec.librechat.feature.conversations.resources.cd_open_search
+import com.garfiec.librechat.feature.conversations.resources.cd_row_watching
 import com.garfiec.librechat.feature.conversations.resources.cd_search
 import com.garfiec.librechat.feature.conversations.resources.cd_unread_reply
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_messages_note
@@ -1591,6 +1593,8 @@ private fun DrawerConversationItem(
 
     val menuDrag = rememberMenuDragSelection()
     val pullRequestDescription = data.pullRequest?.let { pullRequestRowSummary(it.pullRequest, it.presentation) }
+    val watchingDescription = if (data.isWatching) stringResource(Res.string.cd_row_watching) else null
+    val rowState = listOfNotNull(pullRequestDescription, watchingDescription).joinToString(", ").ifEmpty { null }
 
     // Box wraps the row so the long-press action menu (a DropdownMenu) anchors to this row.
     Box(modifier = modifier) {
@@ -1624,7 +1628,7 @@ private fun DrawerConversationItem(
                     hapticFeedbackEnabled = false,
                 )
                 // The mark is silent; the row itself carries its summary.
-                .semantics { pullRequestDescription?.let { stateDescription = it } }
+                .semantics { rowState?.let { stateDescription = it } }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1725,6 +1729,18 @@ private fun DrawerConversationItem(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+
+            if (data.isWatching) {
+                Spacer(modifier = Modifier.width(8.dp))
+                // Silent: the row's state description says it.
+                Icon(
+                    imageVector = Icons.Outlined.Visibility,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp).clearAndSetSemantics {},
+                )
+                if (data.pullRequest == null && !showBookmarkToggle) Spacer(modifier = Modifier.width(4.dp))
             }
 
             data.pullRequest?.let { mark ->

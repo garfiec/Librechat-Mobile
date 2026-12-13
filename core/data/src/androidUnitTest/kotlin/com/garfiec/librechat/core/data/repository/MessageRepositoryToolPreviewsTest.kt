@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.db.dao.MessageDao
@@ -143,4 +144,40 @@ class MessageRepositoryToolPreviewsTest {
         assertThat(stored.keys).containsExactly(ToolCallPartRef("m1", "c1", null, null))
         assertThat(stored.values.single().output).isEqualTo("full")
     }
+
+    @Test
+    fun `a history read that meets a playground write is asked again and answers`() = runTest {
+        var calls = 0
+        coEvery { messagesApi.getMessages("conv-1", true) } answers {
+            calls++
+            if (calls == 1) throw busy() else listOf(previewed)
+        }
+
+        val result = repository.getMessages("conv-1", toolPreviews = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(calls).isEqualTo(2)
+    }
+
+    @Test
+    fun `a history read stays busy only as long as the waits allow`() = runTest {
+        coEvery { messagesApi.getMessages("conv-1", true) } throws busy()
+
+        val result = repository.getMessages("conv-1", toolPreviews = true)
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        coVerify(exactly = HISTORY_BUSY_DELAYS_MS.size + 1) { messagesApi.getMessages("conv-1", true) }
+    }
+
+    @Test
+    fun `any other 409 is not asked again`() = runTest {
+        coEvery { messagesApi.getMessages("conv-1", true) } throws
+            ApiException(409, "locked", body = """{"code":"agent_history_locked"}""")
+
+        repository.getMessages("conv-1", toolPreviews = true)
+
+        coVerify(exactly = 1) { messagesApi.getMessages("conv-1", true) }
+    }
+
+    private fun busy() = ApiException(409, "busy", body = """{"code":"conversation_busy"}""")
 }

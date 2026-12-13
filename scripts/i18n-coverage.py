@@ -100,6 +100,7 @@ if EXIT_HARD_FAILURE & FINDING_MASK:  # pragma: no cover — structural invarian
 # --------------------------------------------------------------------------------------
 
 EXPECTED_MODULES = (
+    "core/notifications",
     "core/ui",
     "feature/agents/ui",
     "feature/auth/ui",

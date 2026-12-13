@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.notifications
 
 import com.garfiec.librechat.core.common.identity.AccountId
+import kotlin.time.Instant
 
 /** Something the app tells the user about: a reply they left, or a scheduled chat's run. */
 sealed interface AppNotification {
@@ -22,8 +23,14 @@ data class ReplyNotification(
     val failed: Boolean,
 ) : AppNotification
 
-/** What a scheduled chat's run, or the server, did to [scheduleId]. */
-enum class ScheduledRunOutcome { Finished, Failed, NeedsApproval, SkippedForBalance, Paused }
+/**
+ * What a scheduled chat's run, or the server, did to [scheduleId]. [Missed] is several runs since
+ * the app last looked, told in one notification ([ScheduledRunNotification.missed]).
+ */
+enum class ScheduledRunOutcome { Finished, Failed, NeedsApproval, SkippedForBalance, Paused, Missed }
+
+/** Runs that ended while the app wasn't looking: [count] in all, of which [failed] failed and [waiting] wait on the owner. */
+data class MissedRuns(val count: Int, val failed: Int, val waiting: Int)
 
 data class ScheduledRunNotification(
     override val accountId: AccountId,
@@ -39,7 +46,19 @@ data class ScheduledRunNotification(
     val skippedServers: List<String> = emptyList(),
     /** MCP servers whose tools the server refused this run. */
     val refusedServers: List<String> = emptyList(),
+    /**
+     * A fixed-chat run waiting on the owner: its pause can't be decided in the chat, so a tap opens
+     * the run's review instead.
+     */
+    val reviewsFixedRun: Boolean = false,
+    /** Set for [ScheduledRunOutcome.Missed] only; a tap opens the run history. */
+    val missed: MissedRuns? = null,
+    /** For [ScheduledRunOutcome.SkippedForBalance]: when the balance next refills, if it does. */
+    val balanceRefill: BalanceRefill? = null,
 ) : AppNotification
+
+/** When the balance next refills; [reset] when the allowance replaces it rather than topping it up. */
+data class BalanceRefill(val at: Instant, val reset: Boolean)
 
 /** Where an [AppNotification] goes. */
 enum class ReplyDelivery { System, InApp, Drop }
@@ -57,6 +76,10 @@ data class ReplyDeliveryContext(
     val systemAllows: Boolean,
 )
 
+/** A fixed-chat run's pause can't be decided in its chat, so having the chat open doesn't cover it. */
+private val AppNotification.opensReview: Boolean
+    get() = this is ScheduledRunNotification && reviewsFixedRun
+
 /**
  * Never another account's (it would open under the wrong account), nothing for the chat on screen,
  * a snackbar while the app is in front, and a system notification only from the background.
@@ -64,7 +87,7 @@ data class ReplyDeliveryContext(
 fun deliveryOf(notification: AppNotification, context: ReplyDeliveryContext): ReplyDelivery = when {
     notification.accountId != context.activeAccountId -> ReplyDelivery.Drop
     !context.enabled || !context.serverAllows -> ReplyDelivery.Drop
-    context.foreground && notification.conversationId != null &&
+    context.foreground && notification.conversationId != null && !notification.opensReview &&
         context.openConversationId == notification.conversationId -> ReplyDelivery.Drop
     context.foreground -> ReplyDelivery.InApp
     context.systemAllows -> ReplyDelivery.System

@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.schedules.screen
 import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
 import com.garfiec.librechat.core.common.datetime.DateTimePatterns
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
+import com.garfiec.librechat.core.ui.grant.asConsentDeadline
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals

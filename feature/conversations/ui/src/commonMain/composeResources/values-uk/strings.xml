@@ -398,4 +398,13 @@
     <string name="export_md_image">Зображення</string>
     <string name="export_md_error_mark">Це повідомлення про помилку</string>
     <string name="export_md_unfinished_mark">Це незавершене повідомлення</string>
+    <string name="cd_row_watching">Стежить за запитом на злиття</string>
+    <string name="usage_title">Використання</string>
+    <string name="usage_used">Використано: %1$s</string>
+    <string name="usage_credits_used">Використано кредитів: %1$s</string>
+    <string name="usage_remaining">Залишилося: %1$s</string>
+    <string name="usage_unavailable">Недоступно</string>
+    <string name="usage_empty">Баланс вичерпано</string>
+    <string name="usage_resets_on">Скидання: %1$s</string>
+    <string name="usage_refills_on">Поповнення: %1$s</string>
 </resources>

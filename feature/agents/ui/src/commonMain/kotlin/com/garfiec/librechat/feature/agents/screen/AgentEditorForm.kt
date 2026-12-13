@@ -55,6 +55,7 @@ import com.garfiec.librechat.feature.agents.components.AgentSkillsSection
 import com.garfiec.librechat.feature.agents.components.AgentSubagentsSection
 import com.garfiec.librechat.feature.agents.components.AgentSupportContactSection
 import com.garfiec.librechat.feature.agents.components.AgentWebSearchSection
+import com.garfiec.librechat.feature.agents.components.CapabilityToggle
 import com.garfiec.librechat.feature.agents.components.InstructionsPromptFields
 import com.garfiec.librechat.feature.agents.components.InstructionsSourceChoice
 import com.garfiec.librechat.feature.agents.components.ToolApprovalModeButton
@@ -230,6 +231,15 @@ internal fun AgentEditorForm(
             onModelSelect = actions.onModelSelected,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (uiState.isTextOnlyAvailable) {
+            Spacer(modifier = Modifier.height(8.dp))
+            CapabilityToggle(
+                label = stringResource(Res.string.label_text_only_model),
+                description = stringResource(Res.string.text_only_model_description),
+                checked = uiState.capabilities.textOnly,
+                onCheckedChange = { actions.onCapabilitiesChanged(uiState.capabilities.copy(textOnly = it)) },
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -576,6 +586,7 @@ internal fun AgentEditorForm(
                 onAddEdge = actions.onAddHandoffEdge,
                 onUpdateEdge = actions.onUpdateHandoffEdge,
                 onRemoveEdge = actions.onRemoveHandoffEdge,
+                specTargets = uiState.handoffSpecTargets,
             )
         }
 

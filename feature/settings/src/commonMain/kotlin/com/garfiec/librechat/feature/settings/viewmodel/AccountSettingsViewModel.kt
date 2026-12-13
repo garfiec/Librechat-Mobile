@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.ui.media.AvatarImagePreparer
 import com.garfiec.librechat.feature.settings.model.UserDisplayData
 import com.garfiec.librechat.feature.settings.util.ContentReader
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.AccountDelegate
+import com.garfiec.librechat.feature.settings.viewmodel.delegate.DisplayNameDelegate
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.EmailChangeDelegate
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.ProviderKeysSummaryDelegate
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.TwoFactorSecurityDelegate
@@ -37,7 +38,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** Backs the Account page and the Settings home's profile card: profile, avatar, balance, two-factor, sign out and account deletion. */
-@Suppress("LongParameterList", "TooManyFunctions") // one-line forwarders to the two delegates
+@Suppress("LongParameterList", "TooManyFunctions") // one-line forwarders to the delegates
 class AccountSettingsViewModel(
     userRepository: UserRepository,
     authRepository: AuthRepository,
@@ -66,6 +67,7 @@ class AccountSettingsViewModel(
     )
     private val twoFactorDelegate = TwoFactorSecurityDelegate(stateHandle, authRepository)
     private val emailChangeDelegate = EmailChangeDelegate(stateHandle, userRepository)
+    private val displayNameDelegate = DisplayNameDelegate(stateHandle, userRepository)
     private val providerKeysSummaryDelegate =
         ProviderKeysSummaryDelegate(configRepository, roleRepository, keyRepository, viewModelScope, clock)
 
@@ -94,6 +96,7 @@ class AccountSettingsViewModel(
                 canDisableTwoFactor = !isTwoFactorRequiredFor(config?.twoFactorAuthenticationRequired, state.user?.provider),
                 showTwoFactor = state.user?.let { isTwoFactorPolicyProvider(it.provider) } == true,
                 canChangeEmail = isEmailChangeAvailable(config, state.user?.provider, backend),
+                canChangeName = config?.allowNameChange == true,
                 showPasskeys = showPasskeys,
                 passkeyCount = state.passkeyCount.takeIf { showPasskeys },
             )
@@ -165,6 +168,12 @@ class AccountSettingsViewModel(
     fun dismissAvatarDialog() = accountDelegate.dismissAvatarDialog()
     fun uploadAvatar(uri: Any) = accountDelegate.uploadAvatar(uri)
     fun dismissError() = accountDelegate.dismissError()
+
+    // Display name
+    fun openDisplayName() = displayNameDelegate.open()
+    fun dismissDisplayName() = displayNameDelegate.dismiss()
+    fun onDisplayNameDraft(value: String) = displayNameDelegate.onDraftChanged(value)
+    fun saveDisplayName() = displayNameDelegate.save()
 
     // Email change
     fun openEmailChange() = emailChangeDelegate.open()

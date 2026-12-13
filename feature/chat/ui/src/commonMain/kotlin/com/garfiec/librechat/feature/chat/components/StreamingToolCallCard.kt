@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.resources.*
@@ -74,6 +75,39 @@ fun StreamingToolCallCard(
             modifier = modifier,
             actionId = toolCall.authActionId,
         )
+        return
+    }
+
+    // The card the saved message draws, fed by the live trace, so the child's name, avatar and
+    // brief show while it runs. Its child calls' files are adopted onto this call's id upstream of here.
+    if (toolCall.name.lowercase() == ToolConstants.SUBAGENT) {
+        val call = remember(toolCall) { toolCall.asSubagentCall() }
+        val trace = LocalSubagentProgress.current[toolCall.id]
+        Column(modifier = modifier.fillMaxWidth()) {
+            SubagentTraceCard(
+                persistedParts = null,
+                liveTrace = trace,
+                modifier = Modifier.fillMaxWidth(),
+                baseUrl = baseUrl,
+                attachments = streamingAttachments,
+                showImageDescriptions = showImageDescriptions,
+                parentToolCallId = toolCall.id,
+                stateKey = toolCall.id,
+                toolCall = call,
+                callComplete = toolCall.isComplete,
+            )
+            ToolCallAttachments(
+                attachments = streamingAttachments,
+                toolCallId = toolCall.id,
+                baseUrl = baseUrl,
+                modifier = Modifier.padding(top = 8.dp),
+                live = true,
+            )
+            val appOwnerIds = remember(toolCall.id, trace) {
+                listOf(toolCall.id) + outputToolCallIds(trace?.parts.orEmpty())
+            }
+            LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, appOwnerIds, Modifier.padding(top = 8.dp))
+        }
         return
     }
 
@@ -421,13 +455,8 @@ private fun GenericStreamingToolCard(
             modifier = Modifier.padding(top = 8.dp),
             live = true,
         )
-        // An App can be opened mid-reply: its tool has settled once the attachment arrives. A live
-        // subagent's child calls exist only in its trace, so their Apps go under this card.
-        val trace = LocalSubagentProgress.current[toolCall.id]
-        val appOwnerIds = remember(toolCall.id, trace) {
-            listOf(toolCall.id) + outputToolCallIds(trace?.parts.orEmpty())
-        }
-        LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, appOwnerIds, Modifier.padding(top = 8.dp))
+        // An App can be opened mid-reply: its tool has settled once the attachment arrives.
+        LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, listOf(toolCall.id), Modifier.padding(top = 8.dp))
     }
 }
 

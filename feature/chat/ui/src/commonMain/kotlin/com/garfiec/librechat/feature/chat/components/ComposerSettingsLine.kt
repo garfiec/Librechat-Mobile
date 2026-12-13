@@ -1,7 +1,8 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +63,7 @@ import com.garfiec.librechat.core.ui.mcp.mcpStatusColor
 import com.garfiec.librechat.core.ui.mcp.mcpStatusLabel
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_context_ring
+import com.garfiec.librechat.feature.chat.resources.cd_context_ring_info
 import com.garfiec.librechat.feature.chat.resources.cd_mcp_sign_in_menu
 import com.garfiec.librechat.feature.chat.resources.cd_thinking_chip
 import com.garfiec.librechat.feature.chat.resources.compact_nudge_action
@@ -75,6 +77,8 @@ import com.garfiec.librechat.feature.chat.resources.thinking_chat_setting
 import com.garfiec.librechat.feature.chat.resources.thinking_chip_next_message
 import com.garfiec.librechat.feature.chat.resources.thinking_chip_state_conversation
 import com.garfiec.librechat.feature.chat.resources.thinking_chip_state_next
+import com.garfiec.librechat.feature.chat.resources.tool_chip_turn_off
+import com.garfiec.librechat.feature.chat.resources.tool_chip_turn_on
 import com.garfiec.librechat.feature.chat.resources.tool_set_by_spec
 import com.garfiec.librechat.feature.chat.util.SettingChip
 import com.garfiec.librechat.feature.chat.util.SettingChipState
@@ -147,6 +151,8 @@ data class ContextRingState(
     val onCompact: (() -> Unit)?,
     val onSnoozeCompact: () -> Unit,
     val dialogs: ContextRingDialogs,
+    /** A long press opens "Conversation info"; null where the chat has none (the landing). */
+    val onOpenInfo: (() -> Unit)? = null,
 )
 
 /**
@@ -164,19 +170,34 @@ internal fun ComposerChrome.contextRing(): ContextRingState? {
     val dialogs = contextRingDialogs ?: return null
     if (contextBarPlacement != ContextBarPlacement.ABOVE_INPUT || !contextUsageEnabled || contextRingInRail) return null
     if (details.usage.usedTokens <= 0) return null
-    return ContextRingState(details, onCompact, onSnoozeCompact, dialogs)
+    return ContextRingState(details, onCompact, onSnoozeCompact, dialogs, onOpenConversationInfo)
 }
 
+/** A labelled toggle: a tap turns the tool off or on (a spec-locked one says who set it). */
 @Composable
 private fun ToolSettingChip(chip: SettingChip.Tool, lockedBy: String?, onClick: () -> Unit) {
     val meta = ephemeralToolMeta(chip.key) ?: return
     val locked = chip.state == SettingChipState.LOCKED
     val lockState = if (locked) lockedByText(lockedBy) else null
+    val title = stringResource(meta.titleRes)
+    val toggleLabel = stringResource(
+        if (chip.state == SettingChipState.ON) Res.string.tool_chip_turn_off else Res.string.tool_chip_turn_on,
+        title,
+    )
     AdaptiveFilterChip(
         selected = chip.state != SettingChipState.PINNED_OFF,
         onClick = onClick,
-        label = { Text(stringResource(meta.titleRes), maxLines = 1) },
-        modifier = if (lockState != null) Modifier.semantics { stateDescription = lockState } else Modifier,
+        label = { Text(title, maxLines = 1) },
+        modifier = Modifier.semantics {
+            if (lockState != null) {
+                stateDescription = lockState
+            } else {
+                onClick(label = toggleLabel) {
+                    onClick()
+                    true
+                }
+            }
+        },
         colors = AdaptiveChipDefaults.overlayFilterChipColors(),
         leadingIcon = { ChipIcon(meta.icon) },
         trailingIcon = if (locked) ({ ChipIcon(Icons.Default.Lock) }) else null,
@@ -314,6 +335,7 @@ internal fun lockedByMessage(lockedBy: String?): StringResource =
 internal fun lockedByText(lockedBy: String?): String = stringResource(lockedByMessage(lockedBy), lockedBy.orEmpty())
 
 /** While compacting is suggested a tap opens the compact confirmation, else the breakdown; [ContextRingDialogsHost] draws both. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ContextRing(state: ContextRingState, modifier: Modifier = Modifier) {
     val details = state.details
@@ -324,11 +346,16 @@ fun ContextRing(state: ContextRingState, modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.cd_context_ring, label)
     val nudgeState = if (nudge != null) stringResource(Res.string.compact_nudge_action) else null
     val tint = pressureColor(percent) ?: MaterialTheme.colorScheme.primary
+    val infoLabel = stringResource(Res.string.cd_context_ring_info)
     Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
-            .clickable(role = Role.Button) {
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = infoLabel.takeIf { state.onOpenInfo != null },
+                onLongClick = state.onOpenInfo,
+            ) {
                 if (nudge != null) state.dialogs.compactOpen = true else state.dialogs.usageOpen = true
             }
             .semantics(mergeDescendants = true) {

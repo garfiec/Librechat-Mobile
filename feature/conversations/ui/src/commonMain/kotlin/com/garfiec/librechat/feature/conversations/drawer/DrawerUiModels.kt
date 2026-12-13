@@ -43,6 +43,8 @@ data class DrawerConversationDisplayData(
     val isRunning: Boolean = false,
     /** The pull request its code workspace opened, as the row's mark shows it; never on a running row. */
     val pullRequest: DrawerPullRequestMark? = null,
+    /** The chat follows a pull request whose events still continue it (known once the chat was opened). */
+    val isWatching: Boolean = false,
 )
 
 /** A drawer row's pull request, presented once in the mapping rather than per frame. */
@@ -76,6 +78,8 @@ data class AccountUiModel(
     val serverHost: String,
     val avatarUrl: String?,
     val isActive: Boolean,
+    /** The server's own icon (`interface.logo.iconUrl`): the avatar when the user has none, else a badge. */
+    val serverIconUrl: String? = null,
     /** The session expired: the account stays listed, but needs signing in to before it's usable. */
     val needsSignIn: Boolean = false,
     /**

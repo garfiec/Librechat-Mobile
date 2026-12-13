@@ -100,6 +100,7 @@ fun LoginContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
+                DeploymentLogoImage(uiState.logo)
                 Text(
                     text = uiState.appTitle?.let { stringResource(Res.string.login_title_server, it) }
                         ?: stringResource(Res.string.login_title),

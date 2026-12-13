@@ -23,6 +23,9 @@ import com.garfiec.librechat.core.model.wakeup.WakeupTask
 import com.garfiec.librechat.core.model.wakeup.WakeupTaskStatus
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.chat.viewmodel.EventWatchView
+import com.garfiec.librechat.feature.chat.viewmodel.EventWatchesUiState
+import com.garfiec.librechat.feature.chat.viewmodel.WatchPause
 
 // The thread's rows, each hosted the way the message list hosts it: a thread turn
 // with avatars, or its content column (the row's 8dp gutters, the 28dp avatar and its 6dp gap).
@@ -34,6 +37,30 @@ private fun AiTurnMaterialPreview() = RowsPreviewSurface(UiStyle.MATERIAL) { AiT
 @PreviewNarrowScreens
 @Composable
 private fun AiTurnGlassPreview() = RowsPreviewSurface(UiStyle.LIQUID_GLASS) { AiTurnHost(siblingCount = 2) }
+
+@PreviewNarrowScreens
+@Composable
+private fun WatchingBannerMaterialPreview() = RowsPreviewSurface(UiStyle.MATERIAL) { WatchingHost() }
+
+@PreviewNarrowScreens
+@Composable
+private fun WatchingBannerGlassPreview() = RowsPreviewSurface(UiStyle.LIQUID_GLASS) { WatchingHost() }
+
+@Composable
+private fun WatchingHost() = Column {
+    WatchingBanner(
+        state = EventWatchesUiState(
+            watches = listOf(
+                EventWatchView("w1", "acme/billing-service#482", "https://github.com/acme/billing-service/pull/482", null),
+                EventWatchView("w2", "acme/web#97", null, WatchPause.SUBSCRIPTION_OFF),
+            ),
+            stopFailed = true,
+        ),
+        onStop = {},
+        onRetry = {},
+    )
+    WatchingBanner(state = EventWatchesUiState(loadFailed = true), onStop = {}, onRetry = {})
+}
 
 @PreviewNarrowScreens
 @Composable

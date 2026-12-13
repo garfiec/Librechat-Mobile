@@ -45,7 +45,9 @@ func verifySharedFrameworkImport() {
         alwaysAppliedSkills: nil,
         quotes: nil,
         reasoningOverride: nil,
-        privacyRevision: nil
+        privacyRevision: nil,
+        trigger: nil,
+        playgroundOrigin: nil
     )
     assert(message.messageId == "msg-swift-001")
     assert(message.text == "Hello from Swift!")
@@ -76,7 +78,7 @@ func verifySharedFrameworkImport() {
     // reaches Swift. The Gradle framework link stays green when one is added, so without an
     // exhaustive switch here nothing catches it until an iOS build runs.
     case .error, .final, .toolCallStart, .toolCallComplete, .toolCallClosed,
-         .sandboxStarting, .ptcToolCall, .toolCallAuthRequired, .toolCallPreparation, .thinkingDelta, .attachmentCreated, .retrying, .sync,
+         .sandboxStarting, .ptcToolCall, .toolCallAuthRequired, .toolCallPreparation, .toolCallArgs, .thinkingDelta, .attachmentCreated, .retrying, .sync,
          .step, .created, .contextSummary, .summaryDelta, .subagentUpdate,
          .titleUpdate, .tokenUsageUpdate, .contextUsageUpdate,
          .pendingActionRequested, .pendingSteersSynced, .steerApplied,

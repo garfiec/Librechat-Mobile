@@ -78,6 +78,11 @@ data class ModelSelectionState(
      */
     val selectedAgentTools: List<String>? = null,
     /**
+     * The selected agent is saved `text_only`: the server swaps each image for a note. Read from
+     * `/expanded`, so known only for an agent this account can edit; false while unknown.
+     */
+    val selectedAgentTextOnly: Boolean = false,
+    /**
      * The OpenRouter reasoning catalog for the endpoint the selection runs on (v0.8.9-rc1), or null
      * when that endpoint takes none. Its `models` is null while unknown (loading, failed, expired):
      * no effort is offered then. Written by `ReasoningCatalogDelegate`.
@@ -112,6 +117,8 @@ data class ModelSelectionState(
     val skillsToggle: Boolean = false,
     /** The mode the Artifacts toggle sends (Settings, or a long-press on its tile); app-wide. */
     val artifactsMode: ArtifactsMode = ArtifactsMode.DEFAULT,
+    /** The user's pins on the settings line, by tool key (`AppPreferences.ComposerToolPins`); app-wide. */
+    val toolPins: Map<String, Boolean> = emptyMap(),
     /**
      * Whether the detected backend is v0.8.5+ and therefore accepts the `xhigh`
      * and `max` values in the reasoning-effort and effort dropdowns. False on

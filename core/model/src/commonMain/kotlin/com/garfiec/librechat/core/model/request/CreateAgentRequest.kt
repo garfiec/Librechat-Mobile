@@ -22,6 +22,7 @@ data class CreateAgentRequest(
     @SerialName("recursion_limit") val recursionLimit: Int? = null,
     @SerialName("hide_sequential_outputs") val hideSequentialOutputs: Boolean? = null,
     @SerialName("end_after_tools") val endAfterTools: Boolean? = null,
+    @SerialName("text_only") val textOnly: Boolean? = null,
     val category: String? = null,
     val tools: List<String>? = null,
     @SerialName("conversation_starters") val conversationStarters: List<String>? = null,

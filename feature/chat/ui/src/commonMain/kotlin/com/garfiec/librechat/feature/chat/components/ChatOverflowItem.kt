@@ -21,10 +21,16 @@ enum class ChatOverflowItem {
 
     /** "PR #482": the chat's pull request, only once a lookup found one. Opens the sheet. */
     PULL_REQUEST,
+
+    /** "Conversation info": the id, counts, model settings and usage across branches. */
+    CONVERSATION_INFO,
     SHARE,
     BOOKMARKS,
     RENAME,
     DUPLICATE,
+
+    /** "Hand off session": copy the visible branch into a new chat another agent continues. */
+    HANDOFF,
     ARCHIVE,
     DELETE,
 }
@@ -59,6 +65,8 @@ data class ChatOverflowGates(
     val openApps: Int = 0,
     /** Find in chat is on the side rail, so the menu leaves it out. */
     val findInRail: Boolean = false,
+    /** Session handoff is on for this server and role, and the chat can be written to. */
+    val sessionHandoffEnabled: Boolean = false,
 )
 
 fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>> = with(gates) {
@@ -69,12 +77,16 @@ fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>>
         buildList {
             // Upstream's small-screen header puts the pull request in the overflow, first.
             if (hasPullRequest) add(ChatOverflowItem.PULL_REQUEST)
+            // Web's `canShowInfo`: a saved chat; its first turn's chat isn't saved yet.
+            if (!firstTurnStreaming) add(ChatOverflowItem.CONVERSATION_INFO)
             if (sharedLinksEnabled && !firstTurnStreaming) add(ChatOverflowItem.SHARE)
             // A temporary chat is never listed or kept, and a first turn's chat isn't saved yet:
             // the server has nothing to put a bookmark on in either.
             if (bookmarksEnabled && !isTemporaryChat && !firstTurnStreaming) add(ChatOverflowItem.BOOKMARKS)
             add(ChatOverflowItem.RENAME)
             add(ChatOverflowItem.DUPLICATE)
+            // Web's header gate: a saved chat, not its first turn, with the server's handoff on.
+            if (sessionHandoffEnabled && !firstTurnStreaming) add(ChatOverflowItem.HANDOFF)
             add(ChatOverflowItem.ARCHIVE)
         }
     }

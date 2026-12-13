@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.notifications
 
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
@@ -7,11 +8,15 @@ import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
+import com.garfiec.librechat.core.data.datastore.SeenRun
 import com.garfiec.librechat.core.data.datastore.WatchedSchedule
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_LANDED
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_MIN_VERSION
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleRunEntry
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
 import com.garfiec.librechat.core.model.schedule.ScheduleTarget
 import com.garfiec.librechat.core.model.schedule.refusedServers
@@ -76,6 +81,8 @@ class ScheduledRunWatcher(
     foregroundSignal: ForegroundSignal,
     scope: CoroutineScope,
     private val clock: Clock = Clock.System,
+    /** The balance's next refill, read when a run is skipped for the balance. */
+    private val nextBalanceRefill: suspend () -> BalanceRefill? = { null },
 ) {
     // One check at a time: two reading the same stored list would both announce the same run.
     private val checking = Mutex()
@@ -117,7 +124,8 @@ class ScheduledRunWatcher(
             val before = watchList.snapshot(account)
             scheduleRepository.listSchedules().getOrNull()?.also { listed ->
                 if (accounts.currentAccountId() == account) {
-                    scheduledRunNotices(before, listed.schedules, account).forEach { announce(it) }
+                    val notices = scheduledRunNotices(before, listed.schedules, account)
+                    withMissedRuns(notices, missedRuns(account), account).forEach { announce(it) }
                 }
             }
         } else {
@@ -141,12 +149,35 @@ class ScheduledRunWatcher(
     private suspend fun nextFromStored(): Instant? =
         accounts.currentAccountId()?.let { nextScheduleCheck(watchList.snapshot(it), clock.now()) }
 
+    /**
+     * The runs in the history since the last one counted, on a server that keeps one. The first
+     * read for an account only records where the history stands, so it never announces the past.
+     * Null when the history can't be read: the per-schedule notices stand alone then.
+     */
+    private suspend fun missedRuns(account: AccountId): MissedRuns? {
+        if (!keepsRunHistory()) return null
+        val seen = watchList.seenRun(account)
+        val runs = scheduleRepository.listRunHistory(limit = MISSED_RUNS_PAGE).getOrNull()?.runs ?: return null
+        if (accounts.currentAccountId() != account) return null
+        val newest = runs.firstOrNull()
+        watchList.markRunSeen(account, SeenRun(firedAt = newest?.firedAt.orEmpty(), id = newest?.id.orEmpty()))
+        return seen?.let { missedRunsSince(runs, it) }
+    }
+
+    /** A process the OS started for this check hasn't placed the server yet. */
+    private suspend fun keepsRunHistory(): Boolean {
+        val detected = configRepository.detectedBackend.value
+            ?: configRepository.checkBackendVersion().let { configRepository.detectedBackend.value }
+        return BackendVersion.supportsFeature(detected, SCHEDULE_RUN_HISTORY_MIN_VERSION, SCHEDULE_RUN_HISTORY_LANDED)
+    }
+
     private suspend fun announce(notice: ScheduledRunNotification) {
         val conversationId = notice.conversationId
-        val withPreview = if (notice.outcome == ScheduledRunOutcome.Finished && conversationId != null) {
-            notice.copy(preview = replyReader.read(conversationId, notice.accountId).preview)
-        } else {
-            notice
+        val withPreview = when {
+            notice.outcome == ScheduledRunOutcome.Finished && conversationId != null ->
+                notice.copy(preview = replyReader.read(conversationId, notice.accountId).preview)
+            notice.outcome == ScheduledRunOutcome.SkippedForBalance -> notice.copy(balanceRefill = nextBalanceRefill())
+            else -> notice
         }
         notifications.announce(withPreview)
     }
@@ -196,10 +227,55 @@ internal fun scheduledRunNotices(
                     schedule.target == ScheduleTarget.FIXED && outcome == ScheduledRunOutcome.NeedsApproval
                 },
             outcome = outcome,
+            reviewsFixedRun = schedule.target == ScheduleTarget.FIXED && outcome == ScheduledRunOutcome.NeedsApproval,
             skippedServers = run.skippedServers().map { it.server },
             refusedServers = run.refusedServers(),
         )
     }
+}
+
+/** How much history one check reads: a phone asleep longer than this many runs still says "50 runs". */
+internal const val MISSED_RUNS_PAGE = 50
+
+/**
+ * The runs in [runs] (newest first) after [seen] that have ended or wait on the owner. A run still
+ * generating is left to its schedule's own notice, which comes when it ends.
+ */
+internal fun missedRunsSince(runs: List<ScheduleRunEntry>, seen: SeenRun): MissedRuns {
+    val seenAt = seen.firedAt.takeIf { it.isNotEmpty() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    val missed = runs
+        .takeWhile { run ->
+            val at = run.firedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return@takeWhile false
+            seenAt == null || at > seenAt || (at == seenAt && run.id > seen.id)
+        }
+        .filter { it.status != ScheduleRunStatus.STARTED }
+    return MissedRuns(
+        count = missed.size,
+        failed = missed.count { it.status in FAILED_RUNS },
+        waiting = missed.count { it.status == ScheduleRunStatus.REQUIRES_ACTION },
+    )
+}
+
+private val FAILED_RUNS = setOf(ScheduleRunStatus.ERROR, ScheduleRunStatus.INTERRUPTED, ScheduleRunStatus.REFUSED)
+
+/**
+ * Two or more runs since the last check are told in one notification that opens the run history,
+ * in place of each schedule's run notice; a schedule the server paused is still told on its own.
+ */
+internal fun withMissedRuns(
+    notices: List<ScheduledRunNotification>,
+    missed: MissedRuns?,
+    accountId: AccountId,
+): List<ScheduledRunNotification> {
+    if (missed == null || missed.count < 2) return notices
+    return notices.filter { it.outcome == ScheduledRunOutcome.Paused } + ScheduledRunNotification(
+        accountId = accountId,
+        scheduleId = "",
+        name = "",
+        conversationId = null,
+        outcome = ScheduledRunOutcome.Missed,
+        missed = missed,
+    )
 }
 
 /**

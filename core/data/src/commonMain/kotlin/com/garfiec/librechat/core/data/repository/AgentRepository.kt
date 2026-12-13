@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
 import com.garfiec.librechat.core.model.AgentTool
 import com.garfiec.librechat.core.model.PaginatedAgents
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.request.CreateActionRequest
 import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.RevertAgentRequest
@@ -92,6 +93,9 @@ interface AgentRepository {
      */
     suspend fun getAgentVersions(id: String): Result<List<JsonElement>>
     suspend fun getAgentCategories(): Result<List<AgentCategory>>
+
+    /** The model specs offered as handoff targets (0.8.10-rc1, `GET /api/agents/handoff-targets`). */
+    suspend fun getHandoffTargets(): Result<List<HandoffTarget>>
 
     // Avatar
     suspend fun uploadAgentAvatar(id: String, imageBytes: ByteArray, mimeType: String): Result<Agent>

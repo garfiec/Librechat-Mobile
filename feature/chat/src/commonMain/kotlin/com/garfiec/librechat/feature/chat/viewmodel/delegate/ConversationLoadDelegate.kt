@@ -26,6 +26,7 @@ import com.garfiec.librechat.feature.chat.util.displayPath
 import com.garfiec.librechat.feature.chat.util.hasParallelParts
 import com.garfiec.librechat.feature.chat.util.isEphemeralAgentId
 import com.garfiec.librechat.feature.chat.util.stabilizeMessageInstances
+import com.garfiec.librechat.feature.chat.util.withoutDeletedMessage
 import com.garfiec.librechat.feature.chat.util.withoutLivePartial
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ComposerSnapshot
@@ -425,7 +426,11 @@ class ConversationLoadDelegate(
         val retainedPending = pending?.takeIf { seed ->
             stabilized.none { it.messageId == seed.messageId || it.isServerCopyOf(seed) }
         }
-        val merged = retainedPending?.let { stabilized + it } ?: stabilized
+        val withSeed = retainedPending?.let { stabilized + it } ?: stabilized
+        // A deletion waiting on its Undo or read-back stays off every read, as the server will have it.
+        val merged = baseline.content.pendingDeletions.fold(withSeed) { rows, pending ->
+            rows.withoutDeletedMessage(pending.removed)
+        }
         // An attached run's reply is in the bubble, and may also be in this read as the
         // partial the server saved when the last subscriber left: keep that copy off the
         // path, or the reply shows twice until the run ends.
@@ -591,6 +596,7 @@ class ConversationLoadDelegate(
                     }
                 }
             }
+            readDeletionLock(conversationId, fetchedHere = conversation?.takeIf { it !== cached })
             if (conversation != null) {
                 Diag.d(
                     tag = "ModelSel",
@@ -614,6 +620,19 @@ class ConversationLoadDelegate(
             }
             onModelLoadSettled()
         }
+    }
+
+    /**
+     * Whether the server holds this history for an agent and refuses message deletes. Only the
+     * single-conversation GET says, so a chat opened from its cached row asks once per open, on a
+     * server that offers Delete at all.
+     */
+    private suspend fun readDeletionLock(conversationId: String, fetchedHere: Conversation?) {
+        if (!handle.state.gates.messageDeletionSupported) return
+        val fetched = fetchedHere
+            ?: conversationRepository.refreshConversation(conversationId, originAccount = null).getOrNull()
+            ?: return
+        handle.update { messageDeletionLocked = fetched.messageDeletionLocked == true }
     }
 
     /**

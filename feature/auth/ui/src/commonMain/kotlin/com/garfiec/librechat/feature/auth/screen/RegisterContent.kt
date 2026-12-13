@@ -70,6 +70,7 @@ fun RegisterContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            DeploymentLogoImage(uiState.logo)
             Text(
                 text = stringResource(Res.string.register_title),
                 style = MaterialTheme.typography.headlineMedium,
