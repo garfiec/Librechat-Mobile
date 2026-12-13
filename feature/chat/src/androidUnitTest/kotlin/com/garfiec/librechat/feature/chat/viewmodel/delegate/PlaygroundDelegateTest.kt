@@ -24,9 +24,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -89,6 +91,23 @@ class PlaygroundDelegateTest {
         flow.value = flow.value.copy(composer = flow.value.composer.copy(inputText = "half written"))
 
         playground.cancel()
+
+        assertThat(flow.value.history.playgroundInsert).isNull()
+        assertThat(flow.value.inputText).isEqualTo("my draft")
+    }
+
+    @Test
+    fun `a read answered after cancel leaves the restored draft alone`() = runTest {
+        val answer = CompletableDeferred<Result<PlaygroundState>>()
+        coEvery { repository.getPlayground("c1") } coAnswers { answer.await() }
+        val flow = MutableStateFlow(state())
+        val playground = delegate(flow)
+        playground.start("a1")
+        runCurrent()
+
+        playground.cancel()
+        answer.complete(Result.Error(IllegalStateException("offline")))
+        advanceUntilIdle()
 
         assertThat(flow.value.history.playgroundInsert).isNull()
         assertThat(flow.value.inputText).isEqualTo("my draft")

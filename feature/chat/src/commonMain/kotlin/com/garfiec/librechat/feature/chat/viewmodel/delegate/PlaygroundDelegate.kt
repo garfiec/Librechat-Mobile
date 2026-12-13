@@ -19,6 +19,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundHandle
 import com.garfiec.librechat.feature.chat.viewmodel.PlaygroundInsert
 import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -45,6 +46,9 @@ class PlaygroundDelegate(
     private var requestId: String = ""
     private var conversationId: String? = null
 
+    /** The open insert's history read; a late answer must not end or ready a later one. */
+    private var readJob: Job? = null
+
     fun start(messageId: String) {
         val state = handle.state
         if (!state.canInsertInHistory) return
@@ -62,7 +66,8 @@ class PlaygroundDelegate(
             )
             inputText = ""
         }
-        handle.scope.launch { readState(cid, anchor.messageId) }
+        readJob?.cancel()
+        readJob = handle.scope.launch { readState(cid, anchor.messageId) }
     }
 
     fun setRole(role: InsertRole) {
@@ -150,6 +155,8 @@ class PlaygroundDelegate(
     }
 
     private fun end(notice: ChatNotice? = null) {
+        readJob?.cancel()
+        readJob = null
         val restored = stashedText
         stashedText = ""
         handle.update {
