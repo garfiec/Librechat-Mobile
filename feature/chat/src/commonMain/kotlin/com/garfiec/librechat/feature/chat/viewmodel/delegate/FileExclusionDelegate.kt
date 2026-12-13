@@ -29,7 +29,10 @@ class FileExclusionDelegate(
         loadedFor = cid
         handle.scope.launch {
             val result = repository.get(cid)
-            if (result is Result.Success && handle.state.conversationId == cid) {
+            if (result !is Result.Success) {
+                // Asked again the next time the recovery card needs it.
+                if (loadedFor == cid) loadedFor = null
+            } else if (handle.state.conversationId == cid) {
                 handle.update { excludedFiles = result.data }
             }
         }
