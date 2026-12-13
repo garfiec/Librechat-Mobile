@@ -168,6 +168,36 @@ class FixedRunReviewViewModelTest {
     }
 
     @Test
+    fun shown_again_after_a_followed_decision_the_review_finds_the_newest_pause() = runTest(dispatcher) {
+        fun history(vararg runs: ScheduleRunEntry) = Result.Success(ScheduleRunHistory(runs.toList()))
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns
+            history(ScheduleRunEntry(id = "run_1", scheduleId = "s1", status = ScheduleRunStatus.REQUIRES_ACTION, conversationId = "c1"))
+        coEvery { scheduleRepository.resumeFixedRun(pause, any()) } returns Result.Success(Unit)
+        val vm = viewModel(runId = null)
+        vm.onShown()
+        advanceUntilIdle()
+        vm.submit(listOf(ToolApprovalResolution(toolCallId = "call_1", decision = ToolApprovalDecisions.APPROVE)))
+        advanceUntilIdle()
+        assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Submitted)
+
+        val next = pause.copy(actionId = "act_2", approvalRef = "ref-b")
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns history(
+            ScheduleRunEntry(id = "run_2", scheduleId = "s1", status = ScheduleRunStatus.REQUIRES_ACTION, conversationId = "c1"),
+            ScheduleRunEntry(id = "run_1", scheduleId = "s1", status = ScheduleRunStatus.SUCCESS, conversationId = "c1"),
+        )
+        coEvery { scheduleRepository.getFixedRunPause("run_2") } returns Result.Success(next)
+        coEvery { scheduleRepository.getFixedRunStop("run_2") } returns Result.Success(stopTarget)
+        vm.onShown()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Ready)
+        assertThat(vm.uiState.value.pendingAction?.actionId).isEqualTo("act_2")
+        vm.onShown()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { scheduleRepository.getFixedRunPause("run_2") }
+    }
+
+    @Test
     fun an_expired_pause_is_not_sent() = runTest(dispatcher) {
         coEvery { scheduleRepository.getFixedRunPause("run_1") } returns
             Result.Success(pause.copy(expiresAt = now.toEpochMilliseconds() - 1))

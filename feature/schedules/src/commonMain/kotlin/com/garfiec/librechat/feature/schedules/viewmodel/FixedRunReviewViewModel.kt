@@ -54,16 +54,22 @@ class FixedRunReviewViewModel(
     private var pause: FixedSchedulePause? = null
     private var stopTarget: FixedScheduleStop? = null
     private var reading: Job? = null
+    private var deciding: Job? = null
     private var autoAdvance: Job? = null
+    private var shown = false
 
     init {
         check()
     }
 
-    /** Reads the run afresh: on open, after a failure, and for "Check this run". */
+    /**
+     * Reads the run afresh: on open, after a failure, and for "Check this run". A target without a run
+     * id is searched for again, so the schedule's newest pause in the chat is the one shown.
+     */
     fun check() {
         reading?.cancel()
         autoAdvance?.cancel()
+        runId = target.runId
         _uiState.value = FixedRunReviewUiState()
         reading = viewModelScope.launch {
             val found = runId?.let { Result.Success(it) } ?: findRun()
@@ -111,7 +117,7 @@ class FixedRunReviewViewModel(
             return
         }
         _uiState.update { it.copy(isSubmitting = true) }
-        viewModelScope.launch {
+        deciding = viewModelScope.launch {
             val result = scheduleRepository.resumeFixedRun(current, decisions)
             if (result is Result.Success) pause = null
             _uiState.update {
@@ -128,6 +134,19 @@ class FixedRunReviewViewModel(
             readStop()
             if (result is Result.Success) followRun()
         }
+    }
+
+    /**
+     * The screen was shown again (a return, or a link to this review): Nav3 keeps this ViewModel for
+     * an equal route, so with no decision pending and none being followed the run is read again.
+     */
+    fun onShown() {
+        if (!shown) {
+            shown = true
+            return
+        }
+        if (pause != null || reading?.isActive == true || deciding?.isActive == true) return
+        check()
     }
 
     private suspend fun followRun() {

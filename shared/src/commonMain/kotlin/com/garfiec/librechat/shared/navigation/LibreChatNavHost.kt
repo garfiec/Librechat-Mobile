@@ -124,6 +124,7 @@ import com.garfiec.librechat.feature.conversations.navigation.conversationsEntri
 import com.garfiec.librechat.feature.files.navigation.FilesPicker
 import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
+import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.schedulesEntries
 import com.garfiec.librechat.feature.settings.navigation.Memories
@@ -155,6 +156,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -874,6 +876,7 @@ fun MainNavDisplay(
         GateReturn { navigator.popWhile { it !is ServerUrl && it !is AddAccountServerUrl } }
     }
     val runHistoryReloads = remember(navigator) { navigator.reopened.filter { it is ScheduleRunHistory }.map { } }
+    val reviewReopens = remember(navigator) { navigator.reopened.filterIsInstance<FixedRunReview>() }
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
@@ -999,6 +1002,7 @@ fun MainNavDisplay(
                 onBack = { navigator.goBack() },
                 onOpenConversation = { navigator.navigateToChat(it) },
                 runHistoryReloads = runHistoryReloads,
+                reviewReopens = reviewReopens,
             )
             filesEntries(
                 onBack = { navigator.goBack() },

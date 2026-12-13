@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.schedules.navigation
 
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
@@ -10,6 +11,8 @@ import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -33,12 +36,16 @@ data class FixedRunReview(
     val runId: String? = null,
 ) : SchedulesRoute
 
-/** [runHistoryReloads] fires when a link opens the run history while it is already on top. */
+/**
+ * [runHistoryReloads] fires when a link opens the run history while it is already on top;
+ * [reviewReopens] carries a review's route when a link opens it while it is already on top.
+ */
 fun EntryProviderScope<NavKey>.schedulesEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
     runHistoryReloads: Flow<Unit> = emptyFlow(),
+    reviewReopens: Flow<FixedRunReview> = emptyFlow(),
 ) {
     val review: (ScheduleRunRow) -> Unit = { row ->
         row.conversationId?.let { onNavigate(FixedRunReview(row.scheduleId, it, row.id)) }
@@ -76,6 +83,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             target = FixedRunTarget(key.scheduleId, key.conversationId, key.runId),
             onBack = onBack,
             onOpenConversation = onOpenConversation,
+            reopens = remember(key, reviewReopens) { reviewReopens.filter { it == key }.map { } },
         )
     }
 }
