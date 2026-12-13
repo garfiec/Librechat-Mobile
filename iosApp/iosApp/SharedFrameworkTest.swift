@@ -45,7 +45,9 @@ func verifySharedFrameworkImport() {
         alwaysAppliedSkills: nil,
         quotes: nil,
         reasoningOverride: nil,
-        privacyRevision: nil
+        privacyRevision: nil,
+        trigger: nil,
+        playgroundOrigin: nil
     )
     assert(message.messageId == "msg-swift-001")
     assert(message.text == "Hello from Swift!")
