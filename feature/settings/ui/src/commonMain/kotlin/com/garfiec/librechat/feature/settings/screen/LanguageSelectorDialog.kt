@@ -63,6 +63,7 @@ private val SUPPORTED_LANGUAGES = listOf(
     LanguageOption("zh-Hant", "中文（繁體）"),
     LanguageOption("ja", "日本語"),
     LanguageOption("ko", "한국어"),
+    LanguageOption("th", "ไทย"),
     LanguageOption("ar", "العربية"),
     LanguageOption("fa", "فارسی"),
 )

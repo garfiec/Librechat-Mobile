@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_replies">คำตอบ</string>
+    <string name="channel_replies_description">เมื่อคำตอบเสร็จขณะที่คุณไม่ได้อยู่ในแอป</string>
+    <string name="reply_title_fallback">แชทของคุณ</string>
+    <string name="reply_body_finished">คำตอบของคุณพร้อมแล้ว</string>
+    <string name="reply_body_failed">คำตอบหยุดลงเพราะเกิดข้อผิดพลาด</string>
+    <string name="reply_public_body">คำตอบใหม่</string>
+    <string name="reply_snackbar_finished">คำตอบพร้อมแล้วใน "%1$s"</string>
+    <string name="reply_snackbar_failed">คำตอบใน "%1$s" ล้มเหลว</string>
+    <string name="reply_snackbar_open">เปิด</string>
+    <string name="ask_reply_notifications">รับการแจ้งเตือนเมื่อคำตอบเสร็จขณะที่คุณไม่ได้อยู่ในแอปไหม</string>
+    <string name="ask_reply_notifications_allow">อนุญาต</string>
+    <string name="channel_scheduled">แชทตั้งเวลา</string>
+    <string name="channel_scheduled_description">เมื่อแชทตั้งเวลาทำงาน หรือเมื่อเซิร์ฟเวอร์หยุดแชทไว้ชั่วคราว</string>
+    <string name="scheduled_title_fallback">แชทตั้งเวลา</string>
+    <string name="scheduled_body_finished">เสร็จสิ้น</string>
+    <string name="scheduled_body_failed">การเรียกใช้หยุดลงเพราะเกิดข้อผิดพลาด</string>
+    <string name="scheduled_body_failed_refused">หยุดแล้ว: เครื่องมือบน %1$s ถูกปฏิเสธ เปิด "แชทตั้งเวลา" เพื่อดูสาเหตุ</string>
+    <string name="scheduled_body_finished_refused">เสร็จสิ้น แต่เครื่องมือบน %1$s ถูกปฏิเสธ</string>
+    <string name="scheduled_body_finished_without">เสร็จสิ้นโดยไม่มี %1$s ซึ่งยังไม่พร้อม</string>
+    <string name="scheduled_body_finished_without_preview">ไม่มี %1$s: %2$s</string>
+    <string name="scheduled_body_needs_approval">กำลังรอการอนุมัติจากคุณ</string>
+    <string name="scheduled_body_skipped_balance">ข้ามแล้ว: ยอดคงเหลือไม่พอ</string>
+    <string name="scheduled_body_skipped_balance_resets">ข้ามแล้ว: ยอดคงเหลือไม่พอ รีเซ็ต %1$s</string>
+    <string name="scheduled_body_skipped_balance_refills">ข้ามแล้ว: ยอดคงเหลือไม่พอ เติมยอด %1$s</string>
+    <string name="scheduled_body_paused">เซิร์ฟเวอร์ของคุณหยุดไว้ชั่วคราว เปิด "แชทตั้งเวลา" เพื่อดูสาเหตุ</string>
+    <string name="scheduled_missed_title">แชทตั้งเวลา</string>
+    <string name="scheduled_missed_body">ทำงาน %1$d ครั้งขณะที่คุณไม่อยู่</string>
+    <string name="scheduled_missed_body_failed">ทำงาน %1$d ครั้งขณะที่คุณไม่อยู่: ไม่สำเร็จ %2$d ครั้ง</string>
+    <string name="scheduled_missed_body_waiting">ทำงาน %1$d ครั้งขณะที่คุณไม่อยู่: รอคุณอยู่ %2$d ครั้ง</string>
+    <string name="scheduled_missed_body_failed_waiting">ทำงาน %1$d ครั้งขณะที่คุณไม่อยู่: ไม่สำเร็จ %2$d ครั้ง รอคุณอยู่ %3$d ครั้ง</string>
+    <string name="scheduled_public_body">แชทตั้งเวลาทำงานแล้ว</string>
+    <string name="scheduled_snackbar">%1$s: %2$s</string>
+    <string name="ask_scheduled_notifications">รับการแจ้งเตือนเมื่อแชทตั้งเวลาทำงานไหม</string>
+</resources>
