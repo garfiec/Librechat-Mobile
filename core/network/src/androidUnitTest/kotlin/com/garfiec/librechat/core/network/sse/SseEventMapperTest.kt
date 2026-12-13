@@ -1243,6 +1243,32 @@ class SseEventMapperTest {
         assertThat(mapper.map(event)).isNull()
     }
 
+    @Test
+    fun `a subagent call's streamed args are emitted once they parse while other tools' deltas stay dropped`() {
+        fun step(id: String, call: String, name: String) = SseEvent(
+            event = "",
+            data = """{"event":"on_run_step","data":{"id":"$id","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"$call","name":"$name","args":""}]}}}""",
+        )
+        fun delta(id: String, args: String) = SseEvent(
+            event = "",
+            data = """{"event":"on_run_step_delta","data":{"id":"$id","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+        )
+        mapper.map(step("step_s", "call_s", "subagent"))
+        mapper.map(step("step_w", "call_w", "web_search"))
+
+        assertThat(mapper.map(delta("step_w", """{"query":"x"}"""))).isNull()
+        assertThat(mapper.map(delta("step_s", """{"subagent_type":"researcher","""))).isNull()
+        val args = mapper.map(delta("step_s", """"brief":"Find the river","run_in_background":true}"""))
+
+        assertThat(args).isEqualTo(
+            StreamEvent.ToolCallArgs(
+                toolCallId = "call_s",
+                input = """{"subagent_type":"researcher","brief":"Find the river","run_in_background":true}""",
+            ),
+        )
+        assertThat(mapper.map(delta("step_s", " "))).isNull()
+    }
+
     // --- Subagent update (v0.8.6) ---
 
     @Test

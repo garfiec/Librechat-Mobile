@@ -138,6 +138,9 @@ class LiveReplyDelegate(
             is StreamEvent.ToolCallPreparation -> handle.update {
                 content = content.copy(activeToolCalls = content.activeToolCalls.preparedBy(event))
             }
+            is StreamEvent.ToolCallArgs -> handle.update {
+                content = content.copy(activeToolCalls = content.activeToolCalls.withArgs(event))
+            }
             is StreamEvent.SandboxStarting -> handle.update {
                 content = content.copy(sandboxStartingToolCallIds = content.sandboxStartingToolCallIds + event.toolCallId)
             }
@@ -410,6 +413,12 @@ internal fun ActiveToolCall.completedBy(event: StreamEvent.ToolCallComplete) =
         inputValidationError = event.inputValidationError,
         executor = event.executor ?: executor,
     )
+
+/** A call's streamed arguments, unless it already completed with its own. Shared with the comparison panes. */
+internal fun List<ActiveToolCall>.withArgs(event: StreamEvent.ToolCallArgs): List<ActiveToolCall> {
+    if (none { it.id == event.toolCallId && !it.isComplete }) return this
+    return map { if (it.id == event.toolCallId && !it.isComplete) it.copy(input = event.input) else it }
+}
 
 /** A preparation marker or a dispatch, applied to the calls it names. Shared with the comparison panes. */
 internal fun List<ActiveToolCall>.preparedBy(event: StreamEvent.ToolCallPreparation): List<ActiveToolCall> {

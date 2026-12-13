@@ -79,6 +79,8 @@ class SseEventMapper(private val json: Json) {
     // together.
     private val stepToolCallIds = mutableMapOf<String, String>()
 
+    private val subagentArgs = SubagentArgsTracker(json)
+
     private val toolPreparation = ToolPreparationTracker()
 
     /** Resets tracked state. Call when starting a new SSE stream. */
@@ -87,6 +89,7 @@ class SseEventMapper(private val json: Json) {
         activeGroupId = null
         stepAgentContext.clear()
         stepToolCallIds.clear()
+        subagentArgs.clear()
         toolPreparation.clear()
     }
 
@@ -442,8 +445,9 @@ class SseEventMapper(private val json: Json) {
             "on_message_delta" -> mapMessageDelta(data, agentId, groupId)
             "on_reasoning_delta" -> mapReasoningDelta(data, agentId, groupId)
             "on_run_step" -> mapRunStep(data, agentId, groupId)
-            // Argument streaming is not tracked; a delta carrying `auth` is an MCP or action sign-in prompt.
-            "on_run_step_delta" -> mapRunStepAuthDelta(data, agentId, groupId)
+            // A delta carrying `auth` is an MCP or action sign-in prompt; otherwise only a subagent
+            // call's arguments are followed.
+            "on_run_step_delta" -> mapRunStepAuthDelta(data, agentId, groupId) ?: subagentArgs.onDelta(data, stepToolCallIds)
             // A call's arguments started streaming / it was handed to execution. They drive the live
             // card's "Preparing" state; the durations they yield are stamped on the persisted call
             // (`toolPreparationDurationMs` / `toolExecutionDurationMs`) by the server.
@@ -643,9 +647,8 @@ class SseEventMapper(private val json: Json) {
         groupId: Int?,
     ): StreamEvent? {
         // {"id":"step_xxx","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_xxx","name":"search","args":""}]}}
-        val stepDetails = data["stepDetails"]?.jsonObject ?: return null
-        val toolCalls = stepDetails["tool_calls"]?.jsonArray ?: return null
-        val firstToolCall = toolCalls.firstOrNull()?.jsonObject ?: return null
+        val firstToolCall = data["stepDetails"]?.jsonObject?.get("tool_calls")?.jsonArray?.firstOrNull()?.jsonObject
+            ?: return null
 
         val toolCallId = firstToolCall["id"]?.jsonPrimitive?.contentOrNull ?: return null
         val toolName = firstToolCall["name"]?.jsonPrimitive?.contentOrNull ?: ""
@@ -654,6 +657,7 @@ class SseEventMapper(private val json: Json) {
         val stepId = data["id"]?.jsonPrimitive?.contentOrNull
         stepId?.let { stepToolCallIds[it] = toolCallId }
         val preparing = toolPreparation.consumeForStart(toolCallId, stepId)
+        subagentArgs.onStart(toolCallId, toolName, args)
 
         return StreamEvent.ToolCallStart(
             toolCallId = toolCallId,
@@ -667,7 +671,7 @@ class SseEventMapper(private val json: Json) {
 
     /**
      * Maps an `on_run_step_delta` that carries `delta.auth` (upstream `buildMCPAuthRunStepDeltaEvent`)
-     * to [StreamEvent.ToolCallAuthRequired]; every other delta stays dropped. The call is found
+     * to [StreamEvent.ToolCallAuthRequired]; any other delta is left to [subagentArgs]. The call is found
      * through the step that announced it, then the delta's own tool call id.
      */
     private fun mapRunStepAuthDelta(
@@ -699,15 +703,14 @@ class SseEventMapper(private val json: Json) {
         groupId: Int?,
     ): StreamEvent? {
         // {"result":{"id":"step_xxx","tool_call":{"id":"call_xxx","name":"search","output":"..."}}}
-        val result = data["result"]?.jsonObject ?: return null
-        val toolCall = result["tool_call"]?.jsonObject ?: return null
+        val toolCall = data["result"]?.jsonObject?.get("tool_call")?.jsonObject ?: return null
 
         val toolCallId = toolCall["id"]?.jsonPrimitive?.contentOrNull ?: return null
-        val output = toolCall["output"]?.toStringValue() ?: ""
+        subagentArgs.onComplete(toolCallId)
 
         return StreamEvent.ToolCallComplete(
             toolCallId = toolCallId,
-            output = output,
+            output = toolCall["output"]?.toStringValue() ?: "",
             // The run step announced the call before its args streamed, so this is the first
             // whole copy. A JSON null or a missing key keeps the start's input.
             input = toolCall["args"]?.toStringValue(),

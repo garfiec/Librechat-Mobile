@@ -427,7 +427,16 @@ class ComparisonModeDelegate(
             }
             is StreamEvent.ToolCallAuthRequired -> { routeToolCallAuth(event); true }
             is StreamEvent.SubagentUpdate -> { routeSubagentAuth(event); false }
-            // No agent on the marker either; the ids are unique across panes, so both lists take it.
+            // No agent on these; the ids are unique across panes, so both lists take them.
+            is StreamEvent.ToolCallArgs -> {
+                handle.update {
+                    comparisonState = comparisonState.copy(
+                        primaryActiveToolCalls = comparisonState.primaryActiveToolCalls.withArgs(event),
+                        secondaryActiveToolCalls = comparisonState.secondaryActiveToolCalls.withArgs(event),
+                    )
+                }
+                true
+            }
             is StreamEvent.ToolCallPreparation -> {
                 handle.update {
                     comparisonState = comparisonState.copy(
