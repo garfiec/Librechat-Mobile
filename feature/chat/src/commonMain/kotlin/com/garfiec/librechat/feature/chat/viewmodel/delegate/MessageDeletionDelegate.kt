@@ -95,7 +95,8 @@ class MessageDeletionDelegate(
             val cid = pending.conversationId
             when (val result = messageRepository.deleteMessage(cid, pending.removed.messageId, origin.account)) {
                 is Result.Success -> if (origin.temporary) {
-                    reloadTemporaryChat(cid) { settle(id) }
+                    // The load runs on the chat's own (main) scope: this one is a background dispatcher.
+                    handle.scope.launch { reloadTemporaryChat(cid) { settle(id) } }
                 } else {
                     messageRepository.refreshMessages(cid, origin.account, toolPreviews = true)
                     settle(id)
