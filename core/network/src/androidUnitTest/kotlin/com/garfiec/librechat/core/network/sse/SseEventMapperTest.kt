@@ -1274,6 +1274,34 @@ class SseEventMapperTest {
             .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call_e", input = """{"subagent_type":"counter"}"""))
     }
 
+    @Test
+    fun `a subagent call's brief is emitted as it streams and its type once the value closes`() {
+        mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step","data":{"id":"step_b","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_b","name":"subagent","args":{}}]}}}""",
+            ),
+        )
+        fun delta(args: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"step_b","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+            ),
+        )
+        fun args(input: String) = StreamEvent.ToolCallArgs(toolCallId = "call_b", input = input)
+
+        assertThat(delta("""{"intent":"Count","description":"Add 3""")).isEqualTo(args("""{"description":"Add 3"}"""))
+        // A cut escape is dropped until its rest arrives; an unchanged read is not emitted again.
+        assertThat(delta(""" and 5\""")).isEqualTo(args("""{"description":"Add 3 and 5"}"""))
+        assertThat(delta("""n then""")).isEqualTo(args("""{"description":"Add 3 and 5\n then"}"""))
+        assertThat(delta(""" sum","subagent_type":"coun""")).isEqualTo(args("""{"description":"Add 3 and 5\n then sum"}"""))
+        assertThat(delta("""ter"""")).isEqualTo(args("""{"description":"Add 3 and 5\n then sum","subagent_type":"counter"}"""))
+        assertThat(delta(""","run_in_background":true}"""))
+            .isEqualTo(
+                args("""{"intent":"Count","description":"Add 3 and 5\n then sum","subagent_type":"counter","run_in_background":true}"""),
+            )
+    }
+
     // --- Subagent update (v0.8.6) ---
 
     @Test
