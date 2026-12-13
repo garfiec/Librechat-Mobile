@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
@@ -35,9 +36,13 @@ data class FixedRunTarget(val scheduleId: String, val conversationId: String, va
  * Reviews one fixed-chat run (web `FixedRunReview`): reads its pause and stop target by run id, sends
  * the owner's decisions with the pause's approval reference, and stops it. Each read issues new
  * references, so nothing here is kept past the screen.
+ *
+ * After a decision it follows the run until it ends or pauses again, writing the chat's messages
+ * into the cache then: an open chat shows the cache, and the run's stream is private to the server.
  */
 class FixedRunReviewViewModel(
     private val scheduleRepository: ScheduleRepository,
+    private val messageRepository: MessageRepository,
     private val target: FixedRunTarget,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -121,7 +126,18 @@ class FixedRunReviewViewModel(
             }
             // The run is generating again, or gone: Stop follows whichever.
             readStop()
+            if (result is Result.Success) followRun()
         }
+    }
+
+    private suspend fun followRun() {
+        messageRepository.getMessages(target.conversationId, toolPreviews = true)
+        var polls = 0
+        while (stopTarget?.paused == false && polls++ < MAX_FOLLOW_POLLS) {
+            delay(FOLLOW_POLL_MS)
+            readStop()
+        }
+        messageRepository.getMessages(target.conversationId, toolPreviews = true)
     }
 
     fun stop() {
@@ -225,6 +241,8 @@ class FixedRunReviewViewModel(
     private companion object {
         const val PAGE_SIZE = 50
         const val MAX_PAGES_SEARCHED = 4
+        const val FOLLOW_POLL_MS = 3_000L
+        const val MAX_FOLLOW_POLLS = 100
     }
 }
 

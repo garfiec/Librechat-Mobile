@@ -30,5 +30,7 @@ val schedulesFeatureModule = module {
             scheduleId = params.getOrNull(),
         )
     }
-    viewModel { params -> FixedRunReviewViewModel(scheduleRepository = get(), target = params.get()) }
+    viewModel { params ->
+        FixedRunReviewViewModel(scheduleRepository = get(), messageRepository = get(), target = params.get())
+    }
 }

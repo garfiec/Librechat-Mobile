@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
@@ -23,6 +24,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -38,6 +40,7 @@ class FixedRunReviewViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val scheduleRepository = mockk<ScheduleRepository>()
+    private val messageRepository = mockk<MessageRepository>()
     private val now = Instant.parse("2026-12-10T09:05:00Z")
     private val clock = object : Clock {
         override fun now() = this@FixedRunReviewViewModelTest.now
@@ -68,13 +71,14 @@ class FixedRunReviewViewModelTest {
         Dispatchers.setMain(dispatcher)
         coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Success(pause)
         coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget)
+        coEvery { messageRepository.getMessages("c1", toolPreviews = true) } returns Result.Success(emptyList())
     }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(runId: String? = "run_1") =
-        FixedRunReviewViewModel(scheduleRepository, FixedRunTarget("s1", "c1", runId), clock)
+        FixedRunReviewViewModel(scheduleRepository, messageRepository, FixedRunTarget("s1", "c1", runId), clock)
 
     @Test
     fun a_notification_finds_the_waiting_run_in_the_history_and_shows_its_pause() = runTest(dispatcher) {
@@ -141,6 +145,26 @@ class FixedRunReviewViewModelTest {
             )
         }
         assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Submitted)
+    }
+
+    @Test
+    fun after_a_decision_the_chat_is_read_again_now_and_once_the_run_ends() = runTest(dispatcher) {
+        coEvery { scheduleRepository.resumeFixedRun(pause, any()) } returns Result.Success(Unit)
+        val vm = viewModel()
+        advanceUntilIdle()
+        coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget.copy(paused = false))
+
+        vm.submit(listOf(ToolApprovalResolution(toolCallId = "call_1", decision = ToolApprovalDecisions.APPROVE)))
+        advanceTimeBy(1_000)
+        coVerify(exactly = 1) { messageRepository.getMessages("c1", toolPreviews = true) }
+        assertThat(vm.uiState.value.running).isTrue()
+
+        coEvery { scheduleRepository.getFixedRunStop("run_1") } returns
+            Result.Error(ApiException(statusCode = 404, message = "not found"))
+        advanceUntilIdle()
+
+        coVerify(exactly = 2) { messageRepository.getMessages("c1", toolPreviews = true) }
+        assertThat(vm.uiState.value.running).isFalse()
     }
 
     @Test
