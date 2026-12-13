@@ -1256,11 +1256,8 @@ val ChatUiState.imagesReplacedByNote: Boolean
 val ChatUiState.pinnedToolsOnLine: Set<String> get() = pinnedToolKeys(pinnedTools, selection.toolPins)
 
 /**
- * Bundle of the feature gates that flow into the composer ([ChatInput] →
- * [ChatToolsSheetContent]), so the four are threaded as one value across both
- * platforms instead of four parallel params. Built from the existing fields;
- * see each property for its gating rule. (`presetsEnabled` is not included —
- * it flows to the top bar, a different path.)
+ * The feature gates that flow into the composer ([ChatInput] → [ChatToolsSheetContent]) as one
+ * value; see each property for its gating rule. `presetsEnabled` flows to the top bar instead.
  */
 val ChatUiState.chatInputGates: ChatInputGates
     get() = ChatInputGates(

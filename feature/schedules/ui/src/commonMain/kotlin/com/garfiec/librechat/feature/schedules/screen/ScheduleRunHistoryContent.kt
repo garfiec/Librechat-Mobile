@@ -87,7 +87,6 @@ fun ScheduleRunHistoryContent(
     // at the head while the list is at (or a row from) the top scrolls up so they show.
     LaunchedEffect(firstId) {
         val previousFirst = uiState.rows.indexOfFirst { it.id == shownFirstId }
-        // Inserted rows keep the old first row in place, so a list that was at its top now starts there.
         val nearTop = listState.firstVisibleItemIndex in previousFirst - 1..previousFirst + 1
         if (previousFirst > 0 && nearTop) listState.scrollToItem(0)
         shownFirstId = firstId
