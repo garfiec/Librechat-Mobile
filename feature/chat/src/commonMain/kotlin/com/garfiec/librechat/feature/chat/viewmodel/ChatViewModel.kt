@@ -1187,9 +1187,11 @@ class ChatViewModel(
             val selectedAgent = _uiState.map { state ->
                 state.selectedModel?.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS }
             }.distinctUntilChanged()
-            combine(selectedAgent, agentRepository.revision) { agentId, _ -> agentId }.collectLatest { agentId ->
+            combine(selectedAgent, agentRepository.revision, configRepository.detectedBackend) { agentId, _, detected ->
+                agentId to detected
+            }.collectLatest { (agentId, detected) ->
                 _uiState.update { it.copy(selection = it.selection.copy(selectedAgentTextOnly = false)) }
-                if (agentId != null && agentRepository.isSavedTextOnly(agentId, configRepository.detectedBackend.value)) {
+                if (agentId != null && agentRepository.isSavedTextOnly(agentId, detected)) {
                     _uiState.update { it.copy(selection = it.selection.copy(selectedAgentTextOnly = true)) }
                 }
             }

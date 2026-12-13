@@ -407,8 +407,9 @@ class ChatViewModelComposerChromeTest {
     @Test
     fun `an editable text-only agent marks the turn's pictures, and leaving it clears the mark`() =
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
-            every { fixture.configRepository.detectedBackend } returns
-                MutableStateFlow(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+            // Placed after the chat opened, as on a cold start.
+            (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
+                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
             coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns true
             coEvery { fixture.agentRepository.getAgentForEditing("agent_1") } returns
                 Result.Success(Agent(id = "agent_1", textOnly = true))
@@ -426,8 +427,9 @@ class ChatViewModelComposerChromeTest {
     @Test
     fun `a text-only lookup needs an agent the list marks editable`() =
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
-            every { fixture.configRepository.detectedBackend } returns
-                MutableStateFlow(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+            // Placed after the chat opened, as on a cold start.
+            (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
+                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
             coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns null
 
             vm.onModelSelected(EndpointConstants.AGENTS, "agent_1")
