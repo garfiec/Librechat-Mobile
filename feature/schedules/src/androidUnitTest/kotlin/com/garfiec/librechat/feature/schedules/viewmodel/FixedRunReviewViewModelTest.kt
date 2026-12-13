@@ -198,6 +198,27 @@ class FixedRunReviewViewModelTest {
     }
 
     @Test
+    fun shown_again_after_a_decision_with_no_newer_run_the_review_keeps_its_outcome() = runTest(dispatcher) {
+        fun history(status: String) = Result.Success(
+            ScheduleRunHistory(listOf(ScheduleRunEntry(id = "run_1", scheduleId = "s1", status = status, conversationId = "c1"))),
+        )
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns history(ScheduleRunStatus.REQUIRES_ACTION)
+        coEvery { scheduleRepository.resumeFixedRun(pause, any()) } returns Result.Success(Unit)
+        val vm = viewModel(runId = null)
+        vm.onShown()
+        advanceUntilIdle()
+        vm.submit(listOf(ToolApprovalResolution(toolCallId = "call_1", decision = ToolApprovalDecisions.APPROVE)))
+        advanceUntilIdle()
+
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns history(ScheduleRunStatus.SUCCESS)
+        vm.onShown()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.phase).isEqualTo(FixedRunReviewPhase.Submitted)
+        coVerify(exactly = 1) { scheduleRepository.getFixedRunPause("run_1") }
+    }
+
+    @Test
     fun an_expired_pause_is_not_sent() = runTest(dispatcher) {
         coEvery { scheduleRepository.getFixedRunPause("run_1") } returns
             Result.Success(pause.copy(expiresAt = now.toEpochMilliseconds() - 1))

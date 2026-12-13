@@ -138,15 +138,26 @@ class FixedRunReviewViewModel(
 
     /**
      * The screen was shown again (a return, or a link to this review): Nav3 keeps this ViewModel for
-     * an equal route, so with no decision pending and none being followed the run is read again.
+     * an equal route, so with no decision pending and none being followed the run is read again. A
+     * run already decided or stopped keeps its outcome unless the schedule has since started or
+     * paused another run in this chat: re-read, it would report the finished run as unavailable.
      */
     fun onShown() {
         if (!shown) {
             shown = true
             return
         }
-        if (pause != null || reading?.isActive == true || deciding?.isActive == true) return
-        check()
+        if (reading?.isActive == true || deciding?.isActive == true) return
+        val state = _uiState.value
+        if (state.phase == FixedRunReviewPhase.Submitted || state.stop == FixedRunStop.Stopped) {
+            if (target.runId != null) return
+            reading = viewModelScope.launch {
+                val newer = (findRun() as? Result.Success)?.data
+                if (newer != null && newer != runId) check()
+            }
+            return
+        }
+        if (pause == null) check()
     }
 
     private suspend fun followRun() {
