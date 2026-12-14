@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Switchboard</string>
+    <string name="open_with_add_to_chat">Přidat do chatu Switchboard</string>
+    <string name="no_connection">Bez připojení k internetu</string>
+</resources>
