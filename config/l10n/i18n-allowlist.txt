@@ -104,6 +104,10 @@ pair	feature/settings/ui/values-zh	section_artifacts
 pair	feature/chat/ui/values-zh	media_tab_artifacts
 pair	feature/chat/ui/values-zh	tool_artifacts
 
+# Prompt slash-command names allow only lowercase Latin letters, digits and hyphens, so the
+# example command name stays Latin in Thai.
+pair	feature/chat/ui/values-th	prompt_command_placeholder
+
 # 'OK' as a trace-step status (success) is conventionally kept in Latin in Japanese and
 # Russian developer UIs, as with the ja dismiss label above.
 pair	feature/chat/ui/values-ja	trace_status_ok

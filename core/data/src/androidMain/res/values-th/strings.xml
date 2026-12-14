@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">การเข้าสู่ระบบ</string>
+    <string name="gate_sign_in_title">กำลังเข้าสู่ระบบด่านของเซิร์ฟเวอร์</string>
+    <string name="gate_sign_in_text">ทำขั้นตอนให้เสร็จในเบราว์เซอร์เพื่อกลับไปยัง Switchboard</string>
+</resources>
