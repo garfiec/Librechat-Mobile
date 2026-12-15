@@ -243,6 +243,7 @@
     <string name="subagent_thread_panel_empty">Ce fil ne contient encore aucun message.</string>
     <string name="subagent_thread_panel_failed">Impossible de charger ce fil.</string>
     <string name="subagent_thread_panel_not_found">Ce fil n'est plus disponible.</string>
+    <string name="subagent_thread_panel_read_only">Ce fil d'agent est en lecture seule.</string>
     <string name="handoff_action">Passer la session</string>
     <string name="schedule_in_chat">Planifier dans cette discussion…</string>
     <string name="handoff_description">Copie la branche visible jusqu'à son dernier message, en texte seul. Les fichiers, les outils et les branches sœurs ne sont pas copiés. La discussion d'origine reste inchangée.</string>

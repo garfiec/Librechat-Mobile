@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Conversa agendada</string>
     <string name="scheduled_body_finished">Concluída</string>
     <string name="scheduled_body_failed">A execução terminou com um erro</string>
+    <string name="scheduled_body_failed_open_chat">A execução terminou com um erro. Abra a conversa para ver onde.</string>
     <string name="scheduled_body_failed_refused">Interrompida: as ferramentas de %1$s foram recusadas. Abra Conversas agendadas para ver o motivo.</string>
     <string name="scheduled_body_finished_refused">Concluída, mas as ferramentas de %1$s foram recusadas</string>
     <string name="scheduled_body_finished_without">Concluída sem %1$s, que não estava pronto</string>
-    <string name="scheduled_body_finished_without_preview">Sem %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Concluída sem %1$s: ele não tem credencial para execuções sem supervisão. Um administrador precisa configurá-la.</string>
+    <string name="scheduled_body_without_authorization">Concluída sem %1$s: este agendamento não está autorizado a usá-lo. Abra Conversas agendadas para autorizá-lo.</string>
+    <string name="scheduled_body_without_sign_in">Concluída sem %1$s: ele precisa de login. Reconecte-o para que as próximas execuções o usem.</string>
+    <string name="scheduled_body_without_configuration">Concluída sem %1$s: ele não está configurado. Configure-o ou remova-o do agente.</string>
+    <string name="scheduled_body_without_permission">Concluída sem %1$s: sua função não pode usar servidores MCP. Um administrador pode restaurar isso.</string>
+    <string name="scheduled_body_without_unavailable">Concluída sem %1$s: ele estava indisponível quando a execução começou.</string>
     <string name="scheduled_body_needs_approval">Aguardando sua aprovação</string>
     <string name="scheduled_title_needs_approval">%1$s precisa da sua aprovação</string>
     <string name="scheduled_body_server_tool_arguments">%1$s quer executar %2$s (%3$s).</string>

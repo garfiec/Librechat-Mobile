@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Cuộc trò chuyện theo lịch</string>
     <string name="scheduled_body_finished">Hoàn tất</string>
     <string name="scheduled_body_failed">Lần chạy bị dừng do lỗi</string>
+    <string name="scheduled_body_failed_open_chat">Lần chạy bị dừng do lỗi. Mở cuộc trò chuyện để xem lỗi ở đâu.</string>
     <string name="scheduled_body_failed_refused">Đã dừng: các công cụ trên %1$s bị từ chối. Mở Trò chuyện theo lịch để xem lý do.</string>
     <string name="scheduled_body_finished_refused">Hoàn tất, nhưng các công cụ trên %1$s bị từ chối</string>
     <string name="scheduled_body_finished_without">Hoàn tất mà không có %1$s vì chưa sẵn sàng</string>
-    <string name="scheduled_body_finished_without_preview">Không có %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Hoàn tất mà không có %1$s: chưa có thông tin xác thực cho các lần chạy tự động. Quản trị viên cần thiết lập.</string>
+    <string name="scheduled_body_without_authorization">Hoàn tất mà không có %1$s: lịch này chưa được cấp quyền dùng nó. Mở Trò chuyện theo lịch để cấp quyền.</string>
+    <string name="scheduled_body_without_sign_in">Hoàn tất mà không có %1$s: cần đăng nhập. Hãy kết nối lại để các lần chạy sau dùng được.</string>
+    <string name="scheduled_body_without_configuration">Hoàn tất mà không có %1$s: chưa được thiết lập. Hãy cấu hình hoặc gỡ nó khỏi tác nhân.</string>
+    <string name="scheduled_body_without_permission">Hoàn tất mà không có %1$s: vai trò của bạn không được dùng máy chủ MCP. Quản trị viên có thể khôi phục quyền này.</string>
+    <string name="scheduled_body_without_unavailable">Hoàn tất mà không có %1$s: không khả dụng khi lần chạy bắt đầu.</string>
     <string name="scheduled_body_needs_approval">Đang chờ bạn phê duyệt</string>
     <string name="scheduled_title_needs_approval">%1$s cần bạn phê duyệt</string>
     <string name="scheduled_body_server_tool_arguments">%1$s muốn chạy %2$s (%3$s).</string>

@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">スケジュールされたチャット</string>
     <string name="scheduled_body_finished">完了しました</string>
     <string name="scheduled_body_failed">実行がエラーで終了しました</string>
+    <string name="scheduled_body_failed_open_chat">実行がエラーで終了しました。チャットを開いてエラーの箇所を確認してください。</string>
     <string name="scheduled_body_failed_refused">停止しました: %1$s のツールが拒否されました。理由はスケジュールされたチャットで確認できます。</string>
     <string name="scheduled_body_finished_refused">完了しましたが、%1$s のツールが拒否されました</string>
     <string name="scheduled_body_finished_without">%1$s の準備ができていなかったため、使用せずに完了しました</string>
-    <string name="scheduled_body_finished_without_preview">%1$s なし: %2$s</string>
+    <string name="scheduled_body_without_administrator">%1$s を使用せずに完了しました: 無人実行用の認証情報がありません。管理者による設定が必要です。</string>
+    <string name="scheduled_body_without_authorization">%1$s を使用せずに完了しました: このスケジュールには使用が承認されていません。スケジュールされたチャットで承認してください。</string>
+    <string name="scheduled_body_without_sign_in">%1$s を使用せずに完了しました: サインインが必要です。再接続すると、以降の実行で使用されます。</string>
+    <string name="scheduled_body_without_configuration">%1$s を使用せずに完了しました: 設定されていません。設定するか、エージェントから削除してください。</string>
+    <string name="scheduled_body_without_permission">%1$s を使用せずに完了しました: あなたのロールでは MCP サーバーを使用できません。管理者が元に戻せます。</string>
+    <string name="scheduled_body_without_unavailable">%1$s を使用せずに完了しました: 実行開始時に利用できませんでした。</string>
     <string name="scheduled_body_needs_approval">承認待ちです</string>
     <string name="scheduled_title_needs_approval">%1$s の承認が必要です</string>
     <string name="scheduled_body_server_tool_arguments">%1$s が %2$s を実行しようとしています（%3$s）。</string>

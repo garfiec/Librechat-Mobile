@@ -228,6 +228,7 @@
     <string name="subagent_thread_panel_empty">У цьому потоці ще немає повідомлень.</string>
     <string name="subagent_thread_panel_failed">Не вдалося завантажити цей потік.</string>
     <string name="subagent_thread_panel_not_found">Цей потік більше недоступний.</string>
+    <string name="subagent_thread_panel_read_only">Цей потік агента доступний лише для читання.</string>
     <string name="handoff_action">Передати сеанс</string>
     <string name="schedule_in_chat">Запланувати в цьому чаті…</string>
     <string name="handoff_description">Копіює видиму гілку до останнього повідомлення лише як текст. Файли, інструменти й сусідні гілки не копіюються. Початковий чат не змінюється.</string>

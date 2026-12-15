@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">چت زمان‌بندی‌شده</string>
     <string name="scheduled_body_finished">انجام شد</string>
     <string name="scheduled_body_failed">اجرا با خطا پایان یافت</string>
+    <string name="scheduled_body_failed_open_chat">اجرا با خطا پایان یافت. برای دیدن محل خطا، چت را باز کنید.</string>
     <string name="scheduled_body_failed_refused">متوقف شد: ابزارهای %1$s رد شدند. برای دیدن علت، «چت‌های زمان‌بندی‌شده» را باز کنید.</string>
     <string name="scheduled_body_finished_refused">انجام شد، اما ابزارهای %1$s رد شدند</string>
     <string name="scheduled_body_finished_without">بدون %1$s انجام شد، چون آماده نبود</string>
-    <string name="scheduled_body_finished_without_preview">بدون %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">بدون %1$s انجام شد: برای اجراهای بدون حضور شما اعتبارنامه‌ای ندارد. مدیر باید آن را راه‌اندازی کند.</string>
+    <string name="scheduled_body_without_authorization">بدون %1$s انجام شد: این زمان‌بندی مجوز استفاده از آن را ندارد. برای اعطای مجوز، «چت‌های زمان‌بندی‌شده» را باز کنید.</string>
+    <string name="scheduled_body_without_sign_in">بدون %1$s انجام شد: نیاز به ورود دارد. آن را دوباره متصل کنید تا اجراهای بعدی از آن استفاده کنند.</string>
+    <string name="scheduled_body_without_configuration">بدون %1$s انجام شد: راه‌اندازی نشده است. آن را پیکربندی کنید یا از ایجنت حذفش کنید.</string>
+    <string name="scheduled_body_without_permission">بدون %1$s انجام شد: نقش شما اجازه استفاده از سرورهای MCP را ندارد. مدیر می‌تواند این دسترسی را برگرداند.</string>
+    <string name="scheduled_body_without_unavailable">بدون %1$s انجام شد: هنگام شروع اجرا در دسترس نبود.</string>
     <string name="scheduled_body_needs_approval">در انتظار تأیید شما</string>
     <string name="scheduled_title_needs_approval">%1$s به تأیید شما نیاز دارد</string>
     <string name="scheduled_body_server_tool_arguments">%1$s می‌خواهد %2$s را اجرا کند (%3$s).</string>

@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d h %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Kontrola naplánovaného spuštění</string>
+    <string name="fixed_run_posts_into">Přidává zprávy do „%1$s“</string>
     <string name="fixed_run_description">Tato kontrola se týká jednoho spuštění plánu, který přidává zprávy do existujícího chatu. Rozhodněte zde: v samotném chatu to nejde.</string>
     <string name="fixed_run_scheduled">Naplánováno: %1$s</string>
     <string name="fixed_run_loading">Načítání kontroly naplánovaného spuštění…</string>

@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d س %2$d د</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">مراجعة التشغيل المجدول</string>
+    <string name="fixed_run_posts_into">تنشر في «%1$s»</string>
     <string name="fixed_run_description">هذه المراجعة لتشغيل واحد من جدول يضيف إلى محادثة قائمة. قرّر هنا: لا يمكن للمحادثة نفسها ذلك.</string>
     <string name="fixed_run_scheduled">مجدول في %1$s</string>
     <string name="fixed_run_loading">جارٍ تحميل مراجعة التشغيل المجدول…</string>

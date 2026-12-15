@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.notifications
 
 import com.garfiec.librechat.core.common.identity.AccountId
+import com.garfiec.librechat.core.model.schedule.SkippedServer
 import kotlin.time.Instant
 
 /** Something the app tells the user about: a reply they left, or a scheduled chat's run. */
@@ -52,8 +53,8 @@ data class ScheduledRunNotification(
     val outcome: ScheduledRunOutcome,
     /** Built by [notificationPreviewOf] for [ScheduledRunOutcome.Finished]; blank otherwise. */
     val preview: String = "",
-    /** MCP servers the run went without because they were not ready. */
-    val skippedServers: List<String> = emptyList(),
+    /** MCP servers the run went without because they were not ready, each with why. */
+    val skippedServers: List<SkippedServer> = emptyList(),
     /** MCP servers whose tools the server refused this run. */
     val refusedServers: List<String> = emptyList(),
     /**

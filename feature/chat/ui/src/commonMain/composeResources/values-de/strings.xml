@@ -242,6 +242,7 @@
     <string name="subagent_thread_panel_empty">Dieser Thread enthält noch keine Nachrichten.</string>
     <string name="subagent_thread_panel_failed">Dieser Thread konnte nicht geladen werden.</string>
     <string name="subagent_thread_panel_not_found">Dieser Thread ist nicht mehr verfügbar.</string>
+    <string name="subagent_thread_panel_read_only">Dieser Agent-Thread ist schreibgeschützt.</string>
     <string name="handoff_action">Sitzung übergeben</string>
     <string name="schedule_in_chat">In diesem Chat planen…</string>
     <string name="handoff_description">Kopiert die sichtbare Verzweigung bis zu ihrer letzten Nachricht als reinen Text. Dateien, Tools und Nachbarverzweigungen werden nicht kopiert. Der ursprüngliche Chat bleibt unverändert.</string>

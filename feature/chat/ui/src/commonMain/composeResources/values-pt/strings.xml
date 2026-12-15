@@ -243,6 +243,7 @@
     <string name="subagent_thread_panel_empty">Este thread ainda não tem mensagens.</string>
     <string name="subagent_thread_panel_failed">Não foi possível carregar este thread.</string>
     <string name="subagent_thread_panel_not_found">Este thread não está mais disponível.</string>
+    <string name="subagent_thread_panel_read_only">Este thread de agente é somente leitura.</string>
     <string name="handoff_action">Transferir sessão</string>
     <string name="schedule_in_chat">Agendar nesta conversa…</string>
     <string name="handoff_description">Copia a ramificação visível até a última mensagem, somente como texto. Arquivos, ferramentas e ramificações irmãs não são copiados. A conversa original não é alterada.</string>

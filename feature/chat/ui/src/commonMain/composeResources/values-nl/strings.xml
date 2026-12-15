@@ -226,6 +226,7 @@
     <string name="subagent_thread_panel_empty">Deze thread heeft nog geen berichten.</string>
     <string name="subagent_thread_panel_failed">Kan deze thread niet laden.</string>
     <string name="subagent_thread_panel_not_found">Deze thread is niet meer beschikbaar.</string>
+    <string name="subagent_thread_panel_read_only">Deze agent-thread is alleen-lezen.</string>
     <string name="handoff_action">Sessie overdragen</string>
     <string name="schedule_in_chat">Plannen in deze chat…</string>
     <string name="handoff_description">Kopieert de zichtbare vertakking tot en met het laatste bericht, alleen als tekst. Bestanden, tools en zijvertakkingen worden niet gekopieerd. De oorspronkelijke chat blijft ongewijzigd.</string>

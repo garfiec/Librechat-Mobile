@@ -226,6 +226,7 @@
     <string name="subagent_thread_panel_empty">Тази нишка все още няма съобщения.</string>
     <string name="subagent_thread_panel_failed">Тази нишка не можа да бъде заредена.</string>
     <string name="subagent_thread_panel_not_found">Тази нишка вече не е налична.</string>
+    <string name="subagent_thread_panel_read_only">Тази нишка на агент е само за четене.</string>
     <string name="handoff_action">Предаване на сесията</string>
     <string name="schedule_in_chat">Планиране в този чат…</string>
     <string name="handoff_description">Копира видимото разклонение до последното му съобщение само като текст. Файловете, инструментите и съседните разклонения не се копират. Оригиналният чат остава непроменен.</string>

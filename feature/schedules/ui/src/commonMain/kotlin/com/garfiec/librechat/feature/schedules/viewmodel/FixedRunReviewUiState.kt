@@ -27,6 +27,10 @@ enum class FixedRunStop { None, Available, Stopping, Stopped, Failed }
 @Immutable
 data class FixedRunReviewUiState(
     val phase: FixedRunReviewPhase = FixedRunReviewPhase.Loading,
+    /** The schedule's name, once read; the title falls back to a generic one. */
+    val scheduleName: String? = null,
+    /** The title of the chat the run posts into, once read. */
+    val chatTitle: String? = null,
     /** ISO-8601 of the occurrence under review. */
     val scheduledFor: String? = null,
     val pendingAction: PendingAction? = null,

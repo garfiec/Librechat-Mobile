@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">예약 채팅</string>
     <string name="scheduled_body_finished">완료됨</string>
     <string name="scheduled_body_failed">실행이 오류로 끝났습니다</string>
+    <string name="scheduled_body_failed_open_chat">실행이 오류로 끝났습니다. 채팅을 열어 오류 위치를 확인하세요.</string>
     <string name="scheduled_body_failed_refused">중지됨: %1$s의 도구가 거부되었습니다. 예약 채팅에서 이유를 확인하세요.</string>
     <string name="scheduled_body_finished_refused">완료되었지만 %1$s의 도구가 거부되었습니다</string>
     <string name="scheduled_body_finished_without">%1$s이(가) 준비되지 않아 사용하지 않고 완료되었습니다</string>
-    <string name="scheduled_body_finished_without_preview">%1$s 없이: %2$s</string>
+    <string name="scheduled_body_without_administrator">%1$s 없이 완료되었습니다: 무인 실행에 사용할 자격 증명이 없습니다. 관리자가 설정해야 합니다.</string>
+    <string name="scheduled_body_without_authorization">%1$s 없이 완료되었습니다: 이 예약에는 사용 승인이 없습니다. 예약 채팅에서 승인하세요.</string>
+    <string name="scheduled_body_without_sign_in">%1$s 없이 완료되었습니다: 로그인이 필요합니다. 이후 실행에서 사용하려면 다시 연결하세요.</string>
+    <string name="scheduled_body_without_configuration">%1$s 없이 완료되었습니다: 설정되지 않았습니다. 설정하거나 에이전트에서 제거하세요.</string>
+    <string name="scheduled_body_without_permission">%1$s 없이 완료되었습니다: 사용자 역할로는 MCP 서버를 사용할 수 없습니다. 관리자가 복원할 수 있습니다.</string>
+    <string name="scheduled_body_without_unavailable">%1$s 없이 완료되었습니다: 실행이 시작될 때 사용할 수 없었습니다.</string>
     <string name="scheduled_body_needs_approval">승인을 기다리는 중</string>
     <string name="scheduled_title_needs_approval">%1$s에 승인이 필요합니다</string>
     <string name="scheduled_body_server_tool_arguments">%1$s에서 %2$s을(를) 실행하려고 합니다(%3$s).</string>

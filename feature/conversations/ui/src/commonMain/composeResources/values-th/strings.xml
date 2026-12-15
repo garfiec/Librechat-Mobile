@@ -260,6 +260,9 @@
     <string name="workspace_hint_prompts">พรอมต์และเทมเพลต</string>
     <string name="workspace_hint_mcp_servers">เชื่อมต่อเครื่องมือ</string>
     <string name="workspace_hint_schedules">แชทที่ตั้งเวลาไว้</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">แชทตั้งเวลา %1$d รายการต้องตรวจสอบ</item>
+    </plurals>
     <string name="workspace_hint_memories">สิ่งที่ผู้ช่วยจำไว้</string>
     <string name="workspace_hint_bookmarks">แชทที่คุณติดแท็กไว้</string>
     <string name="workspace_hint_files">ทุกอย่างที่คุณอัปโหลด</string>
@@ -386,4 +389,8 @@
     <string name="usage_empty">ยอดคงเหลือหมดแล้ว</string>
     <string name="usage_resets_on">รีเซ็ต %1$s</string>
     <string name="usage_refills_on">เติมยอด %1$s</string>
+    <string name="event_chat_source_github">เหตุการณ์ GitHub</string>
+    <string name="event_chat_source_linear">เหตุการณ์ Linear</string>
+    <string name="event_chat_source_webhook">เหตุการณ์ Webhook</string>
+    <string name="event_chat_source_other">เหตุการณ์</string>
 </resources>

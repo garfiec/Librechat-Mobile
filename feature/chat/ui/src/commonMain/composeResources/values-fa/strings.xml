@@ -226,6 +226,7 @@
     <string name="subagent_thread_panel_empty">این رشته هنوز پیامی ندارد.</string>
     <string name="subagent_thread_panel_failed">بارگیری این رشته ممکن نشد.</string>
     <string name="subagent_thread_panel_not_found">این رشته دیگر در دسترس نیست.</string>
+    <string name="subagent_thread_panel_read_only">این رشته ایجنت فقط‌خواندنی است.</string>
     <string name="handoff_action">واگذاری نشست</string>
     <string name="schedule_in_chat">زمان‌بندی در این چت…</string>
     <string name="handoff_description">شاخه قابل مشاهده را تا آخرین پیامش فقط به‌صورت متن کپی می‌کند. فایل‌ها، ابزارها و شاخه‌های هم‌سطح کپی نمی‌شوند. چت اصلی بدون تغییر می‌ماند.</string>

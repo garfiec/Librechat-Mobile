@@ -247,6 +247,9 @@
     <string name="share_sheet_show_qr">แสดงคิวอาร์โค้ด</string>
     <string name="share_sheet_hide_qr">ซ่อนคิวอาร์โค้ด</string>
     <string name="share_sheet_qr_description">คิวอาร์โค้ดของลิงก์แชทนี้</string>
+    <string name="share_sheet_qr_full_screen">แสดงแบบเต็มหน้าจอ</string>
+    <string name="share_sheet_qr_close">ปิด</string>
+    <string name="share_sheet_qr_scan_hint">หันกล้องของโทรศัพท์อีกเครื่องมาที่นี่</string>
     <string name="share_sheet_include_files">รวมไฟล์</string>
     <string name="share_sheet_include_files_description">ผู้ดูจะเห็นรูปภาพและไฟล์ในแชทนี้เฉพาะเมื่อเปิดตัวเลือกนี้</string>
     <string name="share_sheet_include_files_on_update">มีผลเมื่อคุณอัปเดตลิงก์</string>

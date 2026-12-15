@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">محادثة مجدولة</string>
     <string name="scheduled_body_finished">اكتملت</string>
     <string name="scheduled_body_failed">انتهى التشغيل بخطأ</string>
+    <string name="scheduled_body_failed_open_chat">انتهى التشغيل بخطأ. افتح المحادثة لمعرفة موضعه.</string>
     <string name="scheduled_body_failed_refused">توقّف: رُفضت الأدوات على %1$s. افتح المحادثات المجدولة لمعرفة السبب.</string>
     <string name="scheduled_body_finished_refused">اكتملت، لكن رُفضت الأدوات على %1$s</string>
     <string name="scheduled_body_finished_without">اكتملت بدون %1$s، لأنه لم يكن جاهزًا</string>
-    <string name="scheduled_body_finished_without_preview">بدون %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">اكتملت بدون الخادم %1$s: ليست لديه بيانات اعتماد للتشغيل دون إشراف. يجب أن يُعِدّها المسؤول.</string>
+    <string name="scheduled_body_without_authorization">اكتملت بدون الخادم %1$s: هذه الجدولة غير مفوَّضة لاستخدامه. افتح المحادثات المجدولة لتفويضها.</string>
+    <string name="scheduled_body_without_sign_in">اكتملت بدون الخادم %1$s: يحتاج إلى تسجيل الدخول. أعد توصيله لتستخدمه عمليات التشغيل اللاحقة.</string>
+    <string name="scheduled_body_without_configuration">اكتملت بدون الخادم %1$s: لم يُعَدّ بعد. اضبطه أو أزله من الوكيل.</string>
+    <string name="scheduled_body_without_permission">اكتملت بدون الخادم %1$s: لا يُسمح لدورك باستخدام خوادم MCP. يمكن للمسؤول استعادة ذلك.</string>
+    <string name="scheduled_body_without_unavailable">اكتملت بدون الخادم %1$s: لم يكن متاحًا عند بدء التشغيل.</string>
     <string name="scheduled_body_needs_approval">بانتظار موافقتك</string>
     <string name="scheduled_title_needs_approval">%1$s بانتظار موافقتك</string>
     <string name="scheduled_body_server_tool_arguments">يريد %1$s تشغيل %2$s (%3$s).</string>

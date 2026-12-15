@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">การเรียกใช้ครั้งล่าสุดถูกบล็อก: คุณไม่มีสิทธิ์เข้าถึง %1$s อีกต่อไป</string>
     <string name="schedule_blocked_retry_later">การเรียกใช้ครั้งล่าสุดถูกบล็อกเพราะ %1$s ไม่พร้อมใช้งาน และจะไม่เรียกใช้ซ้ำเอง</string>
     <string name="schedule_blocked_unknown">การเรียกใช้ครั้งล่าสุดถูกบล็อกโดย %1$s และจะไม่เรียกใช้ซ้ำเอง</string>
+    <string name="schedule_open_agent">เปิดเอเจนต์</string>
     <string name="schedule_run_now">เรียกใช้ทันที</string>
     <string name="schedule_delete">ลบ</string>
     <string name="schedule_authorize">อนุญาต</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">เลือกเซิร์ฟเวอร์และเครื่องมือที่กำหนดเวลานี้ใช้ได้ขณะที่คุณไม่อยู่ จนถึงเวลาหมดอายุที่กำหนดไว้ รายการที่ไม่ได้เลือกจะถูกปฏิเสธ การดำเนินการนี้ไม่ได้เชื่อมต่อผู้ให้บริการใหม่หรือเปิดใช้กำหนดเวลา</string>
     <string name="schedule_consent_required">เครื่องมือ MCP ของกำหนดเวลานี้จะถูกปฏิเสธจนกว่าคุณจะยืนยัน</string>
     <string name="schedule_consent_required_after">หากไม่ได้รับอนุญาต เครื่องมือ MCP ของกำหนดเวลานี้จะหยุดทำงานเมื่อ %1$s</string>
+    <string name="schedule_tool_access">การเข้าถึงเครื่องมือ</string>
+    <string name="schedule_mcp_strict">เรียกใช้เฉพาะเมื่อเซิร์ฟเวอร์ MCP ทุกตัวพร้อม</string>
+    <string name="schedule_mcp_strict_note">มิฉะนั้น เซิร์ฟเวอร์ที่ต้องเข้าสู่ระบบ ไม่พร้อมใช้งาน หรือยังไม่ได้ตั้งค่า จะถูกข้ามในการเรียกใช้ และส่วนที่เหลือของเอเจนต์จะทำงานต่อ</string>
     <string name="schedule_authorize_title">สิ่งที่กำหนดเวลานี้ใช้ได้</string>
     <string name="schedule_authorize_unavailable">โหลดรายการสิ่งที่กำหนดเวลานี้ใช้ได้ไม่สำเร็จ บันทึกไว้ก่อนแล้วค่อยอนุญาตภายหลังได้ ระหว่างนี้เครื่องมือของกำหนดเวลานี้จะไม่ทำงาน</string>
     <string name="schedule_authorize_changed">สิ่งที่กำหนดเวลานี้ใช้ได้มีการเปลี่ยนแปลง ตรวจสอบตัวเลือกแล้วบันทึกอีกครั้ง</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">โปรเจกต์</string>
     <string name="schedule_project_pinned">จัดเก็บไว้ในโปรเจกต์ที่เซิร์ฟเวอร์นี้กำหนดให้ใช้กับกำหนดเวลา</string>
     <string name="schedules_unavailable_clustered">เซิร์ฟเวอร์นี้ทำงานในโหมดคลัสเตอร์ ซึ่งสร้าง เปลี่ยนแปลง หรือเรียกใช้แชทตั้งเวลาไม่ได้ แต่ยังดูและลบได้</string>
+    <string name="schedule_target_this_chat">ส่งไปยัง "%1$s" ทุกครั้งที่เรียกใช้ จึงเปลี่ยนเอเจนต์และโปรเจกต์ไม่ได้</string>
+    <string name="schedule_target_this_chat_untitled">ส่งไปยังแชทนี้ทุกครั้งที่เรียกใช้ จึงเปลี่ยนเอเจนต์และโปรเจกต์ไม่ได้</string>
+    <string name="schedule_target_cannot">แชทนี้ตั้งเวลาไม่ได้ ตั้งเวลาได้เฉพาะแชทเอเจนต์ที่บันทึกไว้และไม่ใช่แชทชั่วคราว บนเซิร์ฟเวอร์ที่อนุญาตให้ตั้งเวลาในแชทที่มีอยู่</string>
+    <string name="schedule_target_unavailable">แชทนั้นใช้กำหนดเวลานี้ไม่ได้อีกต่อไป เอเจนต์หรือโปรเจกต์อาจเปลี่ยนไป หรือแชทถูกตั้งให้หมดอายุ</string>
     <string name="schedule_target_locked">ส่งไปยังแชทเดิมแชทเดียว จึงเปลี่ยนเอเจนต์และโปรเจกต์ไม่ได้</string>
     <string name="schedule_project_needed">สร้างโปรเจกต์แชทก่อนเพิ่มกำหนดเวลา — เซิร์ฟเวอร์นี้จัดเก็บการเรียกใช้ตามกำหนดเวลาทุกครั้งไว้ในโปรเจกต์</string>
     <string name="schedule_timezone">เขตเวลา</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">กำหนดเวลานี้ยังไม่เคยทำงาน</string>
     <string name="schedule_runs_load_failed">ไม่สามารถโหลดประวัติการเรียกใช้ได้</string>
     <string name="schedule_runs_retry">ลองอีกครั้ง</string>
+    <string name="schedule_runs_filter_all">ทั้งหมด</string>
+    <string name="schedule_runs_filter_failed">ไม่สำเร็จ</string>
+    <string name="schedule_runs_filter_succeeded">สำเร็จ</string>
+    <string name="schedule_runs_filter_needs_you">รอคุณ</string>
+    <string name="schedule_runs_none_match">ไม่มีการเรียกใช้ที่ตรงกับตัวกรองนี้</string>
     <string name="schedule_runs_load_more">โหลดเพิ่ม</string>
     <string name="schedule_runs_recent">การเรียกใช้ล่าสุด</string>
     <string name="schedule_runs_see_all">ดูทั้งหมด</string>
@@ -128,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d ชม. %2$d นาที</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">ตรวจสอบการเรียกใช้</string>
+    <string name="fixed_run_posts_into">โพสต์ลงใน "%1$s"</string>
     <string name="fixed_run_description">คำขอตรวจสอบนี้มาจากการเรียกใช้หนึ่งครั้งของกำหนดเวลาที่เพิ่มข้อความลงในแชทเดิม ตัดสินใจที่นี่ เพราะในแชทเองทำไม่ได้</string>
     <string name="fixed_run_scheduled">ตั้งเวลาไว้ %1$s</string>
     <string name="fixed_run_loading">กำลังโหลดคำขอตรวจสอบของการเรียกใช้ตามกำหนดเวลา…</string>

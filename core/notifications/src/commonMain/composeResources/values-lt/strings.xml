@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Suplanuotas pokalbis</string>
     <string name="scheduled_body_finished">Baigta</string>
     <string name="scheduled_body_failed">Vykdant įvyko klaida</string>
+    <string name="scheduled_body_failed_open_chat">Vykdant įvyko klaida. Atverkite pokalbį ir pažiūrėkite, kur.</string>
     <string name="scheduled_body_failed_refused">Sustabdyta: %1$s įrankiai buvo atmesti. Priežastį rasite skiltyje „Suplanuoti pokalbiai“.</string>
     <string name="scheduled_body_finished_refused">Baigta, bet %1$s įrankiai buvo atmesti</string>
     <string name="scheduled_body_finished_without">Baigta be %1$s, nes jis nebuvo paruoštas</string>
-    <string name="scheduled_body_finished_without_preview">Be %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Baigta be %1$s: nėra prisijungimo duomenų vykdymui be priežiūros. Juos turi nustatyti administratorius.</string>
+    <string name="scheduled_body_without_authorization">Baigta be %1$s: šis tvarkaraštis neturi leidimo jo naudoti. Leidimą suteikite skiltyje „Suplanuoti pokalbiai“.</string>
+    <string name="scheduled_body_without_sign_in">Baigta be %1$s: reikia prisijungti. Atkurkite ryšį, kad vėlesni vykdymai galėtų jį naudoti.</string>
+    <string name="scheduled_body_without_configuration">Baigta be %1$s: jis nesukonfigūruotas. Sukonfigūruokite jį arba pašalinkite iš agento.</string>
+    <string name="scheduled_body_without_permission">Baigta be %1$s: jūsų vaidmuo negali naudoti MCP serverių. Administratorius gali tai atkurti.</string>
+    <string name="scheduled_body_without_unavailable">Baigta be %1$s: vykdymo pradžioje jis buvo nepasiekiamas.</string>
     <string name="scheduled_body_needs_approval">Laukiama jūsų patvirtinimo</string>
     <string name="scheduled_title_needs_approval">%1$s laukia jūsų patvirtinimo</string>
     <string name="scheduled_body_server_tool_arguments">%1$s nori paleisti %2$s (%3$s).</string>

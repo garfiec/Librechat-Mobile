@@ -249,6 +249,7 @@
     <string name="subagent_thread_panel_empty">This thread has no messages yet.</string>
     <string name="subagent_thread_panel_failed">Couldn’t load this thread.</string>
     <string name="subagent_thread_panel_not_found">This thread is no longer available.</string>
+    <string name="subagent_thread_panel_read_only">This agent thread is read-only.</string>
 
     <!-- Session handoff -->
     <string name="handoff_action">Hand off session</string>

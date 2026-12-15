@@ -79,8 +79,9 @@
     <string name="retry">ลองอีกครั้ง</string>
     <string name="back">กลับ</string>
     <string name="server_headers_advanced">ขั้นสูง</string>
-    <string name="openid_review_policy">โปรดอ่านนโยบายของเว็บไซต์นี้ก่อนไปยัง %1$s เพื่อเข้าสู่ระบบ</string>
     <string name="openid_decline">ฉันไม่ยอมรับ</string>
+    <string name="openid_consent_title">ก่อนไปยัง %1$s</string>
+    <string name="openid_consent_body">โปรดอ่านนโยบายของเว็บไซต์นี้</string>
     <string name="sso_risk_title">เข้าสู่ระบบด้วยเบราว์เซอร์ในแอปใช่ไหม</string>
     <string name="sso_risk_body">ผู้ให้บริการบางราย รวมถึง Google ไม่รองรับวิธีนี้อย่างเป็นทางการ และอาจบล็อกได้ทุกเมื่อ ใช้โดยยอมรับความเสี่ยงเอง</string>
     <string name="sso_sign_in_failed">ไม่สามารถเข้าสู่ระบบได้ โปรดลองอีกครั้ง</string>

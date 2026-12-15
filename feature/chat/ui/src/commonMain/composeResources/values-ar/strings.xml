@@ -246,6 +246,7 @@
     <string name="subagent_thread_panel_empty">لا تحتوي هذه السلسلة على رسائل بعد.</string>
     <string name="subagent_thread_panel_failed">تعذّر تحميل هذه السلسلة.</string>
     <string name="subagent_thread_panel_not_found">لم تعد هذه السلسلة متاحة.</string>
+    <string name="subagent_thread_panel_read_only">سلسلة الوكيل هذه للقراءة فقط.</string>
     <string name="handoff_action">تسليم الجلسة</string>
     <string name="schedule_in_chat">جدولة في هذه المحادثة…</string>
     <string name="handoff_description">ينسخ الفرع الظاهر حتى آخر رسالة فيه كنص فقط. لا تُنسخ الملفات والأدوات والفروع الشقيقة. تبقى المحادثة الأصلية دون تغيير.</string>

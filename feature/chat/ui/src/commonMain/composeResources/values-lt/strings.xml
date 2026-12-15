@@ -227,6 +227,7 @@
     <string name="subagent_thread_panel_empty">Šioje gijoje dar nėra žinučių.</string>
     <string name="subagent_thread_panel_failed">Nepavyko įkelti šios gijos.</string>
     <string name="subagent_thread_panel_not_found">Ši gija nebepasiekiama.</string>
+    <string name="subagent_thread_panel_read_only">Ši agento gija skirta tik skaityti.</string>
     <string name="handoff_action">Perduoti sesiją</string>
     <string name="schedule_in_chat">Suplanuoti šiame pokalbyje…</string>
     <string name="handoff_description">Nukopijuoja matomą šaką iki paskutinės žinutės tik kaip tekstą. Failai, įrankiai ir gretimos šakos nekopijuojami. Pradinis pokalbis nepakinta.</string>

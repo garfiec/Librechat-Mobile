@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d 小時 %2$d 分</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">審查排程執行</string>
+    <string name="fixed_run_posts_into">發佈到「%1$s」</string>
     <string name="fixed_run_description">此審查針對一個會在現有對話中新增內容的排程的單次執行。請在這裡決定：對話本身無法決定。</string>
     <string name="fixed_run_scheduled">排定於 %1$s</string>
     <string name="fixed_run_loading">正在載入排程執行的審查…</string>

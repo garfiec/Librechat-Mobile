@@ -228,6 +228,7 @@
     <string name="subagent_thread_panel_empty">Toto vlákno zatím nemá žádné zprávy.</string>
     <string name="subagent_thread_panel_failed">Toto vlákno se nepodařilo načíst.</string>
     <string name="subagent_thread_panel_not_found">Toto vlákno už není k dispozici.</string>
+    <string name="subagent_thread_panel_read_only">Toto vlákno agenta je jen pro čtení.</string>
     <string name="handoff_action">Předat relaci</string>
     <string name="schedule_in_chat">Naplánovat v tomto chatu…</string>
     <string name="handoff_description">Zkopíruje viditelnou větev až po její poslední zprávu, pouze jako text. Soubory, nástroje a souběžné větve se nekopírují. Původní chat zůstane beze změny.</string>

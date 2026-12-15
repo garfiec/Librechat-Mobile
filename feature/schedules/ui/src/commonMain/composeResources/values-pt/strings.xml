@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d h %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Revisar execução agendada</string>
+    <string name="fixed_run_posts_into">Publica em “%1$s”</string>
     <string name="fixed_run_description">Esta revisão é de uma execução de um agendamento que adiciona a uma conversa existente. Decida aqui: a própria conversa não pode decidir.</string>
     <string name="fixed_run_scheduled">Agendada para %1$s</string>
     <string name="fixed_run_loading">Carregando a revisão da execução agendada…</string>

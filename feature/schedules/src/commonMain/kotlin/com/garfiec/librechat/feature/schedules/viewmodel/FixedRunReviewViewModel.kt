@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
@@ -25,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -43,6 +45,7 @@ data class FixedRunTarget(val scheduleId: String, val conversationId: String, va
 class FixedRunReviewViewModel(
     private val scheduleRepository: ScheduleRepository,
     private val messageRepository: MessageRepository,
+    private val conversationRepository: ConversationRepository,
     private val target: FixedRunTarget,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -60,6 +63,20 @@ class FixedRunReviewViewModel(
 
     init {
         check()
+        readHeader()
+    }
+
+    /** The schedule's name and the chat it posts into, for the header; a failed read leaves them out. */
+    private fun readHeader() {
+        viewModelScope.launch {
+            val name = async { (scheduleRepository.getSchedule(target.scheduleId) as? Result.Success)?.data?.name }
+            val cached = conversationRepository.observeConversation(target.conversationId).first()?.title?.takeIf { it.isNotBlank() }
+            val title = cached ?: (conversationRepository.fetchConversationUncached(target.conversationId) as? Result.Success)
+                ?.data?.title
+            val scheduleName = name.await()?.takeIf { it.isNotBlank() }
+            val chatTitle = title?.takeIf { it.isNotBlank() }
+            _uiState.update { it.copy(scheduleName = scheduleName, chatTitle = chatTitle) }
+        }
     }
 
     /**
@@ -70,7 +87,7 @@ class FixedRunReviewViewModel(
         reading?.cancel()
         autoAdvance?.cancel()
         runId = target.runId
-        _uiState.value = FixedRunReviewUiState()
+        _uiState.update { FixedRunReviewUiState(scheduleName = it.scheduleName, chatTitle = it.chatTitle) }
         reading = viewModelScope.launch {
             val found = runId?.let { Result.Success(it) } ?: findRun()
             val id = when (found) {

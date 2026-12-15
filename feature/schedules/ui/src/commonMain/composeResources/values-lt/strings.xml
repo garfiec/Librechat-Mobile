@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d val. %2$d min.</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Peržiūrėti suplanuotą vykdymą</string>
+    <string name="fixed_run_posts_into">Skelbia į „%1$s“</string>
     <string name="fixed_run_description">Ši peržiūra skirta vienam tvarkaraščio, papildančio esamą pokalbį, vykdymui. Spręskite čia: pats pokalbis to padaryti negali.</string>
     <string name="fixed_run_scheduled">Suplanuota: %1$s</string>
     <string name="fixed_run_loading">Įkeliama suplanuoto vykdymo peržiūra…</string>

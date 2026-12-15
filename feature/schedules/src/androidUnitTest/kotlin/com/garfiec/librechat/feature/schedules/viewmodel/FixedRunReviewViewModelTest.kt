@@ -2,8 +2,10 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
+import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
@@ -12,6 +14,8 @@ import com.garfiec.librechat.core.model.ToolReviewConfig
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
 import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
+import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleRunEntry
 import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
@@ -20,9 +24,11 @@ import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -41,6 +47,7 @@ class FixedRunReviewViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val scheduleRepository = mockk<ScheduleRepository>()
     private val messageRepository = mockk<MessageRepository>()
+    private val conversationRepository = mockk<ConversationRepository>()
     private val now = Instant.parse("2026-12-10T09:05:00Z")
     private val clock = object : Clock {
         override fun now() = this@FixedRunReviewViewModelTest.now
@@ -72,13 +79,29 @@ class FixedRunReviewViewModelTest {
         coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Success(pause)
         coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget)
         coEvery { messageRepository.getMessages("c1", toolPreviews = true) } returns Result.Success(emptyList())
+        coEvery { scheduleRepository.getSchedule("s1") } returns Result.Success(
+            Schedule(id = "s1", name = "Daily PR digest", cadence = ScheduleCadence.structured(frequency = "daily", hour = 9, minute = 0)),
+        )
+        every { conversationRepository.observeConversation("c1") } returns flowOf(null)
+        coEvery { conversationRepository.fetchConversationUncached("c1") } returns
+            Result.Success(Conversation(conversationId = "c1", title = "Release notes"))
     }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(runId: String? = "run_1") =
-        FixedRunReviewViewModel(scheduleRepository, messageRepository, FixedRunTarget("s1", "c1", runId), clock)
+        FixedRunReviewViewModel(scheduleRepository, messageRepository, conversationRepository, FixedRunTarget("s1", "c1", runId), clock)
+
+    @Test
+    fun the_header_names_the_schedule_and_the_chat_it_posts_into() = runTest(dispatcher) {
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertThat(vm.uiState.value.scheduleName).isEqualTo("Daily PR digest")
+        assertThat(vm.uiState.value.chatTitle).isEqualTo("Release notes")
+        vm.check()
+        assertThat(vm.uiState.value.scheduleName).isEqualTo("Daily PR digest")
+    }
 
     @Test
     fun a_notification_finds_the_waiting_run_in_the_history_and_shows_its_pause() = runTest(dispatcher) {

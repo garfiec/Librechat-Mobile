@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d ч %2$d мин</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Преглед на планираното изпълнение</string>
+    <string name="fixed_run_posts_into">Публикува в „%1$s“</string>
     <string name="fixed_run_description">Този преглед е за едно изпълнение на график, който добавя към съществуващ чат. Решете тук: самият чат не може.</string>
     <string name="fixed_run_scheduled">Планирано за %1$s</string>
     <string name="fixed_run_loading">Зареждане на прегледа на планираното изпълнение…</string>

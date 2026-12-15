@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d시간 %2$d분</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">예약 실행 검토</string>
+    <string name="fixed_run_posts_into">“%1$s”에 게시</string>
     <string name="fixed_run_description">이 검토는 기존 채팅에 내용을 추가하는 예약의 실행 1회에 대한 것입니다. 여기에서 결정하세요. 채팅 자체에서는 결정할 수 없습니다.</string>
     <string name="fixed_run_scheduled">%1$s에 예약됨</string>
     <string name="fixed_run_loading">예약 실행 검토를 불러오는 중…</string>

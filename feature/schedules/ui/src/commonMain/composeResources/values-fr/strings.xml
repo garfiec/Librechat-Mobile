@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d h %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Examiner l'exécution planifiée</string>
+    <string name="fixed_run_posts_into">Publie dans « %1$s »</string>
     <string name="fixed_run_description">Cet examen concerne une exécution d'une planification qui ajoute à une discussion existante. Décidez ici : la discussion elle-même ne le peut pas.</string>
     <string name="fixed_run_scheduled">Planifiée pour %1$s</string>
     <string name="fixed_run_loading">Chargement de l'examen de l'exécution planifiée…</string>
