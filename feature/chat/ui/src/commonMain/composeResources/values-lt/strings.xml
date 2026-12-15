@@ -1395,4 +1395,6 @@
     <string name="side_chat_error_busy">Serveris vienu metu atsako tik į vieną žinutę. Klauskite dar kartą, kai pokalbio atsakymas baigsis.</string>
     <string name="side_chat_error_failed">Šoninis atsakymas nepavyko. Bandykite dar kartą.</string>
     <string name="side_chat_running_tool">Vykdoma: %1$s</string>
+    <string name="side_chat_recap">Santrauka</string>
+    <string name="side_chat_recap_prompt">Apibendrink šį pokalbį keliais sakiniais: apie ką jis, kas iki šiol įvyko ir kur jis dabar yra.</string>
 </resources>

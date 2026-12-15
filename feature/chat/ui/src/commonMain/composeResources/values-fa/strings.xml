@@ -1364,4 +1364,6 @@
     <string name="side_chat_error_busy">سرور هر بار فقط به یک پیام پاسخ می‌دهد. وقتی پاسخ گفتگو تمام شد دوباره بپرسید.</string>
     <string name="side_chat_error_failed">پاسخ جانبی ناموفق بود. دوباره تلاش کنید.</string>
     <string name="side_chat_running_tool">در حال اجرای %1$s</string>
+    <string name="side_chat_recap">خلاصه</string>
+    <string name="side_chat_recap_prompt">این گفتگو را در چند جمله خلاصه کن: درباره چیست، تا اینجا چه اتفاقی افتاده و الان در چه وضعیتی است.</string>
 </resources>

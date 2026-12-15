@@ -1477,4 +1477,6 @@
     <string name="side_chat_error_busy">O servidor responde uma mensagem por vez. Pergunte de novo quando a resposta do chat terminar.</string>
     <string name="side_chat_error_failed">A resposta paralela falhou. Tente novamente.</string>
     <string name="side_chat_running_tool">Executando %1$s</string>
+    <string name="side_chat_recap">Resumo</string>
+    <string name="side_chat_recap_prompt">Resuma este chat em poucas frases: do que se trata, o que aconteceu até agora e em que ponto está.</string>
 </resources>

@@ -1333,4 +1333,6 @@
     <string name="side_chat_error_busy">Máy chủ chỉ trả lời từng câu một. Hãy hỏi lại khi câu trả lời trong cuộc trò chuyện xong.</string>
     <string name="side_chat_error_failed">Câu trả lời bên lề thất bại. Hãy thử lại.</string>
     <string name="side_chat_running_tool">Đang chạy %1$s</string>
+    <string name="side_chat_recap">Tóm tắt</string>
+    <string name="side_chat_recap_prompt">Tóm tắt cuộc trò chuyện này trong vài câu: nói về điều gì, đã diễn ra những gì và hiện đang ở đâu.</string>
 </resources>

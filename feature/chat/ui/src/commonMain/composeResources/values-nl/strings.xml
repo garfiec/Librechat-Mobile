@@ -1364,4 +1364,6 @@
     <string name="side_chat_error_busy">De server geeft één antwoord tegelijk. Vraag het opnieuw als het antwoord in de chat klaar is.</string>
     <string name="side_chat_error_failed">Het zijantwoord is mislukt. Probeer het opnieuw.</string>
     <string name="side_chat_running_tool">%1$s wordt uitgevoerd</string>
+    <string name="side_chat_recap">Samenvatting</string>
+    <string name="side_chat_recap_prompt">Vat deze chat samen in een paar zinnen: waar hij over gaat, wat er tot nu toe is gebeurd en waar hij nu staat.</string>
 </resources>

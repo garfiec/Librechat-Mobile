@@ -1395,4 +1395,6 @@
     <string name="side_chat_error_busy">Il server risponde a una richiesta alla volta. Chiedi di nuovo quando la risposta della chat è finita.</string>
     <string name="side_chat_error_failed">La risposta a parte non è riuscita. Riprova.</string>
     <string name="side_chat_running_tool">Esecuzione di %1$s</string>
+    <string name="side_chat_recap">Riepilogo</string>
+    <string name="side_chat_recap_prompt">Riassumi questa chat in poche frasi: di cosa parla, cosa è successo finora e a che punto è.</string>
 </resources>

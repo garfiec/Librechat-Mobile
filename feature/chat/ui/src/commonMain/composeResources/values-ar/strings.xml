@@ -1580,4 +1580,6 @@
     <string name="side_chat_error_busy">يرد الخادم على رسالة واحدة في كل مرة. اسأل مرة أخرى عندما ينتهي رد المحادثة.</string>
     <string name="side_chat_error_failed">فشل الرد الجانبي. حاول مرة أخرى.</string>
     <string name="side_chat_running_tool">جارٍ تشغيل %1$s</string>
+    <string name="side_chat_recap">ملخص</string>
+    <string name="side_chat_recap_prompt">لخّص هذه المحادثة في بضع جمل: موضوعها، وما حدث فيها حتى الآن، وإلى أين وصلت.</string>
 </resources>

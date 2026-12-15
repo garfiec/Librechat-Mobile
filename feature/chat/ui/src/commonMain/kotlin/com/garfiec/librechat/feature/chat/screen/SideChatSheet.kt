@@ -28,12 +28,14 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -78,6 +80,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicato
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveSuggestionChip
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LocalSheetTopInsets
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
@@ -99,6 +102,8 @@ import com.garfiec.librechat.feature.chat.resources.side_chat_experimental
 import com.garfiec.librechat.feature.chat.resources.side_chat_new
 import com.garfiec.librechat.feature.chat.resources.side_chat_placeholder
 import com.garfiec.librechat.feature.chat.resources.side_chat_preparing
+import com.garfiec.librechat.feature.chat.resources.side_chat_recap
+import com.garfiec.librechat.feature.chat.resources.side_chat_recap_prompt
 import com.garfiec.librechat.feature.chat.resources.side_chat_running_tool
 import com.garfiec.librechat.feature.chat.resources.side_chat_switch
 import com.garfiec.librechat.feature.chat.resources.side_chat_title
@@ -168,6 +173,7 @@ fun SideChatSheet(
     }
     val scope = rememberCoroutineScope()
     val growth = remember(scope) { SheetGrowth(scope) }
+    val recapPrompt = stringResource(Res.string.side_chat_recap_prompt)
     AdaptiveModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -208,6 +214,12 @@ fun SideChatSheet(
                         draft = ""
                     },
                     onStop = onStop,
+                    // Offered before a side chat's first question: a recap is of the chat, not of its side turns.
+                    onRecap = if (state.turns.isEmpty() && !state.busy) {
+                        { onAsk(recapPrompt) }
+                    } else {
+                        null
+                    },
                     modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { composerPx = it.height },
                 )
             }
@@ -519,9 +531,18 @@ private fun SideChatComposer(
     readOnly: Boolean,
     onSend: () -> Unit,
     onStop: () -> Unit,
+    onRecap: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)) {
+        if (onRecap != null) {
+            AdaptiveSuggestionChip(
+                onClick = onRecap,
+                label = { Text(stringResource(Res.string.side_chat_recap)) },
+                icon = { Icon(Icons.Outlined.Summarize, contentDescription = null, Modifier.size(SuggestionChipDefaults.IconSize)) },
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
         if (readOnly) {
             Text(
                 text = stringResource(Res.string.side_chat_changed),

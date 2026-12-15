@@ -1364,4 +1364,6 @@
     <string name="side_chat_error_busy">Сървърът отговаря на едно съобщение наведнъж. Попитайте отново, когато отговорът в чата завърши.</string>
     <string name="side_chat_error_failed">Страничният отговор не успя. Опитайте отново.</string>
     <string name="side_chat_running_tool">Изпълнява се %1$s</string>
+    <string name="side_chat_recap">Обобщение</string>
+    <string name="side_chat_recap_prompt">Обобщи този чат в няколко изречения: за какво е, какво се случи досега и докъде стигна.</string>
 </resources>

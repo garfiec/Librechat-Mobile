@@ -1426,4 +1426,6 @@
     <string name="side_chat_error_busy">Serwer udziela jednej odpowiedzi naraz. Zapytaj ponownie, gdy odpowiedź w czacie się zakończy.</string>
     <string name="side_chat_error_failed">Odpowiedź poboczna nie powiodła się. Spróbuj ponownie.</string>
     <string name="side_chat_running_tool">Uruchamianie: %1$s</string>
+    <string name="side_chat_recap">Podsumowanie</string>
+    <string name="side_chat_recap_prompt">Podsumuj ten czat w kilku zdaniach: o czym jest, co się do tej pory wydarzyło i na jakim etapie jest teraz.</string>
 </resources>
