@@ -127,6 +127,7 @@
     <string name="banner_show_more">더 보기</string>
     <string name="banner_show_less">접기</string>
     <string name="param_sheet_title">모델 매개변수</string>
+    <string name="param_fixed_sampling">이 모델은 고정 샘플링을 사용하므로 모델이 무시하는 샘플링 설정은 숨겨집니다.</string>
     <string name="param_unset">설정 안 함</string>
     <string name="param_default">기본값</string>
     <string name="param_restore_default">기본값 복원</string>

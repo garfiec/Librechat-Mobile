@@ -131,6 +131,7 @@
     <string name="banner_show_more">Mehr anzeigen</string>
     <string name="banner_show_less">Weniger anzeigen</string>
     <string name="param_sheet_title">Modellparameter</string>
+    <string name="param_fixed_sampling">Dieses Modell verwendet ein festes Sampling, daher sind die Sampling-Einstellungen ausgeblendet, die es ignoriert.</string>
     <string name="param_unset">Nicht gesetzt</string>
     <string name="param_default">Standard</string>
     <string name="param_restore_default">Standard wiederherstellen</string>

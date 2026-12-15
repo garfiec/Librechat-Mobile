@@ -147,6 +147,7 @@
     <string name="banner_show_more">عرض المزيد</string>
     <string name="banner_show_less">عرض أقل</string>
     <string name="param_sheet_title">معلمات النموذج</string>
+    <string name="param_fixed_sampling">يستخدم هذا النموذج أخذ عينات ثابتًا، لذا تم إخفاء إعدادات أخذ العينات التي يتجاهلها.</string>
     <string name="param_unset">غير محدد</string>
     <string name="param_default">افتراضي</string>
     <string name="param_restore_default">استعادة الافتراضي</string>

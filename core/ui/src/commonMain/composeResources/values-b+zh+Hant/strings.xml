@@ -123,6 +123,7 @@
     <string name="file_saved">已儲存檔案</string>
     <string name="file_save_failed">無法儲存檔案</string>
     <string name="param_sheet_title">模型參數</string>
+    <string name="param_fixed_sampling">此模型使用固定取樣，因此已隱藏它會忽略的取樣設定。</string>
     <string name="param_unset">未設定</string>
     <string name="param_default">預設</string>
     <string name="param_restore_default">還原預設值</string>

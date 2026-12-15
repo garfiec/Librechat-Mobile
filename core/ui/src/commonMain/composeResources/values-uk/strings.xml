@@ -135,6 +135,7 @@
     <string name="file_saved">Файл збережено</string>
     <string name="file_save_failed">Не вдалося зберегти файл</string>
     <string name="param_sheet_title">Параметри моделі</string>
+    <string name="param_fixed_sampling">Ця модель використовує фіксовану вибірку, тому налаштування вибірки, які вона ігнорує, приховано.</string>
     <string name="param_unset">Не задано</string>
     <string name="param_default">За замовчуванням</string>
     <string name="param_restore_default">Скинути значення</string>

@@ -135,6 +135,7 @@
     <string name="file_saved">Zapisano plik</string>
     <string name="file_save_failed">Nie udało się zapisać pliku</string>
     <string name="param_sheet_title">Parametry modelu</string>
+    <string name="param_fixed_sampling">Ten model używa stałego próbkowania, dlatego ustawienia próbkowania, które ignoruje, są ukryte.</string>
     <string name="param_unset">Nieustawione</string>
     <string name="param_default">Domyślnie</string>
     <string name="param_restore_default">Przywróć domyślne</string>

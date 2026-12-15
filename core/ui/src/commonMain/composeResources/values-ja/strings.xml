@@ -127,6 +127,7 @@
     <string name="banner_show_more">もっと見る</string>
     <string name="banner_show_less">折りたたむ</string>
     <string name="param_sheet_title">モデルパラメーター</string>
+    <string name="param_fixed_sampling">このモデルはサンプリングが固定されているため、無視されるサンプリング設定は表示されません。</string>
     <string name="param_unset">未設定</string>
     <string name="param_default">デフォルト</string>
     <string name="param_restore_default">デフォルトに戻す</string>

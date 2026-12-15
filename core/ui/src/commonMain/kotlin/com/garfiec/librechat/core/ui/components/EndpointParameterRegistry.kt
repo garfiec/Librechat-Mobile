@@ -106,6 +106,31 @@ object EndpointParameterRegistry {
     }
 
     /**
+     * Whether a per-model rule hides any sampling control (temperature, Top P, Top K) the provider's
+     * list offers for [model], as fixed-sampling models do. `dropParams` doesn't count: the server
+     * strips those, the model doesn't fix them.
+     */
+    fun modelFixesSampling(
+        endpoint: String,
+        provider: String? = null,
+        model: String? = null,
+        dropParams: List<String> = emptyList(),
+        firstPartyEndpoint: Boolean = false,
+    ): Boolean {
+        val base = baseDefinitions(endpoint, extendedEffortSupported = true, provider, model, dropParams)
+        val sampling = base.map { it.key }.filter { it in SAMPLING_KEYS }
+        if (sampling.isEmpty()) return false
+        val offered = applyModelAwareDefaults(
+            base,
+            settingsKeyFor(endpoint, provider),
+            model,
+            thinkingLevelXhighSupported = true,
+            firstPartyEndpoint = firstPartyEndpoint,
+        ).map { it.key }.toSet()
+        return sampling.any { it !in offered }
+    }
+
+    /**
      * Which of [spellings] (one value's per-provider keys, [TOP_P_KEYS] or [MAX_OUTPUT_TOKENS_KEYS])
      * the parameter set for [endpoint] / [provider] / [model] uses, or null when it has none of them.
      * [endpoint] and [provider] are settings keys, as [getDefinitions] takes them.
@@ -266,6 +291,8 @@ object EndpointParameterRegistry {
     // MIRRORED from upstream `GPT6_TIER` (`packages/data-provider/src/families.ts`): the tiers
     // `applyModelAwareDefaults` withholds `minimal` from. A point release (`gpt-6.1-sol`) resolves to its family's tier.
     private val GPT_6_NO_MINIMAL = Regex("""^gpt-6(?:\.\d+)?-(?:sol|terra|luna)(?=-|$)""", RegexOption.IGNORE_CASE)
+    private val SAMPLING_KEYS = setOf("temperature", "top_p", "topP", "top_k", "topK")
+
     private val GPT_6_2_SOL_HIDDEN_KEYS = setOf("temperature", "top_p")
     private const val GPT_6_2_SOL_MAX_TOKENS = 128_000.0
     private val GPT_6_CYBER_HIDDEN_KEYS =

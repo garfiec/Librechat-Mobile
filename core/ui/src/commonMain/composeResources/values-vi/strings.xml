@@ -123,6 +123,7 @@
     <string name="file_saved">Đã lưu tệp</string>
     <string name="file_save_failed">Không thể lưu tệp</string>
     <string name="param_sheet_title">Tham số mô hình</string>
+    <string name="param_fixed_sampling">Mô hình này dùng lấy mẫu cố định nên các cài đặt lấy mẫu mà nó bỏ qua bị ẩn.</string>
     <string name="param_unset">Chưa đặt</string>
     <string name="param_default">Mặc định</string>
     <string name="param_restore_default">Khôi phục mặc định</string>

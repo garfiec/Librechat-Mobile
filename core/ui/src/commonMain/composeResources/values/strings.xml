@@ -149,6 +149,7 @@
     <!-- A file could not be saved where the user picked -->
     <string name="file_save_failed">Couldn't save the file</string>
     <string name="param_sheet_title">Model Parameters</string>
+    <string name="param_fixed_sampling">This model uses fixed sampling, so the sampling settings it ignores are hidden.</string>
     <string name="param_unset">Unset</string>
     <string name="param_default">Default</string>
     <string name="param_restore_default">Restore default</string>
