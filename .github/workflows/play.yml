@@ -28,6 +28,11 @@ on:
         required: false
         default: false
         type: boolean
+      keep_version:
+        description: "With unlock_bundle: keep the tag's real versionCode (the bundle is then meant for a manual Play Console upload, which uses that code up)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: play
@@ -81,7 +86,7 @@ jobs:
 
       # Month 00 is outside the calver scheme: the throwaway can never take a real release's versionCode.
       - name: Retarget version to the throwaway code
-        if: inputs.unlock_bundle
+        if: inputs.unlock_bundle && !inputs.keep_version
         run: |
           set -euo pipefail
           year="$(sed -n 's/^versionName=\([0-9]\{4\}\)\..*/\1/p' version.properties)"
@@ -147,7 +152,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: play-unlock-bundle
-          path: app/build/outputs/bundle/playRelease/app-play-release.aab
+          path: |
+            app/build/outputs/bundle/playRelease/app-play-release.aab
+            app/build/outputs/mapping/playRelease/mapping.txt
           retention-days: 3
           if-no-files-found: error
 
