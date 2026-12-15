@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.files.FILE_EXCLUSION_LIMIT_CODE
 import com.garfiec.librechat.core.ui.media.MediaItem
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.artifact.Artifact
 import com.garfiec.librechat.feature.chat.util.ConversationFile
 import com.garfiec.librechat.feature.chat.util.ConversationLink
@@ -26,6 +27,7 @@ import com.garfiec.librechat.feature.chat.util.extractConversationArtifacts
 import com.garfiec.librechat.feature.chat.util.extractConversationFiles
 import com.garfiec.librechat.feature.chat.util.extractConversationLinks
 import com.garfiec.librechat.feature.chat.util.extractConversationMedia
+import com.garfiec.librechat.feature.chat.util.toAttachmentDownload
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -209,18 +211,15 @@ class ConversationMediaViewModel(
     }
 
     /** Downloads a file's bytes (authenticated) for the Files-tab share action; null on failure. */
-    suspend fun downloadFileBytes(attachment: Attachment): ByteArray? {
+    suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload {
         val userId = cachedUserId ?: resolveUserId()
-        return when (val result = fileRepository.downloadAttachment(attachment, userId)) {
-            is Result.Success -> result.data
-            is Result.Error -> {
-                Logger.e(result.exception) {
-                    "Failed to download file ${attachment.fileId ?: attachment.filename}: ${result.message}"
-                }
-                null
+        val result = fileRepository.downloadAttachment(attachment, userId)
+        if (result is Result.Error) {
+            Logger.e(result.exception) {
+                "Failed to download file ${attachment.fileId ?: attachment.filename}: ${result.message}"
             }
-            is Result.Loading -> null
         }
+        return result.toAttachmentDownload(attachment)
     }
 
     private suspend fun resolveUserId(): String? {

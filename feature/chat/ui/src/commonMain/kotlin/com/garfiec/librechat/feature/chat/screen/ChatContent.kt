@@ -28,6 +28,7 @@ import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.platform.ClipboardWriter
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.chat.components.BindThreadScroll
+import com.garfiec.librechat.feature.chat.components.DeletedMessagePlaceholder
 import com.garfiec.librechat.feature.chat.components.LandingContent
 import com.garfiec.librechat.feature.chat.components.LandingHeroIcon
 import com.garfiec.librechat.feature.chat.components.MessageDeleteHost
@@ -55,6 +56,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
 import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
 import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
+import com.garfiec.librechat.feature.chat.viewmodel.pendingMessageDeletion
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
 import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
 import com.garfiec.librechat.feature.chat.viewmodel.withoutStreamingText
@@ -338,6 +340,18 @@ private fun ChatMessageListPane(
     val deleteHost = remember(canDelete, uiState.messages, actions) {
         if (canDelete) MessageDeleteHost(actions::deleteMessage, Compaction.coveredByCompaction(uiState.messages)) else null
     }
+    val pendingDeletion = uiState.pendingMessageDeletion
+    val deletedParentId = pendingDeletion?.removed?.parentMessageId
+    val deletedMessage = remember(pendingDeletion?.id, deletedParentId, displayMessages, actions) {
+        pendingDeletion?.let { pending ->
+            val parentId = pending.removed.parentMessageId
+            DeletedMessagePlaceholder(
+                id = pending.id,
+                afterMessageId = parentId.takeIf { id -> displayMessages.any { it.message.messageId == id } },
+                onUndo = actions::undoMessageDeletion,
+            )
+        }
+    }
     val canInsert = uiState.canInsertInHistory
     val usageShown = uiState.contextUsageEnabled
     val historyHost = remember(canInsert, usageShown, uiState.messages, actions) {
@@ -354,6 +368,8 @@ private fun ChatMessageListPane(
     }
     MessageList(
         listState = listState,
+        deletedMessage = deletedMessage,
+        startRefusal = uiState.startRefusal,
         canResubmit = uiState.canStartRun,
         readOnly = uiState.isConversationReadOnly,
         stoppedReply = uiState.continuableReplyId?.let { id ->
@@ -479,7 +495,7 @@ internal fun ChatUiState.landingHeroIcon(): LandingHeroIcon? =
  * (under `enforce`, the spec preset's, as the server sends the preset), the spec's label, the
  * endpoint's `modelDisplayLabel`. Then the model, where `getResponseSender` isn't ported.
  */
-internal fun ChatUiState.replySenderName(fallback: String): String {
+fun ChatUiState.replySenderName(fallback: String): String {
     val model = selectedModel
     if (selectedEndpoint == EndpointConstants.AGENTS && model != null) {
         return agents.find { it.id == model }?.name ?: model

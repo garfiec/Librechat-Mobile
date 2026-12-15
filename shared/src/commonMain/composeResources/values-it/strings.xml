@@ -12,6 +12,7 @@
     <string name="session_banned_title">Account limitato</string>
     <string name="session_banned_message">Il tuo server ha limitato temporaneamente questo account, ad esempio dopo troppe richieste o una violazione delle regole. Finché la limitazione resta attiva, non puoi inviare messaggi, usare agenti o caricare file, e potresti essere disconnesso. Se non viene revocata, contatta l'amministratore del server.</string>
     <string name="session_banned_message_named">Il tuo server ha limitato temporaneamente %1$s, ad esempio dopo troppe richieste o una violazione delle regole. Finché la limitazione resta attiva, non puoi inviare messaggi, usare agenti o caricare file, e potresti essere disconnesso. Se non viene revocata, contatta l'amministratore del server.</string>
+    <string name="reconnecting_to_server">Riconnessione a %1$s…</string>
     <string name="session_renewal_blocked_message">Impossibile rinnovare la sessione — il server ha rifiutato la richiesta di rinnovo.</string>
     <string name="session_renewal_sign_in_again">Accedi di nuovo</string>
     <string name="gate_sign_in_expired_message">Il tuo accesso Authelia per %1$s è scaduto.</string>

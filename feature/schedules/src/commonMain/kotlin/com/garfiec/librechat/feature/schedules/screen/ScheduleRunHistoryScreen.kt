@@ -53,6 +53,7 @@ fun ScheduleRunHistoryScreen(
             onLoadMore = viewModel::loadMore,
             onOpenConversation = onOpenConversation,
             onReview = onReview,
+            onResultFilterChange = viewModel::setResultFilter,
         ),
         modifier = modifier,
     )

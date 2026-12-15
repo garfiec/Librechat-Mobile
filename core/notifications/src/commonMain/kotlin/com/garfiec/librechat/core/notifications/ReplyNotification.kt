@@ -29,8 +29,18 @@ data class ReplyNotification(
  */
 enum class ScheduledRunOutcome { Finished, Failed, NeedsApproval, SkippedForBalance, Paused, Missed }
 
-/** Runs that ended while the app wasn't looking: [count] in all, of which [failed] failed and [waiting] wait on the owner. */
-data class MissedRuns(val count: Int, val failed: Int, val waiting: Int)
+/**
+ * Runs that ended while the app wasn't looking: [count] in all, of which [failed] failed and [waiting]
+ * wait on the owner. [scheduleName] when every one is the same schedule's; [lastFailedAt] is when the
+ * newest failed one fired.
+ */
+data class MissedRuns(
+    val count: Int,
+    val failed: Int,
+    val waiting: Int,
+    val scheduleName: String? = null,
+    val lastFailedAt: Instant? = null,
+)
 
 data class ScheduledRunNotification(
     override val accountId: AccountId,
@@ -55,7 +65,18 @@ data class ScheduledRunNotification(
     val missed: MissedRuns? = null,
     /** For [ScheduledRunOutcome.SkippedForBalance]: when the balance next refills, if it does. */
     val balanceRefill: BalanceRefill? = null,
-) : AppNotification
+    /** A fixed-chat run's pause short and safe enough for Approve and Reject on the notification. */
+    val quickApproval: QuickApproval? = null,
+    /** A decision sent from this notification didn't go through: it says so and opens the review. */
+    val decisionFailed: Boolean = false,
+) : AppNotification {
+    /** What the notification's Approve and Reject act on; null when it offers none. */
+    val quickDecisionTarget: QuickDecisionTarget?
+        get() {
+            val offer = quickApproval?.takeIf { reviewsFixedRun && !decisionFailed } ?: return null
+            return QuickDecisionTarget(accountId, scheduleId, name, conversationId ?: return null, offer.runId, offer.toolCallId)
+        }
+}
 
 /** When the balance next refills; [reset] when the allowance replaces it rather than topping it up. */
 data class BalanceRefill(val at: Instant, val reset: Boolean)

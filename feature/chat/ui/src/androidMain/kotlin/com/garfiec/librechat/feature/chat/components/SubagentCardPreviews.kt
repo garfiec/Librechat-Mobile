@@ -10,19 +10,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.background.SubagentDigest
 import com.garfiec.librechat.core.model.background.SubagentDigestKind
 import com.garfiec.librechat.core.model.background.SubagentDigestNode
 import com.garfiec.librechat.core.model.background.SubagentDigestStatus
 import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.content.SubagentIdentity
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import kotlinx.serialization.json.JsonPrimitive
 
-// A subagent card led by its agent's name and brief, a self-spawn's verb alone, and a background
-// subagent's progress as a timeline with durations.
+// A subagent card led by its agent's name and brief, a self-spawn's verb alone, a finished
+// foreground call with its timeline, one still being briefed, and a background subagent's progress.
 
 @PreviewNarrowScreens
 @Composable
@@ -60,6 +62,27 @@ private fun SubagentCardsSurface(style: UiStyle) {
                         args = JsonPrimitive("""{"prompt":"Draft the summary","subagent_type":"self"}"""),
                     ),
                 )
+                // A finished foreground call: its total time and the child's timeline with duration bars.
+                SubagentTraceCard(
+                    persistedParts = PREVIEW_CHILD_PARTS,
+                    liveTrace = null,
+                    toolCall = AgentToolCall(
+                        id = "call_3",
+                        name = "subagent",
+                        args = JsonPrimitive(PREVIEW_ARGS),
+                        output = "Done",
+                        runStepDurationMs = 80_000,
+                        subagentIdentity = SubagentIdentity(subagentKind = "agent", subagentAgentId = "agent_research"),
+                    ),
+                )
+                // The parent still writing the call: "Writing the brief…" before the child starts.
+                SubagentTraceCard(
+                    persistedParts = null,
+                    liveTrace = null,
+                    toolCall = AgentToolCall(id = "call_4", name = "subagent"),
+                    callComplete = false,
+                    briefing = true,
+                )
                 SubagentProgressBlock(digest = PREVIEW_DIGEST, settled = false)
             }
         }
@@ -93,4 +116,17 @@ private val PREVIEW_DIGEST = SubagentDigest(
         node("5.2", SubagentDigestKind.TEXT, SubagentDigestStatus.RUNNING, 4_900, chars = 1_820),
     ),
     thinking = false,
+)
+
+private fun childCall(name: String, intent: String, ms: Long) = MessageContentPart(
+    type = ContentType.TOOL_CALL,
+    toolCall = AgentToolCall(name = name, args = JsonPrimitive("""{"intent":"$intent"}"""), output = "ok", runStepDurationMs = ms),
+)
+
+private val PREVIEW_CHILD_PARTS = listOf(
+    childCall("web_search", "Searching for plan pricing", 6_200),
+    childCall("fetch", "Reading the pricing pages", 14_800),
+    MessageContentPart(type = ContentType.TEXT, text = "Comparing the three plans."),
+    childCall("execute_code", "Totalling yearly costs", 3_100),
+    MessageContentPart(type = ContentType.TEXT, text = "Plan B is the best value for the stated limits."),
 )

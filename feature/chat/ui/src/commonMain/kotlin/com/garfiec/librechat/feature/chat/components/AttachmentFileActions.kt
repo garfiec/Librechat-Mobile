@@ -14,7 +14,9 @@ import com.garfiec.librechat.core.ui.media.FileAction
 import com.garfiec.librechat.core.ui.media.rememberOpenFileIn
 import com.garfiec.librechat.core.ui.media.rememberSaveFile
 import com.garfiec.librechat.core.ui.media.rememberShareFile
+import com.garfiec.librechat.core.ui.media.rememberViewFile
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.archived_file_key_required
 import com.garfiec.librechat.feature.chat.resources.attachment_fallback
 import com.garfiec.librechat.feature.chat.resources.file_download_failed
 import kotlinx.coroutines.CoroutineScope
@@ -45,14 +47,15 @@ val LocalArtifactFileActions = staticCompositionLocalOf<AttachmentFileActions?> 
  */
 @Stable
 class AttachmentFileActions(
-    private val download: () -> suspend (Attachment) -> ByteArray?,
+    private val download: () -> suspend (Attachment) -> AttachmentDownload,
     private val openIn: () -> (ByteArray, String, String?) -> Unit,
     private val save: () -> (ByteArray, String, String?) -> Unit,
     private val share: () -> (ByteArray, String, String?) -> Unit,
+    private val view: () -> (ByteArray, String, String?) -> Unit,
     private val notice: () -> (message: String) -> Unit,
     private val scope: CoroutineScope,
     private val fallbackName: String,
-    private val downloadFailed: suspend (name: String) -> String = ::downloadFailedNotice,
+    private val downloadFailed: suspend (name: String, failure: AttachmentDownload) -> String = ::downloadFailedNotice,
 ) {
     private val inFlight = mutableStateMapOf<String, FileAction>()
 
@@ -67,16 +70,18 @@ class AttachmentFileActions(
         scope.launch {
             try {
                 val name = fileDisplayName(attachment, fallbackName)
-                val bytes = download()(attachment)
+                val result = download()(attachment)
+                val bytes = result.bytes
                 if (bytes == null) {
                     onFinished()
-                    notice()(downloadFailed(name))
+                    notice()(downloadFailed(name, result))
                     return@launch
                 }
                 when (action) {
                     FileAction.OPEN_IN -> openIn()(bytes, name, attachment.type)
                     FileAction.SAVE -> save()(bytes, name, attachment.type)
                     FileAction.SHARE -> share()(bytes, name, attachment.type)
+                    FileAction.VIEW -> view()(bytes, name, attachment.type)
                 }
                 onFinished()
             } finally {
@@ -86,7 +91,12 @@ class AttachmentFileActions(
     }
 }
 
-internal suspend fun downloadFailedNotice(name: String): String = getString(Res.string.file_download_failed, name)
+internal suspend fun downloadFailedNotice(name: String, failure: AttachmentDownload): String =
+    if (failure is AttachmentDownload.NeedsArchiveKey) {
+        getString(Res.string.archived_file_key_required, failure.provider)
+    } else {
+        getString(Res.string.file_download_failed, name)
+    }
 
 fun fileDisplayName(attachment: Attachment, fallbackName: String): String =
     attachmentName(attachment)?.let(::displayFilename) ?: fallbackName
@@ -97,6 +107,7 @@ fun rememberAttachmentFileActions(): AttachmentFileActions {
     val openIn by rememberUpdatedState(rememberOpenFileIn())
     val save by rememberUpdatedState(rememberSaveFile())
     val share by rememberUpdatedState(rememberShareFile())
+    val view by rememberUpdatedState(rememberViewFile())
     val notice by rememberUpdatedState(LocalFileNotice.current)
     val scope = rememberCoroutineScope()
     val fallbackName = stringResource(Res.string.attachment_fallback)
@@ -106,6 +117,7 @@ fun rememberAttachmentFileActions(): AttachmentFileActions {
             openIn = { openIn },
             save = { save },
             share = { share },
+            view = { view },
             notice = { notice },
             scope = scope,
             fallbackName = fallbackName,

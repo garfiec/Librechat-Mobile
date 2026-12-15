@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">Vyžaduje pozornost</string>
     <string name="queued_turn_unconfirmed">Doručení nebylo potvrzeno. Před dalším odesláním zkontrolujte chat</string>
     <string name="queued_turn_promoted_interrupted">Přerušeno, neodesláno</string>
+    <string name="queued_turn_held_on_server">Ve frontě · drží ji server</string>
+    <string name="queued_turn_lock_phone_hint">Telefon můžete zamknout; zpráva se odešle po této odpovědi.</string>
+    <string name="queued_turn_jump_to_latest">Přejít na nejnovější</string>
     <string name="editing_queued_message">Úprava zprávy ve frontě</string>
     <string name="cd_cancel_edit">Zrušit úpravu</string>
     <string name="cd_update_queued_message">Aktualizovat zprávu ve frontě</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">Agent doběhl</string>
     <string name="subagent_card_failed">Agent selhal</string>
     <string name="subagent_card_cancelled">Agent zastaven</string>
+    <string name="subagent_card_starting_one">Spouštění podagenta</string>
+    <string name="subagent_card_briefing">Psaní zadání…</string>
+    <string name="subagent_card_starting">Spouštění…</string>
     <string name="subagent_threads_title">Vlákno podagenta</string>
     <string name="subagent_threads_open">Zobrazit vlákno</string>
     <string name="subagent_threads_back">Zpět na vlákna</string>
@@ -223,6 +229,7 @@
     <string name="subagent_thread_panel_failed">Toto vlákno se nepodařilo načíst.</string>
     <string name="subagent_thread_panel_not_found">Toto vlákno už není k dispozici.</string>
     <string name="handoff_action">Předat relaci</string>
+    <string name="schedule_in_chat">Naplánovat v tomto chatu…</string>
     <string name="handoff_description">Zkopíruje viditelnou větev až po její poslední zprávu, pouze jako text. Soubory, nástroje a souběžné větve se nekopírují. Původní chat zůstane beze změny.</string>
     <string name="handoff_status_description">Zkontrolujte zaznamenaný výsledek. Kontrola stavu nikdy nekopíruje chat ani znovu nespouští agenta.</string>
     <string name="handoff_target">Cílový agent</string>
@@ -622,6 +629,9 @@
     <string name="cd_tool_call_decided">Rozhodnuto</string>
     <string name="cd_minimize_tool_approval">Minimalizovat schválení</string>
     <string name="cd_restore_tool_approval">Zobrazit schválení</string>
+    <string name="error_reply_unrecognized">S touto odpovědí se něco pokazilo.</string>
+    <string name="error_details">Podrobnosti</string>
+    <string name="error_action_new_chat">Nový chat</string>
     <string name="error_resource_recovery_required">Soubory přiložené k tomuto chatu se nepodařilo obnovit, takže je asistent nemohl použít. Přiložte je znovu a akci zopakujte.</string>
     <string name="error_model_not_found">Vybraný model u tohoto poskytovatele není k dispozici. Vyberte jiný model nebo požádejte administrátora o kontrolu konfigurace poskytovatele.</string>
     <string name="error_missing_model">Není vybrán žádný model. Vyberte model a zkuste to znovu.</string>
@@ -738,6 +748,7 @@
     <string name="steer_interrupt_failed">Nepodařilo se přerušit. Vaše zpráva už možná je v odpovědi, nebo se připojí v dalším kroku.</string>
     <string name="steer_interrupt_unconfirmed">Nepodařilo se potvrdit přerušení. Vaše zpráva se může připojit dřív, nebo v dalším kroku.</string>
     <string name="tool_interrupted_by_you">Přerušeno vaší zprávou</string>
+    <string name="tool_rejected_by_reviewer">Odmítnuto</string>
     <string name="system_event_label">Systém</string>
     <string name="wakeup_explainer">Tento trvalý výsledek probudil agenta, aby pokračoval v chatu.</string>
     <string name="wakeup_subagent_completed">Úloha podagenta dokončena</string>
@@ -942,6 +953,7 @@
     <string name="show_all_n">Zobrazit vše (%1$d)</string>
     <string name="cd_download_file">Stáhnout %1$s</string>
     <string name="cd_open_file">Otevřít %1$s</string>
+    <string name="cd_file_link_actions">Otevřít, uložit nebo sdílet %1$s</string>
     <string name="preview_preparing">Příprava náhledu…</string>
     <string name="preview_failed_download">Náhled nedostupný · zobrazíte po stažení</string>
     <plurals name="text_n_lines">
@@ -963,6 +975,7 @@
     <string name="cd_copy_output">Kopírovat výstup</string>
     <string name="expired">Platnost vypršela</string>
     <string name="expired_explainer">Soubory z izolovaného prostředí pro kód se uchovávají 24 hodin. Platnost tohoto souboru vypršela a už ho nelze stáhnout.</string>
+    <string name="archived_file_key_required">Pro stahování archivovaných souborů přidejte svůj klíč %1$s.</string>
     <string name="file_download_failed">Nepodařilo se stáhnout %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d soubor</item>
@@ -1121,6 +1134,8 @@
     <string name="code_workspace_choose">Vybrat pracovní prostor</string>
     <string name="code_workspace_loading">Načítání pracovního prostoru…</string>
     <string name="code_workspace_missing">Pracovní prostor chybí</string>
+    <string name="code_workspace_primary">Hlavní</string>
+    <string name="code_workspace_additional">Další pracovní prostory</string>
     <string name="code_workspace_unavailable">Pracovní prostor není k dispozici</string>
     <string name="code_workspace_unsupported">Pracovní prostory vyžadují novější worker</string>
     <string name="code_workspace_without">Bez pracovního prostoru</string>
@@ -1224,6 +1239,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Server této aplikace se změnil. Pro nové zobrazení spusťte nástroj znovu.</string>
     <string name="mcp_app_disabled">Aplikace MCP jsou na tomto serveru vypnuté.</string>
+    <string name="mcp_ui_message_too_large">Tato zpráva je příliš velká na odeslání. Aplikace požadovala více než %1$d znaků.</string>
     <string name="mcp_app_busy">Server aplikace je zaneprázdněný. Zkuste to znovu.</string>
     <string name="mcp_app_reauth">Znovu se přihlaste k serveru %1$s v sekci MCP servery.</string>
     <string name="mcp_app_dont_ask_again">Neptat se znovu na %1$s, dokud tuto aplikaci nezavřu</string>
@@ -1353,6 +1369,15 @@
     <string name="tool_pin_to_composer">Připnout k poli pro zprávu</string>
     <string name="tool_unpin_from_composer">Odepnout z pole pro zprávu</string>
     <string name="tool_tile_options">Další možnosti</string>
+    <string name="mcp_servers_chip_open">Vybrat MCP servery</string>
+    <string name="tool_pin_hint">Podržením nástroje ho připnete k poli pro zprávu.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">%1$d další připnutý nástroj</item>
+        <item quantity="few">%1$d další připnuté nástroje</item>
+        <item quantity="many">%1$d dalšího připnutého nástroje</item>
+        <item quantity="other">%1$d dalších připnutých nástrojů</item>
+    </plurals>
     <string name="tool_chip_turn_on">Zapnout „%1$s“</string>
     <string name="tool_chip_turn_off">Vypnout „%1$s“</string>
     <plurals name="section_tools">
@@ -1381,6 +1406,7 @@
     <string name="prompt_editor_saving">Ukládání…</string>
     <string name="balance_low">Zůstatek dochází</string>
     <string name="balance_out">Zůstatek vyčerpán</string>
+    <string name="balance_percent_left">Zbývá %1$d %</string>
     <string name="balance_low_dismiss">Skrýt do obnovení zůstatku</string>
     <string name="balance_resets_on">Obnovení: %1$s</string>
     <string name="balance_refills_on">Dobití: %1$s</string>

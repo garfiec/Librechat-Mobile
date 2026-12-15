@@ -3,16 +3,21 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.permissions.canUseProjects
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_MCP_STRICT_LANDED
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_MCP_STRICT_MIN_VERSION
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleErrorCode
@@ -35,6 +40,9 @@ class ScheduleEditorViewModel(
     private val configRepository: ConfigRepository,
     private val roleRepository: RoleRepository,
     private val scheduleId: String?,
+    private val conversationRepository: ConversationRepository,
+    /** A new schedule that posts into this chat; ignored when editing. */
+    private val inConversationId: String? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleEditorUiState(isEditing = scheduleId != null))
@@ -66,6 +74,9 @@ class ScheduleEditorViewModel(
             val listingAsync = async { scheduleRepository.listSchedules() }
             val existingAsync = async { scheduleId?.let { scheduleRepository.getSchedule(it) } }
             val agentsAsync = async { loadAgents() }
+            val conversationAsync = async {
+                inConversationId?.takeIf { scheduleId == null }?.let { conversationRepository.fetchConversationUncached(it) }
+            }
 
             val listing = listingAsync.await()
             val limits = (listing as? Result.Success)?.data?.limits ?: ScheduleLimits()
@@ -81,7 +92,22 @@ class ScheduleEditorViewModel(
             val canUseProjects = roleRepository.userPermissions.value.canUseProjects()
             val projects = if (limits.projectId == null && canUseProjects) loadProjects() else emptyList()
 
+            val conversation = (conversationAsync.await() as? Result.Success)?.data
+            val inConversation = inConversationId?.takeIf { scheduleId == null }?.let {
+                InConversationTarget(
+                    title = conversation?.title,
+                    available = limits.fixed == true && conversation?.canTakeASchedule() == true,
+                )
+            }
             val draft = schedule?.let(ScheduleDraft::from)
+                ?: conversation?.takeIf { inConversation?.available == true }?.let {
+                    ScheduleDraft(
+                        timezone = TimeZone.currentSystemDefault().id,
+                        agentId = it.agentId.orEmpty(),
+                        chatProjectId = it.chatProjectId,
+                        targetConversationId = it.conversationId,
+                    )
+                }
                 ?: ScheduleDraft(
                     timezone = TimeZone.currentSystemDefault().id,
                     agentId = agents.firstOrNull()?.id.orEmpty(),
@@ -90,7 +116,8 @@ class ScheduleEditorViewModel(
                 draft = draft,
                 loadedDraft = draft,
                 limits = limits,
-                isFixedTarget = schedule?.target == ScheduleTarget.FIXED,
+                isFixedTarget = schedule?.target == ScheduleTarget.FIXED || draft.targetConversationId != null,
+                inConversation = inConversation,
                 agents = agents,
                 projects = projects,
                 canUseProjects = canUseProjects,
@@ -106,6 +133,11 @@ class ScheduleEditorViewModel(
                 // button instead of a silently disabled button over their real schedule.
                 loadFailed = (scheduleId != null && schedule == null) || agentsResult is Result.Error,
                 authorization = null,
+                offersMcpStrict = BackendVersion.supportsFeature(
+                    configRepository.detectedBackend.value,
+                    SCHEDULE_MCP_STRICT_MIN_VERSION,
+                    SCHEDULE_MCP_STRICT_LANDED,
+                ),
             )
             val choosesTools = BackendVersion.supportsFeature(
                 configRepository.detectedBackend.value,
@@ -213,6 +245,13 @@ class ScheduleEditorViewModel(
                     savedScheduleId = result.data,
                 )
                 is Result.Error -> _uiState.value = when {
+                    result.isClusteredRefusal -> {
+                        scheduleRepository.noteWritesRefused()
+                        _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.CLUSTERED)
+                    }
+                    result.code() == ScheduleErrorCode.FIXED_TARGET_UNAVAILABLE ||
+                        result.code() == ScheduleErrorCode.FIXED_DISABLED ->
+                        _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.TARGET_UNAVAILABLE)
                     result.code() == FIXED_TARGET_IMMUTABLE ->
                         _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.FIXED_TARGET)
                     // Nothing was written: the offer is read again, keeping the form as it is.
@@ -313,6 +352,10 @@ class ScheduleEditorViewModel(
         (exception as? ApiException)?.statusCode == HTTP_CONFLICT
 
     private fun Result.Error.code(): String? = ServerErrorCode.generationCodeOf((exception as? ApiException)?.body)
+
+    /** Web's destination picker and the server's `fixed.available`: a saved agents chat that won't expire. */
+    private fun Conversation.canTakeASchedule(): Boolean =
+        endpoint == EndpointConstants.AGENTS && !agentId.isNullOrBlank() && isTemporary != true && expiredAt == null
 
     private companion object {
         const val HTTP_CONFLICT = 409

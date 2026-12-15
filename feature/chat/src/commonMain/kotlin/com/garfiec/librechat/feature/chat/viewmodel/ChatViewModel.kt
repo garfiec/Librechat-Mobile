@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.bookmarks.BookmarkPickerController
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -74,12 +75,14 @@ import com.garfiec.librechat.core.model.queuedturn.QueuedTurnReceiptSource
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.model.response.parsesMacroExcel
+import com.garfiec.librechat.core.notifications.LiveReplies
 import com.garfiec.librechat.core.notifications.ReplyWatch
 import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.core.ui.media.MediaItem
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.CodeRunHost
 import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
@@ -137,6 +140,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.FavoritesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.InConversationSearchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveProgressDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
@@ -263,9 +267,12 @@ class ChatViewModel(
     private val promptInsertionHandoff: PromptInsertionHandoff,
     private val siteIconPromptSession: SiteIconPromptSession,
     private val preferenceStore: PreferenceStore,
+    private val composerToolPinsStore: ComposerToolPinsStore,
     /** Outlives this ViewModel: work that must finish after the chat is left (a waiting message delete). */
     applicationScope: CoroutineScope,
     private val replyWatchScheduler: ReplyWatchScheduler? = null,
+    /** Keeps a reply streaming with live progress after the user leaves, where the platform can. */
+    liveReplies: LiveReplies? = null,
     /** The wall clock key expiries are held against; a test moves it to stand in for a sleep. */
     clock: Clock = Clock.System,
 ) : ViewModel(), ChatActions {
@@ -472,6 +479,9 @@ class ChatViewModel(
         sendWithSpec = { spec, awaitSettle ->
             viewModelScope.launch {
                 if (awaitSettle) sendDispatchDelegate.awaitReplySettled()
+                spec.drainParentMessageId?.let { parent ->
+                    sendDispatchDelegate.awaitDrainParent(parent) { id -> conversationLoadDelegate.loadConversation(id) }
+                }
                 // drainNext POPS before it sends, and this gate is allowed to refuse (no model
                 // selected, readiness timeout). Without putting the item back, a refusal silently
                 // destroys a queued message — including a steer that was re-homed here precisely
@@ -870,7 +880,20 @@ class ChatViewModel(
                 }
             }
             override fun surfaceSpecRefusal() = surfaceModelSheet(SendBlockReason.SelectModel)
+
+            override fun forgetStaleAgents() {
+                viewModelScope.launch { agentRepository.invalidateAgents() }
+            }
         },
+    )
+
+    private val liveProgressDelegate = LiveProgressDelegate(
+        state = _uiState,
+        scope = viewModelScope,
+        liveReplies = liveReplies,
+        accounts = activeAccountProvider,
+        clock = clock,
+        onStop = { streamingManager.stopGeneration() },
     )
 
     private val messageDeletionDelegate = MessageDeletionDelegate(
@@ -1439,7 +1462,7 @@ class ChatViewModel(
         }
 
         viewModelScope.launch {
-            preferenceStore.observe(AppPreferences.ComposerToolPins).collect { pins ->
+            composerToolPinsStore.observe().collect { pins ->
                 _uiState.update { it.copy(selection = it.selection.copy(toolPins = pins)) }
             }
         }
@@ -1887,16 +1910,22 @@ class ChatViewModel(
     }
 
     fun onPause() {
-        if (streamingManager.onPause()) watchDetachedReply()
         codeWorkspaceDelegate.onForeground(false)
         pullRequestDelegate.onForeground(false)
         queuedTurnDelegate.stopPolling()
         mcpServersDelegate.onBackground()
     }
 
+    /** The app left the foreground; a dialog or another window taking focus only pauses it. */
+    fun onStop() {
+        // Kept streaming or detached, the watcher announces the reply when it ends.
+        if (liveProgressDelegate.keepStreaming() || streamingManager.onPause()) watchDetachedReply()
+    }
+
     /** [mcpSignInEnding]: an MCP sign-in ends on this return and re-reads the MCP statuses itself. */
     fun onResume(mcpSignInEnding: Boolean = false) {
         uiState.value.conversationId?.let { replyWatchScheduler?.stop(it) }
+        liveProgressDelegate.release()
         streamingManager.onResume()
         codeWorkspaceDelegate.onForeground(true)
         pullRequestDelegate.onForeground(true)
@@ -2115,7 +2144,7 @@ class ChatViewModel(
     }
 
     /** Backs [com.garfiec.librechat.feature.chat.components.LocalAttachmentDownloader]; see [ChatConfigDelegate.downloadFileBytes]. */
-    override suspend fun downloadFileBytes(attachment: Attachment): ByteArray? = chatConfigDelegate.downloadFileBytes(attachment)
+    override suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload = chatConfigDelegate.downloadFileBytes(attachment)
 
     /** Dismisses the notice on screen; the next queued one takes its place. */
     override fun dismissError() {
@@ -2225,6 +2254,7 @@ class ChatViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        liveProgressDelegate.release()
         messageDeletionDelegate.commitAll()
         voiceDelegate.release()
         ttsDelegate.release()
@@ -2534,7 +2564,7 @@ class ChatViewModel(
     }
 
     override fun setToolPinned(key: String, pinned: Boolean) {
-        viewModelScope.launch { preferenceStore.update(AppPreferences.ComposerToolPins) { it + (key to pinned) } }
+        viewModelScope.launch { composerToolPinsStore.setPinned(key, pinned) }
     }
 
     override fun toggleTool(toolName: String) {
@@ -2564,7 +2594,7 @@ class ChatViewModel(
         when (chip) {
             is SettingChip.Tool -> toggleTool(chip.key)
             is SettingChip.Mcp -> toggleMcpServer(chip.name)
-            is SettingChip.Thinking -> Unit
+            is SettingChip.Thinking, SettingChip.McpServers, is SettingChip.MorePinned -> Unit
         }
     }
 

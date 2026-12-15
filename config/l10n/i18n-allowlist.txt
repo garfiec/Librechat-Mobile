@@ -150,10 +150,10 @@ pair	feature/chat/ui/values-zh	prompt_command_placeholder
 # =====================================================================================
 # Endpoint display names in one when-block: provider names surfaced verbatim, matching the
 # web client. The generic labels (Custom, Agents, Assistants) are already string resources.
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:167
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:168
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:169
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:174
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:178
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:179
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:180
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:185
 
 
 # =====================================================================================

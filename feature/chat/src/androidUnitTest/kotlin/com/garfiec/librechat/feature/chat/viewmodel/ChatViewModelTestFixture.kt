@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -197,6 +198,7 @@ internal class ChatViewModelTestFixture {
     val serverDataStore = mockk<ServerDataStore>(relaxed = true)
     val settingsDataStore = mockk<SettingsDataStore>(relaxed = true)
     val preferenceStore = mockk<PreferenceStore>(relaxed = true)
+    val composerToolPinsStore = mockk<ComposerToolPinsStore>(relaxed = true)
     val platformDelegateFactory = mockk<PlatformDelegateFactory>(relaxed = true)
     val serverFileSelectionHandoff = mockk<ServerFileSelectionHandoff>(relaxed = true)
 
@@ -207,7 +209,7 @@ internal class ChatViewModelTestFixture {
     /** The per-conversation Skills toggle store, by slot (a conversation id, `new` or `__defaults__`). */
     val skillsToggles = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
-    /** The user's settings-line pins, as `AppPreferences.ComposerToolPins` reads them. */
+    /** The user's settings-line pins for the server in use, as `ComposerToolPinsStore` reads them. */
     val toolPins = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
     /** Driven by hand where a test needs a prompt mutation to reach a retained ViewModel. */
@@ -274,7 +276,7 @@ internal class ChatViewModelTestFixture {
         every { preferenceStore.observe(AppPreferences.SiteIcons) } returns MutableStateFlow(null)
         every { preferenceStore.observe(AppPreferences.PreferLastUsedModel) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
-        every { preferenceStore.observe(AppPreferences.ComposerToolPins) } returns toolPins
+        every { composerToolPinsStore.observe() } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirst
         coEvery { conversationWebSearchStore.get(any()) } returns null
@@ -353,6 +355,7 @@ internal class ChatViewModelTestFixture {
         promptInsertionHandoff = promptInsertionHandoff,
         siteIconPromptSession = siteIconPromptSession,
         preferenceStore = preferenceStore,
+        composerToolPinsStore = composerToolPinsStore,
         activeAccountProvider = activeAccountProvider,
         applicationScope = CoroutineScope(SupervisorJob() + defaultDispatcher),
         clock = clock,

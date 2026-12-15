@@ -12,6 +12,7 @@ import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformFileHandler
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -417,6 +418,27 @@ class ChatViewModelFailedTurnRestoreTest {
         try {
             assertThat(vm.uiState.value.error).isEqualTo(ChatNotice.CONTENT_BLOCKED.marker())
             assertThat(vm.uiState.value.inputText).isEqualTo(TYPED)
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a start refused because the agent is gone draws its error in the thread`() = runTest(testDispatcher) {
+        val gone = ApiException(
+            statusCode = 404,
+            message = "agent not found",
+            body = """{"error":"Not Found","message":"agent not found","type":"agent_not_found"}""",
+            serverAuthored = true,
+        )
+        val vm = send(flow { throw gone }, serverAfterFailure = listOf(user, reply))
+        try {
+            val state = vm.uiState.value
+            assertThat(state.startRefusal).isEqualTo(StreamErrorType.AGENT_NOT_FOUND.marker)
+            assertThat(state.error).isNull()
+            assertThat(state.inputText).isEqualTo(TYPED)
+            // The agent list is re-read, so the next new chat doesn't open on the gone agent.
+            coVerify { fixture.agentRepository.invalidateAgents() }
         } finally {
             vm.viewModelScope.cancel()
         }

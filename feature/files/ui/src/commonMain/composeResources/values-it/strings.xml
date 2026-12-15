@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Nessun audio</string>
     <string name="no_filter_video">Nessun video</string>
     <string name="no_filter_files_hint">Nessun file di questo tipo</string>
+    <string name="search_files_hint">Cerca nei tuoi file</string>
+    <string name="cd_clear_search">Cancella ricerca</string>
+    <string name="no_files_match">Nessun file corrisponde a “%1$s”</string>
+    <string name="no_files_match_hint">Prova un altro nome o controlla le altre schede.</string>
     <string name="sort_name">Nome</string>
     <string name="sort_date">Data</string>
     <string name="sort_size">Dimensione</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Contenuto troncato (file troppo grande)</string>
     <string name="pdf_preview_unavailable_ios">Anteprima PDF non ancora disponibile su iOS</string>
     <string name="filter_trash">Cestino</string>
+    <string name="filter_trash_count">Cestino %1$d</string>
     <string name="trash_empty">Il cestino è vuoto</string>
     <string name="trash_empty_hint">I file eliminati restano qui prima di essere rimossi definitivamente.</string>
     <string name="could_not_load_trash">Impossibile caricare il cestino</string>
     <string name="trash_purge_date">Eliminazione il %1$s</string>
     <string name="cd_restore_file">Ripristina %1$s</string>
-    <string name="cd_purge_file">Elimina definitivamente %1$s</string>
+    <string name="restore">Ripristina</string>
+    <string name="cd_trashed_file_options">Altre opzioni per %1$s</string>
     <string name="purge_file_question">Eliminare definitivamente?</string>
     <string name="purge_file_message">«%1$s» verrà eliminato definitivamente. Questa azione non può essere annullata.</string>
     <string name="delete_permanently">Elimina definitivamente</string>

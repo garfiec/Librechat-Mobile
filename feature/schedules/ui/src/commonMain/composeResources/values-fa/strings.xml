@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">آخرین اجرا مسدود شد: دیگر به %1$s دسترسی ندارید.</string>
     <string name="schedule_blocked_retry_later">آخرین اجرا مسدود شد، چون %1$s در دسترس نبود. دیگر خودبه‌خود اجرا نمی‌شود.</string>
     <string name="schedule_blocked_unknown">آخرین اجرا توسط %1$s مسدود شد و دیگر خودبه‌خود اجرا نمی‌شود.</string>
+    <string name="schedule_open_agent">باز کردن ایجنت</string>
     <string name="schedule_run_now">اجرای فوری</string>
     <string name="schedule_delete">حذف</string>
     <string name="schedule_authorize">اعطای مجوز</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">انتخاب کنید این زمان‌بندی در نبود شما، تا مهلت ثابت، از کدام سرورها و ابزارها استفاده کند. هر چیزی که علامت نخورد رد می‌شود. این کار ارائه‌دهنده‌ای را دوباره متصل نمی‌کند و زمان‌بندی را فعال نمی‌کند.</string>
     <string name="schedule_consent_required">ابزارهای MCP این زمان‌بندی تا زمانی که تأیید کنید رد می‌شوند.</string>
     <string name="schedule_consent_required_after">بدون مجوز، ابزارهای MCP این زمان‌بندی از %1$s دیگر کار نمی‌کنند.</string>
+    <string name="schedule_tool_access">دسترسی به ابزارها</string>
+    <string name="schedule_mcp_strict">فقط وقتی همه سرورهای MCP آماده‌اند اجرا شود</string>
+    <string name="schedule_mcp_strict_note">در غیر این صورت، سروری که به ورود نیاز دارد، در دسترس نیست یا راه‌اندازی نشده از اجرا کنار گذاشته می‌شود و بقیه ایجنت اجرا می‌شود.</string>
     <string name="schedule_authorize_title">آنچه این زمان‌بندی می‌تواند استفاده کند</string>
     <string name="schedule_authorize_unavailable">بارگیری آنچه این زمان‌بندی می‌تواند استفاده کند ممکن نشد. می‌توانید آن را ذخیره کنید و بعداً مجوز بدهید؛ تا آن زمان هیچ‌یک از ابزارهایش اجرا نمی‌شود.</string>
     <string name="schedule_authorize_changed">آنچه این زمان‌بندی می‌تواند استفاده کند تغییر کرده است. انتخاب‌هایتان را بررسی کنید و دوباره ذخیره کنید.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">پروژه</string>
     <string name="schedule_project_pinned">در پروژه‌ای قرار می‌گیرد که این سرور زمان‌بندی‌ها را به آن اختصاص داده است.</string>
     <string name="schedules_unavailable_clustered">این سرور در حالت خوشه‌ای اجرا می‌شود که در آن چت‌های زمان‌بندی‌شده را نمی‌توان ایجاد، تغییر یا اجرا کرد. همچنان می‌توانید آن‌ها را ببینید و حذف کنید.</string>
+    <string name="schedule_target_this_chat">در هر اجرا در «%1$s» ارسال می‌کند، بنابراین ایجنت و پروژه آن قابل تغییر نیست.</string>
+    <string name="schedule_target_this_chat_untitled">در هر اجرا در این چت ارسال می‌کند، بنابراین ایجنت و پروژه آن قابل تغییر نیست.</string>
+    <string name="schedule_target_cannot">این چت نمی‌تواند زمان‌بندی داشته باشد. فقط یک چت ایجنت ذخیره‌شده و غیرموقت، در سروری که زمان‌بندی در چت‌های موجود را مجاز می‌داند، می‌تواند.</string>
+    <string name="schedule_target_unavailable">آن چت دیگر نمی‌تواند این زمان‌بندی را داشته باشد. ممکن است ایجنت یا پروژه آن تغییر کرده باشد یا برای منقضی شدن تنظیم شده باشد.</string>
     <string name="schedule_target_locked">در یک چت موجود ارسال می‌کند، بنابراین ایجنت و پروژه آن قابل تغییر نیست.</string>
     <string name="schedule_project_needed">پیش از افزودن زمان‌بندی، یک پروژه چت ایجاد کنید — این سرور هر اجرای زمان‌بندی‌شده را در یک پروژه قرار می‌دهد.</string>
     <string name="schedule_timezone">منطقه زمانی</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">این زمان‌بندی هنوز اجرا نشده است.</string>
     <string name="schedule_runs_load_failed">بارگیری سابقه اجرا ممکن نشد.</string>
     <string name="schedule_runs_retry">تلاش دوباره</string>
+    <string name="schedule_runs_filter_all">همه</string>
+    <string name="schedule_runs_filter_failed">ناموفق</string>
+    <string name="schedule_runs_filter_succeeded">موفق</string>
+    <string name="schedule_runs_filter_needs_you">در انتظار شما</string>
+    <string name="schedule_runs_none_match">هیچ اجرایی با این فیلتر مطابقت ندارد.</string>
     <string name="schedule_runs_load_more">بارگیری بیشتر</string>
     <string name="schedule_runs_recent">اجراهای اخیر</string>
     <string name="schedule_runs_see_all">مشاهده همه</string>

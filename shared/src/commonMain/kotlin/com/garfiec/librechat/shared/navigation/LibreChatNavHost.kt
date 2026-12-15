@@ -125,6 +125,7 @@ import com.garfiec.librechat.feature.files.navigation.FilesPicker
 import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
 import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
+import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.schedulesEntries
 import com.garfiec.librechat.feature.settings.navigation.Memories
@@ -749,6 +750,7 @@ fun PhoneLayout(
         ) {
             if (!navigator.isInAuthFlow) {
                 val gateHost = gateSignInRequired
+                ReconnectingBanner(navHostViewModel.reconnectingTo)
                 SessionRenewalBlockedBanner(
                     visible = sessionRenewalBlocked || gateHost != null,
                     onSignInAgain = if (gateHost != null) navHostViewModel.gateSession::signIn else navHostViewModel::signInAgain,
@@ -953,6 +955,9 @@ fun MainNavDisplay(
                     }
                     navigator.navigate(FilesPicker(targetConversationId = launchingId))
                 },
+                onScheduleInChat = { conversationId ->
+                    navigator.navigate(ScheduleEditor(scheduleId = null, inConversationId = conversationId))
+                },
                 onOpenMemories = { navigator.navigate(Memories) },
                 onOpenWhatsNew = { navigator.navigate(WhatsNew) },
             )
@@ -1001,6 +1006,7 @@ fun MainNavDisplay(
                 onNavigate = { navigator.navigate(it) },
                 onBack = { navigator.goBack() },
                 onOpenConversation = { navigator.navigateToChat(it) },
+                onOpenAgent = { agentId -> navigator.navigateToTopLevel(NewChat(agentId)) },
                 runHistoryReloads = runHistoryReloads,
                 reviewReopens = reviewReopens,
             )

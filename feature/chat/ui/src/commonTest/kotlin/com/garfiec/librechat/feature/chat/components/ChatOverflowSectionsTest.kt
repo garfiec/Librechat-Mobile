@@ -58,12 +58,13 @@ class ChatOverflowSectionsTest {
         openApps: Int = 0,
         findInRail: Boolean = false,
         sessionHandoffEnabled: Boolean = false,
+        scheduleInChatEnabled: Boolean = false,
     ) = chatOverflowSections(
         ChatOverflowGates(
             conversationId, hasShowAllMedia, presetsEnabled, hasPromptsLibrary, promptsEnabled, multiConvoEnabled,
             traceViewerAvailable, contextUsage, contextUsageEnabled, contextBarPlacement, sharedLinksEnabled,
             compactNudgeVisible, firstTurnStreaming, bookmarksEnabled, isTemporaryChat, hasPullRequest, openApps,
-            findInRail, sessionHandoffEnabled,
+            findInRail, sessionHandoffEnabled, scheduleInChatEnabled,
         ),
     )
 
@@ -265,5 +266,14 @@ class ChatOverflowSectionsTest {
         assertEquals(ChatOverflowItem.HANDOFF, conversation[conversation.indexOf(DUPLICATE) + 1])
         assertFalse(ChatOverflowItem.HANDOFF in sections(sessionHandoffEnabled = false).flatten())
         assertFalse(ChatOverflowItem.HANDOFF in sections(sessionHandoffEnabled = true, firstTurnStreaming = true).flatten())
+    }
+
+    @Test
+    fun scheduleInChatSitsBeforeArchiveOnASavedChatOnly() {
+        val conversation = sections(scheduleInChatEnabled = true)[1]
+        assertEquals(ChatOverflowItem.SCHEDULE_IN_CHAT, conversation[conversation.indexOf(ChatOverflowItem.ARCHIVE) - 1])
+        assertFalse(ChatOverflowItem.SCHEDULE_IN_CHAT in sections(scheduleInChatEnabled = false).flatten())
+        assertFalse(ChatOverflowItem.SCHEDULE_IN_CHAT in sections(scheduleInChatEnabled = true, isTemporaryChat = true).flatten())
+        assertFalse(ChatOverflowItem.SCHEDULE_IN_CHAT in sections(scheduleInChatEnabled = true, firstTurnStreaming = true).flatten())
     }
 }

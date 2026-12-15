@@ -276,6 +276,9 @@
     <string name="workspace_hint_prompts">保存したプロンプトとテンプレート</string>
     <string name="workspace_hint_mcp_servers">ツールやサービスを接続</string>
     <string name="workspace_hint_schedules">スケジュールで実行するチャット</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">対応が必要なスケジュール %1$d 件</item>
+    </plurals>
     <string name="workspace_hint_memories">アシスタントが覚えていること</string>
     <string name="workspace_hint_bookmarks">タグを付けたチャット</string>
     <string name="workspace_hint_files">アップロードしたすべて</string>
@@ -404,4 +407,8 @@
     <string name="usage_empty">残高がありません</string>
     <string name="usage_resets_on">%1$s にリセット</string>
     <string name="usage_refills_on">%1$s に補充</string>
+    <string name="event_chat_source_github">GitHub イベント</string>
+    <string name="event_chat_source_linear">Linear イベント</string>
+    <string name="event_chat_source_webhook">Webhook イベント</string>
+    <string name="event_chat_source_other">イベント</string>
 </resources>

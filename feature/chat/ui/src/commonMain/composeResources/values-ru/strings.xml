@@ -136,6 +136,9 @@
     <string name="queued_turn_needs_attention">Требует внимания</string>
     <string name="queued_turn_unconfirmed">Доставка не подтверждена. Проверьте чат, прежде чем отправлять снова</string>
     <string name="queued_turn_promoted_interrupted">Прервано, не отправлено</string>
+    <string name="queued_turn_held_on_server">В очереди · хранится на сервере</string>
+    <string name="queued_turn_lock_phone_hint">Можно заблокировать телефон: сообщение отправится после этого ответа.</string>
+    <string name="queued_turn_jump_to_latest">К последнему</string>
     <string name="editing_queued_message">Изменение сообщения в очереди</string>
     <string name="cd_cancel_edit">Отменить изменение</string>
     <string name="cd_update_queued_message">Обновить сообщение в очереди</string>
@@ -215,6 +218,9 @@
     <string name="subagent_card_complete">Агент выполнен</string>
     <string name="subagent_card_failed">Ошибка агента</string>
     <string name="subagent_card_cancelled">Агент остановлен</string>
+    <string name="subagent_card_starting_one">Запуск субагента</string>
+    <string name="subagent_card_briefing">Составление задания…</string>
+    <string name="subagent_card_starting">Запуск…</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
     <string name="subagent_threads_title">Поток субагента</string>
@@ -239,6 +245,7 @@
     <string name="subagent_thread_panel_failed">Не удалось загрузить этот поток.</string>
     <string name="subagent_thread_panel_not_found">Этот поток больше недоступен.</string>
     <string name="handoff_action">Передать сеанс</string>
+    <string name="schedule_in_chat">Запланировать в этом чате…</string>
     <string name="handoff_description">Копирует видимую ветвь до последнего сообщения только в виде текста. Файлы, инструменты и соседние ветви не копируются. Исходный чат не изменяется.</string>
     <string name="handoff_status_description">Проверьте записанный результат. Проверка статуса никогда не копирует чат и не запускает агента повторно.</string>
     <string name="handoff_target">Целевой агент</string>
@@ -704,6 +711,9 @@
     <string name="cd_tool_call_decided">Решено</string>
     <string name="cd_minimize_tool_approval">Свернуть запросы на одобрение</string>
     <string name="cd_restore_tool_approval">Показать запросы на одобрение</string>
+    <string name="error_reply_unrecognized">С этим ответом что-то пошло не так.</string>
+    <string name="error_details">Подробности</string>
+    <string name="error_action_new_chat">Новый чат</string>
     <string name="error_resource_recovery_required">Не удалось восстановить файлы, прикреплённые к этой беседе, поэтому ассистент не смог их использовать. Прикрепите их снова и повторите попытку.</string>
     <string name="error_model_not_found">Выбранная модель недоступна у этого провайдера. Выберите другую модель или попросите администратора проверить настройки провайдера.</string>
     <string name="error_missing_model">Модель не выбрана. Выберите модель и попробуйте снова.</string>
@@ -820,6 +830,7 @@
     <string name="steer_interrupt_failed">Не удалось прервать. Ваше сообщение, возможно, уже в ответе, иначе оно присоединится на следующем шаге.</string>
     <string name="steer_interrupt_unconfirmed">Не удалось подтвердить прерывание. Ваше сообщение может присоединиться раньше или на следующем шаге.</string>
     <string name="tool_interrupted_by_you">Прервано вашим сообщением</string>
+    <string name="tool_rejected_by_reviewer">Отклонено</string>
     <string name="system_event_label">Система</string>
     <string name="wakeup_explainer">Этот сохранённый результат пробудил агента, чтобы продолжить беседу.</string>
     <string name="wakeup_subagent_completed">Задача субагента завершена</string>
@@ -1030,6 +1041,7 @@
     <string name="show_all_n">Показать все (%1$d)</string>
     <string name="cd_download_file">Скачать %1$s</string>
     <string name="cd_open_file">Открыть %1$s</string>
+    <string name="cd_file_link_actions">Открыть, сохранить или отправить %1$s</string>
     <string name="preview_preparing">Подготовка предпросмотра…</string>
     <string name="preview_failed_download">Предпросмотр недоступен · скачайте, чтобы открыть</string>
     <plurals name="text_n_lines">
@@ -1051,6 +1063,7 @@
     <string name="cd_copy_output">Скопировать вывод</string>
     <string name="expired">Срок истёк</string>
     <string name="expired_explainer">Файлы из песочницы кода хранятся 24 часа. Срок хранения этого файла истёк, и его больше нельзя скачать.</string>
+    <string name="archived_file_key_required">Добавьте ключ %1$s, чтобы скачивать архивные файлы.</string>
     <string name="file_download_failed">Не удалось скачать %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d файл</item>
@@ -1212,6 +1225,8 @@
     <string name="code_workspace_choose">Выбрать рабочее пространство</string>
     <string name="code_workspace_loading">Загрузка рабочего пространства…</string>
     <string name="code_workspace_missing">Рабочее пространство отсутствует</string>
+    <string name="code_workspace_primary">Основное</string>
+    <string name="code_workspace_additional">Дополнительные рабочие пространства</string>
     <string name="code_workspace_unavailable">Рабочее пространство недоступно</string>
     <string name="code_workspace_unsupported">Обновите воркер для рабочих пространств</string>
     <string name="code_workspace_without">Без рабочего пространства</string>
@@ -1315,6 +1330,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Сервер этого приложения изменился. Запустите инструмент снова, чтобы получить новое представление.</string>
     <string name="mcp_app_disabled">Приложения MCP отключены на этом сервере.</string>
+    <string name="mcp_ui_message_too_large">Это сообщение слишком большое для отправки. Приложение запросило больше %1$d символов.</string>
     <string name="mcp_app_busy">Сервер приложения занят. Попробуйте снова.</string>
     <string name="mcp_app_reauth">Войдите в %1$s снова в разделе «Серверы MCP».</string>
     <string name="mcp_app_dont_ask_again">Не спрашивать о %1$s, пока я не закрою это приложение</string>
@@ -1445,6 +1461,15 @@
     <string name="tool_pin_to_composer">Закрепить в поле ввода</string>
     <string name="tool_unpin_from_composer">Открепить от поля ввода</string>
     <string name="tool_tile_options">Другие параметры</string>
+    <string name="mcp_servers_chip_open">Выбрать серверы MCP</string>
+    <string name="tool_pin_hint">Нажмите и удерживайте инструмент, чтобы закрепить его в поле ввода.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">Ещё закреплённых инструментов: %1$d</item>
+        <item quantity="few">Ещё закреплённых инструментов: %1$d</item>
+        <item quantity="many">Ещё закреплённых инструментов: %1$d</item>
+        <item quantity="other">Ещё закреплённых инструментов: %1$d</item>
+    </plurals>
     <string name="tool_chip_turn_on">Включить %1$s</string>
     <string name="tool_chip_turn_off">Выключить %1$s</string>
     <plurals name="section_tools">
@@ -1473,6 +1498,7 @@
     <string name="prompt_editor_saving">Сохранение…</string>
     <string name="balance_low">Баланс заканчивается</string>
     <string name="balance_out">Баланс исчерпан</string>
+    <string name="balance_percent_left">Осталось %1$d%</string>
     <string name="balance_low_dismiss">Скрыть до сброса баланса</string>
     <string name="balance_resets_on">Сброс: %1$s</string>
     <string name="balance_refills_on">Пополнение: %1$s</string>

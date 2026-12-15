@@ -73,6 +73,10 @@
     <string name="no_filter_audio">Keine Audiodateien</string>
     <string name="no_filter_video">Keine Videos</string>
     <string name="no_filter_files_hint">Keine Dateien dieses Typs gefunden</string>
+    <string name="search_files_hint">Deine Dateien durchsuchen</string>
+    <string name="cd_clear_search">Suche löschen</string>
+    <string name="no_files_match">Keine Dateien passen zu „%1$s“</string>
+    <string name="no_files_match_hint">Versuche einen anderen Namen oder sieh in den anderen Tabs nach.</string>
     <string name="sort_name">Name</string>
     <string name="sort_date">Datum</string>
     <string name="sort_size">Größe</string>
@@ -82,12 +86,14 @@
     <string name="content_truncated">Inhalt gekürzt (Datei zu groß)</string>
     <string name="pdf_preview_unavailable_ios">PDF-Vorschau ist unter iOS noch nicht verfügbar</string>
     <string name="filter_trash">Papierkorb</string>
+    <string name="filter_trash_count">Papierkorb %1$d</string>
     <string name="trash_empty">Der Papierkorb ist leer</string>
     <string name="trash_empty_hint">Gelöschte Dateien bleiben hier, bevor sie endgültig entfernt werden.</string>
     <string name="could_not_load_trash">Der Papierkorb konnte nicht geladen werden</string>
     <string name="trash_purge_date">Wird am %1$s gelöscht</string>
     <string name="cd_restore_file">%1$s wiederherstellen</string>
-    <string name="cd_purge_file">%1$s endgültig löschen</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="cd_trashed_file_options">Weitere Optionen für %1$s</string>
     <string name="purge_file_question">Endgültig löschen?</string>
     <string name="purge_file_message">"%1$s" wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="delete_permanently">Endgültig löschen</string>

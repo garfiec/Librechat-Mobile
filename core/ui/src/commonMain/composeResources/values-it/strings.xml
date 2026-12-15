@@ -255,6 +255,9 @@
     <string name="share_sheet_show_qr">Mostra codice QR</string>
     <string name="share_sheet_hide_qr">Nascondi codice QR</string>
     <string name="share_sheet_qr_description">Codice QR del link di questa chat</string>
+    <string name="share_sheet_qr_full_screen">Mostra a schermo intero</string>
+    <string name="share_sheet_qr_close">Chiudi</string>
+    <string name="share_sheet_qr_scan_hint">Inquadra qui con la fotocamera di un altro telefono</string>
     <string name="share_sheet_include_files">Includi file</string>
     <string name="share_sheet_include_files_description">Immagini e file di questa chat sono visibili a chi apre il link solo se questa opzione è attiva.</string>
     <string name="share_sheet_include_files_on_update">Ha effetto quando aggiorni il link.</string>

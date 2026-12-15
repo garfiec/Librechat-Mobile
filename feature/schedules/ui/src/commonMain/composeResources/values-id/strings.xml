@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Proses terakhir diblokir: Anda tidak lagi memiliki akses ke %1$s.</string>
     <string name="schedule_blocked_retry_later">Proses terakhir diblokir karena %1$s tidak tersedia. Jadwal ini tidak akan berjalan lagi dengan sendirinya.</string>
     <string name="schedule_blocked_unknown">Proses terakhir diblokir oleh %1$s dan tidak akan berjalan lagi dengan sendirinya.</string>
+    <string name="schedule_open_agent">Buka agen</string>
     <string name="schedule_run_now">Jalankan sekarang</string>
     <string name="schedule_delete">Hapus</string>
     <string name="schedule_authorize">Beri otorisasi</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Pilih server dan alat yang boleh digunakan jadwal ini saat Anda tidak ada, hingga batas waktu yang ditetapkan. Apa pun yang tidak dicentang akan ditolak. Ini tidak menghubungkan ulang penyedia atau mengaktifkan jadwal.</string>
     <string name="schedule_consent_required">Alat MCP jadwal ini ditolak sampai Anda mengonfirmasi.</string>
     <string name="schedule_consent_required_after">Tanpa otorisasi, alat MCP jadwal ini berhenti berfungsi pada %1$s.</string>
+    <string name="schedule_tool_access">Akses alat</string>
+    <string name="schedule_mcp_strict">Hanya jalankan saat semua server MCP siap</string>
+    <string name="schedule_mcp_strict_note">Jika tidak, server yang perlu masuk, tidak tersedia, atau belum disiapkan akan dilewati, dan bagian lain agen tetap berjalan.</string>
     <string name="schedule_authorize_title">Yang boleh digunakan jadwal ini</string>
     <string name="schedule_authorize_unavailable">Daftar yang boleh digunakan jadwal ini tidak dapat dimuat. Anda dapat menyimpannya lalu memberi otorisasi setelahnya; sampai saat itu, tidak ada alatnya yang akan berjalan.</string>
     <string name="schedule_authorize_changed">Yang boleh digunakan jadwal ini telah berubah. Tinjau pilihan Anda dan simpan lagi.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Proyek</string>
     <string name="schedule_project_pinned">Disimpan di proyek yang ditetapkan server ini untuk jadwal.</string>
     <string name="schedules_unavailable_clustered">Server ini berjalan dalam mode kluster, sehingga chat terjadwal tidak dapat dibuat, diubah, atau dijalankan. Anda masih dapat melihat dan menghapusnya.</string>
+    <string name="schedule_target_this_chat">Memposting ke “%1$s” setiap kali berjalan, jadi agen dan proyeknya tidak dapat diubah.</string>
+    <string name="schedule_target_this_chat_untitled">Memposting ke chat ini setiap kali berjalan, jadi agen dan proyeknya tidak dapat diubah.</string>
+    <string name="schedule_target_cannot">Chat ini tidak dapat diberi jadwal. Hanya chat agen tersimpan yang tidak sementara yang bisa, di server yang mengizinkan penjadwalan ke chat yang sudah ada.</string>
+    <string name="schedule_target_unavailable">Chat itu tidak dapat lagi menerima jadwal ini. Agen atau proyeknya mungkin telah berubah, atau chat diatur untuk kedaluwarsa.</string>
     <string name="schedule_target_locked">Memposting ke satu chat yang sudah ada, jadi agen dan proyeknya tidak dapat diubah.</string>
     <string name="schedule_project_needed">Buat proyek chat sebelum menambahkan jadwal — server ini menyimpan setiap proses terjadwal di sebuah proyek.</string>
     <string name="schedule_timezone">Zona waktu</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Jadwal ini belum pernah dijalankan.</string>
     <string name="schedule_runs_load_failed">Tidak dapat memuat riwayat proses.</string>
     <string name="schedule_runs_retry">Coba lagi</string>
+    <string name="schedule_runs_filter_all">Semua</string>
+    <string name="schedule_runs_filter_failed">Gagal</string>
+    <string name="schedule_runs_filter_succeeded">Berhasil</string>
+    <string name="schedule_runs_filter_needs_you">Menunggu Anda</string>
+    <string name="schedule_runs_none_match">Tidak ada proses yang cocok dengan filter ini.</string>
     <string name="schedule_runs_load_more">Muat lebih banyak</string>
     <string name="schedule_runs_recent">Proses terbaru</string>
     <string name="schedule_runs_see_all">Lihat semua</string>

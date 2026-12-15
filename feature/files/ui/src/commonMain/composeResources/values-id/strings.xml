@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Tidak ada audio</string>
     <string name="no_filter_video">Tidak ada video</string>
     <string name="no_filter_files_hint">Tidak ada file dengan tipe ini</string>
+    <string name="search_files_hint">Cari file Anda</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="no_files_match">Tidak ada file yang cocok dengan “%1$s”</string>
+    <string name="no_files_match_hint">Coba nama lain, atau periksa tab lainnya.</string>
     <string name="sort_name">Nama</string>
     <string name="sort_date">Tanggal</string>
     <string name="sort_size">Ukuran</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Konten terpotong (file terlalu besar)</string>
     <string name="pdf_preview_unavailable_ios">Pratinjau PDF belum tersedia di iOS</string>
     <string name="filter_trash">Sampah</string>
+    <string name="filter_trash_count">Sampah %1$d</string>
     <string name="trash_empty">Sampah kosong</string>
     <string name="trash_empty_hint">File yang dihapus menunggu di sini sebelum dihapus permanen.</string>
     <string name="could_not_load_trash">Tidak dapat memuat Sampah</string>
     <string name="trash_purge_date">Dihapus pada %1$s</string>
     <string name="cd_restore_file">Pulihkan %1$s</string>
-    <string name="cd_purge_file">Hapus %1$s secara permanen</string>
+    <string name="restore">Pulihkan</string>
+    <string name="cd_trashed_file_options">Opsi lainnya untuk %1$s</string>
     <string name="purge_file_question">Hapus permanen?</string>
     <string name="purge_file_message">“%1$s” akan dihapus permanen. Tindakan ini tidak dapat diurungkan.</string>
     <string name="delete_permanently">Hapus permanen</string>

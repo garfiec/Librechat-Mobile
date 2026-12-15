@@ -247,6 +247,9 @@
     <string name="share_sheet_show_qr">Tampilkan kode QR</string>
     <string name="share_sheet_hide_qr">Sembunyikan kode QR</string>
     <string name="share_sheet_qr_description">Kode QR untuk tautan chat ini</string>
+    <string name="share_sheet_qr_full_screen">Tampilkan layar penuh</string>
+    <string name="share_sheet_qr_close">Tutup</string>
+    <string name="share_sheet_qr_scan_hint">Arahkan kamera ponsel lain ke sini</string>
     <string name="share_sheet_include_files">Sertakan file</string>
     <string name="share_sheet_include_files_description">Gambar dan file dalam chat ini hanya terlihat oleh orang yang melihat tautan jika opsi ini aktif.</string>
     <string name="share_sheet_include_files_on_update">Berlaku saat Anda memperbarui tautan.</string>

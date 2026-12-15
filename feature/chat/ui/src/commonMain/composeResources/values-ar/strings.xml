@@ -136,6 +136,9 @@
     <string name="queued_turn_needs_attention">يحتاج إلى انتباه</string>
     <string name="queued_turn_unconfirmed">لم يتأكد التسليم. تحقّق من المحادثة قبل الإرسال مرة أخرى</string>
     <string name="queued_turn_promoted_interrupted">تمت المقاطعة، لم تُرسَل</string>
+    <string name="queued_turn_held_on_server">في قائمة الانتظار · محفوظة على الخادم</string>
+    <string name="queued_turn_lock_phone_hint">يمكنك قفل هاتفك؛ ستُرسل بعد هذا الرد.</string>
+    <string name="queued_turn_jump_to_latest">الانتقال إلى الأحدث</string>
     <string name="editing_queued_message">تعديل رسالة في قائمة الانتظار</string>
     <string name="cd_cancel_edit">إلغاء التعديل</string>
     <string name="cd_update_queued_message">تحديث الرسالة في قائمة الانتظار</string>
@@ -215,6 +218,9 @@
     <string name="subagent_card_complete">تم تشغيل الوكيل</string>
     <string name="subagent_card_failed">فشل الوكيل</string>
     <string name="subagent_card_cancelled">تم إيقاف الوكيل</string>
+    <string name="subagent_card_starting_one">جارٍ بدء وكيل فرعي</string>
+    <string name="subagent_card_briefing">جارٍ كتابة التكليف…</string>
+    <string name="subagent_card_starting">جارٍ البدء…</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
     <string name="subagent_threads_title">سلسلة الوكيل الفرعي</string>
@@ -241,6 +247,7 @@
     <string name="subagent_thread_panel_failed">تعذّر تحميل هذه السلسلة.</string>
     <string name="subagent_thread_panel_not_found">لم تعد هذه السلسلة متاحة.</string>
     <string name="handoff_action">تسليم الجلسة</string>
+    <string name="schedule_in_chat">جدولة في هذه المحادثة…</string>
     <string name="handoff_description">ينسخ الفرع الظاهر حتى آخر رسالة فيه كنص فقط. لا تُنسخ الملفات والأدوات والفروع الشقيقة. تبقى المحادثة الأصلية دون تغيير.</string>
     <string name="handoff_status_description">تحقّق من النتيجة المسجّلة. التحقق من الحالة لا ينسخ المحادثة أبدًا ولا يعيد تشغيل الوكيل.</string>
     <string name="handoff_target">الوكيل المستهدف</string>
@@ -716,6 +723,9 @@
     <string name="cd_tool_call_decided">تم القرار</string>
     <string name="cd_minimize_tool_approval">تصغير الموافقات</string>
     <string name="cd_restore_tool_approval">إظهار الموافقات</string>
+    <string name="error_reply_unrecognized">حدث خطأ ما في هذا الرد.</string>
+    <string name="error_details">التفاصيل</string>
+    <string name="error_action_new_chat">محادثة جديدة</string>
     <string name="error_resource_recovery_required">تعذّرت استعادة الملفات المرفقة بهذه المحادثة، لذا لم يتمكن المساعد من استخدامها. أرفقها مرة أخرى وأعد المحاولة.</string>
     <string name="error_model_not_found">النموذج المحدد غير متاح لدى هذا المزوّد. اختر نموذجًا مختلفًا، أو اطلب من المسؤول التحقق من إعدادات المزوّد.</string>
     <string name="error_missing_model">لم يتم اختيار نموذج. اختر نموذجًا وحاول مرة أخرى.</string>
@@ -832,6 +842,7 @@
     <string name="steer_interrupt_failed">تعذّرت المقاطعة. ربما تكون رسالتك في الرد بالفعل، أو ستنضم في الخطوة التالية.</string>
     <string name="steer_interrupt_unconfirmed">تعذّر تأكيد المقاطعة. قد تنضم رسالتك أبكر، أو في الخطوة التالية.</string>
     <string name="tool_interrupted_by_you">قوطع برسالتك</string>
+    <string name="tool_rejected_by_reviewer">مرفوضة</string>
     <string name="system_event_label">النظام</string>
     <string name="wakeup_explainer">أيقظت هذه النتيجة الدائمة الوكيل لمواصلة المحادثة.</string>
     <string name="wakeup_subagent_completed">اكتملت مهمة الوكيل الفرعي</string>
@@ -1058,6 +1069,7 @@
     <string name="show_all_n">عرض الكل (%1$d)</string>
     <string name="cd_download_file">تنزيل %1$s</string>
     <string name="cd_open_file">فتح %1$s</string>
+    <string name="cd_file_link_actions">فتح %1$s أو حفظه أو مشاركته</string>
     <string name="preview_preparing">جارٍ تحضير المعاينة…</string>
     <string name="preview_failed_download">المعاينة غير متاحة · نزّل الملف لعرضه</string>
     <plurals name="text_n_lines">
@@ -1083,6 +1095,7 @@
     <string name="cd_copy_output">نسخ المخرجات</string>
     <string name="expired">منتهي الصلاحية</string>
     <string name="expired_explainer">تُحفظ ملفات بيئة تشغيل الشيفرة لمدة 24 ساعة. انتهت صلاحية هذا الملف ولم يعد من الممكن تنزيله.</string>
+    <string name="archived_file_key_required">أضف مفتاح %1$s الخاص بك لتنزيل الملفات المؤرشفة.</string>
     <string name="file_download_failed">تعذّر تنزيل %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="zero">%1$d ملف</item>
@@ -1254,6 +1267,8 @@
     <string name="code_workspace_choose">اختيار مساحة العمل</string>
     <string name="code_workspace_loading">جارٍ تحميل مساحة العمل…</string>
     <string name="code_workspace_missing">مساحة العمل مفقودة</string>
+    <string name="code_workspace_primary">الرئيسية</string>
+    <string name="code_workspace_additional">مساحات عمل إضافية</string>
     <string name="code_workspace_unavailable">مساحة العمل غير متاحة</string>
     <string name="code_workspace_unsupported">حدّث العامل لدعم مساحات العمل</string>
     <string name="code_workspace_without">بلا مساحة عمل</string>
@@ -1361,6 +1376,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">تغيّر خادم هذا التطبيق. شغّل الأداة مرة أخرى للحصول على عرض جديد.</string>
     <string name="mcp_app_disabled">تطبيقات MCP معطّلة على هذا الخادم.</string>
+    <string name="mcp_ui_message_too_large">هذه الرسالة أكبر من أن تُرسل. طلب التطبيق أكثر من %1$d حرف.</string>
     <string name="mcp_app_busy">خادم التطبيق مشغول. حاول مرة أخرى.</string>
     <string name="mcp_app_reauth">سجّل الدخول إلى %1$s مرة أخرى من خوادم MCP.</string>
     <string name="mcp_app_dont_ask_again">لا تسألني مجددًا عن %1$s حتى أغلق هذا التطبيق</string>
@@ -1499,6 +1515,17 @@
     <string name="tool_pin_to_composer">تثبيت في حقل الرسالة</string>
     <string name="tool_unpin_from_composer">إلغاء التثبيت من حقل الرسالة</string>
     <string name="tool_tile_options">خيارات إضافية</string>
+    <string name="mcp_servers_chip_open">اختيار خوادم MCP</string>
+    <string name="tool_pin_hint">اضغط مطولًا على أداة لتثبيتها في حقل الرسالة.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="zero">أدوات مثبّتة أخرى: %1$d</item>
+        <item quantity="one">أدوات مثبّتة أخرى: %1$d</item>
+        <item quantity="two">أدوات مثبّتة أخرى: %1$d</item>
+        <item quantity="few">أدوات مثبّتة أخرى: %1$d</item>
+        <item quantity="many">أدوات مثبّتة أخرى: %1$d</item>
+        <item quantity="other">أدوات مثبّتة أخرى: %1$d</item>
+    </plurals>
     <string name="tool_chip_turn_on">تفعيل %1$s</string>
     <string name="tool_chip_turn_off">إيقاف %1$s</string>
     <plurals name="section_tools">
@@ -1533,6 +1560,7 @@
     <string name="prompt_editor_saving">جارٍ الحفظ…</string>
     <string name="balance_low">الرصيد يوشك على النفاد</string>
     <string name="balance_out">نفد الرصيد</string>
+    <string name="balance_percent_left">متبقٍ %1$d%</string>
     <string name="balance_low_dismiss">إخفاء حتى إعادة تعيين الرصيد</string>
     <string name="balance_resets_on">يُعاد التعيين في %1$s</string>
     <string name="balance_refills_on">يُعاد الشحن في %1$s</string>

@@ -276,6 +276,9 @@
     <string name="workspace_hint_prompts">저장된 프롬프트와 템플릿</string>
     <string name="workspace_hint_mcp_servers">도구와 서비스 연결</string>
     <string name="workspace_hint_schedules">예약된 채팅</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">확인이 필요한 예약 %1$d개</item>
+    </plurals>
     <string name="workspace_hint_memories">어시스턴트가 기억하는 내용</string>
     <string name="workspace_hint_bookmarks">태그를 붙인 채팅</string>
     <string name="workspace_hint_files">업로드한 모든 항목</string>
@@ -404,4 +407,8 @@
     <string name="usage_empty">잔액 없음</string>
     <string name="usage_resets_on">%1$s에 초기화</string>
     <string name="usage_refills_on">%1$s에 충전</string>
+    <string name="event_chat_source_github">GitHub 이벤트</string>
+    <string name="event_chat_source_linear">Linear 이벤트</string>
+    <string name="event_chat_source_webhook">웹훅 이벤트</string>
+    <string name="event_chat_source_other">이벤트</string>
 </resources>

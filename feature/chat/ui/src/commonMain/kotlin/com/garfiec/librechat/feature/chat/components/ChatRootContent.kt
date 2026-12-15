@@ -66,7 +66,7 @@ fun ChatRootContent(
     mediaPreview: MediaPreviewState?,
     onOpenMedia: (url: String) -> Unit,
     onCloseMedia: () -> Unit,
-    onDownloadAttachment: suspend (Attachment) -> ByteArray?,
+    onDownloadAttachment: suspend (Attachment) -> AttachmentDownload,
     /** Backs [LocalFileNotice]: shows a short message on the chat screen's snackbar host. */
     onFileNotice: (message: String) -> Unit,
     /** Required, not defaulted, so neither platform's `ChatScreen` can quietly drop the wiring. */
@@ -221,7 +221,7 @@ fun ChatRootContent(
                 },
                 content = {
                     val openInViewer = remember(fileActions) {
-                        { attachment: Attachment -> fileActions.run(attachment, FileAction.OPEN_IN) }
+                        { attachment: Attachment -> fileActions.run(attachment, FileAction.VIEW) }
                     }
                     CompositionLocalProvider(LocalOpenFileInViewer provides openInViewer, content = content)
                 },

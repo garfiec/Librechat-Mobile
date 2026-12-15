@@ -24,6 +24,7 @@ import com.garfiec.librechat.feature.chat.util.withChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ChatRequestBuilder
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
+import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.SendDispatchHandle
@@ -386,6 +387,25 @@ class SendDispatchDelegate(
         }
     }
 
+    /**
+     * A drain after a run the server started hangs from the reply the server named, once it is in
+     * the tree; anything else from the tail.
+     */
+    private fun parentFor(spec: QueuedMessage): String? =
+        spec.drainParentMessageId?.takeIf { id -> handle.state.messages.any { it.messageId == id } }
+            ?: handle.state.displayMessages.lastOrNull()?.message?.messageId
+
+    /**
+     * Waits, bounded by [REPLY_SETTLE_TIMEOUT_MS], for the reply [messageId] a drain is sent under
+     * to reach the tree, asking [reload] for the conversation once when it isn't there yet.
+     */
+    suspend fun awaitDrainParent(messageId: String, reload: (String) -> Unit) {
+        fun landed(state: ChatUiState) = state.messages.any { it.messageId == messageId }
+        if (landed(handle.state)) return
+        handle.state.conversationId?.let(reload)
+        withTimeoutOrNull(REPLY_SETTLE_TIMEOUT_MS) { handle.stateFlow.first(::landed) }
+    }
+
     /** Puts [text] in the composer for a send that follows at once, without saving it as a draft. */
     fun stageForSend(text: String) {
         if (text.isNotBlank()) handle.update { inputText = text }
@@ -498,7 +518,7 @@ class SendDispatchDelegate(
         }
 
         val conversationId = handle.state.conversationId
-        val lastMessageId = handle.state.displayMessages.lastOrNull()?.message?.messageId
+        val lastMessageId = parentFor(baseSpec)
 
         // Add optimistic user message to display immediately
         val optimisticMessage = Message(

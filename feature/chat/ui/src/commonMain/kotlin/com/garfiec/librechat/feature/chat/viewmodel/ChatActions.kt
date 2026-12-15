@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.PresetDisplayData
@@ -134,7 +135,7 @@ interface ChatActions {
 
     fun dismissModelSheet()
 
-    suspend fun downloadFileBytes(attachment: Attachment): ByteArray?
+    suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload
 
     fun dismissError()
 

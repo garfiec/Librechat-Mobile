@@ -319,6 +319,13 @@ fun isSchedulesEnabled(schedules: JsonElement?): Boolean {
 }
 
 /**
+ * Whether schedules may post into an existing chat (web `fixedSchedulesEnabled`): the feature is on
+ * and the object form says `fixed: true`. The list's `limits.fixed` then says whether this user may.
+ */
+fun isFixedSchedulesEnabled(schedules: JsonElement?): Boolean =
+    isSchedulesEnabled(schedules) && ((schedules as? JsonObject)?.get("fixed") as? JsonPrimitive)?.booleanOrNull == true
+
+/**
  * Display currency for the context cost (`interface.currency`). [rate] is a static USD→local
  * multiplier; [code] an ISO-4217 code.
  */

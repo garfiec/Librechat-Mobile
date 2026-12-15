@@ -136,6 +136,9 @@
     <string name="queued_turn_needs_attention">Action requise</string>
     <string name="queued_turn_unconfirmed">Distribution non confirmée. Vérifiez la discussion avant de renvoyer</string>
     <string name="queued_turn_promoted_interrupted">Interrompu, non envoyé</string>
+    <string name="queued_turn_held_on_server">En file d’attente · conservé sur le serveur</string>
+    <string name="queued_turn_lock_phone_hint">Vous pouvez verrouiller votre téléphone ; il sera envoyé après cette réponse.</string>
+    <string name="queued_turn_jump_to_latest">Aller au plus récent</string>
     <string name="editing_queued_message">Modification du message en attente</string>
     <string name="cd_cancel_edit">Annuler la modification</string>
     <string name="cd_update_queued_message">Mettre à jour le message en attente</string>
@@ -215,6 +218,9 @@
     <string name="subagent_card_complete">Agent exécuté</string>
     <string name="subagent_card_failed">Échec de l'agent</string>
     <string name="subagent_card_cancelled">Agent arrêté</string>
+    <string name="subagent_card_starting_one">Démarrage d’un sous-agent</string>
+    <string name="subagent_card_briefing">Rédaction des consignes…</string>
+    <string name="subagent_card_starting">Démarrage…</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
     <string name="subagent_threads_title">Fil du sous-agent</string>
@@ -238,6 +244,7 @@
     <string name="subagent_thread_panel_failed">Impossible de charger ce fil.</string>
     <string name="subagent_thread_panel_not_found">Ce fil n'est plus disponible.</string>
     <string name="handoff_action">Passer la session</string>
+    <string name="schedule_in_chat">Planifier dans cette discussion…</string>
     <string name="handoff_description">Copie la branche visible jusqu'à son dernier message, en texte seul. Les fichiers, les outils et les branches sœurs ne sont pas copiés. La discussion d'origine reste inchangée.</string>
     <string name="handoff_status_description">Consultez le résultat enregistré. La vérification du statut ne copie jamais la discussion et ne relance pas l'agent.</string>
     <string name="handoff_target">Agent cible</string>
@@ -695,6 +702,9 @@
     <string name="cd_tool_call_decided">Décidé</string>
     <string name="cd_minimize_tool_approval">Réduire les approbations</string>
     <string name="cd_restore_tool_approval">Afficher les approbations</string>
+    <string name="error_reply_unrecognized">Un problème est survenu avec cette réponse.</string>
+    <string name="error_details">Détails</string>
+    <string name="error_action_new_chat">Nouvelle discussion</string>
     <string name="error_resource_recovery_required">Les fichiers joints à cette conversation n'ont pas pu être restaurés, l'assistant n'a donc pas pu les utiliser. Joignez-les à nouveau et réessayez.</string>
     <string name="error_model_not_found">Le modèle sélectionné n'est pas disponible chez ce fournisseur. Choisissez un autre modèle ou demandez à un administrateur de vérifier la configuration du fournisseur.</string>
     <string name="error_missing_model">Aucun modèle n'est sélectionné. Choisissez un modèle et réessayez.</string>
@@ -811,6 +821,7 @@
     <string name="steer_interrupt_failed">Impossible d'interrompre. Votre message est peut-être déjà dans la réponse, sinon il la rejoindra à la prochaine étape.</string>
     <string name="steer_interrupt_unconfirmed">Impossible de confirmer l'interruption. Votre message pourrait la rejoindre plus tôt, ou à la prochaine étape.</string>
     <string name="tool_interrupted_by_you">Interrompu par votre message</string>
+    <string name="tool_rejected_by_reviewer">Refusé</string>
     <string name="system_event_label">Système</string>
     <string name="wakeup_explainer">Ce résultat durable a réveillé l'agent pour poursuivre la conversation.</string>
     <string name="wakeup_subagent_completed">Tâche du sous-agent terminée</string>
@@ -1013,6 +1024,7 @@
     <string name="show_all_n">Tout afficher (%1$d)</string>
     <string name="cd_download_file">Télécharger %1$s</string>
     <string name="cd_open_file">Ouvrir %1$s</string>
+    <string name="cd_file_link_actions">Ouvrir, enregistrer ou partager %1$s</string>
     <string name="preview_preparing">Préparation de l'aperçu…</string>
     <string name="preview_failed_download">Aperçu indisponible · téléchargez pour l'afficher</string>
     <plurals name="text_n_lines">
@@ -1031,6 +1043,7 @@
     <string name="cd_copy_output">Copier la sortie</string>
     <string name="expired">Expiré</string>
     <string name="expired_explainer">Les fichiers du bac à sable de code sont conservés 24 heures. Celui-ci a expiré et ne peut plus être téléchargé.</string>
+    <string name="archived_file_key_required">Ajoutez votre clé %1$s pour télécharger les fichiers archivés.</string>
     <string name="file_download_failed">Impossible de télécharger %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d fichier</item>
@@ -1187,6 +1200,8 @@
     <string name="code_workspace_choose">Choisir un espace de travail</string>
     <string name="code_workspace_loading">Chargement de l'espace de travail…</string>
     <string name="code_workspace_missing">Espace de travail manquant</string>
+    <string name="code_workspace_primary">Principal</string>
+    <string name="code_workspace_additional">Espaces de travail supplémentaires</string>
     <string name="code_workspace_unavailable">Espace de travail indisponible</string>
     <string name="code_workspace_unsupported">Mettre à jour le worker pour les espaces de travail</string>
     <string name="code_workspace_without">Aucun espace de travail</string>
@@ -1286,6 +1301,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Le serveur de cette app a changé. Exécutez à nouveau l'outil pour obtenir une nouvelle vue.</string>
     <string name="mcp_app_disabled">Les apps MCP sont désactivées sur ce serveur.</string>
+    <string name="mcp_ui_message_too_large">Ce message est trop long pour être envoyé. L’app a demandé plus de %1$d caractères.</string>
     <string name="mcp_app_busy">Le serveur de l'app est occupé. Réessayez.</string>
     <string name="mcp_app_reauth">Reconnectez-vous à %1$s depuis les serveurs MCP.</string>
     <string name="mcp_app_dont_ask_again">Ne plus demander pour %1$s jusqu'à la fermeture de cette app</string>
@@ -1408,6 +1424,14 @@
     <string name="tool_pin_to_composer">Épingler à la zone de saisie</string>
     <string name="tool_unpin_from_composer">Détacher de la zone de saisie</string>
     <string name="tool_tile_options">Plus d'options</string>
+    <string name="mcp_servers_chip_open">Choisir les serveurs MCP</string>
+    <string name="tool_pin_hint">Appuyez longuement sur un outil pour l’épingler à la zone de saisie.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">%1$d autre outil épinglé</item>
+        <item quantity="many">%1$d autres outils épinglés</item>
+        <item quantity="other">%1$d autres outils épinglés</item>
+    </plurals>
     <string name="tool_chip_turn_on">Activer %1$s</string>
     <string name="tool_chip_turn_off">Désactiver %1$s</string>
     <plurals name="section_tools">
@@ -1433,6 +1457,7 @@
     <string name="prompt_editor_saving">Enregistrement…</string>
     <string name="balance_low">Solde presque épuisé</string>
     <string name="balance_out">Solde épuisé</string>
+    <string name="balance_percent_left">%1$d % restant</string>
     <string name="balance_low_dismiss">Masquer jusqu'à la réinitialisation du solde</string>
     <string name="balance_resets_on">Réinitialisation le %1$s</string>
     <string name="balance_refills_on">Recharge le %1$s</string>

@@ -143,6 +143,9 @@
     <string name="skill_error_delete_file">Nie udało się usunąć tego pliku.</string>
     <string name="skill_error_create">Nie udało się utworzyć tej umiejętności.</string>
     <string name="skill_error_save">Nie udało się zapisać tej umiejętności.</string>
+    <string name="skill_synced_from_github">Synchronizowana z GitHub · edytuj ją u źródła</string>
+    <string name="skill_synced_from_notion">Synchronizowana z Notion · edytuj ją u źródła</string>
+    <string name="skill_synced_from_other">Synchronizowana z innej usługi · edytuj ją u źródła</string>
     <string name="skill_error_read_only">Ta umiejętność jest synchronizowana z innego źródła i nie można jej tutaj edytować.</string>
     <string name="skill_error_import">Nie udało się zaimportować tej umiejętności.</string>
     <string name="skill_error_skill_md_upload">SKILL.md to główna treść umiejętności. Aby ją zmienić, edytuj umiejętność.</string>

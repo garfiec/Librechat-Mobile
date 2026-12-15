@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.notifications
 
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.conversation.OpenConversationRegistry
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
@@ -14,14 +15,17 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.replyNotificationSoundAllowed
 import com.garfiec.librechat.core.model.config.replyNotificationsAllowed
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 
@@ -40,6 +44,8 @@ class ReplyNotifications(
     private val foregroundSignal: ForegroundSignal,
     private val openConversation: OpenConversationRegistry,
     scope: CoroutineScope,
+    /** How many of the active account's schedules need attention the user hasn't seen. */
+    scheduleAttention: Flow<Int> = emptyFlow(),
 ) {
     private val _inApp = MutableSharedFlow<AppNotification>(extraBufferCapacity = 4)
 
@@ -72,6 +78,24 @@ class ReplyNotifications(
             .filter { enabled -> !enabled }
             .onEach { notifier.cancelAll(NotificationTopic.ScheduledChats) }
             .launchIn(scope)
+
+        // The badge follows the active account's count, and the Scheduled chats switch.
+        combine(
+            scheduleAttention,
+            preferences.observe(AppPreferences.ScheduledChatNotifications),
+            accounts.state.map { (it as? AccountState.Resolved)?.id },
+            permission.status,
+        ) { count, enabled, account, _ -> Triple(count, enabled, account) }
+            .distinctUntilChanged()
+            .onEach { (count, enabled, account) -> showAttention(count, enabled, account ?: return@onEach) }
+            .launchIn(scope)
+    }
+
+    private suspend fun showAttention(count: Int, enabled: Boolean, account: AccountId) {
+        val config = configRepository.startupConfig.value ?: configRepository.fetchStartupConfig().getOrNull()
+        val shown = enabled && config != null && config.interfaceConfig.replyNotificationsAllowed &&
+            permission.allows(NotificationTopic.ScheduledChats)
+        notifier.showAttention(account, if (shown) count else 0, schedulesLink(account))
     }
 
     suspend fun announce(notification: AppNotification) {

@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Poslední spuštění bylo zablokováno: k serveru %1$s už nemáte přístup.</string>
     <string name="schedule_blocked_retry_later">Poslední spuštění bylo zablokováno, protože server %1$s nebyl dostupný. Samo se znovu nespustí.</string>
     <string name="schedule_blocked_unknown">Poslední spuštění zablokoval server %1$s a samo se znovu nespustí.</string>
+    <string name="schedule_open_agent">Otevřít agenta</string>
     <string name="schedule_run_now">Spustit nyní</string>
     <string name="schedule_delete">Smazat</string>
     <string name="schedule_authorize">Autorizovat</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Vyberte, které servery a nástroje smí tento plán používat, když tu nejste, a to do pevně stanoveného termínu. Vše nezaškrtnuté bude odmítnuto. Tím se znovu nepřipojí poskytovatel ani nezapne plán.</string>
     <string name="schedule_consent_required">MCP nástroje tohoto plánu budou odmítány, dokud to nepotvrdíte.</string>
     <string name="schedule_consent_required_after">Bez autorizace přestanou MCP nástroje tohoto plánu fungovat dne %1$s.</string>
+    <string name="schedule_tool_access">Přístup k nástrojům</string>
+    <string name="schedule_mcp_strict">Spustit, jen když jsou připraveny všechny MCP servery</string>
+    <string name="schedule_mcp_strict_note">Jinak se server, který vyžaduje přihlášení, je nedostupný nebo není nastavený, ze spuštění vynechá a zbytek agenta poběží.</string>
     <string name="schedule_authorize_title">Co smí tento plán používat</string>
     <string name="schedule_authorize_unavailable">Nepodařilo se načíst, co smí tento plán používat. Můžete ho uložit a autorizovat později; do té doby se žádný z jeho nástrojů nespustí.</string>
     <string name="schedule_authorize_changed">To, co smí tento plán používat, se změnilo. Zkontrolujte své volby a uložte znovu.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Projekt</string>
     <string name="schedule_project_pinned">Zařazeno do projektu, do kterého tento server plány ukládá.</string>
     <string name="schedules_unavailable_clustered">Tento server běží v clusterovém režimu, kde naplánované chaty nelze vytvářet, měnit ani spouštět. Stále je můžete zobrazit a smazat.</string>
+    <string name="schedule_target_this_chat">Při každém spuštění přidává zprávy do „%1$s“, takže jeho agenta a projekt nelze změnit.</string>
+    <string name="schedule_target_this_chat_untitled">Při každém spuštění přidává zprávy do tohoto chatu, takže jeho agenta a projekt nelze změnit.</string>
+    <string name="schedule_target_cannot">Tento chat nemůže mít plán. Může ho mít jen uložený chat s agentem, který není dočasný, na serveru, který povoluje plány v existujících chatech.</string>
+    <string name="schedule_target_unavailable">Tento chat už nemůže mít tento plán. Možná se změnil jeho agent nebo projekt, nebo má nastavenou expiraci.</string>
     <string name="schedule_target_locked">Přidává zprávy do jednoho existujícího chatu, takže jeho agenta a projekt nelze změnit.</string>
     <string name="schedule_project_needed">Před přidáním plánu vytvořte projekt chatů – tento server každé naplánované spuštění do nějakého projektu zařazuje.</string>
     <string name="schedule_timezone">Časové pásmo</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Tento plán se zatím nespustil.</string>
     <string name="schedule_runs_load_failed">Nepodařilo se načíst historii spuštění.</string>
     <string name="schedule_runs_retry">Zkusit znovu</string>
+    <string name="schedule_runs_filter_all">Vše</string>
+    <string name="schedule_runs_filter_failed">Selhalo</string>
+    <string name="schedule_runs_filter_succeeded">Úspěšné</string>
+    <string name="schedule_runs_filter_needs_you">Čeká na vás</string>
+    <string name="schedule_runs_none_match">Tomuto filtru neodpovídá žádné spuštění.</string>
     <string name="schedule_runs_load_more">Načíst další</string>
     <string name="schedule_runs_recent">Nedávná spuštění</string>
     <string name="schedule_runs_see_all">Zobrazit vše</string>

@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Ostatnie uruchomienie zostało zablokowane: nie masz już dostępu do serwera %1$s.</string>
     <string name="schedule_blocked_retry_later">Ostatnie uruchomienie zostało zablokowane, bo serwer %1$s był niedostępny. Nie zostanie ponowione automatycznie.</string>
     <string name="schedule_blocked_unknown">Ostatnie uruchomienie zostało zablokowane przez serwer %1$s i nie zostanie ponowione automatycznie.</string>
+    <string name="schedule_open_agent">Otwórz agenta</string>
     <string name="schedule_run_now">Uruchom teraz</string>
     <string name="schedule_delete">Usuń</string>
     <string name="schedule_authorize">Autoryzuj</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Wybierz, z których serwerów i narzędzi ten harmonogram może korzystać pod twoją nieobecność, do ustalonego terminu. Wszystko, co nie zostanie zaznaczone, jest odrzucane. Nie łączy to ponownie dostawcy ani nie włącza harmonogramu.</string>
     <string name="schedule_consent_required">Narzędzia MCP tego harmonogramu są odrzucane, dopóki nie potwierdzisz.</string>
     <string name="schedule_consent_required_after">Bez autoryzacji narzędzia MCP tego harmonogramu przestaną działać %1$s.</string>
+    <string name="schedule_tool_access">Dostęp do narzędzi</string>
+    <string name="schedule_mcp_strict">Uruchamiaj tylko, gdy każdy serwer MCP jest gotowy</string>
+    <string name="schedule_mcp_strict_note">W przeciwnym razie serwer, który wymaga logowania, jest niedostępny lub nie jest skonfigurowany, zostaje pominięty, a reszta agenta działa.</string>
     <string name="schedule_authorize_title">Z czego może korzystać ten harmonogram</string>
     <string name="schedule_authorize_unavailable">Nie udało się wczytać, z czego może korzystać ten harmonogram. Możesz go zapisać i autoryzować później; do tego czasu żadne z jego narzędzi nie zadziała.</string>
     <string name="schedule_authorize_changed">Zmieniło się, z czego może korzystać ten harmonogram. Sprawdź swoje wybory i zapisz ponownie.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Projekt</string>
     <string name="schedule_project_pinned">Zapisywany w projekcie, do którego ten serwer przypisuje harmonogramy.</string>
     <string name="schedules_unavailable_clustered">Ten serwer działa w trybie klastra, w którym nie można tworzyć, zmieniać ani uruchamiać zaplanowanych czatów. Nadal możesz je przeglądać i usuwać.</string>
+    <string name="schedule_target_this_chat">Przy każdym uruchomieniu publikuje w „%1$s”, więc nie można zmienić jego agenta ani projektu.</string>
+    <string name="schedule_target_this_chat_untitled">Przy każdym uruchomieniu publikuje w tym czacie, więc nie można zmienić jego agenta ani projektu.</string>
+    <string name="schedule_target_cannot">Ten czat nie może przyjąć harmonogramu. Może to tylko zapisany czat z agentem, który nie jest tymczasowy, na serwerze pozwalającym planować w istniejących czatach.</string>
+    <string name="schedule_target_unavailable">Ten czat nie może już przyjąć tego harmonogramu. Mógł się zmienić jego agent lub projekt albo czat ma ustawione wygaśnięcie.</string>
     <string name="schedule_target_locked">Publikuje w jednym istniejącym czacie, więc nie można zmienić jego agenta ani projektu.</string>
     <string name="schedule_project_needed">Utwórz projekt czatów przed dodaniem harmonogramu — ten serwer zapisuje każde zaplanowane uruchomienie w projekcie.</string>
     <string name="schedule_timezone">Strefa czasowa</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Ten harmonogram jeszcze się nie uruchomił.</string>
     <string name="schedule_runs_load_failed">Nie udało się wczytać historii uruchomień.</string>
     <string name="schedule_runs_retry">Spróbuj ponownie</string>
+    <string name="schedule_runs_filter_all">Wszystkie</string>
+    <string name="schedule_runs_filter_failed">Nieudane</string>
+    <string name="schedule_runs_filter_succeeded">Udane</string>
+    <string name="schedule_runs_filter_needs_you">Czekają na ciebie</string>
+    <string name="schedule_runs_none_match">Żadne uruchomienie nie pasuje do tego filtra.</string>
     <string name="schedule_runs_load_more">Wczytaj więcej</string>
     <string name="schedule_runs_recent">Ostatnie uruchomienia</string>
     <string name="schedule_runs_see_all">Zobacz wszystkie</string>

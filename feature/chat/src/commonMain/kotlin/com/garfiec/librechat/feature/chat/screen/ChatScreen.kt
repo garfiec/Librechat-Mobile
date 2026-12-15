@@ -76,6 +76,8 @@ fun ChatScreen(
     onOpenWhatsNew: () -> Unit = {},
     /** Opens the Memories page from a memory card's Manage action. Null hides the action. */
     onOpenMemories: (() -> Unit)? = null,
+    /** Opens the schedule editor preset to post into this chat. Null hides "Schedule in this chat". */
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     val viewModel: ChatViewModel =
         koinViewModel {
@@ -228,6 +230,7 @@ fun ChatScreen(
             railMode = p.railMode,
             onNewChat = p.onNewChat,
             onOpenConversation = onNavigateToConversation,
+            onScheduleInChat = onScheduleInChat,
         ) },
         lowBalanceNotice = { noticeModifier ->
             balance.lowBalance?.let { chip ->

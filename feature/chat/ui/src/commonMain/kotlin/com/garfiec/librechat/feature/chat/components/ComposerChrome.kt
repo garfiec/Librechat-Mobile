@@ -64,6 +64,8 @@ data class ComposerChrome(
     val onCancelMcpSignIn: (serverName: String) -> Unit = {},
     /** "Start over" in a connecting MCP chip's menu: reconnect it and open the sign-in again. */
     val onStartMcpSignInOver: (serverName: String) -> Unit = {},
+    /** A long-press on a pinned chip unpins it, by pin key (a tool key or `mcp`); null offers no unpinning. */
+    val onUnpinSettingChip: ((pinKey: String) -> Unit)? = null,
     val contextGauge: ContextGaugeDetails? = null,
     /** Server/version gate for the context gauge (`interface.contextUsage` AND backend ≥ 0.8.7). */
     val contextUsageEnabled: Boolean = false,

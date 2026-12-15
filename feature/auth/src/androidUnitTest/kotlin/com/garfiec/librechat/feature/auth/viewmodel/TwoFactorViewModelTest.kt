@@ -1,15 +1,23 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
+import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.AuthRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.VerifyTwoFactorOutcome
+import com.garfiec.librechat.core.model.config.InterfaceConfig
+import com.garfiec.librechat.core.model.config.LogoConfig
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -25,6 +33,16 @@ class TwoFactorViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val authRepository = mockk<AuthRepository>(relaxed = true)
+    private val configFlow = MutableStateFlow<StartupConfig?>(StartupConfig())
+    private val configRepository = mockk<ConfigRepository>(relaxed = true) {
+        every { startupConfig } returns configFlow
+    }
+    private val accountSwitcher = mockk<AccountSwitcher>(relaxed = true) {
+        every { pendingAdd } returns null
+    }
+    private val serverDataStore = mockk<ServerDataStore>(relaxed = true) {
+        every { currentUrlFlow } returns MutableStateFlow("https://chat.example.com")
+    }
 
     @Before
     fun setup() = Dispatchers.setMain(testDispatcher)
@@ -32,11 +50,27 @@ class TwoFactorViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun createViewModel() = TwoFactorViewModel(authRepository, initialTempToken = TEMP_TOKEN)
+    private fun createViewModel() = TwoFactorViewModel(
+        authRepository = authRepository,
+        configRepository = configRepository,
+        accountSwitcher = accountSwitcher,
+        serverDataStore = serverDataStore,
+        initialTempToken = TEMP_TOKEN,
+    )
 
     /** Types [code] one digit at a time, as the IME delivers it. */
     private fun TwoFactorViewModel.enterDigits(code: String) =
         code.indices.forEach { onCodeChanged(code.take(it + 1)) }
+
+    @Test
+    fun `the deployment logo carries over to the code screen resolved against the server`() = runTest {
+        configFlow.value = StartupConfig(interfaceConfig = InterfaceConfig(logo = LogoConfig(url = "/images/logo.png")))
+
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.logo).isEqualTo(DeploymentLogo("https://chat.example.com/images/logo.png"))
+    }
 
     @Test
     fun `entering six digits verifies the code as TOTP`() = runTest {

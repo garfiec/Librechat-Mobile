@@ -301,6 +301,14 @@
     <string name="workspace_hint_prompts">المطالبات والقوالب المحفوظة</string>
     <string name="workspace_hint_mcp_servers">اربط الأدوات والخدمات</string>
     <string name="workspace_hint_schedules">محادثات تعمل وفق جدول</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="zero">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="one">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="two">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="few">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="many">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="other">جداول تحتاج إلى انتباهك: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">ما يتذكره المساعد</string>
     <string name="workspace_hint_bookmarks">المحادثات التي وسمتها</string>
     <string name="workspace_hint_files">كل ما رفعته</string>
@@ -439,4 +447,8 @@
     <string name="usage_empty">نفد الرصيد</string>
     <string name="usage_resets_on">يُعاد التعيين في %1$s</string>
     <string name="usage_refills_on">يُعاد الشحن في %1$s</string>
+    <string name="event_chat_source_github">حدث من GitHub</string>
+    <string name="event_chat_source_linear">حدث من Linear</string>
+    <string name="event_chat_source_webhook">حدث من Webhook</string>
+    <string name="event_chat_source_other">حدث</string>
 </resources>

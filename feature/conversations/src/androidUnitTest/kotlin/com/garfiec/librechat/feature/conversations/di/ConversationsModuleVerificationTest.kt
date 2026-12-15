@@ -21,6 +21,7 @@ import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.SearchCapabilityRepository
 import com.garfiec.librechat.core.data.repository.SearchRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
@@ -64,6 +65,7 @@ class ConversationsModuleVerificationTest {
                 ConnectivityObserver::class,
                 // The drawer's pull request marks.
                 PullRequestRepository::class,
+                ScheduleRepository::class,
                 EventWatchRepository::class,
                 SavedStateHandle::class,
             ),

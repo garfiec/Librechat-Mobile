@@ -129,11 +129,14 @@ fun CachedMarkdown(
         trailingCursor -> CursorAndCitationAnnotator
         else -> CitationAnnotator
     }
-    val annotator = if (SANDBOX_PATH_PREFIX in rendered) {
+    val mentionsSandbox = SANDBOX_PATH_PREFIX in rendered
+    val annotator = if (mentionsSandbox) {
         remember(baseAnnotator, media) { sandboxLinkAnnotator(baseAnnotator, media) }
     } else {
         baseAnnotator
     }
+    // Find-in-page keeps its own components; its paragraphs' file links still open on a tap.
+    val drawn = if (mentionsSandbox && components === ChatMarkdownComponents) SandboxLinkMarkdownComponents else components
     val inlineContent = when {
         citations.isEmpty() ->
             if (trailingCursor) rememberStreamingCursorInlineContent() else markdownInlineContent()
@@ -152,7 +155,7 @@ fun CachedMarkdown(
         // the 32-bit hash key) keeps a hash collision on the shared cache from
         // rendering a different message's AST.
         cache[key]?.takeIf { it.content == rendered }?.let { cached ->
-            MarkdownWithImages(cached, colors, typography, annotator, inlineContent, components, imageTransformer, modifier)
+            MarkdownWithImages(cached, colors, typography, annotator, inlineContent, drawn, imageTransformer, modifier)
             return
         }
     }
@@ -188,7 +191,7 @@ fun CachedMarkdown(
         ?: key?.let { cache[it] }?.takeIf { it.content == rendered }
         ?: liveState
 
-    MarkdownWithImages(effective, colors, typography, annotator, inlineContent, components, imageTransformer, modifier)
+    MarkdownWithImages(effective, colors, typography, annotator, inlineContent, drawn, imageTransformer, modifier)
 }
 
 /**

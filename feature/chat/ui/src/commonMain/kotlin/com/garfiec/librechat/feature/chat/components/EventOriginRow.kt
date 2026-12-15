@@ -9,12 +9,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.EventOrigin
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.ui.platform.rememberAppLinkOpener
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.StringResource
@@ -57,7 +57,8 @@ internal fun EventOriginRow(
         val item = (origin as? EventOrigin.Item)?.takeUnless { it.mixed }
         val url = item?.url
         if (item != null && url != null) {
-            val uriHandler = LocalUriHandler.current
+            // The item opens in its own app (GitHub, Linear) when installed, else in a browser tab.
+            val links = rememberAppLinkOpener()
             Text(
                 stringResource(Res.string.event_origin_open, item.item),
                 style = MaterialTheme.typography.bodySmall,
@@ -65,7 +66,7 @@ internal fun EventOriginRow(
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } },
+                    .clickable(role = Role.Button) { links.open(url) },
             )
         }
         if (message.text.isNotBlank()) {

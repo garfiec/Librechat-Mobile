@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Останній запуск заблоковано: ви більше не маєте доступу до сервера %1$s.</string>
     <string name="schedule_blocked_retry_later">Останній запуск заблоковано, бо сервер %1$s був недоступний. Автоматично повторного запуску не буде.</string>
     <string name="schedule_blocked_unknown">Останній запуск заблоковано сервером %1$s. Автоматично повторного запуску не буде.</string>
+    <string name="schedule_open_agent">Відкрити агента</string>
     <string name="schedule_run_now">Запустити зараз</string>
     <string name="schedule_delete">Видалити</string>
     <string name="schedule_authorize">Авторизувати</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Виберіть, які сервери та інструменти цей розклад може використовувати за вашої відсутності до визначеного терміну. Усе, що не позначено, буде відхилено. Це не перепідключає провайдера й не вмикає розклад.</string>
     <string name="schedule_consent_required">MCP-інструменти цього розкладу відхиляються, доки ви не підтвердите.</string>
     <string name="schedule_consent_required_after">Без авторизації MCP-інструменти цього розкладу перестануть працювати %1$s.</string>
+    <string name="schedule_tool_access">Доступ до інструментів</string>
+    <string name="schedule_mcp_strict">Запускати, лише коли всі MCP-сервери готові</string>
+    <string name="schedule_mcp_strict_note">Інакше сервер, якому потрібен вхід, який недоступний або не налаштований, виключається із запуску, а решта агента працює.</string>
     <string name="schedule_authorize_title">Що може використовувати цей розклад</string>
     <string name="schedule_authorize_unavailable">Не вдалося завантажити, що може використовувати цей розклад. Можна зберегти його й авторизувати пізніше; доти жоден із його інструментів не працюватиме.</string>
     <string name="schedule_authorize_changed">Змінилося те, що може використовувати цей розклад. Перегляньте свій вибір і збережіть знову.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Проєкт</string>
     <string name="schedule_project_pinned">Зберігається в проєкті, до якого цей сервер прив'язує розклади.</string>
     <string name="schedules_unavailable_clustered">Цей сервер працює в кластерному режимі, де заплановані чати не можна створювати, змінювати чи запускати. Ви й надалі можете переглядати й видаляти їх.</string>
+    <string name="schedule_target_this_chat">Під час кожного запуску публікує в «%1$s», тому його агента й проєкт змінити не можна.</string>
+    <string name="schedule_target_this_chat_untitled">Під час кожного запуску публікує в цей чат, тому його агента й проєкт змінити не можна.</string>
+    <string name="schedule_target_cannot">До цього чату не можна прив’язати розклад. Це можливо лише для збереженого чату з агентом, який не тимчасовий, на сервері, що дозволяє розклади в наявних чатах.</string>
+    <string name="schedule_target_unavailable">До цього чату більше не можна прив’язати цей розклад. Можливо, змінилися його агент чи проєкт, або для чату задано строк дії.</string>
     <string name="schedule_target_locked">Публікує в один наявний чат, тому його агента й проєкт змінити не можна.</string>
     <string name="schedule_project_needed">Перш ніж додати розклад, створіть проєкт — цей сервер зберігає кожен запланований запуск у проєкті.</string>
     <string name="schedule_timezone">Часовий пояс</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Цей розклад ще не запускався.</string>
     <string name="schedule_runs_load_failed">Не вдалося завантажити історію запусків.</string>
     <string name="schedule_runs_retry">Повторити</string>
+    <string name="schedule_runs_filter_all">Усі</string>
+    <string name="schedule_runs_filter_failed">З помилкою</string>
+    <string name="schedule_runs_filter_succeeded">Успішні</string>
+    <string name="schedule_runs_filter_needs_you">Чекають на вас</string>
+    <string name="schedule_runs_none_match">Немає запусків, що відповідають цьому фільтру.</string>
     <string name="schedule_runs_load_more">Завантажити ще</string>
     <string name="schedule_runs_recent">Останні запуски</string>
     <string name="schedule_runs_see_all">Усі</string>

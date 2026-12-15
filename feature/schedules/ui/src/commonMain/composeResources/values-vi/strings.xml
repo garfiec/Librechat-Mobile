@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Lần chạy trước đã bị chặn: bạn không còn quyền truy cập %1$s.</string>
     <string name="schedule_blocked_retry_later">Lần chạy trước đã bị chặn vì %1$s không khả dụng. Lịch sẽ không tự chạy lại.</string>
     <string name="schedule_blocked_unknown">Lần chạy trước đã bị %1$s chặn và sẽ không tự chạy lại.</string>
+    <string name="schedule_open_agent">Mở tác nhân</string>
     <string name="schedule_run_now">Chạy ngay</string>
     <string name="schedule_delete">Xóa</string>
     <string name="schedule_authorize">Cấp quyền</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Chọn những máy chủ và công cụ mà lịch này được dùng khi bạn vắng mặt, cho đến hạn đã định. Mọi mục không được đánh dấu sẽ bị từ chối. Thao tác này không kết nối lại nhà cung cấp và không bật lịch.</string>
     <string name="schedule_consent_required">Các công cụ MCP của lịch này bị từ chối cho đến khi bạn xác nhận.</string>
     <string name="schedule_consent_required_after">Nếu không được cấp quyền, các công cụ MCP của lịch này sẽ ngừng hoạt động vào %1$s.</string>
+    <string name="schedule_tool_access">Quyền dùng công cụ</string>
+    <string name="schedule_mcp_strict">Chỉ chạy khi mọi máy chủ MCP đã sẵn sàng</string>
+    <string name="schedule_mcp_strict_note">Nếu không, máy chủ cần đăng nhập, không khả dụng hoặc chưa được thiết lập sẽ bị bỏ qua trong lần chạy, và phần còn lại của tác nhân vẫn chạy.</string>
     <string name="schedule_authorize_title">Những gì lịch này được dùng</string>
     <string name="schedule_authorize_unavailable">Không thể tải những gì lịch này được dùng. Bạn có thể lưu lịch rồi cấp quyền sau; trước đó sẽ không công cụ nào của lịch được chạy.</string>
     <string name="schedule_authorize_changed">Những gì lịch này được dùng đã thay đổi. Hãy xem lại lựa chọn và lưu lần nữa.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Dự án</string>
     <string name="schedule_project_pinned">Lưu vào dự án mà máy chủ này chỉ định cho các lịch.</string>
     <string name="schedules_unavailable_clustered">Máy chủ này chạy ở chế độ cụm, trong đó không thể tạo, thay đổi hay chạy trò chuyện theo lịch. Bạn vẫn có thể xem và xóa chúng.</string>
+    <string name="schedule_target_this_chat">Đăng vào “%1$s” mỗi lần chạy nên không thể thay đổi tác nhân và dự án của lịch.</string>
+    <string name="schedule_target_this_chat_untitled">Đăng vào cuộc trò chuyện này mỗi lần chạy nên không thể thay đổi tác nhân và dự án của lịch.</string>
+    <string name="schedule_target_cannot">Không thể đặt lịch cho cuộc trò chuyện này. Chỉ cuộc trò chuyện tác nhân đã lưu và không tạm thời mới được, trên máy chủ cho phép lên lịch vào cuộc trò chuyện có sẵn.</string>
+    <string name="schedule_target_unavailable">Cuộc trò chuyện đó không còn nhận lịch này được nữa. Tác nhân hoặc dự án của nó có thể đã thay đổi, hoặc nó được đặt để hết hạn.</string>
     <string name="schedule_target_locked">Đăng vào một cuộc trò chuyện có sẵn nên không thể thay đổi tác nhân và dự án của lịch.</string>
     <string name="schedule_project_needed">Hãy tạo một dự án trước khi thêm lịch — máy chủ này lưu mọi lần chạy theo lịch vào một dự án.</string>
     <string name="schedule_timezone">Múi giờ</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Lịch này chưa chạy lần nào.</string>
     <string name="schedule_runs_load_failed">Không thể tải lịch sử chạy.</string>
     <string name="schedule_runs_retry">Thử lại</string>
+    <string name="schedule_runs_filter_all">Tất cả</string>
+    <string name="schedule_runs_filter_failed">Thất bại</string>
+    <string name="schedule_runs_filter_succeeded">Thành công</string>
+    <string name="schedule_runs_filter_needs_you">Cần bạn</string>
+    <string name="schedule_runs_none_match">Không có lần chạy nào khớp với bộ lọc này.</string>
     <string name="schedule_runs_load_more">Tải thêm</string>
     <string name="schedule_runs_recent">Lần chạy gần đây</string>
     <string name="schedule_runs_see_all">Xem tất cả</string>

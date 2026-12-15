@@ -51,6 +51,7 @@ internal fun ChatFloatingTopBar(
     railMode: Boolean = false,
     onNewChat: (() -> Unit)? = null,
     onOpenConversation: ((String) -> Unit)? = null,
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     // Apps live beside the chat state (McpAppsViewModel), so the count is read here, once.
     val mcpAppsViewModel = LocalMcpApps.current?.controller?.viewModel
@@ -89,5 +90,6 @@ internal fun ChatFloatingTopBar(
         widePane = widePane,
         railMode = railMode,
         onNewChat = onNewChat,
+        onScheduleInChat = onScheduleInChat,
     )
 }

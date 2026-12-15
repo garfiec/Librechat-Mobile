@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.data.repository
 
+import com.garfiec.librechat.core.common.identity.AccountId
+import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.result.Result
@@ -21,12 +23,32 @@ import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.confirmRunGrantBody
 import com.garfiec.librechat.core.model.schedule.confirmScheduleMcpConsentBody
 import com.garfiec.librechat.core.network.api.SchedulesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 
 class ScheduleRepositoryImpl(
     private val schedulesApi: SchedulesApi,
     private val watchList: ScheduleWatchList,
     private val accounts: ActiveAccountProvider,
 ) : ScheduleRepository {
+
+    override val attentionCount: Flow<Int> = watchList.attentionCount()
+
+    override suspend fun acknowledgeAttention() {
+        accounts.currentAccountId()?.let { watchList.acknowledgeAttention(it) }
+    }
+
+    private val refusedWrites = MutableStateFlow<Set<AccountId>>(emptySet())
+
+    override val writesRefused: Flow<Boolean> =
+        combine(accounts.state, refusedWrites) { state, refused -> (state as? AccountState.Resolved)?.id in refused }
+
+    override fun noteWritesRefused() {
+        val account = accounts.currentAccountId() ?: return
+        refusedWrites.update { it + account }
+    }
 
     override suspend fun listSchedules(): Result<ScheduleListResponse> {
         // Captured before the request, so a list that lands after an account switch is not stored

@@ -12,6 +12,7 @@
     <string name="session_banned_title">حساب محدود شده است</string>
     <string name="session_banned_message">سرور شما این حساب را موقتاً محدود کرده است، برای مثال پس از درخواست‌های بیش از حد یا نقض یک خط‌مشی. تا رفع محدودیت نمی‌توانید پیام ارسال کنید، از ایجنت‌ها استفاده کنید یا فایل آپلود کنید، و ممکن است از حساب خارج شوید. اگر محدودیت رفع نشد، با مدیر سرور تماس بگیرید.</string>
     <string name="session_banned_message_named">سرور شما %1$s را موقتاً محدود کرده است، برای مثال پس از درخواست‌های بیش از حد یا نقض یک خط‌مشی. تا رفع محدودیت نمی‌توانید پیام ارسال کنید، از ایجنت‌ها استفاده کنید یا فایل آپلود کنید، و ممکن است از حساب خارج شوید. اگر محدودیت رفع نشد، با مدیر سرور تماس بگیرید.</string>
+    <string name="reconnecting_to_server">در حال اتصال دوباره به %1$s…</string>
     <string name="session_renewal_blocked_message">تمدید نشست ممکن نشد — سرور درخواست تازه‌سازی را رد کرد.</string>
     <string name="session_renewal_sign_in_again">ورود دوباره</string>
     <string name="gate_sign_in_expired_message">ورود Authelia شما برای %1$s منقضی شد.</string>

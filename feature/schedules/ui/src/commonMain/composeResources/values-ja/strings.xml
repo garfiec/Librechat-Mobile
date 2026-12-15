@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">前回の実行はブロックされました: %1$s へのアクセス権がなくなりました。</string>
     <string name="schedule_blocked_retry_later">%1$s が利用できなかったため、前回の実行はブロックされました。自動では再実行されません。</string>
     <string name="schedule_blocked_unknown">前回の実行は %1$s によってブロックされ、自動では再実行されません。</string>
+    <string name="schedule_open_agent">エージェントを開く</string>
     <string name="schedule_run_now">今すぐ実行</string>
     <string name="schedule_delete">削除</string>
     <string name="schedule_authorize">承認</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">あなたが不在の間、固定の期限までこのスケジュールが使用できるサーバーとツールを選択してください。チェックされていないものはすべて拒否されます。これによってプロバイダーが再接続されたり、スケジュールが有効になったりすることはありません。</string>
     <string name="schedule_consent_required">このスケジュールの MCP ツールは、あなたが確定するまで拒否されます。</string>
     <string name="schedule_consent_required_after">承認しないと、このスケジュールの MCP ツールは %1$s に動作しなくなります。</string>
+    <string name="schedule_tool_access">ツールへのアクセス</string>
+    <string name="schedule_mcp_strict">すべての MCP サーバーの準備ができたときだけ実行</string>
+    <string name="schedule_mcp_strict_note">オフの場合、サインインが必要なサーバー、利用できないサーバー、未設定のサーバーは実行から除外され、エージェントの残りの部分が実行されます。</string>
     <string name="schedule_authorize_title">このスケジュールが使用できるもの</string>
     <string name="schedule_authorize_unavailable">このスケジュールが使用できるものを読み込めませんでした。保存してから後で承認できます。それまでツールは実行されません。</string>
     <string name="schedule_authorize_changed">このスケジュールが使用できるものが変更されました。選択内容を確認して、もう一度保存してください。</string>
@@ -53,6 +57,10 @@
     <string name="schedule_project">プロジェクト</string>
     <string name="schedule_project_pinned">このサーバーがスケジュール用に固定しているプロジェクトに保存されます。</string>
     <string name="schedules_unavailable_clustered">このサーバーはクラスターモードで動作しているため、スケジュールされたチャットの作成、変更、実行はできません。表示と削除は引き続き可能です。</string>
+    <string name="schedule_target_this_chat">実行のたびに「%1$s」に投稿するため、エージェントとプロジェクトは変更できません。</string>
+    <string name="schedule_target_this_chat_untitled">実行のたびにこのチャットに投稿するため、エージェントとプロジェクトは変更できません。</string>
+    <string name="schedule_target_cannot">このチャットにはスケジュールを設定できません。設定できるのは、既存のチャットへのスケジュールを許可するサーバー上の、一時的でない保存済みのエージェントチャットだけです。</string>
+    <string name="schedule_target_unavailable">そのチャットにはこのスケジュールを設定できなくなりました。エージェントやプロジェクトが変わったか、期限切れになるよう設定されている可能性があります。</string>
     <string name="schedule_target_locked">既存の1つのチャットに投稿するため、エージェントとプロジェクトは変更できません。</string>
     <string name="schedule_project_needed">スケジュールを追加する前にチャットプロジェクトを作成してください。このサーバーでは、スケジュールされたすべての実行がプロジェクトに保存されます。</string>
     <string name="schedule_timezone">タイムゾーン</string>
@@ -110,6 +118,11 @@
     <string name="schedule_runs_empty_filtered">このスケジュールはまだ実行されていません。</string>
     <string name="schedule_runs_load_failed">実行履歴を読み込めませんでした。</string>
     <string name="schedule_runs_retry">再試行</string>
+    <string name="schedule_runs_filter_all">すべて</string>
+    <string name="schedule_runs_filter_failed">失敗</string>
+    <string name="schedule_runs_filter_succeeded">成功</string>
+    <string name="schedule_runs_filter_needs_you">対応待ち</string>
+    <string name="schedule_runs_none_match">このフィルターに一致する実行はありません。</string>
     <string name="schedule_runs_load_more">さらに読み込む</string>
     <string name="schedule_runs_recent">最近の実行</string>
     <string name="schedule_runs_see_all">すべて表示</string>

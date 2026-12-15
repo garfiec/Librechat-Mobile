@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.notifications.resources.Res
 import com.garfiec.librechat.core.notifications.resources.reply_body_failed
 import com.garfiec.librechat.core.notifications.resources.reply_body_finished
 import com.garfiec.librechat.core.notifications.resources.reply_title_fallback
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_decision_failed
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed_refused
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished
@@ -15,16 +16,28 @@ import com.garfiec.librechat.core.notifications.resources.scheduled_body_finishe
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_without_preview
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_needs_approval
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_paused
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_server_tool
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_server_tool_arguments
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_skipped_balance
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_skipped_balance_refills
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_skipped_balance_resets
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_tool
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_tool_arguments
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_failed
+import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_failed_last_at
+import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_failed_last_at_waiting
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_failed_waiting
+import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_one_failed_at
+import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_one_failed_at_waiting
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_waiting
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_title
 import com.garfiec.librechat.core.notifications.resources.scheduled_title_fallback
+import com.garfiec.librechat.core.notifications.resources.scheduled_title_needs_approval
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 // Resolved outside composition: a notification is posted from a background job too.
@@ -32,7 +45,9 @@ import kotlin.time.Instant
 suspend fun AppNotification.titleText(): String = when (this) {
     is ReplyNotification -> title?.takeIf { it.isNotBlank() } ?: getString(Res.string.reply_title_fallback)
     is ScheduledRunNotification -> when {
-        outcome == ScheduledRunOutcome.Missed -> getString(Res.string.scheduled_missed_title)
+        outcome == ScheduledRunOutcome.Missed ->
+            missed?.scheduleName ?: getString(Res.string.scheduled_missed_title)
+        quickApproval != null && name.isNotBlank() -> getString(Res.string.scheduled_title_needs_approval, name)
         else -> name.takeIf { it.isNotBlank() } ?: getString(Res.string.scheduled_title_fallback)
     }
 }
@@ -57,7 +72,7 @@ suspend fun AppNotification.bodyText(): String = when (this) {
         } else {
             getString(Res.string.scheduled_body_failed)
         }
-        ScheduledRunOutcome.NeedsApproval -> getString(Res.string.scheduled_body_needs_approval)
+        ScheduledRunOutcome.NeedsApproval -> needsApprovalBody()
         ScheduledRunOutcome.SkippedForBalance -> balanceRefill?.let { refill ->
             getString(
                 if (refill.reset) Res.string.scheduled_body_skipped_balance_resets else Res.string.scheduled_body_skipped_balance_refills,
@@ -69,7 +84,38 @@ suspend fun AppNotification.bodyText(): String = when (this) {
     }
 }
 
-private suspend fun missedBody(missed: MissedRuns): String = when {
+private suspend fun ScheduledRunNotification.needsApprovalBody(): String = when {
+    decisionFailed -> getString(Res.string.scheduled_body_decision_failed)
+    else -> quickApproval?.let { quickApprovalBody(it) } ?: getString(Res.string.scheduled_body_needs_approval)
+}
+
+private suspend fun quickApprovalBody(offer: QuickApproval): String {
+    val server = offer.server
+    val arguments = offer.arguments.takeIf { it.isNotBlank() }
+    return when {
+        server != null && arguments != null ->
+            getString(Res.string.scheduled_body_server_tool_arguments, server, offer.tool, arguments)
+        server != null -> getString(Res.string.scheduled_body_server_tool, server, offer.tool)
+        arguments != null -> getString(Res.string.scheduled_body_tool_arguments, offer.tool, arguments)
+        else -> getString(Res.string.scheduled_body_tool, offer.tool)
+    }
+}
+
+private suspend fun missedBody(missed: MissedRuns): String {
+    val failedAt = missed.lastFailedAt?.let(::runTimeText)
+    return when {
+        failedAt != null && missed.failed == 1 && missed.waiting > 0 ->
+            getString(Res.string.scheduled_missed_body_one_failed_at_waiting, missed.count, failedAt, missed.waiting)
+        failedAt != null && missed.failed > 1 && missed.waiting > 0 ->
+            getString(Res.string.scheduled_missed_body_failed_last_at_waiting, missed.count, missed.failed, failedAt, missed.waiting)
+        failedAt != null && missed.failed == 1 -> getString(Res.string.scheduled_missed_body_one_failed_at, missed.count, failedAt)
+        failedAt != null && missed.failed > 1 ->
+            getString(Res.string.scheduled_missed_body_failed_last_at, missed.count, missed.failed, failedAt)
+        else -> missedBodyWithoutTime(missed)
+    }
+}
+
+private suspend fun missedBodyWithoutTime(missed: MissedRuns): String = when {
     missed.failed > 0 && missed.waiting > 0 ->
         getString(Res.string.scheduled_missed_body_failed_waiting, missed.count, missed.failed, missed.waiting)
     missed.failed > 0 -> getString(Res.string.scheduled_missed_body_failed, missed.count, missed.failed)
@@ -85,13 +131,32 @@ private suspend fun missedBody(missed: MissedRuns): String = when {
 val ScheduledRunNotification.key: String
     get() = when {
         outcome == ScheduledRunOutcome.Missed -> MISSED_RUNS_KEY
-        reviewsFixedRun && conversationId != null -> "$REVIEW_KEY_PREFIX$conversationId"
+        reviewsFixedRun && conversationId != null -> reviewNotificationKey(conversationId)
         else -> conversationId ?: scheduleId
     }
+
+internal fun reviewNotificationKey(conversationId: String): String = "$REVIEW_KEY_PREFIX$conversationId"
 
 private const val REVIEW_KEY_PREFIX = "review-"
 
 private const val MISSED_RUNS_KEY = "missed-runs"
+
+/**
+ * When a run fired, as the device's clock writes it: the time for one today, else weekday and time.
+ */
+private fun runTimeText(at: Instant): String {
+    val format = ResolvedDateTimeFormat.resolve(
+        prefs = DateTimeFormatPrefs(),
+        systemIs24Hour = systemUses24HourClock(),
+        localeTag = Locale.current.toLanguageTag(),
+    )
+    val zone = TimeZone.currentSystemDefault()
+    val today = Clock.System.now().toLocalDateTime(zone).date == at.toLocalDateTime(zone).date
+    return format.format(at, if (today) format.patterns.time else format.patterns.weekdayTime, zone)
+}
+
+/** The device's 12/24-hour setting, read outside composition. */
+internal expect fun systemUses24HourClock(): Boolean
 
 /**
  * [at] as a date in the current locale. The date alone: the device's 12/24-hour setting is read in

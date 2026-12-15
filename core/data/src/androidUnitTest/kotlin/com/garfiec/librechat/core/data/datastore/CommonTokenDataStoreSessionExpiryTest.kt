@@ -94,6 +94,38 @@ class CommonTokenDataStoreSessionExpiryTest {
     }
 
     @Test
+    fun `a session check the server couldn't make keeps the session after one post`() = runTest {
+        var posts = 0
+        val refreshClient = lazy {
+            HttpClient(
+                MockEngine {
+                    posts++
+                    respond(
+                        content = """{"code":"AUTH_SESSION_CHECK_UNAVAILABLE"}""",
+                        status = HttpStatusCode.ServiceUnavailable,
+                        headers = headersOf("Content-Type", listOf(ContentType.Application.Json.toString())),
+                    )
+                },
+            ) {
+                install(ContentNegotiation) { json() }
+                defaultRequest {
+                    url(SERVER)
+                    contentType(ContentType.Application.Json)
+                }
+            }
+        }
+        val store = seededStore(refreshClient)
+
+        val result = store.refreshAccessTokenFor("acctA", SERVER)
+
+        assertThat(result).isEqualTo(RefreshResult.CheckUnavailable)
+        assertThat(posts).isEqualTo(1)
+        assertThat(store.persistedAccess("acctA")).isEqualTo("A-access")
+        assertThat(store.persistedRefresh("acctA")).isEqualTo("A-refresh")
+        assertThat(store.isAuthenticated).isTrue()
+    }
+
+    @Test
     fun `a successful refresh keeps the session`() = runTest {
         val refreshClient = lazy {
             HttpClient(

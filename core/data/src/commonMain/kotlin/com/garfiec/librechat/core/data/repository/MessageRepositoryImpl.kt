@@ -13,11 +13,13 @@ import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.db.dao.MessageDao
 import com.garfiec.librechat.core.data.db.dao.ToolCallPartDao
 import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
+import com.garfiec.librechat.core.data.mapper.decodeStoredTrigger
 import com.garfiec.librechat.core.data.mapper.feedbackColumnValue
 import com.garfiec.librechat.core.data.mapper.toEntity
 import com.garfiec.librechat.core.data.mapper.toModel
 import com.garfiec.librechat.core.data.mapper.toModels
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.content.AgentToolCall
@@ -59,6 +61,21 @@ class MessageRepositoryImpl(
             messageDao.observeMessagesForAccount(conversationId, account.value)
                 .map { entities -> entities.toModels() }
         }.flowOn(dispatcher)
+
+    override suspend fun eventChatSources(conversationIds: Collection<String>): Map<String, EventChatSource> {
+        val accountId = activeAccountProvider.currentAccountId()?.value ?: return emptyMap()
+        if (conversationIds.isEmpty()) return emptyMap()
+        return withContext(dispatcher) {
+            buildMap {
+                conversationIds.distinct().chunked(TRIGGER_QUERY_CHUNK).forEach { chunk ->
+                    messageDao.triggersForAccount(accountId, chunk).forEach { row ->
+                        if (row.conversationId in this) return@forEach
+                        decodeStoredTrigger(row.trigger)?.let(EventChatSource::of)?.let { put(row.conversationId, it) }
+                    }
+                }
+            }
+        }
+    }
 
     override suspend fun getPlayground(conversationId: String): Result<PlaygroundState> =
         safeApiCall { messagesApi.getPlayground(conversationId) }
@@ -392,3 +409,6 @@ internal fun Result<*>.isHistoryBusy(): Boolean {
 }
 
 internal val HISTORY_BUSY_DELAYS_MS = listOf(500L, 1_000L, 2_000L)
+
+/** Conversation ids per trigger query, under SQLite's bind limit with the account id. */
+private const val TRIGGER_QUERY_CHUNK = 400

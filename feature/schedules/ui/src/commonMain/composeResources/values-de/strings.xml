@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Der letzte Lauf wurde blockiert: Du hast keinen Zugriff mehr auf %1$s.</string>
     <string name="schedule_blocked_retry_later">Der letzte Lauf wurde blockiert, weil %1$s nicht verfügbar war. Er wird nicht von selbst erneut ausgeführt.</string>
     <string name="schedule_blocked_unknown">Der letzte Lauf wurde von %1$s blockiert und wird nicht von selbst erneut ausgeführt.</string>
+    <string name="schedule_open_agent">Agent öffnen</string>
     <string name="schedule_run_now">Jetzt ausführen</string>
     <string name="schedule_delete">Löschen</string>
     <string name="schedule_authorize">Autorisieren</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Wähle, welche Server und Tools dieser Zeitplan bis zur festen Frist nutzen darf, während du nicht da bist. Alles, was nicht angehakt ist, wird abgelehnt. Dadurch wird kein Anbieter neu verbunden und der Zeitplan nicht aktiviert.</string>
     <string name="schedule_consent_required">Die MCP-Tools dieses Zeitplans werden abgelehnt, bis du bestätigst.</string>
     <string name="schedule_consent_required_after">Ohne Autorisierung funktionieren die MCP-Tools dieses Zeitplans ab %1$s nicht mehr.</string>
+    <string name="schedule_tool_access">Tool-Zugriff</string>
+    <string name="schedule_mcp_strict">Nur ausführen, wenn alle MCP-Server bereit sind</string>
+    <string name="schedule_mcp_strict_note">Andernfalls wird ein Server, der eine Anmeldung braucht, nicht verfügbar oder nicht eingerichtet ist, im Lauf ausgelassen, und der Rest des Agenten läuft.</string>
     <string name="schedule_authorize_title">Was dieser Zeitplan nutzen darf</string>
     <string name="schedule_authorize_unavailable">Was dieser Zeitplan nutzen darf, konnte nicht geladen werden. Du kannst ihn speichern und danach autorisieren; bis dahin läuft keines seiner Tools.</string>
     <string name="schedule_authorize_changed">Was dieser Zeitplan nutzen darf, hat sich geändert. Prüfe deine Auswahl und speichere erneut.</string>
@@ -53,6 +57,10 @@
     <string name="schedule_project">Projekt</string>
     <string name="schedule_project_pinned">Wird in dem Projekt abgelegt, das dieser Server für Zeitpläne festlegt.</string>
     <string name="schedules_unavailable_clustered">Dieser Server läuft im Cluster-Modus, in dem geplante Chats nicht erstellt, geändert oder ausgeführt werden können. Du kannst sie weiterhin ansehen und löschen.</string>
+    <string name="schedule_target_this_chat">Schreibt bei jedem Lauf in „%1$s“, daher können Agent und Projekt nicht geändert werden.</string>
+    <string name="schedule_target_this_chat_untitled">Schreibt bei jedem Lauf in diesen Chat, daher können Agent und Projekt nicht geändert werden.</string>
+    <string name="schedule_target_cannot">Dieser Chat kann keinen Zeitplan aufnehmen. Das kann nur ein gespeicherter Agent-Chat, der nicht temporär ist, auf einem Server, der Zeitpläne in bestehenden Chats erlaubt.</string>
+    <string name="schedule_target_unavailable">Dieser Chat kann diesen Zeitplan nicht mehr aufnehmen. Vielleicht haben sich sein Agent oder Projekt geändert, oder er läuft bald ab.</string>
     <string name="schedule_target_locked">Schreibt in einen bestehenden Chat, daher können Agent und Projekt nicht geändert werden.</string>
     <string name="schedule_project_needed">Erstelle ein Chat-Projekt, bevor du einen Zeitplan hinzufügst – dieser Server legt jede geplante Ausführung in einem Projekt ab.</string>
     <string name="schedule_timezone">Zeitzone</string>
@@ -110,6 +118,11 @@
     <string name="schedule_runs_empty_filtered">Dieser Zeitplan wurde noch nicht ausgeführt.</string>
     <string name="schedule_runs_load_failed">Der Laufverlauf konnte nicht geladen werden.</string>
     <string name="schedule_runs_retry">Erneut versuchen</string>
+    <string name="schedule_runs_filter_all">Alle</string>
+    <string name="schedule_runs_filter_failed">Fehlgeschlagen</string>
+    <string name="schedule_runs_filter_succeeded">Erfolgreich</string>
+    <string name="schedule_runs_filter_needs_you">Braucht dich</string>
+    <string name="schedule_runs_none_match">Keine Läufe passen zu diesem Filter.</string>
     <string name="schedule_runs_load_more">Mehr laden</string>
     <string name="schedule_runs_recent">Letzte Läufe</string>
     <string name="schedule_runs_see_all">Alle anzeigen</string>

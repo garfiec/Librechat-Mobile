@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Garso įrašų nėra</string>
     <string name="no_filter_video">Vaizdo įrašų nėra</string>
     <string name="no_filter_files_hint">Šio tipo failų nerasta</string>
+    <string name="search_files_hint">Ieškoti savo failuose</string>
+    <string name="cd_clear_search">Išvalyti paiešką</string>
+    <string name="no_files_match">Nėra failų, atitinkančių „%1$s“</string>
+    <string name="no_files_match_hint">Pabandykite kitą pavadinimą arba patikrinkite kitus skirtukus.</string>
     <string name="sort_name">Pavadinimas</string>
     <string name="sort_date">Data</string>
     <string name="sort_size">Dydis</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Rodoma tik dalis turinio (failas per didelis)</string>
     <string name="pdf_preview_unavailable_ios">PDF peržiūra „iOS“ sistemoje dar nepasiekiama</string>
     <string name="filter_trash">Šiukšlinė</string>
+    <string name="filter_trash_count">Šiukšlinė %1$d</string>
     <string name="trash_empty">Šiukšlinė tuščia</string>
     <string name="trash_empty_hint">Ištrinti failai laukia čia, kol bus pašalinti visam laikui.</string>
     <string name="could_not_load_trash">Nepavyko įkelti šiukšlinės</string>
     <string name="trash_purge_date">Bus ištrinta: %1$s</string>
     <string name="cd_restore_file">Atkurti %1$s</string>
-    <string name="cd_purge_file">Ištrinti %1$s visam laikui</string>
+    <string name="restore">Atkurti</string>
+    <string name="cd_trashed_file_options">Daugiau parinkčių: %1$s</string>
     <string name="purge_file_question">Ištrinti visam laikui?</string>
     <string name="purge_file_message">„%1$s“ bus ištrintas visam laikui. Šio veiksmo atšaukti negalima.</string>
     <string name="delete_permanently">Ištrinti visam laikui</string>

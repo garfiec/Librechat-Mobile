@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">تم حظر التشغيل الأخير: لم تعد لديك صلاحية الوصول إلى الخادم %1$s.</string>
     <string name="schedule_blocked_retry_later">تم حظر التشغيل الأخير لأن الخادم %1$s لم يكن متاحًا. لن يُعاد التشغيل تلقائيًا.</string>
     <string name="schedule_blocked_unknown">حظر الخادم %1$s التشغيل الأخير، ولن يُعاد التشغيل تلقائيًا.</string>
+    <string name="schedule_open_agent">فتح الوكيل</string>
     <string name="schedule_run_now">تشغيل الآن</string>
     <string name="schedule_delete">حذف</string>
     <string name="schedule_authorize">تفويض</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">اختر الخوادم والأدوات التي يمكن لهذه الجدولة استخدامها أثناء غيابك، حتى الموعد النهائي الثابت. يُرفض كل ما لم تحدده. لا يؤدي ذلك إلى إعادة توصيل أي مزوّد أو تفعيل الجدولة.</string>
     <string name="schedule_consent_required">تُرفض أدوات MCP في هذه الجدولة حتى تؤكّد.</string>
     <string name="schedule_consent_required_after">بدون تفويض، ستتوقف أدوات MCP في هذه الجدولة عن العمل في %1$s.</string>
+    <string name="schedule_tool_access">الوصول إلى الأدوات</string>
+    <string name="schedule_mcp_strict">التشغيل فقط عندما تكون كل خوادم MCP جاهزة</string>
+    <string name="schedule_mcp_strict_note">وإلا يُستبعد من التشغيل الخادم الذي يحتاج إلى تسجيل الدخول أو غير المتاح أو غير المُعد، ويعمل باقي الوكيل.</string>
     <string name="schedule_authorize_title">ما يمكن لهذه الجدولة استخدامه</string>
     <string name="schedule_authorize_unavailable">تعذّر تحميل ما يمكن لهذه الجدولة استخدامه. يمكنك حفظها وتفويضها لاحقًا؛ وحتى ذلك الحين لن تعمل أي من أدواتها.</string>
     <string name="schedule_authorize_changed">تغيّر ما يمكن لهذه الجدولة استخدامه. راجِع اختياراتك واحفظ مجددًا.</string>
@@ -53,6 +57,10 @@
     <string name="schedule_project">المشروع</string>
     <string name="schedule_project_pinned">تُحفظ ضمن المشروع الذي يخصصه هذا الخادم للجدولات.</string>
     <string name="schedules_unavailable_clustered">يعمل هذا الخادم في الوضع العنقودي، حيث لا يمكن إنشاء المحادثات المجدولة أو تغييرها أو تشغيلها. لا يزال بإمكانك عرضها وحذفها.</string>
+    <string name="schedule_target_this_chat">تنشر في «%1$s» في كل تشغيل، لذا لا يمكن تغيير وكيلها ومشروعها.</string>
+    <string name="schedule_target_this_chat_untitled">تنشر في هذه المحادثة في كل تشغيل، لذا لا يمكن تغيير وكيلها ومشروعها.</string>
+    <string name="schedule_target_cannot">لا يمكن إضافة جدولة إلى هذه المحادثة. يمكن ذلك فقط لمحادثة وكيل محفوظة وغير مؤقتة، على خادم يسمح بالجدولة في المحادثات الموجودة.</string>
+    <string name="schedule_target_unavailable">لم يعد بالإمكان إضافة هذه الجدولة إلى تلك المحادثة. ربما تغيّر وكيلها أو مشروعها، أو أنها مضبوطة لتنتهي صلاحيتها.</string>
     <string name="schedule_target_locked">تنشر في محادثة واحدة موجودة، لذا لا يمكن تغيير وكيلها ومشروعها.</string>
     <string name="schedule_project_needed">أنشئ مشروع محادثات قبل إضافة جدولة — يحفظ هذا الخادم كل تشغيل مجدول ضمن مشروع.</string>
     <string name="schedule_timezone">المنطقة الزمنية</string>
@@ -110,6 +118,11 @@
     <string name="schedule_runs_empty_filtered">لم يُشغَّل هذا الجدول بعد.</string>
     <string name="schedule_runs_load_failed">تعذّر تحميل سجل التشغيل.</string>
     <string name="schedule_runs_retry">إعادة المحاولة</string>
+    <string name="schedule_runs_filter_all">الكل</string>
+    <string name="schedule_runs_filter_failed">الفاشلة</string>
+    <string name="schedule_runs_filter_succeeded">الناجحة</string>
+    <string name="schedule_runs_filter_needs_you">بانتظارك</string>
+    <string name="schedule_runs_none_match">لا توجد عمليات تشغيل تطابق عامل التصفية هذا.</string>
     <string name="schedule_runs_load_more">تحميل المزيد</string>
     <string name="schedule_runs_recent">عمليات التشغيل الأخيرة</string>
     <string name="schedule_runs_see_all">عرض الكل</string>

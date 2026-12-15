@@ -67,6 +67,9 @@ actual fun rememberOpenFileIn(): (bytes: ByteArray, filename: String, mime: Stri
     }
 }
 
+@Composable
+actual fun rememberViewFile(): (bytes: ByteArray, filename: String, mime: String?) -> Unit = rememberOpenFileIn()
+
 /**
  * The bytes are staged to a cache file before the picker opens and only its path is kept, in saved
  * state, because the Activity can be recreated while the picker is up and a large file can't go in

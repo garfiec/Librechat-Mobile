@@ -275,6 +275,12 @@
     <string name="workspace_hint_prompts">Prompty i szablony</string>
     <string name="workspace_hint_mcp_servers">Narzędzia i usługi</string>
     <string name="workspace_hint_schedules">Czaty uruchamiane według harmonogramu</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">Harmonogramy wymagające uwagi: %1$d</item>
+        <item quantity="few">Harmonogramy wymagające uwagi: %1$d</item>
+        <item quantity="many">Harmonogramy wymagające uwagi: %1$d</item>
+        <item quantity="other">Harmonogramy wymagające uwagi: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">Co pamięta asystent</string>
     <string name="workspace_hint_bookmarks">Czaty z zakładkami</string>
     <string name="workspace_hint_files">Przesłane pliki</string>
@@ -407,4 +413,8 @@
     <string name="usage_empty">Brak salda</string>
     <string name="usage_resets_on">Reset: %1$s</string>
     <string name="usage_refills_on">Doładowanie: %1$s</string>
+    <string name="event_chat_source_github">Zdarzenie GitHub</string>
+    <string name="event_chat_source_linear">Zdarzenie Linear</string>
+    <string name="event_chat_source_webhook">Zdarzenie webhooka</string>
+    <string name="event_chat_source_other">Zdarzenie</string>
 </resources>

@@ -260,6 +260,9 @@
     <string name="workspace_hint_prompts">Prompt &amp; template tersimpan</string>
     <string name="workspace_hint_mcp_servers">Hubungkan alat &amp; layanan</string>
     <string name="workspace_hint_schedules">Berjalan sesuai jadwal</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">%1$d jadwal perlu perhatian</item>
+    </plurals>
     <string name="workspace_hint_memories">Yang diingat asisten</string>
     <string name="workspace_hint_bookmarks">Chat yang ditandai</string>
     <string name="workspace_hint_files">Semua unggahan Anda</string>
@@ -386,4 +389,8 @@
     <string name="usage_empty">Saldo habis</string>
     <string name="usage_resets_on">Direset pada %1$s</string>
     <string name="usage_refills_on">Diisi ulang pada %1$s</string>
+    <string name="event_chat_source_github">Peristiwa GitHub</string>
+    <string name="event_chat_source_linear">Peristiwa Linear</string>
+    <string name="event_chat_source_webhook">Peristiwa webhook</string>
+    <string name="event_chat_source_other">Peristiwa</string>
 </resources>

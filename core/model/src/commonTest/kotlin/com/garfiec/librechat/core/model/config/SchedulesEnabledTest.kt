@@ -65,6 +65,14 @@ class SchedulesEnabledTest {
     }
 
     @Test
+    fun fixed_targets_need_the_feature_and_an_explicit_fixed_true() {
+        assertTrue(isFixedSchedulesEnabled(config("""{"schedules": {"fixed": true}}""").schedules))
+        assertFalse(isFixedSchedulesEnabled(config("""{"schedules": {"use": false, "fixed": true}}""").schedules))
+        assertFalse(isFixedSchedulesEnabled(config("""{"schedules": {}}""").schedules))
+        assertFalse(isFixedSchedulesEnabled(config("""{"schedules": true}""").schedules))
+    }
+
+    @Test
     fun an_unreadable_shape_resolves_the_way_absent_does() {
         // A deliberate departure on input the server cannot produce: upstream reads anything that
         // is not null, `false` or `{use:false}` as ON, so a string or an array enables it there.

@@ -48,7 +48,16 @@ data class QueueState(
      * still committing.
      */
     val pendingQueuedTurnEnqueueIds: List<String> = emptyList(),
+    /**
+     * The reply of the newest run the server started from a queued turn, until this client starts a
+     * turn of its own. The next drain hangs from it rather than from a tree that may not hold it yet.
+     */
+    val serverReply: ServerReply? = null,
 )
+
+/** A queued turn's run as its admitted receipt names it (0.8.10-rc1 `responseMessageId`, `generationCreatedAt`). */
+@Immutable
+data class ServerReply(val messageId: String, val generationCreatedAt: Long)
 
 /**
  * A follow-up message the user queued while a response was streaming, waiting to be
@@ -157,6 +166,11 @@ data class QueuedMessage(
     val parentMessageId: String? = null,
     /** The generation epoch observed when this turn became eligible. */
     val expectedPredecessorCreatedAt: Long? = null,
+    /**
+     * Set by the drain only: the reply the server named for the run this drained turn follows
+     * ([QueueState.serverReply]), which it is sent under. Null sends under the tree's tail.
+     */
+    val drainParentMessageId: String? = null,
 ) {
     val endpoint: String get() = choice.endpoint
     val model: String? get() = choice.model

@@ -17,6 +17,7 @@
     <string name="session_banned_title">Konto eingeschränkt</string>
     <string name="session_banned_message">Dein Server hat dieses Konto vorübergehend eingeschränkt, etwa nach zu vielen Anfragen oder einem Richtlinienverstoß. Bis die Einschränkung aufgehoben ist, kannst du keine Nachrichten senden, keine Agenten nutzen und keine Dateien hochladen, und du wirst möglicherweise abgemeldet. Falls sie bestehen bleibt, wende dich an deinen Server-Admin.</string>
     <string name="session_banned_message_named">Dein Server hat %1$s vorübergehend eingeschränkt, etwa nach zu vielen Anfragen oder einem Richtlinienverstoß. Bis die Einschränkung aufgehoben ist, kannst du keine Nachrichten senden, keine Agenten nutzen und keine Dateien hochladen, und du wirst möglicherweise abgemeldet. Falls sie bestehen bleibt, wende dich an deinen Server-Admin.</string>
+    <string name="reconnecting_to_server">Verbindung zu %1$s wird wiederhergestellt…</string>
     <string name="session_renewal_blocked_message">Deine Sitzung konnte nicht erneuert werden – der Server hat die Aktualisierungsanfrage abgelehnt.</string>
     <string name="session_renewal_sign_in_again">Erneut anmelden</string>
     <string name="gate_sign_in_expired_message">Deine Authelia-Anmeldung für %1$s ist abgelaufen.</string>

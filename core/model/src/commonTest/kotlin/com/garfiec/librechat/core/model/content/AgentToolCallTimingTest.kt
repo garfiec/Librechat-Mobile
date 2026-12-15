@@ -1,9 +1,12 @@
 package com.garfiec.librechat.core.model.content
 
+import com.garfiec.librechat.core.model.RunStepStatus
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The v0.8.8 `PartMetadata` timing fields as the server persists them on a tool call. */
 class AgentToolCallTimingTest {
@@ -37,5 +40,30 @@ class AgentToolCallTimingTest {
         assertNull(call.runStepClosedAt)
         assertNull(call.toolPreparationDurationMs)
         assertNull(call.toolExecutionDurationMs)
+    }
+
+    @Test
+    fun a_rejected_review_reads_as_cancelled_even_with_empty_output() {
+        val call = json.decodeFromString<AgentToolCall>(
+            """{"id":"c1","name":"send_email","output":"","runStepStatus":"completed",
+               "approval":{"actionId":"a1","allowed_decisions":["approve","reject"],"decision":"reject","reason":"no"}}""",
+        )
+        assertTrue(call.rejectedByReviewer)
+        assertEquals("no", call.approval?.reason)
+        assertEquals(RunStepStatus.CANCELLED, call.effectiveRunStepStatus)
+    }
+
+    @Test
+    fun an_approved_or_undecided_review_keeps_the_step_status() {
+        val approved = json.decodeFromString<AgentToolCall>(
+            """{"id":"c1","name":"send_email","runStepStatus":"completed","approval":{"actionId":"a1","decision":"approve"}}""",
+        )
+        val pending = json.decodeFromString<AgentToolCall>(
+            """{"id":"c2","name":"send_email","approval":{"actionId":"a1","allowed_decisions":["approve"]}}""",
+        )
+        assertFalse(approved.rejectedByReviewer)
+        assertEquals(RunStepStatus.COMPLETED, approved.effectiveRunStepStatus)
+        assertFalse(pending.rejectedByReviewer)
+        assertNull(pending.effectiveRunStepStatus)
     }
 }

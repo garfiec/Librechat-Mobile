@@ -19,7 +19,7 @@ import com.garfiec.librechat.core.ui.components.topbar.CoversNativeBars
  */
 @Composable
 fun PdfOverlayHost(
-    onDownload: suspend (Attachment) -> ByteArray?,
+    onDownload: suspend (Attachment) -> AttachmentDownload,
     content: @Composable () -> Unit,
 ) {
     var pdfRequest by rememberSaveable(stateSaver = PdfRequestSaver) { mutableStateOf<PdfRequest?>(null) }
@@ -34,7 +34,7 @@ fun PdfOverlayHost(
         PdfPreviewOverlay(
             fileId = req.fileId,
             filename = req.filename,
-            onDownload = { fileId -> onDownload(Attachment(fileId = fileId, filename = req.filename)) },
+            onDownload = { fileId -> onDownload(Attachment(fileId = fileId, filename = req.filename)).bytes },
             onDismiss = { pdfRequest = null },
         )
     }

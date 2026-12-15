@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -126,18 +128,27 @@ private val COUNTED_ENTRY = Regex("""(.+) ×([0-9]+)""")
 private val MORE_SUFFIX = Regex(""" \+([0-9]+) more\z""")
 
 /**
- * A background subagent's progress as a timeline, under its task in a `check_background_task` card
- * (upstream `SubagentProgress.tsx`): older steps fold into ranges with tool tallies, each recent step
- * reads as the child's own one-line intent, and every line carries its duration. [settled] marks the
- * task ended, so its last settled step reads as the finish. The full transcript stays in the thread
- * viewer.
+ * A subagent's progress as a timeline (upstream `SubagentProgress.tsx`), under its task in a
+ * `check_background_task` card, or on a foreground call's card from [subagentCallDigest]: older
+ * steps fold into ranges with tool tallies, each recent step reads as the child's own one-line
+ * intent, and every line carries its duration. [settled] marks the task ended, so its last settled
+ * step reads as the finish. The full transcript stays in the thread viewer.
  *
  * A Column of rows, not a nested lazy list: it sits inside the message list's lazy item and is
  * bounded by the server at 200 nodes.
  */
 @Composable
-internal fun SubagentProgressBlock(digest: SubagentDigest, settled: Boolean, modifier: Modifier = Modifier) {
+internal fun SubagentProgressBlock(
+    digest: SubagentDigest,
+    settled: Boolean,
+    modifier: Modifier = Modifier,
+    /** Draw each line's duration as a bar too, scaled to the longest line. */
+    durationBars: Boolean = false,
+) {
     val rows = remember(digest.nodes) { digestRows(buildDigestTree(digest.nodes)) }
+    val barScaleMs = remember(digest.nodes, durationBars) {
+        if (durationBars) digest.nodes.mapNotNull { it.ms }.maxOrNull()?.takeIf { it > 0 } else null
+    }
     val thinking = digest.thinking && !settled
     Column(modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text(
@@ -158,7 +169,7 @@ internal fun SubagentProgressBlock(digest: SubagentDigest, settled: Boolean, mod
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 4.dp),
         )
-        DigestTimeline(rows, settled = settled, thinking = thinking)
+        DigestTimeline(rows, settled = settled, thinking = thinking, barScaleMs = barScaleMs)
         if (digest.truncated) {
             Text(
                 stringResource(Res.string.subagent_progress_truncated),
@@ -173,7 +184,7 @@ internal fun SubagentProgressBlock(digest: SubagentDigest, settled: Boolean, mod
 private fun Long.toPluralCount(): Int = coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
 @Composable
-private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Boolean) {
+private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Boolean, barScaleMs: Long? = null) {
     Column(Modifier.fillMaxWidth()) {
         rows.forEachIndexed { index, row ->
             DigestTimelineRow(
@@ -181,6 +192,7 @@ private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Bo
                 first = index == 0,
                 last = index == rows.lastIndex && !thinking,
                 settled = settled,
+                barScaleMs = barScaleMs,
             )
         }
         if (thinking) {
@@ -203,7 +215,7 @@ private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Bo
 // A line, its evicted note and its nested calls stack in the caller's Column.
 @Suppress("MultipleEmitters")
 @Composable
-private fun DigestTimelineRow(row: DigestRow, first: Boolean, last: Boolean, settled: Boolean) {
+private fun DigestTimelineRow(row: DigestRow, first: Boolean, last: Boolean, settled: Boolean, barScaleMs: Long?) {
     val node = row.node
     val running = node.status == SubagentDigestStatus.RUNNING
     val summary = remember(node.summary) { node.summary?.let(::parseDigestSummary) }
@@ -285,6 +297,8 @@ private fun DigestTimelineRow(row: DigestRow, first: Boolean, last: Boolean, set
             )
         }
         Spacer(Modifier.weight(1f))
+        val ms = node.ms
+        if (barScaleMs != null && ms != null) DurationBar(ms, barScaleMs, running)
         node.ms?.let {
             Text(
                 formatTraceDuration(it, localeTag),
@@ -305,9 +319,26 @@ private fun DigestTimelineRow(row: DigestRow, first: Boolean, last: Boolean, set
     row.nested?.takeIf { it.isNotEmpty() }?.let { nested ->
         val railColor = MaterialTheme.colorScheme.outlineVariant
         Column(Modifier.padding(start = 4.dp).nestedRail(railColor).padding(start = 12.dp)) {
-            DigestTimeline(nested, settled = settled, thinking = false)
+            DigestTimeline(nested, settled = settled, thinking = false, barScaleMs = barScaleMs)
         }
     }
+}
+
+/** A line's share of the longest line's time, at most [DURATION_BAR_WIDTH] wide. */
+@Composable
+private fun DurationBar(ms: Long, scaleMs: Long, running: Boolean) {
+    val fraction = (ms.toFloat() / scaleMs).coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .padding(start = 8.dp)
+            .width(DURATION_BAR_WIDTH * fraction)
+            .widthIn(min = 2.dp)
+            .height(4.dp)
+            .background(
+                if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                RoundedCornerShape(50),
+            ),
+    )
 }
 
 /** One timeline line: the rail and [marker], then [content] in a row of at least 32dp. */
@@ -374,6 +405,7 @@ private fun Marker(status: SubagentDigestStatus?, range: Boolean, finish: Boolea
 }
 
 private val RAIL_WIDTH = 12.dp
+private val DURATION_BAR_WIDTH = 48.dp
 
 @Composable
 private fun localizedDigestSummary(summary: String): String =

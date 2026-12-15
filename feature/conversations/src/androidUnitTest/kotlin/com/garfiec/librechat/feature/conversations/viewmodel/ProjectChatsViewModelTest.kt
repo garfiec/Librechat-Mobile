@@ -90,6 +90,7 @@ class ProjectChatsViewModelTest {
         projectRepository = projectRepository,
         fileRepository = fileRepository,
         agentRepository = agentRepository,
+        messageRepository = mockk(relaxed = true),
         dayBoundaries = dayBoundaries,
     )
 
@@ -435,6 +436,7 @@ class ProjectChatsViewModelTest {
             projectRepository = projectRepository,
             fileRepository = fileRepository,
             agentRepository = agentRepository,
+            messageRepository = mockk(relaxed = true),
             dayBoundaries = emptyFlow(),
         )
         advanceUntilIdle()

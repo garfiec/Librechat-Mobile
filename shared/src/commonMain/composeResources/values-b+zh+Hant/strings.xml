@@ -12,6 +12,7 @@
     <string name="session_banned_title">帳號受限</string>
     <string name="session_banned_message">您的伺服器已暫時限制此帳號，原因可能是要求過多或違反政策。在限制解除前，您無法傳送訊息、使用代理或上傳檔案，也可能會被登出。如果限制一直未解除，請聯絡伺服器管理員。</string>
     <string name="session_banned_message_named">您的伺服器已暫時限制 %1$s，原因可能是要求過多或違反政策。在限制解除前，您無法傳送訊息、使用代理或上傳檔案，也可能會被登出。如果限制一直未解除，請聯絡伺服器管理員。</string>
+    <string name="reconnecting_to_server">正在重新連線至 %1$s…</string>
     <string name="session_renewal_blocked_message">無法延長登入狀態：伺服器拒絕了更新要求。</string>
     <string name="session_renewal_sign_in_again">重新登入</string>
     <string name="gate_sign_in_expired_message">%1$s 的 Authelia 登入已過期。</string>

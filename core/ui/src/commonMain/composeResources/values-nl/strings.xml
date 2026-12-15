@@ -251,6 +251,9 @@
     <string name="share_sheet_show_qr">QR-code tonen</string>
     <string name="share_sheet_hide_qr">QR-code verbergen</string>
     <string name="share_sheet_qr_description">QR-code voor de link van deze chat</string>
+    <string name="share_sheet_qr_full_screen">Volledig scherm tonen</string>
+    <string name="share_sheet_qr_close">Sluiten</string>
+    <string name="share_sheet_qr_scan_hint">Richt de camera van een andere telefoon hierop</string>
     <string name="share_sheet_include_files">Bestanden meesturen</string>
     <string name="share_sheet_include_files_description">Afbeeldingen en bestanden in deze chat zijn alleen zichtbaar voor bezoekers als dit aan staat.</string>
     <string name="share_sheet_include_files_on_update">Gaat in zodra je de link bijwerkt.</string>

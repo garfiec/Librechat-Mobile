@@ -708,7 +708,7 @@ class ChatViewModelHandoffResumeTest {
             runCurrent()
             assertThat(vm.uiState.value.isStreaming).isTrue()
 
-            vm.onPause()
+            vm.onStop()
             onServer = listOf(user, reply)
             vm.onResume()
             advanceTimeBy(STEP_MS)

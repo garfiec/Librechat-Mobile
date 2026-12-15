@@ -51,6 +51,9 @@ enum class FileTypeFilter(val label: StringResource, val emptyTitle: StringResou
     }
 }
 
+/** The picker's pages where the server searches: the three views `GET /api/files/catalog` serves. */
+val CATALOG_FILTERS: List<FileTypeFilter> = listOf(FileTypeFilter.ALL, FileTypeFilter.IMAGES, FileTypeFilter.DOCUMENTS)
+
 /** Messages the files screen shows once, as a snackbar. */
 enum class FilesNotice(val message: StringResource) {
     TRASH_FAILED(Res.string.trash_move_failed),
@@ -76,6 +79,8 @@ data class TrashUiState(
     val isLoadingMore: Boolean = false,
     /** Rows with a restore or purge in flight; their actions are disabled. */
     val busyFileIds: Set<String> = emptySet(),
+    /** How many files the Trash holds, for its tab; null until the server has said. */
+    val total: Int? = null,
 )
 
 // Stored strings are decoupled from the constant names so renaming a constant can't orphan a saved
@@ -139,7 +144,10 @@ enum class FileViewMode {
 data class FilesUiState(
     /** The selected filter's page: `filesByFilter[selectedFilter]`. */
     val displayFiles: List<FileDisplayData> = emptyList(),
-    /** Every filter's page, so the pager can show the one being swiped in before it's selected. */
+    /**
+     * Every filter's page, so the pager can show the one being swiped in before it's selected. A
+     * searching picker's page is absent until the server answered it.
+     */
     val filesByFilter: Map<FileTypeFilter, List<FileDisplayData>> = emptyMap(),
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
@@ -176,8 +184,20 @@ data class FilesUiState(
     val trash: TrashUiState = TrashUiState(),
     val trashUndo: TrashUndo? = null,
     val notice: FilesNotice? = null,
+    /**
+     * The picker searches the server (v0.8.10-rc1): the search field's text, and the pages are
+     * [CATALOG_FILTERS]. Null where the picker filters the loaded list itself, and outside the picker.
+     */
+    val catalogSearch: String? = null,
 ) {
-    /** The pager's pages, in order: every type, then the Trash where the server has one. */
+    /**
+     * The pager's pages, in order: every type, then the Trash where the server has one; a searching
+     * picker's [CATALOG_FILTERS].
+     */
     val filters: List<FileTypeFilter>
-        get() = if (trashAvailable) FileTypeFilter.entries else FileTypeFilter.entries - FileTypeFilter.TRASH
+        get() = when {
+            catalogSearch != null -> CATALOG_FILTERS
+            trashAvailable -> FileTypeFilter.entries
+            else -> FileTypeFilter.entries - FileTypeFilter.TRASH
+        }
 }

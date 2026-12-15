@@ -295,7 +295,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "(whole file -- per-endpoint/provider/variant parameter builders)"
       },
-      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5+ `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.8.10-rc1: Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`.",
+      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5+ `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.8.10-rc1: Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`. Deliberately different: `useResponsesApi` defaults to unset, not `false`, so an explicit off is sent (upstream's saved `false`) while an untouched switch keeps the server's per-model routing.",
       "failure_mode": "A parameter is offered with a stale range or default, or a newly supported one is missing. Values outside the server's accepted range are rejected at send time."
     },
     {
@@ -3619,7 +3619,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/WebSearchRoute.kt",
         "symbol": "builtInSearchProvider"
       },
-      "why": "The conversation parameter `web_search` becomes OpenRouter's `web` plugin on an OpenRouter endpoint and otherwise moves the request to the Responses API with a `web_search` tool, unless Chat Completions was chosen (a saved or configured `useResponsesApi: false`, a `useResponsesApi` drop, a direct Chat Completions URL), when the tool is left out; the client reads the drop. That move is why the app never sends the built-in search to a custom endpoint it can't tell is OpenRouter (a custom OpenAI-compatible server may not serve the Responses API), except under `enforce` with a spec preset's `web_search`, which the server sends there anyway.",
+      "why": "The conversation parameter `web_search` becomes OpenRouter's `web` plugin on an OpenRouter endpoint and otherwise moves the request to the Responses API with a `web_search` tool, unless Chat Completions was chosen (a saved or configured `useResponsesApi: false`, a `useResponsesApi` drop, a direct Chat Completions URL), when the tool is left out; the client reads the drop and the chat's own `useResponsesApi` sent as false, which the parameter registry can send because it leaves the switch unset rather than upstream's default false. That move is why the app never sends the built-in search to a custom endpoint it can't tell is OpenRouter (a custom OpenAI-compatible server may not serve the Responses API), except under `enforce` with a spec preset's `web_search`, which the server sends there anyway.",
       "failure_mode": "If upstream adds built-in search for other providers or stops using the Responses API for it, the control hides a search the server could run, or offers one that fails."
     },
     {
@@ -5193,6 +5193,48 @@
       },
       "why": "The code on the login 200, the refresh 200 and the authenticated-route 403 that say the account must set up 2FA before going on. The refresh store branches on it before reading the response cookies, and the response validator raises the setup gate on it.",
       "failure_mode": "Upstream renames the code: a required-enrollment refresh reads as a malformed 2xx again (refresh limbo), the 403 raises nothing and every request fails with no way forward. Nothing fails to decode."
+    },
+    {
+      "id": "auth-session-check-unavailable-code",
+      "upstream": {
+        "file": "packages/data-provider/src/config.ts",
+        "symbol": "AUTH_SESSION_CHECK_UNAVAILABLE",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/error/ServerErrorCode.kt",
+        "symbol": "AUTH_SESSION_CHECK_UNAVAILABLE"
+      },
+      "why": "The code on the refresh 503 that says the server couldn't look the session up. The refresh store stops its retry ladder on it and the failed request says \"We couldn't check your session\" instead of \"Sign in again\".",
+      "failure_mode": "Upstream renames the code: the 503 is retried like any 5xx and the failed request tells a still-signed-in user to sign in again. Nothing fails to decode."
+    },
+    {
+      "id": "insufficient-permissions-message",
+      "upstream": {
+        "file": "packages/api/src/middleware/access.ts",
+        "symbol": "generateCheckAccess",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/error/ServerErrorCode.kt",
+        "symbol": "INSUFFICIENT_PERMISSIONS_MESSAGE"
+      },
+      "why": "The 403 body a role-permission check answers. The response validator reports it so the app re-reads the user's role while it is on screen, instead of waiting for the next resume.",
+      "failure_mode": "Upstream rewords the message: an admin's permission change reaches an open app only on the next resume or launch, and the user keeps meeting 403s on a feature still drawn. Nothing fails to decode."
+    },
+    {
+      "id": "archived-file-unavailable-body",
+      "upstream": {
+        "file": "packages/api/src/files/archive.ts",
+        "symbol": "createArchiveDownloadHandler",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/repository/ArchivedFileUnavailableException.kt",
+        "symbol": "ARCHIVED_FILE_UNAVAILABLE"
+      },
+      "why": "The plain-text body of the /download 503 for an archived Assistants file the server has no usable key for. The file repository matches it exactly and the chat says \"Add your <provider> key to download archived files.\"",
+      "failure_mode": "Upstream rewords the body: the download shows the generic \"Couldn't download\" notice and the user isn't told the key would fix it. Nothing fails to decode."
     },
     {
       "id": "two-factor-federated-login-blocked-code",
@@ -7778,6 +7820,104 @@
       },
       "why": "A spec's graph id is `MODEL_SPEC_AGENT_PREFIX` + a hash of its name, so a handoff to one names `lc_transfer_to_model_spec__<hash>`; the chat reads the spec targets only when a reply carries that prefix.",
       "failure_mode": "A renamed prefix stops the read, and a handoff card to a spec shows the generic 'Agent'. Nothing errors."
+    },
+    {
+      "id": "schedule-mcp-agent-recovery",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Schedules/errors.ts",
+        "symbol": "scheduleMCPNeedsAgentRecovery",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/schedule/Schedule.kt",
+        "symbol": "SkippedServer.opensAgent"
+      },
+      "why": "Which servers a run went without get \"Open agent\": not a permission denial, an administrator's unattended credential or the schedule's own authorization, since reconnecting in a chat fixes none of those.",
+      "failure_mode": "Upstream widens or narrows the rule and the list offers Open agent where a chat can't help, or hides it where it would. Nothing errors."
+    },
+    {
+      "id": "activity-result-buckets",
+      "upstream": {
+        "file": "client/src/components/Automations/activityRows.ts",
+        "symbol": "classifyRunStatus",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/ScheduleRunsUiState.kt",
+        "symbol": "RunResultFilter.matches"
+      },
+      "why": "Which run statuses Activity's Failed and Succeeded chips keep (error, interrupted and refused are failed). The route has no result filter, so the client buckets the rows itself.",
+      "failure_mode": "A status upstream adds or moves lands in the wrong chip or none. Nothing errors."
+    },
+    {
+      "id": "fixed-schedules-enabled",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Schedules/enabled.ts",
+        "symbol": "fixedSchedulesEnabled",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/config/InterfaceConfig.kt",
+        "symbol": "isFixedSchedulesEnabled"
+      },
+      "why": "Whether the chat menu offers \"Schedule in this chat…\": schedules on and `interface.schedules.fixed === true`.",
+      "failure_mode": "Upstream changes the flag and the item shows where the server refuses fixed schedules (a 403 at save), or hides where it allows them."
+    },
+    {
+      "id": "fixed-schedule-target-eligible",
+      "upstream": {
+        "file": "packages/data-schemas/src/methods/fixedSchedule.ts",
+        "symbol": "eligible",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/ScheduleEditorViewModel.kt",
+        "symbol": "canTakeASchedule"
+      },
+      "why": "Which chats can take a fixed schedule (an agents chat, not temporary, not expiring); the editor holds Save for any other instead of letting the server answer 400 fixed_schedule_target_unavailable.",
+      "failure_mode": "Upstream changes eligibility and the editor holds Save for a chat the server would take, or offers one it refuses (the 400 is then worded)."
+    },
+    {
+      "id": "composer-mcp-servers-pin",
+      "upstream": {
+        "file": "client/src/hooks/MCP/useMCPSelect.ts",
+        "symbol": "MCP_PIN_KEYWORD",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/SettingChips.kt",
+        "symbol": "mcpServersPinned"
+      },
+      "why": "How the MCP servers launcher chip is seeded from interface.defaultPinnedTools: the 'mcp' keyword or any configured server name pins it, and the user's own pin outranks it. The server never says which chips to show; the client reads the raw list.",
+      "failure_mode": "Upstream renames the keyword or changes the seeding rule, and an admin's pin no longer puts the MCP chip on the composer (or puts it there when web wouldn't). Nothing errors."
+    },
+    {
+      "id": "event-chat-source-providers",
+      "upstream": {
+        "file": "packages/data-provider/src/types/eventTypes.ts",
+        "symbol": "AGENT_EVENT_PROVIDERS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/EventChatSource.kt",
+        "symbol": "EventChatSource.of"
+      },
+      "why": "The providers whose events start a chat, and the '<provider>.' prefix of their event type ids (plus the one webhook type), which name an event chat's source on its chat-list row.",
+      "failure_mode": "A new provider's chats read as a plain 'Event' on the chat list, or a renamed prefix stops naming GitHub or Linear. Nothing errors."
+    },
+    {
+      "id": "balance-default-start-balance",
+      "upstream": {
+        "file": "packages/data-provider/src/config.ts",
+        "symbol": "balanceSchema",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/balance/BalanceRules.kt",
+        "symbol": "DEFAULT_START_BALANCE"
+      },
+      "why": "The low-balance chip measures credits against the period's allotment; a balance with none (no grant, no auto-refill, no startBalance served) is measured against the schema's startBalance default instead, so 'Balance running low' can still show.",
+      "failure_mode": "Upstream changes the default and the chip shows too early or too late on a deployment without an allotment. Nothing fails."
     }
   ]
 }

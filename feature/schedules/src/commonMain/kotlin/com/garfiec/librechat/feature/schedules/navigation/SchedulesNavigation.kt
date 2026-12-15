@@ -22,8 +22,11 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data object SchedulesList : SchedulesRoute
 
-/** [scheduleId] null = create a new schedule; non-null = edit an existing one. */
-@Serializable data class ScheduleEditor(val scheduleId: String? = null) : SchedulesRoute
+/**
+ * [scheduleId] null = create a new schedule; non-null = edit an existing one. [inConversationId] creates
+ * one that posts into that chat on every run.
+ */
+@Serializable data class ScheduleEditor(val scheduleId: String? = null, val inConversationId: String? = null) : SchedulesRoute
 
 /** The run history; [scheduleId] narrows it to one schedule. */
 @Serializable data class ScheduleRunHistory(val scheduleId: String? = null) : SchedulesRoute
@@ -39,11 +42,13 @@ data class FixedRunReview(
 /**
  * [runHistoryReloads] fires when a link opens the run history while it is already on top;
  * [reviewReopens] carries a review's route when a link opens it while it is already on top.
+ * [onOpenAgent] starts a new chat with an agent.
  */
 fun EntryProviderScope<NavKey>.schedulesEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
+    onOpenAgent: (agentId: String) -> Unit = {},
     runHistoryReloads: Flow<Unit> = emptyFlow(),
     reviewReopens: Flow<FixedRunReview> = emptyFlow(),
 ) {
@@ -57,11 +62,13 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onEdit = { id -> onNavigate(ScheduleEditor(scheduleId = id)) },
             onOpenConversation = onOpenConversation,
             onOpenRuns = { onNavigate(ScheduleRunHistory()) },
+            onOpenAgent = onOpenAgent,
         )
     }
     entry<ScheduleEditor> { key ->
         ScheduleEditorScreen(
             scheduleId = key.scheduleId,
+            inConversationId = key.inConversationId,
             onBack = onBack,
             onSaveComplete = onBack,
             onOpenConversation = onOpenConversation,

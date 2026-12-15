@@ -26,10 +26,13 @@ import com.garfiec.librechat.feature.chat.viewmodel.CodeCheckoutMode
 import com.garfiec.librechat.feature.chat.viewmodel.CodeFootnote
 import com.garfiec.librechat.feature.chat.viewmodel.CodeMachineChip
 import com.garfiec.librechat.feature.chat.viewmodel.CodeMachineChoice
+import com.garfiec.librechat.feature.chat.viewmodel.CodeMachineSection
+import com.garfiec.librechat.feature.chat.viewmodel.CodeMachineStatus
 import com.garfiec.librechat.feature.chat.viewmodel.CodeRequirement
 import com.garfiec.librechat.feature.chat.viewmodel.CodeRequirementState
 import com.garfiec.librechat.feature.chat.viewmodel.CodeWorkspaceChip
 import com.garfiec.librechat.feature.chat.viewmodel.CodeWorkspaceChipLabel
+import com.garfiec.librechat.feature.chat.viewmodel.CodeWorkspaceRowView
 import com.garfiec.librechat.feature.chat.viewmodel.CodeWorkspaceUiState
 
 @PreviewNarrowScreens
@@ -47,6 +50,36 @@ private fun CodeWorkspaceNeedsYouMaterialPreview() = WorkspaceSurface(UiStyle.MA
 @PreviewNarrowScreens
 @Composable
 private fun CodeWorkspaceNeedsYouGlassPreview() = WorkspaceSurface(UiStyle.LIQUID_GLASS) { NeedsYouStates() }
+
+@PreviewNarrowScreens
+@Composable
+private fun CodeWorkspaceAdditionalMaterialPreview() = WorkspaceSurface(UiStyle.MATERIAL) { AdditionalSection() }
+
+@PreviewNarrowScreens
+@Composable
+private fun CodeWorkspaceAdditionalGlassPreview() = WorkspaceSurface(UiStyle.LIQUID_GLASS) { AdditionalSection() }
+
+/** A sheet's machine section whose chat also touches two more workspaces beside its primary. */
+@Composable
+private fun AdditionalSection() {
+    Box(Modifier.background(MaterialTheme.colorScheme.surface)) {
+        MachineSection(
+            section = CodeMachineSection(
+                id = "studio",
+                name = "studio-mac",
+                usedBy = "Switchboard Dev",
+                status = CodeMachineStatus.READY,
+                rows = listOf(
+                    CodeWorkspaceRowView("api", "acme/api", "acme/api · main", selected = true, primary = true, checkout = null),
+                    CodeWorkspaceRowView("web", "acme/web", "acme/web · main", selected = false, checkout = null),
+                ),
+                additional = listOf("acme/web", "acme/infra-terraform-modules"),
+            ),
+            onSelect = { _, _ -> },
+            onSetCheckout = { _, _ -> },
+        )
+    }
+}
 
 @Composable
 private fun WorkspaceSurface(style: UiStyle, content: @Composable () -> Unit) {

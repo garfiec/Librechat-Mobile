@@ -260,6 +260,9 @@
     <string name="workspace_hint_prompts">Câu lệnh và mẫu</string>
     <string name="workspace_hint_mcp_servers">Kết nối công cụ</string>
     <string name="workspace_hint_schedules">Tự chạy theo giờ</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">%1$d lịch cần bạn chú ý</item>
+    </plurals>
     <string name="workspace_hint_memories">Điều AI ghi nhớ</string>
     <string name="workspace_hint_bookmarks">Đã gắn thẻ</string>
     <string name="workspace_hint_files">Tệp đã tải lên</string>
@@ -386,4 +389,8 @@
     <string name="usage_empty">Hết số dư</string>
     <string name="usage_resets_on">Đặt lại vào %1$s</string>
     <string name="usage_refills_on">Nạp lại vào %1$s</string>
+    <string name="event_chat_source_github">Sự kiện GitHub</string>
+    <string name="event_chat_source_linear">Sự kiện Linear</string>
+    <string name="event_chat_source_webhook">Sự kiện webhook</string>
+    <string name="event_chat_source_other">Sự kiện</string>
 </resources>

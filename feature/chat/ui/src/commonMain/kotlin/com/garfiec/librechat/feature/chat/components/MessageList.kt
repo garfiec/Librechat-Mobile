@@ -121,6 +121,10 @@ fun MessageList(
     onFork: (messageId: String) -> Unit = {},
     /** Delete on each message's More menu; null offers none. Hidden while [readOnly] or streaming. */
     deleteHost: MessageDeleteHost? = null,
+    /** The row left where a message waiting to be deleted was; null draws none. */
+    deletedMessage: DeletedMessagePlaceholder? = null,
+    /** An error marker drawn after the last message, as a saved error reply is; null draws none. */
+    startRefusal: String? = null,
     /** The More menu's history entries ([MessageHistoryHost]); hidden while [readOnly] or streaming. */
     historyHost: MessageHistoryHost? = null,
     /**
@@ -640,6 +644,14 @@ fun MessageList(
                     bottom = bottomContentPadding + MESSAGE_LIST_BOTTOM_GAP + extraEndSpace,
                 ),
             ) {
+                if (deletedMessage != null && deletedMessage.afterMessageId == null) {
+                    item(key = "deleted_message_${deletedMessage.id}", contentType = "deleted_message") {
+                        DeletedMessagePlaceholderRow(
+                            placeholder = deletedMessage,
+                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                        )
+                    }
+                }
                 itemsIndexed(
                     items = displayMessages,
                     // Key by the conversation SLOT (parent in the active path), not the message's
@@ -858,7 +870,22 @@ fun MessageList(
                         message = node.message,
                         modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
                     )
+                    if (deletedMessage != null && deletedMessage.afterMessageId == node.message.messageId) {
+                        DeletedMessagePlaceholderRow(
+                            placeholder = deletedMessage,
+                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                        )
                     }
+                    }
+                    }
+                }
+
+                if (startRefusal != null && !isStreaming) {
+                    item(key = "start_refusal", contentType = "start_refusal") {
+                        StreamErrorPart(
+                            raw = startRefusal,
+                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                        )
                     }
                 }
 

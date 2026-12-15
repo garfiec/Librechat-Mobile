@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">Изисква внимание</string>
     <string name="queued_turn_unconfirmed">Доставката не е потвърдена. Проверете чата, преди да изпратите отново</string>
     <string name="queued_turn_promoted_interrupted">Прекъснато, не е изпратено</string>
+    <string name="queued_turn_held_on_server">На опашка · задържано на сървъра</string>
+    <string name="queued_turn_lock_phone_hint">Можете да заключите телефона си; ще се изпрати след този отговор.</string>
+    <string name="queued_turn_jump_to_latest">Към най-новото</string>
     <string name="editing_queued_message">Редактиране на съобщение от опашката</string>
     <string name="cd_cancel_edit">Отказ от редактирането</string>
     <string name="cd_update_queued_message">Обновяване на съобщението в опашката</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">Агентът е изпълнен</string>
     <string name="subagent_card_failed">Агентът е неуспешен</string>
     <string name="subagent_card_cancelled">Агентът е спрян</string>
+    <string name="subagent_card_starting_one">Стартиране на подагент</string>
+    <string name="subagent_card_briefing">Писане на заданието…</string>
+    <string name="subagent_card_starting">Стартиране…</string>
     <string name="subagent_threads_title">Нишка на подагент</string>
     <string name="subagent_threads_open">Преглед на нишката</string>
     <string name="subagent_threads_back">Назад към нишките</string>
@@ -221,6 +227,7 @@
     <string name="subagent_thread_panel_failed">Тази нишка не можа да бъде заредена.</string>
     <string name="subagent_thread_panel_not_found">Тази нишка вече не е налична.</string>
     <string name="handoff_action">Предаване на сесията</string>
+    <string name="schedule_in_chat">Планиране в този чат…</string>
     <string name="handoff_description">Копира видимото разклонение до последното му съобщение само като текст. Файловете, инструментите и съседните разклонения не се копират. Оригиналният чат остава непроменен.</string>
     <string name="handoff_status_description">Проверете записания резултат. Проверката на статуса никога не копира чата и не стартира агента отново.</string>
     <string name="handoff_target">Целеви агент</string>
@@ -610,6 +617,9 @@
     <string name="cd_tool_call_decided">Решено</string>
     <string name="cd_minimize_tool_approval">Минимизиране на одобренията</string>
     <string name="cd_restore_tool_approval">Показване на одобренията</string>
+    <string name="error_reply_unrecognized">Нещо се обърка с този отговор.</string>
+    <string name="error_details">Подробности</string>
+    <string name="error_action_new_chat">Нов чат</string>
     <string name="error_resource_recovery_required">Файловете, прикачени към този чат, не можаха да бъдат възстановени, затова асистентът не можа да ги използва. Прикачете ги отново и опитайте пак.</string>
     <string name="error_model_not_found">Избраният модел не е наличен при този доставчик. Изберете друг модел или помолете администратор да провери конфигурацията на доставчика.</string>
     <string name="error_missing_model">Не е избран модел. Изберете модел и опитайте отново.</string>
@@ -726,6 +736,7 @@
     <string name="steer_interrupt_failed">Неуспешно прекъсване. Съобщението ви може вече да е в отговора или ще се включи при следващата стъпка.</string>
     <string name="steer_interrupt_unconfirmed">Прекъсването не можа да бъде потвърдено. Съобщението ви може да се включи по-рано или при следващата стъпка.</string>
     <string name="tool_interrupted_by_you">Прекъснато от вашето съобщение</string>
+    <string name="tool_rejected_by_reviewer">Отхвърлено</string>
     <string name="system_event_label">Система</string>
     <string name="wakeup_explainer">Този траен резултат събуди агента, за да продължи чата.</string>
     <string name="wakeup_subagent_completed">Задачата на подагента е завършена</string>
@@ -914,6 +925,7 @@
     <string name="show_all_n">Показване на всички %1$d</string>
     <string name="cd_download_file">Изтегляне на %1$s</string>
     <string name="cd_open_file">Отваряне на %1$s</string>
+    <string name="cd_file_link_actions">Отваряне, запазване или споделяне на %1$s</string>
     <string name="preview_preparing">Подготвяне на визуализацията…</string>
     <string name="preview_failed_download">Няма визуализация · изтеглете, за да видите</string>
     <plurals name="text_n_lines">
@@ -931,6 +943,7 @@
     <string name="cd_copy_output">Копиране на изхода</string>
     <string name="expired">Изтекъл</string>
     <string name="expired_explainer">Файловете от изолираната среда за код се пазят 24 часа. Срокът на този файл е изтекъл и той вече не може да бъде изтеглен.</string>
+    <string name="archived_file_key_required">Добавете своя ключ за %1$s, за да изтегляте архивирани файлове.</string>
     <string name="file_download_failed">Неуспешно изтегляне на %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d файл</item>
@@ -1079,6 +1092,8 @@
     <string name="code_workspace_choose">Избор на работно пространство</string>
     <string name="code_workspace_loading">Зареждане на работното пространство…</string>
     <string name="code_workspace_missing">Работното пространство липсва</string>
+    <string name="code_workspace_primary">Основно</string>
+    <string name="code_workspace_additional">Допълнителни работни пространства</string>
     <string name="code_workspace_unavailable">Работното пространство е недостъпно</string>
     <string name="code_workspace_unsupported">Актуализирайте работния процес</string>
     <string name="code_workspace_without">Без работно пространство</string>
@@ -1178,6 +1193,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Сървърът на това приложение е променен. Изпълнете инструмента отново, за да получите нов изглед.</string>
     <string name="mcp_app_disabled">MCP приложенията са изключени на този сървър.</string>
+    <string name="mcp_ui_message_too_large">Това съобщение е твърде голямо за изпращане. Приложението поиска повече от %1$d знака.</string>
     <string name="mcp_app_busy">Сървърът на приложението е зает. Опитайте отново.</string>
     <string name="mcp_app_reauth">Влезте отново в %1$s от „MCP сървъри“.</string>
     <string name="mcp_app_dont_ask_again">Без повторно питане за %1$s, докато не затворя това приложение</string>
@@ -1299,6 +1315,13 @@
     <string name="tool_pin_to_composer">Закачане към полето за съобщение</string>
     <string name="tool_unpin_from_composer">Откачане от полето за съобщение</string>
     <string name="tool_tile_options">Още опции</string>
+    <string name="mcp_servers_chip_open">Избор на MCP сървъри</string>
+    <string name="tool_pin_hint">Задръжте инструмент, за да го закачите към полето за съобщение.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">Още закачени инструменти: %1$d</item>
+        <item quantity="other">Още закачени инструменти: %1$d</item>
+    </plurals>
     <string name="tool_chip_turn_on">Включване на %1$s</string>
     <string name="tool_chip_turn_off">Изключване на %1$s</string>
     <plurals name="section_tools">
@@ -1321,6 +1344,7 @@
     <string name="prompt_editor_saving">Запазване…</string>
     <string name="balance_low">Балансът се изчерпва</string>
     <string name="balance_out">Балансът е изчерпан</string>
+    <string name="balance_percent_left">Остават %1$d%</string>
     <string name="balance_low_dismiss">Скриване до нулирането на баланса</string>
     <string name="balance_resets_on">Нулиране: %1$s</string>
     <string name="balance_refills_on">Презареждане: %1$s</string>

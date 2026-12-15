@@ -108,6 +108,8 @@ data class FeatureGatesState(
     val eventWatchesEnabled: Boolean = false,
     /** `/api/config.sessionHandoff` (served only without `modelSpecs.enforce`) and AGENTS USE. */
     val sessionHandoffEnabled: Boolean = false,
+    /** `interface.schedules.fixed` and SCHEDULES CREATE: a schedule can be made to post into this chat. */
+    val fixedSchedulesEnabled: Boolean = false,
     /**
      * Context-usage gauge gate (v0.8.7). = `interface.contextUsage` AND backend ≥ 0.8.7.
      * Fails closed on older/unknown servers (the gauge has no data source there).

@@ -66,6 +66,7 @@ import com.garfiec.librechat.feature.settings.navigation.SettingsTabbed
 import com.garfiec.librechat.shared.resources.Res
 import com.garfiec.librechat.shared.resources.gate_sign_in_expired_action
 import com.garfiec.librechat.shared.resources.gate_sign_in_expired_message
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -310,6 +311,7 @@ fun TabletLayout(
                     asideRequests = asideRequests,
                     showBanner = true,
                     banner = banner,
+                    reconnectingTo = navHostViewModel.reconnectingTo,
                     onDismissBanner = navHostViewModel::dismissBanner,
                     sessionRenewalBlocked = sessionRenewalBlocked || gateHost != null,
                     onSignInAgain = if (gateHost != null) navHostViewModel.gateSession::signIn else navHostViewModel::signInAgain,
@@ -361,6 +363,7 @@ fun TabletLayout(
             navDisplay = navDisplay,
             showBanner = false,
             banner = banner,
+            reconnectingTo = navHostViewModel.reconnectingTo,
             onDismissBanner = navHostViewModel::dismissBanner,
             sessionRenewalBlocked = false,
             onSignInAgain = {},
@@ -375,6 +378,7 @@ private fun MainContent(
     navDisplay: NavDisplaySlot,
     showBanner: Boolean,
     banner: Banner?,
+    reconnectingTo: StateFlow<String?>,
     onDismissBanner: (String) -> Unit,
     sessionRenewalBlocked: Boolean,
     onSignInAgain: () -> Unit,
@@ -387,6 +391,7 @@ private fun MainContent(
 ) {
     Column(modifier = modifier) {
         if (showBanner) {
+            ReconnectingBanner(reconnectingTo)
             SessionRenewalBlockedBanner(
                 visible = sessionRenewalBlocked,
                 onSignInAgain = onSignInAgain,

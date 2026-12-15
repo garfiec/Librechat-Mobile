@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileCatalogView
 import com.garfiec.librechat.core.model.response.FileListPage
 import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
@@ -79,6 +80,8 @@ class IosFileHandlerRetryTest {
             sortBy: FileListSortBy,
             descending: Boolean,
         ): Result<FileListPage> = error("unused")
+        override suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): Result<FileListPage> =
+            error("unused")
         override suspend fun getFileConfig(): Result<FileUploadConfig> = error("unused")
         override suspend fun deleteFiles(
             files: List<DeleteFileEntry>,

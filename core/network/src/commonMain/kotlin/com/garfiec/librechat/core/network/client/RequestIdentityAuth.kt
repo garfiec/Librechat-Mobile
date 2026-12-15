@@ -14,6 +14,9 @@ sealed interface BearerResult {
     }
     data object Expired : BearerResult
     data object Transient : BearerResult
+
+    /** [RefreshResult.CheckUnavailable]: kept like [Transient], and the request says so. */
+    data object CheckUnavailable : BearerResult
 }
 
 /**
@@ -61,5 +64,6 @@ suspend fun TokenManager.refreshBearerFor(identity: RequestIdentity?): BearerRes
         }
         RefreshResult.HardExpired -> BearerResult.Expired
         RefreshResult.Transient -> BearerResult.Transient
+        RefreshResult.CheckUnavailable -> BearerResult.CheckUnavailable
     }
 }

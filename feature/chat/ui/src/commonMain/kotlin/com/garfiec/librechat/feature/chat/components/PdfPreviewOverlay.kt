@@ -143,7 +143,7 @@ internal fun PdfPreviewOverlay(
                     onAction = { action ->
                         val bytes = shareBytes ?: return@FileActionsMenu
                         when (action) {
-                            FileAction.OPEN_IN -> openFileIn(bytes, filename, PDF_MIME)
+                            FileAction.OPEN_IN, FileAction.VIEW -> openFileIn(bytes, filename, PDF_MIME)
                             FileAction.SAVE -> saveFile(bytes, filename, PDF_MIME)
                             FileAction.SHARE -> shareFile(bytes, filename, PDF_MIME)
                         }

@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.conversations.drawer
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.media.ProviderId
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.core.model.pullrequest.PullRequestPresentation
@@ -45,6 +46,8 @@ data class DrawerConversationDisplayData(
     val pullRequest: DrawerPullRequestMark? = null,
     /** The chat follows a pull request whose events still continue it (known once the chat was opened). */
     val isWatching: Boolean = false,
+    /** The service whose event started the chat (known once its messages are cached); null for any other chat. */
+    val eventSource: EventChatSource? = null,
 )
 
 /** A drawer row's pull request, presented once in the mapping rather than per frame. */

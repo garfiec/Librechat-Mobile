@@ -16,6 +16,8 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Test
@@ -77,6 +79,7 @@ class AuthGateClassificationTest {
     private suspend fun respondingTo(
         body: String,
         status: HttpStatusCode = HttpStatusCode.Forbidden,
+        permissionDenied: PermissionDeniedSignal? = null,
         beforeResponse: RecordingTokenManager.() -> Unit = {},
     ): RecordingTokenManager {
         val tokens = RecordingTokenManager()
@@ -99,10 +102,27 @@ class AuthGateClassificationTest {
             redactor = LogRedactor(),
             refreshCookieCredentials = { null },
             requestActivityTracker = RequestActivityTracker(),
+            permissionDeniedSignal = permissionDenied,
         )
         val thrown = client.use { runCatching { it.post(URL) }.exceptionOrNull() }
         assertThat(thrown).isInstanceOf(ApiException::class.java)
         return tokens
+    }
+
+    @Test
+    fun `only a role-permission 403 reports a permission denial`() = runTest {
+        val signal = PermissionDeniedSignal()
+        val reported = mutableListOf<String?>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            signal.events.collect { reported += it }
+        }
+
+        respondingTo("""{"message":"Forbidden: Insufficient permissions"}""", permissionDenied = signal)
+        respondingTo("""{"message":"Forbidden"}""", permissionDenied = signal)
+        respondingTo("""{"code":"terms_not_accepted","message":"x"}""", permissionDenied = signal)
+
+        assertThat(reported).containsExactly(null)
+        collector.cancel()
     }
 
     @Test

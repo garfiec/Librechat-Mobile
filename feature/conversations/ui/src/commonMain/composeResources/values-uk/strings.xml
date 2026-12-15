@@ -275,6 +275,12 @@
     <string name="workspace_hint_prompts">Промпти й шаблони</string>
     <string name="workspace_hint_mcp_servers">Зовнішні сервіси</string>
     <string name="workspace_hint_schedules">Запуск за часом</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">Розкладів, що потребують уваги: %1$d</item>
+        <item quantity="few">Розкладів, що потребують уваги: %1$d</item>
+        <item quantity="many">Розкладів, що потребують уваги: %1$d</item>
+        <item quantity="other">Розкладів, що потребують уваги: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">Що знає асистент</string>
     <string name="workspace_hint_bookmarks">Позначені чати</string>
     <string name="workspace_hint_files">Ваші завантаження</string>
@@ -407,4 +413,8 @@
     <string name="usage_empty">Баланс вичерпано</string>
     <string name="usage_resets_on">Скидання: %1$s</string>
     <string name="usage_refills_on">Поповнення: %1$s</string>
+    <string name="event_chat_source_github">Подія GitHub</string>
+    <string name="event_chat_source_linear">Подія Linear</string>
+    <string name="event_chat_source_webhook">Подія вебхука</string>
+    <string name="event_chat_source_other">Подія</string>
 </resources>

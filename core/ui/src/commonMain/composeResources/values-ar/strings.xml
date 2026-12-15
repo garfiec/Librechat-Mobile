@@ -273,6 +273,9 @@
     <string name="share_sheet_show_qr">إظهار رمز QR</string>
     <string name="share_sheet_hide_qr">إخفاء رمز QR</string>
     <string name="share_sheet_qr_description">رمز QR لرابط هذه الدردشة</string>
+    <string name="share_sheet_qr_full_screen">عرض بملء الشاشة</string>
+    <string name="share_sheet_qr_close">إغلاق</string>
+    <string name="share_sheet_qr_scan_hint">وجّه كاميرا هاتف آخر إلى هنا</string>
     <string name="share_sheet_include_files">تضمين الملفات</string>
     <string name="share_sheet_include_files_description">لا تظهر الصور والملفات في هذه الدردشة للمشاهدين إلا عند تفعيل هذا الخيار.</string>
     <string name="share_sheet_include_files_on_update">يسري عند تحديث الرابط.</string>

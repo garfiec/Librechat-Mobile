@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">Cần chú ý</string>
     <string name="queued_turn_unconfirmed">Chưa xác nhận đã gửi. Hãy kiểm tra cuộc trò chuyện trước khi gửi lại</string>
     <string name="queued_turn_promoted_interrupted">Bị gián đoạn, chưa gửi</string>
+    <string name="queued_turn_held_on_server">Đang chờ · máy chủ đang giữ</string>
+    <string name="queued_turn_lock_phone_hint">Bạn có thể khóa điện thoại; tin nhắn sẽ được gửi sau câu trả lời này.</string>
+    <string name="queued_turn_jump_to_latest">Đến tin mới nhất</string>
     <string name="editing_queued_message">Đang sửa tin nhắn trong hàng đợi</string>
     <string name="cd_cancel_edit">Hủy chỉnh sửa</string>
     <string name="cd_update_queued_message">Cập nhật tin nhắn trong hàng đợi</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">Tác nhân đã chạy</string>
     <string name="subagent_card_failed">Tác nhân thất bại</string>
     <string name="subagent_card_cancelled">Tác nhân đã dừng</string>
+    <string name="subagent_card_starting_one">Đang khởi động tác nhân phụ</string>
+    <string name="subagent_card_briefing">Đang viết yêu cầu…</string>
+    <string name="subagent_card_starting">Đang bắt đầu…</string>
     <string name="subagent_threads_title">Luồng tác nhân phụ</string>
     <string name="subagent_threads_open">Xem luồng</string>
     <string name="subagent_threads_back">Quay lại danh sách luồng</string>
@@ -220,6 +226,7 @@
     <string name="subagent_thread_panel_failed">Không thể tải luồng này.</string>
     <string name="subagent_thread_panel_not_found">Luồng này không còn khả dụng.</string>
     <string name="handoff_action">Chuyển giao phiên</string>
+    <string name="schedule_in_chat">Lên lịch trong cuộc trò chuyện này…</string>
     <string name="handoff_description">Sao chép nhánh đang hiển thị đến tin nhắn cuối cùng, chỉ dưới dạng văn bản. Tệp, công cụ và các nhánh anh em không được sao chép. Cuộc trò chuyện gốc vẫn giữ nguyên.</string>
     <string name="handoff_status_description">Kiểm tra kết quả đã ghi nhận. Việc kiểm tra trạng thái không bao giờ sao chép cuộc trò chuyện hay khởi động lại tác nhân.</string>
     <string name="handoff_target">Tác nhân đích</string>
@@ -604,6 +611,9 @@
     <string name="cd_tool_call_decided">Đã quyết định</string>
     <string name="cd_minimize_tool_approval">Thu nhỏ phần phê duyệt</string>
     <string name="cd_restore_tool_approval">Hiện phần phê duyệt</string>
+    <string name="error_reply_unrecognized">Đã xảy ra lỗi với câu trả lời này.</string>
+    <string name="error_details">Chi tiết</string>
+    <string name="error_action_new_chat">Trò chuyện mới</string>
     <string name="error_resource_recovery_required">Không thể khôi phục các tệp đính kèm trong cuộc trò chuyện này nên trợ lý không dùng được chúng. Hãy đính kèm lại rồi thử lại.</string>
     <string name="error_model_not_found">Nhà cung cấp này không có mô hình đã chọn. Hãy chọn mô hình khác hoặc nhờ quản trị viên kiểm tra cấu hình nhà cung cấp.</string>
     <string name="error_missing_model">Chưa chọn mô hình. Hãy chọn mô hình rồi thử lại.</string>
@@ -720,6 +730,7 @@
     <string name="steer_interrupt_failed">Không thể ngắt. Tin nhắn của bạn có thể đã nằm trong câu trả lời, hoặc sẽ được đưa vào ở bước tiếp theo.</string>
     <string name="steer_interrupt_unconfirmed">Không thể xác nhận lệnh ngắt. Tin nhắn của bạn có thể được đưa vào sớm hơn, hoặc ở bước tiếp theo.</string>
     <string name="tool_interrupted_by_you">Đã ngắt theo tin nhắn của bạn</string>
+    <string name="tool_rejected_by_reviewer">Đã từ chối</string>
     <string name="system_event_label">Hệ thống</string>
     <string name="wakeup_explainer">Kết quả đã lưu này đã đánh thức tác nhân để tiếp tục cuộc trò chuyện.</string>
     <string name="wakeup_subagent_completed">Tác vụ của tác nhân phụ đã hoàn tất</string>
@@ -900,6 +911,7 @@
     <string name="show_all_n">Hiện tất cả %1$d</string>
     <string name="cd_download_file">Tải xuống %1$s</string>
     <string name="cd_open_file">Mở %1$s</string>
+    <string name="cd_file_link_actions">Mở, lưu hoặc chia sẻ %1$s</string>
     <string name="preview_preparing">Đang chuẩn bị bản xem trước…</string>
     <string name="preview_failed_download">Không có bản xem trước · tải xuống để xem</string>
     <plurals name="text_n_lines">
@@ -915,6 +927,7 @@
     <string name="cd_copy_output">Sao chép kết quả</string>
     <string name="expired">Đã hết hạn</string>
     <string name="expired_explainer">Tệp từ môi trường cách ly chạy mã chỉ được giữ trong 24 giờ. Tệp này đã hết hạn và không thể tải xuống nữa.</string>
+    <string name="archived_file_key_required">Thêm khóa %1$s của bạn để tải xuống tệp đã lưu trữ.</string>
     <string name="file_download_failed">Không thể tải xuống %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="other">%1$d tệp</item>
@@ -1058,6 +1071,8 @@
     <string name="code_workspace_choose">Chọn không gian làm việc</string>
     <string name="code_workspace_loading">Đang tải không gian làm việc…</string>
     <string name="code_workspace_missing">Thiếu không gian làm việc</string>
+    <string name="code_workspace_primary">Chính</string>
+    <string name="code_workspace_additional">Không gian làm việc bổ sung</string>
     <string name="code_workspace_unavailable">Không gian làm việc không khả dụng</string>
     <string name="code_workspace_unsupported">Cập nhật worker để dùng không gian làm việc</string>
     <string name="code_workspace_without">Không có không gian làm việc</string>
@@ -1155,6 +1170,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Máy chủ của ứng dụng này đã thay đổi. Hãy chạy lại công cụ để có chế độ xem mới.</string>
     <string name="mcp_app_disabled">Ứng dụng MCP đã bị tắt trên máy chủ này.</string>
+    <string name="mcp_ui_message_too_large">Tin nhắn này quá lớn để gửi. Ứng dụng yêu cầu hơn %1$d ký tự.</string>
     <string name="mcp_app_busy">Máy chủ của ứng dụng đang bận. Hãy thử lại.</string>
     <string name="mcp_app_reauth">Hãy đăng nhập lại vào %1$s trong mục Máy chủ MCP.</string>
     <string name="mcp_app_dont_ask_again">Không hỏi lại về %1$s cho đến khi tôi đóng ứng dụng này</string>
@@ -1272,6 +1288,12 @@
     <string name="tool_pin_to_composer">Ghim vào ô nhập</string>
     <string name="tool_unpin_from_composer">Bỏ ghim khỏi ô nhập</string>
     <string name="tool_tile_options">Tùy chọn khác</string>
+    <string name="mcp_servers_chip_open">Chọn máy chủ MCP</string>
+    <string name="tool_pin_hint">Nhấn giữ một công cụ để ghim vào ô nhập.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="other">Thêm %1$d công cụ đã ghim</item>
+    </plurals>
     <string name="tool_chip_turn_on">Bật %1$s</string>
     <string name="tool_chip_turn_off">Tắt %1$s</string>
     <plurals name="section_tools">
@@ -1291,6 +1313,7 @@
     <string name="prompt_editor_saving">Đang lưu…</string>
     <string name="balance_low">Số dư sắp hết</string>
     <string name="balance_out">Hết số dư</string>
+    <string name="balance_percent_left">Còn %1$d%</string>
     <string name="balance_low_dismiss">Ẩn cho đến khi số dư được đặt lại</string>
     <string name="balance_resets_on">Đặt lại vào %1$s</string>
     <string name="balance_refills_on">Nạp lại vào %1$s</string>

@@ -23,7 +23,7 @@ private fun LowBalanceChipPreview() = LibreChatTheme(darkTheme = true, uiStyle =
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val reset = BalanceReset(Instant.parse("2027-01-01T00:00:00Z"), reset = true)
-        LowBalanceChip(LowBalanceChipUi(empty = false, resetsAt = reset), onDismiss = {})
+        LowBalanceChip(LowBalanceChipUi(empty = false, resetsAt = reset, percentLeft = 12), onDismiss = {})
         LowBalanceChip(LowBalanceChipUi(empty = true, resetsAt = reset.copy(reset = false)), onDismiss = {})
         LowBalanceChip(LowBalanceChipUi(empty = false, resetsAt = null), onDismiss = {})
     }

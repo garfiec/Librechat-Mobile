@@ -143,6 +143,9 @@
     <string name="skill_error_delete_file">Nepodařilo se smazat soubor.</string>
     <string name="skill_error_create">Nepodařilo se vytvořit dovednost.</string>
     <string name="skill_error_save">Nepodařilo se uložit dovednost.</string>
+    <string name="skill_synced_from_github">Synchronizováno z GitHubu · upravte ji ve zdroji</string>
+    <string name="skill_synced_from_notion">Synchronizováno z Notionu · upravte ji ve zdroji</string>
+    <string name="skill_synced_from_other">Synchronizováno z jiné služby · upravte ji ve zdroji</string>
     <string name="skill_error_read_only">Tato dovednost se synchronizuje z jiného zdroje a zde ji nelze upravit.</string>
     <string name="skill_error_import">Nepodařilo se importovat dovednost.</string>
     <string name="skill_error_skill_md_upload">SKILL.md je vlastní obsah dovednosti. Pokud ho chcete změnit, upravte dovednost.</string>

@@ -53,12 +53,18 @@ data class ChatStatusResponse(
 data class TerminalOutcome(
     /** The run's generation epoch: proof that a run started at this time. */
     val createdAt: Long? = null,
-    /** `complete` | `aborted` | `error`. */
+    /** [STATUS_COMPLETE] | [STATUS_ABORTED] | [STATUS_ERROR]. */
     val status: String? = null,
     val userMessageId: String? = null,
     val responseMessageId: String? = null,
     val clientRequestId: String? = null,
-)
+) {
+    companion object {
+        const val STATUS_COMPLETE = "complete"
+        const val STATUS_ABORTED = "aborted"
+        const val STATUS_ERROR = "error"
+    }
+}
 
 @Serializable
 data class StatusResumeState(

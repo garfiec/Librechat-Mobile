@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">Actie nodig</string>
     <string name="queued_turn_unconfirmed">Bezorging niet bevestigd. Controleer de chat voordat je opnieuw verzendt</string>
     <string name="queued_turn_promoted_interrupted">Onderbroken, niet verzonden</string>
+    <string name="queued_turn_held_on_server">In de wachtrij · vastgehouden op de server</string>
+    <string name="queued_turn_lock_phone_hint">Je kunt je telefoon vergrendelen; het wordt na dit antwoord verzonden.</string>
+    <string name="queued_turn_jump_to_latest">Naar nieuwste</string>
     <string name="editing_queued_message">Bericht in wachtrij bewerken</string>
     <string name="cd_cancel_edit">Bewerken annuleren</string>
     <string name="cd_update_queued_message">Bericht in wachtrij bijwerken</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">Agent uitgevoerd</string>
     <string name="subagent_card_failed">Agent mislukt</string>
     <string name="subagent_card_cancelled">Agent gestopt</string>
+    <string name="subagent_card_starting_one">Subagent starten</string>
+    <string name="subagent_card_briefing">Opdracht schrijven…</string>
+    <string name="subagent_card_starting">Starten…</string>
     <string name="subagent_threads_title">Subagent-thread</string>
     <string name="subagent_threads_open">Thread bekijken</string>
     <string name="subagent_threads_back">Terug naar threads</string>
@@ -221,6 +227,7 @@
     <string name="subagent_thread_panel_failed">Kan deze thread niet laden.</string>
     <string name="subagent_thread_panel_not_found">Deze thread is niet meer beschikbaar.</string>
     <string name="handoff_action">Sessie overdragen</string>
+    <string name="schedule_in_chat">Plannen in deze chat…</string>
     <string name="handoff_description">Kopieert de zichtbare vertakking tot en met het laatste bericht, alleen als tekst. Bestanden, tools en zijvertakkingen worden niet gekopieerd. De oorspronkelijke chat blijft ongewijzigd.</string>
     <string name="handoff_status_description">Bekijk het vastgelegde resultaat. De status controleren kopieert de chat nooit en start de agent niet opnieuw.</string>
     <string name="handoff_target">Doelagent</string>
@@ -610,6 +617,9 @@
     <string name="cd_tool_call_decided">Beslist</string>
     <string name="cd_minimize_tool_approval">Goedkeuringen minimaliseren</string>
     <string name="cd_restore_tool_approval">Goedkeuringen tonen</string>
+    <string name="error_reply_unrecognized">Er ging iets mis met dit antwoord.</string>
+    <string name="error_details">Details</string>
+    <string name="error_action_new_chat">Nieuwe chat</string>
     <string name="error_resource_recovery_required">De bestanden die bij deze chat horen konden niet worden hersteld, dus de assistent kon ze niet gebruiken. Voeg ze opnieuw bij en probeer het opnieuw.</string>
     <string name="error_model_not_found">Het gekozen model is niet beschikbaar bij deze provider. Kies een ander model of vraag een beheerder de providerconfiguratie te controleren.</string>
     <string name="error_missing_model">Er is geen model gekozen. Kies een model en probeer het opnieuw.</string>
@@ -726,6 +736,7 @@
     <string name="steer_interrupt_failed">Kan niet onderbreken. Je bericht staat mogelijk al in het antwoord, of wordt bij de volgende stap toegevoegd.</string>
     <string name="steer_interrupt_unconfirmed">Kan de onderbreking niet bevestigen. Je bericht wordt mogelijk eerder toegevoegd, of bij de volgende stap.</string>
     <string name="tool_interrupted_by_you">Onderbroken door je bericht</string>
+    <string name="tool_rejected_by_reviewer">Afgewezen</string>
     <string name="system_event_label">Systeem</string>
     <string name="wakeup_explainer">Dit blijvende resultaat heeft de agent gewekt om de chat voort te zetten.</string>
     <string name="wakeup_subagent_completed">Subagent-taak voltooid</string>
@@ -914,6 +925,7 @@
     <string name="show_all_n">Alle %1$d tonen</string>
     <string name="cd_download_file">%1$s downloaden</string>
     <string name="cd_open_file">%1$s openen</string>
+    <string name="cd_file_link_actions">%1$s openen, opslaan of delen</string>
     <string name="preview_preparing">Voorbeeld voorbereiden…</string>
     <string name="preview_failed_download">Geen voorbeeld · download om te bekijken</string>
     <plurals name="text_n_lines">
@@ -931,6 +943,7 @@
     <string name="cd_copy_output">Uitvoer kopiëren</string>
     <string name="expired">Verlopen</string>
     <string name="expired_explainer">Bestanden uit de code-sandbox worden 24 uur bewaard. Dit bestand is verlopen en kan niet meer worden gedownload.</string>
+    <string name="archived_file_key_required">Voeg je %1$s-sleutel toe om gearchiveerde bestanden te downloaden.</string>
     <string name="file_download_failed">Kan %1$s niet downloaden</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d bestand</item>
@@ -1079,6 +1092,8 @@
     <string name="code_workspace_choose">Werkruimte kiezen</string>
     <string name="code_workspace_loading">Werkruimte laden…</string>
     <string name="code_workspace_missing">Werkruimte ontbreekt</string>
+    <string name="code_workspace_primary">Primair</string>
+    <string name="code_workspace_additional">Extra werkruimten</string>
     <string name="code_workspace_unavailable">Werkruimte niet beschikbaar</string>
     <string name="code_workspace_unsupported">Werk de worker bij voor werkruimtes</string>
     <string name="code_workspace_without">Geen werkruimte</string>
@@ -1178,6 +1193,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">De server van deze app is gewijzigd. Voer de tool opnieuw uit voor een nieuwe weergave.</string>
     <string name="mcp_app_disabled">MCP-apps zijn uitgeschakeld op deze server.</string>
+    <string name="mcp_ui_message_too_large">Dit bericht is te groot om te verzenden. De app vroeg om meer dan %1$d tekens.</string>
     <string name="mcp_app_busy">De server van de app is bezet. Probeer het opnieuw.</string>
     <string name="mcp_app_reauth">Log opnieuw in bij %1$s via MCP-servers.</string>
     <string name="mcp_app_dont_ask_again">Niet meer vragen voor %1$s tot ik deze app sluit</string>
@@ -1299,6 +1315,13 @@
     <string name="tool_pin_to_composer">Vastzetten bij invoerveld</string>
     <string name="tool_unpin_from_composer">Losmaken van invoerveld</string>
     <string name="tool_tile_options">Meer opties</string>
+    <string name="mcp_servers_chip_open">MCP-servers kiezen</string>
+    <string name="tool_pin_hint">Houd een tool ingedrukt om die bij het invoerveld vast te zetten.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">Nog %1$d vastgezette tool</item>
+        <item quantity="other">Nog %1$d vastgezette tools</item>
+    </plurals>
     <string name="tool_chip_turn_on">%1$s aanzetten</string>
     <string name="tool_chip_turn_off">%1$s uitzetten</string>
     <plurals name="section_tools">
@@ -1321,6 +1344,7 @@
     <string name="prompt_editor_saving">Opslaan…</string>
     <string name="balance_low">Saldo bijna op</string>
     <string name="balance_out">Saldo op</string>
+    <string name="balance_percent_left">Nog %1$d%</string>
     <string name="balance_low_dismiss">Verbergen tot het saldo wordt gereset</string>
     <string name="balance_resets_on">Wordt gereset op %1$s</string>
     <string name="balance_refills_on">Wordt aangevuld op %1$s</string>

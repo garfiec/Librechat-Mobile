@@ -12,6 +12,7 @@
     <string name="session_banned_title">Konto ograniczone</string>
     <string name="session_banned_message">Twój serwer tymczasowo ograniczył to konto, na przykład po zbyt wielu żądaniach lub naruszeniu zasad. Dopóki ograniczenie trwa, nie możesz wysyłać wiadomości, używać agentów ani przesyłać plików, a także możesz zostać wylogowany. Jeśli ograniczenie nie zniknie, skontaktuj się z administratorem serwera.</string>
     <string name="session_banned_message_named">Twój serwer tymczasowo ograniczył konto %1$s, na przykład po zbyt wielu żądaniach lub naruszeniu zasad. Dopóki ograniczenie trwa, nie możesz wysyłać wiadomości, używać agentów ani przesyłać plików, a także możesz zostać wylogowany. Jeśli ograniczenie nie zniknie, skontaktuj się z administratorem serwera.</string>
+    <string name="reconnecting_to_server">Ponowne łączenie z %1$s…</string>
     <string name="session_renewal_blocked_message">Nie udało się odnowić sesji — serwer odrzucił żądanie odświeżenia.</string>
     <string name="session_renewal_sign_in_again">Zaloguj się ponownie</string>
     <string name="gate_sign_in_expired_message">Twoje logowanie Authelia na %1$s wygasło.</string>

@@ -139,6 +139,9 @@
     <string name="skill_error_delete_file">Kan dit bestand niet verwijderen.</string>
     <string name="skill_error_create">Kan deze vaardigheid niet aanmaken.</string>
     <string name="skill_error_save">Kan deze vaardigheid niet opslaan.</string>
+    <string name="skill_synced_from_github">Gesynchroniseerd vanuit GitHub · bewerk het bij de bron</string>
+    <string name="skill_synced_from_notion">Gesynchroniseerd vanuit Notion · bewerk het bij de bron</string>
+    <string name="skill_synced_from_other">Gesynchroniseerd vanuit een andere dienst · bewerk het bij de bron</string>
     <string name="skill_error_read_only">Deze vaardigheid wordt gesynchroniseerd vanuit een andere bron en kan hier niet worden bewerkt.</string>
     <string name="skill_error_import">Kan deze vaardigheid niet importeren.</string>
     <string name="skill_error_skill_md_upload">SKILL.md is de eigen inhoud van de vaardigheid. Bewerk de vaardigheid om dit te wijzigen.</string>

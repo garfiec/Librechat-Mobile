@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
@@ -39,6 +40,7 @@ import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
 import com.garfiec.librechat.core.model.schedule.BlockedRunRepair
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.core.model.schedule.SkippedServer
 import com.garfiec.librechat.core.model.schedule.blockedRun
 import com.garfiec.librechat.core.model.schedule.cadenceToCron
 import com.garfiec.librechat.core.model.schedule.pausedForUnattendedMcpAuth
@@ -74,6 +76,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_delete_confirm
 import com.garfiec.librechat.feature.schedules.resources.schedule_last_run
 import com.garfiec.librechat.feature.schedules.resources.schedule_last_run_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_next_run
+import com.garfiec.librechat.feature.schedules.resources.schedule_open_agent
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_running
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_open
@@ -104,6 +107,8 @@ class SchedulesListActions(
     val onRevokeConsent: () -> Unit = {},
     val onReloadConsent: () -> Unit = {},
     val onOpenRuns: () -> Unit = {},
+    /** A new chat with the agent, to reconnect an MCP server a run went without. */
+    val onOpenAgent: (agentId: String) -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -155,13 +160,13 @@ fun SchedulesListScreenContent(
                     stringResource(Res.string.schedules_disabled_on_server),
                 )
                 uiState.isLoading -> LoadingIndicator()
-                uiState.schedules.isEmpty() -> EmptyState()
+                uiState.schedules.isEmpty() -> EmptyState(readOnly = uiState.readOnly)
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (uiState.writesUnavailable) {
+                    if (uiState.readOnly) {
                         item {
                             Text(
                                 text = stringResource(Res.string.schedules_unavailable_clustered),
@@ -191,6 +196,7 @@ fun SchedulesListScreenContent(
                             onDelete = { pendingDelete = schedule },
                             onAuthorize = { actions.onOpenConsent(schedule) },
                             onOpenConversation = actions.onOpenConversation,
+                            onOpenAgent = actions.onOpenAgent,
                         )
                     }
                 }
@@ -233,7 +239,7 @@ fun SchedulesListScreenContent(
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(readOnly: Boolean) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
@@ -245,7 +251,8 @@ private fun EmptyState() {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(Res.string.schedules_empty_body),
+            // A clustered server offers no create button, so the invitation would point at nothing.
+            text = stringResource(if (readOnly) Res.string.schedules_unavailable_clustered else Res.string.schedules_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -283,6 +290,7 @@ internal fun ScheduleCard(
     onAuthorize: () -> Unit = {},
     /** Delete needs CREATE alone: a server that can't run schedules still deletes them. */
     canDelete: Boolean = canManage,
+    onOpenAgent: (String) -> Unit = {},
 ) {
     // Gated on the same permission as the Switch, Run now and Delete: every write route requires
     // USE **and** CREATE, and the editor itself carries no permission gate — so a USE-only user
@@ -319,24 +327,17 @@ internal fun ScheduleCard(
             schedule.lastRun?.let { run ->
                 val firedAt = run.firedAt ?: return@let
                 val failed = run.status == ScheduleRunStatus.ERROR || run.status == ScheduleRunStatus.INTERRUPTED
-                Text(
+                LastRunLine(
                     text = stringResource(
                         if (failed) Res.string.schedule_last_run_failed else Res.string.schedule_last_run,
                         firedAt.asScheduleTimestamp(LocalDateTimeFormat.current),
                     ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    failed = failed,
+                    // A failed run that generated opens its chat, where the error is.
+                    onOpen = run.conversationId?.takeIf { failed }?.let { id -> { onOpenConversation(id) } },
                 )
                 // A schedule that is on names what its last run went without; a paused one says why below.
-                if (schedule.enabled) {
-                    run.skippedServers().forEach { skipped ->
-                        Text(
-                            text = skippedServerLabel(skipped),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = statusColors().warning,
-                        )
-                    }
-                }
+                if (schedule.enabled) SkippedServerLines(run.skippedServers(), schedule.agentId, onOpenAgent)
             }
             // A run the server refused on an MCP receipt (v0.8.9-rc1) says why and what to do. Not
             // shown under a pause, whose own sentence already names the repair.
@@ -403,6 +404,43 @@ internal fun ScheduleCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LastRunLine(text: String, failed: Boolean, onOpen: (() -> Unit)?) {
+    val color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = if (onOpen != null) {
+            Modifier.clickable(role = Role.Button, onClick = onOpen).padding(vertical = 4.dp)
+        } else {
+            Modifier
+        },
+    ) {
+        Text(text = text, style = MaterialTheme.typography.bodySmall, color = color)
+        if (onOpen != null) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/** One sentence per server the run went without, then Open agent for each agent a chat can reconnect. */
+@Composable
+private fun SkippedServerLines(skipped: List<SkippedServer>, scheduleAgentId: String, onOpenAgent: (String) -> Unit) {
+    if (skipped.isEmpty()) return
+    skipped.forEach { server ->
+        Text(
+            text = skippedServerLabel(server),
+            style = MaterialTheme.typography.bodySmall,
+            color = statusColors().warning,
+        )
+    }
+    val agents = skipped.filter { it.opensAgent }.map { it.agentId ?: scheduleAgentId }.filter { it.isNotBlank() }.distinct()
+    agents.forEach { agentId ->
+        AdaptiveTextButton(onClick = { onOpenAgent(agentId) }) {
+            Text(stringResource(Res.string.schedule_open_agent))
         }
     }
 }

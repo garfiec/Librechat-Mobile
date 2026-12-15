@@ -13,6 +13,14 @@ import androidx.compose.runtime.Composable
 expect fun rememberOpenFileIn(): (bytes: ByteArray, filename: String, mime: String?) -> Unit
 
 /**
+ * Returns a handler that shows already-downloaded [bytes] in the system viewer: Android's
+ * `ACTION_VIEW` chooser (as [rememberOpenFileIn]), iOS Quick Look in the app, falling back to the
+ * "Open in…" menu for a type Quick Look can't preview.
+ */
+@Composable
+expect fun rememberViewFile(): (bytes: ByteArray, filename: String, mime: String?) -> Unit
+
+/**
  * Returns a handler that saves already-downloaded [bytes] where the user picks, under [filename]:
  * the Storage Access Framework save picker on Android, the Files export picker on iOS. The bytes
  * are written as they are, never re-encoded.

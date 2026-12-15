@@ -50,6 +50,15 @@ private fun windowOpen(uri: String): Boolean = js("window.open(uri, '_blank') !=
 @Composable
 actual fun rememberUriOpener(): UriOpener = BrowserUriOpener
 
+private object BrowserAppLinkOpener : AppLinkOpener {
+    override fun open(url: String) {
+        windowOpen(url)
+    }
+}
+
+@Composable
+actual fun rememberAppLinkOpener(): AppLinkOpener = BrowserAppLinkOpener
+
 private object BrowserClipboardWriter : ClipboardWriter {
     override fun copy(text: String, label: String) = clipboardWriteText(text)
 }
@@ -59,3 +68,6 @@ private fun clipboardWriteText(text: String): Unit = js("{ navigator.clipboard.w
 
 @Composable
 actual fun rememberClipboardWriter(): ClipboardWriter = BrowserClipboardWriter
+
+@Composable
+actual fun FullScreenBrightness() = Unit

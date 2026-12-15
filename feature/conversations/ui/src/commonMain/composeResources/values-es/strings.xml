@@ -285,6 +285,11 @@
     <string name="workspace_hint_prompts">Prompts y plantillas guardados</string>
     <string name="workspace_hint_mcp_servers">Conecta herramientas y servicios</string>
     <string name="workspace_hint_schedules">Chats que se ejecutan con horario</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d programación necesita atención</item>
+        <item quantity="many">%1$d programaciones necesitan atención</item>
+        <item quantity="other">%1$d programaciones necesitan atención</item>
+    </plurals>
     <string name="workspace_hint_memories">Lo que recuerda el asistente</string>
     <string name="workspace_hint_bookmarks">Chats que has etiquetado</string>
     <string name="workspace_hint_files">Todo lo que has subido</string>
@@ -417,4 +422,8 @@
     <string name="usage_empty">Sin saldo</string>
     <string name="usage_resets_on">Se restablece el %1$s</string>
     <string name="usage_refills_on">Se recarga el %1$s</string>
+    <string name="event_chat_source_github">Evento de GitHub</string>
+    <string name="event_chat_source_linear">Evento de Linear</string>
+    <string name="event_chat_source_webhook">Evento de webhook</string>
+    <string name="event_chat_source_other">Evento</string>
 </resources>

@@ -236,15 +236,17 @@ data class BalanceSummary(
         }
 
     /**
-     * Under [fraction] of the allotment is left, or nothing at all. False without an allotment to
-     * measure against while credits remain.
+     * Under [fraction] of the allotment is left, or nothing at all. Without an allotment it is
+     * measured against [DEFAULT_START_BALANCE].
      */
     fun isRunningLow(fraction: Double): Boolean {
         if (credits <= 0) return true
-        val whole = allotment ?: return false
-        return credits < whole * fraction
+        return credits < (allotment ?: DEFAULT_START_BALANCE) * fraction
     }
 }
+
+/** Upstream `balanceSchema`'s `startBalance` default: what a deployment grants when it names no amount. */
+const val DEFAULT_START_BALANCE = 20_000.0
 
 enum class BalanceTone { NORMAL, WARNING, DANGER }
 

@@ -83,6 +83,8 @@
   `authServerConfig` (pending add-account server, else live). `PolicyLinks.from` maps at the top. Read
   `safeExternalUrl`, never `externalUrl`, in any new consumer (`isSafeLinkUrl` drops blank/unsafe;
   `absoluteLinkUrl` resolves relative). Register's `LegalConsent` sentence is deliberately not ported.
+- Policy links open with `rememberAppLinkOpener` (a browser tab over the app), never `LocalUriHandler`, so
+  the user comes back to the sign-in screen or OpenID's policy-review sheet (`OpenIdConsentSheet`).
 
 ## Diagnostic log
 - `DiagnosticLogLink` offers the log export under a sign-in error (Settings → Data is unreachable signed out):

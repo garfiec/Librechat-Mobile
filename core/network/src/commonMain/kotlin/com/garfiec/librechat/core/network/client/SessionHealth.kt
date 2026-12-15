@@ -49,3 +49,9 @@ internal val AlwaysHealthy: StateFlow<SessionHealth> =
  * through the real client.
  */
 val SessionRenewalFailedKey: AttributeKey<Boolean> = AttributeKey("SessionRenewalFailed")
+
+/**
+ * Set beside [SessionRenewalFailedKey] when the refresh failed because the server couldn't check the
+ * session (`503 AUTH_SESSION_CHECK_UNAVAILABLE`): the user is still signed in and only needs to retry.
+ */
+val SessionCheckUnavailableKey: AttributeKey<Boolean> = AttributeKey("SessionCheckUnavailable")

@@ -130,6 +130,66 @@ class SettingChipsTest {
     }
 
     @Test
+    fun pinnedOffChipsPastTwoFoldIntoOnePlusN() {
+        val chips = settingChipsOf(
+            inputs(
+                toolsOn = setOf(ToolConstants.SKILLS),
+                pinned = listOf(ToolConstants.WEB_SEARCH, ToolConstants.FILE_SEARCH, ToolConstants.MEMORY, ToolConstants.ARTIFACTS),
+                thinking = thinking,
+            ),
+        ).chips
+
+        assertEquals(
+            listOf<SettingChip>(
+                SettingChip.Tool(ToolConstants.WEB_SEARCH, SettingChipState.PINNED_OFF, pinned = true),
+                SettingChip.Tool(ToolConstants.FILE_SEARCH, SettingChipState.PINNED_OFF, pinned = true),
+                SettingChip.Tool(ToolConstants.SKILLS, SettingChipState.ON, pinned = false),
+                SettingChip.MorePinned(2),
+                SettingChip.Thinking(thinking),
+            ),
+            chips,
+        )
+    }
+
+    @Test
+    fun theMcpLauncherIsPinnedByTheKeywordAServerNameOrTheUser() {
+        val servers = listOf(linear, docs)
+        val launcher = listOf<SettingChip>(SettingChip.McpServers)
+        assertEquals(launcher, settingChipsOf(inputs(pinned = listOf("mcp"), mcpServers = servers)).chips)
+        assertEquals(launcher, settingChipsOf(inputs(pinned = listOf("docs"), mcpServers = servers)).chips)
+        assertEquals(
+            listOf<SettingChip>(SettingChip.McpServers),
+            settingChipsOf(inputs(mcpServers = servers, userPins = mapOf(MCP_SERVERS_PIN_KEY to true))).chips,
+        )
+        // The user's unpin wins over the server's pin.
+        assertTrue(settingChipsOf(inputs(pinned = listOf("mcp"), mcpServers = servers, userPins = mapOf("mcp" to false))).isEmpty)
+    }
+
+    @Test
+    fun theMcpLauncherShowsOnlyWithAServerToListAndNoneOn() {
+        val pinned = listOf("mcp")
+        assertTrue(settingChipsOf(inputs(pinned = pinned)).isEmpty)
+        assertTrue(settingChipsOf(inputs(pinned = pinned, mcpServers = listOf(linear), mcpAllowed = false)).isEmpty)
+        assertEquals(
+            listOf<SettingChip>(SettingChip.Mcp(linear, SettingChipState.ON)),
+            settingChipsOf(inputs(pinned = pinned, mcpServers = listOf(linear), mcpOn = setOf("linear"))).chips,
+        )
+    }
+
+    @Test
+    fun theMcpLauncherOpensTheMcpListAndPlusNOpensTheSheet() {
+        val line = settingChipsOf(
+            inputs(
+                pinned = listOf("mcp", ToolConstants.WEB_SEARCH, ToolConstants.MEMORY),
+                mcpServers = listOf(linear),
+            ),
+        )
+        assertEquals(SettingChip.MorePinned(1), line.chips.last())
+        assertEquals(SettingChipTap.ShowInSheet(null), line.tapFor(line.chips.last()))
+        assertEquals(SettingChipTap.ShowInSheet(ToolsSheetFocus.McpServers), line.tapFor(SettingChip.McpServers))
+    }
+
+    @Test
     fun aPinnedArtifactsKeyIsTheArtifactsTool() {
         assertEquals(ToolConstants.ARTIFACTS, pinnedToolKey(ToolConstants.ARTIFACTS))
 
@@ -240,6 +300,8 @@ class SettingChipsTest {
                 is SettingChip.Tool -> it.key
                 is SettingChip.Mcp -> it.name
                 is SettingChip.Thinking -> "thinking"
+                SettingChip.McpServers -> "mcp"
+                is SettingChip.MorePinned -> "more"
             }
         }
 

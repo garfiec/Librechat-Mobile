@@ -29,12 +29,22 @@ class StreamErrorTypeTest {
     }
 
     @Test
-    fun an_unrecognized_payload_keeps_the_servers_own_text() {
-        // The contract, not a fallback: a newer server's code must reach the user as the server's
-        // sentence, never as a bare identifier or an empty string.
+    fun an_unrecognized_payload_becomes_the_generic_marker_with_its_own_message_as_detail() {
         val future = """{"type":"some_code_this_build_has_never_heard_of","message":"Upstream said no"}"""
         assertNull(StreamErrorType.parse(future))
-        assertEquals(future, StreamErrorType.markerOrText(future))
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(future))
+        assertEquals("Upstream said no", StreamErrorType.unrecognizedDetail(future))
+
+        val bare = """{"type":"agent_retired_forever"}"""
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(bare))
+        assertEquals(bare, StreamErrorType.unrecognizedDetail(bare))
+
+        val envelope = """{"error":{"type":"invalid_request_error","message":"Bad tool schema"}}"""
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(envelope))
+        assertEquals("Bad tool schema", StreamErrorType.unrecognizedDetail(envelope))
+
+        assertNull(StreamErrorType.unrecognizedDetail("""{"type":"agent_not_found"}"""))
+        assertNull(StreamErrorType.unrecognizedDetail("No payload here."))
 
         val prose = "The provider is temporarily unavailable. Try again shortly."
         assertEquals(prose, StreamErrorType.markerOrText(prose))
@@ -238,7 +248,8 @@ class StreamErrorTypeTest {
         assertEquals("stream_error:PROJECT_CONTEXT_CHANGED", StreamErrorType.markerOrText(reason))
         assertNull(StreamErrorType.parse(reason))
         // The resume 409's code is read at that one site, never from a run's error text.
-        assertEquals(conflict, StreamErrorType.markerOrText(conflict))
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(conflict))
+        assertEquals("Project context changed; start a new turn.", StreamErrorType.unrecognizedDetail(conflict))
     }
 
     /** `GenerationAdmissionDeniedError` / `GenerationAdmissionUnavailableError` (IJobStore.ts). */

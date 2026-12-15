@@ -83,6 +83,8 @@ class ScheduledRunWatcher(
     private val clock: Clock = Clock.System,
     /** The balance's next refill, read when a run is skipped for the balance. */
     private val nextBalanceRefill: suspend () -> BalanceRefill? = { null },
+    /** Offers Approve and Reject on a fixed-chat run's short, safe pause. */
+    private val quickDecisions: FixedRunQuickDecisions? = null,
 ) {
     // One check at a time: two reading the same stored list would both announce the same run.
     private val checking = Mutex()
@@ -125,7 +127,8 @@ class ScheduledRunWatcher(
             scheduleRepository.listSchedules().getOrNull()?.also { listed ->
                 if (accounts.currentAccountId() == account) {
                     val notices = scheduledRunNotices(before, listed.schedules, account)
-                    withMissedRuns(notices, missedRuns(account), account).forEach { announce(it) }
+                    val names = listed.schedules.associate { it.id to it.name }
+                    withMissedRuns(notices, missedRuns(account, names), account).forEach { announce(it) }
                 }
             }
         } else {
@@ -154,14 +157,14 @@ class ScheduledRunWatcher(
      * read for an account only records where the history stands, so it never announces the past.
      * Null when the history can't be read: the per-schedule notices stand alone then.
      */
-    private suspend fun missedRuns(account: AccountId): MissedRuns? {
+    private suspend fun missedRuns(account: AccountId, names: Map<String, String>): MissedRuns? {
         if (!keepsRunHistory()) return null
         val seen = watchList.seenRun(account)
         val runs = scheduleRepository.listRunHistory(limit = MISSED_RUNS_PAGE).getOrNull()?.runs ?: return null
         if (accounts.currentAccountId() != account) return null
         val newest = runs.firstOrNull()
         watchList.markRunSeen(account, SeenRun(firedAt = newest?.firedAt.orEmpty(), id = newest?.id.orEmpty()))
-        return seen?.let { missedRunsSince(runs, it) }
+        return seen?.let { missedRunsSince(runs, it, names) }
     }
 
     /** A process the OS started for this check hasn't placed the server yet. */
@@ -177,6 +180,8 @@ class ScheduledRunWatcher(
             notice.outcome == ScheduledRunOutcome.Finished && conversationId != null ->
                 notice.copy(preview = replyReader.read(conversationId, notice.accountId).preview)
             notice.outcome == ScheduledRunOutcome.SkippedForBalance -> notice.copy(balanceRefill = nextBalanceRefill())
+            notice.reviewsFixedRun && conversationId != null && quickDecisions != null ->
+                notice.copy(quickApproval = quickDecisions.offerFor(notice.scheduleId, conversationId))
             else -> notice
         }
         notifications.announce(withPreview)
@@ -239,9 +244,10 @@ internal const val MISSED_RUNS_PAGE = 50
 
 /**
  * The runs in [runs] (newest first) after [seen] that have ended or wait on the owner. A run still
- * generating is left to its schedule's own notice, which comes when it ends.
+ * generating is left to its schedule's own notice, which comes when it ends. [names] are the
+ * schedules' names by id: runs that are all one listed schedule's are told under its name.
  */
-internal fun missedRunsSince(runs: List<ScheduleRunEntry>, seen: SeenRun): MissedRuns {
+internal fun missedRunsSince(runs: List<ScheduleRunEntry>, seen: SeenRun, names: Map<String, String> = emptyMap()): MissedRuns {
     val seenAt = seen.firedAt.takeIf { it.isNotEmpty() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
     val missed = runs
         .takeWhile { run ->
@@ -249,10 +255,13 @@ internal fun missedRunsSince(runs: List<ScheduleRunEntry>, seen: SeenRun): Misse
             seenAt == null || at > seenAt || (at == seenAt && run.id > seen.id)
         }
         .filter { it.status != ScheduleRunStatus.STARTED }
+    val failed = missed.filter { it.status in FAILED_RUNS }
     return MissedRuns(
         count = missed.size,
-        failed = missed.count { it.status in FAILED_RUNS },
+        failed = failed.size,
         waiting = missed.count { it.status == ScheduleRunStatus.REQUIRES_ACTION },
+        scheduleName = missed.map { it.scheduleId }.distinct().singleOrNull()?.let { names[it] }?.takeIf { it.isNotBlank() },
+        lastFailedAt = failed.firstOrNull()?.firedAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
     )
 }
 

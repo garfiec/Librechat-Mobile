@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
 import com.garfiec.librechat.core.model.preferences.ContextBarPlacement
+import com.garfiec.librechat.core.model.queuedturn.QueuedTurnFailure
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.model.usage.ContextDetailPreset
 import com.garfiec.librechat.core.model.usage.ContextUsage
@@ -79,6 +80,17 @@ private fun ComposerContextRingPreview() = ComposerSurface(UiStyle.MATERIAL) { C
 private fun QueuedNeedsAttentionPreview() = ComposerSurface(UiStyle.MATERIAL) {
     QueuedMessagesSection(
         queuedMessages = listOf(queuedRefused, queuedPlain),
+        onEdit = {},
+        onCancel = {},
+        onReorder = { _, _ -> },
+    )
+}
+
+@PreviewNarrowScreens
+@Composable
+private fun QueuedHeldOnServerPreview() = ComposerSurface(UiStyle.MATERIAL) {
+    QueuedMessagesSection(
+        queuedMessages = listOf(queuedHeld, queuedUnconfirmed),
         onEdit = {},
         onCancel = {},
         onReorder = { _, _ -> },
@@ -259,3 +271,19 @@ private val queuedRefused = QueuedMessage(
 )
 
 private val queuedPlain = queuedRefused.copy(localId = "plain", text = "Then a packing list", server = null)
+
+private val queuedHeld = queuedRefused.copy(
+    localId = "held",
+    text = "And add a summary table",
+    server = QueuedTurnServerState(status = QueuedTurnServerState.Status.Queued, id = "qt-held"),
+)
+
+private val queuedUnconfirmed = queuedRefused.copy(
+    localId = "unconfirmed",
+    text = "Then compare the two protocols' latency",
+    server = QueuedTurnServerState(
+        status = QueuedTurnServerState.Status.Rejected,
+        id = "qt-unconfirmed",
+        errorCode = QueuedTurnFailure.ADMISSION_UNCONFIRMED,
+    ),
+)

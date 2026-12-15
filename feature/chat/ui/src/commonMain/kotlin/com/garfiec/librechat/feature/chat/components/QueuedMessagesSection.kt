@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,10 +49,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.garfiec.librechat.core.model.queuedturn.isPromotedSteerRequestId
 import com.garfiec.librechat.core.ui.components.AdaptiveChipDefaults
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_cancel_queued_message
 import com.garfiec.librechat.feature.chat.resources.cd_reorder_queued_message
 import com.garfiec.librechat.feature.chat.resources.queued_attachment_only
+import com.garfiec.librechat.feature.chat.resources.queued_turn_held_on_server
+import com.garfiec.librechat.feature.chat.resources.queued_turn_jump_to_latest
+import com.garfiec.librechat.feature.chat.resources.queued_turn_lock_phone_hint
 import com.garfiec.librechat.feature.chat.resources.queued_turn_needs_attention
 import com.garfiec.librechat.feature.chat.resources.queued_turn_promoted_interrupted
 import com.garfiec.librechat.feature.chat.resources.queued_turn_unconfirmed
@@ -69,7 +74,9 @@ import org.jetbrains.compose.resources.stringResource
  * as the reply streams.
  *
  * Tap a row to pull it back into the composer for editing; the × cancels it; long-press anywhere
- * on a row (the drag handle marks the affordance) and drag to reorder.
+ * on a row (the drag handle marks the affordance) and drag to reorder. A row the server holds says
+ * so, with a line under the section that the phone can be locked; a row whose delivery the server
+ * couldn't confirm offers Jump to latest instead of a resend.
  *
  * The drag gesture is owned by the **container** Column — a single [pointerInput] that never gets
  * torn down as rows reorder — rather than by per-row nodes (which Compose detaches when a keyed
@@ -204,6 +211,7 @@ fun QueuedMessagesSection(
                 item = item,
                 isDragging = isDragging,
                 fontSizeMultiplier = fontSizeMultiplier,
+                onJumpToLatest = threadScroll?.let { scroll -> { scroll.jumpToEnd() } },
                 // An unconfirmed row may already be in the thread: a tap shows the latest message
                 // instead of loading the words for a resend.
                 onTap = {
@@ -224,6 +232,14 @@ fun QueuedMessagesSection(
                     .graphicsLayer { translationY = if (isDragging) dragOffsetY else 0f },
             )
         }
+        if (queuedMessages.any { it.isHeldOnServer }) {
+            Text(
+                text = stringResource(Res.string.queued_turn_lock_phone_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp * fontSizeMultiplier,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
     }
 }
 
@@ -234,6 +250,8 @@ private fun QueuedMessageRow(
     fontSizeMultiplier: Float,
     onTap: () -> Unit,
     onCancel: () -> Unit,
+    /** Scrolls the thread to its newest message; null where there is no thread to scroll. */
+    onJumpToLatest: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -276,6 +294,13 @@ private fun QueuedMessageRow(
                     .weight(1f)
                     .padding(vertical = 2.dp),
             ) {
+                if (item.isHeldOnServer) {
+                    Text(
+                        text = stringResource(Res.string.queued_turn_held_on_server),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp * fontSizeMultiplier,
+                    )
+                }
                 // Attachment-only queued items have no text — show a placeholder so the row isn't blank.
                 val isPlaceholder = item.text.isBlank()
                 Text(
@@ -297,6 +322,18 @@ private fun QueuedMessageRow(
                         fontSize = 12.sp * fontSizeMultiplier,
                     )
                 }
+                // Its words may already be in the thread, so the way forward is to look, not to resend.
+                if (item.server?.isAdmissionUnconfirmed == true && onJumpToLatest != null) {
+                    AdaptiveTextButton(
+                        onClick = onJumpToLatest,
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.queued_turn_jump_to_latest),
+                            fontSize = 12.sp * fontSizeMultiplier,
+                        )
+                    }
+                }
             }
 
             IconButton(
@@ -313,6 +350,11 @@ private fun QueuedMessageRow(
         }
     }
 }
+
+/** The server has the row and will send it itself, so it survives the app being suspended or killed. */
+private val QueuedMessage.isHeldOnServer: Boolean
+    get() = server?.status == QueuedTurnServerState.Status.Queued ||
+        server?.status == QueuedTurnServerState.Status.Claimed
 
 /**
  * Whether this row is waiting on the user rather than on the server.

@@ -12,6 +12,7 @@
     <string name="session_banned_title">Tài khoản bị hạn chế</string>
     <string name="session_banned_message">Máy chủ của bạn đã tạm thời hạn chế tài khoản này, chẳng hạn do có quá nhiều yêu cầu hoặc vi phạm chính sách. Cho đến khi hết hạn chế, bạn không thể gửi tin nhắn, dùng tác nhân hay tải tệp lên, và có thể bị đăng xuất. Nếu hạn chế không được gỡ bỏ, hãy liên hệ quản trị viên máy chủ.</string>
     <string name="session_banned_message_named">Máy chủ của bạn đã tạm thời hạn chế %1$s, chẳng hạn do có quá nhiều yêu cầu hoặc vi phạm chính sách. Cho đến khi hết hạn chế, bạn không thể gửi tin nhắn, dùng tác nhân hay tải tệp lên, và có thể bị đăng xuất. Nếu hạn chế không được gỡ bỏ, hãy liên hệ quản trị viên máy chủ.</string>
+    <string name="reconnecting_to_server">Đang kết nối lại với %1$s…</string>
     <string name="session_renewal_blocked_message">Không thể gia hạn phiên đăng nhập — máy chủ đã từ chối yêu cầu làm mới.</string>
     <string name="session_renewal_sign_in_again">Đăng nhập lại</string>
     <string name="gate_sign_in_expired_message">Phiên đăng nhập Authelia của bạn cho %1$s đã hết hạn.</string>

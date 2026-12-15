@@ -69,4 +69,16 @@ class ScheduleMcpReceiptTest {
         val run = """{"status": "error", "mcp": [${receipt("something_new", "authorize")}]}"""
         assertNull(schedule(run).blockedRun())
     }
+
+    @Test
+    fun aSkippedServerKeepsItsAgentAndOffersTheAgentOnlyWhereReconnectingHelps() {
+        val run = """{"status": "success", "mcp": [
+            {"server":"github","agentId":"helper","status":"mcp_reauth_required","skipped":true},
+            {"server":"notion","status":"mcp_permission_denied","skipped":true}
+        ]}"""
+        val skipped = schedule(run).lastRun!!.skippedServers()
+        assertEquals(SkippedServer("github", SkippedServerCause.SIGN_IN, agentId = "helper"), skipped[0])
+        assertEquals(true, skipped[0].opensAgent)
+        assertEquals(false, skipped[1].opensAgent)
+    }
 }

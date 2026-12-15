@@ -79,6 +79,7 @@ class BookmarkChatsViewModelTest {
             every { serverUrl } returns flowOf("https://srv")
         },
         agentRepository = agentRepository,
+        messageRepository = mockk(relaxed = true),
         dayBoundaries = flowOf(RelativeTimeReference.current()),
     )
 

@@ -253,6 +253,9 @@
     <string name="share_sheet_show_qr">显示二维码</string>
     <string name="share_sheet_hide_qr">隐藏二维码</string>
     <string name="share_sheet_qr_description">此聊天链接的二维码</string>
+    <string name="share_sheet_qr_full_screen">全屏显示</string>
+    <string name="share_sheet_qr_close">关闭</string>
+    <string name="share_sheet_qr_scan_hint">用另一部手机的相机对准这里</string>
     <string name="share_sheet_include_files">包含文件</string>
     <string name="share_sheet_include_files_description">仅在开启时，查看者才能看到此聊天中的图片和文件。</string>
     <string name="share_sheet_include_files_on_update">更新链接后生效。</string>

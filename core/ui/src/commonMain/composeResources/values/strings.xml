@@ -275,6 +275,9 @@
     <string name="share_sheet_show_qr">Show QR code</string>
     <string name="share_sheet_hide_qr">Hide QR code</string>
     <string name="share_sheet_qr_description">QR code for this chat's link</string>
+    <string name="share_sheet_qr_full_screen">Show full screen</string>
+    <string name="share_sheet_qr_close">Close</string>
+    <string name="share_sheet_qr_scan_hint">Point another phone's camera here</string>
     <string name="share_sheet_include_files">Include files</string>
     <string name="share_sheet_include_files_description">Images and files in this chat are visible to viewers only when this is on.</string>
     <string name="share_sheet_include_files_on_update">Takes effect when you update the link.</string>

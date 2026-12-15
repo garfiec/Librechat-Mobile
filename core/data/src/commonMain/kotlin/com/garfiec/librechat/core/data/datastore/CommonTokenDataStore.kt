@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.auth.AuthCookies
 import com.garfiec.librechat.core.model.auth.RequestAuth
 import com.garfiec.librechat.core.model.auth.SessionCredentials
+import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.response.RefreshResponse
 import com.garfiec.librechat.core.network.client.AuthGate
 import com.garfiec.librechat.core.network.client.CookieHelper
@@ -873,6 +874,9 @@ abstract class CommonTokenDataStore(
                     // Never `settle()`: a gateway rejection says nothing about whether the session
                     // is alive, so it must not promote a prior 401 into a logout. See GatewayBlocked.
                     RefreshAttempt.GatewayBlocked -> return RefreshResult.Transient
+                    // The server says the session is fine but it couldn't check it: retrying under the
+                    // flight lock only waits on the same outage, and a prior 401 must not settle it.
+                    RefreshAttempt.CheckUnavailable -> return RefreshResult.CheckUnavailable
                     RefreshAttempt.AuthRejected -> {
                         sawHardRejection = true
                         retryBackoffMillis(attempt)
@@ -968,6 +972,14 @@ abstract class CommonTokenDataStore(
                         attrs = mapOf("event" to "refresh_rejected", "status" to status.toString()),
                     ) { "Auth rejected during token refresh" }
                     RefreshAttempt.AuthRejectedTerminal
+                }
+                status == 503 && isSessionCheckUnavailable(httpResponse) -> {
+                    Diag.w(
+                        "Auth",
+                        origin = LogOrigin.SERVER,
+                        attrs = mapOf("event" to "refresh_check_unavailable", "status" to "503"),
+                    ) { "The server couldn't check the session; keeping it" }
+                    RefreshAttempt.CheckUnavailable
                 }
                 status == 429 -> {
                     val retryAfter = parseRetryAfterMillis(httpResponse)
@@ -1115,6 +1127,17 @@ abstract class CommonTokenDataStore(
         if (!target.startsWith("/") || target.startsWith("//")) return false
         val path = target.substringBefore('?').substringBefore('#').trimEnd('/')
         return path == "/login"
+    }
+
+    private suspend fun isSessionCheckUnavailable(httpResponse: HttpResponse): Boolean {
+        val body = try {
+            httpResponse.bodyAsText()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return false
+        }
+        return ServerErrorCode.generationCodeOf(body) == ServerErrorCode.AUTH_SESSION_CHECK_UNAVAILABLE
     }
 
     /** Parse a `Retry-After` header (delta-seconds form only) into millis; null when absent/unparseable. */
@@ -1432,6 +1455,9 @@ abstract class CommonTokenDataStore(
 
         /** A received 5xx / malformed-2xx response. Retried with local backoff. */
         data object Retryable : RefreshAttempt
+
+        /** `503 AUTH_SESSION_CHECK_UNAVAILABLE`. Terminal → [RefreshResult.CheckUnavailable], session kept. */
+        data object CheckUnavailable : RefreshAttempt
 
         /**
          * The enrollment 200 (v0.8.9-rc1): the server deleted the session because the account must

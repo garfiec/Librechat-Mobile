@@ -156,9 +156,25 @@ class ScheduledRunWatcherTest {
             run("r1", "2026-11-10T05:00:00Z"),
         )
 
-        assertEquals(MissedRuns(count = 3, failed = 1, waiting = 1), missedRunsSince(runs, SeenRun("2026-11-10T05:00:00Z", "r1")))
-        assertEquals(MissedRuns(count = 4, failed = 1, waiting = 1), missedRunsSince(runs, SeenRun("", "")))
+        val failedAt = Instant.parse("2026-11-10T08:00:00Z")
+        assertEquals(
+            MissedRuns(count = 3, failed = 1, waiting = 1, lastFailedAt = failedAt),
+            missedRunsSince(runs, SeenRun("2026-11-10T05:00:00Z", "r1")),
+        )
+        assertEquals(MissedRuns(count = 4, failed = 1, waiting = 1, lastFailedAt = failedAt), missedRunsSince(runs, SeenRun("", "")))
         assertEquals(MissedRuns(0, 0, 0), missedRunsSince(runs, SeenRun("2026-11-10T08:30:00Z", "r5")))
+    }
+
+    @Test
+    fun missedRuns_ofOneListedSchedule_areToldUnderItsName() {
+        val runs = listOf(run("r2", "2026-11-10T08:00:00Z"), run("r1", "2026-11-10T07:00:00Z"))
+        val other = runs +
+            ScheduleRunEntry(id = "r0", scheduleId = "s2", firedAt = "2026-11-10T06:30:00Z", status = ScheduleRunStatus.SUCCESS)
+        val seen = SeenRun("2026-11-10T06:00:00Z", "r")
+
+        assertEquals("Hourly digest", missedRunsSince(runs, seen, mapOf("s1" to "Hourly digest")).scheduleName)
+        assertEquals(null, missedRunsSince(other, seen, mapOf("s1" to "Hourly digest", "s2" to "Weekly")).scheduleName)
+        assertEquals(null, missedRunsSince(runs, seen).scheduleName)
     }
 
     @Test
@@ -451,7 +467,16 @@ class ScheduledRunWatcherTest {
 
         val told = announced.single() as ScheduledRunNotification
         assertEquals(ScheduledRunOutcome.Missed, told.outcome)
-        assertEquals(MissedRuns(count = 2, failed = 1, waiting = 0), told.missed)
+        assertEquals(
+            MissedRuns(
+                count = 2,
+                failed = 1,
+                waiting = 0,
+                scheduleName = "Morning brief",
+                lastFailedAt = Instant.parse("2026-11-10T09:00:00Z"),
+            ),
+            told.missed,
+        )
         coVerify { watchList.markRunSeen(alice, SeenRun("2026-11-10T09:00:00Z", "r3")) }
     }
 

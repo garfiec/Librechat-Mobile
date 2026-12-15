@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.code.CodeWorkspaceUnavailableReason
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.error.classifiedProviderInfo
+import com.garfiec.librechat.core.model.error.unrecognizedDetail
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -34,6 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 fun localizedStreamError(raw: String): String {
     ChatNotice.parse(raw)?.let { return localizedNotice(it) }
     if (!raw.startsWith(StreamErrorType.MARKER_PREFIX)) return raw
+    if (raw == StreamErrorType.UNRECOGNIZED_MARKER) return stringResource(Res.string.error_reply_unrecognized)
     // A marker may carry an argument after the separator (a code-workspace rejection's reason).
     val wire = raw.removePrefix(StreamErrorType.MARKER_PREFIX).substringBefore(StreamErrorType.ARG_SEPARATOR)
     // Matched on the enum rather than on the marker string so a code removed from the enum stops
@@ -263,11 +265,17 @@ internal fun StreamErrorPart(raw: String, modifier: Modifier = Modifier, endpoin
         localizedStreamError(classified)
     }
     val providerInfo = remember(raw) { StreamErrorType.classifiedProviderInfo(raw) }
+    val unrecognized = remember(raw) { StreamErrorType.unrecognizedDetail(raw) }
+    val startNewChat = LocalStartNewChat.current.takeIf { classified == StreamErrorType.AGENT_NOT_FOUND.marker }
     ErrorContentPart(
         errorText = headline,
-        detail = detail?.message ?: providerInfo,
+        detail = detail?.message ?: providerInfo ?: unrecognized,
         detailInline = detail?.message == null && providerInfo != null,
+        detailFolded = unrecognized != null && detail?.message == null && providerInfo == null,
+        detailLabel = if (unrecognized != null) stringResource(Res.string.error_details) else null,
         modifier = modifier,
+        actionLabel = startNewChat?.let { stringResource(Res.string.error_action_new_chat) },
+        onAction = startNewChat,
     )
 }
 

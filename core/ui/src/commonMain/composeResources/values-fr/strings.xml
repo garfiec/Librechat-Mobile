@@ -261,6 +261,9 @@
     <string name="share_sheet_show_qr">Afficher le QR code</string>
     <string name="share_sheet_hide_qr">Masquer le QR code</string>
     <string name="share_sheet_qr_description">QR code du lien de cette discussion</string>
+    <string name="share_sheet_qr_full_screen">Afficher en plein écran</string>
+    <string name="share_sheet_qr_close">Fermer</string>
+    <string name="share_sheet_qr_scan_hint">Pointez l’appareil photo d’un autre téléphone ici</string>
     <string name="share_sheet_include_files">Inclure les fichiers</string>
     <string name="share_sheet_include_files_description">Les images et fichiers de cette discussion ne sont visibles par les lecteurs que si cette option est activée.</string>
     <string name="share_sheet_include_files_on_update">S'applique lorsque vous mettez le lien à jour.</string>

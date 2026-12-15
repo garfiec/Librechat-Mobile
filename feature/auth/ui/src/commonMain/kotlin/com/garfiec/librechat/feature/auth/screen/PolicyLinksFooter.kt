@@ -8,9 +8,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
+import com.garfiec.librechat.core.ui.platform.rememberAppLinkOpener
 import com.garfiec.librechat.feature.auth.resources.Res
 import com.garfiec.librechat.feature.auth.resources.privacy_policy
 import com.garfiec.librechat.feature.auth.resources.terms_of_service
@@ -25,18 +25,18 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PolicyLinksFooter(links: PolicyLinks, modifier: Modifier = Modifier) {
     if (links.privacyPolicyUrl == null && links.termsOfServiceUrl == null) return
-    val uriHandler = LocalUriHandler.current
+    val linkOpener = rememberAppLinkOpener()
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         links.privacyPolicyUrl?.let { url ->
-            AdaptiveTextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+            AdaptiveTextButton(onClick = { linkOpener.open(url) }) {
                 Text(stringResource(Res.string.privacy_policy), style = MaterialTheme.typography.bodySmall)
             }
         }
         links.termsOfServiceUrl?.let { url ->
-            AdaptiveTextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+            AdaptiveTextButton(onClick = { linkOpener.open(url) }) {
                 Text(stringResource(Res.string.terms_of_service), style = MaterialTheme.typography.bodySmall)
             }
         }

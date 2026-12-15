@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +53,8 @@ fun ConversationItem(
         data.updatedAt?.listLabel(format, reference)
     }?.resolve() ?: ""
 
-    val endpointLabel = endpointDisplayLabel(data.endpoint)
+    // An event chat says where it came from in place of its endpoint.
+    val endpointLabel = data.eventSource?.let { eventSourceLabel(it) } ?: endpointDisplayLabel(data.endpoint)
 
     Row(
         modifier = modifier
@@ -61,7 +63,16 @@ fun ConversationItem(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showIcon) {
+        if (showIcon && data.eventSource != null) {
+            Icon(
+                imageVector = Icons.Default.SyncAlt,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+        } else if (showIcon) {
             EndpointIcon(
                 endpointName = data.iconEndpoint,
                 iconUrl = data.endpointIconUrl,

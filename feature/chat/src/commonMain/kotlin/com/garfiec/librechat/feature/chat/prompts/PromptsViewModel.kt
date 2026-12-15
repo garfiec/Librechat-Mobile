@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.prompts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -135,8 +136,13 @@ class PromptsViewModel(
             }
             is Result.Error -> {
                 Logger.d(result.exception) { "Failed to load prompts: ${result.message}" }
-                val message = result.message
-                    ?: if (fullSpinner) "Failed to load prompts" else "Failed to refresh prompts"
+                val message = if ((result.exception as? ApiException)?.statusCode == HTTP_FORBIDDEN) {
+                    PromptsError.Forbidden
+                } else {
+                    PromptsError.Text(
+                        result.message ?: if (fullSpinner) "Failed to load prompts" else "Failed to refresh prompts",
+                    )
+                }
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isRefreshing = false,
@@ -161,7 +167,7 @@ class PromptsViewModel(
                         _uiState.value = _uiState.value.copy(
                             isLoading = false,
                             selectedGroup = _uiState.value.selectedGroup?.copy(isRetryingText = false),
-                            error = "This prompt is not available.",
+                            error = PromptsError.Text("This prompt is not available."),
                         )
                         return@launch
                     }
@@ -186,7 +192,7 @@ class PromptsViewModel(
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         selectedGroup = _uiState.value.selectedGroup?.copy(isRetryingText = false),
-                        error = groupResult.message ?: "Failed to load prompt details",
+                        error = PromptsError.Text(groupResult.message ?: "Failed to load prompt details"),
                     )
                 }
                 is Result.Loading -> { /* no-op */ }
@@ -286,7 +292,7 @@ class PromptsViewModel(
                 is Result.Error -> {
                     Logger.e(result.exception) { "Failed to delete prompt" }
                     _uiState.value = _uiState.value.copy(
-                        error = result.message ?: "Failed to delete prompt",
+                        error = PromptsError.Text(result.message ?: "Failed to delete prompt"),
                         isDeleting = false,
                     )
                 }
@@ -307,7 +313,7 @@ class PromptsViewModel(
                 }
                 is Result.Error -> {
                     _uiState.value = _uiState.value.copy(
-                        error = result.message ?: "Failed to update production tag",
+                        error = PromptsError.Text(result.message ?: "Failed to update production tag"),
                     )
                 }
                 is Result.Loading -> { /* no-op */ }
@@ -390,3 +396,5 @@ private fun PromptGroup.toDetailDisplayData(): PromptGroupDetailDisplayData {
         contentFilterBlocked = productionPrompt?.contentFilterBlocked == true,
     )
 }
+
+private const val HTTP_FORBIDDEN = 403

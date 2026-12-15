@@ -37,6 +37,11 @@ class SchedulesListViewModel(
 
     init {
         observeGates()
+        viewModelScope.launch {
+            scheduleRepository.writesRefused.collect { refused ->
+                if (refused) _uiState.value = _uiState.value.copy(serverRefusedWrites = true)
+            }
+        }
     }
 
     /**
@@ -103,12 +108,16 @@ class SchedulesListViewModel(
         )
         viewModelScope.launch {
             when (val result = scheduleRepository.listSchedules()) {
-                is Result.Success -> _uiState.value = _uiState.value.copy(
-                    schedules = result.data.schedules,
-                    limits = result.data.limits,
-                    isLoading = false,
-                    isRefreshing = false,
-                )
+                is Result.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        schedules = result.data.schedules,
+                        limits = result.data.limits,
+                        isLoading = false,
+                        isRefreshing = false,
+                    )
+                    // Every card on screen says what its schedule needs, so none of it is new any more.
+                    scheduleRepository.acknowledgeAttention()
+                }
                 is Result.Error -> _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isRefreshing = false,
@@ -152,7 +161,7 @@ class SchedulesListViewModel(
             val result = scheduleRepository.runScheduleNow(schedule.id)
             when (result) {
                 is Result.Success -> onStarted(result.data.conversationId)
-                is Result.Error -> _uiState.value = _uiState.value.copy(error = result.message)
+                is Result.Error -> reportWriteFailure(result)
                 is Result.Loading -> Unit
             }
             refreshAndSettle()
@@ -276,16 +285,23 @@ class SchedulesListViewModel(
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
+        _uiState.value = _uiState.value.copy(error = null, notice = null)
+    }
+
+    private fun reportWriteFailure(result: Result.Error) {
+        _uiState.value = if (result.isClusteredRefusal) {
+            scheduleRepository.noteWritesRefused()
+            _uiState.value.copy(serverRefusedWrites = true, notice = SchedulesListNotice.CLUSTERED)
+        } else {
+            _uiState.value.copy(error = result.message)
+        }
     }
 
     private fun write(scheduleId: String, block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(busyScheduleId = scheduleId, error = null)
             val result = block()
-            if (result is Result.Error) {
-                _uiState.value = _uiState.value.copy(error = result.message)
-            }
+            if (result is Result.Error) reportWriteFailure(result)
             // Refreshed either way: a refused write leaves the server's copy authoritative, and a
             // successful one moves fields (nextRunAt, disabledReason) this client cannot derive.
             // The row stays busy ACROSS the refresh — clearing first makes it flash settled and

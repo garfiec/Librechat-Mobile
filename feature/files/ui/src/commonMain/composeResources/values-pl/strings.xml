@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Brak plików audio</string>
     <string name="no_filter_video">Brak filmów</string>
     <string name="no_filter_files_hint">Nie znaleziono plików tego typu</string>
+    <string name="search_files_hint">Szukaj w swoich plikach</string>
+    <string name="cd_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="no_files_match">Brak plików pasujących do „%1$s”</string>
+    <string name="no_files_match_hint">Spróbuj innej nazwy lub sprawdź pozostałe karty.</string>
     <string name="sort_name">Nazwa</string>
     <string name="sort_date">Data</string>
     <string name="sort_size">Rozmiar</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Treść obcięta (plik jest za duży)</string>
     <string name="pdf_preview_unavailable_ios">Podgląd PDF nie jest jeszcze dostępny na iOS</string>
     <string name="filter_trash">Kosz</string>
+    <string name="filter_trash_count">Kosz %1$d</string>
     <string name="trash_empty">Kosz jest pusty</string>
     <string name="trash_empty_hint">Usunięte pliki czekają tutaj, zanim zostaną trwale usunięte.</string>
     <string name="could_not_load_trash">Nie udało się wczytać kosza</string>
     <string name="trash_purge_date">Usunięcie: %1$s</string>
     <string name="cd_restore_file">Przywróć %1$s</string>
-    <string name="cd_purge_file">Usuń trwale %1$s</string>
+    <string name="restore">Przywróć</string>
+    <string name="cd_trashed_file_options">Więcej opcji dla %1$s</string>
     <string name="purge_file_question">Usunąć trwale?</string>
     <string name="purge_file_message">„%1$s” zostanie trwale usunięty. Tej operacji nie można cofnąć.</string>
     <string name="delete_permanently">Usuń trwale</string>

@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.model.ToolAuthResult
 import com.garfiec.librechat.core.model.config.InterfaceConfig
 import com.garfiec.librechat.core.model.config.contextGaugeEnabled
 import com.garfiec.librechat.core.model.config.hidesSelectedAuthor
+import com.garfiec.librechat.core.model.config.isFixedSchedulesEnabled
 import com.garfiec.librechat.core.model.config.isForcedTemporaryRetention
 import com.garfiec.librechat.core.model.config.landingHeadingIsGreeting
 import com.garfiec.librechat.core.model.config.presetsMenuEnabled
@@ -27,6 +28,8 @@ import com.garfiec.librechat.core.model.permissions.canOpenMemories
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.ui.websearch.webSearchKeysState
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
+import com.garfiec.librechat.feature.chat.util.toAttachmentDownload
 import com.garfiec.librechat.feature.chat.viewmodel.ChatConfigHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import kotlinx.coroutines.delay
@@ -201,6 +204,8 @@ class ChatConfigDelegate(
                             role.hasAccessStrictOrDenied(PermissionType.AGENT_EVENTS, Permission.USE),
                         sessionHandoffEnabled = inputs.sessionHandoff &&
                             role.hasAccessOrPermissive(PermissionType.AGENTS, Permission.USE),
+                        fixedSchedulesEnabled = isFixedSchedulesEnabled(iface?.schedules) &&
+                            role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
                     )
                 }
             }
@@ -318,19 +323,16 @@ class ChatConfigDelegate(
      * Mirrors `ConversationMediaViewModel.downloadFileBytes`. A code-output fallback needs no user
      * id, so a failed user lookup only fails a stored file.
      */
-    suspend fun downloadFileBytes(attachment: Attachment): ByteArray? {
+    suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload {
         val userId = cachedUserId
             ?: (userRepository.getUser() as? Result.Success)?.data?.id?.also { cachedUserId = it }
-        return when (val result = fileRepository.downloadAttachment(attachment, userId)) {
-            is Result.Success -> result.data
-            is Result.Error -> {
-                Logger.e(result.exception) {
-                    "Failed to download file ${attachment.fileId ?: attachment.filename}: ${result.message}"
-                }
-                null
+        val result = fileRepository.downloadAttachment(attachment, userId)
+        if (result is Result.Error) {
+            Logger.e(result.exception) {
+                "Failed to download file ${attachment.fileId ?: attachment.filename}: ${result.message}"
             }
-            is Result.Loading -> null
         }
+        return result.toAttachmentDownload(attachment)
     }
 }
 

@@ -20,6 +20,7 @@ import com.garfiec.librechat.feature.chat.components.mcpapp.McpApps
 import com.garfiec.librechat.feature.chat.screen.rememberSharedChatDisplay
 import com.garfiec.librechat.feature.chat.screen.rememberSiteIconsChoice
 import com.garfiec.librechat.feature.chat.util.serializeMessageForClipboard
+import com.garfiec.librechat.feature.chat.util.toAttachmentDownload
 import com.garfiec.librechat.feature.chat.viewmodel.FollowedSubagentThread
 import com.garfiec.librechat.feature.chat.viewmodel.SiteIconPromptSession
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadPanelViewModel
@@ -83,7 +84,7 @@ internal fun SubagentThreadPanel(
         mediaPreview = state.mediaPreview,
         onOpenMedia = viewModel::openMedia,
         onCloseMedia = viewModel::closeMedia,
-        onDownloadAttachment = viewModel::downloadAttachment,
+        onDownloadAttachment = { viewModel.downloadAttachment(it).toAttachmentDownload() },
         onFileNotice = { message ->
             scope.launch {
                 snackbarHostState.currentSnackbarData?.dismiss()

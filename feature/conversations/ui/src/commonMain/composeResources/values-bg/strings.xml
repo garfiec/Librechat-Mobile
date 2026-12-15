@@ -265,6 +265,10 @@
     <string name="workspace_hint_prompts">Подкани и шаблони</string>
     <string name="workspace_hint_mcp_servers">Външни услуги</string>
     <string name="workspace_hint_schedules">Чатове по график</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">Графици, които изискват внимание: %1$d</item>
+        <item quantity="other">Графици, които изискват внимание: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">Какво помни ИИ</string>
     <string name="workspace_hint_bookmarks">Отбелязани чатове</string>
     <string name="workspace_hint_files">Вашите качвания</string>
@@ -393,4 +397,8 @@
     <string name="usage_empty">Балансът е изчерпан</string>
     <string name="usage_resets_on">Нулиране: %1$s</string>
     <string name="usage_refills_on">Презареждане: %1$s</string>
+    <string name="event_chat_source_github">Събитие от GitHub</string>
+    <string name="event_chat_source_linear">Събитие от Linear</string>
+    <string name="event_chat_source_webhook">Събитие от уебкука</string>
+    <string name="event_chat_source_other">Събитие</string>
 </resources>

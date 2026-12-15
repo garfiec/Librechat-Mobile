@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.common.power.PowerStateObserver
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
@@ -89,6 +90,7 @@ import com.garfiec.librechat.core.data.search.MessageSearchRepository
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.data.update.AppInstallSource
 import com.garfiec.librechat.core.data.update.AppUpdateRepository
+import com.garfiec.librechat.core.data.util.ForegroundRoleRefresh
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.data.util.SessionTask
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
@@ -134,6 +136,7 @@ import com.garfiec.librechat.core.network.api.UserApi
 import com.garfiec.librechat.core.network.client.AccountReadyGate
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.core.network.client.GateCredentialProvider
+import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.core.network.client.SwitchGate
 import com.garfiec.librechat.core.network.client.TokenManager
@@ -199,6 +202,7 @@ class KoinGraphVerificationTest {
             TokenManager::class,
             ServerUrlProvider::class,
             AccountReadyGate::class,
+            PermissionDeniedSignal::class,
             SwitchGate::class,
             CertificateTrustRegistry::class,
             SseClient::class,
@@ -257,6 +261,7 @@ class KoinGraphVerificationTest {
             ConversationWebSearchStore::class,
             McpAppLocationConsentStore::class,
             CodeWorkspacePreferenceStore::class,
+            ComposerToolPinsStore::class,
             ScheduleWatchList::class,
             AgentRepository::class,
             AgentToolsRepository::class,
@@ -264,6 +269,7 @@ class KoinGraphVerificationTest {
             AuthRepository::class,
             BalanceRepository::class,
             BalanceStatus::class,
+            ForegroundRoleRefresh::class,
             BannerRepository::class,
             CodeEnvironmentRepository::class,
             CodeMachinesRepository::class,

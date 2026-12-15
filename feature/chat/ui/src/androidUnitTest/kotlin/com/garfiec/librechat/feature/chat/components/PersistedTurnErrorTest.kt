@@ -31,6 +31,12 @@ class PersistedTurnErrorTest {
     }
 
     @Test
+    fun `a failure naming a code this build doesn't know reads as the generic error`() {
+        assertThat(persistedTurnError(failed("""{"type":"some_future_code"}""")))
+            .isEqualTo(StreamErrorType.UNRECOGNIZED_MARKER)
+    }
+
+    @Test
     fun `an untyped failure keeps the server's own words`() {
         assertThat(persistedTurnError(failed("Connection error."))).isEqualTo("Connection error.")
     }

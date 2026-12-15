@@ -110,6 +110,7 @@ internal fun ActiveToolCall.asSubagentCall(): AgentToolCall = AgentToolCall(
     args = input?.let(::JsonPrimitive),
     output = output,
     runStepStatus = closedStatus,
+    runStepDurationMs = durationMs,
 )
 
 private const val SELF_SPAWN = "self"

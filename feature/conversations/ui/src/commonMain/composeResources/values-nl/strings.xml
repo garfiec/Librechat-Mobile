@@ -265,6 +265,10 @@
     <string name="workspace_hint_prompts">Opgeslagen prompts</string>
     <string name="workspace_hint_mcp_servers">Tools koppelen</string>
     <string name="workspace_hint_schedules">Chats met een timer</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d planning vraagt aandacht</item>
+        <item quantity="other">%1$d planningen vragen aandacht</item>
+    </plurals>
     <string name="workspace_hint_memories">Wat de AI onthoudt</string>
     <string name="workspace_hint_bookmarks">Chats met bladwijzer</string>
     <string name="workspace_hint_files">Al je uploads</string>
@@ -393,4 +397,8 @@
     <string name="usage_empty">Saldo op</string>
     <string name="usage_resets_on">Wordt gereset op %1$s</string>
     <string name="usage_refills_on">Wordt aangevuld op %1$s</string>
+    <string name="event_chat_source_github">GitHub-gebeurtenis</string>
+    <string name="event_chat_source_linear">Linear-gebeurtenis</string>
+    <string name="event_chat_source_webhook">Webhook-gebeurtenis</string>
+    <string name="event_chat_source_other">Gebeurtenis</string>
 </resources>

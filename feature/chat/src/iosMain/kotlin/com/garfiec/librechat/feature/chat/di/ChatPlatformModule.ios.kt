@@ -83,9 +83,11 @@ actual val chatPlatformModule: Module = module {
             promptInsertionHandoff = get(),
             siteIconPromptSession = get(),
             preferenceStore = get(),
+            composerToolPinsStore = get(),
             resumePinStore = get(),
             applicationScope = get(KoinQualifiers.ApplicationScope),
             replyWatchScheduler = get(),
+            liveReplies = get(),
         )
     }
 }

@@ -520,6 +520,7 @@ class PrefetchEngineTest {
         }
 
         override fun observeMessages(conversationId: String) = throw UnsupportedOperationException()
+        override suspend fun eventChatSources(conversationIds: Collection<String>) = throw UnsupportedOperationException()
         override suspend fun getPlayground(conversationId: String) = throw UnsupportedOperationException()
         override suspend fun insertPlayground(
             conversationId: String,

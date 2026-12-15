@@ -172,4 +172,48 @@ class FileTrashControllerTest {
         assertThat(trash.state.value.busyFileIds).isEmpty()
         assertThat(notices).containsExactly(FilesNotice.PURGE_FAILED)
     }
+
+    @Test
+    fun `the Trash count loads before the page is shown and follows moves restores and purges`() = runTest {
+        coEvery { fileRepository.getTrashPage(null) } returns Result.Success(
+            TrashPage(
+                files = listOf(
+                    TrashedFile(fileId = "t1", filename = "a.txt"),
+                    TrashedFile(fileId = "t2", filename = "b.txt"),
+                ),
+                nextCursor = "next",
+                total = 5,
+            ),
+        )
+        coEvery { fileRepository.moveFilesToTrash(any()) } returns Result.Success(FileTrashResult(changed = listOf("file-1")))
+        coEvery { fileRepository.restoreFiles(listOf("t1")) } returns Result.Success(FileTrashResult(changed = listOf("t1")))
+        coEvery { fileRepository.purgeFile("t2") } returns Result.Success(Unit)
+        val trash = controller()
+
+        trash.loadCount()
+        advanceUntilIdle()
+        assertThat(trash.state.value.total).isEqualTo(5)
+
+        trash.moveToTrash(listOf("file-1"))
+        advanceUntilIdle()
+        assertThat(trash.state.value.total).isEqualTo(6)
+
+        trash.restore("t1")
+        trash.purge("t2")
+        advanceUntilIdle()
+        assertThat(trash.state.value.total).isEqualTo(4)
+    }
+
+    @Test
+    fun `a server that sends no total counts a complete first page`() = runTest {
+        coEvery { fileRepository.getTrashPage(null) } returns Result.Success(
+            TrashPage(files = listOf(TrashedFile(fileId = "t1", filename = "a.txt"))),
+        )
+        val trash = controller()
+
+        trash.loadCount()
+        advanceUntilIdle()
+
+        assertThat(trash.state.value.total).isEqualTo(1)
+    }
 }

@@ -45,7 +45,7 @@ import kotlinx.serialization.serializer
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-@Suppress("LongParameterList") // debt: constructor dependencies
+@Suppress("LongParameterList", "TooManyFunctions") // debt: constructor dependencies; 31 functions
 class ConversationRepositoryImpl(
     private val conversationsApi: ConversationsApi,
     private val conversationDao: ConversationDao,
@@ -192,7 +192,17 @@ class ConversationRepositoryImpl(
         return refreshConversation(id, originAccount)
     }
 
-    override suspend fun refreshConversation(id: String, originAccount: AccountId?): Result<Conversation> {
+    override suspend fun refreshConversation(id: String, originAccount: AccountId?): Result<Conversation> =
+        when (val result = refresh(id, originAccount, ifSaved = false)) {
+            is Result.Success -> Result.Success(checkNotNull(result.data))
+            is Result.Error -> result
+            is Result.Loading -> result
+        }
+
+    override suspend fun refreshConversationIfSaved(id: String, originAccount: AccountId?): Result<Conversation?> =
+        refresh(id, originAccount, ifSaved = supportsMissingEmpty(configRepository.detectedBackend.value))
+
+    private suspend fun refresh(id: String, originAccount: AccountId?, ifSaved: Boolean): Result<Conversation?> {
         // Origin-capture: this finalize may land after a switch. When the origin account is no longer
         // live, skip the network refresh (the GET rides the LIVE snapshot and would carry this id to
         // the new account's server) and serve the cached copy — a routine post-switch skip, not a bug.
@@ -204,7 +214,11 @@ class ConversationRepositoryImpl(
         }
         return safeApiCall {
             val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster)
-            val conversation = conversationsApi.getConversation(id)
+            val conversation = if (ifSaved) {
+                conversationsApi.getConversationIfSaved(id) ?: return@safeApiCall null
+            } else {
+                conversationsApi.getConversation(id)
+            }
             if (accountId != null && !conversation.isUnsavedProjection && conversation.targetResolutionFailed != true) {
                 // The single-conversation GET is the full document, tags included: the server's tags
                 // win over the cached ones. Only the list paths, which omit tags, preserve them.
@@ -599,6 +613,13 @@ class ConversationRepositoryImpl(
         // Also gates the `archivedAt` sort, which landed the same day for the same release.
         const val PINNED_FILTER_MIN_VERSION = "0.8.8-rc2"
         const val PINNED_FILTER_LANDED_DATE = "2026-08-16"
+
+        /** `GET /api/convos/:id?missing=empty` answers an unsaved chat 204 (0.8.10-rc1, landed 2026-12-02). */
+        fun supportsMissingEmpty(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
+            detected,
+            minVersion = "0.8.10-rc1",
+            landedDate = "2026-12-02",
+        )
 
         // Fail closed: rc1 and older answer an unknown sort field with a 500, which would fail the whole list.
         fun supportsArchiveSort(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(

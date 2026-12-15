@@ -136,6 +136,9 @@
     <string name="queued_turn_needs_attention">需要处理</string>
     <string name="queued_turn_unconfirmed">未确认是否已送达。再次发送前请先查看聊天</string>
     <string name="queued_turn_promoted_interrupted">已中断，未发送</string>
+    <string name="queued_turn_held_on_server">已排队 · 由服务器保留</string>
+    <string name="queued_turn_lock_phone_hint">你可以锁定手机；它会在此回复之后发送。</string>
+    <string name="queued_turn_jump_to_latest">跳到最新</string>
     <string name="editing_queued_message">正在编辑排队的消息</string>
     <string name="cd_cancel_edit">取消编辑</string>
     <string name="cd_update_queued_message">更新排队的消息</string>
@@ -215,6 +218,9 @@
     <string name="subagent_card_complete">智能体已运行</string>
     <string name="subagent_card_failed">智能体失败</string>
     <string name="subagent_card_cancelled">智能体已停止</string>
+    <string name="subagent_card_starting_one">正在启动子智能体</string>
+    <string name="subagent_card_briefing">正在撰写任务说明…</string>
+    <string name="subagent_card_starting">正在启动…</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
     <string name="subagent_threads_title">子智能体线程</string>
@@ -236,6 +242,7 @@
     <string name="subagent_thread_panel_failed">无法加载此线程。</string>
     <string name="subagent_thread_panel_not_found">此线程已不可用。</string>
     <string name="handoff_action">交接会话</string>
+    <string name="schedule_in_chat">在此聊天中定时…</string>
     <string name="handoff_description">以纯文本形式复制可见分支，直到其最后一条消息。文件、工具和同级分支不会被复制。原聊天保持不变。</string>
     <string name="handoff_status_description">查看已记录的结果。检查状态绝不会复制聊天，也不会再次启动智能体。</string>
     <string name="handoff_target">目标智能体</string>
@@ -686,6 +693,9 @@
     <string name="cd_tool_call_decided">已决定</string>
     <string name="cd_minimize_tool_approval">最小化审批</string>
     <string name="cd_restore_tool_approval">显示审批</string>
+    <string name="error_reply_unrecognized">此回复出了点问题。</string>
+    <string name="error_details">详情</string>
+    <string name="error_action_new_chat">新聊天</string>
     <string name="error_resource_recovery_required">无法恢复此对话附加的文件，助手因此无法使用它们。请重新附加后重试。</string>
     <string name="error_model_not_found">该提供商无法提供所选模型。请选择其他模型，或请管理员检查提供商配置。</string>
     <string name="error_missing_model">未选择模型。请选择一个模型后重试。</string>
@@ -802,6 +812,7 @@
     <string name="steer_interrupt_failed">无法中断。你的消息可能已加入回复，或将在下一步加入。</string>
     <string name="steer_interrupt_unconfirmed">无法确认中断。你的消息可能会更早加入，或在下一步加入。</string>
     <string name="tool_interrupted_by_you">已被你的消息中断</string>
+    <string name="tool_rejected_by_reviewer">已拒绝</string>
     <string name="system_event_label">系统</string>
     <string name="wakeup_explainer">此持久结果唤醒了智能体以继续对话。</string>
     <string name="wakeup_subagent_completed">子智能体任务已完成</string>
@@ -988,6 +999,7 @@
     <string name="show_all_n">显示全部 %1$d 个</string>
     <string name="cd_download_file">下载 %1$s</string>
     <string name="cd_open_file">打开 %1$s</string>
+    <string name="cd_file_link_actions">打开、保存或分享 %1$s</string>
     <string name="preview_preparing">正在准备预览…</string>
     <string name="preview_failed_download">无法预览 · 下载后查看</string>
     <plurals name="text_n_lines">
@@ -1003,6 +1015,7 @@
     <string name="cd_copy_output">复制输出</string>
     <string name="expired">已过期</string>
     <string name="expired_explainer">代码沙盒中的文件保留 24 小时。此文件已过期，无法再下载。</string>
+    <string name="archived_file_key_required">添加你的 %1$s 密钥以下载已归档的文件。</string>
     <string name="file_download_failed">无法下载 %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="other">%1$d 个文件</item>
@@ -1149,6 +1162,8 @@
     <string name="code_workspace_choose">选择工作区</string>
     <string name="code_workspace_loading">正在加载工作区…</string>
     <string name="code_workspace_missing">工作区缺失</string>
+    <string name="code_workspace_primary">主工作区</string>
+    <string name="code_workspace_additional">其他工作区</string>
     <string name="code_workspace_unavailable">工作区不可用</string>
     <string name="code_workspace_unsupported">更新 worker 以使用工作区</string>
     <string name="code_workspace_without">无工作区</string>
@@ -1246,6 +1261,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">此应用的服务器已更改。请再次运行该工具以获取新视图。</string>
     <string name="mcp_app_disabled">此服务器已关闭 MCP 应用。</string>
+    <string name="mcp_ui_message_too_large">此消息太大，无法发送。该应用请求发送超过 %1$d 个字符。</string>
     <string name="mcp_app_busy">应用的服务器繁忙。请重试。</string>
     <string name="mcp_app_reauth">请在 MCP 服务器中重新登录 %1$s。</string>
     <string name="mcp_app_dont_ask_again">在我关闭此应用前不再询问 %1$s</string>
@@ -1364,6 +1380,12 @@
     <string name="tool_pin_to_composer">固定到输入框</string>
     <string name="tool_unpin_from_composer">从输入框取消固定</string>
     <string name="tool_tile_options">更多选项</string>
+    <string name="mcp_servers_chip_open">选择 MCP 服务器</string>
+    <string name="tool_pin_hint">长按工具可将其固定到输入框。</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="other">另有 %1$d 个已固定的工具</item>
+    </plurals>
     <string name="tool_chip_turn_on">开启 %1$s</string>
     <string name="tool_chip_turn_off">关闭 %1$s</string>
     <plurals name="section_tools">
@@ -1383,6 +1405,7 @@
     <string name="prompt_editor_saving">正在保存…</string>
     <string name="balance_low">余额即将用完</string>
     <string name="balance_out">余额已用完</string>
+    <string name="balance_percent_left">剩余 %1$d%</string>
     <string name="balance_low_dismiss">在余额重置前隐藏</string>
     <string name="balance_resets_on">%1$s 重置</string>
     <string name="balance_refills_on">%1$s 充值</string>

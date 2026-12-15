@@ -143,6 +143,9 @@
     <string name="skill_error_delete_file">Не вдалося видалити цей файл.</string>
     <string name="skill_error_create">Не вдалося створити цю навичку.</string>
     <string name="skill_error_save">Не вдалося зберегти цю навичку.</string>
+    <string name="skill_synced_from_github">Синхронізується з GitHub · змінюйте в джерелі</string>
+    <string name="skill_synced_from_notion">Синхронізується з Notion · змінюйте в джерелі</string>
+    <string name="skill_synced_from_other">Синхронізується з іншого сервісу · змінюйте в джерелі</string>
     <string name="skill_error_read_only">Ця навичка синхронізується з іншого джерела, і її не можна змінити тут.</string>
     <string name="skill_error_import">Не вдалося імпортувати цю навичку.</string>
     <string name="skill_error_skill_md_upload">SKILL.md — це власний вміст навички. Щоб змінити його, відредагуйте навичку.</string>

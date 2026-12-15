@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFilesRequest
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileCatalogView
 import com.garfiec.librechat.core.model.response.FileDownloadURLResponse
 import com.garfiec.librechat.core.model.response.FileListPage
 import com.garfiec.librechat.core.model.response.FileListSortBy
@@ -81,6 +82,18 @@ class FilesApi constructor(
             json.decodeFromJsonElement(body)
         }
     }
+
+    /**
+     * `GET /api/files/catalog` (v0.8.10-rc1): the composer picker's newest-first page of files whose
+     * name contains [search] (case-insensitive), narrowed to [view], sized by `fileListLimit`.
+     */
+    suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): FileListPage =
+        client.get {
+            url { path("api/files/catalog") }
+            parameter("search", search)
+            parameter("view", view.wire)
+            if (cursor != null) parameter("cursor", cursor)
+        }.body()
 
     suspend fun getFileConfig(): FileUploadConfig =
         client.get {

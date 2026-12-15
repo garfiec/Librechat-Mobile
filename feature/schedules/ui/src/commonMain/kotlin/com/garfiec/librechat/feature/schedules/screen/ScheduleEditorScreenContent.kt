@@ -70,6 +70,8 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_editor_edit_ti
 import com.garfiec.librechat.feature.schedules.resources.schedule_editor_new_title
 import com.garfiec.librechat.feature.schedules.resources.schedule_enable
 import com.garfiec.librechat.feature.schedules.resources.schedule_load_failed
+import com.garfiec.librechat.feature.schedules.resources.schedule_mcp_strict
+import com.garfiec.librechat.feature.schedules.resources.schedule_mcp_strict_note
 import com.garfiec.librechat.feature.schedules.resources.schedule_minute
 import com.garfiec.librechat.feature.schedules.resources.schedule_name
 import com.garfiec.librechat.feature.schedules.resources.schedule_project
@@ -79,9 +81,13 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_prompt
 import com.garfiec.librechat.feature.schedules.resources.schedule_reload
 import com.garfiec.librechat.feature.schedules.resources.schedule_repeats
 import com.garfiec.librechat.feature.schedules.resources.schedule_save
+import com.garfiec.librechat.feature.schedules.resources.schedule_target_cannot
 import com.garfiec.librechat.feature.schedules.resources.schedule_target_locked
+import com.garfiec.librechat.feature.schedules.resources.schedule_target_this_chat
+import com.garfiec.librechat.feature.schedules.resources.schedule_target_this_chat_untitled
 import com.garfiec.librechat.feature.schedules.resources.schedule_time
 import com.garfiec.librechat.feature.schedules.resources.schedule_timezone
+import com.garfiec.librechat.feature.schedules.resources.schedule_tool_access
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_fri
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_mon
 import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_sat
@@ -233,13 +239,26 @@ private fun EditorBody(
 
     LabelledPicker(
         label = stringResource(Res.string.schedule_agent),
-        selectedLabel = uiState.agents.firstOrNull { it.id == draft.agentId }?.name.orEmpty(),
+        selectedLabel = uiState.agents.firstOrNull { it.id == draft.agentId }?.name ?: draft.agentId,
         options = uiState.agents.map { it.id to it.name },
         enabled = enabled && !uiState.isFixedTarget,
         onSelect = { id -> onChange { it.copy(agentId = id) } },
     )
-    if (uiState.isFixedTarget) {
-        Text(
+    val inConversation = uiState.inConversation
+    when {
+        inConversation != null && !inConversation.available -> Text(
+            text = stringResource(Res.string.schedule_target_cannot),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        inConversation != null -> Text(
+            text = inConversation.title?.takeIf { it.isNotBlank() }
+                ?.let { stringResource(Res.string.schedule_target_this_chat, it) }
+                ?: stringResource(Res.string.schedule_target_this_chat_untitled),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        uiState.isFixedTarget -> Text(
             text = stringResource(Res.string.schedule_target_locked),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -355,6 +374,26 @@ private fun EditorBody(
         )
     }
 
+    if (uiState.offersMcpStrict || uiState.authorization != null) {
+        Text(stringResource(Res.string.schedule_tool_access), style = MaterialTheme.typography.labelLarge)
+    }
+    if (uiState.offersMcpStrict) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(stringResource(Res.string.schedule_mcp_strict))
+                Text(
+                    text = stringResource(Res.string.schedule_mcp_strict_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AdaptiveSwitch(
+                checked = draft.mcpStrict,
+                onCheckedChange = { value -> onChange { it.copy(mcpStrict = value) } },
+                enabled = enabled,
+            )
+        }
+    }
     uiState.authorization?.let { AuthorizeSection(it, enabled = enabled && !uiState.isSaving, actions = authorizationActions) }
 
     Row(verticalAlignment = Alignment.CenterVertically) {

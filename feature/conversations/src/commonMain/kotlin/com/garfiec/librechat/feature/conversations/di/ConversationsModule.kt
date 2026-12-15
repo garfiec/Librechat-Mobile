@@ -69,6 +69,7 @@ val conversationsModule = module {
             projectRepository = get(),
             fileRepository = get(),
             agentRepository = get(),
+            messageRepository = get(),
         )
     }
     // The instructions editor's projectId arrives from the navigation layer via parametersOf.
@@ -91,6 +92,7 @@ val conversationsModule = module {
             roleRepository = get(),
             configRepository = get(),
             agentRepository = get(),
+            messageRepository = get(),
         )
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
@@ -40,8 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -65,11 +69,15 @@ import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_context_ring
 import com.garfiec.librechat.feature.chat.resources.cd_context_ring_info
 import com.garfiec.librechat.feature.chat.resources.cd_mcp_sign_in_menu
+import com.garfiec.librechat.feature.chat.resources.cd_more_pinned_tools
 import com.garfiec.librechat.feature.chat.resources.cd_thinking_chip
 import com.garfiec.librechat.feature.chat.resources.compact_nudge_action
 import com.garfiec.librechat.feature.chat.resources.mcp_chip_cancel_sign_in
 import com.garfiec.librechat.feature.chat.resources.mcp_chip_start_over
+import com.garfiec.librechat.feature.chat.resources.mcp_servers_chip_open
+import com.garfiec.librechat.feature.chat.resources.mcp_servers_title
 import com.garfiec.librechat.feature.chat.resources.mcp_sign_in_action
+import com.garfiec.librechat.feature.chat.resources.more_pinned_tools
 import com.garfiec.librechat.feature.chat.resources.setting_chip_connecting_suffix
 import com.garfiec.librechat.feature.chat.resources.setting_chip_set_by
 import com.garfiec.librechat.feature.chat.resources.setting_chip_sign_in
@@ -80,12 +88,15 @@ import com.garfiec.librechat.feature.chat.resources.thinking_chip_state_next
 import com.garfiec.librechat.feature.chat.resources.tool_chip_turn_off
 import com.garfiec.librechat.feature.chat.resources.tool_chip_turn_on
 import com.garfiec.librechat.feature.chat.resources.tool_set_by_spec
+import com.garfiec.librechat.feature.chat.resources.tool_unpin_from_composer
+import com.garfiec.librechat.feature.chat.util.MCP_SERVERS_PIN_KEY
 import com.garfiec.librechat.feature.chat.util.SettingChip
 import com.garfiec.librechat.feature.chat.util.SettingChipState
 import com.garfiec.librechat.feature.chat.util.SettingChips
 import com.garfiec.librechat.feature.chat.util.ThinkingChip
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** One line that scrolls sideways and never wraps. A chip whose sign-in is pending handles its own tap (a menu). */
@@ -96,6 +107,8 @@ fun ComposerSettingsLine(
     modifier: Modifier = Modifier,
     onCancelSignIn: (serverName: String) -> Unit = {},
     onStartSignInOver: (serverName: String) -> Unit = {},
+    /** A long-press on a pinned chip unpins it, by pin key; null offers no unpinning. */
+    onUnpin: ((pinKey: String) -> Unit)? = null,
     ring: ContextRingState? = null,
     leading: (@Composable () -> Unit)? = null,
 ) {
@@ -120,7 +133,13 @@ fun ComposerSettingsLine(
                 // chip would otherwise hand that chip's menu state to the next one.
                 key(chip.lineKey) {
                     when (chip) {
-                        is SettingChip.Tool -> ToolSettingChip(chip, chips.lockedBy, onClick = { onChipTap(chip) })
+                        is SettingChip.Tool -> ToolSettingChip(
+                            chip = chip,
+                            lockedBy = chips.lockedBy,
+                            onClick = { onChipTap(chip) },
+                            onUnpin = onUnpin?.takeIf { chip.pinned && chip.state != SettingChipState.LOCKED }
+                                ?.let { unpin -> { unpin(chip.key) } },
+                        )
                         is SettingChip.Mcp -> McpSettingChip(
                             chip = chip,
                             lockedBy = chips.lockedBy,
@@ -129,6 +148,11 @@ fun ComposerSettingsLine(
                             onStartSignInOver = { onStartSignInOver(chip.name) },
                         )
                         is SettingChip.Thinking -> ThinkingSettingChip(chip.chip, onClick = { onChipTap(chip) })
+                        SettingChip.McpServers -> McpServersSettingChip(
+                            onClick = { onChipTap(chip) },
+                            onUnpin = onUnpin?.let { unpin -> { unpin(MCP_SERVERS_PIN_KEY) } },
+                        )
+                        is SettingChip.MorePinned -> MorePinnedChip(chip.count, onClick = { onChipTap(chip) })
                     }
                 }
             }
@@ -143,6 +167,8 @@ private val SettingChip.lineKey: String
         is SettingChip.Tool -> "tool:$key"
         is SettingChip.Mcp -> "mcp:$name"
         is SettingChip.Thinking -> "thinking"
+        SettingChip.McpServers -> "mcp-servers"
+        is SettingChip.MorePinned -> "more-pinned"
     }
 
 data class ContextRingState(
@@ -173,9 +199,12 @@ internal fun ComposerChrome.contextRing(): ContextRingState? {
     return ContextRingState(details, onCompact, onSnoozeCompact, dialogs, onOpenConversationInfo)
 }
 
-/** A labelled toggle: a tap turns the tool off or on (a spec-locked one says who set it). */
+/**
+ * A labelled toggle: a tap turns the tool off or on (a spec-locked one says who set it). A pinned one
+ * unpins on a long-press ([onUnpin]).
+ */
 @Composable
-private fun ToolSettingChip(chip: SettingChip.Tool, lockedBy: String?, onClick: () -> Unit) {
+private fun ToolSettingChip(chip: SettingChip.Tool, lockedBy: String?, onClick: () -> Unit, onUnpin: (() -> Unit)?) {
     val meta = ephemeralToolMeta(chip.key) ?: return
     val locked = chip.state == SettingChipState.LOCKED
     val lockState = if (locked) lockedByText(lockedBy) else null
@@ -184,20 +213,24 @@ private fun ToolSettingChip(chip: SettingChip.Tool, lockedBy: String?, onClick: 
         if (chip.state == SettingChipState.ON) Res.string.tool_chip_turn_off else Res.string.tool_chip_turn_on,
         title,
     )
+    val unpinLabel = stringResource(Res.string.tool_unpin_from_composer)
     AdaptiveFilterChip(
         selected = chip.state != SettingChipState.PINNED_OFF,
         onClick = onClick,
         label = { Text(title, maxLines = 1) },
-        modifier = Modifier.semantics {
-            if (lockState != null) {
-                stateDescription = lockState
-            } else {
-                onClick(label = toggleLabel) {
-                    onClick()
-                    true
+        modifier = Modifier
+            .longPressOverClick(onUnpin)
+            .semantics {
+                if (lockState != null) {
+                    stateDescription = lockState
+                } else {
+                    onClick(label = toggleLabel) {
+                        onClick()
+                        true
+                    }
                 }
-            }
-        },
+                unpinAction(unpinLabel, onUnpin)
+            },
         colors = AdaptiveChipDefaults.overlayFilterChipColors(),
         leadingIcon = { ChipIcon(meta.icon) },
         trailingIcon = if (locked) ({ ChipIcon(Icons.Default.Lock) }) else null,
@@ -289,6 +322,52 @@ private fun McpSettingChip(
             )
         }
     }
+}
+
+/** The pinned MCP servers launcher: outlined like a pinned-off tool, a tap opens the "+" sheet's MCP list. */
+@Composable
+private fun McpServersSettingChip(onClick: () -> Unit, onUnpin: (() -> Unit)?) {
+    val unpinLabel = stringResource(Res.string.tool_unpin_from_composer)
+    val openLabel = stringResource(Res.string.mcp_servers_chip_open)
+    AdaptiveFilterChip(
+        selected = false,
+        onClick = onClick,
+        label = { Text(stringResource(Res.string.mcp_servers_title), maxLines = 1) },
+        modifier = Modifier
+            .longPressOverClick(onUnpin)
+            .semantics {
+                onClick(label = openLabel) {
+                    onClick()
+                    true
+                }
+                unpinAction(unpinLabel, onUnpin)
+            },
+        colors = AdaptiveChipDefaults.overlayFilterChipColors(),
+        leadingIcon = { ChipIcon(Icons.Default.Hub) },
+    )
+}
+
+/** The pinned-off chips past the line's cap, as "+N"; a tap opens the "+" sheet, where every tool is. */
+@Composable
+private fun MorePinnedChip(count: Int, onClick: () -> Unit) {
+    val description = pluralStringResource(Res.plurals.cd_more_pinned_tools, count, count)
+    AdaptiveFilterChip(
+        selected = false,
+        onClick = onClick,
+        label = { Text(stringResource(Res.string.more_pinned_tools, count), maxLines = 1) },
+        modifier = Modifier.semantics { contentDescription = description },
+        colors = AdaptiveChipDefaults.overlayFilterChipColors(),
+    )
+}
+
+private fun SemanticsPropertyReceiver.unpinAction(label: String, onUnpin: (() -> Unit)?) {
+    if (onUnpin == null) return
+    customActions = listOf(
+        CustomAccessibilityAction(label) {
+            onUnpin()
+            true
+        },
+    )
 }
 
 @Composable

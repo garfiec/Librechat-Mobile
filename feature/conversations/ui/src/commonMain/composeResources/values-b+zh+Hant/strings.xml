@@ -260,6 +260,9 @@
     <string name="workspace_hint_prompts">提示詞與範本</string>
     <string name="workspace_hint_mcp_servers">連接工具與服務</string>
     <string name="workspace_hint_schedules">定時執行的對話</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">%1$d 個排程需要注意</item>
+    </plurals>
     <string name="workspace_hint_memories">AI 記住的內容</string>
     <string name="workspace_hint_bookmarks">已加上書籤的對話</string>
     <string name="workspace_hint_files">所有已上傳的內容</string>
@@ -386,4 +389,8 @@
     <string name="usage_empty">餘額已用完</string>
     <string name="usage_resets_on">%1$s 重設</string>
     <string name="usage_refills_on">%1$s 儲值</string>
+    <string name="event_chat_source_github">GitHub 事件</string>
+    <string name="event_chat_source_linear">Linear 事件</string>
+    <string name="event_chat_source_webhook">Webhook 事件</string>
+    <string name="event_chat_source_other">事件</string>
 </resources>

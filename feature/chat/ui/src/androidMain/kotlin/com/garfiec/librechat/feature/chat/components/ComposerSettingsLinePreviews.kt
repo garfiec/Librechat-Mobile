@@ -168,6 +168,28 @@ private fun SettingsLineStates() {
                 dialogs = ContextRingDialogs(),
             ),
         )
+        // Two pinned-off tools, the pinned MCP servers launcher folded with a third into "+2".
+        ComposerSettingsLine(
+            chips = SettingChips(
+                listOf(
+                    SettingChip.Tool(ToolConstants.WEB_SEARCH, SettingChipState.PINNED_OFF, pinned = true),
+                    SettingChip.Tool(ToolConstants.FILE_SEARCH, SettingChipState.PINNED_OFF, pinned = true),
+                    SettingChip.Tool(ToolConstants.SKILLS, SettingChipState.ON, pinned = false),
+                    SettingChip.MorePinned(2),
+                ),
+            ),
+            onChipTap = {},
+        )
+        // The MCP servers launcher pinned while no server is on.
+        ComposerSettingsLine(
+            chips = SettingChips(
+                listOf(
+                    SettingChip.Tool(ToolConstants.WEB_SEARCH, SettingChipState.ON, pinned = true),
+                    SettingChip.McpServers,
+                ),
+            ),
+            onChipTap = {},
+        )
         // Locked by a spec, with Thinking staged for the next message and a compact suggestion due.
         ComposerSettingsLine(
             chips = SettingChips(

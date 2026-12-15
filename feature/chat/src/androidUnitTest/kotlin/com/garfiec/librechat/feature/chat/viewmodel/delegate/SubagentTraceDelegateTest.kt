@@ -180,12 +180,13 @@ class SubagentTraceDelegateTest {
                 phase = "run_step_closed",
                 parentToolCallId = "call_1",
                 subagentRunId = "run_1",
-                inner = StreamEvent.ToolCallClosed(toolCallId = "c9", status = RunStepStatus.CANCELLED),
+                inner = StreamEvent.ToolCallClosed(toolCallId = "c9", status = RunStepStatus.CANCELLED, durationMs = 1_200),
             ),
         )
 
         val part = flow.value.subagentProgress["call_1"]?.parts?.single()
         assertThat(part?.toolCall?.runStepStatus).isEqualTo(RunStepStatus.CANCELLED)
+        assertThat(part?.toolCall?.runStepDurationMs).isEqualTo(1_200)
     }
 
     @Test

@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Archive
@@ -71,6 +73,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -123,11 +127,13 @@ import com.garfiec.librechat.feature.conversations.resources.workspace_memories
 import com.garfiec.librechat.feature.conversations.resources.workspace_pin
 import com.garfiec.librechat.feature.conversations.resources.workspace_prompts
 import com.garfiec.librechat.feature.conversations.resources.workspace_reorder
+import com.garfiec.librechat.feature.conversations.resources.workspace_schedules_attention
 import com.garfiec.librechat.feature.conversations.resources.workspace_shared_links
 import com.garfiec.librechat.feature.conversations.resources.workspace_unpin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
@@ -198,6 +204,7 @@ internal fun WorkspaceFooterRows(
     val pins = pinned.orEmpty()
     WorkspaceRow(
         sections = workspace.sections,
+        badges = workspace.badges,
         pinned = pins,
         current = current?.takeIf { it !in pins },
         onOpen = onOpen,
@@ -213,6 +220,7 @@ internal fun WorkspaceFooterRows(
             label = destination.label(),
             onClick = { onOpen(destination) },
             selected = current == destination,
+            badge = workspace.badges[destination] ?: 0,
         )
     }
 }
@@ -220,6 +228,7 @@ internal fun WorkspaceFooterRows(
 @Composable
 private fun WorkspaceRow(
     sections: List<List<WorkspaceDestination>>,
+    badges: Map<WorkspaceDestination, Int>,
     pinned: List<WorkspaceDestination>,
     current: WorkspaceDestination?,
     onOpen: (WorkspaceDestination) -> Unit,
@@ -279,6 +288,11 @@ private fun WorkspaceRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            val trayBadges = badges.filterKeys { it !in pinned }.values.sum()
+            if (trayBadges > 0) {
+                AttentionPill(trayBadges)
+                Spacer(modifier = Modifier.width(8.dp))
+            }
             Icon(
                 imageVector = Icons.Default.ExpandLess,
                 contentDescription = null,
@@ -329,6 +343,7 @@ private fun WorkspaceRow(
                     AnimatedRows(rows) { destination ->
                         TrayRow(
                             destination = destination,
+                            badge = badges[destination] ?: 0,
                             selected = destination == current,
                             dragSelection = drag,
                             onClick = { open(destination) },
@@ -351,6 +366,7 @@ private fun WorkspaceRow(
                 )
                 PinnedTrayRows(
                     pinned = pinned,
+                    badges = badges,
                     current = current,
                     dragSelection = drag,
                     scroll = scroll,
@@ -374,6 +390,7 @@ private fun WorkspaceRow(
 @Composable
 private fun PinnedTrayRows(
     pinned: List<WorkspaceDestination>,
+    badges: Map<WorkspaceDestination, Int>,
     current: WorkspaceDestination?,
     dragSelection: MenuDragSelection,
     scroll: ScrollState,
@@ -477,6 +494,7 @@ private fun PinnedTrayRows(
             }
             TrayRow(
                 destination = destination,
+                badge = badges[destination] ?: 0,
                 selected = destination == current,
                 dragSelection = dragSelection,
                 onClick = { onOpen(destination) },
@@ -548,6 +566,7 @@ private fun PinnedTrayRows(
 @Composable
 private fun TrayRow(
     destination: WorkspaceDestination,
+    badge: Int,
     selected: Boolean,
     dragSelection: MenuDragSelection,
     onClick: () -> Unit,
@@ -558,12 +577,19 @@ private fun TrayRow(
     DropdownMenuItem(
         text = {
             Column {
-                Text(
-                    destination.label(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        destination.label(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (badge > 0) {
+                        Spacer(Modifier.width(8.dp))
+                        AttentionPill(badge)
+                    }
+                }
                 Text(
                     stringResource(destination.hintRes),
                     style = MaterialTheme.typography.bodySmall,
@@ -585,6 +611,26 @@ private fun TrayRow(
             .then(if (selected) Modifier.background(adaptiveSelectedRowColor, DragSelectRowShape) else Modifier)
             .menuDragTarget(dragSelection, onClick),
     )
+}
+
+/** A count of schedules that need attention, said in words to screen readers. */
+@Composable
+internal fun AttentionPill(count: Int, modifier: Modifier = Modifier) {
+    val description = pluralStringResource(Res.plurals.workspace_schedules_attention, count, count)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
+            .background(MaterialTheme.colorScheme.error, CircleShape)
+            .padding(horizontal = 6.dp)
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onError,
+        )
+    }
 }
 
 /**

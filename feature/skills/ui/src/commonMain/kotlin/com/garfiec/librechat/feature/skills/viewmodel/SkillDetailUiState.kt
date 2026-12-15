@@ -48,6 +48,8 @@ data class SkillDetailUiState(
     val isOwnedByViewer: Boolean = false,
     /** Server category presets, for the header's category label. Empty until (or unless) loaded. */
     val categories: List<Category> = emptyList(),
+    /** Where the skill is synced from when the server refuses edits to it; null for an editable one. */
+    val syncedFrom: SkillSyncSource? = null,
 ) {
     val canEdit: Boolean get() = access.canEdit
     val canDelete: Boolean get() = access.canDelete
@@ -55,3 +57,6 @@ data class SkillDetailUiState(
     /** A delete or a leave is under way: the page's actions wait, and none of them opens a page. */
     val isHeld: Boolean get() = isDeleting || isLeaving
 }
+
+/** The external source a read-only synced skill names, so the page can say where to edit it. */
+enum class SkillSyncSource { GITHUB, NOTION, OTHER }

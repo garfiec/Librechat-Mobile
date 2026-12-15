@@ -51,6 +51,7 @@ import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.new_chat
 import com.garfiec.librechat.feature.chat.resources.prompts_library
 import com.garfiec.librechat.feature.chat.resources.save_as_preset
+import com.garfiec.librechat.feature.chat.resources.schedule_in_chat
 import com.garfiec.librechat.feature.chat.resources.select_model
 import com.garfiec.librechat.feature.chat.resources.temporary_chat_enforced
 import com.garfiec.librechat.feature.chat.resources.trace_open
@@ -297,6 +298,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
         ChatOverflowItem.RENAME -> entry(stringResource(Res.string.action_rename), BarIcons.Edit)
         ChatOverflowItem.DUPLICATE -> entry(stringResource(Res.string.action_duplicate), BarIcons.Duplicate)
         ChatOverflowItem.HANDOFF -> entry(stringResource(Res.string.handoff_action), BarIcons.Handoff)
+        ChatOverflowItem.SCHEDULE_IN_CHAT -> entry(stringResource(Res.string.schedule_in_chat), BarIcons.Schedule)
         ChatOverflowItem.ARCHIVE -> entry(stringResource(Res.string.action_archive), BarIcons.Archive)
         ChatOverflowItem.DELETE -> entry(stringResource(Res.string.delete), BarIcons.Delete, destructive = true)
     }

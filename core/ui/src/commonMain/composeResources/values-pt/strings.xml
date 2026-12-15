@@ -261,6 +261,9 @@
     <string name="share_sheet_show_qr">Mostrar QR code</string>
     <string name="share_sheet_hide_qr">Ocultar QR code</string>
     <string name="share_sheet_qr_description">QR code do link desta conversa</string>
+    <string name="share_sheet_qr_full_screen">Mostrar em tela cheia</string>
+    <string name="share_sheet_qr_close">Fechar</string>
+    <string name="share_sheet_qr_scan_hint">Aponte a câmera de outro celular para cá</string>
     <string name="share_sheet_include_files">Incluir arquivos</string>
     <string name="share_sheet_include_files_description">Imagens e arquivos desta conversa só ficam visíveis para quem a abrir quando isto está ativado.</string>
     <string name="share_sheet_include_files_on_update">Vale quando você atualizar o link.</string>
