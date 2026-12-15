@@ -73,6 +73,8 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Collects `actions.uiState` at full rate — the one subtree that re-renders per streaming flush.
  */
+// Emits siblings into the caller's Column, so there is no single root for a modifier to reach.
+@Suppress("ModifierMissing")
 @Composable
 fun ColumnScope.ChatContent(
     actions: ChatActions,
@@ -110,11 +112,8 @@ fun ColumnScope.ChatContent(
     compareSetupActions: CompareSetupActions,
     /** Lane A's label in the panes: the chat's model, or "Select model". */
     primaryLaneLabel: String,
-    // Bridges the active message list's over-scroll-past-bottom into the pull-up tools sheet
-    // (nested-scroll) and re-arms the reveal on each pointer-down.
-    listPullUpModifier: Modifier = Modifier,
-    // Drives the pull-up sheet directly from the (non-scrollable) landing surface.
-    pullUpModifier: Modifier = Modifier,
+    /** The side chat pull, applied to the message list. */
+    sidePull: SideChatPullState? = null,
     /** The project a new chat from this landing is filed into, while it still is. */
     projectName: String? = null,
 ) {
@@ -194,8 +193,6 @@ fun ColumnScope.ChatContent(
             primaryLaneLabel = primaryLaneLabel,
             primaryListState = primaryListState,
             secondaryListState = secondaryListState,
-            listPullUpModifier = listPullUpModifier,
-            emptyPanePullUpModifier = pullUpModifier,
             modifier = topInsetModifier,
         )
     }
@@ -227,7 +224,7 @@ fun ColumnScope.ChatContent(
                     showSubtitle = !uiState.hasLandingStarters,
                     isTemporaryChat = uiState.isTemporaryChat,
                     bottomPadding = maxOf(120.dp, paneBottomInset),
-                    modifier = topInsetModifier.then(pullUpModifier),
+                    modifier = topInsetModifier,
                 )
             }
             ChatScreenState.LOADING -> {
@@ -268,7 +265,7 @@ fun ColumnScope.ChatContent(
                         scrollToBottomPadding = scrollToBottomPadding,
                         modifier = Modifier
                             .weight(1f)
-                            .then(listPullUpModifier),
+                            .then(sidePull?.listModifier ?: Modifier),
                     )
                 }
             }

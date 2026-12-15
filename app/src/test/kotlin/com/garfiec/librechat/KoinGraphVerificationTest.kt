@@ -78,6 +78,7 @@ import com.garfiec.librechat.core.data.repository.SearchRepository
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
 import com.garfiec.librechat.core.data.repository.SubagentRepository
@@ -303,6 +304,7 @@ class KoinGraphVerificationTest {
             ScheduleRepository::class,
             PasskeyRepository::class,
             SearchRepository::class,
+            SideChatRepository::class,
             MessageSearchRepository::class,
             SearchCapabilityRepository::class,
             ShareRepository::class,

@@ -1410,4 +1410,20 @@
     <string name="balance_low_dismiss">Skrýt do obnovení zůstatku</string>
     <string name="balance_resets_on">Obnovení: %1$s</string>
     <string name="balance_refills_on">Dobití: %1$s</string>
+    <string name="side_chat_title">Vedlejší chat</string>
+    <string name="side_chat_new">Nový vedlejší chat</string>
+    <string name="side_chat_switch">Přepnout vedlejší chat</string>
+    <string name="side_chat_ended">Ukončeno</string>
+    <string name="side_chat_ended_placeholder">Tento vedlejší chat skončil</string>
+    <string name="side_chat_changed">Chat se od začátku tohoto vedlejšího chatu změnil. Pro další dotazy začněte nový vedlejší chat.</string>
+    <string name="side_chat_placeholder">Zeptat se stranou</string>
+    <string name="side_chat_experimental">Vedlejší chat je experimentální funkce.</string>
+    <string name="side_chat_empty">Zeptejte se na cokoli k tomuto chatu. Vidí chat až po jeho poslední odpověď. Odpověď zůstane tady a do chatu se nepřidá.</string>
+    <string name="side_chat_pull">Táhněte pro vedlejší chat</string>
+    <string name="side_chat_release">Pusťte pro vedlejší chat</string>
+    <string name="side_chat_preparing">Příprava chatu…</string>
+    <string name="side_chat_error_not_started">Vedlejší chat se nepodařilo spustit. Zkuste to znovu.</string>
+    <string name="side_chat_error_busy">Server odpovídá vždy jen na jednu zprávu. Zeptejte se znovu, až odpověď v chatu skončí.</string>
+    <string name="side_chat_error_failed">Vedlejší odpověď selhala. Zkuste to znovu.</string>
+    <string name="side_chat_running_tool">Spouští se %1$s</string>
 </resources>

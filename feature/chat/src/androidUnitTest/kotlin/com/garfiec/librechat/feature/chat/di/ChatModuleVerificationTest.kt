@@ -42,6 +42,7 @@ import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
 import com.garfiec.librechat.core.data.repository.SubagentRepository
@@ -123,6 +124,7 @@ class ChatModuleVerificationTest {
                 EventWatchRepository::class,
                 FileExclusionRepository::class,
                 CodeRunRepository::class,
+                SideChatRepository::class,
                 SkillsRepository::class,
                 UserRepository::class,
                 ConnectivityObserver::class,

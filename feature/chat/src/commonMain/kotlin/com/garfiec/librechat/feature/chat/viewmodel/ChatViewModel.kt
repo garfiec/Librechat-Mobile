@@ -44,6 +44,7 @@ import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepositor
 import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
@@ -164,6 +165,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendCompletionDeleg
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendDispatchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendReadinessDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ShareData
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.SideChatDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SkillPickerDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SkillsToggleDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SpecHandoffTargetsDelegate
@@ -254,6 +256,7 @@ class ChatViewModel(
     eventWatchRepository: EventWatchRepository,
     fileExclusionRepository: FileExclusionRepository,
     codeRunRepository: CodeRunRepository,
+    sideChatRepository: SideChatRepository,
     private val permissionGate: PermissionGate,
     private val connectivityObserver: ConnectivityObserver,
     private val activeAccountProvider: ActiveAccountProvider,
@@ -423,6 +426,28 @@ class ChatViewModel(
         onRun = codeRunDelegate::run,
         onShown = codeRunDelegate::ensureLoaded,
     )
+
+    // Side chat: questions about this chat answered in a hidden copy of it; its own flow, read by the
+    // sheet only.
+    private val sideChatDelegate = SideChatDelegate(
+        scope = viewModelScope,
+        cleanupScope = applicationScope,
+        repository = sideChatRepository,
+        chatRepository = chatRepository,
+        conversationRepository = conversationRepository,
+        activeAccountProvider = activeAccountProvider,
+        conversationId = { _uiState.value.conversationId },
+        tipMessageId = { _uiState.value.sideChatTipMessageId },
+        turnSettings = { sendDispatchDelegate.sideChatTurnSettings() },
+    )
+
+    val sideChatState: StateFlow<SideChatState> = sideChatDelegate.state
+
+    init {
+        viewModelScope.launch {
+            _uiState.map { it.sideChatTipMessageId }.distinctUntilChanged().collect(sideChatDelegate::onTipChanged)
+        }
+    }
 
     private val reasoningCatalogDelegate = ReasoningCatalogDelegate(
         handle = ReasoningHandle(stateHandle),
@@ -2259,9 +2284,18 @@ class ChatViewModel(
         voiceDelegate.release()
         ttsDelegate.release()
         attachmentPreviewDelegate.cancelPolls()
+        sideChatDelegate.release()
     }
 
     // ── Delegated public API ────────────────────────────────────────
+
+    // Side chat
+    override fun openSideChat() = sideChatDelegate.open()
+    override fun closeSideChat() = sideChatDelegate.close()
+    override fun askSideChat(text: String) = sideChatDelegate.ask(text)
+    override fun stopSideChat() = sideChatDelegate.stop()
+    override fun newSideChat() = sideChatDelegate.newSideChat()
+    override fun selectSideChat(id: Int) = sideChatDelegate.selectSideChat(id)
 
     // Search
     override fun openSearch() = searchDelegate.openSearch()

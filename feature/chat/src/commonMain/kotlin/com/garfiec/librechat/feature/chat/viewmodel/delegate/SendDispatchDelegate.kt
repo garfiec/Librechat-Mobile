@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
+import com.garfiec.librechat.core.data.repository.SideChatTurnSettings
 import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.ReasoningOverride
@@ -155,6 +156,29 @@ class SendDispatchDelegate(
             // Capture the composing account so a drain after an account switch drops this item rather
             // than POSTing it to the newly-active account's server.
             accountId = activeAccountProvider.currentAccountId()?.value,
+        )
+    }
+
+    /**
+     * The request fields the chat's next turn would send, without the composer's files, quotes,
+     * skills or one-turn reasoning choice: a side chat's turns carry them so the server builds the
+     * same prompt start (tools, instructions, parameters) and reuses the chat's prompt cache.
+     */
+    fun sideChatTurnSettings(): SideChatTurnSettings {
+        val state = handle.state
+        val choice = state.selection.choice.storedAgainst(state.modelSpecs)
+        val dispatch = requestBuilder.currentDispatch()
+        return SideChatTurnSettings(
+            endpoint = choice.endpoint,
+            model = choice.model,
+            endpointType = dispatch.endpointType,
+            key = dispatch.key,
+            modelDisplayLabel = dispatch.modelDisplayLabel,
+            agentId = choice.model.takeIf { choice.endpoint == EndpointConstants.AGENTS },
+            spec = choice.spec,
+            ephemeralAgent = requestBuilder.buildEphemeralAgent(),
+            modelParams = requestBuilder.buildModelParams(),
+            webSearch = requestBuilder.builtInWebSearch(),
         )
     }
 

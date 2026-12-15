@@ -1379,4 +1379,20 @@
     <string name="balance_low_dismiss">Nascondi fino all'azzeramento del saldo</string>
     <string name="balance_resets_on">Si azzera il %1$s</string>
     <string name="balance_refills_on">Si ricarica il %1$s</string>
+    <string name="side_chat_title">Chat a parte</string>
+    <string name="side_chat_new">Nuova chat a parte</string>
+    <string name="side_chat_switch">Cambia chat a parte</string>
+    <string name="side_chat_ended">Terminata</string>
+    <string name="side_chat_ended_placeholder">Questa chat a parte è terminata</string>
+    <string name="side_chat_changed">La chat è cambiata da quando è iniziata questa chat a parte. Avvia una nuova chat a parte per continuare a chiedere.</string>
+    <string name="side_chat_placeholder">Chiedi a parte</string>
+    <string name="side_chat_experimental">La chat a parte è una funzione sperimentale.</string>
+    <string name="side_chat_empty">Chiedi qualsiasi cosa su questa chat. Vede la chat fino all'ultima risposta. La risposta resta qui e non viene aggiunta alla chat.</string>
+    <string name="side_chat_pull">Trascina per la chat a parte</string>
+    <string name="side_chat_release">Rilascia per la chat a parte</string>
+    <string name="side_chat_preparing">Preparazione della chat…</string>
+    <string name="side_chat_error_not_started">Impossibile avviare la chat a parte. Riprova.</string>
+    <string name="side_chat_error_busy">Il server risponde a una richiesta alla volta. Chiedi di nuovo quando la risposta della chat è finita.</string>
+    <string name="side_chat_error_failed">La risposta a parte non è riuscita. Riprova.</string>
+    <string name="side_chat_running_tool">Esecuzione di %1$s</string>
 </resources>

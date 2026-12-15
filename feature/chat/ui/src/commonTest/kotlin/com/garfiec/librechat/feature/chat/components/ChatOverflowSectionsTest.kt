@@ -59,12 +59,13 @@ class ChatOverflowSectionsTest {
         findInRail: Boolean = false,
         sessionHandoffEnabled: Boolean = false,
         scheduleInChatEnabled: Boolean = false,
+        sideChatAvailable: Boolean = false,
     ) = chatOverflowSections(
         ChatOverflowGates(
             conversationId, hasShowAllMedia, presetsEnabled, hasPromptsLibrary, promptsEnabled, multiConvoEnabled,
             traceViewerAvailable, contextUsage, contextUsageEnabled, contextBarPlacement, sharedLinksEnabled,
             compactNudgeVisible, firstTurnStreaming, bookmarksEnabled, isTemporaryChat, hasPullRequest, openApps,
-            findInRail, sessionHandoffEnabled, scheduleInChatEnabled,
+            findInRail, sessionHandoffEnabled, scheduleInChatEnabled, sideChatAvailable,
         ),
     )
 
@@ -96,6 +97,13 @@ class ChatOverflowSectionsTest {
             ChatOverflowItem.COMPACT in
                 sections(compactNudgeVisible = true, contextBarPlacement = ContextBarPlacement.ABOVE_INPUT).flatten(),
         )
+    }
+
+    @Test
+    fun sideChatFollowsSearchOnlyWhenTheChatHasAReplyToAskAbout() {
+        val tools = sections(sideChatAvailable = true).first()
+        assertEquals(ChatOverflowItem.SIDE_CHAT, tools[tools.indexOf(SEARCH) + 1])
+        assertFalse(ChatOverflowItem.SIDE_CHAT in sections(sideChatAvailable = false).flatten())
     }
 
     @Test

@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest
 import com.garfiec.librechat.core.model.playground.PlaygroundInsertResponse
 import com.garfiec.librechat.core.model.playground.PlaygroundState
 import com.garfiec.librechat.core.model.request.BranchMessageRequest
+import com.garfiec.librechat.core.model.request.CreateMessageRequest
 import com.garfiec.librechat.core.model.request.FeedbackRequest
 import com.garfiec.librechat.core.model.request.OwnerTextRequest
 import com.garfiec.librechat.core.model.request.UpdateMessageRequest
@@ -54,6 +55,28 @@ class MessagesApi constructor(
             url { path("api/messages/$conversationId") }
             retry { noRetry() }
         }.body()
+
+    /**
+     * A conversation's messages as the server stores them: raw JSON, so no field the client doesn't
+     * model is lost, and tool outputs in full (no preview opt-in), for a copy the server must read
+     * back exactly as the original.
+     */
+    suspend fun getRawMessages(conversationId: String): List<JsonObject> =
+        client.get {
+            url { appendPathSegments(listOf("api", "messages", conversationId), encodeSlash = true) }
+        }.body()
+
+    /**
+     * `POST /api/messages/:conversationId`: stores [request] as a message with no model call (201).
+     * The conversation must already exist (404 otherwise), and a tool call marked as a preview is
+     * refused (400).
+     */
+    suspend fun createMessage(conversationId: String, request: CreateMessageRequest) {
+        client.post {
+            url { appendPathSegments(listOf("api", "messages", conversationId), encodeSlash = true) }
+            setBody(request)
+        }
+    }
 
     /**
      * One stored tool call in full (v0.8.9-rc1), found by its identity: [toolCallId], plus [stepId]

@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.data.datastore.RoleCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
+import com.garfiec.librechat.core.data.datastore.SideChatCleanupStore
 import com.garfiec.librechat.core.data.datastore.SsoRiskDataStore
 import com.garfiec.librechat.core.data.datastore.ThemeDataStore
 import com.garfiec.librechat.core.data.datastore.TokenCacheWarmer
@@ -128,6 +129,8 @@ import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareChangeSignal
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.ShareRepositoryImpl
+import com.garfiec.librechat.core.data.repository.SideChatRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SpeechRepository
@@ -164,6 +167,7 @@ import com.garfiec.librechat.core.data.util.RefreshTagsSessionTask
 import com.garfiec.librechat.core.data.util.RoleFetchSessionTask
 import com.garfiec.librechat.core.data.util.SessionTask
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
+import com.garfiec.librechat.core.data.util.SideChatCleanupSessionTask
 import com.garfiec.librechat.core.data.util.SyncFavoritesSessionTask
 import com.garfiec.librechat.core.data.util.SyncPinnedSessionTask
 import com.garfiec.librechat.core.network.client.AccountReadyGate
@@ -379,6 +383,7 @@ val dataModule = module {
     singleOf(::ConfigCacheDataStore)
     singleOf(::RoleCacheDataStore)
     singleOf(::ConversationWebSearchStore)
+    singleOf(::SideChatCleanupStore)
     singleOf(::McpAppLocationConsentStore)
     singleOf(::CodeWorkspacePreferenceStore)
     singleOf(::ComposerToolPinsStore)
@@ -462,6 +467,7 @@ val dataModule = module {
     singleOf(::EndpointConfigFetchSessionTask) bind SessionTask::class
     singleOf(::AccountLabelBackfillSessionTask) bind SessionTask::class
     singleOf(::SearchCapabilitySessionTask) bind SessionTask::class
+    singleOf(::SideChatCleanupSessionTask) bind SessionTask::class
     single {
         SearchIndexBackfillSessionTask(
             dao = get(),
@@ -589,6 +595,17 @@ val dataModule = module {
             json = get(),
             projectChanges = get(),
             activeAccountProvider = get(),
+        )
+    }
+
+    single<SideChatRepository> {
+        SideChatRepositoryImpl(
+            messagesApi = get(),
+            conversationsApi = get(),
+            chatRepository = get(),
+            cleanupStore = get(),
+            activeAccountProvider = get(),
+            dispatcher = get(KoinQualifiers.Default),
         )
     }
 

@@ -1503,4 +1503,20 @@
     <string name="balance_low_dismiss">Dismiss until the balance resets</string>
     <string name="balance_resets_on">Resets %1$s</string>
     <string name="balance_refills_on">Refills %1$s</string>
+    <string name="side_chat_title">Side chat</string>
+    <string name="side_chat_new">New side chat</string>
+    <string name="side_chat_switch">Switch side chat</string>
+    <string name="side_chat_ended">Ended</string>
+    <string name="side_chat_ended_placeholder">This side chat has ended</string>
+    <string name="side_chat_changed">The chat has changed since this side chat started. Start a new side chat to keep asking.</string>
+    <string name="side_chat_placeholder">Ask on the side</string>
+    <string name="side_chat_experimental">Side chat is an experimental feature.</string>
+    <string name="side_chat_empty">Ask anything about this chat. It sees the chat up to its last reply. The answer stays here and isn't added to the chat.</string>
+    <string name="side_chat_pull">Pull for side chat</string>
+    <string name="side_chat_release">Release for side chat</string>
+    <string name="side_chat_preparing">Getting the chat ready…</string>
+    <string name="side_chat_error_not_started">Couldn't start the side chat. Try again.</string>
+    <string name="side_chat_error_busy">The server answers one reply at a time. Ask again when the chat's reply finishes.</string>
+    <string name="side_chat_error_failed">The side reply failed. Try again.</string>
+    <string name="side_chat_running_tool">Running %1$s</string>
 </resources>

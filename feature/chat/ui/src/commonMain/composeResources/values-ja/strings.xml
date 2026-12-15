@@ -1409,4 +1409,20 @@
     <string name="balance_low_dismiss">残高がリセットされるまで非表示</string>
     <string name="balance_resets_on">%1$s にリセット</string>
     <string name="balance_refills_on">%1$s に補充</string>
+    <string name="side_chat_title">サイドチャット</string>
+    <string name="side_chat_new">新しいサイドチャット</string>
+    <string name="side_chat_switch">サイドチャットを切り替え</string>
+    <string name="side_chat_ended">終了</string>
+    <string name="side_chat_ended_placeholder">このサイドチャットは終了しました</string>
+    <string name="side_chat_changed">このサイドチャットの開始後にチャットが変更されました。質問を続けるには新しいサイドチャットを開始してください。</string>
+    <string name="side_chat_placeholder">横から質問</string>
+    <string name="side_chat_experimental">サイドチャットは試験運用中の機能です。</string>
+    <string name="side_chat_empty">このチャットについて何でも質問できます。最後の返信までのチャット内容を参照します。回答はここに残り、チャットには追加されません。</string>
+    <string name="side_chat_pull">引っぱってサイドチャット</string>
+    <string name="side_chat_release">離してサイドチャット</string>
+    <string name="side_chat_preparing">チャットを準備しています…</string>
+    <string name="side_chat_error_not_started">サイドチャットを開始できませんでした。もう一度お試しください。</string>
+    <string name="side_chat_error_busy">サーバーは一度に 1 件の返信しか処理しません。チャットの返信が終わってからもう一度質問してください。</string>
+    <string name="side_chat_error_failed">サイドの返信に失敗しました。もう一度お試しください。</string>
+    <string name="side_chat_running_tool">%1$s を実行中</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.ForkRight
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
@@ -71,6 +72,7 @@ import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.prompts_library
 import com.garfiec.librechat.feature.chat.resources.save_as_preset
 import com.garfiec.librechat.feature.chat.resources.schedule_in_chat
+import com.garfiec.librechat.feature.chat.resources.side_chat_title
 import com.garfiec.librechat.feature.chat.resources.trace_open
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
 import org.jetbrains.compose.resources.stringResource
@@ -125,6 +127,8 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.mcp_app_open_apps, openApps), Icons.Outlined.Apps, select, dragTarget)
                     ChatOverflowItem.SEARCH ->
                         OverflowItem(stringResource(Res.string.action_search), Icons.Default.Search, select, dragTarget)
+                    ChatOverflowItem.SIDE_CHAT ->
+                        OverflowItem(stringResource(Res.string.side_chat_title), Icons.Outlined.Forum, select, dragTarget)
                     ChatOverflowItem.SHOW_ALL_MEDIA ->
                         OverflowItem(stringResource(Res.string.action_show_all_media), Icons.Outlined.PhotoLibrary, select, dragTarget)
                     ChatOverflowItem.LOAD_PRESET ->

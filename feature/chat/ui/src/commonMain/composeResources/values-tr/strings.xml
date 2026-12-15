@@ -1348,4 +1348,20 @@
     <string name="balance_low_dismiss">Bakiye sıfırlanana kadar gizle</string>
     <string name="balance_resets_on">Sıfırlanma: %1$s</string>
     <string name="balance_refills_on">Yeniden dolum: %1$s</string>
+    <string name="side_chat_title">Yan sohbet</string>
+    <string name="side_chat_new">Yeni yan sohbet</string>
+    <string name="side_chat_switch">Yan sohbeti değiştir</string>
+    <string name="side_chat_ended">Sona erdi</string>
+    <string name="side_chat_ended_placeholder">Bu yan sohbet sona erdi</string>
+    <string name="side_chat_changed">Bu yan sohbet başladığından beri sohbet değişti. Sormaya devam etmek için yeni bir yan sohbet başlat.</string>
+    <string name="side_chat_placeholder">Yandan sor</string>
+    <string name="side_chat_experimental">Yan sohbet deneysel bir özelliktir.</string>
+    <string name="side_chat_empty">Bu sohbetle ilgili istediğini sor. Sohbeti son yanıtına kadar görür. Yanıt burada kalır ve sohbete eklenmez.</string>
+    <string name="side_chat_pull">Yan sohbet için çekin</string>
+    <string name="side_chat_release">Yan sohbet için bırakın</string>
+    <string name="side_chat_preparing">Sohbet hazırlanıyor…</string>
+    <string name="side_chat_error_not_started">Yan sohbet başlatılamadı. Tekrar deneyin.</string>
+    <string name="side_chat_error_busy">Sunucu aynı anda tek yanıt veriyor. Sohbetteki yanıt bitince tekrar sorun.</string>
+    <string name="side_chat_error_failed">Yan yanıt başarısız oldu. Tekrar deneyin.</string>
+    <string name="side_chat_running_tool">%1$s çalışıyor</string>
 </resources>

@@ -1348,4 +1348,20 @@
     <string name="balance_low_dismiss">Скриване до нулирането на баланса</string>
     <string name="balance_resets_on">Нулиране: %1$s</string>
     <string name="balance_refills_on">Презареждане: %1$s</string>
+    <string name="side_chat_title">Страничен чат</string>
+    <string name="side_chat_new">Нов страничен чат</string>
+    <string name="side_chat_switch">Смяна на страничен чат</string>
+    <string name="side_chat_ended">Приключен</string>
+    <string name="side_chat_ended_placeholder">Този страничен чат приключи</string>
+    <string name="side_chat_changed">Чатът се промени, откакто започна този страничен чат. Започнете нов страничен чат, за да продължите да питате.</string>
+    <string name="side_chat_placeholder">Попитай настрана</string>
+    <string name="side_chat_experimental">Страничният чат е експериментална функция.</string>
+    <string name="side_chat_empty">Попитайте каквото и да е за този чат. Вижда чата до последния му отговор. Отговорът остава тук и не се добавя към чата.</string>
+    <string name="side_chat_pull">Плъзнете за страничен чат</string>
+    <string name="side_chat_release">Пуснете за страничен чат</string>
+    <string name="side_chat_preparing">Подготвяне на чата…</string>
+    <string name="side_chat_error_not_started">Страничният чат не можа да започне. Опитайте отново.</string>
+    <string name="side_chat_error_busy">Сървърът отговаря на едно съобщение наведнъж. Попитайте отново, когато отговорът в чата завърши.</string>
+    <string name="side_chat_error_failed">Страничният отговор не успя. Опитайте отново.</string>
+    <string name="side_chat_running_tool">Изпълнява се %1$s</string>
 </resources>

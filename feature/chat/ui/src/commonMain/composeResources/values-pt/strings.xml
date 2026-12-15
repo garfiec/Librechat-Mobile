@@ -1461,4 +1461,20 @@
     <string name="balance_low_dismiss">Ocultar até o saldo ser redefinido</string>
     <string name="balance_resets_on">Redefine em %1$s</string>
     <string name="balance_refills_on">Recarrega em %1$s</string>
+    <string name="side_chat_title">Chat paralelo</string>
+    <string name="side_chat_new">Novo chat paralelo</string>
+    <string name="side_chat_switch">Trocar chat paralelo</string>
+    <string name="side_chat_ended">Encerrado</string>
+    <string name="side_chat_ended_placeholder">Este chat paralelo foi encerrado</string>
+    <string name="side_chat_changed">O chat mudou desde que este chat paralelo começou. Inicie um novo chat paralelo para continuar perguntando.</string>
+    <string name="side_chat_placeholder">Pergunte à parte</string>
+    <string name="side_chat_experimental">O chat paralelo é um recurso experimental.</string>
+    <string name="side_chat_empty">Pergunte o que quiser sobre este chat. Vê o chat até a última resposta. A resposta fica aqui e não é adicionada ao chat.</string>
+    <string name="side_chat_pull">Puxe para o chat paralelo</string>
+    <string name="side_chat_release">Solte para o chat paralelo</string>
+    <string name="side_chat_preparing">Preparando o chat…</string>
+    <string name="side_chat_error_not_started">Não foi possível iniciar o chat paralelo. Tente novamente.</string>
+    <string name="side_chat_error_busy">O servidor responde uma mensagem por vez. Pergunte de novo quando a resposta do chat terminar.</string>
+    <string name="side_chat_error_failed">A resposta paralela falhou. Tente novamente.</string>
+    <string name="side_chat_running_tool">Executando %1$s</string>
 </resources>

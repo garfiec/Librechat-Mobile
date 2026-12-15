@@ -91,6 +91,7 @@ import com.garfiec.librechat.feature.chat.util.handoffSelection
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.HandoffAgentOption
+import com.garfiec.librechat.feature.chat.viewmodel.sideChatTipMessageId
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
@@ -192,12 +193,14 @@ fun ChatFloatingTopBarContent(
         scheduleInChatEnabled = onScheduleInChat != null && uiState.gates.fixedSchedulesEnabled &&
             !uiState.isConversationReadOnly && uiState.selectedEndpoint == EndpointConstants.AGENTS &&
             uiState.selectedModel != null && !eventStarted,
+        sideChatAvailable = uiState.sideChatTipMessageId != null,
     )
     val overflowSections = remember(overflowGates) { chatOverflowSections(overflowGates) }
     val onOverflowItem: (ChatOverflowItem) -> Unit = { item ->
         when (item) {
             ChatOverflowItem.OPEN_APPS -> onOpenApps()
             ChatOverflowItem.SEARCH -> actions.openSearch()
+            ChatOverflowItem.SIDE_CHAT -> actions.openSideChat()
             ChatOverflowItem.SHOW_ALL_MEDIA -> onShowAllMedia?.invoke()
             ChatOverflowItem.LOAD_PRESET -> onLoadPreset()
             ChatOverflowItem.SAVE_PRESET -> onSavePreset()

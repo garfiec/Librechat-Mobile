@@ -1348,4 +1348,20 @@
     <string name="balance_low_dismiss">Verbergen tot het saldo wordt gereset</string>
     <string name="balance_resets_on">Wordt gereset op %1$s</string>
     <string name="balance_refills_on">Wordt aangevuld op %1$s</string>
+    <string name="side_chat_title">Zijchat</string>
+    <string name="side_chat_new">Nieuwe zijchat</string>
+    <string name="side_chat_switch">Andere zijchat kiezen</string>
+    <string name="side_chat_ended">Beëindigd</string>
+    <string name="side_chat_ended_placeholder">Deze zijchat is beëindigd</string>
+    <string name="side_chat_changed">De chat is gewijzigd sinds deze zijchat begon. Start een nieuwe zijchat om verder te vragen.</string>
+    <string name="side_chat_placeholder">Vraag tussendoor</string>
+    <string name="side_chat_experimental">Zijchat is een experimentele functie.</string>
+    <string name="side_chat_empty">Vraag iets over deze chat. Hij ziet de chat tot het laatste antwoord. Het antwoord blijft hier en wordt niet aan de chat toegevoegd.</string>
+    <string name="side_chat_pull">Trek voor zijchat</string>
+    <string name="side_chat_release">Loslaten voor zijchat</string>
+    <string name="side_chat_preparing">Chat voorbereiden…</string>
+    <string name="side_chat_error_not_started">De zijchat kon niet starten. Probeer het opnieuw.</string>
+    <string name="side_chat_error_busy">De server geeft één antwoord tegelijk. Vraag het opnieuw als het antwoord in de chat klaar is.</string>
+    <string name="side_chat_error_failed">Het zijantwoord is mislukt. Probeer het opnieuw.</string>
+    <string name="side_chat_running_tool">%1$s wordt uitgevoerd</string>
 </resources>
