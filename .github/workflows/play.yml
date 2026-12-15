@@ -23,6 +23,11 @@ on:
         default: completed
         type: choice
         options: [completed, draft]
+      unlock_bundle:
+        description: "Build a throwaway bundle (versionCode YYYY0001, never a real release) as a run artifact instead of uploading to Play"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: play
@@ -73,6 +78,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
+
+      # Month 00 is outside the calver scheme: the throwaway can never take a real release's versionCode.
+      - name: Retarget version to the throwaway code
+        if: inputs.unlock_bundle
+        run: |
+          set -euo pipefail
+          year="$(sed -n 's/^versionName=\([0-9]\{4\}\)\..*/\1/p' version.properties)"
+          sed -i "s/^versionName=.*/versionName=${year}.00.1/; s/^versionCode=.*/versionCode=${year}0001/" version.properties
+          grep -E '^version(Name|Code)=' version.properties
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -128,7 +142,17 @@ jobs:
             echo "::warning title=No native debug symbols::the bundle carries none; Play will ask for a symbols file. Check the runner has an NDK AGP can use."
           fi
 
+      - name: Keep the throwaway bundle
+        if: inputs.unlock_bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: play-unlock-bundle
+          path: app/build/outputs/bundle/playRelease/app-play-release.aab
+          retention-days: 3
+          if-no-files-found: error
+
       - name: Upload to Google Play
+        if: ${{ !inputs.unlock_bundle }}
         # Pinned to a commit SHA, like every action in a secret-bearing job.
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
