@@ -53,7 +53,8 @@ class BalanceRulesTest {
         val summary = monthly.summarize(BalanceDisplay.CREDITS, startBalance = null, timeZone = TimeZone.UTC)
         assertTrue(summary.isRunningLow(0.15))
         assertFalse(summary.copy(credits = 1_500.0).isRunningLow(0.15))
-        assertFalse(summary.copy(allotment = null).isRunningLow(0.15))
+        assertFalse(summary.copy(allotment = null, credits = 3_000.0).isRunningLow(0.15))
+        assertTrue(summary.copy(allotment = null, credits = 2_999.0).isRunningLow(0.15))
         assertTrue(summary.copy(allotment = null, credits = 0.0).isRunningLow(0.15))
     }
 

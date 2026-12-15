@@ -275,6 +275,12 @@
     <string name="workspace_hint_prompts">Výzvy a šablony</string>
     <string name="workspace_hint_mcp_servers">Externí služby</string>
     <string name="workspace_hint_schedules">Chaty podle plánu</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d plán vyžaduje pozornost</item>
+        <item quantity="few">%1$d plány vyžadují pozornost</item>
+        <item quantity="many">%1$d plánu vyžaduje pozornost</item>
+        <item quantity="other">%1$d plánů vyžaduje pozornost</item>
+    </plurals>
     <string name="workspace_hint_memories">Co si AI pamatuje</string>
     <string name="workspace_hint_bookmarks">Označené chaty</string>
     <string name="workspace_hint_files">Vše, co jste nahráli</string>
@@ -407,4 +413,8 @@
     <string name="usage_empty">Zůstatek vyčerpán</string>
     <string name="usage_resets_on">Obnovení: %1$s</string>
     <string name="usage_refills_on">Dobití: %1$s</string>
+    <string name="event_chat_source_github">Událost GitHub</string>
+    <string name="event_chat_source_linear">Událost Linear</string>
+    <string name="event_chat_source_webhook">Událost webhooku</string>
+    <string name="event_chat_source_other">Událost</string>
 </resources>

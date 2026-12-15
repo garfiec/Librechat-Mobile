@@ -30,7 +30,11 @@ class ChatBalanceViewModel(private val balanceStatus: BalanceStatus) : ViewModel
             val low = summary.isRunningLow(BalanceStatus.LOW_BALANCE_FRACTION) &&
                 dismissedUntil != BalanceStatus.resetKey(summary)
             ChatBalanceUi(
-                lowBalance = LowBalanceChipUi(empty = summary.credits <= 0, resetsAt = reset).takeIf { low },
+                lowBalance = LowBalanceChipUi(
+                    empty = summary.credits <= 0,
+                    resetsAt = reset,
+                    percentLeft = summary.usedPercent?.let { FULL_PERCENT - it },
+                ).takeIf { low },
                 reset = reset,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ChatBalanceUi())
@@ -62,5 +66,6 @@ class ChatBalanceViewModel(private val balanceStatus: BalanceStatus) : ViewModel
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
         const val OPEN_STALE_SECONDS = 30
+        const val FULL_PERCENT = 100
     }
 }

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.schedules.screen
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
@@ -51,15 +53,22 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_runs_deleted_s
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_empty_filtered
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_empty_title
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_filter_all
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_filter_failed
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_filter_needs_you
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_filter_succeeded
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_load_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_load_more
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_none_match
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_recent
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_retry
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_review
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_see_all
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_title
+import com.garfiec.librechat.feature.schedules.viewmodel.RunResultFilter
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsUiState
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the run history asks of its owner. */
@@ -70,6 +79,7 @@ class ScheduleRunsActions(
     val onLoadMore: () -> Unit = {},
     val onOpenConversation: (conversationId: String) -> Unit = {},
     val onReview: (ScheduleRunRow) -> Unit = {},
+    val onResultFilterChange: (RunResultFilter) -> Unit = {},
 )
 
 /** Every run of the user's schedules, newest first (web Automations "Activity"). */
@@ -103,42 +113,62 @@ fun ScheduleRunHistoryContent(
             )
         },
     ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = uiState.isRefreshing,
-            onRefresh = actions.onRefresh,
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            when {
-                uiState.isLoading && uiState.rows.isEmpty() -> LoadingIndicator()
-                uiState.loadFailed && uiState.rows.isEmpty() -> CenteredNotice(
-                    title = stringResource(Res.string.schedule_runs_load_failed),
-                    body = null,
-                    onRetry = actions.onRetry,
-                )
-                uiState.rows.isEmpty() && !uiState.hasMore -> CenteredNotice(
-                    title = stringResource(
-                        if (uiState.filtered) Res.string.schedule_runs_empty_filtered else Res.string.schedule_runs_empty_title,
-                    ),
-                    body = if (uiState.filtered) null else stringResource(Res.string.schedule_runs_empty_body),
-                    onRetry = null,
-                )
-                else -> LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(uiState.rows, key = { it.id }) { row ->
-                        ScheduleRunCard(row, onOpenConversation = actions.onOpenConversation, onReview = actions.onReview)
-                    }
-                    if (uiState.hasMore || uiState.isLoadingMore) {
-                        item(key = "more") {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                if (uiState.isLoadingMore) {
-                                    AdaptiveCircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                                } else {
-                                    AdaptiveTextButton(onClick = actions.onLoadMore) {
-                                        Text(stringResource(Res.string.schedule_runs_load_more))
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (uiState.hasRuns) ResultFilterChips(uiState.resultFilter, actions.onResultFilterChange)
+            PullToRefreshBox(
+                isRefreshing = uiState.isRefreshing,
+                onRefresh = actions.onRefresh,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                when {
+                    uiState.isLoading && uiState.rows.isEmpty() -> LoadingIndicator()
+                    uiState.loadFailed && uiState.rows.isEmpty() -> CenteredNotice(
+                        title = stringResource(Res.string.schedule_runs_load_failed),
+                        body = null,
+                        onRetry = actions.onRetry,
+                    )
+                    uiState.rows.isEmpty() && !uiState.hasMore && uiState.hasRuns -> CenteredNotice(
+                        title = stringResource(Res.string.schedule_runs_none_match),
+                        body = null,
+                        onRetry = null,
+                    )
+                    uiState.rows.isEmpty() && !uiState.hasMore -> CenteredNotice(
+                        title = stringResource(
+                            if (uiState.filtered) Res.string.schedule_runs_empty_filtered else Res.string.schedule_runs_empty_title,
+                        ),
+                        body = if (uiState.filtered) null else stringResource(Res.string.schedule_runs_empty_body),
+                        onRetry = null,
+                    )
+                    else -> LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        // Older pages may still hold matches, so Load more stays under the notice.
+                        if (uiState.rows.isEmpty() && uiState.hasRuns) {
+                            item(key = "none_match") {
+                                Text(
+                                    stringResource(Res.string.schedule_runs_none_match),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                                )
+                            }
+                        }
+                        items(uiState.rows, key = { it.id }) { row ->
+                            ScheduleRunCard(row, onOpenConversation = actions.onOpenConversation, onReview = actions.onReview)
+                        }
+                        if (uiState.hasMore || uiState.isLoadingMore) {
+                            item(key = "more") {
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    if (uiState.isLoadingMore) {
+                                        AdaptiveCircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        AdaptiveTextButton(onClick = actions.onLoadMore) {
+                                            Text(stringResource(Res.string.schedule_runs_load_more))
+                                        }
                                     }
                                 }
                             }
@@ -149,6 +179,30 @@ fun ScheduleRunHistoryContent(
         }
     }
 }
+
+@Composable
+private fun ResultFilterChips(selected: RunResultFilter, onSelect: (RunResultFilter) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        RunResultFilter.entries.forEach { filter ->
+            AdaptiveFilterChip(
+                selected = filter == selected,
+                onClick = { onSelect(filter) },
+                label = { Text(stringResource(filter.label)) },
+            )
+        }
+    }
+}
+
+private val RunResultFilter.label: StringResource
+    get() = when (this) {
+        RunResultFilter.ALL -> Res.string.schedule_runs_filter_all
+        RunResultFilter.FAILED -> Res.string.schedule_runs_filter_failed
+        RunResultFilter.SUCCEEDED -> Res.string.schedule_runs_filter_succeeded
+        RunResultFilter.NEEDS_YOU -> Res.string.schedule_runs_filter_needs_you
+    }
 
 /**
  * The editor's last few runs of its schedule, with See all. Draws nothing while the server keeps no

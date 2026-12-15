@@ -16,7 +16,7 @@ import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 private fun ReadOnlyConversationNotePreview() {
     LibreChatTheme(darkTheme = false) {
         Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(12.dp)) {
-            ReadOnlyConversationNote()
+            ReadOnlyConversationNote(onNewChat = {})
         }
     }
 }

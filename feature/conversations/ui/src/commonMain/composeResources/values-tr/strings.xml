@@ -265,6 +265,10 @@
     <string name="workspace_hint_prompts">Kayıtlı istemler</string>
     <string name="workspace_hint_mcp_servers">Araç ve hizmetler</string>
     <string name="workspace_hint_schedules">Zamanlı sohbetler</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d zamanlama ilgi bekliyor</item>
+        <item quantity="other">%1$d zamanlama ilgi bekliyor</item>
+    </plurals>
     <string name="workspace_hint_memories">Asistanın bildikleri</string>
     <string name="workspace_hint_bookmarks">Etiketli sohbetler</string>
     <string name="workspace_hint_files">Yüklediğiniz her şey</string>
@@ -393,4 +397,8 @@
     <string name="usage_empty">Bakiye bitti</string>
     <string name="usage_resets_on">Sıfırlanma: %1$s</string>
     <string name="usage_refills_on">Yeniden dolum: %1$s</string>
+    <string name="event_chat_source_github">GitHub olayı</string>
+    <string name="event_chat_source_linear">Linear olayı</string>
+    <string name="event_chat_source_webhook">Webhook olayı</string>
+    <string name="event_chat_source_other">Olay</string>
 </resources>

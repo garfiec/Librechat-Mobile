@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">De laatste uitvoering is geblokkeerd: je hebt geen toegang meer tot %1$s.</string>
     <string name="schedule_blocked_retry_later">De laatste uitvoering is geblokkeerd omdat %1$s niet beschikbaar was. Er volgt geen automatische nieuwe poging.</string>
     <string name="schedule_blocked_unknown">De laatste uitvoering is geblokkeerd door %1$s. Er volgt geen automatische nieuwe poging.</string>
+    <string name="schedule_open_agent">Agent openen</string>
     <string name="schedule_run_now">Nu uitvoeren</string>
     <string name="schedule_delete">Verwijderen</string>
     <string name="schedule_authorize">Autoriseren</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Kies welke servers en tools deze planning mag gebruiken terwijl je weg bent, tot de vaste deadline. Alles wat niet is aangevinkt, wordt geweigerd. Dit verbindt geen provider opnieuw en schakelt de planning niet in.</string>
     <string name="schedule_consent_required">De MCP-tools van deze planning worden geweigerd totdat je bevestigt.</string>
     <string name="schedule_consent_required_after">Zonder autorisatie werken de MCP-tools van deze planning vanaf %1$s niet meer.</string>
+    <string name="schedule_tool_access">Tooltoegang</string>
+    <string name="schedule_mcp_strict">Alleen uitvoeren als elke MCP-server klaar is</string>
+    <string name="schedule_mcp_strict_note">Anders wordt een server die aanmelding nodig heeft, niet beschikbaar is of niet is ingesteld, overgeslagen bij de uitvoering, en draait de rest van de agent.</string>
     <string name="schedule_authorize_title">Wat deze planning mag gebruiken</string>
     <string name="schedule_authorize_unavailable">Kan niet laden wat deze planning mag gebruiken. Je kunt haar opslaan en daarna autoriseren; tot dan draait geen van haar tools.</string>
     <string name="schedule_authorize_changed">Wat deze planning mag gebruiken is gewijzigd. Controleer je keuzes en sla opnieuw op.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Project</string>
     <string name="schedule_project_pinned">Opgeslagen onder het project waaraan deze server planningen koppelt.</string>
     <string name="schedules_unavailable_clustered">Deze server draait in clustermodus, waarin geplande chats niet kunnen worden gemaakt, gewijzigd of uitgevoerd. Je kunt ze nog wel bekijken en verwijderen.</string>
+    <string name="schedule_target_this_chat">Plaatst bij elke uitvoering berichten in ‘%1$s’, dus de agent en het project kunnen niet worden gewijzigd.</string>
+    <string name="schedule_target_this_chat_untitled">Plaatst bij elke uitvoering berichten in deze chat, dus de agent en het project kunnen niet worden gewijzigd.</string>
+    <string name="schedule_target_cannot">Deze chat kan geen planning krijgen. Dat kan alleen een opgeslagen agentchat die niet tijdelijk is, op een server die planningen in bestaande chats toestaat.</string>
+    <string name="schedule_target_unavailable">Die chat kan deze planning niet meer krijgen. De agent of het project is misschien gewijzigd, of de chat verloopt.</string>
     <string name="schedule_target_locked">Plaatst berichten in één bestaande chat, dus de agent en het project kunnen niet worden gewijzigd.</string>
     <string name="schedule_project_needed">Maak een chatproject aan voordat je een planning toevoegt — deze server slaat elke geplande uitvoering op onder een project.</string>
     <string name="schedule_timezone">Tijdzone</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Deze planning is nog niet uitgevoerd.</string>
     <string name="schedule_runs_load_failed">Kan de uitvoeringsgeschiedenis niet laden.</string>
     <string name="schedule_runs_retry">Opnieuw proberen</string>
+    <string name="schedule_runs_filter_all">Alle</string>
+    <string name="schedule_runs_filter_failed">Mislukt</string>
+    <string name="schedule_runs_filter_succeeded">Geslaagd</string>
+    <string name="schedule_runs_filter_needs_you">Wacht op jou</string>
+    <string name="schedule_runs_none_match">Geen uitvoeringen komen overeen met dit filter.</string>
     <string name="schedule_runs_load_more">Meer laden</string>
     <string name="schedule_runs_recent">Recente uitvoeringen</string>
     <string name="schedule_runs_see_all">Alles bekijken</string>

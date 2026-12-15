@@ -57,6 +57,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -144,6 +146,8 @@ fun ChatFloatingTopBarContent(
     widePane: Boolean = false,
     railMode: Boolean = false,
     onNewChat: (() -> Unit)? = null,
+    /** Opens the schedule editor preset to post into this chat; null leaves the item out. */
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     var showContextSheet by remember { mutableStateOf(false) }
     var showCompactConfirm by remember { mutableStateOf(false) }
@@ -159,6 +163,10 @@ fun ChatFloatingTopBarContent(
     val showTempChatToggle = (conversationId == null || uiState.isTemporaryChat) &&
         (uiState.temporaryChatEnabled || uiState.temporaryChatEnforced)
 
+    // The server refuses a fixed schedule on a chat an event subscription posts into.
+    val eventStarted = remember(uiState.messages) {
+        uiState.messages.any { message -> message.trigger?.let(EventChatSource::of) != null }
+    }
     // Equal gates across streamed tokens, so the menu's item lists are rebuilt only when a gate moves.
     val overflowGates = ChatOverflowGates(
         conversationId = conversationId,
@@ -181,6 +189,9 @@ fun ChatFloatingTopBarContent(
         openApps = openApps,
         findInRail = railMode,
         sessionHandoffEnabled = uiState.gates.sessionHandoffEnabled && !uiState.isConversationReadOnly,
+        scheduleInChatEnabled = onScheduleInChat != null && uiState.gates.fixedSchedulesEnabled &&
+            !uiState.isConversationReadOnly && uiState.selectedEndpoint == EndpointConstants.AGENTS &&
+            uiState.selectedModel != null && !eventStarted,
     )
     val overflowSections = remember(overflowGates) { chatOverflowSections(overflowGates) }
     val onOverflowItem: (ChatOverflowItem) -> Unit = { item ->
@@ -206,6 +217,7 @@ fun ChatFloatingTopBarContent(
             ChatOverflowItem.RENAME -> onRename()
             ChatOverflowItem.DUPLICATE -> actions.duplicateConversation()
             ChatOverflowItem.HANDOFF -> showHandoff = true
+            ChatOverflowItem.SCHEDULE_IN_CHAT -> conversationId?.let { onScheduleInChat?.invoke(it) }
             ChatOverflowItem.ARCHIVE -> actions.archiveConversation()
             ChatOverflowItem.DELETE -> actions.showDeleteConfirmation()
         }

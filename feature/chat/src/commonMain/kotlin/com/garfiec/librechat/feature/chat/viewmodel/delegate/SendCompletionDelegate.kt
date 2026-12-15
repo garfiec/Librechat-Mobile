@@ -133,9 +133,10 @@ class SendCompletionDelegate(
         }
         // Eagerly fetch and cache the conversation the server just created, so it appears in the
         // conversation list even if the stream fails later — but never for temp chats (see guard).
+        // Its record can still be ahead of the run here, so an unsaved chat is not an error.
         if (!isTemporary) {
             handle.scope.launch {
-                withContext(NonCancellable) { conversationRepository.getConversation(conversationId, originAccount) }
+                withContext(NonCancellable) { conversationRepository.refreshConversationIfSaved(conversationId, originAccount) }
             }
         }
     }
@@ -341,7 +342,7 @@ class SendCompletionDelegate(
         handle.scope.launch {
             repeat(ABORT_TITLE_READ_ATTEMPTS) { attempt ->
                 if (attempt > 0) delay(ABORT_TITLE_RETRY_DELAY_MS)
-                val title = conversationRepository.refreshConversation(conversationId, originAccount)
+                val title = conversationRepository.refreshConversationIfSaved(conversationId, originAccount)
                     .getOrNull()?.title
                 if (isRealTitle(title)) {
                     handle.update { conversation = conversation.copy(conversationTitle = title) }

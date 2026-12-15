@@ -265,6 +265,9 @@
     <string name="share_sheet_show_qr">Показать QR-код</string>
     <string name="share_sheet_hide_qr">Скрыть QR-код</string>
     <string name="share_sheet_qr_description">QR-код ссылки на этот чат</string>
+    <string name="share_sheet_qr_full_screen">На весь экран</string>
+    <string name="share_sheet_qr_close">Закрыть</string>
+    <string name="share_sheet_qr_scan_hint">Наведите сюда камеру другого телефона</string>
     <string name="share_sheet_include_files">Включить файлы</string>
     <string name="share_sheet_include_files_description">Изображения и файлы из этого чата видны зрителям, только если этот параметр включён.</string>
     <string name="share_sheet_include_files_on_update">Применится, когда вы обновите ссылку.</string>

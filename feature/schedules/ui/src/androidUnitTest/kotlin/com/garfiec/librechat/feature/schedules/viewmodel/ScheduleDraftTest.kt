@@ -264,4 +264,27 @@ class ScheduleDraftTest {
 
         assertThat(draft.firstProblem(ScheduleLimits())).isEqualTo(ScheduleDraftProblem.TIME_REQUIRED)
     }
+
+    @Test
+    fun `mcpStrict is sent only when it changes and created only when on`() {
+        assertThat(ScheduleDraft.from(cronSchedule).diffAgainst(cronSchedule).mcpStrict).isNull()
+        assertThat(ScheduleDraft.from(cronSchedule).copy(mcpStrict = true).diffAgainst(cronSchedule).mcpStrict).isTrue()
+        val strict = cronSchedule.copy(mcpStrict = true)
+        assertThat(ScheduleDraft.from(strict).mcpStrict).isTrue()
+        val turnedOff = ScheduleDraft.from(strict).copy(mcpStrict = false).diffAgainst(strict)
+        assertThat(turnedOff.mcpStrict).isFalse()
+        assertThat(turnedOff.isEmpty).isFalse()
+
+        assertThat(ScheduleDraft.from(cronSchedule).toCreateRequest("r").mcpStrict).isNull()
+        assertThat(ScheduleDraft.from(cronSchedule).copy(mcpStrict = true).toCreateRequest("r").mcpStrict).isTrue()
+    }
+
+    @Test
+    fun `a draft with a target chat creates a fixed schedule`() {
+        val request = ScheduleDraft(name = "n", prompt = "p", agentId = "a", targetConversationId = "c1").toCreateRequest("r")
+
+        assertThat(request.target).isEqualTo("fixed")
+        assertThat(request.targetConversationId).isEqualTo("c1")
+        assertThat(ScheduleDraft(name = "n", prompt = "p", agentId = "a").toCreateRequest("r").target).isEqualTo("new")
+    }
 }

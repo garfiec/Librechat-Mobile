@@ -59,6 +59,10 @@
     <string name="no_filter_audio">沒有音訊</string>
     <string name="no_filter_video">沒有影片</string>
     <string name="no_filter_files_hint">找不到此類型的檔案</string>
+    <string name="search_files_hint">搜尋您的檔案</string>
+    <string name="cd_clear_search">清除搜尋</string>
+    <string name="no_files_match">沒有符合「%1$s」的檔案</string>
+    <string name="no_files_match_hint">試試其他名稱，或查看其他分頁。</string>
     <string name="sort_name">名稱</string>
     <string name="sort_date">日期</string>
     <string name="sort_size">大小</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">內容已截斷（檔案過大）</string>
     <string name="pdf_preview_unavailable_ios">iOS 尚不支援 PDF 預覽</string>
     <string name="filter_trash">垃圾桶</string>
+    <string name="filter_trash_count">垃圾桶 %1$d</string>
     <string name="trash_empty">垃圾桶是空的</string>
     <string name="trash_empty_hint">已刪除的檔案會先保留在這裡，之後才會永久移除。</string>
     <string name="could_not_load_trash">無法載入垃圾桶</string>
     <string name="trash_purge_date">%1$s 刪除</string>
     <string name="cd_restore_file">還原 %1$s</string>
-    <string name="cd_purge_file">永久刪除 %1$s</string>
+    <string name="restore">還原</string>
+    <string name="cd_trashed_file_options">%1$s 的更多選項</string>
     <string name="purge_file_question">要永久刪除嗎？</string>
     <string name="purge_file_message">「%1$s」將被永久刪除。此動作無法復原。</string>
     <string name="delete_permanently">永久刪除</string>

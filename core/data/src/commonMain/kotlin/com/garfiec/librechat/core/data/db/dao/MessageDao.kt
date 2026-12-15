@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 /** Stale-message ids per delete in [MessageDao.replaceAllForConversation], under SQLite's bind limit. */
 private const val REPLACE_DELETE_CHUNK = 400
 
-@Suppress("TooManyFunctions") // debt: 20 functions
+@Suppress("TooManyFunctions") // debt: 21 functions
 @Dao
 interface MessageDao {
 
@@ -29,6 +29,17 @@ interface MessageDao {
 
     @Query("SELECT * FROM messages WHERE messageId = :messageId AND accountId = :accountId")
     suspend fun getByIdForAccount(messageId: String, accountId: String): MessageEntity?
+
+    /**
+     * The stored `trigger` of each turn in [conversationIds] that no person sent. Filters on the
+     * narrow leading columns first, so a long message's row is never read past them.
+     */
+    @Query(
+        "SELECT conversationId, `trigger` FROM messages WHERE accountId = :accountId " +
+            "AND conversationId IN (:conversationIds) AND isCreatedByUser = 1 " +
+            "AND (isUserSubmitted IS NULL OR isUserSubmitted = 0) AND `trigger` IS NOT NULL",
+    )
+    suspend fun triggersForAccount(accountId: String, conversationIds: List<String>): List<ConversationTrigger>
 
     /**
      * Size of the cached-message store, for the prefetch status readout.
@@ -190,3 +201,6 @@ interface MessageDao {
     @Query("DELETE FROM messages WHERE accountId = :accountId AND conversationId IN (:conversationIds)")
     suspend fun deleteForConversations(accountId: String, conversationIds: List<String>): Int
 }
+
+/** One message's stored trigger JSON, by its conversation ([MessageDao.triggersForAccount]). */
+data class ConversationTrigger(val conversationId: String, val trigger: String)

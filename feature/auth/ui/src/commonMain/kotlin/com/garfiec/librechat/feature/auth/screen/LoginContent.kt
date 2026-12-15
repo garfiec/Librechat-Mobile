@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -52,8 +51,6 @@ import com.garfiec.librechat.feature.auth.viewmodel.AuthRefusal
 import com.garfiec.librechat.feature.auth.viewmodel.LoginInputError
 import com.garfiec.librechat.feature.auth.viewmodel.LoginUiState
 import com.garfiec.librechat.feature.auth.viewmodel.MAX_PASSWORD_LENGTH
-import com.garfiec.librechat.feature.auth.viewmodel.OpenIdConsent
-import com.garfiec.librechat.feature.auth.viewmodel.PolicyLinks
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -283,7 +280,7 @@ fun LoginContent(
         }
 
         uiState.openIdConsent?.let { consent ->
-            OpenIdConsentDialog(
+            OpenIdConsentSheet(
                 consent = consent,
                 links = uiState.policyLinks,
                 onAccept = onOpenIdConsentAccept,
@@ -311,42 +308,6 @@ fun LoginContent(
 
         BackAffordanceOverlay(onBack)
     }
-}
-
-/** The server's policies, reviewed before OpenID's automatic sign-in leaves the app; Decline stays on the form. */
-@Composable
-private fun OpenIdConsentDialog(
-    consent: OpenIdConsent,
-    links: PolicyLinks,
-    onAccept: () -> Unit,
-    onDecline: () -> Unit,
-) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDecline,
-        title = { Text(stringResource(Res.string.login_title)) },
-        text = {
-            Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                Text(
-                    stringResource(
-                        Res.string.openid_review_policy,
-                        consent.providerLabel ?: oAuthProviderLabel("openid"),
-                    ),
-                )
-                consent.terms?.let { TermsBody(it, modifier = Modifier.padding(top = 12.dp)) }
-                PolicyLinksFooter(links, modifier = Modifier.padding(top = 8.dp))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onAccept) {
-                Text(stringResource(Res.string.continue_button))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDecline) {
-                Text(stringResource(Res.string.openid_decline))
-            }
-        },
-    )
 }
 
 @Composable

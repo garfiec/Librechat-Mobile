@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.schedules.di
 
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunReviewViewModel
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorOpening
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListViewModel
@@ -14,13 +15,16 @@ val schedulesFeatureModule = module {
     // The editor's scheduleId arrives via parametersOf from the nav layer, so the lambda form is
     // required — viewModelOf cannot read parametersOf.
     viewModel { params ->
+        val opening = params.getOrNull<ScheduleEditorOpening>() ?: ScheduleEditorOpening(scheduleId = null)
         ScheduleEditorViewModel(
             scheduleRepository = get(),
             agentRepository = get(),
             projectRepository = get(),
             configRepository = get(),
             roleRepository = get(),
-            scheduleId = params.getOrNull(),
+            scheduleId = opening.scheduleId,
+            conversationRepository = get(),
+            inConversationId = opening.inConversationId,
         )
     }
     viewModel { params ->

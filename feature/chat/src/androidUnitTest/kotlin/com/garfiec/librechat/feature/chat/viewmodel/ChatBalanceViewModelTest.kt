@@ -63,6 +63,7 @@ class ChatBalanceViewModelTest {
 
         val chip = viewModel.state.value.lowBalance
         assertThat(chip?.empty).isFalse()
+        assertThat(chip?.percentLeft).isEqualTo(10)
         assertThat(chip?.resetsAt?.reset).isTrue()
         assertThat(viewModel.state.value.reset).isNotNull()
 

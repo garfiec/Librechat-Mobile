@@ -23,6 +23,9 @@ data class SchedulesListUiState(
     val isDisabledOnServer: Boolean = false,
     /** The server can't run automations (`automationsUnavailable`): schedules are read-only, delete aside. */
     val writesUnavailable: Boolean = false,
+    /** A write answered `501 SCHEDULES_NOT_SUPPORTED`: the config said otherwise, but the server is clustered. */
+    val serverRefusedWrites: Boolean = false,
+    val notice: SchedulesListNotice? = null,
     /** The server has the MCP consent routes (v0.8.9-rc1). Unknown version: false. */
     val consentRoutesAvailable: Boolean = false,
     /** The consent routes take the owner's choice of tools (0.8.10-rc1). Unknown server: false. */
@@ -34,8 +37,11 @@ data class SchedulesListUiState(
     val isAtLimit: Boolean
         get() = limits.maxPerUser > 0 && schedules.size >= limits.maxPerUser
 
+    /** Schedules can be read and deleted here, never written or run. */
+    val readOnly: Boolean get() = writesUnavailable || serverRefusedWrites
+
     /** Create, edit, pause, run and confirm consent: CREATE, on a server that can run schedules. */
-    val canWrite: Boolean get() = canCreate && !writesUnavailable
+    val canWrite: Boolean get() = canCreate && !readOnly
 
     /**
      * Whether [schedule] offers the MCP consent sheet: an rc1+ server that asks for consent on this
@@ -44,4 +50,10 @@ data class SchedulesListUiState(
      */
     fun offersConsent(schedule: Schedule): Boolean =
         consentRoutesAvailable && (limits.mcpConsent == true || schedule.hasMcpConsent == true)
+}
+
+/** A refused write the list words itself rather than showing the server's prose. */
+enum class SchedulesListNotice {
+    /** `501 SCHEDULES_NOT_SUPPORTED`. */
+    CLUSTERED,
 }

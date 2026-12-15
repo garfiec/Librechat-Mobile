@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Немає аудіо</string>
     <string name="no_filter_video">Немає відео</string>
     <string name="no_filter_files_hint">Файлів цього типу не знайдено</string>
+    <string name="search_files_hint">Пошук у ваших файлах</string>
+    <string name="cd_clear_search">Очистити пошук</string>
+    <string name="no_files_match">Немає файлів за запитом «%1$s»</string>
+    <string name="no_files_match_hint">Спробуйте іншу назву або перегляньте інші вкладки.</string>
     <string name="sort_name">Назва</string>
     <string name="sort_date">Дата</string>
     <string name="sort_size">Розмір</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Вміст обрізано (файл завеликий)</string>
     <string name="pdf_preview_unavailable_ios">Попередній перегляд PDF на iOS поки недоступний</string>
     <string name="filter_trash">Кошик</string>
+    <string name="filter_trash_count">Кошик %1$d</string>
     <string name="trash_empty">Кошик порожній</string>
     <string name="trash_empty_hint">Видалені файли зберігаються тут, перш ніж їх буде видалено назавжди.</string>
     <string name="could_not_load_trash">Не вдалося завантажити кошик</string>
     <string name="trash_purge_date">Буде видалено: %1$s</string>
     <string name="cd_restore_file">Відновити «%1$s»</string>
-    <string name="cd_purge_file">Видалити «%1$s» назавжди</string>
+    <string name="restore">Відновити</string>
+    <string name="cd_trashed_file_options">Інші дії з «%1$s»</string>
     <string name="purge_file_question">Видалити назавжди?</string>
     <string name="purge_file_message">«%1$s» буде видалено назавжди. Цю дію не можна скасувати.</string>
     <string name="delete_permanently">Видалити назавжди</string>

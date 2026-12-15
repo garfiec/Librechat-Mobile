@@ -39,6 +39,7 @@ internal fun ChatScreenOutcomes(
     val start by rememberUpdatedState(onConversationStart)
 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPause() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
     val signInEnding by rememberUpdatedState(mcpSignInEnding)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume(signInEnding()) }
 

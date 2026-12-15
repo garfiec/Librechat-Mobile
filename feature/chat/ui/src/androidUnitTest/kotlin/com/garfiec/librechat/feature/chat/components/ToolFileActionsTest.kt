@@ -34,7 +34,7 @@ class ToolFileActionsTest {
         download = {
             { attachment ->
                 downloaded += attachment
-                if (downloadSucceeds) byteArrayOf(1) else null
+                if (downloadSucceeds) AttachmentDownload.Bytes(byteArrayOf(1)) else AttachmentDownload.Failed
             }
         },
         share = { { _, filename, _ -> shared += filename } },
@@ -43,7 +43,7 @@ class ToolFileActionsTest {
         fallbackName = "file",
         expiredExplainer = EXPLAINER,
         nowMs = { now },
-        downloadFailed = { name -> "failed:$name" },
+        downloadFailed = { name, _ -> "failed:$name" },
     )
 
     @Test
@@ -62,14 +62,15 @@ class ToolFileActionsTest {
     fun `a file action whose download fails says so, runs nothing and lets its sheet close`() = runTest {
         val ran = mutableListOf<String>()
         val fileActions = AttachmentFileActions(
-            download = { { null } },
+            download = { { AttachmentDownload.Failed } },
             openIn = { { _, name, _ -> ran += "open:$name" } },
             save = { { _, name, _ -> ran += "save:$name" } },
             share = { { _, name, _ -> ran += "share:$name" } },
+            view = { { _, name, _ -> ran += "view:$name" } },
             notice = { { notices += it } },
             scope = TestScope(UnconfinedTestDispatcher(testScheduler)),
             fallbackName = "file",
-            downloadFailed = { name -> "failed:$name" },
+            downloadFailed = { name, _ -> "failed:$name" },
         )
         var done = false
 
@@ -79,6 +80,26 @@ class ToolFileActionsTest {
         assertThat(done).isTrue()
         assertThat(notices).containsExactly("failed:big.csv")
         assertThat(fileActions.busyAction(fallback)).isNull()
+    }
+
+    @Test
+    fun `a tap on a run's file link hands its bytes to the system viewer`() = runTest {
+        val ran = mutableListOf<String>()
+        val fileActions = AttachmentFileActions(
+            download = { { AttachmentDownload.Bytes(byteArrayOf(1)) } },
+            openIn = { { _, name, _ -> ran += "open:$name" } },
+            save = { { _, name, _ -> ran += "save:$name" } },
+            share = { { _, name, _ -> ran += "share:$name" } },
+            view = { { _, name, _ -> ran += "view:$name" } },
+            notice = { { notices += it } },
+            scope = TestScope(UnconfinedTestDispatcher(testScheduler)),
+            fallbackName = "file",
+        )
+
+        fileActions.run(fallback, FileAction.VIEW)
+
+        assertThat(ran).containsExactly("view:big.csv")
+        assertThat(notices).isEmpty()
     }
 
     private val fallback = Attachment(

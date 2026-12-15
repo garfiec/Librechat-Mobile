@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.DateGroup
 import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.search.HighlightedSnippet
 import com.garfiec.librechat.core.model.search.HitSource
 import com.garfiec.librechat.core.model.search.MessageSearchHit
@@ -180,6 +181,20 @@ private fun ConversationRowsHost() {
         )
         ConversationItem(
             data = ConversationDisplayData("b", "Refactor the sync worker", "azureOpenAI", null, now - 3.days, isFavorite = false),
+            onClick = {},
+            onActionsClick = {},
+            bookmarksEnabled = true,
+        )
+        ConversationItem(
+            data = ConversationDisplayData(
+                "r",
+                "Review on acme/api#412",
+                "agents",
+                null,
+                now - 2.hours,
+                isFavorite = false,
+                eventSource = EventChatSource.GITHUB,
+            ),
             onClick = {},
             onActionsClick = {},
             bookmarksEnabled = true,

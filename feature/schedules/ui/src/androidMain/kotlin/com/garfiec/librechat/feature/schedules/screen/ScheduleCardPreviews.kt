@@ -8,6 +8,10 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
+import com.garfiec.librechat.core.model.schedule.ScheduleLastRun
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpOutcome
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpStatus
+import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
@@ -19,6 +23,10 @@ private fun ScheduleCardMaterialPreview() = PreviewSurface(UiStyle.MATERIAL) { S
 @PreviewNarrowScreens
 @Composable
 private fun ScheduleCardGlassPreview() = PreviewSurface(UiStyle.LIQUID_GLASS) { ScheduleCardHost() }
+
+@PreviewNarrowScreens
+@Composable
+private fun ScheduleCardFailedRunPreview() = PreviewSurface(UiStyle.MATERIAL) { FailedRunCardHost() }
 
 @Composable
 private fun PreviewSurface(style: UiStyle, content: @Composable () -> Unit) {
@@ -36,6 +44,35 @@ private fun ScheduleCardHost() {
                 cadence = ScheduleCadence.structured(ScheduleFrequency.DAILY, hour = 8, minute = 0),
                 timezone = "Europe/Paris",
                 nextRunAt = "2026-10-19T06:00:00.000Z",
+            ),
+            canManage = true,
+            isBusy = false,
+            onClick = {},
+            onToggle = {},
+            onRunNow = {},
+            onDelete = {},
+            onOpenConversation = {},
+        )
+    }
+}
+
+/** A failed last run that opens its chat, and a run that went without a server the agent can reconnect. */
+@Composable
+private fun FailedRunCardHost() {
+    Box(Modifier.padding(16.dp)) {
+        ScheduleCard(
+            schedule = Schedule(
+                id = "s2",
+                name = "Daily PR digest",
+                agentId = "agent-1",
+                cadence = ScheduleCadence.structured(ScheduleFrequency.DAILY, hour = 9, minute = 0),
+                timezone = "America/Chicago",
+                lastRun = ScheduleLastRun(
+                    conversationId = "c1",
+                    status = ScheduleRunStatus.ERROR,
+                    firedAt = "2026-12-09T15:00:00.000Z",
+                    mcp = listOf(ScheduleMcpOutcome(server = "github", status = ScheduleMcpStatus.REAUTH_REQUIRED, skipped = true)),
+                ),
             ),
             canManage = true,
             isBusy = false,

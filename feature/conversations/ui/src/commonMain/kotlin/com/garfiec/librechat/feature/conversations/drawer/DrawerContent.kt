@@ -74,6 +74,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -171,6 +172,7 @@ import com.garfiec.librechat.feature.conversations.components.ProjectPicker
 import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.components.ReadStateAction
+import com.garfiec.librechat.feature.conversations.components.eventSourceLabel
 import com.garfiec.librechat.feature.conversations.components.excludedFromReorder
 import com.garfiec.librechat.feature.conversations.components.lazyReorder
 import com.garfiec.librechat.feature.conversations.components.rememberLazyReorderState
@@ -1654,6 +1656,18 @@ private fun DrawerConversationItem(
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary,
                         )
+                    } else if (showIcon && data.eventSource != null) {
+                        // Silent: the subtitle names the source.
+                        Icon(
+                            imageVector = Icons.Default.SyncAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = if (data.isActive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
                     } else if (showIcon) {
                         EndpointIcon(
                             endpointName = data.iconEndpoint,
@@ -1709,11 +1723,11 @@ private fun DrawerConversationItem(
                     data.updatedAt?.listLabel(format, reference)
                 }
                 val relativeTime = timeLabel?.resolve()
-                val subtitle = remember(data.modelLabel, relativeTime) {
+                // An event chat says where it came from in place of its model.
+                val source = data.eventSource?.let { eventSourceLabel(it) } ?: data.modelLabel?.take(20)
+                val subtitle = remember(source, relativeTime) {
                     buildString {
-                        data.modelLabel?.let { model ->
-                            append(model.take(20))
-                        }
+                        source?.let(::append)
                         if (!relativeTime.isNullOrEmpty()) {
                             if (isNotEmpty()) append(" \u00B7 ")
                             append(relativeTime)
@@ -1914,6 +1928,8 @@ internal fun DrawerFooterItem(
     modifier: Modifier = Modifier,
     /** The tablet's content pane shows this row's screen. */
     selected: Boolean = false,
+    /** A count pill after the label; 0 shows none. */
+    badge: Int = 0,
 ) {
     Row(
         modifier = modifier
@@ -1936,7 +1952,9 @@ internal fun DrawerFooterItem(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (badge > 0) AttentionPill(badge)
     }
 }
 

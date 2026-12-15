@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">La última ejecución se bloqueó: ya no tienes acceso a %1$s.</string>
     <string name="schedule_blocked_retry_later">La última ejecución se bloqueó porque %1$s no estaba disponible. No volverá a ejecutarse por sí sola.</string>
     <string name="schedule_blocked_unknown">La última ejecución fue bloqueada por %1$s y no volverá a ejecutarse por sí sola.</string>
+    <string name="schedule_open_agent">Abrir agente</string>
     <string name="schedule_run_now">Ejecutar ahora</string>
     <string name="schedule_delete">Eliminar</string>
     <string name="schedule_authorize">Autorizar</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Elige qué servidores y herramientas puede usar esta programación mientras no estás, hasta la fecha límite fija. Todo lo que quede sin marcar se rechaza. Esto no vuelve a conectar ningún proveedor ni activa la programación.</string>
     <string name="schedule_consent_required">Las herramientas MCP de esta programación se rechazan hasta que confirmes.</string>
     <string name="schedule_consent_required_after">Sin autorización, las herramientas MCP de esta programación dejarán de funcionar el %1$s.</string>
+    <string name="schedule_tool_access">Acceso a herramientas</string>
+    <string name="schedule_mcp_strict">Ejecutar solo cuando todos los servidores MCP estén listos</string>
+    <string name="schedule_mcp_strict_note">Si no, un servidor que necesita iniciar sesión, no está disponible o no está configurado queda fuera de la ejecución, y el resto del agente se ejecuta.</string>
     <string name="schedule_authorize_title">Qué puede usar esta programación</string>
     <string name="schedule_authorize_unavailable">No se pudo cargar qué puede usar esta programación. Puedes guardarla y autorizarla después; hasta entonces no se ejecutará ninguna de sus herramientas.</string>
     <string name="schedule_authorize_changed">Lo que puede usar esta programación ha cambiado. Revisa tus opciones y guarda de nuevo.</string>
@@ -53,6 +57,10 @@
     <string name="schedule_project">Proyecto</string>
     <string name="schedule_project_pinned">Se guarda en el proyecto al que este servidor asigna las programaciones.</string>
     <string name="schedules_unavailable_clustered">Este servidor funciona en modo clúster, donde los chats programados no se pueden crear, cambiar ni ejecutar. Aún puedes verlos y eliminarlos.</string>
+    <string name="schedule_target_this_chat">Publica en «%1$s» en cada ejecución, así que su agente y su proyecto no se pueden cambiar.</string>
+    <string name="schedule_target_this_chat_untitled">Publica en este chat en cada ejecución, así que su agente y su proyecto no se pueden cambiar.</string>
+    <string name="schedule_target_cannot">Este chat no admite una programación. Solo puede un chat de agente guardado que no sea temporal, en un servidor que permita programar en chats existentes.</string>
+    <string name="schedule_target_unavailable">Ese chat ya no admite esta programación. Puede que su agente o su proyecto hayan cambiado, o que esté configurado para caducar.</string>
     <string name="schedule_target_locked">Publica en un chat existente, así que su agente y su proyecto no se pueden cambiar.</string>
     <string name="schedule_project_needed">Crea un proyecto de chat antes de añadir una programación; este servidor guarda cada ejecución programada en uno.</string>
     <string name="schedule_timezone">Zona horaria</string>
@@ -110,6 +118,11 @@
     <string name="schedule_runs_empty_filtered">Esta programación aún no se ha ejecutado.</string>
     <string name="schedule_runs_load_failed">No se pudo cargar el historial de ejecuciones.</string>
     <string name="schedule_runs_retry">Reintentar</string>
+    <string name="schedule_runs_filter_all">Todas</string>
+    <string name="schedule_runs_filter_failed">Fallidas</string>
+    <string name="schedule_runs_filter_succeeded">Correctas</string>
+    <string name="schedule_runs_filter_needs_you">Te necesitan</string>
+    <string name="schedule_runs_none_match">Ninguna ejecución coincide con este filtro.</string>
     <string name="schedule_runs_load_more">Cargar más</string>
     <string name="schedule_runs_recent">Ejecuciones recientes</string>
     <string name="schedule_runs_see_all">Ver todo</string>

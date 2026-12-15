@@ -79,8 +79,9 @@
     <string name="retry">Zkusit znovu</string>
     <string name="back">Zpět</string>
     <string name="server_headers_advanced">Pokročilé</string>
-    <string name="openid_review_policy">Než budete pokračovat k přihlášení přes %1$s, přečtěte si zásady tohoto webu.</string>
     <string name="openid_decline">Nepřijímám</string>
+    <string name="openid_consent_title">Než budete pokračovat k %1$s</string>
+    <string name="openid_consent_body">Přečtěte si zásady tohoto webu.</string>
     <string name="sso_risk_title">Přihlásit se ve vestavěném prohlížeči?</string>
     <string name="sso_risk_body">Někteří poskytovatelé, včetně společnosti Google, to oficiálně nepodporují a mohou to kdykoli zablokovat. Používáte na vlastní riziko.</string>
     <string name="sso_sign_in_failed">Přihlášení se nezdařilo. Zkuste to znovu.</string>

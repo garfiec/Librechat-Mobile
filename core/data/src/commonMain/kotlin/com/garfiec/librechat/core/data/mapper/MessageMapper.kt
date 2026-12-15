@@ -119,6 +119,10 @@ fun MessageEntity.toModel(): Message = Message(
 
 fun List<MessageEntity>.toModels(): List<Message> = map { it.toModel() }
 
+/** A stored `trigger` column, or null when it no longer decodes. */
+internal fun decodeStoredTrigger(stored: String): MessageTrigger? =
+    try { json.decodeFromString<MessageTrigger>(stored) } catch (_: Exception) { null }
+
 private fun parseTimestamp(dateString: String?): Long {
     if (dateString == null) return Clock.System.now().toEpochMilliseconds()
     return try {

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.prompts
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -146,6 +147,19 @@ class PromptsViewModelLibraryRefreshTest {
         // The counterpart to the test above: silencing the gesture the user did make would be a
         // pull that spins and reports nothing.
         assertNotNull(viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun aForbiddenLoadReadsAsThePermissionWordingNotTheServersEnglish() = runTest(testDispatcher) {
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Error(
+            exception = ApiException(statusCode = 403, message = "Forbidden: Insufficient permissions"),
+            message = "Forbidden: Insufficient permissions",
+        )
+
+        val viewModel = newViewModel()
+        advanceUntilIdle()
+
+        assertEquals(PromptsError.Forbidden, viewModel.uiState.value.error)
     }
 
     @Test

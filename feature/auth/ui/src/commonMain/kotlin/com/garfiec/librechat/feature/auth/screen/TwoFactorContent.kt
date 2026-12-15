@@ -77,6 +77,7 @@ fun TwoFactorContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            DeploymentLogoImage(uiState.logo)
             Text(
                 text = if (uiState.isBackupMode) {
                     stringResource(Res.string.enter_backup_code)

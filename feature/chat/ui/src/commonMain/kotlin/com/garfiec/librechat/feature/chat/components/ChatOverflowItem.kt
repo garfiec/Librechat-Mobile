@@ -31,6 +31,9 @@ enum class ChatOverflowItem {
 
     /** "Hand off session": copy the visible branch into a new chat another agent continues. */
     HANDOFF,
+
+    /** "Schedule in this chat…": a new schedule that posts into this agent chat on every run. */
+    SCHEDULE_IN_CHAT,
     ARCHIVE,
     DELETE,
 }
@@ -67,6 +70,8 @@ data class ChatOverflowGates(
     val findInRail: Boolean = false,
     /** Session handoff is on for this server and role, and the chat can be written to. */
     val sessionHandoffEnabled: Boolean = false,
+    /** Schedules may post into this chat: a saved agents chat on a server and role that allow it. */
+    val scheduleInChatEnabled: Boolean = false,
 )
 
 fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>> = with(gates) {
@@ -87,6 +92,8 @@ fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>>
             add(ChatOverflowItem.DUPLICATE)
             // Web's header gate: a saved chat, not its first turn, with the server's handoff on.
             if (sessionHandoffEnabled && !firstTurnStreaming) add(ChatOverflowItem.HANDOFF)
+            // A temporary chat is never kept, and a first turn's chat isn't saved yet.
+            if (scheduleInChatEnabled && !isTemporaryChat && !firstTurnStreaming) add(ChatOverflowItem.SCHEDULE_IN_CHAT)
             add(ChatOverflowItem.ARCHIVE)
         }
     }

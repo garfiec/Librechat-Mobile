@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.ForkRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.DropdownMenuItem
@@ -69,6 +70,7 @@ import com.garfiec.librechat.feature.chat.resources.load_preset
 import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.prompts_library
 import com.garfiec.librechat.feature.chat.resources.save_as_preset
+import com.garfiec.librechat.feature.chat.resources.schedule_in_chat
 import com.garfiec.librechat.feature.chat.resources.trace_open
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
 import org.jetbrains.compose.resources.stringResource
@@ -171,6 +173,8 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.action_duplicate), Icons.Outlined.ContentCopy, select, dragTarget)
                     ChatOverflowItem.HANDOFF ->
                         OverflowItem(stringResource(Res.string.handoff_action), Icons.Outlined.ForkRight, select, dragTarget)
+                    ChatOverflowItem.SCHEDULE_IN_CHAT ->
+                        OverflowItem(stringResource(Res.string.schedule_in_chat), Icons.Outlined.Schedule, select, dragTarget)
                     ChatOverflowItem.ARCHIVE ->
                         OverflowItem(stringResource(Res.string.action_archive), Icons.Outlined.Archive, select, dragTarget)
                     ChatOverflowItem.DELETE -> DropdownMenuItem(

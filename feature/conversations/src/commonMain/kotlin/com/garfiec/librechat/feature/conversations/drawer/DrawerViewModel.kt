@@ -18,9 +18,11 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.EventWatchRepository
+import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.bookmarksEnabled
 import com.garfiec.librechat.core.data.repository.isProjectLimitReached
@@ -28,13 +30,13 @@ import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.Conversation
-import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.SAVED_TAG
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
 import com.garfiec.librechat.core.model.config.ConversationListLimits
-import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
+import com.garfiec.librechat.core.model.events.EventWatch
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -45,6 +47,7 @@ import com.garfiec.librechat.core.model.permissions.canUseProjects
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
+import com.garfiec.librechat.feature.conversations.components.EventChatSourceLookup
 import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.message
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
@@ -60,6 +63,7 @@ import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListAct
 import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListEvent
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectActionsDelegate
 import com.garfiec.librechat.feature.conversations.viewmodel.projectLimits
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -83,6 +87,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -113,11 +118,13 @@ class DrawerViewModel(
     private val chatRepository: ChatRepository,
     private val pullRequestRepository: PullRequestRepository,
     private val eventWatchRepository: EventWatchRepository,
+    messageRepository: MessageRepository,
     agentRepository: AgentRepository,
     private val search: DrawerSearchSources,
     connectivityObserver: ConnectivityObserver,
     /** Holds the applied filters through process death; a cold start begins unfiltered. */
     private val savedStateHandle: SavedStateHandle,
+    scheduleRepository: ScheduleRepository,
 ) : ViewModel() {
 
     private val conversationListStateHolder = ConversationListStateHolder(
@@ -184,40 +191,20 @@ class DrawerViewModel(
     private val _expandedProjectLoading = MutableStateFlow(false)
     private val _expandedProjectFailed = MutableStateFlow(false)
 
-    // This transport snapshot needs no structural equality. A concrete type also keeps the
-    // native optimizer from joining this configuration to unrelated generic Pair payloads.
-    private class DrawerModelConfig(
-        val endpoints: Map<String, EndpointConfig>,
-        val specs: ModelSpecs?,
-        val serverUrl: String,
-        val pullRequests: Map<String, ConversationPullRequest> = emptyMap(),
-        val agentNames: Map<String, String> = emptyMap(),
-        val watchingIds: Set<String> = emptySet(),
-    ) {
-        fun display(convo: Conversation, activeId: String?, runningIds: Set<String> = emptySet()) =
-            convo.toDrawerDisplayData(activeId, endpoints, serverUrl, specs, runningIds, pullRequests, agentNames, watchingIds)
-    }
-
     /** The rows' pull request marks and the lookups behind them. */
     private val pullRequests = DrawerPullRequests(configRepository, pullRequestRepository, viewModelScope)
 
     private val agentNames = AgentNameLookup(agentRepository, viewModelScope)
 
-    private val drawerModelConfig = combine(
-        configRepository.endpointConfigs,
-        // Only the specs matter here: any other startup-config change would re-map the whole list.
-        configRepository.startupConfig.map { it?.modelSpecs }.distinctUntilChanged(),
-        configRepository.serverUrl,
-        combine(pullRequests.marks, watchingIds(), ::Pair),
-        agentNames.names,
-    ) { endpoints, specs, serverUrl, (marks, watching), names ->
-        DrawerModelConfig(endpoints, specs, serverUrl, marks, names, watching)
-    }
+    private val eventSources = EventChatSourceLookup(messageRepository, viewModelScope)
 
-    /** Chats a pull request's events still continue, as far as this session has read them. */
-    private fun watchingIds() = eventWatchRepository.watches
-        .map { all -> all.filterValues { watches -> watches.any { it.paused == null } }.keys }
-        .distinctUntilChanged()
+    private val drawerModelConfig = drawerModelConfig(
+        configRepository,
+        pullRequests.marks,
+        eventWatchRepository.watches,
+        eventSources.sources,
+        agentNames.names,
+    )
 
     val inlineProjectChats: StateFlow<InlineProjectChatsState> = combine(
         _expandedProjectId,
@@ -228,7 +215,7 @@ class DrawerViewModel(
     ) { expandedId, convos, (loading, failed), activeId, modelConfig ->
         InlineProjectChatsState(
             expandedProjectId = expandedId,
-            conversations = convos.also(agentNames::request).map { modelConfig.display(it, activeId) },
+            conversations = convos.also(agentNames::request).also(eventSources::request).map { modelConfig.display(it, activeId) },
             isLoading = loading,
             loadFailed = failed,
         )
@@ -351,7 +338,9 @@ class DrawerViewModel(
         conversationListStateHolder.activeConversationId,
         drawerModelConfig,
     ) { (grouped, running), favConvos, pinnedConvos, activeId, modelConfig ->
-        agentNames.request(grouped.flatMap { it.second } + favConvos + pinnedConvos)
+        val listed = grouped.flatMap { it.second } + favConvos + pinnedConvos
+        agentNames.request(listed)
+        eventSources.request(listed)
         DrawerDisplaySnapshot(
             grouped = grouped.map { (group, convos) ->
                 group to convos.map { modelConfig.display(it, activeId, running) }
@@ -451,10 +440,8 @@ class DrawerViewModel(
 
     private class ListProgress(val refreshing: Boolean, val listLoad: ListLoad, val loadingMore: Boolean, val hasMore: Boolean)
 
-    /** The footer's Workspace row and tray: what the gates allow, split into pinned and the rest. */
     val workspace: StateFlow<WorkspaceUiState> =
-        combine(drawerUiState.map { it.visibleWorkspace }.distinctUntilChanged(), preferences.pins.pinned, ::workspaceUiState)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, WorkspaceUiState())
+        drawerWorkspace(drawerUiState, preferences.pins.pinned, scheduleRepository.attentionCount, viewModelScope)
 
     /** Whether [accountId] is still the active account: a hit drawn before a switch is not opened. */
     fun isActiveAccount(accountId: String): Boolean = activeAccountProvider.currentAccountId()?.value == accountId
@@ -575,6 +562,7 @@ class DrawerViewModel(
                 _fetchedUnlisted.value = emptyMap()
                 pullRequests.onAccountSwitched()
                 agentNames.clear()
+                eventSources.clear()
                 unlistedInFlight.clear()
                 // Filters name the outgoing account's bookmarks and endpoints.
                 setFilters(DrawerFilters.None)
@@ -1073,4 +1061,42 @@ private fun drawerActionMenuStateOf(
         maxEndpointNameLength = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointNameLength,
         conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
     )
+}
+
+/** The footer's Workspace row and tray: what the gates allow, split into pinned and the rest, with counts. */
+private fun drawerWorkspace(
+    drawer: Flow<DrawerUiState>,
+    pinned: Flow<List<String>?>,
+    schedulesAttention: Flow<Int>,
+    scope: CoroutineScope,
+): StateFlow<WorkspaceUiState> =
+    combine(
+        drawer.map { it.visibleWorkspace }.distinctUntilChanged(),
+        pinned,
+        schedulesAttention.onStart { emit(0) },
+        ::workspaceUiState,
+    ).stateIn(scope, SharingStarted.Eagerly, WorkspaceUiState())
+
+/** What every row is mapped against besides its conversation. */
+private fun drawerModelConfig(
+    configRepository: ConfigRepository,
+    pullRequestMarks: Flow<Map<String, ConversationPullRequest>>,
+    watches: Flow<Map<String, List<EventWatch>>>,
+    eventSources: Flow<Map<String, EventChatSource>>,
+    agentNames: Flow<Map<String, String>>,
+): Flow<DrawerModelConfig> {
+    // Chats a pull request's events still continue, as far as this session has read them.
+    val watchingIds = watches
+        .map { all -> all.filterValues { list -> list.any { it.paused == null } }.keys }
+        .distinctUntilChanged()
+    return combine(
+        configRepository.endpointConfigs,
+        // Only the specs matter here: any other startup-config change would re-map the whole list.
+        configRepository.startupConfig.map { it?.modelSpecs }.distinctUntilChanged(),
+        configRepository.serverUrl,
+        combine(pullRequestMarks, watchingIds, eventSources, ::Triple),
+        agentNames,
+    ) { endpoints, specs, serverUrl, (marks, watching, sources), names ->
+        DrawerModelConfig(endpoints, specs, serverUrl, marks, names, watching, sources)
+    }
 }

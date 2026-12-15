@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">上次运行被阻止：你已无权访问 %1$s。</string>
     <string name="schedule_blocked_retry_later">由于 %1$s 不可用，上次运行被阻止。它不会自动再次运行。</string>
     <string name="schedule_blocked_unknown">上次运行被 %1$s 阻止，且不会自动再次运行。</string>
+    <string name="schedule_open_agent">打开智能体</string>
     <string name="schedule_run_now">立即运行</string>
     <string name="schedule_delete">删除</string>
     <string name="schedule_authorize">授权</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">选择在你不在时，此定时任务在固定截止时间前可以使用哪些服务器和工具。未勾选的项目都会被拒绝。此操作不会重新连接提供商或启用定时任务。</string>
     <string name="schedule_consent_required">在你确认之前，此定时任务的 MCP 工具都会被拒绝。</string>
     <string name="schedule_consent_required_after">如未授权，此定时任务的 MCP 工具将于 %1$s 停止工作。</string>
+    <string name="schedule_tool_access">工具访问</string>
+    <string name="schedule_mcp_strict">仅在所有 MCP 服务器就绪时运行</string>
+    <string name="schedule_mcp_strict_note">否则，需要登录、不可用或尚未设置的服务器会被排除在此次运行之外，智能体的其余部分照常运行。</string>
     <string name="schedule_authorize_title">此定时任务可以使用的内容</string>
     <string name="schedule_authorize_unavailable">无法加载此定时任务可以使用的内容。你可以先保存，之后再授权；在此之前，它的工具都不会运行。</string>
     <string name="schedule_authorize_changed">此定时任务可以使用的内容已更改。请检查你的选择并再次保存。</string>
@@ -53,6 +57,10 @@
     <string name="schedule_project">项目</string>
     <string name="schedule_project_pinned">归入此服务器为定时任务指定的项目。</string>
     <string name="schedules_unavailable_clustered">此服务器以集群模式运行，无法创建、更改或运行定时聊天。你仍可以查看和删除它们。</string>
+    <string name="schedule_target_this_chat">每次运行都会发布到“%1$s”，因此无法更改其智能体和项目。</string>
+    <string name="schedule_target_this_chat_untitled">每次运行都会发布到此聊天，因此无法更改其智能体和项目。</string>
+    <string name="schedule_target_cannot">此聊天无法添加定时任务。只有已保存且非临时的智能体聊天才可以，并且服务器需允许在现有聊天中定时。</string>
+    <string name="schedule_target_unavailable">该聊天已无法再承载此定时任务。它的智能体或项目可能已更改，或它被设置为会过期。</string>
     <string name="schedule_target_locked">会发布到一个现有聊天，因此无法更改其智能体和项目。</string>
     <string name="schedule_project_needed">添加定时任务前请先创建聊天项目——此服务器会将每次定时运行归入某个项目。</string>
     <string name="schedule_timezone">时区</string>
@@ -110,6 +118,11 @@
     <string name="schedule_runs_empty_filtered">此定时任务尚未运行。</string>
     <string name="schedule_runs_load_failed">无法加载运行历史。</string>
     <string name="schedule_runs_retry">重试</string>
+    <string name="schedule_runs_filter_all">全部</string>
+    <string name="schedule_runs_filter_failed">失败</string>
+    <string name="schedule_runs_filter_succeeded">成功</string>
+    <string name="schedule_runs_filter_needs_you">待你处理</string>
+    <string name="schedule_runs_none_match">没有符合此筛选条件的运行。</string>
     <string name="schedule_runs_load_more">加载更多</string>
     <string name="schedule_runs_recent">最近运行</string>
     <string name="schedule_runs_see_all">查看全部</string>

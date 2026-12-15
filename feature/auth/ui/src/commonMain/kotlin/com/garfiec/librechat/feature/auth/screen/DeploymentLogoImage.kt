@@ -34,7 +34,7 @@ internal fun DeploymentLogoImage(logo: DeploymentLogo?, modifier: Modifier = Mod
             contentDescription = null,
             contentScale = ContentScale.Fit,
             onError = { failed = true },
-            modifier = Modifier.heightIn(max = 56.dp).widthIn(max = 240.dp),
+            modifier = Modifier.heightIn(max = 64.dp).widthIn(max = 240.dp),
         )
         Spacer(Modifier.height(24.dp))
     }

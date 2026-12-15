@@ -6,7 +6,6 @@ import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.result.Result
-import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Message
@@ -397,7 +396,7 @@ class ChatViewModelComposerChromeTest {
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
             vm.setToolPinned(ToolConstants.MEMORY, true)
             runCurrent()
-            coVerify { fixture.preferenceStore.update(AppPreferences.ComposerToolPins, any()) }
+            coVerify { fixture.composerToolPinsStore.setPinned(ToolConstants.MEMORY, true) }
 
             fixture.toolPins.value = mapOf(ToolConstants.MEMORY to true)
             runCurrent()

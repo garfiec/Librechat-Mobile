@@ -251,6 +251,9 @@
     <string name="share_sheet_show_qr">نمایش کد QR</string>
     <string name="share_sheet_hide_qr">پنهان کردن کد QR</string>
     <string name="share_sheet_qr_description">کد QR لینک این چت</string>
+    <string name="share_sheet_qr_full_screen">نمایش تمام‌صفحه</string>
+    <string name="share_sheet_qr_close">بستن</string>
+    <string name="share_sheet_qr_scan_hint">دوربین یک گوشی دیگر را به اینجا بگیرید</string>
     <string name="share_sheet_include_files">شامل فایل‌ها</string>
     <string name="share_sheet_include_files_description">تصاویر و فایل‌های این چت فقط وقتی این گزینه فعال باشد برای بینندگان قابل مشاهده است.</string>
     <string name="share_sheet_include_files_on_update">پس از به‌روزرسانی لینک اعمال می‌شود.</string>

@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.content.AgentToolCall
@@ -14,6 +15,12 @@ import kotlinx.coroutines.flow.Flow
 
 interface MessageRepository {
     fun observeMessages(conversationId: String): Flow<List<Message>>
+
+    /**
+     * The service whose event started each of [conversationIds], read from the cached messages of
+     * the active account; a chat whose messages aren't cached yet, or that no event started, is absent.
+     */
+    suspend fun eventChatSources(conversationIds: Collection<String>): Map<String, EventChatSource>
 
     /** Whether [conversationId]'s history can be written now (Playground, 0.8.10-rc1). Network-direct. */
     suspend fun getPlayground(conversationId: String): Result<PlaygroundState>

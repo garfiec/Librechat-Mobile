@@ -247,6 +247,9 @@
     <string name="share_sheet_show_qr">Hiện mã QR</string>
     <string name="share_sheet_hide_qr">Ẩn mã QR</string>
     <string name="share_sheet_qr_description">Mã QR của liên kết đến cuộc trò chuyện này</string>
+    <string name="share_sheet_qr_full_screen">Hiện toàn màn hình</string>
+    <string name="share_sheet_qr_close">Đóng</string>
+    <string name="share_sheet_qr_scan_hint">Hướng camera của điện thoại khác vào đây</string>
     <string name="share_sheet_include_files">Kèm tệp</string>
     <string name="share_sheet_include_files_description">Người xem chỉ thấy hình ảnh và tệp trong cuộc trò chuyện này khi bật tùy chọn này.</string>
     <string name="share_sheet_include_files_on_update">Có hiệu lực khi bạn cập nhật liên kết.</string>

@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.datetime.toDateGroup
 import com.garfiec.librechat.core.common.extensions.RelativeTimeReference
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.feature.conversations.components.ConversationDisplayData
 import com.garfiec.librechat.feature.conversations.components.toDisplayData
 
@@ -34,7 +35,8 @@ internal fun groupConversationsByDate(
     serverUrl: String,
     reference: RelativeTimeReference = RelativeTimeReference.current(),
     agentNames: Map<String, String> = emptyMap(),
+    eventSources: Map<String, EventChatSource> = emptyMap(),
 ): List<Pair<DateGroup, List<ConversationDisplayData>>> =
     conversations.groupedByDateBucket(reference).map { (group, convos) ->
-        group to convos.map { it.toDisplayData(endpointConfigs, serverUrl, agentNames) }
+        group to convos.map { it.toDisplayData(endpointConfigs, serverUrl, agentNames, eventSources) }
     }

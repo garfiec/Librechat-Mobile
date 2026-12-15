@@ -494,6 +494,9 @@ Models write both the private-use character and its literal escape: convert the 
     looping. Only a failed status read is an error. 401 stays in-band and is never adjudicated. An
     account switch ends nothing (a reload would use the new account); the same guard runs after the
     status read, so a switch during it neither resumes nor reloads.
+  - A job found gone (`ResumeExpired`, and the network-recovery reload) drains the queue only when
+    the status's `terminalOutcome` (0.8.10-rc1) reports the followed run, by its epoch, `complete`;
+    `aborted`, `error`, another run's outcome or none holds it.
 - **Stop** POSTs `abortChat()` and **must not cancel the stream job**: the server ends the run with a
   `final` frame flagged `aborted` that carries the partial, and `handleFinal` reads `aborted` off the
   frame. On Stop: no auto-TTS, no title, no queue drain (the hold is re-asserted); `abortRequested`
@@ -521,7 +524,8 @@ Models write both the private-use character and its literal escape: convert the 
   chokepoint; full-record syncs (`getMessages`, `refreshMessages`) must never use it.
   `finalizeChatDisplay` returns the post-merge instances, so `cacheTurn` writes exactly what's shown.
 - **Backgrounding:** `onPause` must not cancel the collector while a Stop is pending; `onResume`
-  touches nothing when the session already ended.
+  touches nothing when the session already ended. Where `LiveProgressDelegate.keepStreaming()` takes
+  the reply (Android 16+ Live Update), nothing detaches; `onResume` and `onCleared` release it.
 
 ## Key Components
 | Component | Purpose |
@@ -692,9 +696,11 @@ Never show both at once. While paused, `AskUserQuestionPanel` replaces the compo
   - **A tool chip is a toggle** (web's labelled tool chips): a tap turns it off or on, a spec-locked one
     says who set it. An MCP chip only opens the "+" sheet at its row, where servers are switched.
     Sign-in outranks a lock.
-  - **Pins** (`pinnedToolKeys`) keep a tool on the line while off: the user's choice per tool
-    (`AppPreferences.ComposerToolPins`, set from a tile's long-press menu) over `defaultPinnedTools`.
-    An unpinned tool leaves the line when turned off.
+  - **Pins** (`pinnedToolKeys`) keep a tool on the line while off: the user's choice per tool, per
+    server (`ComposerToolPinsStore`; set from a tile's long-press menu, cleared by a long-press on the
+    chip) over `defaultPinnedTools`. An unpinned tool leaves the line when turned off. The MCP servers
+    launcher pins the same way under the key `mcp` (`mcpServersPinned`) and shows only while no server
+    is on. At most `MAX_PINNED_OFF_CHIPS` pinned-off chips show; the rest fold into "+N".
   - **MCP chips show the MCP servers page's status** (`mcpDisplayStatus`, with discovery's lapsed
     authorizations folded in; `:core:ui` `mcpStatusLabel`/`mcpStatusColor`), re-folded when the slower
     `GET /api/mcp/tools` lands, which is asked only while the chat shows the tool controls.

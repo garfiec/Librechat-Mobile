@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Последний запуск заблокирован: у вас больше нет доступа к серверу %1$s.</string>
     <string name="schedule_blocked_retry_later">Последний запуск заблокирован, так как сервер %1$s был недоступен. Сам он больше не запустится.</string>
     <string name="schedule_blocked_unknown">Последний запуск заблокирован сервером %1$s и сам больше не запустится.</string>
+    <string name="schedule_open_agent">Открыть агента</string>
     <string name="schedule_run_now">Запустить сейчас</string>
     <string name="schedule_delete">Удалить</string>
     <string name="schedule_authorize">Авторизовать</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Выберите, какие серверы и инструменты это расписание может использовать в ваше отсутствие до фиксированного срока. Всё, что не отмечено, будет отклонено. Это не переподключает провайдера и не включает расписание.</string>
     <string name="schedule_consent_required">MCP-инструменты этого расписания отклоняются, пока вы не подтвердите.</string>
     <string name="schedule_consent_required_after">Без авторизации MCP-инструменты этого расписания перестанут работать %1$s.</string>
+    <string name="schedule_tool_access">Доступ к инструментам</string>
+    <string name="schedule_mcp_strict">Запускать, только когда все серверы MCP готовы</string>
+    <string name="schedule_mcp_strict_note">Иначе сервер, которому нужен вход, который недоступен или не настроен, исключается из запуска, а остальная часть агента работает.</string>
     <string name="schedule_authorize_title">Что может использовать это расписание</string>
     <string name="schedule_authorize_unavailable">Не удалось загрузить, что может использовать это расписание. Можно сохранить его и авторизовать позже; до тех пор ни один из его инструментов не будет работать.</string>
     <string name="schedule_authorize_changed">Изменилось то, что может использовать это расписание. Проверьте свой выбор и сохраните снова.</string>
@@ -53,6 +57,10 @@
     <string name="schedule_project">Проект</string>
     <string name="schedule_project_pinned">Сохраняется в проект, закреплённый сервером за расписаниями.</string>
     <string name="schedules_unavailable_clustered">Этот сервер работает в кластерном режиме, в котором запланированные чаты нельзя создавать, изменять и запускать. Их по-прежнему можно просматривать и удалять.</string>
+    <string name="schedule_target_this_chat">При каждом запуске публикует в «%1$s», поэтому его агента и проект изменить нельзя.</string>
+    <string name="schedule_target_this_chat_untitled">При каждом запуске публикует в этот чат, поэтому его агента и проект изменить нельзя.</string>
+    <string name="schedule_target_cannot">К этому чату нельзя привязать расписание. Это возможно только для сохранённого чата с агентом, который не временный, на сервере, разрешающем расписания в существующих чатах.</string>
+    <string name="schedule_target_unavailable">К этому чату больше нельзя привязать это расписание. Возможно, изменились его агент или проект, или у чата задан срок удаления.</string>
     <string name="schedule_target_locked">Публикует в один существующий чат, поэтому его агента и проект изменить нельзя.</string>
     <string name="schedule_project_needed">Создайте проект чатов, прежде чем добавлять расписание — этот сервер сохраняет каждый запланированный запуск в проект.</string>
     <string name="schedule_timezone">Часовой пояс</string>
@@ -110,6 +118,11 @@
     <string name="schedule_runs_empty_filtered">Это расписание ещё не запускалось.</string>
     <string name="schedule_runs_load_failed">Не удалось загрузить историю запусков.</string>
     <string name="schedule_runs_retry">Повторить</string>
+    <string name="schedule_runs_filter_all">Все</string>
+    <string name="schedule_runs_filter_failed">С ошибкой</string>
+    <string name="schedule_runs_filter_succeeded">Успешные</string>
+    <string name="schedule_runs_filter_needs_you">Ждут вас</string>
+    <string name="schedule_runs_none_match">Нет запусков, подходящих под этот фильтр.</string>
     <string name="schedule_runs_load_more">Загрузить ещё</string>
     <string name="schedule_runs_recent">Недавние запуски</string>
     <string name="schedule_runs_see_all">Все</string>

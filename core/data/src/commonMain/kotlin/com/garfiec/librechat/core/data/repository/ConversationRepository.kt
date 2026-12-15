@@ -70,6 +70,14 @@ interface ConversationRepository {
      * tags replace the cached ones (the list endpoints omit tags and keep them).
      */
     suspend fun refreshConversation(id: String, originAccount: AccountId?): Result<Conversation>
+
+    /**
+     * [refreshConversation] for a chat whose first run may still be ahead of its record. On a server
+     * that takes `?missing=empty` (0.8.10-rc1) an unsaved chat is `Success(null)`; an older one
+     * answers it 404, an error, as [refreshConversation] does.
+     */
+    suspend fun refreshConversationIfSaved(id: String, originAccount: AccountId?): Result<Conversation?> =
+        refreshConversation(id, originAccount)
     suspend fun updateTitle(id: String, title: String): Result<Conversation>
     suspend fun generateTitle(conversationId: String, originAccount: AccountId?): Result<String>
     suspend fun archive(id: String, isArchived: Boolean): Result<Conversation>

@@ -312,11 +312,14 @@ class ModelSelectionDelegate(
                 .collect { agentId -> resolveAgentProvider(agentId) }
         }
         // An agent edited in the agent editor keeps its old provider otherwise: the memo is keyed
-        // by id, and the id doesn't change when the agent does. `drop(1)` skips the seed value.
+        // by id, and the id doesn't change when the agent does. The list is re-read too, so a
+        // landing seeded on an agent the server no longer has falls back through the tiers.
+        // `drop(1)` skips the seed value.
         handle.scope.launch {
             agentRepository.revision.drop(1).collect {
                 agentViews.clear()
                 resolveAgentProvider(currentAgentId())
+                loadAgents(seedsNewChat)
             }
         }
     }

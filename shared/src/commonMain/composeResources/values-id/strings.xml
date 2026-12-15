@@ -12,6 +12,7 @@
     <string name="session_banned_title">Akun dibatasi</string>
     <string name="session_banned_message">Server Anda membatasi akun ini untuk sementara, misalnya setelah terlalu banyak permintaan atau pelanggaran kebijakan. Selama pembatasan berlaku, Anda tidak dapat mengirim pesan, menggunakan agen, atau mengunggah file, dan Anda mungkin dikeluarkan dari akun. Jika pembatasan tidak dicabut, hubungi admin server Anda.</string>
     <string name="session_banned_message_named">Server Anda membatasi %1$s untuk sementara, misalnya setelah terlalu banyak permintaan atau pelanggaran kebijakan. Selama pembatasan berlaku, Anda tidak dapat mengirim pesan, menggunakan agen, atau mengunggah file, dan Anda mungkin dikeluarkan dari akun. Jika pembatasan tidak dicabut, hubungi admin server Anda.</string>
+    <string name="reconnecting_to_server">Menghubungkan ulang ke %1$s…</string>
     <string name="session_renewal_blocked_message">Tidak dapat memperbarui sesi Anda — server menolak permintaan pembaruan.</string>
     <string name="session_renewal_sign_in_again">Masuk lagi</string>
     <string name="gate_sign_in_expired_message">Sesi masuk Authelia Anda untuk %1$s telah berakhir.</string>

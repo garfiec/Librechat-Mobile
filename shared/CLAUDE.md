@@ -17,6 +17,7 @@ The framework is static (`isStatic = true`) and named `Shared`.
 | `IosKoinHelper.kt` | `startIosKoin()` — called from Swift `iOSApp.init()`. Sets up Kermit logging via NSLog, installs crash reporting, starts Koin with iOS modules. |
 | `IosSharedModule.kt` | iOS Koin graph: `includes(sharedKoinModules)` (which brings in `networkModule` → Darwin engine + iOS `SseHttpTransport` via `networkPlatformModule.ios`, HTTP clients, all API services, SSE client) and adds only the one iOS-only binding, `LibreChatSDK`. |
 | `IosKoinAccessor.kt` | Swift-accessible Koin resolver. `KoinHelper.swift` calls these to get SDK, repos, etc. |
+| `IosNotificationActions.kt` | Swift-callable handlers for notification actions (a fixed-chat run's Approve / Reject), called from `AppDelegate`. |
 | `IosCrashReporting.kt` | Unhandled exception hook — logs via Kermit + raises NSException for readable iOS crash logs. |
 | `IosWindowFeatures.kt` | Holds the window's vertical bars and fold that `ComposeView.swift` reads from UIKit (iOS 27.1+); `MainViewController` provides them as `LocalWindowFeatures`. |
 | `NsLog.kt` | `nsLogVerbatim(text)` — the only way to call `NSLog` from Kotlin. Direct calls crash: Kotlin text in the format string has its `%` read as specifiers, and a Kotlin `String` vararg isn't converted to `NSString`. |

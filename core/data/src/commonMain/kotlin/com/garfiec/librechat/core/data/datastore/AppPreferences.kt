@@ -133,27 +133,6 @@ object AppPreferences {
         decode = { it.takeIf { fraction -> fraction in 0f..1f } },
     )
 
-    /**
-     * The user's pins on the chat composer's settings line, by tool key: `true` keeps a tool there
-     * while it is off, `false` drops one the server pins (`defaultPinnedTools`). A tool with no entry
-     * follows the server. Device-wide, as web keeps them per browser. Stored as `key=1,key=0`.
-     */
-    val ComposerToolPins = stringPreference(
-        "composer_tool_pins",
-        default = always(emptyMap<String, Boolean>()),
-        decode = { stored ->
-            stored.split(',').mapNotNull { entry ->
-                val key = entry.substringBefore('=', missingDelimiterValue = "")
-                when (entry.substringAfter('=', missingDelimiterValue = "")) {
-                    "1" -> key to true
-                    "0" -> key to false
-                    else -> null
-                }?.takeIf { it.first.isNotEmpty() }
-            }.toMap()
-        },
-        encode = { pins -> pins.entries.joinToString(",") { (key, pinned) -> "$key=${if (pinned) 1 else 0}" } },
-    )
-
     val all: List<PreferenceSpec<*, *>> =
         listOf(
             SiteIcons,
@@ -174,6 +153,5 @@ object AppPreferences {
             NotificationAsksAnswered,
             ArtifactDisplay,
             ArtifactSplitFraction,
-            ComposerToolPins,
         )
 }

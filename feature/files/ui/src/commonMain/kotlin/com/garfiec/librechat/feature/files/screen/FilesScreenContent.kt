@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -70,6 +71,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveTabRow
@@ -142,6 +144,7 @@ class FilesActions(
     val onPurgeTrashed: (fileId: String) -> Unit = {},
     val onLoadMoreTrash: () -> Unit = {},
     val onRetryTrash: () -> Unit = {},
+    val onCatalogQueryChange: (String) -> Unit = {},
 )
 
 /**
@@ -185,7 +188,9 @@ fun FilesScreenContent(
     // The pager owns the filter: a swipe or a tab tap moves it, and the view model follows once it
     // settles, so Select all and the image viewer act on the page in view.
     // The picker attaches only live files, so it has no Trash page.
-    val filters = remember(trashAvailable, pickerMode) {
+    val catalogSearch = uiState.catalogSearch?.takeIf { pickerMode }
+    val searchesServer = catalogSearch != null
+    val filters = remember(trashAvailable, pickerMode, searchesServer) {
         if (pickerMode) uiState.filters - FileTypeFilter.TRASH else uiState.filters
     }
     val initialPage = filters.indexOf(uiState.selectedFilter).coerceAtLeast(0)
@@ -388,13 +393,23 @@ fun FilesScreenContent(
                     spec = spec,
                     materialStyle = MaterialBarStyle(translucent = true),
                     belowBar = {
-                        FileTypeFilterTabs(
-                            filters = filters,
-                            selected = filters[pagerState.selectedTabIndex().coerceIn(0, filters.lastIndex)],
-                            onSelect = { scope.launch { pagerState.animateScrollToPage(filters.indexOf(it)) } },
-                            backdrop = LocalGlassBackdrop.current,
-                            containerColor = Color.Transparent,
-                        )
+                        Column {
+                            if (catalogSearch != null) {
+                                CatalogSearchField(
+                                    query = catalogSearch,
+                                    onQueryChange = actions.onCatalogQueryChange,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                            }
+                            FileTypeFilterTabs(
+                                filters = filters,
+                                trashCount = uiState.trash.total,
+                                selected = filters[pagerState.selectedTabIndex().coerceIn(0, filters.lastIndex)],
+                                onSelect = { scope.launch { pagerState.animateScrollToPage(filters.indexOf(it)) } },
+                                backdrop = LocalGlassBackdrop.current,
+                                containerColor = Color.Transparent,
+                            )
+                        }
                     },
                 )
             },
@@ -434,7 +449,7 @@ fun FilesScreenContent(
                             onLoadMore = actions.onLoadMoreTrash,
                             onRetry = actions.onRetryTrash,
                         )
-                        uiState.isLoading -> {
+                        uiState.isLoading || (searchesServer && filter !in uiState.filesByFilter) -> {
                             Box(
                                 modifier = Modifier.fillMaxSize().padding(padding),
                                 contentAlignment = Alignment.Center,
@@ -450,7 +465,11 @@ fun FilesScreenContent(
                             )
                         }
                         pageFiles.isEmpty() && !uiState.isRefreshing && !uiState.canLoadMore -> {
-                            FilesEmptyState(filter, modifier = Modifier.padding(padding))
+                            FilesEmptyState(
+                                filter,
+                                modifier = Modifier.padding(padding),
+                                searched = catalogSearch?.trim()?.takeIf { it.isNotEmpty() },
+                            )
                         }
                         else -> {
                             // Room for the last row to scroll clear of the upload FAB.
@@ -710,11 +729,18 @@ internal fun FileTypeFilterTabs(
     selected: FileTypeFilter,
     onSelect: (FileTypeFilter) -> Unit,
     modifier: Modifier = Modifier,
+    trashCount: Int? = null,
     backdrop: GlassBackdrop? = null,
     containerColor: Color = Color.Unspecified,
 ) {
     AdaptiveTabRow(
-        titles = filters.map { stringResource(it.label) },
+        titles = filters.map { filter ->
+            if (filter == FileTypeFilter.TRASH && trashCount != null && trashCount > 0) {
+                stringResource(Res.string.filter_trash_count, trashCount)
+            } else {
+                stringResource(filter.label)
+            }
+        },
         selectedIndex = filters.indexOf(selected),
         onSelect = { onSelect(filters[it]) },
         modifier = modifier,
@@ -742,8 +768,18 @@ internal fun LoadMoreFooter(isLoadingMore: Boolean, active: Boolean, onLoadMore:
     }
 }
 
+/** [searched]: the picker's server search found nothing for it. */
 @Composable
-internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifier) {
+internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifier, searched: String? = null) {
+    if (searched != null) {
+        EmptyState(
+            title = stringResource(Res.string.no_files_match, searched),
+            description = stringResource(Res.string.no_files_match_hint),
+            icon = Icons.Default.Search,
+            modifier = modifier,
+        )
+        return
+    }
     val emptyTitle = filter.emptyTitle
     EmptyState(
         title = stringResource(emptyTitle ?: Res.string.no_files),
@@ -754,6 +790,28 @@ internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifi
         },
         icon = Icons.Default.Folder,
         modifier = modifier,
+    )
+}
+
+/** The searching picker's field: the server matches file names, ignoring case. */
+@Composable
+internal fun CatalogSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    AdaptiveOutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.search_files_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cd_clear_search))
+                }
+            }
+        } else {
+            null
+        },
+        singleLine = true,
     )
 }
 

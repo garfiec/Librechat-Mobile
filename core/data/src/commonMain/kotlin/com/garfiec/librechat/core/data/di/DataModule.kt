@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AccountScopedPrefsPurger
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
@@ -380,6 +381,7 @@ val dataModule = module {
     singleOf(::ConversationWebSearchStore)
     singleOf(::McpAppLocationConsentStore)
     singleOf(::CodeWorkspacePreferenceStore)
+    singleOf(::ComposerToolPinsStore)
     single { ScheduleWatchList(dataStore = get(), accounts = get()) }
     single {
         DateTimePrefsStore(
@@ -525,8 +527,10 @@ val dataModule = module {
     single(createdAtStart = true) {
         ForegroundRoleRefresh(
             roleRepository = get(),
+            balanceStatus = get(),
             foregroundSignal = get(),
             connectivityObserver = get(),
+            permissionDeniedSignal = get(),
             activeAccountProvider = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )

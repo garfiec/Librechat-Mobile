@@ -1607,8 +1607,9 @@ class ChatViewModelQueuedTurnTest {
     }
 
     /**
-     * A row the server gave up confirming may already have reached the run: Send queued never
-     * withdraws it to resend, and an edit never loads its words for one. Only × removes it.
+     * A row the server gave up confirming may already have reached the run: no Send queued is
+     * offered for it, a tap never withdraws it to resend, and an edit never loads its words for one.
+     * Only × removes it.
      */
     @Test
     fun `an admission the server could not confirm is never resent or edited`() = queuedTurnTest(
@@ -1716,7 +1717,9 @@ class ChatViewModelQueuedTurnTest {
         runCurrent()
         assertThat(vm.uiState.value.messageQueue.single().server?.status)
             .isEqualTo(QueuedTurnServerState.Status.Rejected)
-        assertThat(vm.uiState.value.pausedQueueCount).isEqualTo(1)
+        // An unconfirmed row is never resent, so it alone offers no Send queued.
+        val resendable = if (failureCode == QueuedTurnFailure.ADMISSION_UNCONFIRMED) 0 else 1
+        assertThat(vm.uiState.value.pausedQueueCount).isEqualTo(resendable)
     }
 
     private fun stubAcceptedSteer() {

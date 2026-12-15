@@ -17,7 +17,9 @@ import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.datetime.ProvideDateTimeFormat
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.skills.screen.SkillSyncedSourceNote
 import com.garfiec.librechat.feature.skills.viewmodel.SkillAclUiState
+import com.garfiec.librechat.feature.skills.viewmodel.SkillSyncSource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
@@ -87,6 +89,19 @@ private fun SkillShareSheetNoPickerPreview() = ShareHost(UiStyle.MATERIAL, grant
 @Composable
 private fun SkillShareSheetNoPickerGlassPreview() =
     ShareHost(UiStyle.LIQUID_GLASS, grantsState.copy(canSearchPeople = false))
+
+// A skill synced from GitHub on a server that refuses edits to it: the note stands where Edit was.
+@PreviewNarrowScreens
+@Composable
+private fun SkillSyncedSourceNotePreview() = PreviewHost(UiStyle.MATERIAL) {
+    SkillSyncedSourceNote(SkillSyncSource.GITHUB)
+}
+
+@PreviewNarrowScreens
+@Composable
+private fun SkillSyncedSourceNoteGlassPreview() = PreviewHost(UiStyle.LIQUID_GLASS) {
+    SkillSyncedSourceNote(SkillSyncSource.NOTION)
+}
 
 @Composable
 private fun HeaderHost(style: UiStyle) {

@@ -251,6 +251,9 @@
     <string name="share_sheet_show_qr">Показване на QR кода</string>
     <string name="share_sheet_hide_qr">Скриване на QR кода</string>
     <string name="share_sheet_qr_description">QR код за връзката към този чат</string>
+    <string name="share_sheet_qr_full_screen">На цял екран</string>
+    <string name="share_sheet_qr_close">Затваряне</string>
+    <string name="share_sheet_qr_scan_hint">Насочете тук камерата на друг телефон</string>
     <string name="share_sheet_include_files">Включване на файловете</string>
     <string name="share_sheet_include_files_description">Изображенията и файловете в този чат са видими за зрителите само когато това е включено.</string>
     <string name="share_sheet_include_files_on_update">Влиза в сила, когато актуализирате връзката.</string>

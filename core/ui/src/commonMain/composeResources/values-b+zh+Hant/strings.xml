@@ -247,6 +247,9 @@
     <string name="share_sheet_show_qr">顯示 QR 碼</string>
     <string name="share_sheet_hide_qr">隱藏 QR 碼</string>
     <string name="share_sheet_qr_description">此對話連結的 QR 碼</string>
+    <string name="share_sheet_qr_full_screen">全螢幕顯示</string>
+    <string name="share_sheet_qr_close">關閉</string>
+    <string name="share_sheet_qr_scan_hint">用另一支手機的相機對準這裡</string>
     <string name="share_sheet_include_files">包含檔案</string>
     <string name="share_sheet_include_files_description">開啟此選項時，檢視者才能看到此對話中的圖片和檔案。</string>
     <string name="share_sheet_include_files_on_update">更新連結後才會生效。</string>

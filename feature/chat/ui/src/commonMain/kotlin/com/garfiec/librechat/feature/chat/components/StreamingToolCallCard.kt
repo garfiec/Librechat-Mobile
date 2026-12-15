@@ -95,6 +95,7 @@ fun StreamingToolCallCard(
                 stateKey = toolCall.id,
                 toolCall = call,
                 callComplete = toolCall.isComplete,
+                briefing = toolCall.isPreparing,
             )
             ToolCallAttachments(
                 attachments = streamingAttachments,
@@ -384,12 +385,16 @@ private fun GenericStreamingToolCard(
                     when (if (interrupted) null else toolCallVerdict(toolCall.closedStatus, toolCall.isComplete)) {
                         null -> InterruptedToolStatus()
 
-                        ToolCallVerdict.CANCELLED -> Icon(
-                            imageVector = Icons.Default.Block,
-                            contentDescription = stringResource(Res.string.cd_tool_cancelled),
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        ToolCallVerdict.CANCELLED -> if (toolCall.rejectedByReviewer) {
+                            RejectedToolStatus()
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Block,
+                                contentDescription = stringResource(Res.string.cd_tool_cancelled),
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
 
                         ToolCallVerdict.FAILED -> Icon(
                             imageVector = Icons.Default.ErrorOutline,

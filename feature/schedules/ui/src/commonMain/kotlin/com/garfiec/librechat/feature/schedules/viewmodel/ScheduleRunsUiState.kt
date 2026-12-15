@@ -43,10 +43,32 @@ fun scheduleRunRows(runs: List<ScheduleRunEntry>, schedules: List<Schedule>): Li
     }
 }
 
+/** Which results Activity lists (web `ActivityResultFilter`, with waiting runs as their own bucket). */
+enum class RunResultFilter {
+    ALL,
+    FAILED,
+    SUCCEEDED,
+    NEEDS_YOU,
+    ;
+
+    fun matches(status: String): Boolean = when (this) {
+        ALL -> true
+        FAILED -> status in FAILED_RUNS
+        SUCCEEDED -> status == ScheduleRunStatus.SUCCESS
+        NEEDS_YOU -> status == ScheduleRunStatus.REQUIRES_ACTION
+    }
+}
+
+private val FAILED_RUNS = setOf(ScheduleRunStatus.ERROR, ScheduleRunStatus.INTERRUPTED, ScheduleRunStatus.REFUSED)
+
 /** The run history, of every schedule or of one ([filtered]). */
 @Immutable
 data class ScheduleRunsUiState(
+    /** The loaded runs [resultFilter] lets through. */
     val rows: List<ScheduleRunRow> = emptyList(),
+    val resultFilter: RunResultFilter = RunResultFilter.ALL,
+    /** Some run is loaded, whatever [resultFilter] lets through: the chips have something to narrow. */
+    val hasRuns: Boolean = false,
     /** The server keeps a run history (0.8.10-rc1); false hides every way in. */
     val supported: Boolean = false,
     val isLoading: Boolean = false,

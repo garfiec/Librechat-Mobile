@@ -133,4 +133,29 @@ class ScheduleRunsViewModelTest {
         assertThat(vm.uiState.value.isRefreshing).isFalse()
         assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("r1")
     }
+
+    @Test
+    fun a_result_filter_narrows_the_loaded_runs_and_says_when_none_match() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listRunHistory(null, any()) } returns Result.Success(
+            ScheduleRunHistory(
+                listOf(
+                    run("r4", status = ScheduleRunStatus.REQUIRES_ACTION),
+                    run("r3", status = ScheduleRunStatus.ERROR),
+                    run("r2", status = ScheduleRunStatus.REFUSED),
+                    run("r1", status = ScheduleRunStatus.SUCCESS),
+                ),
+            ),
+        )
+        val vm = ScheduleRunsViewModel(scheduleRepository, configRepository, scheduleId = null)
+
+        vm.setResultFilter(RunResultFilter.FAILED)
+        assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("r3", "r2").inOrder()
+        vm.setResultFilter(RunResultFilter.NEEDS_YOU)
+        assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("r4")
+        vm.setResultFilter(RunResultFilter.SUCCEEDED)
+        assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("r1")
+        vm.setResultFilter(RunResultFilter.ALL)
+        assertThat(vm.uiState.value.rows).hasSize(4)
+        assertThat(vm.uiState.value.hasRuns).isTrue()
+    }
 }

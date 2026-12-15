@@ -259,6 +259,9 @@
     <string name="share_sheet_show_qr">Pokaż kod QR</string>
     <string name="share_sheet_hide_qr">Ukryj kod QR</string>
     <string name="share_sheet_qr_description">Kod QR z linkiem do tego czatu</string>
+    <string name="share_sheet_qr_full_screen">Pokaż na pełnym ekranie</string>
+    <string name="share_sheet_qr_close">Zamknij</string>
+    <string name="share_sheet_qr_scan_hint">Skieruj tu aparat innego telefonu</string>
     <string name="share_sheet_include_files">Dołącz pliki</string>
     <string name="share_sheet_include_files_description">Obrazy i pliki z tego czatu są widoczne dla oglądających tylko wtedy, gdy ta opcja jest włączona.</string>
     <string name="share_sheet_include_files_on_update">Zacznie działać po aktualizacji linku.</string>

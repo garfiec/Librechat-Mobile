@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.model.files.isCodeDownloadFallback
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
 import com.garfiec.librechat.core.model.request.DeleteFilesRequest
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileCatalogView
 import com.garfiec.librechat.core.model.response.FileListPage
 import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
@@ -62,6 +63,9 @@ class FileRepositoryImpl(
         sortBy: FileListSortBy,
         descending: Boolean,
     ): Result<FileListPage> = safeApiCall { filesApi.getFilesPage(cursor, sortBy, descending) }
+
+    override suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): Result<FileListPage> =
+        safeApiCall { filesApi.getFileCatalog(search, view, cursor) }
 
     override suspend fun getFileConfig(): Result<FileUploadConfig> =
         safeApiCall { filesApi.getFileConfig() }
@@ -300,7 +304,19 @@ class FileRepositoryImpl(
      */
     override suspend fun downloadFile(userId: String, fileId: String): Result<ByteArray> {
         val direct = if (directDownloadUnsupported) null else directDownload(userId, fileId)
-        return direct ?: safeApiCall { filesApi.downloadFile(userId, fileId) }
+        val result = direct ?: safeApiCall { filesApi.downloadFile(userId, fileId) }
+        return if (result is Result.Error && result.isArchivedFileUnavailable()) {
+            val slots = configRepository.startupConfig.value?.archiveFileKeys.orEmpty().map { it.name }
+            result.copy(exception = ArchivedFileUnavailableException(slots))
+        } else {
+            result
+        }
+    }
+
+    private fun Result.Error.isArchivedFileUnavailable(): Boolean {
+        val api = exception as? ApiException ?: return false
+        return api.statusCode == HTTP_SERVICE_UNAVAILABLE &&
+            api.body?.trim() == ArchivedFileUnavailableException.ARCHIVED_FILE_UNAVAILABLE
     }
 
     /** The presigned-URL leg of [downloadFile]; null means "use the proxy". */
@@ -442,6 +458,7 @@ class FileRepositoryImpl(
         const val POLL_MAX_CONSECUTIVE_ERRORS = 5
         const val HTTP_NOT_FOUND = 404
         const val HTTP_PAYLOAD_TOO_LARGE = 413
+        const val HTTP_SERVICE_UNAVAILABLE = 503
         val DIRECT_DOWNLOAD_UNSUPPORTED_STATUSES = setOf(501, 405)
     }
 }

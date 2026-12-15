@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">نیاز به بررسی</string>
     <string name="queued_turn_unconfirmed">تحویل تأیید نشد. پیش از ارسال دوباره، چت را بررسی کنید</string>
     <string name="queued_turn_promoted_interrupted">قطع شد، ارسال نشد</string>
+    <string name="queued_turn_held_on_server">در صف · نگه‌داشته‌شده در سرور</string>
+    <string name="queued_turn_lock_phone_hint">می‌توانید گوشی را قفل کنید؛ پس از این پاسخ ارسال می‌شود.</string>
+    <string name="queued_turn_jump_to_latest">رفتن به آخرین</string>
     <string name="editing_queued_message">در حال ویرایش پیام در صف</string>
     <string name="cd_cancel_edit">لغو ویرایش</string>
     <string name="cd_update_queued_message">به‌روزرسانی پیام در صف</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">ایجنت اجرا شد</string>
     <string name="subagent_card_failed">ایجنت ناموفق بود</string>
     <string name="subagent_card_cancelled">ایجنت متوقف شد</string>
+    <string name="subagent_card_starting_one">در حال شروع یک زیرایجنت</string>
+    <string name="subagent_card_briefing">در حال نوشتن شرح کار…</string>
+    <string name="subagent_card_starting">در حال شروع…</string>
     <string name="subagent_threads_title">رشته زیرایجنت</string>
     <string name="subagent_threads_open">مشاهده رشته</string>
     <string name="subagent_threads_back">بازگشت به رشته‌ها</string>
@@ -221,6 +227,7 @@
     <string name="subagent_thread_panel_failed">بارگیری این رشته ممکن نشد.</string>
     <string name="subagent_thread_panel_not_found">این رشته دیگر در دسترس نیست.</string>
     <string name="handoff_action">واگذاری نشست</string>
+    <string name="schedule_in_chat">زمان‌بندی در این چت…</string>
     <string name="handoff_description">شاخه قابل مشاهده را تا آخرین پیامش فقط به‌صورت متن کپی می‌کند. فایل‌ها، ابزارها و شاخه‌های هم‌سطح کپی نمی‌شوند. چت اصلی بدون تغییر می‌ماند.</string>
     <string name="handoff_status_description">نتیجه ثبت‌شده را بررسی کنید. بررسی وضعیت هرگز چت را کپی نمی‌کند و ایجنت را دوباره اجرا نمی‌کند.</string>
     <string name="handoff_target">ایجنت مقصد</string>
@@ -610,6 +617,9 @@
     <string name="cd_tool_call_decided">تصمیم گرفته شد</string>
     <string name="cd_minimize_tool_approval">کوچک کردن تأییدها</string>
     <string name="cd_restore_tool_approval">نمایش تأییدها</string>
+    <string name="error_reply_unrecognized">در این پاسخ مشکلی پیش آمد.</string>
+    <string name="error_details">جزئیات</string>
+    <string name="error_action_new_chat">چت جدید</string>
     <string name="error_resource_recovery_required">فایل‌های پیوست این چت بازیابی نشدند، بنابراین دستیار نتوانست از آن‌ها استفاده کند. آن‌ها را دوباره پیوست کنید و دوباره امتحان کنید.</string>
     <string name="error_model_not_found">مدل انتخاب‌شده از این ارائه‌دهنده در دسترس نیست. مدل دیگری انتخاب کنید یا از مدیر بخواهید پیکربندی ارائه‌دهنده را بررسی کند.</string>
     <string name="error_missing_model">هیچ مدلی انتخاب نشده است. یک مدل انتخاب کنید و دوباره امتحان کنید.</string>
@@ -726,6 +736,7 @@
     <string name="steer_interrupt_failed">قطع ممکن نشد. ممکن است پیام شما از قبل در پاسخ باشد، وگرنه در گام بعدی به آن می‌پیوندد.</string>
     <string name="steer_interrupt_unconfirmed">تأیید قطع ممکن نشد. ممکن است پیام شما زودتر یا در گام بعدی به پاسخ بپیوندد.</string>
     <string name="tool_interrupted_by_you">با پیام شما قطع شد</string>
+    <string name="tool_rejected_by_reviewer">رد شد</string>
     <string name="system_event_label">سیستم</string>
     <string name="wakeup_explainer">این نتیجه ماندگار، ایجنت را برای ادامه چت فعال کرد.</string>
     <string name="wakeup_subagent_completed">وظیفه زیرایجنت انجام شد</string>
@@ -914,6 +925,7 @@
     <string name="show_all_n">نمایش همه %1$d مورد</string>
     <string name="cd_download_file">دانلود %1$s</string>
     <string name="cd_open_file">باز کردن %1$s</string>
+    <string name="cd_file_link_actions">باز کردن، ذخیره یا اشتراک‌گذاری %1$s</string>
     <string name="preview_preparing">در حال آماده‌سازی پیش‌نمایش…</string>
     <string name="preview_failed_download">پیش‌نمایش در دسترس نیست · برای مشاهده دانلود کنید</string>
     <plurals name="text_n_lines">
@@ -931,6 +943,7 @@
     <string name="cd_copy_output">کپی خروجی</string>
     <string name="expired">منقضی‌شده</string>
     <string name="expired_explainer">فایل‌های محیط ایزوله کد 24 ساعت نگهداری می‌شوند. این فایل منقضی شده و دیگر قابل دانلود نیست.</string>
+    <string name="archived_file_key_required">برای دانلود فایل‌های بایگانی‌شده، کلید %1$s خود را اضافه کنید.</string>
     <string name="file_download_failed">دانلود %1$s ممکن نشد</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d فایل</item>
@@ -1079,6 +1092,8 @@
     <string name="code_workspace_choose">انتخاب فضای کاری</string>
     <string name="code_workspace_loading">در حال بارگیری فضای کاری…</string>
     <string name="code_workspace_missing">فضای کاری پیدا نشد</string>
+    <string name="code_workspace_primary">اصلی</string>
+    <string name="code_workspace_additional">فضاهای کاری دیگر</string>
     <string name="code_workspace_unavailable">فضای کاری در دسترس نیست</string>
     <string name="code_workspace_unsupported">برای فضای کاری، ورکر را به‌روز کنید</string>
     <string name="code_workspace_without">بدون فضای کاری</string>
@@ -1178,6 +1193,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">سرور این برنامه تغییر کرد. برای دریافت نمای جدید، ابزار را دوباره اجرا کنید.</string>
     <string name="mcp_app_disabled">برنامه‌های MCP در این سرور غیرفعال هستند.</string>
+    <string name="mcp_ui_message_too_large">این پیام برای ارسال بیش از حد بزرگ است. برنامه بیش از %1$d نویسه درخواست کرد.</string>
     <string name="mcp_app_busy">سرور برنامه مشغول است. دوباره امتحان کنید.</string>
     <string name="mcp_app_reauth">از بخش «سرورهای MCP» دوباره به %1$s وارد شوید.</string>
     <string name="mcp_app_dont_ask_again">تا بستن این برنامه، دیگر برای %1$s پرسیده نشود</string>
@@ -1299,6 +1315,13 @@
     <string name="tool_pin_to_composer">سنجاق به کادر پیام</string>
     <string name="tool_unpin_from_composer">برداشتن سنجاق از کادر پیام</string>
     <string name="tool_tile_options">گزینه‌های بیشتر</string>
+    <string name="mcp_servers_chip_open">انتخاب سرورهای MCP</string>
+    <string name="tool_pin_hint">برای سنجاق کردن یک ابزار به کادر پیام، آن را لمس کنید و نگه دارید.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">%1$d ابزار سنجاق‌شده دیگر</item>
+        <item quantity="other">%1$d ابزار سنجاق‌شده دیگر</item>
+    </plurals>
     <string name="tool_chip_turn_on">روشن کردن %1$s</string>
     <string name="tool_chip_turn_off">خاموش کردن %1$s</string>
     <plurals name="section_tools">
@@ -1321,6 +1344,7 @@
     <string name="prompt_editor_saving">در حال ذخیره…</string>
     <string name="balance_low">موجودی رو به اتمام است</string>
     <string name="balance_out">موجودی تمام شده است</string>
+    <string name="balance_percent_left">%1$d% باقی مانده</string>
     <string name="balance_low_dismiss">پنهان کردن تا بازنشانی موجودی</string>
     <string name="balance_resets_on">بازنشانی در %1$s</string>
     <string name="balance_refills_on">شارژ مجدد در %1$s</string>

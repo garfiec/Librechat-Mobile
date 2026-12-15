@@ -33,7 +33,35 @@ data class SettledQueuedTurn(
      * every later run end as well.
      */
     val boundaryConsumed: Boolean = false,
+    /**
+     * The run the admission started (0.8.10-rc1). With no boundary reported it still proves every
+     * run end before it was the predecessor, so it fences those ([consumes]).
+     */
+    val generationCreatedAt: Long? = null,
+    /** The admission consumed no boundary (`rootPredecessor`), so it fences nothing. */
+    val rootPredecessor: Boolean = false,
 ) {
+    /** Whether this admission can fence a run end at all. */
+    val fencesBoundary: Boolean
+        get() = evidence == Evidence.Admitted &&
+            (effectivePredecessorCreatedAt != null || (!rootPredecessor && generationCreatedAt != null))
+
+    /** Whether the run that ended at [endedCreatedAt] is the boundary this admission consumed. */
+    fun consumes(endedCreatedAt: Long): Boolean {
+        if (evidence != Evidence.Admitted) return false
+        effectivePredecessorCreatedAt?.let { return it == endedCreatedAt }
+        return !rootPredecessor && generationCreatedAt != null && endedCreatedAt < generationCreatedAt
+    }
+
+    /**
+     * Whether the run started at [runCreatedAt] proves this admission's boundary is behind the
+     * client: strictly after the boundary it consumed, or at or after the run it started.
+     */
+    fun overtakenBy(runCreatedAt: Long): Boolean {
+        effectivePredecessorCreatedAt?.let { return it < runCreatedAt }
+        return !rootPredecessor && generationCreatedAt != null && generationCreatedAt <= runCreatedAt
+    }
+
     enum class Evidence {
         /** Admitted, with the boundary it consumed known. The only arm that can fence a drain. */
         Admitted,
@@ -52,11 +80,17 @@ data class SettledQueuedTurn(
 /** The evidence a receipt carries, or null when it is still an ordinary live queue row. */
 fun evidenceFor(receipt: AgentQueuedTurnReceipt): SettledQueuedTurn? = when {
     receipt.status == QueuedTurnStatus.ADMITTED &&
-        (receipt.effectivePredecessorCreatedAt != null || receipt.rootPredecessor == true) ->
+        (
+            receipt.effectivePredecessorCreatedAt != null ||
+                receipt.rootPredecessor == true ||
+                receipt.generationCreatedAt != null
+            ) ->
         SettledQueuedTurn(
             clientRequestId = receipt.clientRequestId,
             evidence = SettledQueuedTurn.Evidence.Admitted,
             effectivePredecessorCreatedAt = receipt.effectivePredecessorCreatedAt,
+            generationCreatedAt = receipt.generationCreatedAt,
+            rootPredecessor = receipt.rootPredecessor == true,
         )
 
     receipt.status == QueuedTurnStatus.ADMITTED ->
@@ -77,8 +111,9 @@ fun evidenceFor(receipt: AgentQueuedTurnReceipt): SettledQueuedTurn? = when {
 /**
  * Folds a new observation into what is already known, keeping the stronger of the two.
  *
- * Only two transitions are allowed:
+ * Only three transitions are allowed:
  * - a pending boundary learns which boundary it was;
+ * - an admission known only by the run it started learns its boundary (what it already fenced stays fenced);
  * - an indeterminate row is resolved by an AUTHORITATIVE later observation.
  *
  * [QueuedTurnReceiptSource.Enqueue] is excluded from the second because an enqueue response can
@@ -96,6 +131,14 @@ fun mergeQueuedTurnEvidence(
         incoming?.evidence == SettledQueuedTurn.Evidence.Admitted
     ) {
         return incoming
+    }
+    if (existing.evidence == SettledQueuedTurn.Evidence.Admitted &&
+        existing.effectivePredecessorCreatedAt == null &&
+        !existing.rootPredecessor &&
+        incoming?.evidence == SettledQueuedTurn.Evidence.Admitted &&
+        incoming.effectivePredecessorCreatedAt != null
+    ) {
+        return incoming.copy(boundaryConsumed = existing.boundaryConsumed)
     }
     if (existing.evidence == SettledQueuedTurn.Evidence.Indeterminate &&
         source != QueuedTurnReceiptSource.Enqueue &&

@@ -33,6 +33,7 @@ import com.garfiec.librechat.feature.chat.resources.shared_chat_continue_unsuppo
 import com.garfiec.librechat.feature.chat.resources.shared_chat_link_updated
 import com.garfiec.librechat.feature.chat.resources.shared_chat_rate_limited
 import com.garfiec.librechat.feature.chat.resources.shared_chat_refresh_failed
+import com.garfiec.librechat.feature.chat.util.toAttachmentDownload
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatEvent
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SiteIconPromptSession
@@ -119,7 +120,7 @@ fun SharedChatScreen(
         mediaPreview = state.mediaPreview,
         onOpenMedia = viewModel::openMedia,
         onCloseMedia = viewModel::closeMedia,
-        onDownloadAttachment = viewModel::downloadAttachment,
+        onDownloadAttachment = { viewModel.downloadAttachment(it).toAttachmentDownload() },
         onFileNotice = { message ->
             coroutineScope.launch {
                 snackbarHostState.currentSnackbarData?.dismiss()

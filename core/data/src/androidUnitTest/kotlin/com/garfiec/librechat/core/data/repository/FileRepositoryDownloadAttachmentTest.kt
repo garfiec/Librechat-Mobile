@@ -3,6 +3,8 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Attachment
+import com.garfiec.librechat.core.model.config.ArchiveFileKey
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.response.FileDownloadURLResponse
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
@@ -17,8 +19,10 @@ import io.ktor.http.Url
 import io.ktor.http.headersOf
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Test
@@ -87,6 +91,33 @@ class FileRepositoryDownloadAttachmentTest {
 
         assertThat((result as Result.Success).data).isEqualTo(bytes)
         coVerify(exactly = 0) { filesApi.downloadFromUrl(any()) }
+    }
+
+    @Test
+    fun `an archived file the server has no key for names the user's key slots`() = runTest {
+        val config = mockk<ConfigRepository> {
+            every { startupConfig } returns MutableStateFlow(
+                StartupConfig(archiveFileKeys = listOf(ArchiveFileKey("assistants"))),
+            )
+        }
+        val archived = FileRepositoryImpl(filesApi, mockk(), config, mockk(), mockk())
+        coEvery { filesApi.getDownloadUrl("u1", "f1") } throws ApiException(400, "no model")
+        coEvery { filesApi.downloadFile("u1", "f1") } throws
+            ApiException(503, "Server error", body = "Archived file storage is unavailable")
+
+        val error = archived.downloadFile("u1", "f1") as Result.Error
+
+        assertThat((error.exception as ArchivedFileUnavailableException).keySlots).containsExactly("assistants")
+    }
+
+    @Test
+    fun `any other 503 stays a plain failure`() = runTest {
+        coEvery { filesApi.getDownloadUrl("u1", "f1") } throws ApiException(400, "no model")
+        coEvery { filesApi.downloadFile("u1", "f1") } throws ApiException(503, "Server error", body = "Service Unavailable")
+
+        val error = repository.downloadFile("u1", "f1") as Result.Error
+
+        assertThat(error.exception).isInstanceOf(ApiException::class.java)
     }
 
     // ─── download-url support latch ─────────────────────────────────

@@ -81,6 +81,12 @@ interface AgentRepository {
     suspend fun createAgent(request: CreateAgentRequest): Result<Agent>
     suspend fun updateAgent(id: String, request: UpdateAgentRequest): Result<Agent>
     suspend fun deleteAgent(id: String): Result<Unit>
+
+    /**
+     * Drops the cached agent list and bumps [revision], for when the server reports an agent gone
+     * (deleted or unshared elsewhere) that the list may still hold.
+     */
+    suspend fun invalidateAgents()
     suspend fun duplicateAgent(id: String): Result<Agent>
     suspend fun revertAgent(id: String, request: RevertAgentRequest): Result<Agent>
 

@@ -12,6 +12,7 @@
     <string name="session_banned_title">Účet je omezen</string>
     <string name="session_banned_message">Váš server tento účet dočasně omezil, například kvůli příliš mnoha požadavkům nebo porušení pravidel. Dokud omezení neskončí, nemůžete odesílat zprávy, používat agenty ani nahrávat soubory a můžete být odhlášeni. Pokud omezení neskončí, obraťte se na správce serveru.</string>
     <string name="session_banned_message_named">Váš server dočasně omezil účet %1$s, například kvůli příliš mnoha požadavkům nebo porušení pravidel. Dokud omezení neskončí, nemůžete odesílat zprávy, používat agenty ani nahrávat soubory a můžete být odhlášeni. Pokud omezení neskončí, obraťte se na správce serveru.</string>
+    <string name="reconnecting_to_server">Znovu se připojuji k %1$s…</string>
     <string name="session_renewal_blocked_message">Relaci se nepodařilo obnovit – server žádost o obnovení odmítl.</string>
     <string name="session_renewal_sign_in_again">Znovu se přihlásit</string>
     <string name="gate_sign_in_expired_message">Vaše přihlášení Authelia pro server %1$s vypršelo.</string>

@@ -265,6 +265,10 @@
     <string name="workspace_hint_prompts">پرامپت‌ها و الگوهای ذخیره‌شده</string>
     <string name="workspace_hint_mcp_servers">اتصال ابزارها و سرویس‌ها</string>
     <string name="workspace_hint_schedules">چت‌هایی که طبق زمان‌بندی اجرا می‌شوند</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d زمان‌بندی نیاز به توجه دارد</item>
+        <item quantity="other">%1$d زمان‌بندی نیاز به توجه دارند</item>
+    </plurals>
     <string name="workspace_hint_memories">آنچه دستیار به خاطر می‌سپارد</string>
     <string name="workspace_hint_bookmarks">چت‌هایی که نشانک‌گذاری کرده‌اید</string>
     <string name="workspace_hint_files">همه آنچه آپلود کرده‌اید</string>
@@ -393,4 +397,8 @@
     <string name="usage_empty">موجودی تمام شده است</string>
     <string name="usage_resets_on">بازنشانی در %1$s</string>
     <string name="usage_refills_on">شارژ مجدد در %1$s</string>
+    <string name="event_chat_source_github">رویداد GitHub</string>
+    <string name="event_chat_source_linear">رویداد Linear</string>
+    <string name="event_chat_source_webhook">رویداد وب‌هوک</string>
+    <string name="event_chat_source_other">رویداد</string>
 </resources>

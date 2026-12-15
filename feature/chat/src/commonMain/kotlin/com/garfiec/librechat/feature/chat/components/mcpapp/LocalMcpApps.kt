@@ -31,6 +31,7 @@ import com.garfiec.librechat.feature.chat.resources.mcp_app_show
 import com.garfiec.librechat.feature.chat.resources.mcp_app_show_apps
 import com.garfiec.librechat.feature.chat.resources.mcp_app_waiting_message
 import com.garfiec.librechat.feature.chat.resources.mcp_app_waiting_tool
+import com.garfiec.librechat.feature.chat.resources.mcp_ui_message_too_large
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppEvent
 import com.garfiec.librechat.feature.chat.viewmodel.McpAppsViewModel
 import kotlinx.coroutines.launch
@@ -122,6 +123,10 @@ fun rememberMcpApps(
                     }
                     snackbarHostState.currentSnackbarData?.dismiss()
                     snackbarHostState.showSnackbar(text)
+                }
+                is McpAppEvent.LegacyMessageTooLarge -> launch {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(getString(Res.string.mcp_ui_message_too_large, event.limit))
                 }
                 McpAppEvent.AtCapacity -> launch {
                     snackbarHostState.currentSnackbarData?.dismiss()

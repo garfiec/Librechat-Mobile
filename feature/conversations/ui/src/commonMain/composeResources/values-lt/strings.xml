@@ -270,6 +270,11 @@
     <string name="workspace_hint_prompts">Išsaugoti raginimai ir šablonai</string>
     <string name="workspace_hint_mcp_servers">Prijunkite įrankius ir paslaugas</string>
     <string name="workspace_hint_schedules">Pokalbiai, vykdomi pagal tvarkaraštį</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>
+        <item quantity="few">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>
+        <item quantity="other">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">Ką asistentas prisimena</string>
     <string name="workspace_hint_bookmarks">Pokalbiai su žymelėmis</string>
     <string name="workspace_hint_files">Visi jūsų įkelti failai</string>
@@ -400,4 +405,8 @@
     <string name="usage_empty">Balansas išnaudotas</string>
     <string name="usage_resets_on">Atstatoma: %1$s</string>
     <string name="usage_refills_on">Papildoma: %1$s</string>
+    <string name="event_chat_source_github">GitHub įvykis</string>
+    <string name="event_chat_source_linear">Linear įvykis</string>
+    <string name="event_chat_source_webhook">Webhook įvykis</string>
+    <string name="event_chat_source_other">Įvykis</string>
 </resources>

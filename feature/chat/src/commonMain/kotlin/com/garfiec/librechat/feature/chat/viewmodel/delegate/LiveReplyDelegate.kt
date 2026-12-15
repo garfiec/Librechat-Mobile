@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.contextOverheadKey
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.mcp.isMcpOAuthPromptCall
@@ -227,8 +228,11 @@ class LiveReplyDelegate(
                     id = tc.id.orEmpty(),
                     name = tc.name.orEmpty(),
                     input = tc.args?.toString(),
-                    isComplete = !tc.output.isNullOrBlank(),
+                    // A rejected call never runs, so it has no output to wait for.
+                    isComplete = !tc.output.isNullOrBlank() || tc.rejectedByReviewer,
                     output = tc.output,
+                    closedStatus = RunStepStatus.CANCELLED.takeIf { tc.rejectedByReviewer },
+                    rejectedByReviewer = tc.rejectedByReviewer,
                     inputValidationError = tc.inputValidationError == true,
                     executor = tc.executor,
                 )

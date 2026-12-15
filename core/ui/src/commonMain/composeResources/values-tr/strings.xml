@@ -251,6 +251,9 @@
     <string name="share_sheet_show_qr">QR kodunu göster</string>
     <string name="share_sheet_hide_qr">QR kodunu gizle</string>
     <string name="share_sheet_qr_description">Bu sohbetin bağlantısı için QR kodu</string>
+    <string name="share_sheet_qr_full_screen">Tam ekran göster</string>
+    <string name="share_sheet_qr_close">Kapat</string>
+    <string name="share_sheet_qr_scan_hint">Başka bir telefonun kamerasını buraya tutun</string>
     <string name="share_sheet_include_files">Dosyaları dahil et</string>
     <string name="share_sheet_include_files_description">Bu sohbetteki görseller ve dosyalar yalnızca bu açıkken görüntüleyenlere görünür.</string>
     <string name="share_sheet_include_files_on_update">Bağlantıyı güncellediğinizde geçerli olur.</string>

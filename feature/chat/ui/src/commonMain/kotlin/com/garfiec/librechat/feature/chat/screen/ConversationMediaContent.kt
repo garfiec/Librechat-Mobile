@@ -65,6 +65,7 @@ import com.garfiec.librechat.core.ui.media.MediaViewerHost
 import com.garfiec.librechat.core.ui.media.mediaThumbnail
 import com.garfiec.librechat.core.ui.media.rememberSaveImageToGallery
 import com.garfiec.librechat.core.ui.media.rememberShareImage
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.AttachmentFileActions
 import com.garfiec.librechat.feature.chat.components.LocalAttachmentDownloader
 import com.garfiec.librechat.feature.chat.components.LocalFileNotice
@@ -119,7 +120,7 @@ fun ConversationMediaContent(
     onScopeChange: (MediaScope) -> Unit,
     onOpenMedia: (url: String) -> Unit,
     onCloseMedia: () -> Unit,
-    downloadFileBytes: suspend (Attachment) -> ByteArray?,
+    downloadFileBytes: suspend (Attachment) -> AttachmentDownload,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     onIncludeFile: (fileId: String, include: Boolean) -> Unit = { _, _ -> },

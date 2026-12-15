@@ -590,6 +590,7 @@ private fun ComposerRows(
                     onChipTap = chrome.onSettingChipTap,
                     onCancelSignIn = chrome.onCancelMcpSignIn,
                     onStartSignInOver = chrome.onStartMcpSignInOver,
+                    onUnpin = chrome.onUnpinSettingChip,
                     ring = chrome.contextRing(),
                     leading = codeWorkspaceLineLeading(LocalCodeWorkspaceComposer.current),
                 )

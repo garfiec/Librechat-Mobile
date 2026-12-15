@@ -74,6 +74,21 @@ class ModelParamPayloadTest {
     }
 
     @Test
+    fun `use responses api switched off is sent as false and unset sends nothing`() {
+        fun payload(value: String?) = ModelParamPayload.build(
+            endpoint = "openAI",
+            provider = null,
+            model = "gpt-5.6",
+            extendedEffortSupported = false,
+            params = ModelParameters.DEFAULT.copy(dynamicValues = value?.let { mapOf("useResponsesApi" to it) }.orEmpty()),
+        )
+        assertEquals(false, payload("false")["useResponsesApi"]?.jsonPrimitive?.boolean)
+        assertEquals(true, payload("true")["useResponsesApi"]?.jsonPrimitive?.boolean)
+        assertNull(payload(null)["useResponsesApi"])
+        assertNull(payload("")["useResponsesApi"])
+    }
+
+    @Test
     fun `changed temperature is sent as a number`() {
         val result = build(ModelParameters.DEFAULT.copy(temperature = 0.7f))
         assertEquals(0.7, result["temperature"]?.jsonPrimitive?.double)

@@ -143,6 +143,8 @@ class AgentRepositoryImpl(
         }
     }
 
+    override suspend fun invalidateAgents() = invalidateCache()
+
     override suspend fun duplicateAgent(id: String): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.duplicateAgent(id).agent

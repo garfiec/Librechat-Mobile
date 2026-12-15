@@ -39,14 +39,14 @@ internal class ToolFileActions(
     private val openPdf: () -> (fileId: String, filename: String) -> Unit,
     private val openMedia: () -> (url: String) -> Unit,
     private val openFileActions: () -> (Attachment) -> Unit,
-    private val download: () -> suspend (Attachment) -> ByteArray?,
+    private val download: () -> suspend (Attachment) -> AttachmentDownload,
     private val share: () -> (bytes: ByteArray, filename: String, mime: String?) -> Unit,
     private val notice: () -> (message: String) -> Unit,
     private val scope: CoroutineScope,
     private val fallbackName: String,
     private val expiredExplainer: String,
     private val nowMs: () -> Long = ::currentTimeMs,
-    private val downloadFailed: suspend (name: String) -> String = ::downloadFailedNotice,
+    private val downloadFailed: suspend (name: String, failure: AttachmentDownload) -> String = ::downloadFailedNotice,
 ) {
     private val inFlight = mutableStateSetOf<String>()
 
@@ -97,11 +97,12 @@ internal class ToolFileActions(
         inFlight += key
         scope.launch {
             try {
-                val bytes = download()(attachment)
+                val result = download()(attachment)
+                val bytes = result.bytes
                 if (bytes != null) {
                     share()(bytes, displayName(attachment), attachment.type)
                 } else {
-                    notice()(downloadFailed(displayName(attachment)))
+                    notice()(downloadFailed(displayName(attachment), result))
                 }
             } finally {
                 inFlight -= key

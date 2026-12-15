@@ -50,6 +50,7 @@ import com.garfiec.librechat.feature.chat.model.PromptMentionDisplayData
 import com.garfiec.librechat.feature.chat.util.AskAnswerDraft
 import com.garfiec.librechat.feature.chat.util.BuiltInSearchProvider
 import com.garfiec.librechat.feature.chat.util.CatalogSkill
+import com.garfiec.librechat.feature.chat.util.MCP_SERVERS_PIN_KEY
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.ParameterTarget
 import com.garfiec.librechat.feature.chat.util.PendingUsage
@@ -68,6 +69,7 @@ import com.garfiec.librechat.feature.chat.util.branchReasoning
 import com.garfiec.librechat.feature.chat.util.builtInSearchProvider
 import com.garfiec.librechat.feature.chat.util.changedPartIndices
 import com.garfiec.librechat.feature.chat.util.composerReasoningSetting
+import com.garfiec.librechat.feature.chat.util.mcpServersPinned
 import com.garfiec.librechat.feature.chat.util.nearestBranchReasoning
 import com.garfiec.librechat.feature.chat.util.parameterTarget
 import com.garfiec.librechat.feature.chat.util.pickableSkills
@@ -88,6 +90,7 @@ import com.garfiec.librechat.feature.chat.util.webSearchRoute
  * Not in [ToolConstants]: it is a file-delivery capability, not a tool the composer can toggle.
  */
 private const val FILE_CONTEXT_CAPABILITY = "context"
+private const val RESPONSES_API_PARAM = "useResponsesApi"
 
 /** Endpoint types the server sends a preset's `web_search` to (`getOpenAIConfig`, Anthropic, Google); bedrock takes none. */
 private val BUILT_IN_SEARCH_ENDPOINT_TYPES = setOf("openAI", "azureOpenAI", "anthropic", "google", "custom")
@@ -466,6 +469,7 @@ data class ChatUiState(
     val runStatusSettled: Boolean get() = content.runStatusSettled
     val justSettledMessageId: String? get() = content.justSettledMessageId
     val isStreaming: Boolean get() = content.isStreaming
+    val startRefusal: String? get() = content.startRefusal
 
     /**
      * Whether the Compare Models menu item may act. A live comparison can't be turned off mid-reply
@@ -632,7 +636,12 @@ data class ChatUiState(
     val builtInSearchProvider: BuiltInSearchProvider?
         get() {
             if (!showEphemeralTools) return null
-            return builtInSearchProvider(selectedEndpoint, webSearchDropParams, paramSettingsKey(selectedEndpoint, endpointConfigs))
+            return builtInSearchProvider(
+                selectedEndpoint,
+                webSearchDropParams,
+                paramSettingsKey(selectedEndpoint, endpointConfigs),
+                responsesApiOff = modelParameters.getValueForKey(RESPONSES_API_PARAM) == "false",
+            )
         }
 
     private val webSearchDropParams: List<String>
@@ -984,10 +993,11 @@ data class ChatUiState(
             !it.actionId.isNullOrBlank() && (it.isToolApproval || it.isAskUserQuestion)
         }
 
-    /** Number of queued messages a Stop/error pause is holding (0 = none / not paused). Drives
-     *  the "Send queued" banner above the composer. */
+    /** Number of queued messages a Stop/error pause is holding that a "Send queued" tap could send
+     *  (0 = none / not paused). A row whose delivery the server couldn't confirm is never resent, so
+     *  it doesn't count, and alone it shows no banner. */
     val pausedQueueCount: Int
-        get() = if (isQueuePaused) messageQueue.size else 0
+        get() = if (isQueuePaused) messageQueue.count { it.server?.isAdmissionUnconfirmed != true } else 0
 
     /** The pause is holding a message the server refused, so the queue will not move on its own.
      *  Drives the explanation above the "Send queued" banner, shown even while a run streams. */
@@ -1252,8 +1262,16 @@ val ChatUiState.modelDeclaresNoVision: Boolean
 val ChatUiState.imagesReplacedByNote: Boolean
     get() = modelDeclaresNoVision || (selectedEndpoint == EndpointConstants.AGENTS && selection.selectedAgentTextOnly)
 
-/** The tools kept on the settings line while off: the user's pins over the server's ([pinnedToolKeys]). */
-val ChatUiState.pinnedToolsOnLine: Set<String> get() = pinnedToolKeys(pinnedTools, selection.toolPins)
+/**
+ * The pin keys kept on the settings line while off: the user's pins over the server's
+ * ([pinnedToolKeys]), plus [MCP_SERVERS_PIN_KEY] while the MCP servers launcher is pinned.
+ */
+val ChatUiState.pinnedToolsOnLine: Set<String>
+    get() {
+        val tools = pinnedToolKeys(pinnedTools, selection.toolPins)
+        val mcp = mcpServersPinned(pinnedTools, selection.toolPins, offeredMcpServers.map { it.name })
+        return if (mcp) tools + MCP_SERVERS_PIN_KEY else tools
+    }
 
 /**
  * The feature gates that flow into the composer ([ChatInput] → [ChatToolsSheetContent]) as one

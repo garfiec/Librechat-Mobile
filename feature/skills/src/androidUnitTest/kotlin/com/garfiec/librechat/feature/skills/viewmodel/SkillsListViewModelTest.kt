@@ -100,6 +100,19 @@ class SkillsListViewModelTest {
     }
 
     @Test
+    fun `a 403 load reads as the permission wording, never the server's English`() = runTest(testDispatcher) {
+        coEvery { skillsRepository.listSkills(search = null, cursor = null) } returns Result.Error(
+            exception = ApiException(statusCode = 403, message = "Forbidden: Insufficient permissions"),
+            message = "Forbidden: Insufficient permissions",
+        )
+        val viewModel = vm()
+        viewModel.loadFirstPage()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(SkillError(SkillErrorKind.FORBIDDEN))
+    }
+
+    @Test
     fun `loadMore appends the next page using the cursor`() = runTest(testDispatcher) {
         coEvery { skillsRepository.listSkills(search = null, cursor = null) } returns
             Result.Success(SkillListResponse(skills = listOf(summary("a")), hasMore = true, after = "cur1"))

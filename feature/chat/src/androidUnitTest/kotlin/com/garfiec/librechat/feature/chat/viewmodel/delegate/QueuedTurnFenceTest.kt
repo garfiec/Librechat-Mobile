@@ -129,6 +129,43 @@ class QueuedTurnFenceTest {
     }
 
     @Test
+    fun `an admission reporting only its run leaves the queue and fences the run end before it`() {
+        queuedTurnDelegate.applyReceipts(
+            listOf(receipt(QueuedTurnStatus.ADMITTED).copy(generationCreatedAt = EPOCH + 1)),
+            QueuedTurnReceiptSource.Snapshot,
+        )
+        queueDelegate.enqueue(legacyRow("legacy"))
+
+        assertThat(stateFlow.value.messageQueue.map { it.localId }).containsExactly("legacy")
+        queueDelegate.drainNext(endedGenerationCreatedAt = EPOCH)
+        assertThat(sent).isEmpty()
+        // The admitted run's own end is free to drain.
+        queueDelegate.drainNext(endedGenerationCreatedAt = EPOCH + 1)
+        assertThat(sent.map { it.localId }).containsExactly("legacy")
+    }
+
+    @Test
+    fun `a drain after a server-started run is sent under the reply the server named`() {
+        queuedTurnDelegate.applyReceipts(
+            listOf(
+                receipt(QueuedTurnStatus.ADMITTED, effectivePredecessorCreatedAt = EPOCH)
+                    .copy(generationCreatedAt = EPOCH + 1, responseMessageId = "reply-1"),
+                receipt(QueuedTurnStatus.ADMITTED, clientRequestId = "req-2", effectivePredecessorCreatedAt = EPOCH + 1)
+                    .copy(generationCreatedAt = EPOCH + 2, responseMessageId = "reply-2"),
+            ),
+            QueuedTurnReceiptSource.Snapshot,
+        )
+        queueDelegate.enqueue(legacyRow("legacy"))
+
+        queueDelegate.drainNext(endedGenerationCreatedAt = EPOCH + 2)
+
+        assertThat(sent.single().drainParentMessageId).isEqualTo("reply-2")
+        // A turn this client starts is newer than any the server ran.
+        queueDelegate.clearServerReply()
+        assertThat(stateFlow.value.queue.serverReply).isNull()
+    }
+
+    @Test
     fun `an admitted turn fences the run end it consumed`() {
         admitLegacyBehind()
 

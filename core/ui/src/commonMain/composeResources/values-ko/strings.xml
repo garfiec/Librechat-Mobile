@@ -253,6 +253,9 @@
     <string name="share_sheet_show_qr">QR 코드 보기</string>
     <string name="share_sheet_hide_qr">QR 코드 숨기기</string>
     <string name="share_sheet_qr_description">이 채팅 링크의 QR 코드</string>
+    <string name="share_sheet_qr_full_screen">전체 화면으로 보기</string>
+    <string name="share_sheet_qr_close">닫기</string>
+    <string name="share_sheet_qr_scan_hint">다른 휴대전화의 카메라를 여기에 비추세요</string>
     <string name="share_sheet_include_files">파일 포함</string>
     <string name="share_sheet_include_files_description">이 옵션을 켠 경우에만 이 채팅의 이미지와 파일이 보는 사람에게 표시됩니다.</string>
     <string name="share_sheet_include_files_on_update">링크를 업데이트할 때 적용됩니다.</string>

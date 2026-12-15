@@ -38,6 +38,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass") // debt: 805-line file
 class ConversationRepositoryImplTest {
 
     private val conversationsApi = mockk<ConversationsApi>(relaxed = true)
@@ -261,6 +262,29 @@ class ConversationRepositoryImplTest {
 
         assertThat((result as Result.Success).data.title).isEqualTo("Trip plan")
         coVerify(exactly = 0) { conversationDao.upsert(any<ConversationEntity>()) }
+    }
+
+    @Test
+    fun `refreshConversationIfSaved reads an unsaved chat as null on a server that answers 204`() = runTest {
+        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        coEvery { conversationsApi.getConversationIfSaved("convo-1") } returns null
+
+        val result = repository.refreshConversationIfSaved("convo-1", originAccount = null)
+
+        assertThat((result as Result.Success).data).isNull()
+        coVerify(exactly = 0) { conversationsApi.getConversation(any()) }
+        coVerify(exactly = 0) { conversationDao.upsert(any<ConversationEntity>()) }
+    }
+
+    @Test
+    fun `refreshConversationIfSaved keeps the plain read on an older server`() = runTest {
+        coEvery { conversationsApi.getConversation("convo-1") } returns Conversation(conversationId = "convo-1", title = "Trip")
+
+        val result = repository.refreshConversationIfSaved("convo-1", originAccount = null)
+
+        assertThat((result as Result.Success).data?.title).isEqualTo("Trip")
+        coVerify(exactly = 0) { conversationsApi.getConversationIfSaved(any()) }
+        coVerify(exactly = 1) { conversationDao.upsert(any<ConversationEntity>()) }
     }
 
     @Test

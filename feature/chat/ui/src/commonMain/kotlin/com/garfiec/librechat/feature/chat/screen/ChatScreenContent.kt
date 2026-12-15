@@ -69,6 +69,7 @@ import com.garfiec.librechat.feature.chat.components.LocalCodeWorkspaceComposer
 import com.garfiec.librechat.feature.chat.components.LocalOpenFileActions
 import com.garfiec.librechat.feature.chat.components.LocalOpenPdf
 import com.garfiec.librechat.feature.chat.components.LocalPullRequestComposer
+import com.garfiec.librechat.feature.chat.components.LocalStartNewChat
 import com.garfiec.librechat.feature.chat.components.LocalThreadScrollHandle
 import com.garfiec.librechat.feature.chat.components.McpSignIn
 import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
@@ -496,6 +497,7 @@ fun ChatScreenContent(
                 LocalModeVeil provides modeVeil,
                 LocalThreadScrollHandle provides threadScroll,
                 LocalSendFlight provides sendFlight,
+                LocalStartNewChat provides onNewChat,
                 // Run Code on reply fences, behind RUN_CODE.USE (web `MarkdownComponents` `canRunCode`).
                 LocalCodeRunHost provides codeRunHost.takeIf { uiState.runCodeEnabled },
             ) {
@@ -614,6 +616,7 @@ fun ChatScreenContent(
                     val pickerModels = remember(pickerModelInputs, uiState.serverUrl) {
                         pickerModelInputs?.let { pickerModelsOf(it, uiState.serverUrl) }.orEmpty()
                     }
+                    val unpinSettingChip = remember(actions) { { key: String -> actions.setToolPinned(key, false) } }
                     val composerChrome = ComposerChrome(
                         pendingSteers = uiState.pendingSteers,
                         onCancelSteer = actions::cancelSteer,
@@ -637,6 +640,7 @@ fun ChatScreenContent(
                         pickerModelBlock = pickerModelBlock,
                         onCancelMcpSignIn = cancelMcpSignIn,
                         onStartMcpSignInOver = startMcpSignIn,
+                        onUnpinSettingChip = unpinSettingChip,
                         contextGauge = uiState.contextGaugeDetails,
                         contextUsageEnabled = uiState.contextUsageEnabled,
                         onCompact = actions::compactConversation.takeIf { uiState.canCompactNow },
@@ -728,6 +732,7 @@ fun ChatScreenContent(
                             }
                             if (uiState.isConversationReadOnly) {
                                 ReadOnlyConversationNote(
+                                    onNewChat = onNewChat,
                                     modifier = Modifier
                                         .navigationBarsPadding()
                                         .windowInsetsPadding(WindowInsets.verticalBarColumn)

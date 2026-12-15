@@ -56,6 +56,7 @@ object LibreChatHttpClient {
         serverHeadersProvider: ServerHeadersProvider = EmptyServerHeadersProvider,
         requestActivityTracker: RequestActivityTracker? = null,
         gateCredentialProvider: GateCredentialProvider = NoGateCredentials,
+        permissionDeniedSignal: PermissionDeniedSignal? = null,
         debug: Boolean = false,
     ): HttpClient = HttpClient(engineFactory) {
         install(ContentNegotiation) {
@@ -186,7 +187,9 @@ object LibreChatHttpClient {
                         }
                     }
 
-                    if (statusCode == HttpStatusCode.Forbidden.value) reportAuthGate(tokenManager, response, bodyText)
+                    if (statusCode == HttpStatusCode.Forbidden.value) {
+                        reportForbidden(tokenManager, permissionDeniedSignal, response, bodyText)
+                    }
                     throw ApiException(
                         statusCode = statusCode,
                         message = extracted.message,
@@ -216,6 +219,9 @@ object LibreChatHttpClient {
      * so `looksLikeUserMessage` is not consulted.
      */
     const val SESSION_RENEWAL_FAILED_MESSAGE = "Your session couldn't be renewed. Sign in again to continue."
+
+    /** A 401 whose refresh the server couldn't check (`503 AUTH_SESSION_CHECK_UNAVAILABLE`); the session is kept. */
+    const val SESSION_CHECK_UNAVAILABLE_MESSAGE = "We couldn't check your session. Try again in a moment."
 
     // Standard Chrome on Android UA string — ua-parser-js will detect "Chrome" as browser name
     const val BROWSER_USER_AGENT =
@@ -256,6 +262,22 @@ object LibreChatHttpClient {
             else -> return
         }
         tokenManager.reportAuthGate(gate)
+    }
+
+    /**
+     * A 403's required step ([reportAuthGate]), or a role-permission refusal on a request that isn't
+     * the add-account flow's, which re-reads the role.
+     */
+    private suspend fun reportForbidden(
+        tokenManager: TokenManager,
+        signal: PermissionDeniedSignal?,
+        response: HttpResponse,
+        bodyText: String,
+    ) {
+        reportAuthGate(tokenManager, response, bodyText)
+        if (signal == null || !ServerErrorCode.isInsufficientPermissions(bodyText)) return
+        val identity = response.call.request.attributes.getOrNull(RequestIdentityKey)
+        if (identity?.isPending != true) signal.report(identity?.accountId)
     }
 
     /**
@@ -304,8 +326,10 @@ object LibreChatHttpClient {
     ): ExtractedError {
         val renewalFailed = response.call.request.attributes.getOrNull(SessionRenewalFailedKey) == true
         val movedTo = redirectedServer(response)
+        val checkUnavailable = response.call.request.attributes.getOrNull(SessionCheckUnavailableKey) == true
         return if (statusCode == HttpStatusCode.Unauthorized.value && renewalFailed) {
-            ExtractedError(SESSION_RENEWAL_FAILED_MESSAGE, serverAuthored = false)
+            val message = if (checkUnavailable) SESSION_CHECK_UNAVAILABLE_MESSAGE else SESSION_RENEWAL_FAILED_MESSAGE
+            ExtractedError(message, serverAuthored = false)
         } else if (movedTo != null) {
             ExtractedError(
                 "This server has moved to $movedTo. Sign in again at that address.",

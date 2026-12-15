@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">L'ultima esecuzione è stata bloccata: non hai più accesso a %1$s.</string>
     <string name="schedule_blocked_retry_later">L'ultima esecuzione è stata bloccata perché %1$s non era disponibile. Non verrà rieseguita automaticamente.</string>
     <string name="schedule_blocked_unknown">L'ultima esecuzione è stata bloccata da %1$s e non verrà rieseguita automaticamente.</string>
+    <string name="schedule_open_agent">Apri agente</string>
     <string name="schedule_run_now">Esegui ora</string>
     <string name="schedule_delete">Elimina</string>
     <string name="schedule_authorize">Autorizza</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Scegli quali server e strumenti può usare questa pianificazione mentre non ci sei, fino alla scadenza fissata. Tutto ciò che resta deselezionato viene rifiutato. Non riconnette alcun provider né attiva la pianificazione.</string>
     <string name="schedule_consent_required">Gli strumenti MCP di questa pianificazione vengono rifiutati finché non confermi.</string>
     <string name="schedule_consent_required_after">Senza autorizzazione, gli strumenti MCP di questa pianificazione smetteranno di funzionare il %1$s.</string>
+    <string name="schedule_tool_access">Accesso agli strumenti</string>
+    <string name="schedule_mcp_strict">Esegui solo quando tutti i server MCP sono pronti</string>
+    <string name="schedule_mcp_strict_note">Altrimenti un server che richiede l'accesso, non è disponibile o non è configurato viene escluso dall'esecuzione, e il resto dell'agente viene eseguito.</string>
     <string name="schedule_authorize_title">Cosa può usare questa pianificazione</string>
     <string name="schedule_authorize_unavailable">Impossibile caricare cosa può usare questa pianificazione. Puoi salvarla e autorizzarla in seguito; fino ad allora nessuno dei suoi strumenti verrà eseguito.</string>
     <string name="schedule_authorize_changed">Ciò che questa pianificazione può usare è cambiato. Rivedi le tue scelte e salva di nuovo.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Progetto</string>
     <string name="schedule_project_pinned">Salvata nel progetto in cui questo server raccoglie le pianificazioni.</string>
     <string name="schedules_unavailable_clustered">Questo server funziona in modalità cluster, in cui le chat pianificate non possono essere create, modificate o eseguite. Puoi comunque vederle ed eliminarle.</string>
+    <string name="schedule_target_this_chat">Pubblica in “%1$s” a ogni esecuzione, quindi il suo agente e il suo progetto non possono essere modificati.</string>
+    <string name="schedule_target_this_chat_untitled">Pubblica in questa chat a ogni esecuzione, quindi il suo agente e il suo progetto non possono essere modificati.</string>
+    <string name="schedule_target_cannot">Questa chat non può ricevere una pianificazione. Può farlo solo una chat di agente salvata e non temporanea, su un server che consente di pianificare in chat esistenti.</string>
+    <string name="schedule_target_unavailable">Quella chat non può più ricevere questa pianificazione. Il suo agente o il suo progetto potrebbero essere cambiati, oppure è impostata per scadere.</string>
     <string name="schedule_target_locked">Pubblica in una chat esistente, quindi il suo agente e il suo progetto non possono essere modificati.</string>
     <string name="schedule_project_needed">Crea un progetto di chat prima di aggiungere una pianificazione — questo server salva ogni esecuzione pianificata in un progetto.</string>
     <string name="schedule_timezone">Fuso orario</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Questa pianificazione non è ancora stata eseguita.</string>
     <string name="schedule_runs_load_failed">Impossibile caricare la cronologia delle esecuzioni.</string>
     <string name="schedule_runs_retry">Riprova</string>
+    <string name="schedule_runs_filter_all">Tutte</string>
+    <string name="schedule_runs_filter_failed">Non riuscite</string>
+    <string name="schedule_runs_filter_succeeded">Riuscite</string>
+    <string name="schedule_runs_filter_needs_you">Richiedono te</string>
+    <string name="schedule_runs_none_match">Nessuna esecuzione corrisponde a questo filtro.</string>
     <string name="schedule_runs_load_more">Carica altro</string>
     <string name="schedule_runs_recent">Esecuzioni recenti</string>
     <string name="schedule_runs_see_all">Vedi tutto</string>

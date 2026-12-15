@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">Perlu perhatian</string>
     <string name="queued_turn_unconfirmed">Pengiriman belum dikonfirmasi. Periksa chat sebelum mengirim lagi</string>
     <string name="queued_turn_promoted_interrupted">Terputus, tidak terkirim</string>
+    <string name="queued_turn_held_on_server">Dalam antrean · ditahan di server</string>
+    <string name="queued_turn_lock_phone_hint">Anda dapat mengunci ponsel; pesan akan dikirim setelah balasan ini.</string>
+    <string name="queued_turn_jump_to_latest">Ke yang terbaru</string>
     <string name="editing_queued_message">Mengedit pesan dalam antrean</string>
     <string name="cd_cancel_edit">Batalkan edit</string>
     <string name="cd_update_queued_message">Perbarui pesan dalam antrean</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">Agen selesai dijalankan</string>
     <string name="subagent_card_failed">Agen gagal</string>
     <string name="subagent_card_cancelled">Agen dihentikan</string>
+    <string name="subagent_card_starting_one">Memulai subagen</string>
+    <string name="subagent_card_briefing">Menulis arahan…</string>
+    <string name="subagent_card_starting">Memulai…</string>
     <string name="subagent_threads_title">Utas subagen</string>
     <string name="subagent_threads_open">Lihat utas</string>
     <string name="subagent_threads_back">Kembali ke utas</string>
@@ -220,6 +226,7 @@
     <string name="subagent_thread_panel_failed">Tidak dapat memuat utas ini.</string>
     <string name="subagent_thread_panel_not_found">Utas ini tidak lagi tersedia.</string>
     <string name="handoff_action">Serahkan sesi</string>
+    <string name="schedule_in_chat">Jadwalkan di chat ini…</string>
     <string name="handoff_description">Menyalin cabang yang terlihat hingga pesan terakhirnya sebagai teks saja. File, alat, dan cabang saudara tidak disalin. Chat asli tetap tidak berubah.</string>
     <string name="handoff_status_description">Periksa hasil yang tercatat. Memeriksa status tidak pernah menyalin chat atau memulai agen lagi.</string>
     <string name="handoff_target">Agen tujuan</string>
@@ -604,6 +611,9 @@
     <string name="cd_tool_call_decided">Diputuskan</string>
     <string name="cd_minimize_tool_approval">Kecilkan persetujuan</string>
     <string name="cd_restore_tool_approval">Tampilkan persetujuan</string>
+    <string name="error_reply_unrecognized">Terjadi masalah pada balasan ini.</string>
+    <string name="error_details">Detail</string>
+    <string name="error_action_new_chat">Chat baru</string>
     <string name="error_resource_recovery_required">File yang dilampirkan ke chat ini tidak dapat dipulihkan, jadi asisten tidak dapat menggunakannya. Lampirkan lagi, lalu coba lagi.</string>
     <string name="error_model_not_found">Model yang dipilih tidak tersedia dari penyedia ini. Pilih model lain, atau minta administrator memeriksa konfigurasi penyedia.</string>
     <string name="error_missing_model">Belum ada model yang dipilih. Pilih model, lalu coba lagi.</string>
@@ -720,6 +730,7 @@
     <string name="steer_interrupt_failed">Tidak dapat menyela. Pesan Anda mungkin sudah masuk ke balasan, atau akan bergabung di langkah berikutnya.</string>
     <string name="steer_interrupt_unconfirmed">Tidak dapat mengonfirmasi penyelaan. Pesan Anda mungkin bergabung lebih cepat, atau di langkah berikutnya.</string>
     <string name="tool_interrupted_by_you">Disela oleh pesan Anda</string>
+    <string name="tool_rejected_by_reviewer">Ditolak</string>
     <string name="system_event_label">Sistem</string>
     <string name="wakeup_explainer">Hasil tersimpan ini membangunkan agen untuk melanjutkan chat.</string>
     <string name="wakeup_subagent_completed">Tugas subagen selesai</string>
@@ -900,6 +911,7 @@
     <string name="show_all_n">Tampilkan semua %1$d</string>
     <string name="cd_download_file">Unduh %1$s</string>
     <string name="cd_open_file">Buka %1$s</string>
+    <string name="cd_file_link_actions">Buka, simpan, atau bagikan %1$s</string>
     <string name="preview_preparing">Menyiapkan pratinjau…</string>
     <string name="preview_failed_download">Pratinjau tidak tersedia · unduh untuk melihat</string>
     <plurals name="text_n_lines">
@@ -915,6 +927,7 @@
     <string name="cd_copy_output">Salin output</string>
     <string name="expired">Kedaluwarsa</string>
     <string name="expired_explainer">File dari sandbox kode disimpan selama 24 jam. File ini sudah kedaluwarsa dan tidak dapat diunduh lagi.</string>
+    <string name="archived_file_key_required">Tambahkan kunci %1$s Anda untuk mengunduh file yang diarsipkan.</string>
     <string name="file_download_failed">Tidak dapat mengunduh %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="other">%1$d file</item>
@@ -1058,6 +1071,8 @@
     <string name="code_workspace_choose">Pilih ruang kerja</string>
     <string name="code_workspace_loading">Memuat ruang kerja…</string>
     <string name="code_workspace_missing">Ruang kerja hilang</string>
+    <string name="code_workspace_primary">Utama</string>
+    <string name="code_workspace_additional">Ruang kerja tambahan</string>
     <string name="code_workspace_unavailable">Ruang kerja tak tersedia</string>
     <string name="code_workspace_unsupported">Perbarui worker untuk ruang kerja</string>
     <string name="code_workspace_without">Tanpa ruang kerja</string>
@@ -1155,6 +1170,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Server aplikasi ini berubah. Jalankan alat lagi untuk mendapatkan tampilan baru.</string>
     <string name="mcp_app_disabled">Aplikasi MCP dinonaktifkan di server ini.</string>
+    <string name="mcp_ui_message_too_large">Pesan ini terlalu besar untuk dikirim. Aplikasi meminta lebih dari %1$d karakter.</string>
     <string name="mcp_app_busy">Server aplikasi sedang sibuk. Coba lagi.</string>
     <string name="mcp_app_reauth">Masuk lagi ke %1$s dari Server MCP.</string>
     <string name="mcp_app_dont_ask_again">Jangan tanya lagi untuk %1$s sampai saya menutup aplikasi ini</string>
@@ -1272,6 +1288,12 @@
     <string name="tool_pin_to_composer">Sematkan ke kolom pesan</string>
     <string name="tool_unpin_from_composer">Lepas sematan dari kolom pesan</string>
     <string name="tool_tile_options">Opsi lainnya</string>
+    <string name="mcp_servers_chip_open">Pilih server MCP</string>
+    <string name="tool_pin_hint">Tekan lama sebuah alat untuk menyematkannya ke kolom pesan.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="other">%1$d alat tersemat lainnya</item>
+    </plurals>
     <string name="tool_chip_turn_on">Aktifkan %1$s</string>
     <string name="tool_chip_turn_off">Nonaktifkan %1$s</string>
     <plurals name="section_tools">
@@ -1291,6 +1313,7 @@
     <string name="prompt_editor_saving">Menyimpan…</string>
     <string name="balance_low">Saldo hampir habis</string>
     <string name="balance_out">Saldo habis</string>
+    <string name="balance_percent_left">Tersisa %1$d%</string>
     <string name="balance_low_dismiss">Tutup hingga saldo direset</string>
     <string name="balance_resets_on">Direset pada %1$s</string>
     <string name="balance_refills_on">Diisi ulang pada %1$s</string>

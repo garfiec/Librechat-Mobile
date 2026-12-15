@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
@@ -117,6 +118,7 @@ class ChatModuleVerificationTest {
                 McpAppLocationConsentStore::class,
                 CodeEnvironmentRepository::class,
                 CodeWorkspacePreferenceStore::class,
+                ComposerToolPinsStore::class,
                 PullRequestRepository::class,
                 EventWatchRepository::class,
                 FileExclusionRepository::class,

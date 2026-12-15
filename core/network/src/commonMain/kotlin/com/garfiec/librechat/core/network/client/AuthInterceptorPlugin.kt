@@ -178,6 +178,12 @@ class AuthInterceptorPlugin private constructor(
                         originalCall.attributes.put(SessionRenewalFailedKey, true)
                         originalCall
                     }
+                    BearerResult.CheckUnavailable -> {
+                        Logger.w("Auth") { "Server couldn't check the session - keeping session" }
+                        originalCall.attributes.put(SessionRenewalFailedKey, true)
+                        originalCall.attributes.put(SessionCheckUnavailableKey, true)
+                        originalCall
+                    }
                 }
             }
         }

@@ -152,6 +152,8 @@ fun EntryProviderScope<NavKey>.chatEntries(
     onOpenMemories: () -> Unit,
     /** Opens What's new (owned by settings) from the update banner on an empty chat. */
     onOpenWhatsNew: () -> Unit = {},
+    /** Opens the schedule editor (owned by schedules) preset to post into a chat; null hides the item. */
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     entry<NewChat> { key ->
         val projectName = key.chatProjectId?.let { projectId ->
@@ -206,6 +208,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
                 onAttachFromServer = onAttachFromServer,
                 onOpenWhatsNew = onOpenWhatsNew,
                 onOpenMemories = onOpenMemories,
+                onScheduleInChat = onScheduleInChat,
             )
         }
     }

@@ -65,6 +65,9 @@ sealed interface McpAppEvent {
     data class Notice(val notice: McpAppNotice, val serverName: String) : McpAppEvent
     data class OpenLink(val url: String) : McpAppEvent
 
+    /** A legacy MCP-UI resource asked to send a message longer than [limit] characters; it isn't offered. */
+    data class LegacyMessageTooLarge(val limit: Int) : McpAppEvent
+
     /** "Open app" with every slot taken: upstream's capacity line, with "Show apps". */
     data object AtCapacity : McpAppEvent
 
@@ -140,10 +143,14 @@ class McpAppsViewModel(
 
     /**
      * A legacy resource asked to send [text]; the user confirms it first. A request while one is
-     * shown is refused, as is one longer than the policy's `maxActionPreviewChars` (never truncated).
+     * shown is refused, as is one longer than the policy's `maxActionPreviewChars` (never truncated),
+     * which says so.
      */
     fun requestLegacyMessage(text: String, reply: (sent: Boolean) -> Unit) {
-        if (_legacyMessage.value != null || text.isBlank() || text.length > policy.value.maxActionPreviewChars) {
+        if (_legacyMessage.value != null || text.isBlank()) return reply(false)
+        val limit = policy.value.maxActionPreviewChars
+        if (text.length > limit) {
+            _events.trySend(McpAppEvent.LegacyMessageTooLarge(limit))
             return reply(false)
         }
         legacyReply = reply

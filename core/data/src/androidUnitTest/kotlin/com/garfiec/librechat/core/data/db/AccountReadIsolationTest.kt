@@ -52,6 +52,22 @@ class AccountReadIsolationTest : AccountIsolationTestBase() {
     }
 
     @Test
+    fun eventTriggers_areAccountScoped_andSkipTurnsAPersonSent() = runTest {
+        val msgDao = db.messageDao()
+        val trigger = """{"subject":{"kind":"subscription"}}"""
+        msgDao.upsert(message("mA", conversationId = "conv", accountId = accountA).copy(isCreatedByUser = true, trigger = trigger))
+        msgDao.upsert(message("mB", conversationId = "conv", accountId = accountB).copy(isCreatedByUser = true, trigger = trigger))
+        msgDao.upsert(
+            message("sent", conversationId = "conv2", accountId = accountA)
+                .copy(isCreatedByUser = true, isUserSubmitted = true, trigger = trigger),
+        )
+        msgDao.upsert(message("reply", conversationId = "conv3", accountId = accountA).copy(trigger = trigger))
+
+        val rows = msgDao.triggersForAccount(accountA, listOf("conv", "conv2", "conv3"))
+        assertThat(rows.map { it.conversationId }).containsExactly("conv")
+    }
+
+    @Test
     fun drafts_areAccountScoped_listAndByConversation() = runTest {
         val draftDao = db.draftDao()
         draftDao.upsertDraft(DraftEntity(conversationId = "conv", text = "A's draft", accountId = accountA))

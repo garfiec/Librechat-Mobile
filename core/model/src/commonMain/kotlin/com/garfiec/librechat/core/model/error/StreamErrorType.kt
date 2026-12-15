@@ -502,13 +502,16 @@ enum class StreamErrorType(
          * error. Route both through here rather than reaching for [parse] directly, so a second
          * regex home can never be added beside this one.
          *
-         * Keeping the server's text on no match is the contract, not a fallback: see [parse].
+         * A typed payload naming a code this build doesn't know becomes [UNRECOGNIZED_MARKER], so the
+         * JSON never reaches the user; text with no payload is kept as the server wrote it.
          */
         fun markerOrText(rawMessage: String): String =
             if (rawMessage == PROJECT_CONTEXT_CHANGED_REASON) {
                 PROJECT_CONTEXT_CHANGED.marker
             } else {
-                parse(rawMessage)?.let { markerFor(it, rawMessage) } ?: rawMessage
+                parse(rawMessage)?.let { markerFor(it, rawMessage) }
+                    ?: UNRECOGNIZED_MARKER.takeIf { identifiedPayload(rawMessage) != null }
+                    ?: rawMessage
             }
 
         /**
@@ -570,6 +573,12 @@ enum class StreamErrorType(
          * error surface has to know about both fields and the two can disagree.
          */
         const val MARKER_PREFIX = "stream_error:"
+
+        /**
+         * The marker for a typed payload (`{"type":…}` or `{"code":…}`) naming a code this build
+         * doesn't know: the UI shows a generic sentence, never the JSON. No enum entry may use its wire.
+         */
+        const val UNRECOGNIZED_MARKER = "${MARKER_PREFIX}unrecognized"
     }
 
     /** The marker form of this error, for the shared string-typed error channel. */
@@ -609,6 +618,20 @@ fun StreamErrorType.Companion.classifiedProviderInfo(rawMessage: String): String
     if (identifier != type.wire) return null
     return (payload["info"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
 }
+
+/**
+ * What an [StreamErrorType.UNRECOGNIZED_MARKER] error says for itself: its payload's `message` (or
+ * string `error`) when it carries one, else the raw text. Null when [rawMessage] isn't an
+ * unrecognized typed payload.
+ */
+fun StreamErrorType.Companion.unrecognizedDetail(rawMessage: String): String? {
+    if (parse(rawMessage) != null) return null
+    val (payload, _) = identifiedPayload(rawMessage) ?: return null
+    return payload.text("message") ?: payload.text("error") ?: rawMessage
+}
+
+private fun JsonObject.text(key: String): String? =
+    (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
 
 /**
  * What an [StreamErrorType.UPSTREAM_MODEL_ERROR] payload says beyond its type: the provider's HTTP

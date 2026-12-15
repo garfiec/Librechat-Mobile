@@ -2,16 +2,23 @@ package com.garfiec.librechat.feature.auth.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.AuthRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.VerifyTwoFactorOutcome
 import com.garfiec.librechat.core.ui.components.OTP_LENGTH
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TwoFactorViewModel(
     private val authRepository: AuthRepository,
+    configRepository: ConfigRepository,
+    accountSwitcher: AccountSwitcher,
+    serverDataStore: ServerDataStore,
     initialTempToken: String? = null,
 ) : ViewModel() {
 
@@ -26,6 +33,14 @@ class TwoFactorViewModel(
     // token store — the store, not this coroutine, is the source of truth for sign-in, and
     // suppressing it would strand an authenticated user on this screen.
     private var submitGeneration = 0
+
+    init {
+        viewModelScope.launch {
+            authServerConfig(configRepository, accountSwitcher, serverDataStore).collect { (config, url) ->
+                _uiState.update { it.copy(logo = DeploymentLogo.from(config, url)) }
+            }
+        }
+    }
 
     fun onCodeChanged(code: String) {
         val previous = _uiState.value.code

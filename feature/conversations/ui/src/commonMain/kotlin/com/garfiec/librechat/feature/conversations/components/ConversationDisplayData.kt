@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.conversations.components
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.SAVED_TAG
 import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.config.labelFor
@@ -28,12 +29,15 @@ data class ConversationDisplayData(
      * Null when the endpoint's configured icon is an image, as on web.
      */
     val iconProvider: ProviderId? = null,
+    /** The service whose event started the chat (known once its messages are cached); null for any other chat. */
+    val eventSource: EventChatSource? = null,
 )
 
 fun Conversation.toDisplayData(
     endpointConfigs: Map<String, EndpointConfig>,
     serverUrl: String,
     agentNames: Map<String, String> = emptyMap(),
+    eventSources: Map<String, EventChatSource> = emptyMap(),
 ): ConversationDisplayData = ConversationDisplayData(
     conversationId = conversationId ?: "",
     title = title ?: "New Chat",
@@ -44,6 +48,7 @@ fun Conversation.toDisplayData(
     endpointIconUrl = resolveEndpointIconUrl(endpointConfigs, serverUrl),
     iconEndpoint = iconEndpoint(endpointConfigs),
     iconProvider = iconProvider(endpointConfigs),
+    eventSource = conversationId?.let(eventSources::get),
 )
 
 private const val AGENT_ID_PREFIX = "agent_"

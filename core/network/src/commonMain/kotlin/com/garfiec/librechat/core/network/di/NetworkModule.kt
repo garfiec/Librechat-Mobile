@@ -50,6 +50,7 @@ import com.garfiec.librechat.core.network.client.GateCredentialProvider
 import com.garfiec.librechat.core.network.client.GatewayDetectionPlugin
 import com.garfiec.librechat.core.network.client.LibreChatHttpClient
 import com.garfiec.librechat.core.network.client.OpenIdCookiePlugin
+import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.RefreshCookieCredentials
 import com.garfiec.librechat.core.network.client.ServerHeadersPlugin
 import com.garfiec.librechat.core.network.client.ServerHeadersProvider
@@ -97,6 +98,8 @@ val networkModule = module {
 
     single { CertificateTrustRegistry() }
 
+    single { PermissionDeniedSignal() }
+
     // The switch barrier: one gate shared by both HTTP clients and (on iOS) the SSE transport, so a
     // single account switch flips URL + token key + identity atomically for all transports at once.
     single {
@@ -122,6 +125,7 @@ val networkModule = module {
             serverHeadersProvider = get(),
             requestActivityTracker = get(),
             gateCredentialProvider = get(),
+            permissionDeniedSignal = get(),
         )
     }
 

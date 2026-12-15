@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.schedules.viewmodel.RunResultFilter
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsUiState
 
@@ -35,7 +36,7 @@ private val previewRows = listOf(
 @Composable
 private fun RunHistoryMaterialPreview() = LibreChatTheme(darkTheme = true, uiStyle = UiStyle.MATERIAL) {
     ScheduleRunHistoryContent(
-        uiState = ScheduleRunsUiState(rows = previewRows, supported = true, hasMore = true),
+        uiState = ScheduleRunsUiState(rows = previewRows, supported = true, hasMore = true, hasRuns = true),
         actions = ScheduleRunsActions(),
     )
 }
@@ -44,7 +45,12 @@ private fun RunHistoryMaterialPreview() = LibreChatTheme(darkTheme = true, uiSty
 @Composable
 private fun RunHistoryGlassPreview() = LibreChatTheme(darkTheme = true, uiStyle = UiStyle.LIQUID_GLASS) {
     ScheduleRunHistoryContent(
-        uiState = ScheduleRunsUiState(rows = previewRows, supported = true),
+        uiState = ScheduleRunsUiState(
+            rows = previewRows.filter { RunResultFilter.FAILED.matches(it.status) },
+            supported = true,
+            hasRuns = true,
+            resultFilter = RunResultFilter.FAILED,
+        ),
         actions = ScheduleRunsActions(),
     )
 }

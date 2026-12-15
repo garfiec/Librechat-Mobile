@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.PresetDisplayData
@@ -84,7 +85,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun openModelSheet() {}
     override fun prepareModelSelector() {}
     override fun dismissModelSheet() {}
-    override suspend fun downloadFileBytes(attachment: Attachment): ByteArray? = null
+    override suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload = AttachmentDownload.Failed
     override fun dismissError() {}
     override fun openCodeWorkspaceSheet(machineId: String?) {}
     override fun dismissCodeWorkspaceSheet() {}

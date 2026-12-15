@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
@@ -107,6 +108,7 @@ object BarIcons {
     val ShareFilled = BarIcon(Icons.Default.Share, "square.and.arrow.up.fill")
 
     val History = BarIcon(Icons.Default.History, "clock.arrow.circlepath")
+    val Schedule = BarIcon(Icons.Default.Schedule, "clock")
     val Sort = BarIcon(Icons.AutoMirrored.Filled.Sort, "arrow.up.arrow.down")
     val NewFolder = BarIcon(Icons.Default.CreateNewFolder, "folder.badge.plus")
     val Tools = BarIcon(Icons.Default.Build, "wrench.and.screwdriver")
@@ -139,6 +141,6 @@ object BarIcons {
         EditFilled, DuplicateFilled, DeleteFilled, ShareFilled, History, Sort, NewFolder, Tools, Import,
         SelectAll, GridView, ListView, Filter, Source, Rendered, Link, Star, StarFilled, OpenInBrowser,
         Bookmark, BookmarkFilled, Confirm, Attach, ClearAll, PullRequest, PullRequestMerged,
-        PullRequestDraft, PullRequestClosed, NewChat, BackgroundTasks, Info,
+        PullRequestDraft, PullRequestClosed, NewChat, BackgroundTasks, Info, Schedule,
     )
 }

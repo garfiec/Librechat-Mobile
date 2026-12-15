@@ -14,29 +14,39 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.files.fileKindOf
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.FileTypeTile
 import com.garfiec.librechat.core.ui.datetime.rememberAbsoluteDate
 import com.garfiec.librechat.feature.files.TrashedFileDisplayData
 import com.garfiec.librechat.feature.files.resources.Res
-import com.garfiec.librechat.feature.files.resources.cd_purge_file
 import com.garfiec.librechat.feature.files.resources.cd_restore_file
+import com.garfiec.librechat.feature.files.resources.cd_trashed_file_options
 import com.garfiec.librechat.feature.files.resources.could_not_load_trash
+import com.garfiec.librechat.feature.files.resources.delete_permanently
+import com.garfiec.librechat.feature.files.resources.restore
 import com.garfiec.librechat.feature.files.resources.trash_empty
 import com.garfiec.librechat.feature.files.resources.trash_empty_hint
 import com.garfiec.librechat.feature.files.resources.trash_purge_date
@@ -44,9 +54,9 @@ import com.garfiec.librechat.feature.files.viewmodel.TrashUiState
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The Files pager's Trash page: each trashed file with the day the server deletes it, and Restore
- * and Delete permanently. [onPurge] is asked to confirm first; [active] is the pager's settled page,
- * the only one that pages in more.
+ * The Files pager's Trash page: each trashed file with the day the server deletes it, a Restore
+ * button, and Delete permanently in the row's menu. [onPurge] is asked to confirm first; [active] is
+ * the pager's settled page, the only one that pages in more.
  */
 @Composable
 internal fun TrashPage(
@@ -128,18 +138,43 @@ internal fun TrashedFileRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onRestore, enabled = !busy) {
-                Icon(
-                    imageVector = Icons.Default.Restore,
-                    contentDescription = stringResource(Res.string.cd_restore_file, file.filename),
-                )
+            val restoreDescription = stringResource(Res.string.cd_restore_file, file.filename)
+            AdaptiveTextButton(
+                onClick = onRestore,
+                enabled = !busy,
+                modifier = Modifier.semantics { contentDescription = restoreDescription },
+            ) {
+                Text(stringResource(Res.string.restore))
             }
-            IconButton(onClick = onPurge, enabled = !busy) {
-                Icon(
-                    imageVector = Icons.Default.DeleteForever,
-                    contentDescription = stringResource(Res.string.cd_purge_file, file.filename),
-                    tint = if (busy) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                )
+            var menuOpen by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { menuOpen = true }, enabled = !busy) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(Res.string.cd_trashed_file_options, file.filename),
+                    )
+                }
+                AdaptiveDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(Res.string.delete_permanently),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.DeleteForever,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        },
+                        onClick = {
+                            menuOpen = false
+                            onPurge()
+                        },
+                    )
+                }
             }
         }
         AdaptiveDivider()

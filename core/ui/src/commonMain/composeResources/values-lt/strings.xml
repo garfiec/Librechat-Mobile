@@ -255,6 +255,9 @@
     <string name="share_sheet_show_qr">Rodyti QR kodą</string>
     <string name="share_sheet_hide_qr">Slėpti QR kodą</string>
     <string name="share_sheet_qr_description">Pokalbio nuorodos QR kodas</string>
+    <string name="share_sheet_qr_full_screen">Rodyti per visą ekraną</string>
+    <string name="share_sheet_qr_close">Uždaryti</string>
+    <string name="share_sheet_qr_scan_hint">Nukreipkite čia kito telefono kamerą</string>
     <string name="share_sheet_include_files">Įtraukti failus</string>
     <string name="share_sheet_include_files_description">Pokalbio vaizdai ir failai matomi tik įjungus šią parinktį.</string>
     <string name="share_sheet_include_files_on_update">Įsigalios atnaujinus nuorodą.</string>

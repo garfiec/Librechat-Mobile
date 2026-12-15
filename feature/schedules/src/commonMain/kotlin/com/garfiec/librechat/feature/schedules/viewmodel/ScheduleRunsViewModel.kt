@@ -79,6 +79,12 @@ class ScheduleRunsViewModel(
         }
     }
 
+    /** Narrows the loaded runs; Load more keeps reading the whole history under it. */
+    fun setResultFilter(filter: RunResultFilter) {
+        _uiState.update { it.copy(resultFilter = filter) }
+        publish(isLoading = _uiState.value.isLoading)
+    }
+
     /** The next page, or for one schedule the pages up to its next run. */
     fun loadMore() {
         val cursor = next ?: return
@@ -119,7 +125,8 @@ class ScheduleRunsViewModel(
     private fun publish(isLoading: Boolean) {
         _uiState.update {
             it.copy(
-                rows = scheduleRunRows(runs, schedules),
+                rows = scheduleRunRows(runs.filter { run -> it.resultFilter.matches(run.status) }, schedules),
+                hasRuns = runs.isNotEmpty(),
                 isLoading = isLoading,
                 isRefreshing = false,
                 isLoadingMore = false,

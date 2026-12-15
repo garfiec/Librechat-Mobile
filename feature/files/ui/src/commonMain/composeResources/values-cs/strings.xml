@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Žádné zvukové soubory</string>
     <string name="no_filter_video">Žádná videa</string>
     <string name="no_filter_files_hint">Nebyly nalezeny žádné soubory tohoto typu</string>
+    <string name="search_files_hint">Hledat ve vašich souborech</string>
+    <string name="cd_clear_search">Vymazat hledání</string>
+    <string name="no_files_match">Hledání „%1$s“ neodpovídají žádné soubory</string>
+    <string name="no_files_match_hint">Zkuste jiný název nebo se podívejte na ostatní karty.</string>
     <string name="sort_name">Název</string>
     <string name="sort_date">Datum</string>
     <string name="sort_size">Velikost</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Obsah byl zkrácen (soubor je příliš velký)</string>
     <string name="pdf_preview_unavailable_ios">Náhled PDF zatím v iOS není k dispozici</string>
     <string name="filter_trash">Koš</string>
+    <string name="filter_trash_count">Koš %1$d</string>
     <string name="trash_empty">Koš je prázdný</string>
     <string name="trash_empty_hint">Smazané soubory tu čekají, než budou trvale odstraněny.</string>
     <string name="could_not_load_trash">Nepodařilo se načíst koš</string>
     <string name="trash_purge_date">Trvalé smazání: %1$s</string>
     <string name="cd_restore_file">Obnovit soubor %1$s</string>
-    <string name="cd_purge_file">Trvale smazat soubor %1$s</string>
+    <string name="restore">Obnovit</string>
+    <string name="cd_trashed_file_options">Další možnosti pro %1$s</string>
     <string name="purge_file_question">Trvale smazat?</string>
     <string name="purge_file_message">Soubor „%1$s“ bude trvale smazán. Tuto akci nelze vrátit zpět.</string>
     <string name="delete_permanently">Trvale smazat</string>

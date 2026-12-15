@@ -87,6 +87,7 @@ import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.ListDragSelection
 import com.garfiec.librechat.core.ui.components.TileStatusDot
+import com.garfiec.librechat.core.ui.components.dragSelectExclude
 import com.garfiec.librechat.core.ui.components.dragSelectRow
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.listDragSelection
@@ -99,6 +100,7 @@ import com.garfiec.librechat.feature.chat.model.McpServerDisplayData
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.KeyHint
+import com.garfiec.librechat.feature.chat.util.MCP_SERVERS_PIN_KEY
 import com.garfiec.librechat.feature.chat.util.SETTING_TOOL_ORDER
 import com.garfiec.librechat.feature.chat.util.ToolsSheetFocus
 import com.garfiec.librechat.feature.chat.util.WebSearchKeysRow
@@ -215,7 +217,7 @@ fun ChatToolsSheetContent(
     val dragSelection = rememberListDragSelection()
     val expandMcp by rememberUpdatedState(onMcpExpandedChange)
     LaunchedEffect(focus) {
-        if (focus is ToolsSheetFocus.McpServer && !mcpExpanded) expandMcp(true)
+        if ((focus is ToolsSheetFocus.McpServer || focus == ToolsSheetFocus.McpServers) && !mcpExpanded) expandMcp(true)
     }
     Column(
         modifier = modifier
@@ -309,6 +311,7 @@ fun ChatToolsSheetContent(
                     pinnedTools = pinnedTools,
                     onPinTool = onPinTool,
                 )
+                if (onPinTool != null) PinHint()
             }
             if (webSearchKeys != null) {
                 Spacer(modifier = Modifier.height(8.dp))
@@ -348,6 +351,9 @@ fun ChatToolsSheetContent(
                 expanded = mcpExpanded,
                 onToggle = { onMcpExpandedChange(!mcpExpanded) },
                 dragSelection = dragSelection,
+                pinned = MCP_SERVERS_PIN_KEY in pinnedTools,
+                onPin = onPinTool?.let { set -> { set(MCP_SERVERS_PIN_KEY, it) } },
+                modifier = focusedRow(focus == ToolsSheetFocus.McpServers, DragSelectRowShape),
             )
             if (mcpExpanded) {
                 mcpServers.forEach { server ->
@@ -802,37 +808,88 @@ private fun McpSectionHeader(
     expanded: Boolean,
     onToggle: () -> Unit,
     dragSelection: ListDragSelection,
+    pinned: Boolean,
+    onPin: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     val needSignIn = servers.count { it.signsInOnTap }
-    val stateText = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
+    val expandedText = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
+    val pinnedText = stringResource(Res.string.tool_state_pinned)
+    val stateText = if (pinned) "$expandedText, $pinnedText" else expandedText
+    val pinLabel = stringResource(if (pinned) Res.string.tool_unpin_from_composer else Res.string.tool_pin_to_composer)
     val rotation by animateFloatAsState(if (expanded) 180f else 0f)
     val title = stringResource(Res.string.mcp_servers_title) + " · " +
         pluralStringResource(Res.plurals.mcp_servers_on, servers.size, onCount, servers.size)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .dragSelectRow(dragSelection, role = Role.Button, onClick = onToggle)
-            .semantics { stateDescription = stateText },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            AdaptiveSectionHeader(title = title, horizontalInset = SectionInset)
-            if (needSignIn > 0) {
-                Text(
-                    text = pluralStringResource(Res.plurals.mcp_needs_sign_in, needSignIn, needSignIn),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = SectionInset, end = SectionInset, bottom = 8.dp),
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Its own long-press opens the pin menu, so a hold here is not a drag-select.
+                .then(if (onPin != null) Modifier.dragSelectExclude(dragSelection) else Modifier)
+                .longPressOverClick(onPin?.let { { menuOpen = true } })
+                .dragSelectRow(dragSelection.takeIf { onPin == null }, role = Role.Button, onClick = onToggle)
+                .semantics {
+                    stateDescription = stateText
+                    if (onPin != null) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(pinLabel) {
+                                onPin(!pinned)
+                                true
+                            },
+                        )
+                    }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                AdaptiveSectionHeader(title = title, horizontalInset = SectionInset)
+                if (needSignIn > 0) {
+                    Text(
+                        text = pluralStringResource(Res.plurals.mcp_needs_sign_in, needSignIn, needSignIn),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = SectionInset, end = SectionInset, bottom = 8.dp),
+                    )
+                }
+            }
+            if (pinned) {
+                Icon(
+                    imageVector = Icons.Default.PushPin,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 16.dp, end = 8.dp).size(16.dp),
                 )
             }
+            Icon(
+                imageVector = Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp, end = SectionInset).rotate(rotation),
+            )
         }
-        Icon(
-            imageVector = Icons.Default.ExpandMore,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp, end = SectionInset).rotate(rotation),
-        )
+        AdaptiveDropdownMenu(expanded = menuOpen && onPin != null, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(pinLabel) },
+                leadingIcon = { Icon(if (pinned) Icons.Outlined.PushPin else Icons.Default.PushPin, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    onPin?.invoke(!pinned)
+                },
+            )
+        }
     }
+}
+
+/** Says pinning exists: a long-press is otherwise invisible. */
+@Composable
+private fun PinHint() {
+    Text(
+        text = stringResource(Res.string.tool_pin_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = SectionInset, end = SectionInset, top = 8.dp),
+    )
 }
 
 /**

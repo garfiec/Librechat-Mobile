@@ -72,8 +72,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        let userInfo = response.notification.request.content.userInfo
+        // "approve" / "reject" are IosNotifier's actions on a fixed-chat run; "decision" names the run.
+        let action = response.actionIdentifier
+        if action == "approve" || action == "reject", let decision = userInfo["decision"] as? String {
+            Task {
+                _ = try? await IosNotificationActions.shared.decideFixedRun(action: action, decision: decision)
+                completionHandler()
+            }
+            return
+        }
         // "link" is the userInfo key IosNotifier posts the conversation link under.
-        if let link = response.notification.request.content.userInfo["link"] as? String {
+        if let link = userInfo["link"] as? String {
             try? IosKoinAccessor.shared.openDeepLink(url: link)
         }
         completionHandler()

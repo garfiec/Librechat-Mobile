@@ -16,6 +16,7 @@ import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.google.common.truth.Truth.assertThat
@@ -85,10 +86,12 @@ class DrawerProjectReorderTest {
             every { revision } returns MutableStateFlow(0L)
         },
         eventWatchRepository = mockk<EventWatchRepository> { every { watches } returns flowOf(emptyMap()) },
+        messageRepository = mockk(relaxed = true),
         agentRepository = mockk(relaxed = true),
         search = mockk(relaxed = true),
         connectivityObserver = mockk<ConnectivityObserver> { every { isConnected } returns flowOf(true) },
         savedStateHandle = SavedStateHandle(),
+        scheduleRepository = mockk<ScheduleRepository> { every { attentionCount } returns flowOf(0) },
     )
 
     @Before

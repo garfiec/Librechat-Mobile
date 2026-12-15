@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.Preset
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.code.CodeEnvironmentMode
@@ -15,6 +16,7 @@ import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.viewmodel.ChatRequestBuilder
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
@@ -246,6 +248,38 @@ class SendDispatchDelegateTest {
             assertThat(recorder.begun[0]).isNotSameInstanceAs(spec)
             assertThat(recorder.drained[1]).isNull()
             assertThat(recorder.drained[2]).isNull()
+        }
+
+    @Test
+    fun `a drain is sent under the server's reply once it is in the tree and under the tail otherwise`() =
+        dispatchTest(streaming = false) { flow, delegate, recorder ->
+            fun msg(id: String, parent: String?, user: Boolean) = Message(
+                messageId = id,
+                conversationId = "c1",
+                parentMessageId = parent,
+                text = id,
+                isCreatedByUser = user,
+            )
+            val tree = listOf(msg("u1", null, true), msg("a1", "u1", false), msg("a2", "u1", false))
+            fun showTree() {
+                flow.value = flow.value.copy(
+                    conversation = ConversationMetaState(conversationId = "c1"),
+                    content = MessagesState(messages = tree, displayMessages = buildActiveMessagePath(tree, emptyMap(), "a1")),
+                )
+            }
+            showTree()
+            val spec = QueuedMessage(
+                localId = "q1",
+                text = "hi",
+                choice = ModelChoice.Raw("anthropic", "claude-haiku-4-5"),
+                dispatch = dispatch("anthropic"),
+            )
+
+            delegate.doSendWithSpec(spec.copy(drainParentMessageId = "a2"), drained = true)
+            showTree()
+            delegate.doSendWithSpec(spec.copy(drainParentMessageId = "not-loaded"), drained = true)
+
+            assertThat(recorder.chatRepository.sent.map { it.parentMessageId }).containsExactly("a2", "a1").inOrder()
         }
 
     private fun heldDrain(flow: MutableStateFlow<ChatUiState>) = QueuedMessage(

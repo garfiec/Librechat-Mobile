@@ -233,6 +233,7 @@ Admin panel is a web-only surface in upstream; mobile intentionally does not imp
 ```
 GET    /api/convos                          → { conversations, nextCursor }
 GET    /api/convos/:conversationId          → single conversation
+GET    /api/convos/:conversationId?missing=empty → the same, or 204 while a running chat is unsaved (0.8.10-rc1)
 POST   /api/convos/update                   → update title
 POST   /api/convos/archive                  → archive/unarchive
 DELETE /api/convos                           → delete conversation(s)
@@ -308,6 +309,8 @@ carry `trigger { event{type,occurredAt}, subject{kind,id}, detail, notice }` on 
 GET    /api/files              → user's files
 POST   /api/files              → upload (multipart)
 GET    /api/files/download/:userId/:file_id
+                               (0.8.10-rc1: an archived Assistants file with no usable key → 503 text/plain
+                                "Archived file storage is unavailable"; mobile names the archiveFileKeys slot)
 DELETE /api/files              → delete file(s)  (with agent_id: unlink on rc1–rc3, may DELETE on rc4 — see v0.8.8-rc4 sync)
 POST   /api/files/speech/stt   → speech-to-text
 POST   /api/files/speech/tts   → text-to-speech
@@ -321,9 +324,12 @@ POST   /api/files/images/avatar → profile picture (multipart `file` + `manual=
   out. Without `paged` and page params the route answers the bare array as before (no `limit` = every
   file). An older server ignores `paged` and answers the array. (BUILT: the Files screen pages behind
   `supportsFeature(0.8.10-rc1, 2026-12-03)`, reading an array as one last page.)
-- `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.8.10-rc1) → `{ files,
-  nextCursor }`, newest `updatedAt` first, `fileListLimit` per page; `documents` = not image, audio or
-  video. Web's composer file picker. (NOT BUILT: mobile's attach picker is the Files screen.)
+- `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.8.10-rc1, e6509de42d) →
+  `{ files, nextCursor }`, newest `updatedAt` first, `fileListLimit` per page; `search` matches the
+  filename case-insensitively; `documents` = not image, audio or video; a bad `view` or cursor is a
+  bare 400. Web's composer file picker. (BUILT: the attach picker searches through it, one list per
+  All / Images / Documents tab, behind `supportsFeature(0.8.10-rc1, 2026-11-29)`; older servers keep
+  the picker filtering the loaded Files list.)
 - File Trash (0.8.10-rc1, routes mounted in 6bae83181723; service 0e200c9d9a9b). Bodies are bare,
   not `arg`-wrapped. `POST /api/files/trash {fileIds}` and `POST /api/files/trash/actions/restore
   {fileIds}` → 200 `{ changed, failed }` (partial answers 200); an empty or non-string id list is a
@@ -843,13 +849,15 @@ Not ported, and why:
 - **Attachments on a schedule** (`file_ids`, max 10, with a renewable bounded upload hold). Safe to
   omit only because PATCH is `.partial()`: an update that never sends the field leaves existing
   attachments alone. **Never send `file_ids: []`** — that detaches them.
-- **The MCP recovery flow.** Upstream's card links to the agent so the user can reconnect a server
-  in an interactive chat. Mobile shows the reason and the failed server names; the one-tap recovery
-  is not built. `mcp_reauth_required` / `mcp_configuration_missing` / `mcp_permission_denied` stop a
-  schedule immediately, so the reason has to render — a schedule that says only "paused" leaves the
-  user with nothing to act on.
-- **Choosing a `fixed` target.** Mobile creates only `'new'` schedules; a fixed one made on the web
-  shows its agent and project locked.
+- **The MCP recovery flow for a paused schedule.** Upstream's card links to the agent so the user can
+  reconnect a server in an interactive chat. Mobile shows the reason and the failed server names; for
+  a paused schedule the one-tap recovery is not built (a run that went without a server gets "Open
+  agent", which starts a new chat with the agent whose tool needs it). `mcp_reauth_required` /
+  `mcp_configuration_missing` / `mcp_permission_denied` stop a schedule immediately, so the reason has
+  to render — a schedule that says only "paused" leaves the user with nothing to act on.
+- **Choosing a `fixed` target from a list.** Web picks the destination chat from a combobox of
+  eligible chats; mobile creates a fixed schedule only from the chat itself ("Schedule in this chat…"
+  in the chat's ⋮ menu), and a fixed one made on the web shows its agent and project locked.
 
 # Removed
 POST   /api/endpoints/context-projection  REMOVED (#13953, landing commit 376370d6, 2026-06-25). The gauge is
@@ -2100,6 +2108,19 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   pages). `status` adds `skipped_cap` and `refused`; only `started|requires_action|success|error|
   interrupted` have a chat worth opening. (BUILT: Activity screen, the editor's Recent runs, and the
   watcher's catch-up notification, which keeps the newest run it counted per account.)
+- Fixed-chat schedules (0.8.10-rc1): `POST /api/schedules` with `target: "fixed", targetConversationId`
+  (both or neither, else 400), offered where `interface.schedules.fixed === true` and the list's
+  `limits.fixed` is true for this user (403 `fixed_schedule_disabled` otherwise). The chat must be the
+  caller's agents chat on the schedule's `agent_id` and `chatProjectId` (null for none), not temporary,
+  not expiring, not a subagent thread or an event-bound chat; otherwise 400
+  `fixed_schedule_target_unavailable`. A PATCH may not change target, agent or project (409
+  `fixed_schedule_target_immutable`). (BUILT: "Schedule in this chat…" opens the editor with the
+  chat's agent and project locked.)
+- `mcpStrict` (0.8.10-rc1, 037474763318 #18632): a boolean on the schedule, on create (sent only as
+  `true`, as web does) and on PATCH (counts as an edit). Unset, a server that isn't ready is left out
+  of the run (`lastRun.mcp[].skipped: true`) and the rest runs; set, the run waits for every server.
+  Older servers strip the key. (BUILT: the editor's "Only run when every MCP server is ready" switch,
+  gated `SCHEDULE_MCP_STRICT_MIN_VERSION`/`_LANDED`.)
 - Fixed-chat run review (0.8.10-rc1, 3fecfb922858): `GET /api/schedules/runs/:runId/pause` → `{
   conversationId, scheduledFor, agentId, generationCreatedAt, actionId, expiresAt, payload, approvalRef,
   streamRef }` with fresh references on every read, 404 `FIXED_PAUSE_NOT_FOUND` once the run isn't paused,
@@ -2111,7 +2132,11 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   conversationId }` stops the run. The private stream (`GET /api/agents/chat/fixed/stream/:id` with
   `x-librechat-fixed-stream-token`) carries only assistant text deltas and a projected `final`; a fixed
   reference on the ordinary stream routes is a 404. (BUILT: review screen with the tool approval panel and
-  Stop; the private stream is not followed, the reply is read in the chat.)
+  Stop; the private stream is not followed, the reply is read in the chat. A "needs approval"
+  notification whose pause is one tool call, not a server code tool, with a plain `approve` in its
+  policy and arguments under 200 characters carries Approve / Reject; each re-reads the pause for a
+  fresh `approvalRef` and sends the same resume. Android 12+ and iOS only, both requiring an unlocked
+  device.)
 - Assistants removed (0.8.10-rc1): `/api/assistants/*` is unmounted. A chat whose saved `endpoint` or
   `endpointType` is `assistants`/`azureAssistants` answers every new turn (start, queued turn, steer)
   and every message write with 409 `{code:"CONVERSATION_ENDPOINT_RETIRED", error}`; a chat start whose
@@ -2131,7 +2156,8 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   processor. Server-only; no response field. (NO CHANGE: no mobile copy promises a write there.)
 - `POST /api/auth/refresh` (local, 0.8.10-rc1): a missing user answers 401 `{message:"Refresh token
   expired or not found for this user"}` (was a 302 to `/login`); an expired token with no session can 403
-  with the same body (`jwt.verify` usually answers 403 "Invalid refresh token" first); a failed session lookup 503 `{code:"AUTH_SESSION_CHECK_UNAVAILABLE"}`. A 2xx with
+  with the same body (`jwt.verify` usually answers 403 "Invalid refresh token" first); a failed session lookup 503 `{code:"AUTH_SESSION_CHECK_UNAVAILABLE"}` (BUILT: ends the refresh ladder, keeps the
+  session, the failed request reads "We couldn't check your session"). A 2xx with
   no `refreshToken` cookie means another refresh already rotated the token; the presented one is
   accepted for `REFRESH_TOKEN_GRACE_MS` (60 s). (BUILT)
 - `GET /api/api-keys` → `{keys, grants?: true}` (0.8.10-rc1): `grants` = remote integrations run in
@@ -2509,7 +2535,7 @@ PATCH /api/user/name {name} -> {name}              display name, not arg-wrapped
                                                    \p{L}\p{M}\p{N}\p{Zs} . ' ’ ʼ -), 403 nameChange off,
                                                    404 account gone (BUILT: Account › Display name, shown
                                                    with allowNameChange; relabels the roster entry)
-GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (NOT BUILT, wave 2)
+GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (BUILT, see above)
 POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
 GET  /api/api-keys/agents                          {agents: [{id, name|null}]}, sorted by name; the agents
                                                    a key could run (REMOTE_AGENT VIEW or AGENT SHARE)

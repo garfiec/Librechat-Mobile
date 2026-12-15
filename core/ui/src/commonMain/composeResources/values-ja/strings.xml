@@ -253,6 +253,9 @@
     <string name="share_sheet_show_qr">QRコードを表示</string>
     <string name="share_sheet_hide_qr">QRコードを非表示</string>
     <string name="share_sheet_qr_description">このチャットのリンクのQRコード</string>
+    <string name="share_sheet_qr_full_screen">全画面で表示</string>
+    <string name="share_sheet_qr_close">閉じる</string>
+    <string name="share_sheet_qr_scan_hint">別のスマートフォンのカメラをここに向けてください</string>
     <string name="share_sheet_include_files">ファイルを含める</string>
     <string name="share_sheet_include_files_description">オンにした場合のみ、このチャットの画像とファイルが閲覧者に表示されます。</string>
     <string name="share_sheet_include_files_on_update">リンクを更新したときに反映されます。</string>

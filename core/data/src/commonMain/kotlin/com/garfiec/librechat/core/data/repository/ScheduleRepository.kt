@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Scheduled chats. Server is the sole source of truth — no local cache, like
@@ -24,6 +25,21 @@ import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
  * against; nothing on screen ever reads it.
  */
 interface ScheduleRepository {
+
+    /** How many of the active account's schedules need attention the user hasn't seen, as last listed. */
+    val attentionCount: Flow<Int>
+
+    /** The user has seen the schedules as last listed: drawer pill, badge and summary clear. */
+    suspend fun acknowledgeAttention()
+
+    /**
+     * The active account's server answered a schedule write `501 SCHEDULES_NOT_SUPPORTED` since
+     * launch: it is clustered whatever its config says, so every schedule screen is read-only.
+     */
+    val writesRefused: Flow<Boolean>
+
+    /** Records that the active account's server refused a write as clustered (see [writesRefused]). */
+    fun noteWritesRefused()
 
     /** The list AND the deployment's policy, which the editor needs before it can offer choices. */
     suspend fun listSchedules(): Result<ScheduleListResponse>

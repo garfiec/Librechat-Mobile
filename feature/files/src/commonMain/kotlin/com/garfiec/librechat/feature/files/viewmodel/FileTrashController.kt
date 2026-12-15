@@ -68,6 +68,7 @@ internal class FileTrashController(
                 return@launch
             }
             undoFiles = moved
+            adjustTotal(moved.size)
             _pendingUndo.value = TrashUndo((_pendingUndo.value?.id ?: 0L) + 1, moved.size, someKept = kept.isNotEmpty())
             markStale()
         }
@@ -82,6 +83,7 @@ internal class FileTrashController(
             val result = fileRepository.restoreFiles(files.map { it.fileId })
             val changed = (result as? Result.Success)?.data?.changed?.toSet().orEmpty()
             putBack(files.filter { it.fileId in changed })
+            adjustTotal(-changed.size)
             if (changed.size < files.size) onNotice(FilesNotice.RESTORE_FAILED)
             markStale()
         }
@@ -100,6 +102,15 @@ internal class FileTrashController(
             val known = current.mapTo(HashSet()) { it.fileId }
             current + files.filter { it.fileId !in known }
         }
+    }
+
+    /** Loads the first page for the Trash tab's count, unless it is already loaded. */
+    fun loadCount() {
+        if (stale) load()
+    }
+
+    private fun adjustTotal(delta: Int) {
+        _state.update { it.copy(total = it.total?.let { total -> (total + delta).coerceAtLeast(0) }) }
     }
 
     /** The pager settled on the Trash page ([shown]) or left it. */
@@ -125,6 +136,7 @@ internal class FileTrashController(
                     _state.update {
                         it.copy(
                             files = result.data.files.toRows(),
+                            total = result.data.total ?: result.data.files.size.takeIf { nextCursor == null },
                             isLoading = false,
                             canLoadMore = nextCursor != null,
                         )
@@ -196,6 +208,7 @@ internal class FileTrashController(
         _state.update { state ->
             state.copy(
                 files = if (removeRow) state.files.filter { it.fileId != fileId } else state.files,
+                total = if (removeRow) state.total?.let { (it - 1).coerceAtLeast(0) } else state.total,
                 busyFileIds = state.busyFileIds - fileId,
             )
         }

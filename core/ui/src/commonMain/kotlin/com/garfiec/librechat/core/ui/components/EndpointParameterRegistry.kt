@@ -979,11 +979,13 @@ object EndpointParameterRegistry {
             default = "",
             description = "Controls how concise or verbose responses are.",
         ),
+        // Unset, not upstream's `false`: an explicit off must go out (Chat Completions, so no OpenAI
+        // search), and unset keeps the server's per-model routing.
         ParameterDefinition(
             key = "useResponsesApi",
             label = "Use Responses API",
             type = ParameterType.SWITCH,
-            default = "false",
+            default = "",
             description = "Route requests through OpenAI's Responses API.",
         ),
         ParameterDefinition(

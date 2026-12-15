@@ -23,6 +23,7 @@
     <string name="schedule_blocked_access">Paskutinis vykdymas užblokuotas: nebeturite prieigos prie %1$s.</string>
     <string name="schedule_blocked_retry_later">Paskutinis vykdymas užblokuotas, nes %1$s nebuvo pasiekiamas. Automatiškai nebebus vykdoma.</string>
     <string name="schedule_blocked_unknown">Paskutinį vykdymą užblokavo %1$s. Automatiškai nebebus vykdoma.</string>
+    <string name="schedule_open_agent">Atidaryti agentą</string>
     <string name="schedule_run_now">Vykdyti dabar</string>
     <string name="schedule_delete">Ištrinti</string>
     <string name="schedule_authorize">Suteikti leidimą</string>
@@ -37,6 +38,9 @@
     <string name="schedule_consent_choose_boundary">Pasirinkite, kuriuos serverius ir įrankius šis tvarkaraštis gali naudoti, kol jūsų nėra, iki nustatyto termino. Viskas, kas nepažymėta, atmetama. Tai neatkurs ryšio su teikėju ir neįjungs tvarkaraščio.</string>
     <string name="schedule_consent_required">Šio tvarkaraščio MCP įrankiai atmetami, kol nepatvirtinsite.</string>
     <string name="schedule_consent_required_after">Be leidimo šio tvarkaraščio MCP įrankiai nustos veikti %1$s.</string>
+    <string name="schedule_tool_access">Prieiga prie įrankių</string>
+    <string name="schedule_mcp_strict">Vykdyti tik kai visi MCP serveriai paruošti</string>
+    <string name="schedule_mcp_strict_note">Kitu atveju serveris, kuriam reikia prisijungti, kuris nepasiekiamas arba nenustatytas, praleidžiamas, o likusi agento dalis vykdoma.</string>
     <string name="schedule_authorize_title">Ką šis tvarkaraštis gali naudoti</string>
     <string name="schedule_authorize_unavailable">Nepavyko įkelti, ką šis tvarkaraštis gali naudoti. Galite jį išsaugoti ir suteikti leidimą vėliau; iki tol nė vienas jo įrankis neveiks.</string>
     <string name="schedule_authorize_changed">Pasikeitė, ką šis tvarkaraštis gali naudoti. Peržiūrėkite savo pasirinkimus ir išsaugokite dar kartą.</string>
@@ -52,6 +56,10 @@
     <string name="schedule_project">Projektas</string>
     <string name="schedule_project_pinned">Pokalbiai išsaugomi projekte, kurį serveris priskyrė tvarkaraščiams.</string>
     <string name="schedules_unavailable_clustered">Šis serveris veikia klasterio režimu, todėl suplanuotų pokalbių negalima kurti, keisti ar vykdyti. Vis tiek galite juos peržiūrėti ir ištrinti.</string>
+    <string name="schedule_target_this_chat">Kiekvieno vykdymo metu skelbia į „%1$s“, todėl jo agento ir projekto keisti negalima.</string>
+    <string name="schedule_target_this_chat_untitled">Kiekvieno vykdymo metu skelbia į šį pokalbį, todėl jo agento ir projekto keisti negalima.</string>
+    <string name="schedule_target_cannot">Šiam pokalbiui negalima priskirti tvarkaraščio. Tai galima tik išsaugotam, ne laikinam agento pokalbiui serveryje, leidžiančiame planuoti esamuose pokalbiuose.</string>
+    <string name="schedule_target_unavailable">Tam pokalbiui šio tvarkaraščio nebegalima priskirti. Galbūt pasikeitė jo agentas ar projektas, arba nustatyta, kad jis nustos galioti.</string>
     <string name="schedule_target_locked">Skelbia į vieną esamą pokalbį, todėl jo agento ir projekto keisti negalima.</string>
     <string name="schedule_project_needed">Prieš pridėdami tvarkaraštį sukurkite pokalbių projektą – serveris jame išsaugo kiekvieną pagal tvarkaraštį sukurtą pokalbį.</string>
     <string name="schedule_timezone">Laiko juosta</string>
@@ -107,6 +115,11 @@
     <string name="schedule_runs_empty_filtered">Šis tvarkaraštis dar nebuvo vykdytas.</string>
     <string name="schedule_runs_load_failed">Nepavyko įkelti vykdymų istorijos.</string>
     <string name="schedule_runs_retry">Bandyti dar kartą</string>
+    <string name="schedule_runs_filter_all">Visi</string>
+    <string name="schedule_runs_filter_failed">Nepavykę</string>
+    <string name="schedule_runs_filter_succeeded">Pavykę</string>
+    <string name="schedule_runs_filter_needs_you">Laukia jūsų</string>
+    <string name="schedule_runs_none_match">Nėra vykdymų, atitinkančių šį filtrą.</string>
     <string name="schedule_runs_load_more">Įkelti daugiau</string>
     <string name="schedule_runs_recent">Naujausi vykdymai</string>
     <string name="schedule_runs_see_all">Žiūrėti visus</string>

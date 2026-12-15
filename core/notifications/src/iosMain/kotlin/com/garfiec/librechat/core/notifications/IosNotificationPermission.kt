@@ -21,11 +21,13 @@ import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
 import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusEphemeral
 import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNAuthorizationStatusProvisional
+import platform.UserNotifications.UNNotificationSettingNotSupported
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.coroutines.resume
 
@@ -44,6 +46,13 @@ class IosNotificationPermission(
 
     override fun refresh() {
         UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
+            // A grant made before the badge was requested lacks it; asking again never prompts once decided.
+            if (settings != null && settings.authorizationStatus == UNAuthorizationStatusAuthorized &&
+                settings.badgeSetting == UNNotificationSettingNotSupported
+            ) {
+                UNUserNotificationCenter.currentNotificationCenter()
+                    .requestAuthorizationWithOptions(AUTHORIZATION_OPTIONS) { _, _ -> }
+            }
             _status.value = when (settings?.authorizationStatus) {
                 UNAuthorizationStatusAuthorized, UNAuthorizationStatusProvisional, UNAuthorizationStatusEphemeral ->
                     NotificationPermissionStatus.Allowed
@@ -60,14 +69,14 @@ class IosNotificationPermission(
 
     /** iOS shows its prompt once per install; later calls answer from the stored decision. */
     suspend fun requestAuthorization(): Boolean = suspendCancellableCoroutine { continuation ->
-        UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
-            UNAuthorizationOptionAlert or UNAuthorizationOptionSound,
-        ) { granted, _ ->
+        UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(AUTHORIZATION_OPTIONS) { granted, _ ->
             refresh()
             continuation.resume(granted)
         }
     }
 }
+
+private val AUTHORIZATION_OPTIONS = UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge
 
 /** Asks while iOS still will (status not determined), else opens the app's notification settings. */
 @Composable

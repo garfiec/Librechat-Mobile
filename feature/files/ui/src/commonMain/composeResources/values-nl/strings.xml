@@ -59,6 +59,10 @@
     <string name="no_filter_audio">Geen audio</string>
     <string name="no_filter_video">Geen video's</string>
     <string name="no_filter_files_hint">Geen bestanden van dit type gevonden</string>
+    <string name="search_files_hint">Zoek in je bestanden</string>
+    <string name="cd_clear_search">Zoekopdracht wissen</string>
+    <string name="no_files_match">Geen bestanden komen overeen met ‘%1$s’</string>
+    <string name="no_files_match_hint">Probeer een andere naam of kijk op de andere tabbladen.</string>
     <string name="sort_name">Naam</string>
     <string name="sort_date">Datum</string>
     <string name="sort_size">Grootte</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">Inhoud ingekort (bestand te groot)</string>
     <string name="pdf_preview_unavailable_ios">PDF-voorbeeld is nog niet beschikbaar op iOS</string>
     <string name="filter_trash">Prullenbak</string>
+    <string name="filter_trash_count">Prullenbak %1$d</string>
     <string name="trash_empty">De prullenbak is leeg</string>
     <string name="trash_empty_hint">Verwijderde bestanden wachten hier voordat ze definitief worden verwijderd.</string>
     <string name="could_not_load_trash">Kan de prullenbak niet laden</string>
     <string name="trash_purge_date">Wordt verwijderd op %1$s</string>
     <string name="cd_restore_file">%1$s terugzetten</string>
-    <string name="cd_purge_file">%1$s definitief verwijderen</string>
+    <string name="restore">Herstellen</string>
+    <string name="cd_trashed_file_options">Meer opties voor %1$s</string>
     <string name="purge_file_question">Definitief verwijderen?</string>
     <string name="purge_file_message">“%1$s” wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="delete_permanently">Definitief verwijderen</string>

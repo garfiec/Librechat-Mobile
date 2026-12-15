@@ -259,6 +259,9 @@
     <string name="share_sheet_show_qr">Zobrazit QR kód</string>
     <string name="share_sheet_hide_qr">Skrýt QR kód</string>
     <string name="share_sheet_qr_description">QR kód s odkazem na tento chat</string>
+    <string name="share_sheet_qr_full_screen">Zobrazit na celou obrazovku</string>
+    <string name="share_sheet_qr_close">Zavřít</string>
+    <string name="share_sheet_qr_scan_hint">Namiřte sem fotoaparát jiného telefonu</string>
     <string name="share_sheet_include_files">Zahrnout soubory</string>
     <string name="share_sheet_include_files_description">Obrázky a soubory v tomto chatu uvidí návštěvníci jen tehdy, když je tato možnost zapnutá.</string>
     <string name="share_sheet_include_files_on_update">Projeví se po aktualizaci odkazu.</string>

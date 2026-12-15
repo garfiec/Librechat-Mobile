@@ -75,6 +75,11 @@ data class MessagesState(
      * already shows that text. Set by the sync frame, cleared when the next stream session starts.
      */
     val resumedReplyId: String? = null,
+    /**
+     * A start refusal the server saved no turn for, as an error marker drawn at the thread's end
+     * (with its action) instead of a snackbar. Cleared when the next stream session starts.
+     */
+    val startRefusal: String? = null,
     val isStreaming: Boolean = false,
     /**
      * The run this screen attached to rather than started, while it streams. The server saves that
@@ -283,6 +288,8 @@ data class ActiveToolCall(
     val durationMs: Long? = null,
     /** The server rejected the call's arguments against the tool's schema, so it never ran. */
     val inputValidationError: Boolean = false,
+    /** The reviewer rejected the call, so it never ran: the card reads "Rejected", not stopped. */
+    val rejectedByReviewer: Boolean = false,
     /** `attached_workspace` when the completion says the call ran on the user's machine. */
     val executor: String? = null,
     /**

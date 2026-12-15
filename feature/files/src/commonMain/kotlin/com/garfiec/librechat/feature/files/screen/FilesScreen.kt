@@ -116,6 +116,7 @@ fun FilesScreen(
             onPurgeTrashed = viewModel::purgeTrashed,
             onLoadMoreTrash = viewModel::loadMoreTrash,
             onRetryTrash = viewModel::retryTrash,
+            onCatalogQueryChange = viewModel::setCatalogQuery,
         ),
         snackbarHostState = snackbarHostState,
         modifier = modifier,

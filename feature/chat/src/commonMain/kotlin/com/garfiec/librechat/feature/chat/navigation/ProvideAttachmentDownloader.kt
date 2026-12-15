@@ -10,7 +10,9 @@ import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.files.isCodeDownloadFallback
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.LocalAttachmentDownloader
+import com.garfiec.librechat.feature.chat.util.toAttachmentDownload
 import org.koin.compose.koinInject
 
 /**
@@ -23,7 +25,7 @@ import org.koin.compose.koinInject
 internal fun ProvideAttachmentDownloader(content: @Composable () -> Unit) {
     val fileRepository = koinInject<FileRepository>()
     val userRepository = koinInject<UserRepository>()
-    val download: suspend (Attachment) -> ByteArray? = remember(fileRepository, userRepository) {
+    val download: suspend (Attachment) -> AttachmentDownload = remember(fileRepository, userRepository) {
         { attachment ->
             // A sandbox fallback downloads by its path and needs no user.
             val userId = if (attachment.isCodeDownloadFallback) {
@@ -31,16 +33,13 @@ internal fun ProvideAttachmentDownloader(content: @Composable () -> Unit) {
             } else {
                 (userRepository.getUser() as? Result.Success)?.data?.id
             }
-            when (val result = fileRepository.downloadAttachment(attachment, userId)) {
-                is Result.Success -> result.data
-                is Result.Error -> {
-                    Logger.e(result.exception) {
-                        "Failed to download ${attachment.filename?.let(LogRedactor::redactFileName)}: ${result.message}"
-                    }
-                    null
+            val result = fileRepository.downloadAttachment(attachment, userId)
+            if (result is Result.Error) {
+                Logger.e(result.exception) {
+                    "Failed to download ${attachment.filename?.let(LogRedactor::redactFileName)}: ${result.message}"
                 }
-                is Result.Loading -> null
             }
+            result.toAttachmentDownload(attachment)
         }
     }
     CompositionLocalProvider(LocalAttachmentDownloader provides download, content = content)

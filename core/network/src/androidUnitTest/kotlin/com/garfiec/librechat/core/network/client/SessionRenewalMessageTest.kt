@@ -37,7 +37,7 @@ import org.junit.Test
 class SessionRenewalMessageTest {
 
     /** Refreshes always fail the recoverable way, as behind a 403 LibreChat did not author. */
-    private class BlockedTokenManager : TokenManager {
+    private class BlockedTokenManager(private val outcome: RefreshResult = RefreshResult.Transient) : TokenManager {
         var refreshes = 0
         override val sessionExpiredFlow: SharedFlow<SessionEndReason> = MutableSharedFlow()
         override val isAuthenticated: Boolean = true
@@ -45,7 +45,7 @@ class SessionRenewalMessageTest {
         override suspend fun setTokens(accessToken: String, refreshToken: String) = Unit
         override suspend fun refreshAccessToken(usedAccessToken: String?): RefreshResult {
             refreshes++
-            return RefreshResult.Transient
+            return outcome
         }
         override suspend fun clearTokens() = Unit
         override suspend fun getAccessTokenFor(accountId: String): String? = "stale-bearer"
@@ -106,6 +106,19 @@ class SessionRenewalMessageTest {
         assertThat(tokenManager.refreshes).isEqualTo(1)
         assertThat(api.statusCode).isEqualTo(401)
         assertThat(api.message).isEqualTo(LibreChatHttpClient.SESSION_RENEWAL_FAILED_MESSAGE)
+        assertThat(api.serverAuthored).isFalse()
+    }
+
+    @Test
+    fun `a 401 whose session the server couldn't check says to try again`() = runTest {
+        val tokenManager = BlockedTokenManager(RefreshResult.CheckUnavailable)
+        val client = clientAnswering("""{"message":"jwt expired"}""", tokenManager)
+
+        val thrown = runCatching { client.get("https://chat.example.com/api/convos") }.exceptionOrNull()
+
+        val api = thrown as? ApiException ?: error("expected ApiException, got $thrown")
+        assertThat(tokenManager.refreshes).isEqualTo(1)
+        assertThat(api.message).isEqualTo(LibreChatHttpClient.SESSION_CHECK_UNAVAILABLE_MESSAGE)
         assertThat(api.serverAuthored).isFalse()
     }
 

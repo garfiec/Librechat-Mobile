@@ -142,7 +142,7 @@ actual class SseHttpTransport(
                             tokenManager.emitSessionExpired(snapshot.accountId)
                             throw e
                         }
-                        BearerResult.Transient -> {
+                        BearerResult.Transient, BearerResult.CheckUnavailable -> {
                             // Recoverable refresh failure — surface the stream error without tearing
                             // down the session; a fresh stream attempt can recover.
                             Logger.w("SSE-iOS") { "token refresh transient — not logging out" }

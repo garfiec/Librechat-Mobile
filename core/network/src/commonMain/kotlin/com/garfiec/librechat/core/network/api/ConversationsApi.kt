@@ -42,6 +42,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodeURLPathPart
 import io.ktor.http.path
 
@@ -114,10 +115,22 @@ class ConversationsApi constructor(
      * field mean "none" rather than "not projected", and [Conversation.provisional] when the answer is
      * marked `no-store`.
      */
-    suspend fun getConversation(conversationId: String): Conversation {
+    suspend fun getConversation(conversationId: String): Conversation =
+        checkNotNull(fetchConversation(conversationId, ifSaved = false))
+
+    /**
+     * [getConversation] with `?missing=empty` (0.8.10-rc1): a chat the server has not saved yet
+     * (its first run starts before its record is written) answers 204, returned as null, not 404.
+     */
+    suspend fun getConversationIfSaved(conversationId: String): Conversation? =
+        fetchConversation(conversationId, ifSaved = true)
+
+    private suspend fun fetchConversation(conversationId: String, ifSaved: Boolean): Conversation? {
         val response = client.get {
             url { path("api/convos/$conversationId") }
+            if (ifSaved) parameter("missing", "empty")
         }
+        if (ifSaved && response.status == HttpStatusCode.NoContent) return null
         val conversation = response.body<Conversation>().asFullDocument()
         val noStore = response.headers.getAll(HttpHeaders.CacheControl).orEmpty()
             .flatMap { it.split(',') }

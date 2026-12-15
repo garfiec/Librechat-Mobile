@@ -12,6 +12,7 @@
     <string name="session_banned_title">Paskyra apribota</string>
     <string name="session_banned_message">Serveris laikinai apribojo šią paskyrą, pavyzdžiui, dėl per daug užklausų ar taisyklių pažeidimo. Kol galioja apribojimas, negalite siųsti žinučių, naudoti agentų ar įkelti failų. Taip pat galite būti atjungti. Jei apribojimas nepanaikinamas, kreipkitės į serverio administratorių.</string>
     <string name="session_banned_message_named">Serveris laikinai apribojo paskyrą %1$s, pavyzdžiui, dėl per daug užklausų ar taisyklių pažeidimo. Kol galioja apribojimas, negalite siųsti žinučių, naudoti agentų ar įkelti failų. Taip pat galite būti atjungti. Jei apribojimas nepanaikinamas, kreipkitės į serverio administratorių.</string>
+    <string name="reconnecting_to_server">Iš naujo jungiamasi prie %1$s…</string>
     <string name="session_renewal_blocked_message">Nepavyko pratęsti sesijos: serveris atmetė atnaujinimo užklausą.</string>
     <string name="session_renewal_sign_in_again">Prisijungti dar kartą</string>
     <string name="gate_sign_in_expired_message">„Authelia“ prisijungimo prie %1$s sesija baigėsi.</string>

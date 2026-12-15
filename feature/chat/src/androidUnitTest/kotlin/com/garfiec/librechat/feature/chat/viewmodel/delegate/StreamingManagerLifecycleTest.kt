@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.TitleStreamEvent
+import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.core.model.response.TerminalOutcome
@@ -55,6 +56,7 @@ class StreamingManagerLifecycleTest {
     private val queueDelegate = mockk<MessageQueueDelegate>(relaxed = true)
     private val host = mockk<StreamingHost>(relaxed = true)
     private val steeringDelegate = mockk<SteeringDelegate>(relaxed = true)
+    private val pendingActionDelegate = mockk<PendingActionDelegate>(relaxed = true)
 
     /**
      * Mirrors what `ChatRepositoryImpl.checkStreamStatus` does: hand the parked steers to the
@@ -106,7 +108,7 @@ class StreamingManagerLifecycleTest {
             liveReply = LiveReplyDelegate(StreamingHandle(root), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true)),
             completionDelegate = completionDelegate,
             queueDelegate = queueDelegate,
-            pendingActionDelegate = mockk(relaxed = true),
+            pendingActionDelegate = pendingActionDelegate,
             steeringDelegate = steeringDelegate,
             host = host,
         )
@@ -477,6 +479,73 @@ class StreamingManagerLifecycleTest {
         assertThat(flow.value.conversationTitle).isEqualTo("Alpine trip")
         delegate.reset()
         advanceUntilIdle()
+    }
+
+    /** Backgrounds a live stream, then comes back to a server that reports the run ended as [outcome]. */
+    private fun TestScope.returnToEndedRun(outcome: TerminalOutcome?, turnUserMessageId: String? = null): ChatUiState {
+        every { pendingActionDelegate.generationEpoch } returns successorEpoch
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(ChatStatusResponse(active = false, terminalOutcome = outcome))
+        }
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        if (turnUserMessageId != null) delegate.beginStreaming(isEdit = false, optimisticUserMessageId = turnUserMessageId)
+        delegate.launchStream(events.receiveAsFlow())
+        runCurrent()
+        delegate.onPause()
+        delegate.onResume()
+        advanceUntilIdle()
+        events.close()
+        return flow.value
+    }
+
+    private fun outcome(status: String, userMessageId: String) =
+        TerminalOutcome(createdAt = successorEpoch, status = status, userMessageId = userMessageId)
+
+    @Test
+    fun `coming back to this turn's failed run shows the reply error like a live failure`() =
+        runTest(StandardTestDispatcher()) {
+            val failed = outcome(TerminalOutcome.STATUS_ERROR, userMessageId = "u1")
+
+            assertThat(returnToEndedRun(failed, turnUserMessageId = "u1").error).isEqualTo(StreamErrorType.UNRECOGNIZED_MARKER)
+        }
+
+    @Test
+    fun `a stopped run, another turn's failure or an older server shows no error`() = runTest(StandardTestDispatcher()) {
+        val stopped = outcome(TerminalOutcome.STATUS_ABORTED, userMessageId = "u1")
+        val otherTurn = outcome(TerminalOutcome.STATUS_ERROR, userMessageId = "u0")
+
+        assertThat(returnToEndedRun(stopped, turnUserMessageId = "u1").error).isNull()
+        assertThat(returnToEndedRun(otherTurn, turnUserMessageId = "u1").error).isNull()
+        assertThat(returnToEndedRun(null, turnUserMessageId = "u1").error).isNull()
+    }
+
+    @Test
+    fun `coming back to a run the server reports completed drains the queue like its Final`() =
+        runTest(StandardTestDispatcher()) {
+            returnToEndedRun(TerminalOutcome(createdAt = successorEpoch, status = TerminalOutcome.STATUS_COMPLETE))
+
+            verify(exactly = 1) { queueDelegate.drainNext(any(), successorEpoch) }
+            verify(exactly = 0) { queueDelegate.pause() }
+            verify(exactly = 1) { host.reloadConversation("conv-1") }
+        }
+
+    @Test
+    fun `coming back to a stopped or failed run holds the queue`() = runTest(StandardTestDispatcher()) {
+        returnToEndedRun(TerminalOutcome(createdAt = successorEpoch, status = TerminalOutcome.STATUS_ABORTED))
+        returnToEndedRun(TerminalOutcome(createdAt = successorEpoch, status = TerminalOutcome.STATUS_ERROR))
+
+        verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
+        verify(exactly = 2) { queueDelegate.pause() }
+    }
+
+    @Test
+    fun `another run's completion or none at all holds the queue`() = runTest(StandardTestDispatcher()) {
+        returnToEndedRun(TerminalOutcome(createdAt = successorEpoch + 1, status = TerminalOutcome.STATUS_COMPLETE))
+        returnToEndedRun(null)
+
+        verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
+        verify(exactly = 2) { queueDelegate.pause() }
     }
 
     /** A run that started and finished while the client was away still proves the boundaries before it. */

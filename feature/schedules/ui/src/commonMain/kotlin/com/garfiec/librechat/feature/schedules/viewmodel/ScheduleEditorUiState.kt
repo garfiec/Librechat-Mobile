@@ -19,7 +19,24 @@ enum class ScheduleEditorNotice {
 
     /** A `consent_` code: what could be allowed moved under the choice, which is read again. */
     AUTHORIZATION_CHANGED,
+
+    /** `501 SCHEDULES_NOT_SUPPORTED`: a clustered server writes no schedule. */
+    CLUSTERED,
+
+    /** `fixed_schedule_target_unavailable` or `fixed_schedule_disabled`: the chat can't take this schedule. */
+    TARGET_UNAVAILABLE,
 }
+
+/** How the editor was opened: [inConversationId] creates a schedule that posts into that chat. */
+data class ScheduleEditorOpening(val scheduleId: String?, val inConversationId: String? = null)
+
+/** The chat a new schedule was opened from ("Schedule in this chat"). */
+@Immutable
+data class InConversationTarget(
+    val title: String?,
+    /** The chat can take a schedule, on a server that lets this user make one. False holds Save. */
+    val available: Boolean,
+)
 
 /**
  * What the schedule may use while its owner is away, chosen in the same save that creates or edits
@@ -91,7 +108,11 @@ data class ScheduleEditorUiState(
     val isEditing: Boolean = false,
     /** The schedule appends to one existing chat: its agent and project are locked. */
     val isFixedTarget: Boolean = false,
+    /** Set when the editor creates a schedule in a chat it was opened from. */
+    val inConversation: InConversationTarget? = null,
     val notice: ScheduleEditorNotice? = null,
+    /** The server takes `mcpStrict` (0.8.10-rc1): the editor offers the switch. */
+    val offersMcpStrict: Boolean = false,
     /** Null where the deployment asks for no consent, or the server predates the choice. */
     val authorization: EditorAuthorization? = null,
     /**
@@ -131,5 +152,6 @@ data class ScheduleEditorUiState(
         get() = limits.requireProject && !isProjectPinned && projects.isEmpty()
 
     val canSave: Boolean
-        get() = !isSaving && !hasConflict && !loadFailed && problem == null && authorization?.holdsSave != true
+        get() = !isSaving && !hasConflict && !loadFailed && problem == null && authorization?.holdsSave != true &&
+            inConversation?.available != false
 }

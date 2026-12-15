@@ -48,16 +48,20 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EndpointAvatar
+import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_collapse
 import com.garfiec.librechat.feature.chat.resources.cd_collapse_subagent
 import com.garfiec.librechat.feature.chat.resources.cd_expand
 import com.garfiec.librechat.feature.chat.resources.cd_expand_subagent
 import com.garfiec.librechat.feature.chat.resources.subagent_activity_dropped
+import com.garfiec.librechat.feature.chat.resources.subagent_card_briefing
 import com.garfiec.librechat.feature.chat.resources.subagent_card_cancelled
 import com.garfiec.librechat.feature.chat.resources.subagent_card_complete
 import com.garfiec.librechat.feature.chat.resources.subagent_card_failed
 import com.garfiec.librechat.feature.chat.resources.subagent_card_running
+import com.garfiec.librechat.feature.chat.resources.subagent_card_starting
+import com.garfiec.librechat.feature.chat.resources.subagent_card_starting_one
 import com.garfiec.librechat.feature.chat.resources.subagent_threads_open
 import com.garfiec.librechat.feature.chat.util.steerText
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentTrace
@@ -121,9 +125,14 @@ internal fun SubagentTraceCard(
     toolCall: AgentToolCall? = null,
     /** Whether the call has returned, which decides the status until a live trace exists; false while it streams. */
     callComplete: Boolean = true,
+    /** The parent is still writing the call's arguments (`ActiveToolCall.isPreparing`): the brief isn't sent yet. */
+    briefing: Boolean = false,
 ) {
     val parts = subagentTraceParts(persistedParts, liveTrace)
     val isComplete = persistedParts != null || (liveTrace?.isComplete ?: callComplete)
+    val digest = remember(parts, isComplete) { subagentCallDigest(parts, settled = isComplete) }
+    val localeTag = LocalDateTimeFormat.current.localeTag
+    val duration = toolCall?.elapsedMs?.takeIf { isComplete }?.let { formatTraceDuration(it, localeTag) }
     val agentNames = LocalAgentNames.current
     val header = remember(toolCall, liveTrace, isComplete, agentNames) {
         subagentCardHeader(toolCall, liveTrace, isComplete, agentNames.keys)
@@ -131,11 +140,19 @@ internal fun SubagentTraceCard(
     val openThreads = LocalSubagentThreads.current.takeIf { LocalSubagentThreadsAvailable.current && header.hasThread }
     val agentName = header.agentId?.let(agentNames::get)
     val agentAvatar = header.agentId?.let { LocalAgentAvatars.current[it] }
+    val running = header.status == SubagentCardStatus.RUNNING
     val statusText = when (header.status) {
         SubagentCardStatus.FAILED -> stringResource(Res.string.subagent_card_failed)
         SubagentCardStatus.CANCELLED -> stringResource(Res.string.subagent_card_cancelled)
-        SubagentCardStatus.RUNNING -> header.intent ?: stringResource(Res.string.subagent_card_running)
+        SubagentCardStatus.RUNNING -> header.intent
+            ?: stringResource(if (briefing) Res.string.subagent_card_starting_one else Res.string.subagent_card_running)
         SubagentCardStatus.COMPLETED -> header.intent ?: stringResource(Res.string.subagent_card_complete)
+    }
+    // What the call waits on before the child has a line of its own (upstream `briefing` / `starting`).
+    val pendingText = when {
+        !running || digest != null -> null
+        briefing -> stringResource(Res.string.subagent_card_briefing)
+        else -> stringResource(Res.string.subagent_card_starting)
     }
     val title = agentName?.let { "$it: $statusText" } ?: statusText
 
@@ -217,6 +234,13 @@ internal fun SubagentTraceCard(
                         strokeWidth = 2.dp,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
+                } else if (duration != null) {
+                    Text(
+                        text = duration,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 8.dp, end = 4.dp),
+                    )
                 }
                 Icon(
                     if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -226,11 +250,27 @@ internal fun SubagentTraceCard(
                 )
             }
 
+            // A previewed call left its transcript out: it is asked for as soon as the card shows, so
+            // the timeline draws without opening the card, and this row stands in while it loads.
+            ToolContentDisclosure(open = true, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
+            if (digest != null) {
+                SubagentProgressBlock(
+                    digest = digest,
+                    settled = isComplete,
+                    durationBars = true,
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                )
+            } else if (pendingText != null) {
+                Text(
+                    text = pendingText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                )
+            }
+
             AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
                 Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                    // A previewed call left its transcript out: while it loads this row is the whole
-                    // body, so an open card is never silently empty.
-                    ToolContentDisclosure(open = isExpanded)
                     parts.forEachIndexed { index, part ->
                         Spacer(modifier = Modifier.padding(top = 6.dp))
                         // The shared dispatcher draws no steer; the parent reply's renderer claims

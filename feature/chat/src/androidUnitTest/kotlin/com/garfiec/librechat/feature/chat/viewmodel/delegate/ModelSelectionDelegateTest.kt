@@ -873,6 +873,31 @@ class ModelSelectionDelegateTest {
     }
 
     @Test
+    fun landingOnAnAgentTheServerDroppedFallsBackWhenTheAgentListIsInvalidated() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope) // default endpoint = AGENTS
+        val delegate = newDelegate(handle)
+        lastUsedEndpoint.value = EndpointConstants.AGENTS
+        lastUsedModel.value = "agent_gone"
+        availableModels.value = mapOf("openAI" to listOf("gpt-4o"))
+        agentsReturn("agent_gone", "agent_2")
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        delegate.observeSelectedAgentProvider()
+        delegate.loadAgents(isNewConversation = true)
+        advanceUntilIdle()
+        assertThat(handle.state.selectedModel).isEqualTo("agent_gone")
+
+        // A start refused with agent_not_found invalidates the list; the re-read lacks the agent.
+        agentsReturn("agent_2")
+        agentRevision.value += 1
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedEndpoint).isEqualTo(EndpointConstants.AGENTS)
+        assertThat(handle.state.selectedModel).isEqualTo("agent_2")
+    }
+
+    @Test
     fun seedRetainedLandingReappliesLastUsedWhenConversationIdNull() = runTest {
         // Locks PR #110: a changed last-used re-applies on the retained blank landing.
         val scope = TestScope(StandardTestDispatcher(testScheduler))

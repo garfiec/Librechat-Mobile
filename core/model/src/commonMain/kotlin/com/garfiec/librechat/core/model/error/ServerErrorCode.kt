@@ -201,6 +201,12 @@ object ServerErrorCode {
     const val TWO_FACTOR_FEDERATED_LOGIN_BLOCKED = "TWO_FACTOR_FEDERATED_LOGIN_BLOCKED"
 
     /**
+     * 503 from `/api/auth/refresh` when the server couldn't look the session up (its store is briefly
+     * unreachable). The session is still valid; only the check failed.
+     */
+    const val AUTH_SESSION_CHECK_UNAVAILABLE = "AUTH_SESSION_CHECK_UNAVAILABLE"
+
+    /**
      * 500 from a password reset, a required-2FA finalize or enabling 2FA in settings: the change is
      * made (new password active, 2FA on), but not every earlier session could be signed out, and no
      * session is handed back. The user signs in again with the new credential.
@@ -219,6 +225,16 @@ object ServerErrorCode {
      * runs strict tenant isolation and the request named no tenant (v0.8.9-rc1).
      */
     const val TENANT_CONTEXT_REQUIRED = "TENANT_CONTEXT_REQUIRED"
+
+    /**
+     * The `message` of the 403 a role-permission check answers (`generateCheckAccess`, and the routes
+     * that check a permission inline): the role no longer grants what the request needed.
+     */
+    const val INSUFFICIENT_PERMISSIONS_MESSAGE = "Forbidden: Insufficient permissions"
+
+    /** True for a body whose `message` is exactly [INSUFFICIENT_PERMISSIONS_MESSAGE]. */
+    fun isInsufficientPermissions(body: String?): Boolean =
+        (objectOf(body)?.get("message") as? JsonPrimitive)?.contentOrNull == INSUFFICIENT_PERMISSIONS_MESSAGE
 
     /** True for a [TERMS_NOT_ACCEPTED] body in either envelope: `{ code }` or `{ error: { code } }`. */
     fun isTermsNotAccepted(body: String?): Boolean {

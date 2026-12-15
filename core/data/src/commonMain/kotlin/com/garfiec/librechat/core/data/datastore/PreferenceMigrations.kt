@@ -42,6 +42,8 @@ object PreferenceMigrations {
         PreferenceMigration("20261112-artifacts-automatic") { it.reset(AppPreferences.ArtifactDisplay) },
         // Grid arrived as the Files screen's new default: everyone starts on it once.
         PreferenceMigration("20261124-files-grid") { it.remove(SettingsDataStore.KEY_FILES_VIEW_MODE) },
+        // Composer pins became per server: each server this device knows starts from the old device-wide pins.
+        PreferenceMigration("20261213-composer-pins-per-server") { it.copyComposerToolPinsToEachServer() },
     )
 }
 

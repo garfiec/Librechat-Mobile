@@ -276,6 +276,9 @@
     <string name="workspace_hint_prompts">已保存的提示词和模板</string>
     <string name="workspace_hint_mcp_servers">连接工具和服务</string>
     <string name="workspace_hint_schedules">按计划运行的对话</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="other">%1$d 个定时任务需要关注</item>
+    </plurals>
     <string name="workspace_hint_memories">助手记住的内容</string>
     <string name="workspace_hint_bookmarks">已加标签的对话</string>
     <string name="workspace_hint_files">你上传的所有内容</string>
@@ -404,4 +407,8 @@
     <string name="usage_empty">余额已用完</string>
     <string name="usage_resets_on">%1$s 重置</string>
     <string name="usage_refills_on">%1$s 充值</string>
+    <string name="event_chat_source_github">GitHub 事件</string>
+    <string name="event_chat_source_linear">Linear 事件</string>
+    <string name="event_chat_source_webhook">Webhook 事件</string>
+    <string name="event_chat_source_other">事件</string>
 </resources>

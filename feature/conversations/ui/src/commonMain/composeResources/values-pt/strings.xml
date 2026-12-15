@@ -285,6 +285,11 @@
     <string name="workspace_hint_prompts">Prompts e modelos salvos</string>
     <string name="workspace_hint_mcp_servers">Conecte ferramentas e serviços</string>
     <string name="workspace_hint_schedules">Conversas agendadas</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d agendamento precisa de atenção</item>
+        <item quantity="many">%1$d agendamentos precisam de atenção</item>
+        <item quantity="other">%1$d agendamentos precisam de atenção</item>
+    </plurals>
     <string name="workspace_hint_memories">O que o assistente lembra</string>
     <string name="workspace_hint_bookmarks">Conversas que você marcou</string>
     <string name="workspace_hint_files">Tudo o que você enviou</string>
@@ -417,4 +422,8 @@
     <string name="usage_empty">Sem saldo</string>
     <string name="usage_resets_on">Redefine em %1$s</string>
     <string name="usage_refills_on">Recarrega em %1$s</string>
+    <string name="event_chat_source_github">Evento do GitHub</string>
+    <string name="event_chat_source_linear">Evento do Linear</string>
+    <string name="event_chat_source_webhook">Evento de webhook</string>
+    <string name="event_chat_source_other">Evento</string>
 </resources>

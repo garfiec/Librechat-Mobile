@@ -20,7 +20,7 @@ fun rememberSettingChipTap(
     chips: SettingChips,
     snackbarHostState: SnackbarHostState,
     onToggle: (SettingChip) -> Unit,
-    onShowInSheet: (ToolsSheetFocus) -> Unit,
+    onShowInSheet: (ToolsSheetFocus?) -> Unit,
     onOpenThinking: () -> Unit,
     onSignIn: (serverName: String) -> Unit,
 ): (SettingChip) -> Unit {

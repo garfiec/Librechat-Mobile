@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">Reikia dėmesio</string>
     <string name="queued_turn_unconfirmed">Pristatymas nepatvirtintas. Prieš siųsdami dar kartą, patikrinkite pokalbį</string>
     <string name="queued_turn_promoted_interrupted">Nutraukta, neišsiųsta</string>
+    <string name="queued_turn_held_on_server">Eilėje · laikoma serveryje</string>
+    <string name="queued_turn_lock_phone_hint">Galite užrakinti telefoną; žinutė bus išsiųsta po šio atsakymo.</string>
+    <string name="queued_turn_jump_to_latest">Į naujausią</string>
     <string name="editing_queued_message">Redaguojama eilėje esanti žinutė</string>
     <string name="cd_cancel_edit">Atšaukti redagavimą</string>
     <string name="cd_update_queued_message">Atnaujinti eilėje esančią žinutę</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">Agentas įvykdytas</string>
     <string name="subagent_card_failed">Agentui nepavyko</string>
     <string name="subagent_card_cancelled">Agentas sustabdytas</string>
+    <string name="subagent_card_starting_one">Paleidžiamas subagentas</string>
+    <string name="subagent_card_briefing">Rašoma užduotis…</string>
+    <string name="subagent_card_starting">Paleidžiama…</string>
     <string name="subagent_threads_title">Subagento gija</string>
     <string name="subagent_threads_open">Peržiūrėti giją</string>
     <string name="subagent_threads_back">Grįžti į gijų sąrašą</string>
@@ -222,6 +228,7 @@
     <string name="subagent_thread_panel_failed">Nepavyko įkelti šios gijos.</string>
     <string name="subagent_thread_panel_not_found">Ši gija nebepasiekiama.</string>
     <string name="handoff_action">Perduoti sesiją</string>
+    <string name="schedule_in_chat">Suplanuoti šiame pokalbyje…</string>
     <string name="handoff_description">Nukopijuoja matomą šaką iki paskutinės žinutės tik kaip tekstą. Failai, įrankiai ir gretimos šakos nekopijuojami. Pradinis pokalbis nepakinta.</string>
     <string name="handoff_status_description">Patikrinkite įrašytą rezultatą. Būsenos tikrinimas niekada nekopijuoja pokalbio ir iš naujo nepaleidžia agento.</string>
     <string name="handoff_target">Tikslinis agentas</string>
@@ -616,6 +623,9 @@
     <string name="cd_tool_call_decided">Nuspręsta</string>
     <string name="cd_minimize_tool_approval">Suskleisti patvirtinimus</string>
     <string name="cd_restore_tool_approval">Rodyti patvirtinimus</string>
+    <string name="error_reply_unrecognized">Su šiuo atsakymu kažkas nutiko.</string>
+    <string name="error_details">Išsami informacija</string>
+    <string name="error_action_new_chat">Naujas pokalbis</string>
     <string name="error_resource_recovery_required">Prie šio pokalbio pridėtų failų atkurti nepavyko, todėl asistentas negalėjo jų naudoti. Pridėkite juos dar kartą ir bandykite iš naujo.</string>
     <string name="error_model_not_found">Pasirinkto modelio šis teikėjas neteikia. Pasirinkite kitą modelį arba paprašykite administratoriaus patikrinti teikėjo nustatymus.</string>
     <string name="error_missing_model">Modelis nepasirinktas. Pasirinkite modelį ir bandykite dar kartą.</string>
@@ -732,6 +742,7 @@
     <string name="steer_interrupt_failed">Žingsnio nutraukti nepavyko. Jūsų žinutė galbūt jau įtraukta į atsakymą, o jei ne, bus įtraukta per kitą žingsnį.</string>
     <string name="steer_interrupt_unconfirmed">Nepavyko patvirtinti, kad žingsnis nutrauktas. Jūsų žinutė gali būti įtraukta anksčiau arba per kitą žingsnį.</string>
     <string name="tool_interrupted_by_you">Nutraukta gavus jūsų žinutę</string>
+    <string name="tool_rejected_by_reviewer">Atmesta</string>
     <string name="system_event_label">Sistema</string>
     <string name="wakeup_explainer">Gavęs šį išsaugotą rezultatą, agentas pratęsė pokalbį.</string>
     <string name="wakeup_subagent_completed">Pagalbinio agento užduotis įvykdyta</string>
@@ -928,6 +939,7 @@
     <string name="show_all_n">Rodyti visus: %1$d</string>
     <string name="cd_download_file">Atsisiųsti %1$s</string>
     <string name="cd_open_file">Atidaryti %1$s</string>
+    <string name="cd_file_link_actions">Atidaryti, išsaugoti arba bendrinti %1$s</string>
     <string name="preview_preparing">Ruošiama peržiūra…</string>
     <string name="preview_failed_download">Peržiūra nepasiekiama · atsisiųskite, kad peržiūrėtumėte</string>
     <plurals name="text_n_lines">
@@ -947,6 +959,7 @@
     <string name="cd_copy_output">Kopijuoti išvestį</string>
     <string name="expired">Pasibaigė</string>
     <string name="expired_explainer">Kodo smėlio dėžėje esantys failai saugomi 24 valandas. Šio failo galiojimas baigėsi, todėl jo nebegalima atsisiųsti.</string>
+    <string name="archived_file_key_required">Pridėkite savo %1$s raktą, kad galėtumėte atsisiųsti archyvuotus failus.</string>
     <string name="file_download_failed">Nepavyko atsisiųsti %1$s</string>
     <plurals name="files_count_summary">
         <item quantity="one">%1$d failas</item>
@@ -1100,6 +1113,8 @@
     <string name="code_workspace_choose">Pasirinkti darbo sritį</string>
     <string name="code_workspace_loading">Įkeliama darbo sritis…</string>
     <string name="code_workspace_missing">Darbo sritis nerasta</string>
+    <string name="code_workspace_primary">Pagrindinė</string>
+    <string name="code_workspace_additional">Papildomos darbo sritys</string>
     <string name="code_workspace_unavailable">Darbo sritis nepasiekiama</string>
     <string name="code_workspace_unsupported">Atnaujinkite vykdytoją, kad galėtumėte rinktis darbo sritį</string>
     <string name="code_workspace_without">Nėra darbo srities</string>
@@ -1201,6 +1216,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">Šios programos serveris pasikeitė. Paleiskite įrankį dar kartą, kad gautumėte naują rodinį.</string>
     <string name="mcp_app_disabled">MCP programos šiame serveryje išjungtos.</string>
+    <string name="mcp_ui_message_too_large">Ši žinutė per didelė, kad būtų išsiųsta. Programa prašė daugiau nei %1$d simbolių.</string>
     <string name="mcp_app_busy">Programos serveris užimtas. Bandykite dar kartą.</string>
     <string name="mcp_app_reauth">Dar kartą prisijunkite prie %1$s per MCP serverius.</string>
     <string name="mcp_app_dont_ask_again">Daugiau neklausti dėl %1$s, kol neuždarysiu šios programos</string>
@@ -1326,6 +1342,14 @@
     <string name="tool_pin_to_composer">Prisegti prie žinutės lauko</string>
     <string name="tool_unpin_from_composer">Atsegti nuo žinutės lauko</string>
     <string name="tool_tile_options">Daugiau parinkčių</string>
+    <string name="mcp_servers_chip_open">Pasirinkti MCP serverius</string>
+    <string name="tool_pin_hint">Palaikykite įrankį, kad prisegtumėte jį prie žinutės lauko.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">Daugiau prisegtų įrankių: %1$d</item>
+        <item quantity="few">Daugiau prisegtų įrankių: %1$d</item>
+        <item quantity="other">Daugiau prisegtų įrankių: %1$d</item>
+    </plurals>
     <string name="tool_chip_turn_on">Įjungti %1$s</string>
     <string name="tool_chip_turn_off">Išjungti %1$s</string>
     <plurals name="section_tools">
@@ -1351,6 +1375,7 @@
     <string name="prompt_editor_saving">Įrašoma…</string>
     <string name="balance_low">Balansas senka</string>
     <string name="balance_out">Balansas išnaudotas</string>
+    <string name="balance_percent_left">Liko %1$d%</string>
     <string name="balance_low_dismiss">Slėpti, kol balansas bus atstatytas</string>
     <string name="balance_resets_on">Atstatoma: %1$s</string>
     <string name="balance_refills_on">Papildoma: %1$s</string>

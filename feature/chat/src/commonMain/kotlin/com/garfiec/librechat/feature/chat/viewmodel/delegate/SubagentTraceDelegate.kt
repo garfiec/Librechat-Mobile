@@ -158,7 +158,7 @@ class SubagentTraceDelegate(
             )
             is StreamEvent.ToolCallComplete ->
                 completeToolCall(parts, inner.toolCallId, inner.output, inner.inputValidationError)
-            is StreamEvent.ToolCallClosed -> closeToolCall(parts, inner.toolCallId, inner.status)
+            is StreamEvent.ToolCallClosed -> closeToolCall(parts, inner.toolCallId, inner.status, inner.durationMs)
             // Guidance the parent (or the user) sent the child mid-run, in the order it went in.
             is StreamEvent.SteerApplied -> inner.text?.let {
                 capParts(parts + MessageContentPart(type = ContentType.STEER, steer = JsonPrimitive(it)))
@@ -212,13 +212,15 @@ class SubagentTraceDelegate(
         parts: List<MessageContentPart>,
         toolCallId: String,
         status: RunStepStatus,
+        durationMs: Long?,
     ): List<MessageContentPart> {
         val index = parts.indexOfLast {
             it.type == ContentType.TOOL_CALL && it.toolCall?.id == toolCallId
         }
         if (index < 0) return parts
         val part = parts[index]
-        val updated = part.copy(toolCall = part.toolCall?.copy(runStepStatus = status))
+        // The duration is what the timeline line shows, as the saved child call carries it.
+        val updated = part.copy(toolCall = part.toolCall?.copy(runStepStatus = status, runStepDurationMs = durationMs))
         return parts.toMutableList().also { it[index] = updated }
     }
 

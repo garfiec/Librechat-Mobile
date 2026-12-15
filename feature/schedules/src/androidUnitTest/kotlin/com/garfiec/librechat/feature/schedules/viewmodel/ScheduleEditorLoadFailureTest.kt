@@ -1,14 +1,17 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.Schedule
@@ -28,6 +31,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +60,7 @@ class ScheduleEditorLoadFailureTest {
     private val agentRepository = mockk<AgentRepository>(relaxed = true)
     private val projectRepository = mockk<ProjectRepository>(relaxed = true)
     private val configRepository = mockk<ConfigRepository>(relaxed = true)
+    private val conversationRepository = mockk<ConversationRepository>(relaxed = true)
     private val permissions = MutableStateFlow<UserRolePermissions?>(null)
     private val roleRepository = mockk<RoleRepository> { every { userPermissions } returns permissions }
 
@@ -80,6 +85,7 @@ class ScheduleEditorLoadFailureTest {
         configRepository = configRepository,
         roleRepository = roleRepository,
         scheduleId = scheduleId,
+        conversationRepository = conversationRepository,
     )
 
     private fun existing() = Schedule(
@@ -285,6 +291,102 @@ class ScheduleEditorLoadFailureTest {
         assertThat(viewModel.uiState.value.hasConflict).isFalse()
         assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.AUTHORIZATION_CHANGED)
         coVerify(exactly = 2) { scheduleRepository.getMcpConsent(SCHEDULE_ID) }
+    }
+
+    @Test
+    fun `a clustered server's 501 reads as the clustered explanation`() = runTest {
+        coEvery { scheduleRepository.createSchedule(any()) } returns Result.Error(
+            exception = ApiException(statusCode = 501, message = "Not Implemented", body = """{"code":"SCHEDULES_NOT_SUPPORTED"}"""),
+            message = "Not Implemented",
+        )
+        val viewModel = editor(scheduleId = null)
+        fillInAValidDraft(viewModel)
+
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.CLUSTERED)
+        assertThat(viewModel.uiState.value.error).isNull()
+        verify(exactly = 1) { scheduleRepository.noteWritesRefused() }
+    }
+
+    @Test
+    fun `the mcpStrict switch is offered only where the server takes it`() = runTest {
+        assertThat(editor(scheduleId = null).uiState.value.offersMcpStrict).isFalse()
+
+        every { configRepository.detectedBackend } returns MutableStateFlow(
+            DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC),
+        )
+        assertThat(editor(scheduleId = null).uiState.value.offersMcpStrict).isTrue()
+    }
+
+    private fun inChat(conversationId: String) = ScheduleEditorViewModel(
+        scheduleRepository = scheduleRepository,
+        agentRepository = agentRepository,
+        projectRepository = projectRepository,
+        configRepository = configRepository,
+        roleRepository = roleRepository,
+        scheduleId = null,
+        conversationRepository = conversationRepository,
+        inConversationId = conversationId,
+    )
+
+    @Test
+    fun `a schedule opened from a chat posts into it with the chat's agent and project`() = runTest {
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(limits = ScheduleLimits(fixed = true)))
+        coEvery { conversationRepository.fetchConversationUncached("c1") } returns Result.Success(
+            Conversation(conversationId = "c1", title = "Release notes", endpoint = "agents", agentId = "agent-9", chatProjectId = "p1"),
+        )
+        val created = slot<CreateScheduleRequest>()
+        coEvery { scheduleRepository.createSchedule(capture(created)) } returns Result.Success(existing())
+        val viewModel = inChat("c1")
+        viewModel.update { it.copy(name = "Digest", prompt = "Summarise") }
+
+        assertThat(viewModel.uiState.value.isFixedTarget).isTrue()
+        assertThat(viewModel.uiState.value.inConversation).isEqualTo(InConversationTarget("Release notes", available = true))
+        viewModel.save()
+
+        assertThat(created.captured.target).isEqualTo(ScheduleTarget.FIXED)
+        assertThat(created.captured.targetConversationId).isEqualTo("c1")
+        assertThat(created.captured.agentId).isEqualTo("agent-9")
+        assertThat(created.captured.chatProjectId).isEqualTo("p1")
+    }
+
+    @Test
+    fun `a chat the server won't schedule into holds Save`() = runTest {
+        coEvery { conversationRepository.fetchConversationUncached("c1") } returns Result.Success(
+            Conversation(conversationId = "c1", endpoint = "agents", agentId = "agent-9"),
+        )
+        val noFixed = inChat("c1")
+        noFixed.update { it.copy(name = "Digest", prompt = "Summarise") }
+        assertThat(noFixed.uiState.value.inConversation?.available).isFalse()
+        assertThat(noFixed.uiState.value.canSave).isFalse()
+
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(limits = ScheduleLimits(fixed = true)))
+        coEvery { conversationRepository.fetchConversationUncached("c2") } returns Result.Success(
+            Conversation(conversationId = "c2", endpoint = "openAI", isTemporary = false),
+        )
+        assertThat(inChat("c2").uiState.value.inConversation?.available).isFalse()
+    }
+
+    @Test
+    fun `a chat that stopped being eligible reads as the target notice`() = runTest {
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(limits = ScheduleLimits(fixed = true)))
+        coEvery { conversationRepository.fetchConversationUncached("c1") } returns Result.Success(
+            Conversation(conversationId = "c1", endpoint = "agents", agentId = "agent-9"),
+        )
+        coEvery { scheduleRepository.createSchedule(any()) } returns Result.Error(
+            exception = ApiException(statusCode = 400, message = "Bad", body = """{"code":"fixed_schedule_target_unavailable"}"""),
+            message = "Bad",
+        )
+        val viewModel = inChat("c1")
+        viewModel.update { it.copy(name = "Digest", prompt = "Summarise") }
+
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.TARGET_UNAVAILABLE)
     }
 
     private companion object {
