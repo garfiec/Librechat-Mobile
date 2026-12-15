@@ -1456,4 +1456,6 @@
     <string name="side_chat_error_busy">Der Server beantwortet jeweils nur eine Nachricht. Frag noch einmal, wenn die Antwort im Chat fertig ist.</string>
     <string name="side_chat_error_failed">Die Nebenantwort ist fehlgeschlagen. Versuch es noch einmal.</string>
     <string name="side_chat_running_tool">%1$s läuft</string>
+    <string name="side_chat_recap">Zusammenfassung</string>
+    <string name="side_chat_recap_prompt">Fasse diesen Chat in ein paar Sätzen zusammen: worum es geht, was bisher passiert ist und wo er gerade steht.</string>
 </resources>

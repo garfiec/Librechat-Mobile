@@ -1518,4 +1518,6 @@
     <string name="side_chat_error_busy">Сервер отвечает по одному запросу за раз. Спросите снова, когда ответ в чате завершится.</string>
     <string name="side_chat_error_failed">Побочный ответ не удался. Попробуйте ещё раз.</string>
     <string name="side_chat_running_tool">Выполняется %1$s</string>
+    <string name="side_chat_recap">Сводка</string>
+    <string name="side_chat_recap_prompt">Кратко перескажи этот чат в нескольких предложениях: о чём он, что произошло к этому моменту и на чём всё остановилось.</string>
 </resources>

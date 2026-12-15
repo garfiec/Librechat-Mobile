@@ -1333,4 +1333,6 @@
     <string name="side_chat_error_busy">Server menjawab satu balasan dalam satu waktu. Tanyakan lagi setelah balasan obrolan selesai.</string>
     <string name="side_chat_error_failed">Balasan samping gagal. Coba lagi.</string>
     <string name="side_chat_running_tool">Menjalankan %1$s</string>
+    <string name="side_chat_recap">Ringkasan</string>
+    <string name="side_chat_recap_prompt">Ringkas obrolan ini dalam beberapa kalimat: tentang apa, apa yang sudah terjadi sejauh ini, dan sampai di mana sekarang.</string>
 </resources>

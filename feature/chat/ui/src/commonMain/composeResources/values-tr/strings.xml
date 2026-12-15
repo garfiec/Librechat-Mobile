@@ -1364,4 +1364,6 @@
     <string name="side_chat_error_busy">Sunucu aynı anda tek yanıt veriyor. Sohbetteki yanıt bitince tekrar sorun.</string>
     <string name="side_chat_error_failed">Yan yanıt başarısız oldu. Tekrar deneyin.</string>
     <string name="side_chat_running_tool">%1$s çalışıyor</string>
+    <string name="side_chat_recap">Özet</string>
+    <string name="side_chat_recap_prompt">Bu sohbeti birkaç cümleyle özetle: ne hakkında, şimdiye kadar neler oldu ve şu an ne durumda.</string>
 </resources>

@@ -1425,4 +1425,6 @@
     <string name="side_chat_error_busy">サーバーは一度に 1 件の返信しか処理しません。チャットの返信が終わってからもう一度質問してください。</string>
     <string name="side_chat_error_failed">サイドの返信に失敗しました。もう一度お試しください。</string>
     <string name="side_chat_running_tool">%1$s を実行中</string>
+    <string name="side_chat_recap">要約</string>
+    <string name="side_chat_recap_prompt">このチャットを数文で要約してください。何についての話か、これまでに何があったか、今どこまで進んでいるか。</string>
 </resources>

@@ -1519,4 +1519,6 @@
     <string name="side_chat_error_busy">The server answers one reply at a time. Ask again when the chat's reply finishes.</string>
     <string name="side_chat_error_failed">The side reply failed. Try again.</string>
     <string name="side_chat_running_tool">Running %1$s</string>
+    <string name="side_chat_recap">Recap</string>
+    <string name="side_chat_recap_prompt">Recap this chat in a few sentences: what it's about, what has happened so far and where it stands now.</string>
 </resources>

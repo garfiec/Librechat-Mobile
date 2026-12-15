@@ -1477,4 +1477,6 @@
     <string name="side_chat_error_busy">Le serveur ne traite qu'une réponse à la fois. Reposez la question quand la réponse du chat sera terminée.</string>
     <string name="side_chat_error_failed">La réponse en aparté a échoué. Réessayez.</string>
     <string name="side_chat_running_tool">Exécution de %1$s</string>
+    <string name="side_chat_recap">Récap</string>
+    <string name="side_chat_recap_prompt">Résume ce chat en quelques phrases : de quoi il parle, ce qui s'est passé jusqu'ici et où il en est.</string>
 </resources>
