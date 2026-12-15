@@ -157,6 +157,8 @@
     <string name="search_footer_cached">المحادثات المخزنة فقط</string>
     <string name="search_footer_server">الخادم فقط</string>
     <string name="search_idle_hint">اكتب حرفين على الأقل للبحث في كل المحادثات المخزنة على هذا الجهاز، وفي الخادم.</string>
+    <string name="search_idle_hint_filtered">اكتب حرفين على الأقل للبحث في المحادثات التي تطابق عوامل التصفية.</string>
+    <string name="search_chat_filters_failed">تعذّر التحقق من المحادثات التي تطابق عوامل التصفية.</string>
     <string name="cd_expand_group">توسيع</string>
     <string name="cd_collapse_group">طي</string>
     <string name="cd_from_server">من الخادم</string>

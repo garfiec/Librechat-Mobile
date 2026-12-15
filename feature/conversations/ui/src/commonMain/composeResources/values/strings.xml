@@ -142,6 +142,8 @@
     <string name="search_footer_cached">Cached chats only</string>
     <string name="search_footer_server">Server only</string>
     <string name="search_idle_hint">Type at least 2 characters to search every cached chat on this device, plus the server.</string>
+    <string name="search_idle_hint_filtered">Type at least 2 characters to search the chats that match your filters.</string>
+    <string name="search_chat_filters_failed">Couldn't check which chats match your filters.</string>
     <string name="cd_expand_group">Expand</string>
     <string name="cd_collapse_group">Collapse</string>
     <string name="cd_from_server">From server</string>

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.conversations.search
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -84,6 +85,7 @@ import com.garfiec.librechat.core.model.search.ScanProgress
 import com.garfiec.librechat.core.model.search.SearchSource
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveTabRow
@@ -100,17 +102,24 @@ import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.platform.verticalBarColumn
+import com.garfiec.librechat.feature.conversations.drawer.ChatFilterButton
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilterChipRow
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilterSheet
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilters
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.back
 import com.garfiec.librechat.feature.conversations.resources.cd_clear_search
 import com.garfiec.librechat.feature.conversations.resources.cd_collapse_group
 import com.garfiec.librechat.feature.conversations.resources.cd_expand_group
 import com.garfiec.librechat.feature.conversations.resources.cd_from_server
+import com.garfiec.librechat.feature.conversations.resources.drawer_load_retry
+import com.garfiec.librechat.feature.conversations.resources.search_chat_filters_failed
 import com.garfiec.librechat.feature.conversations.resources.search_footer_cached
 import com.garfiec.librechat.feature.conversations.resources.search_footer_cached_server
 import com.garfiec.librechat.feature.conversations.resources.search_footer_server
 import com.garfiec.librechat.feature.conversations.resources.search_from_server
 import com.garfiec.librechat.feature.conversations.resources.search_idle_hint
+import com.garfiec.librechat.feature.conversations.resources.search_idle_hint_filtered
 import com.garfiec.librechat.feature.conversations.resources.search_index_building
 import com.garfiec.librechat.feature.conversations.resources.search_no_results
 import com.garfiec.librechat.feature.conversations.resources.search_placeholder
@@ -158,9 +167,12 @@ fun SearchScreenContent(
     onEnsureSelection: () -> Unit,
     onStepInConversation: (Int) -> Unit,
     onCloseFilters: () -> Unit,
+    onChatFiltersChange: (DrawerFilters) -> Unit,
+    onRetryChatFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by rememberUpdatedState(uiState)
+    var chatFilterSheet by rememberSaveable { mutableStateOf(false) }
     // The pager owns the scope: a swipe or a tab tap moves it, and the view model follows once it
     // settles, so the preview pane and the arrow keys stay on the page in view.
     val scopes = SearchScope.entries
@@ -195,6 +207,17 @@ fun SearchScreenContent(
                         onQueryChange = onQueryChange,
                         onBack = onNavigateBack,
                         showBackButton = showBackButton,
+                        chatFilterButton = if (state.chatFiltersEnabled) {
+                            {
+                                ChatFilterButton(
+                                    filtersOn = state.chatFiltersOn,
+                                    onClick = { chatFilterSheet = true },
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else {
+                            null
+                        },
                     ) {
                         if (advanced && wide) {
                             Spacer(modifier = Modifier.width(8.dp))
@@ -230,7 +253,27 @@ fun SearchScreenContent(
             if (advanced && state.filtersOpen) {
                 SearchFiltersSheet(state = state, actions = actions, onDismiss = onCloseFilters)
             }
+            if (chatFilterSheet && state.chatFiltersEnabled) {
+                DrawerFilterSheet(
+                    current = state.chatFilters,
+                    options = state.chatFilterOptions,
+                    onApply = {
+                        onChatFiltersChange(it)
+                        chatFilterSheet = false
+                    },
+                    onDismiss = { chatFilterSheet = false },
+                )
+            }
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                AnimatedVisibility(visible = state.chatFiltersOn) {
+                    DrawerFilterChipRow(
+                        filters = state.chatFilters,
+                        options = state.chatFilterOptions,
+                        onChange = onChatFiltersChange,
+                        onOpenSheet = { chatFilterSheet = true },
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
                 if (advanced && !wide) {
                     AdvancedSearchRow(state = state, actions = actions, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
                 }
@@ -257,6 +300,7 @@ fun SearchScreenContent(
                                 },
                                 onToggleGroup = onToggleGroup,
                                 onScanMore = onScanMore,
+                                onRetryChatFilters = onRetryChatFilters,
                                 listState = listStates[page],
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -324,6 +368,7 @@ private fun SearchTopRow(
     onQueryChange: (String) -> Unit,
     onBack: () -> Unit,
     showBackButton: Boolean,
+    chatFilterButton: (@Composable () -> Unit)?,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
@@ -359,6 +404,7 @@ private fun SearchTopRow(
                 onChange = change,
                 focus = focus,
                 onFocusChange = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) focused = it },
+                chatFilterButton = chatFilterButton,
             )
             trailing()
         }
@@ -382,27 +428,31 @@ private fun RowScope.SearchField(
     onChange: (TextFieldValue) -> Unit,
     focus: FocusRequester,
     onFocusChange: (Boolean) -> Unit,
+    chatFilterButton: (@Composable () -> Unit)?,
 ) {
     AdaptiveOutlinedTextField(
         value = field,
         onValueChange = onChange,
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
         trailingIcon = {
-            if (field.text.isNotEmpty()) {
-                // Focus goes back to the field: with a hardware keyboard the tap would otherwise
-                // leave it on this button, and the next key wouldn't type.
-                IconButton(
-                    onClick = {
-                        onChange(TextFieldValue())
-                        runCatching { focus.requestFocus() }
-                    },
-                ) {
-                    Icon(
-                        Icons.Default.Close,
-                        contentDescription = stringResource(Res.string.cd_clear_search),
-                        modifier = Modifier.size(20.dp),
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (field.text.isNotEmpty()) {
+                    // Focus goes back to the field: with a hardware keyboard the tap would otherwise
+                    // leave it on this button, and the next key wouldn't type.
+                    IconButton(
+                        onClick = {
+                            onChange(TextFieldValue())
+                            runCatching { focus.requestFocus() }
+                        },
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = stringResource(Res.string.cd_clear_search),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
+                chatFilterButton?.invoke()
             }
         },
         placeholder = {
@@ -463,6 +513,7 @@ internal fun SearchResultsList(
     onConversationClick: (String) -> Unit,
     onToggleGroup: (String) -> Unit,
     onScanMore: () -> Unit,
+    onRetryChatFilters: () -> Unit,
     listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
@@ -478,8 +529,26 @@ internal fun SearchResultsList(
     }
     LazyColumn(state = listState, modifier = modifier.then(keys).focusable()) {
         statusRows(state, onScanMore)
-        if (!state.searched && state.regexProblem == null) {
-            item(key = "idle") { CenteredHint(stringResource(Res.string.search_idle_hint)) }
+        if (state.chatFiltersOn && state.chatFiltersFailed) {
+            item(key = "chat_filters_failed") {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.search_chat_filters_failed),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    AdaptiveOutlinedButton(onClick = onRetryChatFilters) { Text(stringResource(Res.string.drawer_load_retry)) }
+                }
+            }
+        } else if (!state.searched && state.regexProblem == null) {
+            item(key = "idle") {
+                CenteredHint(stringResource(if (state.chatFiltersOn) Res.string.search_idle_hint_filtered else Res.string.search_idle_hint))
+            }
         }
         if (state.searched && state.visibleGroups.isEmpty() &&
             state.remoteStatus != RemoteSearchStatus.Searching

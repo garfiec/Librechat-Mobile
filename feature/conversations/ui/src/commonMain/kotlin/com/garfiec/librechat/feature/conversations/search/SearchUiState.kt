@@ -13,6 +13,8 @@ import com.garfiec.librechat.core.model.search.SearchFilterValues
 import com.garfiec.librechat.core.model.search.SearchOptions
 import com.garfiec.librechat.core.model.search.SearchSort
 import com.garfiec.librechat.core.model.search.SearchSource
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilterOptions
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilters
 
 enum class SearchScope { All, Messages, Chats }
 
@@ -151,7 +153,16 @@ data class SearchUiState(
     val filterValues: SearchFilterValues = SearchFilterValues(),
     val regexProblem: RegexProblem? = null,
     val remoteSkipped: RemoteSkipReason? = null,
+    /** The chat filters, shared with the drawer; they apply while [chatFiltersEnabled]. */
+    val chatFilters: DrawerFilters = DrawerFilters.None,
+    val chatFilterOptions: DrawerFilterOptions = DrawerFilterOptions(),
+    /** The server takes the list filters (v0.8.9-rc1). */
+    val chatFiltersEnabled: Boolean = false,
+    /** The server couldn't say which chats pass the chat filters, so nothing was searched. */
+    val chatFiltersFailed: Boolean = false,
 ) {
+    val chatFiltersOn: Boolean get() = chatFiltersEnabled && chatFilters.isActive
+
     /** How many row filters are set, for the Filters button's badge. */
     val activeFilterCount: Int
         get() = listOf(

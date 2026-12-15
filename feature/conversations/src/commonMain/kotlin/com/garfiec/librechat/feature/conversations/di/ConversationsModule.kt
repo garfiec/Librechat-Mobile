@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.conversations.di
 
 import com.garfiec.librechat.core.common.di.KoinQualifiers
+import com.garfiec.librechat.feature.conversations.drawer.ChatFilterStore
 import com.garfiec.librechat.feature.conversations.drawer.DrawerPreferences
 import com.garfiec.librechat.feature.conversations.drawer.DrawerSearchSources
 import com.garfiec.librechat.feature.conversations.drawer.DrawerUsageViewModel
@@ -17,6 +18,7 @@ import com.garfiec.librechat.feature.conversations.viewmodel.ProjectInstructions
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSharingViewModel
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectsViewModel
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -40,6 +42,8 @@ val conversationsModule = module {
     viewModelOf(::BookmarksViewModel)
     // Drawer-data half of the nav shell's NavHostViewModel.
     factoryOf(::DrawerSearchSources)
+    // One applied set of chat filters, shared by the drawer and the Search screen.
+    singleOf(::ChatFilterStore)
     factoryOf(::DrawerPreferences)
     viewModelOf(::DrawerViewModel)
     viewModelOf(::WorkspacePinsViewModel)
@@ -52,6 +56,7 @@ val conversationsModule = module {
             conversationRepository = get(),
             messageRepository = get(),
             agentRepository = get(),
+            chatFilters = get(),
             activeAccountProvider = get(),
             defaultDispatcher = get(KoinQualifiers.Default),
             preferenceStore = get(),

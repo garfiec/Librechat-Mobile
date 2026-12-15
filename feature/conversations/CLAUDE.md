@@ -20,6 +20,8 @@ stateless `DrawerContent(uiState…)` is in `:feature:conversations:ui`); there 
 - "Any bookmark" (`bookmarked`, Switchboard-only) sends every bookmark. It and picked tags exclude each other
   (`withTagToggled` / `withAnyBookmark`); a request never mixes the two.
 - Persisted with the other filters in saved-state JSON (until cold start).
+- The applied chat filters are one set in `ChatFilterStore` (Koin single), shared by the drawer and Search: change
+  them through it, never a copy.
 
 ## Actions
 - Rename (`POST /api/convos/update`, max 100 chars), Archive (`POST /api/convos/archive`), Delete

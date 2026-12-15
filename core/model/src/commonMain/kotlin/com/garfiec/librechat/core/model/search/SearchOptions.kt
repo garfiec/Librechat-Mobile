@@ -32,10 +32,17 @@ data class SearchOptions(
     val visibleTextOnly: Boolean = false,
     val sort: SearchSort = SearchSort.Newest,
     val source: SearchSource = SearchSource.All,
+    /**
+     * Only cached messages in these conversations, or null for every one. Applied before the hit
+     * limit (in SQL, or as a scan reads), or the limit hides matches. Server hits are not narrowed
+     * by it: their conversations may not be cached.
+     */
+    val conversationIds: Set<String>? = null,
 ) {
     /** Any option that narrows rows in SQL rather than re-checking text. */
     val filtersRows: Boolean
-        get() = role != RoleFilter.Any || model != null || endpoint != null || since != null || !includeArchived
+        get() = role != RoleFilter.Any || model != null || endpoint != null || since != null || !includeArchived ||
+            conversationIds != null
 
     /** Whether a message with these attributes passes the row filters (for scan and server hits). */
     fun admits(isCreatedByUser: Boolean, model: String?, endpoint: String?, createdAt: Long?): Boolean {

@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Tylko czaty lokalne</string>
     <string name="search_footer_server">Tylko serwer</string>
     <string name="search_idle_hint">Wpisz co najmniej 2 znaki, aby przeszukać wszystkie czaty zapisane na tym urządzeniu oraz serwer.</string>
+    <string name="search_idle_hint_filtered">Wpisz co najmniej 2 znaki, aby przeszukać czaty pasujące do filtrów.</string>
+    <string name="search_chat_filters_failed">Nie udało się sprawdzić, które czaty pasują do filtrów.</string>
     <string name="cd_expand_group">Rozwiń</string>
     <string name="cd_collapse_group">Zwiń</string>
     <string name="cd_from_server">Z serwera</string>

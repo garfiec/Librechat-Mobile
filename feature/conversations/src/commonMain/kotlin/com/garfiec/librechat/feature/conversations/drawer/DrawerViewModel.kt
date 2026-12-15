@@ -10,7 +10,6 @@ import com.garfiec.librechat.core.common.identity.AccountTransition
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.accountTransitions
 import com.garfiec.librechat.core.common.identity.currentAccountId
-import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.bookmarks.BookmarkPickerController
 import com.garfiec.librechat.core.data.repository.AgentRepository
@@ -34,7 +33,6 @@ import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.SAVED_TAG
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
-import com.garfiec.librechat.core.model.config.ConversationListLimits
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.events.EventWatch
@@ -92,9 +90,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -122,7 +118,7 @@ class DrawerViewModel(
     messageRepository: MessageRepository,
     agentRepository: AgentRepository,
     private val search: DrawerSearchSources,
-    connectivityObserver: ConnectivityObserver,
+    private val chatFilters: ChatFilterStore,
     /** Holds the applied filters through process death; a cold start begins unfiltered. */
     private val savedStateHandle: SavedStateHandle,
     scheduleRepository: ScheduleRepository,
@@ -316,12 +312,6 @@ class DrawerViewModel(
         missing.mapNotNull { id -> cached[id] ?: fetched[id] }
     }.distinctUntilChanged()
 
-    /** The filters the user applied, restored after process death. */
-    private val _drawerFilters = MutableStateFlow(restoreFilters())
-
-    private val isOnline: StateFlow<Boolean> = connectivityObserver.isConnected
-        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
-
     /**
      * All three conversation sections, mapped to row data.
      *
@@ -362,33 +352,12 @@ class DrawerViewModel(
      */
     val viewMemory = DrawerViewMemory()
 
-    private val bookmarkOptions: Flow<List<FilterBookmarkOption>> = tagRepository.observeTags()
-        .map { tags -> tags.mapNotNull { tag -> tag.tag?.takeIf(String::isNotBlank)?.let { FilterBookmarkOption(it, tag.count) } } }
-        .distinctUntilChanged()
-
-    private val filterOptions: Flow<DrawerFilterOptions> = combine(
-        combine(configRepository.endpointConfigs, configRepository.serverUrl, ::Pair),
-        drawerActionMenuState,
-        _drawerFilters,
-        isOnline,
-        bookmarkOptions,
-    ) { (endpoints, serverUrl), actionMenu, filters, online, bookmarks ->
-        DrawerFilterOptions(
-            endpoints = selectableEndpoints(endpoints.keys.toList(), filters.endpoints, actionMenu.maxEndpointNameLength)
-                .map { name -> filterEndpointOption(name, endpoints, serverUrl) },
-            maxEndpoints = actionMenu.maxEndpointFilters,
-            sharedOnlyAvailable = actionMenu.sharedLinksConfigured,
-            bookmarksAvailable = actionMenu.bookmarksEnabled,
-            bookmarks = if (actionMenu.bookmarksEnabled) selectableBookmarks(bookmarks, filters.tags) else emptyList(),
-            isOnline = online,
-        )
-    }.distinctUntilChanged()
-
     private val filterState: Flow<FilterState> = combine(
-        _drawerFilters,
+        chatFilters.filters,
         conversationListStateHolder.filterLoadFailed,
-        filterOptions,
-    ) { filters, failed, options -> FilterState(filters, failed, options) }
+        chatFilters.options,
+        chatFilters.enabled,
+    ) { filters, failed, options, enabled -> FilterState(filters, failed, options, enabled) }
 
     val drawerUiState: StateFlow<DrawerUiState> = combine(
         combine(displayConversations, messageSearch, filterState) { display, messages, filter ->
@@ -434,14 +403,14 @@ class DrawerViewModel(
             projectsEnabled = actionMenu.projectsEnabled,
             canCreateProjects = actionMenu.canCreateProjects,
             readStateEnabled = actionMenu.readStateEnabled,
-            filtersEnabled = actionMenu.filtersEnabled,
+            filtersEnabled = filter.enabled,
             filters = filter.filters,
             filterLoadFailed = filter.failed,
             filterOptions = filter.options,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DrawerUiState())
 
-    private class FilterState(val filters: DrawerFilters, val failed: Boolean, val options: DrawerFilterOptions)
+    private class FilterState(val filters: DrawerFilters, val failed: Boolean, val options: DrawerFilterOptions, val enabled: Boolean)
 
     private class ListProgress(val refreshing: Boolean, val listLoad: ListLoad, val loadingMore: Boolean, val hasMore: Boolean)
 
@@ -498,6 +467,10 @@ class DrawerViewModel(
     }
 
     init {
+        // Shared with Search; a new drawer (cold start, process death) starts from what it saved, and
+        // saves what either screen applies.
+        chatFilters.set(restoreFilters())
+        viewModelScope.launch { chatFilters.filters.collect(::persistFilters) }
         pullRequests.start(
             visible = drawerVisible,
             shown = combine(
@@ -522,7 +495,7 @@ class DrawerViewModel(
         // Filters apply once the server is known to take them; the ones restored after process
         // death reload here, and a server that turns out older drops them.
         viewModelScope.launch {
-            combine(_drawerFilters, drawerActionMenuState.map { it.filtersEnabled }.distinctUntilChanged()) { filters, enabled ->
+            combine(chatFilters.filters, chatFilters.enabled) { filters, enabled ->
                 filters.takeIf { enabled && it.isActive }
             }.distinctUntilChanged().collectLatest { applied -> applyToList(applied) }
         }
@@ -651,9 +624,12 @@ class DrawerViewModel(
 
     // --- List filters (v0.8.9-rc1) ---
 
-    /** The sheet's Apply: [filters] replace the applied ones. Persisted until a cold start. */
+    /** The sheet's Apply: [filters] replace the applied ones, Search's too. */
     fun setFilters(filters: DrawerFilters) {
-        _drawerFilters.value = filters
+        chatFilters.set(filters)
+    }
+
+    private fun persistFilters(filters: DrawerFilters) {
         savedStateHandle[FILTERS_KEY] = if (filters.isActive) {
             filtersJson.encodeToString(DrawerFilters.serializer(), filters)
         } else {
@@ -674,14 +650,7 @@ class DrawerViewModel(
             conversationListStateHolder.setFilters(null)
             return
         }
-        val tags = if (applied.bookmarked && applied.tags.isEmpty()) {
-            tagRepository.observeTags().first().filter { it.count > 0 }.mapNotNull { it.tag?.takeIf(String::isNotBlank) }
-        } else {
-            emptyList()
-        }
-        conversationListStateHolder.setFilters(
-            applied.toListFilters(Clock.System.now(), TimeZone.currentSystemDefault(), tags),
-        )
+        conversationListStateHolder.setFilters(chatFilters.listFilters(applied))
     }
 
     // --- Read state (v0.8.9-rc1) ---
@@ -1021,16 +990,10 @@ private data class DrawerActionMenuState(
     val canCreateProjects: Boolean = false,
     val schedulesEnabled: Boolean = false,
     val readStateEnabled: Boolean = false,
-    val filtersEnabled: Boolean = false,
-    val sharedLinksConfigured: Boolean = false,
-    val maxEndpointFilters: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_FILTERS,
-    val maxEndpointNameLength: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_NAME_LENGTH,
     val conversationIcons: Boolean = true,
     val marketplaceV2: Boolean = false,
     val artifactsEnabled: Boolean = false,
 )
-
-private const val READ_STATE_MIN_VERSION = "0.8.9-rc1"
 
 /** The drawer's action-menu switches for [config], the server [version] and the role's [permissions]. */
 private fun drawerActionMenuStateOf(
@@ -1063,10 +1026,6 @@ private fun drawerActionMenuStateOf(
         canCreateProjects = projectsSupported && permissions.canCreateProjects(),
         schedulesEnabled = schedulesEnabled,
         readStateEnabled = readStateSupported,
-        filtersEnabled = readStateSupported,
-        sharedLinksConfigured = config?.sharedLinksEnabled == true,
-        maxEndpointFilters = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointFilters,
-        maxEndpointNameLength = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointNameLength,
         conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
         marketplaceV2 = config?.marketplaceV2 == true,
         artifactsEnabled = config?.exhibitsEnabled == true &&

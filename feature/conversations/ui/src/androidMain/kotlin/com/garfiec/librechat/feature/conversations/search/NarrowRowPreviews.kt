@@ -141,6 +141,7 @@ private fun SearchResultsHost() {
         onConversationClick = {},
         onToggleGroup = {},
         onScanMore = {},
+        onRetryChatFilters = {},
         listState = rememberLazyListState(),
     )
 }

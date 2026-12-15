@@ -60,7 +60,7 @@ interface MessageSearchDao {
      * filter on that column. [since] bounds the `(accountId, createdAt)` index walk from below, so
      * a date filter shortens the walk; the other filters are checked per row on the FTS survivors,
      * which needs no further index. Archived conversations are excluded through a subquery on the
-     * account's own conversations.
+     * account's own conversations. Unless [anyConversation], only [conversationIds] are searched.
      */
     @CrossAccount
     @Query(
@@ -74,6 +74,7 @@ interface MessageSearchDao {
             "AND (:endpoint IS NULL OR endpoint = :endpoint) " +
             "AND (:excludeArchived = 0 OR conversationId NOT IN " +
             "(SELECT conversationId FROM conversations WHERE accountId = :accountId AND isArchived = 1)) " +
+            "AND (:anyConversation = 1 OR +conversationId IN (:conversationIds)) " +
             "ORDER BY createdAt DESC LIMIT :limit",
     )
     @Suppress("LongParameterList") // one parameter per filter, all bound into a single statement
@@ -85,6 +86,8 @@ interface MessageSearchDao {
         model: String?,
         endpoint: String?,
         excludeArchived: Boolean,
+        anyConversation: Boolean,
+        conversationIds: List<String>,
         limit: Int,
     ): List<MessageSearchRow>
 
@@ -101,6 +104,7 @@ interface MessageSearchDao {
             "AND (:endpoint IS NULL OR endpoint = :endpoint) " +
             "AND (:excludeArchived = 0 OR conversationId NOT IN " +
             "(SELECT conversationId FROM conversations WHERE accountId = :accountId AND isArchived = 1)) " +
+            "AND (:anyConversation = 1 OR +conversationId IN (:conversationIds)) " +
             "ORDER BY createdAt ASC LIMIT :limit",
     )
     @Suppress("LongParameterList") // one parameter per filter, all bound into a single statement
@@ -112,6 +116,8 @@ interface MessageSearchDao {
         model: String?,
         endpoint: String?,
         excludeArchived: Boolean,
+        anyConversation: Boolean,
+        conversationIds: List<String>,
         limit: Int,
     ): List<MessageSearchRow>
 

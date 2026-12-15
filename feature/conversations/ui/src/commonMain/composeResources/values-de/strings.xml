@@ -157,6 +157,8 @@
     <string name="search_footer_cached">Nur zwischengespeicherte Chats</string>
     <string name="search_footer_server">Nur Server</string>
     <string name="search_idle_hint">Gib mindestens 2 Zeichen ein, um alle zwischengespeicherten Chats auf diesem Gerät und den Server zu durchsuchen.</string>
+    <string name="search_idle_hint_filtered">Gib mindestens 2 Zeichen ein, um die Chats zu durchsuchen, die zu deinen Filtern passen.</string>
+    <string name="search_chat_filters_failed">Es konnte nicht geprüft werden, welche Chats zu deinen Filtern passen.</string>
     <string name="cd_expand_group">Ausklappen</string>
     <string name="cd_collapse_group">Einklappen</string>
     <string name="cd_from_server">Vom Server</string>

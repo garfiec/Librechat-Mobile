@@ -34,6 +34,9 @@ import com.garfiec.librechat.core.model.search.SearchSort
 import com.garfiec.librechat.core.model.search.SearchSource
 import com.garfiec.librechat.core.model.search.TitleMatch
 import com.garfiec.librechat.feature.conversations.components.agentKey
+import com.garfiec.librechat.feature.conversations.drawer.ChatFilterStore
+import com.garfiec.librechat.feature.conversations.drawer.ChatScope
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilters
 import com.garfiec.librechat.feature.conversations.drawer.DrawerSearchSources
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +44,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -50,7 +54,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,6 +77,7 @@ class SearchViewModel(
     private val conversationRepository: ConversationRepository,
     private val messageRepository: MessageRepository,
     private val agentRepository: AgentRepository,
+    private val chatFilters: ChatFilterStore,
     private val activeAccountProvider: ActiveAccountProvider,
     private val defaultDispatcher: CoroutineDispatcher,
     preferenceStore: PreferenceStore,
@@ -93,7 +100,30 @@ class SearchViewModel(
     /** The query and options the shown preview marks its matches for; a change rebuilds it. */
     private var previewMarkedFor: Pair<String, SearchOptions>? = null
 
+    private val chatScopeRetry = MutableStateFlow(0)
+
+    /**
+     * The chats the applied chat filters (shared with the drawer) let through, or null while none
+     * applies. Nothing is searched until the first answer: results never show and then narrow.
+     */
+    private val chatScope = combine(chatFilters.filters, chatFilters.enabled, chatScopeRetry) { filters, enabled, _ ->
+        filters.takeIf { enabled && it.isActive }
+    }
+        .flatMapLatest { applied -> if (applied == null) flowOf(null) else chatFilters.scope(applied) }
+        // Each cache emission re-checks every cached chat.
+        .flowOn(defaultDispatcher)
+        .distinctUntilChanged()
+        .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
+
     init {
+        viewModelScope.launch {
+            combine(chatFilters.filters, chatFilters.options, chatFilters.enabled, ::Triple).collect { (filters, options, enabled) ->
+                _state.update { it.copy(chatFilters = filters, chatFilterOptions = options, chatFiltersEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            chatScope.collect { scope -> _state.update { it.copy(chatFiltersFailed = scope?.failed == true) } }
+        }
         viewModelScope.launch {
             advancedEnabled.collect { enabled ->
                 _state.update { it.copy(advancedEnabled = enabled) }
@@ -102,24 +132,27 @@ class SearchViewModel(
             }
         }
         viewModelScope.launch {
-            val effectiveOptions = combine(advancedEnabled, options) { enabled, chosen ->
+            val effective = combine(advancedEnabled, options) { enabled, chosen ->
                 if (enabled) chosen else SearchOptions.Default
             }
             query
                 .map { it.trim() }
                 .debounce(DEBOUNCE_MS)
-                .combine(effectiveOptions) { text, chosen -> text to chosen }
+                .combine(effective) { text, chosen -> text to chosen }
+                .combine(chatScope) { (text, chosen), scope -> Triple(text, chosen.copy(conversationIds = scope?.allowed), scope) }
                 .distinctUntilChanged()
-                .flatMapLatest { (text, chosen) ->
+                .flatMapLatest { (text, chosen, scope) ->
                     scanFrom.value = null
-                    if (isEmptyQuery(text, chosen)) {
-                        flowOf(null to TitleMatches.None)
+                    if (isEmptyQuery(text, chosen) || scope?.failed == true) {
+                        flowOf(SearchRound(null, TitleMatches.None, null))
                     } else {
                         // Separate inputs, so the server's title search never holds back message hits.
-                        combine(resultsFor(text, chosen), titleMatchesFor(text, chosen)) { result, chats -> result to chats }
+                        combine(resultsFor(text, chosen), titleMatchesFor(text, chosen, scope)) { result, chats ->
+                            SearchRound(result, chats, scope)
+                        }
                     }
                 }
-                .collect { (result, chats) -> apply(result, chats) }
+                .collect { round -> apply(round.result?.let { round.scope?.narrow(it, round.titles) ?: it }, round.titles) }
         }
         viewModelScope.launch {
             activeAccountProvider.accountTransitions().collect { clear() }
@@ -172,6 +205,14 @@ class SearchViewModel(
 
     fun closeFilters() {
         _state.update { it.copy(filtersOpen = false) }
+    }
+
+    fun onChatFiltersChange(filters: DrawerFilters) {
+        chatFilters.set(filters)
+    }
+
+    fun retryChatFilters() {
+        chatScopeRetry.update { it + 1 }
     }
 
     fun scanMore() {
@@ -358,7 +399,7 @@ class SearchViewModel(
      * once it answers. The server returns every conversation whose title **or any message**
      * matched, with nothing to say which, so [merge] decides by matching the title itself.
      */
-    private fun titleMatchesFor(text: String, chosen: SearchOptions): Flow<TitleMatches> =
+    private fun titleMatchesFor(text: String, chosen: SearchOptions, scope: ChatScope?): Flow<TitleMatches> =
         // A title has no author and no reasoning, so a role or answers-only filter can't admit one.
         if (chosen.role != RoleFilter.Any || chosen.visibleTextOnly) {
             flowOf(TitleMatches(query = text, cached = emptyList(), server = emptyList(), options = chosen))
@@ -370,16 +411,18 @@ class SearchViewModel(
                     val archived = if (chosen.includeArchived) cachedConversations(isArchived = true) else emptyList()
                     (cachedConversations(isArchived = false) + archived)
                         .filter { chosen.admitsConversation(it) && TitleMatch.matches(it.title, text, chosen) }
+                        .filter { chat -> chosen.conversationIds.let { it == null || chat.conversationId in it } }
                 }
                 emit(TitleMatches(query = text, cached = cached, server = emptyList(), options = chosen))
                 // The server can't run a pattern.
                 val askServer = text.length >= MIN_REMOTE_CHARS && chosen.source != SearchSource.Cached && !chosen.regex
                 // Every page, as the web sidebar lists them: the first holds only the newest few.
-                val remote = if (askServer) {
-                    sources.remoteTitles(text, SearchRepository.ALL_MATCHES).orEmpty().filter { chosen.admitsConversation(it) }
-                } else {
-                    emptyList()
-                }
+                val remote = when {
+                    !askServer -> emptyList()
+                    // The server applies the chat filters itself, as it does for the drawer's list.
+                    scope != null -> if (sources.serverSearchOn()) chatFilters.matchingChats(scope.filters, text).orEmpty() else emptyList()
+                    else -> sources.remoteTitles(text, SearchRepository.ALL_MATCHES).orEmpty()
+                }.filter { chosen.admitsConversation(it) }
                 if (remote.isNotEmpty()) emit(TitleMatches(query = text, cached = cached, server = remote, options = chosen))
             }
         }
@@ -393,9 +436,9 @@ class SearchViewModel(
      */
     private fun loadChatPreview(group: SearchResultGroup) {
         previewJob?.cancel()
-        previewMarkedFor = markedQuery to effectiveOptions()
-        val marks = previewMarksFor(markedQuery, effectiveOptions())
-        val chosen = effectiveOptions()
+        previewMarkedFor = markedQuery to effectiveOptions
+        val marks = previewMarksFor(markedQuery, effectiveOptions)
+        val chosen = effectiveOptions
         val firstHit = group.hits.firstOrNull()?.messageId
         if (group.fromServer) {
             _state.update { current -> current.copy(chatPreview = current.chatPreview?.copy(load = ThreadLoad.Loading)) }
@@ -449,12 +492,12 @@ class SearchViewModel(
     /** The query the list's results are for, which a preview marks; the typed text until one lands. */
     private val markedQuery: String get() = _state.value.searchedQuery ?: _state.value.query
 
-    private fun effectiveOptions(): SearchOptions = if (_state.value.advancedEnabled) options.value else SearchOptions.Default
+    private val effectiveOptions: SearchOptions get() = if (_state.value.advancedEnabled) options.value else SearchOptions.Default
 
     private fun loadPreview(hit: MessageSearchHit) {
         previewJob?.cancel()
         resolveAgentName(hit.model)
-        previewMarkedFor = markedQuery to effectiveOptions()
+        previewMarkedFor = markedQuery to effectiveOptions
         val group = _state.value.groups.firstOrNull { it.conversationId == hit.conversationId }
         val index = group?.hits?.indexOfFirst { it.messageId == hit.messageId } ?: 0
         val count = group?.hits?.size ?: 1
@@ -476,8 +519,8 @@ class SearchViewModel(
                 ),
             )
         }
-        val marks = previewMarksFor(markedQuery, effectiveOptions())
-        val chosen = effectiveOptions()
+        val marks = previewMarksFor(markedQuery, effectiveOptions)
+        val chosen = effectiveOptions
         previewJob = viewModelScope.launch {
             val messages = messageRepository.conversationMessages(hit.conversationId, hit.messageId, fetch = remote)
             // The account may have switched while the conversation was fetched.
@@ -509,13 +552,18 @@ class SearchViewModel(
         query.value = ""
         scanFrom.value = null
         options.value = SearchOptions.Default
-        _state.value = SearchUiState(advancedEnabled = _state.value.advancedEnabled)
+        _state.update { current ->
+            // The chat filters are the drawer's to clear; their state here follows the shared set.
+            SearchUiState(
+                advancedEnabled = current.advancedEnabled,
+                chatFilters = current.chatFilters,
+                chatFilterOptions = current.chatFilterOptions,
+                chatFiltersEnabled = current.chatFiltersEnabled,
+                chatFiltersFailed = current.chatFiltersFailed,
+            )
+        }
         if (_state.value.advancedEnabled) loadFilterValues()
     }
-
-    /** A regex is searched as typed; anything else needs enough text for the index (or a scan). */
-    private fun isEmptyQuery(text: String, chosen: SearchOptions): Boolean =
-        if (chosen.regex) text.isEmpty() else FtsQuery.plan(text) == FtsQueryPlan.Empty
 
     internal companion object {
         const val DEBOUNCE_MS = 300L
@@ -713,6 +761,12 @@ class SearchViewModel(
             }
     }
 }
+
+/** A regex is searched as typed; anything else needs enough text for the index (or a scan). */
+private fun isEmptyQuery(text: String, chosen: SearchOptions): Boolean =
+    if (chosen.regex) text.isEmpty() else FtsQuery.plan(text) == FtsQueryPlan.Empty
+
+private class SearchRound(val result: MessageSearchResult?, val titles: TitleMatches, val scope: ChatScope?)
 
 data class TitleMatches(
     val query: String,

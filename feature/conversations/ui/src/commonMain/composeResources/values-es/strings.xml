@@ -157,6 +157,8 @@
     <string name="search_footer_cached">Solo chats en caché</string>
     <string name="search_footer_server">Solo servidor</string>
     <string name="search_idle_hint">Escribe al menos 2 caracteres para buscar en todos los chats en caché de este dispositivo y en el servidor.</string>
+    <string name="search_idle_hint_filtered">Escribe al menos 2 caracteres para buscar en los chats que coinciden con tus filtros.</string>
+    <string name="search_chat_filters_failed">No se pudo comprobar qué chats coinciden con tus filtros.</string>
     <string name="cd_expand_group">Expandir</string>
     <string name="cd_collapse_group">Contraer</string>
     <string name="cd_from_server">Del servidor</string>

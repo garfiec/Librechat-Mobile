@@ -157,6 +157,8 @@
     <string name="search_footer_cached">Discussions en cache uniquement</string>
     <string name="search_footer_server">Serveur uniquement</string>
     <string name="search_idle_hint">Saisissez au moins 2 caractères pour rechercher dans toutes les discussions en cache sur cet appareil, et sur le serveur.</string>
+    <string name="search_idle_hint_filtered">Saisissez au moins 2 caractères pour rechercher dans les discussions qui correspondent à vos filtres.</string>
+    <string name="search_chat_filters_failed">Impossible de vérifier quelles discussions correspondent à vos filtres.</string>
     <string name="cd_expand_group">Développer</string>
     <string name="cd_collapse_group">Réduire</string>
     <string name="cd_from_server">Depuis le serveur</string>
