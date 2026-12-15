@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Geplanter Chat</string>
     <string name="scheduled_body_finished">Fertig</string>
     <string name="scheduled_body_failed">Der Lauf endete mit einem Fehler</string>
+    <string name="scheduled_body_failed_open_chat">Der Lauf endete mit einem Fehler. Öffne den Chat, um zu sehen, wo.</string>
     <string name="scheduled_body_failed_refused">Gestoppt: Tools auf %1$s wurden abgelehnt. Öffne Geplante Chats, um den Grund zu sehen.</string>
     <string name="scheduled_body_finished_refused">Fertig, aber Tools auf %1$s wurden abgelehnt</string>
     <string name="scheduled_body_finished_without">Fertig ohne %1$s, da es nicht bereit war</string>
-    <string name="scheduled_body_finished_without_preview">Ohne %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Fertig ohne %1$s: Es fehlen Zugangsdaten für unbeaufsichtigte Läufe. Ein Administrator muss sie einrichten.</string>
+    <string name="scheduled_body_without_authorization">Fertig ohne %1$s: Dieser Zeitplan darf es nicht nutzen. Öffne Geplante Chats, um ihn zu autorisieren.</string>
+    <string name="scheduled_body_without_sign_in">Fertig ohne %1$s: Eine Anmeldung ist erforderlich. Verbinde es neu, damit spätere Läufe es nutzen.</string>
+    <string name="scheduled_body_without_configuration">Fertig ohne %1$s: Es ist nicht eingerichtet. Konfiguriere es oder entferne es aus dem Agenten.</string>
+    <string name="scheduled_body_without_permission">Fertig ohne %1$s: Deine Rolle darf keine MCP-Server nutzen. Ein Administrator kann das wiederherstellen.</string>
+    <string name="scheduled_body_without_unavailable">Fertig ohne %1$s: Es war beim Start des Laufs nicht verfügbar.</string>
     <string name="scheduled_body_needs_approval">Wartet auf deine Freigabe</string>
     <string name="scheduled_title_needs_approval">%1$s braucht deine Freigabe</string>
     <string name="scheduled_body_server_tool_arguments">%1$s möchte %2$s ausführen (%3$s).</string>

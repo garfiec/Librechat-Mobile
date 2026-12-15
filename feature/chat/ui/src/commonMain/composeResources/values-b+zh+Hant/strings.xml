@@ -225,6 +225,7 @@
     <string name="subagent_thread_panel_empty">此對話串還沒有訊息。</string>
     <string name="subagent_thread_panel_failed">無法載入此對話串。</string>
     <string name="subagent_thread_panel_not_found">此對話串已無法使用。</string>
+    <string name="subagent_thread_panel_read_only">此代理對話串為唯讀。</string>
     <string name="handoff_action">交接工作階段</string>
     <string name="schedule_in_chat">在此對話中排程…</string>
     <string name="handoff_description">以純文字複製可見分支，直到其最後一則訊息。檔案、工具和同層分支不會被複製。原始對話維持不變。</string>

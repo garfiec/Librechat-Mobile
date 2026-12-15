@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d godz. %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Sprawdź zaplanowane uruchomienie</string>
+    <string name="fixed_run_posts_into">Publikuje w „%1$s”</string>
     <string name="fixed_run_description">To sprawdzenie dotyczy jednego uruchomienia harmonogramu, który dopisuje do istniejącego czatu. Zdecyduj tutaj: sam czat nie może tego zrobić.</string>
     <string name="fixed_run_scheduled">Zaplanowano na %1$s</string>
     <string name="fixed_run_loading">Wczytywanie sprawdzenia zaplanowanego uruchomienia…</string>

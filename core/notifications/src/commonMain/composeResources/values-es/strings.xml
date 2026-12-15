@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Chat programado</string>
     <string name="scheduled_body_finished">Terminado</string>
     <string name="scheduled_body_failed">La ejecución terminó con un error</string>
+    <string name="scheduled_body_failed_open_chat">La ejecución terminó con un error. Abre el chat para ver dónde.</string>
     <string name="scheduled_body_failed_refused">Detenido: se rechazaron las herramientas de %1$s. Abre Chats programados para ver por qué.</string>
     <string name="scheduled_body_finished_refused">Terminado, pero se rechazaron las herramientas de %1$s</string>
     <string name="scheduled_body_finished_without">Terminado sin %1$s, que no estaba listo</string>
-    <string name="scheduled_body_finished_without_preview">Sin %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Terminado sin %1$s: no tiene credenciales para ejecuciones desatendidas. Un administrador tiene que configurarlas.</string>
+    <string name="scheduled_body_without_authorization">Terminado sin %1$s: esta programación no está autorizada para usarlo. Abre Chats programados para autorizarla.</string>
+    <string name="scheduled_body_without_sign_in">Terminado sin %1$s: necesita iniciar sesión. Vuelve a conectarlo para que las próximas ejecuciones lo usen.</string>
+    <string name="scheduled_body_without_configuration">Terminado sin %1$s: no está configurado. Configúralo o quítalo del agente.</string>
+    <string name="scheduled_body_without_permission">Terminado sin %1$s: tu rol no puede usar servidores MCP. Un administrador puede restablecerlo.</string>
+    <string name="scheduled_body_without_unavailable">Terminado sin %1$s: no estaba disponible cuando empezó la ejecución.</string>
     <string name="scheduled_body_needs_approval">Esperando tu aprobación</string>
     <string name="scheduled_title_needs_approval">%1$s necesita tu aprobación</string>
     <string name="scheduled_body_server_tool_arguments">%1$s quiere ejecutar %2$s (%3$s).</string>

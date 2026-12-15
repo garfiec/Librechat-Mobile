@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d ساعت و %2$d دقیقه</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">بررسی اجرای زمان‌بندی‌شده</string>
+    <string name="fixed_run_posts_into">در «%1$s» ارسال می‌کند</string>
     <string name="fixed_run_description">این بررسی برای یک اجرای زمان‌بندی‌ای است که به یک چت موجود اضافه می‌کند. اینجا تصمیم بگیرید: خود چت نمی‌تواند.</string>
     <string name="fixed_run_scheduled">زمان‌بندی‌شده برای %1$s</string>
     <string name="fixed_run_loading">در حال بارگیری بررسی اجرای زمان‌بندی‌شده…</string>

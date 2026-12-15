@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d h %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Revisar ejecución programada</string>
+    <string name="fixed_run_posts_into">Publica en «%1$s»</string>
     <string name="fixed_run_description">Esta revisión es para una ejecución de una programación que añade contenido a un chat existente. Decide aquí: el chat en sí no puede hacerlo.</string>
     <string name="fixed_run_scheduled">Programada para %1$s</string>
     <string name="fixed_run_loading">Cargando la revisión de la ejecución programada…</string>

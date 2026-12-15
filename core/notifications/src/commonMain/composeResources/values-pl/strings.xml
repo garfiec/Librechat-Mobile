@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Zaplanowany czat</string>
     <string name="scheduled_body_finished">Zakończono</string>
     <string name="scheduled_body_failed">Uruchomienie zakończyło się błędem</string>
+    <string name="scheduled_body_failed_open_chat">Uruchomienie zakończyło się błędem. Otwórz czat, aby sprawdzić, gdzie.</string>
     <string name="scheduled_body_failed_refused">Zatrzymano: narzędzia serwera %1$s zostały odrzucone. Otwórz Zaplanowane czaty, aby sprawdzić dlaczego.</string>
     <string name="scheduled_body_finished_refused">Zakończono, ale narzędzia serwera %1$s zostały odrzucone</string>
     <string name="scheduled_body_finished_without">Zakończono bez serwera %1$s, który nie był gotowy</string>
-    <string name="scheduled_body_finished_without_preview">Bez %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Zakończono bez serwera %1$s: nie ma on danych uwierzytelniających do uruchomień bez nadzoru. Musi je skonfigurować administrator.</string>
+    <string name="scheduled_body_without_authorization">Zakończono bez serwera %1$s: ten harmonogram nie ma autoryzacji do jego używania. Otwórz Zaplanowane czaty, aby go autoryzować.</string>
+    <string name="scheduled_body_without_sign_in">Zakończono bez serwera %1$s: wymaga on zalogowania. Połącz go ponownie, aby kolejne uruchomienia mogły z niego korzystać.</string>
+    <string name="scheduled_body_without_configuration">Zakończono bez serwera %1$s: nie jest on skonfigurowany. Skonfiguruj go lub usuń z agenta.</string>
+    <string name="scheduled_body_without_permission">Zakończono bez serwera %1$s: twoja rola nie może używać serwerów MCP. Administrator może to przywrócić.</string>
+    <string name="scheduled_body_without_unavailable">Zakończono bez serwera %1$s: był niedostępny w chwili rozpoczęcia uruchomienia.</string>
     <string name="scheduled_body_needs_approval">Czeka na twoją zgodę</string>
     <string name="scheduled_title_needs_approval">%1$s czeka na twoją zgodę</string>
     <string name="scheduled_body_server_tool_arguments">%1$s chce uruchomić %2$s (%3$s).</string>

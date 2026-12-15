@@ -3,17 +3,19 @@ package com.garfiec.librechat.core.notifications
 import androidx.compose.ui.text.intl.Locale
 import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
+import com.garfiec.librechat.core.model.schedule.SkippedServer
+import com.garfiec.librechat.core.model.schedule.SkippedServerCause
 import com.garfiec.librechat.core.notifications.resources.Res
 import com.garfiec.librechat.core.notifications.resources.reply_body_failed
 import com.garfiec.librechat.core.notifications.resources.reply_body_finished
 import com.garfiec.librechat.core.notifications.resources.reply_title_fallback
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_decision_failed
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed_open_chat
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_failed_refused
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_refused
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_without
-import com.garfiec.librechat.core.notifications.resources.scheduled_body_finished_without_preview
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_needs_approval
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_paused
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_server_tool
@@ -23,6 +25,12 @@ import com.garfiec.librechat.core.notifications.resources.scheduled_body_skipped
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_skipped_balance_resets
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_tool
 import com.garfiec.librechat.core.notifications.resources.scheduled_body_tool_arguments
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_without_administrator
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_without_authorization
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_without_configuration
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_without_permission
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_without_sign_in
+import com.garfiec.librechat.core.notifications.resources.scheduled_body_without_unavailable
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_failed
 import com.garfiec.librechat.core.notifications.resources.scheduled_missed_body_failed_last_at
@@ -61,16 +69,13 @@ suspend fun AppNotification.bodyText(): String = when (this) {
     is ScheduledRunNotification -> when (outcome) {
         ScheduledRunOutcome.Finished -> when {
             refusedServers.isNotEmpty() -> getString(Res.string.scheduled_body_finished_refused, refusedServers.joinToString())
-            skippedServers.isNotEmpty() && preview.isBlank() ->
-                getString(Res.string.scheduled_body_finished_without, skippedServers.joinToString())
-            skippedServers.isNotEmpty() ->
-                getString(Res.string.scheduled_body_finished_without_preview, skippedServers.joinToString(), preview)
+            skippedServers.isNotEmpty() -> finishedWithoutBody(skippedServers, preview)
             else -> preview.ifBlank { getString(Res.string.scheduled_body_finished) }
         }
-        ScheduledRunOutcome.Failed -> if (refusedServers.isNotEmpty()) {
-            getString(Res.string.scheduled_body_failed_refused, refusedServers.joinToString())
-        } else {
-            getString(Res.string.scheduled_body_failed)
+        ScheduledRunOutcome.Failed -> when {
+            refusedServers.isNotEmpty() -> getString(Res.string.scheduled_body_failed_refused, refusedServers.joinToString())
+            conversationId != null -> getString(Res.string.scheduled_body_failed_open_chat)
+            else -> getString(Res.string.scheduled_body_failed)
         }
         ScheduledRunOutcome.NeedsApproval -> needsApprovalBody()
         ScheduledRunOutcome.SkippedForBalance -> balanceRefill?.let { refill ->
@@ -82,6 +87,25 @@ suspend fun AppNotification.bodyText(): String = when (this) {
         ScheduledRunOutcome.Paused -> getString(Res.string.scheduled_body_paused)
         ScheduledRunOutcome.Missed -> missedBody(missed ?: MissedRuns(0, 0, 0))
     }
+}
+
+/** Why the run went without [skipped] and what fixes it (when they share one cause), then the reply's [preview]. */
+private suspend fun finishedWithoutBody(skipped: List<SkippedServer>, preview: String): String =
+    withoutReason(skipped).let { reason -> if (preview.isBlank()) reason else "$reason\n$preview" }
+
+private suspend fun withoutReason(skipped: List<SkippedServer>): String {
+    val names = skipped.joinToString { it.server }
+    val cause = skipped.map { it.cause }.distinct().singleOrNull()
+        ?: return getString(Res.string.scheduled_body_finished_without, names)
+    val reason = when (cause) {
+        SkippedServerCause.ADMINISTRATOR -> Res.string.scheduled_body_without_administrator
+        SkippedServerCause.AUTHORIZATION -> Res.string.scheduled_body_without_authorization
+        SkippedServerCause.SIGN_IN -> Res.string.scheduled_body_without_sign_in
+        SkippedServerCause.CONFIGURATION -> Res.string.scheduled_body_without_configuration
+        SkippedServerCause.PERMISSION -> Res.string.scheduled_body_without_permission
+        SkippedServerCause.UNAVAILABLE -> Res.string.scheduled_body_without_unavailable
+    }
+    return getString(reason, names)
 }
 
 private suspend fun ScheduledRunNotification.needsApprovalBody(): String = when {

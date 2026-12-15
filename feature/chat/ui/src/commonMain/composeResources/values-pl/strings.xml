@@ -228,6 +228,7 @@
     <string name="subagent_thread_panel_empty">Ten wątek nie ma jeszcze wiadomości.</string>
     <string name="subagent_thread_panel_failed">Nie udało się wczytać tego wątku.</string>
     <string name="subagent_thread_panel_not_found">Ten wątek nie jest już dostępny.</string>
+    <string name="subagent_thread_panel_read_only">Ten wątek agenta jest tylko do odczytu.</string>
     <string name="handoff_action">Przekaż sesję</string>
     <string name="schedule_in_chat">Zaplanuj w tym czacie…</string>
     <string name="handoff_description">Kopiuje widoczną gałąź do ostatniej wiadomości wyłącznie jako tekst. Pliki, narzędzia i gałęzie równoległe nie są kopiowane. Oryginalny czat pozostaje bez zmian.</string>

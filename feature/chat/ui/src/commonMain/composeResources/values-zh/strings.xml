@@ -241,6 +241,7 @@
     <string name="subagent_thread_panel_empty">此线程还没有消息。</string>
     <string name="subagent_thread_panel_failed">无法加载此线程。</string>
     <string name="subagent_thread_panel_not_found">此线程已不可用。</string>
+    <string name="subagent_thread_panel_read_only">此智能体线程为只读。</string>
     <string name="handoff_action">交接会话</string>
     <string name="schedule_in_chat">在此聊天中定时…</string>
     <string name="handoff_description">以纯文本形式复制可见分支，直到其最后一条消息。文件、工具和同级分支不会被复制。原聊天保持不变。</string>

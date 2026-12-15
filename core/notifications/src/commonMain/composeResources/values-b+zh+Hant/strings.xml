@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">排程對話</string>
     <string name="scheduled_body_finished">已完成</string>
     <string name="scheduled_body_failed">執行因錯誤而中止</string>
+    <string name="scheduled_body_failed_open_chat">執行因錯誤而中止。請開啟對話查看出錯位置。</string>
     <string name="scheduled_body_failed_refused">已停止：%1$s 上的工具遭到拒絕。請開啟「排程對話」查看原因。</string>
     <string name="scheduled_body_finished_refused">已完成，但 %1$s 上的工具遭到拒絕</string>
     <string name="scheduled_body_finished_without">已完成，但未使用 %1$s，因為它尚未就緒</string>
-    <string name="scheduled_body_finished_without_preview">未使用 %1$s：%2$s</string>
+    <string name="scheduled_body_without_administrator">已完成，但未使用 %1$s：它沒有可供無人值守執行的憑證。必須由管理員設定。</string>
+    <string name="scheduled_body_without_authorization">已完成，但未使用 %1$s：此排程未獲授權使用它。請開啟「排程對話」進行授權。</string>
+    <string name="scheduled_body_without_sign_in">已完成，但未使用 %1$s：它需要登入。請重新連線，讓之後的執行能使用它。</string>
+    <string name="scheduled_body_without_configuration">已完成，但未使用 %1$s：它尚未設定。請設定它，或從代理中移除。</string>
+    <string name="scheduled_body_without_permission">已完成，但未使用 %1$s：您的角色無法使用 MCP 伺服器。管理員可以恢復此權限。</string>
+    <string name="scheduled_body_without_unavailable">已完成，但未使用 %1$s：執行開始時它無法使用。</string>
     <string name="scheduled_body_needs_approval">等待您核准</string>
     <string name="scheduled_title_needs_approval">%1$s 需要您核准</string>
     <string name="scheduled_body_server_tool_arguments">%1$s 想要執行 %2$s（%3$s）。</string>

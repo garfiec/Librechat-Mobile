@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Discussion planifiée</string>
     <string name="scheduled_body_finished">Terminé</string>
     <string name="scheduled_body_failed">L’exécution s’est terminée par une erreur</string>
+    <string name="scheduled_body_failed_open_chat">L’exécution s’est terminée par une erreur. Ouvrez la discussion pour voir où.</string>
     <string name="scheduled_body_failed_refused">Arrêtée : les outils de %1$s ont été refusés. Ouvrez Discussions planifiées pour savoir pourquoi.</string>
     <string name="scheduled_body_finished_refused">Terminé, mais les outils de %1$s ont été refusés</string>
     <string name="scheduled_body_finished_without">Terminé sans %1$s, qui n’était pas prêt</string>
-    <string name="scheduled_body_finished_without_preview">Sans %1$s : %2$s</string>
+    <string name="scheduled_body_without_administrator">Terminé sans %1$s : il n’a aucun identifiant pour les exécutions sans surveillance. Un administrateur doit en configurer un.</string>
+    <string name="scheduled_body_without_authorization">Terminé sans %1$s : cette planification n’est pas autorisée à l’utiliser. Ouvrez Discussions planifiées pour l’autoriser.</string>
+    <string name="scheduled_body_without_sign_in">Terminé sans %1$s : une connexion est requise. Reconnectez-le pour que les prochaines exécutions l’utilisent.</string>
+    <string name="scheduled_body_without_configuration">Terminé sans %1$s : il n’est pas configuré. Configurez-le ou retirez-le de l’agent.</string>
+    <string name="scheduled_body_without_permission">Terminé sans %1$s : votre rôle ne peut pas utiliser de serveurs MCP. Un administrateur peut rétablir cet accès.</string>
+    <string name="scheduled_body_without_unavailable">Terminé sans %1$s : il était indisponible au démarrage de l’exécution.</string>
     <string name="scheduled_body_needs_approval">En attente de votre approbation</string>
     <string name="scheduled_title_needs_approval">%1$s attend votre approbation</string>
     <string name="scheduled_body_server_tool_arguments">%1$s veut exécuter %2$s (%3$s).</string>

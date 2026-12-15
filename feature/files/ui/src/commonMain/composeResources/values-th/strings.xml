@@ -59,6 +59,10 @@
     <string name="no_filter_audio">ไม่มีไฟล์เสียง</string>
     <string name="no_filter_video">ไม่มีวิดีโอ</string>
     <string name="no_filter_files_hint">ไม่พบไฟล์ประเภทนี้</string>
+    <string name="search_files_hint">ค้นหาไฟล์ของคุณ</string>
+    <string name="cd_clear_search">ล้างการค้นหา</string>
+    <string name="no_files_match">ไม่มีไฟล์ที่ตรงกับ "%1$s"</string>
+    <string name="no_files_match_hint">ลองใช้ชื่ออื่น หรือดูในแท็บอื่น</string>
     <string name="sort_name">ชื่อ</string>
     <string name="sort_date">วันที่</string>
     <string name="sort_size">ขนาด</string>
@@ -68,12 +72,14 @@
     <string name="content_truncated">แสดงเนื้อหาไม่ครบ (ไฟล์ใหญ่เกินไป)</string>
     <string name="pdf_preview_unavailable_ios">ยังไม่รองรับการแสดงตัวอย่าง PDF บน iOS</string>
     <string name="filter_trash">ถังขยะ</string>
+    <string name="filter_trash_count">ถังขยะ %1$d</string>
     <string name="trash_empty">ถังขยะว่างเปล่า</string>
     <string name="trash_empty_hint">ไฟล์ที่ลบจะอยู่ที่นี่ก่อนที่ระบบจะลบทิ้งถาวร</string>
     <string name="could_not_load_trash">ไม่สามารถโหลดถังขยะได้</string>
     <string name="trash_purge_date">จะลบในวันที่ %1$s</string>
     <string name="cd_restore_file">กู้คืน %1$s</string>
-    <string name="cd_purge_file">ลบ %1$s อย่างถาวร</string>
+    <string name="restore">กู้คืน</string>
+    <string name="cd_trashed_file_options">ตัวเลือกเพิ่มเติมสำหรับ %1$s</string>
     <string name="purge_file_question">ลบอย่างถาวรใช่ไหม</string>
     <string name="purge_file_message">ระบบจะลบ "%1$s" อย่างถาวร การดำเนินการนี้ย้อนกลับไม่ได้</string>
     <string name="delete_permanently">ลบถาวร</string>

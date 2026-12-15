@@ -137,6 +137,9 @@
     <string name="skill_error_delete_file">ไม่สามารถนำไฟล์นี้ออกได้</string>
     <string name="skill_error_create">ไม่สามารถสร้างทักษะนี้ได้</string>
     <string name="skill_error_save">ไม่สามารถบันทึกทักษะนี้ได้</string>
+    <string name="skill_synced_from_github">ซิงค์จาก GitHub · แก้ไขที่แหล่งที่มา</string>
+    <string name="skill_synced_from_notion">ซิงค์จาก Notion · แก้ไขที่แหล่งที่มา</string>
+    <string name="skill_synced_from_other">ซิงค์จากบริการอื่น · แก้ไขที่แหล่งที่มา</string>
     <string name="skill_error_read_only">ทักษะนี้ซิงค์มาจากแหล่งอื่น จึงแก้ไขที่นี่ไม่ได้</string>
     <string name="skill_error_import">ไม่สามารถนำเข้าทักษะนี้ได้</string>
     <string name="skill_error_skill_md_upload">SKILL.md คือเนื้อหาของทักษะเอง แก้ไขทักษะเพื่อเปลี่ยนเนื้อหานี้</string>

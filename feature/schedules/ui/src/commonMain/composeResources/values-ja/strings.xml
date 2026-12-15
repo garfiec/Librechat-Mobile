@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d 時間 %2$d 分</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">スケジュール実行の確認</string>
+    <string name="fixed_run_posts_into">「%1$s」に投稿</string>
     <string name="fixed_run_description">この確認は、既存のチャットに追記するスケジュールの 1 回の実行に関するものです。ここで決定してください。チャット自体では決定できません。</string>
     <string name="fixed_run_scheduled">%1$s に予定</string>
     <string name="fixed_run_loading">スケジュール実行の確認を読み込み中…</string>

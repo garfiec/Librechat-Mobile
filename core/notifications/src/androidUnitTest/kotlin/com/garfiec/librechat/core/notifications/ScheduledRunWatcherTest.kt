@@ -25,6 +25,8 @@ import com.garfiec.librechat.core.model.schedule.ScheduleRunEntry
 import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
 import com.garfiec.librechat.core.model.schedule.ScheduleTarget
+import com.garfiec.librechat.core.model.schedule.SkippedServer
+import com.garfiec.librechat.core.model.schedule.SkippedServerCause
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -121,7 +123,7 @@ class ScheduledRunWatcherTest {
             ),
         )
         val notice = noticesFor(seen(), server().copy(lastRun = run)).single()
-        assertEquals(listOf("slack"), notice.skippedServers)
+        assertEquals(listOf(SkippedServer("slack", SkippedServerCause.SIGN_IN)), notice.skippedServers)
         assertEquals(listOf("drive"), notice.refusedServers)
     }
 

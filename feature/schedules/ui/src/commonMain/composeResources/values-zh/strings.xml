@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d 小时 %2$d 分</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">审核定时运行</string>
+    <string name="fixed_run_posts_into">发布到“%1$s”</string>
     <string name="fixed_run_description">此审核针对一个向现有聊天追加内容的定时任务的单次运行。请在这里决定：聊天本身无法决定。</string>
     <string name="fixed_run_scheduled">计划于 %1$s</string>
     <string name="fixed_run_loading">正在加载定时运行的审核…</string>

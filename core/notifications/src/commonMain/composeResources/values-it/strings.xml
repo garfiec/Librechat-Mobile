@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Chat pianificata</string>
     <string name="scheduled_body_finished">Completata</string>
     <string name="scheduled_body_failed">L'esecuzione si è interrotta con un errore</string>
+    <string name="scheduled_body_failed_open_chat">L'esecuzione si è interrotta con un errore. Apri la chat per vedere dove.</string>
     <string name="scheduled_body_failed_refused">Interrotta: gli strumenti di %1$s sono stati rifiutati. Apri Chat pianificate per scoprire il motivo.</string>
     <string name="scheduled_body_finished_refused">Completata, ma gli strumenti di %1$s sono stati rifiutati</string>
     <string name="scheduled_body_finished_without">Completata senza %1$s, che non era pronto</string>
-    <string name="scheduled_body_finished_without_preview">Senza %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Completata senza %1$s: non ha credenziali per le esecuzioni non presidiate. Un amministratore deve configurarle.</string>
+    <string name="scheduled_body_without_authorization">Completata senza %1$s: questa pianificazione non è autorizzata a usarlo. Apri Chat pianificate per autorizzarla.</string>
+    <string name="scheduled_body_without_sign_in">Completata senza %1$s: richiede l'accesso. Riconnettilo perché le esecuzioni successive possano usarlo.</string>
+    <string name="scheduled_body_without_configuration">Completata senza %1$s: non è configurato. Configuralo o rimuovilo dall'agente.</string>
+    <string name="scheduled_body_without_permission">Completata senza %1$s: il tuo ruolo non può usare i server MCP. Un amministratore può ripristinare l'accesso.</string>
+    <string name="scheduled_body_without_unavailable">Completata senza %1$s: non era disponibile all'avvio dell'esecuzione.</string>
     <string name="scheduled_body_needs_approval">In attesa della tua approvazione</string>
     <string name="scheduled_title_needs_approval">%1$s richiede la tua approvazione</string>
     <string name="scheduled_body_server_tool_arguments">%1$s vuole eseguire %2$s (%3$s).</string>

@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d sa %2$d dk</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Zamanlanmış çalıştırmayı incele</string>
+    <string name="fixed_run_posts_into">“%1$s” sohbetine gönderir</string>
     <string name="fixed_run_description">Bu inceleme, mevcut bir sohbete ekleme yapan bir zamanlamanın tek bir çalıştırması içindir. Kararı burada verin: sohbetin kendisi veremez.</string>
     <string name="fixed_run_scheduled">Zamanlanan: %1$s</string>
     <string name="fixed_run_loading">Zamanlanmış çalıştırmanın incelemesi yükleniyor…</string>

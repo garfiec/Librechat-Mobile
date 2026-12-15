@@ -241,6 +241,7 @@
     <string name="subagent_thread_panel_empty">このスレッドにはまだメッセージがありません。</string>
     <string name="subagent_thread_panel_failed">このスレッドを読み込めませんでした。</string>
     <string name="subagent_thread_panel_not_found">このスレッドは利用できなくなりました。</string>
+    <string name="subagent_thread_panel_read_only">このエージェントのスレッドは読み取り専用です。</string>
     <string name="handoff_action">セッションを引き継ぐ</string>
     <string name="schedule_in_chat">このチャットでスケジュール…</string>
     <string name="handoff_description">表示中の分岐を最後のメッセージまでテキストのみでコピーします。ファイル、ツール、兄弟分岐はコピーされません。元のチャットは変更されません。</string>

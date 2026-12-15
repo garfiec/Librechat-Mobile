@@ -225,6 +225,7 @@
     <string name="subagent_thread_panel_empty">Utas ini belum memiliki pesan.</string>
     <string name="subagent_thread_panel_failed">Tidak dapat memuat utas ini.</string>
     <string name="subagent_thread_panel_not_found">Utas ini tidak lagi tersedia.</string>
+    <string name="subagent_thread_panel_read_only">Utas agen ini hanya-baca.</string>
     <string name="handoff_action">Serahkan sesi</string>
     <string name="schedule_in_chat">Jadwalkan di chat ini…</string>
     <string name="handoff_description">Menyalin cabang yang terlihat hingga pesan terakhirnya sebagai teks saja. File, alat, dan cabang saudara tidak disalin. Chat asli tetap tidak berubah.</string>

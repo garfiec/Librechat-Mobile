@@ -227,6 +227,7 @@
     <string name="subagent_thread_panel_empty">Questo thread non ha ancora messaggi.</string>
     <string name="subagent_thread_panel_failed">Impossibile caricare questo thread.</string>
     <string name="subagent_thread_panel_not_found">Questo thread non è più disponibile.</string>
+    <string name="subagent_thread_panel_read_only">Questo thread dell'agente è di sola lettura.</string>
     <string name="handoff_action">Passa la sessione</string>
     <string name="schedule_in_chat">Pianifica in questa chat…</string>
     <string name="handoff_description">Copia il ramo visibile fino al suo ultimo messaggio, solo come testo. File, strumenti e rami paralleli non vengono copiati. La chat originale resta invariata.</string>

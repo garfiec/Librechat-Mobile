@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Naplánovaný chat</string>
     <string name="scheduled_body_finished">Dokončeno</string>
     <string name="scheduled_body_failed">Spuštění skončilo chybou</string>
+    <string name="scheduled_body_failed_open_chat">Spuštění skončilo chybou. Otevřete chat a podívejte se, kde k ní došlo.</string>
     <string name="scheduled_body_failed_refused">Zastaveno, nástroje byly odmítnuty: %1$s. Důvod najdete v sekci Naplánované chaty.</string>
     <string name="scheduled_body_finished_refused">Dokončeno, ale nástroje byly odmítnuty: %1$s</string>
     <string name="scheduled_body_finished_without">Dokončeno, ale nebylo připraveno: %1$s</string>
-    <string name="scheduled_body_finished_without_preview">Nepřipraveno (%1$s): %2$s</string>
+    <string name="scheduled_body_without_administrator">Dokončeno bez serveru %1$s: nemá přihlašovací údaje pro spouštění bez obsluhy. Musí je nastavit administrátor.</string>
+    <string name="scheduled_body_without_authorization">Dokončeno bez serveru %1$s: tento plán nemá oprávnění ho používat. Autorizujte ho v sekci Naplánované chaty.</string>
+    <string name="scheduled_body_without_sign_in">Dokončeno bez serveru %1$s: vyžaduje přihlášení. Připojte ho znovu, aby ho další spuštění mohla používat.</string>
+    <string name="scheduled_body_without_configuration">Dokončeno bez serveru %1$s: není nastaven. Nakonfigurujte ho, nebo ho z agenta odeberte.</string>
+    <string name="scheduled_body_without_permission">Dokončeno bez serveru %1$s: vaše role nesmí používat MCP servery. Administrátor to může obnovit.</string>
+    <string name="scheduled_body_without_unavailable">Dokončeno bez serveru %1$s: při zahájení spuštění nebyl dostupný.</string>
     <string name="scheduled_body_needs_approval">Čeká na vaše schválení</string>
     <string name="scheduled_title_needs_approval">%1$s čeká na vaše schválení</string>
     <string name="scheduled_body_server_tool_arguments">%1$s chce spustit %2$s (%3$s).</string>

@@ -244,6 +244,7 @@
     <string name="subagent_thread_panel_empty">В этом потоке пока нет сообщений.</string>
     <string name="subagent_thread_panel_failed">Не удалось загрузить этот поток.</string>
     <string name="subagent_thread_panel_not_found">Этот поток больше недоступен.</string>
+    <string name="subagent_thread_panel_read_only">Этот поток агента доступен только для чтения.</string>
     <string name="handoff_action">Передать сеанс</string>
     <string name="schedule_in_chat">Запланировать в этом чате…</string>
     <string name="handoff_description">Копирует видимую ветвь до последнего сообщения только в виде текста. Файлы, инструменты и соседние ветви не копируются. Исходный чат не изменяется.</string>

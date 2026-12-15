@@ -243,6 +243,7 @@
     <string name="subagent_thread_panel_empty">Este hilo aún no tiene mensajes.</string>
     <string name="subagent_thread_panel_failed">No se pudo cargar este hilo.</string>
     <string name="subagent_thread_panel_not_found">Este hilo ya no está disponible.</string>
+    <string name="subagent_thread_panel_read_only">Este hilo de agente es de solo lectura.</string>
     <string name="handoff_action">Transferir sesión</string>
     <string name="schedule_in_chat">Programar en este chat…</string>
     <string name="handoff_description">Copia la rama visible hasta su último mensaje, solo como texto. No se copian archivos, herramientas ni ramas hermanas. El chat original no cambia.</string>

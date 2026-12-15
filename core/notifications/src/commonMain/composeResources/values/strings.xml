@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">Scheduled chat</string>
     <string name="scheduled_body_finished">Finished</string>
     <string name="scheduled_body_failed">The run ended with an error</string>
+    <string name="scheduled_body_failed_open_chat">The run ended with an error. Open the chat to see where.</string>
     <string name="scheduled_body_failed_refused">Stopped: tools on %1$s were refused. Open Scheduled chats to see why.</string>
     <string name="scheduled_body_finished_refused">Finished, but tools on %1$s were refused</string>
     <string name="scheduled_body_finished_without">Finished without %1$s, which wasn't ready</string>
-    <string name="scheduled_body_finished_without_preview">Without %1$s: %2$s</string>
+    <string name="scheduled_body_without_administrator">Finished without %1$s: it has no credential for unattended runs. An administrator has to set one up.</string>
+    <string name="scheduled_body_without_authorization">Finished without %1$s: this schedule isn't authorized to use it. Open Scheduled chats to authorize it.</string>
+    <string name="scheduled_body_without_sign_in">Finished without %1$s: it needs sign-in. Reconnect it so later runs can use it.</string>
+    <string name="scheduled_body_without_configuration">Finished without %1$s: it isn't set up. Configure it, or remove it from the agent.</string>
+    <string name="scheduled_body_without_permission">Finished without %1$s: your role may not use MCP servers. An administrator can restore that.</string>
+    <string name="scheduled_body_without_unavailable">Finished without %1$s: it was unavailable when the run started.</string>
     <string name="scheduled_body_needs_approval">Waiting for your approval</string>
     <string name="scheduled_title_needs_approval">%1$s needs your approval</string>
     <string name="scheduled_body_server_tool_arguments">%1$s wants to run %2$s (%3$s).</string>

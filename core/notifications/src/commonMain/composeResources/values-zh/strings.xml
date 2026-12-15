@@ -29,10 +29,16 @@
     <string name="scheduled_title_fallback">定时聊天</string>
     <string name="scheduled_body_finished">已完成</string>
     <string name="scheduled_body_failed">运行出错结束</string>
+    <string name="scheduled_body_failed_open_chat">运行出错结束。打开聊天查看出错位置。</string>
     <string name="scheduled_body_failed_refused">已停止：%1$s 上的工具被拒绝。打开定时聊天查看原因。</string>
     <string name="scheduled_body_finished_refused">已完成，但 %1$s 上的工具被拒绝</string>
     <string name="scheduled_body_finished_without">已完成，但未使用 %1$s，因为它尚未就绪</string>
-    <string name="scheduled_body_finished_without_preview">未使用 %1$s：%2$s</string>
+    <string name="scheduled_body_without_administrator">已完成，但未使用 %1$s：它没有用于无人值守运行的凭据。需要由管理员进行设置。</string>
+    <string name="scheduled_body_without_authorization">已完成，但未使用 %1$s：此定时任务未获授权使用它。请打开定时聊天进行授权。</string>
+    <string name="scheduled_body_without_sign_in">已完成，但未使用 %1$s：它需要登录。重新连接后，之后的运行即可使用它。</string>
+    <string name="scheduled_body_without_configuration">已完成，但未使用 %1$s：它尚未设置。请配置它，或将其从智能体中移除。</string>
+    <string name="scheduled_body_without_permission">已完成，但未使用 %1$s：你的角色无法使用 MCP 服务器。管理员可以恢复此权限。</string>
+    <string name="scheduled_body_without_unavailable">已完成，但未使用 %1$s：运行开始时它不可用。</string>
     <string name="scheduled_body_needs_approval">等待你的批准</string>
     <string name="scheduled_title_needs_approval">%1$s 需要你批准</string>
     <string name="scheduled_body_server_tool_arguments">%1$s 想要运行 %2$s（%3$s）。</string>

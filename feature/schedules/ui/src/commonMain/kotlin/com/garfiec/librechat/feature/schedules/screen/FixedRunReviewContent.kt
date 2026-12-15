@@ -42,6 +42,7 @@ import com.garfiec.librechat.feature.schedules.resources.fixed_run_error
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_following
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_loading
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_open_chat
+import com.garfiec.librechat.feature.schedules.resources.fixed_run_posts_into
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_question
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_retry
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_review_title
@@ -89,7 +90,7 @@ fun FixedRunReviewContent(
             AdaptiveTopBar(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
-                    title = BarTitle(stringResource(Res.string.fixed_run_review_title)),
+                    title = BarTitle(uiState.scheduleName ?: stringResource(Res.string.fixed_run_review_title)),
                     actions = emptyList(),
                 ),
             )
@@ -114,6 +115,7 @@ private fun ReviewBody(uiState: FixedRunReviewUiState, actions: FixedRunReviewAc
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        uiState.chatTitle?.let { title -> Note(Res.string.fixed_run_posts_into, title) }
         Note(Res.string.fixed_run_description)
         uiState.scheduledFor?.let { at ->
             Note(Res.string.fixed_run_scheduled, at.asScheduleTimestamp(LocalDateTimeFormat.current))

@@ -130,6 +130,9 @@
     <string name="queued_turn_needs_attention">ต้องตรวจสอบ</string>
     <string name="queued_turn_unconfirmed">ยังไม่ยืนยันว่าส่งถึงแล้ว โปรดตรวจสอบแชทก่อนส่งอีกครั้ง</string>
     <string name="queued_turn_promoted_interrupted">ขัดจังหวะแล้ว ยังไม่ได้ส่ง</string>
+    <string name="queued_turn_held_on_server">อยู่ในคิว · พักไว้บนเซิร์ฟเวอร์</string>
+    <string name="queued_turn_lock_phone_hint">คุณล็อกโทรศัพท์ได้ ข้อความจะส่งหลังจากคำตอบนี้เสร็จ</string>
+    <string name="queued_turn_jump_to_latest">ไปที่ล่าสุด</string>
     <string name="editing_queued_message">กำลังแก้ไขข้อความในคิว</string>
     <string name="cd_cancel_edit">ยกเลิกการแก้ไข</string>
     <string name="cd_update_queued_message">อัปเดตข้อความในคิว</string>
@@ -201,6 +204,9 @@
     <string name="subagent_card_complete">เรียกใช้เอเจนต์แล้ว</string>
     <string name="subagent_card_failed">เอเจนต์ล้มเหลว</string>
     <string name="subagent_card_cancelled">หยุดเอเจนต์แล้ว</string>
+    <string name="subagent_card_starting_one">กำลังเริ่มเอเจนต์ย่อย</string>
+    <string name="subagent_card_briefing">กำลังเขียนคำสั่งงาน…</string>
+    <string name="subagent_card_starting">กำลังเริ่ม…</string>
     <string name="subagent_threads_title">เธรดเอเจนต์ย่อย</string>
     <string name="subagent_threads_open">ดูเธรด</string>
     <string name="subagent_threads_back">กลับไปที่เธรด</string>
@@ -219,7 +225,9 @@
     <string name="subagent_thread_panel_empty">เธรดนี้ยังไม่มีข้อความ</string>
     <string name="subagent_thread_panel_failed">ไม่สามารถโหลดเธรดนี้ได้</string>
     <string name="subagent_thread_panel_not_found">เธรดนี้ไม่มีให้ดูแล้ว</string>
+    <string name="subagent_thread_panel_read_only">เธรดของเอเจนต์นี้อ่านได้อย่างเดียว</string>
     <string name="handoff_action">ส่งต่อเซสชัน</string>
+    <string name="schedule_in_chat">ตั้งเวลาในแชทนี้…</string>
     <string name="handoff_description">คัดลอกสาขาที่แสดงอยู่จนถึงข้อความล่าสุดเป็นข้อความล้วน ไม่คัดลอกไฟล์ เครื่องมือ และสาขาอื่น แชทเดิมจะไม่เปลี่ยนแปลง</string>
     <string name="handoff_status_description">ตรวจสอบผลที่บันทึกไว้ การตรวจสอบสถานะจะไม่คัดลอกแชทหรือเริ่มเอเจนต์ซ้ำ</string>
     <string name="handoff_target">เอเจนต์ปลายทาง</string>
@@ -604,6 +612,9 @@
     <string name="cd_tool_call_decided">ตัดสินใจแล้ว</string>
     <string name="cd_minimize_tool_approval">ย่อรายการอนุมัติ</string>
     <string name="cd_restore_tool_approval">แสดงรายการอนุมัติ</string>
+    <string name="error_reply_unrecognized">เกิดข้อผิดพลาดกับคำตอบนี้</string>
+    <string name="error_details">รายละเอียด</string>
+    <string name="error_action_new_chat">แชทใหม่</string>
     <string name="error_resource_recovery_required">ไม่สามารถกู้คืนไฟล์ที่แนบกับแชทนี้ได้ ผู้ช่วยจึงใช้ไฟล์เหล่านั้นไม่ได้ แนบไฟล์อีกครั้งแล้วลองใหม่</string>
     <string name="error_model_not_found">ผู้ให้บริการนี้ไม่มีโมเดลที่เลือก เลือกโมเดลอื่น หรือขอให้ผู้ดูแลระบบตรวจสอบการกำหนดค่าผู้ให้บริการ</string>
     <string name="error_missing_model">ยังไม่ได้เลือกโมเดล เลือกโมเดลแล้วลองอีกครั้ง</string>
@@ -720,6 +731,7 @@
     <string name="steer_interrupt_failed">ไม่สามารถขัดจังหวะได้ ข้อความของคุณอาจอยู่ในคำตอบแล้ว หรือจะแทรกในขั้นตอนถัดไป</string>
     <string name="steer_interrupt_unconfirmed">ไม่สามารถยืนยันการขัดจังหวะได้ ข้อความของคุณอาจแทรกเร็วขึ้น หรือในขั้นตอนถัดไป</string>
     <string name="tool_interrupted_by_you">ขัดจังหวะด้วยข้อความของคุณ</string>
+    <string name="tool_rejected_by_reviewer">ถูกปฏิเสธ</string>
     <string name="system_event_label">ระบบ</string>
     <string name="wakeup_explainer">ผลลัพธ์ที่เก็บไว้นี้ปลุกเอเจนต์ให้ดำเนินแชทต่อ</string>
     <string name="wakeup_subagent_completed">งานของเอเจนต์ย่อยเสร็จสิ้น</string>
@@ -900,6 +912,7 @@
     <string name="show_all_n">แสดงทั้งหมด %1$d รายการ</string>
     <string name="cd_download_file">ดาวน์โหลด %1$s</string>
     <string name="cd_open_file">เปิด %1$s</string>
+    <string name="cd_file_link_actions">เปิด บันทึก หรือแชร์ %1$s</string>
     <string name="preview_preparing">กำลังเตรียมตัวอย่าง…</string>
     <string name="preview_failed_download">ไม่มีตัวอย่าง · ดาวน์โหลดเพื่อดู</string>
     <plurals name="text_n_lines">
@@ -915,6 +928,7 @@
     <string name="cd_copy_output">คัดลอกเอาต์พุต</string>
     <string name="expired">หมดอายุแล้ว</string>
     <string name="expired_explainer">ไฟล์จากแซนด์บ็อกซ์โค้ดจะเก็บไว้ 24 ชั่วโมง ไฟล์นี้หมดอายุแล้วและดาวน์โหลดไม่ได้อีก</string>
+    <string name="archived_file_key_required">เพิ่มคีย์ %1$s ของคุณเพื่อดาวน์โหลดไฟล์ที่เก็บถาวร</string>
     <string name="file_download_failed">ไม่สามารถดาวน์โหลด %1$s ได้</string>
     <plurals name="files_count_summary">
         <item quantity="other">%1$d ไฟล์</item>
@@ -1058,6 +1072,8 @@
     <string name="code_workspace_choose">เลือกพื้นที่ทำงาน</string>
     <string name="code_workspace_loading">กำลังโหลดพื้นที่ทำงาน…</string>
     <string name="code_workspace_missing">ไม่พบพื้นที่ทำงาน</string>
+    <string name="code_workspace_primary">หลัก</string>
+    <string name="code_workspace_additional">พื้นที่ทำงานเพิ่มเติม</string>
     <string name="code_workspace_unavailable">พื้นที่ทำงานไม่พร้อมใช้งาน</string>
     <string name="code_workspace_unsupported">อัปเดต worker เพื่อใช้พื้นที่ทำงาน</string>
     <string name="code_workspace_without">ไม่มีพื้นที่ทำงาน</string>
@@ -1155,6 +1171,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">เซิร์ฟเวอร์ของแอปนี้เปลี่ยนไปแล้ว เรียกใช้เครื่องมืออีกครั้งเพื่อรับมุมมองใหม่</string>
     <string name="mcp_app_disabled">เซิร์ฟเวอร์นี้ปิดแอป MCP ไว้</string>
+    <string name="mcp_ui_message_too_large">ข้อความนี้ยาวเกินกว่าจะส่งได้ แอปขอข้อความยาวเกิน %1$d อักขระ</string>
     <string name="mcp_app_busy">เซิร์ฟเวอร์ของแอปไม่ว่าง โปรดลองอีกครั้ง</string>
     <string name="mcp_app_reauth">เข้าสู่ระบบ %1$s อีกครั้งจากเซิร์ฟเวอร์ MCP</string>
     <string name="mcp_app_dont_ask_again">ไม่ต้องถามอีกสำหรับ %1$s จนกว่าฉันจะปิดแอปนี้</string>
@@ -1272,6 +1289,12 @@
     <string name="tool_pin_to_composer">ปักหมุดที่ช่องข้อความ</string>
     <string name="tool_unpin_from_composer">เลิกปักหมุดจากช่องข้อความ</string>
     <string name="tool_tile_options">ตัวเลือกเพิ่มเติม</string>
+    <string name="mcp_servers_chip_open">เลือกเซิร์ฟเวอร์ MCP</string>
+    <string name="tool_pin_hint">กดเครื่องมือค้างไว้เพื่อปักหมุดไว้ที่ช่องเขียนข้อความ</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="other">เครื่องมือที่ปักหมุดอีก %1$d รายการ</item>
+    </plurals>
     <string name="tool_chip_turn_on">เปิด %1$s</string>
     <string name="tool_chip_turn_off">ปิด %1$s</string>
     <plurals name="section_tools">
@@ -1291,6 +1314,7 @@
     <string name="prompt_editor_saving">กำลังบันทึก…</string>
     <string name="balance_low">ยอดคงเหลือใกล้หมด</string>
     <string name="balance_out">ยอดคงเหลือหมดแล้ว</string>
+    <string name="balance_percent_left">เหลือ %1$d%</string>
     <string name="balance_low_dismiss">ซ่อนจนกว่ายอดคงเหลือจะรีเซ็ต</string>
     <string name="balance_resets_on">รีเซ็ต %1$s</string>
     <string name="balance_refills_on">เติมยอด %1$s</string>

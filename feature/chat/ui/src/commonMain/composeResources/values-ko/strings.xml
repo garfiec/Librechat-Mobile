@@ -241,6 +241,7 @@
     <string name="subagent_thread_panel_empty">이 스레드에는 아직 메시지가 없습니다.</string>
     <string name="subagent_thread_panel_failed">이 스레드를 불러올 수 없습니다.</string>
     <string name="subagent_thread_panel_not_found">이 스레드는 더 이상 사용할 수 없습니다.</string>
+    <string name="subagent_thread_panel_read_only">이 에이전트 스레드는 읽기 전용입니다.</string>
     <string name="handoff_action">세션 인계</string>
     <string name="schedule_in_chat">이 채팅에서 예약…</string>
     <string name="handoff_description">보이는 분기를 마지막 메시지까지 텍스트로만 복사합니다. 파일, 도구, 형제 분기는 복사되지 않습니다. 원래 채팅은 변경되지 않습니다.</string>

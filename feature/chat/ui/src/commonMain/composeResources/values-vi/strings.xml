@@ -225,6 +225,7 @@
     <string name="subagent_thread_panel_empty">Luồng này chưa có tin nhắn nào.</string>
     <string name="subagent_thread_panel_failed">Không thể tải luồng này.</string>
     <string name="subagent_thread_panel_not_found">Luồng này không còn khả dụng.</string>
+    <string name="subagent_thread_panel_read_only">Luồng tác nhân này ở chế độ chỉ đọc.</string>
     <string name="handoff_action">Chuyển giao phiên</string>
     <string name="schedule_in_chat">Lên lịch trong cuộc trò chuyện này…</string>
     <string name="handoff_description">Sao chép nhánh đang hiển thị đến tin nhắn cuối cùng, chỉ dưới dạng văn bản. Tệp, công cụ và các nhánh anh em không được sao chép. Cuộc trò chuyện gốc vẫn giữ nguyên.</string>

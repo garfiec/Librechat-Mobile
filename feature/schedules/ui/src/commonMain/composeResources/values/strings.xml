@@ -144,6 +144,7 @@
     <string name="schedule_run_duration_hours">%1$d h %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Review scheduled run</string>
+    <string name="fixed_run_posts_into">Posts into “%1$s”</string>
     <string name="fixed_run_description">This review is for one run of a schedule that adds to an existing chat. Decide it here: the chat itself can't.</string>
     <string name="fixed_run_scheduled">Scheduled for %1$s</string>
     <string name="fixed_run_loading">Loading the scheduled run's review…</string>

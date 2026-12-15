@@ -226,6 +226,7 @@
     <string name="subagent_thread_panel_empty">Bu akışta henüz mesaj yok.</string>
     <string name="subagent_thread_panel_failed">Bu akış yüklenemedi.</string>
     <string name="subagent_thread_panel_not_found">Bu akış artık kullanılamıyor.</string>
+    <string name="subagent_thread_panel_read_only">Bu ajan akışı salt okunur.</string>
     <string name="handoff_action">Oturumu devret</string>
     <string name="schedule_in_chat">Bu sohbette zamanla…</string>
     <string name="handoff_description">Görünen dalı son mesajına kadar yalnızca metin olarak kopyalar. Dosyalar, araçlar ve kardeş dallar kopyalanmaz. Orijinal sohbet değişmez.</string>

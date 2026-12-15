@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
@@ -36,6 +37,7 @@ import com.garfiec.librechat.feature.chat.resources.subagent_thread_panel_earlie
 import com.garfiec.librechat.feature.chat.resources.subagent_thread_panel_empty
 import com.garfiec.librechat.feature.chat.resources.subagent_thread_panel_failed
 import com.garfiec.librechat.feature.chat.resources.subagent_thread_panel_not_found
+import com.garfiec.librechat.feature.chat.resources.subagent_thread_panel_read_only
 import com.garfiec.librechat.feature.chat.resources.subagent_threads_title
 import com.garfiec.librechat.feature.chat.screen.SharedChatDisplay
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadPanelError
@@ -113,6 +115,13 @@ fun SubagentThreadPanelContent(
                         bottomContentPadding = 24.dp,
                         recordsGlassBackdrop = false,
                         modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = stringResource(Res.string.subagent_thread_panel_read_only),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
             }

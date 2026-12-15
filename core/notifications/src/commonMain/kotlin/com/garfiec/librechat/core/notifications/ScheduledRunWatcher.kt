@@ -233,7 +233,7 @@ internal fun scheduledRunNotices(
                 },
             outcome = outcome,
             reviewsFixedRun = schedule.target == ScheduleTarget.FIXED && outcome == ScheduledRunOutcome.NeedsApproval,
-            skippedServers = run.skippedServers().map { it.server },
+            skippedServers = run.skippedServers(),
             refusedServers = run.refusedServers(),
         )
     }

@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d u %2$d min</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Geplande uitvoering beoordelen</string>
+    <string name="fixed_run_posts_into">Plaatst berichten in ‘%1$s’</string>
     <string name="fixed_run_description">Deze beoordeling geldt voor één uitvoering van een planning die aan een bestaande chat toevoegt. Beslis hier: de chat zelf kan dat niet.</string>
     <string name="fixed_run_scheduled">Gepland voor %1$s</string>
     <string name="fixed_run_loading">Beoordeling van de geplande uitvoering laden…</string>

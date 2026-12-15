@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d giờ %2$d phút</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Xem xét lần chạy theo lịch</string>
+    <string name="fixed_run_posts_into">Đăng vào “%1$s”</string>
     <string name="fixed_run_description">Mục xem xét này dành cho một lần chạy của lịch thêm nội dung vào một cuộc trò chuyện có sẵn. Hãy quyết định tại đây: bản thân cuộc trò chuyện không thể làm việc này.</string>
     <string name="fixed_run_scheduled">Đã lên lịch vào %1$s</string>
     <string name="fixed_run_loading">Đang tải mục xem xét của lần chạy theo lịch…</string>

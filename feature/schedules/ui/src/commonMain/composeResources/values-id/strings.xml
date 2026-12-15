@@ -141,6 +141,7 @@
     <string name="schedule_run_duration_hours">%1$d j %2$d mnt</string>
     <string name="schedule_run_at_duration">%1$s · %2$s</string>
     <string name="fixed_run_review_title">Tinjau proses terjadwal</string>
+    <string name="fixed_run_posts_into">Memposting ke “%1$s”</string>
     <string name="fixed_run_description">Tinjauan ini untuk satu proses dari jadwal yang menambahkan ke chat yang sudah ada. Putuskan di sini: chat itu sendiri tidak bisa.</string>
     <string name="fixed_run_scheduled">Dijadwalkan untuk %1$s</string>
     <string name="fixed_run_loading">Memuat tinjauan proses terjadwal…</string>
