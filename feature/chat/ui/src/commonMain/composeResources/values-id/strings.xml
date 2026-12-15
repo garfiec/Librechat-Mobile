@@ -1317,4 +1317,20 @@
     <string name="balance_low_dismiss">Tutup hingga saldo direset</string>
     <string name="balance_resets_on">Direset pada %1$s</string>
     <string name="balance_refills_on">Diisi ulang pada %1$s</string>
+    <string name="side_chat_title">Obrolan samping</string>
+    <string name="side_chat_new">Obrolan samping baru</string>
+    <string name="side_chat_switch">Ganti obrolan samping</string>
+    <string name="side_chat_ended">Selesai</string>
+    <string name="side_chat_ended_placeholder">Obrolan samping ini telah berakhir</string>
+    <string name="side_chat_changed">Obrolan telah berubah sejak obrolan samping ini dimulai. Mulai obrolan samping baru untuk terus bertanya.</string>
+    <string name="side_chat_placeholder">Tanya di samping</string>
+    <string name="side_chat_experimental">Obrolan samping adalah fitur eksperimental.</string>
+    <string name="side_chat_empty">Tanyakan apa saja tentang obrolan ini. Ia melihat obrolan sampai balasan terakhirnya. Jawabannya tetap di sini dan tidak ditambahkan ke obrolan.</string>
+    <string name="side_chat_pull">Tarik untuk obrolan samping</string>
+    <string name="side_chat_release">Lepas untuk obrolan samping</string>
+    <string name="side_chat_preparing">Menyiapkan obrolan…</string>
+    <string name="side_chat_error_not_started">Tidak dapat memulai obrolan samping. Coba lagi.</string>
+    <string name="side_chat_error_busy">Server menjawab satu balasan dalam satu waktu. Tanyakan lagi setelah balasan obrolan selesai.</string>
+    <string name="side_chat_error_failed">Balasan samping gagal. Coba lagi.</string>
+    <string name="side_chat_running_tool">Menjalankan %1$s</string>
 </resources>

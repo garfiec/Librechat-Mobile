@@ -53,6 +53,7 @@ import com.garfiec.librechat.feature.chat.resources.prompts_library
 import com.garfiec.librechat.feature.chat.resources.save_as_preset
 import com.garfiec.librechat.feature.chat.resources.schedule_in_chat
 import com.garfiec.librechat.feature.chat.resources.select_model
+import com.garfiec.librechat.feature.chat.resources.side_chat_title
 import com.garfiec.librechat.feature.chat.resources.temporary_chat_enforced
 import com.garfiec.librechat.feature.chat.resources.trace_open
 import com.garfiec.librechat.feature.chat.screen.rememberChatModelLabel
@@ -258,6 +259,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
     return when (item) {
         ChatOverflowItem.OPEN_APPS -> entry(stringResource(Res.string.mcp_app_open_apps, openApps), BarIcons.Apps)
         ChatOverflowItem.SEARCH -> entry(stringResource(Res.string.action_search), BarIcons.Search)
+        ChatOverflowItem.SIDE_CHAT -> entry(stringResource(Res.string.side_chat_title), BarIcons.SideChat)
         ChatOverflowItem.SHOW_ALL_MEDIA -> entry(stringResource(Res.string.action_show_all_media), BarIcons.Media)
         ChatOverflowItem.LOAD_PRESET -> entry(stringResource(Res.string.load_preset), BarIcons.LoadPreset)
         ChatOverflowItem.SAVE_PRESET -> entry(stringResource(Res.string.save_as_preset), BarIcons.SavePreset)

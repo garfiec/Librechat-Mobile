@@ -73,6 +73,7 @@ actual val chatPlatformModule: Module = module {
             eventWatchRepository = get(),
             fileExclusionRepository = get(),
             codeRunRepository = get(),
+            sideChatRepository = get(),
             permissionGate = get(),
             connectivityObserver = get(),
             activeAccountProvider = get(),

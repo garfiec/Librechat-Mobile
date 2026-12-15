@@ -42,6 +42,7 @@ import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.SavedCodeDecision
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
@@ -178,6 +179,8 @@ internal class ChatViewModelTestFixture {
 
     /** Run Code: no stored runs, and a run answers nothing unless a test says so. */
     var codeRunRepository: CodeRunRepository = mockk(relaxed = true)
+
+    var sideChatRepository: SideChatRepository = mockk(relaxed = true)
 
     /** Shared by every ViewModel this fixture builds, like the app's single, so its cache carries over. */
     private var webSearchReadiness: WebSearchReadinessRepository? = null
@@ -343,6 +346,7 @@ internal class ChatViewModelTestFixture {
         eventWatchRepository = eventWatchRepository,
         fileExclusionRepository = fileExclusionRepository,
         codeRunRepository = codeRunRepository,
+        sideChatRepository = sideChatRepository,
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,
         serverDataStore = serverDataStore,

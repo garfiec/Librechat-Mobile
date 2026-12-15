@@ -1409,4 +1409,20 @@
     <string name="balance_low_dismiss">잔액이 초기화될 때까지 숨기기</string>
     <string name="balance_resets_on">%1$s에 초기화</string>
     <string name="balance_refills_on">%1$s에 충전</string>
+    <string name="side_chat_title">사이드 채팅</string>
+    <string name="side_chat_new">새 사이드 채팅</string>
+    <string name="side_chat_switch">사이드 채팅 전환</string>
+    <string name="side_chat_ended">종료됨</string>
+    <string name="side_chat_ended_placeholder">이 사이드 채팅은 종료되었습니다</string>
+    <string name="side_chat_changed">이 사이드 채팅을 시작한 후 채팅이 변경되었습니다. 계속 질문하려면 새 사이드 채팅을 시작하세요.</string>
+    <string name="side_chat_placeholder">옆에서 질문</string>
+    <string name="side_chat_experimental">사이드 채팅은 실험적 기능입니다.</string>
+    <string name="side_chat_empty">이 채팅에 대해 무엇이든 물어보세요. 마지막 답변까지의 채팅 내용을 참고합니다. 답변은 여기에 남고 채팅에는 추가되지 않습니다.</string>
+    <string name="side_chat_pull">당겨서 사이드 채팅</string>
+    <string name="side_chat_release">놓으면 사이드 채팅</string>
+    <string name="side_chat_preparing">채팅 준비 중…</string>
+    <string name="side_chat_error_not_started">사이드 채팅을 시작하지 못했습니다. 다시 시도하세요.</string>
+    <string name="side_chat_error_busy">서버는 한 번에 하나의 답변만 처리합니다. 채팅의 답변이 끝나면 다시 질문하세요.</string>
+    <string name="side_chat_error_failed">사이드 답변에 실패했습니다. 다시 시도하세요.</string>
+    <string name="side_chat_running_tool">%1$s 실행 중</string>
 </resources>

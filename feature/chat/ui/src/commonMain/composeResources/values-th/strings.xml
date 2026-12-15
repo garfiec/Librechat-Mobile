@@ -1294,4 +1294,20 @@
     <string name="balance_low_dismiss">ซ่อนจนกว่ายอดคงเหลือจะรีเซ็ต</string>
     <string name="balance_resets_on">รีเซ็ต %1$s</string>
     <string name="balance_refills_on">เติมยอด %1$s</string>
+    <string name="side_chat_title">แชทข้างเคียง</string>
+    <string name="side_chat_new">แชทข้างเคียงใหม่</string>
+    <string name="side_chat_switch">สลับแชทข้างเคียง</string>
+    <string name="side_chat_ended">สิ้นสุดแล้ว</string>
+    <string name="side_chat_ended_placeholder">แชทข้างเคียงนี้สิ้นสุดแล้ว</string>
+    <string name="side_chat_changed">แชทเปลี่ยนไปตั้งแต่เริ่มแชทข้างเคียงนี้ เริ่มแชทข้างเคียงใหม่เพื่อถามต่อ</string>
+    <string name="side_chat_placeholder">ถามแยก</string>
+    <string name="side_chat_experimental">แชทข้างเคียงเป็นฟีเจอร์ทดลอง</string>
+    <string name="side_chat_empty">ถามอะไรก็ได้เกี่ยวกับแชทนี้ เห็นแชทจนถึงคำตอบล่าสุด คำตอบจะอยู่ที่นี่และไม่ถูกเพิ่มลงในแชท</string>
+    <string name="side_chat_pull">ดึงเพื่อเปิดแชทข้างเคียง</string>
+    <string name="side_chat_release">ปล่อยเพื่อเปิดแชทข้างเคียง</string>
+    <string name="side_chat_preparing">กำลังเตรียมแชท…</string>
+    <string name="side_chat_error_not_started">เริ่มแชทข้างเคียงไม่ได้ ลองอีกครั้ง</string>
+    <string name="side_chat_error_busy">เซิร์ฟเวอร์ตอบได้ทีละคำตอบ ถามอีกครั้งเมื่อคำตอบในแชทเสร็จแล้ว</string>
+    <string name="side_chat_error_failed">คำตอบข้างเคียงล้มเหลว ลองอีกครั้ง</string>
+    <string name="side_chat_running_tool">กำลังเรียกใช้ %1$s</string>
 </resources>

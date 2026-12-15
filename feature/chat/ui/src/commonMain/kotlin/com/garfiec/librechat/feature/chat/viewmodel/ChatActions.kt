@@ -24,6 +24,18 @@ import com.garfiec.librechat.feature.chat.util.ToolPartKey
 
 @Suppress("TooManyFunctions")
 interface ChatActions {
+    fun openSideChat()
+
+    fun closeSideChat()
+
+    fun askSideChat(text: String)
+
+    fun stopSideChat()
+
+    fun newSideChat()
+
+    fun selectSideChat(id: Int)
+
     fun switchBranch(parentMessageId: String, siblingIndex: Int)
 
     fun onInputChanged(text: String)

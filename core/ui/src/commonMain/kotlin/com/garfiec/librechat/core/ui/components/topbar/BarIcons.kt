@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.ForkRight
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
@@ -74,6 +75,7 @@ object BarIcons {
     val SavePreset = BarIcon(Icons.Outlined.SaveAs, "square.and.arrow.down")
     val Prompts = BarIcon(Icons.Outlined.AutoAwesome, "sparkles")
     val Compare = BarIcon(Icons.Outlined.Compare, "rectangle.split.2x1")
+    val SideChat = BarIcon(Icons.Outlined.Forum, "bubble.left.and.bubble.right")
     val Trace = BarIcon(Icons.Outlined.Timeline, "point.3.connected.trianglepath.dotted")
     val ContextUsage = BarIcon(Icons.Outlined.DataUsage, "chart.pie")
     val Info = BarIcon(Icons.Outlined.Info, "info.circle")

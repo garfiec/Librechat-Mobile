@@ -1317,4 +1317,20 @@
     <string name="balance_low_dismiss">Ẩn cho đến khi số dư được đặt lại</string>
     <string name="balance_resets_on">Đặt lại vào %1$s</string>
     <string name="balance_refills_on">Nạp lại vào %1$s</string>
+    <string name="side_chat_title">Trò chuyện bên lề</string>
+    <string name="side_chat_new">Trò chuyện bên lề mới</string>
+    <string name="side_chat_switch">Chuyển trò chuyện bên lề</string>
+    <string name="side_chat_ended">Đã kết thúc</string>
+    <string name="side_chat_ended_placeholder">Trò chuyện bên lề này đã kết thúc</string>
+    <string name="side_chat_changed">Cuộc trò chuyện đã thay đổi kể từ khi bắt đầu trò chuyện bên lề này. Hãy bắt đầu trò chuyện bên lề mới để tiếp tục hỏi.</string>
+    <string name="side_chat_placeholder">Hỏi bên lề</string>
+    <string name="side_chat_experimental">Trò chuyện bên lề là tính năng thử nghiệm.</string>
+    <string name="side_chat_empty">Hỏi bất cứ điều gì về cuộc trò chuyện này. Nó thấy cuộc trò chuyện đến câu trả lời cuối cùng. Câu trả lời ở lại đây và không được thêm vào cuộc trò chuyện.</string>
+    <string name="side_chat_pull">Kéo để mở trò chuyện bên lề</string>
+    <string name="side_chat_release">Thả để mở trò chuyện bên lề</string>
+    <string name="side_chat_preparing">Đang chuẩn bị cuộc trò chuyện…</string>
+    <string name="side_chat_error_not_started">Không thể bắt đầu trò chuyện bên lề. Hãy thử lại.</string>
+    <string name="side_chat_error_busy">Máy chủ chỉ trả lời từng câu một. Hãy hỏi lại khi câu trả lời trong cuộc trò chuyện xong.</string>
+    <string name="side_chat_error_failed">Câu trả lời bên lề thất bại. Hãy thử lại.</string>
+    <string name="side_chat_running_tool">Đang chạy %1$s</string>
 </resources>

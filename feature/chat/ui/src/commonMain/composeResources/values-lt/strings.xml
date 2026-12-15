@@ -1379,4 +1379,20 @@
     <string name="balance_low_dismiss">Slėpti, kol balansas bus atstatytas</string>
     <string name="balance_resets_on">Atstatoma: %1$s</string>
     <string name="balance_refills_on">Papildoma: %1$s</string>
+    <string name="side_chat_title">Šoninis pokalbis</string>
+    <string name="side_chat_new">Naujas šoninis pokalbis</string>
+    <string name="side_chat_switch">Perjungti šoninį pokalbį</string>
+    <string name="side_chat_ended">Baigtas</string>
+    <string name="side_chat_ended_placeholder">Šis šoninis pokalbis baigtas</string>
+    <string name="side_chat_changed">Pokalbis pasikeitė nuo šio šoninio pokalbio pradžios. Norėdami toliau klausti, pradėkite naują šoninį pokalbį.</string>
+    <string name="side_chat_placeholder">Klausti šalia</string>
+    <string name="side_chat_experimental">Šoninis pokalbis yra eksperimentinė funkcija.</string>
+    <string name="side_chat_empty">Klauskite bet ko apie šį pokalbį. Mato pokalbį iki paskutinio atsakymo. Atsakymas lieka čia ir nepridedamas prie pokalbio.</string>
+    <string name="side_chat_pull">Patraukite šoniniam pokalbiui</string>
+    <string name="side_chat_release">Atleiskite šoniniam pokalbiui</string>
+    <string name="side_chat_preparing">Ruošiamas pokalbis…</string>
+    <string name="side_chat_error_not_started">Nepavyko pradėti šoninio pokalbio. Bandykite dar kartą.</string>
+    <string name="side_chat_error_busy">Serveris vienu metu atsako tik į vieną žinutę. Klauskite dar kartą, kai pokalbio atsakymas baigsis.</string>
+    <string name="side_chat_error_failed">Šoninis atsakymas nepavyko. Bandykite dar kartą.</string>
+    <string name="side_chat_running_tool">Vykdoma: %1$s</string>
 </resources>

@@ -1348,4 +1348,20 @@
     <string name="balance_low_dismiss">پنهان کردن تا بازنشانی موجودی</string>
     <string name="balance_resets_on">بازنشانی در %1$s</string>
     <string name="balance_refills_on">شارژ مجدد در %1$s</string>
+    <string name="side_chat_title">گفتگوی جانبی</string>
+    <string name="side_chat_new">گفتگوی جانبی جدید</string>
+    <string name="side_chat_switch">تعویض گفتگوی جانبی</string>
+    <string name="side_chat_ended">پایان‌یافته</string>
+    <string name="side_chat_ended_placeholder">این گفتگوی جانبی به پایان رسیده است</string>
+    <string name="side_chat_changed">گفتگو از زمان شروع این گفتگوی جانبی تغییر کرده است. برای ادامه پرسیدن، یک گفتگوی جانبی جدید شروع کنید.</string>
+    <string name="side_chat_placeholder">سؤال جانبی</string>
+    <string name="side_chat_experimental">گفتگوی جانبی یک ویژگی آزمایشی است.</string>
+    <string name="side_chat_empty">هر چیزی درباره این گفتگو بپرسید. گفتگو را تا آخرین پاسخ آن می‌بیند. پاسخ همین‌جا می‌ماند و به گفتگو اضافه نمی‌شود.</string>
+    <string name="side_chat_pull">برای گفتگوی جانبی بکشید</string>
+    <string name="side_chat_release">برای گفتگوی جانبی رها کنید</string>
+    <string name="side_chat_preparing">در حال آماده‌سازی گفتگو…</string>
+    <string name="side_chat_error_not_started">شروع گفتگوی جانبی ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="side_chat_error_busy">سرور هر بار فقط به یک پیام پاسخ می‌دهد. وقتی پاسخ گفتگو تمام شد دوباره بپرسید.</string>
+    <string name="side_chat_error_failed">پاسخ جانبی ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="side_chat_running_tool">در حال اجرای %1$s</string>
 </resources>

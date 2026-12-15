@@ -252,6 +252,7 @@ fun ChatScreen(
             mermaidRenderCache = viewModel.mermaidRenderCache,
             parsedMarkdownCache = viewModel.parsedMarkdownCache,
             codeRunHost = viewModel.codeRunHost,
+            sideChatState = viewModel.sideChatState,
             updateVersion = updateBanner?.version,
             onAcknowledgeUpdate = { updateBanner?.let(updateBannerViewModel::acknowledge) },
             snackbarHostState = snackbarHostState,

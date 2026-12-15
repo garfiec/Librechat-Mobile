@@ -107,6 +107,12 @@ internal open class NoOpChatActions : ChatActions {
     override fun openMedia(url: String) {}
     override fun openDraftMedia(preview: MediaPreviewState) {}
     override fun closeMedia() {}
+    override fun openSideChat() {}
+    override fun closeSideChat() {}
+    override fun askSideChat(text: String) {}
+    override fun stopSideChat() {}
+    override fun newSideChat() {}
+    override fun selectSideChat(id: Int) {}
     override fun openSearch() {}
     override fun closeSearch() {}
     override fun onSearchQueryChanged(query: String) {}

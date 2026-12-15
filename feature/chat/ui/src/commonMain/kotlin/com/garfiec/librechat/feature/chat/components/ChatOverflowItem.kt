@@ -8,6 +8,9 @@ enum class ChatOverflowItem {
     /** "Open apps (n)": MCP Apps still running while the panel is down. Opens it on the last-used one. */
     OPEN_APPS,
     SEARCH,
+
+    /** "Side chat": a question about this chat, answered apart from it. The same sheet as the thread's pull. */
+    SIDE_CHAT,
     SHOW_ALL_MEDIA,
     LOAD_PRESET,
     SAVE_PRESET,
@@ -72,6 +75,8 @@ data class ChatOverflowGates(
     val sessionHandoffEnabled: Boolean = false,
     /** Schedules may post into this chat: a saved agents chat on a server and role that allow it. */
     val scheduleInChatEnabled: Boolean = false,
+    /** The chat has a finished reply to ask a side chat about (not in a comparison). */
+    val sideChatAvailable: Boolean = false,
 )
 
 fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>> = with(gates) {
@@ -105,6 +110,7 @@ private fun ChatOverflowGates.toolItems(): List<ChatOverflowItem> = buildList {
     // At the top: the way back to Apps whose cards may have scrolled far away.
     if (openApps > 0) add(ChatOverflowItem.OPEN_APPS)
     if (conversationId != null && !findInRail) add(ChatOverflowItem.SEARCH)
+    if (sideChatAvailable) add(ChatOverflowItem.SIDE_CHAT)
     if (hasShowAllMedia) add(ChatOverflowItem.SHOW_ALL_MEDIA)
     // Hidden when the server disables `interface.presets` (or `interface.modelSelect`), matching
     // web's Header.tsx presets menu.

@@ -1564,4 +1564,20 @@
     <string name="balance_low_dismiss">إخفاء حتى إعادة تعيين الرصيد</string>
     <string name="balance_resets_on">يُعاد التعيين في %1$s</string>
     <string name="balance_refills_on">يُعاد الشحن في %1$s</string>
+    <string name="side_chat_title">محادثة جانبية</string>
+    <string name="side_chat_new">محادثة جانبية جديدة</string>
+    <string name="side_chat_switch">تبديل المحادثة الجانبية</string>
+    <string name="side_chat_ended">انتهت</string>
+    <string name="side_chat_ended_placeholder">انتهت هذه المحادثة الجانبية</string>
+    <string name="side_chat_changed">تغيّرت المحادثة منذ بدء هذه المحادثة الجانبية. ابدأ محادثة جانبية جديدة لمتابعة الأسئلة.</string>
+    <string name="side_chat_placeholder">اسأل جانبيًا</string>
+    <string name="side_chat_experimental">المحادثة الجانبية ميزة تجريبية.</string>
+    <string name="side_chat_empty">اسأل أي شيء عن هذه المحادثة. ترى المحادثة حتى آخر رد فيها. تبقى الإجابة هنا ولا تُضاف إلى المحادثة.</string>
+    <string name="side_chat_pull">اسحب لفتح المحادثة الجانبية</string>
+    <string name="side_chat_release">أفلت لفتح المحادثة الجانبية</string>
+    <string name="side_chat_preparing">جارٍ تجهيز المحادثة…</string>
+    <string name="side_chat_error_not_started">تعذّر بدء المحادثة الجانبية. حاول مرة أخرى.</string>
+    <string name="side_chat_error_busy">يرد الخادم على رسالة واحدة في كل مرة. اسأل مرة أخرى عندما ينتهي رد المحادثة.</string>
+    <string name="side_chat_error_failed">فشل الرد الجانبي. حاول مرة أخرى.</string>
+    <string name="side_chat_running_tool">جارٍ تشغيل %1$s</string>
 </resources>

@@ -7918,6 +7918,33 @@
       },
       "why": "The low-balance chip measures credits against the period's allotment; a balance with none (no grant, no auto-refill, no startBalance served) is measured against the schema's startBalance default instead, so 'Balance running low' can still show.",
       "failure_mode": "Upstream changes the default and the chip shows too early or too late on a deployment without an allotment. Nothing fails."
+    },
+    {
+      "id": "side-chat-message-route",
+      "upstream": {
+        "file": "api/server/routes/messages.js",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/repository/SideChatRepositoryImpl.kt",
+        "symbol": "SideChatRepositoryImpl.seed / writeFirst"
+      },
+      "why": "Side chats copy a chat into a hidden temporary conversation through POST /api/messages/:conversationId, a route the web client no longer calls. The copy depends on how it reads the body (conversationId in the body for v0.8.4), stamps the temporary-chat expiry from the request's isTemporary, refuses tool-call previews, and answers 404 for a conversation that doesn't exist yet. A 404 or 405 on the first write switches to the fork fallback.",
+      "failure_mode": "A changed rule (the expiry taken from elsewhere, another field required, the route moved) makes copies fail, or makes them normal chats that show in the user's history. A removed route falls back to archived forks, which show in Archived and can write memories. Nothing fails to decode."
+    },
+    {
+      "id": "side-chat-copy-retention",
+      "upstream": {
+        "file": "packages/api/src/conversations/save.ts",
+        "symbol": "getConversationWriteContext",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/repository/SideChatRepositoryImpl.kt",
+        "symbol": "SideChatRepositoryImpl.bootstrap"
+      },
+      "why": "A side chat's copy is temporary only because its first turn says isTemporary: true, and stays so because a stored conversation's isTemporary wins over a later request's. Side turns still send isTemporary: true, which v0.8.4 to v0.8.9 need (they clear the expiry on any save without it).",
+      "failure_mode": "If the request's flag starts to win, or the stored flag stops being read, a side chat copy can turn into a normal chat that appears in the user's history. Nothing errors."
     }
   ]
 }
