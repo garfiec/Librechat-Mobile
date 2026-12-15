@@ -1,0 +1,11 @@
+- Explain skipped MCP servers, name the reviewed run, mark subagent threads read-only
+- Offer a Recap chip in an empty side chat
+- Ask side questions about a chat without adding them to it
+- Close the LibreChat dev 0688779b sync's remaining gaps
+- Add Thai translation
+- Add Czech translation
+- Support LibreChat dev 0688779b (part 2)
+- Support LibreChat dev 0688779b (part 1)
+- Add Bulgarian translation
+- Add Vietnamese translation
+- And 44 more; see the release notes on GitHub.
