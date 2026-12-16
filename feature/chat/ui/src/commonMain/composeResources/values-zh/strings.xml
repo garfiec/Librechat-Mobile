@@ -1427,5 +1427,5 @@
     <string name="side_chat_error_failed">旁聊回复失败，请重试。</string>
     <string name="side_chat_running_tool">正在运行 %1$s</string>
     <string name="side_chat_recap">回顾</string>
-    <string name="side_chat_recap_prompt">用几句话回顾这个聊天：主题是什么、到目前为止发生了什么，以及现在进展到哪里。</string>
+    <string name="side_chat_recap_prompt">用一两句短句回顾这个聊天，像短信一样简短：主题是什么，以及现在进展到哪里。只用纯文本，不要列表或标题。</string>
 </resources>

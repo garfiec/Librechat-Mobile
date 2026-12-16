@@ -1479,5 +1479,5 @@
     <string name="side_chat_error_failed">La respuesta aparte falló. Inténtalo de nuevo.</string>
     <string name="side_chat_running_tool">Ejecutando %1$s</string>
     <string name="side_chat_recap">Resumen</string>
-    <string name="side_chat_recap_prompt">Resume este chat en unas pocas frases: de qué trata, qué ha pasado hasta ahora y en qué punto está.</string>
+    <string name="side_chat_recap_prompt">Resume este chat en una o dos frases cortas, tan breve como un mensaje de texto: de qué trata y en qué punto está. Texto sencillo, sin listas ni encabezados.</string>
 </resources>

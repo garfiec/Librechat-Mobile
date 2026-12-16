@@ -1428,5 +1428,5 @@
     <string name="side_chat_error_failed">Побічна відповідь не вдалася. Спробуйте ще раз.</string>
     <string name="side_chat_running_tool">Виконується %1$s</string>
     <string name="side_chat_recap">Підсумок</string>
-    <string name="side_chat_recap_prompt">Підсумуй цей чат кількома реченнями: про що він, що сталося досі і на чому все зупинилося.</string>
+    <string name="side_chat_recap_prompt">Підсумуй цей чат одним-двома короткими реченнями, стисло, як у SMS: про що він і на чому все зупинилося. Звичайний текст, без списків і заголовків.</string>
 </resources>

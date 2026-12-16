@@ -1366,5 +1366,5 @@
     <string name="side_chat_error_failed">Het zijantwoord is mislukt. Probeer het opnieuw.</string>
     <string name="side_chat_running_tool">%1$s wordt uitgevoerd</string>
     <string name="side_chat_recap">Samenvatting</string>
-    <string name="side_chat_recap_prompt">Vat deze chat samen in een paar zinnen: waar hij over gaat, wat er tot nu toe is gebeurd en waar hij nu staat.</string>
+    <string name="side_chat_recap_prompt">Vat deze chat samen in een of twee korte zinnen, zo kort als een sms: waar hij over gaat en waar hij nu staat. Platte tekst, geen lijsten of kopjes.</string>
 </resources>

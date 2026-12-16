@@ -1397,5 +1397,5 @@
     <string name="side_chat_error_failed">Šoninis atsakymas nepavyko. Bandykite dar kartą.</string>
     <string name="side_chat_running_tool">Vykdoma: %1$s</string>
     <string name="side_chat_recap">Santrauka</string>
-    <string name="side_chat_recap_prompt">Apibendrink šį pokalbį keliais sakiniais: apie ką jis, kas iki šiol įvyko ir kur jis dabar yra.</string>
+    <string name="side_chat_recap_prompt">Apibendrink šį pokalbį vienu ar dviem trumpais sakiniais, trumpai kaip SMS žinutėje: apie ką jis ir kur jis dabar yra. Paprastas tekstas, be sąrašų ir antraščių.</string>
 </resources>

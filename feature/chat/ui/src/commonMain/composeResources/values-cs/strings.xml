@@ -1428,5 +1428,5 @@
     <string name="side_chat_error_failed">Vedlejší odpověď selhala. Zkuste to znovu.</string>
     <string name="side_chat_running_tool">Spouští se %1$s</string>
     <string name="side_chat_recap">Shrnutí</string>
-    <string name="side_chat_recap_prompt">Shrň tento chat v několika větách: o čem je, co se zatím stalo a kde se teď nachází.</string>
+    <string name="side_chat_recap_prompt">Shrň tento chat v jedné až dvou krátkých větách, stručně jako SMS: o čem je a kde se teď nachází. Prostý text, bez seznamů a nadpisů.</string>
 </resources>
