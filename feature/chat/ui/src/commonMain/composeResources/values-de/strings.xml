@@ -1458,5 +1458,5 @@
     <string name="side_chat_error_failed">Die Nebenantwort ist fehlgeschlagen. Versuch es noch einmal.</string>
     <string name="side_chat_running_tool">%1$s läuft</string>
     <string name="side_chat_recap">Zusammenfassung</string>
-    <string name="side_chat_recap_prompt">Fasse diesen Chat in ein paar Sätzen zusammen: worum es geht, was bisher passiert ist und wo er gerade steht.</string>
+    <string name="side_chat_recap_prompt">Fasse diesen Chat in ein bis zwei kurzen Sätzen zusammen, so knapp wie eine SMS: worum es geht und wo er gerade steht. Nur Fließtext, keine Listen oder Überschriften.</string>
 </resources>

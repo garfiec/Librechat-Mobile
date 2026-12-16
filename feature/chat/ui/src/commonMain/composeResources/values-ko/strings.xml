@@ -1427,5 +1427,5 @@
     <string name="side_chat_error_failed">사이드 답변에 실패했습니다. 다시 시도하세요.</string>
     <string name="side_chat_running_tool">%1$s 실행 중</string>
     <string name="side_chat_recap">요약</string>
-    <string name="side_chat_recap_prompt">이 채팅을 몇 문장으로 요약해 주세요. 무엇에 관한 것인지, 지금까지 무슨 일이 있었는지, 지금 어디까지 왔는지요.</string>
+    <string name="side_chat_recap_prompt">이 채팅을 문자 메시지처럼 짧게, 한두 문장으로 요약해 주세요. 무엇에 관한 것인지, 지금 어디까지 왔는지요. 목록이나 제목 없이 일반 텍스트로요.</string>
 </resources>

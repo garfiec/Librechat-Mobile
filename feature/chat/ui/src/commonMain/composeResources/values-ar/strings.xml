@@ -1582,5 +1582,5 @@
     <string name="side_chat_error_failed">فشل الرد الجانبي. حاول مرة أخرى.</string>
     <string name="side_chat_running_tool">جارٍ تشغيل %1$s</string>
     <string name="side_chat_recap">ملخص</string>
-    <string name="side_chat_recap_prompt">لخّص هذه المحادثة في بضع جمل: موضوعها، وما حدث فيها حتى الآن، وإلى أين وصلت.</string>
+    <string name="side_chat_recap_prompt">لخّص هذه المحادثة في جملة أو جملتين قصيرتين، بإيجاز رسالة نصية: موضوعها وإلى أين وصلت. نص عادي، بلا قوائم أو عناوين.</string>
 </resources>

@@ -1335,5 +1335,5 @@
     <string name="side_chat_error_failed">Câu trả lời bên lề thất bại. Hãy thử lại.</string>
     <string name="side_chat_running_tool">Đang chạy %1$s</string>
     <string name="side_chat_recap">Tóm tắt</string>
-    <string name="side_chat_recap_prompt">Tóm tắt cuộc trò chuyện này trong vài câu: nói về điều gì, đã diễn ra những gì và hiện đang ở đâu.</string>
+    <string name="side_chat_recap_prompt">Tóm tắt cuộc trò chuyện này trong một hoặc hai câu ngắn, gọn như một tin nhắn: nói về điều gì và hiện đang ở đâu. Văn bản thuần, không dùng danh sách hay tiêu đề.</string>
 </resources>

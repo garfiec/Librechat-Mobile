@@ -1335,5 +1335,5 @@
     <string name="side_chat_error_failed">คำตอบข้างเคียงล้มเหลว ลองอีกครั้ง</string>
     <string name="side_chat_running_tool">กำลังเรียกใช้ %1$s</string>
     <string name="side_chat_recap">สรุป</string>
-    <string name="side_chat_recap_prompt">สรุปแชทนี้ในไม่กี่ประโยค: เกี่ยวกับอะไร เกิดอะไรขึ้นบ้างจนถึงตอนนี้ และตอนนี้อยู่ที่จุดไหน</string>
+    <string name="side_chat_recap_prompt">สรุปแชทนี้ในหนึ่งหรือสองประโยคสั้น ๆ ให้กระชับเหมือนข้อความ SMS: เกี่ยวกับอะไร และตอนนี้อยู่ที่จุดไหน เขียนเป็นข้อความธรรมดา ไม่ใช้รายการหรือหัวข้อ</string>
 </resources>
