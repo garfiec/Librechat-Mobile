@@ -127,6 +127,7 @@
     <string name="file_saved">Файлът е запазен</string>
     <string name="file_save_failed">Неуспешно запазване на файла</string>
     <string name="param_sheet_title">Параметри на модела</string>
+    <string name="param_fixed_sampling">Този модел използва фиксирано семплиране, затова настройките за семплиране, които пренебрегва, са скрити.</string>
     <string name="param_unset">Не е зададено</string>
     <string name="param_default">По подразбиране</string>
     <string name="param_restore_default">Възстановяване по подразбиране</string>

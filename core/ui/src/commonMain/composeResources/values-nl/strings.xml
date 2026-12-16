@@ -127,6 +127,7 @@
     <string name="file_saved">Bestand opgeslagen</string>
     <string name="file_save_failed">Kan het bestand niet opslaan</string>
     <string name="param_sheet_title">Modelparameters</string>
+    <string name="param_fixed_sampling">Dit model gebruikt vaste sampling, dus de samplinginstellingen die het negeert zijn verborgen.</string>
     <string name="param_unset">Niet ingesteld</string>
     <string name="param_default">Standaard</string>
     <string name="param_restore_default">Standaard herstellen</string>

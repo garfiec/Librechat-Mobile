@@ -131,6 +131,7 @@
     <string name="file_saved">File salvato</string>
     <string name="file_save_failed">Impossibile salvare il file</string>
     <string name="param_sheet_title">Parametri del modello</string>
+    <string name="param_fixed_sampling">Questo modello usa un campionamento fisso, quindi le impostazioni di campionamento che ignora sono nascoste.</string>
     <string name="param_unset">Non impostato</string>
     <string name="param_default">Predefinito</string>
     <string name="param_restore_default">Ripristina predefinito</string>

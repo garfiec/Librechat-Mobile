@@ -30,6 +30,7 @@ import com.garfiec.librechat.core.model.ParameterDefinition
 import com.garfiec.librechat.core.model.ParameterType
 import com.garfiec.librechat.core.ui.resources.*
 import com.garfiec.librechat.core.ui.resources.Res
+import com.garfiec.librechat.core.ui.resources.param_fixed_sampling
 import org.jetbrains.compose.resources.stringResource
 
 @Stable
@@ -243,6 +244,24 @@ fun ModelParameterContent(
         }
     }
 
+    val fixedSampling = remember(
+        selectedEndpoint,
+        dynamicParameterDefinitions,
+        selectedProvider,
+        selectedModel,
+        dropParams,
+        firstPartyEndpoint,
+    ) {
+        dynamicParameterDefinitions.isNullOrEmpty() &&
+            EndpointParameterRegistry.modelFixesSampling(
+                endpoint = selectedEndpoint,
+                provider = selectedProvider,
+                model = selectedModel,
+                dropParams = dropParams,
+                firstPartyEndpoint = firstPartyEndpoint,
+            )
+    }
+
     val scrollableModifier = if (applyVerticalScroll) {
         modifier.fillMaxWidth().verticalScroll(rememberScrollState())
     } else {
@@ -266,6 +285,14 @@ fun ModelParameterContent(
         if (readOnlyNote != null) {
             Text(
                 text = readOnlyNote,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (fixedSampling) {
+            Text(
+                text = stringResource(Res.string.param_fixed_sampling),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

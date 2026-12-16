@@ -139,6 +139,7 @@
     <string name="banner_show_more">Показать полностью</string>
     <string name="banner_show_less">Свернуть</string>
     <string name="param_sheet_title">Параметры модели</string>
+    <string name="param_fixed_sampling">Эта модель использует фиксированную выборку, поэтому настройки выборки, которые она игнорирует, скрыты.</string>
     <string name="param_unset">Не задано</string>
     <string name="param_default">По умолчанию</string>
     <string name="param_restore_default">Вернуть по умолчанию</string>

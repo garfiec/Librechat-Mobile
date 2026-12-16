@@ -174,6 +174,18 @@ class EndpointParameterRegistryModelAwareTest {
     }
 
     @Test
+    fun fixedSamplingIsReportedOnlyWhereAModelRuleHidesSamplingControls() {
+        assertTrue(EndpointParameterRegistry.modelFixesSampling("anthropic", model = "claude-opus-5-5"))
+        assertTrue(EndpointParameterRegistry.modelFixesSampling("openAI", model = "gpt-6.2-sol", firstPartyEndpoint = true))
+        assertFalse(EndpointParameterRegistry.modelFixesSampling("openAI", model = "gpt-6.2-sol"))
+        assertFalse(EndpointParameterRegistry.modelFixesSampling("anthropic", model = "claude-opus-4-5"))
+        // A server's dropParams strips the control; the model doesn't fix it.
+        assertFalse(
+            EndpointParameterRegistry.modelFixesSampling("openAI", model = "gpt-5", dropParams = listOf("temperature")),
+        )
+    }
+
+    @Test
     fun otherOpusVersionsKeepTheirControls() {
         // A missing minor is 0, and a date suffix is not a minor.
         for (model in listOf("claude-opus-5", "claude-opus-5-20260101", "claude-opus-4-5", "claude-opus-5-4")) {

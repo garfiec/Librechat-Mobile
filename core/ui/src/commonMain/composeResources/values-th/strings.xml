@@ -123,6 +123,7 @@
     <string name="file_saved">บันทึกไฟล์แล้ว</string>
     <string name="file_save_failed">ไม่สามารถบันทึกไฟล์ได้</string>
     <string name="param_sheet_title">พารามิเตอร์โมเดล</string>
+    <string name="param_fixed_sampling">โมเดลนี้ใช้การสุ่มตัวอย่างแบบคงที่ จึงซ่อนการตั้งค่าการสุ่มตัวอย่างที่โมเดลไม่ใช้</string>
     <string name="param_unset">ไม่ได้ตั้งค่า</string>
     <string name="param_default">ค่าเริ่มต้น</string>
     <string name="param_restore_default">คืนค่าเริ่มต้น</string>

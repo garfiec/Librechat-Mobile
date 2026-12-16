@@ -131,6 +131,7 @@
     <string name="file_saved">Failas išsaugotas</string>
     <string name="file_save_failed">Nepavyko išsaugoti failo</string>
     <string name="param_sheet_title">Modelio parametrai</string>
+    <string name="param_fixed_sampling">Šis modelis naudoja fiksuotą atranką, todėl atrankos nustatymai, kurių jis nepaiso, paslėpti.</string>
     <string name="param_unset">Nenustatyta</string>
     <string name="param_default">Numatytoji reikšmė</string>
     <string name="param_restore_default">Atkurti numatytąją reikšmę</string>

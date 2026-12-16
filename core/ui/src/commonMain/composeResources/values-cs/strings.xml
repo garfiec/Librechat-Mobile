@@ -135,6 +135,7 @@
     <string name="file_saved">Soubor byl uložen</string>
     <string name="file_save_failed">Soubor se nepodařilo uložit</string>
     <string name="param_sheet_title">Parametry modelu</string>
+    <string name="param_fixed_sampling">Tento model používá pevné vzorkování, proto jsou nastavení vzorkování, která ignoruje, skrytá.</string>
     <string name="param_unset">Nenastaveno</string>
     <string name="param_default">Výchozí</string>
     <string name="param_restore_default">Obnovit výchozí</string>

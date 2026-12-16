@@ -123,6 +123,7 @@
     <string name="file_saved">File disimpan</string>
     <string name="file_save_failed">Tidak dapat menyimpan file</string>
     <string name="param_sheet_title">Parameter model</string>
+    <string name="param_fixed_sampling">Model ini menggunakan sampling tetap, sehingga pengaturan sampling yang diabaikannya disembunyikan.</string>
     <string name="param_unset">Tidak diatur</string>
     <string name="param_default">Default</string>
     <string name="param_restore_default">Pulihkan default</string>

@@ -135,6 +135,7 @@
     <string name="banner_show_more">Afficher plus</string>
     <string name="banner_show_less">Afficher moins</string>
     <string name="param_sheet_title">Paramètres du modèle</string>
+    <string name="param_fixed_sampling">Ce modèle utilise un échantillonnage fixe : les réglages d’échantillonnage qu’il ignore sont donc masqués.</string>
     <string name="param_unset">Non défini</string>
     <string name="param_default">Par défaut</string>
     <string name="param_restore_default">Rétablir la valeur par défaut</string>

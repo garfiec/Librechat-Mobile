@@ -127,6 +127,7 @@
     <string name="file_saved">Dosya kaydedildi</string>
     <string name="file_save_failed">Dosya kaydedilemedi</string>
     <string name="param_sheet_title">Model parametreleri</string>
+    <string name="param_fixed_sampling">Bu model sabit örnekleme kullanır; bu yüzden yok saydığı örnekleme ayarları gizlenir.</string>
     <string name="param_unset">Belirtilmemiş</string>
     <string name="param_default">Varsayılan</string>
     <string name="param_restore_default">Varsayılana döndür</string>

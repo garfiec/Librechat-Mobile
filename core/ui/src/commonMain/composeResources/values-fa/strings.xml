@@ -127,6 +127,7 @@
     <string name="file_saved">فایل ذخیره شد</string>
     <string name="file_save_failed">ذخیره فایل ممکن نشد</string>
     <string name="param_sheet_title">پارامترهای مدل</string>
+    <string name="param_fixed_sampling">این مدل از نمونه‌برداری ثابت استفاده می‌کند، بنابراین تنظیمات نمونه‌برداری که نادیده می‌گیرد پنهان شده‌اند.</string>
     <string name="param_unset">تنظیم‌نشده</string>
     <string name="param_default">پیش‌فرض</string>
     <string name="param_restore_default">بازگردانی پیش‌فرض</string>

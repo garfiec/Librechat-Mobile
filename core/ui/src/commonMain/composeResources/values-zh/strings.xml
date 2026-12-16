@@ -127,6 +127,7 @@
     <string name="banner_show_more">显示更多</string>
     <string name="banner_show_less">收起</string>
     <string name="param_sheet_title">模型参数</string>
+    <string name="param_fixed_sampling">此模型使用固定采样，因此已隐藏它会忽略的采样设置。</string>
     <string name="param_unset">未设置</string>
     <string name="param_default">默认</string>
     <string name="param_restore_default">恢复默认值</string>
