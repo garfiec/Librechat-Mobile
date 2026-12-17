@@ -47,7 +47,7 @@ markdown-renderer = "0.46.0"
 media3 = "1.11.1"
 
 # Image Loading
-coil3 = "3.6.3"
+coil3 = "3.7.0"
 
 # Zoomable media viewer (KMP: Android + iOS)
 zoomimage = "1.7.0"
