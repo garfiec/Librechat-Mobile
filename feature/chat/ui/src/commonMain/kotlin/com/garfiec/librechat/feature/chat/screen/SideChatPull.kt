@@ -46,6 +46,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -57,13 +58,16 @@ import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.side_chat_pull
 import com.garfiec.librechat.feature.chat.resources.side_chat_release
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Opens the side chat the way pull-to-refresh refreshes, upward: an upward drag that starts with
  * the thread at its bottom pulls a hint up from the composer, and letting go past [thresholdPx]
- * opens the side chat. Letting go short of it, or pulling back, opens nothing.
+ * opens the side chat. Letting go short of it, or pulling back, opens nothing. A mouse wheel or
+ * trackpad scroll pulls the same way, and lets go once it pauses for [WHEEL_IDLE_MS].
  *
  * [distance] is the pull, half the finger's travel ([RESISTANCE]). The thread lifts by more than
  * that ([LIFT]), opening room above the composer where [SideChatPullIndicator] shows.
@@ -90,6 +94,10 @@ class SideChatPullState internal constructor(
     /** The list consumed scroll during this gesture: a drag that scrolled down to the bottom never pulls. */
     private var listScrolled = false
     private var releasing = false
+    private var pointerDown = false
+
+    /** Lets go of a wheel pull once the wheel pauses; null between wheel bursts. */
+    private var wheelIdle: Job? = null
 
     /** Upward finger travel past the bottom; returns what it took. */
     internal fun pull(fingerUp: Float): Float {
@@ -127,6 +135,17 @@ class SideChatPullState internal constructor(
         listScrolled = true
     }
 
+    /** A scroll with no pointer down (a wheel, or a fling's tail): a burst is one gesture, ended by a pause. */
+    internal fun onWheelScroll() {
+        if (wheelIdle == null) onGestureStart()
+        wheelIdle?.cancel()
+        wheelIdle = scope.launch {
+            delay(WHEEL_IDLE_MS)
+            wheelIdle = null
+            release()
+        }
+    }
+
     // The list scrolls first; only what it leaves at its bottom pulls (onPostScroll), and a pulled
     // hint is lowered before the list scrolls back (onPreScroll).
     private val connection = object : NestedScrollConnection {
@@ -134,6 +153,7 @@ class SideChatPullState internal constructor(
             if (available.y > 0f) Offset(0f, unpull(available.y)) else Offset.Zero
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (!pointerDown) onWheelScroll()
             if (consumed.y != 0f) onListScrolled()
             return if (source == NestedScrollSource.UserInput && available.y < 0f) {
                 Offset(0f, -pull(-available.y))
@@ -158,9 +178,28 @@ class SideChatPullState internal constructor(
         .pointerInput(this) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
+                pointerDown = true
                 onGestureStart()
                 waitForUpOrCancellation()
+                pointerDown = false
                 release()
+            }
+        }
+        // The list ignores a wheel it can't scroll with, so nested scroll never sees it at the bottom.
+        .pointerInput(this) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (event.type != PointerEventType.Scroll) continue
+                    val change = event.changes.firstOrNull() ?: continue
+                    if (change.isConsumed) continue
+                    // Counted as dp of finger travel: a browser reports CSS pixels.
+                    val down = change.scrollDelta.y.dp.toPx()
+                    if (down > 0f) {
+                        onWheelScroll()
+                        if (pull(down) > 0f) change.consume()
+                    }
+                }
             }
         }
         .graphicsLayer { translationY = -distance * LIFT }
@@ -168,6 +207,7 @@ class SideChatPullState internal constructor(
     internal companion object {
         const val RESISTANCE = 0.5f
         const val LIFT = 1.25f
+        const val WHEEL_IDLE_MS = 150L
     }
 }
 

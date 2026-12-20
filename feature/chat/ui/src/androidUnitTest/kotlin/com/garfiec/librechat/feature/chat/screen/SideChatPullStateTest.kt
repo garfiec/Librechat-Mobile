@@ -4,6 +4,7 @@ import androidx.compose.runtime.MonotonicFrameClock
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -107,5 +108,34 @@ class SideChatPullStateTest {
         state.pull(1_000f)
 
         assertThat(state.distance).isEqualTo(120f)
+    }
+
+    @Test
+    fun `a wheel pull past the threshold opens once the wheel pauses`() = runTest {
+        val state = pull()
+
+        state.onWheelScroll()
+        state.pull(100f)
+        state.onWheelScroll()
+        state.pull(100f)
+        advanceTimeBy(SideChatPullState.WHEEL_IDLE_MS - 1)
+        assertThat(opened).isEqualTo(0)
+        advanceUntilIdle()
+
+        assertThat(opened).isEqualTo(1)
+        assertThat(state.distance).isEqualTo(0f)
+    }
+
+    @Test
+    fun `a wheel burst that scrolled the list to its bottom never pulls, the next one does`() = runTest {
+        val state = pull()
+
+        state.onWheelScroll()
+        state.onListScrolled()
+        assertThat(state.pull(200f)).isEqualTo(0f)
+        advanceUntilIdle()
+
+        state.onWheelScroll()
+        assertThat(state.pull(200f)).isEqualTo(200f)
     }
 }

@@ -40,6 +40,8 @@ kotlin {
             implementation(compose.materialIconsExtended)
             @Suppress("DEPRECATION")
             implementation(compose.ui)
+            @Suppress("DEPRECATION")
+            implementation(compose.components.resources)
         }
     }
 }

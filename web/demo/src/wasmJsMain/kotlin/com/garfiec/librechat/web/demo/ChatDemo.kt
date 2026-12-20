@@ -88,7 +88,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
 import com.garfiec.librechat.feature.chat.viewmodel.SearchFocusRequest
 import com.garfiec.librechat.feature.chat.viewmodel.SearchMatch
+import com.garfiec.librechat.feature.chat.viewmodel.SideChatState
 import com.garfiec.librechat.feature.chat.viewmodel.VoiceState
+import com.garfiec.librechat.feature.chat.viewmodel.sideChatTipMessageId
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -99,6 +101,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -147,6 +151,7 @@ fun ChatDemo(
             slots = slots,
             onNavigateToProviderKeys = {},
             modifier = modifier,
+            sideChatState = session.sideChat,
             onOpenDrawer = openDrawer,
         )
         }
@@ -319,6 +324,17 @@ internal class DemoChatSession(
 
     private var asking: AskFlow? = null
 
+    private val sideChats = DemoSideChats(
+        scope = scope,
+        tip = { _state.value.sideChatTipMessageId },
+        recap = sampleRecap(conversationId),
+        turn = ::sideTurn,
+    )
+    val sideChat: StateFlow<SideChatState> = sideChats.state
+    private val tipWatch = scope.launch {
+        state.map { it.sideChatTipMessageId }.distinctUntilChanged().collect(sideChats::onTipChanged)
+    }
+
     init {
         // A sample chat that ends on a question opens paused on it, its intro already streamed.
         sample?.asking?.let { flow ->
@@ -336,6 +352,31 @@ internal class DemoChatSession(
         job?.cancel()
         dictation?.cancel()
         autoAdvance?.cancel()
+        sideChats.cancel()
+        tipWatch.cancel()
+    }
+
+    override fun openSideChat() = sideChats.open()
+
+    override fun closeSideChat() = sideChats.close()
+
+    override fun askSideChat(text: String) = sideChats.ask(text)
+
+    override fun stopSideChat() = sideChats.stop()
+
+    override fun newSideChat() = sideChats.newSideChat()
+
+    override fun selectSideChat(id: Int) = sideChats.selectSideChat(id)
+
+    /** A side question and its reply, from the chat's model, in an id space of their own. */
+    private fun sideTurn(question: String, answer: String, index: Int): List<Message> {
+        val id = "$conversationId-side"
+        val choice = _state.value.selection.choice
+        val asked = userMessage(id, index * 2, null, question, now())
+        val reply = assistantMessage(
+            id, index * 2 + 1, asked.messageId, choice.endpoint, choice.model ?: choice.endpoint, null, answer, now(),
+        )
+        return listOf(asked, reply)
     }
 
     /** The mic: "hears" a sample request for a few seconds, transcribes it, and adds it to the draft. */
@@ -850,7 +891,7 @@ private fun now(): String = Clock.System.now().toString()
 // ─── Streaming ────────────────────────────────────────────────────────
 
 /** Reveals [text] a few words at a time, as a model's tokens arrive. */
-private suspend fun streamWords(text: String, onText: (String) -> Unit) {
+internal suspend fun streamWords(text: String, onText: (String) -> Unit) {
     val tokens = Regex("""\S+\s*|\s+""").findAll(text).map { it.value }.toList()
     var shown = 0
     while (shown < tokens.size) {
@@ -860,7 +901,7 @@ private suspend fun streamWords(text: String, onText: (String) -> Unit) {
     }
 }
 
-private const val FIRST_TOKEN_DELAY_MS = 700L
+internal const val FIRST_TOKEN_DELAY_MS = 700L
 private const val CHUNK_DELAY_MIN_MS = 20L
 private const val CHUNK_DELAY_MAX_MS = 40L
 private const val MAX_TOKENS_PER_CHUNK = 3
