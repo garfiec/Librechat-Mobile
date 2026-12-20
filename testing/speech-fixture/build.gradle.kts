@@ -11,7 +11,7 @@ plugins {
 android {
     namespace = "com.garfiec.librechat.testfixture.speech"
     compileSdk = 37
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.garfiec.librechat.testfixture.speech"
