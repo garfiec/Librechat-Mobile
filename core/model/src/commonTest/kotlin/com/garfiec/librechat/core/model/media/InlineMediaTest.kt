@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.media
 
 import com.garfiec.librechat.core.model.Attachment
+import com.garfiec.librechat.core.model.Message
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -28,6 +29,8 @@ class InlineMediaTest {
             "chart.png?v=2",
             "chart.png#top",
             "ch%61rt.png",
+            "sandbox:/mnt/data/chart.png",
+            "sandbox:///mnt/data/chart.png",
         )
         for (src in cases) assertSame(chart, resolveInlineMedia(src, byName), src)
     }
@@ -36,7 +39,7 @@ class InlineMediaTest {
     fun addressesAreNeverLookedUp() {
         val cases = listOf(
             "https://cdn.example.com/chart.png",
-            "sandbox:/mnt/data/chart.png",
+            "sandbox:/etc/chart.png",
             "data:image/png;base64,AAAA",
             "//cdn.example.com/chart.png",
             "/api/files/other/chart.png",
@@ -115,7 +118,8 @@ class InlineMediaTest {
             "/images/u1/a.png" to "$base/images/u1/a.png",
             "/api/files/f1" to "$base/api/files/f1",
             "missing.png" to null,
-            "sandbox:/mnt/data/chart.png" to null,
+            "sandbox:/mnt/data/chart.png" to "$base/api/files/code/download/chart.png",
+            "sandbox:/mnt/data/missing.png" to null,
             "//cdn.example.com/a.png" to null,
         )
         for ((src, expected) in cases) assertEquals(expected, resolveInlineMediaTarget(src, byName, base)?.url, src)
@@ -234,5 +238,37 @@ class InlineMediaTest {
         assertNull(resolveInlineMedia("chart.png", emptyMap()))
         assertNull(resolveInlineMedia("chart.png", null))
         assertTrue(buildAttachmentsByName(null).isEmpty())
+    }
+
+    @Test
+    fun aSandboxLinkResolvesToTheTurnsFileOfAnyType() {
+        val deck = file("deck.pptx")
+        val turn = buildFilesByName(listOf(deck, chart))
+        for (href in listOf("/mnt/data/deck.pptx", "sandbox:/mnt/data/DECK.pptx", "/mnt/data/sub/deck.pptx?dl=1")) {
+            assertEquals(SandboxLink(deck), resolveSandboxLink(href, turn, null, null), href)
+        }
+        assertEquals(SandboxLink(null), resolveSandboxLink("/mnt/data/missing.csv", turn, null, null))
+        assertNull(resolveSandboxLink("https://example.com/mnt/data/deck.pptx", turn, null, null))
+        assertNull(resolveSandboxLink("deck.pptx", turn, null, null))
+    }
+
+    @Test
+    fun aSandboxLinkFallsBackToTheNearestEarlierTurnUnlessThisTurnIsAmbiguous() {
+        val older = file("data.csv", id = "f-old")
+        val newer = file("data.csv", id = "f-new")
+        val branch = ConversationFiles(
+            listOf(
+                Message(messageId = "m1", conversationId = "c", attachments = listOf(older)),
+                Message(messageId = "m2", conversationId = "c", attachments = listOf(newer)),
+                Message(messageId = "m3", conversationId = "c"),
+                Message(messageId = "m4", conversationId = "c", attachments = listOf(file("data.csv", id = "f-later"))),
+            ),
+        )
+        assertEquals(SandboxLink(newer), resolveSandboxLink("/mnt/data/data.csv", emptyMap(), branch, "m3"))
+        assertEquals(SandboxLink(older), resolveSandboxLink("/mnt/data/data.csv", emptyMap(), branch, "m2"))
+        val ambiguous = buildFilesByName(listOf(file("data.csv", id = "a"), file("data.csv", id = "b")))
+        assertEquals(SandboxLink(null), resolveSandboxLink("/mnt/data/data.csv", ambiguous, branch, "m3"))
+        // The live reply is past the whole branch.
+        assertEquals("f-later", resolveSandboxLink("/mnt/data/data.csv", emptyMap(), branch, null)?.attachment?.fileId)
     }
 }

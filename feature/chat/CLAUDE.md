@@ -61,9 +61,14 @@ what the cache doesn't, and after a Final a cache paint re-renders the pre-Final
 
 ## New-chat model seeding
 `ModelSelectionDelegate.seedInitialSelection` is the only thing that picks a new chat's model.
-Tiers: 0 start-chat route agent/model (one-shot) → 0b **prioritized** spec → 1 last-used → 1b
-**soft-default** spec → 2 first agent → 3 first config model. Spec choice is `util/SpecSeed.kt`, a
-mirrored port of web's `getDefaultModelSpec` + `useNewConvo`.
+Tiers: 0 start-chat route agent/model (one-shot) → 0a **pinned preset** → 0b **prioritized** spec →
+1 last-used → 1b **soft-default** spec → 2 first agent → 3 first config model. Spec choice is
+`util/SpecSeed.kt`, a mirrored port of web's `getDefaultModelSpec` + `useNewConvo`.
+- **Pinned preset** (`defaultPreset: true`, only while the presets menu shows): every new chat starts
+  from it, model, spec and parameters (`pinnedNewChatPreset`, `util/NewChatStart.kt`, a port of web's
+  `getPinnedNewChatPreset`). It keeps its spec only while served on its pair (`resolvePresetSpec`);
+  under `enforce`, `prioritize` or a hidden selector a pin without one yields to the specs. It is
+  applied once per landing, yields like the prioritized spec, and to "My last-used model".
 - **Prioritized** (`modelSpecs.prioritize`, schema default true, or `interface.modelSelect` off) is a
   standing tier: it beats last-used on every seeder emission until a pick on this landing or a Tier-0
   override yields it; `onPendingNavigationHandled` re-arms it. A spec agent the list lacks falls
@@ -256,7 +261,9 @@ preset fields. All other spec fields are honoured.
 | `groupIcon` | honoured | An endpoint-named icon draws that endpoint's brand (deliberate divergence) |
 | `showIconInHeader` | decoded, unused | The header chip is text-only by design |
 | `askUserQuestion` | server only | No composer control; web sends none |
+| `vision` | honoured | `false` hides Camera/Photos and notes an attached picture (`ChatUiState.modelDeclaresNoVision`) |
 | `skills` | honoured | `true` starts the Skills toggle on, `false` turns skills off (v0.8.9; not served before) |
+| `handoff` | honoured | Only gates asking `GET /api/agents/handoff-targets` (the target's id is a server-side hash) |
 | `authType` | not decoded | Dead upstream |
 | `runInBackground`, `describeIntent`, `subagents` | not decoded | Server-resolved by spec name; web reads none |
 | preset `endpointType` | unused | Taken from `EndpointConfig.type` |
@@ -280,8 +287,9 @@ preset fields. All other spec fields are honoured.
   searches only if its own spec sets `webSearch`.
 - Keep this answer loses the Stopped chip (`POST /api/messages/branch` saves `unfinished: false`).
 - A stored `url_context: true` is still sent after its control is hidden (the server skips it).
-- A preset loaded onto a spec chat keeps a spec (divergence: web nulls it): the preset's own, or the
-  chat's when the preset names no endpoint, model or spec (`PresetPromptDelegate.loadPreset`).
+- A preset loaded onto a spec chat keeps a spec: the preset's own, held by the stored-spec rule, or the
+  chat's when the preset names no endpoint, model or spec (`PresetPromptDelegate.loadPreset`). Web keeps
+  the preset's spec only while it is served on the preset's endpoint and model (`resolvePresetSpec`).
 - No `@` mention switches spec, model, agent or preset (`@` inserts prompts only), and web start-chat
   URLs (`/c/new?spec=…`) aren't handled; only `librechat://model?…&spec=` is.
 - Untraced (v0.8.8, web too): every continue saves a stray user message with parent `NO_PARENT`.
@@ -316,6 +324,13 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
   bubble by the slot its final message takes; the finalize clears streaming fields in the same update
   that swaps the message in; the last message parses markdown synchronously
   (`LocalImmediateMarkdown`). Reverting any of these brings back the completion flicker.
+
+### Deleting a message (v0.8.10-rc1)
+`MessageDeletionDelegate` takes the row off at once; the DELETE goes out when the Undo snackbar closes,
+the chat is left, or a run is about to start (`SendReadinessDelegate` sends and waits: the run would
+read the message otherwise). **While `MessagesState.pendingDeletions` holds a row, every read of the
+thread from Room or the server folds it out** (`withoutDeletedMessage`, as `messagePathEmission` does);
+after the DELETE the thread is read back, never re-parented locally for good.
 
 ## Editing a message
 `editShapeOf` (`util/MessageEditing.kt`) picks the editor and gates the Edit button with the same
@@ -479,6 +494,9 @@ Models write both the private-use character and its literal escape: convert the 
     looping. Only a failed status read is an error. 401 stays in-band and is never adjudicated. An
     account switch ends nothing (a reload would use the new account); the same guard runs after the
     status read, so a switch during it neither resumes nor reloads.
+  - A job found gone (`ResumeExpired`, and the network-recovery reload) drains the queue only when
+    the status's `terminalOutcome` (0.8.10-rc1) reports the followed run, by its epoch, `complete`;
+    `aborted`, `error`, another run's outcome or none holds it.
 - **Stop** POSTs `abortChat()` and **must not cancel the stream job**: the server ends the run with a
   `final` frame flagged `aborted` that carries the partial, and `handleFinal` reads `aborted` off the
   frame. On Stop: no auto-TTS, no title, no queue drain (the hold is re-asserted); `abortRequested`
@@ -506,7 +524,8 @@ Models write both the private-use character and its literal escape: convert the 
   chokepoint; full-record syncs (`getMessages`, `refreshMessages`) must never use it.
   `finalizeChatDisplay` returns the post-merge instances, so `cacheTurn` writes exactly what's shown.
 - **Backgrounding:** `onPause` must not cancel the collector while a Stop is pending; `onResume`
-  touches nothing when the session already ended.
+  touches nothing when the session already ended. Where `LiveProgressDelegate.keepStreaming()` takes
+  the reply (Android 16+ Live Update), nothing detaches; `onResume` and `onCleared` release it.
 
 ## Key Components
 | Component | Purpose |
@@ -519,8 +538,10 @@ Models write both the private-use character and its literal escape: convert the 
 | `StreamingCursor` | Live insertion point; `StreamingWaitIndicator` before the first delta |
 
 ## Prompts
-- `PromptsViewModel` loads **every** group (unpaginated `/api/prompts/all`) because sort and filter
-  run client-side; don't page it.
+- `PromptsViewModel` loads **every** `/api/prompts/groups` page (`PromptRepository.getLibraryGroups`)
+  because sort and filter run client-side; the loop follows `has_more`/`after` only, as a page can be
+  empty with more to come. The `/` picker and agent instructions stay on `/api/prompts/all`, which
+  omits groups the content filter blocks.
 - **`PromptRepository.revision` is the single reload path after a mutation**, bumped inside the
   repository after success. A ViewModel mutation must **not** also call `refresh()`. Consumers reload
   from composition (`refreshIfStale`, keyed on the revision), cancel-replace. Each records the revision
@@ -672,8 +693,14 @@ Never show both at once. While paused, `AskUserQuestionPanel` replaces the compo
   only when a slice in `ChatUiState.settingChipSlices` is a new instance, so a new read in
   `settingChipInputs` adds its slice to that list. A tool shows only where its own gate is open
   (`ChatUiState.toolGateOpen`), in the sheet's `SETTING_TOOL_ORDER`.
-  - **A tap on the line never turns a thing off**: a chip that is on opens the "+" sheet at its row, a
-    pinned tool that is off turns on, a spec-locked one says who set it. Sign-in outranks a lock.
+  - **A tool chip is a toggle** (web's labelled tool chips): a tap turns it off or on, a spec-locked one
+    says who set it. An MCP chip only opens the "+" sheet at its row, where servers are switched.
+    Sign-in outranks a lock.
+  - **Pins** (`pinnedToolKeys`) keep a tool on the line while off: the user's choice per tool, per
+    server (`ComposerToolPinsStore`; set from a tile's long-press menu, cleared by a long-press on the
+    chip) over `defaultPinnedTools`. An unpinned tool leaves the line when turned off. The MCP servers
+    launcher pins the same way under the key `mcp` (`mcpServersPinned`) and shows only while no server
+    is on. At most `MAX_PINNED_OFF_CHIPS` pinned-off chips show; the rest fold into "+N".
   - **MCP chips show the MCP servers page's status** (`mcpDisplayStatus`, with discovery's lapsed
     authorizations folded in; `:core:ui` `mcpStatusLabel`/`mcpStatusColor`), re-folded when the slower
     `GET /api/mcp/tools` lands, which is asked only while the chat shows the tool controls.

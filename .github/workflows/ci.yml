@@ -30,7 +30,7 @@ jobs:
           java-version: 21
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       # The WebView renderers execute these files. Nothing else notices if one is
       # hand-edited, replaced, or left behind by a repin -- the app just runs it.
@@ -50,7 +50,7 @@ jobs:
 
       - name: Upload detekt SARIF
         if: always() && hashFiles('build/reports/detekt/merged.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4.39.5
+        uses: github/codeql-action/upload-sarif@v4.39.7
         with:
           sarif_file: build/reports/detekt/merged.sarif
           category: detekt
@@ -78,7 +78,7 @@ jobs:
           java-version: 21
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Run tests
         run: ./gradlew test
@@ -113,7 +113,7 @@ jobs:
           java-version: 21
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
@@ -195,7 +195,7 @@ jobs:
           java-version: 21
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Cache Kotlin/Native toolchain
         uses: actions/cache@v6
@@ -259,7 +259,7 @@ jobs:
           java-version: 21
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Cache Kotlin/Native toolchain
         uses: actions/cache@v6

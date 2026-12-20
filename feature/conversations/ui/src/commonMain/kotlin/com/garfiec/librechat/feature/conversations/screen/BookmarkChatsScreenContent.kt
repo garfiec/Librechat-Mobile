@@ -60,6 +60,7 @@ import com.garfiec.librechat.feature.conversations.components.BookmarkDeleteDial
 import com.garfiec.librechat.feature.conversations.components.ConversationActions
 import com.garfiec.librechat.feature.conversations.components.ConversationItem
 import com.garfiec.librechat.feature.conversations.components.DateGroupHeader
+import com.garfiec.librechat.feature.conversations.components.conversationDividerInset
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
 import com.garfiec.librechat.feature.conversations.export.ExportFormatPicker
 import com.garfiec.librechat.feature.conversations.resources.Res
@@ -312,9 +313,10 @@ internal fun BookmarkChatsList(
                         onClick = { onConversationClick(displayData.conversationId) },
                         onActionsClick = { onActionsClick(displayData.conversationId) },
                         bookmarksEnabled = state.bookmarksEnabled,
+                        showIcon = state.conversationIcons,
                     )
                     AdaptiveDivider(
-                        modifier = Modifier.padding(start = 52.dp),
+                        modifier = Modifier.padding(start = conversationDividerInset(state.conversationIcons)),
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }

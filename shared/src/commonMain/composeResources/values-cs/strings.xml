@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">Nesoulad verze serveru</string>
+    <string name="version_mismatch_message">Tato aplikace byla vytvořena pro LibreChat v%1$s, ale váš server používá v%2$s. Některé funkce nemusí fungovat správně.</string>
+    <string name="dismiss">Zavřít</string>
+    <string name="dont_warn_again">Znovu neupozorňovat</string>
+    <string name="session_expired_title">Byli jste odhlášeni</string>
+    <string name="session_expired_message">Vaše relace vypršela. Pokračujte opětovným přihlášením.</string>
+    <string name="session_expired_message_named">Vaše relace pro účet %1$s vypršela. Pokračujte opětovným přihlášením.</string>
+    <string name="session_expired_switched_named">Vaše relace pro účet %1$s vypršela, proto teď používáte účet %2$s. K účtu %1$s se znovu přihlaste v přepínači účtů.</string>
+    <string name="session_expired_switched">Vaše relace vypršela, proto teď používáte účet %1$s. Znovu se přihlaste v přepínači účtů.</string>
+    <string name="session_banned_title">Účet je omezen</string>
+    <string name="session_banned_message">Váš server tento účet dočasně omezil, například kvůli příliš mnoha požadavkům nebo porušení pravidel. Dokud omezení neskončí, nemůžete odesílat zprávy, používat agenty ani nahrávat soubory a můžete být odhlášeni. Pokud omezení neskončí, obraťte se na správce serveru.</string>
+    <string name="session_banned_message_named">Váš server dočasně omezil účet %1$s, například kvůli příliš mnoha požadavkům nebo porušení pravidel. Dokud omezení neskončí, nemůžete odesílat zprávy, používat agenty ani nahrávat soubory a můžete být odhlášeni. Pokud omezení neskončí, obraťte se na správce serveru.</string>
+    <string name="reconnecting_to_server">Znovu se připojuji k %1$s…</string>
+    <string name="session_renewal_blocked_message">Relaci se nepodařilo obnovit – server žádost o obnovení odmítl.</string>
+    <string name="session_renewal_sign_in_again">Znovu se přihlásit</string>
+    <string name="gate_sign_in_expired_message">Vaše přihlášení Authelia pro server %1$s vypršelo.</string>
+    <string name="gate_sign_in_expired_action">Přihlásit se</string>
+    <string name="shared_link_switch_title">Přepnout účet?</string>
+    <string name="shared_link_switch_message">Tento sdílený chat je na serveru %1$s, kde jste přihlášeni jako %2$s. Chcete-li ho otevřít tady, přepněte na tento účet.</string>
+    <string name="shared_link_switch_confirm">Přepnout</string>
+    <string name="shared_link_open_in_browser">Otevřít v prohlížeči</string>
+</resources>

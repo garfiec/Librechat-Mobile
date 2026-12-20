@@ -17,6 +17,15 @@ class ConversationDisplayDataTest {
     }
 
     @Test
+    fun `a custom endpoint's row names the model by its display name`() {
+        val convo = Conversation(conversationId = "c1", endpoint = "Mock", model = "gpt-x-raw-id")
+        val configs = mapOf("Mock" to EndpointConfig(modelLabels = mapOf("gpt-x-raw-id" to "Friendly Name")))
+
+        assertEquals("Friendly Name", convo.toDisplayData(configs, serverUrl = "").model)
+        assertEquals("gpt-x-raw-id", convo.toDisplayData(emptyMap(), serverUrl = "").model)
+    }
+
+    @Test
     fun iconURLPrefersConversationOverEndpointConfig() {
         val convo = Conversation(
             conversationId = "c1",

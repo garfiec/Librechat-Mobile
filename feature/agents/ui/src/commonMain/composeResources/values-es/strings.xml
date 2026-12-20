@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">Detener cuando termine la ejecución de las herramientas</string>
     <string name="label_hide_sequential_outputs">Ocultar salidas secuenciales</string>
     <string name="hide_sequential_description">Ocultar las salidas intermedias de las herramientas</string>
+    <string name="label_text_only_model">Modelo solo de texto</string>
+    <string name="text_only_model_description">Actívalo si el modelo de este agente no puede leer imágenes. Recibe una nota breve en lugar de cada imagen, mientras que los demás agentes de una cadena o transferencia la siguen viendo.</string>
     <string name="label_recursion_limit">Límite de recursión</string>
     <string name="recursion_limit_description">Número máximo de llamadas recursivas a herramientas</string>
 

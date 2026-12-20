@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.SubagentRepository
+import com.garfiec.librechat.core.model.subagent.SubagentSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,9 @@ class SubagentThreadsViewModel(
     /** A thread a card named directly; see [focusChild]. Moves with every request, like [requestedFocus]. */
     private var requestedThread: String? = null
 
+    /** The screen can show a child's whole thread beside or over the chat; see [openThread]. */
+    private var followsInPanel: Boolean = false
+
     /**
      * Reads the conversation's children on every open: each turn can spawn children and move
      * their status, so an index read earlier would miss them.
@@ -45,13 +49,21 @@ class SubagentThreadsViewModel(
      * Skipped entirely on a server KNOWN to predate the routes; an unplaceable one is asked,
      * because it is the population most likely to have them.
      */
-    fun openFor(parentConversationId: String, focusParentToolCallId: String?, focusThreadId: String? = null) {
+    fun openFor(
+        parentConversationId: String,
+        focusParentToolCallId: String?,
+        focusThreadId: String? = null,
+        followsInPanel: Boolean = false,
+    ) {
+        this.followsInPanel = followsInPanel
         if (subagentRepository.isRuledOutForServer()) {
             _uiState.value = SubagentThreadsUiState(hasNoChildView = true)
             return
         }
         requestedFocus = focusParentToolCallId
         requestedThread = focusThreadId
+        // A card that names its thread still reads the index: its title and agent (the replies'
+        // author) are there.
         // Still reading this conversation's index: there is nothing to focus against yet, and
         // restarting would throw away a request already in flight. The read lands on
         // `requestedFocus`, which the line above has just moved to this tap.
@@ -96,18 +108,39 @@ class SubagentThreadsViewModel(
     /**
      * Opens [threadId] when a card named one (a background subagent task's `subagent_thread_id`,
      * v0.8.9-rc1), else the child spawned by [parentToolCallId] when the index names one. A named
-     * thread opens even when the bounded index left it out.
+     * thread opens even when the bounded index left it out. A card whose child a whole index lacks
+     * opens the panel on its "no longer available" state, not on the list.
      */
     private fun focusChild(parentConversationId: String, parentToolCallId: String?, threadId: String? = null) {
+        val state = _uiState.value
         val target = threadId
             ?: parentToolCallId
-                ?.let { id -> _uiState.value.children.firstOrNull { it.parentToolCallId == id } }
+                ?.let { id -> state.children.firstOrNull { it.parentToolCallId == id } }
                 ?.threadId
-            ?: return
-        openThread(parentConversationId, target)
+        if (target != null) {
+            openThread(parentConversationId, target)
+        } else if (parentToolCallId != null && !state.childrenTruncated && followsInPanel &&
+            subagentRepository.supportsThreadMessages()
+        ) {
+            _uiState.value = state.copy(followed = FollowedSubagentThread(parentConversationId, threadId = null, title = ""))
+        }
     }
 
+    /**
+     * Opens [threadId]: its whole thread in the screen's panel where the server pages a child's
+     * messages (v0.8.10-rc1), else the bounded thread view in this sheet.
+     */
     fun openThread(parentConversationId: String, threadId: String) {
+        if (followsInPanel && subagentRepository.supportsThreadMessages()) {
+            val title = _uiState.value.children.firstOrNull { it.threadId == threadId }?.let { child ->
+                child.title.ifBlank { child.subagentType }
+            }.orEmpty()
+            _uiState.value = _uiState.value.copy(
+                followed = FollowedSubagentThread(parentConversationId, threadId, title),
+                error = null,
+            )
+            return
+        }
         _uiState.value = _uiState.value.copy(
             openThreadId = threadId,
             openThread = null,
@@ -187,6 +220,11 @@ class SubagentThreadsViewModel(
         )
     }
 
+    /** The screen opened [SubagentThreadsUiState.followed] in its panel. */
+    fun onFollowedHandled() {
+        _uiState.value = _uiState.value.copy(followed = null)
+    }
+
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
     }
@@ -197,4 +235,18 @@ class SubagentThreadsViewModel(
     private companion object {
         const val HTTP_NOT_FOUND = 404
     }
+}
+
+/**
+ * This thread with its author: the agent the index says ran it, named and drawn as the chat names
+ * that agent ([agentNames], [agentAvatars]). An agent the reader's list lacks leaves the rows as stored.
+ */
+internal fun FollowedSubagentThread.withAuthor(
+    children: List<SubagentSummary>,
+    agentNames: Map<String, String>,
+    agentAvatars: Map<String, String>,
+): FollowedSubagentThread {
+    val agentId = threadId?.let { id -> children.firstOrNull { it.threadId == id }?.agentId } ?: return this
+    val name = agentNames[agentId] ?: return this
+    return copy(authorName = name, authorAvatar = agentAvatars[agentId])
 }

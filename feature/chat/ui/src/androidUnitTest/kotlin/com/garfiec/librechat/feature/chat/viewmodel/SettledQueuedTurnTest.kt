@@ -52,6 +52,42 @@ class SettledQueuedTurnTest {
     }
 
     @Test
+    fun `an admission known only by the run it started fences the run ends before it`() {
+        val evidence = evidenceFor(receipt(QueuedTurnStatus.ADMITTED).copy(generationCreatedAt = 200L))
+
+        assertThat(evidence?.evidence).isEqualTo(SettledQueuedTurn.Evidence.Admitted)
+        assertThat(evidence?.fencesBoundary).isTrue()
+        assertThat(evidence?.consumes(150L)).isTrue()
+        assertThat(evidence?.consumes(200L)).isFalse()
+        assertThat(evidence?.overtakenBy(199L)).isFalse()
+        assertThat(evidence?.overtakenBy(200L)).isTrue()
+    }
+
+    @Test
+    fun `a root admission with a run fences nothing`() {
+        val root = receipt(QueuedTurnStatus.ADMITTED, rootPredecessor = true).copy(generationCreatedAt = 200L)
+        val evidence = evidenceFor(root)
+
+        assertThat(evidence?.fencesBoundary).isFalse()
+        assertThat(evidence?.consumes(150L)).isFalse()
+    }
+
+    @Test
+    fun `a run-only admission learns its boundary and keeps what it fenced`() {
+        val runOnly = evidenceFor(receipt(QueuedTurnStatus.ADMITTED).copy(generationCreatedAt = 200L))
+            ?.copy(boundaryConsumed = true)
+
+        val merged = mergeQueuedTurnEvidence(
+            runOnly,
+            receipt(QueuedTurnStatus.ADMITTED, effectivePredecessorCreatedAt = 100L).copy(generationCreatedAt = 200L),
+            QueuedTurnReceiptSource.Snapshot,
+        )
+
+        assertThat(merged?.effectivePredecessorCreatedAt).isEqualTo(100L)
+        assertThat(merged?.boundaryConsumed).isTrue()
+    }
+
+    @Test
     fun `a pending boundary is completed by a later report`() {
         val pending = evidenceFor(receipt(QueuedTurnStatus.ADMITTED))
 

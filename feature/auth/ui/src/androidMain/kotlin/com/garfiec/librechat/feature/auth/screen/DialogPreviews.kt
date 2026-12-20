@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.auth.screen
 
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -9,11 +10,14 @@ import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.preview.DialogPreviewHost
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
+import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.auth.resources.Res
 import com.garfiec.librechat.feature.auth.resources.cancel
 import com.garfiec.librechat.feature.auth.resources.continue_button
 import com.garfiec.librechat.feature.auth.resources.sso_risk_body
 import com.garfiec.librechat.feature.auth.resources.sso_risk_title
+import com.garfiec.librechat.feature.auth.viewmodel.OpenIdConsent
+import com.garfiec.librechat.feature.auth.viewmodel.PolicyLinks
 import org.jetbrains.compose.resources.stringResource
 
 @PreviewNarrowScreens
@@ -23,6 +27,27 @@ private fun HttpWarningGlassPreview() = HttpWarningHost(UiStyle.LIQUID_GLASS)
 @PreviewNarrowScreens
 @Composable
 private fun SsoRiskGlassPreview() = SsoRiskHost(UiStyle.LIQUID_GLASS)
+
+@PreviewNarrowScreens
+@Composable
+private fun OpenIdConsentMaterialPreview() = OpenIdConsentHost(UiStyle.MATERIAL)
+
+@PreviewNarrowScreens
+@Composable
+private fun OpenIdConsentGlassPreview() = OpenIdConsentHost(UiStyle.LIQUID_GLASS)
+
+/** The OpenID policy review sheet's content, as it sits in the sheet. */
+@Composable
+private fun OpenIdConsentHost(style: UiStyle) = LibreChatTheme(darkTheme = true, uiStyle = style) {
+    Surface {
+        OpenIdConsentBody(
+            consent = OpenIdConsent(providerLabel = "Acme SSO", terms = null),
+            links = PolicyLinks(privacyPolicyUrl = "https://acme.example/privacy", termsOfServiceUrl = "https://acme.example/terms"),
+            onAccept = {},
+            onDecline = {},
+        )
+    }
+}
 
 @Composable
 private fun HttpWarningHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHost(style, height = height) {

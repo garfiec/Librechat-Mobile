@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.response
 
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 
 /**
@@ -108,7 +109,8 @@ private val BEDROCK_DOCUMENT_MIME_TYPES: Set<String> = setOf(
  * reports `.sh` as `application/x-shellscript` (freedesktop shared-mime-info) and libmagic as
  * `text/x-shellscript`. A PRE-rc1 server does not normalise them and rejects the raw type at
  * upload, so [normalizeMimeType] applies these two only when the detected server is ≥ 0.8.8-rc1
- * — see [SHELL_SCRIPT_MIME_ALIASES].
+ * — see [SHELL_SCRIPT_MIME_ALIASES]. The later rows need no gate: their sources route the same on
+ * an older server (text that reads as text, or a type [isTextExtractable] gates itself).
  */
 private val MIME_TYPE_ALIASES: Map<String, String> = mapOf(
     "application/x-zip-compressed" to "application/zip",
@@ -116,6 +118,23 @@ private val MIME_TYPE_ALIASES: Map<String, String> = mapOf(
     "text/x-markdown" to "text/markdown",
     "application/x-shellscript" to "application/x-sh",
     "text/x-shellscript" to "application/x-sh",
+    "text/vbscript" to "text/plain",
+    "text/vbs" to "text/plain",
+    "text/x-vbscript" to "text/plain",
+    "application/x-vbscript" to "text/plain",
+    "text/x-vb" to "text/plain",
+    "text/x-basic" to "text/plain",
+    "text/x-rst" to "text/plain",
+    "text/prs.fallenstein.rst" to "text/plain",
+    "text/x-ms-regedit" to "text/plain",
+    "application/jsonl" to "text/plain",
+    "application/jsonlines" to "text/plain",
+    "application/x-jsonlines" to "text/plain",
+    "application/ndjson" to "text/plain",
+    "application/x-ndjson" to "text/plain",
+    "application/vnd.ms-excel.sheet.macroenabled.12" to "application/vnd.ms-excel.sheet.macroEnabled.12",
+    "application/vnd.ms-excel.sheet.binary.macroenabled.12" to "application/vnd.ms-excel.sheet.binary.macroenabled.12",
+    "application/x-msg" to "application/vnd.ms-outlook",
 )
 
 /**
@@ -189,10 +208,34 @@ private const val SHELL_SCRIPT_ALIAS_MIN_VERSION = "0.8.8-rc1"
 private const val CASE_INSENSITIVE_PROVIDER_MIN_VERSION = "0.8.8-rc3"
 
 /**
+ * `.xlsm`/`.xlsb` in both casings upstream's `macro[Ee]nabled` matches. A server without
+ * [parsesMacroExcel] has no parser for them and reads the bytes as UTF-8 text instead.
+ */
+private val MACRO_EXCEL_MIME_TYPES: Set<String> = setOf(
+    "application/vnd.ms-excel.sheet.macroEnabled.12",
+    "application/vnd.ms-excel.sheet.macroenabled.12",
+    "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+    "application/vnd.ms-excel.sheet.binary.macroenabled.12",
+)
+
+/** First server version whose document parser extracts [MACRO_EXCEL_MIME_TYPES]. */
+private const val MACRO_EXCEL_MIN_VERSION = "0.8.10-rc1"
+
+/**
+ * The day after `.xlsb` (8d1f4c59c) landed, the later of the two parser commits: a same-day dev
+ * build must read as lacking the parser, or it would be sent the workbook's bytes as text.
+ */
+private const val MACRO_EXCEL_LANDED = "2026-12-04"
+
+/** Whether [detected]'s document parser extracts `.xlsm`/`.xlsb`, for [isTextExtractable]. */
+fun parsesMacroExcel(detected: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(detected, MACRO_EXCEL_MIN_VERSION, MACRO_EXCEL_LANDED)
+
+/**
  * The excel MIME variants upstream matches with `excelMimeTypes`, which is one leg of
  * `documentParserMimeTypes`.
  */
-private val EXCEL_MIME_TYPES: Set<String> = setOf(
+private val EXCEL_MIME_TYPES: Set<String> = MACRO_EXCEL_MIME_TYPES + setOf(
     "application/vnd.ms-excel",
     "application/msexcel",
     "application/x-msexcel",
@@ -395,8 +438,13 @@ fun isProviderCapable(
  * built-in defaults are `RegExp` arrays that cannot cross JSON, and `mergeFileConfig` only ever
  * runs server-side. Such a file routes to text and comes back as a generic 500.
  */
-fun isTextExtractable(mimeType: String?, serverVersion: String? = null): Boolean {
+fun isTextExtractable(
+    mimeType: String?,
+    serverVersion: String? = null,
+    macroExcelParsed: Boolean = false,
+): Boolean {
     val mime = normalizeMimeType(mimeType, serverVersion) ?: return false
+    if (mime in MACRO_EXCEL_MIME_TYPES && !macroExcelParsed) return false
     return mime.startsWith("text/") ||
         mime in DOCUMENT_PARSER_MIME_TYPES ||
         mime in TEXTUAL_APPLICATION_MIME_TYPES
@@ -422,6 +470,7 @@ fun resolveUploadRoute(
     endpointType: String? = null,
     agentProvider: String? = null,
     serverVersion: String? = null,
+    macroExcelParsed: Boolean = false,
 ): UploadRoute {
     val mime = normalizeMimeType(mimeType, serverVersion) ?: return UploadRoute.PROVIDER
 
@@ -429,5 +478,5 @@ fun resolveUploadRoute(
     if (isProviderUnknown(endpoint, endpointType, agentProvider)) return UploadRoute.PROVIDER
 
     if (isProviderCapable(mime, endpoint, endpointType, agentProvider, serverVersion)) return UploadRoute.PROVIDER
-    return if (isTextExtractable(mime, serverVersion)) UploadRoute.TEXT else UploadRoute.PROVIDER
+    return if (isTextExtractable(mime, serverVersion, macroExcelParsed)) UploadRoute.TEXT else UploadRoute.PROVIDER
 }

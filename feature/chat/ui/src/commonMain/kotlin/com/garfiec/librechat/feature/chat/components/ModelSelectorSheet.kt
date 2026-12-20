@@ -385,6 +385,7 @@ fun ModelSelectorSheetContent(
                     )
                     is PickerRow.Model -> ModelListItem(
                         model = row.model,
+                        label = row.label,
                         isSelected = row.isSelected,
                         enabled = row.enabled,
                         isFavorite = row.isFavorite,
@@ -615,6 +616,8 @@ private fun KeyHintLine(hint: KeyHint) {
 @Composable
 private fun LazyItemScope.ModelListItem(
     model: String,
+    /** The endpoint's display name for [model]; when set, the id shows under it. */
+    label: String?,
     isSelected: Boolean,
     isFavorite: Boolean,
     onClick: () -> Unit,
@@ -631,11 +634,19 @@ private fun LazyItemScope.ModelListItem(
             .animateItem(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = model,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
-        )
+        val id = model.takeIf { label != null && label != model }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label ?: model, style = MaterialTheme.typography.bodyMedium)
+            if (id != null) {
+                Text(
+                    text = id,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         if (isSelected) {
             Spacer(modifier = Modifier.width(8.dp))
             Icon(

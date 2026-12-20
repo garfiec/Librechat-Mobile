@@ -156,6 +156,14 @@ class WebSearchRouteTest {
         assertEquals(BuiltInSearchProvider.GOOGLE, builtInSearchProvider("google", emptyList()))
         assertEquals(BuiltInSearchProvider.OPENROUTER, builtInSearchProvider("OpenRouter", emptyList()))
         assertEquals(BuiltInSearchProvider.OPENROUTER, builtInSearchProvider("my-openrouter", emptyList()))
+        // Chat Completions chosen by a `useResponsesApi` drop: OpenAI's search tool can't go out.
+        assertEquals(null, builtInSearchProvider("openAI", listOf("useResponsesApi")))
+        assertEquals(null, builtInSearchProvider("azureOpenAI", listOf("useResponsesApi")))
+        assertEquals(BuiltInSearchProvider.OPENROUTER, builtInSearchProvider("OpenRouter", listOf("useResponsesApi")))
+        // The chat's own switch sent as off chooses Chat Completions the same way.
+        assertNull(builtInSearchProvider("openAI", emptyList(), responsesApiOff = true))
+        assertNull(builtInSearchProvider("azureOpenAI", emptyList(), responsesApiOff = true))
+        assertEquals(BuiltInSearchProvider.ANTHROPIC, builtInSearchProvider("anthropic", emptyList(), responsesApiOff = true))
     }
 
     @Test

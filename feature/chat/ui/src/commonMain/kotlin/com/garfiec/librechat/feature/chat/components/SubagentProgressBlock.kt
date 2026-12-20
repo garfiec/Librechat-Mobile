@@ -1,45 +1,47 @@
 package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.background.SubagentDigest
 import com.garfiec.librechat.core.model.background.SubagentDigestKind
 import com.garfiec.librechat.core.model.background.SubagentDigestNode
 import com.garfiec.librechat.core.model.background.SubagentDigestStatus
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
+import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A digest node with the children its path places under it. */
@@ -69,9 +71,27 @@ internal fun buildDigestTree(nodes: List<SubagentDigestNode>): List<DigestTreeNo
     return roots.map { it.build() }
 }
 
-/** Whether [path] is on the way to the child's current step, so its branch opens by default. */
-internal fun isOnDigestPath(path: String, active: String?): Boolean =
-    active != null && (active == path || active.startsWith("$path."))
+/** One line of the timeline: a folded range, a folded step, or a single call (upstream `Row`). */
+internal data class DigestRow(val node: SubagentDigestNode, val nested: List<DigestRow>? = null)
+
+/**
+ * Upstream `toRows`: a turn with children reads as its calls, so the newest work is never hidden
+ * behind a fold; any other node with children carries them nested beneath it.
+ */
+internal fun digestRows(entries: List<DigestTreeNode>): List<DigestRow> = entries.flatMap { entry ->
+    when {
+        entry.node.kind == SubagentDigestKind.TURN && entry.children.isNotEmpty() -> digestRows(entry.children)
+        entry.children.isNotEmpty() -> listOf(DigestRow(entry.node, digestRows(entry.children)))
+        else -> listOf(DigestRow(entry.node))
+    }
+}
+
+/** The last segment of a range's path ("12.1-5" → "1–5"), for a folded line's heading. */
+internal fun digestRangeText(path: String): String = path.substringAfterLast('.').replace('-', '–')
+
+/** How many entries a tally counts, its "+N more" included. */
+internal fun digestTallyTotal(summary: DigestSummary.Entries): Int =
+    summary.entries.sumOf { it.count?.toIntOrNull() ?: 1 } + (summary.more?.toIntOrNull() ?: 0)
 
 /**
  * The server's model-facing English tally of folded children ("bash_tool ×3, text +2 more",
@@ -91,7 +111,7 @@ internal fun parseDigestSummary(summary: String): DigestSummary {
     NESTED_SUMMARY.matchEntire(summary)?.let { return DigestSummary.Nested(it.groupValues[1], it.groupValues[2]) }
     val more = MORE_SUFFIX.find(summary)
     val body = if (more == null) summary else summary.substring(0, more.range.first)
-    val entries = body.split(", ").map { entry ->
+    val entries = body.split(", ").filter { it.isNotEmpty() }.map { entry ->
         val counted = COUNTED_ENTRY.matchEntire(entry)
         if (counted == null) {
             DigestSummary.Entry(entry, null)
@@ -108,41 +128,48 @@ private val COUNTED_ENTRY = Regex("""(.+) ×([0-9]+)""")
 private val MORE_SUFFIX = Regex(""" \+([0-9]+) more\z""")
 
 /**
- * A background subagent's folded progress tree, under its task in a `check_background_task` card
- * (upstream `SubagentProgress.tsx`, v0.8.9-rc1): turns and ranges fold, and the branch holding the
- * child's current step opens by default. The full transcript stays in the thread viewer.
+ * A subagent's progress as a timeline (upstream `SubagentProgress.tsx`), under its task in a
+ * `check_background_task` card, or on a foreground call's card from [subagentCallDigest]: older
+ * steps fold into ranges with tool tallies, each recent step reads as the child's own one-line
+ * intent, and every line carries its duration. [settled] marks the task ended, so its last settled
+ * step reads as the finish. The full transcript stays in the thread viewer.
  *
  * A Column of rows, not a nested lazy list: it sits inside the message list's lazy item and is
  * bounded by the server at 200 nodes.
  */
 @Composable
-internal fun SubagentProgressBlock(digest: SubagentDigest, stateKey: String, modifier: Modifier = Modifier) {
-    val tree = remember(digest.nodes) { buildDigestTree(digest.nodes) }
-    val active = digest.active ?: digest.nodes.lastOrNull()?.path
+internal fun SubagentProgressBlock(
+    digest: SubagentDigest,
+    settled: Boolean,
+    modifier: Modifier = Modifier,
+    /** Draw each line's duration as a bar too, scaled to the longest line. */
+    durationBars: Boolean = false,
+) {
+    val rows = remember(digest.nodes) { digestRows(buildDigestTree(digest.nodes)) }
+    val barScaleMs = remember(digest.nodes, durationBars) {
+        if (durationBars) digest.nodes.mapNotNull { it.ms }.maxOrNull()?.takeIf { it > 0 } else null
+    }
+    val thinking = digest.thinking && !settled
     Column(modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.subagent_progress),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(Res.string.subagent_progress_counts, digest.turns, digest.tools, digest.errors),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (digest.thinking) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(Res.string.subagent_progress_thinking),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        tree.forEach { DigestBranch(it, active, stateKey, depth = 0) }
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+                    append(pluralStringResource(Res.plurals.subagent_progress_tool_calls, digest.tools.toPluralCount(), digest.tools))
+                }
+                append(' ')
+                append(pluralStringResource(Res.plurals.subagent_progress_steps, digest.turns.toPluralCount(), digest.turns))
+                if (digest.errors > 0) {
+                    append(" · ")
+                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.error)) {
+                        append(pluralStringResource(Res.plurals.subagent_progress_failed, digest.errors.toPluralCount(), digest.errors))
+                    }
+                }
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        DigestTimeline(rows, settled = settled, thinking = thinking, barScaleMs = barScaleMs)
         if (digest.truncated) {
             Text(
                 stringResource(Res.string.subagent_progress_truncated),
@@ -154,120 +181,231 @@ internal fun SubagentProgressBlock(digest: SubagentDigest, stateKey: String, mod
     }
 }
 
-@Composable
-private fun DigestBranch(entry: DigestTreeNode, active: String?, stateKey: String, depth: Int) {
-    val indent = Modifier.padding(start = (depth * 12).dp)
-    if (entry.children.isEmpty()) {
-        DigestNodeRow(entry.node, modifier = indent)
-        return
-    }
-    // Saveable: this sits in a lazy item, and plain state would re-fold on scroll-back.
-    var open by rememberSaveable(key = "digest:$stateKey:${entry.node.path}") {
-        mutableStateOf(isOnDigestPath(entry.node.path, active))
-    }
-    val state = stringResource(if (open) Res.string.state_expanded else Res.string.state_collapsed)
-    DigestNodeRow(
-        entry.node,
-        expanded = open,
-        modifier = indent
-            .clickable { open = !open }
-            .semantics {
-                role = Role.Button
-                stateDescription = state
-            },
-    )
-    if (open) entry.children.forEach { DigestBranch(it, active, stateKey, depth + 1) }
-}
+private fun Long.toPluralCount(): Int = coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
 @Composable
-private fun DigestNodeRow(node: SubagentDigestNode, modifier: Modifier = Modifier, expanded: Boolean? = null) {
-    val title = when (node.kind) {
-        SubagentDigestKind.TOOL -> node.label ?: node.name.orEmpty()
-        SubagentDigestKind.TEXT -> stringResource(Res.string.subagent_progress_reply)
-        SubagentDigestKind.RANGE -> stringResource(Res.string.subagent_progress_turns, node.path)
-        SubagentDigestKind.TURN -> stringResource(Res.string.subagent_progress_turn, node.path)
-    }
-    val summary = node.summary?.let { localizedDigestSummary(it) }
-    val localeTag = LocalDateTimeFormat.current.localeTag
-    Column(modifier.fillMaxWidth().heightIn(min = 24.dp).padding(vertical = 2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (expanded != null) {
-                Icon(
-                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun DigestTimeline(rows: List<DigestRow>, settled: Boolean, thinking: Boolean, barScaleMs: Long? = null) {
+    Column(Modifier.fillMaxWidth()) {
+        rows.forEachIndexed { index, row ->
+            DigestTimelineRow(
+                row = row,
+                first = index == 0,
+                last = index == rows.lastIndex && !thinking,
+                settled = settled,
+                barScaleMs = barScaleMs,
+            )
+        }
+        if (thinking) {
+            TimelineLine(
+                first = rows.isEmpty(),
+                last = true,
+                hasNested = false,
+                marker = { Marker(SubagentDigestStatus.RUNNING, range = false, finish = false) },
+            ) {
+                Text(
+                    stringResource(Res.string.subagent_progress_thinking),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.width(4.dp))
             }
+        }
+    }
+}
+
+// A line, its evicted note and its nested calls stack in the caller's Column.
+@Suppress("MultipleEmitters")
+@Composable
+private fun DigestTimelineRow(row: DigestRow, first: Boolean, last: Boolean, settled: Boolean, barScaleMs: Long?) {
+    val node = row.node
+    val running = node.status == SubagentDigestStatus.RUNNING
+    val summary = remember(node.summary) { node.summary?.let(::parseDigestSummary) }
+    val localeTag = LocalDateTimeFormat.current.localeTag
+    val reply = stringResource(Res.string.subagent_progress_reply)
+    val label: String
+    var more = 0
+    var trailing: String? = null
+    when (node.kind) {
+        SubagentDigestKind.RANGE -> {
+            val heading = stringResource(
+                if ('.' in node.path) Res.string.subagent_progress_calls_range else Res.string.subagent_progress_steps_range,
+                digestRangeText(node.path),
+            )
+            label = heading
+            trailing = node.summary?.let { localizedDigestSummary(it) }
+        }
+        SubagentDigestKind.TURN -> {
+            val entries = summary as? DigestSummary.Entries
+            if (node.label != null) {
+                label = node.label.orEmpty()
+                more = entries?.let { (digestTallyTotal(it) - 1).coerceAtLeast(0) } ?: 0
+            } else {
+                label = node.summary?.let { localizedDigestSummary(it) }.orEmpty()
+            }
+            if (summary is DigestSummary.Nested && node.label != null) trailing = localizedDigestSummary(node.summary.orEmpty())
+        }
+        SubagentDigestKind.TEXT -> {
+            label = stringResource(
+                if (running) Res.string.subagent_progress_writing_reply else Res.string.subagent_progress_wrote_reply,
+            )
+            trailing = node.chars?.let { stringResource(Res.string.subagent_progress_chars, it.toString()) }
+        }
+        SubagentDigestKind.TOOL -> {
+            label = node.label ?: node.name.orEmpty().ifEmpty { reply }
+            if (summary is DigestSummary.Nested) trailing = localizedDigestSummary(node.summary.orEmpty())
+        }
+    }
+    val failed = node.kind != SubagentDigestKind.RANGE && node.status == SubagentDigestStatus.ERROR
+    TimelineLine(
+        first = first,
+        last = last,
+        hasNested = !row.nested.isNullOrEmpty(),
+        marker = { Marker(node.status, range = node.kind == SubagentDigestKind.RANGE, finish = last && settled) },
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (node.kind == SubagentDigestKind.RANGE) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        val extras = listOfNotNull(
+            stringResource(Res.string.subagent_progress_more, more.toString()).takeIf { more > 0 },
+            trailing,
+        )
+        if (extras.isNotEmpty()) {
+            Spacer(Modifier.width(8.dp))
             Text(
-                title,
+                extras.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (node.kind == SubagentDigestKind.TOOL || node.kind == SubagentDigestKind.TEXT) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            if (summary != null) {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            node.ms?.let {
-                Text(
-                    formatTraceDuration(it, localeTag),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
-            }
-            node.status?.let { DigestStatusDot(it) }
         }
-        if (node.evicted) {
+        if (failed) {
+            Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(Res.string.subagent_progress_evicted),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(Res.string.wakeup_status_failed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
             )
+        }
+        Spacer(Modifier.weight(1f))
+        val ms = node.ms
+        if (barScaleMs != null && ms != null) DurationBar(ms, barScaleMs, running)
+        node.ms?.let {
+            Text(
+                formatTraceDuration(it, localeTag),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+    }
+    if (node.evicted) {
+        Text(
+            stringResource(Res.string.subagent_progress_evicted),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = RAIL_WIDTH + 8.dp),
+        )
+    }
+    row.nested?.takeIf { it.isNotEmpty() }?.let { nested ->
+        val railColor = MaterialTheme.colorScheme.outlineVariant
+        Column(Modifier.padding(start = 4.dp).nestedRail(railColor).padding(start = 12.dp)) {
+            DigestTimeline(nested, settled = settled, thinking = false, barScaleMs = barScaleMs)
         }
     }
 }
 
+/** A line's share of the longest line's time, at most [DURATION_BAR_WIDTH] wide. */
 @Composable
-private fun DigestStatusDot(status: SubagentDigestStatus) {
-    val label = stringResource(
-        when (status) {
-            SubagentDigestStatus.RUNNING -> Res.string.background_task_status_running
-            SubagentDigestStatus.OK -> Res.string.wakeup_status_completed
-            SubagentDigestStatus.ERROR -> Res.string.wakeup_status_failed
-            SubagentDigestStatus.CANCELLED -> Res.string.wakeup_status_cancelled
-        },
-    )
-    val color = when (status) {
-        SubagentDigestStatus.RUNNING -> MaterialTheme.colorScheme.primary
-        SubagentDigestStatus.OK -> MaterialTheme.colorScheme.tertiary
-        SubagentDigestStatus.ERROR -> MaterialTheme.colorScheme.error
-        SubagentDigestStatus.CANCELLED -> MaterialTheme.colorScheme.outline
-    }
+private fun DurationBar(ms: Long, scaleMs: Long, running: Boolean) {
+    val fraction = (ms.toFloat() / scaleMs).coerceIn(0f, 1f)
     Box(
         Modifier
-            .padding(start = 6.dp)
-            .size(8.dp)
-            .background(color = color, shape = CircleShape)
-            .semantics { contentDescription = label },
+            .padding(start = 8.dp)
+            .width(DURATION_BAR_WIDTH * fraction)
+            .widthIn(min = 2.dp)
+            .height(4.dp)
+            .background(
+                if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                RoundedCornerShape(50),
+            ),
     )
 }
+
+/** One timeline line: the rail and [marker], then [content] in a row of at least 32dp. */
+@Composable
+private fun TimelineLine(
+    first: Boolean,
+    last: Boolean,
+    hasNested: Boolean,
+    marker: @Composable () -> Unit,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val railColor = MaterialTheme.colorScheme.outlineVariant
+    Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .width(RAIL_WIDTH)
+                .fillMaxHeight()
+                .drawBehind {
+                    val x = size.width / 2
+                    val top = if (first) size.height / 2 else 0f
+                    val bottom = if (last && !hasNested) size.height / 2 else size.height
+                    if (bottom > top) drawLine(railColor, Offset(x, top), Offset(x, bottom), strokeWidth = 1.dp.toPx())
+                },
+            contentAlignment = Alignment.Center,
+        ) { marker() }
+        Spacer(Modifier.width(8.dp))
+        content()
+    }
+}
+
+private fun Modifier.nestedRail(color: Color): Modifier = drawBehind {
+    drawLine(color, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 1.dp.toPx())
+}
+
+/** Hollow for a settled step, filled where something happened; a range is a taller pill. */
+@Composable
+private fun Marker(status: SubagentDigestStatus?, range: Boolean, finish: Boolean) {
+    val fill = when {
+        status == SubagentDigestStatus.RUNNING -> MaterialTheme.colorScheme.primary
+        status == SubagentDigestStatus.ERROR -> MaterialTheme.colorScheme.error
+        status == SubagentDigestStatus.CANCELLED -> statusColors().warning
+        finish && status == SubagentDigestStatus.OK -> statusColors().success
+        else -> null
+    }
+    val label = status?.let {
+        stringResource(
+            when (it) {
+                SubagentDigestStatus.RUNNING -> Res.string.background_task_status_running
+                SubagentDigestStatus.OK -> Res.string.wakeup_status_completed
+                SubagentDigestStatus.ERROR -> Res.string.wakeup_status_failed
+                SubagentDigestStatus.CANCELLED -> Res.string.wakeup_status_cancelled
+            },
+        )
+    }
+    val shape = RoundedCornerShape(50)
+    val outline = MaterialTheme.colorScheme.outline
+    Box(
+        Modifier
+            .size(width = 6.dp, height = if (range) 14.dp else 6.dp)
+            .background(fill ?: MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            .border(1.dp, fill ?: outline, shape)
+            .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
+    )
+}
+
+private val RAIL_WIDTH = 12.dp
+private val DURATION_BAR_WIDTH = 48.dp
 
 @Composable
 private fun localizedDigestSummary(summary: String): String =

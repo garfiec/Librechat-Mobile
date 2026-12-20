@@ -2,9 +2,12 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest
+import com.garfiec.librechat.core.model.playground.PlaygroundState
 import com.garfiec.librechat.core.model.response.OwnerText
 import com.garfiec.librechat.core.model.response.SubagentAttachmentCallsEntry
 import com.garfiec.librechat.core.model.response.SubagentAttachmentFile
@@ -12,6 +15,21 @@ import kotlinx.coroutines.flow.Flow
 
 interface MessageRepository {
     fun observeMessages(conversationId: String): Flow<List<Message>>
+
+    /**
+     * The service whose event started each of [conversationIds], read from the cached messages of
+     * the active account; a chat whose messages aren't cached yet, or that no event started, is absent.
+     */
+    suspend fun eventChatSources(conversationIds: Collection<String>): Map<String, EventChatSource>
+
+    /** Whether [conversationId]'s history can be written now (Playground, 0.8.10-rc1). Network-direct. */
+    suspend fun getPlayground(conversationId: String): Result<PlaygroundState>
+
+    /**
+     * Writes one turn into the history and answers its id. Network-direct: the caller reads the
+     * thread back. A refusal is a 409 whose body names the code.
+     */
+    suspend fun insertPlayground(conversationId: String, request: PlaygroundInsertRequest): Result<String>
 
     /**
      * Fetches a conversation's messages and upserts them into the cache. [toolPreviews] asks the
@@ -102,6 +120,13 @@ interface MessageRepository {
         toolPreviews: Boolean,
     ): Result<List<Message>>
     suspend fun updateFeedback(conversationId: String, messageId: String, feedback: MinimalFeedback?): Result<Unit>
+
+    /**
+     * Deletes one message (v0.8.10-rc1 re-parents its children server-side). Writes nothing to Room:
+     * the caller reads the thread back with [refreshMessages] so the tree is the server's. Refused
+     * without a request once [originAccount] is no longer the active account.
+     */
+    suspend fun deleteMessage(conversationId: String, messageId: String, originAccount: AccountId?): Result<Unit>
 
     /**
      * Edits the message's flat `text`. For a reply rendered from content parts this writes a field

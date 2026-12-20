@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
 import com.garfiec.librechat.core.model.schedule.ScheduleLimits
+import com.garfiec.librechat.core.model.schedule.ScheduleTarget
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.cadenceIntervalMinutesOrUnknown
 import com.garfiec.librechat.core.model.schedule.isPlausibleCronShape
@@ -35,6 +36,10 @@ data class ScheduleDraft(
     val timezone: String = "",
     val chatProjectId: String? = null,
     val enabled: Boolean = true,
+    /** Run only while every MCP server is ready. */
+    val mcpStrict: Boolean = false,
+    /** A new schedule that posts into this chat on every run; never edited afterwards. */
+    val targetConversationId: String? = null,
 ) {
     val isCron: Boolean get() = frequency == ScheduleFrequency.CRON
 
@@ -78,6 +83,7 @@ data class ScheduleDraft(
                 timezone = schedule.timezone,
                 chatProjectId = schedule.chatProjectId,
                 enabled = schedule.enabled,
+                mcpStrict = schedule.mcpStrict == true,
             )
         }
     }
@@ -140,10 +146,13 @@ fun ScheduleDraft.toCreateRequest(clientRequestId: String): CreateScheduleReques
         cadence = cadence,
         timezone = timezone,
         clientRequestId = clientRequestId,
+        target = if (targetConversationId != null) ScheduleTarget.FIXED else ScheduleTarget.NEW,
+        targetConversationId = targetConversationId,
         // Sent as chosen. A pinned deployment ignores it and fills its own destination in, which
         // is why the editor offers no picker there rather than suppressing the field here.
         chatProjectId = chatProjectId,
         enabled = enabled,
+        mcpStrict = true.takeIf { mcpStrict },
     )
 
 /**
@@ -171,6 +180,7 @@ fun ScheduleDraft.diffAgainst(original: Schedule): UpdateScheduleRequest {
         // `explicitNulls = false` cannot express that anyway — so the editor does not offer it.
         chatProjectId = chatProjectId?.takeIf { it != original.chatProjectId },
         enabled = enabled.takeIf { it != original.enabled },
+        mcpStrict = mcpStrict.takeIf { it != (original.mcpStrict == true) },
         expectedConfigRevision = original.configRevision,
     )
 }

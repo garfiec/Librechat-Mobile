@@ -476,8 +476,9 @@ class ChatConfigHandle(root: ChatStateHandle) : DelegateHandle(root) {
 // ── ConversationLoadDelegate ──────────────────────────────────────────────
 // Owns the message slice wholesale (every Room emission rebuilds messages/displayMessages and
 // the load flags live there too). On the composer it may only put text and quote chips back,
-// and on the conversation slice only the title: identity, temp-chat and navigation stay with
-// the ViewModel's open/reset transactions. Skill chips come back with the text the same way.
+// and on the conversation slice only the title and whether its endpoint is retired: identity,
+// temp-chat and navigation stay with the ViewModel's open/reset transactions. Skill chips come back
+// with the text the same way.
 class ConversationLoadWrites internal constructor(state: ChatUiState) {
     var content: MessagesState = state.content
     var inputText: String = state.composer.inputText
@@ -485,6 +486,8 @@ class ConversationLoadWrites internal constructor(state: ChatUiState) {
     var pendingManualSkills: List<String> = state.composer.pendingManualSkills
     var draftRestore: DraftRestore = state.composer.draftRestore
     var conversationTitle: String? = state.conversation.conversationTitle
+    var endpointRetired: Boolean = state.conversation.endpointRetired
+    var messageDeletionLocked: Boolean = state.conversation.messageDeletionLocked
     var error: String? = state.error
     internal fun applyTo(s: ChatUiState) = s.copy(
         content = content,
@@ -494,7 +497,11 @@ class ConversationLoadWrites internal constructor(state: ChatUiState) {
             pendingManualSkills = pendingManualSkills,
             draftRestore = draftRestore,
         ),
-        conversation = s.conversation.copy(conversationTitle = conversationTitle),
+        conversation = s.conversation.copy(
+            conversationTitle = conversationTitle,
+            endpointRetired = endpointRetired,
+            messageDeletionLocked = messageDeletionLocked,
+        ),
         error = error,
     )
 }
@@ -504,6 +511,26 @@ class ConversationLoadHandle(root: ChatStateHandle) : DelegateHandle(root) {
     val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
     fun update(block: ConversationLoadWrites.() -> Unit) =
         root.update { ConversationLoadWrites(this).apply(block).applyTo(this) }
+}
+
+// ── MessageDeletionDelegate ───────────────────────────────────────────────
+// Owns the message slice for the optimistic removal and its Undo, and the conversation's
+// deletion lock once a 409 names it.
+class MessageDeletionWrites internal constructor(state: ChatUiState) {
+    var content: MessagesState = state.content
+    var messageDeletionLocked: Boolean = state.conversation.messageDeletionLocked
+    var error: String? = state.error
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        content = content,
+        conversation = s.conversation.copy(messageDeletionLocked = messageDeletionLocked),
+        error = error,
+    )
+}
+
+class MessageDeletionHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
+    fun update(block: MessageDeletionWrites.() -> Unit) =
+        root.update { MessageDeletionWrites(this).apply(block).applyTo(this) }
 }
 
 // ── SendReadinessDelegate ─────────────────────────────────────────────────
@@ -670,4 +697,54 @@ class OwnerTextHandle(root: ChatStateHandle) : DelegateHandle(root) {
     val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
     fun update(block: OwnerTextWrites.() -> Unit) =
         root.update { OwnerTextWrites(this).apply(block).applyTo(this) }
+}
+
+// ── PlaygroundDelegate ────────────────────────────────────────────────────
+// Owns the insert mode, the composer text it stashes and puts back, and the branch pick it carries
+// onto the written turn.
+class PlaygroundWrites internal constructor(state: ChatUiState) {
+    var playgroundInsert: PlaygroundInsert? = state.history.playgroundInsert
+    var inputText: String = state.composer.inputText
+    var activeBranches: Map<String, Int> = state.content.activeBranches
+    var error: String? = state.error
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        history = s.history.copy(playgroundInsert = playgroundInsert),
+        composer = s.composer.copy(inputText = inputText),
+        content = s.content.copy(activeBranches = activeBranches),
+        error = error,
+    )
+}
+
+class PlaygroundHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    fun update(block: PlaygroundWrites.() -> Unit) =
+        root.update { PlaygroundWrites(this).apply(block).applyTo(this) }
+}
+
+// ── FileExclusionDelegate ─────────────────────────────────────────────────
+class FileExclusionWrites internal constructor(state: ChatUiState) {
+    var excludedFiles: Set<String>? = state.history.excludedFiles
+    var saving: Boolean = state.history.fileExclusionSaving
+    var error: String? = state.error
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        history = s.history.copy(excludedFiles = excludedFiles, fileExclusionSaving = saving),
+        error = error,
+    )
+}
+
+class FileExclusionHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    fun update(block: FileExclusionWrites.() -> Unit) =
+        root.update { FileExclusionWrites(this).apply(block).applyTo(this) }
+}
+
+// ── EventWatchesDelegate ──────────────────────────────────────────────────
+class EventWatchesWrites internal constructor(state: ChatUiState) {
+    var watches: EventWatchesUiState = state.history.watches
+    internal fun applyTo(s: ChatUiState) = s.copy(history = s.history.copy(watches = watches))
+}
+
+class EventWatchesHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    /** Read-only observation: the chat id, the gate and the run's end. */
+    val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
+    fun update(block: EventWatchesWrites.() -> Unit) =
+        root.update { EventWatchesWrites(this).apply(block).applyTo(this) }
 }

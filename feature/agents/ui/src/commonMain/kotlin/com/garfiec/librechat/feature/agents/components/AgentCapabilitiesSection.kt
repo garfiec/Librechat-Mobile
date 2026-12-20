@@ -127,7 +127,7 @@ private fun ArtifactsModePicker(
 }
 
 @Composable
-private fun CapabilityToggle(
+internal fun CapabilityToggle(
     label: String,
     description: String,
     checked: Boolean,

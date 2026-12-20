@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.config.displayLabel
 import com.garfiec.librechat.core.model.config.labelFor
+import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.media.isImageUrl
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
@@ -27,8 +28,11 @@ import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.platform.ClipboardWriter
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.chat.components.BindThreadScroll
+import com.garfiec.librechat.feature.chat.components.DeletedMessagePlaceholder
 import com.garfiec.librechat.feature.chat.components.LandingContent
 import com.garfiec.librechat.feature.chat.components.LandingHeroIcon
+import com.garfiec.librechat.feature.chat.components.MessageDeleteHost
+import com.garfiec.librechat.feature.chat.components.MessageHistoryHost
 import com.garfiec.librechat.feature.chat.components.MessageList
 import com.garfiec.librechat.feature.chat.components.MessagesUnavailable
 import com.garfiec.librechat.feature.chat.components.StoppedReplyAction
@@ -44,11 +48,15 @@ import com.garfiec.librechat.feature.chat.resources.tool_call_limit_continue_pro
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.collapseParallelToPrimary
 import com.garfiec.librechat.feature.chat.util.iconSource
+import com.garfiec.librechat.feature.chat.util.repliesWithUsage
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
+import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
+import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
+import com.garfiec.librechat.feature.chat.viewmodel.pendingMessageDeletion
 import com.garfiec.librechat.feature.chat.viewmodel.streamingText
 import com.garfiec.librechat.feature.chat.viewmodel.toolCallLimitReplyId
 import com.garfiec.librechat.feature.chat.viewmodel.withoutStreamingText
@@ -65,6 +73,8 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Collects `actions.uiState` at full rate — the one subtree that re-renders per streaming flush.
  */
+// Emits siblings into the caller's Column, so there is no single root for a modifier to reach.
+@Suppress("ModifierMissing")
 @Composable
 fun ColumnScope.ChatContent(
     actions: ChatActions,
@@ -102,11 +112,8 @@ fun ColumnScope.ChatContent(
     compareSetupActions: CompareSetupActions,
     /** Lane A's label in the panes: the chat's model, or "Select model". */
     primaryLaneLabel: String,
-    // Bridges the active message list's over-scroll-past-bottom into the pull-up tools sheet
-    // (nested-scroll) and re-arms the reveal on each pointer-down.
-    listPullUpModifier: Modifier = Modifier,
-    // Drives the pull-up sheet directly from the (non-scrollable) landing surface.
-    pullUpModifier: Modifier = Modifier,
+    /** The side chat pull, applied to the message list. */
+    sidePull: SideChatPullState? = null,
     /** The project a new chat from this landing is filed into, while it still is. */
     projectName: String? = null,
 ) {
@@ -186,8 +193,6 @@ fun ColumnScope.ChatContent(
             primaryLaneLabel = primaryLaneLabel,
             primaryListState = primaryListState,
             secondaryListState = secondaryListState,
-            listPullUpModifier = listPullUpModifier,
-            emptyPanePullUpModifier = pullUpModifier,
             modifier = topInsetModifier,
         )
     }
@@ -219,7 +224,7 @@ fun ColumnScope.ChatContent(
                     showSubtitle = !uiState.hasLandingStarters,
                     isTemporaryChat = uiState.isTemporaryChat,
                     bottomPadding = maxOf(120.dp, paneBottomInset),
-                    modifier = topInsetModifier.then(pullUpModifier),
+                    modifier = topInsetModifier,
                 )
             }
             ChatScreenState.LOADING -> {
@@ -260,7 +265,7 @@ fun ColumnScope.ChatContent(
                         scrollToBottomPadding = scrollToBottomPadding,
                         modifier = Modifier
                             .weight(1f)
-                            .then(listPullUpModifier),
+                            .then(sidePull?.listModifier ?: Modifier),
                     )
                 }
             }
@@ -328,9 +333,42 @@ private fun ChatMessageListPane(
     val continueLabel = stringResource(Res.string.action_continue_reply)
     val keepGoingPrompt = stringResource(Res.string.tool_call_limit_continue_prompt)
     val answerNowPrompt = stringResource(Res.string.tool_call_limit_answer_prompt)
+    val canDelete = uiState.canDeleteMessages
+    val deleteHost = remember(canDelete, uiState.messages, actions) {
+        if (canDelete) MessageDeleteHost(actions::deleteMessage, Compaction.coveredByCompaction(uiState.messages)) else null
+    }
+    val pendingDeletion = uiState.pendingMessageDeletion
+    val deletedParentId = pendingDeletion?.removed?.parentMessageId
+    val deletedMessage = remember(pendingDeletion?.id, deletedParentId, displayMessages, actions) {
+        pendingDeletion?.let { pending ->
+            val parentId = pending.removed.parentMessageId
+            DeletedMessagePlaceholder(
+                id = pending.id,
+                afterMessageId = parentId.takeIf { id -> displayMessages.any { it.message.messageId == id } },
+                onUndo = actions::undoMessageDeletion,
+            )
+        }
+    }
+    val canInsert = uiState.canInsertInHistory
+    val usageShown = uiState.contextUsageEnabled
+    val historyHost = remember(canInsert, usageShown, uiState.messages, actions) {
+        if (canInsert || usageShown) {
+            MessageHistoryHost(
+                onInsertBelow = actions::startPlaygroundInsert.takeIf { canInsert },
+                insertBlocked = if (canInsert) Compaction.coveredByCompaction(uiState.messages) else emptySet(),
+                onTurnUsage = actions::openTurnUsage.takeIf { usageShown },
+                usageReplies = if (usageShown) repliesWithUsage(uiState.messages) else emptySet(),
+            )
+        } else {
+            null
+        }
+    }
     MessageList(
         listState = listState,
+        deletedMessage = deletedMessage,
+        startRefusal = uiState.startRefusal,
         canResubmit = uiState.canStartRun,
+        readOnly = uiState.isConversationReadOnly,
         stoppedReply = uiState.continuableReplyId?.let { id ->
             StoppedReplyAction(id, continueLabel, actions::continueGeneration)
         },
@@ -362,12 +400,18 @@ private fun ChatMessageListPane(
         // file upstream, so neither a retry nor a local copy leaves them behind.
         recoveryAllowed = uiState.quotesSupportedOnEndpoint,
         recoveryBranchSupported = uiState.forkExcludeFilesSupported,
-        recoveryBusy = uiState.isForkInProgress,
+        recoveryBusy = uiState.isForkInProgress || uiState.history.fileExclusionSaving,
         onRetryWithoutFiles = actions::retryWithoutFiles,
         onBranchWithoutFiles = actions::branchWithoutFiles,
+        recoveryExclusionSupported = uiState.gates.fileExclusionSupported,
+        recoveryExcluded = uiState.history.excludedFiles,
+        onRetryWithoutOlderFiles = actions::retryWithoutOlderFiles,
+        onLoadFileExclusion = actions::loadFileExclusion,
         ownerTexts = uiState.ownerTexts,
         onRetryOwnerTexts = actions::retryOwnerTexts,
         onFork = actions::showForkOptions,
+        deleteHost = deleteHost,
+        historyHost = historyHost,
         currentlyReadingMessageId = uiState.currentlyReadingMessageId,
         editing = uiState.editing,
         onEditTextChange = actions::onEditTextChanged,
@@ -433,9 +477,14 @@ internal fun ChatUiState.selectionIcon(): IconSource? {
     }
 }
 
-/** The new chat's icon: [selectionIcon]; null keeps the app tile. */
+/**
+ * The new chat's icon: [selectionIcon]; null keeps the app tile. Under `interface.landingHeading:
+ * "greeting"` it is null, as web's `Landing.tsx` drops the entity icon there.
+ */
 internal fun ChatUiState.landingHeroIcon(): LandingHeroIcon? =
-    selectionIcon()?.let { LandingHeroIcon(endpointName = it.endpointName, iconUrl = it.imageUrl, provider = it.provider) }
+    selectionIcon()
+        ?.takeUnless { gates.landingGreetingHeading }
+        ?.let { LandingHeroIcon(endpointName = it.endpointName, iconUrl = it.imageUrl, provider = it.provider) }
 
 /**
  * The name a reply in progress goes by until the server's saved one replaces it: the agent's name
@@ -443,7 +492,7 @@ internal fun ChatUiState.landingHeroIcon(): LandingHeroIcon? =
  * (under `enforce`, the spec preset's, as the server sends the preset), the spec's label, the
  * endpoint's `modelDisplayLabel`. Then the model, where `getResponseSender` isn't ported.
  */
-internal fun ChatUiState.replySenderName(fallback: String): String {
+fun ChatUiState.replySenderName(fallback: String): String {
     val model = selectedModel
     if (selectedEndpoint == EndpointConstants.AGENTS && model != null) {
         return agents.find { it.id == model }?.name ?: model
@@ -494,7 +543,8 @@ internal fun ChatUiState.landingText(agentName: String?, agentFallbackLabel: Str
     val specLabel = modelSpecs?.labelFor(selectedSpec)
     // An agent's raw "model" is its id, which says nothing.
     val modelLabel = specLabel ?: when {
-        selectedEndpoint != EndpointConstants.AGENTS -> selectedModel
+        selectedEndpoint != EndpointConstants.AGENTS ->
+            endpointConfigs[selectedEndpoint]?.modelLabel(selectedModel) ?: selectedModel
         agentName == null && selectedModel != null -> agentFallbackLabel
         else -> null
     }

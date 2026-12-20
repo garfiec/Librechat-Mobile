@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
+import com.garfiec.librechat.core.model.permissions.canCreateProjects
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -35,6 +38,7 @@ sealed interface ProjectsEvent {
 class ProjectsViewModel(
     private val projectRepository: ProjectRepository,
     configRepository: ConfigRepository,
+    roleRepository: RoleRepository,
 ) : ViewModel() {
 
     /** The create and edit sheets cap the description here; the server refuses longer with a 400. */
@@ -50,6 +54,7 @@ class ProjectsViewModel(
         scope = viewModelScope,
         projectRepository = projectRepository,
         emitError = { _events.emit(ProjectsEvent.ShowErrorRes(it)) },
+        limits = { projectLimits.value },
         onCreated = { _events.emit(ProjectsEvent.OpenProject(it.id, it.name)) },
     )
 
@@ -88,6 +93,11 @@ class ProjectsViewModel(
     }
 
     init {
+        viewModelScope.launch {
+            roleRepository.userPermissions.collect { role ->
+                _uiState.update { it.copy(canCreate = role.canCreateProjects()) }
+            }
+        }
         viewModelScope.launch {
             combine(pager.items, pager.state, ::Pair).collect { (projects, paging) ->
                 val settled = !paging.isLoading && !paging.isRefreshing
@@ -154,10 +164,10 @@ class ProjectsViewModel(
         }
     }
 
-    fun createProject(name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun createProject(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         actions.create(name, description, onResult)
 
-    fun editProject(projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun editProject(projectId: String, name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         actions.edit(projectId, name, description, onResult)
 
     fun deleteProject(projectId: String) = actions.delete(projectId)

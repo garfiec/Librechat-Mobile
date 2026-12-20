@@ -190,6 +190,7 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
             endAfterTools = agent.endAfterTools ?: false,
             hideSequentialOutputs = agent.hideSequentialOutputs ?: false,
             recursionLimit = agent.recursionLimit ?: 25,
+            textOnly = agent.textOnly == true,
         ),
         advancedSettings = parseModelParameters(agent.modelParameters),
         sharingState = AgentSharingState(
@@ -216,6 +217,7 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
             ?.filter { it != agent.id }
             ?: emptyList(),
         subagentShareFiles = agent.subagents?.shareFiles,
+        subagentGraphsEnabled = agent.subagents?.graphsEnabled,
         subagentGraphs = agent.subagents?.graphs,
         handoffEdges = parsedEdges.typed,
         unparsedHandoffEdges = parsedEdges.unparsed,

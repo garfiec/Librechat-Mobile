@@ -12,9 +12,11 @@ import com.garfiec.librechat.core.data.datastore.DrawerPinsStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.model.ConversationTag
 import com.garfiec.librechat.core.model.SAVED_TAG
@@ -93,12 +95,15 @@ class DrawerBookmarksTest {
             every { entries } returns flowOf(emptyMap())
             every { revision } returns MutableStateFlow(0L)
         },
+        eventWatchRepository = mockk<EventWatchRepository> { every { watches } returns flowOf(emptyMap()) },
+        messageRepository = mockk(relaxed = true),
         agentRepository = mockk(relaxed = true),
         search = mockk<DrawerSearchSources>(relaxed = true) {
             every { messageSearch(any(), any()) } returns flowOf(DrawerMessageSearch.Idle)
         },
         connectivityObserver = mockk<ConnectivityObserver> { every { isConnected } returns flowOf(true) },
         savedStateHandle = SavedStateHandle(),
+        scheduleRepository = mockk<ScheduleRepository> { every { attentionCount } returns flowOf(0) },
     )
 
     @Before

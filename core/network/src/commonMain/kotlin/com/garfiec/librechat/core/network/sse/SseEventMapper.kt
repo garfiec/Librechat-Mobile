@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.PendingSteer
@@ -16,6 +17,7 @@ import com.garfiec.librechat.core.model.mcp.actionOAuthId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthPromptOwnerId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthServerName
 import com.garfiec.librechat.core.model.queuedturn.PromotedSteer
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -77,6 +79,8 @@ class SseEventMapper(private val json: Json) {
     // together.
     private val stepToolCallIds = mutableMapOf<String, String>()
 
+    private val subagentArgs = SubagentArgsTracker(json)
+
     private val toolPreparation = ToolPreparationTracker()
 
     /** Resets tracked state. Call when starting a new SSE stream. */
@@ -85,6 +89,7 @@ class SseEventMapper(private val json: Json) {
         activeGroupId = null
         stepAgentContext.clear()
         stepToolCallIds.clear()
+        subagentArgs.clear()
         toolPreparation.clear()
     }
 
@@ -177,6 +182,7 @@ class SseEventMapper(private val json: Json) {
             return StreamEvent.Error(
                 message = errorText,
                 code = if (errorText == GENERATION_RECONCILE_MESSAGE) StreamErrorCodes.GENERATION_RECONCILE else null,
+                conversation = json.decodeFieldOrNull(Conversation.serializer(), root["conversation"]),
             )
         }
 
@@ -274,19 +280,16 @@ class SseEventMapper(private val json: Json) {
             else -> root["message"]?.jsonObject
         }
 
-        val conversationId = messageObj?.get("conversationId")?.jsonPrimitive?.contentOrNull ?: ""
-        val messageId = messageObj?.get("messageId")?.jsonPrimitive?.contentOrNull ?: ""
-        val parentMessageId = messageObj?.get("parentMessageId")?.jsonPrimitive?.contentOrNull ?: ""
-
         return StreamEvent.Created(
-            conversationId = conversationId,
-            messageId = messageId,
-            parentMessageId = parentMessageId,
+            conversationId = messageObj?.get("conversationId")?.jsonPrimitive?.contentOrNull ?: "",
+            messageId = messageObj?.get("messageId")?.jsonPrimitive?.contentOrNull ?: "",
+            parentMessageId = messageObj?.get("parentMessageId")?.jsonPrimitive?.contentOrNull ?: "",
             // Safe-cast: a non-primitive here must not fail the frame.
             privacyRevision = (messageObj?.get("privacyRevision") as? JsonPrimitive)
                 ?.takeIf { it.isString }?.content?.takeIf(String::isNotEmpty),
             manualSkills = messageObj?.stringList("manualSkills"),
             alwaysAppliedSkills = messageObj?.stringList("alwaysAppliedSkills"),
+            turn = json.decodeFieldOrNull(CreatedTurn.serializer(), root["turn"]),
         )
     }
 
@@ -310,8 +313,9 @@ class SseEventMapper(private val json: Json) {
         // map; our client renders tool calls from a flat list keyed by id, and
         // `aggregatedContent` already carries every tool_call part (in-progress
         // with a null output, completed with its output merged in) in order — so
-        // it is the authoritative snapshot. runSteps would only duplicate it. The one thing it
-        // lacks is a pending MCP sign-in, which the server projects for us as
+        // it is the authoritative snapshot. runSteps would only duplicate it; they are read only
+        // to re-follow a subagent call still streaming its arguments (SubagentArgsTracker.onSync).
+        // The snapshot lacks a pending MCP sign-in, which the server projects for us as
         // `pendingOAuthPrompts` (read below).
         val snapshot = resumeState["aggregatedContent"]?.jsonArray?.let { aggregatedContent ->
             // The array is sparse, indexed by step: a step that reserved its index but has no
@@ -354,10 +358,9 @@ class SseEventMapper(private val json: Json) {
         // `?.let { … }` emits nothing at all in the drained case. A reconnect is the only chance
         // the client gets to drop records for steers that were injected while it was away, and
         // skipping it there leaves them live forever, to be re-sent by a later run's end.
-        val pendingSteers = StreamEvent.PendingSteersSynced(
-            parsePendingSteers(resumeState["pendingSteers"]),
-        )
+        val pendingSteers = StreamEvent.PendingSteersSynced(parsePendingSteers(resumeState["pendingSteers"]))
 
+        subagentArgs.onSync(resumeState, stepToolCallIds)
         val oauthPrompts = mapPendingOAuthPrompts(resumeState["pendingOAuthPrompts"], snapshot, stepToolCallIds::set)
         return listOfNotNull(snapshot) + oauthPrompts + listOfNotNull(contextUsage, usageBackfill, pendingAction, pendingSteers)
     }
@@ -442,8 +445,9 @@ class SseEventMapper(private val json: Json) {
             "on_message_delta" -> mapMessageDelta(data, agentId, groupId)
             "on_reasoning_delta" -> mapReasoningDelta(data, agentId, groupId)
             "on_run_step" -> mapRunStep(data, agentId, groupId)
-            // Argument streaming is not tracked; a delta carrying `auth` is an MCP or action sign-in prompt.
-            "on_run_step_delta" -> mapRunStepAuthDelta(data, agentId, groupId)
+            // A delta carrying `auth` is an MCP or action sign-in prompt; otherwise only a subagent
+            // call's arguments are followed.
+            "on_run_step_delta" -> mapRunStepAuthDelta(data, agentId, groupId) ?: subagentArgs.onDelta(data, stepToolCallIds)
             // A call's arguments started streaming / it was handed to execution. They drive the live
             // card's "Preparing" state; the durations they yield are stamped on the persisted call
             // (`toolPreparationDurationMs` / `toolExecutionDurationMs`) by the server.
@@ -643,9 +647,8 @@ class SseEventMapper(private val json: Json) {
         groupId: Int?,
     ): StreamEvent? {
         // {"id":"step_xxx","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_xxx","name":"search","args":""}]}}
-        val stepDetails = data["stepDetails"]?.jsonObject ?: return null
-        val toolCalls = stepDetails["tool_calls"]?.jsonArray ?: return null
-        val firstToolCall = toolCalls.firstOrNull()?.jsonObject ?: return null
+        val firstToolCall = data["stepDetails"]?.jsonObject?.get("tool_calls")?.jsonArray?.firstOrNull()?.jsonObject
+            ?: return null
 
         val toolCallId = firstToolCall["id"]?.jsonPrimitive?.contentOrNull ?: return null
         val toolName = firstToolCall["name"]?.jsonPrimitive?.contentOrNull ?: ""
@@ -654,6 +657,7 @@ class SseEventMapper(private val json: Json) {
         val stepId = data["id"]?.jsonPrimitive?.contentOrNull
         stepId?.let { stepToolCallIds[it] = toolCallId }
         val preparing = toolPreparation.consumeForStart(toolCallId, stepId)
+        subagentArgs.onStart(toolCallId, toolName, args)
 
         return StreamEvent.ToolCallStart(
             toolCallId = toolCallId,
@@ -667,7 +671,7 @@ class SseEventMapper(private val json: Json) {
 
     /**
      * Maps an `on_run_step_delta` that carries `delta.auth` (upstream `buildMCPAuthRunStepDeltaEvent`)
-     * to [StreamEvent.ToolCallAuthRequired]; every other delta stays dropped. The call is found
+     * to [StreamEvent.ToolCallAuthRequired]; any other delta is left to [subagentArgs]. The call is found
      * through the step that announced it, then the delta's own tool call id.
      */
     private fun mapRunStepAuthDelta(
@@ -699,15 +703,14 @@ class SseEventMapper(private val json: Json) {
         groupId: Int?,
     ): StreamEvent? {
         // {"result":{"id":"step_xxx","tool_call":{"id":"call_xxx","name":"search","output":"..."}}}
-        val result = data["result"]?.jsonObject ?: return null
-        val toolCall = result["tool_call"]?.jsonObject ?: return null
+        val toolCall = data["result"]?.jsonObject?.get("tool_call")?.jsonObject ?: return null
 
         val toolCallId = toolCall["id"]?.jsonPrimitive?.contentOrNull ?: return null
-        val output = toolCall["output"]?.toStringValue() ?: ""
+        subagentArgs.onComplete(toolCallId)
 
         return StreamEvent.ToolCallComplete(
             toolCallId = toolCallId,
-            output = output,
+            output = toolCall["output"]?.toStringValue() ?: "",
             // The run step announced the call before its args streamed, so this is the first
             // whole copy. A JSON null or a missing key keeps the start's input.
             input = toolCall["args"]?.toStringValue(),
@@ -1021,3 +1024,15 @@ private fun summaryBlocksText(summary: JsonObject): String? {
 /** A list of names under [key], or null when the key is absent or not an array. */
 private fun JsonObject.stringList(key: String): List<String>? =
     (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+
+/** [element] decoded as [serializer], or null when absent or malformed: one field must not fail the frame. */
+@Suppress("TooGenericExceptionCaught")
+private fun <T> Json.decodeFieldOrNull(serializer: KSerializer<T>, element: JsonElement?): T? {
+    if (element !is JsonObject) return null
+    return try {
+        decodeFromJsonElement(serializer, element)
+    } catch (e: Exception) {
+        Logger.w("SSE", e) { "Ignoring a malformed frame field" }
+        null
+    }
+}

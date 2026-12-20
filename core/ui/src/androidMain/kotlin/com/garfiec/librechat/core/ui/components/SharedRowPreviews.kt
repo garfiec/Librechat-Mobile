@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Banner
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.model.usage.ContextDetailPreset
+import com.garfiec.librechat.core.model.usage.UsageAmount
 import com.garfiec.librechat.core.ui.contextusage.ContextBreakdownCard
 import com.garfiec.librechat.core.ui.contextusage.SampleContextModel
+import com.garfiec.librechat.core.ui.contextusage.UsageTotalsBlock
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.AppLocale
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
@@ -50,6 +52,29 @@ private fun SliderRowsPreview() = PreviewSurface(UiStyle.MATERIAL) { SliderRowsH
 @PreviewNarrowScreens
 @Composable
 private fun ContextBreakdownPreview() = PreviewSurface(UiStyle.MATERIAL, "ja") { ContextBreakdownHost() }
+
+@PreviewNarrowScreens
+@Composable
+private fun UsageTotalsBlockPreview() = PreviewSurface(UiStyle.MATERIAL) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        UsageTotalsBlock(
+            title = "Turn usage",
+            usage = UsageAmount(input = 12_400, output = 980, cacheRead = 40_100, cost = 0.0213),
+            unavailable = "Usage not available for this turn",
+            cost = 0.0213,
+            currency = null,
+        )
+        UsageTotalsBlock(
+            title = "Usage across all branches",
+            usage = null,
+            unavailable = "No usage has been recorded for this conversation.",
+            cost = null,
+            currency = null,
+        )
+    }
+}
 
 @PreviewNarrowScreens
 @Composable

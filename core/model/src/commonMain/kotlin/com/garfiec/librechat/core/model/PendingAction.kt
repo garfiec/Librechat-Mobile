@@ -132,6 +132,7 @@ data class ToolApprovalRequest(
     val name: String = "",
     val arguments: JsonElement? = null,
     @SerialName("tool_call_id") val toolCallId: String = "",
+    /** Prose, or a code the card words itself: [SCHEDULE_OWNER_APPROVAL], [SUBSCRIPTION_OWNER_APPROVAL]. */
     val description: String? = null,
     /**
      * Server-authored provenance (v0.8.9-rc1): [SOURCE_LIBRECHAT_CODE] for the server's own code
@@ -141,8 +142,14 @@ data class ToolApprovalRequest(
      */
     val source: String? = null,
 ) {
+    /** The owner of a schedule or event subscription asked to approve this tool on each use. */
+    val isOwnerApproval: Boolean
+        get() = description == SCHEDULE_OWNER_APPROVAL || description == SUBSCRIPTION_OWNER_APPROVAL
+
     companion object {
         const val SOURCE_LIBRECHAT_CODE = "librechat_code"
+        const val SCHEDULE_OWNER_APPROVAL = "schedule_owner_approval"
+        const val SUBSCRIPTION_OWNER_APPROVAL = "subscription_owner_approval"
     }
 }
 

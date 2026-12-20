@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
@@ -30,8 +31,11 @@ import com.garfiec.librechat.core.model.request.ForkConversationRequest
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.network.api.ConversationsApi
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -41,7 +45,7 @@ import kotlinx.serialization.serializer
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-@Suppress("LongParameterList") // debt: constructor dependencies
+@Suppress("LongParameterList", "TooManyFunctions") // debt: constructor dependencies; 31 functions
 class ConversationRepositoryImpl(
     private val conversationsApi: ConversationsApi,
     private val conversationDao: ConversationDao,
@@ -65,10 +69,24 @@ class ConversationRepositoryImpl(
     // toModels() decodes each row's tags JSON and formats two timestamps, so the whole cached list
     // is remapped on every Room emission (a rename/pin/delete re-emits). flowOn keeps that off the
     // collector's thread — all three collectors observe from the main dispatcher.
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeConversations(isArchived: Boolean): Flow<Result<List<Conversation>>> =
         activeAccountProvider.flatMapAccountOrEmpty(Result.Success(emptyList())) { account ->
-            conversationDao.observeConversationsForAccount(account.value, isArchived)
-                .map { entities -> Result.Success(entities.toModels()) as Result<List<Conversation>> }
+            val rows = if (isArchived) {
+                // Below rc2 there is no archivedAt and archiving bumps updatedAt, which is then archive
+                // order and the order the server pages by.
+                configRepository.detectedBackend.map(::supportsArchiveSort).distinctUntilChanged()
+                    .flatMapLatest { byArchiveTime ->
+                        if (byArchiveTime) {
+                            conversationDao.observeArchivedForAccount(account.value)
+                        } else {
+                            conversationDao.observeConversationsForAccount(account.value, isArchived = true)
+                        }
+                    }
+            } else {
+                conversationDao.observeConversationsForAccount(account.value, isArchived = false)
+            }
+            rows.map { entities -> Result.Success(entities.toModels()) as Result<List<Conversation>> }
         }.flowOn(dispatcher)
 
     override suspend fun loadNextPage(
@@ -89,7 +107,8 @@ class ConversationRepositoryImpl(
                 isArchived = isArchived,
                 tags = tags,
                 search = search,
-                sortBy = sortBy,
+                sortBy = sortBy
+                    ?: ARCHIVE_SORT.takeIf { isArchived && supportsArchiveSort(configRepository.detectedBackend.value) },
                 sortDirection = sortDirection,
             )
             if (accountId != null) {
@@ -173,7 +192,17 @@ class ConversationRepositoryImpl(
         return refreshConversation(id, originAccount)
     }
 
-    override suspend fun refreshConversation(id: String, originAccount: AccountId?): Result<Conversation> {
+    override suspend fun refreshConversation(id: String, originAccount: AccountId?): Result<Conversation> =
+        when (val result = refresh(id, originAccount, ifSaved = false)) {
+            is Result.Success -> Result.Success(checkNotNull(result.data))
+            is Result.Error -> result
+            is Result.Loading -> result
+        }
+
+    override suspend fun refreshConversationIfSaved(id: String, originAccount: AccountId?): Result<Conversation?> =
+        refresh(id, originAccount, ifSaved = supportsMissingEmpty(configRepository.detectedBackend.value))
+
+    private suspend fun refresh(id: String, originAccount: AccountId?, ifSaved: Boolean): Result<Conversation?> {
         // Origin-capture: this finalize may land after a switch. When the origin account is no longer
         // live, skip the network refresh (the GET rides the LIVE snapshot and would carry this id to
         // the new account's server) and serve the cached copy — a routine post-switch skip, not a bug.
@@ -185,8 +214,12 @@ class ConversationRepositoryImpl(
         }
         return safeApiCall {
             val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster)
-            val conversation = conversationsApi.getConversation(id)
-            if (accountId != null && !conversation.isUnsavedProjection) {
+            val conversation = if (ifSaved) {
+                conversationsApi.getConversationIfSaved(id) ?: return@safeApiCall null
+            } else {
+                conversationsApi.getConversation(id)
+            }
+            if (accountId != null && !conversation.isUnsavedProjection && conversation.targetResolutionFailed != true) {
                 // The single-conversation GET is the full document, tags included: the server's tags
                 // win over the cached ones. Only the list paths, which omit tags, preserve them.
                 val tags = conversation.tags.filter { it.isNotBlank() }
@@ -245,7 +278,12 @@ class ConversationRepositoryImpl(
                 if (updated.isTemporary == true) {
                     conversationDao.deleteById(id, accountId)
                 } else {
-                    conversationDao.updateArchived(id, isArchived, accountId)
+                    val archivedAt = if (isArchived) {
+                        (updated.archivedAt ?: Clock.System.now()).toEpochMilliseconds()
+                    } else {
+                        null
+                    }
+                    conversationDao.updateArchived(id, isArchived, archivedAt, accountId)
                 }
             }
             updated
@@ -377,7 +415,7 @@ class ConversationRepositoryImpl(
         return safeApiCall {
             val response = conversationsApi.archiveAll()
             if (accountId != null) {
-                conversationDao.archiveAllForAccount(accountId)
+                conversationDao.archiveAllForAccount(accountId, Clock.System.now().toEpochMilliseconds())
             }
             response.archivedCount
         }
@@ -430,6 +468,15 @@ class ConversationRepositoryImpl(
         }
         if (result is Result.Success && !result.data) refreshConversation(id, originAccount = null)
         return result
+    }
+
+    override suspend fun stampReply(conversation: Conversation, originAccount: AccountId?) {
+        val id = conversation.conversationId?.takeIf { it.isNotBlank() } ?: return
+        val stamp = conversation.lastResponseAt ?: return
+        val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster) ?: return
+        withContext(dispatcher) {
+            conversationDao.stampReply(id, stamp.toEpochMilliseconds(), conversation.lastResponseMessageId, accountId)
+        }
     }
 
     override suspend fun markUnread(id: String): Result<Unit> = safeApiCall {
@@ -563,8 +610,24 @@ class ConversationRepositoryImpl(
         json.encodeToString(ListSerializer(serializer<String>()), tags)
 
     private companion object {
+        // Also gates the `archivedAt` sort, which landed the same day for the same release.
         const val PINNED_FILTER_MIN_VERSION = "0.8.8-rc2"
         const val PINNED_FILTER_LANDED_DATE = "2026-08-16"
+
+        /** `GET /api/convos/:id?missing=empty` answers an unsaved chat 204 (0.8.10-rc1, landed 2026-12-02). */
+        fun supportsMissingEmpty(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
+            detected,
+            minVersion = "0.8.10-rc1",
+            landedDate = "2026-12-02",
+        )
+
+        // Fail closed: rc1 and older answer an unknown sort field with a 500, which would fail the whole list.
+        fun supportsArchiveSort(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
+            detected,
+            minVersion = PINNED_FILTER_MIN_VERSION,
+            landedDate = PINNED_FILTER_LANDED_DATE,
+        )
+        const val ARCHIVE_SORT = "archivedAt"
         const val PINNED_PAGE_SIZE = 100
     }
 }

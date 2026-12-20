@@ -21,4 +21,11 @@ fun interface SwitchCacheCleaner {
      * keep an HTTP client's shared cookie store, which holds what the sign-in response just set.
      */
     suspend fun clearOnIdentityChange() = clearOnSwitch()
+
+    /**
+     * [clearOnSwitch], except for a WebView cookie jar holding nothing but what a gate page sign-in
+     * for the coming sign-in just set: that page started from an empty jar, and the identity
+     * provider session it left is the one the server's own sign-in reuses. Web storage still goes.
+     */
+    suspend fun clearOnSwitchKeepingCookies() = clearOnSwitch()
 }

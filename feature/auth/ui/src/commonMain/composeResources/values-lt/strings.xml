@@ -27,6 +27,12 @@
     <string name="register_error_password_too_short">Mažiausias slaptažodžio ilgis – %1$d simb.</string>
     <string name="register_error_password_mismatch">Slaptažodžiai nesutampa.</string>
     <string name="register_error_email_taken">Paskyra šiuo el. pašto adresu jau yra. Prisijunkite prie jos.</string>
+    <string name="register_error_failed">Registracija nepavyko.</string>
+    <string name="forgot_error_missing_email">Įveskite el. pašto adresą.</string>
+    <string name="forgot_error_failed">Nepavyko išsiųsti slaptažodžio atkūrimo laiško. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="reset_error_missing_password">Įveskite naują slaptažodį.</string>
+    <string name="reset_error_invalid_link">Ši atkūrimo nuoroda negalioja. Paprašykite naujos.</string>
+    <string name="reset_error_failed">Nepavyko atkurti slaptažodžio. Gali būti, kad nuoroda nebegalioja.</string>
     <string name="confirm_password_label">Patvirtinti slaptažodį</string>
     <string name="sign_up">Registruotis</string>
     <string name="have_account_sign_in">Jau turite paskyrą? Prisijunkite</string>
@@ -36,6 +42,8 @@
     <string name="send_reset_link">Siųsti atkūrimo nuorodą</string>
     <string name="check_your_email">Patikrinkite el. paštą</string>
     <string name="reset_link_sent">Slaptažodžio atkūrimo nuorodą išsiuntėme adresu %1$s</string>
+    <string name="reset_link_label">Atkūrimo nuoroda</string>
+    <string name="reset_link_paste_hint">Nukopijuokite nuorodą iš el. laiško ir įklijuokite ją čia, kad nustatytumėte naują slaptažodį programėlėje.</string>
     <string name="reset_password_unavailable">El. laiškų siuntimas nesukonfigūruotas. Dėl slaptažodžio atkūrimo kreipkitės į administratorių.</string>
     <string name="back_to_sign_in">Grįžti į prisijungimo langą</string>
     <string name="reset_password_screen_title">Atkurti slaptažodį</string>
@@ -71,6 +79,9 @@
     <string name="retry">Bandyti dar kartą</string>
     <string name="back">Atgal</string>
     <string name="server_headers_advanced">Išplėstiniai nustatymai</string>
+    <string name="openid_decline">Nesutinku</string>
+    <string name="openid_consent_title">Prieš tęsdami per %1$s</string>
+    <string name="openid_consent_body">Peržiūrėkite šios svetainės taisykles.</string>
     <string name="sso_risk_title">Prisijungti per programėlės naršyklę?</string>
     <string name="sso_risk_body">Kai kurie paslaugų teikėjai, įskaitant „Google“, oficialiai nepalaiko šio prisijungimo būdo ir bet kada gali jį užblokuoti. Tęsiate savo rizika.</string>
     <string name="sso_sign_in_failed">Nepavyko prisijungti. Bandykite dar kartą.</string>

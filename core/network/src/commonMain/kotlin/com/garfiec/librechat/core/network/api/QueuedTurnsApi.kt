@@ -31,18 +31,15 @@ class QueuedTurnsApi constructor(
      * has been seen before. 202 for a live row, 200 for a replay of a settled one — both carry the
      * receipt, so the caller need not distinguish. The route runs the steer route's message
      * limiters and moderation, whose refusal arrives as a 200 — see [ChatRefusal].
+     *
+     * The route is [queuedTurnRoute]'s.
      */
-    suspend fun enqueueQueuedTurn(request: EnqueueQueuedTurnRequest): EnqueueQueuedTurnResponse =
+    suspend fun enqueueQueuedTurn(
+        request: EnqueueQueuedTurnRequest,
+        reasoningRoute: Boolean = false,
+    ): EnqueueQueuedTurnResponse =
         client.post {
-            url {
-                path(
-                    if (request.codeApprovalMode != null) {
-                        "api/agents/chat/queued-turns/v2"
-                    } else {
-                        "api/agents/chat/queued-turns"
-                    },
-                )
-            }
+            url { path(queuedTurnRoute(request, reasoningRoute)) }
             setBody(request)
         }.bodyUnlessRefused()
 
@@ -74,3 +71,17 @@ class QueuedTurnsApi constructor(
             url { path("api/agents/chat/queued-turns/${queuedTurnId.encodeURLPathPart()}") }
         }.bodyUnlessRefused()
 }
+
+/**
+ * The enqueue route for [request]: `v3` for a turn carrying `reasoningOverride` where the server has
+ * it ([reasoningRoute]), `v2` for one carrying a code approval mode, else the unversioned route.
+ * A replica that predates a versioned route 404s it instead of dropping the field.
+ */
+fun queuedTurnRoute(request: EnqueueQueuedTurnRequest, reasoningRoute: Boolean): String = when {
+    reasoningRoute && request.reasoningOverride != null -> "api/agents/chat/queued-turns/v3"
+    request.codeApprovalMode != null -> "api/agents/chat/queued-turns/v2"
+    else -> QUEUED_TURNS_ROUTE
+}
+
+/** The unversioned enqueue route, whose absence is a property of the whole deployment. */
+const val QUEUED_TURNS_ROUTE = "api/agents/chat/queued-turns"

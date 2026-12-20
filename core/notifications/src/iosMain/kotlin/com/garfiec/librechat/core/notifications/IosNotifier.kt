@@ -1,18 +1,26 @@
 package com.garfiec.librechat.core.notifications
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.notifications.resources.Res
 import com.garfiec.librechat.core.notifications.resources.reply_public_body
+import com.garfiec.librechat.core.notifications.resources.scheduled_action_approve
+import com.garfiec.librechat.core.notifications.resources.scheduled_action_reject
 import com.garfiec.librechat.core.notifications.resources.scheduled_public_body
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotification
+import platform.UserNotifications.UNNotificationAction
+import platform.UserNotifications.UNNotificationActionOptionAuthenticationRequired
+import platform.UserNotifications.UNNotificationActionOptionDestructive
 import platform.UserNotifications.UNNotificationCategory
 import platform.UserNotifications.UNNotificationCategoryOptionNone
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 /** Each topic's category (what a hidden preview shows) and identifier prefix. */
 private enum class Kind(val topic: NotificationTopic, val category: String, val idPrefix: String, val hiddenBody: StringResource) {
@@ -22,6 +30,17 @@ private enum class Kind(val topic: NotificationTopic, val category: String, val 
 
 /** The `userInfo` key holding the link a tap opens; `AppDelegate` in iOSApp.swift reads it by this name. */
 private const val NOTIFICATION_LINK_KEY = "link"
+
+/** The `userInfo` key holding a [QuickDecisionTarget]; `AppDelegate` passes it to `IosKoinAccessor.decideFixedRun`. */
+private const val NOTIFICATION_DECISION_KEY = "decision"
+
+/** A fixed-chat run's pause with Approve and Reject, or Approve alone where the policy allows no Reject. */
+private const val APPROVAL_CATEGORY = "scheduled-approval"
+private const val APPROVE_ONLY_CATEGORY = "scheduled-approve-only"
+
+/** The action identifiers `AppDelegate` matches. */
+const val IOS_ACTION_APPROVE = "approve"
+const val IOS_ACTION_REJECT = "reject"
 
 class IosNotifier : PlatformNotifier {
 
@@ -33,14 +52,37 @@ class IosNotifier : PlatformNotifier {
     override suspend fun post(notification: ScheduledRunNotification, link: String, silent: Boolean) =
         post(Kind.Scheduled, notification.key, notification, link, silent)
 
+    override suspend fun retitle(notification: ReplyNotification, link: String) {
+        val id = Kind.Reply.idPrefix + notification.conversationId
+        val showing = suspendCoroutine { continuation ->
+            center.getDeliveredNotificationsWithCompletionHandler { delivered ->
+                continuation.resume(delivered.orEmpty().any { (it as? UNNotification)?.request?.identifier == id })
+            }
+        }
+        if (showing) post(Kind.Reply, notification.conversationId, notification, link, silent = true)
+    }
+
     private suspend fun post(kind: Kind, key: String, notification: AppNotification, link: String, silent: Boolean) {
         registerCategories()
         val content = UNMutableNotificationContent()
         content.setTitle(notification.titleText())
         content.setBody(notification.bodyText())
         content.setThreadIdentifier(key)
-        content.setCategoryIdentifier(kind.category)
-        content.setUserInfo(mapOf<Any?, Any?>(NOTIFICATION_LINK_KEY to link))
+        val decision = (notification as? ScheduledRunNotification)?.quickDecisionTarget
+        val canReject = (notification as? ScheduledRunNotification)?.quickApproval?.canReject == true
+        content.setCategoryIdentifier(
+            when {
+                decision == null -> kind.category
+                canReject -> APPROVAL_CATEGORY
+                else -> APPROVE_ONLY_CATEGORY
+            },
+        )
+        content.setUserInfo(
+            buildMap<Any?, Any?> {
+                put(NOTIFICATION_LINK_KEY, link)
+                decision?.let { put(NOTIFICATION_DECISION_KEY, it.encode()) }
+            },
+        )
         if (!silent) content.setSound(UNNotificationSound.defaultSound)
         val request = UNNotificationRequest.requestWithIdentifier(
             identifier = kind.idPrefix + key,
@@ -49,6 +91,12 @@ class IosNotifier : PlatformNotifier {
         )
         center.addNotificationRequest(request) { error ->
             if (error != null) Logger.w { "Notification not posted: ${error.localizedDescription}" }
+        }
+    }
+
+    override suspend fun showAttention(accountId: AccountId, count: Int, link: String) {
+        center.setBadgeCount(count.coerceAtLeast(0).toLong()) { error ->
+            if (error != null) Logger.w { "Badge not set: ${error.localizedDescription}" }
         }
     }
 
@@ -84,6 +132,32 @@ class IosNotifier : PlatformNotifier {
                 options = UNNotificationCategoryOptionNone,
             )
         }
-        center.setNotificationCategories(categories.toSet())
+        // Resolved before the calls, as above.
+        val approveTitle = getString(Res.string.scheduled_action_approve)
+        val rejectTitle = getString(Res.string.scheduled_action_reject)
+        val hiddenScheduled = getString(Kind.Scheduled.hiddenBody)
+        // Both act only on an unlocked device: the owner approves arguments they read in one line.
+        val approve = UNNotificationAction.actionWithIdentifier(
+            identifier = IOS_ACTION_APPROVE,
+            title = approveTitle,
+            options = UNNotificationActionOptionAuthenticationRequired,
+        )
+        val reject = UNNotificationAction.actionWithIdentifier(
+            identifier = IOS_ACTION_REJECT,
+            title = rejectTitle,
+            options = UNNotificationActionOptionAuthenticationRequired or UNNotificationActionOptionDestructive,
+        )
+        val approvalActions =
+            listOf(APPROVAL_CATEGORY to listOf(approve, reject), APPROVE_ONLY_CATEGORY to listOf(approve))
+        val approvals = approvalActions.map { (id, actions) ->
+            UNNotificationCategory.categoryWithIdentifier(
+                identifier = id,
+                actions = actions,
+                intentIdentifiers = emptyList<Any>(),
+                hiddenPreviewsBodyPlaceholder = hiddenScheduled,
+                options = UNNotificationCategoryOptionNone,
+            )
+        }
+        center.setNotificationCategories((categories + approvals).toSet())
     }
 }

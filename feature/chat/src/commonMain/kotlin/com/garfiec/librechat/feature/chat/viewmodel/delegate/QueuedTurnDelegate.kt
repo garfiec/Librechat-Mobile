@@ -15,7 +15,7 @@ import com.garfiec.librechat.feature.chat.util.reconcileServerQueuedTurns
 import com.garfiec.librechat.feature.chat.viewmodel.QueueHandle
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedTurnServerState
-import com.garfiec.librechat.feature.chat.viewmodel.SettledQueuedTurn
+import com.garfiec.librechat.feature.chat.viewmodel.ServerReply
 import com.garfiec.librechat.feature.chat.viewmodel.mergeQueuedTurnEvidence
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -114,6 +114,7 @@ class QueuedTurnDelegate(
                     expectedPredecessorCreatedAt = spec.expectedPredecessorCreatedAt,
                     codeApprovalMode = spec.codeWorkspace?.approvalMode,
                 ),
+                reasoningRoute = handle.state.gates.serverQueueReasoningRouteSupported,
             )
             // The poll can resolve this id before the POST's own answer arrives. Its evidence is
             // the authoritative one, so a late failure must not overwrite it — this is the
@@ -172,12 +173,11 @@ class QueuedTurnDelegate(
                 // Keyed on the boundary itself, not on a root flag: a receipt can report a
                 // consumed boundary AND `rootPredecessor`, and dropping that one leaves the drain
                 // with nothing to match against the run end the admission really did consume.
-                (it.evidence == SettledQueuedTurn.Evidence.Admitted &&
-                    it.effectivePredecessorCreatedAt != null &&
-                    !it.boundaryConsumed) ||
+                (it.fencesBoundary && !it.boundaryConsumed) ||
                     it.clientRequestId in pending
             }
             queue = queue.copy(
+                serverReply = newestServerReply(queue.serverReply, receipts),
                 settledQueuedTurns = retainedEvidence,
                 messageQueue = reconcileServerQueuedTurns(
                     previous = queue.messageQueue.withPromotedRows(promotedRows),
@@ -216,6 +216,14 @@ class QueuedTurnDelegate(
         onReceiptsApplied()
         if (hadServerRows && !hasServerRows()) onServerRowsCleared()
     }
+
+    /** The reply of the newest run the server started from a queued turn, by its generation epoch. */
+    private fun newestServerReply(current: ServerReply?, receipts: List<AgentQueuedTurnReceipt>): ServerReply? =
+        receipts.mapNotNull { receipt ->
+            val messageId = receipt.responseMessageId?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val startedAt = receipt.generationCreatedAt ?: return@mapNotNull null
+            ServerReply(messageId, startedAt).takeIf { receipt.status == QueuedTurnStatus.ADMITTED }
+        }.plus(listOfNotNull(current)).maxByOrNull { it.generationCreatedAt }
 
     private fun hasServerRows(): Boolean = handle.state.messageQueue.any { it.server != null }
 
@@ -291,6 +299,8 @@ class QueuedTurnDelegate(
             val server = item.server ?: return@forEachIndexed
             val queuedTurnId = server.id ?: return@forEachIndexed
             if (server.status != QueuedTurnServerState.Status.Rejected) return@forEachIndexed
+            // It may already have reached the run: released, it would be sent a second time.
+            if (server.isAdmissionUnconfirmed) return@forEachIndexed
             val landed = when (val outcome = repository.cancel(queuedTurnId)) {
                 // Not applied as a receipt: `cancelled` evidence drops the row, and the point of
                 // this withdrawal is to keep the words and send them locally.

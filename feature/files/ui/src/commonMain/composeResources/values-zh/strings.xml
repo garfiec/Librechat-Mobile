@@ -73,6 +73,10 @@
     <string name="no_filter_audio">没有音频</string>
     <string name="no_filter_video">没有视频</string>
     <string name="no_filter_files_hint">未找到此类文件</string>
+    <string name="search_files_hint">搜索你的文件</string>
+    <string name="cd_clear_search">清除搜索</string>
+    <string name="no_files_match">没有与“%1$s”匹配的文件</string>
+    <string name="no_files_match_hint">试试其他名称，或查看其他标签页。</string>
     <string name="sort_name">名称</string>
     <string name="sort_date">日期</string>
     <string name="sort_size">大小</string>
@@ -81,6 +85,26 @@
     <string name="failed_to_download_file">无法下载文件</string>
     <string name="content_truncated">内容已截断（文件过大）</string>
     <string name="pdf_preview_unavailable_ios">iOS 暂不支持 PDF 预览</string>
+    <string name="filter_trash">回收站</string>
+    <string name="filter_trash_count">回收站 %1$d</string>
+    <string name="trash_empty">回收站为空</string>
+    <string name="trash_empty_hint">已删除的文件会先保留在这里，之后才会被永久移除。</string>
+    <string name="could_not_load_trash">无法加载回收站</string>
+    <string name="trash_purge_date">%1$s 删除</string>
+    <string name="cd_restore_file">恢复 %1$s</string>
+    <string name="restore">恢复</string>
+    <string name="cd_trashed_file_options">%1$s 的更多选项</string>
+    <string name="purge_file_question">永久删除？</string>
+    <string name="purge_file_message">"%1$s" 将被永久删除。此操作无法撤销。</string>
+    <string name="delete_permanently">永久删除</string>
+    <string name="undo">撤销</string>
+    <string name="trash_move_failed">无法移至回收站。请重试。</string>
+    <string name="trash_change_failed">部分文件无法更新。请重试。</string>
+    <string name="trash_restore_failed">无法恢复。请重试。</string>
+    <string name="trash_purge_failed">无法永久删除。请重试。</string>
+    <plurals name="moved_to_trash">
+        <item quantity="other">已将 %1$d 个文件移至回收站</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="other">删除 %1$d 个文件？</item>
     </plurals>

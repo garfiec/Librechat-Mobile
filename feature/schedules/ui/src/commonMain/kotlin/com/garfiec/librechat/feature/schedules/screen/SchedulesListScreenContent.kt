@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
@@ -38,9 +39,12 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
 import com.garfiec.librechat.core.model.schedule.BlockedRunRepair
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.core.model.schedule.SkippedServer
 import com.garfiec.librechat.core.model.schedule.blockedRun
 import com.garfiec.librechat.core.model.schedule.cadenceToCron
 import com.garfiec.librechat.core.model.schedule.pausedForUnattendedMcpAuth
+import com.garfiec.librechat.core.model.schedule.skippedServers
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
@@ -52,12 +56,17 @@ import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
+import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
+import com.garfiec.librechat.core.ui.grant.GrantChoice
+import com.garfiec.librechat.core.ui.grant.RunGrantActions
+import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.schedules.components.blockedRunLabel
 import com.garfiec.librechat.feature.schedules.components.disabledReasonLabel
+import com.garfiec.librechat.feature.schedules.components.skippedServerLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
@@ -65,15 +74,19 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_delete
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete_confirm_body
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete_confirm_title
 import com.garfiec.librechat.feature.schedules.resources.schedule_last_run
+import com.garfiec.librechat.feature.schedules.resources.schedule_last_run_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_next_run
+import com.garfiec.librechat.feature.schedules.resources.schedule_open_agent
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_running
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_open
 import com.garfiec.librechat.feature.schedules.resources.schedules
 import com.garfiec.librechat.feature.schedules.resources.schedules_at_limit
 import com.garfiec.librechat.feature.schedules.resources.schedules_create
 import com.garfiec.librechat.feature.schedules.resources.schedules_disabled_on_server
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_title
+import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -89,9 +102,13 @@ class SchedulesListActions(
     val onOpenConsent: (Schedule) -> Unit = {},
     val onCloseConsent: () -> Unit = {},
     val onConsentHoursChange: (String) -> Unit = {},
+    val onConsentChoiceChange: (GrantChoice) -> Unit = {},
     val onConfirmConsent: () -> Unit = {},
     val onRevokeConsent: () -> Unit = {},
     val onReloadConsent: () -> Unit = {},
+    val onOpenRuns: () -> Unit = {},
+    /** A new chat with the agent, to reconnect an MCP server a run went without. */
+    val onOpenAgent: (agentId: String) -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -111,7 +128,18 @@ fun SchedulesListScreenContent(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
                     title = BarTitle(stringResource(Res.string.schedules)),
-                    actions = emptyList(),
+                    actions = if (uiState.runHistory && !uiState.isDisabledOnServer) {
+                        listOf(
+                            BarAction.Icon(
+                                id = "activity",
+                                icon = BarIcons.History,
+                                label = stringResource(Res.string.schedule_runs_open),
+                                onClick = actions.onOpenRuns,
+                            ),
+                        )
+                    } else {
+                        emptyList()
+                    },
                 ),
             )
         },
@@ -119,7 +147,7 @@ fun SchedulesListScreenContent(
         floatingActionButton = {
             // Fail-closed on CREATE, and hidden at the deployment's cap rather than offering a
             // form whose Save is a guaranteed 400.
-            if (uiState.canCreate && !uiState.isDisabledOnServer && !uiState.isAtLimit) {
+            if (uiState.canWrite && !uiState.isDisabledOnServer && !uiState.isAtLimit) {
                 AdaptiveFloatingActionButton(onClick = actions.onCreate) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.schedules_create))
                 }
@@ -132,13 +160,21 @@ fun SchedulesListScreenContent(
                     stringResource(Res.string.schedules_disabled_on_server),
                 )
                 uiState.isLoading -> LoadingIndicator()
-                uiState.schedules.isEmpty() -> EmptyState()
+                uiState.schedules.isEmpty() -> EmptyState(readOnly = uiState.readOnly)
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (uiState.isAtLimit) {
+                    if (uiState.readOnly) {
+                        item {
+                            Text(
+                                text = stringResource(Res.string.schedules_unavailable_clustered),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else if (uiState.isAtLimit) {
                         item {
                             Text(
                                 text = stringResource(Res.string.schedules_at_limit, uiState.limits.maxPerUser),
@@ -150,7 +186,8 @@ fun SchedulesListScreenContent(
                     items(uiState.schedules, key = { it.id }) { schedule ->
                         ScheduleCard(
                             schedule = schedule,
-                            canManage = uiState.canCreate,
+                            canManage = uiState.canWrite,
+                            canDelete = uiState.canCreate,
                             offersConsent = uiState.offersConsent(schedule),
                             isBusy = uiState.busyScheduleId == schedule.id,
                             onClick = { actions.onEdit(schedule.id) },
@@ -159,6 +196,7 @@ fun SchedulesListScreenContent(
                             onDelete = { pendingDelete = schedule },
                             onAuthorize = { actions.onOpenConsent(schedule) },
                             onOpenConversation = actions.onOpenConversation,
+                            onOpenAgent = actions.onOpenAgent,
                         )
                     }
                 }
@@ -169,9 +207,10 @@ fun SchedulesListScreenContent(
     uiState.consent?.let { consent ->
         ScheduleConsentSheet(
             state = consent,
-            actions = ScheduleConsentActions(
+            actions = RunGrantActions(
                 onDismiss = actions.onCloseConsent,
                 onHoursChange = actions.onConsentHoursChange,
+                onChoiceChange = actions.onConsentChoiceChange,
                 onConfirm = actions.onConfirmConsent,
                 onRevoke = actions.onRevokeConsent,
                 onReload = actions.onReloadConsent,
@@ -200,7 +239,7 @@ fun SchedulesListScreenContent(
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(readOnly: Boolean) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
@@ -212,7 +251,8 @@ private fun EmptyState() {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(Res.string.schedules_empty_body),
+            // A clustered server offers no create button, so the invitation would point at nothing.
+            text = stringResource(if (readOnly) Res.string.schedules_unavailable_clustered else Res.string.schedules_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -248,6 +288,9 @@ internal fun ScheduleCard(
     onOpenConversation: (String) -> Unit,
     offersConsent: Boolean = false,
     onAuthorize: () -> Unit = {},
+    /** Delete needs CREATE alone: a server that can't run schedules still deletes them. */
+    canDelete: Boolean = canManage,
+    onOpenAgent: (String) -> Unit = {},
 ) {
     // Gated on the same permission as the Switch, Run now and Delete: every write route requires
     // USE **and** CREATE, and the editor itself carries no permission gate — so a USE-only user
@@ -281,12 +324,20 @@ internal fun ScheduleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            schedule.lastRun?.firedAt?.let {
-                Text(
-                    text = stringResource(Res.string.schedule_last_run, it.asScheduleTimestamp(LocalDateTimeFormat.current)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            schedule.lastRun?.let { run ->
+                val firedAt = run.firedAt ?: return@let
+                val failed = run.status == ScheduleRunStatus.ERROR || run.status == ScheduleRunStatus.INTERRUPTED
+                LastRunLine(
+                    text = stringResource(
+                        if (failed) Res.string.schedule_last_run_failed else Res.string.schedule_last_run,
+                        firedAt.asScheduleTimestamp(LocalDateTimeFormat.current),
+                    ),
+                    failed = failed,
+                    // A failed run that generated opens its chat, where the error is.
+                    onOpen = run.conversationId?.takeIf { failed }?.let { id -> { onOpenConversation(id) } },
                 )
+                // A schedule that is on names what its last run went without; a paused one says why below.
+                if (schedule.enabled) SkippedServerLines(run.skippedServers(), schedule.agentId, onOpenAgent)
             }
             // A run the server refused on an MCP receipt (v0.8.9-rc1) says why and what to do. Not
             // shown under a pause, whose own sentence already names the repair.
@@ -328,7 +379,7 @@ internal fun ScheduleCard(
             }
             // Run now and Delete need CREATE; Authorize is open to anyone who can see the schedule
             // (the sheet withholds Confirm from them instead).
-            if (canManage || offersConsent) {
+            if (canManage || canDelete || offersConsent) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (canManage) {
                         AdaptiveTextButton(onClick = onRunNow, enabled = !isBusy) {
@@ -344,7 +395,7 @@ internal fun ScheduleCard(
                             Text(stringResource(Res.string.schedule_authorize))
                         }
                     }
-                    if (canManage) {
+                    if (canDelete) {
                         AdaptiveTextButton(onClick = onDelete, enabled = !isBusy) {
                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(4.dp))
@@ -353,6 +404,43 @@ internal fun ScheduleCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LastRunLine(text: String, failed: Boolean, onOpen: (() -> Unit)?) {
+    val color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = if (onOpen != null) {
+            Modifier.clickable(role = Role.Button, onClick = onOpen).padding(vertical = 4.dp)
+        } else {
+            Modifier
+        },
+    ) {
+        Text(text = text, style = MaterialTheme.typography.bodySmall, color = color)
+        if (onOpen != null) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/** One sentence per server the run went without, then Open agent for each agent a chat can reconnect. */
+@Composable
+private fun SkippedServerLines(skipped: List<SkippedServer>, scheduleAgentId: String, onOpenAgent: (String) -> Unit) {
+    if (skipped.isEmpty()) return
+    skipped.forEach { server ->
+        Text(
+            text = skippedServerLabel(server),
+            style = MaterialTheme.typography.bodySmall,
+            color = statusColors().warning,
+        )
+    }
+    val agents = skipped.filter { it.opensAgent }.map { it.agentId ?: scheduleAgentId }.filter { it.isNotBlank() }.distinct()
+    agents.forEach { agentId ->
+        AdaptiveTextButton(onClick = { onOpenAgent(agentId) }) {
+            Text(stringResource(Res.string.schedule_open_agent))
         }
     }
 }

@@ -732,7 +732,7 @@ class ChatViewModelDuringRunSendTest {
                         any(),
                     )
                 } returns next
-                coEvery { chatRepository.abortChat(any(), any(), any()) } returns
+                coEvery { chatRepository.abortChat(any(), any(), any(), any()) } returns
                     Result.Success(ChatAbortResponse())
             },
         ) { vm ->

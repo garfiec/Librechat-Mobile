@@ -20,6 +20,7 @@ import com.garfiec.librechat.feature.settings.state.providerkeys.validateGoogleS
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CompletableDeferred
@@ -55,7 +56,9 @@ class SetProviderKeySheetStateTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private val keyRepository = mockk<KeyRepository>(relaxed = true)
-    private val configRepository = mockk<ConfigRepository>(relaxed = true)
+    private val configRepository = mockk<ConfigRepository>(relaxed = true) {
+        every { startupConfig } returns MutableStateFlow(null)
+    }
 
     private val capturedRequests = mutableListOf<UpdateKeyRequest>()
 

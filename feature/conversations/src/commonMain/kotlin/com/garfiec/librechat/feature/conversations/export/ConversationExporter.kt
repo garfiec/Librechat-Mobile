@@ -60,7 +60,8 @@ class ConversationExporter(
                 recursive = false,
                 options = importOptions(conversation),
                 conversation = conversation,
-                messages = messages,
+                // What started a turn is shown to its owner, never exported (web's `exportable`).
+                messages = messages.map { it.copy(trigger = null) },
                 exportedAt = Clock.System.now().toEpochMilliseconds(),
                 version = 1,
             )

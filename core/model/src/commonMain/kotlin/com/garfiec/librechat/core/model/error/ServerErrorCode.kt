@@ -55,6 +55,12 @@ object ServerErrorCode {
     const val RUN_ALREADY_SETTLED = "RUN_ALREADY_SETTLED"
 
     /**
+     * 409 from `/chat/abort` when the run it targeted has been replaced by a newer one on the same
+     * id (a stale `generationCreatedAt`, or a replacement mid-abort): the newer run was left alone.
+     */
+    const val RUN_REPLACED = "RUN_REPLACED"
+
+    /**
      * 400 from every `/api/agents/chat` route (v0.8.9-rc1, `validateChatMessageIds`): a turn id in
      * the body (`messageId`, `responseMessageId`, `parentMessageId`, `overrideUserMessageId`,
      * `overrideParentMessageId`) is present but not 1-256 characters of `[A-Za-z0-9_:.-]`
@@ -142,6 +148,31 @@ object ServerErrorCode {
     const val GENERATION_ADMISSION_UNAVAILABLE = "GENERATION_ADMISSION_UNAVAILABLE"
 
     /**
+     * 409 from an agents chat start (0.8.10-rc1, `packages/api/src/agents/completionBranch.ts`):
+     * background completions moved the branch tip and the server could not tell where this send
+     * belongs. Nothing ran; the conversation must be reloaded before sending again.
+     */
+    const val COMPLETION_BRANCH_CHANGED = "COMPLETION_BRANCH_CHANGED"
+
+    /**
+     * 409 from a chat start, a queued or steered turn, or a message write on an Assistants chat
+     * (0.8.10-rc1): the endpoint is retired and the conversation is read-only.
+     */
+    const val CONVERSATION_ENDPOINT_RETIRED = "CONVERSATION_ENDPOINT_RETIRED"
+
+    /**
+     * The uncoded 410 body (`message`) from a chat start that names a retired endpoint
+     * (0.8.10-rc1, `withRetiredEndpointGuard`), matched only together with the 410.
+     */
+    const val RETIRED_ENDPOINT_MESSAGE = "This chat endpoint has been retired"
+
+    /** 400 from a chat start under assistant reply protection: only a new text-only agents turn. */
+    const val ASSISTANT_OUTPUT_UNSUPPORTED = "assistant_output_unsupported"
+
+    /** 400 from a chat start under tool output protection: only a new text-only agents chat. */
+    const val TOOL_OUTPUT_UNSUPPORTED = "tool_output_unsupported"
+
+    /**
      * 409 from `POST /api/agents/chat/resume` (v0.8.9-rc1, `packages/api/src/projects/resume.ts`): a
      * project chat's instructions or files changed during the pause. The run is already finalized, so
      * no retry can resume it.
@@ -170,6 +201,12 @@ object ServerErrorCode {
     const val TWO_FACTOR_FEDERATED_LOGIN_BLOCKED = "TWO_FACTOR_FEDERATED_LOGIN_BLOCKED"
 
     /**
+     * 503 from `/api/auth/refresh` when the server couldn't look the session up (its store is briefly
+     * unreachable). The session is still valid; only the check failed.
+     */
+    const val AUTH_SESSION_CHECK_UNAVAILABLE = "AUTH_SESSION_CHECK_UNAVAILABLE"
+
+    /**
      * 500 from a password reset, a required-2FA finalize or enabling 2FA in settings: the change is
      * made (new password active, 2FA on), but not every earlier session could be signed out, and no
      * session is handed back. The user signs in again with the new credential.
@@ -188,6 +225,16 @@ object ServerErrorCode {
      * runs strict tenant isolation and the request named no tenant (v0.8.9-rc1).
      */
     const val TENANT_CONTEXT_REQUIRED = "TENANT_CONTEXT_REQUIRED"
+
+    /**
+     * The `message` of the 403 a role-permission check answers (`generateCheckAccess`, and the routes
+     * that check a permission inline): the role no longer grants what the request needed.
+     */
+    const val INSUFFICIENT_PERMISSIONS_MESSAGE = "Forbidden: Insufficient permissions"
+
+    /** True for a body whose `message` is exactly [INSUFFICIENT_PERMISSIONS_MESSAGE]. */
+    fun isInsufficientPermissions(body: String?): Boolean =
+        (objectOf(body)?.get("message") as? JsonPrimitive)?.contentOrNull == INSUFFICIENT_PERMISSIONS_MESSAGE
 
     /** True for a [TERMS_NOT_ACCEPTED] body in either envelope: `{ code }` or `{ error: { code } }`. */
     fun isTermsNotAccepted(body: String?): Boolean {

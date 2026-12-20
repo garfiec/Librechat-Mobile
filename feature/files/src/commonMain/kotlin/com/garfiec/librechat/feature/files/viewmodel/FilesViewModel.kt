@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.files.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.getOrNull
@@ -14,6 +15,8 @@ import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FileUploadConfig
 import com.garfiec.librechat.core.model.response.pickerMimeTypes
 import com.garfiec.librechat.core.ui.components.PdfPasswordPromptUi
@@ -30,14 +33,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@Suppress("TooManyFunctions") // debt: 31 functions
+@Suppress("TooManyFunctions") // debt: 35 functions
 class FilesViewModel(
     private val fileRepository: FileRepository,
     private val configRepository: ConfigRepository,
@@ -60,6 +66,30 @@ class FilesViewModel(
     private val _viewMode = MutableStateFlow<FileViewMode?>(null)
 
     private val _transientState = MutableStateFlow(TransientState())
+
+    private val trash = FileTrashController(
+        scope = viewModelScope,
+        fileRepository = fileRepository,
+        listed = _files,
+        onNotice = { notice -> updateTransient { copy(notice = notice) } },
+        onRestored = { loadFirstPage(refreshing = true) },
+    )
+
+    private val catalog = FileCatalogController(
+        scope = viewModelScope,
+        fileRepository = fileRepository,
+        onError = { message -> updateTransient { copy(error = message ?: "Failed to load files") } },
+    )
+
+    private val catalogAvailable: StateFlow<Boolean> = configRepository.detectedBackend
+        .map { BackendVersion.supportsFeature(it, CATALOG_MIN_VERSION, CATALOG_LANDED) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val trashAvailable: StateFlow<Boolean> = configRepository.detectedBackend
+        .map { BackendVersion.supportsFeature(it, TRASH_MIN_VERSION, TRASH_LANDED) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val trashView: Flow<TrashView> = combine(trashAvailable, trash.state, trash.pendingUndo, ::TrashView)
 
     // Null until the file config loads, so the picker is unrestricted for that first window
     // rather than briefly hiding types the server actually accepts.
@@ -85,23 +115,40 @@ class FilesViewModel(
      * viewer, upload progress, selection) don't re-run filter+sort over the whole file list, and
      * from [_selectedFilter] so that swiping between filters doesn't either.
      */
-    private val pages: Flow<Pages> = combine(_files, _sort) { files, sortOrNull ->
+    private val pages: Flow<Pages> = combine(_files, _sort, catalogView()) { files, sortOrNull, catalogState ->
         val sort = sortOrNull ?: DefaultSort
-        val sorted = sortFiles(files, sort.field, sort.order)
-            .map { file -> displayDataCache.getOrPut(file.fileId) { file.toDisplayData() } }
+        val byFilter = if (catalogState != null) {
+            // The server's order (newest first), each page its own query. A page not answered yet is
+            // absent, so the pager draws it loading rather than empty.
+            CATALOG_FILTERS.mapNotNull { filter ->
+                val list = catalogState.lists[filter]?.takeUnless { it.loading } ?: return@mapNotNull null
+                filter to list.files.map { file -> displayDataCache.getOrPut(file.fileId) { file.toDisplayData() } }
+            }.toMap()
+        } else {
+            val sorted = sortFiles(files, sort.field, sort.order)
+                .map { file -> displayDataCache.getOrPut(file.fileId) { file.toDisplayData() } }
+            FileTypeFilter.entries.associateWith { filter -> sorted.filter { filter.matches(it.type) } }
+        }
         Pages(
-            files = FileTypeFilter.entries.associateWith { filter -> sorted.filter { filter.matches(it.type) } },
+            files = byFilter,
             hasFiles = files.isNotEmpty(),
             sortField = sort.field,
             sortOrder = sort.order,
+            catalog = catalogState,
         )
     }
 
+    /** The catalog's state while the picker searches the server, else null. */
+    private fun catalogView(): Flow<CatalogState?> =
+        combine(catalog.state, _transientState.map { it.usesCatalog }.distinctUntilChanged()) { state, uses -> state.takeIf { uses } }
+
     private val displayList: Flow<DisplayList> = combine(pages, _selectedFilter) { pages, filter ->
+        val catalogList = pages.catalog?.lists?.get(filter)
         DisplayList(
             files = pages.files[filter].orEmpty(),
             byFilter = pages.files,
-            hasFiles = pages.hasFiles,
+            hasFiles = if (pages.catalog != null) catalogList?.files?.isNotEmpty() == true else pages.hasFiles,
+            catalog = pages.catalog?.let { CatalogPage(it.query, catalogList ?: CatalogList()) },
             filter = filter,
             sortField = pages.sortField,
             sortOrder = pages.sortOrder,
@@ -113,12 +160,20 @@ class FilesViewModel(
         _transientState,
         _viewMode,
         pickerMimeTypes,
-    ) { list, transient, mode, pickerMimeTypes ->
+        trashView,
+    ) { list, transient, mode, pickerMimeTypes, trashView ->
+        val catalogPage = list.catalog?.list
         FilesUiState(
             displayFiles = list.files,
             filesByFilter = list.byFilter,
-            isLoading = transient.isLoading,
-            isRefreshing = transient.isRefreshing,
+            isLoading = catalogPage?.loading ?: transient.isLoading,
+            isRefreshing = catalogPage?.refreshing ?: transient.isRefreshing,
+            canLoadMore = if (catalogPage != null) {
+                catalogPage.nextCursor != null && !catalogPage.loadMoreFailed
+            } else {
+                transient.nextCursor != null && !transient.loadMoreFailed
+            },
+            isLoadingMore = catalogPage?.loadingMore ?: transient.isLoadingMore,
             isUploading = transient.isUploading,
             uploadFilename = transient.uploadFilename,
             uploadProgress = transient.uploadProgress,
@@ -135,6 +190,11 @@ class FilesViewModel(
             viewMode = mode ?: FileViewMode.GRID,
             pdfPasswordPrompt = transient.pdfPasswordPrompt,
             pickerMimeTypes = pickerMimeTypes,
+            trashAvailable = trashView.available,
+            trash = trashView.page,
+            trashUndo = trashView.undo,
+            notice = transient.notice,
+            catalogSearch = list.catalog?.query,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -156,23 +216,55 @@ class FilesViewModel(
             // Best-effort: a config that fails to load just leaves the picker unrestricted.
             _fileConfig.value = fileRepository.getFileConfig().getOrNull()
         }
+        viewModelScope.launch {
+            trashAvailable.first { it }
+            if (!_transientState.value.isPickerMode) trash.loadCount()
+        }
         loadFiles()
     }
 
     fun loadFiles() {
+        if (_transientState.value.usesCatalog) return catalog.refresh()
+        loadFirstPage(refreshing = false)
+    }
+
+    fun refresh() {
+        if (_transientState.value.usesCatalog) return catalog.refresh()
+        loadFirstPage(refreshing = true)
+        if (trashAvailable.value) trash.markStale()
+    }
+
+    private var loadMoreJob: Job? = null
+
+    private fun loadFirstPage(refreshing: Boolean) {
+        loadMoreJob?.cancel()
+        updateTransient {
+            if (refreshing) {
+                copy(isRefreshing = true, isLoadingMore = false)
+            } else {
+                copy(isLoading = true, isLoadingMore = false, error = null)
+            }
+        }
         viewModelScope.launch {
-            updateTransient { copy(isLoading = true, error = null) }
-            when (val result = fileRepository.getFiles()) {
+            when (val result = fetchFirstPage()) {
                 is Result.Success -> {
                     displayDataCache.clear()
-                    _files.value = result.data
-                    updateTransient { copy(isLoading = false) }
+                    _files.value = result.data.files
+                    updateTransient {
+                        copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            nextCursor = result.data.nextCursor,
+                            loadMoreFailed = false,
+                        )
+                    }
                 }
                 is Result.Error -> {
                     updateTransient {
                         copy(
                             isLoading = false,
-                            error = result.message ?: "Failed to load files",
+                            isRefreshing = false,
+                            error = result.message ?: if (refreshing) "Failed to refresh files" else "Failed to load files",
                         )
                     }
                 }
@@ -181,22 +273,41 @@ class FilesViewModel(
         }
     }
 
-    fun refresh() {
-        viewModelScope.launch {
-            updateTransient { copy(isRefreshing = true) }
-            when (val result = fileRepository.getFiles()) {
+    /** A server older than paging answers the whole list as one page. */
+    private suspend fun fetchFirstPage(): Result<FileListPage> {
+        if (!pagesList()) {
+            return when (val result = fileRepository.getFiles()) {
+                is Result.Success -> Result.Success(FileListPage(files = result.data))
+                is Result.Error -> result
+                is Result.Loading -> result
+            }
+        }
+        // The first page is in the server's order, so wait for the stored sort.
+        val sort = _sort.filterNotNull().first()
+        return fileRepository.getFilesPage(cursor = null, sortBy = sort.field.serverSortBy(), descending = sort.descending)
+    }
+
+    private fun pagesList(): Boolean =
+        BackendVersion.supportsFeature(configRepository.detectedBackend.value, PAGED_LIST_MIN_VERSION, PAGED_LIST_LANDED)
+
+    /** Appends the next page; a failure stops paging until the next refresh. */
+    fun loadMore() {
+        val state = _transientState.value
+        if (state.usesCatalog) return catalog.loadMore()
+        val cursor = state.nextCursor ?: return
+        if (state.isLoadingMore || state.loadMoreFailed || state.isLoading || state.isRefreshing) return
+        val sort = _sort.value ?: DefaultSort
+        updateTransient { copy(isLoadingMore = true) }
+        loadMoreJob = viewModelScope.launch {
+            when (val result = fileRepository.getFilesPage(cursor, sort.field.serverSortBy(), sort.descending)) {
                 is Result.Success -> {
-                    displayDataCache.clear()
-                    _files.value = result.data
-                    updateTransient { copy(isRefreshing = false) }
+                    // An upload made since the first page is already at the top.
+                    val known = _files.value.mapTo(HashSet()) { it.fileId }
+                    _files.value = _files.value + result.data.files.filter { it.fileId !in known }
+                    updateTransient { copy(isLoadingMore = false, nextCursor = result.data.nextCursor) }
                 }
-                is Result.Error -> {
-                    updateTransient {
-                        copy(
-                            isRefreshing = false,
-                            error = result.message ?: "Failed to refresh files",
-                        )
-                    }
+                is Result.Error -> updateTransient {
+                    copy(isLoadingMore = false, loadMoreFailed = true, error = result.message ?: "Failed to load files")
                 }
                 is Result.Loading -> { /* no-op */ }
             }
@@ -319,6 +430,10 @@ class FilesViewModel(
     }
 
     fun deleteFile(fileId: String) {
+        if (trashAvailable.value) {
+            trash.moveToTrash(listOf(fileId))
+            return
+        }
         viewModelScope.launch {
             // The route drops any entry with a falsy filepath before doing anything else, so a
             // row we cannot name a path for would be filtered away and answered 204 — a silent
@@ -349,12 +464,37 @@ class FilesViewModel(
         }
     }
 
+    fun setCatalogQuery(text: String) = catalog.setQuery(text)
+
     fun setFilter(filter: FileTypeFilter) {
         _selectedFilter.value = filter
+        trash.setVisible(filter == FileTypeFilter.TRASH)
+        if (_transientState.value.usesCatalog) catalog.show(filter)
+    }
+
+    fun undoTrash(undoId: Long) = trash.undo(undoId)
+
+    fun dropTrashUndo(undoId: Long) = trash.dropUndo(undoId)
+
+    fun restoreTrashed(fileId: String) = trash.restore(fileId)
+
+    fun purgeTrashed(fileId: String) = trash.purge(fileId)
+
+    fun loadMoreTrash() = trash.loadMore()
+
+    fun retryTrash() = trash.load()
+
+    fun dismissNotice() {
+        updateTransient { copy(notice = null) }
     }
 
     fun setSort(field: FileSortField, order: FileSortOrder) {
+        val previous = _sort.value ?: DefaultSort
         _sort.value = SortSpec(field, order)
+        // A partly loaded list is in the server's order; ask again in the new one.
+        val serverOrderChanged = previous.field.serverSortBy() != field.serverSortBy() ||
+            previous.order != order
+        if (_transientState.value.nextCursor != null && serverOrderChanged) loadFiles()
         viewModelScope.launch {
             settingsDataStore.setFilesSort(field.toStorageString(), order.toStorageString())
         }
@@ -443,19 +583,26 @@ class FilesViewModel(
      */
     fun enterPickerMode() {
         if (_transientState.value.isPickerMode) return
+        val usesCatalog = catalogAvailable.value
         updateTransient {
             copy(
                 isSelectionMode = true,
                 isPickerMode = true,
                 selectedFileIds = emptySet(),
+                usesCatalog = usesCatalog,
             )
+        }
+        if (usesCatalog) {
+            if (_selectedFilter.value !in CATALOG_FILTERS) _selectedFilter.value = FileTypeFilter.ALL
+            catalog.show(_selectedFilter.value)
         }
     }
 
     /** Returns the full [FileObject]s the user picked, for attaching by reference (no re-upload). */
     fun confirmSelection(): List<FileObject> {
         val selected = _transientState.value.selectedFileIds
-        return _files.value.filter { it.fileId in selected }
+        val catalogFiles = catalog.state.value.lists.values.flatMap { it.files }
+        return (_files.value + catalogFiles).filter { it.fileId in selected }.distinctBy { it.fileId }
     }
 
     fun enterEditMode() {
@@ -506,7 +653,11 @@ class FilesViewModel(
         // "Select all" adds every currently-visible file to the selection rather than replacing
         // it, so picks made under another filter (selection is sticky across filter changes in
         // picker mode) are not silently dropped.
-        val filtered = filterFiles(_files.value, _selectedFilter.value)
+        val filtered = if (_transientState.value.usesCatalog) {
+            catalog.state.value.lists[_selectedFilter.value]?.files.orEmpty()
+        } else {
+            filterFiles(_files.value, _selectedFilter.value)
+        }
         val visibleIds = filtered.map { it.fileId }.toSet()
         updateTransient { copy(selectedFileIds = selectedFileIds + visibleIds) }
     }
@@ -514,6 +665,11 @@ class FilesViewModel(
     fun deleteSelected() {
         val selectedIds = _transientState.value.selectedFileIds
         if (selectedIds.isEmpty()) return
+        if (trashAvailable.value) {
+            updateTransient { copy(isSelectionMode = false, selectedFileIds = emptySet()) }
+            trash.moveToTrash(selectedIds.toList())
+            return
+        }
 
         viewModelScope.launch {
             // Only rows still in the list can be named; a selection is sticky across filter
@@ -573,8 +729,9 @@ class FilesViewModel(
         order: FileSortOrder,
     ): List<FileObject> {
         val sorted = when (field) {
-            FileSortField.NAME -> files.sortedBy { it.filename.lowercase() }
-            FileSortField.DATE -> files.sortedBy { it.createdAt ?: "" }
+            FileSortField.NAME -> files.sortedBy { it.displayName.lowercase() }
+            // The server pages a date sort by updatedAt, so loaded pages keep its order.
+            FileSortField.DATE -> files.sortedBy { it.updatedAt ?: it.createdAt ?: "" }
             FileSortField.SIZE -> files.sortedBy { it.bytes }
             FileSortField.TYPE -> files.sortedBy { it.type }
         }
@@ -602,10 +759,10 @@ class FilesViewModel(
     private fun FileObject.toDisplayData(): FileDisplayData {
         return FileDisplayData(
             fileId = fileId,
-            filename = filename,
+            filename = displayName,
             type = type,
             formattedSize = formatFileSize(bytes),
-            createdAt = createdAt,
+            date = updatedAt ?: createdAt,
             previewUrl = buildImagePreviewUrl(),
         )
     }
@@ -613,7 +770,7 @@ class FilesViewModel(
     private fun FileObject.toPreviewDisplayData(): FilePreviewDisplayData {
         return FilePreviewDisplayData(
             fileId = fileId,
-            filename = filename,
+            filename = displayName,
             type = type,
             formattedSize = formatFileSize(bytes),
             createdAt = createdAt,
@@ -632,7 +789,11 @@ private data class Pages(
     val hasFiles: Boolean,
     val sortField: FileSortField,
     val sortOrder: FileSortOrder,
+    val catalog: CatalogState?,
 )
+
+/** The searching picker's field text and the list of the page in view. */
+private data class CatalogPage(val query: String, val list: CatalogList)
 
 /**
  * Precomputed filtered + sorted display list, recomputed only when files/filter/sort change.
@@ -643,13 +804,32 @@ private data class DisplayList(
     val files: List<FileDisplayData>,
     val byFilter: Map<FileTypeFilter, List<FileDisplayData>>,
     val hasFiles: Boolean,
+    val catalog: CatalogPage?,
     val filter: FileTypeFilter,
     val sortField: FileSortField,
     val sortOrder: FileSortOrder,
 )
 
 /** Sort field + order as one unit so a sort change is a single atomic emission. */
-private data class SortSpec(val field: FileSortField, val order: FileSortOrder)
+private data class SortSpec(val field: FileSortField, val order: FileSortOrder) {
+    val descending: Boolean get() = order == FileSortOrder.DESCENDING
+}
+
+/** The server has no type order; a type sort pages by date and sorts what has loaded. */
+private fun FileSortField.serverSortBy(): FileListSortBy = when (this) {
+    FileSortField.NAME -> FileListSortBy.FILENAME
+    FileSortField.SIZE -> FileListSortBy.BYTES
+    FileSortField.DATE, FileSortField.TYPE -> FileListSortBy.UPDATED_AT
+}
+
+private const val PAGED_LIST_MIN_VERSION = "0.8.10-rc1"
+private const val PAGED_LIST_LANDED = "2026-12-03"
+
+private const val CATALOG_MIN_VERSION = "0.8.10-rc1"
+private const val CATALOG_LANDED = "2026-11-29"
+
+private const val TRASH_MIN_VERSION = "0.8.10-rc1"
+private const val TRASH_LANDED = "2026-11-29"
 
 private val DefaultSort = SortSpec(FileSortField.DATE, FileSortOrder.DESCENDING)
 
@@ -662,8 +842,17 @@ private data class TransientState(
     val error: String? = null,
     val isSelectionMode: Boolean = false,
     val isPickerMode: Boolean = false,
+    /** The picker searches the server's catalog (v0.8.10-rc1) instead of filtering the loaded list. */
+    val usesCatalog: Boolean = false,
     val selectedFileIds: Set<String> = emptySet(),
     val previewFile: FilePreviewDisplayData? = null,
     val mediaPreview: MediaPreviewState? = null,
     val pdfPasswordPrompt: PdfPasswordPromptUi? = null,
+    /** Where the next page starts; null once the list is whole. */
+    val nextCursor: String? = null,
+    val isLoadingMore: Boolean = false,
+    val loadMoreFailed: Boolean = false,
+    val notice: FilesNotice? = null,
 )
+
+private data class TrashView(val available: Boolean, val page: TrashUiState, val undo: TrashUndo?)

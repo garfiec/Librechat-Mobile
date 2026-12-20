@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
+import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.request.NO_PARENT
@@ -202,14 +203,37 @@ class ConversationLoadSettleTest {
         scope.cancel()
     }
 
+    @Test
+    fun `an assistants conversation is marked as on a retired endpoint`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(dispatcher + Job())
+        val conversations = mockk<ConversationRepository>(relaxed = true)
+        coEvery { conversations.getConversation(CONVERSATION_ID, null) } returns
+            Result.Success(Conversation(conversationId = CONVERSATION_ID, endpoint = "assistants", model = "gpt-4o"))
+        val flow = MutableStateFlow(ChatUiState(conversation = ConversationMetaState(conversationId = CONVERSATION_ID)))
+        val delegate = conversationLoadDelegate(
+            ChatStateHandle(flow, scope),
+            mockk(relaxed = true),
+            dispatcher,
+            conversations,
+        )
+
+        delegate.loadConversationModel(CONVERSATION_ID)
+        runCurrent()
+
+        assertThat(flow.value.conversation.endpointRetired).isTrue()
+        scope.cancel()
+    }
+
     private fun conversationLoadDelegate(
         root: ChatStateHandle,
         messageRepository: MessageRepository,
         dispatcher: CoroutineDispatcher,
+        conversationRepository: ConversationRepository = mockk(relaxed = true),
     ) = ConversationLoadDelegate(
         handle = ConversationLoadHandle(root),
         messageRepository = messageRepository,
-        conversationRepository = mockk<ConversationRepository>(relaxed = true),
+        conversationRepository = conversationRepository,
         draftRepository = mockk<DraftRepository>(relaxed = true),
         defaultDispatcher = dispatcher,
         applyConversationModel = { false },

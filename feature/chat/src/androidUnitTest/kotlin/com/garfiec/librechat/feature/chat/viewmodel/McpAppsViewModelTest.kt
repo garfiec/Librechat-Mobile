@@ -304,6 +304,21 @@ class McpAppsViewModelTest {
         assertThat(answers).containsExactly(false, false, false)
     }
 
+    @Test
+    fun `a legacy message over the policy's limit is refused without asking and says why`() = runTest {
+        config.value = StartupConfig(
+            mcpApps = Json.parseToJsonElement("""{"enabled":true,"legacyHtmlEnabled":true,"maxActionPreviewChars":5}"""),
+        )
+        val vm = viewModel()
+        val events = mutableListOf<McpAppEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
+        var answer: Boolean? = null
+        vm.requestLegacyMessage("Book the 9am") { answer = it }
+        assertThat(answer).isFalse()
+        assertThat(vm.legacyMessage.value).isNull()
+        assertThat(events).containsExactly(McpAppEvent.LegacyMessageTooLarge(5))
+    }
+
     // --- several Apps at once ---
 
     private fun app(n: Int, extra: String = "") = selectToolCallUiResources(

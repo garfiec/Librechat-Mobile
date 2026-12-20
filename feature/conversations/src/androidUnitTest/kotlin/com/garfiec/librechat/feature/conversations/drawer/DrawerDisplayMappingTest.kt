@@ -13,6 +13,13 @@ import kotlin.time.Instant
 class DrawerDisplayMappingTest {
 
     @Test
+    fun aRowIsMarkedWatchingOnlyWhenItsChatIsKnownToFollowAPullRequest() {
+        val convo = Conversation(conversationId = "c1")
+        assertThat(convo.toDrawerDisplayData(null, emptyMap(), "", watchingIds = setOf("c1")).isWatching).isTrue()
+        assertThat(convo.toDrawerDisplayData(null, emptyMap(), "", watchingIds = setOf("c2")).isWatching).isFalse()
+    }
+
+    @Test
     fun specLabelIsDisplayedWithoutChangingTheRawModel() {
         val convo = Conversation(conversationId = "c1", model = "internal-model", spec = "second")
         val specs = ModelSpecs(list = listOf(

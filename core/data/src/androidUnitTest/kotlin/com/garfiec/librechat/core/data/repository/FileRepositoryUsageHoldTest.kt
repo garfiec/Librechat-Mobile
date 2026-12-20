@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.BackendBuildClass
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.response.FileTrashResult
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.google.common.truth.Truth.assertThat
@@ -117,5 +118,30 @@ class FileRepositoryUsageHoldTest {
         // The repository is an app-wide singleton: without this reset, a 404 discovered on the
         // account being left would suppress the hold on the one switched to.
         assertThat(repository.supportsUsageHold()).isTrue()
+    }
+
+    @Test
+    fun `a trash batch over the server's size is resent in batches of the size it names`() = runTest {
+        val ids = listOf("a", "b", "c")
+        coEvery { filesApi.moveToTrash(ids) } throws
+            ApiException(413, "Payload Too Large", body = """{"maxFiles":2}""")
+        coEvery { filesApi.moveToTrash(listOf("a", "b")) } returns FileTrashResult(changed = listOf("a"), failed = listOf("b"))
+        coEvery { filesApi.moveToTrash(listOf("c")) } throws ApiException(500, "Server error")
+        val repository = repository(null)
+
+        val result = repository.moveFilesToTrash(ids)
+
+        assertThat((result as Result.Success).data).isEqualTo(FileTrashResult(changed = listOf("a"), failed = listOf("b", "c")))
+    }
+
+    @Test
+    fun `a trash refusal that names no smaller batch is returned as is`() = runTest {
+        coEvery { filesApi.restoreFromTrash(any()) } throws ApiException(413, "Payload Too Large", body = """{"maxFiles":5}""")
+        val repository = repository(null)
+
+        val result = repository.restoreFiles(listOf("a", "b"))
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        coVerify(exactly = 1) { filesApi.restoreFromTrash(any()) }
     }
 }

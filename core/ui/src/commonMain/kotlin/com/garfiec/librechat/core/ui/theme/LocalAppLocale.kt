@@ -5,6 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
@@ -60,3 +62,14 @@ fun AppLocale(tag: String?, content: @Composable () -> Unit) {
         }
     }
 }
+
+/**
+ * Uppercases translated text by the app language's rules. Kotlin's `uppercase()` is locale-invariant
+ * and turns Turkish "i" into "I" instead of "İ": use this for any string that came from resources.
+ */
+@Composable
+fun String.uppercaseInAppLocale(): String = uppercaseFor(LocalAppLocale.current)
+
+/** [localeTag] may be a BCP-47 tag ("tr-TR") or an Android `Locale.toString()` ("tr_TR"). */
+fun String.uppercaseFor(localeTag: String): String =
+    toUpperCase(Locale(localeTag.substringBefore('_').substringBefore('-')))

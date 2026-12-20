@@ -2,9 +2,11 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.ToolCallApproval
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
@@ -75,6 +77,43 @@ class LiveReplyValidationErrorTest {
         )
 
         assertThat(flow.value.activeToolCalls.map { it.inputValidationError }).containsExactly(true, false).inOrder()
+    }
+
+    @Test
+    fun `a resume snapshot settles a call the reviewer rejected`() = runTest {
+        val flow = MutableStateFlow(ChatUiState())
+        val live = delegate(flow, backgroundScope)
+
+        live.apply(
+            StreamEvent.Sync(
+                aggregatedContent = listOf(
+                    MessageContentPart(
+                        type = ContentType.TOOL_CALL,
+                        toolCall = AgentToolCall(
+                            id = "call_1",
+                            name = "send_email",
+                            approval = ToolCallApproval(actionId = "a1", decision = "reject"),
+                        ),
+                    ),
+                    MessageContentPart(
+                        type = ContentType.TOOL_CALL,
+                        toolCall = AgentToolCall(
+                            id = "call_2",
+                            name = "send_email",
+                            approval = ToolCallApproval(actionId = "a1", decision = "approve"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        val (rejectedCall, approvedCall) = flow.value.activeToolCalls
+        assertThat(rejectedCall.isComplete).isTrue()
+        assertThat(rejectedCall.closedStatus).isEqualTo(RunStepStatus.CANCELLED)
+        assertThat(rejectedCall.rejectedByReviewer).isTrue()
+        assertThat(approvedCall.isComplete).isFalse()
+        assertThat(approvedCall.rejectedByReviewer).isFalse()
+        assertThat(approvedCall.closedStatus).isNull()
     }
 
     /** Both comparison panes complete their calls through [completedBy]. */

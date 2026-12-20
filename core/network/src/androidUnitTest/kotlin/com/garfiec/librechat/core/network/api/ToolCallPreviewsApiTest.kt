@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.request.BranchMessageRequest
+import com.garfiec.librechat.core.model.request.CreateMessageRequest
 import com.garfiec.librechat.core.model.request.ForkConversationRequest
 import com.garfiec.librechat.core.network.client.configureRetryPolicy
 import com.garfiec.librechat.core.network.di.librechatJson
@@ -16,13 +17,17 @@ import io.ktor.client.request.accept
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 
-/** Wire shape of the v0.8.9-rc1 tool-call preview opt-in and the full-part route. */
+/** Wire shape of the v0.8.9-rc1 tool-call preview opt-in, the full-part route and the full reads and writes. */
 class ToolCallPreviewsApiTest {
 
     private val requests = mutableListOf<HttpRequestData>()
@@ -67,6 +72,39 @@ class ToolCallPreviewsApiTest {
         assertThat(requests).hasSize(1)
         assertThat(requests.single().url.encodedPath).isEqualTo("/api/messages/conv-1")
         assertThat(requests.single().url.parameters.contains("toolPreviews")).isFalse()
+    }
+
+    @Test
+    fun `the raw read asks for no previews and keeps fields the client doesn't model`() = runTest {
+        val api = MessagesApi(client("""[{"messageId":"m1","someServerField":{"x":1}}]"""))
+        val messages = api.getRawMessages("conv-1")
+        assertThat(requests.single().url.encodedPath).isEqualTo("/api/messages/conv-1")
+        assertThat(requests.single().url.parameters.contains("toolPreviews")).isFalse()
+        assertThat(messages.single()["someServerField"].toString()).isEqualTo("""{"x":1}""")
+    }
+
+    @Test
+    fun `a created message names its conversation in the body and always says whether it is temporary`() = runTest {
+        val api = MessagesApi(client("{}"))
+        api.createMessage(
+            "conv-1",
+            CreateMessageRequest(
+                conversationId = "conv-1",
+                messageId = "m1",
+                parentMessageId = "m0",
+                isCreatedByUser = false,
+                text = "hi",
+                isTemporary = true,
+            ),
+        )
+        val request = requests.single()
+        assertThat(request.method.value).isEqualTo("POST")
+        assertThat(request.url.encodedPath).isEqualTo("/api/messages/conv-1")
+        val body = librechatJson.parseToJsonElement((request.body as TextContent).text).jsonObject
+        assertThat(body["conversationId"]?.jsonPrimitive?.content).isEqualTo("conv-1")
+        assertThat(body["isTemporary"]?.jsonPrimitive?.boolean).isTrue()
+        assertThat(body["isCreatedByUser"]?.jsonPrimitive?.boolean).isFalse()
+        assertThat(body.containsKey("content")).isFalse()
     }
 
     @Test
@@ -142,5 +180,29 @@ class ToolCallPreviewsApiTest {
         assertThat(requests.single().url.parameters["files"]).isEqualTo("""[{"toolCallId":"child-1","agentId":"agent_child"}]""")
         assertThat(response.parts.single().calls.single().id).isEqualTo("child-1")
         assertThat(response.parts.single().agentId).isEqualTo("agent_a")
+    }
+
+    @Test
+    fun `a playground insert sends the strict body with a null revision`() = runTest {
+        val api = MessagesApi(client("""{"messageId":"new-1"}"""))
+        val id = api.insertPlayground(
+            "conv-1",
+            com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest(
+                requestId = "req-1",
+                revision = null,
+                role = "user",
+                text = "hi",
+                parentMessageId = "m1",
+            ),
+        ).messageId
+
+        assertThat(id).isEqualTo("new-1")
+        assertThat(requests.single().url.encodedPath).isEqualTo("/api/messages/playground/conv-1")
+        val body = (requests.single().body as io.ktor.http.content.TextContent).text
+        assertThat(librechatJson.parseToJsonElement(body)).isEqualTo(
+            librechatJson.parseToJsonElement(
+                """{"requestId":"req-1","revision":null,"role":"user","text":"hi","action":"insert","parentMessageId":"m1"}""",
+            ),
+        )
     }
 }

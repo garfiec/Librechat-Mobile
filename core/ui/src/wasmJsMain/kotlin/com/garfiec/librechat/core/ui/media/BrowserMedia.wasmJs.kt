@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 actual fun rememberOpenFileIn(): (bytes: ByteArray, filename: String, mime: String?) -> Unit = { _, _, _ -> }
 
 @Composable
+actual fun rememberViewFile(): (bytes: ByteArray, filename: String, mime: String?) -> Unit = { _, _, _ -> }
+
+@Composable
 actual fun rememberSaveFile(): (bytes: ByteArray, filename: String, mime: String?) -> Unit = { _, _, _ -> }
 
 @Composable

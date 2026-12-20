@@ -49,6 +49,8 @@
     <string name="send_reset_link">Envoyer le lien de réinitialisation</string>
     <string name="check_your_email">Consultez votre e-mail</string>
     <string name="reset_link_sent">Nous avons envoyé un lien de réinitialisation du mot de passe à %1$s</string>
+    <string name="reset_link_label">Lien de réinitialisation</string>
+    <string name="reset_link_paste_hint">Copiez le lien de l'e-mail et collez-le ici pour définir votre nouveau mot de passe dans l'app.</string>
     <string name="reset_password_unavailable">L’envoi d’e-mails n’est pas configuré. Contactez votre administrateur pour réinitialiser votre mot de passe.</string>
     <string name="back_to_sign_in">Retour à la connexion</string>
 
@@ -96,6 +98,9 @@
 
     <!-- Custom server headers (issue #287) -->
     <string name="server_headers_advanced">Avancé</string>
+    <string name="openid_decline">Je n’accepte pas</string>
+    <string name="openid_consent_title">Avant de continuer vers %1$s</string>
+    <string name="openid_consent_body">Consultez les politiques de ce site.</string>
     <!-- SSO (in-app WebView) -->
     <string name="sso_risk_title">Se connecter dans un navigateur intégré ?</string>
     <string name="sso_risk_body">Certains fournisseurs, dont Google, ne le prennent pas officiellement en charge et peuvent le bloquer à tout moment. À utiliser à vos risques et périls.</string>

@@ -26,6 +26,8 @@ data class ApprovalPreview(
     val target: String?,
     val body: String,
     val truncated: Boolean,
+    /** The workspace a code action runs in, named once a chat can hold several. */
+    val workspace: String? = null,
 ) {
     enum class Kind { COMMAND, CREATE, EDIT, GENERIC }
 }
@@ -53,8 +55,12 @@ fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVI
     }
 
     val totalBudget = maxOf(0, maxChars)
+    val workspace = if (isCode && parsed != null) stringField(parsed, "workspace") else ""
     val toolName = boundApprovalLabel(request.name, minOf(MAX_TOOL_NAME_CHARS, totalBudget))
     var remaining = maxOf(0, totalBudget - toolName.label.length)
+    val boundedWorkspace = workspace.takeIf { it.isNotEmpty() }
+        ?.let { boundApprovalLabel(it, minOf(MAX_TARGET_CHARS, remaining)) }
+    remaining = maxOf(0, remaining - (boundedWorkspace?.label?.length ?: 0))
     val description = request.description?.let { boundApprovalLabel(it, minOf(MAX_DESCRIPTION_CHARS, remaining)) }
     remaining = maxOf(0, remaining - (description?.label?.length ?: 0))
     val boundedTarget = target?.let { boundApprovalLabel(it, minOf(MAX_TARGET_CHARS, remaining)) }
@@ -66,8 +72,9 @@ fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVI
         description = description?.label,
         target = boundedTarget?.label,
         body = body.label,
-        truncated = body.truncated || boundedTarget?.truncated == true ||
+        truncated = body.truncated || boundedTarget?.truncated == true || boundedWorkspace?.truncated == true ||
             description?.truncated == true || toolName.truncated,
+        workspace = boundedWorkspace?.label?.ifEmpty { null },
     )
 }
 
@@ -82,7 +89,8 @@ fun buildApprovalPreviews(requests: List<ToolApprovalRequest>): List<ApprovalPre
         remaining = maxOf(
             0,
             remaining - preview.body.length - preview.toolName.length -
-                (preview.description?.length ?: 0) - (preview.target?.length ?: 0),
+                (preview.description?.length ?: 0) - (preview.workspace?.length ?: 0) -
+                (preview.target?.length ?: 0),
         )
         preview
     }

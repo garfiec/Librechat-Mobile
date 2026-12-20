@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,6 +77,8 @@ fun ApiKeysContent(
     onDismissCreateDialog: () -> Unit,
     onDeleteKey: (id: String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenGrants: (ApiKey) -> Unit = {},
+    grantActions: ApiKeyGrantActions = ApiKeyGrantActions(),
 ) {
     var keyToDelete by remember { mutableStateOf<ApiKey?>(null) }
 
@@ -146,6 +153,10 @@ fun ApiKeysContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
+                            if (uiState.mcpGrantsRequired) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ApiKeyMcpGrantsNote()
+                            }
                         }
                     }
                 }
@@ -155,6 +166,9 @@ fun ApiKeysContent(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        if (uiState.mcpGrantsRequired) {
+                            item(key = "mcp_grants_note", contentType = "note") { ApiKeyMcpGrantsNote() }
+                        }
                         items(
                             items = uiState.keys,
                             key = { it.id ?: it.name },
@@ -164,6 +178,11 @@ fun ApiKeysContent(
                                 apiKey = apiKey,
                                 isDeleting = uiState.deletingKeyId == apiKey.id,
                                 onDeleteClick = { keyToDelete = apiKey },
+                                onGrantsClick = if (uiState.mcpGrantsRequired && apiKey.id != null) {
+                                    { onOpenGrants(apiKey) }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -204,6 +223,8 @@ fun ApiKeysContent(
         )
     }
 
+    uiState.grant?.let { grant -> ApiKeyGrantSheet(grant, grantActions) }
+
     // Create dialog
     if (uiState.showCreateDialog) {
         ApiKeyCreateDialog(
@@ -221,6 +242,8 @@ internal fun ApiKeyCard(
     isDeleting: Boolean,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the key's MCP access; null while the server doesn't limit key runs to grants. */
+    onGrantsClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -272,6 +295,16 @@ internal fun ApiKeyCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (onGrantsClick != null) {
+                    val grantsCd = stringResource(Res.string.api_key_grant_open_cd, apiKey.name)
+                    AdaptiveTextButton(
+                        onClick = onGrantsClick,
+                        contentPadding = PaddingValues(horizontal = 0.dp),
+                        modifier = Modifier.semantics { contentDescription = grantsCd },
+                    ) {
+                        Text(stringResource(Res.string.api_key_grant_open))
+                    }
+                }
             }
             if (isDeleting) {
                 AdaptiveCircularProgressIndicator(
@@ -290,6 +323,32 @@ internal fun ApiKeyCard(
         }
     }
 }
+
+/** Key runs reach an agent's MCP tools only through per-agent grants, set from each key's card. */
+@Composable
+internal fun ApiKeyMcpGrantsNote(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, NoteShape)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(Res.string.api_keys_mcp_grants_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private val NoteShape = RoundedCornerShape(12.dp)
 
 private fun formatDate(dateString: String): String {
     // Simple date formatting - show the date portion

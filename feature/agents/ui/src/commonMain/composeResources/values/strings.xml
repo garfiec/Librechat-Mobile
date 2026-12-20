@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">Stop after tool execution completes</string>
     <string name="label_hide_sequential_outputs">Hide Sequential Outputs</string>
     <string name="hide_sequential_description">Hide intermediate tool outputs</string>
+    <string name="label_text_only_model">Text-only model</string>
+    <string name="text_only_model_description">Turn on if this agent’s model can’t read images. It gets a short note in place of each image, while other agents in a chain or handoff still see it.</string>
     <string name="label_recursion_limit">Recursion Limit</string>
     <string name="recursion_limit_description">Maximum number of recursive tool calls</string>
 

@@ -60,4 +60,14 @@ data class Message(
      * `POST /api/messages/:conversationId/owner-text`, valid only while this revision matches.
      */
     val privacyRevision: String? = null,
+    /**
+     * What started a turn no person sent, on that turn's first message (0.8.10-rc1). Written by the
+     * server and returned to the conversation's owner only; never sent back.
+     */
+    val trigger: MessageTrigger? = null,
+    /**
+     * The turn was written into the history by its owner in the Playground (0.8.10-rc1), not sent
+     * to a model. Decoded only: the server reads it, and the bubble draws the same either way.
+     */
+    val playgroundOrigin: Boolean? = null,
 )

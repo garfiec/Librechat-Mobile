@@ -63,8 +63,9 @@ data class InterfaceConfig(
     /** Tool keys (and `"mcp"` / an MCP server name) pinned to the prompt bar by default.
      *  Parse-surface only — mobile has no pinned-tools prompt-bar concept yet (deferred). */
     val defaultPinnedTools: List<String>? = null,
-    /** Shared-link sub-capabilities. `bool | { create, share, public, snapshotFiles }`.
-     *  Kept as raw JSON for forward-compat, mirroring [prompts] / [agents] / [skills]. */
+    /** Shared-link sub-capabilities. `bool | { create, share, public, snapshotFiles, qrCode }`.
+     *  Kept as raw JSON for forward-compat, mirroring [prompts] / [agents] / [skills]. Read the
+     *  QR switch through [sharedLinksQrCode]. */
     val sharedLinks: JsonElement? = null,
     // --- v0.8.8-rc2 ---
     /** Whether message feedback (thumbs up/down + reason tags) is offered. Server default is
@@ -130,6 +131,30 @@ data class InterfaceConfig(
     val replyNotifications: ReplyNotificationsConfig? = null,
     /** `"always"` (default) or `"whenDifferent"`. Read through [hidesSelectedAuthor]. */
     val messageAuthor: String? = null,
+    /** False hides each conversation row's endpoint icon; a running or unread status still shows. */
+    val conversationIcons: Boolean = true,
+    /**
+     * The conversation Playground (0.8.10-rc1): owners may write turns into their history. The
+     * schema defaults it on, so a server with the routes sends `true`; absent means an older server
+     * without them.
+     */
+    val playground: Boolean? = null,
+    /**
+     * The deployment's own images (0.8.10-rc1, also from `APP_LOGO_URL` / `APP_LOGO_DARK_URL` /
+     * `APP_ICON_URL`), served before sign-in. Read each through [deploymentImageUrl].
+     */
+    val logo: LogoConfig? = null,
+)
+
+/** `interface.logo`: each field an http(s) URL or an app-relative path, independent of the others. */
+@Serializable
+data class LogoConfig(
+    /** Replaces the logo on the sign-in and registration pages. */
+    val url: String? = null,
+    /** Shown instead of [url] in dark mode. */
+    val darkUrl: String? = null,
+    /** The deployment's icon (web: browser tab and home screen). */
+    val iconUrl: String? = null,
 )
 
 /**
@@ -202,6 +227,10 @@ val StartupConfig?.hidesSelectedAuthor: Boolean
         val ui = this?.interfaceConfig ?: return false
         return ui.messageAuthor == "whenDifferent" && (ui.modelSelect || modelSpecs?.list.orEmpty().isNotEmpty())
     }
+
+/** Whether the share sheet offers the link's QR code: only `sharedLinks: { qrCode: false }` turns it off. */
+val InterfaceConfig?.sharedLinksQrCode: Boolean
+    get() = ((this?.sharedLinks as? JsonObject)?.get("qrCode") as? JsonPrimitive)?.booleanOrNull != false
 
 /** `interface.landingHeading == "greeting"`: the time-of-day greeting heads the new chat whatever is selected. */
 fun InterfaceConfig?.landingHeadingIsGreeting(): Boolean = this?.landingHeading == "greeting"
@@ -288,6 +317,13 @@ fun isSchedulesEnabled(schedules: JsonElement?): Boolean {
     val obj = element as? JsonObject ?: return false
     return (obj["use"] as? JsonPrimitive)?.booleanOrNull != false
 }
+
+/**
+ * Whether schedules may post into an existing chat (web `fixedSchedulesEnabled`): the feature is on
+ * and the object form says `fixed: true`. The list's `limits.fixed` then says whether this user may.
+ */
+fun isFixedSchedulesEnabled(schedules: JsonElement?): Boolean =
+    isSchedulesEnabled(schedules) && ((schedules as? JsonObject)?.get("fixed") as? JsonPrimitive)?.booleanOrNull == true
 
 /**
  * Display currency for the context cost (`interface.currency`). [rate] is a static USD→local

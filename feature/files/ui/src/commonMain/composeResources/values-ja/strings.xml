@@ -73,6 +73,10 @@
     <string name="no_filter_audio">音声はありません</string>
     <string name="no_filter_video">動画はありません</string>
     <string name="no_filter_files_hint">この種類のファイルは見つかりません</string>
+    <string name="search_files_hint">ファイルを検索</string>
+    <string name="cd_clear_search">検索をクリア</string>
+    <string name="no_files_match">「%1$s」に一致するファイルはありません</string>
+    <string name="no_files_match_hint">別の名前で試すか、ほかのタブを確認してください。</string>
     <string name="sort_name">名前</string>
     <string name="sort_date">日付</string>
     <string name="sort_size">サイズ</string>
@@ -81,6 +85,26 @@
     <string name="failed_to_download_file">ファイルをダウンロードできませんでした</string>
     <string name="content_truncated">内容を省略しました（ファイルが大きすぎます）</string>
     <string name="pdf_preview_unavailable_ios">iOS では PDF のプレビューはまだ利用できません</string>
+    <string name="filter_trash">ゴミ箱</string>
+    <string name="filter_trash_count">ゴミ箱 %1$d</string>
+    <string name="trash_empty">ゴミ箱は空です</string>
+    <string name="trash_empty_hint">削除したファイルは、完全に削除されるまでここに保管されます。</string>
+    <string name="could_not_load_trash">ゴミ箱を読み込めませんでした</string>
+    <string name="trash_purge_date">%1$s に削除</string>
+    <string name="cd_restore_file">%1$s を復元</string>
+    <string name="restore">復元</string>
+    <string name="cd_trashed_file_options">%1$s のその他のオプション</string>
+    <string name="purge_file_question">完全に削除しますか？</string>
+    <string name="purge_file_message">「%1$s」は完全に削除されます。この操作は取り消せません。</string>
+    <string name="delete_permanently">完全に削除</string>
+    <string name="undo">元に戻す</string>
+    <string name="trash_move_failed">ゴミ箱に移動できませんでした。もう一度お試しください。</string>
+    <string name="trash_change_failed">一部のファイルを更新できませんでした。もう一度お試しください。</string>
+    <string name="trash_restore_failed">復元できませんでした。もう一度お試しください。</string>
+    <string name="trash_purge_failed">完全に削除できませんでした。もう一度お試しください。</string>
+    <plurals name="moved_to_trash">
+        <item quantity="other">%1$d 件のファイルをゴミ箱に移動しました</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="other">%1$d 件のファイルを削除しますか？</item>
     </plurals>

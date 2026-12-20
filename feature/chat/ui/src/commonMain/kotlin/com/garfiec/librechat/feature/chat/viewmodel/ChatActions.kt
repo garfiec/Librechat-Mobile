@@ -4,12 +4,14 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.config.ModelSpec
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.PresetDisplayData
@@ -22,6 +24,18 @@ import com.garfiec.librechat.feature.chat.util.ToolPartKey
 
 @Suppress("TooManyFunctions")
 interface ChatActions {
+    fun openSideChat()
+
+    fun closeSideChat()
+
+    fun askSideChat(text: String)
+
+    fun stopSideChat()
+
+    fun newSideChat()
+
+    fun selectSideChat(id: Int)
+
     fun switchBranch(parentMessageId: String, siblingIndex: Int)
 
     fun onInputChanged(text: String)
@@ -53,6 +67,12 @@ interface ChatActions {
     fun regenerateMessage(messageId: String)
 
     fun retryWithoutFiles(failedReplyId: String)
+
+    /** Leaves the earlier turns' files out of the conversation, then sends the failed turn again with its own. */
+    fun retryWithoutOlderFiles(failedReplyId: String)
+
+    /** Reads which files the conversation leaves out, once, for the recovery card. */
+    fun loadFileExclusion()
 
     fun retryOwnerTexts()
 
@@ -127,7 +147,7 @@ interface ChatActions {
 
     fun dismissModelSheet()
 
-    suspend fun downloadFileBytes(attachment: Attachment): ByteArray?
+    suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload
 
     fun dismissError()
 
@@ -237,6 +257,37 @@ interface ChatActions {
 
     fun dropDraftUndo(id: Long)
 
+    /** Deletes [messageId] on screen at once; the DELETE waits for the Undo to lapse. */
+    fun deleteMessage(messageId: String)
+
+    fun undoMessageDeletion(id: Long)
+
+    /** The deletion's Undo lapsed, or the screen left: send the DELETE now. */
+    fun commitMessageDeletion(id: Long)
+
+    /** "Insert below": the composer writes a turn into the history below [messageId] (Playground). */
+    fun startPlaygroundInsert(messageId: String)
+
+    fun setPlaygroundInsertRole(role: InsertRole)
+
+    /** Leaves insert mode and puts the earlier draft back. */
+    fun cancelPlaygroundInsert()
+
+    /** Opens "Conversation info", read from what the chat already holds. */
+    fun openConversationInfo()
+
+    fun closeConversationInfo()
+
+    /** Opens "Turn usage" for the reply [messageId]. */
+    fun openTurnUsage(messageId: String)
+
+    fun closeTurnUsage()
+
+    /** Stops the conversation following one pull request (agent events). */
+    fun stopEventWatch(watchId: String)
+
+    fun retryEventWatches()
+
     fun selectThinkingLevel(value: String)
 
     fun editQueued(localId: String)
@@ -304,15 +355,18 @@ interface ChatActions {
 
     fun onMcpSignInEnded()
 
-    suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>?
+    suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags?
 
-    suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean
+    suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean
 
     suspend fun removeMcpVariables(serverName: String): Boolean
 
     fun setArtifactsMode(mode: ArtifactsMode)
 
     fun toggleTool(toolName: String)
+
+    /** Keeps a tool on the composer's settings line while it is off, or drops it ([pinnedToolsOnLine]). */
+    fun setToolPinned(key: String, pinned: Boolean)
 
     suspend fun saveWebSearchKeys(auth: Map<String, String>): Boolean
 

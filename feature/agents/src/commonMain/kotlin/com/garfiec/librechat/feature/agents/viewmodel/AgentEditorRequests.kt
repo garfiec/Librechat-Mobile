@@ -48,6 +48,8 @@ internal fun AgentEditorUiState.toUpdateAgentRequest(): UpdateAgentRequest {
         recursionLimit = capabilities.recursionLimit,
         hideSequentialOutputs = capabilities.hideSequentialOutputs,
         endAfterTools = capabilities.endAfterTools,
+        // Off is sent as false so turning it off clears it; omitted where the switch isn't shown (kept as stored).
+        textOnly = capabilities.textOnly.takeIf { isTextOnlyAvailable },
         category = category.ifBlank { null },
         // Empty lists are sent, not omitted: the update route keeps any key it isn't sent.
         tools = fields.tools,
@@ -89,6 +91,7 @@ internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
         recursionLimit = capabilities.recursionLimit,
         hideSequentialOutputs = capabilities.hideSequentialOutputs,
         endAfterTools = capabilities.endAfterTools,
+        textOnly = capabilities.textOnly.takeIf { it && isTextOnlyAvailable },
         category = category.ifBlank { null },
         tools = fields.tools.ifEmpty { null },
         conversationStarters = conversationStarters.ifEmpty { null },
@@ -248,6 +251,7 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
                     allowSelf = state.subagentAllowSelf,
                     agentIds = state.selectedSubagentIds,
                     shareFiles = state.subagentShareFiles,
+                    graphsEnabled = state.subagentGraphsEnabled,
                     graphs = state.subagentGraphs,
                 )
             } else {
@@ -258,6 +262,7 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
             allowSelf = state.subagentAllowSelf,
             agentIds = state.selectedSubagentIds,
             shareFiles = state.subagentShareFiles,
+            graphsEnabled = state.subagentGraphsEnabled,
             graphs = state.subagentGraphs,
         )
     }

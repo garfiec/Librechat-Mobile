@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
@@ -22,6 +23,8 @@ import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
+import com.garfiec.librechat.feature.conversations.components.EventChatSourceLookup
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.message
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
@@ -62,6 +65,7 @@ class ProjectChatsViewModel(
     private val projectRepository: ProjectRepository,
     fileRepository: FileRepository,
     agentRepository: AgentRepository,
+    messageRepository: MessageRepository,
     // Defaulted rather than Koin-provided: this one is built by an explicit `viewModel { }` block
     // (projectId arrives via parametersOf), so a default costs no DI wiring. Tests override it —
     // the production flow never completes, which would hang `advanceUntilIdle()`.
@@ -69,6 +73,8 @@ class ProjectChatsViewModel(
 ) : ViewModel() {
 
     private val agentNames = AgentNameLookup(agentRepository, viewModelScope)
+
+    private val eventSources = EventChatSourceLookup(messageRepository, viewModelScope)
 
     private val _uiState = MutableStateFlow(ProjectChatsUiState())
     val uiState: StateFlow<ProjectChatsUiState> = _uiState.asStateFlow()
@@ -120,6 +126,7 @@ class ProjectChatsViewModel(
         scope = viewModelScope,
         projectRepository = projectRepository,
         emitError = { _events.emit(ConversationListEvent.ShowErrorRes(it)) },
+        limits = { contextGate.value.limits },
     )
 
     private val isRealProject = projectId != ChatProject.UNASSIGNED
@@ -156,11 +163,11 @@ class ProjectChatsViewModel(
         contextGate,
         projectFiles.state,
     ) { project, gate, files ->
-        if (project == null || !isRealProject || !gate.enabled) {
+        if (project == null || !isRealProject || !(gate.showInstructions || gate.showFiles)) {
             null
         } else {
             ProjectContextUi(
-                instructions = project.instructions.orEmpty(),
+                instructions = project.instructions.orEmpty().takeIf { gate.showInstructions },
                 files = files.takeIf { gate.showFiles },
                 canUploadFiles = gate.canUploadFiles,
                 maxFiles = gate.limits.maxFiles,
@@ -244,7 +251,7 @@ class ProjectChatsViewModel(
         if (state.project == null && !state.projectDeleted && projectJob?.isActive != true) loadProject()
     }
 
-    fun editProject(name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun editProject(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         projectActions.edit(projectId, name, description, onResult)
 
     private fun observeGrouped() {
@@ -256,10 +263,11 @@ class ProjectChatsViewModel(
                 configRepository.endpointConfigs,
                 configRepository.serverUrl,
                 dayBoundaries,
-                agentNames.names,
-            ) { convos, configs, serverUrl, reference, names ->
+                combine(agentNames.names, eventSources.sources, ::Pair),
+            ) { convos, configs, serverUrl, reference, (names, sources) ->
                 agentNames.request(convos)
-                groupConversationsByDate(convos, configs, serverUrl, reference, names) to convos.size
+                eventSources.request(convos)
+                groupConversationsByDate(convos, configs, serverUrl, reference, names, sources) to convos.size
             }.collect { (grouped, count) ->
                 _uiState.value = _uiState.value.copy(groupedConversations = grouped, conversationCount = count)
             }
@@ -275,6 +283,7 @@ class ProjectChatsViewModel(
                     it.copy(
                         bookmarksEnabled = bookmarksEnabled(role, config?.interfaceConfig),
                         sharedLinksEnabled = role.canCreateSharedLinks(config?.sharedLinksEnabled ?: false),
+                        conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
                     )
                 }
             }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Fingerprint
@@ -45,6 +46,10 @@ class AccountSettingsActions(
     val showAvatarDialog: () -> Unit,
     val dismissAvatarDialog: () -> Unit,
     val uploadAvatar: (ref: Any) -> Unit,
+    val openDisplayName: () -> Unit,
+    val onDisplayNameDraft: (String) -> Unit,
+    val saveDisplayName: () -> Unit,
+    val dismissDisplayName: () -> Unit,
     val openEmailChange: () -> Unit,
     val onEmailChangeNewEmail: (String) -> Unit,
     val onEmailChangePassword: (String) -> Unit,
@@ -109,6 +114,17 @@ fun AccountSettingsContent(
                         onAvatarClick = actions.showAvatarDialog,
                         onRetry = actions.retry,
                     )
+                }
+                val name = uiState.user?.name
+                if (uiState.canChangeName && name != null) {
+                    row(key = "display_name") {
+                        SettingsRow(
+                            icon = Icons.Default.Badge,
+                            title = stringResource(Res.string.display_name_row_title),
+                            summary = name.ifBlank { null },
+                            onClick = actions.openDisplayName,
+                        )
+                    }
                 }
                 val email = uiState.user?.email
                 if (uiState.canChangeEmail && email != null) {
@@ -226,6 +242,15 @@ fun AccountSettingsContent(
                 state = pullRequestAccount,
                 onConfirm = actions.confirmPullRequestDisconnect,
                 onDismiss = actions.dismissPullRequestDisconnect,
+            )
+        }
+
+        uiState.displayNameEdit?.let { edit ->
+            DisplayNameDialog(
+                edit = edit,
+                onDraftChange = actions.onDisplayNameDraft,
+                onSave = actions.saveDisplayName,
+                onDismiss = actions.dismissDisplayName,
             )
         }
 

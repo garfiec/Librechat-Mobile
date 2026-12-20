@@ -80,6 +80,9 @@ class CodeExecutionViewModel(
     private var pollJob: Job? = null
     private var expiryJob: Job? = null
 
+    /** The first resume follows `init`'s load; only later ones are returns to the page. */
+    private var resumedOnce = false
+
     init {
         load()
         loadScope()
@@ -99,9 +102,23 @@ class CodeExecutionViewModel(
         }
     }
 
-    fun load() {
+    /**
+     * ON_RESUME: a machine added meanwhile (a setup completed on the page above, a worker paired
+     * elsewhere) shows up. Quiet: no spinner over the pairing form, and a failure keeps the list.
+     */
+    fun refreshOnReturn() {
+        if (!resumedOnce) {
+            resumedOnce = true
+            return
+        }
+        load(quiet = true)
+    }
+
+    fun load(quiet: Boolean = false) {
         viewModelScope.launch {
-            state.update { it.copy(loading = it.machines.isEmpty() && summaries.value.isEmpty(), loadFailed = false) }
+            if (!quiet) {
+                state.update { it.copy(loading = it.machines.isEmpty() && summaries.value.isEmpty(), loadFailed = false) }
+            }
             when (val result = machines.list()) {
                 is Result.Success -> {
                     summaries.value = result.data.environments
@@ -109,13 +126,14 @@ class CodeExecutionViewModel(
                     state.update { current ->
                         current.copy(
                             loading = false,
+                            loadFailed = false,
                             controlPlanes = planes,
                             pairPlaneId = current.pairPlaneId?.takeIf { id -> planes.any { it.id == id } } ?: planes.firstOrNull()?.id,
                         )
                     }
                     readStatuses()
                 }
-                else -> state.update { it.copy(loading = false, loadFailed = true) }
+                else -> if (!quiet) state.update { it.copy(loading = false, loadFailed = true) }
             }
         }
     }

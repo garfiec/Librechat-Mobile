@@ -9,18 +9,22 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,6 +73,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.share.FilesOption
 import com.garfiec.librechat.core.model.share.ShareAudience
@@ -78,6 +83,7 @@ import com.garfiec.librechat.core.model.share.ShareSheetState
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
@@ -89,6 +95,7 @@ import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.components.acl.AclSharingSection
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.media.rememberShareText
+import com.garfiec.librechat.core.ui.platform.FullScreenBrightness
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.acl_back
 import com.garfiec.librechat.core.ui.resources.acl_public_anyone
@@ -109,6 +116,7 @@ import com.garfiec.librechat.core.ui.resources.share_sheet_copied
 import com.garfiec.librechat.core.ui.resources.share_sheet_copy
 import com.garfiec.librechat.core.ui.resources.share_sheet_create
 import com.garfiec.librechat.core.ui.resources.share_sheet_delete
+import com.garfiec.librechat.core.ui.resources.share_sheet_error_busy
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_content_blocked
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_forbidden
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_generic
@@ -123,7 +131,10 @@ import com.garfiec.librechat.core.ui.resources.share_sheet_include_files_descrip
 import com.garfiec.librechat.core.ui.resources.share_sheet_include_files_on_update
 import com.garfiec.librechat.core.ui.resources.share_sheet_manage_access
 import com.garfiec.librechat.core.ui.resources.share_sheet_preview
+import com.garfiec.librechat.core.ui.resources.share_sheet_qr_close
 import com.garfiec.librechat.core.ui.resources.share_sheet_qr_description
+import com.garfiec.librechat.core.ui.resources.share_sheet_qr_full_screen
+import com.garfiec.librechat.core.ui.resources.share_sheet_qr_scan_hint
 import com.garfiec.librechat.core.ui.resources.share_sheet_reduced_note
 import com.garfiec.librechat.core.ui.resources.share_sheet_share
 import com.garfiec.librechat.core.ui.resources.share_sheet_show_qr
@@ -139,6 +150,7 @@ private const val DISABLED_ROW_ALPHA = 0.38f
 
 private val QrSize = 192.dp
 private val QrShape = RoundedCornerShape(12.dp)
+private val FullScreenQrMaxSize = 480.dp
 
 private const val PAGE_SWAP_MS = 250
 
@@ -416,12 +428,14 @@ private fun LinkedBody(
                 }
             }
         }
-        SheetRow(
-            icon = Icons.Outlined.QrCode2,
-            label = stringResource(if (showQr) Res.string.share_sheet_hide_qr else Res.string.share_sheet_show_qr),
-            onClick = { showQr = !showQr },
-        )
-        if (showQr) QrCode(url)
+        if (controls.qrCode) {
+            SheetRow(
+                icon = Icons.Outlined.QrCode2,
+                label = stringResource(if (showQr) Res.string.share_sheet_hide_qr else Res.string.share_sheet_show_qr),
+                onClick = { showQr = !showQr },
+            )
+            if (showQr) QrCode(url)
+        }
         controls.files?.let { files ->
             FilesSwitchRow(
                 files = files,
@@ -544,13 +558,54 @@ private fun UrlField(url: String, enabled: Boolean, onCopy: () -> Unit) {
 
 @Composable
 private fun QrCode(url: String) {
+    var fullScreen by rememberSaveable { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
         // White in both themes on purpose: a scanner needs dark modules on a light quiet zone.
-        Surface(color = Color.White, shape = QrShape) {
+        Surface(
+            color = Color.White,
+            shape = QrShape,
+            modifier = Modifier.clickable(
+                onClickLabel = stringResource(Res.string.share_sheet_qr_full_screen),
+                onClick = { fullScreen = true },
+            ),
+        ) {
             Image(
                 painter = rememberQrCodePainter(url),
                 contentDescription = stringResource(Res.string.share_sheet_qr_description),
                 modifier = Modifier.padding(16.dp).size(QrSize),
+            )
+        }
+    }
+    if (fullScreen) FullScreenQrCode(url = url, onDismiss = { fullScreen = false })
+}
+
+/** The QR code filling the screen at full brightness, for a phone across the table to scan. A tap anywhere closes it. */
+@Composable
+private fun FullScreenQrCode(url: String, onDismiss: () -> Unit) {
+    AdaptiveDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        FullScreenBrightness()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .clickable(onClickLabel = stringResource(Res.string.share_sheet_qr_close), onClick = onDismiss)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Image(
+                painter = rememberQrCodePainter(url),
+                contentDescription = stringResource(Res.string.share_sheet_qr_description),
+                modifier = Modifier.widthIn(max = FullScreenQrMaxSize).fillMaxWidth().aspectRatio(1f),
+            )
+            Spacer(Modifier.size(16.dp))
+            Text(
+                text = stringResource(Res.string.share_sheet_qr_scan_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Black,
             )
         }
     }
@@ -734,6 +789,7 @@ private fun errorText(error: ShareSheetError): String = when (error) {
     ShareSheetError.Forbidden -> stringResource(Res.string.share_sheet_error_forbidden)
     ShareSheetError.NotFound -> stringResource(Res.string.share_sheet_error_not_found)
     ShareSheetError.RateLimited -> stringResource(Res.string.share_sheet_error_rate_limited)
+    ShareSheetError.Busy -> stringResource(Res.string.share_sheet_error_busy)
     ShareSheetError.TargetNotSaved -> stringResource(Res.string.share_sheet_error_target_not_saved)
     ShareSheetError.NoMessages -> stringResource(Res.string.share_sheet_error_no_messages)
     is ShareSheetError.ContentBlocked -> listOfNotNull(

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -32,9 +31,12 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,8 +44,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,8 +57,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +77,7 @@ import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.preferences.ContextBarPlacement
 import com.garfiec.librechat.core.ui.artifacts.artifactsModeName
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveTile
@@ -80,6 +87,7 @@ import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.ListDragSelection
 import com.garfiec.librechat.core.ui.components.TileStatusDot
+import com.garfiec.librechat.core.ui.components.dragSelectExclude
 import com.garfiec.librechat.core.ui.components.dragSelectRow
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.listDragSelection
@@ -92,6 +100,7 @@ import com.garfiec.librechat.feature.chat.model.McpServerDisplayData
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.KeyHint
+import com.garfiec.librechat.feature.chat.util.MCP_SERVERS_PIN_KEY
 import com.garfiec.librechat.feature.chat.util.SETTING_TOOL_ORDER
 import com.garfiec.librechat.feature.chat.util.ToolsSheetFocus
 import com.garfiec.librechat.feature.chat.util.WebSearchKeysRow
@@ -173,6 +182,8 @@ fun ChatToolsSheetContent(
     /** Persisted expanded/collapsed state of the gauge's inline breakdown. */
     contextGaugeExpanded: Boolean = false,
     onContextGaugeExpandedChange: (Boolean) -> Unit = {},
+    /** A long press on the gauge opens "Conversation info"; null where the chat has none. */
+    onOpenConversationInfo: (() -> Unit)? = null,
     /** MCP sub-list expansion, hoisted so the paged sheet keeps it across a page swap (which drops this composable). */
     mcpExpanded: Boolean = false,
     onMcpExpandedChange: (Boolean) -> Unit = {},
@@ -181,10 +192,14 @@ fun ChatToolsSheetContent(
     /** "Upload to code environment" (legacy upload UX); null hides the row. */
     onAttachToCode: (() -> Unit)? = null,
     /**
-     * The row to scroll to and mark as the page opens (a settings chip's tap): the MCP list opens for
-     * a server, so its row is there to turn it off.
+     * The row to scroll to and mark as the page opens (an MCP chip's tap): the MCP list opens for the
+     * server, so its row is there to turn it off.
      */
     focus: ToolsSheetFocus? = null,
+    /** The tools kept on the composer's settings line while off ([com.garfiec.librechat.feature.chat.util.pinnedToolKeys]). */
+    pinnedTools: Set<String> = emptySet(),
+    /** Pins a tool to the settings line or unpins it, from its tile's long-press menu; null offers no pinning. */
+    onPinTool: ((key: String, pinned: Boolean) -> Unit)? = null,
     /** Signs a server in from its row, turning it on once it connects; null offers no sign-in. */
     onSignInMcpServer: ((String) -> Unit)? = null,
     onCancelMcpSignIn: ((String) -> Unit)? = null,
@@ -202,7 +217,7 @@ fun ChatToolsSheetContent(
     val dragSelection = rememberListDragSelection()
     val expandMcp by rememberUpdatedState(onMcpExpandedChange)
     LaunchedEffect(focus) {
-        if (focus is ToolsSheetFocus.McpServer && !mcpExpanded) expandMcp(true)
+        if ((focus is ToolsSheetFocus.McpServer || focus == ToolsSheetFocus.McpServers) && !mcpExpanded) expandMcp(true)
     }
     Column(
         modifier = modifier
@@ -222,6 +237,7 @@ fun ChatToolsSheetContent(
                 onAttachFiles = onAttachFiles,
                 onAttachFromServer = onAttachFromServer,
                 onDismiss = onDismiss,
+                images = gates.imageAttachEnabled,
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -240,6 +256,7 @@ fun ChatToolsSheetContent(
                 onExpandedChange = onContextGaugeExpandedChange,
                 onCompact = onCompact,
                 onSnoozeCompact = onSnoozeCompact,
+                onLongClick = onOpenConversationInfo,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
@@ -291,8 +308,10 @@ fun ChatToolsSheetContent(
                             onToggleTool(key)
                         }
                     },
-                    focus = focus,
+                    pinnedTools = pinnedTools,
+                    onPinTool = onPinTool,
                 )
+                if (onPinTool != null) PinHint()
             }
             if (webSearchKeys != null) {
                 Spacer(modifier = Modifier.height(8.dp))
@@ -332,6 +351,9 @@ fun ChatToolsSheetContent(
                 expanded = mcpExpanded,
                 onToggle = { onMcpExpandedChange(!mcpExpanded) },
                 dragSelection = dragSelection,
+                pinned = MCP_SERVERS_PIN_KEY in pinnedTools,
+                onPin = onPinTool?.let { set -> { set(MCP_SERVERS_PIN_KEY, it) } },
+                modifier = focusedRow(focus == ToolsSheetFocus.McpServers, DragSelectRowShape),
             )
             if (mcpExpanded) {
                 mcpServers.forEach { server ->
@@ -388,7 +410,6 @@ private const val FOCUS_WASH_ALPHA = 0.14f
 private val SectionInset = 16.dp
 private val TileGap = 8.dp
 private val TileInset = 12.dp
-private val TileShape = RoundedCornerShape(16.dp)
 private val AttachCardMinHeight = 80.dp
 private val CellMinHeight = 60.dp
 
@@ -403,10 +424,12 @@ private fun AttachRow(
     onAttachFiles: () -> Unit,
     onAttachFromServer: () -> Unit,
     onDismiss: () -> Unit,
+    /** Camera and Photos; off for a model declared unable to read images. */
+    images: Boolean = true,
 ) {
-    val options = listOf(
-        Triple(Icons.Default.PhotoCamera, Res.string.tool_camera, onTakePhoto),
-        Triple(Icons.Default.PhotoLibrary, Res.string.tool_photos, onPickPhotos),
+    val options = listOfNotNull(
+        Triple(Icons.Default.PhotoCamera, Res.string.tool_camera, onTakePhoto).takeIf { images },
+        Triple(Icons.Default.PhotoLibrary, Res.string.tool_photos, onPickPhotos).takeIf { images },
         Triple(Icons.Default.AttachFile, Res.string.tool_files, onAttachFiles),
         Triple(Icons.Default.CloudDownload, Res.string.tool_server_files, onAttachFromServer),
     )
@@ -608,7 +631,8 @@ private fun ToolGrid(
     artifactsMode: ArtifactsMode,
     onOpenArtifactsMode: () -> Unit,
     onToggleTool: (String) -> Unit,
-    focus: ToolsSheetFocus?,
+    pinnedTools: Set<String>,
+    onPinTool: ((key: String, pinned: Boolean) -> Unit)?,
 ) {
     val searchName = webSearchName(webSearchKind)
     val artifactsModeName = artifactsMode.takeIf { it != ArtifactsMode.DEFAULT }?.let { artifactsModeName(it) }
@@ -616,6 +640,7 @@ private fun ToolGrid(
     val setBy = lockedByText(lockedBy)
     val on = stringResource(Res.string.tool_state_on)
     val off = stringResource(Res.string.tool_state_off)
+    val pinnedState = stringResource(Res.string.tool_state_pinned)
     Column(
         modifier = Modifier.padding(horizontal = TileInset),
         verticalArrangement = Arrangement.spacedBy(TileGap),
@@ -629,28 +654,105 @@ private fun ToolGrid(
                     val meta = ephemeralToolMeta(key) ?: return@forEach
                     val locked = key in lockedTools
                     val checked = locked || key in enabledTools
-                    AdaptiveToggleTile(
+                    val pinned = key in pinnedTools
+                    val state = when {
+                        locked && key == ToolConstants.WEB_SEARCH && searchName != null -> "$setBy · $searchName"
+                        locked -> setBy
+                        !checked -> off
+                        key == ToolConstants.WEB_SEARCH -> searchName ?: on
+                        key == ToolConstants.ARTIFACTS -> artifactsModeName ?: on
+                        else -> on
+                    }
+                    ToolTile(
                         checked = checked,
                         icon = meta.icon,
                         label = stringResource(meta.titleRes),
-                        stateLabel = when {
-                            locked && key == ToolConstants.WEB_SEARCH && searchName != null -> "$setBy · $searchName"
-                            locked -> setBy
-                            !checked -> off
-                            key == ToolConstants.WEB_SEARCH -> searchName ?: on
-                            key == ToolConstants.ARTIFACTS -> artifactsModeName ?: on
-                            else -> on
-                        },
+                        stateLabel = if (pinned && !locked) "$state · $pinnedState" else state,
                         onClick = { onToggleTool(key) },
-                        modifier = focusedRow(focus == ToolsSheetFocus.Tool(key), TileShape)
+                        modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
                         locked = locked,
-                        onLongClick = onOpenArtifactsMode.takeIf { key == ToolConstants.ARTIFACTS },
-                        onLongClickLabel = artifactsStyle.takeIf { key == ToolConstants.ARTIFACTS },
+                        pinned = pinned,
+                        onPin = onPinTool?.let { set -> { set(key, it) } },
+                        onOpenStyle = onOpenArtifactsMode.takeIf { key == ToolConstants.ARTIFACTS },
+                        styleLabel = artifactsStyle,
                     )
                 }
                 if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/**
+ * A tool's tile. A long press opens its menu: pin it to the composer's settings line (a pinned tool
+ * stays there while off) or unpin it, and for Artifacts its style. A spec-locked tile has none.
+ */
+@Composable
+private fun ToolTile(
+    checked: Boolean,
+    icon: ImageVector,
+    label: String,
+    stateLabel: String,
+    onClick: () -> Unit,
+    locked: Boolean,
+    pinned: Boolean,
+    onPin: ((Boolean) -> Unit)?,
+    onOpenStyle: (() -> Unit)?,
+    styleLabel: String,
+    modifier: Modifier = Modifier,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val pinLabel = stringResource(if (pinned) Res.string.tool_unpin_from_composer else Res.string.tool_pin_to_composer)
+    val hasMenu = onPin != null
+    Box(modifier = modifier) {
+        AdaptiveToggleTile(
+            checked = checked,
+            icon = icon,
+            label = label,
+            stateLabel = stateLabel,
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (hasMenu && !locked) {
+                        Modifier.semantics {
+                            customActions = listOf(
+                                CustomAccessibilityAction(pinLabel) {
+                                    onPin?.invoke(!pinned)
+                                    true
+                                },
+                            )
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
+            locked = locked,
+            onLongClick = if (hasMenu) ({ menuOpen = true }) else onOpenStyle,
+            onLongClickLabel = if (hasMenu) stringResource(Res.string.tool_tile_options) else styleLabel.takeIf { onOpenStyle != null },
+        )
+        AdaptiveDropdownMenu(expanded = menuOpen && hasMenu, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(pinLabel) },
+                leadingIcon = {
+                    Icon(if (pinned) Icons.Outlined.PushPin else Icons.Default.PushPin, contentDescription = null)
+                },
+                onClick = {
+                    menuOpen = false
+                    onPin?.invoke(!pinned)
+                },
+            )
+            if (onOpenStyle != null) {
+                DropdownMenuItem(
+                    text = { Text(styleLabel) },
+                    leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onOpenStyle()
+                    },
+                )
             }
         }
     }
@@ -706,37 +808,88 @@ private fun McpSectionHeader(
     expanded: Boolean,
     onToggle: () -> Unit,
     dragSelection: ListDragSelection,
+    pinned: Boolean,
+    onPin: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     val needSignIn = servers.count { it.signsInOnTap }
-    val stateText = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
+    val expandedText = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
+    val pinnedText = stringResource(Res.string.tool_state_pinned)
+    val stateText = if (pinned) "$expandedText, $pinnedText" else expandedText
+    val pinLabel = stringResource(if (pinned) Res.string.tool_unpin_from_composer else Res.string.tool_pin_to_composer)
     val rotation by animateFloatAsState(if (expanded) 180f else 0f)
     val title = stringResource(Res.string.mcp_servers_title) + " · " +
         pluralStringResource(Res.plurals.mcp_servers_on, servers.size, onCount, servers.size)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .dragSelectRow(dragSelection, role = Role.Button, onClick = onToggle)
-            .semantics { stateDescription = stateText },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            AdaptiveSectionHeader(title = title, horizontalInset = SectionInset)
-            if (needSignIn > 0) {
-                Text(
-                    text = pluralStringResource(Res.plurals.mcp_needs_sign_in, needSignIn, needSignIn),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = SectionInset, end = SectionInset, bottom = 8.dp),
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Its own long-press opens the pin menu, so a hold here is not a drag-select.
+                .then(if (onPin != null) Modifier.dragSelectExclude(dragSelection) else Modifier)
+                .longPressOverClick(onPin?.let { { menuOpen = true } })
+                .dragSelectRow(dragSelection.takeIf { onPin == null }, role = Role.Button, onClick = onToggle)
+                .semantics {
+                    stateDescription = stateText
+                    if (onPin != null) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(pinLabel) {
+                                onPin(!pinned)
+                                true
+                            },
+                        )
+                    }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                AdaptiveSectionHeader(title = title, horizontalInset = SectionInset)
+                if (needSignIn > 0) {
+                    Text(
+                        text = pluralStringResource(Res.plurals.mcp_needs_sign_in, needSignIn, needSignIn),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = SectionInset, end = SectionInset, bottom = 8.dp),
+                    )
+                }
+            }
+            if (pinned) {
+                Icon(
+                    imageVector = Icons.Default.PushPin,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 16.dp, end = 8.dp).size(16.dp),
                 )
             }
+            Icon(
+                imageVector = Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp, end = SectionInset).rotate(rotation),
+            )
         }
-        Icon(
-            imageVector = Icons.Default.ExpandMore,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp, end = SectionInset).rotate(rotation),
-        )
+        AdaptiveDropdownMenu(expanded = menuOpen && onPin != null, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(pinLabel) },
+                leadingIcon = { Icon(if (pinned) Icons.Outlined.PushPin else Icons.Default.PushPin, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    onPin?.invoke(!pinned)
+                },
+            )
+        }
     }
+}
+
+/** Says pinning exists: a long-press is otherwise invisible. */
+@Composable
+private fun PinHint() {
+    Text(
+        text = stringResource(Res.string.tool_pin_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = SectionInset, end = SectionInset, top = 8.dp),
+    )
 }
 
 /**

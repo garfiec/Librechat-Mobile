@@ -1,12 +1,18 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
+import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
+import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Scheduled chats. Server is the sole source of truth — no local cache, like
@@ -19,6 +25,21 @@ import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
  * against; nothing on screen ever reads it.
  */
 interface ScheduleRepository {
+
+    /** How many of the active account's schedules need attention the user hasn't seen, as last listed. */
+    val attentionCount: Flow<Int>
+
+    /** The user has seen the schedules as last listed: drawer pill, badge and summary clear. */
+    suspend fun acknowledgeAttention()
+
+    /**
+     * The active account's server answered a schedule write `501 SCHEDULES_NOT_SUPPORTED` since
+     * launch: it is clustered whatever its config says, so every schedule screen is read-only.
+     */
+    val writesRefused: Flow<Boolean>
+
+    /** Records that the active account's server refused a write as clustered (see [writesRefused]). */
+    fun noteWritesRefused()
 
     /** The list AND the deployment's policy, which the editor needs before it can offer choices. */
     suspend fun listSchedules(): Result<ScheduleListResponse>
@@ -55,5 +76,24 @@ interface ScheduleRepository {
         lifetimeHours: Int,
     ): Result<ScheduleMcpConsentView>
 
+    /** Records the owner's choice from the offer (0.8.10-rc1); the authorization names the grant it replaces. */
+    suspend fun confirmMcpGrant(id: String, authorization: ScheduleAuthorization): Result<ScheduleMcpConsentView>
+
+    /** What a schedule of [agentId] could be allowed, before it exists or once it moves to that agent. */
+    suspend fun getMcpOffer(agentId: String): Result<ScheduleMcpConsentView>
+
     suspend fun revokeMcpConsent(id: String, expectedRevision: String): Result<Unit>
+
+    /** One page of the caller's runs, newest first (0.8.10-rc1); [before] is the last page's `next`. */
+    suspend fun listRunHistory(before: String? = null, limit: Int? = null): Result<ScheduleRunHistory>
+
+    /** A fixed-chat run's pause and the references to decide it (0.8.10-rc1). */
+    suspend fun getFixedRunPause(runId: String): Result<FixedSchedulePause>
+
+    suspend fun getFixedRunStop(runId: String): Result<FixedScheduleStop>
+
+    suspend fun stopFixedRun(runId: String, stop: FixedScheduleStop): Result<Unit>
+
+    /** Sends the owner's decisions on [pause]; the run goes on in its own chat. */
+    suspend fun resumeFixedRun(pause: FixedSchedulePause, decisions: List<ToolApprovalResolution>): Result<Unit>
 }

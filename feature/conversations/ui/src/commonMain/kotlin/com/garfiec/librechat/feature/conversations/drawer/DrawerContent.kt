@@ -74,6 +74,8 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SyncAlt
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -167,8 +169,10 @@ import com.garfiec.librechat.feature.conversations.components.ProjectDeleteDialo
 import com.garfiec.librechat.feature.conversations.components.ProjectEditorSheet
 import com.garfiec.librechat.feature.conversations.components.ProjectMenuButton
 import com.garfiec.librechat.feature.conversations.components.ProjectPicker
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.components.ReadStateAction
+import com.garfiec.librechat.feature.conversations.components.eventSourceLabel
 import com.garfiec.librechat.feature.conversations.components.excludedFromReorder
 import com.garfiec.librechat.feature.conversations.components.lazyReorder
 import com.garfiec.librechat.feature.conversations.components.rememberLazyReorderState
@@ -182,6 +186,7 @@ import com.garfiec.librechat.feature.conversations.resources.cd_conversation_act
 import com.garfiec.librechat.feature.conversations.resources.cd_expand_section
 import com.garfiec.librechat.feature.conversations.resources.cd_filter_chats
 import com.garfiec.librechat.feature.conversations.resources.cd_open_search
+import com.garfiec.librechat.feature.conversations.resources.cd_row_watching
 import com.garfiec.librechat.feature.conversations.resources.cd_search
 import com.garfiec.librechat.feature.conversations.resources.cd_unread_reply
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_messages_note
@@ -291,13 +296,13 @@ fun DrawerContent(
     // Switchboard-only custom folder order: a folder was picked up / dropped in its new place.
     onPickUpProject: () -> Unit = {},
     onReorderProjects: (orderedIds: List<String>) -> Unit = {},
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit = { _, _, _ -> },
+    onCreateProject: (name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit = { _, _, _ -> },
     projectDescriptionLimit: Int = ChatProjectLimits.DEFAULT_MAX_DESCRIPTION_LENGTH,
     onEditProject: (
         projectId: String,
         name: String,
         description: String,
-        onResult: (saved: Boolean) -> Unit,
+        onResult: (ProjectSaveOutcome) -> Unit,
     ) -> Unit = { _, _, _, _ -> },
     onDeleteProject: (String) -> Unit = {},
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
@@ -656,6 +661,7 @@ fun DrawerContent(
                 onClick = { onConversationClick(data.conversationId) },
                 onToggleFavorite = { onToggleFavorite(data) },
                 showBookmarkToggle = uiState.bookmarksEnabled,
+                showIcon = uiState.conversationIcons,
                 onLongPress = { menuRowKey = rowKey },
                 onMenuCancel = { menuRowKey = null },
                 menuContent = { menuOffset, menuDrag ->
@@ -956,7 +962,7 @@ fun DrawerContent(
                 onPickUpProject = onPickUpProject,
                 onReorderProjects = onReorderProjects,
                 onOpenProjectsIndex = onOpenProjectsIndex,
-                onCreateProject = onCreateProject,
+                onCreateProject = onCreateProject.takeIf { uiState.canCreateProjects },
                 descriptionLimit = projectDescriptionLimit,
                 onEditProject = onEditProject,
                 onNewChatInProject = onNewChatInProject,
@@ -1044,7 +1050,8 @@ fun DrawerContent(
             projects = projects,
             currentProjectId = target.chatProjectId,
             onSelect = { projectId -> onMoveToProject(target.conversationId, projectId) },
-            onCreate = { name -> onCreateProjectAndAssign(target.conversationId, name) },
+            onCreate = { name: String -> onCreateProjectAndAssign(target.conversationId, name) }
+                .takeIf { uiState.canCreateProjects },
             onDismiss = { projectPickerTarget = null },
         )
     }
@@ -1239,9 +1246,15 @@ private fun DrawerProjectsList(
     onPickUpProject: () -> Unit,
     onReorderProjects: (orderedIds: List<String>) -> Unit,
     onOpenProjectsIndex: () -> Unit,
-    onCreateProject: (name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    /** Null leaves out the +, for a role without PROJECTS CREATE. */
+    onCreateProject: ((name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) -> Unit)?,
     descriptionLimit: Int,
-    onEditProject: (projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) -> Unit,
+    onEditProject: (
+        projectId: String,
+        name: String,
+        description: String,
+        onResult: (ProjectSaveOutcome) -> Unit,
+    ) -> Unit,
     onNewChatInProject: (projectId: String, projectName: String) -> Unit,
     onDeleteProject: (String) -> Unit,
     renderChat: @Composable (String, DrawerConversationDisplayData) -> Unit,
@@ -1338,11 +1351,13 @@ private fun DrawerProjectsList(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = { showCreateDialog = true }) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(Res.string.project_new),
-                    )
+                if (onCreateProject != null) {
+                    IconButton(onClick = { showCreateDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(Res.string.project_new),
+                        )
+                    }
                 }
             }
         }
@@ -1421,7 +1436,7 @@ private fun DrawerProjectsList(
         }
     }
 
-    if (showCreateDialog) {
+    if (showCreateDialog && onCreateProject != null) {
         ProjectEditorSheet(
             title = stringResource(Res.string.project_new),
             confirmLabel = stringResource(Res.string.project_create_confirm),
@@ -1554,6 +1569,8 @@ private fun DrawerConversationItem(
     onClick: () -> Unit,
     /** Bookmarks are on: the favorite star shows, leading (when favorited) and as the toggle. */
     showBookmarkToggle: Boolean,
+    /** The row's endpoint icon; the server can turn it off (`interface.conversationIcons`). */
+    showIcon: Boolean,
     modifier: Modifier = Modifier,
     onToggleFavorite: () -> Unit = {},
     onLongPress: () -> Unit = {},
@@ -1578,6 +1595,8 @@ private fun DrawerConversationItem(
 
     val menuDrag = rememberMenuDragSelection()
     val pullRequestDescription = data.pullRequest?.let { pullRequestRowSummary(it.pullRequest, it.presentation) }
+    val watchingDescription = if (data.isWatching) stringResource(Res.string.cd_row_watching) else null
+    val rowState = listOfNotNull(pullRequestDescription, watchingDescription).joinToString(", ").ifEmpty { null }
 
     // Box wraps the row so the long-press action menu (a DropdownMenu) anchors to this row.
     Box(modifier = modifier) {
@@ -1611,7 +1630,7 @@ private fun DrawerConversationItem(
                     hapticFeedbackEnabled = false,
                 )
                 // The mark is silent; the row itself carries its summary.
-                .semantics { pullRequestDescription?.let { stateDescription = it } }
+                .semantics { rowState?.let { stateDescription = it } }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1625,31 +1644,52 @@ private fun DrawerConversationItem(
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            Box {
-                if (showBookmarkToggle && data.isFavorite) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    EndpointIcon(
-                        endpointName = data.iconEndpoint,
-                        iconUrl = data.endpointIconUrl,
-                        provider = data.iconProvider,
-                        size = 18.dp,
-                        glyphTint = if (data.isActive) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
+            val favoriteMark = showBookmarkToggle && data.isFavorite
+            val leadingGlyph = favoriteMark || showIcon
+            // With conversation icons off, the unread dot still shows, on its own in the icon's place.
+            if (leadingGlyph || data.isUnread) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (favoriteMark) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    } else if (showIcon && data.eventSource != null) {
+                        // Silent: the subtitle names the source.
+                        Icon(
+                            imageVector = Icons.Default.SyncAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = if (data.isActive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    } else if (showIcon) {
+                        EndpointIcon(
+                            endpointName = data.iconEndpoint,
+                            iconUrl = data.endpointIconUrl,
+                            provider = data.iconProvider,
+                            size = 18.dp,
+                            glyphTint = if (data.isActive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    if (data.isUnread) {
+                        UnreadDot(
+                            if (leadingGlyph) Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp) else Modifier,
+                        )
+                    }
                 }
-                if (data.isUnread) UnreadDot(Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp))
-            }
 
-            Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+            }
 
             Column(modifier = Modifier.weight(1f)) {
                 val matchColor = searchMatchColor(isSurfaceDark())
@@ -1683,11 +1723,11 @@ private fun DrawerConversationItem(
                     data.updatedAt?.listLabel(format, reference)
                 }
                 val relativeTime = timeLabel?.resolve()
-                val subtitle = remember(data.modelLabel, relativeTime) {
+                // An event chat says where it came from in place of its model.
+                val source = data.eventSource?.let { eventSourceLabel(it) } ?: data.modelLabel?.take(20)
+                val subtitle = remember(source, relativeTime) {
                     buildString {
-                        data.modelLabel?.let { model ->
-                            append(model.take(20))
-                        }
+                        source?.let(::append)
                         if (!relativeTime.isNullOrEmpty()) {
                             if (isNotEmpty()) append(" \u00B7 ")
                             append(relativeTime)
@@ -1703,6 +1743,18 @@ private fun DrawerConversationItem(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+
+            if (data.isWatching) {
+                Spacer(modifier = Modifier.width(8.dp))
+                // Silent: the row's state description says it.
+                Icon(
+                    imageVector = Icons.Outlined.Visibility,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp).clearAndSetSemantics {},
+                )
+                if (data.pullRequest == null && !showBookmarkToggle) Spacer(modifier = Modifier.width(4.dp))
             }
 
             data.pullRequest?.let { mark ->
@@ -1876,6 +1928,8 @@ internal fun DrawerFooterItem(
     modifier: Modifier = Modifier,
     /** The tablet's content pane shows this row's screen. */
     selected: Boolean = false,
+    /** A count pill after the label; 0 shows none. */
+    badge: Int = 0,
 ) {
     Row(
         modifier = modifier
@@ -1898,7 +1952,9 @@ internal fun DrawerFooterItem(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (badge > 0) AttentionPill(badge)
     }
 }
 

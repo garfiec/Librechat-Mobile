@@ -16,7 +16,8 @@ import kotlinx.serialization.json.JsonElement
  * [settingsProvider] pick the parameter set ([paramSettingsKey]: a custom endpoint's
  * `customParams.defaultParamsEndpoint`, else its `type`); [endpoint] / [provider] are the names as
  * configured, which `dropParams` is keyed on. [provider] is the agent's on the agents endpoint, and
- * [model] the agent's model there, not the agent id the selection holds.
+ * [model] the agent's model there, not the agent id the selection holds. [firstPartyEndpoint]: the
+ * endpoint (the agent's provider's) is OpenAI's or Azure's own for [model] (`EndpointConfig.isFirstPartyFor`).
  */
 @Immutable
 data class ParameterTarget(
@@ -25,6 +26,7 @@ data class ParameterTarget(
     val model: String?,
     val settingsEndpoint: String,
     val settingsProvider: String?,
+    val firstPartyEndpoint: Boolean = false,
 ) {
     /** The key of the resolved parameter set: the agent's provider's on the agents endpoint. */
     val settingsKey: String?
@@ -43,11 +45,13 @@ internal fun parameterTarget(
 ): ParameterTarget {
     val agent = if (selectedEndpoint == EndpointConstants.AGENTS) agents.firstOrNull { it.id == selectedModel } else null
     val provider = agent?.provider
+    val model = agent?.model ?: selectedModel
     return ParameterTarget(
         endpoint = selectedEndpoint,
         provider = provider,
-        model = agent?.model ?: selectedModel,
+        model = model,
         settingsEndpoint = paramSettingsKey(selectedEndpoint, endpointConfigs),
         settingsProvider = provider?.let { paramSettingsKey(it, endpointConfigs) },
+        firstPartyEndpoint = endpointConfigs[provider ?: selectedEndpoint]?.isFirstPartyFor(model) == true,
     )
 }

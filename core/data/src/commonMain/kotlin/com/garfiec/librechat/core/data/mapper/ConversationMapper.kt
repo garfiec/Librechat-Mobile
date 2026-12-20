@@ -47,6 +47,7 @@ fun Conversation.toEntity(): ConversationEntity {
         isMarkedUnread = isMarkedUnread,
         lastSeenAt = lastSeenAt?.toEpochMilliseconds(),
         isCodeConversation = isCodeConversation,
+        archivedAt = archivedAt?.toEpochMilliseconds(),
     )
 }
 
@@ -81,6 +82,7 @@ fun ConversationEntity.toModel(): Conversation = Conversation(
     isMarkedUnread = isMarkedUnread,
     lastSeenAt = lastSeenAt?.let(Instant::fromEpochMilliseconds),
     cachedIsCodeConversation = isCodeConversation,
+    archivedAt = archivedAt?.let(Instant::fromEpochMilliseconds),
 ).let { conversation ->
     decodeParams(modelParams)?.let {
         conversation.withParameters(it.params).copy(parametersAsOf = Instant.fromEpochMilliseconds(it.asOf))

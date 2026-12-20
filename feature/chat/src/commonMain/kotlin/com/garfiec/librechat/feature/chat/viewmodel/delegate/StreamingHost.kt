@@ -36,4 +36,7 @@ interface StreamingHost {
 
     /** Opens the model picker after the server refused the turn's spec ([isSpecRefusal]). */
     fun surfaceSpecRefusal()
+
+    /** Re-reads the agent list after the server refused a start for an agent it no longer has. */
+    fun forgetStaleAgents()
 }

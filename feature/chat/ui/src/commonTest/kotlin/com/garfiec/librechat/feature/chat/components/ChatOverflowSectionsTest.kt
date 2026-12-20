@@ -13,6 +13,7 @@ import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.ARCHIVE
 import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.BOOKMARKS
 import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.COMPARE
 import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.CONTEXT_USAGE
+import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.CONVERSATION_INFO
 import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.DELETE
 import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.DUPLICATE
 import com.garfiec.librechat.feature.chat.components.ChatOverflowItem.LOAD_PRESET
@@ -56,12 +57,15 @@ class ChatOverflowSectionsTest {
         hasPullRequest: Boolean = false,
         openApps: Int = 0,
         findInRail: Boolean = false,
+        sessionHandoffEnabled: Boolean = false,
+        scheduleInChatEnabled: Boolean = false,
+        sideChatAvailable: Boolean = false,
     ) = chatOverflowSections(
         ChatOverflowGates(
             conversationId, hasShowAllMedia, presetsEnabled, hasPromptsLibrary, promptsEnabled, multiConvoEnabled,
             traceViewerAvailable, contextUsage, contextUsageEnabled, contextBarPlacement, sharedLinksEnabled,
             compactNudgeVisible, firstTurnStreaming, bookmarksEnabled, isTemporaryChat, hasPullRequest, openApps,
-            findInRail,
+            findInRail, sessionHandoffEnabled, scheduleInChatEnabled, sideChatAvailable,
         ),
     )
 
@@ -96,11 +100,18 @@ class ChatOverflowSectionsTest {
     }
 
     @Test
+    fun sideChatFollowsSearchOnlyWhenTheChatHasAReplyToAskAbout() {
+        val tools = sections(sideChatAvailable = true).first()
+        assertEquals(ChatOverflowItem.SIDE_CHAT, tools[tools.indexOf(SEARCH) + 1])
+        assertFalse(ChatOverflowItem.SIDE_CHAT in sections(sideChatAvailable = false).flatten())
+    }
+
+    @Test
     fun everythingOnGivesThreeSectionsInMenuOrder() {
         assertEquals(
             listOf(
                 listOf(SEARCH, SHOW_ALL_MEDIA, LOAD_PRESET, SAVE_PRESET, PROMPTS_LIBRARY, COMPARE, TRACE, CONTEXT_USAGE),
-                listOf(SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE),
+                listOf(CONVERSATION_INFO, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE),
                 listOf(DELETE),
             ),
             sections(),
@@ -109,7 +120,10 @@ class ChatOverflowSectionsTest {
 
     @Test
     fun aKnownPullRequestLeadsTheConversationSectionAndIsAbsentOtherwise() {
-        assertEquals(listOf(PULL_REQUEST, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections(hasPullRequest = true)[1])
+        assertEquals(
+            listOf(PULL_REQUEST, CONVERSATION_INFO, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE),
+            sections(hasPullRequest = true)[1],
+        )
         assertFalse(PULL_REQUEST in sections().flatten())
         assertFalse(PULL_REQUEST in sections(conversationId = null, hasPullRequest = true).flatten())
     }
@@ -146,25 +160,25 @@ class ChatOverflowSectionsTest {
             bookmarksEnabled = false,
         )
         assertEquals(listOf(SEARCH, SHOW_ALL_MEDIA, TRACE, CONTEXT_USAGE), result[0])
-        assertEquals(listOf(RENAME, DUPLICATE, ARCHIVE), result[1])
+        assertEquals(listOf(CONVERSATION_INFO, RENAME, DUPLICATE, ARCHIVE), result[1])
     }
 
     @Test
     fun shareAndBookmarksHideWhileTheFirstTurnIsStreaming() {
         assertEquals(listOf(RENAME, DUPLICATE, ARCHIVE), sections(firstTurnStreaming = true)[1])
-        assertEquals(listOf(SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections(firstTurnStreaming = false)[1])
+        assertEquals(listOf(CONVERSATION_INFO, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections(firstTurnStreaming = false)[1])
     }
 
     @Test
     fun bookmarksSitAfterShareOnASavedChat() {
-        assertEquals(listOf(SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections()[1])
-        assertEquals(listOf(BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections(sharedLinksEnabled = false)[1])
+        assertEquals(listOf(CONVERSATION_INFO, SHARE, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections()[1])
+        assertEquals(listOf(CONVERSATION_INFO, BOOKMARKS, RENAME, DUPLICATE, ARCHIVE), sections(sharedLinksEnabled = false)[1])
     }
 
     @Test
     fun bookmarksHideOnATemporaryChat() {
         assertFalse(BOOKMARKS in sections(isTemporaryChat = true).flatten())
-        assertEquals(listOf(SHARE, RENAME, DUPLICATE, ARCHIVE), sections(isTemporaryChat = true)[1])
+        assertEquals(listOf(CONVERSATION_INFO, SHARE, RENAME, DUPLICATE, ARCHIVE), sections(isTemporaryChat = true)[1])
     }
 
     @Test
@@ -175,7 +189,7 @@ class ChatOverflowSectionsTest {
     @Test
     fun bookmarksHideWhenTheRoleOrServerTurnsThemOff() {
         assertFalse(BOOKMARKS in sections(bookmarksEnabled = false).flatten())
-        assertEquals(listOf(SHARE, RENAME, DUPLICATE, ARCHIVE), sections(bookmarksEnabled = false)[1])
+        assertEquals(listOf(CONVERSATION_INFO, SHARE, RENAME, DUPLICATE, ARCHIVE), sections(bookmarksEnabled = false)[1])
     }
 
     @Test
@@ -252,5 +266,22 @@ class ChatOverflowSectionsTest {
         assertEquals(listOf(ChatBarItem.PULL_REQUEST, BACKGROUND_TASKS, TEMPORARY_CHAT, OVERFLOW), items.actions)
         assertEquals(emptyList(), items.status)
         assertEquals(listOf(OVERFLOW), bar(rail = false).actions)
+    }
+
+    @Test
+    fun handoffFollowsDuplicateOnlyWhenOnAndNotOnTheFirstTurn() {
+        val conversation = sections(sessionHandoffEnabled = true)[1]
+        assertEquals(ChatOverflowItem.HANDOFF, conversation[conversation.indexOf(DUPLICATE) + 1])
+        assertFalse(ChatOverflowItem.HANDOFF in sections(sessionHandoffEnabled = false).flatten())
+        assertFalse(ChatOverflowItem.HANDOFF in sections(sessionHandoffEnabled = true, firstTurnStreaming = true).flatten())
+    }
+
+    @Test
+    fun scheduleInChatSitsBeforeArchiveOnASavedChatOnly() {
+        val conversation = sections(scheduleInChatEnabled = true)[1]
+        assertEquals(ChatOverflowItem.SCHEDULE_IN_CHAT, conversation[conversation.indexOf(ChatOverflowItem.ARCHIVE) - 1])
+        assertFalse(ChatOverflowItem.SCHEDULE_IN_CHAT in sections(scheduleInChatEnabled = false).flatten())
+        assertFalse(ChatOverflowItem.SCHEDULE_IN_CHAT in sections(scheduleInChatEnabled = true, isTemporaryChat = true).flatten())
+        assertFalse(ChatOverflowItem.SCHEDULE_IN_CHAT in sections(scheduleInChatEnabled = true, firstTurnStreaming = true).flatten())
     }
 }

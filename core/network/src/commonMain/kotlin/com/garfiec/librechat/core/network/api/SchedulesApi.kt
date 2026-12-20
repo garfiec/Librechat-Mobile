@@ -1,17 +1,25 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.request.ChatResumeRequest
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
+import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
+import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
+import com.garfiec.librechat.core.model.schedule.FixedScheduleStopRequest
 import com.garfiec.librechat.core.model.schedule.RevokeScheduleMcpConsentRequest
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleDeleteResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpOfferRequest
+import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunNowResponse
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -65,7 +73,17 @@ class SchedulesApi constructor(
     suspend fun getMcpConsent(id: String): ScheduleMcpConsentView =
         client.get { url { path("api/schedules/${id.encodeURLPathPart()}/mcp-consent") } }.body()
 
-    /** [body] from `confirmScheduleMcpConsentBody`, which keeps the required `expectedRevision: null`. */
+    /**
+     * What a schedule of [agentId] could be allowed before it exists, or once an edit moves it to
+     * another agent (0.8.10-rc1). Needs SCHEDULES CREATE.
+     */
+    suspend fun getMcpOffer(agentId: String): ScheduleMcpConsentView =
+        client.post {
+            url { path("api/schedules/mcp-consent/offer") }
+            setBody(ScheduleMcpOfferRequest(agentId))
+        }.body()
+
+    /** [body] from `confirmRunGrantBody` (or `confirmScheduleMcpConsentBody` before 0.8.10-rc1). */
     suspend fun confirmMcpConsent(id: String, body: JsonObject): ScheduleMcpConsentView =
         client.post {
             url { path("api/schedules/${id.encodeURLPathPart()}/mcp-consent") }
@@ -78,5 +96,50 @@ class SchedulesApi constructor(
             url { path("api/schedules/${id.encodeURLPathPart()}/mcp-consent") }
             setBody(request)
         }
+    }
+
+    /**
+     * One page of the caller's runs across their schedules, newest first (0.8.10-rc1). [before] is
+     * a page's `next`; a cursor this server did not issue is a 400 `invalid_cursor`.
+     */
+    suspend fun listRunHistory(before: String?, limit: Int?): ScheduleRunHistory =
+        client.get {
+            url { path("api/schedules/runs") }
+            before?.let { parameter("before", it) }
+            limit?.let { parameter("limit", it) }
+        }.body()
+
+    /** A fixed-chat run's pause with fresh references; 404 `FIXED_PAUSE_NOT_FOUND` once it is not paused. */
+    suspend fun getFixedRunPause(runId: String): FixedSchedulePause =
+        client.get { url { path("api/schedules/runs/${runId.encodeURLPathPart()}/pause") } }.body()
+
+    /** What a Stop of a fixed-chat run sends; 404 once the run has ended. */
+    suspend fun getFixedRunStop(runId: String): FixedScheduleStop =
+        client.get { url { path("api/schedules/runs/${runId.encodeURLPathPart()}/stop") } }.body()
+
+    suspend fun stopFixedRun(runId: String, conversationId: String, stopRef: String) {
+        client.post {
+            url { path("api/schedules/runs/${runId.encodeURLPathPart()}/stop") }
+            header(FIXED_STOP_HEADER, stopRef)
+            setBody(FixedScheduleStopRequest(conversationId))
+        }
+    }
+
+    /**
+     * Resolves a fixed-chat run's pause through the ordinary resume route, authorized by the
+     * pause's `approvalRef` alone. Only acks: the run goes on in the schedule's own chat.
+     * 409 `FIXED_RESUME_TARGET_CHANGED` when the pause is gone or has moved.
+     */
+    suspend fun resumeFixedRun(approvalRef: String, request: ChatResumeRequest) {
+        client.post {
+            url { path("api/agents/chat/resume") }
+            header(FIXED_APPROVAL_HEADER, approvalRef)
+            setBody(request)
+        }
+    }
+
+    private companion object {
+        const val FIXED_STOP_HEADER = "x-librechat-fixed-stop-token"
+        const val FIXED_APPROVAL_HEADER = "x-librechat-fixed-approval-token"
     }
 }

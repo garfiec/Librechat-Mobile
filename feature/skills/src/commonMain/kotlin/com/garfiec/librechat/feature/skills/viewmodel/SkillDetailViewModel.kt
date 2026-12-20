@@ -2,6 +2,8 @@ package com.garfiec.librechat.feature.skills.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -17,6 +19,7 @@ import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.skills.SkillAccess
+import com.garfiec.librechat.core.model.skills.SkillSource
 import com.garfiec.librechat.core.model.skills.SkillViewer
 import com.garfiec.librechat.core.model.skills.isSkillOwner
 import com.garfiec.librechat.core.model.skills.resolveSkillAccess
@@ -240,6 +243,7 @@ class SkillDetailViewModel(
     private fun recompute() {
         val state = _uiState.value
         val skill = state.skill
+        val syncedFrom = skill?.let { readOnlySyncSource(it.source) { configRepository.detectedBackend.value } }
         val access = if (skill != null && viewerKnown && bitsKnown) {
             resolveSkillAccess(
                 author = skill.author,
@@ -248,6 +252,7 @@ class SkillDetailViewModel(
                 permissionBits = permissionBits[skill.id] ?: 0,
                 canCreate = role.hasAccessStrictOrDenied(PermissionType.SKILLS, Permission.CREATE),
                 canShareRole = role.hasAccessStrictOrDenied(PermissionType.SKILLS, Permission.SHARE),
+                externalReadOnly = syncedFrom != null,
             )
         } else {
             SkillAccess.NONE
@@ -273,6 +278,7 @@ class SkillDetailViewModel(
             activeStateLoaded = activeStateLoaded,
             activeStateFailed = !activeStateLoaded && (statesFailed || viewerFailed),
             isOwnedByViewer = isSkillOwner(skill?.author, viewer?.userId),
+            syncedFrom = syncedFrom,
         )
     }
 
@@ -370,3 +376,24 @@ class SkillDetailViewModel(
         }
     }
 }
+
+/** Edits to a skill synced from outside (GitHub, Notion…) are refused from here on (`landingCommit` ac2dbbb46534). */
+private const val EXTERNAL_READ_ONLY_MIN_VERSION = "0.8.10-rc1"
+private const val EXTERNAL_READ_ONLY_LANDED = "2026-12-09"
+
+/**
+ * Where a skill is synced from, when the server refuses edits to it: a skill whose source is neither
+ * inline nor deployment, on a server from 0.8.10-rc1. Null for any skill the server lets the viewer edit.
+ */
+internal fun readOnlySyncSource(source: String?, detected: () -> DetectedBackend?): SkillSyncSource? {
+    if (!isSyncedSource(source)) return null
+    if (!BackendVersion.supportsFeature(detected(), EXTERNAL_READ_ONLY_MIN_VERSION, EXTERNAL_READ_ONLY_LANDED)) return null
+    return when (source) {
+        "github" -> SkillSyncSource.GITHUB
+        "notion" -> SkillSyncSource.NOTION
+        else -> SkillSyncSource.OTHER
+    }
+}
+
+/** Kept in sync from outside (GitHub, Notion…): neither written here nor a deployment skill. */
+private fun isSyncedSource(source: String?): Boolean = (source ?: SkillSource.INLINE) !in setOf(SkillSource.INLINE, SkillSource.DEPLOYMENT)

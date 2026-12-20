@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.notifications
 
 import androidx.compose.runtime.Composable
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceSpec
 import com.garfiec.librechat.core.model.notifications.NotificationPermissionStatus
@@ -23,8 +24,20 @@ interface PlatformNotifier {
     /** [link] opens the conversation (`librechat://conversation/<id>?account=…`). */
     suspend fun post(notification: ReplyNotification, link: String, silent: Boolean)
 
+    /**
+     * Replaces the reply notification posted for [notification]'s chat, silently, while it still
+     * shows; one the user dismissed stays dismissed.
+     */
+    suspend fun retitle(notification: ReplyNotification, link: String)
+
     /** [link] opens the run's conversation, or the Schedules list. */
     suspend fun post(notification: ScheduledRunNotification, link: String, silent: Boolean)
+
+    /**
+     * Shows that [count] of [accountId]'s schedules need attention ([link] opens Scheduled chats): the
+     * iOS badge number, Android's summary notification. 0 clears it. Neither cancel touches it.
+     */
+    suspend fun showAttention(accountId: AccountId, count: Int, link: String)
 
     /** Removes what was posted for [conversationId], of either topic. */
     fun cancel(conversationId: String)

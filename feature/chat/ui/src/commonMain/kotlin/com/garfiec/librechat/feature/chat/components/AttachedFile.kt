@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.response.UploadRoute
 @Immutable
 data class AttachedFile(
     val uri: Any,
+    /** The stored filename; what the send carries. */
     val name: String,
     val isImage: Boolean = false,
     val uploadProgress: Float? = null,
@@ -37,7 +38,12 @@ data class AttachedFile(
     val localPreview: Any? = null,
     /** Tells apart entries sharing one [uri] (an Android content `Uri` picked twice); null where [uri] is unique. */
     val entryId: String? = null,
+    /** `FileObject.displayName` for a file attached from the server; null for a picked file. */
+    val serverDisplayName: String? = null,
 ) {
+    /** The name shown and spoken. */
+    val displayName: String get() = serverDisplayName ?: name
+
     /** Names this one entry in its tray: what removal, retry and an upload's outcome match on. */
     val key: Any get() = entryId ?: uri
 

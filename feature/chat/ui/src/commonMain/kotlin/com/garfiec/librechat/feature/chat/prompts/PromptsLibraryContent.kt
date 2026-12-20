@@ -68,10 +68,14 @@ fun PromptsLibraryContent(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(uiState.error) {
-        val error = uiState.error
-        if (error != null) {
-            snackbarHostState.showSnackbar(error)
+    val errorMessage = uiState.error?.message()
+    val displayGroups = uiState.filteredGroups.ifEmpty { uiState.groups }
+    // A failure with nothing to list stays on its card: dismissing it after a snackbar would leave
+    // "No prompts yet" in its place.
+    val errorOnCard = uiState.error != null && displayGroups.isEmpty() && uiState.selectedGroup == null
+    LaunchedEffect(uiState.error, errorOnCard) {
+        if (errorMessage != null && !errorOnCard) {
+            snackbarHostState.showSnackbar(errorMessage)
             actions.dismissError()
         }
     }
@@ -177,7 +181,7 @@ fun PromptsLibraryContent(
         },
         snackbarHost = { AdaptiveSnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (uiState.promptsCreateEnabled) {
+            if (uiState.promptsCreateEnabled && uiState.error != PromptsError.Forbidden) {
                 AdaptiveFloatingActionButton(onClick = { onNavigateToEditor(null) }) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.cd_create_prompt))
                 }
@@ -237,13 +241,11 @@ fun PromptsLibraryContent(
                     }
                 }
 
-                val displayGroups = uiState.filteredGroups.ifEmpty { uiState.groups }
-
                 if (uiState.isLoading && displayGroups.isEmpty()) {
                     LoadingIndicator(modifier = Modifier.fillMaxSize())
-                } else if (uiState.error != null && displayGroups.isEmpty()) {
+                } else if (errorOnCard) {
                     ErrorBanner(
-                        message = uiState.error ?: stringResource(Res.string.prompts_load_failed),
+                        message = errorMessage ?: stringResource(Res.string.prompts_load_failed),
                         onRetry = {
                             actions.dismissError()
                             actions.loadGroups()
@@ -346,7 +348,14 @@ private fun PromptGroupItem(
                 }
             }
             val promptText = group.promptText
-            if (!promptText.isNullOrBlank()) {
+            if (group.contentFilterBlocked) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.prompt_blocked_by_filter),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (!promptText.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = promptText,

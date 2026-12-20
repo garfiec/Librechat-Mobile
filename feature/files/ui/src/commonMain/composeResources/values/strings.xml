@@ -77,6 +77,10 @@
     <string name="no_filter_audio">No audio</string>
     <string name="no_filter_video">No videos</string>
     <string name="no_filter_files_hint">No files of this type found</string>
+    <string name="search_files_hint">Search your files</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="no_files_match">No files match “%1$s”</string>
+    <string name="no_files_match_hint">Try another name, or check the other tabs.</string>
     <string name="sort_name">Name</string>
     <string name="sort_date">Date</string>
     <string name="sort_size">Size</string>
@@ -85,6 +89,28 @@
     <string name="failed_to_download_file">Failed to download file</string>
     <string name="content_truncated">Content truncated (file too large)</string>
     <string name="pdf_preview_unavailable_ios">PDF preview not yet available on iOS</string>
+    <!-- Trash -->
+    <string name="filter_trash">Trash</string>
+    <string name="filter_trash_count">Trash %1$d</string>
+    <string name="trash_empty">Trash is empty</string>
+    <string name="trash_empty_hint">Deleted files wait here before they are removed for good.</string>
+    <string name="could_not_load_trash">Could not load the Trash</string>
+    <string name="trash_purge_date">Deletes %1$s</string>
+    <string name="cd_restore_file">Restore %1$s</string>
+    <string name="restore">Restore</string>
+    <string name="cd_trashed_file_options">More options for %1$s</string>
+    <string name="purge_file_question">Delete permanently?</string>
+    <string name="purge_file_message">"%1$s" will be deleted for good. This cannot be undone.</string>
+    <string name="delete_permanently">Delete permanently</string>
+    <string name="undo">Undo</string>
+    <string name="trash_move_failed">Could not move to Trash. Try again.</string>
+    <string name="trash_change_failed">Some files could not be updated. Try again.</string>
+    <string name="trash_restore_failed">Could not restore. Try again.</string>
+    <string name="trash_purge_failed">Could not delete permanently. Try again.</string>
+    <plurals name="moved_to_trash">
+        <item quantity="one">Moved %1$d file to Trash</item>
+        <item quantity="other">Moved %1$d files to Trash</item>
+    </plurals>
     <plurals name="delete_count_files">
         <item quantity="one">Delete %1$d file?</item>
         <item quantity="other">Delete %1$d files?</item>

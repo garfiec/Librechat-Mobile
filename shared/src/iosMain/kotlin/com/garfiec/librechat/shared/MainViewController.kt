@@ -1,9 +1,12 @@
 package com.garfiec.librechat.shared
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
+import com.garfiec.librechat.core.ui.components.blockCharacterPaletteShortcut
 import com.garfiec.librechat.core.ui.platform.LocalWindowFeatures
 import com.garfiec.librechat.shared.app.LibreChatApp
 import com.garfiec.librechat.shared.navigation.AppShortcuts
@@ -18,7 +21,9 @@ import platform.UIKit.UIViewController
 fun MainViewController(): UIViewController = ComposeUIViewController {
     val windowFeatures by IosWindowFeatures.features.collectAsState()
     CompositionLocalProvider(LocalWindowFeatures provides windowFeatures) {
-        LibreChatApp()
+        Box(Modifier.blockCharacterPaletteShortcut(), propagateMinConstraints = true) {
+            LibreChatApp()
+        }
     }
 }
 

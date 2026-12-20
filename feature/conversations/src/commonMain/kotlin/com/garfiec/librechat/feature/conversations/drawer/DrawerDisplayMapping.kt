@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.conversations.drawer
 
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.SAVED_TAG
 import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.core.model.iconEndpoint
@@ -27,6 +28,23 @@ internal data class DrawerDisplaySnapshot(
     val pinned: List<DrawerConversationDisplayData> = emptyList(),
 )
 
+// This transport snapshot needs no structural equality. A concrete type also keeps the
+// native optimizer from joining this configuration to unrelated generic Pair payloads.
+internal class DrawerModelConfig(
+    val endpoints: Map<String, EndpointConfig>,
+    val specs: ModelSpecs?,
+    val serverUrl: String,
+    val pullRequests: Map<String, ConversationPullRequest> = emptyMap(),
+    val agentNames: Map<String, String> = emptyMap(),
+    val watchingIds: Set<String> = emptySet(),
+    val eventSources: Map<String, EventChatSource> = emptyMap(),
+) {
+    fun display(convo: Conversation, activeId: String?, runningIds: Set<String> = emptySet()) =
+        convo.toDrawerDisplayData(
+            activeId, endpoints, serverUrl, specs, runningIds, pullRequests, agentNames, watchingIds, eventSources,
+        )
+}
+
 internal fun Conversation.toDrawerDisplayData(
     activeConversationId: String?,
     endpointConfigs: Map<String, EndpointConfig>,
@@ -35,6 +53,8 @@ internal fun Conversation.toDrawerDisplayData(
     runningIds: Set<String> = emptySet(),
     pullRequests: Map<String, ConversationPullRequest> = emptyMap(),
     agentNames: Map<String, String> = emptyMap(),
+    watchingIds: Set<String> = emptySet(),
+    eventSources: Map<String, EventChatSource> = emptyMap(),
 ): DrawerConversationDisplayData {
     val convId = conversationId ?: ""
     val running = convId in runningIds
@@ -42,7 +62,7 @@ internal fun Conversation.toDrawerDisplayData(
         conversationId = convId,
         title = title ?: "New Chat",
         model = model,
-        modelLabel = rowModelLabel(modelSpecs, agentNames),
+        modelLabel = rowModelLabel(modelSpecs, agentNames, endpointConfigs),
         endpoint = endpoint,
         updatedAt = updatedAt,
         isActive = convId == activeConversationId,
@@ -60,6 +80,8 @@ internal fun Conversation.toDrawerDisplayData(
         pullRequest = pullRequests[convId]
             ?.takeIf { !running && isCodeConversation != false }
             ?.let { DrawerPullRequestMark(it, presentPullRequest(it)) },
+        isWatching = convId in watchingIds,
+        eventSource = eventSources[convId],
     )
 }
 

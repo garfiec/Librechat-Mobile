@@ -22,6 +22,10 @@ import com.garfiec.librechat.feature.chat.navigation.SharedChat
 import com.garfiec.librechat.feature.chat.navigation.isPlainLanding
 import com.garfiec.librechat.feature.conversations.navigation.Search
 import com.garfiec.librechat.feature.settings.navigation.ProviderKeys
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /**
  * Encapsulates all back stack mutations for Nav 3 navigation.
@@ -37,6 +41,16 @@ class Navigator(
     val backStack: NavBackStack<NavKey>,
     private val onScreenChange: () -> Unit = {},
 ) {
+
+    private val _reopened =
+        MutableSharedFlow<NavKey>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A route a link asked for while it was already on top, which the screen there may read as "reload". */
+    val reopened: SharedFlow<NavKey> = _reopened.asSharedFlow()
+
+    fun reopen(route: NavKey) {
+        _reopened.tryEmit(route)
+    }
 
     val currentRoute: NavKey? get() = backStack.lastOrNull()
 

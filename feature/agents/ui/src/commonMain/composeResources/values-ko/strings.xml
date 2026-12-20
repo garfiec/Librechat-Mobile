@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">도구 실행이 완료되면 중지합니다</string>
     <string name="label_hide_sequential_outputs">순차 출력 숨기기</string>
     <string name="hide_sequential_description">중간 도구 출력 숨기기</string>
+    <string name="label_text_only_model">텍스트 전용 모델</string>
+    <string name="text_only_model_description">이 에이전트의 모델이 이미지를 읽을 수 없다면 켜세요. 각 이미지 대신 짧은 메모를 받으며, 체인이나 인계에 참여한 다른 에이전트는 계속 이미지를 볼 수 있습니다.</string>
     <string name="label_recursion_limit">재귀 한도</string>
     <string name="recursion_limit_description">재귀 도구 호출의 최대 횟수</string>
 

@@ -77,6 +77,8 @@ fun LoginScreen(
         onSsoProviderSelect = viewModel::onSsoProviderSelected,
         onSsoRiskAccept = viewModel::onSsoRiskAccepted,
         onSsoRiskDismiss = viewModel::onSsoRiskDismissed,
+        onOpenIdConsentAccept = viewModel::onOpenIdConsentAccepted,
+        onOpenIdConsentDecline = viewModel::onOpenIdConsentDeclined,
         onNavigateToRegister = onNavigateToRegister,
         modifier = modifier,
         onNavigateToForgotPassword = onNavigateToForgotPassword,

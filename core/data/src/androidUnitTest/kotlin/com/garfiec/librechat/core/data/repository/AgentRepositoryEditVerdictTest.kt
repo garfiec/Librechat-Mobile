@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.UpdateAgentRequest
 import com.garfiec.librechat.core.model.response.AgentListResponse
 import com.garfiec.librechat.core.network.api.AgentsApi
@@ -71,18 +72,30 @@ class AgentRepositoryEditVerdictTest {
         assertThat(repository().listedEditVerdict("a1")).isNull()
     }
 
-    /** A mutation can carry an ACL change, so the previous list's answers stop being evidence. */
+    /** A write changes access to its own agent only; the chat's text-only check re-reads every verdict. */
     @Test
-    fun `a mutation drops the recorded verdicts`() = runTest {
-        coEvery { agentsApi.getAgents(null) } returns
-            AgentListResponse(data = listOf(Agent(id = "a1", isEditable = false)))
+    fun `a write keeps the other verdicts and marks the edited agent editable`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returns AgentListResponse(
+            data = listOf(Agent(id = "a1", isEditable = true), Agent(id = "a2", isEditable = false)),
+        )
         coEvery { agentsApi.updateAgent("a1", any()) } returns Agent(id = "a1")
         val repository = repository()
         repository.getAgents(category = null)
 
         repository.updateAgent("a1", UpdateAgentRequest())
 
-        assertThat(repository.listedEditVerdict("a1")).isNull()
+        assertThat(repository.listedEditVerdict("a1")).isTrue()
+        assertThat(repository.listedEditVerdict("a2")).isFalse()
+    }
+
+    @Test
+    fun `a created agent is editable before any list read`() = runTest {
+        coEvery { agentsApi.createAgent(any()) } returns Agent(id = "new")
+        val repository = repository()
+
+        repository.createAgent(CreateAgentRequest(name = "New"))
+
+        assertThat(repository.listedEditVerdict("new")).isTrue()
     }
 
     /**

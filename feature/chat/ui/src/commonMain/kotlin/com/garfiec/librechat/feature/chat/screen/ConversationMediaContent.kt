@@ -30,12 +30,18 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -45,6 +51,8 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicato
 import com.garfiec.librechat.core.ui.components.AdaptivePillChoice
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ChoiceFallback
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.LibreChatTopBar
@@ -57,6 +65,7 @@ import com.garfiec.librechat.core.ui.media.MediaViewerHost
 import com.garfiec.librechat.core.ui.media.mediaThumbnail
 import com.garfiec.librechat.core.ui.media.rememberSaveImageToGallery
 import com.garfiec.librechat.core.ui.media.rememberShareImage
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.AttachmentFileActions
 import com.garfiec.librechat.feature.chat.components.LocalAttachmentDownloader
 import com.garfiec.librechat.feature.chat.components.LocalFileNotice
@@ -68,10 +77,13 @@ import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_close
+import com.garfiec.librechat.feature.chat.resources.cd_file_include
 import com.garfiec.librechat.feature.chat.resources.cd_image
 import com.garfiec.librechat.feature.chat.resources.cd_save_to_device
 import com.garfiec.librechat.feature.chat.resources.cd_share_image
 import com.garfiec.librechat.feature.chat.resources.expired_explainer
+import com.garfiec.librechat.feature.chat.resources.file_exclusion_load_failed
+import com.garfiec.librechat.feature.chat.resources.file_left_out
 import com.garfiec.librechat.feature.chat.resources.media_empty_artifacts
 import com.garfiec.librechat.feature.chat.resources.media_empty_files
 import com.garfiec.librechat.feature.chat.resources.media_empty_links
@@ -83,11 +95,16 @@ import com.garfiec.librechat.feature.chat.resources.media_tab_artifacts
 import com.garfiec.librechat.feature.chat.resources.media_tab_files
 import com.garfiec.librechat.feature.chat.resources.media_tab_links
 import com.garfiec.librechat.feature.chat.resources.media_tab_media
+import com.garfiec.librechat.feature.chat.resources.notice_file_exclusion_failed
+import com.garfiec.librechat.feature.chat.resources.notice_file_exclusion_limit
+import com.garfiec.librechat.feature.chat.resources.retry
 import com.garfiec.librechat.feature.chat.util.ConversationFile
 import com.garfiec.librechat.feature.chat.util.ConversationFileTap
 import com.garfiec.librechat.feature.chat.util.ConversationLink
 import com.garfiec.librechat.feature.chat.util.conversationFileTap
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMediaUiState
+import com.garfiec.librechat.feature.chat.viewmodel.FileExclusionNotice
+import com.garfiec.librechat.feature.chat.viewmodel.FileExclusionView
 import com.garfiec.librechat.feature.chat.viewmodel.MediaScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -103,9 +120,12 @@ fun ConversationMediaContent(
     onScopeChange: (MediaScope) -> Unit,
     onOpenMedia: (url: String) -> Unit,
     onCloseMedia: () -> Unit,
-    downloadFileBytes: suspend (Attachment) -> ByteArray?,
+    downloadFileBytes: suspend (Attachment) -> AttachmentDownload,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onIncludeFile: (fileId: String, include: Boolean) -> Unit = { _, _ -> },
+    onRetryExclusion: () -> Unit = {},
+    onDismissExclusionNotice: () -> Unit = {},
 ) {
     val pagerState = rememberPagerState { MediaTab.entries.size }
     val scope = rememberCoroutineScope()
@@ -119,6 +139,15 @@ fun ConversationMediaContent(
         }
     }
     val download = downloadFileBytes
+    val limitNotice = stringResource(Res.string.notice_file_exclusion_limit)
+    val failedNotice = stringResource(Res.string.notice_file_exclusion_failed)
+    val exclusionNotice = uiState.exclusion?.notice
+    val dismissExclusionNotice by rememberUpdatedState(onDismissExclusionNotice)
+    LaunchedEffect(exclusionNotice) {
+        exclusionNotice ?: return@LaunchedEffect
+        dismissExclusionNotice()
+        showNotice(if (exclusionNotice == FileExclusionNotice.LIMIT) limitNotice else failedNotice)
+    }
 
     val saveImage = rememberSaveImageToGallery()
     val shareImage = rememberShareImage()
@@ -188,7 +217,13 @@ fun ConversationMediaContent(
                                 uiState.isLoading -> LoadingIndicator(modifier = Modifier.fillMaxSize())
                                 else -> when (MediaTab.entries[page]) {
                                     MediaTab.MEDIA -> MediaGrid(uiState.media, onOpen = onOpenMedia)
-                                    MediaTab.FILES -> FilesList(uiState.files, fileActions)
+                                    MediaTab.FILES -> FilesList(
+                                        files = uiState.files,
+                                        fileActions = fileActions,
+                                        exclusion = uiState.exclusion,
+                                        onIncludeFile = onIncludeFile,
+                                        onRetryExclusion = onRetryExclusion,
+                                    )
                                     MediaTab.LINKS -> LinksList(uiState.links)
                                     MediaTab.ARTIFACTS -> ArtifactsList(uiState.artifacts)
                                 }
@@ -253,7 +288,13 @@ private fun MediaGrid(
 }
 
 @Composable
-private fun FilesList(files: List<ConversationFile>, fileActions: AttachmentFileActions) {
+private fun FilesList(
+    files: List<ConversationFile>,
+    fileActions: AttachmentFileActions,
+    exclusion: FileExclusionView?,
+    onIncludeFile: (fileId: String, include: Boolean) -> Unit,
+    onRetryExclusion: () -> Unit,
+) {
     if (files.isEmpty()) {
         EmptyState(
             title = stringResource(Res.string.media_empty_files),
@@ -265,9 +306,19 @@ private fun FilesList(files: List<ConversationFile>, fileActions: AttachmentFile
     val openArtifact = LocalOpenArtifact.current
     val notice = LocalFileNotice.current
     val expiredExplainer = stringResource(Res.string.expired_explainer)
+    val excluded = exclusion?.excluded
+    val leftOutLabel = stringResource(Res.string.file_left_out)
+    val includeLabel = stringResource(Res.string.cd_file_include)
     LazyColumn(modifier = Modifier.fillMaxSize()) {
+        if (exclusion?.loadFailed == true) {
+            item(key = "exclusion-failed") {
+                ExclusionLoadFailed(onRetry = onRetryExclusion)
+            }
+        }
         items(files, key = { it.key }) { file ->
             val busy = fileActions.busyAction(file.attachment) != null
+            val fileId = file.attachment.fileId?.takeIf { excluded != null }
+            val leftOut = fileId != null && fileId in excluded.orEmpty()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -286,9 +337,9 @@ private fun FilesList(files: List<ConversationFile>, fileActions: AttachmentFile
                     imageVector = Icons.AutoMirrored.Outlined.InsertDriveFile,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(40.dp).alpha(if (leftOut) LEFT_OUT_ALPHA else 1f),
                 )
-                Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
+                Column(modifier = Modifier.weight(1f).padding(start = 16.dp).alpha(if (leftOut) LEFT_OUT_ALPHA else 1f)) {
                     Text(
                         text = file.filename,
                         style = MaterialTheme.typography.bodyLarge,
@@ -296,6 +347,7 @@ private fun FilesList(files: List<ConversationFile>, fileActions: AttachmentFile
                         overflow = TextOverflow.Ellipsis,
                     )
                     val subtitle = listOfNotNull(
+                        leftOutLabel.takeIf { leftOut },
                         file.bytes?.let { formatByteSize(it) },
                         file.type,
                     ).joinToString(" · ")
@@ -315,8 +367,37 @@ private fun FilesList(files: List<ConversationFile>, fileActions: AttachmentFile
                         strokeWidth = 2.dp,
                     )
                 }
+                if (fileId != null) {
+                    AdaptiveSwitch(
+                        checked = !leftOut,
+                        onCheckedChange = { onIncludeFile(fileId, it) },
+                        enabled = fileId !in exclusion?.pending.orEmpty(),
+                        modifier = Modifier
+                            .padding(start = 16.dp)
+                            .semantics { contentDescription = "$includeLabel: ${file.filename}" },
+                    )
+                }
             }
         }
+    }
+}
+
+/** A left-out file stays listed, dimmed, so it can be switched back on. */
+private const val LEFT_OUT_ALPHA = 0.6f
+
+@Composable
+private fun ExclusionLoadFailed(onRetry: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.file_exclusion_load_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f),
+        )
+        AdaptiveTextButton(onClick = onRetry) { Text(stringResource(Res.string.retry)) }
     }
 }
 

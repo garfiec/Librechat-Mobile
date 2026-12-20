@@ -114,6 +114,8 @@ data class ChatToolsPageParams(
     val contextBarPlacement: ContextBarPlacement = ContextBarPlacement.OPTIONS_SHEET,
     val contextGaugeExpanded: Boolean = false,
     val onContextGaugeExpandedChange: (Boolean) -> Unit = {},
+    /** A long press on the gauge opens "Conversation info"; null where the chat has none. */
+    val onOpenConversationInfo: (() -> Unit)? = null,
     /** An MCP row's "Sign in" (the server turns on once it connects) and "Cancel sign-in". */
     val onSignInMcpServer: ((String) -> Unit)? = null,
     val onCancelMcpSignIn: ((String) -> Unit)? = null,
@@ -124,6 +126,9 @@ data class ChatToolsPageParams(
     val onOpenWebSearchKeys: () -> Unit = {},
     val artifactsMode: ArtifactsMode = ArtifactsMode.DEFAULT,
     val onSetArtifactsMode: (ArtifactsMode) -> Unit = {},
+    /** The tools kept on the settings line while off; a tile's long press pins or unpins one. */
+    val pinnedTools: Set<String> = emptySet(),
+    val onPinTool: ((key: String, pinned: Boolean) -> Unit)? = null,
 )
 
 /**
@@ -178,6 +183,8 @@ data class ModelParametersPageParams(
     val selectedModel: String? = null,
     /** Resolved `/api/config.endpointsDropParamsMap` entry; see [ModelParameterContent]. */
     val dropParams: List<String> = emptyList(),
+    /** See [ModelParameterContent]. */
+    val firstPartyEndpoint: Boolean = false,
     val onSaveAsPreset: () -> Unit = {},
     /** The server sets the parameters (an enforced spec): the page shows them read-only. */
     val setBySpec: Boolean = false,
@@ -309,6 +316,7 @@ fun ChatOptionsBottomSheet(
                         contextBarPlacement = tools.contextBarPlacement,
                         contextGaugeExpanded = tools.contextGaugeExpanded,
                         onContextGaugeExpandedChange = tools.onContextGaugeExpandedChange,
+                        onOpenConversationInfo = tools.onOpenConversationInfo,
                         mcpExpanded = mcpExpanded,
                         onMcpExpandedChange = { mcpExpanded = it },
                         scrollState = optionsScrollState,
@@ -320,6 +328,8 @@ fun ChatOptionsBottomSheet(
                         onOpenWebSearchKeys = tools.onOpenWebSearchKeys,
                         artifactsMode = tools.artifactsMode,
                         onOpenArtifactsMode = { goTo(ChatOptionsPage.ArtifactsMode) },
+                        pinnedTools = tools.pinnedTools,
+                        onPinTool = tools.onPinTool,
                     )
 
                     ChatOptionsPage.ModelSelector -> ModelSelectorSheetContent(
@@ -379,6 +389,7 @@ fun ChatOptionsBottomSheet(
                             selectedProvider = parameters.selectedProvider,
                             selectedModel = parameters.selectedModel,
                             dropParams = parameters.dropParams,
+                            firstPartyEndpoint = parameters.firstPartyEndpoint,
                             onSaveAsPreset = parameters.onSaveAsPreset,
                             readOnlyNote = if (parameters.setBySpec) {
                                 stringResource(Res.string.param_set_by_spec)

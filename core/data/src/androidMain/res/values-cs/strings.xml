@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Přihlášení</string>
+    <string name="gate_sign_in_title">Přihlašování k bráně serveru</string>
+    <string name="gate_sign_in_text">Po dokončení v prohlížeči se vrátíte do aplikace Switchboard.</string>
+</resources>

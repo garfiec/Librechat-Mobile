@@ -4,12 +4,14 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.config.ModelSpec
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.PresetDisplayData
@@ -23,6 +25,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.CodeApprovalOption
 import com.garfiec.librechat.feature.chat.viewmodel.CodeCheckoutMode
 import com.garfiec.librechat.feature.chat.viewmodel.ComparisonPick
+import com.garfiec.librechat.feature.chat.viewmodel.InsertRole
 
 /**
  * Every [ChatActions] member doing nothing, for the demo to override the ones it acts on. A member added
@@ -82,7 +85,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun openModelSheet() {}
     override fun prepareModelSelector() {}
     override fun dismissModelSheet() {}
-    override suspend fun downloadFileBytes(attachment: Attachment): ByteArray? = null
+    override suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload = AttachmentDownload.Failed
     override fun dismissError() {}
     override fun openCodeWorkspaceSheet(machineId: String?) {}
     override fun dismissCodeWorkspaceSheet() {}
@@ -104,6 +107,12 @@ internal open class NoOpChatActions : ChatActions {
     override fun openMedia(url: String) {}
     override fun openDraftMedia(preview: MediaPreviewState) {}
     override fun closeMedia() {}
+    override fun openSideChat() {}
+    override fun closeSideChat() {}
+    override fun askSideChat(text: String) {}
+    override fun stopSideChat() {}
+    override fun newSideChat() {}
+    override fun selectSideChat(id: Int) {}
     override fun openSearch() {}
     override fun closeSearch() {}
     override fun onSearchQueryChanged(query: String) {}
@@ -137,6 +146,20 @@ internal open class NoOpChatActions : ChatActions {
     override fun removeDraftItem(item: DraftItem) {}
     override fun undoDraftRemoval(id: Long) {}
     override fun dropDraftUndo(id: Long) {}
+    override fun deleteMessage(messageId: String) {}
+    override fun undoMessageDeletion(id: Long) {}
+    override fun commitMessageDeletion(id: Long) {}
+    override fun retryWithoutOlderFiles(failedReplyId: String) {}
+    override fun loadFileExclusion() {}
+    override fun startPlaygroundInsert(messageId: String) {}
+    override fun setPlaygroundInsertRole(role: InsertRole) {}
+    override fun cancelPlaygroundInsert() {}
+    override fun openConversationInfo() {}
+    override fun closeConversationInfo() {}
+    override fun openTurnUsage(messageId: String) {}
+    override fun closeTurnUsage() {}
+    override fun stopEventWatch(watchId: String) {}
+    override fun retryEventWatches() {}
     override fun selectThinkingLevel(value: String) {}
     override fun editQueued(localId: String) {}
     override fun commitQueuedEdit() {}
@@ -168,11 +191,13 @@ internal open class NoOpChatActions : ChatActions {
     override fun signInMcpServer(serverName: String, openSignIn: (serverName: String, authorizationUrl: String) -> Boolean, onFailed: () -> Unit, selectWhenConnected: Boolean) {}
     override fun cancelMcpSignIn(serverName: String, onFailed: () -> Unit) {}
     override fun onMcpSignInEnded() {}
-    override suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>? = null
-    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean = false
+    override suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags? = null
+    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean = false
     override suspend fun removeMcpVariables(serverName: String): Boolean = false
     override fun setArtifactsMode(mode: ArtifactsMode) {}
     override fun toggleTool(toolName: String) {}
+
+    override fun setToolPinned(key: String, pinned: Boolean) {}
     override suspend fun saveWebSearchKeys(auth: Map<String, String>): Boolean = false
     override suspend fun removeWebSearchKeys(): Boolean = false
     override fun toggleSettingChip(chip: SettingChip) {}

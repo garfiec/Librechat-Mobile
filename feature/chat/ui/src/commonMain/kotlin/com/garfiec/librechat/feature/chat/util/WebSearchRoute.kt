@@ -85,12 +85,16 @@ internal fun webSearchRoute(
  * picks the search from `defaultParamsEndpoint` (the server serves `openrouter` there for an
  * openrouter.ai base URL). A name containing `openrouter` counts too: `getOpenAIConfig` still reads
  * the name. Bedrock and every other custom endpoint have none. [dropParams] naming `web_search`
- * means the server strips it.
+ * means the server strips it. OpenAI's and Azure's search is a Responses API tool, so Chat
+ * Completions chosen ([dropParams] naming `useResponsesApi`, or the chat's own `useResponsesApi`
+ * sent as false, [responsesApiOff]) leaves them none: the server then sends the request without it
+ * (`getOpenAILLMConfig`).
  */
 internal fun builtInSearchProvider(
     endpoint: String?,
     dropParams: List<String>,
     settingsKey: String? = null,
+    responsesApiOff: Boolean = false,
 ): BuiltInSearchProvider? {
     if (endpoint == null || ToolConstants.WEB_SEARCH in dropParams) return null
     when (settingsKey) {
@@ -98,14 +102,17 @@ internal fun builtInSearchProvider(
         "google" -> return BuiltInSearchProvider.GOOGLE
         "openrouter" -> return BuiltInSearchProvider.OPENROUTER
     }
+    val responsesApi = RESPONSES_API_KEY !in dropParams && !responsesApiOff
     return when (endpoint.lowercase()) {
-        "openai" -> BuiltInSearchProvider.OPENAI
-        "azureopenai" -> BuiltInSearchProvider.AZURE_OPENAI
+        "openai" -> BuiltInSearchProvider.OPENAI.takeIf { responsesApi }
+        "azureopenai" -> BuiltInSearchProvider.AZURE_OPENAI.takeIf { responsesApi }
         "anthropic" -> BuiltInSearchProvider.ANTHROPIC
         "google" -> BuiltInSearchProvider.GOOGLE
         else -> BuiltInSearchProvider.OPENROUTER.takeIf { "openrouter" in endpoint.lowercase() }
     }
 }
+
+private const val RESPONSES_API_KEY = "useResponsesApi"
 
 /** The search the web-search control runs when on, which its caption names. */
 @Immutable

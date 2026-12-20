@@ -17,6 +17,8 @@ data class Prompt(
 @Serializable
 data class ProductionPromptEmbed(
     val prompt: String? = null,
+    /** The server's content filter withheld this body; [prompt] is then empty, not the text. */
+    val contentFilterBlocked: Boolean = false,
 )
 
 @Serializable

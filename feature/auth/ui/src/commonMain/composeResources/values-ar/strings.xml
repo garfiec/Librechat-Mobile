@@ -49,6 +49,8 @@
     <string name="send_reset_link">إرسال رابط إعادة التعيين</string>
     <string name="check_your_email">تحقّق من بريدك الإلكتروني</string>
     <string name="reset_link_sent">لقد أرسلنا رابط إعادة تعيين كلمة المرور إلى %1$s</string>
+    <string name="reset_link_label">رابط إعادة التعيين</string>
+    <string name="reset_link_paste_hint">انسخ الرابط من البريد الإلكتروني والصقه هنا لتعيين كلمة مرورك الجديدة في التطبيق.</string>
     <string name="reset_password_unavailable">لم يتم إعداد إرسال البريد الإلكتروني. تواصل مع المسؤول لإعادة تعيين كلمة المرور.</string>
     <string name="back_to_sign_in">العودة إلى تسجيل الدخول</string>
 
@@ -96,6 +98,9 @@
 
     <!-- Custom server headers (issue #287) -->
     <string name="server_headers_advanced">متقدم</string>
+    <string name="openid_decline">لا أوافق</string>
+    <string name="openid_consent_title">قبل المتابعة إلى %1$s</string>
+    <string name="openid_consent_body">راجِع سياسات هذا الموقع.</string>
     <!-- SSO (in-app WebView) -->
     <string name="sso_risk_title">تسجيل الدخول داخل التطبيق؟</string>
     <string name="sso_risk_body">بعض المزوّدين، ومنهم Google، لا يدعمون ذلك رسميًا وقد يحظرونه في أي وقت. استخدمه على مسؤوليتك الخاصة.</string>

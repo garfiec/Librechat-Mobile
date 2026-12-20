@@ -42,7 +42,7 @@ import platform.Security.kSecValueData
 class IosTokenDataStore(
     refreshClient: Lazy<HttpClient>,
     ioDispatcher: CoroutineDispatcher,
-) : CommonTokenDataStore(refreshClient, ioDispatcher), ServerUrlKeychainFallback, SecureValueStore {
+) : CommonTokenDataStore(refreshClient, ioDispatcher), SecureValueStore {
 
     override fun readSecure(key: String): String? = keychainGet(key)
     override fun writeSecure(key: String, value: String) = keychainSet(key, value)
@@ -57,16 +57,6 @@ class IosTokenDataStore(
     }
 
     override fun removeValue(key: String) = keychainDelete(key)
-
-    override fun readServerUrl(): String? = keychainGet(KEY_SERVER_URL)
-
-    override fun writeServerUrl(url: String) {
-        if (url.isBlank()) {
-            keychainDelete(KEY_SERVER_URL)
-        } else {
-            keychainSet(KEY_SERVER_URL, url)
-        }
-    }
 
     override fun onKeystoreCorruption() {
         // Keychain access rarely "corrupts" like the Android keystore (isKeystoreException stays false
@@ -172,12 +162,11 @@ class IosTokenDataStore(
 
     companion object {
         private const val SERVICE_NAME = "com.garfiec.librechat.tokens"
-        private const val KEY_SERVER_URL = "server_url"
 
         /**
-         * Deletes every item this store keeps (all accounts' tokens, the active binding, markers, the
-         * server URL fallback). For [resetKeychainLeftByPreviousInstall] only: it runs before any
-         * instance exists, so no cache can disagree with it.
+         * Deletes every item this store keeps (all accounts' tokens, the active binding, markers). For
+         * [resetKeychainLeftByPreviousInstall] only: it runs before any instance exists, so no cache can
+         * disagree with it.
          */
         @OptIn(ExperimentalForeignApi::class)
         internal fun deleteAllKeychainItems() {

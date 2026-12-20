@@ -76,6 +76,22 @@ class LiveReplyMcpSignInTest {
     }
 
     @Test
+    fun `a re-issued sign-in for the same server replaces the old prompt and its URL`() = runTest {
+        val flow = MutableStateFlow(ChatUiState())
+        val live = delegate(flow, backgroundScope)
+        live.apply(StreamEvent.ToolCallStart(toolCallId = "call_1", toolName = "list_repos_mcp_github", input = "{}"))
+        live.apply(StreamEvent.ToolCallStart(toolCallId = "u1:github:1", toolName = "oauth_mcp_github", input = ""))
+        live.apply(StreamEvent.ToolCallAuthRequired(toolCallId = "u1:github:1", authUrl = "https://idp/old", serverName = "github"))
+        live.apply(StreamEvent.ToolCallStart(toolCallId = "u1:slack:1", toolName = "oauth_mcp_slack", input = ""))
+
+        live.apply(StreamEvent.ToolCallStart(toolCallId = "u1:github:2", toolName = "oauth_mcp_github", input = ""))
+        live.apply(StreamEvent.ToolCallAuthRequired(toolCallId = "u1:github:2", authUrl = "https://idp/new", serverName = "github"))
+
+        assertThat(flow.value.activeToolCalls.map { it.id }).containsExactly("call_1", "u1:slack:1", "u1:github:2").inOrder()
+        assertThat(flow.value.activeToolCalls.last().authUrl).isEqualTo("https://idp/new")
+    }
+
+    @Test
     fun `a snapshot drops a sign-in prompt that already ended`() = runTest {
         val flow = MutableStateFlow(ChatUiState())
         val live = delegate(flow, backgroundScope)

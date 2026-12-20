@@ -46,7 +46,34 @@ data class FileObject(
      * (v0.8.9-rc1); null on routes and servers that don't say.
      */
     val embedded: Boolean? = null,
-)
+    /** The producer's own name for the file, where it differs from [filename] (generated files). */
+    val originalName: String? = null,
+    /** `FileContext`: what made the file (`image_generation`, `message_attachment`, …). */
+    val context: String? = null,
+) {
+    /**
+     * The name to show: upstream `displayName` (`client/src/components/Chat/Input/Files/name.ts`).
+     * A generated image stored as `<file_id>-<name>` shows as `<name>`.
+     */
+    val displayName: String
+        get() = fileDisplayName(fileId, filename, originalName, context)
+
+    companion object {
+        const val CONTEXT_IMAGE_GENERATION = "image_generation"
+    }
+}
+
+/** Upstream `displayName`; see [FileObject.displayName]. */
+internal fun fileDisplayName(fileId: String, filename: String, originalName: String?, context: String?): String {
+    originalName?.takeIf { it.isNotBlank() }?.let { return it }
+    val prefix = "$fileId-"
+    if (context == FileObject.CONTEXT_IMAGE_GENERATION && fileId.isNotEmpty() &&
+        filename.startsWith(prefix) && filename.length > prefix.length
+    ) {
+        return filename.removePrefix(prefix)
+    }
+    return filename
+}
 
 /** `TFile.metadata` (v0.8.6) — code-sandbox file-cache references. */
 @Serializable

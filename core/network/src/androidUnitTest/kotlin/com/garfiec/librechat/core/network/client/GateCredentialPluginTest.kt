@@ -18,6 +18,7 @@ class GateCredentialPluginTest {
     private companion object {
         const val SERVER = "https://chat.example.com"
         const val PORTAL = "https://auth.example.com/?rd=https%3A%2F%2Fchat.example.com%2Fapi%2Fconfig&rm=GET"
+        const val ACCESS_LOGIN = "https://team.cloudflareaccess.com/cdn-cgi/access/login/chat.example.com?kid=k&meta=m"
     }
 
     private class FakeServerUrlProvider(private val baseUrl: String) : ServerUrlProvider {
@@ -169,5 +170,49 @@ class GateCredentialPluginTest {
         assertFailsWith<AccessGatewayException> { client(engine, provider).get("$SERVER/api/config") }
 
         assertThat(provider.rejected).isEmpty()
+    }
+
+    /** The Access session cookie goes to the server only: never to the store a download redirects to. */
+    @Test
+    fun `an Access session cookie is stripped from an off-site redirect hop`() = runTest {
+        val seenByHost = mutableMapOf<String, String?>()
+        val engine = MockEngine { request ->
+            seenByHost[request.url.host] = request.headers[HttpHeaders.Cookie]
+            if (request.url.host == "chat.example.com") {
+                respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://store.example.net/f"))
+            } else {
+                respond("bytes", HttpStatusCode.OK)
+            }
+        }
+
+        client(engine, FakeGateProvider(current = GateCredential.Cookie("CF_Authorization=jwt")))
+            .get("$SERVER/api/files/download/1")
+
+        assertThat(seenByHost["chat.example.com"]).isEqualTo("CF_Authorization=jwt")
+        assertThat(seenByHost["store.example.net"]).isNull()
+    }
+
+    /** An expired Access session: reported to the store (which asks for a new sign-in) and surfaced, not retried. */
+    @Test
+    fun `an expired Access session is reported and surfaces as a sign-in at the server`() = runTest {
+        var requests = 0
+        val engine = MockEngine {
+            requests++
+            respond(
+                "",
+                HttpStatusCode.Found,
+                headersOf(
+                    HttpHeaders.Location to listOf(ACCESS_LOGIN),
+                    HttpHeaders.WWWAuthenticate to listOf("Cloudflare-Access"),
+                ),
+            )
+        }
+        val provider = FakeGateProvider(current = GateCredential.Cookie("CF_Authorization=expired"), renewal = null)
+
+        val failure = assertFailsWith<AccessGatewayException> { client(engine, provider).get("$SERVER/api/config") }
+
+        assertThat(failure.signInAtServer).isTrue()
+        assertThat(provider.rejected).containsExactly(GateCredential.Cookie("CF_Authorization=expired"))
+        assertThat(requests).isEqualTo(1)
     }
 }

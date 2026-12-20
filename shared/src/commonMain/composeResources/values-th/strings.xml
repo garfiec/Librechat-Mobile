@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="version_mismatch_title">เวอร์ชันแบ็กเอนด์ไม่ตรงกัน</string>
+    <string name="version_mismatch_message">แอปนี้สร้างมาสำหรับ LibreChat v%1$s แต่เซิร์ฟเวอร์ของคุณใช้ v%2$s ฟีเจอร์บางอย่างอาจทำงานไม่ถูกต้อง</string>
+    <string name="dismiss">ปิด</string>
+    <string name="dont_warn_again">ไม่ต้องเตือนอีก</string>
+    <string name="session_expired_title">ออกจากระบบแล้ว</string>
+    <string name="session_expired_message">เซสชันหมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ</string>
+    <string name="session_expired_message_named">เซสชันของ %1$s หมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ</string>
+    <string name="session_expired_switched_named">เซสชันของ %1$s หมดอายุแล้ว ตอนนี้คุณจึงใช้ %2$s อยู่ เข้าสู่ระบบ %1$s อีกครั้งได้จากตัวสลับบัญชี</string>
+    <string name="session_expired_switched">เซสชันหมดอายุแล้ว ตอนนี้คุณจึงใช้ %1$s อยู่ เข้าสู่ระบบอีกครั้งได้จากตัวสลับบัญชี</string>
+    <string name="session_banned_title">บัญชีถูกจำกัด</string>
+    <string name="session_banned_message">เซิร์ฟเวอร์ของคุณจำกัดบัญชีนี้ชั่วคราว เช่น หลังจากส่งคำขอมากเกินไปหรือละเมิดนโยบาย จนกว่าข้อจำกัดจะหมดไป คุณจะส่งข้อความ ใช้เอเจนต์ หรืออัปโหลดไฟล์ไม่ได้ และอาจถูกออกจากระบบ หากข้อจำกัดไม่หมดไป โปรดติดต่อผู้ดูแลระบบเซิร์ฟเวอร์</string>
+    <string name="session_banned_message_named">เซิร์ฟเวอร์ของคุณจำกัด %1$s ชั่วคราว เช่น หลังจากส่งคำขอมากเกินไปหรือละเมิดนโยบาย จนกว่าข้อจำกัดจะหมดไป คุณจะส่งข้อความ ใช้เอเจนต์ หรืออัปโหลดไฟล์ไม่ได้ และอาจถูกออกจากระบบ หากข้อจำกัดไม่หมดไป โปรดติดต่อผู้ดูแลระบบเซิร์ฟเวอร์</string>
+    <string name="reconnecting_to_server">กำลังเชื่อมต่อกับ %1$s อีกครั้ง…</string>
+    <string name="session_renewal_blocked_message">ไม่สามารถต่ออายุเซสชันได้ — เซิร์ฟเวอร์ปฏิเสธคำขอรีเฟรช</string>
+    <string name="session_renewal_sign_in_again">เข้าสู่ระบบอีกครั้ง</string>
+    <string name="gate_sign_in_expired_message">การเข้าสู่ระบบ Authelia สำหรับ %1$s หมดอายุแล้ว</string>
+    <string name="gate_sign_in_expired_action">เข้าสู่ระบบ</string>
+    <string name="shared_link_switch_title">สลับบัญชีใช่ไหม</string>
+    <string name="shared_link_switch_message">แชทที่แชร์นี้อยู่บน %1$s ซึ่งคุณเข้าสู่ระบบเป็น %2$s สลับไปยังบัญชีนั้นเพื่อเปิดแชทที่นี่</string>
+    <string name="shared_link_switch_confirm">สลับ</string>
+    <string name="shared_link_open_in_browser">เปิดในเบราว์เซอร์</string>
+</resources>

@@ -301,6 +301,14 @@
     <string name="workspace_hint_prompts">المطالبات والقوالب المحفوظة</string>
     <string name="workspace_hint_mcp_servers">اربط الأدوات والخدمات</string>
     <string name="workspace_hint_schedules">محادثات تعمل وفق جدول</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="zero">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="one">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="two">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="few">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="many">جداول تحتاج إلى انتباهك: %1$d</item>
+        <item quantity="other">جداول تحتاج إلى انتباهك: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">ما يتذكره المساعد</string>
     <string name="workspace_hint_bookmarks">المحادثات التي وسمتها</string>
     <string name="workspace_hint_files">كل ما رفعته</string>
@@ -393,6 +401,8 @@
     <string name="project_files_choose">الاختيار من ملفاتك</string>
     <string name="project_files_footer">عند تفعيل البحث في الملفات، يمكن للمحادثات استخدام مقتطفات ذات صلة بدلًا من الملفات كاملة. تؤثر إزالة ملف على الرسائل القادمة، لا على سجل المحادثة.</string>
     <string name="project_files_at_limit">يمكن لهذا المشروع استخدام %1$d من الملفات المرجعية كحد أقصى.</string>
+    <string name="project_limit_reached">لقد بلغت الحد الأقصى لعدد المشاريع. احذف مشروعًا لإنشاء مشروع آخر.</string>
+    <string name="project_files_off">ملفات المشاريع معطّلة.</string>
     <string name="project_files_load_failed">تعذّر تحميل ملفات المشروع</string>
     <string name="project_files_retry">إعادة المحاولة</string>
     <string name="project_file_ready">جاهز</string>
@@ -428,4 +438,17 @@
     <string name="export_md_image">صورة</string>
     <string name="export_md_error_mark">هذه رسالة خطأ</string>
     <string name="export_md_unfinished_mark">هذه رسالة غير مكتملة</string>
+    <string name="cd_row_watching">يتابع طلب سحب</string>
+    <string name="usage_title">الاستخدام</string>
+    <string name="usage_used">المستخدم: %1$s</string>
+    <string name="usage_credits_used">الأرصدة المستخدمة: %1$s</string>
+    <string name="usage_remaining">المتبقي: %1$s</string>
+    <string name="usage_unavailable">غير متاح</string>
+    <string name="usage_empty">نفد الرصيد</string>
+    <string name="usage_resets_on">يُعاد التعيين في %1$s</string>
+    <string name="usage_refills_on">يُعاد الشحن في %1$s</string>
+    <string name="event_chat_source_github">حدث من GitHub</string>
+    <string name="event_chat_source_linear">حدث من Linear</string>
+    <string name="event_chat_source_webhook">حدث من Webhook</string>
+    <string name="event_chat_source_other">حدث</string>
 </resources>

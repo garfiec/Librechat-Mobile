@@ -33,6 +33,11 @@ data class CodeWorkspaceUiState(
      * a workspace that advertises `git_linked_worktree` when the chat is not isolated in its own.
      */
     val linkedWorktrees: Boolean = false,
+    /**
+     * The other workspaces the chat may also touch beside each machine's primary, by name, for the
+     * sealed chip's details. The sheet lists them per machine ([CodeMachineSection.additional]).
+     */
+    val additionalWorkspaces: List<String> = emptyList(),
     val requirements: List<CodeRequirement> = emptyList(),
     /** "Every coding agent in this chat needs a workspace, including subagents." */
     val graphRequirement: Boolean = false,
@@ -79,7 +84,23 @@ data class CodeWorkspaceUiState(
 enum class CodeApprovalOption { ASK, ACCEPT_EDITS, FULL_ACCESS }
 
 @Immutable
-data class CodeApprovalChip(val selected: CodeApprovalOption, val options: List<CodeApprovalOption>)
+data class CodeApprovalChip(
+    val selected: CodeApprovalOption,
+    val options: List<CodeApprovalOption>,
+    /** A pick is stored on the saved chat, so a response already running follows it. */
+    val appliesMidRun: Boolean = false,
+) {
+    /**
+     * The approval card's "Allow edits in this chat" switch: whether it is on, or null where the card
+     * offers none. Only Accept edits goes there; Full access stays a deliberate pick on the chip.
+     */
+    val allowEditsOnCard: Boolean?
+        get() = if (appliesMidRun && CodeApprovalOption.ACCEPT_EDITS in options && selected != CodeApprovalOption.FULL_ACCESS) {
+            selected == CodeApprovalOption.ACCEPT_EDITS
+        } else {
+            null
+        }
+}
 
 enum class CodeConfirming { PENDING, FAILED }
 
@@ -177,6 +198,8 @@ data class CodeMachineSection(
     val usedBy: String?,
     val status: CodeMachineStatus,
     val rows: List<CodeWorkspaceRowView>,
+    /** Workspaces on this machine the chat may also touch beside its selected (primary) one, by name. */
+    val additional: List<String> = emptyList(),
 )
 
 @Immutable
@@ -186,6 +209,8 @@ data class CodeWorkspaceRowView(
     /** `repo · ref`, plus the id when two workspaces share a name. */
     val subtitle: String?,
     val selected: Boolean,
+    /** The selected row of a machine with [CodeMachineSection.additional] workspaces: "Primary". */
+    val primary: Boolean = false,
     /** The selected row's checkout choice, when the machine lets the user pick one. */
     val checkout: CodeCheckoutChoice?,
 )

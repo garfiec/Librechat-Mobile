@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.model.FileReference
+import com.garfiec.librechat.core.model.endpoint.isAssistantsEndpoint
 import com.garfiec.librechat.core.model.media.resolveFileReferenceUrl
 import com.garfiec.librechat.core.model.queuedturn.AgentQueuedTurnReceipt
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnFileRef
@@ -243,6 +244,8 @@ class QueueOrchestrationDelegate(
             reportWithdrawRefused(item)
             return
         }
+        // Its words may already be in the thread; an edit would send them again.
+        if (item.server?.isAdmissionUnconfirmed == true) return
         beginQueuedEdit(item, index)
     }
 
@@ -530,7 +533,8 @@ class QueueOrchestrationDelegate(
      */
     fun sendQueuedNow() {
         val refused = handle.state.messageQueue.firstOrNull {
-            it.server?.status == QueuedTurnServerState.Status.Rejected && it.server?.id != null
+            it.server?.status == QueuedTurnServerState.Status.Rejected && it.server?.id != null &&
+                it.server?.isAdmissionUnconfirmed != true
         }
         if (refused == null) {
             queueDelegate.resume()
@@ -628,8 +632,8 @@ class QueueOrchestrationDelegate(
      */
     fun refreshQueuedTurns() {
         val state = handle.state
-        val eligible = state.selectedEndpoint == EndpointConstants.AGENTS &&
-            state.gates.serverQueueSupported
+        val eligible = state.gates.serverQueueSupported &&
+            (state.selectedEndpoint == EndpointConstants.AGENTS || state.takesModelOnlyQueuedTurns())
         queuedTurnDelegate.ensurePolling(state.conversationId.takeIf { eligible })
     }
 }
@@ -643,7 +647,17 @@ internal fun ChatUiState.serverCanOwn(spec: QueuedMessage): Boolean {
     if (modelSpecs.requiresSpec && !enforcedSpecRestored()) return false
     // Without v2 the server would run the turn under the machine's own permissions.
     if (spec.codeWorkspace?.approvalMode != null && !gates.serverQueueApprovalModeSupported) return false
-    return selectedEndpoint == EndpointConstants.AGENTS
+    return selectedEndpoint == EndpointConstants.AGENTS || takesModelOnlyQueuedTurns()
+}
+
+/**
+ * A model-only chat queues on servers that freeze the running turn's settings for it (0.8.10-rc1).
+ * The server holds the turn only behind this user's own live run, named by
+ * `expectedPredecessorCreatedAt`; an Assistants thread never queues.
+ */
+private fun ChatUiState.takesModelOnlyQueuedTurns(): Boolean {
+    val endpoint = selectedEndpoint ?: return false
+    return gates.serverQueueModelOnlySupported && !isAssistantsEndpoint(endpoint)
 }
 
 private fun ChatUiState.enforcedSpecRestored(): Boolean {

@@ -36,6 +36,7 @@ class RegisterViewModel(
                 _uiState.value = _uiState.value.copy(
                     minPasswordLength = config.minPasswordLength ?: 8,
                     policyLinks = PolicyLinks.from(config, url),
+                    logo = DeploymentLogo.from(config, url),
                     emailEnabled = config.emailEnabled,
                     emailLoginEnabled = config.emailLoginEnabled,
                 )

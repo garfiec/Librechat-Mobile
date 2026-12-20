@@ -179,6 +179,8 @@
     <string name="end_after_tools_description">Parar após a conclusão da execução das ferramentas</string>
     <string name="label_hide_sequential_outputs">Ocultar saídas sequenciais</string>
     <string name="hide_sequential_description">Ocultar saídas intermediárias das ferramentas</string>
+    <string name="label_text_only_model">Modelo somente texto</string>
+    <string name="text_only_model_description">Ative se o modelo deste agente não consegue ler imagens. Ele recebe uma nota curta no lugar de cada imagem, enquanto outros agentes em uma cadeia ou transferência continuam vendo-a.</string>
     <string name="label_recursion_limit">Limite de recursão</string>
     <string name="recursion_limit_description">Número máximo de chamadas recursivas de ferramentas</string>
 

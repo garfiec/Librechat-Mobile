@@ -16,11 +16,14 @@ import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.feature.chat.components.LocalArtifactFileActions
+import com.garfiec.librechat.feature.chat.components.LocalOpenSubagentThreadPanel
+import com.garfiec.librechat.feature.chat.components.SubagentThreadPanel
 import com.garfiec.librechat.feature.chat.components.artifact.Artifact
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactOrigin
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPresentationHost
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPresentationState
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactSheetHalfOpenBelowWidth
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewer
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
 import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactOrigin
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
@@ -34,6 +37,7 @@ import com.garfiec.librechat.feature.chat.screen.ChatScreen
 import com.garfiec.librechat.feature.chat.screen.ConversationMediaScreen
 import com.garfiec.librechat.feature.chat.screen.NewChatScreen
 import com.garfiec.librechat.feature.chat.screen.SharedChatScreen
+import com.garfiec.librechat.feature.chat.viewmodel.FollowedSubagentThread
 import com.garfiec.librechat.feature.chat.viewmodel.ProjectLandingViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.PromptInsertionHandoff
 import com.garfiec.librechat.feature.chat.viewmodel.chatHandoffKey
@@ -148,6 +152,8 @@ fun EntryProviderScope<NavKey>.chatEntries(
     onOpenMemories: () -> Unit,
     /** Opens What's new (owned by settings) from the update banner on an empty chat. */
     onOpenWhatsNew: () -> Unit = {},
+    /** Opens the schedule editor (owned by schedules) preset to post into a chat; null hides the item. */
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     entry<NewChat> { key ->
         val projectName = key.chatProjectId?.let { projectId ->
@@ -202,6 +208,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
                 onAttachFromServer = onAttachFromServer,
                 onOpenWhatsNew = onOpenWhatsNew,
                 onOpenMemories = onOpenMemories,
+                onScheduleInChat = onScheduleInChat,
             )
         }
     }
@@ -290,7 +297,7 @@ internal fun ProvideOpenArtifact(
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.ArtifactDisplay))
     val splitFraction by preferences.observe(AppPreferences.ArtifactSplitFraction)
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.ArtifactSplitFraction))
-    val presentation = remember { ArtifactPresentationState() }
+    val presentation = remember { ArtifactPresentationState<ChatPanel>() }
     val origin = remember { ArtifactOrigin() }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -306,20 +313,30 @@ internal fun ProvideOpenArtifact(
                 onNavigate(ArtifactFullscreen(artifact.identifier, artifact.version))
             } else {
                 presentation.show(
-                    ArtifactViewerHandoff.Entry(artifact, versions),
+                    ChatPanel.Artifact(ArtifactViewerHandoff.Entry(artifact, versions)),
                     opensFull = currentWindowWidth >= ArtifactSheetHalfOpenBelowWidth,
                 )
             }
         }
     }
+    // Half height first, keeping the chat in view; a drag takes it to full.
+    val openSubagentThread = remember(presentation) {
+        { thread: FollowedSubagentThread -> presentation.show(ChatPanel.SubagentThread(thread), opensFull = false) }
+    }
 
     // Wraps the content and the viewer alike, so the pin action reaches inline cards and the viewer
     // (no-op on platforms without a pin action).
     ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
-        CompositionLocalProvider(LocalOpenArtifact provides openArtifact, LocalArtifactOrigin provides origin) {
+        CompositionLocalProvider(
+            LocalOpenArtifact provides openArtifact,
+            LocalArtifactOrigin provides origin,
+            LocalOpenSubagentThreadPanel provides openSubagentThread,
+        ) {
             ArtifactPresentationHost(
                 state = presentation,
-                automatic = displayMode == ArtifactDisplayMode.AUTOMATIC,
+                // The artifact display choice is about artifacts: a child thread always takes the
+                // pane beside the chat where the window is wide enough.
+                automatic = displayMode == ArtifactDisplayMode.AUTOMATIC || presentation.entry is ChatPanel.SubagentThread,
                 splitFraction = splitFraction,
                 onSplitFractionChange = { fraction ->
                     scope.launch { preferences.set(AppPreferences.ArtifactSplitFraction, fraction) }
@@ -333,10 +350,36 @@ internal fun ProvideOpenArtifact(
                         CompositionLocalProvider(LocalArtifactFileActions provides fileActions) { panel() }
                     }
                 },
+                viewer = { shown, controls, viewerModifier ->
+                    when (shown) {
+                        is ChatPanel.Artifact -> ArtifactViewer(
+                            artifact = shown.entry.artifact,
+                            versions = shown.entry.versions,
+                            inSheet = controls.inSheet,
+                            onClose = presentation::close,
+                            onExpand = controls.onExpand,
+                            onCollapse = controls.onCollapse,
+                            modifier = viewerModifier,
+                        )
+                        is ChatPanel.SubagentThread -> SubagentThreadPanel(
+                            thread = shown.thread,
+                            controls = controls,
+                            onClose = presentation::close,
+                            modifier = viewerModifier,
+                        )
+                    }
+                },
                 content = content,
             )
         }
     }
+}
+
+/** What the chat's panel shows beside or over it. */
+internal sealed interface ChatPanel {
+    data class Artifact(val entry: ArtifactViewerHandoff.Entry) : ChatPanel
+
+    data class SubagentThread(val thread: FollowedSubagentThread) : ChatPanel
 }
 
 val chatSerializersModule = SerializersModule {

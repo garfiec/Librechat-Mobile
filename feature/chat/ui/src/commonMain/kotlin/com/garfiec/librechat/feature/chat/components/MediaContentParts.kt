@@ -107,6 +107,12 @@ fun ErrorContentPart(
     errorText: String,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    /** Shows [detail] in place at any length, where [isInlineErrorDetail] would fold it. */
+    detailInline: Boolean = false,
+    /** Keeps [detail] behind its disclosure at any length (raw server JSON). */
+    detailFolded: Boolean = false,
+    /** The disclosure's label; null reads "Provider response". */
+    detailLabel: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -133,7 +139,7 @@ fun ErrorContentPart(
             }
         }
         if (detail == null) return@Column
-        val inline = isInlineErrorDetail(detail)
+        val inline = !detailFolded && (detailInline || isInlineErrorDetail(detail))
         var expanded by rememberSaveable(detail) { mutableStateOf(false) }
         if (!inline) {
             // A state description, as ActivityGroup announces its own: the Row's label is already
@@ -148,7 +154,7 @@ fun ErrorContentPart(
                     .semantics { stateDescription = expansionState },
             ) {
                 Text(
-                    stringResource(Res.string.error_details_provider),
+                    detailLabel ?: stringResource(Res.string.error_details_provider),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.weight(1f, fill = false),

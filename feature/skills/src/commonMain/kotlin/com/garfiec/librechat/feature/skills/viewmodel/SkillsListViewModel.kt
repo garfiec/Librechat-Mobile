@@ -344,7 +344,7 @@ class SkillsListViewModel(
                 is Result.Error -> _uiState.value.copy(
                     isLoading = false,
                     isRefreshing = false,
-                    error = skillError(SkillErrorKind.LOAD_SKILLS, result.message),
+                    error = skillError(SkillErrorKind.LOAD_SKILLS, result),
                 )
                 is Result.Loading -> return@launch
             }

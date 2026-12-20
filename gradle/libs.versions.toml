@@ -1,7 +1,7 @@
 [versions]
 # Core Android
 agp = "9.5.3"
-kotlin = "2.4.10"
+kotlin = "2.4.20"
 ksp = "2.3.14"
 compose-bom = "2026.09.00"
 compose-multiplatform = "1.13.0"
@@ -70,7 +70,7 @@ skie = "0.10.16"
 # Testing
 junit = "4.13.2"
 turbine = "1.2.1"
-mockk = "1.14.12"
+mockk = "1.14.13"
 truth = "1.4.5"
 espresso = "3.7.0"
 androidx-concurrent-futures = "1.2.0"

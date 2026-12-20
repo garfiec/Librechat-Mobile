@@ -258,6 +258,12 @@ class MessageQueueDelegate(
         }
     }
 
+    /** A turn this client started is the newest one now, so the server's reply no longer parents a drain. */
+    fun clearServerReply() {
+        if (handle.state.queue.serverReply == null) return
+        handle.update { queue = queue.copy(serverReply = null) }
+    }
+
     /** Holds the queue after a Stop / stream-error. No-op when nothing is queued. */
     fun pause() {
         if (handle.state.messageQueue.isEmpty()) return
@@ -303,7 +309,7 @@ class MessageQueueDelegate(
             }
             queue = queue.copy(
                 messageQueue = released,
-                isQueuePaused = released.any { it.server != null },
+                isQueuePaused = released.any { it.holdsServerTurn },
                 // The tap is the user's decision to retry; a hold that remains is the server's.
                 refusedLocalIds = emptySet(),
             )
@@ -312,6 +318,17 @@ class MessageQueueDelegate(
         // nothing reads as a broken button.
         if (handle.state.isQueuePaused) handle.setError(ChatNotice.QUEUE_SERVER_HOLDS.marker())
         drainNext(awaitSettle = false)
+    }
+
+    /**
+     * A run whose stream this client lost finished cleanly, by the server's terminal outcome: lifts
+     * the hold the lost stream put on the queue and drains as that run's Final would have. A hold
+     * for a message the server refused stays for the user.
+     */
+    fun resumeAfterCompletedRun(endedGenerationCreatedAt: Long) {
+        if (handle.state.queue.refusedLocalIds.isNotEmpty()) return
+        if (handle.state.isQueuePaused) handle.update { queue = queue.copy(isQueuePaused = false) }
+        drainNext(endedGenerationCreatedAt = endedGenerationCreatedAt)
     }
 
     /**
@@ -377,7 +394,7 @@ class MessageQueueDelegate(
         ) {
             return
         }
-        if (handle.state.messageQueue.any { it.server != null }) return
+        if (handle.state.messageQueue.any { it.holdsServerTurn }) return
         // A server-owned row means the BACKEND owns the next fresh-turn admission, and there is no
         // server-side guard against this client also sending it — the admission check is gated on
         // a flag an ordinary send never sets. This refusal is the only thing standing between an
@@ -386,10 +403,12 @@ class MessageQueueDelegate(
         // Any row, not just the head: the server admits behind the boundary this run just closed,
         // so anything local firing now races it regardless of where it sits in the list. That
         // includes a `Rejected` row, which is never auto-recovered — it is held for the user.
-        val head = handle.state.messageQueue.firstOrNull() ?: return
-        handle.update { queue = queue.copy(messageQueue = queue.messageQueue.drop(1)) }
+        // An unconfirmed row stays for the user to remove; it is never sent and never blocks.
+        val head = handle.state.messageQueue.firstOrNull { it.server == null } ?: return
+        handle.update { queue = queue.copy(messageQueue = queue.messageQueue.filterNot { it.localId == head.localId }) }
         inFlightEpoch = endedGenerationCreatedAt
-        sendWithSpec(head, awaitSettle)
+        // Re-stamped on every drain, so a refused item put back never carries an older reply.
+        sendWithSpec(head.copy(drainParentMessageId = handle.state.queue.serverReply?.messageId), awaitSettle)
     }
 
     /**
@@ -405,26 +424,13 @@ class MessageQueueDelegate(
      * anchored to the run now streaming is owed a successor AFTER it, and retiring that one would
      * unfence the very boundary it exists for.
      *
-     * **Known gap — this does not cover a successor that finished while the client was away.**
-     * Every caller sits inside `if (status.active)`, so a run that ended before the app came back
-     * reports `active = false`, takes the `ResumeExpired` / reload arm, and retires nothing; the
-     * matching-epoch path cannot fire either, because the `Final` that carried the epoch never
-     * reached this client. The evidence then survives every `applyReceipts` (its retention filter
-     * keeps exactly `Admitted && effectivePredecessorCreatedAt != null && !boundaryConsumed`) and
-     * the fence stays armed for the ViewModel's life: "Send queued" clears `isQueuePaused`,
-     * destroying its own affordance, and returns at the blanket refusal in [drainNext].
-     *
-     * Retiring on an INACTIVE status is not the fix as it stands — the server can hold an admitted
-     * turn it has not started yet, and retiring then is how the same words get sent twice. The fix
-     * is to bound the evidence the way [QueuedTurnDelegate.expireStaleUncertainty] already bounds
-     * its sibling `Uncertain` state, or to retire against the reloaded tree (a message descending
-     * from the boundary is the same proof `status.active` stands in for, and the reload always
-     * lands).
+     * A successor that finished while the client was away is proved the same way by the inactive
+     * status's `terminalOutcome` epoch (0.8.10-rc1). An inactive status without one proves nothing:
+     * the server can hold an admitted turn it has not started yet, and retiring then is how the same
+     * words get sent twice.
      */
     fun retireAdmissionsBefore(runCreatedAt: Long) {
-        fun SettledQueuedTurn.isOvertaken(): Boolean =
-            ownsUnstartedSuccessor &&
-                (effectivePredecessorCreatedAt ?: Long.MAX_VALUE) < runCreatedAt
+        fun SettledQueuedTurn.isOvertaken(): Boolean = ownsUnstartedSuccessor && overtakenBy(runCreatedAt)
         if (handle.state.settledQueuedTurns.none { it.isOvertaken() }) return
         handle.update {
             queue = queue.copy(
@@ -445,7 +451,7 @@ class MessageQueueDelegate(
     private fun consumeAdmittedBoundary(endedGenerationCreatedAt: Long?): Boolean {
         if (endedGenerationCreatedAt == null) return false
         fun SettledQueuedTurn.consumesBoundary(): Boolean =
-            ownsUnstartedSuccessor && effectivePredecessorCreatedAt == endedGenerationCreatedAt
+            ownsUnstartedSuccessor && consumes(endedGenerationCreatedAt)
         // The verdict is read here, on the Main-confined state this delegate shares with the
         // reconcile poll; the WRITE below re-derives from the block's own copy rather than
         // writing back a list captured out here. `handle.update` is a compare-and-set retry, so a
@@ -491,5 +497,12 @@ class MessageQueueDelegate(
  * A root admission never reaches here: it consumed no boundary, so [QueuedTurnDelegate] does not
  * retain it in the first place.
  */
+/**
+ * A row the server still owns. One whose admission the server could not confirm is dead there: it
+ * neither holds the queue nor runs, so the rows behind it are the local drain's.
+ */
+private val QueuedMessage.holdsServerTurn: Boolean
+    get() = server != null && server?.isAdmissionUnconfirmed != true
+
 private val SettledQueuedTurn.ownsUnstartedSuccessor: Boolean
     get() = evidence == SettledQueuedTurn.Evidence.Admitted && !boundaryConsumed

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_sign_in_channel">Đăng nhập</string>
+    <string name="gate_sign_in_title">Đang đăng nhập vào cổng của máy chủ</string>
+    <string name="gate_sign_in_text">Hoàn tất trong trình duyệt để quay lại Switchboard.</string>
+</resources>

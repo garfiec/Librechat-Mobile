@@ -10,6 +10,10 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.path
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 class ConfigApi constructor(
     private val client: HttpClient,
@@ -45,12 +49,29 @@ class ConfigApi constructor(
     }
 
     suspend fun getModels(): Map<String, List<String>> =
-        client.get {
-            url { path("api/models") }
-        }.body()
+        modelNamesByEndpoint(
+            client.get {
+                url { path("api/models") }
+            }.body<JsonObject>(),
+        )
 
     suspend fun getCategories(): List<Category> =
         client.get {
             url { path("api/categories") }
         }.body()
 }
+
+/**
+ * Each endpoint's model ids. An entry is a plain id or a librechat.yaml model item (`{ name, vision }`),
+ * so both are read; anything else is skipped rather than failing the whole list.
+ */
+internal fun modelNamesByEndpoint(body: JsonObject): Map<String, List<String>> =
+    body.mapValues { (_, models) ->
+        (models as? JsonArray).orEmpty().mapNotNull { entry ->
+            when (entry) {
+                is JsonPrimitive -> entry.takeIf { it.isString }?.content
+                is JsonObject -> (entry["name"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+                else -> null
+            }
+        }
+    }

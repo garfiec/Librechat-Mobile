@@ -528,7 +528,9 @@ class AuthRepositoryImpl(
         confirmPassword: String,
     ): Result<Unit> {
         return safeApiCall {
-            authApi.resetPassword(userId, token, password, confirmPassword)
+            withAuthIdentity(accountSwitcher.pendingAdd) {
+                authApi.resetPassword(userId, token, password, confirmPassword)
+            }
         }
     }
 }

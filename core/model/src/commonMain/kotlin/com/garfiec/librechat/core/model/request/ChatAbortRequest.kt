@@ -37,4 +37,9 @@ data class ChatAbortRequest(
      * them expiring server-side.
      */
     val isTemporary: Boolean = false,
+    /**
+     * The run's epoch. On a mismatch the route answers 409 `RUN_REPLACED` and aborts nothing, so a
+     * Stop racing the end of its run cannot abort the next one. Omitted when null.
+     */
+    val generationCreatedAt: Long? = null,
 )

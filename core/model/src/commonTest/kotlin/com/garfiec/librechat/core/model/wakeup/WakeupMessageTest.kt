@@ -1,5 +1,8 @@
 package com.garfiec.librechat.core.model.wakeup
 
+import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.MessageTrigger
+import com.garfiec.librechat.core.model.TriggerEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -165,5 +168,24 @@ class WakeupMessageTest {
             ),
             WakeupMessage.parse(text),
         )
+    }
+
+    private fun triggered(text: String, type: String) = Message(
+        messageId = "m",
+        conversationId = "c",
+        text = text,
+        isCreatedByUser = true,
+        trigger = MessageTrigger(event = TriggerEvent(type = type, occurredAt = "2026-11-21T00:00:00Z")),
+    )
+
+    @Test
+    fun a_recorded_completion_is_a_wakeup_whatever_its_header_says() {
+        val reworded = subagentText.replaceFirst(subagentHeader, "The subagent is done.")
+        assertEquals(WakeupKind.SUBAGENT, WakeupMessage.parse(triggered(reworded, "subagent.completion"))?.kind)
+    }
+
+    @Test
+    fun a_turn_anything_else_started_is_not_a_wakeup_whatever_its_text_says() {
+        assertNull(WakeupMessage.parse(triggered(subagentText, "github.issue_comment.created")))
     }
 }

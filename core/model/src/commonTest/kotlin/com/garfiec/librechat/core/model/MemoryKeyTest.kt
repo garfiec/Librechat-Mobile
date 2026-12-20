@@ -28,6 +28,28 @@ class MemoryKeyTest {
     }
 
     @Test
+    fun digitsPassOnlyWhereTheServerTakesThem() {
+        assertEquals(MemoryKeyProblem.PATTERN, problem("likes_tea_2"))
+        assertNull(memoryKeyProblem(key = "likes_tea_2", memories = emptyList(), allowDigits = true))
+        assertEquals(MemoryKeyProblem.PATTERN, memoryKeyProblem(key = "Tea 2", memories = emptyList(), allowDigits = true))
+    }
+
+    @Test
+    fun typedSpacesAndCapitalsAreFixedAsTheyAreTyped() {
+        assertEquals("likes_tea", normalizeTypedMemoryKey("likes", "likes tea"))
+        assertEquals("likes_tea_2", normalizeTypedMemoryKey("", "Likes Tea 2"))
+        assertEquals("likes_tea", normalizeTypedMemoryKey("likes", "likes Tea"))
+    }
+
+    @Test
+    fun textAlreadyThereIsLeftAlone() {
+        // A stored legacy key keeps its capitals; only what is typed next is fixed.
+        assertEquals("Legacy Key_x", normalizeTypedMemoryKey("Legacy Key", "Legacy Key X"))
+        assertEquals("Legacy Key", normalizeTypedMemoryKey("Legacy Key!", "Legacy Key"))
+        assertEquals("ab_cd", normalizeTypedMemoryKey("abcd", "ab cd"))
+    }
+
+    @Test
     fun lowercaseAndUnderscoresPass() {
         assertNull(problem("likes_tea"))
         assertNull(problem("tea"))

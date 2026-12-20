@@ -53,11 +53,12 @@ Several accounts are retained at once.
 ### Refresh outcomes
 
 - **A refresh `403` is classified by provenance.** LibreChat's own bodies (`Invalid refresh token`,
-  `Invalid OpenID refresh token`, `No session found`; in `scripts/mirrors.json`) are terminal and settle
-  without the ladder. **Any other 403 keeps the slot** (bouncer/WAF; logging out over it strands the
-  user). 401 keeps its ladder. Upstream's `res.status(4xx).redirect('/login')` arrives as a **302**, so
-  a server-rooted `/login` Location is terminal in the 3xx arm; an absolute portal URL is a gateway's
-  and is not. The 5xx ladder stays undamped.
+  `Invalid OpenID refresh token`, `No session found`, `Refresh token expired or not found for this
+  user`; in `scripts/mirrors.json`) are terminal and settle without the ladder. **Any other 403 keeps
+  the slot** (bouncer/WAF; logging out over it strands the user). 401 keeps its ladder. Upstream's
+  `res.status(4xx).redirect('/login')` arrives as a **302**, so a server-rooted `/login` Location is
+  terminal in the 3xx arm; an absolute portal URL is a gateway's and is not. The 5xx ladder stays
+  undamped.
 - **A refresh `200` can end the session (v0.8.9-rc1)**: `{ code: TWO_FACTOR_ENROLLMENT_REQUIRED,
   tempToken }`, no token, server session deleted. `handleSuccess` checks it **before**
   `CookieHelper.update` (which would throw on the cleared cookie → Retryable limbo). It drops the slot,

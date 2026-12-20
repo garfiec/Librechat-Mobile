@@ -17,9 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.files.viewmodel.CATALOG_FILTERS
 import com.garfiec.librechat.feature.files.viewmodel.FileTypeFilter
 
-// The filter tabs over an empty Images tab, and the multi-delete dialog's title for three files.
+// The filter tabs over an empty Images tab, and the multi-delete dialog's title for three files;
+// the searching picker's field and tabs over a search that found nothing.
 
 @PreviewNarrowScreens
 @Composable
@@ -35,7 +37,7 @@ private fun FilesLabelsHost(style: UiStyle) {
         Surface {
             Column {
                 var filter by remember { mutableStateOf(FileTypeFilter.IMAGES) }
-                FileTypeFilterTabs(selected = filter, onSelect = { filter = it })
+                FileTypeFilterTabs(filters = FileTypeFilter.entries, selected = filter, onSelect = { filter = it }, trashCount = 2)
                 Box(Modifier.height(200.dp)) {
                     FilesEmptyState(filter)
                 }
@@ -44,6 +46,35 @@ private fun FilesLabelsHost(style: UiStyle) {
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(24.dp),
                 )
+            }
+        }
+    }
+}
+
+@PreviewNarrowScreens
+@Composable
+private fun PickerSearchMaterialPreview() = PickerSearchHost(UiStyle.MATERIAL)
+
+@PreviewNarrowScreens
+@Composable
+private fun PickerSearchGlassPreview() = PickerSearchHost(UiStyle.LIQUID_GLASS)
+
+@Composable
+private fun PickerSearchHost(style: UiStyle) {
+    LibreChatTheme(darkTheme = true, uiStyle = style) {
+        Surface {
+            Column {
+                var query by remember { mutableStateOf("quarterly budget") }
+                var filter by remember { mutableStateOf(FileTypeFilter.DOCUMENTS) }
+                CatalogSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                FileTypeFilterTabs(filters = CATALOG_FILTERS, selected = filter, onSelect = { filter = it })
+                Box(Modifier.height(240.dp)) {
+                    FilesEmptyState(filter, searched = query)
+                }
             }
         }
     }

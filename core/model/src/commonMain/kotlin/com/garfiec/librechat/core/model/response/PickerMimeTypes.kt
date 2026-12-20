@@ -37,6 +37,8 @@ private val UPSTREAM_MIME_TYPES: List<String> = listOf(
     "image/png",
     "image/heic",
     "image/heif",
+    "image/svg",
+    "image/svg+xml",
     "application/x-tar",
     "application/x-sh",
     "application/typescript",
@@ -84,6 +86,8 @@ private val UPSTREAM_MIME_TYPES: List<String> = listOf(
     "application/xls",
     "application/x-xls",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-excel.sheet.macroEnabled.12",
+    "application/vnd.ms-excel.sheet.binary.macroenabled.12",
 )
 
 /**

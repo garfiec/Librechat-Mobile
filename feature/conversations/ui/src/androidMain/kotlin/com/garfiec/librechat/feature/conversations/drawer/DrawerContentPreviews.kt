@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.DateGroup
 import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.datetime.ProvideDateTimeFormat
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
@@ -34,6 +35,16 @@ private fun DrawerLandscapeAllGatesPreview() = PreviewSurface(UiStyle.LIQUID_GLA
 @Composable
 private fun DrawerSearchingPreview() = PreviewSurface(UiStyle.MATERIAL) { DrawerHost(allGates.copy(searchQuery = "trip")) }
 
+/** Scheduled chats pinned, with two schedules that need attention. */
+@Preview(name = "landscape · schedules need attention", widthDp = 300, heightDp = 336, showBackground = true)
+@Composable
+private fun DrawerScheduleAttentionPreview() = PreviewSurface(UiStyle.MATERIAL) {
+    DrawerHost(
+        allGates,
+        workspaceUiState(allGates.visibleWorkspace, storedIds = listOf(WorkspaceDestination.SCHEDULES.storageId), schedulesAttention = 2),
+    )
+}
+
 @Composable
 private fun PreviewSurface(style: UiStyle, content: @Composable () -> Unit) {
     LibreChatTheme(darkTheme = true, uiStyle = style) {
@@ -44,9 +55,13 @@ private fun PreviewSurface(style: UiStyle, content: @Composable () -> Unit) {
 
 /** The stateless drawer with the Settings row the stateful wrapper puts in its footer slot. */
 @Composable
-private fun DrawerHost(state: DrawerUiState) = ProvideDateTimeFormat(DateTimeFormatPrefs()) {
+private fun DrawerHost(
+    state: DrawerUiState,
+    workspace: WorkspaceUiState = workspaceUiState(state.visibleWorkspace, storedIds = emptyList()),
+) = ProvideDateTimeFormat(DateTimeFormatPrefs()) {
     DrawerContent(
         uiState = state,
+        workspace = workspace,
         onSearchQueryChange = {},
         onNewChat = {},
         onConversationClick = {},
@@ -78,6 +93,8 @@ private val chats = listOf(
     DrawerGroupKey.Date(DateGroup.Today) to listOf(
         chat("a", "Trip to Lisbon in May"),
         chat("b", "Refactor the sync worker"),
+        // A chat a GitHub review started: the event glyph, and the source in place of the model.
+        chat("r", "Review on acme/api#412").copy(eventSource = EventChatSource.GITHUB),
         chat("c", "Birthday dinner ideas"),
     ),
     DrawerGroupKey.Date(DateGroup.Yesterday) to listOf(
@@ -89,4 +106,4 @@ private val chats = listOf(
 /** What a fresh server shows: Agents, Skills and Files, no Schedules, no Projects. */
 private val defaultGates = DrawerUiState(groupedConversations = chats, skillsEnabled = true)
 
-private val allGates = defaultGates.copy(schedulesEnabled = true, projectsEnabled = true)
+private val allGates = defaultGates.copy(schedulesEnabled = true, projectsEnabled = true, canCreateProjects = true)

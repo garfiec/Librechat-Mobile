@@ -45,6 +45,8 @@ data class MemoriesUiState(
     val deletingHandles: Set<String> = emptySet(),
     /** The open memory sheet, or null when none is. */
     val editor: MemoryEditorState? = null,
+    /** The server takes digits in a key (0.8.10-rc1). */
+    val keyAllowsDigits: Boolean = false,
     // Role gates: MEMORIES USE plus the action's own bit, permissive while the role or a key is
     // unknown. Derived in MemoriesViewModel.uiState, never set directly.
     /**
@@ -165,6 +167,8 @@ data class MemoryEditorState(
     val canSave: Boolean = false,
     /** The stored entry's share of the personal pool, or null when it can't be worked out. */
     val tokenShare: MemoryTokenShare? = null,
+    /** Copied from [MemoriesUiState.keyAllowsDigits]: which key rule the hint and error state. */
+    val keyAllowsDigits: Boolean = false,
 )
 
 /**
@@ -299,8 +303,9 @@ fun MemoriesUiState.derive(
         canUpdate = role.canMemories(Permission.UPDATE),
         canOptOut = canOptOut,
         canOptOutWithoutList = canOptOutWithoutList,
-        editor = editor?.validated(memories, charLimit)?.copy(
+        editor = editor?.validated(memories, charLimit, keyAllowsDigits)?.copy(
             tokenShare = editor.original?.let { memoryTokenShare(it, snapshot) },
+            keyAllowsDigits = keyAllowsDigits,
         ),
     )
 }
@@ -375,18 +380,20 @@ private fun Memory.matches(needle: String): Boolean =
 private fun MemoryEditorState.validated(
     memories: List<Memory>,
     charLimit: Int,
+    allowDigits: Boolean,
 ): MemoryEditorState {
     val trimmedKey = key.trim()
     val trimmedValue = value.trim()
     val keyError = when (mode) {
         MemoryEditorMode.View -> null
-        MemoryEditorMode.Create -> memoryKeyProblem(key = key, memories = memories)
+        MemoryEditorMode.Create -> memoryKeyProblem(key = key, memories = memories, allowDigits = allowDigits)
         // Validated in the memory's own partition: the same key may exist in another one.
         MemoryEditorMode.Edit -> memoryKeyProblem(
             key = key,
             memories = memories,
             agentId = original?.agentId,
             originalKey = original?.key,
+            allowDigits = allowDigits,
         )
     } ?: MemoryKeyProblem.DUPLICATE.takeIf { mode != MemoryEditorMode.View && trimmedKey == conflictKey }
     val valueError = when {

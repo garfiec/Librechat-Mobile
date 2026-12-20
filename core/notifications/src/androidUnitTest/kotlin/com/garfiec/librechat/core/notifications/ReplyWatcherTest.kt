@@ -1,18 +1,24 @@
 package com.garfiec.librechat.core.notifications
 
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ChatRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -26,17 +32,23 @@ class ReplyWatcherTest {
 
     private val alice = AccountId("server:alice")
     private val watch = ReplyWatch(alice, "c1")
-    private val chat = mockk<ChatRepository>()
+    private val chat = mockk<ChatRepository> {
+        every { followTitle(any()) } returns flowOf(TitleStreamEvent.Ended(settled = false))
+    }
     private val conversations = mockk<ConversationRepository>()
     private val messages = mockk<MessageRepository>()
     private val notifications = mockk<ReplyNotifications>(relaxed = true)
     private val accounts = InMemoryActiveAccountProvider().apply { set(alice) }
+    private val config = mockk<ConfigRepository> {
+        every { detectedBackend } returns MutableStateFlow(DetectedBackend(version = "0.8.10-rc1"))
+    }
 
     private fun TestScope.watcher() = ReplyWatcher(
         chatRepository = chat,
         replyReader = ReplyReader(conversations, messages),
         accounts = accounts,
         notifications = notifications,
+        configRepository = config,
         timeSource = testScheduler.timeSource,
     )
 
@@ -64,6 +76,23 @@ class ReplyWatcherTest {
         assertEquals(ReplyWatchOutcome.Ended, watcher().watch(watch, budget = 10.minutes))
 
         assertEquals(ReplyNotification(alice, "c1", title = "Trip", preview = "Pack light", failed = false), announced.captured)
+    }
+
+    @Test
+    fun aNewChatAnnouncedBeforeItsTitle_isRetitledWhenTheTitleStreamNamesIt() = runTest {
+        coEvery { chat.getActiveJobIds() } returns Result.Success(emptySet())
+        every { chat.followTitle("c1") } returns
+            flowOf(TitleStreamEvent.Title("Trip", setByUser = false), TitleStreamEvent.Ended(settled = true))
+        stored(
+            Conversation(conversationId = "c1", title = "New Chat", lastResponseMessageId = "a1"),
+            Message(messageId = "a1", conversationId = "c1", text = "Pack light"),
+        )
+
+        watcher().watch(watch, budget = 10.minutes)
+
+        val posted = ReplyNotification(alice, "c1", title = "New Chat", preview = "Pack light", failed = false)
+        coVerify { notifications.announce(posted) }
+        coVerify { notifications.retitle(posted.copy(title = "Trip")) }
     }
 
     @Test
@@ -104,7 +133,14 @@ class ReplyWatcherTest {
         coEvery { chat.getActiveJobIds() } returns Result.Success(emptySet())
         stored(Conversation(conversationId = "c1"))
         val outcome = async {
-            ReplyWatcher(chat, ReplyReader(conversations, messages), loading, notifications, timeSource = testScheduler.timeSource)
+            ReplyWatcher(
+                chat,
+                ReplyReader(conversations, messages),
+                loading,
+                notifications,
+                configRepository = config,
+                timeSource = testScheduler.timeSource,
+            )
                 .watch(watch, budget = 10.minutes)
         }
         runCurrent()

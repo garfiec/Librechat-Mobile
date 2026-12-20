@@ -122,6 +122,44 @@ class CodeWorkspaceViewTest {
     }
 
     @Test
+    fun theSheetMarksThePrimaryAndListsTheAdditionalWorkspaces() {
+        val selection = CodeWorkspaceSelection(
+            mbp.id,
+            "switchboard",
+            additionalWorkspaceIds = listOf("librechat", "gone", "switchboard"),
+        )
+        val ui = codeWorkspaceUiState(
+            resolve(chat(CodeEnvironmentMode.ATTACHED, listOf(selection))),
+            CodeEnvironmentMode.ATTACHED,
+            null,
+            null,
+            sheetOpen = true,
+            attention = false,
+        )
+        val section = ui.sheet.sections.single()
+        assertTrue(section.rows.single { it.id == "switchboard" }.primary)
+        assertFalse(section.rows.single { it.id == "librechat" }.primary)
+        // The machine's name for a listed one, the id for one it no longer lists; never the primary.
+        assertEquals(listOf("librechat", "gone"), section.additional)
+        assertEquals(listOf("librechat", "gone"), ui.additionalWorkspaces)
+    }
+
+    @Test
+    fun aSavedDecisionNamesItsAdditionalWorkspacesInTheChipDetails() {
+        val extras = CodeWorkspaceSelection(
+            mbp.id,
+            "switchboard",
+            "source",
+            additionalWorkspaceIds = listOf("librechat"),
+        )
+        val ui = savedUi(savedChat(selections = listOf(extras)))
+        assertEquals(listOf("librechat"), ui.additionalWorkspaces)
+        val single = savedUi()
+        assertTrue(single.additionalWorkspaces.isEmpty())
+        assertTrue(single.sheet.sections.single().rows.none { it.primary })
+    }
+
+    @Test
     fun aFoldedChipDoesNotNameAMachineCalledAsItsWorkspace() {
         val server = PublicCodeEnvironment(id = mbp.id, type = "attached", name = "Server workspace")
         val serverWorkspace = switchboard.copy(name = "Server workspace")

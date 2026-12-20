@@ -223,6 +223,18 @@ class CommonTokenDataStoreRefreshBurstTest {
             assertThat(posts[0]).isEqualTo(1)
         }
 
+    @Test
+    fun `the expired-token 403 settles on the first post`() = runTest(UnconfinedTestDispatcher()) {
+        val posts = intArrayOf(0)
+        val body = """{"message":"Refresh token expired or not found for this user"}"""
+        val store = seeded(countingEngine(posts, HttpStatusCode.Forbidden, body), access = jwt(900))
+
+        val result = store.refreshAccessToken()
+
+        assertThat(result).isEqualTo(RefreshResult.HardExpired)
+        assertThat(posts[0]).isEqualTo(1)
+    }
+
     /**
      * The 401 rationale must survive this change: the backend answers 401 identically for a dead
      * session and a transiently-missed session lookup, so that one keeps its ladder. This is the

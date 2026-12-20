@@ -41,6 +41,7 @@ internal fun comparisonModelLabels(uiState: ChatUiState): ComparisonModelLabels?
             uiState.agents,
             uiState.selectedSpec,
             uiState.modelSpecs,
+            uiState.endpointConfigs,
         ),
         secondary = comparisonLaneLabel(
             comparison.secondaryEndpoint,
@@ -48,6 +49,7 @@ internal fun comparisonModelLabels(uiState: ChatUiState): ComparisonModelLabels?
             uiState.agents,
             uiState.laneBSpec,
             uiState.modelSpecs,
+            uiState.endpointConfigs,
         ),
     )
 }
@@ -83,6 +85,7 @@ internal fun rememberComparisonSelectorRouting(
                     uiState.agents,
                     uiState.selectedSpec,
                     uiState.modelSpecs,
+                    uiState.endpointConfigs,
                 ),
             )
             val stage = { endpoint: String, model: String -> staging.set(endpoint, model) }
@@ -130,8 +133,9 @@ internal fun rememberComparisonSelectorRouting(
     val latestSpecSelect by rememberUpdatedState(if (editingA) lanes.selectSpecA else lanes.selectSpecB)
     val onSpecSelect = remember { { spec: ModelSpec -> latestSpecSelect(spec) } }
     val specs = uiState.modelSpecs
-    val primaryLabel = comparisonLaneLabel(lanes.aEndpoint, lanes.aModel, uiState.agents, lanes.aSpec, specs)
-    val secondaryLabel = comparisonLaneLabel(lanes.bEndpoint, lanes.bModel, uiState.agents, lanes.bSpec, specs)
+    val configs = uiState.endpointConfigs
+    val primaryLabel = comparisonLaneLabel(lanes.aEndpoint, lanes.aModel, uiState.agents, lanes.aSpec, specs, configs)
+    val secondaryLabel = comparisonLaneLabel(lanes.bEndpoint, lanes.bModel, uiState.agents, lanes.bSpec, specs, configs)
         .takeIf { lanes.bModel != null }
     // Two specs on one model are two different lanes.
     val isSameModel = lanes.bEndpoint == lanes.aEndpoint && lanes.bModel == lanes.aModel && lanes.bSpec == lanes.aSpec

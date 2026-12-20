@@ -14,6 +14,8 @@ data class PromptGroupDisplayData(
     val authorName: String,
     val command: String?,
     val promptText: String?,
+    /** The content filter withheld the body: nothing to preview or use. */
+    val contentFilterBlocked: Boolean = false,
 )
 
 /**
@@ -40,6 +42,8 @@ data class PromptGroupDetailDisplayData(
     val textUnavailable: Boolean = false,
     /** A Retry of that read is in flight. */
     val isRetryingText: Boolean = false,
+    /** The content filter withheld the body: nothing to preview or use. Edit and Delete stay. */
+    val contentFilterBlocked: Boolean = false,
 )
 
 /** An externally managed prompt group's store and its own name for the prompt. */

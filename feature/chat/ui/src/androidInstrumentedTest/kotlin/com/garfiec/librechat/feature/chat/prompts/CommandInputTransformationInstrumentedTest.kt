@@ -99,15 +99,15 @@ class CommandInputTransformationInstrumentedTest {
     }
 
     @Test
-    fun anEditPastTheLimitIsIgnoredRatherThanTruncated() {
+    fun anEditPastTheLimitIsCutToTheLimit() {
         val full = "a".repeat(COMMAND_MAX_LENGTH - 1) + "z"
         composeRule.runOnIdle { state.setTextAndPlaceCursorAtEnd(full) }
         placeCaret(1)
 
         typeOneAtATime("x")
 
-        // Truncating would keep the `x` and drop the `z`.
-        assertEquals(full, state.text.toString())
+        // As web's `normalizeCommand`: the `x` stays and the overflow, the `z`, is cut.
+        assertEquals("ax" + "a".repeat(COMMAND_MAX_LENGTH - 2), state.text.toString())
     }
 
     private companion object {

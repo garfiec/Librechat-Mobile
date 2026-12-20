@@ -420,6 +420,16 @@ class ChatInputParsingTest {
     }
 
     @Test
+    fun aModelShownByItsDisplayNameIsFoundByItsId() {
+        val models = listOf(model("gpt-x-raw-id", "Mock").copy(title = "Friendly Name"))
+        fun titles(query: String) =
+            buildPickerRows(PickerQuery(PickerScope.MODEL, query), emptyList(), emptyList(), models = models)
+                .map { (it as ComposerPickerItem.Model).model.title }
+        assertEquals(listOf("Friendly Name"), titles("friendly"))
+        assertEquals(listOf("Friendly Name"), titles("raw"))
+    }
+
+    @Test
     fun anEndpointWaitingForItsKeyIsFoundByTheModelsItHides() {
         val keyless = model("OpenAI", group = null).copy(
             pick = ModelPick.AddKey("openAI"),

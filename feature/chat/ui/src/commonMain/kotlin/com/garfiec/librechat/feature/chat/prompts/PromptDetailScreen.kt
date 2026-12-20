@@ -185,7 +185,14 @@ fun PromptDetailScreen(
 
             // Preview panel for the production prompt
             val productionPromptText = group.productionPromptText
-            if (productionPromptText != null) {
+            if (group.contentFilterBlocked) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(Res.string.prompt_blocked_by_filter),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (productionPromptText != null) {
                 Spacer(modifier = Modifier.height(16.dp))
                 PromptPreviewPanel(
                     promptTemplate = productionPromptText,

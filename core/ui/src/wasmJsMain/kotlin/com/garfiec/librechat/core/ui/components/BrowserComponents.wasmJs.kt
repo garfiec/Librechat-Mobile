@@ -32,3 +32,5 @@ internal actual fun secureSheetProperties(secure: Boolean): ModalBottomSheetProp
 internal actual val keyboardInsertsSmartPunctuation: Boolean = false
 
 actual fun Modifier.testTagsAsResourceIdSubtree(): Modifier = this
+
+actual fun Modifier.blockCharacterPaletteShortcut(): Modifier = this

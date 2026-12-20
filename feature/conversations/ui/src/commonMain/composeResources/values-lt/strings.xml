@@ -270,6 +270,11 @@
     <string name="workspace_hint_prompts">Išsaugoti raginimai ir šablonai</string>
     <string name="workspace_hint_mcp_servers">Prijunkite įrankius ir paslaugas</string>
     <string name="workspace_hint_schedules">Pokalbiai, vykdomi pagal tvarkaraštį</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>
+        <item quantity="few">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>
+        <item quantity="other">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">Ką asistentas prisimena</string>
     <string name="workspace_hint_bookmarks">Pokalbiai su žymelėmis</string>
     <string name="workspace_hint_files">Visi jūsų įkelti failai</string>
@@ -357,6 +362,8 @@
     <string name="project_files_choose">Pasirinkti iš savo failų</string>
     <string name="project_files_footer">Įjungus failų paiešką, pokalbiuose galima naudoti tik aktualias failų ištraukas. Pašalinus failą, pasikeis tik būsimų žinučių kontekstas, o pokalbių istorija liks nepakeista.</string>
     <string name="project_files_at_limit">Didžiausias šiame projekte naudojamų šaltinio failų skaičius: %1$d.</string>
+    <string name="project_limit_reached">Pasiekėte didžiausią projektų skaičių. Ištrinkite vieną, kad sukurtumėte kitą.</string>
+    <string name="project_files_off">Projekto failai išjungti.</string>
     <string name="project_files_load_failed">Nepavyko įkelti projekto failų</string>
     <string name="project_files_retry">Bandyti dar kartą</string>
     <string name="project_file_ready">Paruoštas</string>
@@ -382,4 +389,24 @@
     <string name="project_available_search">Ieškoti savo failų</string>
     <string name="project_available_empty">Nėra failų, kuriuose galima ieškoti. Įkelkite failą, kad galėtumėte jį čia pridėti.</string>
     <string name="project_available_load_failed">Nepavyko įkelti jūsų failų</string>
+    <string name="export_md_tool">Įrankis</string>
+    <string name="export_md_run_code">Kodo vykdymas</string>
+    <string name="export_md_retrieval">Paieška žiniose</string>
+    <string name="export_md_file_search">Failų paieška</string>
+    <string name="export_md_image">Vaizdas</string>
+    <string name="export_md_error_mark">Tai klaidos pranešimas</string>
+    <string name="export_md_unfinished_mark">Tai nebaigta žinutė</string>
+    <string name="cd_row_watching">Seka pakeitimų užklausą</string>
+    <string name="usage_title">Sąnaudos</string>
+    <string name="usage_used">Išnaudota: %1$s</string>
+    <string name="usage_credits_used">Išnaudota kreditų: %1$s</string>
+    <string name="usage_remaining">Liko: %1$s</string>
+    <string name="usage_unavailable">Nepasiekiama</string>
+    <string name="usage_empty">Balansas išnaudotas</string>
+    <string name="usage_resets_on">Atstatoma: %1$s</string>
+    <string name="usage_refills_on">Papildoma: %1$s</string>
+    <string name="event_chat_source_github">GitHub įvykis</string>
+    <string name="event_chat_source_linear">Linear įvykis</string>
+    <string name="event_chat_source_webhook">Webhook įvykis</string>
+    <string name="event_chat_source_other">Įvykis</string>
 </resources>

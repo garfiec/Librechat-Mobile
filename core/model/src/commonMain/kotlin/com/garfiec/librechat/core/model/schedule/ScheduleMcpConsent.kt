@@ -1,9 +1,12 @@
 package com.garfiec.librechat.core.model.schedule
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 
 /**
  * `GET|POST /api/schedules/:id/mcp-consent` (v0.8.9-rc1, upstream `ScheduleMCPConsentView` in
@@ -25,7 +28,35 @@ data class ScheduleMcpConsentView(
     val targets: List<ScheduledMcpTarget> = emptyList(),
     /** What Confirm would authorize; null when there is nothing this deployment can offer. */
     val offer: ScheduleMcpConsentOffer? = null,
+    /** The tools the stored grant allows, by server (0.8.10-rc1; absent before). */
+    val allowed: Map<String, List<String>> = emptyMap(),
+    /** Allowed tools whose definition changed since first use, by server: refused until confirmed again. */
+    val changed: Map<String, List<String>> = emptyMap(),
+    /** Allowed tools the stored grant asks the owner about before each use, by server. */
+    val asking: Map<String, List<String>> = emptyMap(),
+    /** The agents' tools that are not MCP tools: on offer, and allowed by the stored grant. */
+    val tools: RunGrantTools = RunGrantTools(),
+    /** The stored grant is for the whole agent, including what is added to it later. */
+    val everything: Boolean = false,
+    /** A scheduled run can pause for the owner's approval on this deployment. */
+    val approval: Boolean = false,
+    /** With no grant: the schedule's MCP tools are refused until the owner confirms. */
+    val required: Boolean = false,
+    /** With no grant and not yet [required]: when the operator's deadline makes it so (epoch ms). */
+    val requireAfterMs: Long? = null,
 )
+
+@Serializable
+data class RunGrantTools(
+    val offered: List<String> = emptyList(),
+    val allowed: List<String> = emptyList(),
+    /** The MCP servers the agents use: where an MCP key in [offered] splits into tool and server. */
+    val servers: List<String> = emptyList(),
+)
+
+/** Upstream `Constants`: an MCP tool key is `<tool>_mcp_<server>`; [MCP_ALL] stands for every tool on a server. */
+const val MCP_DELIMITER = "_mcp_"
+const val MCP_ALL = "sys__all__sys"
 
 /** The `state` values of [ScheduleMcpConsentView]. */
 object ScheduleMcpConsentState {
@@ -42,6 +73,10 @@ data class ScheduleMcpConsentOffer(
     /** Sent back unchanged as `offerDigest`, binding the confirmation to what was shown. */
     val digest: String = "",
     val maxLifetimeHours: Int = 1,
+    /** The grant may be made for the whole agent, not only tool by tool. Only ever `true`. */
+    val everything: Boolean? = null,
+    /** Sent back unchanged with the choice when present. */
+    val workspaceDigest: String? = null,
 )
 
 @Serializable
@@ -91,6 +126,43 @@ fun confirmScheduleMcpConsentBody(offerDigest: String, expectedRevision: String?
             "lifetimeHours" to JsonPrimitive(lifetimeHours),
         ),
     )
+
+/**
+ * The owner's choice from an offer (0.8.10-rc1, upstream `consentChoice` in `runGrant.ts`): sent as
+ * `authorization` with a create or an edit, or as the body of the consent confirm route through
+ * [confirmRunGrantBody]. `allow` is always sent; with [everything] it is empty and [tools] is left
+ * out. [ask] left out keeps what the stored grant asks about.
+ */
+@Serializable
+data class ScheduleAuthorization(
+    val offerDigest: String,
+    val workspaceDigest: String? = null,
+    /** The stored grant an edit of the same agent replaces; left out for a create or another agent. */
+    val expectedRevision: String? = null,
+    val lifetimeHours: Int,
+    val allow: Map<String, List<String>>,
+    val ask: Map<String, List<String>>? = null,
+    val tools: List<String>? = null,
+    val everything: Boolean? = null,
+)
+
+/** Body of `POST /api/schedules/mcp-consent/offer`: what a schedule of this agent could be allowed. */
+@Serializable
+data class ScheduleMcpOfferRequest(@SerialName("agent_id") val agentId: String)
+
+/**
+ * Body of `POST /api/schedules/:id/mcp-consent` on 0.8.10-rc1+: the route's strict schema requires
+ * `expectedRevision`, null for a first grant, which `explicitNulls = false` would drop.
+ */
+fun confirmRunGrantBody(authorization: ScheduleAuthorization): JsonObject {
+    val encoded = choiceJson.encodeToJsonElement(ScheduleAuthorization.serializer(), authorization).jsonObject
+    return JsonObject(encoded + ("expectedRevision" to (authorization.expectedRevision?.let(::JsonPrimitive) ?: JsonNull)))
+}
+
+private val choiceJson = Json {
+    encodeDefaults = false
+    explicitNulls = false
+}
 
 /** Body of `DELETE /api/schedules/:id/mcp-consent`: the revision being revoked. */
 @Serializable

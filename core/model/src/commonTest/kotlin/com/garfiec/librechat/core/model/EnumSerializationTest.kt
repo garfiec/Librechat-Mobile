@@ -114,4 +114,15 @@ class EnumSerializationTest {
             assertEquals(value, decoded)
         }
     }
+
+    @Test
+    fun artifactsModeReadsLegacyValuesAsTheDefaultRenderer() {
+        assertEquals(ArtifactsMode.SHADCN_UI, ArtifactsMode.fromWire("shadcnui"))
+        assertEquals(ArtifactsMode.CUSTOM, ArtifactsMode.fromWire("custom"))
+        assertEquals(ArtifactsMode.DEFAULT, ArtifactsMode.fromWire("default"))
+        assertEquals(ArtifactsMode.DEFAULT, ArtifactsMode.fromWire("true"))
+        assertEquals(ArtifactsMode.DEFAULT, ArtifactsMode.fromWire("artifacts"))
+        assertEquals(null, ArtifactsMode.fromWire(""))
+        assertEquals(null, ArtifactsMode.fromWire(null))
+    }
 }

@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
+import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatResumeResponse
 import com.garfiec.librechat.feature.chat.viewmodel.ChatRequestBuilder
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
@@ -22,6 +23,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.PendingActionHandle
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -128,6 +130,27 @@ class StreamingManagerGenerationEpochTest {
             runCurrent()
 
             assertThat(request.captured.generationCreatedAt).isEqualTo(1755400000123L)
+            events.close()
+            advanceUntilIdle()
+        }
+
+    @Test
+    fun `stop sends the run's epoch from the start, not the SSE created frame`() =
+        runTest(StandardTestDispatcher()) {
+            val (streamingDelegate, _) = delegatesWith(this)
+            coEvery { chatRepository.abortChat(any(), any(), any(), any()) } returns
+                Result.Success(ChatAbortResponse())
+
+            val events = Channel<StreamEvent>(Channel.UNLIMITED)
+            streamingDelegate.launchStream(events.receiveAsFlow())
+            events.send(created(generationCreatedAt = 1755400000123L))
+            events.send(created(generationCreatedAt = null))
+            runCurrent()
+
+            streamingDelegate.stopGeneration()
+            runCurrent()
+
+            coVerify { chatRepository.abortChat("conv-1", any(), 1755400000123L, any()) }
             events.close()
             advanceUntilIdle()
         }

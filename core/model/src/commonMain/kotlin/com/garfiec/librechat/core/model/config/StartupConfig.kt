@@ -43,7 +43,6 @@ data class StartupConfig(
     val staticBundlerURL: String? = null,
     val sharePointFilePickerEnabled: Boolean? = null,
     val sharePointBaseUrl: String? = null,
-    val sharePointPickerGraphScope: String? = null,
     val sharePointPickerSharePointScope: String? = null,
     val openidReuseTokens: Boolean? = null,
     val conversationImportMaxFileSize: Long? = null,
@@ -107,6 +106,11 @@ data class StartupConfig(
      */
     val compactionEnabled: Boolean? = null,
     /**
+     * Compaction can be queued into a live reply (`POST /api/agents/chat/compact`, 0.8.10-rc1): it
+     * runs at the reply's next safe point. Null on older servers, which offer Compact only when idle.
+     */
+    val queuedCompactionEnabled: Boolean? = null,
+    /**
      * `ENFORCE_TWO_FACTOR_AUTHENTICATION` (v0.8.9-rc1). Every password (local/LDAP) account must have
      * 2FA, and the server refuses to disable it for them. It hides Disable 2FA; it does not decide
      * whether setup is required, which the server says per response
@@ -140,6 +144,11 @@ data class StartupConfig(
      */
     val allowEmailChange: Boolean = false,
     /**
+     * Whether the user may edit their display name (`nameChange.enabled`, default on; post-login only).
+     * Servers before `PATCH /api/user/name` don't send it, so absent is off.
+     */
+    val allowNameChange: Boolean = false,
+    /**
      * Whether the server has a RAG API (`RAG_API_URL` set; v0.8.9-rc1, post-login only). Project
      * reference files are searched through it, so web hides a project's Files section without it.
      * Null before sign-in and on older servers.
@@ -168,6 +177,16 @@ data class StartupConfig(
      * request a code chat opened. The three below come only with it.
      */
     val pullRequestsEnabled: Boolean? = null,
+    /**
+     * `endpoints.agents.events.enabled` (0.8.10-rc1, post-login only): agent event subscriptions
+     * run here. With `AGENT_EVENTS` USE it lets a chat list the pull requests it follows.
+     */
+    val agentEventsEnabled: Boolean? = null,
+    /**
+     * Session handoff (0.8.10-rc1, post-login only): `true` when the server copies a chat into a new
+     * one with another agent. Sent only while `modelSpecs.enforce` is off; absent otherwise.
+     */
+    val sessionHandoff: Boolean? = null,
     /** The batch lookup route's version; the drawer asks in batches only when it is 1. */
     val pullRequestsBatchVersion: Int? = null,
     /** How many lookups the server runs at once (default 4); bounds the batch chunks in flight. */
@@ -176,6 +195,16 @@ data class StartupConfig(
     val pullRequestsConnect: String? = null,
     /** Operator request deadlines; an absent one keeps the client's own ([ClientLimits]). */
     val clientLimits: ClientLimits? = null,
+    /**
+     * Key slots kept only to download files an Assistants chat stored with OpenAI or Azure, after
+     * the Assistants endpoints are gone: the user's key goes under [ArchiveFileKey.name].
+     */
+    val archiveFileKeys: List<ArchiveFileKey>? = null,
+    /**
+     * Why this server can't run automations (`"clustered"`: a legacy cluster worker). Scheduled
+     * chats stay readable and deletable, and every other write answers `501 SCHEDULES_NOT_SUPPORTED`.
+     */
+    val automationsUnavailable: String? = null,
 ) {
     /** The resolved MCP Apps policy; [McpAppsPolicy.enabled] is the gate for every App row. */
     val mcpAppsPolicy: McpAppsPolicy
@@ -190,3 +219,7 @@ data class StartupConfig(
         get() = conversationTitleOwnershipVersion == CONVERSATION_TITLE_OWNERSHIP_VERSION &&
             interfaceConfig?.runningChatRename != false
 }
+
+/** One `archiveFileKeys` slot: `assistants` or `azureAssistants`, and whether it takes a base URL too. */
+@Serializable
+data class ArchiveFileKey(val name: String, val userProvideURL: Boolean = false)

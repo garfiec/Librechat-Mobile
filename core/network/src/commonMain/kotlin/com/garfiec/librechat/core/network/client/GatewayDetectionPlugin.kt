@@ -18,9 +18,9 @@ import kotlinx.coroutines.CancellationException
  * redirect, query string and `meta=` JWT into an error banner.
  *
  * Detection keys on the `WWW-Authenticate: Cloudflare-Access` header on the gateway's 302 (measured
- * against a live Access deployment), and on a forward-auth gate's answer (Authelia, measured against
- * Authelia 4.39): see [AccessGatewaySignal.forwardAuthRejection]. Three reasons for headers and status
- * and not something looser:
+ * against a live Access deployment) or its redirect to the Access login page, and on a forward-auth
+ * gate's answer (Authelia, measured against Authelia 4.39): see [AccessGatewaySignal.rejection]. Three
+ * reasons for headers and status and not something looser:
  *
  * - **No body read.** This interceptor runs for every response including streaming ones; consuming
  *   a body here would break SSE.
@@ -62,17 +62,14 @@ class GatewayDetectionPlugin private constructor() {
                 }
                 // Every line, not `headers[...]`: that returns only the first, and a gateway fronting
                 // a server that already answers 401 with `Bearer` puts its challenge on a second line.
-                val challenges = call.response.headers.getAll(HttpHeaders.WWWAuthenticate)
-                if (challenges?.any(AccessGatewaySignal::isGatewayChallenge) == true) {
-                    // Thrown from inside the redirect loop, so it surfaces instead of the sign-in
-                    // page the redirect would otherwise deliver as a perfectly valid 200.
-                    throw AccessGatewayException()
-                }
-                AccessGatewaySignal.forwardAuthRejection(
+                // Thrown from inside the redirect loop, so it surfaces instead of the sign-in page the
+                // redirect would otherwise deliver as a perfectly valid 200.
+                AccessGatewaySignal.rejection(
                     status = call.response.status.value,
+                    wwwAuthenticate = call.response.headers.getAll(HttpHeaders.WWWAuthenticate),
                     location = call.response.headers[HttpHeaders.Location],
                     requestUrl = call.request.url,
-                )?.let { throw AccessGatewayException(portalUrl = it.portalUrl) }
+                )?.let { throw AccessGatewayException(portalUrl = it.portalUrl, signInAtServer = it.signInAtServer) }
                 call
             }
         }

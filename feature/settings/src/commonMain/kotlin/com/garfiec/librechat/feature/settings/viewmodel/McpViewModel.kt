@@ -15,6 +15,7 @@ import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.mcp.McpFailureReasons
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.mcp.applyDiscoveryAuthorizationState
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
@@ -344,14 +345,15 @@ class McpViewModel(
     }
 
     /** The variables sheet's Set / Not set; null when the read failed. */
-    suspend fun userVarFlags(serverName: String): Map<String, Boolean>? =
+    suspend fun userVarFlags(serverName: String): McpUserVarFlags? =
         (mcpRepository.getUserVarFlags(serverName) as? Result.Success)?.data
+            ?.let { McpUserVarFlags(it, canClearOne = mcpRepository.canClearOneUserVar()) }
 
     /**
      * Saves the sheet's [values] (none: connect only), then reconnects, as saving drops the
      * connection. In the ViewModel's scope, so closing the sheet doesn't cancel it.
      */
-    suspend fun saveVariables(serverName: String, values: Map<String, String>): Boolean = viewModelScope.async {
+    suspend fun saveVariables(serverName: String, values: Map<String, String?>): Boolean = viewModelScope.async {
         if (values.isNotEmpty()) {
             val result = mcpRepository.saveUserVars(serverName, values)
             if (result is Result.Error) {

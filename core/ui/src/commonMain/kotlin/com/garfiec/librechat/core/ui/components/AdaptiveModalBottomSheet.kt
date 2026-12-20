@@ -1,6 +1,9 @@
 package com.garfiec.librechat.core.ui.components
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -15,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -42,6 +46,10 @@ import kotlinx.coroutines.launch
  *
  * Outside a host or inside another window ([LocalInSeparateWindow]) glass falls back to the M3 sheet
  * on an opaque container: translucent without blur shows the content behind sharply.
+ *
+ * With [insetContentTop] false the M3 sheet's content runs under the status bar and keeps clear of
+ * it itself, by [LocalSheetTopInsets]. M3 insets it by the sheet's offset a frame late, which makes
+ * a sheet whose height follows a drag jitter while its top is under the bar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +61,7 @@ fun AdaptiveModalBottomSheet(
     shape: Shape = BottomSheetDefaults.ExpandedShape,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     secure: Boolean = false,
+    insetContentTop: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) = AdaptiveModalBottomSheetImpl(
     onDismissRequest = onDismissRequest,
@@ -63,8 +72,15 @@ fun AdaptiveModalBottomSheet(
     shape = shape,
     dragHandle = dragHandle,
     secure = secure,
+    insetContentTop = insetContentTop,
     content = content,
 )
+
+/**
+ * The top insets the content of a sheet opened with `insetContentTop = false` keeps clear of once
+ * the sheet's top reaches them. None where the sheet never goes under the status bar (glass).
+ */
+val LocalSheetTopInsets = staticCompositionLocalOf { WindowInsets(0, 0, 0, 0) }
 
 /**
  * A sheet that can hold itself open, e.g. over an editor with unsaved changes. While
@@ -140,6 +156,7 @@ private fun AdaptiveModalBottomSheetImpl(
     dragHandle: @Composable (() -> Unit)?,
     secure: Boolean,
     modifier: Modifier = Modifier,
+    insetContentTop: Boolean = true,
     /** What the M3 sheet calls once it has hidden; the glass sheet handles that case itself. */
     onMaterialHide: () -> Unit = onDismissRequest,
     content: @Composable ColumnScope.() -> Unit,
@@ -179,7 +196,7 @@ private fun AdaptiveModalBottomSheetImpl(
     val barColumn = rememberBarColumnCover()
     ModalBottomSheet(
         onDismissRequest = onMaterialHide,
-        modifier = modifier.then(barColumn.modifier),
+        modifier = modifier.then(barColumn.modifier).blockCharacterPaletteShortcut(),
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         shape = shape,
@@ -188,11 +205,18 @@ private fun AdaptiveModalBottomSheetImpl(
         dragHandle = dragHandle,
         // M3 insets only top and bottom. The sheet is centred and capped at SheetMaxWidth unless the caller
         // fills the width, so its content keeps out of only the part of the bar column it covers.
-        contentWindowInsets = { BottomSheetDefaults.windowInsets.union(barColumn.inset) },
+        contentWindowInsets = {
+            val sheetInsets = BottomSheetDefaults.windowInsets
+            (if (insetContentTop) sheetInsets else sheetInsets.only(WindowInsetsSides.Bottom)).union(barColumn.inset)
+        },
         properties = secureSheetProperties(windowSecure),
     ) {
         // Provides a local and emits nothing, so the content still lays out in the sheet's own column.
-        CompositionLocalProvider(LocalInSeparateWindow provides true) {
+        CompositionLocalProvider(
+            LocalInSeparateWindow provides true,
+            LocalSheetTopInsets provides
+                if (insetContentTop) WindowInsets(0, 0, 0, 0) else BottomSheetDefaults.windowInsets.only(WindowInsetsSides.Top),
+        ) {
             // The sheet is its own window here, so only a handler inside it sees back. Taking back
             // before Material3's own handler also skips its predictive-back shrink, which a vetoed
             // hide would otherwise leave on screen.

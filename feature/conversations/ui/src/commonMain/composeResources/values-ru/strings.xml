@@ -291,6 +291,12 @@
     <string name="workspace_hint_prompts">Сохранённые промпты и шаблоны</string>
     <string name="workspace_hint_mcp_servers">Подключить инструменты и сервисы</string>
     <string name="workspace_hint_schedules">Чаты по расписанию</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">Расписаний, требующих внимания: %1$d</item>
+        <item quantity="few">Расписаний, требующих внимания: %1$d</item>
+        <item quantity="many">Расписаний, требующих внимания: %1$d</item>
+        <item quantity="other">Расписаний, требующих внимания: %1$d</item>
+    </plurals>
     <string name="workspace_hint_memories">Что помнит ассистент</string>
     <string name="workspace_hint_bookmarks">Чаты с вашими метками</string>
     <string name="workspace_hint_files">Всё, что вы загрузили</string>
@@ -381,6 +387,8 @@
     <string name="project_files_choose">Выбрать из ваших файлов</string>
     <string name="project_files_footer">Когда включён «Поиск по файлам», чаты могут использовать подходящие фрагменты, а не файлы целиком. Удаление файла влияет на будущие сообщения, но не на историю чата.</string>
     <string name="project_files_at_limit">В этом проекте можно использовать не более %1$d справочных файлов.</string>
+    <string name="project_limit_reached">Достигнуто максимальное число проектов. Удалите один, чтобы создать новый.</string>
+    <string name="project_files_off">Файлы проектов отключены.</string>
     <string name="project_files_load_failed">Не удалось загрузить файлы проекта</string>
     <string name="project_files_retry">Повторить</string>
     <string name="project_file_ready">Готов</string>
@@ -414,4 +422,17 @@
     <string name="export_md_image">Изображение</string>
     <string name="export_md_error_mark">Это сообщение об ошибке</string>
     <string name="export_md_unfinished_mark">Это незавершённое сообщение</string>
+    <string name="cd_row_watching">Отслеживает pull request</string>
+    <string name="usage_title">Расход</string>
+    <string name="usage_used">Израсходовано: %1$s</string>
+    <string name="usage_credits_used">Израсходовано кредитов: %1$s</string>
+    <string name="usage_remaining">Осталось: %1$s</string>
+    <string name="usage_unavailable">Недоступно</string>
+    <string name="usage_empty">Баланс исчерпан</string>
+    <string name="usage_resets_on">Сброс: %1$s</string>
+    <string name="usage_refills_on">Пополнение: %1$s</string>
+    <string name="event_chat_source_github">Событие GitHub</string>
+    <string name="event_chat_source_linear">Событие Linear</string>
+    <string name="event_chat_source_webhook">Событие вебхука</string>
+    <string name="event_chat_source_other">Событие</string>
 </resources>

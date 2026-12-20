@@ -30,6 +30,7 @@ import com.garfiec.librechat.feature.chat.components.veil.VeilReaction
 import com.garfiec.librechat.feature.chat.components.veil.rememberVeilTarget
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
+import com.garfiec.librechat.feature.chat.resources.action_conversation_info
 import com.garfiec.librechat.feature.chat.resources.action_duplicate
 import com.garfiec.librechat.feature.chat.resources.action_rename
 import com.garfiec.librechat.feature.chat.resources.action_search
@@ -44,12 +45,15 @@ import com.garfiec.librechat.feature.chat.resources.compare_models
 import com.garfiec.librechat.feature.chat.resources.context_usage_label
 import com.garfiec.librechat.feature.chat.resources.delete
 import com.garfiec.librechat.feature.chat.resources.dialog_title_rename
+import com.garfiec.librechat.feature.chat.resources.handoff_action
 import com.garfiec.librechat.feature.chat.resources.load_preset
 import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.new_chat
 import com.garfiec.librechat.feature.chat.resources.prompts_library
 import com.garfiec.librechat.feature.chat.resources.save_as_preset
+import com.garfiec.librechat.feature.chat.resources.schedule_in_chat
 import com.garfiec.librechat.feature.chat.resources.select_model
+import com.garfiec.librechat.feature.chat.resources.side_chat_title
 import com.garfiec.librechat.feature.chat.resources.temporary_chat_enforced
 import com.garfiec.librechat.feature.chat.resources.trace_open
 import com.garfiec.librechat.feature.chat.screen.rememberChatModelLabel
@@ -119,6 +123,7 @@ internal fun rememberChatTopBarSpec(
                 agents = uiState.agents,
                 selectedSpec = uiState.selectedSpec,
                 modelSpecs = uiState.modelSpecs,
+                endpointConfigs = uiState.endpointConfigs,
             )
             BarTitle(
                 text = label.displayModel ?: stringResource(Res.string.select_model),
@@ -254,6 +259,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
     return when (item) {
         ChatOverflowItem.OPEN_APPS -> entry(stringResource(Res.string.mcp_app_open_apps, openApps), BarIcons.Apps)
         ChatOverflowItem.SEARCH -> entry(stringResource(Res.string.action_search), BarIcons.Search)
+        ChatOverflowItem.SIDE_CHAT -> entry(stringResource(Res.string.side_chat_title), BarIcons.SideChat)
         ChatOverflowItem.SHOW_ALL_MEDIA -> entry(stringResource(Res.string.action_show_all_media), BarIcons.Media)
         ChatOverflowItem.LOAD_PRESET -> entry(stringResource(Res.string.load_preset), BarIcons.LoadPreset)
         ChatOverflowItem.SAVE_PRESET -> entry(stringResource(Res.string.save_as_preset), BarIcons.SavePreset)
@@ -284,6 +290,7 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
                 subtitle = pullRequestMenuSubtitle(presentation),
             )
         }
+        ChatOverflowItem.CONVERSATION_INFO -> entry(stringResource(Res.string.action_conversation_info), BarIcons.Info)
         ChatOverflowItem.SHARE -> entry(shareItemLabel(uiState.shareLinkActive), BarIcons.Share)
         // The filled glyph, not `checked`: a checked row draws a tick, and this one opens a checklist.
         ChatOverflowItem.BOOKMARKS -> entry(
@@ -292,6 +299,8 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
         )
         ChatOverflowItem.RENAME -> entry(stringResource(Res.string.action_rename), BarIcons.Edit)
         ChatOverflowItem.DUPLICATE -> entry(stringResource(Res.string.action_duplicate), BarIcons.Duplicate)
+        ChatOverflowItem.HANDOFF -> entry(stringResource(Res.string.handoff_action), BarIcons.Handoff)
+        ChatOverflowItem.SCHEDULE_IN_CHAT -> entry(stringResource(Res.string.schedule_in_chat), BarIcons.Schedule)
         ChatOverflowItem.ARCHIVE -> entry(stringResource(Res.string.action_archive), BarIcons.Archive)
         ChatOverflowItem.DELETE -> entry(stringResource(Res.string.delete), BarIcons.Delete, destructive = true)
     }

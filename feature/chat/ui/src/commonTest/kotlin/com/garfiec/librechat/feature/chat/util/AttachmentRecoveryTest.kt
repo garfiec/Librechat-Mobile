@@ -50,6 +50,14 @@ class AttachmentRecoveryTest {
     }
 
     @Test
+    fun an_internal_model_fault_offers_no_file_recovery_unless_its_text_names_the_files() {
+        assertFalse(mayBeAttachmentError("""{"type":"upstream_model_error","internal":true}"""))
+        assertTrue(mayBeAttachmentError("""{"type":"upstream_model_error","internal":"true"}"""))
+        assertTrue(mayBeAttachmentError("""{"type":"upstream_model_error","internal":false}"""))
+        assertTrue(mayBeAttachmentError("""The attached file failed {"type":"upstream_model_error","internal":true}"""))
+    }
+
+    @Test
     fun the_langchain_code_is_the_errors_segment_of_the_langchain_token() {
         val url = "x https://js.langchain.com/docs/troubleshooting/errors/model_not_found/ y"
         assertEquals("MODEL_NOT_FOUND", parseLangChainErrorCode(url))
@@ -157,5 +165,58 @@ class AttachmentRecoveryTest {
             AttachmentRecoveryView("a1", namesCause = true, canRetry = true, canBranch = false),
             attachmentRecoveries(path, branchSupported = true)["a1"],
         )
+    }
+
+    // --- leaving older files out (0.8.10-rc1) ---
+
+    private val olderPath = listOf(
+        user("u1", files = true),
+        reply("a1", "u1"),
+        user("u2", parent = "a1", files = true),
+        reply("a2", "u2", error = "prompt is too long"),
+    )
+
+    @Test
+    fun older_files_are_the_earlier_turns_files_without_the_failed_turns_own() {
+        val shared = olderPath.toMutableList().also {
+            it[2] = it[2].copy(files = listOf(FileReference(fileId = "f_u2"), FileReference(fileId = "f_u1")))
+        }
+        assertEquals(listOf("f_u1"), collectOlderFileIds(olderPath, olderPath[2]))
+        assertTrue(findAttachmentRecovery(olderPath, olderPath.last())!!.olderCarryFiles)
+        // The failed turn sends the earlier file itself, so leaving it out changes nothing.
+        assertTrue(collectOlderFileIds(shared, shared[2]).isEmpty())
+        assertFalse(findAttachmentRecovery(shared, shared.last())!!.olderCarryFiles)
+    }
+
+    @Test
+    fun retry_without_older_files_is_offered_until_they_are_all_left_out() {
+        val unknown = attachmentRecoveries(olderPath, branchSupported = true, exclusionSupported = true)["a2"]!!
+        assertTrue(unknown.canDropOlder)
+        assertTrue(unknown.needsExclusionList)
+
+        val stillIn = attachmentRecoveries(olderPath, true, exclusionSupported = true, excluded = setOf("other"))["a2"]!!
+        assertTrue(stillIn.canDropOlder)
+        assertFalse(stillIn.needsExclusionList)
+
+        val allOut = attachmentRecoveries(olderPath, true, exclusionSupported = true, excluded = setOf("f_u1"))["a2"]!!
+        assertFalse(allOut.canDropOlder)
+
+        assertFalse(attachmentRecoveries(olderPath, true, exclusionSupported = false)["a2"]!!.canDropOlder)
+    }
+
+    @Test
+    fun a_count_limit_is_not_helped_by_leaving_older_files_out() {
+        val limited = olderPath.dropLast(1) + reply("a2", "u2", error = "Exceeded the attachment count limit of 20")
+        assertFalse(attachmentRecoveries(limited, true, exclusionSupported = true)["a2"]!!.canDropOlder)
+    }
+
+    @Test
+    fun message_file_ids_read_uploads_attachments_and_content_locators() {
+        val image = MessageContentPart(type = ContentType.IMAGE_FILE, imageFile = ImageFileContent(fileId = "img"))
+        val message = user("u", files = true).copy(
+            attachments = listOf(Attachment(fileId = "att"), Attachment(filename = "sources")),
+            content = listOf(image),
+        )
+        assertEquals(listOf("f_u", "att", "img"), messageFileIds(message))
     }
 }

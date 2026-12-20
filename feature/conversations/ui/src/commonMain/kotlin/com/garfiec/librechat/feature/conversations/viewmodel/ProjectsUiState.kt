@@ -30,4 +30,6 @@ data class ProjectsUiState(
     val searchQuery: String = "",
     /** The trimmed search the shown list answers. Trails [searchQuery] until its results land. */
     val shownQuery: String = "",
+    /** PROJECTS CREATE: the New project button and the empty state's Create. */
+    val canCreate: Boolean = true,
 )

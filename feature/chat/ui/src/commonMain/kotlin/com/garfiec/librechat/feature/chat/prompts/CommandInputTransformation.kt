@@ -3,20 +3,16 @@ package com.garfiec.librechat.feature.chat.prompts
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.delete
-import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.foundation.text.input.then
 
 /** Upstream `Constants.COMMANDS_MAX_LENGTH`. */
 internal const val COMMAND_MAX_LENGTH = 56
 
 /**
- * Mirrors upstream `Command.tsx`'s `handleInputChange`: lowercase, whitespace to `-`, then only
- * `[a-z0-9-]`, and an edit whose result would exceed [COMMAND_MAX_LENGTH] is rejected rather than
- * truncated. The group update that carries the command rejects anything else with a 400, so input
- * this lets through fails the whole save.
+ * Mirrors upstream `normalizeCommand` (`client/src/components/Prompts/page/values.ts`): lowercase,
+ * whitespace to `-`, then only `[a-z0-9-]`, cut to [COMMAND_MAX_LENGTH]. The group update that
+ * carries the command rejects anything else with a 400, so input this lets through fails the save.
  */
-val CommandInputTransformation: InputTransformation =
-    CommandNormalization.then(InputTransformation.maxLength(COMMAND_MAX_LENGTH))
+val CommandInputTransformation: InputTransformation = CommandNormalization
 
 /**
  * Edits the buffer in place instead of replacing its text, so the buffer carries the caret across
@@ -33,6 +29,7 @@ private object CommandNormalization : InputTransformation {
                 else -> replace(i, i + 1, normalized.toString())
             }
         }
+        if (length > COMMAND_MAX_LENGTH) delete(COMMAND_MAX_LENGTH, length)
     }
 }
 

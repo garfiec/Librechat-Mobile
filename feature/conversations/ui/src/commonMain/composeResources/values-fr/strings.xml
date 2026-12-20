@@ -285,6 +285,11 @@
     <string name="workspace_hint_prompts">Prompts et modèles enregistrés</string>
     <string name="workspace_hint_mcp_servers">Connecter des outils et services</string>
     <string name="workspace_hint_schedules">Conversations planifiées</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d planification demande votre attention</item>
+        <item quantity="many">%1$d planifications demandent votre attention</item>
+        <item quantity="other">%1$d planifications demandent votre attention</item>
+    </plurals>
     <string name="workspace_hint_memories">Ce dont l'assistant se souvient</string>
     <string name="workspace_hint_bookmarks">Conversations étiquetées</string>
     <string name="workspace_hint_files">Tout ce que vous avez importé</string>
@@ -374,6 +379,8 @@
     <string name="project_files_choose">Choisir parmi vos fichiers</string>
     <string name="project_files_footer">Lorsque la Recherche de fichiers est activée, les discussions peuvent utiliser des extraits pertinents plutôt que des fichiers entiers. Retirer un fichier affecte les prochains messages, pas l'historique des discussions.</string>
     <string name="project_files_at_limit">Ce projet peut utiliser jusqu'à %1$d fichiers de référence.</string>
+    <string name="project_limit_reached">Vous avez atteint le nombre maximal de projets. Supprimez-en un pour en créer un autre.</string>
+    <string name="project_files_off">Les fichiers de projet sont désactivés.</string>
     <string name="project_files_load_failed">Impossible de charger les fichiers du projet</string>
     <string name="project_files_retry">Réessayer</string>
     <string name="project_file_ready">Prêt</string>
@@ -406,4 +413,17 @@
     <string name="export_md_image">Image</string>
     <string name="export_md_error_mark">Ceci est un message d’erreur</string>
     <string name="export_md_unfinished_mark">Ceci est un message inachevé</string>
+    <string name="cd_row_watching">Suit une pull request</string>
+    <string name="usage_title">Utilisation</string>
+    <string name="usage_used">%1$s utilisés</string>
+    <string name="usage_credits_used">%1$s crédits utilisés</string>
+    <string name="usage_remaining">%1$s restants</string>
+    <string name="usage_unavailable">Non disponible</string>
+    <string name="usage_empty">Solde épuisé</string>
+    <string name="usage_resets_on">Réinitialisation le %1$s</string>
+    <string name="usage_refills_on">Recharge le %1$s</string>
+    <string name="event_chat_source_github">Événement GitHub</string>
+    <string name="event_chat_source_linear">Événement Linear</string>
+    <string name="event_chat_source_webhook">Événement webhook</string>
+    <string name="event_chat_source_other">Événement</string>
 </resources>

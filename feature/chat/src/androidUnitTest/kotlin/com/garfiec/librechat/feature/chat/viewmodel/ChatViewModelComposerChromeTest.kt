@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
@@ -388,6 +389,53 @@ class ChatViewModelComposerChromeTest {
             assertThat(vm.uiState.value.effectiveEnabledTools).contains(ToolConstants.MEMORY)
             // Memory is global: the chip writes the stored set, as the sheet's switch does.
             coVerify(exactly = 2) { fixture.settingsDataStore.setEnabledTools(setOf(ToolConstants.MEMORY)) }
+        }
+
+    @Test
+    fun `a pin from the sheet is stored and the stored pins reach the line`() =
+        queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
+            vm.setToolPinned(ToolConstants.MEMORY, true)
+            runCurrent()
+            coVerify { fixture.composerToolPinsStore.setPinned(ToolConstants.MEMORY, true) }
+
+            fixture.toolPins.value = mapOf(ToolConstants.MEMORY to true)
+            runCurrent()
+            assertThat(vm.uiState.value.selection.toolPins).containsExactly(ToolConstants.MEMORY, true)
+        }
+
+    @Test
+    fun `an editable text-only agent marks the turn's pictures, and leaving it clears the mark`() =
+        queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
+            // Placed after the chat opened, as on a cold start.
+            (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
+                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+            coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns true
+            coEvery { fixture.agentRepository.getAgentForEditing("agent_1") } returns
+                Result.Success(Agent(id = "agent_1", textOnly = true))
+
+            vm.onModelSelected(EndpointConstants.AGENTS, "agent_1")
+            runCurrent()
+            assertThat(vm.uiState.value.imagesReplacedByNote).isTrue()
+
+            vm.onModelSelected(ENDPOINT, MODEL)
+            runCurrent()
+            assertThat(vm.uiState.value.selection.selectedAgentTextOnly).isFalse()
+        }
+
+    /** Only `/expanded` carries `text_only`, and it refuses a viewer: never asked for an agent the list doesn't mark editable. */
+    @Test
+    fun `a text-only lookup needs an agent the list marks editable`() =
+        queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
+            // Placed after the chat opened, as on a cold start.
+            (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
+                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+            coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns null
+
+            vm.onModelSelected(EndpointConstants.AGENTS, "agent_1")
+            runCurrent()
+
+            assertThat(vm.uiState.value.selection.selectedAgentTextOnly).isFalse()
+            coVerify(exactly = 0) { fixture.agentRepository.getAgentForEditing("agent_1") }
         }
 
     @Test

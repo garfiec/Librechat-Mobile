@@ -23,6 +23,11 @@ data class Agent(
     @SerialName("recursion_limit") val recursionLimit: Int? = null,
     @SerialName("hide_sequential_outputs") val hideSequentialOutputs: Boolean? = null,
     @SerialName("end_after_tools") val endAfterTools: Boolean? = null,
+    /**
+     * The agent's model can't read images: the server gives it a short note in place of each one.
+     * Only `/expanded` carries it; off or absent leaves the decision to the server's config.
+     */
+    @SerialName("text_only") val textOnly: Boolean? = null,
     val category: String? = "general",
     val author: String? = null,
     val authorName: String? = null,
@@ -134,6 +139,8 @@ data class Agent(
     @SerialName("git_identity") val gitIdentity: AgentGitIdentity? = null,
     /** The default workspace new chats use on the agent's machine; `""` = the last one used (v0.8.8-rc2). */
     @SerialName("code_workspace_id") val codeWorkspaceId: String? = null,
+    /** More roots on [codeEnvironmentId] a new chat attaches beside [codeWorkspaceId]. Read-only here. */
+    @SerialName("code_additional_workspace_ids") val codeAdditionalWorkspaceIds: List<String>? = null,
     /**
      * The machine this agent runs code on; absent means the deployment's default. Served by the
      * LIST route and `/expanded`, not by `GET /api/agents/:id`. The editor writes it only when the

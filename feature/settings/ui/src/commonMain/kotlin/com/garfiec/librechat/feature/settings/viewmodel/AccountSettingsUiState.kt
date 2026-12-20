@@ -1,12 +1,13 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.balance.BalanceDisplay
+import com.garfiec.librechat.core.model.balance.usedPercent
 import com.garfiec.librechat.core.model.config.CurrencyConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.feature.settings.model.AutoRefillInfo
-import com.garfiec.librechat.feature.settings.model.BalanceDisplay
 import com.garfiec.librechat.feature.settings.model.UserDisplayData
-import com.garfiec.librechat.feature.settings.model.usedPercent
+import com.garfiec.librechat.feature.settings.viewmodel.delegate.DisplayNameDialogState
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.EmailChangeDialogState
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.EmailChangeNotice
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.ProviderKeysSummary
@@ -88,6 +89,10 @@ data class AccountSettingsUiState(
     val showTwoFactor: Boolean = false,
     /** The Provider Keys row's summary; null hides the row (no endpoint takes a user-provided value). */
     val providerKeysSummary: ProviderKeysSummary = ProviderKeysSummary.Hidden,
+    /** The "Display name" row: the server lets users edit their name (`allowNameChange`). */
+    val canChangeName: Boolean = false,
+    /** The edit-display-name dialog; null while it is closed. */
+    val displayNameEdit: DisplayNameDialogState? = null,
     // Email change (v0.8.9-rc1)
     /** The "Email address" row: a local account on a server that allows the change. See [isEmailChangeAvailable]. */
     val canChangeEmail: Boolean = false,

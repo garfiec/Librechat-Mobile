@@ -206,6 +206,10 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
   the Settings preview; row math lives in `:core:model` `usage/`.
 - **MCP status** (`mcp/McpStatusPresentation.kt`): `mcpStatusLabel` / `mcpStatusColor` alone name and
   colour an `McpDisplayStatus`, in Settings and in chat alike.
+- **Outside links that should bring the user back** (`platform/AppLinkOpener.kt`):
+  `rememberAppLinkOpener()` opens an http(s) link in the app that owns it, else in a browser tab over
+  the app (Custom Tabs from the intent contract, `SFSafariViewController`); no browser library. Other
+  schemes (mailto:, tel:) go to the system handler.
 - **Scroll fades**: a container fades toward an edge with more to scroll through
   `Modifier.scrollFadingEdges` (RTL-aware).
 - **MCP OAuth sign-in** (`mcp/`): `McpOAuthSignInDialog` is the one sign-in page, used by Settings, the

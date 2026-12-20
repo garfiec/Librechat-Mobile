@@ -29,12 +29,22 @@ class StreamErrorTypeTest {
     }
 
     @Test
-    fun an_unrecognized_payload_keeps_the_servers_own_text() {
-        // The contract, not a fallback: a newer server's code must reach the user as the server's
-        // sentence, never as a bare identifier or an empty string.
+    fun an_unrecognized_payload_becomes_the_generic_marker_with_its_own_message_as_detail() {
         val future = """{"type":"some_code_this_build_has_never_heard_of","message":"Upstream said no"}"""
         assertNull(StreamErrorType.parse(future))
-        assertEquals(future, StreamErrorType.markerOrText(future))
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(future))
+        assertEquals("Upstream said no", StreamErrorType.unrecognizedDetail(future))
+
+        val bare = """{"type":"agent_retired_forever"}"""
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(bare))
+        assertEquals(bare, StreamErrorType.unrecognizedDetail(bare))
+
+        val envelope = """{"error":{"type":"invalid_request_error","message":"Bad tool schema"}}"""
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(envelope))
+        assertEquals("Bad tool schema", StreamErrorType.unrecognizedDetail(envelope))
+
+        assertNull(StreamErrorType.unrecognizedDetail("""{"type":"agent_not_found"}"""))
+        assertNull(StreamErrorType.unrecognizedDetail("No payload here."))
 
         val prose = "The provider is temporarily unavailable. Try again shortly."
         assertEquals(prose, StreamErrorType.markerOrText(prose))
@@ -179,6 +189,56 @@ class StreamErrorTypeTest {
         assertNull(StreamErrorType.parse(changed))
     }
 
+    /** `assertForegroundAppendReady` and `requireAssistantProtectionRequest`, 0.8.10-rc1. */
+    @Test
+    fun a_start_post_refused_for_a_moved_branch_or_reply_protection_maps_to_its_marker() {
+        val moved = """{"code":"COMPLETION_BRANCH_CHANGED","error":"Refresh the conversation before sending another message."}"""
+        val assistant = """{"code":"assistant_output_unsupported","error":"content_filter_block",""" +
+            """"message":"Start a regular text-only Agent turn"}"""
+        val tool = """{"code":"tool_output_unsupported","error":"content_filter_block","message":"Start a new text-only Agent chat"}"""
+
+        assertEquals(StreamErrorType.COMPLETION_BRANCH_CHANGED.marker, StreamErrorType.startFailureMarker(moved, 409))
+        assertEquals(StreamErrorType.ASSISTANT_OUTPUT_UNSUPPORTED.marker, StreamErrorType.startFailureMarker(assistant, 400))
+        assertEquals(StreamErrorType.TOOL_OUTPUT_UNSUPPORTED.marker, StreamErrorType.startFailureMarker(tool, 400))
+        assertNull(StreamErrorType.parse(assistant))
+    }
+
+    /** `accessDenied` / `notFound` (`packages/api/src/middleware/access.ts`): the cause rides under `type`. */
+    @Test
+    fun a_start_post_refused_by_the_agent_check_maps_to_its_marker() {
+        val denied = """{"error":"Forbidden","message":"Insufficient permissions to access this agent","type":"agent_access"}"""
+        val gone = """{"error":"Not Found","message":"agent not found","type":"agent_not_found"}"""
+
+        assertEquals(StreamErrorType.AGENT_ACCESS.marker, StreamErrorType.startFailureMarker(denied, 403))
+        assertEquals(StreamErrorType.AGENT_NOT_FOUND.marker, StreamErrorType.startFailureMarker(gone, 404))
+        assertNull(StreamErrorType.startFailureMarker("""{"error":"Forbidden","message":"Insufficient permissions"}""", 403))
+    }
+
+    /** `getRetiredConversationRefusal` and `withRetiredEndpointGuard`, 0.8.10-rc1. */
+    @Test
+    fun a_start_post_refused_for_a_retired_endpoint_maps_to_its_marker() {
+        val readOnly = """{"code":"CONVERSATION_ENDPOINT_RETIRED",""" +
+            """"error":"This conversation is read-only. Start a new chat to continue."}"""
+        val gone = """{"message":"This chat endpoint has been retired"}"""
+
+        assertEquals(StreamErrorType.CONVERSATION_ENDPOINT_RETIRED.marker, StreamErrorType.startFailureMarker(readOnly, 409))
+        assertEquals(StreamErrorType.CONVERSATION_ENDPOINT_RETIRED.marker, StreamErrorType.startFailureMarker(gone, 410))
+        assertNull(StreamErrorType.startFailureMarker(gone, 400))
+        assertNull(StreamErrorType.parse(readOnly))
+    }
+
+    @Test
+    fun the_no_answer_and_withheld_types_parse_from_a_run_failure() {
+        assertEquals(StreamErrorType.OUTPUT_BUDGET_EXHAUSTED, StreamErrorType.parse("""{"type":"output_budget_exhausted"}"""))
+        assertEquals(StreamErrorType.MODEL_TOOL_CALL_FAILED, StreamErrorType.parse("""{"type":"model_tool_call_failed"}"""))
+        assertEquals(StreamErrorType.MODEL_NO_ANSWER, StreamErrorType.parse("""{"type":"model_no_answer"}"""))
+        assertEquals(StreamErrorType.AGENT_NOT_FOUND, StreamErrorType.parse("""{"code":"agent_not_found"}"""))
+        assertEquals(StreamErrorType.SUBSCRIPTION_RUN_REFUSED, StreamErrorType.parse("""{"type":"subscription_run_refused"}"""))
+        assertEquals(StreamErrorType.ASSISTANT_OUTPUT_WITHHELD, StreamErrorType.parse("""{"type":"assistant_output_withheld"}"""))
+        assertEquals(StreamErrorType.TOOL_OUTPUT_WITHHELD, StreamErrorType.parse("""{"type":"tool_output_withheld"}"""))
+        assertEquals(StreamErrorType.ASSISTANT_OUTPUT_BLOCKED, StreamErrorType.parse("""{"type":"assistant_output_blocked"}"""))
+    }
+
     /** `PROJECT_CONTEXT_CHANGED_REASON` / `PROJECT_CONTEXT_CHANGED_RESPONSE` (`packages/api/src/projects/resume.ts`). */
     @Test
     fun the_resume_project_context_reason_maps_to_its_marker() {
@@ -188,7 +248,8 @@ class StreamErrorTypeTest {
         assertEquals("stream_error:PROJECT_CONTEXT_CHANGED", StreamErrorType.markerOrText(reason))
         assertNull(StreamErrorType.parse(reason))
         // The resume 409's code is read at that one site, never from a run's error text.
-        assertEquals(conflict, StreamErrorType.markerOrText(conflict))
+        assertEquals(StreamErrorType.UNRECOGNIZED_MARKER, StreamErrorType.markerOrText(conflict))
+        assertEquals("Project context changed; start a new turn.", StreamErrorType.unrecognizedDetail(conflict))
     }
 
     /** `GenerationAdmissionDeniedError` / `GenerationAdmissionUnavailableError` (IJobStore.ts). */

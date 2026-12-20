@@ -281,6 +281,10 @@
     <string name="workspace_hint_prompts">Gespeicherte Prompts und Vorlagen</string>
     <string name="workspace_hint_mcp_servers">Tools und Dienste verbinden</string>
     <string name="workspace_hint_schedules">Chats, die nach Zeitplan laufen</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d Zeitplan braucht Aufmerksamkeit</item>
+        <item quantity="other">%1$d Zeitpläne brauchen Aufmerksamkeit</item>
+    </plurals>
     <string name="workspace_hint_memories">Was sich der Assistent merkt</string>
     <string name="workspace_hint_bookmarks">Chats, die du markiert hast</string>
     <string name="workspace_hint_files">Alles, was du hochgeladen hast</string>
@@ -369,6 +373,8 @@
     <string name="project_files_choose">Aus deinen Dateien wählen</string>
     <string name="project_files_footer">Wenn die Dateisuche aktiv ist, können Chats relevante Auszüge statt ganzer Dateien nutzen. Das Entfernen einer Datei wirkt sich auf künftige Nachrichten aus, nicht auf den Chatverlauf.</string>
     <string name="project_files_at_limit">Dieses Projekt kann bis zu %1$d Referenzdateien nutzen.</string>
+    <string name="project_limit_reached">Du hast die maximale Anzahl an Projekten erreicht. Lösche eines, um ein neues zu erstellen.</string>
+    <string name="project_files_off">Projektdateien sind deaktiviert.</string>
     <string name="project_files_load_failed">Projektdateien konnten nicht geladen werden</string>
     <string name="project_files_retry">Erneut versuchen</string>
     <string name="project_file_ready">Bereit</string>
@@ -400,4 +406,17 @@
     <string name="export_md_image">Bild</string>
     <string name="export_md_error_mark">Dies ist eine Fehlermeldung</string>
     <string name="export_md_unfinished_mark">Dies ist eine unvollständige Nachricht</string>
+    <string name="cd_row_watching">Beobachtet einen Pull-Request</string>
+    <string name="usage_title">Nutzung</string>
+    <string name="usage_used">%1$s verbraucht</string>
+    <string name="usage_credits_used">%1$s Credits verbraucht</string>
+    <string name="usage_remaining">%1$s übrig</string>
+    <string name="usage_unavailable">Nicht verfügbar</string>
+    <string name="usage_empty">Kein Guthaben mehr</string>
+    <string name="usage_resets_on">Wird am %1$s zurückgesetzt</string>
+    <string name="usage_refills_on">Wird am %1$s aufgeladen</string>
+    <string name="event_chat_source_github">GitHub-Ereignis</string>
+    <string name="event_chat_source_linear">Linear-Ereignis</string>
+    <string name="event_chat_source_webhook">Webhook-Ereignis</string>
+    <string name="event_chat_source_other">Ereignis</string>
 </resources>

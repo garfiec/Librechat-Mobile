@@ -49,6 +49,8 @@
     <string name="send_reset_link">发送重置链接</string>
     <string name="check_your_email">请查收你的邮箱</string>
     <string name="reset_link_sent">我们已向 %1$s 发送了密码重置链接</string>
+    <string name="reset_link_label">重置链接</string>
+    <string name="reset_link_paste_hint">从邮件中复制链接并粘贴到此处，即可在应用中设置新密码。</string>
     <string name="reset_password_unavailable">未配置邮件发送。请联系管理员重置密码。</string>
     <string name="back_to_sign_in">返回登录</string>
 
@@ -96,6 +98,9 @@
 
     <!-- Custom server headers (issue #287) -->
     <string name="server_headers_advanced">高级</string>
+    <string name="openid_decline">我不接受</string>
+    <string name="openid_consent_title">继续前往 %1$s 之前</string>
+    <string name="openid_consent_body">请先查看此网站的政策。</string>
     <!-- SSO (in-app WebView) -->
     <string name="sso_risk_title">在应用内浏览器中登录？</string>
     <string name="sso_risk_body">包括 Google 在内的部分服务商并不正式支持这种方式，并可能随时封锁。请自行承担风险。</string>

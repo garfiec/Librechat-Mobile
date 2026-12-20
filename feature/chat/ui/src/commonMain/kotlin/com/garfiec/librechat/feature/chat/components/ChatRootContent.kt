@@ -66,7 +66,7 @@ fun ChatRootContent(
     mediaPreview: MediaPreviewState?,
     onOpenMedia: (url: String) -> Unit,
     onCloseMedia: () -> Unit,
-    onDownloadAttachment: suspend (Attachment) -> ByteArray?,
+    onDownloadAttachment: suspend (Attachment) -> AttachmentDownload,
     /** Backs [LocalFileNotice]: shows a short message on the chat screen's snackbar host. */
     onFileNotice: (message: String) -> Unit,
     /** Required, not defaulted, so neither platform's `ChatScreen` can quietly drop the wiring. */
@@ -100,6 +100,8 @@ fun ChatRootContent(
     ) -> Unit,
     /** Backs [LocalToolContent]: fetches previewed tool calls in full. Null where nothing is previewed. */
     toolContent: ToolContentHost? = null,
+    /** Backs [LocalAgentAvatars]. */
+    agentAvatars: Map<String, String> = emptyMap(),
     content: @Composable () -> Unit,
 ) {
     // Driven from the chat screen's composition rather than a ViewModel collector, which defers the
@@ -170,6 +172,7 @@ fun ChatRootContent(
         LocalOpenMemories provides onOpenMemories,
         LocalUserKeyErrors provides userKeyErrors,
         LocalAgentNames provides agentNames,
+        LocalAgentAvatars provides agentAvatars,
         LocalMcpSignIn provides mcpSignIn,
         LocalThinkingOpenByDefault provides thinkingOpenByDefault,
         LocalCollapseLongUserMessages provides collapseLongUserMessages,
@@ -216,7 +219,12 @@ fun ChatRootContent(
                         )
                     }
                 },
-                content = content,
+                content = {
+                    val openInViewer = remember(fileActions) {
+                        { attachment: Attachment -> fileActions.run(attachment, FileAction.VIEW) }
+                    }
+                    CompositionLocalProvider(LocalOpenFileInViewer provides openInViewer, content = content)
+                },
             )
 
             if (siteIconsPromptRequested && siteIcons == SiteIconsState.ASK) {

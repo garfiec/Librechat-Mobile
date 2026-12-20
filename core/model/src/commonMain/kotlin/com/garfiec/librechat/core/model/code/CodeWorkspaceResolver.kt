@@ -193,7 +193,7 @@ object CodeWorkspaceResolver {
         val added = chat.addedAgentId?.let { agentsById[it] }
         val roots = listOf(primary, added)
         val reachable = CodeWorkspaceAgents.collectReachableAgents(
-            roots, agentsById, listOf(chat.agentId, chat.addedAgentId),
+            roots, agentsById, listOf(chat.agentId, chat.addedAgentId), capabilities.agentsCapabilities,
         )
         val storedSelections = chat.selections
         val holdsDecision = chat.holdsSavedDecision &&
@@ -204,6 +204,7 @@ object CodeWorkspaceResolver {
         val inheritance = if (capabilities.supportsInheritance) {
             CodeWorkspaceAgents.resolveReachableInheritance(
                 roots, agentsById, environmentsConfig, allowEnvSelection, storedSelections, draft = undecided,
+                capabilities = capabilities.agentsCapabilities,
             )
         } else {
             emptyMap()
@@ -245,7 +246,9 @@ object CodeWorkspaceResolver {
         val preferenceAgentIds = LinkedHashMap<String, MutableSet<String>>()
         for ((root, rootId) in listOf(primary to chat.agentId, added to chat.addedAgentId)) {
             if (root == null || rootId == null) continue
-            for (agent in CodeWorkspaceAgents.collectReachableAgents(listOf(root), agentsById, listOf(rootId)).agents) {
+            for (agent in CodeWorkspaceAgents.collectReachableAgents(
+                listOf(root), agentsById, listOf(rootId), capabilities.agentsCapabilities,
+            ).agents) {
                 if (!CodeWorkspaceAgents.routesCode(agent)) continue
                 val environment = CodeWorkspaceAgents.findDiscoveryEnvironment(
                     agent, environmentsConfig, allowEnvSelection, storedSelections, inheritance[agent.id],
@@ -332,7 +335,15 @@ object CodeWorkspaceResolver {
                         .firstOrNull { id -> workspaces.any { it.id == id } }
                 }
                 if (preferred != null && (machineDefaults.isNotEmpty() || workspaces.any { it.id == preferred })) {
-                    stored = CodeWorkspaceSelection(environment.id, preferred)
+                    val additional = primary?.takeIf {
+                        chat.isNewChat && it.codeEnvironmentId == environment.id && it.codeWorkspaceId == preferred &&
+                            environment.configSchema?.workspaces?.allowAdditionalWorkspaces == true
+                    }?.codeAdditionalWorkspaceIds?.filter { id -> id != preferred && workspaces.any { it.id == id } }
+                    stored = CodeWorkspaceSelection(
+                        environment.id,
+                        preferred,
+                        additionalWorkspaceIds = additional?.takeIf { it.isNotEmpty() },
+                    )
                 }
                 conflictingDefaults = machineDefaults.size > 1
             }
@@ -404,6 +415,7 @@ object CodeWorkspaceResolver {
                 val graphInheritance = if (capabilities.supportsInheritance) {
                     CodeWorkspaceAgents.resolveReachableInheritance(
                         roots, agentsById, environmentsConfig, true, resolved,
+                        capabilities = capabilities.agentsCapabilities,
                     )
                 } else {
                     null
@@ -615,9 +627,10 @@ object CodeWorkspaceResolver {
     }
 
     /**
-     * Web's `selectWorkspace` (`CodeWorkspaceMenu.tsx`): the draft after picking [selection]. It
-     * replaces the pick on any machine the same agents could choose instead, keeps fixed machines
-     * other agents need, and records which agents own a per-chat machine choice.
+     * Web's `selectWorkspace` (`packages/chat/src/components/composer/Workspace.tsx`): the draft
+     * after picking [selection]. It replaces the pick on any machine the same agents could choose
+     * instead, keeps fixed machines other agents need, and records which agents own a per-chat
+     * machine choice.
      */
     fun selectWorkspace(
         resolution: Resolution,
@@ -625,12 +638,8 @@ object CodeWorkspaceResolver {
         selection: CodeWorkspaceSelection,
     ): List<CodeWorkspaceSelection> {
         val environmentIds = resolution.environments.map { it.environment.id }.toSet()
-        val previous = resolution.environments.firstOrNull { it.environment.id == selection.environmentId }?.selected
-        val picked = if (selection.checkout == null && previous?.checkout != null) {
-            selection.copy(checkout = previous.checkout)
-        } else {
-            selection
-        }
+        val target = resolution.environments.firstOrNull { it.environment.id == selection.environmentId }
+        val picked = reconcileDraftWorkspaceCheckout(selection, target)
         val replacedIds = resolution.machineOptionGroups.filter { selection.environmentId in it }.flatten().toSet()
         val owners = resolution.machineChoiceOwners
             .filter { selection.environmentId in it.environmentIds }
@@ -648,5 +657,25 @@ object CodeWorkspaceResolver {
         }
         return (retained + picked.copy(agentIds = owners.takeIf { it.isNotEmpty() }))
             .sortedBy { it.environmentId }
+    }
+
+    /**
+     * Web's `reconcileDraftWorkspaceCheckout`: the pick inherits the machine's current checkout, and
+     * keeps its additional workspaces only on the same default workspace and while the checkout
+     * still allows each of them.
+     */
+    private fun reconcileDraftWorkspaceCheckout(
+        selection: CodeWorkspaceSelection,
+        target: EnvironmentResult?,
+    ): CodeWorkspaceSelection {
+        val previous = target?.selected
+        val next = selection.copy(checkout = selection.checkout ?: previous?.checkout, additionalWorkspaceIds = null)
+        if (target == null || previous?.workspaceId != selection.workspaceId) return next
+        val additional = previous.additionalWorkspaceIds?.filter { id ->
+            val workspace = target.workspaces.firstOrNull { it.id == id }
+            workspace != null &&
+                CodeWorkspaceRouting.isCheckoutAvailable(next, workspace, target.allowCheckoutSelection)
+        }
+        return if (additional.isNullOrEmpty()) next else next.copy(additionalWorkspaceIds = additional)
     }
 }

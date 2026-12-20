@@ -1,7 +1,11 @@
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.Directory
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Sync
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.register
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.resources.ResourcesExtension
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
@@ -38,6 +42,7 @@ class KmpComposeConventionPlugin : Plugin<Project> {
             composeExtension.extensions.configure<ResourcesExtension> {
                 val modulePath = project.path.removePrefix(":").replace(":", ".")
                 packageOfResClass = "com.garfiec.librechat.$modulePath.resources"
+                legacyLanguageFolders()?.let { customDirectory("commonMain", it) }
             }
 
             extensions.configure<KotlinMultiplatformExtension> {
@@ -59,5 +64,25 @@ class KmpComposeConventionPlugin : Plugin<Project> {
             @Suppress("DEPRECATION")
             dependencies.add("debugImplementation", compose.uiTooling)
         }
+    }
+
+    // Compose resources match Locale.getLanguage() literally, which is the legacy code (in, iw, ji) on
+    // Android before 15, so each values-<new> folder also ships as values-<legacy>.
+    private fun Project.legacyLanguageFolders(): Provider<Directory>? {
+        val source = layout.projectDirectory.dir("src/commonMain/composeResources")
+        if (!source.asFile.isDirectory) return null
+        val output = layout.buildDirectory.dir("generated/composeResourcesWithLegacyLanguages/commonMain")
+        val sync = tasks.register<Sync>("syncComposeResourcesWithLegacyLanguages") {
+            from(source)
+            LEGACY_LANGUAGE_CODES.forEach { (current, legacy) ->
+                from(source.dir("values-$current")) { into("values-$legacy") }
+            }
+            into(output)
+        }
+        return sync.map { output.get() }
+    }
+
+    private companion object {
+        val LEGACY_LANGUAGE_CODES = mapOf("id" to "in", "he" to "iw", "yi" to "ji")
     }
 }

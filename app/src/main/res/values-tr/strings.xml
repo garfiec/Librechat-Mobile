@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Switchboard</string>
+    <string name="open_with_add_to_chat">Switchboard sohbetine ekle</string>
+    <string name="no_connection">İnternet bağlantısı yok</string>
+</resources>

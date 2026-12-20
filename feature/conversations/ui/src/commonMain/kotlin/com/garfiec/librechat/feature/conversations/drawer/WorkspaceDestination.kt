@@ -38,15 +38,26 @@ data class WorkspaceUiState(
     val visible: List<WorkspaceDestination> = emptyList(),
     val pinned: List<WorkspaceDestination>? = null,
     val sections: List<List<WorkspaceDestination>> = WorkspaceGroup.entries.map { emptyList() },
+    /** A count pill per destination: schedules that need attention the user hasn't seen. */
+    val badges: Map<WorkspaceDestination, Int> = emptyMap(),
 )
 
-fun workspaceUiState(visible: List<WorkspaceDestination>, storedIds: List<String>?): WorkspaceUiState {
+fun workspaceUiState(
+    visible: List<WorkspaceDestination>,
+    storedIds: List<String>?,
+    schedulesAttention: Int = 0,
+): WorkspaceUiState {
     val pinned = storedIds?.let { pinnedDestinations(it, visible) }
     val unpinned = visible - pinned.orEmpty().toSet()
     return WorkspaceUiState(
         visible = visible,
         pinned = pinned,
         sections = WorkspaceGroup.entries.map { group -> unpinned.filter { it.group == group } },
+        badges = if (schedulesAttention > 0 && WorkspaceDestination.SCHEDULES in visible) {
+            mapOf(WorkspaceDestination.SCHEDULES to schedulesAttention)
+        } else {
+            emptyMap()
+        },
     )
 }
 

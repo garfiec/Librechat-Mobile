@@ -63,6 +63,9 @@ val authModule = module {
     viewModel { params ->
         TwoFactorViewModel(
             authRepository = get(),
+            configRepository = get(),
+            accountSwitcher = get(),
+            serverDataStore = get(),
             initialTempToken = params.getOrNull(),
         )
     }

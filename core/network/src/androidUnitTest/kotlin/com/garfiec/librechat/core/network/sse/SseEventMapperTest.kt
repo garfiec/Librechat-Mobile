@@ -524,6 +524,29 @@ class SseEventMapperTest {
     }
 
     @Test
+    fun `a terminal error frame carries the failed reply's read stamps`() {
+        val event = SseEvent(
+            event = "",
+            data = """{"error":"Generation failed","conversation":{"conversationId":"c1","lastResponseAt":"2026-12-01T10:00:00.000Z","lastResponseMessageId":"r1"}}""",
+        )
+        val result = mapper.map(event) as StreamEvent.Error
+        assertThat(result.message).isEqualTo("Generation failed")
+        assertThat(result.conversation?.lastResponseMessageId).isEqualTo("r1")
+        assertThat(result.conversation?.lastResponseAt).isNotNull()
+    }
+
+    @Test
+    fun `a created frame carries the turn's shape`() {
+        val event = SseEvent(
+            event = "",
+            data = """{"created":true,"message":{"conversationId":"c1","messageId":"u1","parentMessageId":"r0"},"turn":{"responseMessageId":"r1","isContinued":true,"sourceMessageId":"r1"}}""",
+        )
+        val turn = (mapper.map(event) as StreamEvent.Created).turn
+        assertThat(turn?.isContinued).isTrue()
+        assertThat(turn?.sourceMessageId).isEqualTo("r1")
+    }
+
+    @Test
     fun `maps sync event with aggregatedContent`() {
         val event = SseEvent(
             event = "",
@@ -1218,6 +1241,86 @@ class SseEventMapperTest {
             data = """{"event":"on_run_step_delta","data":{"id":"step_1","delta":{"args":"partial"}}}""",
         )
         assertThat(mapper.map(event)).isNull()
+    }
+
+    @Test
+    fun `a subagent call's streamed args are emitted once they parse while other tools' deltas stay dropped`() {
+        // The server announces the call with `"args":{}`; a blank `""` is followed the same way.
+        fun step(id: String, call: String, name: String, args: String = "{}") = SseEvent(
+            event = "",
+            data = """{"event":"on_run_step","data":{"id":"$id","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"$call","name":"$name","args":$args}]}}}""",
+        )
+        fun delta(id: String, args: String) = SseEvent(
+            event = "",
+            data = """{"event":"on_run_step_delta","data":{"id":"$id","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+        )
+        mapper.map(step("step_s", "call_s", "subagent"))
+        mapper.map(step("step_w", "call_w", "web_search"))
+
+        assertThat(mapper.map(delta("step_w", """{"query":"x"}"""))).isNull()
+        assertThat(mapper.map(delta("step_s", """{"subagent_type":"researcher","""))).isNull()
+        val args = mapper.map(delta("step_s", """"brief":"Find the river","run_in_background":true}"""))
+
+        assertThat(args).isEqualTo(
+            StreamEvent.ToolCallArgs(
+                toolCallId = "call_s",
+                input = """{"subagent_type":"researcher","brief":"Find the river","run_in_background":true}""",
+            ),
+        )
+        assertThat(mapper.map(delta("step_s", " "))).isNull()
+
+        mapper.map(step("step_e", "call_e", "subagent", args = "\"\""))
+        assertThat(mapper.map(delta("step_e", """{"subagent_type":"counter"}""")))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call_e", input = """{"subagent_type":"counter"}"""))
+    }
+
+    @Test
+    fun `a resume sync re-follows a subagent call whose arguments are still streaming`() {
+        mapper.resetState()
+        mapper.mapFrame(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[{"id":"step_r","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_r","name":"subagent","args":{}}]}},{"id":"step_d","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_d","name":"subagent","args":{}}]}}],"aggregatedContent":[{"type":"tool_call","tool_call":{"id":"call_r","name":"subagent","args":"{\"description\":\"Sum 3"}},{"type":"tool_call","tool_call":{"id":"call_d","name":"subagent","args":"{\"description\":\"x\"}","output":"done"}}]}}""",
+            ),
+        )
+        fun delta(step: String, args: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"$step","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+            ),
+        )
+
+        assertThat(delta("step_r", """ and 4"""))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call_r", input = """{"description":"Sum 3 and 4"}"""))
+        assertThat(delta("step_d", """ more""")).isNull()
+    }
+
+    @Test
+    fun `a subagent call's brief is emitted as it streams and its type once the value closes`() {
+        mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step","data":{"id":"step_b","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_b","name":"subagent","args":{}}]}}}""",
+            ),
+        )
+        fun delta(args: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"step_b","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+            ),
+        )
+        fun args(input: String) = StreamEvent.ToolCallArgs(toolCallId = "call_b", input = input)
+
+        assertThat(delta("""{"intent":"Count","description":"Add 3""")).isEqualTo(args("""{"description":"Add 3"}"""))
+        // A cut escape is dropped until its rest arrives; an unchanged read is not emitted again.
+        assertThat(delta(""" and 5\""")).isEqualTo(args("""{"description":"Add 3 and 5"}"""))
+        assertThat(delta("""n then""")).isEqualTo(args("""{"description":"Add 3 and 5\n then"}"""))
+        assertThat(delta(""" sum","subagent_type":"coun""")).isEqualTo(args("""{"description":"Add 3 and 5\n then sum"}"""))
+        assertThat(delta("""ter"""")).isEqualTo(args("""{"description":"Add 3 and 5\n then sum","subagent_type":"counter"}"""))
+        assertThat(delta(""","run_in_background":true}"""))
+            .isEqualTo(
+                args("""{"intent":"Count","description":"Add 3 and 5\n then sum","subagent_type":"counter","run_in_background":true}"""),
+            )
     }
 
     // --- Subagent update (v0.8.6) ---

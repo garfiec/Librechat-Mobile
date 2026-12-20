@@ -1,5 +1,6 @@
 package com.garfiec.librechat.shared.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
@@ -20,5 +21,8 @@ private fun PreviewSurface(style: UiStyle, content: @Composable () -> Unit) {
 
 @Composable
 private fun BannerHost() {
-    SessionRenewalBlockedBanner(visible = true, onSignInAgain = {})
+    Column {
+        ReconnectingBannerContent(host = "chat.example.com")
+        SessionRenewalBlockedBanner(visible = true, onSignInAgain = {})
+    }
 }

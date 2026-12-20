@@ -86,6 +86,7 @@ import com.garfiec.librechat.feature.chat.resources.cd_remove_skill
 import com.garfiec.librechat.feature.chat.resources.cd_retry_upload
 import com.garfiec.librechat.feature.chat.resources.cd_upload_route_code
 import com.garfiec.librechat.feature.chat.resources.cd_upload_route_text
+import com.garfiec.librechat.feature.chat.resources.draft_images_not_seen
 import com.garfiec.librechat.feature.chat.resources.draft_item_attached_announcement
 import com.garfiec.librechat.feature.chat.resources.draft_row_failed
 import com.garfiec.librechat.feature.chat.resources.draft_row_quote
@@ -111,17 +112,31 @@ internal fun ComposerDraftStrip(chrome: ComposerChrome) {
         enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
         exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
     ) {
-        DraftStrip(
-            items = items,
-            onRemove = chrome.onRemoveDraftItem,
-            onTap = chrome.onDraftItemTap,
-            uploadProgress = chrome.draftUploadProgress,
-            additions = chrome.draftAdditions,
-            // While it shrinks away the items it shows are gone (sent or removed): nothing acts on them.
-            enabled = !chrome.draftItems.isEmpty,
-            modifier = Modifier.passVerticalDragsToThread(),
-        )
+        Column(modifier = Modifier.passVerticalDragsToThread()) {
+            DraftStrip(
+                items = items,
+                onRemove = chrome.onRemoveDraftItem,
+                onTap = chrome.onDraftItemTap,
+                uploadProgress = chrome.draftUploadProgress,
+                additions = chrome.draftAdditions,
+                // While it shrinks away the items it shows are gone (sent or removed): nothing acts on them.
+                enabled = !chrome.draftItems.isEmpty,
+            )
+            if (chrome.imagesReplacedByNote && items.hasPictureForModel) ImagesNotSeenNote()
+        }
     }
+}
+
+@Composable
+private fun ImagesNotSeenNote() {
+    Text(
+        text = stringResource(Res.string.draft_images_not_seen),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+    )
 }
 
 private class KeptDraftItems {
@@ -201,7 +216,7 @@ private fun DraftStripItem(
     val uploading = attachment?.isUploading == true
     val tapLabel = when (tap) {
         null -> null
-        is DraftItemTap.Retry -> stringResource(Res.string.cd_retry_upload, tap.file.name)
+        is DraftItemTap.Retry -> stringResource(Res.string.cd_retry_upload, tap.file.displayName)
         else -> stringResource(Res.string.cd_open_file, item.label())
     }
     // Scrolled into view before the pop: the strip is sorted, so the newest item may land anywhere.
@@ -458,7 +473,7 @@ private fun GlyphTile(
 }
 
 internal fun DraftItem.label(): String = when (this) {
-    is DraftItem.Attachment -> file.name
+    is DraftItem.Attachment -> file.displayName
     is DraftItem.Skill -> name
     is DraftItem.Quote -> text
 }
@@ -488,9 +503,9 @@ private fun draftItemSubtitle(item: DraftItem): String = when (item) {
 @Composable
 private fun removeDescription(item: DraftItem): String = when (item) {
     is DraftItem.Attachment -> if (item.isUploading) {
-        stringResource(Res.string.cd_cancel_upload, item.file.name)
+        stringResource(Res.string.cd_cancel_upload, item.file.displayName)
     } else {
-        stringResource(Res.string.cd_remove_file, item.file.name)
+        stringResource(Res.string.cd_remove_file, item.file.displayName)
     }
 
     is DraftItem.Skill -> stringResource(Res.string.cd_remove_skill, item.name)

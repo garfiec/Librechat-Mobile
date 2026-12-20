@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.ByteChannel
 import io.ktor.utils.io.writeFully
@@ -21,10 +22,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.math.min
 
 class SseClient(
@@ -298,6 +305,64 @@ class SseClient(
         // looking permanently busy so background work never runs again this process.
         .onStart { requestActivityTracker?.begin() }
         .onCompletion { requestActivityTracker?.end() }
+
+    /**
+     * `GET /api/convos/:conversationId/title/stream` (0.8.10-rc1): a pending title, then the end
+     * frame. One connection and no retry; every failure (a 404 from a server without the route, a
+     * drop) ends as `Ended(settled = false)`, which sends the caller to `/gen_title` as web does.
+     */
+    @Suppress("TooGenericExceptionCaught") // a failure is the fallback, never an escape (SKIE)
+    fun titleStream(conversationId: String): Flow<TitleStreamEvent> = flow {
+        var settled = false
+        try {
+            val byteChannel = ByteChannel(autoFlush = true)
+            coroutineScope {
+                val pumpJob = launch {
+                    try {
+                        transport.stream("api/convos/$conversationId/title/stream", resume = false)
+                            .collect { bytes -> byteChannel.writeFully(bytes) }
+                        byteChannel.flushAndClose()
+                    } catch (e: Exception) {
+                        byteChannel.cancel(e)
+                        throw e
+                    }
+                }
+                try {
+                    lineParser.parse(byteChannel)
+                        .mapNotNull { titleFrameOf(it.data) }
+                        .transformWhile { frame ->
+                            if (frame is TitleStreamEvent.Ended) {
+                                settled = frame.settled
+                            } else {
+                                emit(frame)
+                            }
+                            frame !is TitleStreamEvent.Ended
+                        }
+                        .collect { emit(it) }
+                } finally {
+                    pumpJob.cancel()
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.d("SSE", e) { "Title stream ended without a verdict" }
+        }
+        emit(TitleStreamEvent.Ended(settled))
+    }
+        .onStart { requestActivityTracker?.begin() }
+        .onCompletion { requestActivityTracker?.end() }
+
+    private fun titleFrameOf(data: String): TitleStreamEvent? {
+        val frame = runCatching { json.parseToJsonElement(data) }.getOrNull() as? JsonObject ?: return null
+        if (frame["final"]?.jsonPrimitive?.booleanOrNull == true) {
+            return TitleStreamEvent.Ended(frame["titleSettled"]?.jsonPrimitive?.booleanOrNull == true)
+        }
+        if (frame["event"]?.jsonPrimitive?.contentOrNull != "title") return null
+        val body = frame["data"] as? JsonObject ?: return null
+        val title = body["title"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
+        return TitleStreamEvent.Title(title, setByUser = body["titleSetByUser"]?.jsonPrimitive?.booleanOrNull == true)
+    }
 }
 
 /**

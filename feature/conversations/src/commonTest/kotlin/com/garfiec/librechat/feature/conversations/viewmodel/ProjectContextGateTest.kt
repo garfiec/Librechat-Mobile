@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.conversations.viewmodel
 import com.garfiec.librechat.core.common.BackendBuildClass
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.config.ChatProjectFilesConfig
 import com.garfiec.librechat.core.model.config.ChatProjectsConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -67,5 +68,21 @@ class ProjectContextGateTest {
         val gate = projectContextGate(rc1, config, emptyMap(), null)
         assertEquals(3, gate.limits.maxFiles)
         assertEquals(16_000, gate.limits.maxInstructionsLength)
+    }
+
+    @Test
+    fun a_zero_limit_or_files_off_hides_that_card() {
+        val off = StartupConfig(
+            ragEnabled = true,
+            projects = ChatProjectsConfig(maxInstructionsLength = 0, files = ChatProjectFilesConfig(enabled = false)),
+        )
+        val gate = projectContextGate(rc1, off, emptyMap(), null)
+        assertTrue(gate.enabled)
+        assertFalse(gate.showInstructions)
+        assertFalse(gate.showFiles)
+        assertFalse(gate.canUploadFiles)
+        val noFiles = StartupConfig(ragEnabled = true, projects = ChatProjectsConfig(maxFiles = 0))
+        assertFalse(projectContextGate(rc1, noFiles, emptyMap(), null).showFiles)
+        assertTrue(projectContextGate(rc1, rag, emptyMap(), null).showInstructions)
     }
 }

@@ -48,6 +48,18 @@ class BackendCommitMapTest {
     }
 
     @Test
+    fun placesDevBuildsTheVersionGatesDateBefore() {
+        // Same-day predecessors of landedDate rows in VERSION_GATES.md; the window must reach them.
+        val rc1Dev = "7e7f559ea61c122c97a0e356f89b310102e4db6c" // 2026-10-28, before 749c1a394398
+        val scheduleDev = "254c2a9b06dc33b28e6201f687a378dd7d1712db" // 2026-11-19, before 55e108b34185
+        assertEquals("0.8.9-rc1", BackendCommitMap.versionForCommit(rc1Dev))
+        assertEquals("2026-10-28", BackendCommitMap.dateForCommit(rc1Dev))
+        assertEquals("0.8.9", BackendCommitMap.versionForCommit(scheduleDev))
+        assertEquals("2026-11-19", BackendCommitMap.dateForCommit(scheduleDev))
+        assertEquals("DEV", BackendCommitMap.classificationForCommit(scheduleDev))
+    }
+
+    @Test
     fun matchIsCaseInsensitive() {
         assertEquals("0.8.7", BackendCommitMap.versionForCommit(v087.uppercase()))
         assertEquals("2026-06-24", BackendCommitMap.dateForCommit(v087.uppercase()))

@@ -26,6 +26,7 @@ import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.ToolFavoritesRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
+import com.garfiec.librechat.core.data.util.ForegroundRoleRefresh
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
 import com.garfiec.librechat.core.model.Banner
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
@@ -118,6 +119,7 @@ class NavHostViewModel(
     private val accountSwitcher: AccountSwitcher,
     private val userRepository: UserRepository,
     gateAccess: GateAccess,
+    foregroundRefresh: ForegroundRoleRefresh,
 ) : ViewModel() {
 
     internal val gateSession =
@@ -168,6 +170,15 @@ class NavHostViewModel(
             val activeId = (account as? AccountState.Resolved)?.id?.value
             blocked.accountId == null || blocked.accountId == activeId
         }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The active server's host while the refresh on return to the app is slow (the shell's
+     * "Reconnecting to …" banner, which clears itself); null otherwise.
+     */
+    val reconnectingTo: StateFlow<String?> =
+        foregroundRefresh.reconnecting
+            .map { slow -> if (slow) serverUrlProvider.getBaseUrl().serverHostLabel() else null }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /**
      * The user's answer to [sessionRenewalBlocked]: end the active session and go to sign-in. Not
@@ -286,6 +297,7 @@ class NavHostViewModel(
                         // re-pointed server URL heals on the next read.
                         avatarUrl = resolveAvatarUrl(entry.avatarUrl, entry.serverUrl),
                         isActive = entry.accountId == activeId,
+                        serverIconUrl = entry.serverIconUrl,
                         needsSignIn = needsSignIn,
                         needsTwoFactorSetup = needsSignIn && accountSwitcher.needsTwoFactorSetup(entry.accountId),
                     )

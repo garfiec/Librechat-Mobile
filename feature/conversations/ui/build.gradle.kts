@@ -8,6 +8,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.lifecycle.runtime.compose.kmp)
+            // A server's icon badge on its accounts in the switcher.
+            implementation(libs.coil3.compose)
         }
     }
 }

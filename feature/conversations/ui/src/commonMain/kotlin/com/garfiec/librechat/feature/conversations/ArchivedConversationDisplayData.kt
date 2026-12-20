@@ -17,7 +17,7 @@ data class ArchivedConversationDisplayData(
     val title: String,
     val endpoint: String?,
     val modelLabel: String?,
-    // The chat's last activity. The server keeps no archive time, and archiving doesn't bump this.
+    // The chat's last activity, which archiving doesn't bump; on rc2+ the list is ordered by archive time.
     val updatedAt: Instant?,
     val endpointIconUrl: String? = null,
     val iconEndpoint: String? = endpoint,
@@ -37,7 +37,7 @@ fun Conversation.toArchivedDisplayData(
     id = conversationId ?: "",
     title = title ?: "New Chat",
     endpoint = endpoint,
-    modelLabel = rowModelLabel(modelSpecs, agentNames),
+    modelLabel = rowModelLabel(modelSpecs, agentNames, endpointConfigs),
     updatedAt = updatedAt,
     endpointIconUrl = resolveEndpointIconUrl(endpointConfigs, serverUrl),
     iconEndpoint = iconEndpoint(endpointConfigs),

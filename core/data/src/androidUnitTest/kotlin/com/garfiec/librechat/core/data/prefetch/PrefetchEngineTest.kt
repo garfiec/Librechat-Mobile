@@ -520,6 +520,12 @@ class PrefetchEngineTest {
         }
 
         override fun observeMessages(conversationId: String) = throw UnsupportedOperationException()
+        override suspend fun eventChatSources(conversationIds: Collection<String>) = throw UnsupportedOperationException()
+        override suspend fun getPlayground(conversationId: String) = throw UnsupportedOperationException()
+        override suspend fun insertPlayground(
+            conversationId: String,
+            request: com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest,
+        ) = throw UnsupportedOperationException()
         override suspend fun getMessages(conversationId: String, toolPreviews: Boolean) =
             throw UnsupportedOperationException()
         override suspend fun fetchMessagesFull(conversationId: String) = throw UnsupportedOperationException()
@@ -546,6 +552,9 @@ class PrefetchEngineTest {
         override suspend fun storedToolCallPartSizes(conversationId: String, originAccount: AccountId?) =
             emptyMap<ToolCallPartRef, Long>()
         override suspend fun cacheMessages(messages: List<Message>, originAccount: AccountId?) = Unit
+        override suspend fun deleteMessage(conversationId: String, messageId: String, originAccount: AccountId?) =
+            throw UnsupportedOperationException()
+
         override suspend fun updateFeedback(
             conversationId: String,
             messageId: String,

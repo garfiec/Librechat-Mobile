@@ -22,6 +22,12 @@ interface UserRepository {
      */
     suspend fun requestEmailChange(newEmail: String, currentPassword: String): Result<Unit>
 
+    /**
+     * `PATCH /api/user/name`; answers the stored name. Also relabels the active account's roster
+     * entry, so the drawer and the account switcher show it at once.
+     */
+    suspend fun updateDisplayName(name: String): Result<String>
+
     /** Mails [email] a fresh verification link, which voids the one sent before. */
     suspend fun resendVerification(email: String): Result<Unit>
 

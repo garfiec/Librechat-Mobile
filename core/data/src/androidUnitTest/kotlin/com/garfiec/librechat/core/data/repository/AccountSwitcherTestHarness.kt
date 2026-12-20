@@ -13,6 +13,8 @@ import com.garfiec.librechat.core.network.client.RefreshResult
 import com.garfiec.librechat.core.network.client.SessionEndReason
 import com.garfiec.librechat.core.network.client.SwitchGate
 import com.garfiec.librechat.core.network.client.TokenManager
+import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -110,7 +112,7 @@ internal class SwitcherHarness(
     val dataStore: DataStore<Preferences> =
         PreferenceDataStoreFactory.create { File(tmp, "switcher.preferences_pb") }
     val roster = rosterOverride ?: AccountRoster(dataStore, json)
-    val serverDataStore = ServerDataStore(dataStore, CoroutineScope(dispatcher), dispatcher, null)
+    val serverDataStore = ServerDataStore(dataStore, CoroutineScope(dispatcher), dispatcher)
     val tokenManager = RecordingTokenManager()
     val provider = InMemoryActiveAccountProvider(initialState)
     val claimReconciler = mockk<AccountClaimReconciler>(relaxed = true)
@@ -119,6 +121,10 @@ internal class SwitcherHarness(
     val prefsPurger = AccountScopedPrefsPurger(dataStore)
     val sessionCacheCleaner = RecordingSessionCacheCleaner()
     val configCache = ConfigCacheDataStore(dataStore, json, serverDataStore)
+    val serverRepository = mockk<ServerRepository>(relaxed = true) {
+        coEvery { setHeaders(any(), any()) } returns HeaderWriteResult.Saved
+        every { headersFor(any()) } returns emptyMap()
+    }
     val switcher = AccountSwitcher(
         roster = roster,
         serverDataStore = serverDataStore,
@@ -131,5 +137,6 @@ internal class SwitcherHarness(
         prefsPurger = prefsPurger,
         sessionCacheCleaner = sessionCacheCleaner,
         configCache = configCache,
+        serverRepository = serverRepository,
     )
 }

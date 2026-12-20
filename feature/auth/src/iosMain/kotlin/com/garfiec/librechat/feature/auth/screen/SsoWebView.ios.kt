@@ -231,7 +231,6 @@ private class SsoNavigationDelegate(
 actual fun SsoWebView(
     serverUrl: String,
     provider: String,
-    // Unused: the store below is non-persistent, so there is no provider session to keep or wipe.
     keepProviderSession: Boolean,
     signedIn: Boolean,
     onTokenCapture: (AuthCookies) -> Unit,
@@ -253,9 +252,11 @@ actual fun SsoWebView(
         factory = {
             // A non-persistent store is created fresh here and dies with the view, so there is no
             // stale cookie to clear and no provider session to re-select. Android has to ask for
-            // the same guarantee with removeAllCookies; here it is structural.
+            // the same guarantee with removeAllCookies; here it is structural. The one store reused
+            // is a gate page's, which [keepProviderSession] took for this server (GatePageSession).
+            val handedOver = if (keepProviderSession) GatePageSession.takeWebStore() as? WKWebsiteDataStore else null
             val config = WKWebViewConfiguration().apply {
-                websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
+                websiteDataStore = handedOver ?: WKWebsiteDataStore.nonPersistentDataStore()
                 defaultWebpagePreferences.allowsContentJavaScript = true
                 // Appended to WebKit's own prefix rather than replacing the agent, so the device,
                 // idiom and OS it reports stay the real ones. See [safariApplicationName].

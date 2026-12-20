@@ -12,6 +12,8 @@ import kotlin.time.Instant
 @Suppress("TooManyFunctions") // debt: 23 functions
 interface ConversationRepository {
     fun observeConversations(isArchived: Boolean = false): Flow<Result<List<Conversation>>>
+
+    /** With no [sortBy], an archived page comes in archive order where the server supports it (v0.8.8-rc2+). */
     suspend fun loadNextPage(
         cursor: String?,
         tags: List<String>? = null,
@@ -68,6 +70,14 @@ interface ConversationRepository {
      * tags replace the cached ones (the list endpoints omit tags and keep them).
      */
     suspend fun refreshConversation(id: String, originAccount: AccountId?): Result<Conversation>
+
+    /**
+     * [refreshConversation] for a chat whose first run may still be ahead of its record. On a server
+     * that takes `?missing=empty` (0.8.10-rc1) an unsaved chat is `Success(null)`; an older one
+     * answers it 404, an error, as [refreshConversation] does.
+     */
+    suspend fun refreshConversationIfSaved(id: String, originAccount: AccountId?): Result<Conversation?> =
+        refreshConversation(id, originAccount)
     suspend fun updateTitle(id: String, title: String): Result<Conversation>
     suspend fun generateTitle(conversationId: String, originAccount: AccountId?): Result<String>
     suspend fun archive(id: String, isArchived: Boolean): Result<Conversation>
@@ -134,6 +144,12 @@ interface ConversationRepository {
 
     /** `POST /api/convos/unread` (v0.8.9-rc1); the cached row takes the read state it answered with. */
     suspend fun markUnread(id: String): Result<Unit>
+
+    /**
+     * Records the reply stamps a terminal frame carried for a stopped or failed reply (0.8.10-rc1),
+     * so the open chat can acknowledge it. Cache only; a stamp older than the cached one is ignored.
+     */
+    suspend fun stampReply(conversation: Conversation, originAccount: AccountId?)
 }
 
 /**

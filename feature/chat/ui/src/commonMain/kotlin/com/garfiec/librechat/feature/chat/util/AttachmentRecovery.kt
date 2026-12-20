@@ -16,9 +16,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * Every later turn resends those files, so a plain retry fails the same way.
  *
  * MIRRORED from upstream (scripts/mirrors.json `attachment-recovery-*`):
- * `client/src/components/Messages/Content/Error/attachments.ts` (the patterns, the two code sets,
+ * `packages/chat/src/core/errors/attachments.ts` (the patterns, the two code sets,
  * `readErrorCode`, `findAttachmentRecovery`), `messageCarriesFiles` and `parseLangChainErrorCode`
- * (`packages/data-provider/src/messages.ts`, `langchain.ts`).
+ * (`packages/data-provider/src/messages.ts`, `langchain.ts`). The file walks behind "Retry without
+ * older files" are in `AttachmentFiles.kt`.
  */
 
 /**
@@ -50,11 +51,13 @@ private val ATTACHMENT_ERROR_PATTERNS: List<Regex> = listOf(
  */
 private val FILE_AGNOSTIC_ERROR_CODES = setOf(
     "error",
-    "upstream_model_error",
+    UPSTREAM_MODEL_ERROR,
     "invalid_request_error",
     "google_error",
     "empty_messages",
 )
+
+private const val UPSTREAM_MODEL_ERROR = "upstream_model_error"
 
 /** LangChain codes with a remedy of their own: the model, its key, or its rate limit. */
 private val REMEDIAL_LANGCHAIN_CODES = setOf("MODEL_NOT_FOUND", "MODEL_RATE_LIMIT", "MODEL_AUTHENTICATION")
@@ -65,14 +68,24 @@ fun isAttachmentError(text: String): Boolean = ATTACHMENT_ERROR_PATTERNS.any { i
 /**
  * Whether dropping files is a plausible way out of this failure. Anything that reads as a file
  * problem is; so is a provider failure that says nothing about its cause. A failure with its own
- * remedy (a missing key, a balance, a rate or message limit, a moderation block) is not.
+ * remedy (a missing key, a balance, a rate or message limit, a moderation block) is not, nor is an
+ * `upstream_model_error` the server marks `internal` (its own code broke; the provider refused nothing).
  */
 fun mayBeAttachmentError(text: String): Boolean {
     if (isAttachmentError(text)) return true
     val langChainCode = parseLangChainErrorCode(text)
     if (langChainCode != null && langChainCode in REMEDIAL_LANGCHAIN_CODES) return false
-    val code = readErrorCode(text)
+    val payload = readErrorPayload(text) ?: return true
+    val internal = (payload["internal"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+    if (payload["type"].stringOrNull() == UPSTREAM_MODEL_ERROR && internal) return false
+    val code = readErrorCode(payload)
     return code == null || code in FILE_AGNOSTIC_ERROR_CODES
+}
+
+/** The typed payload a failed turn's text carries: the FIRST balanced object, as upstream's `extractJson` reads it. */
+private fun readErrorPayload(text: String): JsonObject? {
+    val json = firstBalancedObject(text) ?: return null
+    return runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject
 }
 
 /**
@@ -81,9 +94,9 @@ fun mayBeAttachmentError(text: String): Boolean {
  * first, since that type only names the wrapper. Reads the FIRST balanced object only, as upstream's
  * `extractJson` does; this differs on purpose from `StreamErrorType`'s walk.
  */
-internal fun readErrorCode(text: String): String? {
-    val json = firstBalancedObject(text) ?: return null
-    val payload = runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return null
+internal fun readErrorCode(text: String): String? = readErrorPayload(text)?.let(::readErrorCode)
+
+private fun readErrorCode(payload: JsonObject): String? {
     val envelope = payload["error"] as? JsonObject
     val outer = listOf(payload["code"], payload["type"])
     val nested = listOf(envelope?.get("code"), envelope?.get("type"))
@@ -186,7 +199,7 @@ private fun MessageContentPart.isFileContentPart(): Boolean =
 
 private fun MessageContentPart.hasContentPartFiles(): Boolean = (files as? JsonArray)?.isNotEmpty() == true
 
-private fun JsonElement?.fileIdOrNull(): String? =
+internal fun JsonElement?.fileIdOrNull(): String? =
     ((this as? JsonObject)?.get("file_id")?.takeUnless { it is JsonNull } as? JsonPrimitive)
         ?.takeIf { it.isString }?.content?.takeIf(String::isNotEmpty)
 
@@ -202,12 +215,14 @@ data class AttachmentRecovery(
     val parent: Message,
     val canRetry: Boolean,
     val branchTargetId: String?,
+    /** Earlier turns carry files the failed turn does not, which the conversation can leave out. */
+    val olderCarryFiles: Boolean = false,
 )
 
 /**
  * Upstream `findAttachmentRecovery`. [path] is the displayed branch: the failed reply is on it, so
  * its ancestors are the messages before it. Walks the ancestors only, newest first, and stops at
- * the first that carries files.
+ * the first carrying a file the failed turn doesn't carry itself.
  */
 fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentRecovery? {
     if (failed.isCreatedByUser) return null
@@ -216,13 +231,19 @@ fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentReco
     if (!parent.isCreatedByUser) return null
 
     var earlierCarriesFiles = false
+    var olderCarryFiles = false
+    val own by lazy { messageFileIds(parent).toSet() }
     val visited = mutableSetOf(parent.messageId)
     var currentId = parent.parentMessageId
     while (currentId != null && currentId != NO_PARENT && visited.add(currentId)) {
         val ancestor = byId[currentId] ?: break
         if (messageCarriesFiles(ancestor)) {
             earlierCarriesFiles = true
-            break
+            // A file the failed turn carries too would still be sent, so it is not one to leave out.
+            if (messageFileIds(ancestor).any { it !in own }) {
+                olderCarryFiles = true
+                break
+            }
         }
         currentId = ancestor.parentMessageId
     }
@@ -231,7 +252,7 @@ fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentReco
     val previousId = parent.parentMessageId
     val branchTargetId = previousId.takeIf { earlierCarriesFiles && it != null && it != NO_PARENT }
     if (!canRetry && branchTargetId == null) return null
-    return AttachmentRecovery(parent, canRetry, branchTargetId)
+    return AttachmentRecovery(parent, canRetry, branchTargetId, olderCarryFiles)
 }
 
 /**
@@ -252,28 +273,57 @@ data class AttachmentRecoveryView(
     val namesCause: Boolean,
     val canRetry: Boolean,
     val canBranch: Boolean,
+    /** "Retry without older files": leave the earlier turns' files out of the conversation, then resend. */
+    val canDropOlder: Boolean = false,
+    /**
+     * [canDropOlder] would be offered but the conversation's left-out list isn't known yet; the
+     * screen asks for it, as web reads it before deciding.
+     */
+    val needsExclusionList: Boolean = false,
 )
 
 /**
  * The recovery card for each failed reply on [path], keyed by reply id. [branchSupported] is the
  * rc1 gate: an older server ignores `excludeFiles` and returns an ordinary copy.
+ * [exclusionSupported] is the 0.8.10-rc1 file-exclusion gate, and [excluded] what the conversation
+ * already leaves out (null until read): a turn that failed again after its older files went is not
+ * offered to drop them again.
  */
-fun attachmentRecoveries(path: List<Message>, branchSupported: Boolean): Map<String, AttachmentRecoveryView> {
+fun attachmentRecoveries(
+    path: List<Message>,
+    branchSupported: Boolean,
+    exclusionSupported: Boolean = false,
+    excluded: Set<String>? = null,
+): Map<String, AttachmentRecoveryView> {
     if (path.none { !it.isCreatedByUser && (it.error || it.content?.any { p -> p.type == ContentType.ERROR } == true) }) {
         return emptyMap()
     }
-    return path.mapNotNull { recoveryViewFor(path, it, branchSupported) }.associateBy { it.failedMessageId }
+    return path.mapNotNull { recoveryViewFor(path, it, branchSupported, exclusionSupported, excluded) }
+        .associateBy { it.failedMessageId }
 }
 
-private fun recoveryViewFor(path: List<Message>, message: Message, branchSupported: Boolean): AttachmentRecoveryView? {
+private fun recoveryViewFor(
+    path: List<Message>,
+    message: Message,
+    branchSupported: Boolean,
+    exclusionSupported: Boolean,
+    excluded: Set<String>?,
+): AttachmentRecoveryView? {
     val text = failureText(message)?.takeIf(::mayBeAttachmentError) ?: return null
     val recovery = findAttachmentRecovery(path, message) ?: return null
     val canBranch = branchSupported && recovery.branchTargetId != null
-    if (!recovery.canRetry && !canBranch) return null
+    val parent = recovery.parent
+    val mayDropOlder = exclusionSupported && recovery.olderCarryFiles && !isCountLimitError(text) &&
+        (parent.text.isNotBlank() || !parent.files.isNullOrEmpty())
+    val canDropOlder = mayDropOlder &&
+        (excluded.isNullOrEmpty() || collectOlderFileIds(path, parent).any { it !in excluded })
+    if (!recovery.canRetry && !canBranch && !canDropOlder) return null
     return AttachmentRecoveryView(
         failedMessageId = message.messageId,
         namesCause = isAttachmentError(text),
         canRetry = recovery.canRetry,
         canBranch = canBranch,
+        canDropOlder = canDropOlder,
+        needsExclusionList = canDropOlder && excluded == null,
     )
 }

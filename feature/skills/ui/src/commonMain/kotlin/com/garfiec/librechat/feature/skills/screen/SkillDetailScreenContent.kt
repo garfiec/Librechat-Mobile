@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Skill
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveGroupedPage
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -80,6 +81,9 @@ import com.garfiec.librechat.feature.skills.resources.skill_share_load_failed
 import com.garfiec.librechat.feature.skills.resources.skill_share_private
 import com.garfiec.librechat.feature.skills.resources.skill_share_shared
 import com.garfiec.librechat.feature.skills.resources.skill_sharing
+import com.garfiec.librechat.feature.skills.resources.skill_synced_from_github
+import com.garfiec.librechat.feature.skills.resources.skill_synced_from_notion
+import com.garfiec.librechat.feature.skills.resources.skill_synced_from_other
 import com.garfiec.librechat.feature.skills.resources.skill_toggle_rendered
 import com.garfiec.librechat.feature.skills.resources.skill_toggle_source
 import com.garfiec.librechat.feature.skills.resources.skill_use_in_chats
@@ -97,6 +101,7 @@ import com.garfiec.librechat.feature.skills.util.parseFrontmatter
 import com.garfiec.librechat.feature.skills.viewmodel.SkillAclUiState
 import com.garfiec.librechat.feature.skills.viewmodel.SkillDetailUiState
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesUiState
+import com.garfiec.librechat.feature.skills.viewmodel.SkillSyncSource
 import com.mikepenz.markdown.compose.components.MarkdownComponentModel
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.compose.components.markdownComponents
@@ -354,6 +359,11 @@ private fun SkillDetailBody(
                     )
                 }
             }
+            state.syncedFrom?.let { source ->
+                item(key = "synced", contentType = "synced") {
+                    SkillSyncedSourceNote(source, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                }
+            }
             item(key = "settings_gap", contentType = "gap") { Spacer(Modifier.height(8.dp)) }
             adaptiveSection {
                 row("active", contentType = "active") {
@@ -382,6 +392,26 @@ private fun SkillDetailBody(
                 )
             }
         }
+    }
+}
+
+/** Stands where Edit was on a skill the server keeps read-only because another service syncs it. */
+@Composable
+internal fun SkillSyncedSourceNote(source: SkillSyncSource, modifier: Modifier = Modifier) {
+    val text = stringResource(
+        when (source) {
+            SkillSyncSource.GITHUB -> Res.string.skill_synced_from_github
+            SkillSyncSource.NOTION -> Res.string.skill_synced_from_notion
+            SkillSyncSource.OTHER -> Res.string.skill_synced_from_other
+        },
+    )
+    AdaptiveCard(modifier.fillMaxWidth()) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 

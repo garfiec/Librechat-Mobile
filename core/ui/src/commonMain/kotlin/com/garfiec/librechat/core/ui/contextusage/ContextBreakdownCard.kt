@@ -102,6 +102,7 @@ import com.garfiec.librechat.core.ui.resources.context_usage_window
 import com.garfiec.librechat.core.ui.theme.LocalAppLocale
 import com.garfiec.librechat.core.ui.theme.SeriesColors
 import com.garfiec.librechat.core.ui.theme.statusColors
+import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -242,6 +243,35 @@ fun ContextBreakdownCard(
     }
 }
 
+/**
+ * One titled set of provider usage, as the breakdown draws its Totals: Input and Output, the cache
+ * rows when they hold something, and [subagentTokens] when any. [usage] null shows [unavailable]
+ * instead. Used where a single reading stands alone (a turn's usage, a conversation's).
+ */
+@Composable
+fun UsageTotalsBlock(
+    title: String,
+    usage: UsageAmount?,
+    unavailable: String,
+    cost: Double?,
+    currency: CurrencyConfig?,
+    modifier: Modifier = Modifier,
+    subagentTokens: Int = 0,
+) {
+    UsageBlock(title = title, cost = cost, currency = currency, modifier = modifier) {
+        if (usage != null) {
+            UsageRows(usage)
+            if (subagentTokens > 0) UsageRow(stringResource(Res.string.context_usage_subagents_all), subagentTokens)
+        } else {
+            Text(
+                text = unavailable,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /** The reply at the tail: its usage, or a line saying why there is none yet or at all. */
 @Composable
 private fun LastTurnBlock(turn: LastTurnUsage, currency: CurrencyConfig?) {
@@ -269,14 +299,15 @@ private fun UsageBlock(
     title: String,
     cost: Double?,
     currency: CurrencyConfig?,
+    modifier: Modifier = Modifier,
     subtitle: String? = null,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title.uppercase(),
+                    text = title.uppercaseInAppLocale(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

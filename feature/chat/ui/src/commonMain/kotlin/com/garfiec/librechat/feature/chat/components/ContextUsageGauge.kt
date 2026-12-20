@@ -2,6 +2,8 @@ package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.usage.percentOf
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -42,6 +45,7 @@ import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.contextusage.ContextBreakdownCard
 import com.garfiec.librechat.core.ui.contextusage.pressureColor
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.cd_context_ring_info
 import com.garfiec.librechat.feature.chat.resources.compact_confirm_action
 import com.garfiec.librechat.feature.chat.resources.compact_confirm_body
 import com.garfiec.librechat.feature.chat.resources.compact_confirm_not_now
@@ -108,6 +112,7 @@ fun ContextUsageMenuItem(
  * adds a quiet "Compact…" button on a line of its own under the pill, so the bar and chevron keep
  * their room; it asks for confirmation.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ContextUsageExpandableGauge(
     details: ContextGaugeDetails,
@@ -116,8 +121,11 @@ fun ContextUsageExpandableGauge(
     modifier: Modifier = Modifier,
     onCompact: (() -> Unit)? = null,
     onSnoozeCompact: () -> Unit = {},
+    /** A long press on the pill; it opens "Conversation info" in the chat. */
+    onLongClick: (() -> Unit)? = null,
 ) {
     val usage = details.usage
+    val infoLabel = stringResource(Res.string.cd_context_ring_info)
     val chevronRotation by animateFloatAsState(if (expanded) 180f else 0f, label = "ctx_chevron")
     var confirmCompact by remember { mutableStateOf(false) }
     val nudge = details.nudge.takeIf { onCompact != null }
@@ -128,10 +136,16 @@ fun ContextUsageExpandableGauge(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Surface(
-                onClick = { onExpandedChange(!expanded) },
-                color = Color.Transparent,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onLongClickLabel = infoLabel.takeIf { onLongClick != null },
+                        onLongClick = onLongClick,
+                    ) { onExpandedChange(!expanded) },
+                contentAlignment = Alignment.CenterStart,
             ) {
                 ContextGaugePill(
                     percent = percentOf(usage.usedTokens, usage.windowTokens),

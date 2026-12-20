@@ -10,7 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.feature.settings.viewmodel.ApiKeysViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Lists user API keys with create (FAB), delete, and pull-to-refresh. */
+/** Lists user API keys with create (FAB), delete, pull-to-refresh and each key's MCP access. */
 @Composable
 fun ApiKeysScreen(
     onNavigateBack: () -> Unit,
@@ -26,6 +26,19 @@ fun ApiKeysScreen(
         viewModel.dismissError()
     }
 
+    val grantActions = remember(viewModel) {
+        ApiKeyGrantActions(
+            onDismiss = viewModel::closeGrants,
+            onRetryAgents = viewModel::loadGrantAgents,
+            onSelectAgent = viewModel::selectGrantAgent,
+            onHoursChange = viewModel::onGrantHoursChanged,
+            onChoiceChange = viewModel::onGrantChoiceChanged,
+            onConfirm = viewModel::confirmGrant,
+            onRevoke = viewModel::revokeGrant,
+            onReload = viewModel::loadGrant,
+        )
+    }
+
     ApiKeysContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
@@ -37,5 +50,7 @@ fun ApiKeysScreen(
         onDismissCreateDialog = viewModel::dismissCreateDialog,
         onDeleteKey = viewModel::deleteKey,
         modifier = modifier,
+        onOpenGrants = viewModel::openGrants,
+        grantActions = grantActions,
     )
 }

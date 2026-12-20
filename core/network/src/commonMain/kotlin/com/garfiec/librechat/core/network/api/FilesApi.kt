@@ -5,9 +5,15 @@ import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFilesRequest
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileCatalogView
 import com.garfiec.librechat.core.model.response.FileDownloadURLResponse
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
+import com.garfiec.librechat.core.model.response.FileTrashRequest
+import com.garfiec.librechat.core.model.response.FileTrashResult
 import com.garfiec.librechat.core.model.response.FileUploadConfig
+import com.garfiec.librechat.core.model.response.TrashPage
 import com.garfiec.librechat.core.model.response.uploadMimeType
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -17,17 +23,22 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.appendPathSegments
 import io.ktor.http.encodeURLParameter
 import io.ktor.http.path
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -46,6 +57,42 @@ class FilesApi constructor(
     suspend fun getFiles(): List<FileObject> =
         client.get {
             url { path("api/files") }
+        }.body()
+
+    /**
+     * `GET /api/files?paged=true` (v0.8.10-rc1): one page in the server's [sortBy] order, sized by
+     * the server's `fileListLimit`. A server that ignores `paged` answers the bare array, read as a
+     * single last page.
+     */
+    suspend fun getFilesPage(
+        cursor: String?,
+        sortBy: FileListSortBy,
+        descending: Boolean,
+    ): FileListPage {
+        val body: JsonElement = client.get {
+            url { path("api/files") }
+            parameter("paged", "true")
+            parameter("sortBy", sortBy.wire)
+            parameter("sortOrder", if (descending) "desc" else "asc")
+            if (cursor != null) parameter("cursor", cursor)
+        }.body()
+        return if (body is JsonArray) {
+            FileListPage(files = json.decodeFromJsonElement(body))
+        } else {
+            json.decodeFromJsonElement(body)
+        }
+    }
+
+    /**
+     * `GET /api/files/catalog` (v0.8.10-rc1): the composer picker's newest-first page of files whose
+     * name contains [search] (case-insensitive), narrowed to [view], sized by `fileListLimit`.
+     */
+    suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): FileListPage =
+        client.get {
+            url { path("api/files/catalog") }
+            parameter("search", search)
+            parameter("view", view.wire)
+            if (cursor != null) parameter("cursor", cursor)
         }.body()
 
     suspend fun getFileConfig(): FileUploadConfig =
@@ -174,6 +221,38 @@ class FilesApi constructor(
         }.bodyAsText().trim()
         if (text.isEmpty() || text == "null") return DeleteFilesResponse()
         return json.decodeFromString<DeleteFilesResponse>(text)
+    }
+
+    /**
+     * `GET /api/files/trash?paged=true` (v0.8.10-rc1): one page of the Trash. `paged` asks for the
+     * opaque cursor the server pages with.
+     */
+    suspend fun getTrashPage(cursor: String?): TrashPage =
+        client.get {
+            url { path("api/files/trash") }
+            parameter("paged", "true")
+            if (cursor != null) parameter("cursor", cursor)
+        }.body()
+
+    /** `POST /api/files/trash`: moves [fileIds] to the Trash. 413 `{ maxFiles }` past the batch size. */
+    suspend fun moveToTrash(fileIds: List<String>): FileTrashResult =
+        client.post {
+            url { path("api/files/trash") }
+            setBody(FileTrashRequest(fileIds))
+        }.body()
+
+    /** `POST /api/files/trash/actions/restore`: brings [fileIds] back. 413 `{ maxFiles }` as above. */
+    suspend fun restoreFromTrash(fileIds: List<String>): FileTrashResult =
+        client.post {
+            url { path("api/files/trash/actions/restore") }
+            setBody(FileTrashRequest(fileIds))
+        }.body()
+
+    /** `DELETE /api/files/trash/:fileId`: deletes a trashed file for good. 204; 404 when not in the Trash. */
+    suspend fun purgeTrashedFile(fileId: String) {
+        client.delete {
+            url { appendPathSegments(listOf("api", "files", "trash", fileId), encodeSlash = true) }
+        }
     }
 
     /**

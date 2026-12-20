@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.model.ToolAuthResult
 import com.garfiec.librechat.core.model.config.InterfaceConfig
 import com.garfiec.librechat.core.model.config.contextGaugeEnabled
 import com.garfiec.librechat.core.model.config.hidesSelectedAuthor
+import com.garfiec.librechat.core.model.config.isFixedSchedulesEnabled
 import com.garfiec.librechat.core.model.config.isForcedTemporaryRetention
 import com.garfiec.librechat.core.model.config.landingHeadingIsGreeting
 import com.garfiec.librechat.core.model.config.presetsMenuEnabled
@@ -25,7 +26,10 @@ import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.core.model.permissions.canOpenMemories
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
+import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.ui.websearch.webSearchKeysState
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
+import com.garfiec.librechat.feature.chat.util.toAttachmentDownload
 import com.garfiec.librechat.feature.chat.viewmodel.ChatConfigHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import kotlinx.coroutines.delay
@@ -136,6 +140,9 @@ class ChatConfigDelegate(
                     config?.endpointsDropParamsMap,
                     config?.compactionEnabled,
                     config.hidesSelectedAuthor,
+                    config?.queuedCompactionEnabled == true,
+                    config?.agentEventsEnabled == true,
+                    config?.sessionHandoff == true && config.modelSpecs?.enforce != true,
                 )
             }.distinctUntilChanged().collect { inputs ->
                 val role = inputs.role
@@ -190,6 +197,15 @@ class ChatConfigDelegate(
                         pinnedTools = iface?.defaultPinnedTools ?: emptyList(),
                         dropParamsMap = inputs.dropParamsMap,
                         compactionEnabled = inputs.compactionEnabled == true,
+                        queuedCompactionEnabled = inputs.queuedCompactionEnabled,
+                        playgroundEnabled = iface?.playground == true,
+                        // Off by default upstream and fail-closed on web: nothing is asked without both.
+                        eventWatchesEnabled = inputs.agentEventsEnabled &&
+                            role.hasAccessStrictOrDenied(PermissionType.AGENT_EVENTS, Permission.USE),
+                        sessionHandoffEnabled = inputs.sessionHandoff &&
+                            role.hasAccessOrPermissive(PermissionType.AGENTS, Permission.USE),
+                        fixedSchedulesEnabled = isFixedSchedulesEnabled(iface?.schedules) &&
+                            role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
                     )
                 }
             }
@@ -307,19 +323,16 @@ class ChatConfigDelegate(
      * Mirrors `ConversationMediaViewModel.downloadFileBytes`. A code-output fallback needs no user
      * id, so a failed user lookup only fails a stored file.
      */
-    suspend fun downloadFileBytes(attachment: Attachment): ByteArray? {
+    suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload {
         val userId = cachedUserId
             ?: (userRepository.getUser() as? Result.Success)?.data?.id?.also { cachedUserId = it }
-        return when (val result = fileRepository.downloadAttachment(attachment, userId)) {
-            is Result.Success -> result.data
-            is Result.Error -> {
-                Logger.e(result.exception) {
-                    "Failed to download file ${attachment.fileId ?: attachment.filename}: ${result.message}"
-                }
-                null
+        val result = fileRepository.downloadAttachment(attachment, userId)
+        if (result is Result.Error) {
+            Logger.e(result.exception) {
+                "Failed to download file ${attachment.fileId ?: attachment.filename}: ${result.message}"
             }
-            is Result.Loading -> null
         }
+        return result.toAttachmentDownload(attachment)
     }
 }
 
@@ -331,6 +344,9 @@ private data class GateInputs(
     val dropParamsMap: Map<String, JsonElement>?,
     val compactionEnabled: Boolean?,
     val hidesSelectedAuthor: Boolean,
+    val queuedCompactionEnabled: Boolean,
+    val agentEventsEnabled: Boolean,
+    val sessionHandoff: Boolean,
 )
 
 /** What the web-search key check depends on; [changes] alone differing is a recheck. */

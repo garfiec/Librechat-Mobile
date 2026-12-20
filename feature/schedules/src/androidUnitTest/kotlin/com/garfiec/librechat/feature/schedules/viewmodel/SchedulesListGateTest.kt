@@ -1,5 +1,8 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -7,14 +10,18 @@ import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.config.InterfaceConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -102,11 +109,57 @@ class SchedulesListGateTest {
         assertThat(vm.uiState.value.isDisabledOnServer).isTrue()
     }
 
+    @Test
+    fun a_clustered_server_keeps_delete_and_takes_every_other_write_away() = runTest(dispatcher) {
+        val vm = viewModel(element("true"), canCreate = true, automationsUnavailable = "clustered")
+
+        assertThat(vm.uiState.value.canCreate).isTrue()
+        assertThat(vm.uiState.value.writesUnavailable).isTrue()
+        assertThat(vm.uiState.value.canWrite).isFalse()
+        assertThat(viewModel(element("true"), canCreate = true).uiState.value.canWrite).isTrue()
+    }
+
+    @Test
+    fun a_write_refused_as_clustered_makes_the_list_read_only() = runTest(dispatcher) {
+        coEvery { scheduleRepository.runScheduleNow("s1") } returns Result.Error(
+            exception = ApiException(statusCode = 501, message = "Not Implemented", body = """{"code":"SCHEDULES_NOT_SUPPORTED"}"""),
+            message = "Not Implemented",
+        )
+        val vm = viewModel(element("true"), canCreate = true)
+
+        vm.runNow(Schedule(id = "s1", cadence = ScheduleCadence.cron("0 9 * * *")), onStarted = {})
+
+        assertThat(vm.uiState.value.notice).isEqualTo(SchedulesListNotice.CLUSTERED)
+        assertThat(vm.uiState.value.error).isNull()
+        assertThat(vm.uiState.value.readOnly).isTrue()
+        assertThat(vm.uiState.value.canWrite).isFalse()
+    }
+
+    @Test
+    fun a_write_the_editor_saw_refused_as_clustered_makes_the_list_read_only() = runTest(dispatcher) {
+        every { scheduleRepository.writesRefused } returns flowOf(true)
+
+        val vm = viewModel(element("true"), canCreate = true)
+
+        assertThat(vm.uiState.value.readOnly).isTrue()
+        assertThat(vm.uiState.value.canWrite).isFalse()
+    }
+
+    @Test
+    fun a_listed_screen_marks_what_its_schedules_need_as_seen() = runTest(dispatcher) {
+        val vm = viewModel(element("true"))
+
+        vm.refresh()
+
+        coVerify { scheduleRepository.acknowledgeAttention() }
+    }
+
     private fun element(raw: String): JsonElement = Json.parseToJsonElement(raw)
 
     private fun viewModel(
         schedules: JsonElement?,
         canCreate: Boolean = true,
+        automationsUnavailable: String? = null,
         permissions: UserRolePermissions = UserRolePermissions(
             name = "user",
             permissions = mapOf("SCHEDULES" to mapOf("USE" to true, "CREATE" to canCreate)),
@@ -114,9 +167,24 @@ class SchedulesListGateTest {
     ): SchedulesListViewModel {
         every { roleRepository.userPermissions } returns MutableStateFlow(permissions)
         every { configRepository.detectedBackendVersion } returns MutableStateFlow(null)
+        every { configRepository.detectedBackend } returns MutableStateFlow(null)
         every { configRepository.startupConfig } returns MutableStateFlow(
-            StartupConfig(interfaceConfig = InterfaceConfig(schedules = schedules)),
+            StartupConfig(
+                interfaceConfig = InterfaceConfig(schedules = schedules),
+                automationsUnavailable = automationsUnavailable,
+            ),
         )
         return SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
+    }
+
+    @Test
+    fun activity_is_offered_only_where_the_server_keeps_a_run_history() = runTest(dispatcher) {
+        assertThat(viewModel(element("true")).uiState.value.runHistory).isFalse()
+
+        every { configRepository.detectedBackend } returns
+            MutableStateFlow(DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC))
+        val vm = SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
+
+        assertThat(vm.uiState.value.runHistory).isTrue()
     }
 }

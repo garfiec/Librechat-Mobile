@@ -45,6 +45,7 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
+import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -131,6 +132,7 @@ private fun ToolCallDispatcherContent(
                 showImageDescriptions = showImageDescriptions,
                 parentToolCallId = toolCallId,
                 stateKey = cardKey,
+                toolCall = toolCall,
             )
             if (!hideAttachments) {
                 val owned = remember(attachments, toolCall, tracedParts) {
@@ -211,6 +213,8 @@ private fun ToolCallDispatcherContent(
                 val skillName = remember(toolCall) {
                     parseSkillName(toolCall?.args) ?: parseSkillName(toolCall?.function?.arguments)
                 }
+                val openSkill = LocalOpenSkill.current
+                val skillId = toolCall?.skillId?.takeIf { it.isNotBlank() }
                 SkillCallCard(
                     skillName = skillName,
                     verdict = toolCallVerdict(toolCall?.effectiveRunStepStatus, isComplete = true),
@@ -219,6 +223,7 @@ private fun ToolCallDispatcherContent(
                     output = output,
                     stateKey = cardKey,
                     modifier = cardModifier,
+                    onOpenSkill = if (openSkill != null && skillId != null) ({ openSkill(skillId) }) else null,
                 )
             }
             toolNameLower.startsWith(ToolConstants.LC_TRANSFER_TO_PREFIX) -> {
@@ -260,7 +265,7 @@ private fun ToolCallDispatcherContent(
                 val searchCard = claimsWebSearchCard(toolNameLower, hasSources = results.isNotEmpty())
                 when {
                     !searchCard || outcome == SearchOutcome.FAILED ->
-                        GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                        SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
                     outcome == SearchOutcome.HIDDEN -> Unit
                     else -> {
                         val query = remember(toolCall) {
@@ -296,7 +301,7 @@ private fun ToolCallDispatcherContent(
                 // A settled search with nothing to list keeps the generic card, so its output stays readable.
                 val nothingToList = citations.isEmpty() && verdict == ToolCallVerdict.COMPLETED
                 if (nothingToList || searchOutcome(verdict, output) == SearchOutcome.FAILED) {
-                    GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                    SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
                 } else {
                     val fileActions = rememberToolFileActions(baseUrl)
                     FileSearchSourcesCard(
@@ -328,7 +333,7 @@ private fun ToolCallDispatcherContent(
                         toolCallId = toolCall?.id,
                     )
                 } else {
-                    GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                    SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
                 }
             }
             isMemoryToolCall(namedTool) -> {
@@ -351,7 +356,7 @@ private fun ToolCallDispatcherContent(
                         }
                     }
                 } else {
-                    GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                    SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
                 }
             }
             toolNameLower.contains("mcp") -> {
@@ -359,7 +364,7 @@ private fun ToolCallDispatcherContent(
                 if (resources.isNotEmpty()) {
                     McpResourceCarousel(resources = resources, modifier = cardModifier)
                 } else {
-                    GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                    SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
                 }
             }
             isImageGen -> {
@@ -390,11 +395,11 @@ private fun ToolCallDispatcherContent(
                         stateKey = cardKey,
                     )
                 } else {
-                    GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                    SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
                 }
             }
             else -> {
-                GenericToolCallCard(displayName, displayArgs, output, cardModifier, cardKey, toolCall?.effectiveRunStepStatus)
+                SavedToolCallCard(displayName, displayArgs, output, toolCall, cardModifier, cardKey)
             }
         }
 
@@ -415,6 +420,25 @@ private fun ToolCallDispatcherContent(
 
 // ─── GenericToolCallCard ────────────────────────────────────────────
 
+/** [GenericToolCallCard] with the saved call's verdict: its step status, or Rejected by the reviewer. */
+@Composable
+private fun SavedToolCallCard(
+    toolName: String,
+    args: String?,
+    output: String?,
+    toolCall: AgentToolCall?,
+    modifier: Modifier = Modifier,
+    stateKey: String = "",
+) = GenericToolCallCard(
+    toolName = toolName,
+    args = args,
+    output = output,
+    modifier = modifier,
+    stateKey = stateKey,
+    closedStatus = toolCall?.effectiveRunStepStatus,
+    rejected = toolCall?.rejectedByReviewer == true,
+)
+
 @Composable
 internal fun GenericToolCallCard(
     toolName: String,
@@ -428,6 +452,8 @@ internal fun GenericToolCallCard(
      * a success badge, and inventing one here would relabel every call in every old conversation.
      */
     closedStatus: RunStepStatus? = null,
+    /** The reviewer rejected the call: it reads "Rejected" rather than stopped. */
+    rejected: Boolean = false,
 ) {
     // Saveable: this card is inside a LazyColumn item, so plain `remember` state is disposed when
     // the message scrolls out of the viewport and an expanded call silently re-collapses.
@@ -466,24 +492,28 @@ internal fun GenericToolCallCard(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                when (if (interrupted) null else toolCallVerdict(closedStatus, isComplete = true)) {
-                    null -> InterruptedToolStatus()
+                when {
+                    interrupted -> InterruptedToolStatus()
 
-                    ToolCallVerdict.CANCELLED -> Icon(
-                        Icons.Default.Block,
-                        stringResource(Res.string.cd_tool_cancelled),
-                        Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    rejected -> RejectedToolStatus()
 
-                    ToolCallVerdict.FAILED -> Icon(
-                        Icons.Default.ErrorOutline,
-                        stringResource(Res.string.cd_tool_failed),
-                        Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
+                    else -> when (toolCallVerdict(closedStatus, isComplete = true)) {
+                        ToolCallVerdict.CANCELLED -> Icon(
+                            Icons.Default.Block,
+                            stringResource(Res.string.cd_tool_cancelled),
+                            Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
 
-                    ToolCallVerdict.COMPLETED, ToolCallVerdict.RUNNING -> Unit
+                        ToolCallVerdict.FAILED -> Icon(
+                            Icons.Default.ErrorOutline,
+                            stringResource(Res.string.cd_tool_failed),
+                            Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+
+                        ToolCallVerdict.COMPLETED, ToolCallVerdict.RUNNING -> Unit
+                    }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
@@ -540,6 +570,25 @@ internal fun InterruptedToolStatus(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             stringResource(Res.string.tool_interrupted_by_you),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** "Rejected", with a neutral block glyph: a call the reviewer turned down, so it never ran. */
+@Composable
+internal fun RejectedToolStatus(modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.Default.Block,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            stringResource(Res.string.tool_rejected_by_reviewer),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

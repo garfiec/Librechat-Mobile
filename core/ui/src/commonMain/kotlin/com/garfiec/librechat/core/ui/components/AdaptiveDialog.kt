@@ -1,6 +1,8 @@
 package com.garfiec.librechat.core.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.core.ui.components.topbar.CoversNativeBars
@@ -14,6 +16,8 @@ fun AdaptiveDialog(
 ) {
     CoversNativeBars()
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
-        InSeparateWindow(content)
+        Box(Modifier.blockCharacterPaletteShortcut(), propagateMinConstraints = true) {
+            InSeparateWindow(content)
+        }
     }
 }

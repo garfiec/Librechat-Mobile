@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
@@ -13,6 +14,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.bookmarks.BookmarkPickerController
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -26,7 +28,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -40,6 +44,7 @@ import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepositor
 import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
@@ -59,6 +64,8 @@ import com.garfiec.librechat.core.model.config.isTraceViewerEnabled
 import com.garfiec.librechat.core.model.content.speechTextOf
 import com.garfiec.librechat.core.model.content.stripCitations
 import com.garfiec.librechat.core.model.error.UserKeyError
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.media.resolveAvatarUrl
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
@@ -68,12 +75,15 @@ import com.garfiec.librechat.core.model.pullrequest.pullRequestsAvailable
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnReceiptSource
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.response.parsesMacroExcel
+import com.garfiec.librechat.core.notifications.LiveReplies
 import com.garfiec.librechat.core.notifications.ReplyWatch
 import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.core.ui.media.MediaItem
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
+import com.garfiec.librechat.feature.chat.components.AttachmentDownload
 import com.garfiec.librechat.feature.chat.components.CodeRunHost
 import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
@@ -88,6 +98,7 @@ import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.pending_action_expired
 import com.garfiec.librechat.feature.chat.resources.pending_action_gone
 import com.garfiec.librechat.feature.chat.util.AskAnswerDraft
+import com.garfiec.librechat.feature.chat.util.ConversationInfoInputs
 import com.garfiec.librechat.feature.chat.util.DraftItem
 import com.garfiec.librechat.feature.chat.util.ModelPick
 import com.garfiec.librechat.feature.chat.util.ReplyAvatarMemo
@@ -99,6 +110,7 @@ import com.garfiec.librechat.feature.chat.util.ToolPartIdentity
 import com.garfiec.librechat.feature.chat.util.ToolPartKey
 import com.garfiec.librechat.feature.chat.util.ToolPartStatus
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
+import com.garfiec.librechat.feature.chat.util.conversationInfoOf
 import com.garfiec.librechat.feature.chat.util.extractBranchMedia
 import com.garfiec.librechat.feature.chat.util.isAddedAgentId
 import com.garfiec.librechat.feature.chat.util.messageForLane
@@ -110,6 +122,7 @@ import com.garfiec.librechat.feature.chat.util.reopenedParameters
 import com.garfiec.librechat.feature.chat.util.restore
 import com.garfiec.librechat.feature.chat.util.serializeMessageForClipboard
 import com.garfiec.librechat.feature.chat.util.stored
+import com.garfiec.librechat.feature.chat.util.turnUsageOf
 import com.garfiec.librechat.feature.chat.util.withAttachmentSources
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.AttachmentPreviewDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.BranchSwitch
@@ -123,12 +136,16 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationActions
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationLoadDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.DraftItemsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndpointKeyStatusDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FavoritesDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.InConversationSearchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveProgressDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LocalQueueContinuityDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.McpServersDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageDeletionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageEditingDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageQueueDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.MessageTreeDelegate
@@ -137,6 +154,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.OwnerTextDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PdfPasswordPrompt
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PendingActionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformDelegateFactory
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlaygroundDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PresetPromptDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PullRequestDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.QueueOrchestrationDelegate
@@ -147,8 +165,10 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendCompletionDeleg
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendDispatchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendReadinessDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ShareData
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.SideChatDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SkillPickerDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SkillsToggleDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.SpecHandoffTargetsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SteeringDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.StreamingHost
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.StreamingManagerDelegate
@@ -158,6 +178,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ToolPartHydrationDe
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.UploadIntakeDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.serverCanOwn
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -232,7 +253,10 @@ class ChatViewModel(
     codeEnvironmentRepository: CodeEnvironmentRepository,
     codeWorkspacePreferenceStore: CodeWorkspacePreferenceStore,
     pullRequestRepository: PullRequestRepository,
+    eventWatchRepository: EventWatchRepository,
+    fileExclusionRepository: FileExclusionRepository,
     codeRunRepository: CodeRunRepository,
+    sideChatRepository: SideChatRepository,
     private val permissionGate: PermissionGate,
     private val connectivityObserver: ConnectivityObserver,
     private val activeAccountProvider: ActiveAccountProvider,
@@ -246,7 +270,12 @@ class ChatViewModel(
     private val promptInsertionHandoff: PromptInsertionHandoff,
     private val siteIconPromptSession: SiteIconPromptSession,
     private val preferenceStore: PreferenceStore,
+    private val composerToolPinsStore: ComposerToolPinsStore,
+    /** Outlives this ViewModel: work that must finish after the chat is left (a waiting message delete). */
+    applicationScope: CoroutineScope,
     private val replyWatchScheduler: ReplyWatchScheduler? = null,
+    /** Keeps a reply streaming with live progress after the user leaves, where the platform can. */
+    liveReplies: LiveReplies? = null,
     /** The wall clock key expiries are held against; a test moves it to stand in for a sleep. */
     clock: Clock = Clock.System,
 ) : ViewModel(), ChatActions {
@@ -312,6 +341,7 @@ class ChatViewModel(
         currentAccountId = { activeAccountProvider.currentAccountId()?.value },
         defaultDispatcher = defaultDispatcher,
     )
+    private val specHandoffTargetsDelegate = SpecHandoffTargetsDelegate(viewModelScope, agentRepository)
     private val toolPartOverlay = ToolPartOverlay()
     private val searchDelegate = InConversationSearchDelegate(SearchHandle(stateHandle))
     private val jumpDelegate = JumpToMessageDelegate(JumpHandle(stateHandle), defaultDispatcher)
@@ -354,6 +384,7 @@ class ChatViewModel(
         permissionGate = permissionGate,
         connectivityObserver = connectivityObserver,
         preferLastUsedModel = preferenceStore.observe(AppPreferences.PreferLastUsedModel),
+        pinnedPreset = presetPromptDelegate.pinnedPreset,
         initialAgentId = initialAgentId,
         initialEndpoint = initialEndpoint,
         initialModel = initialModel,
@@ -395,6 +426,28 @@ class ChatViewModel(
         onRun = codeRunDelegate::run,
         onShown = codeRunDelegate::ensureLoaded,
     )
+
+    // Side chat: questions about this chat answered in a hidden copy of it; its own flow, read by the
+    // sheet only.
+    private val sideChatDelegate = SideChatDelegate(
+        scope = viewModelScope,
+        cleanupScope = applicationScope,
+        repository = sideChatRepository,
+        chatRepository = chatRepository,
+        conversationRepository = conversationRepository,
+        activeAccountProvider = activeAccountProvider,
+        conversationId = { _uiState.value.conversationId },
+        tipMessageId = { _uiState.value.sideChatTipMessageId },
+        turnSettings = { sendDispatchDelegate.sideChatTurnSettings() },
+    )
+
+    val sideChatState: StateFlow<SideChatState> = sideChatDelegate.state
+
+    init {
+        viewModelScope.launch {
+            _uiState.map { it.sideChatTipMessageId }.distinctUntilChanged().collect(sideChatDelegate::onTipChanged)
+        }
+    }
 
     private val reasoningCatalogDelegate = ReasoningCatalogDelegate(
         handle = ReasoningHandle(stateHandle),
@@ -451,6 +504,9 @@ class ChatViewModel(
         sendWithSpec = { spec, awaitSettle ->
             viewModelScope.launch {
                 if (awaitSettle) sendDispatchDelegate.awaitReplySettled()
+                spec.drainParentMessageId?.let { parent ->
+                    sendDispatchDelegate.awaitDrainParent(parent) { id -> conversationLoadDelegate.loadConversation(id) }
+                }
                 // drainNext POPS before it sends, and this gate is allowed to refuse (no model
                 // selected, readiness timeout). Without putting the item back, a refusal silently
                 // destroys a queued message — including a steer that was re-homed here precisely
@@ -661,7 +717,7 @@ class ChatViewModel(
                     state.endpointConfigs,
                     state.agents,
                     fallbackAgentId = state.selectedModel.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS },
-                    selectedAuthorAgentId = state.selectedAuthorAgentId,
+                    selectedAuthor = state.selectedAuthor,
                 ),
             ),
             avatars = state.replyAvatars(url),
@@ -718,6 +774,7 @@ class ChatViewModel(
         rehydrateComparison = comparisonDelegate::rehydrateFromMessage,
         onMessagesSettled = attachmentPreviewDelegate::onMessagesSettled,
         currentModelSpecs = { configRepository.startupConfig.value?.modelSpecs },
+        currentEndpointNames = { configRepository.endpointConfigs.value.keys },
         currentAccountId = { activeAccountProvider.currentAccountId()?.value },
         pullRequestsAvailable = {
             pullRequestsAvailable(configRepository.startupConfig.value, configRepository.detectedBackendVersion.value)
@@ -848,12 +905,52 @@ class ChatViewModel(
                 }
             }
             override fun surfaceSpecRefusal() = surfaceModelSheet(SendBlockReason.SelectModel)
+
+            override fun forgetStaleAgents() {
+                viewModelScope.launch { agentRepository.invalidateAgents() }
+            }
         },
+    )
+
+    private val liveProgressDelegate = LiveProgressDelegate(
+        state = _uiState,
+        scope = viewModelScope,
+        liveReplies = liveReplies,
+        accounts = activeAccountProvider,
+        clock = clock,
+        onStop = { streamingManager.stopGeneration() },
+    )
+
+    private val messageDeletionDelegate = MessageDeletionDelegate(
+        handle = MessageDeletionHandle(stateHandle),
+        messageRepository = messageRepository,
+        activeAccountProvider = activeAccountProvider,
+        commitScope = applicationScope,
+        reloadTemporaryChat = { id, onSettled -> conversationLoadDelegate.loadConversation(id, onSettled = onSettled) },
+    )
+
+    private val eventWatchesDelegate = EventWatchesDelegate(
+        handle = EventWatchesHandle(stateHandle),
+        repository = eventWatchRepository,
+    )
+
+    private val playgroundDelegate = PlaygroundDelegate(
+        handle = PlaygroundHandle(stateHandle),
+        messageRepository = messageRepository,
+        reloadThread = { id -> conversationLoadDelegate.loadConversation(id) },
+    )
+
+    private val fileExclusionDelegate = FileExclusionDelegate(
+        handle = FileExclusionHandle(stateHandle),
+        repository = fileExclusionRepository,
+        resend = { id -> editingDelegate.retryWithOwnFiles(id) },
     )
 
     private val sendReadinessDelegate = SendReadinessDelegate(
         handle = SendReadinessHandle(stateHandle),
         surfaceModelSheet = { reason -> surfaceModelSheet(reason) },
+        deletionPending = { messageDeletionDelegate.hasPending },
+        commitDeletions = { messageDeletionDelegate.commitAllAndAwait() },
     )
 
     private val sendDispatchDelegate = SendDispatchDelegate(
@@ -940,6 +1037,7 @@ class ChatViewModel(
         buildAddedConvo = comparisonDelegate::buildAddedConvo,
         codeWorkspace = codeWorkspaceDelegate::submissionForSend,
         reloadTemporaryChat = conversationLoadDelegate::reloadIfTemporary,
+        liveGenerationEpoch = { pendingActionDelegate.generationEpoch },
     )
 
     /** True when this ViewModel was opened for a brand-new chat (no conversationId from navigation). */
@@ -1089,10 +1187,14 @@ class ChatViewModel(
                 .map { (id, nodes) -> id to nodes.map { it.message } },
             connectivity = connectivityObserver.isConnected,
         )
+        specHandoffTargetsDelegate.start(
+            _uiState.map { it.content.displayMessages }.distinctUntilChanged().map { nodes -> nodes.map { it.message } },
+        )
         // The Skills toggle follows the slot this chat maps to (conversation, new chat, temp, spec).
         skillsToggleDelegate.start()
         codeWorkspaceDelegate.start()
         pullRequestDelegate.start()
+        eventWatchesDelegate.start()
         // The Thinking chip's catalog, and dropping a staged choice the selection stops accepting.
         reasoningCatalogDelegate.start()
         loadSkillCatalogWhenPickerOpens()
@@ -1103,7 +1205,14 @@ class ChatViewModel(
         // is the first point a follow-up can become server-owned.
         viewModelScope.launch {
             _uiState
-                .map { Triple(it.conversationId, it.selectedEndpoint, it.gates.serverQueueSupported) }
+                .map {
+                    listOf(
+                        it.conversationId,
+                        it.selectedEndpoint,
+                        it.gates.serverQueueSupported,
+                        it.gates.serverQueueModelOnlySupported,
+                    )
+                }
                 .distinctUntilChanged()
                 .collect { queueOrchestrationDelegate.refreshQueuedTurns() }
         }
@@ -1120,6 +1229,21 @@ class ChatViewModel(
         // list can't supply (its projection omits the field). Continuous — the selection moves
         // well after startup.
         modelDelegate.observeSelectedAgentProvider()
+
+        // Whether the selected agent is text-only, apart from the provider so attaching never waits on it.
+        viewModelScope.launch {
+            val selectedAgent = _uiState.map { state ->
+                state.selectedModel?.takeIf { state.selectedEndpoint == EndpointConstants.AGENTS }
+            }.distinctUntilChanged()
+            combine(selectedAgent, agentRepository.revision, configRepository.detectedBackend) { agentId, _, detected ->
+                agentId to detected
+            }.collectLatest { (agentId, detected) ->
+                _uiState.update { it.copy(selection = it.selection.copy(selectedAgentTextOnly = false)) }
+                if (agentId != null && agentRepository.isSavedTextOnly(agentId, detected)) {
+                    _uiState.update { it.copy(selection = it.selection.copy(selectedAgentTextOnly = true)) }
+                }
+            }
+        }
 
         viewModelScope.launch {
             configRepository.endpointConfigs.collect { configs ->
@@ -1226,6 +1350,36 @@ class ChatViewModel(
                     minVersion = "0.8.9",
                     landedDate = "2026-11-11",
                 )
+                val serverQueueModelOnly = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-07",
+                )
+                val serverQueueReasoningRoute = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-29",
+                )
+                val titleStream = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-30",
+                )
+                val retiredEndpointsReadOnly = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-09",
+                )
+                val messageDeletion = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-12-01",
+                )
+                val fileExclusion = BackendVersion.supportsFeature(
+                    detected = detected,
+                    minVersion = "0.8.10-rc1",
+                    landedDate = "2026-11-20",
+                )
                 _uiState.update {
                     it.copy(
                         selection = it.selection.copy(
@@ -1239,11 +1393,18 @@ class ChatViewModel(
                             serverQueueApprovalModeSupported = serverQueueApprovalMode,
                             serverQueueEnforcedAgentSpecSupported = serverQueueEnforcedAgentSpec,
                             steerPromotionSupported = steerPromotion,
+                            serverQueueModelOnlySupported = serverQueueModelOnly,
+                            serverQueueReasoningRouteSupported = serverQueueReasoningRoute,
+                            titleStreamSupported = titleStream,
+                            retiredEndpointsReadOnly = retiredEndpointsReadOnly,
+                            messageDeletionSupported = messageDeletion,
+                            fileExclusionSupported = fileExclusion,
                             providerScopedUploadsSupported = providerScopedUploads,
                             bareBedrockClaudeReasoning = bareBedrockClaudeReasoning,
                             thinkingLevelXhighSupported = thinkingLevelXhigh,
                             reasoningLastsForConversation = reasoningLastsForConversation,
                             backendVersion = detected?.version,
+                            macroExcelTextSupported = parsesMacroExcel(detected),
                         ),
                     )
                 }
@@ -1325,6 +1486,12 @@ class ChatViewModel(
             }
         }
 
+        viewModelScope.launch {
+            composerToolPinsStore.observe().collect { pins ->
+                _uiState.update { it.copy(selection = it.selection.copy(toolPins = pins)) }
+            }
+        }
+
         presetPromptDelegate.loadPresets()
         // Favorites is user-personal (not server-permission-gated upstream); load eagerly
         // so the chat-side pin stars and Settings → Favorites stay in sync from cold start.
@@ -1388,7 +1555,7 @@ class ChatViewModel(
     private fun persistComposerDraft(text: String) {
         // While editing a queued item the composer holds that item, not the persisted draft —
         // don't overwrite the on-disk new-message draft (it's restored on commit/cancel).
-        if (_uiState.value.isEditingQueued) return
+        if (_uiState.value.isEditingQueued || _uiState.value.isInsertingInHistory) return
         val draftKey = _uiState.value.conversationId ?: newChatDraftKey
         viewModelScope.launch {
             draftRepository.saveDraft(draftKey, text)
@@ -1452,6 +1619,11 @@ class ChatViewModel(
             queueOrchestrationDelegate.commitQueuedEdit()
             return
         }
+        // Insert mode's Send writes into the history; it never starts a reply.
+        if (_uiState.value.isInsertingInHistory) {
+            playgroundDelegate.submit()
+            return
+        }
         if (_uiState.value.isStreaming) return
         // The composer's Send is disabled through Compare setup, but voice auto-send arrives here
         // without it: keep the text and say why it didn't go.
@@ -1485,7 +1657,7 @@ class ChatViewModel(
      * gate so a queued message with a still-uploading attachment captures it.
      */
     override fun queueMessage() {
-        if (!_uiState.value.isStreaming) return
+        if (!_uiState.value.isStreaming || _uiState.value.isInsertingInHistory) return
         if (_uiState.value.conversationId == null) return
         val text = _uiState.value.inputText.trim()
         uploadIntakeDelegate.withUploadGate(text) {
@@ -1500,6 +1672,7 @@ class ChatViewModel(
      */
     override fun sendDuringRun() {
         val state = _uiState.value
+        if (state.isInsertingInHistory) return
         // Both branches below can reach `clearComposer()` without passing `withUploadGate`, and
         // that would drop an unsettled pick on the floor — nothing uploaded, no error, sheet gone.
         if (uploadIntakeDelegate.hasUnsettledPicks()) {
@@ -1618,6 +1791,13 @@ class ChatViewModel(
         editingDelegate.retryWithoutFiles(failedReplyId)
     }
 
+    override fun retryWithoutOlderFiles(failedReplyId: String) {
+        if (_uiState.value.isEditingQueued || _uiState.value.isInsertingInHistory) return
+        fileExclusionDelegate.retryWithoutOlderFiles(failedReplyId)
+    }
+
+    override fun loadFileExclusion() = fileExclusionDelegate.load()
+
     /** "Retry loading original" under a redacted user turn. */
     override fun retryOwnerTexts() = ownerTextDelegate.retry()
 
@@ -1648,6 +1828,9 @@ class ChatViewModel(
 
     /** Tool-call previews: what each card whose full content is not in place shows. */
     val toolPartStatuses: StateFlow<Map<ToolPartKey, ToolPartStatus>> get() = toolPartDelegate.statuses
+
+    /** Model specs a reply here handed off to, for their cards' names (read only when one did). */
+    val specHandoffTargets: StateFlow<List<HandoffTarget>> get() = specHandoffTargetsDelegate.targets
 
     /** A card that shows a preview's content opened: fetch its full part (a retry from failed). */
     override fun requestToolPart(key: ToolPartKey) = toolPartDelegate.request(key)
@@ -1752,19 +1935,26 @@ class ChatViewModel(
     }
 
     fun onPause() {
-        if (streamingManager.onPause()) watchDetachedReply()
         codeWorkspaceDelegate.onForeground(false)
         pullRequestDelegate.onForeground(false)
         queuedTurnDelegate.stopPolling()
         mcpServersDelegate.onBackground()
     }
 
+    /** The app left the foreground; a dialog or another window taking focus only pauses it. */
+    fun onStop() {
+        // Kept streaming or detached, the watcher announces the reply when it ends.
+        if (liveProgressDelegate.keepStreaming() || streamingManager.onPause()) watchDetachedReply()
+    }
+
     /** [mcpSignInEnding]: an MCP sign-in ends on this return and re-reads the MCP statuses itself. */
     fun onResume(mcpSignInEnding: Boolean = false) {
         uiState.value.conversationId?.let { replyWatchScheduler?.stop(it) }
+        liveProgressDelegate.release()
         streamingManager.onResume()
         codeWorkspaceDelegate.onForeground(true)
         pullRequestDelegate.onForeground(true)
+        eventWatchesDelegate.onForeground()
         // A foreground is a reconciliation point, not just a stream resume: the server may have
         // admitted, dropped or added a queued turn while the app was away, and there is nothing
         // to hear it from.
@@ -1979,7 +2169,7 @@ class ChatViewModel(
     }
 
     /** Backs [com.garfiec.librechat.feature.chat.components.LocalAttachmentDownloader]; see [ChatConfigDelegate.downloadFileBytes]. */
-    override suspend fun downloadFileBytes(attachment: Attachment): ByteArray? = chatConfigDelegate.downloadFileBytes(attachment)
+    override suspend fun downloadFileBytes(attachment: Attachment): AttachmentDownload = chatConfigDelegate.downloadFileBytes(attachment)
 
     /** Dismisses the notice on screen; the next queued one takes its place. */
     override fun dismissError() {
@@ -2089,12 +2279,23 @@ class ChatViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        liveProgressDelegate.release()
+        messageDeletionDelegate.commitAll()
         voiceDelegate.release()
         ttsDelegate.release()
         attachmentPreviewDelegate.cancelPolls()
+        sideChatDelegate.release()
     }
 
     // ── Delegated public API ────────────────────────────────────────
+
+    // Side chat
+    override fun openSideChat() = sideChatDelegate.open()
+    override fun closeSideChat() = sideChatDelegate.close()
+    override fun askSideChat(text: String) = sideChatDelegate.ask(text)
+    override fun stopSideChat() = sideChatDelegate.stop()
+    override fun newSideChat() = sideChatDelegate.newSideChat()
+    override fun selectSideChat(id: Int) = sideChatDelegate.selectSideChat(id)
 
     // Search
     override fun openSearch() = searchDelegate.openSearch()
@@ -2178,6 +2379,59 @@ class ChatViewModel(
     override fun removeDraftItem(item: DraftItem) = draftItemsDelegate.remove(item)
     override fun undoDraftRemoval(id: Long) = draftItemsDelegate.undo(id)
     override fun dropDraftUndo(id: Long) = draftItemsDelegate.dropUndo(id)
+    override fun deleteMessage(messageId: String) = messageDeletionDelegate.delete(messageId)
+    override fun undoMessageDeletion(id: Long) = messageDeletionDelegate.undo(id)
+    override fun commitMessageDeletion(id: Long) = messageDeletionDelegate.commit(id)
+
+    override fun startPlaygroundInsert(messageId: String) = playgroundDelegate.start(messageId)
+    override fun setPlaygroundInsertRole(role: InsertRole) = playgroundDelegate.setRole(role)
+    override fun cancelPlaygroundInsert() = playgroundDelegate.cancel()
+
+    /** Computed once as the sheet opens, from the messages held and the cached conversation row. */
+    override fun openConversationInfo() {
+        val id = _uiState.value.conversationId ?: return
+        viewModelScope.launch {
+            val cached = conversationRepository.observeConversation(id).first()
+            val state = _uiState.value
+            if (state.conversationId != id) return@launch
+            val info = conversationInfoOf(
+                ConversationInfoInputs(
+                    conversationId = id,
+                    title = state.conversationTitle,
+                    conversation = cached,
+                    messages = state.messages,
+                    totals = state.content.contextUsageTotals,
+                    endpoint = state.selectedEndpoint,
+                    model = state.selectedModel,
+                    spec = state.selectedSpec,
+                    window = state.contextGaugeDetails?.usage?.windowTokens,
+                    usageShown = state.contextUsageEnabled,
+                    costShown = state.gates.costEnabled,
+                    currency = state.gates.currency,
+                ),
+            )
+            _uiState.update { it.copy(history = it.history.copy(conversationInfo = info)) }
+        }
+    }
+
+    override fun closeConversationInfo() {
+        _uiState.update { it.copy(history = it.history.copy(conversationInfo = null)) }
+    }
+
+    override fun openTurnUsage(messageId: String) {
+        val state = _uiState.value
+        val message = state.messages.find { it.messageId == messageId }?.takeUnless { it.isCreatedByUser } ?: return
+        val view = turnUsageOf(message, state.content.pendingUsage, state.gates.costEnabled, state.gates.currency)
+        _uiState.update { it.copy(history = it.history.copy(turnUsage = view)) }
+    }
+
+    override fun closeTurnUsage() {
+        _uiState.update { it.copy(history = it.history.copy(turnUsage = null)) }
+    }
+
+    override fun stopEventWatch(watchId: String) = eventWatchesDelegate.stop(watchId)
+
+    override fun retryEventWatches() = eventWatchesDelegate.retry()
 
     /**
      * Stages [value] from the Thinking sheet for the next message (v0.8.9-rc1); on a server that
@@ -2325,11 +2579,11 @@ class ChatViewModel(
     override fun onMcpSignInEnded() = mcpServersDelegate.onSignInEnded()
 
     /** The variables sheet's Set / Not set: see [McpServersDelegate.userVarFlags]. */
-    override suspend fun mcpVariableFlags(serverName: String): Map<String, Boolean>? =
+    override suspend fun mcpVariableFlags(serverName: String): McpUserVarFlags? =
         mcpServersDelegate.userVarFlags(serverName)
 
     /** Runs in the ViewModel's scope, so closing the sheet doesn't cancel it: see [McpServersDelegate.saveUserVars]. */
-    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String>): Boolean =
+    override suspend fun saveMcpVariables(serverName: String, values: Map<String, String?>): Boolean =
         viewModelScope.async { mcpServersDelegate.saveUserVars(serverName, values) }.await()
 
     /** See [McpServersDelegate.removeUserVars]; in the ViewModel's scope like [saveMcpVariables]. */
@@ -2341,6 +2595,10 @@ class ChatViewModel(
         _uiState.update { it.copy(selection = it.selection.copy(artifactsMode = mode)) }
         viewModelScope.launch { settingsDataStore.setArtifactsMode(mode) }
         if (ToolConstants.ARTIFACTS !in _uiState.value.selection.effectiveTools) toggleTool(ToolConstants.ARTIFACTS)
+    }
+
+    override fun setToolPinned(key: String, pinned: Boolean) {
+        viewModelScope.launch { composerToolPinsStore.setPinned(key, pinned) }
     }
 
     override fun toggleTool(toolName: String) {
@@ -2370,7 +2628,7 @@ class ChatViewModel(
         when (chip) {
             is SettingChip.Tool -> toggleTool(chip.key)
             is SettingChip.Mcp -> toggleMcpServer(chip.name)
-            is SettingChip.Thinking -> Unit
+            is SettingChip.Thinking, SettingChip.McpServers, is SettingChip.MorePinned -> Unit
         }
     }
 
@@ -2452,4 +2710,14 @@ class ChatViewModel(
             }
         }
     }
+}
+
+/**
+ * Whether the agent is saved `text_only`, which only `/expanded` carries: asked only for an agent
+ * the list says this account can edit, on a server with the switch. False when unknown.
+ */
+private suspend fun AgentRepository.isSavedTextOnly(agentId: String, detected: DetectedBackend?): Boolean {
+    if (!BackendVersion.supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-11-27")) return false
+    if (listedEditVerdict(agentId) != true) return false
+    return (getAgentForEditing(agentId) as? Result.Success)?.data?.textOnly == true
 }

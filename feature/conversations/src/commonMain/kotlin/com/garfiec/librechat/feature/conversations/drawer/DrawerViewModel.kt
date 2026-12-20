@@ -17,29 +17,38 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
+import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.bookmarksEnabled
+import com.garfiec.librechat.core.data.repository.isProjectLimitReached
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.Conversation
-import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.SAVED_TAG
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
 import com.garfiec.librechat.core.model.config.ConversationListLimits
-import com.garfiec.librechat.core.model.config.ModelSpecs
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
+import com.garfiec.librechat.core.model.events.EventWatch
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.model.permissions.canCreateProjects
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.core.model.permissions.canReachMemoriesSettings
+import com.garfiec.librechat.core.model.permissions.canUseProjects
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
+import com.garfiec.librechat.feature.conversations.components.EventChatSourceLookup
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.message
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
@@ -48,11 +57,13 @@ import com.garfiec.librechat.feature.conversations.resources.favorite_update_fai
 import com.garfiec.librechat.feature.conversations.resources.mark_read_failed
 import com.garfiec.librechat.feature.conversations.resources.mark_unread_failed
 import com.garfiec.librechat.feature.conversations.resources.project_create_failed
+import com.garfiec.librechat.feature.conversations.resources.project_limit_reached
 import com.garfiec.librechat.feature.conversations.resources.project_move_failed
 import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListActionsDelegate
 import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListEvent
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectActionsDelegate
 import com.garfiec.librechat.feature.conversations.viewmodel.projectLimits
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -76,6 +87,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -105,11 +117,14 @@ class DrawerViewModel(
     private val preferences: DrawerPreferences,
     private val chatRepository: ChatRepository,
     private val pullRequestRepository: PullRequestRepository,
+    private val eventWatchRepository: EventWatchRepository,
+    messageRepository: MessageRepository,
     agentRepository: AgentRepository,
     private val search: DrawerSearchSources,
     connectivityObserver: ConnectivityObserver,
     /** Holds the applied filters through process death; a cold start begins unfiltered. */
     private val savedStateHandle: SavedStateHandle,
+    scheduleRepository: ScheduleRepository,
 ) : ViewModel() {
 
     private val conversationListStateHolder = ConversationListStateHolder(
@@ -145,35 +160,8 @@ class DrawerViewModel(
             configRepository.startupConfig,
             configRepository.detectedBackendVersion,
             roleRepository.userPermissions,
-        ) { config, version, permissions ->
-            // Gate fail-closed on unknown version so older servers don't surface actions
-            // they'd 404 on. Thresholds differ: POST /api/convos/pin landed BETWEEN
-            // v0.8.7-rc1 and v0.8.7 final (upstream 743f57f63), so pin needs the final;
-            // /api/projects was already in v0.8.7-rc1.
-            val pinSupported = version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7")
-            val projectsSupported = version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7-rc1")
-            // POST /api/convos/seen and /unread, and the GET /api/convos list facets, are v0.8.9-rc1.
-            // Unknown version: off, as an older server answers the writes 404 and ignores the facets.
-            val readStateSupported = version != null && BackendVersion.isCompatibleOrNewer(version, READ_STATE_MIN_VERSION)
-            val canShare = permissions.canCreateSharedLinks(config?.sharedLinksEnabled ?: false)
-            // Scheduled chats are NOT version-gated. The server announces them on `interface`, and
-            // ABSENT means OFF there — the opposite of every other flag — so a version compare on
-            // top would only add a second way to get it wrong. `isSchedulesEnabled` is the one
-            // reader; do not fold it into a generic interface-flag helper.
-            val schedulesEnabled = isSchedulesEnabled(config?.interfaceConfig?.schedules)
-            DrawerActionMenuState(
-                bookmarksEnabled = bookmarksEnabled(permissions, config?.interfaceConfig),
-                sharedLinksEnabled = canShare,
-                pinEnabled = pinSupported,
-                projectsEnabled = projectsSupported,
-                schedulesEnabled = schedulesEnabled,
-                readStateEnabled = readStateSupported,
-                filtersEnabled = readStateSupported,
-                sharedLinksConfigured = config?.sharedLinksEnabled == true,
-                maxEndpointFilters = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointFilters,
-                maxEndpointNameLength = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointNameLength,
-            )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DrawerActionMenuState())
+            ::drawerActionMenuStateOf,
+        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DrawerActionMenuState())
 
     // Chat Projects (v0.8.7). Loaded lazily for the move-to-project picker and the drawer's Projects
     // tab folder list, every page, in the user's Switchboard-only custom order (the server keeps none).
@@ -203,32 +191,20 @@ class DrawerViewModel(
     private val _expandedProjectLoading = MutableStateFlow(false)
     private val _expandedProjectFailed = MutableStateFlow(false)
 
-    // This transport snapshot needs no structural equality. A concrete type also keeps the
-    // native optimizer from joining this configuration to unrelated generic Pair payloads.
-    private class DrawerModelConfig(
-        val endpoints: Map<String, EndpointConfig>,
-        val specs: ModelSpecs?,
-        val serverUrl: String,
-        val pullRequests: Map<String, ConversationPullRequest> = emptyMap(),
-        val agentNames: Map<String, String> = emptyMap(),
-    ) {
-        fun display(convo: Conversation, activeId: String?, runningIds: Set<String> = emptySet()) =
-            convo.toDrawerDisplayData(activeId, endpoints, serverUrl, specs, runningIds, pullRequests, agentNames)
-    }
-
     /** The rows' pull request marks and the lookups behind them. */
     private val pullRequests = DrawerPullRequests(configRepository, pullRequestRepository, viewModelScope)
 
     private val agentNames = AgentNameLookup(agentRepository, viewModelScope)
 
-    private val drawerModelConfig = combine(
-        configRepository.endpointConfigs,
-        // Only the specs matter here: any other startup-config change would re-map the whole list.
-        configRepository.startupConfig.map { it?.modelSpecs }.distinctUntilChanged(),
-        configRepository.serverUrl,
+    private val eventSources = EventChatSourceLookup(messageRepository, viewModelScope)
+
+    private val drawerModelConfig = drawerModelConfig(
+        configRepository,
         pullRequests.marks,
+        eventWatchRepository.watches,
+        eventSources.sources,
         agentNames.names,
-    ) { endpoints, specs, serverUrl, marks, names -> DrawerModelConfig(endpoints, specs, serverUrl, marks, names) }
+    )
 
     val inlineProjectChats: StateFlow<InlineProjectChatsState> = combine(
         _expandedProjectId,
@@ -239,7 +215,7 @@ class DrawerViewModel(
     ) { expandedId, convos, (loading, failed), activeId, modelConfig ->
         InlineProjectChatsState(
             expandedProjectId = expandedId,
-            conversations = convos.also(agentNames::request).map { modelConfig.display(it, activeId) },
+            conversations = convos.also(agentNames::request).also(eventSources::request).map { modelConfig.display(it, activeId) },
             isLoading = loading,
             loadFailed = failed,
         )
@@ -286,6 +262,7 @@ class DrawerViewModel(
         scope = viewModelScope,
         projectRepository = projectRepository,
         emitError = { _events.emit(ConversationListEvent.ShowErrorRes(it)) },
+        limits = { projectLimits.value },
     )
 
     // Drawer "Library" tab is optimistic local state (instant toggle) with DataStore as a write-behind
@@ -361,7 +338,9 @@ class DrawerViewModel(
         conversationListStateHolder.activeConversationId,
         drawerModelConfig,
     ) { (grouped, running), favConvos, pinnedConvos, activeId, modelConfig ->
-        agentNames.request(grouped.flatMap { it.second } + favConvos + pinnedConvos)
+        val listed = grouped.flatMap { it.second } + favConvos + pinnedConvos
+        agentNames.request(listed)
+        eventSources.request(listed)
         DrawerDisplaySnapshot(
             grouped = grouped.map { (group, convos) ->
                 group to convos.map { modelConfig.display(it, activeId, running) }
@@ -438,6 +417,7 @@ class DrawerViewModel(
             agentsEnabled = perms.agentsEnabled,
             marketplaceEnabled = perms.marketplaceEnabled,
             bookmarksEnabled = actionMenu.bookmarksEnabled,
+            conversationIcons = actionMenu.conversationIcons,
             skillsEnabled = perms.skillsEnabled,
             promptsEnabled = perms.promptsEnabled,
             mcpServersEnabled = perms.mcpServersEnabled,
@@ -447,6 +427,7 @@ class DrawerViewModel(
             sharedLinksEnabled = actionMenu.sharedLinksEnabled,
             pinEnabled = actionMenu.pinEnabled,
             projectsEnabled = actionMenu.projectsEnabled,
+            canCreateProjects = actionMenu.canCreateProjects,
             readStateEnabled = actionMenu.readStateEnabled,
             filtersEnabled = actionMenu.filtersEnabled,
             filters = filter.filters,
@@ -459,35 +440,19 @@ class DrawerViewModel(
 
     private class ListProgress(val refreshing: Boolean, val listLoad: ListLoad, val loadingMore: Boolean, val hasMore: Boolean)
 
-    /** The footer's Workspace row and tray: what the gates allow, split into pinned and the rest. */
     val workspace: StateFlow<WorkspaceUiState> =
-        combine(drawerUiState.map { it.visibleWorkspace }.distinctUntilChanged(), preferences.pins.pinned, ::workspaceUiState)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, WorkspaceUiState())
+        drawerWorkspace(drawerUiState, preferences.pins.pinned, scheduleRepository.attentionCount, viewModelScope)
 
     /** Whether [accountId] is still the active account: a hit drawn before a switch is not opened. */
     fun isActiveAccount(accountId: String): Boolean = activeAccountProvider.currentAccountId()?.value == accountId
 
     private companion object {
-        const val READ_STATE_MIN_VERSION = "0.8.9-rc1"
         const val FILTERS_KEY = "drawer_filters"
         val filtersJson = Json { ignoreUnknownKeys = true }
         private val PROJECTS_RELOAD_MERGE = 1.seconds
         const val ACTIVE_JOBS_POLL_MS = 5_000L
         const val ACTIVE_JOBS_GRACE_MS = 30_000L
     }
-
-    private data class DrawerActionMenuState(
-        val bookmarksEnabled: Boolean = true,
-        val sharedLinksEnabled: Boolean = false,
-        val pinEnabled: Boolean = false,
-        val projectsEnabled: Boolean = false,
-        val schedulesEnabled: Boolean = false,
-        val readStateEnabled: Boolean = false,
-        val filtersEnabled: Boolean = false,
-        val sharedLinksConfigured: Boolean = false,
-        val maxEndpointFilters: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_FILTERS,
-        val maxEndpointNameLength: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_NAME_LENGTH,
-    )
 
     /**
      * Whether a drawer surface is open and started; the active-jobs poll runs only then. Composition
@@ -560,11 +525,15 @@ class DrawerViewModel(
             val persisted = DrawerTab.fromString(preferences.settings.drawerLibraryTab.first())
             _drawerLibraryTab.update { it ?: persisted }
         }
-        // Load the Chat Projects folders once the backend is known to support them (v0.8.7-rc1+).
-        // detectedBackendVersion is a StateFlow (already conflated), so no distinctUntilChanged.
+        // Load the Chat Projects folders once the backend is known to support them (v0.8.7-rc1+)
+        // and the role may use them (every /api/projects route checks PROJECTS USE).
         viewModelScope.launch {
-            configRepository.detectedBackendVersion.collect { version ->
-                if (version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7-rc1")) {
+            combine(
+                configRepository.detectedBackendVersion,
+                roleRepository.userPermissions.map { it.canUseProjects() }.distinctUntilChanged(),
+                ::Pair,
+            ).collect { (version, canUse) ->
+                if (canUse && version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7-rc1")) {
                     loadProjects()
                 }
             }
@@ -593,6 +562,7 @@ class DrawerViewModel(
                 _fetchedUnlisted.value = emptyMap()
                 pullRequests.onAccountSwitched()
                 agentNames.clear()
+                eventSources.clear()
                 unlistedInFlight.clear()
                 // Filters name the outgoing account's bookmarks and endpoints.
                 setFilters(DrawerFilters.None)
@@ -965,17 +935,19 @@ class DrawerViewModel(
                 }
                 is Result.Error -> {
                     Logger.e(created.exception) { "Failed to create project" }
-                    _events.emit(ConversationListEvent.ShowErrorRes(Res.string.project_create_failed))
+                    val message =
+                        if (created.isProjectLimitReached()) Res.string.project_limit_reached else Res.string.project_create_failed
+                    _events.emit(ConversationListEvent.ShowErrorRes(message))
                 }
                 is Result.Loading -> Unit
             }
         }
     }
 
-    fun createProject(name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun createProject(name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         projectActions.create(name, description, onResult)
 
-    fun editProject(projectId: String, name: String, description: String, onResult: (saved: Boolean) -> Unit) =
+    fun editProject(projectId: String, name: String, description: String, onResult: (ProjectSaveOutcome) -> Unit) =
         projectActions.edit(projectId, name, description, onResult)
 
     fun deleteProject(projectId: String) {
@@ -1035,3 +1007,96 @@ internal fun drawerPermissionFlags(role: UserRolePermissions?, agentsCapabilitie
         mcpServersEnabled = role.hasAccessOrPermissive(PermissionType.MCP_SERVERS, Permission.USE),
         memoriesEnabled = role.canReachMemoriesSettings(),
     )
+
+/** The drawer's server- and role-derived switches, mapped once from config and permissions. */
+private data class DrawerActionMenuState(
+    val bookmarksEnabled: Boolean = true,
+    val sharedLinksEnabled: Boolean = false,
+    val pinEnabled: Boolean = false,
+    val projectsEnabled: Boolean = false,
+    val canCreateProjects: Boolean = false,
+    val schedulesEnabled: Boolean = false,
+    val readStateEnabled: Boolean = false,
+    val filtersEnabled: Boolean = false,
+    val sharedLinksConfigured: Boolean = false,
+    val maxEndpointFilters: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_FILTERS,
+    val maxEndpointNameLength: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_NAME_LENGTH,
+    val conversationIcons: Boolean = true,
+)
+
+private const val READ_STATE_MIN_VERSION = "0.8.9-rc1"
+
+/** The drawer's action-menu switches for [config], the server [version] and the role's [permissions]. */
+private fun drawerActionMenuStateOf(
+    config: StartupConfig?,
+    version: String?,
+    permissions: UserRolePermissions?,
+): DrawerActionMenuState {
+    // Gate fail-closed on unknown version so older servers don't surface actions
+    // they'd 404 on. Thresholds differ: POST /api/convos/pin landed BETWEEN
+    // v0.8.7-rc1 and v0.8.7 final (upstream 743f57f63), so pin needs the final;
+    // /api/projects was already in v0.8.7-rc1.
+    val pinSupported = version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7")
+    val projectsSupported = version != null && BackendVersion.isCompatibleOrNewer(version, "0.8.7-rc1")
+    // POST /api/convos/seen and /unread, and the GET /api/convos list facets, are v0.8.9-rc1.
+    // Unknown version: off, as an older server answers the writes 404 and ignores the facets.
+    val readStateSupported = version != null && BackendVersion.isCompatibleOrNewer(version, READ_STATE_MIN_VERSION)
+    val canShare = permissions.canCreateSharedLinks(config?.sharedLinksEnabled ?: false)
+    // Scheduled chats are NOT version-gated. The server announces them on `interface`, and
+    // ABSENT means OFF there — the opposite of every other flag — so a version compare on
+    // top would only add a second way to get it wrong. `isSchedulesEnabled` is the one
+    // reader; do not fold it into a generic interface-flag helper.
+    val schedulesEnabled = isSchedulesEnabled(config?.interfaceConfig?.schedules)
+    return DrawerActionMenuState(
+        bookmarksEnabled = bookmarksEnabled(permissions, config?.interfaceConfig),
+        sharedLinksEnabled = canShare,
+        pinEnabled = pinSupported,
+        projectsEnabled = projectsSupported && permissions.canUseProjects(),
+        canCreateProjects = projectsSupported && permissions.canCreateProjects(),
+        schedulesEnabled = schedulesEnabled,
+        readStateEnabled = readStateSupported,
+        filtersEnabled = readStateSupported,
+        sharedLinksConfigured = config?.sharedLinksEnabled == true,
+        maxEndpointFilters = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointFilters,
+        maxEndpointNameLength = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointNameLength,
+        conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
+    )
+}
+
+/** The footer's Workspace row and tray: what the gates allow, split into pinned and the rest, with counts. */
+private fun drawerWorkspace(
+    drawer: Flow<DrawerUiState>,
+    pinned: Flow<List<String>?>,
+    schedulesAttention: Flow<Int>,
+    scope: CoroutineScope,
+): StateFlow<WorkspaceUiState> =
+    combine(
+        drawer.map { it.visibleWorkspace }.distinctUntilChanged(),
+        pinned,
+        schedulesAttention.onStart { emit(0) },
+        ::workspaceUiState,
+    ).stateIn(scope, SharingStarted.Eagerly, WorkspaceUiState())
+
+/** What every row is mapped against besides its conversation. */
+private fun drawerModelConfig(
+    configRepository: ConfigRepository,
+    pullRequestMarks: Flow<Map<String, ConversationPullRequest>>,
+    watches: Flow<Map<String, List<EventWatch>>>,
+    eventSources: Flow<Map<String, EventChatSource>>,
+    agentNames: Flow<Map<String, String>>,
+): Flow<DrawerModelConfig> {
+    // Chats a pull request's events still continue, as far as this session has read them.
+    val watchingIds = watches
+        .map { all -> all.filterValues { list -> list.any { it.paused == null } }.keys }
+        .distinctUntilChanged()
+    return combine(
+        configRepository.endpointConfigs,
+        // Only the specs matter here: any other startup-config change would re-map the whole list.
+        configRepository.startupConfig.map { it?.modelSpecs }.distinctUntilChanged(),
+        configRepository.serverUrl,
+        combine(pullRequestMarks, watchingIds, eventSources, ::Triple),
+        agentNames,
+    ) { endpoints, specs, serverUrl, (marks, watching, sources), names ->
+        DrawerModelConfig(endpoints, specs, serverUrl, marks, names, watching, sources)
+    }
+}

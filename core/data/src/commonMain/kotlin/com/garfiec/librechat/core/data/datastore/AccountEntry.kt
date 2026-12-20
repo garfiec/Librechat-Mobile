@@ -13,6 +13,9 @@ import kotlinx.serialization.Serializable
  *   network layer.
  * - [displayLabel] / [avatarUrl] — what the switcher chip shows; seeded from the `User` payload at
  *   login, or the server host as a fallback on the migration path (no `User` available then).
+ * - [serverIconUrl] — the deployment's `interface.logo.iconUrl`, absolute; the switcher's avatar
+ *   fallback and badge, and the large icon of the account's notifications. Kept by
+ *   `DeploymentIconSync` for every account on the server.
  * - [lastActiveAt] — epoch millis of the last activation; drives "switch to most-recently-active" when
  *   the active account is removed.
  */
@@ -23,6 +26,7 @@ data class AccountEntry(
     val displayLabel: String,
     val avatarUrl: String? = null,
     val lastActiveAt: Long,
+    val serverIconUrl: String? = null,
 )
 
 /** A consistent read of the roster: its [entries] plus the [activeId] pointer. */

@@ -14,10 +14,13 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.content.Compaction
+import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.error.parseUserKeyError
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.core.model.response.StatusResumeUserMessage
+import com.garfiec.librechat.core.model.response.TerminalOutcome
 import com.garfiec.librechat.core.network.api.chatRefusalText
 import com.garfiec.librechat.feature.chat.components.AttachedFile
 import com.garfiec.librechat.feature.chat.util.AttachedRun
@@ -127,89 +130,6 @@ class StreamingManagerDelegate(
     private var abortRequested = false
 
     /**
-     * Why a stream session ended. Every *event-driven* termination — a Final or Error frame, a
-     * failed abort, the watchdog, a resume that found the job gone — funnels through [endStream]
-     * with one of these; the reason decides teardown (job cancel, state write, queue policy,
-     * reload) in ONE place instead of each exit path hand-copying its own subset.
-     *
-     * A flow that completes with neither Final nor Error is ended here too: [launchStream] as
-     * [Reconcile], [resumeStream] as [ResumeExpired]. `SseClient` completes a flow that way only
-     * when its resume got a 404 — the job is gone, so the reply, if any, is on the server — or when
-     * the account switched mid-stream, which ends nothing here: a reload then would read the
-     * conversation with the NEW account's credentials. A body that merely closes is not that:
-     * upstream sends no heartbeat, so an idle timeout closes a live run, and `SseClient` resumes it
-     * on its own retry ladder rather than ending the flow. Do not read "the flow completed" as "the
-     * run is over" anywhere else.
-     *
-     * When that ladder runs out it reports `RETRY_EXHAUSTED`, which is not an end either: the run's
-     * state is unknown, so [adjudicateRetryCeiling] asks `/chat/status` — resume if active, the
-     * same end as a 404 if not, a network error only if the server is unreachable too.
-     */
-    private sealed interface StreamEndReason {
-        /**
-         * [handleFinal] already did the rich work (atomic finalize, comparison routing, state
-         * writes). This reason is terminal bookkeeping plus queue policy only.
-         */
-        data class Finalized(val aborted: Boolean) : StreamEndReason
-
-        /**
-         * Flow-level exception or in-band [StreamEvent.Error] — the two legacy paths, unified.
-         *
-         * [refusedByServer] marks a send the server's middleware refused before the run started
-         * (`ChatRefusal`). Unlike any other failure before `created`, the server persists that
-         * turn — the user message and an error reply — whenever it names an existing conversation.
-         */
-        data class StreamError(
-            val message: String,
-            val isNetwork: Boolean,
-            val refusedByServer: Boolean = false,
-        ) : StreamEndReason
-
-        /**
-         * The abort POST failed (offline, 404, legacy backend) or the aborted final never arrived
-         * (watchdog). No frame is coming: stop locally, keep the partial on screen, and do NOT
-         * reload — the server may not have persisted yet (it saves only after emitting the frame),
-         * and the optimistic user message was never written to Room, so a refetch here can lose
-         * both. The next natural open reconciles.
-         */
-        data object AbortFallback : StreamEndReason
-
-        /** onResume found the server-side job gone after a detached (backgrounded) stream. */
-        data object ResumeExpired : StreamEndReason
-
-        /**
-         * The foreground resume's `checkStreamStatus` threw. Unlike [ResumeExpired], a transient
-         * failure is NOT proof the stream ended, so preserve the partial and do NOT reload (a
-         * refetch could race the server's still-in-flight persistence and drop it) — same teardown
-         * as [AbortFallback].
-         */
-        data object ResumeFailed : StreamEndReason
-
-        /**
-         * The server reconciled this generation away — it was replaced, or it terminalized
-         * between the status snapshot and our attach — and told us so through a frame it
-         * rewrites to `event: error` for protocol-v1 clients.
-         *
-         * The distinction from [StreamError] is entirely about what the user is told. The
-         * assistant's reply is **already durable server-side**; the only thing missing is the
-         * final frame that would have carried it. So this reloads, exactly as an error does, but
-         * paints no error banner — there is nothing wrong for the user to act on, and the
-         * server's own wording ("reconnect to load the saved response") describes work this
-         * client is about to do rather than a failure.
-         *
-         * The queue is still held rather than drained. `reconcileReason` is a v2-only field, so a
-         * v1 client cannot tell "your turn finished, here it is" from "your turn was replaced by
-         * a newer one" — and auto-firing the next queued message into the second case sends it
-         * against a parent that is not what the user saw.
-         *
-         * Also how [launchStream] ends a send whose flow completed with neither Final nor Error
-         * (a clean EOF, or a reconnect's resume 404 after a network drop): the same situation
-         * without the frame saying so — the job is gone and the reply is on the server.
-         */
-        data object Reconcile : StreamEndReason
-    }
-
-    /**
      * Monotonic stream-session counter, bumped at every session start ([beginStreaming],
      * [resumeStream]) and at [reset]. [endStream] latches [endedSession] to it so each session
      * ends through exactly one reason: a second end (late watchdog, abort-failure racing a
@@ -230,6 +150,8 @@ class StreamingManagerDelegate(
     private var abortWatchdogJob: Job? = null
 
     private val isSessionEnded get() = endedSession == streamSession
+
+    private val titleFollower = TitleFollower(handle, chatRepository, host, liveReply)
 
     /** True when the current stream is from an edit, regenerate, or continue operation. */
     var isEditOrRegenerate = false
@@ -275,6 +197,12 @@ class StreamingManagerDelegate(
     private var currentTurnCreated = false
 
     /**
+     * The server moved this turn under a newer branch tip than the one sent (its start answered a
+     * different `parentMessageId`): turns this screen never loaded sit above it, so its Final reloads.
+     */
+    private var currentTurnReparented = false
+
+    /**
      * The send spec the live run was dispatched with, kept so a reconnect can re-pin the config a
      * human-review pause must be resumed against (a resume's own session boundary drops the pin,
      * and a pause routinely outlives a background/foreground cycle). Null for turns that had no
@@ -316,6 +244,7 @@ class StreamingManagerDelegate(
         // against this run. Deliberately not called from resumeStream — that re-enters the SAME
         // turn and its records must survive for the sync frame to rejoin them.
         steeringDelegate.onTurnBoundary()
+        queueDelegate.clearServerReply()
         startStreamSession()
         currentTurnSpec = turnSpec
         currentTurnManualSkills = turnManualSkills
@@ -334,7 +263,7 @@ class StreamingManagerDelegate(
         liveReply.onTurnStarted()
         buffer.startUpdater()
         // A turn this client started leaves nothing paused behind it that the chip could misread.
-        settleRunStatus()
+        handle.settleRunStatus(statusRetry)
     }
 
     /**
@@ -382,6 +311,7 @@ class StreamingManagerDelegate(
     fun reset() {
         streamJob?.cancel()
         streamJob = null
+        titleFollower.stop()
         currentTurnSpec = null
         currentTurnManualSkills = null
         // Hard reset (conversation switch): the previous turn's steer records must not follow the
@@ -413,11 +343,12 @@ class StreamingManagerDelegate(
         // turn's optimistic id leak into it (the un-send would remove the wrong message).
         currentTurnOptimisticUserMessageId = null
         currentTurnCreated = false
+        currentTurnReparented = false
         currentTurnKeyEndpoint = null
         retryCeiling = null
         // The next resume's sync frame names its own reply.
-        if (handle.state.content.resumedReplyId != null) {
-            handle.update { content = content.copy(resumedReplyId = null) }
+        if (handle.state.content.resumedReplyId != null || handle.state.content.startRefusal != null) {
+            handle.update { content = content.copy(resumedReplyId = null, startRefusal = null) }
         }
     }
 
@@ -442,9 +373,11 @@ class StreamingManagerDelegate(
                         ?: safe.message ?: "Chat request failed",
                     isNetwork = safe.kind == FailureKind.Network,
                     refusedByServer = refusal != null,
+                    showInThread = mcpAuthMarker == StreamErrorType.AGENT_NOT_FOUND.marker,
                 ),
             )
             if (isSpecRefusal(refusal)) host.surfaceSpecRefusal()
+            if (mcpAuthMarker == StreamErrorType.AGENT_NOT_FOUND.marker) host.forgetStaleAgents()
         }
     }
 
@@ -482,6 +415,7 @@ class StreamingManagerDelegate(
                         networkWhenUnreachable = event.code == StreamErrorCodes.RETRY_EXHAUSTED,
                     )
                 } else {
+                    completionDelegate.stampReply(event.conversation, streamOriginAccountId)
                     endStream(StreamEndReason.StreamError(event.message, event.isNetworkError))
                 }
             }
@@ -516,6 +450,7 @@ class StreamingManagerDelegate(
             is StreamEvent.ToolCallClosed,
             is StreamEvent.ToolCallAuthRequired,
             is StreamEvent.ToolCallPreparation,
+            is StreamEvent.ToolCallArgs,
             is StreamEvent.SandboxStarting,
             is StreamEvent.PtcToolCall,
             is StreamEvent.AttachmentCreated,
@@ -537,6 +472,7 @@ class StreamingManagerDelegate(
         // The start POST's synthetic frame carries no message; only the server's own frame does.
         val optimisticId = currentTurnOptimisticUserMessageId
         if (optimisticId != null && event.messageId.isNotEmpty()) serverUserMessageIds[optimisticId] = event.messageId
+        if (event.messageId.isEmpty() && event.parentMessageId.isNotEmpty()) currentTurnReparented = true
         networkRecovery.disarm()
         // Read before the id lands: a forced-temporary new chat is temporary only while it has no
         // id (ChatUiState.isTemporaryChat), so the flag is latched into the slice here.
@@ -554,12 +490,15 @@ class StreamingManagerDelegate(
             if (createdTurnId != null) {
                 content = content.withCreatedTurn(createdTurnId, event)
             }
+            // A run this screen attached to is placed by the shape the server states for it.
+            if (content.attachedRun != null) content = content.placedBy(event)
         }
         // The conversation now has an id to key the resume pin by. A brand-new chat had none at
         // turn start, and it is precisely that chat which hands off to a different ViewModel
         // before its first human-review pause arrives.
         pendingActionDelegate.onConversationIdResolved(event.conversationId)
         pendingActionDelegate.onGenerationEpoch(event.generationCreatedAt)
+        titleFollower.follow(event.conversationId)
         completionDelegate.onConversationCreated(event.conversationId, host.isNewConversation, streamOriginAccountId)
     }
 
@@ -635,10 +574,13 @@ class StreamingManagerDelegate(
         if (handle.state.isStreaming) {
             handle.update { content = content.resetLiveReply(isStreaming = false) }
         }
+        // The turns the server put this one under are not on screen yet.
+        if (currentTurnReparented && !aborted && conversationId != null) host.reloadConversation(conversationId)
         // Must be the LAST statement: the drain inside endStream sends the next queued item,
         // and doSendWithSpec silently no-ops while isStreaming is still true — so the finalize
-        // above has to have cleared it first.
-        endStream(StreamEndReason.Finalized(aborted))
+        // above has to have cleared it first. A manual compaction that failed holds the queue as
+        // a stop does.
+        endStream(StreamEndReason.Finalized(aborted || Compaction.endedWithoutSummary(event.resolvedResponseMessage()?.content)))
     }
 
     /**
@@ -680,6 +622,8 @@ class StreamingManagerDelegate(
         // Pin the session so the delayed failure/watchdog callbacks below can never tear down
         // a stream that started after this Stop.
         val session = streamSession
+        // Read now: endStream clears it.
+        val epoch = pendingActionDelegate.generationEpoch
         // A manual stop usually means "wait" — hold the queue instead of firing the next item.
         // Re-asserted in endStream, since anything queued between here and the final frame
         // arrives after this pause() has already no-opped on an empty queue.
@@ -690,11 +634,14 @@ class StreamingManagerDelegate(
                 // SECURITY: temp-chat data-at-rest guard — without this the partial the abort
                 // route persists gets no expiry. See ChatAbortRequest.isTemporary.
                 isTemporary = handle.state.isTemporaryChat,
+                generationCreatedAt = epoch,
                 // The ack hands back the steers the stopped run never injected — the only report
                 // for this ending. Claimed inside the call so it cannot be skipped.
                 claimSteers = steeringDelegate::reclaimAborted,
             )
-            if (abortResult is Result.Error) {
+            // RUN_REPLACED: the stopped run had already ended and the server left the newer run
+            // alone; the ended run's own Final settles the turn, with the watchdog as backstop.
+            if (abortResult is Result.Error && !abortResult.isRunReplaced()) {
                 Logger.w(abortResult.exception) { "Failed to abort chat: ${abortResult.message}" }
                 // The server never accepted the abort (404 job-not-found, offline, legacy backend
                 // with no such route), so no aborted final is coming and the stream would hang in
@@ -755,6 +702,7 @@ class StreamingManagerDelegate(
         abortWatchdogJob?.cancel()
         abortWatchdogJob = null
         abortRequested = false
+        titleFollower.stop()
         // The run is over: its spec must not be re-pinned onto a later reconnect that finds some
         // other run (started elsewhere) still active on this conversation. Its files were cleared
         // from the composer at send, so an un-send below hands back this copy.
@@ -785,8 +733,8 @@ class StreamingManagerDelegate(
         // has its resume expire would otherwise leave the action labelled "Compacting…" forever.
         // The Finalized path also clears it inside finalizeChatDisplay's atomic update, which is
         // what keeps the label and the settled message appearing in one emission.
-        if (handle.state.isCompacting) {
-            handle.update { content = content.copy(isCompacting = false) }
+        if (handle.state.content.compactionPending) {
+            handle.update { content = content.copy(isCompacting = false, compactionQueued = false) }
         }
         when (reason) {
             is StreamEndReason.Finalized -> {
@@ -834,14 +782,15 @@ class StreamingManagerDelegate(
                 // Preserve partial content so users can read/copy what was received.
                 handle.update {
                     content = content.resetLiveReply(false, buffer.currentText, buffer.currentThinking)
-                        .copy(retryInfo = null)
+                        .copy(retryInfo = null, startRefusal = reason.threadError(handle.state.conversationId))
                     // A typed server error becomes a marker the UI localizes; anything
                     // unrecognized keeps the server's own text, which is the existing behaviour.
                     // Without this the payload itself is what reaches the user — a raw
                     // `{"type":"resource_recovery_required", …}` where a sentence telling them to
                     // reattach their files belongs.
-                    // A key error shows inline instead; writing null here would clear every queued notice.
-                    if (keyError == null) error = StreamErrorType.markerOrText(reason.message)
+                    // A key error or a thread error shows on its own; writing null here would clear
+                    // every queued notice.
+                    reason.sharedNotice(keyErrorShown = keyError != null, threadError = content.startRefusal)?.let { error = it }
                 }
                 comparisonDelegate.endStreaming()
                 // Don't auto-drain into a failed turn — hold the queue for the user.
@@ -896,12 +845,9 @@ class StreamingManagerDelegate(
             is StreamEndReason.ResumeExpired -> {
                 streamJob?.cancel()
                 buffer.stopUpdater()
-                handle.update {
-                    content = content.copy(isStreaming = false, streamingContent = "", streamingThinking = "")
-                }
+                handle.clearExpiredRun(reason, currentTurnOptimisticUserMessageId, serverUserMessageIds)
                 comparisonDelegate.endStreaming(clearContent = true)
-                // Hold rather than drain: a resume gesture must never auto-fire a queued send.
-                queueDelegate.pause()
+                queueDelegate.settleAfterExpiry(reason, endedGenerationCreatedAt)
                 // Safe here, unlike the abort paths: "expired" means the job completed and was
                 // cleaned up in the past — the resume gesture arrives at human latency, well
                 // clear of the emit-then-persist window.
@@ -922,6 +868,7 @@ class StreamingManagerDelegate(
         // Normal streaming: detach as before (SSE over a backgrounded socket is unreliable);
         // onResume reconciles via the server-side stream status.
         streamJob?.cancel()
+        titleFollower.stop()
         buffer.stopUpdater()
         return true
     }
@@ -944,7 +891,7 @@ class StreamingManagerDelegate(
         val session = streamSession
         scope.launch {
             suspendRunCatching {
-                val status = chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                val status = chatRepository.runStatus(conversationId, steeringDelegate, queueDelegate)
                 // A concurrent resume advanced the session (or it ended) while we were suspended:
                 // bail rather than redundantly restart or wipe the now-current stream.
                 if (isResumeStale(session)) return@launch
@@ -958,10 +905,10 @@ class StreamingManagerDelegate(
                     status.createdAt?.let(queueDelegate::retireAdmissionsBefore)
                     handle.update { content = content.attachedTo(status) }
                     attachToRun(conversationId)
-                    applyStatusPendingAction(status)
+                    pendingActionDelegate.applyStatus(status)
                 } else {
                     // Server confirms the job is gone: safe to wipe and reload (past the persist race).
-                    endStream(StreamEndReason.ResumeExpired, session)
+                    endStream(status.expiredEnd(), session)
                 }
             }.onFailure { e ->
                 Logger.e(e) { "Could not resume stream" }
@@ -975,25 +922,6 @@ class StreamingManagerDelegate(
 
     /** A launched resume decision is stale once a newer stream started or this session ended. */
     private fun isResumeStale(session: Int) = streamSession != session || isSessionEnded
-
-    /**
-     * Paints a human-review pause reported by `/chat/status` (v0.8.8: `active` is true while a
-     * run is paused, so every resume path above can land on one).
-     *
-     * Without this the reconnect renders a live streaming cursor for however long it takes the
-     * resumed stream's sync frame to arrive — on a run that is not producing anything and never
-     * will until the user decides. The sync frame carries the same record and is authoritative;
-     * this only closes the gap, so it must run AFTER [resumeStream] (whose session reset clears
-     * the pause) and is harmlessly idempotent when the frame then repeats it.
-     */
-    private fun applyStatusPendingAction(status: ChatStatusResponse) {
-        // Before the pause check on purpose: a pause can arrive later on the resumed stream's
-        // sync frame, and the status read is this path's only source of the epoch.
-        pendingActionDelegate.onGenerationEpoch(status.createdAt)
-        val pendingAction = status.pendingAction ?: return
-        if (pendingAction.actionId.isNullOrBlank()) return
-        pendingActionDelegate.onPendingAction(pendingAction)
-    }
 
     /**
      * Shared resume logic: clears the buffer, starts the updater, and launches
@@ -1020,7 +948,7 @@ class StreamingManagerDelegate(
             // without this the run's steer records and any pause stay live forever, and the cursor
             // never stops.
             if (isResumeStale(session) || originAccountChanged()) return@launch
-            endUnterminatedStream(session, whenGone = StreamEndReason.ResumeExpired)
+            endUnterminatedStream(session, whenGone = StreamEndReason.ResumeExpired())
         }
     }
 
@@ -1036,6 +964,7 @@ class StreamingManagerDelegate(
     private fun attachToRun(conversationId: String) {
         reattachedAfterCeiling = false
         resumeStream(conversationId)
+        titleFollower.follow(conversationId)
     }
 
     /**
@@ -1076,7 +1005,7 @@ class StreamingManagerDelegate(
         }
         scope.launch {
             val status = suspendRunCatching {
-                chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                chatRepository.runStatus(conversationId, steeringDelegate, queueDelegate)
             }.getOrElse { e ->
                 Logger.w(e) { "Retry ceiling: could not check stream status" }
                 null
@@ -1089,7 +1018,7 @@ class StreamingManagerDelegate(
                 // failure, which the observer recovers once the network returns; after a persistent
                 // HTTP status it is that status error, shown as is.
                 status == null -> endStream(unreachable, session)
-                !status.active -> endStream(whenGone, session)
+                !status.active -> endStream(if (whenGone is StreamEndReason.ResumeExpired) status.expiredEnd() else whenGone, session)
                 // Already re-attached once this turn and still no connection reaches it.
                 reattachedAfterCeiling -> endStream(StreamEndReason.StreamError(message, isNetwork = false), session)
                 else -> {
@@ -1097,7 +1026,7 @@ class StreamingManagerDelegate(
                     status.createdAt?.let(queueDelegate::retireAdmissionsBefore)
                     handle.update { content = content.attachedTo(status) }
                     resumeStream(conversationId)
-                    applyStatusPendingAction(status)
+                    pendingActionDelegate.applyStatus(status)
                 }
             }
         }
@@ -1171,7 +1100,7 @@ class StreamingManagerDelegate(
         // can't race into two resumes, and a pending Stop is never overridden by a restart.
         if (abortRequested) {
             // A Stop is pending, so this client has a run going: nothing paused for the chip to misread.
-            settleRunStatus()
+            handle.settleRunStatus(statusRetry)
             return
         }
         val session = streamSession
@@ -1185,11 +1114,11 @@ class StreamingManagerDelegate(
         val endedAtStart = isSessionEnded
         scope.launch {
             suspendRunCatching {
-                val status = chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                val status = chatRepository.runStatus(conversationId, steeringDelegate, queueDelegate)
                 statusRetry.stop()
                 val superseded = streamSession != session || (!endedAtStart && isSessionEnded)
                 if (superseded || abortRequested) {
-                    settleRunStatus()
+                    handle.settleRunStatus(statusRetry)
                     return@launch
                 }
                 if (status.active) {
@@ -1209,10 +1138,10 @@ class StreamingManagerDelegate(
                         if (status.isTemporary) conversation = conversation.copy(isTemporaryChat = true)
                     }
                     attachToRun(conversationId)
-                    applyStatusPendingAction(status)
+                    pendingActionDelegate.applyStatus(status)
                     onAttached()
                 } else {
-                    settleRunStatus()
+                    handle.settleRunStatus(statusRetry)
                     onInactive()
                 }
             }.onFailure { e ->
@@ -1220,12 +1149,6 @@ class StreamingManagerDelegate(
                 onFailed(e)
             }
         }
-    }
-
-    private fun settleRunStatus() {
-        statusRetry.stop()
-        if (handle.state.runStatusSettled) return
-        handle.update { content = content.copy(runStatusSettled = true) }
     }
 
     /**
@@ -1244,21 +1167,18 @@ class StreamingManagerDelegate(
 
         scope.launch {
             suspendRunCatching {
-                val status = chatRepository.checkStreamStatus(conversationId, steeringDelegate::reclaimParked)
+                val status = chatRepository.runStatus(conversationId, steeringDelegate, queueDelegate)
                 if (status.active) {
                     // See resumeActiveStreamIfNeeded: a live server run is the fence's only
                     // evidence that the boundaries before it are closed, and a network drop is
                     // precisely how a run ends without the `Final` that would have retired it.
                     status.createdAt?.let(queueDelegate::retireAdmissionsBefore)
                     handle.update {
-                        content = content.copy(
-                            isStreaming = true,
-                            retryInfo = null,
-                        )
+                        content = content.copy(isStreaming = true, retryInfo = null)
                         error = null
                     }
                     attachToRun(conversationId)
-                    applyStatusPendingAction(status)
+                    pendingActionDelegate.applyStatus(status)
                 } else {
                     // Stream expired while offline — reload conversation from server
                     handle.update {
@@ -1266,26 +1186,129 @@ class StreamingManagerDelegate(
                         content = content.copy(retryInfo = null)
                     }
                     host.reloadConversation(conversationId)
+                    // The network error held the queue; a run the server reports completed releases it.
+                    queueDelegate.releaseIfCompleted(status, pendingActionDelegate.generationEpoch)
                 }
             }.onFailure { e ->
                 Logger.w(e) { "Network recovery: could not check stream status" }
             }
         }
     }
+}
 
-    private companion object {
-        /**
-         * How long after an acked abort to wait for the aborted `final` frame before stopping
-         * locally. Generous vs the observed sub-second emit→deliver latency, tight vs the 120s
-         * SSE stall timeout that is otherwise the only recovery.
-         */
-        const val ABORT_FINAL_TIMEOUT_MS = 15_000L
+/**
+ * How long after an acked abort to wait for the aborted `final` frame before stopping locally.
+ * Generous vs the observed sub-second emit→deliver latency, tight vs the 120s SSE stall timeout
+ * that is otherwise the only recovery.
+ */
+private const val ABORT_FINAL_TIMEOUT_MS = 15_000L
 
-        /** Status checks spent attaching to a run the server started, and the gap between them. */
-        const val ATTACH_ATTEMPTS = 3
-        const val ATTACH_RETRY_DELAY_MS = 2_000L
-        private val CLIENT_ERRORS = 400..499
+/** Status checks spent attaching to a run the server started, and the gap between them. */
+private const val ATTACH_ATTEMPTS = 3
+private const val ATTACH_RETRY_DELAY_MS = 2_000L
+private val CLIENT_ERRORS = 400..499
+
+/**
+ * Why a stream session ended. Every *event-driven* termination — a Final or Error frame, a
+ * failed abort, the watchdog, a resume that found the job gone — funnels through [endStream]
+ * with one of these; the reason decides teardown (job cancel, state write, queue policy,
+ * reload) in ONE place instead of each exit path hand-copying its own subset.
+ *
+ * A flow that completes with neither Final nor Error is ended here too: [launchStream] as
+ * [Reconcile], [resumeStream] as [ResumeExpired]. `SseClient` completes a flow that way only
+ * when its resume got a 404 — the job is gone, so the reply, if any, is on the server — or when
+ * the account switched mid-stream, which ends nothing here: a reload then would read the
+ * conversation with the NEW account's credentials. A body that merely closes is not that:
+ * upstream sends no heartbeat, so an idle timeout closes a live run, and `SseClient` resumes it
+ * on its own retry ladder rather than ending the flow. Do not read "the flow completed" as "the
+ * run is over" anywhere else.
+ *
+ * When that ladder runs out it reports `RETRY_EXHAUSTED`, which is not an end either: the run's
+ * state is unknown, so [adjudicateRetryCeiling] asks `/chat/status` — resume if active, the
+ * same end as a 404 if not, a network error only if the server is unreachable too.
+ */
+private sealed interface StreamEndReason {
+    /**
+     * [handleFinal] already did the rich work (atomic finalize, comparison routing, state
+     * writes). This reason is terminal bookkeeping plus queue policy only.
+     */
+    data class Finalized(val aborted: Boolean) : StreamEndReason
+
+    /**
+     * Flow-level exception or in-band [StreamEvent.Error] — the two legacy paths, unified.
+     *
+     * [refusedByServer] marks a send the server's middleware refused before the run started
+     * (`ChatRefusal`). Unlike any other failure before `created`, the server persists that
+     * turn — the user message and an error reply — whenever it names an existing conversation.
+     */
+    data class StreamError(
+        val message: String,
+        val isNetwork: Boolean,
+        val refusedByServer: Boolean = false,
+        /** Drawn at the end of an existing chat's thread, where a saved error reply would be. */
+        val showInThread: Boolean = false,
+    ) : StreamEndReason
+
+    /**
+     * The abort POST failed (offline, 404, legacy backend) or the aborted final never arrived
+     * (watchdog). No frame is coming: stop locally, keep the partial on screen, and do NOT
+     * reload — the server may not have persisted yet (it saves only after emitting the frame),
+     * and the optimistic user message was never written to Room, so a refetch here can lose
+     * both. The next natural open reconciles.
+     */
+    data object AbortFallback : StreamEndReason
+
+    /**
+     * The server-side job was gone when this client came back to it. [outcome] and [outcomeEpoch]
+     * are the inactive status's `terminalOutcome` (0.8.10-rc1): how, and which, run ended there.
+     * Null when no status was read or the server reports none.
+     */
+    data class ResumeExpired(
+        val outcome: String? = null,
+        val outcomeEpoch: Long? = null,
+        val outcomeUserMessageId: String? = null,
+        val outcomeResponseMessageId: String? = null,
+    ) : StreamEndReason {
+        /** The run that ended at [endedEpoch] completed: a stopped or failed run, or another run's outcome, is not. */
+        fun completed(endedEpoch: Long?): Boolean =
+            outcome == TerminalOutcome.STATUS_COMPLETE && endedEpoch != null && outcomeEpoch == endedEpoch
+
+        /** The outcome is [TerminalOutcome.STATUS_ERROR] for the turn of [userMessageIds] or the reply [responseId]. */
+        fun failed(userMessageIds: Set<String>, responseId: String?): Boolean =
+            outcome == TerminalOutcome.STATUS_ERROR &&
+                (outcomeUserMessageId in userMessageIds || (responseId != null && outcomeResponseMessageId == responseId))
     }
+
+    /**
+     * The foreground resume's `checkStreamStatus` threw. Unlike [ResumeExpired], a transient
+     * failure is NOT proof the stream ended, so preserve the partial and do NOT reload (a
+     * refetch could race the server's still-in-flight persistence and drop it) — same teardown
+     * as [AbortFallback].
+     */
+    data object ResumeFailed : StreamEndReason
+
+    /**
+     * The server reconciled this generation away — it was replaced, or it terminalized
+     * between the status snapshot and our attach — and told us so through a frame it
+     * rewrites to `event: error` for protocol-v1 clients.
+     *
+     * The distinction from [StreamError] is entirely about what the user is told. The
+     * assistant's reply is **already durable server-side**; the only thing missing is the
+     * final frame that would have carried it. So this reloads, exactly as an error does, but
+     * paints no error banner — there is nothing wrong for the user to act on, and the
+     * server's own wording ("reconnect to load the saved response") describes work this
+     * client is about to do rather than a failure.
+     *
+     * The queue is still held rather than drained. `reconcileReason` is a v2-only field, so a
+     * v1 client cannot tell "your turn finished, here it is" from "your turn was replaced by
+     * a newer one" — and auto-firing the next queued message into the second case sends it
+     * against a parent that is not what the user saw.
+     *
+     * Also how [launchStream] ends a send whose flow completed with neither Final nor Error
+     * (a clean EOF, or a reconnect's resume 404 after a network drop): the same situation
+     * without the frame saying so — the job is gone and the reply is on the server.
+     */
+    data object Reconcile : StreamEndReason
 }
 
 /**
@@ -1319,6 +1342,13 @@ internal fun MessagesState.attachedTo(status: ChatStatusResponse): MessagesState
     )
 }
 
+private fun StreamEndReason.StreamError.threadError(conversationId: String?): String? =
+    StreamErrorType.markerOrText(message).takeIf { showInThread && conversationId != null }
+
+/** The error for the shared notice, unless a key error or [threadError] already shows it. */
+private fun StreamEndReason.StreamError.sharedNotice(keyErrorShown: Boolean, threadError: String?): String? =
+    StreamErrorType.markerOrText(message).takeUnless { keyErrorShown || threadError != null }
+
 private fun StreamingHost.unsendUnlessSaved(optimisticId: String?, probablySaved: Boolean, files: List<AttachedFile>) {
     optimisticId?.takeUnless { probablySaved }?.let { unsendTurn(it, files) }
 }
@@ -1333,6 +1363,108 @@ private fun StatusResumeUserMessage.toMessage(): Message? {
         isCreatedByUser = true,
         sender = "User",
         privacyRevision = privacyRevision,
+    )
+}
+
+/**
+ * Only a run the server reports completed drains, as its Final would have; a stopped, failed or
+ * unreported end holds, so nothing auto-fires behind a turn that didn't finish.
+ */
+private fun MessageQueueDelegate.settleAfterExpiry(reason: StreamEndReason.ResumeExpired, endedEpoch: Long?) {
+    if (reason.completed(endedEpoch)) drainNext(endedGenerationCreatedAt = endedEpoch) else pause()
+}
+
+/** Lifts a lost stream's hold when [status] reports the run at [epoch] completed. */
+private fun MessageQueueDelegate.releaseIfCompleted(status: ChatStatusResponse, epoch: Long?) {
+    if (epoch != null && status.expiredEnd().completed(epoch)) resumeAfterCompletedRun(epoch)
+}
+
+/** The end of a run whose job this status found gone, with how it ended there. */
+private fun ChatStatusResponse.expiredEnd() = StreamEndReason.ResumeExpired(
+    outcome = terminalOutcome?.status,
+    outcomeEpoch = terminalOutcome?.createdAt,
+    outcomeUserMessageId = terminalOutcome?.userMessageId,
+    outcomeResponseMessageId = terminalOutcome?.responseMessageId,
+)
+
+/**
+ * Clears the live reply of a run found gone. One the server reports failed for the followed turn (its
+ * user message, by the optimistic or server id, or the attached run's ids) shows the reply error as a
+ * live failure does; a stopped one reads stopped from its saved `unfinished` reply, which the reload fetches.
+ */
+private fun StreamingHandle.clearExpiredRun(
+    reason: StreamEndReason.ResumeExpired,
+    optimisticUserMessageId: String?,
+    serverUserMessageIds: Map<String, String?>,
+) {
+    val run = state.content.attachedRun
+    val serverId = serverUserMessageIds[optimisticUserMessageId]
+    val userMessageIds = setOfNotNull(optimisticUserMessageId, serverId, run?.requestId)
+    val failed = reason.failed(userMessageIds, run?.responseId)
+    update {
+        content = content.copy(isStreaming = false, streamingContent = "", streamingThinking = "")
+        if (failed) error = StreamErrorType.UNRECOGNIZED_MARKER
+    }
+}
+
+private fun StreamingHandle.settleRunStatus(statusRetry: RunStatusRetry) {
+    statusRetry.stop()
+    if (state.runStatusSettled) return
+    update { content = content.copy(runStatusSettled = true) }
+}
+
+/**
+ * Paints a human-review pause reported by `/chat/status` (v0.8.8: `active` is true while a
+ * run is paused, so every resume path above can land on one).
+ *
+ * Without this the reconnect renders a live streaming cursor for however long it takes the
+ * resumed stream's sync frame to arrive — on a run that is not producing anything and never
+ * will until the user decides. The sync frame carries the same record and is authoritative;
+ * this only closes the gap, so it must run AFTER [resumeStream] (whose session reset clears
+ * the pause) and is harmlessly idempotent when the frame then repeats it.
+ */
+private fun PendingActionDelegate.applyStatus(status: ChatStatusResponse) {
+    // Before the pause check on purpose: a pause can arrive later on the resumed stream's
+    // sync frame, and the status read is this path's only source of the epoch.
+    onGenerationEpoch(status.createdAt)
+    val pendingAction = status.pendingAction ?: return
+    if (pendingAction.actionId.isNullOrBlank()) return
+    onPendingAction(pendingAction)
+}
+
+/**
+ * `/chat/status` for [conversationId]. A finished run's outcome (0.8.10-rc1) proves a run started at
+ * its epoch, so the admissions it overtook retire as a live run's epoch retires them.
+ */
+private suspend fun ChatRepository.runStatus(
+    conversationId: String,
+    steering: SteeringDelegate,
+    queue: MessageQueueDelegate,
+): ChatStatusResponse = checkStreamStatus(conversationId, steering::reclaimParked).also { status ->
+    if (!status.active) status.terminalOutcome?.createdAt?.let(queue::retireAdmissionsBefore)
+}
+
+private val MessagesState.compactionPending: Boolean get() = isCompacting || compactionQueued
+
+/**
+ * The attached run re-placed by its `created` frame's turn: the reply hangs from the frame's message
+ * (a compaction's leaf, a regeneration's saved turn), and the saved reply a continued or edited turn
+ * reruns stays off the path while it streams.
+ */
+internal fun MessagesState.placedBy(created: StreamEvent.Created): MessagesState {
+    val turn = created.turn ?: return this
+    val run = AttachedRun(
+        requestId = created.messageId.takeIf { it.isNotBlank() } ?: attachedRun?.requestId,
+        responseId = turn.liveReplyId?.takeIf { it.isNotBlank() } ?: attachedRun?.responseId,
+    )
+    if (run == attachedRun) return this
+    return copy(
+        attachedRun = run,
+        displayMessages = if (run.changesPath(messages, activeBranches)) {
+            run.displayPath(messages, activeBranches)
+        } else {
+            displayMessages
+        },
     )
 }
 
@@ -1354,3 +1486,6 @@ private fun MessagesState.withCreatedTurn(messageId: String, created: StreamEven
         },
     )
 }
+
+private fun Result.Error.isRunReplaced(): Boolean =
+    ServerErrorCode.generationCodeOf((exception as? ApiException)?.body) == ServerErrorCode.RUN_REPLACED

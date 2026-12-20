@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
+import com.garfiec.librechat.core.model.queuedturn.QueuedTurnFailure
 import com.garfiec.librechat.core.model.request.EphemeralAgent
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -47,7 +48,16 @@ data class QueueState(
      * still committing.
      */
     val pendingQueuedTurnEnqueueIds: List<String> = emptyList(),
+    /**
+     * The reply of the newest run the server started from a queued turn, until this client starts a
+     * turn of its own. The next drain hangs from it rather than from a tree that may not hold it yet.
+     */
+    val serverReply: ServerReply? = null,
 )
+
+/** A queued turn's run as its admitted receipt names it (0.8.10-rc1 `responseMessageId`, `generationCreatedAt`). */
+@Immutable
+data class ServerReply(val messageId: String, val generationCreatedAt: Long)
 
 /**
  * A follow-up message the user queued while a response was streaming, waiting to be
@@ -156,6 +166,11 @@ data class QueuedMessage(
     val parentMessageId: String? = null,
     /** The generation epoch observed when this turn became eligible. */
     val expectedPredecessorCreatedAt: Long? = null,
+    /**
+     * Set by the drain only: the reply the server named for the run this drained turn follows
+     * ([QueueState.serverReply]), which it is sent under. Null sends under the tree's tail.
+     */
+    val drainParentMessageId: String? = null,
 ) {
     val endpoint: String get() = choice.endpoint
     val model: String? get() = choice.model
@@ -210,6 +225,13 @@ data class QueuedTurnServerState(
         Queued,
         Claimed,
     }
+
+    /**
+     * A row the server gave up confirming (`ADMISSION_UNCONFIRMED`): it may have reached the run,
+     * so it is never resent or edited; the user checks the chat and removes it.
+     */
+    val isAdmissionUnconfirmed: Boolean
+        get() = status == Status.Rejected && errorCode == QueuedTurnFailure.ADMISSION_UNCONFIRMED
 }
 
 /** Loads a queued item's content + config onto the composer surface when entering edit mode. */

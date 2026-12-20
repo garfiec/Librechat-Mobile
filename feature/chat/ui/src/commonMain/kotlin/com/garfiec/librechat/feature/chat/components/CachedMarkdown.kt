@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.media.SANDBOX_PATH_PREFIX
 import com.mikepenz.markdown.compose.MarkdownElement
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.m3.Markdown
@@ -123,11 +124,19 @@ fun CachedMarkdown(
     // Citations arrive normalized (see `normalizeCitations`): only resolvable groups are left, in
     // the canonical form the annotator claims and these pills resolve.
     val citations = rememberCitationInlineContent(rendered, media.citations, typography.paragraph)
-    val annotator = when {
+    val baseAnnotator = when {
         citations.isEmpty() -> if (trailingCursor) StreamingCursorAnnotator else NoOpMarkdownAnnotator
         trailingCursor -> CursorAndCitationAnnotator
         else -> CitationAnnotator
     }
+    val mentionsSandbox = SANDBOX_PATH_PREFIX in rendered
+    val annotator = if (mentionsSandbox) {
+        remember(baseAnnotator, media) { sandboxLinkAnnotator(baseAnnotator, media) }
+    } else {
+        baseAnnotator
+    }
+    // Find-in-page keeps its own components; its paragraphs' file links still open on a tap.
+    val drawn = if (mentionsSandbox && components === ChatMarkdownComponents) SandboxLinkMarkdownComponents else components
     val inlineContent = when {
         citations.isEmpty() ->
             if (trailingCursor) rememberStreamingCursorInlineContent() else markdownInlineContent()
@@ -146,7 +155,7 @@ fun CachedMarkdown(
         // the 32-bit hash key) keeps a hash collision on the shared cache from
         // rendering a different message's AST.
         cache[key]?.takeIf { it.content == rendered }?.let { cached ->
-            MarkdownWithImages(cached, colors, typography, annotator, inlineContent, components, imageTransformer, modifier)
+            MarkdownWithImages(cached, colors, typography, annotator, inlineContent, drawn, imageTransformer, modifier)
             return
         }
     }
@@ -182,7 +191,7 @@ fun CachedMarkdown(
         ?: key?.let { cache[it] }?.takeIf { it.content == rendered }
         ?: liveState
 
-    MarkdownWithImages(effective, colors, typography, annotator, inlineContent, components, imageTransformer, modifier)
+    MarkdownWithImages(effective, colors, typography, annotator, inlineContent, drawn, imageTransformer, modifier)
 }
 
 /**

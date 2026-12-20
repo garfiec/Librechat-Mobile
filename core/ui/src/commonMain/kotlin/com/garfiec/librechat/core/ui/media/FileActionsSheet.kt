@@ -49,8 +49,11 @@ import com.garfiec.librechat.core.ui.resources.share
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** What can be done with a file's bytes once they are on the device. */
-enum class FileAction { OPEN_IN, SAVE, SHARE }
+/**
+ * What can be done with a file's bytes once they are on the device. [VIEW] is a tap's system viewer
+ * (`rememberViewFile`); the sheet and the menu offer the other three.
+ */
+enum class FileAction { OPEN_IN, SAVE, SHARE, VIEW }
 
 /**
  * A bottom sheet for a file no viewer opens: its tile, name, size and where it came from, then

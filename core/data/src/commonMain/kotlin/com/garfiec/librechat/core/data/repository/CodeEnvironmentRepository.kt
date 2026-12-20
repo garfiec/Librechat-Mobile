@@ -61,6 +61,12 @@ interface CodeEnvironmentRepository {
      */
     suspend fun savedDecision(conversationId: String): Result<SavedCodeDecision>
 
+    /**
+     * Stores [mode] as [conversationId]'s code approval mode (0.8.10-rc1); a response already running
+     * reads it before its next gated call. A failure's status code is on the exception (404: not saved yet).
+     */
+    suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit>
+
     /** Replaces [conversationId]'s recorded decision [from] with [to] (empty = continue without one). */
     suspend fun moveDecision(
         conversationId: String,
@@ -85,6 +91,9 @@ class CodeEnvironmentRepositoryImpl(
                 approvalMode = conversation.codeApprovalMode,
             )
         }
+
+    override suspend fun setApprovalMode(conversationId: String, mode: String): Result<Unit> =
+        safeApiCall { conversationsApi.setCodeApprovalMode(conversationId, mode) }
 
     override suspend fun moveDecision(
         conversationId: String,

@@ -82,10 +82,6 @@ internal fun ComparisonPanes(
     /** Pane B's scroll position, hoisted beside pane A's (see ChatContent). */
     secondaryListState: LazyListState,
     modifier: Modifier = Modifier,
-    /** The pull-up tools sheet's nested-scroll bridge, for the live panes (not setup). */
-    listPullUpModifier: Modifier = Modifier,
-    /** The pull-up sheet's direct drag, for a live pane with no messages: only its centred column scrolls. */
-    emptyPanePullUpModifier: Modifier = Modifier,
 ) {
     val comparisonState = uiState.comparisonState
 
@@ -122,6 +118,7 @@ internal fun ComparisonPanes(
         uiState.agents,
         uiState.laneBSpec,
         uiState.modelSpecs,
+        uiState.endpointConfigs,
     )
     // The persisted parallel message carries only the primary's endpoint/iconURL: pane B's bubbles
     // take its own lane's avatar instead.
@@ -153,7 +150,6 @@ internal fun ComparisonPanes(
     // the same height. In both layouts: on a phone it gives each tab the same comfortable end to
     // read into.
     val settingUp = comparisonState.isSettingUp
-    val emptyPaneModifier = if (settingUp) Modifier else emptyPanePullUpModifier
     var paneListHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val extraEndSpace = with(density) { (paneListHeightPx * PaneEndSpaceFraction).toDp() }
@@ -177,7 +173,6 @@ internal fun ComparisonPanes(
                 ComparisonLane.A,
                 primaryLaneLabel,
                 bottomPadding = listBottomPadding,
-                modifier = emptyPaneModifier,
             )
         } else {
             MessageList(
@@ -257,7 +252,6 @@ internal fun ComparisonPanes(
                 ComparisonLane.B,
                 secondaryModelName,
                 bottomPadding = listBottomPadding,
-                modifier = emptyPaneModifier,
             )
         } else {
             SecondaryMessageList(
@@ -355,7 +349,7 @@ internal fun ComparisonPanes(
                     primaryDisplayMessages.isNotEmpty() && secondaryDisplayMessages.isNotEmpty()
                 },
                 onSyncScrollChange = actions::setCompareSyncScroll,
-                modifier = Modifier.fillMaxSize().then(listPullUpModifier),
+                modifier = Modifier.fillMaxSize(),
             )
         } else {
             ComparisonTabBar(
@@ -366,7 +360,7 @@ internal fun ComparisonPanes(
                 onContinueWithPrimary = onContinuePrimary,
                 onContinueWithSecondary = onContinueSecondary,
                 onTabChange = onComparisonTabChange,
-                modifier = Modifier.fillMaxSize().then(listPullUpModifier),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

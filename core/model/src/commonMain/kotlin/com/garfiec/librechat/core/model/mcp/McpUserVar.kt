@@ -12,3 +12,12 @@ data class McpUserVar(
     /** Upstream masks the field unless the config says `sensitive: false`. */
     val sensitive: Boolean = true,
 )
+
+/**
+ * Which of a server's [McpUserVar]s this user has saved ([flags], by key), and whether the server
+ * can clear one of them alone ([canClearOne], 0.8.10-rc1), for the variables sheet.
+ */
+data class McpUserVarFlags(
+    val flags: Map<String, Boolean>,
+    val canClearOne: Boolean = false,
+)

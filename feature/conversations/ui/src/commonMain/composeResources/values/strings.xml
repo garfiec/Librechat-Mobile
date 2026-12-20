@@ -282,6 +282,10 @@
     <string name="workspace_hint_prompts">Saved prompts and templates</string>
     <string name="workspace_hint_mcp_servers">Connect tools and services</string>
     <string name="workspace_hint_schedules">Chats that run on a timer</string>
+    <plurals name="workspace_schedules_attention">
+        <item quantity="one">%1$d schedule needs attention</item>
+        <item quantity="other">%1$d schedules need attention</item>
+    </plurals>
     <string name="workspace_hint_memories">What the assistant remembers</string>
     <string name="workspace_hint_bookmarks">Chats you've tagged</string>
     <string name="workspace_hint_files">Everything you've uploaded</string>
@@ -372,6 +376,8 @@
     <string name="project_files_choose">Choose from your files</string>
     <string name="project_files_footer">When File Search is on, chats can use relevant excerpts rather than whole files. Removing a file affects future messages, not chat history.</string>
     <string name="project_files_at_limit">This project can use up to %1$d reference files.</string>
+    <string name="project_limit_reached">You have reached the maximum number of projects. Delete one to create another.</string>
+    <string name="project_files_off">Project files are turned off.</string>
     <string name="project_files_load_failed">Couldn't load project files</string>
     <string name="project_files_retry">Retry</string>
     <string name="project_file_ready">Ready</string>
@@ -403,4 +409,17 @@
     <string name="export_md_image">Image</string>
     <string name="export_md_error_mark">This is an error message</string>
     <string name="export_md_unfinished_mark">This is an unfinished message</string>
+    <string name="cd_row_watching">Watching a pull request</string>
+    <string name="usage_title">Usage</string>
+    <string name="usage_used">%1$s used</string>
+    <string name="usage_credits_used">%1$s credits used</string>
+    <string name="usage_remaining">%1$s left</string>
+    <string name="usage_unavailable">Not available</string>
+    <string name="usage_empty">Out of balance</string>
+    <string name="usage_resets_on">Resets %1$s</string>
+    <string name="usage_refills_on">Refills %1$s</string>
+    <string name="event_chat_source_github">GitHub event</string>
+    <string name="event_chat_source_linear">Linear event</string>
+    <string name="event_chat_source_webhook">Webhook event</string>
+    <string name="event_chat_source_other">Event</string>
 </resources>

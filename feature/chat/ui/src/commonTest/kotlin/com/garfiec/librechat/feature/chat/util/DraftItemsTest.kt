@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.util
 
+import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.feature.chat.components.AttachedFile
 import com.garfiec.librechat.feature.chat.components.label
 import kotlin.test.Test
@@ -39,6 +40,38 @@ class DraftItemsTest {
         assertTrue(items.hasFiles)
         assertEquals(2, items.failedCount)
         assertTrue(items.hasFailedUploads)
+    }
+
+    @Test
+    fun aServerFileIsLabelledByItsDisplayName() {
+        val generated = AttachedFile(
+            uri = "f1",
+            name = "f1-zebra_sunset.png",
+            fileId = "f1",
+            serverDisplayName = "zebra_sunset.png",
+        )
+
+        val report = AttachedFile(
+            uri = "f2",
+            name = "f2-report.pdf",
+            type = "application/pdf",
+            fileId = "f2",
+            serverDisplayName = "report.pdf",
+        )
+        val rows = report.copy(uri = "f3", name = "f3-rows.csv", type = "text/csv", fileId = "f3", serverDisplayName = "rows.csv")
+
+        val items = draftItemsOf(
+            files = listOf(generated, report, rows),
+            skills = emptyList(),
+            quotes = emptyList(),
+            serverUrl = "",
+        )
+
+        assertEquals(listOf("zebra_sunset.png", "report.pdf", "rows.csv"), items.items.map { it.label() })
+        // Opening one shows the same name.
+        val taps = items.taps()
+        assertEquals(DraftItemTap.OpenPdf("f2", "report.pdf"), taps.getValue(items.items[1].key))
+        assertEquals("rows.csv", (taps.getValue(items.items[2].key) as DraftItemTap.OpenFile).attachment.filename)
     }
 
     @Test
@@ -170,5 +203,16 @@ class DraftItemsTest {
         assertEquals("f-csv", open.attachment.fileId)
         assertNull(tap("data.csv"))
         assertNull(tap("brand-voice"))
+    }
+
+    @Test
+    fun onlyAPictureSentAsAnImageCountsAsOneForTheModel() {
+        fun of(vararg files: AttachedFile) =
+            draftItemsOf(files = files.toList(), skills = emptyList(), quotes = emptyList(), serverUrl = "https://chat.example")
+
+        assertTrue(of(photo).hasPictureForModel)
+        assertTrue(of(photo.copy(route = UploadRoute.PROVIDER)).hasPictureForModel)
+        assertFalse(of(photo.copy(route = UploadRoute.FILE_SEARCH)).hasPictureForModel)
+        assertFalse(of(report).hasPictureForModel)
     }
 }

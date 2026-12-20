@@ -8,6 +8,9 @@ enum class ChatOverflowItem {
     /** "Open apps (n)": MCP Apps still running while the panel is down. Opens it on the last-used one. */
     OPEN_APPS,
     SEARCH,
+
+    /** "Side chat": a question about this chat, answered apart from it. The same sheet as the thread's pull. */
+    SIDE_CHAT,
     SHOW_ALL_MEDIA,
     LOAD_PRESET,
     SAVE_PRESET,
@@ -21,10 +24,19 @@ enum class ChatOverflowItem {
 
     /** "PR #482": the chat's pull request, only once a lookup found one. Opens the sheet. */
     PULL_REQUEST,
+
+    /** "Conversation info": the id, counts, model settings and usage across branches. */
+    CONVERSATION_INFO,
     SHARE,
     BOOKMARKS,
     RENAME,
     DUPLICATE,
+
+    /** "Hand off session": copy the visible branch into a new chat another agent continues. */
+    HANDOFF,
+
+    /** "Schedule in this chat…": a new schedule that posts into this agent chat on every run. */
+    SCHEDULE_IN_CHAT,
     ARCHIVE,
     DELETE,
 }
@@ -59,6 +71,12 @@ data class ChatOverflowGates(
     val openApps: Int = 0,
     /** Find in chat is on the side rail, so the menu leaves it out. */
     val findInRail: Boolean = false,
+    /** Session handoff is on for this server and role, and the chat can be written to. */
+    val sessionHandoffEnabled: Boolean = false,
+    /** Schedules may post into this chat: a saved agents chat on a server and role that allow it. */
+    val scheduleInChatEnabled: Boolean = false,
+    /** The chat has a finished reply to ask a side chat about (not in a comparison). */
+    val sideChatAvailable: Boolean = false,
 )
 
 fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>> = with(gates) {
@@ -69,12 +87,18 @@ fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>>
         buildList {
             // Upstream's small-screen header puts the pull request in the overflow, first.
             if (hasPullRequest) add(ChatOverflowItem.PULL_REQUEST)
+            // Web's `canShowInfo`: a saved chat; its first turn's chat isn't saved yet.
+            if (!firstTurnStreaming) add(ChatOverflowItem.CONVERSATION_INFO)
             if (sharedLinksEnabled && !firstTurnStreaming) add(ChatOverflowItem.SHARE)
             // A temporary chat is never listed or kept, and a first turn's chat isn't saved yet:
             // the server has nothing to put a bookmark on in either.
             if (bookmarksEnabled && !isTemporaryChat && !firstTurnStreaming) add(ChatOverflowItem.BOOKMARKS)
             add(ChatOverflowItem.RENAME)
             add(ChatOverflowItem.DUPLICATE)
+            // Web's header gate: a saved chat, not its first turn, with the server's handoff on.
+            if (sessionHandoffEnabled && !firstTurnStreaming) add(ChatOverflowItem.HANDOFF)
+            // A temporary chat is never kept, and a first turn's chat isn't saved yet.
+            if (scheduleInChatEnabled && !isTemporaryChat && !firstTurnStreaming) add(ChatOverflowItem.SCHEDULE_IN_CHAT)
             add(ChatOverflowItem.ARCHIVE)
         }
     }
@@ -86,6 +110,7 @@ private fun ChatOverflowGates.toolItems(): List<ChatOverflowItem> = buildList {
     // At the top: the way back to Apps whose cards may have scrolled far away.
     if (openApps > 0) add(ChatOverflowItem.OPEN_APPS)
     if (conversationId != null && !findInRail) add(ChatOverflowItem.SEARCH)
+    if (sideChatAvailable) add(ChatOverflowItem.SIDE_CHAT)
     if (hasShowAllMedia) add(ChatOverflowItem.SHOW_ALL_MEDIA)
     // Hidden when the server disables `interface.presets` (or `interface.modelSelect`), matching
     // web's Header.tsx presets menu.

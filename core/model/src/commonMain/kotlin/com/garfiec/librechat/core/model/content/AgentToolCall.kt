@@ -41,6 +41,11 @@ data class AgentToolCall(
      */
     val inputValidationError: Boolean? = null,
     /**
+     * The id of the skill a `skill` call loaded (0.8.10-rc1): names the skill that ran, where its
+     * name could match a different one of the reader's. Public share links leave it out.
+     */
+    val skillId: String? = null,
+    /**
      * Terminal lifecycle status of the run step that produced this call (v0.8.8-rc2), stamped by
      * the server from `on_run_step_closed`. Absent on parts saved before the event existed and on
      * endpoints that never emit it, where the card falls back to inferring completion from the
@@ -113,7 +118,16 @@ data class AgentToolCall(
      * several subagent calls (upstream `runAgentId`).
      */
     val subagentIdentity: SubagentIdentity? = null,
+    /**
+     * The human review this call paused for (0.8.10-rc1 stamps the reviewer's [ToolCallApproval.decision]
+     * onto the saved part). A recorded decision resolves the review even when [output] is empty.
+     */
+    val approval: ToolCallApproval? = null,
 ) {
+    /** The reviewer rejected this call, so it never ran (upstream `output-denied`). */
+    val rejectedByReviewer: Boolean
+        get() = approval?.decision == ToolCallApproval.DECISION_REJECT
+
     /** True when any of this call's content is a preview rather than the stored value (`hasToolCallPreview`). */
     val isPreview: Boolean
         get() = outputTruncated == true || argsTruncated == true || subagentContentOmitted == true
@@ -169,17 +183,34 @@ data class AgentToolCall(
     fun fullOutputLength(): Int = outputLength ?: output.orEmpty().length
 
     /**
-     * The step's verdict as a card should show it: a background task the user stopped reads as
-     * cancelled even though its run step closed cleanly (upstream `Part.tsx`).
+     * The step's verdict as a card should show it: a background task the user stopped, or a call the
+     * reviewer rejected, reads as cancelled even though its run step closed cleanly (upstream `Part.tsx`,
+     * `parts.ts` `toToolPart`).
      */
     val effectiveRunStepStatus: RunStepStatus?
-        get() = if (backgroundTask?.cancelled == true) RunStepStatus.CANCELLED else runStepStatus
+        get() = if (backgroundTask?.cancelled == true || rejectedByReviewer) RunStepStatus.CANCELLED else runStepStatus
 
     companion object {
         /** [executor] of the attached-workspace `bash_tool`. */
         const val EXECUTOR_ATTACHED_WORKSPACE = "attached_workspace"
 
         private const val PREVIEW_KEY_SEPARATOR = "\u0000"
+    }
+}
+
+/** Upstream `ToolCall.approval` (`types/agents.ts`): the review a call paused for, and its outcome. */
+@Serializable
+data class ToolCallApproval(
+    val actionId: String? = null,
+    @SerialName("allowed_decisions") val allowedDecisions: List<String>? = null,
+    val description: String? = null,
+    /** `approve` | `reject` | `edit` | `respond`; absent while the call still awaits review. */
+    val decision: String? = null,
+    /** The reason the reviewer gave with a rejection. */
+    val reason: String? = null,
+) {
+    companion object {
+        const val DECISION_REJECT = "reject"
     }
 }
 

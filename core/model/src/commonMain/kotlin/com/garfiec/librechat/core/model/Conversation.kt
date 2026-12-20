@@ -29,9 +29,7 @@ data class Conversation(
      * When the conversation was archived (v0.8.8-rc2), or null when it is not archived — the
      * server nulls it on unarchive and preserves the original stamp when an already-archived
      * conversation is archived again.
-     *
-     * Not cached: the archived list renders from Room, ordered by `updatedAt`, so this is present
-     * only on rows read straight off the wire.
+     * Cached; on v0.8.8-rc2+ servers the archived list is ordered by it, newest first.
      */
     @Serializable(with = LenientInstantSerializer::class)
     val archivedAt: Instant? = null,
@@ -153,8 +151,20 @@ data class Conversation(
     @Transient
     val cachedIsCodeConversation: Boolean? = null,
     /**
+     * The server couldn't move this chat off its removed endpoint to its model spec's current one
+     * this time (0.8.10-rc1, `no-store`): the record is the stored one. Never cached, so the next
+     * read can resolve it.
+     */
+    val targetResolutionFailed: Boolean? = null,
+    /**
+     * The single-conversation GET's flag (0.8.10-rc1) that the history is held by an agent event
+     * actor (a checkpoint, summary or open suspension), so the server refuses message deletes.
+     * Not cached: it changes as the actor runs.
+     */
+    val messageDeletionLocked: Boolean? = null,
+    /**
      * Local only: the single-conversation GET was answered `Cache-Control: no-store`. A proxy can add
-     * that to any answer, so only [isUnsavedProjection] decides what is cached.
+     * that to any answer, so only [isUnsavedProjection] and [targetResolutionFailed] decide what is cached.
      */
     @Transient
     val provisional: Boolean = false,

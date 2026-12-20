@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.model.ChatProject
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -26,6 +27,19 @@ class ProjectContextConfigTest {
             json.decodeFromString("""{"ragEnabled":true,"projects":{"maxFiles":10,"maxInstructionsLength":24000}}""")
         assertTrue(config.ragEnabled == true)
         assertEquals(ChatProjectLimits(10, 24_000, 1_000), ChatProjectLimits.from(config.projects))
+    }
+
+    @Test
+    fun zero_limits_and_files_off_turn_those_parts_off() {
+        val config: StartupConfig = json.decodeFromString(
+            """{"projects":{"maxFiles":5,"maxInstructionsLength":0,"maxDescriptionLength":0,"files":{"enabled":false}}}""",
+        )
+        val limits = ChatProjectLimits.from(config.projects)
+        assertFalse(limits.instructionsEnabled)
+        assertFalse(limits.descriptionsEnabled)
+        assertFalse(limits.filesEnabled)
+        assertFalse(ChatProjectLimits.from(ChatProjectsConfig(maxFiles = 0)).filesEnabled)
+        assertTrue(ChatProjectLimits.DEFAULT.filesEnabled)
     }
 
     @Test

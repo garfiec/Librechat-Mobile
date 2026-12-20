@@ -21,6 +21,7 @@ enum class ShareErrorCode(val wire: String) {
     SHARE_NOT_FOUND("SHARE_NOT_FOUND"),
     SHARE_EXISTS("SHARE_EXISTS"),
     SHARE_REVISION_MISMATCH("SHARE_REVISION_MISMATCH"),
+    RESOURCE_PERMISSIONS_BUSY("RESOURCE_PERMISSIONS_BUSY"),
     CONTENT_FILTER_BLOCK("content_filter_block"),
     CONTENT_FILTER_UNINSPECTABLE("content_filter_uninspectable"),
     ;
@@ -78,6 +79,7 @@ fun ShareFailure.toSheetError(): ShareSheetError = when {
     code == ShareErrorCode.CONVERSATION_NOT_FOUND || code == ShareErrorCode.SHARE_NOT_FOUND ->
         ShareSheetError.NotFound
     status == HTTP_NOT_FOUND -> ShareSheetError.NotFound
+    code == ShareErrorCode.RESOURCE_PERMISSIONS_BUSY -> ShareSheetError.Busy
     status == HTTP_FORBIDDEN -> ShareSheetError.Forbidden
     status == HTTP_TOO_MANY_REQUESTS -> ShareSheetError.RateLimited
     kind == FailureKind.Network || kind == FailureKind.Timeout -> ShareSheetError.Network

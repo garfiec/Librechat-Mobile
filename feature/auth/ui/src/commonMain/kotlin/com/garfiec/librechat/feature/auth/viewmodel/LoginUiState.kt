@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.model.Banner
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.absoluteLinkUrl
+import com.garfiec.librechat.core.model.config.deploymentImageUrl
 
 @Immutable
 data class LoginUiState(
@@ -38,6 +39,8 @@ data class LoginUiState(
     val usernameLogin: Boolean = false,
     /** Set while the in-app-browser warning is up; carries the provider the user picked. */
     val pendingSsoProvider: String? = null,
+    /** Set while OpenID's automatic sign-in waits for the user to review the server's policies. */
+    val openIdConsent: OpenIdConsent? = null,
     val ssoProvider: String? = null,
     val trustedViaUserCa: Boolean = false,
     /** The server's published policy links, absolute and safe to open; null hides each. */
@@ -51,8 +54,18 @@ data class LoginUiState(
     val appTitle: String? = null,
     /** The address being signed in to, always shown under the heading: [appTitle] is the operator's to set. */
     val serverLabel: String? = null,
+    /** The deployment's own logo for the header; null shows none. */
+    val logo: DeploymentLogo? = null,
     val banner: Banner? = null,
 )
+
+/**
+ * What the policy review before OpenID's automatic sign-in shows: [providerLabel] names the provider
+ * (the server's `openidLabel`, else "OpenID"), [terms] the terms to accept when the server asks for
+ * them in a dialog. The policy links come from [LoginUiState.policyLinks].
+ */
+@Immutable
+data class OpenIdConsent(val providerLabel: String?, val terms: String?)
 
 /** A problem with the form that the server would reject the same way, caught before sending. */
 enum class LoginInputError { MissingFields, InvalidEmail, PasswordTooShort, PasswordTooLong }
@@ -87,3 +100,22 @@ data class PolicyLinks(
 /** One social sign-in button: [id] is the `/oauth/<id>` route; a null [label] means "Continue with <name>". */
 @Immutable
 data class SocialProvider(val id: String, val label: String? = null)
+
+/**
+ * The deployment's sign-in logo (`interface.logo`, 0.8.10-rc1): [light] and, when the server sets
+ * one, [dark] for a dark theme. Both absolute http(s), resolved against the server.
+ */
+@Immutable
+data class DeploymentLogo(val light: String, val dark: String? = null) {
+    fun forTheme(darkTheme: Boolean): String = if (darkTheme) dark ?: light else light
+
+    companion object {
+        fun from(config: StartupConfig, serverUrl: String?): DeploymentLogo? {
+            val root = serverUrl?.takeIf { it.isNotBlank() }?.let(::cleanServerUrl) ?: return null
+            val logo = config.interfaceConfig?.logo ?: return null
+            val light = deploymentImageUrl(logo.url, root)
+            val dark = deploymentImageUrl(logo.darkUrl, root)
+            return (light ?: dark)?.let { DeploymentLogo(light = it, dark = dark) }
+        }
+    }
+}

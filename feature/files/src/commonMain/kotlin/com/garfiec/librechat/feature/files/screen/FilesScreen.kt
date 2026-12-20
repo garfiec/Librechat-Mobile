@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.files.screen
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,7 +12,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.feature.files.platform.PdfPreview
 import com.garfiec.librechat.feature.files.platform.rememberFilePickerLauncher
+import com.garfiec.librechat.feature.files.resources.Res
+import com.garfiec.librechat.feature.files.resources.moved_to_trash
+import com.garfiec.librechat.feature.files.resources.trash_change_failed
+import com.garfiec.librechat.feature.files.resources.undo
 import com.garfiec.librechat.feature.files.viewmodel.FilesViewModel
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -47,6 +55,34 @@ fun FilesScreen(
         viewModel.dismissError()
     }
 
+    LaunchedEffect(uiState.notice) {
+        val notice = uiState.notice ?: return@LaunchedEffect
+        viewModel.dismissNotice()
+        snackbarHostState.showSnackbar(getString(notice.message))
+    }
+
+    LaunchedEffect(uiState.trashUndo?.id) {
+        val undo = uiState.trashUndo ?: return@LaunchedEffect
+        var undone = false
+        try {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val moved = getPluralString(Res.plurals.moved_to_trash, undo.count, undo.count)
+            val result = snackbarHostState.showSnackbar(
+                message = if (undo.someKept) moved + "\n" + getString(Res.string.trash_change_failed) else moved,
+                actionLabel = getString(Res.string.undo),
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                undone = true
+                viewModel.undoTrash(undo.id)
+            }
+        } finally {
+            // Also when the screen leaves with the snackbar up: an Undo kept for later would
+            // restore files long after the user moved on.
+            if (!undone) viewModel.dropTrashUndo(undo.id)
+        }
+    }
+
     FilesScreenContent(
         uiState = uiState,
         actions = FilesActions(
@@ -54,6 +90,7 @@ fun FilesScreen(
             onConfirmSelection = { onConfirmSelection?.invoke(viewModel.confirmSelection()) },
             onFilterSettled = viewModel::setFilter,
             onRefresh = viewModel::refresh,
+            onLoadMore = viewModel::loadMore,
             onRetryLoad = {
                 viewModel.dismissError()
                 viewModel.loadFiles()
@@ -75,6 +112,11 @@ fun FilesScreen(
             onSubmitPdfPassword = viewModel::submitPdfPassword,
             onDismissPdfPassword = viewModel::dismissPdfPassword,
             onDownloadFile = viewModel::downloadFileBytes,
+            onRestoreTrashed = viewModel::restoreTrashed,
+            onPurgeTrashed = viewModel::purgeTrashed,
+            onLoadMoreTrash = viewModel::loadMoreTrash,
+            onRetryTrash = viewModel::retryTrash,
+            onCatalogQueryChange = viewModel::setCatalogQuery,
         ),
         snackbarHostState = snackbarHostState,
         modifier = modifier,

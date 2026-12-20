@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
+import com.garfiec.librechat.core.model.queuedturn.QueuedTurnFailure
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ComparisonState
@@ -217,6 +218,29 @@ class MessageQueueDelegateTest {
 
         assertThat(sent).isEmpty()
         assertThat(queue.map { it.localId }).containsExactly("a")
+    }
+
+    @Test
+    fun `a completed lost run lifts the network hold and drains after the reply settles`() {
+        delegate.enqueue(spec("a"))
+        delegate.pause()
+
+        delegate.resumeAfterCompletedRun(endedGenerationCreatedAt = 42L)
+
+        assertThat(paused).isFalse()
+        assertThat(sent.map { it.localId }).containsExactly("a")
+        assertThat(awaitSettleFlags).containsExactly(true)
+    }
+
+    @Test
+    fun `a completed lost run keeps a hold for a refused message`() {
+        delegate.enqueue(spec("a"))
+        delegate.holdForRefusal("a")
+
+        delegate.resumeAfterCompletedRun(endedGenerationCreatedAt = 42L)
+
+        assertThat(paused).isTrue()
+        assertThat(sent).isEmpty()
     }
 
     @Test
@@ -480,6 +504,24 @@ class MessageQueueDelegateTest {
         assertThat(sent.map { it.localId }).containsExactly("a")
         // Resume skips the settle-wait — the reply already landed while paused.
         assertThat(awaitSettleFlags).containsExactly(false)
+    }
+
+    @Test
+    fun `an unconfirmed row neither holds the pause nor goes out with the rest`() {
+        delegate.enqueue(
+            serverOwned("a", QueuedTurnServerState.Status.Rejected).let {
+                it.copy(server = it.server?.copy(errorCode = QueuedTurnFailure.ADMISSION_UNCONFIRMED))
+            },
+        )
+        delegate.enqueue(spec("b"))
+        delegate.pause()
+
+        delegate.resume()
+
+        assertThat(paused).isFalse()
+        assertThat(stateFlow.value.error).isNull()
+        assertThat(sent.map { it.localId }).containsExactly("b")
+        assertThat(queue.map { it.localId }).containsExactly("a")
     }
 
     @Test

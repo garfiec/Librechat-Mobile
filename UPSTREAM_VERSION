@@ -6,5 +6,5 @@
 #          version.properties' backendTargetVersion carries a +dev.<sha> suffix pinning it.
 #          Diffs for the next sync are computed from commit=, not tag=.
 tag=v0.8.9
-commit=d4e85d2205c78413ee27d631d7e3b7313556f21d
-date=2026-11-17
+commit=0688779ba2286ce0047df2a55a78e2ac05cffe6d
+date=2026-12-10

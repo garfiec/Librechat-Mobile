@@ -22,7 +22,7 @@ kotlin {
             export(project(":core:model"))
             export(project(":core:network"))
             export(project(":core:data"))
-            // TEMPORARY: Kotlin 2.4.10's Release optimization passes exceed the CI heap limit:
+            // TEMPORARY: Kotlin 2.4's Release optimization passes exceed the CI heap limit:
             // StaticInitializersOptimization, DevirtualizationAnalysis's constraint graph, then
             // EscapeAnalysis's call graph. Skipping these optimizations preserves correctness, with
             // possible binary-size and runtime costs (skipping EscapeAnalysis turns off stack

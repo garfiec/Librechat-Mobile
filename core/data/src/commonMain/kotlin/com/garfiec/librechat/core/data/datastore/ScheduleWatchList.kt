@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.attentionKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +39,22 @@ data class WatchedSchedule(
     val lastRunStatus: String? = null,
     /** Epoch millis when a run was first seen generating; null while none is. */
     val runningSinceMillis: Long? = null,
-)
+    /** [com.garfiec.librechat.core.model.schedule.attentionKey] of the last run; null when it needs nothing. */
+    val attentionKey: String? = null,
+    /** The [attentionKey] the user has seen on the Schedules screen. */
+    val acknowledgedAttention: String? = null,
+    /** False on an entry stored before attention was tracked: what its schedule needs then counts as seen. */
+    val attentionTracked: Boolean = false,
+) {
+    val needsAttention: Boolean get() = attentionKey != null && attentionKey != acknowledgedAttention
+}
+
+/**
+ * The newest run in the account's run history the app has already counted: runs after it are the
+ * ones the app has not seen. [id] is blank for a cursor set on an empty history.
+ */
+@Serializable
+data class SeenRun(val firedAt: String, val id: String)
 
 /**
  * The active account's schedules as of the last successful list. Every list is the app having seen
@@ -61,6 +77,24 @@ class ScheduleWatchList(
             dataStore.data.map { decode(it[accountScopedKey(id.value, BASE)]) }
         }
         .distinctUntilChanged()
+
+    /** How many of the active account's schedules need attention the user hasn't seen. */
+    fun attentionCount(): Flow<Int> = observe().map { list -> list.count { it.needsAttention } }.distinctUntilChanged()
+
+    /** The user has seen every schedule as listed: what each needs is no longer new. */
+    suspend fun acknowledgeAttention(accountId: AccountId) {
+        val key = accountScopedKey(accountId.value, BASE)
+        withContext(NonCancellable) {
+            bestEffortCache({ Logger.w(it) { "Failed to store the schedules seen" } }) {
+                dataStore.edit { prefs ->
+                    val list = decode(prefs[key])
+                    if (list.any { it.needsAttention }) {
+                        prefs[key] = json.encodeToString(list.map { it.copy(acknowledgedAttention = it.attentionKey) })
+                    }
+                }
+            }
+        }
+    }
 
     suspend fun snapshot(accountId: AccountId): List<WatchedSchedule> = bestEffortCache({
         Logger.w(it) { "Failed to read the schedule watch list" }
@@ -85,7 +119,27 @@ class ScheduleWatchList(
     suspend fun clear(accountId: AccountId) {
         withContext(NonCancellable) {
             bestEffortCache({ Logger.w(it) { "Failed to clear the schedule watch list" } }) {
-                dataStore.edit { it.remove(accountScopedKey(accountId.value, BASE)) }
+                dataStore.edit {
+                    it.remove(accountScopedKey(accountId.value, BASE))
+                    it.remove(accountScopedKey(accountId.value, SEEN_RUN))
+                }
+            }
+        }
+    }
+
+    /** The newest history run counted for [accountId]; null before its first read of the history. */
+    suspend fun seenRun(accountId: AccountId): SeenRun? = bestEffortCache({
+        Logger.w(it) { "Failed to read the last seen schedule run" }
+        null
+    }) {
+        dataStore.data.first()[accountScopedKey(accountId.value, SEEN_RUN)]
+            ?.let { raw -> runCatching { json.decodeFromString<SeenRun>(raw) }.getOrNull() }
+    }
+
+    suspend fun markRunSeen(accountId: AccountId, run: SeenRun) {
+        withContext(NonCancellable) {
+            bestEffortCache({ Logger.w(it) { "Failed to store the last seen schedule run" } }) {
+                dataStore.edit { it[accountScopedKey(accountId.value, SEEN_RUN)] = json.encodeToString(run) }
             }
         }
     }
@@ -95,6 +149,7 @@ class ScheduleWatchList(
 
     private companion object {
         const val BASE = "schedule_watch_list"
+        const val SEEN_RUN = "schedule_seen_run"
         val json = Json { ignoreUnknownKeys = true }
     }
 }
@@ -108,4 +163,7 @@ private fun Schedule.watched(before: WatchedSchedule?, nowMillis: Long) = Watche
     lastRunFiredAt = lastRun?.firedAt,
     lastRunStatus = lastRun?.status,
     runningSinceMillis = if (inFlight.isNullOrEmpty()) null else before?.runningSinceMillis ?: nowMillis,
+    attentionKey = attentionKey,
+    acknowledgedAttention = if (before == null || before.attentionTracked) before?.acknowledgedAttention else attentionKey,
+    attentionTracked = true,
 )

@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Message
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -71,6 +73,7 @@ class StreamingManagerStopTest {
     private fun delegateWith(
         scope: TestScope,
         state: ChatUiState = streamingState(),
+        epoch: Long? = null,
     ): Pair<StreamingManagerDelegate, MutableStateFlow<ChatUiState>> {
         val flow = MutableStateFlow(state)
         val root = ChatStateHandle(flow, scope)
@@ -85,7 +88,9 @@ class StreamingManagerStopTest {
             liveReply = LiveReplyDelegate(StreamingHandle(root), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true)),
             completionDelegate = completionDelegate,
             queueDelegate = queueDelegate,
-            pendingActionDelegate = mockk(relaxed = true),
+            pendingActionDelegate = mockk<PendingActionDelegate>(relaxed = true) {
+                every { generationEpoch } returns epoch
+            },
             steeringDelegate = mockk(relaxed = true),
             host = host,
         )
@@ -105,7 +110,7 @@ class StreamingManagerStopTest {
             // Explicit, not relaxed: a relaxed ChatRepository returns a mock that isn't a
             // Result.Success, which would send stopGeneration down the failed-abort path and
             // cancel the very stream this test is about.
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(this)
             delegate.launchStream(events.receiveAsFlow())
@@ -117,7 +122,7 @@ class StreamingManagerStopTest {
             runCurrent()
 
             // Still live: the abort was requested but the turn has not ended yet.
-            coVerify(exactly = 1) { chatRepository.abortChat("conv-1", any(), any()) }
+            coVerify(exactly = 1) { chatRepository.abortChat("conv-1", any(), any(), any()) }
             verify(exactly = 0) { completionDelegate.onFinal(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
 
             // The server now ends the run over the same stream.
@@ -191,7 +196,7 @@ class StreamingManagerStopTest {
         events.send(abortedFinal())
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { chatRepository.abortChat(any(), any(), any()) }
+        coVerify(exactly = 0) { chatRepository.abortChat(any(), any(), any(), any()) }
         verify {
             completionDelegate.onFinal(any(), any(), any(), false, any(), any(), any(), any(), true)
         }
@@ -204,7 +209,7 @@ class StreamingManagerStopTest {
     fun `a second stop before the final arrives does not fire a second abort`() =
         runTest(StandardTestDispatcher()) {
             val gate = CompletableDeferred<Result<ChatAbortResponse>>()
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } coAnswers { gate.await() }
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } coAnswers { gate.await() }
             val (delegate, _) = delegateWith(this)
 
             delegate.stopGeneration()
@@ -213,7 +218,7 @@ class StreamingManagerStopTest {
             gate.complete(Result.Success(ChatAbortResponse()))
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { chatRepository.abortChat("conv-1", any(), any()) }
+            coVerify(exactly = 1) { chatRepository.abortChat("conv-1", any(), any(), any()) }
         }
 
     /**
@@ -224,7 +229,7 @@ class StreamingManagerStopTest {
      */
     @Test
     fun `a failed abort stops the stream locally without reloading`() = runTest(StandardTestDispatcher()) {
-        coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Error(message = "Job not found")
+        coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Error(message = "Job not found")
         val events = Channel<StreamEvent>(Channel.UNLIMITED)
         val (delegate, flow) = delegateWith(this)
         delegate.launchStream(events.receiveAsFlow())
@@ -245,10 +250,63 @@ class StreamingManagerStopTest {
         advanceUntilIdle()
     }
 
+    private fun runReplaced() = Result.Error(
+        ApiException(409, "Conflict", body = """{"code":"RUN_REPLACED","generationProtocolVersion":1}"""),
+    )
+
+    /**
+     * 409 RUN_REPLACED: the run the user stopped had already ended and a newer one owns the id, so
+     * the server aborted nothing. The ended run's own Final settles the turn.
+     */
+    @Test
+    fun `a replaced run is left to its own final`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns runReplaced()
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        delegate.launchStream(events.receiveAsFlow())
+
+        events.send(StreamEvent.ContentDelta(chunk = "whole answer"))
+        runCurrent()
+        delegate.stopGeneration()
+        runCurrent()
+
+        assertThat(flow.value.isStreaming).isTrue()
+        verify(exactly = 0) { comparisonDelegate.endStreaming(any()) }
+
+        events.send(StreamEvent.Final(responseMessage = message("a1", parentId = "u1")))
+        runCurrent()
+
+        verify {
+            completionDelegate.onFinal(any(), any(), any(), any(), any(), any(), any(), any(), aborted = false)
+        }
+        verify(exactly = 0) { host.reloadConversation(any()) }
+        events.close()
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `a replaced run with no final still ends at the watchdog`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns runReplaced()
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        delegate.launchStream(events.receiveAsFlow())
+
+        events.send(StreamEvent.ContentDelta(chunk = "half an answer"))
+        runCurrent()
+        delegate.stopGeneration()
+        advanceTimeBy(ABORT_FINAL_TIMEOUT_MS + 1)
+        runCurrent()
+
+        assertThat(flow.value.isStreaming).isFalse()
+        assertThat(flow.value.streamingContent).isEqualTo("half an answer")
+        events.close()
+        advanceUntilIdle()
+    }
+
     /** A failed abort must not leave the guard armed and deaden Stop on the next stream. */
     @Test
     fun `stop works again after a failed abort`() = runTest(StandardTestDispatcher()) {
-        coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Error(message = "Job not found")
+        coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Error(message = "Job not found")
         val (delegate, flow) = delegateWith(this)
 
         delegate.stopGeneration()
@@ -260,7 +318,7 @@ class StreamingManagerStopTest {
         delegate.stopGeneration()
         advanceUntilIdle()
 
-        coVerify(exactly = 2) { chatRepository.abortChat("conv-1", any(), any()) }
+        coVerify(exactly = 2) { chatRepository.abortChat("conv-1", any(), any(), any()) }
     }
 
     /**
@@ -273,7 +331,7 @@ class StreamingManagerStopTest {
     @Test
     fun `stop before the conversation exists still posts a null-key abort`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { chatRepository.abortChat(null, any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat(null, any(), null, any()) } returns Result.Success(ChatAbortResponse())
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(
                 this,
@@ -284,7 +342,7 @@ class StreamingManagerStopTest {
             delegate.stopGeneration()
             runCurrent()
 
-            coVerify(exactly = 1) { chatRepository.abortChat(null, any(), any()) }
+            coVerify(exactly = 1) { chatRepository.abortChat(null, any(), null, any()) }
             events.close()
             advanceUntilIdle()
         }
@@ -299,7 +357,7 @@ class StreamingManagerStopTest {
     @Test
     fun `an early abort has the host un-send the optimistic turn`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(this)
             delegate.beginStreaming(isEdit = false, optimisticUserMessageId = "u1")
@@ -351,7 +409,11 @@ class StreamingManagerStopTest {
         delegate.stopGeneration()
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { chatRepository.abortChat(any(), any(), any()) }
+        coVerify(exactly = 0) { chatRepository.abortChat(any(), any(), any(), any()) }
         verify(exactly = 0) { host.reloadConversation(any()) }
+    }
+
+    private companion object {
+        const val ABORT_FINAL_TIMEOUT_MS = 15_000L
     }
 }

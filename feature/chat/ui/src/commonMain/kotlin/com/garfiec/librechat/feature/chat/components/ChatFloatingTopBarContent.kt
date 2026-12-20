@@ -57,6 +57,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -83,8 +85,13 @@ import com.garfiec.librechat.feature.chat.resources.title_edit_discard
 import com.garfiec.librechat.feature.chat.resources.title_edit_discard_prompt
 import com.garfiec.librechat.feature.chat.resources.title_edit_keep_editing
 import com.garfiec.librechat.feature.chat.screen.rememberChatModelLabel
+import com.garfiec.librechat.feature.chat.util.HandoffSelection
+import com.garfiec.librechat.feature.chat.util.handoffAgentOptions
+import com.garfiec.librechat.feature.chat.util.handoffSelection
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.HandoffAgentOption
+import com.garfiec.librechat.feature.chat.viewmodel.sideChatTipMessageId
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
@@ -127,16 +134,26 @@ fun ChatFloatingTopBarContent(
     /** The trace viewer sheet for a conversation, hosted here outside the ⋮ popup. */
     traceViewerSheet: @Composable (conversationId: String, isStreaming: Boolean, onDismiss: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
+    /** The session handoff sheet for a conversation, hosted here outside the ⋮ popup. */
+    sessionHandoffSheet: @Composable (
+        conversationId: String,
+        selection: HandoffSelection?,
+        targets: List<HandoffAgentOption>,
+        onDismiss: () -> Unit,
+    ) -> Unit = { _, _, _, _ -> },
     onOpenDrawer: (() -> Unit)? = null,
     onShowAllMedia: (() -> Unit)? = null,
     onOpenPromptsLibrary: (() -> Unit)? = null,
     widePane: Boolean = false,
     railMode: Boolean = false,
     onNewChat: (() -> Unit)? = null,
+    /** Opens the schedule editor preset to post into this chat; null leaves the item out. */
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     var showContextSheet by remember { mutableStateOf(false) }
     var showCompactConfirm by remember { mutableStateOf(false) }
     var showTraceViewer by remember { mutableStateOf(false) }
+    var showHandoff by remember { mutableStateOf(false) }
     // Exactly one of the bar chip and the ⋮ item exists at a time; the rail keeps it in ⋮.
     val showPullRequestChip = !railMode && widePane && uiState.pullRequest.pullRequest != null
     val conversationId = uiState.conversationId
@@ -147,6 +164,10 @@ fun ChatFloatingTopBarContent(
     val showTempChatToggle = (conversationId == null || uiState.isTemporaryChat) &&
         (uiState.temporaryChatEnabled || uiState.temporaryChatEnforced)
 
+    // The server refuses a fixed schedule on a chat an event subscription posts into.
+    val eventStarted = remember(uiState.messages) {
+        uiState.messages.any { message -> message.trigger?.let(EventChatSource::of) != null }
+    }
     // Equal gates across streamed tokens, so the menu's item lists are rebuilt only when a gate moves.
     val overflowGates = ChatOverflowGates(
         conversationId = conversationId,
@@ -168,12 +189,18 @@ fun ChatFloatingTopBarContent(
         hasPullRequest = uiState.pullRequest.pullRequest != null && !showPullRequestChip,
         openApps = openApps,
         findInRail = railMode,
+        sessionHandoffEnabled = uiState.gates.sessionHandoffEnabled && !uiState.isConversationReadOnly,
+        scheduleInChatEnabled = onScheduleInChat != null && uiState.gates.fixedSchedulesEnabled &&
+            !uiState.isConversationReadOnly && uiState.selectedEndpoint == EndpointConstants.AGENTS &&
+            uiState.selectedModel != null && !eventStarted,
+        sideChatAvailable = uiState.sideChatTipMessageId != null,
     )
     val overflowSections = remember(overflowGates) { chatOverflowSections(overflowGates) }
     val onOverflowItem: (ChatOverflowItem) -> Unit = { item ->
         when (item) {
             ChatOverflowItem.OPEN_APPS -> onOpenApps()
             ChatOverflowItem.SEARCH -> actions.openSearch()
+            ChatOverflowItem.SIDE_CHAT -> actions.openSideChat()
             ChatOverflowItem.SHOW_ALL_MEDIA -> onShowAllMedia?.invoke()
             ChatOverflowItem.LOAD_PRESET -> onLoadPreset()
             ChatOverflowItem.SAVE_PRESET -> onSavePreset()
@@ -187,10 +214,13 @@ fun ChatFloatingTopBarContent(
             ChatOverflowItem.CONTEXT_USAGE -> showContextSheet = true
             ChatOverflowItem.COMPACT -> showCompactConfirm = true
             ChatOverflowItem.PULL_REQUEST -> actions.openPullRequestSheet()
+            ChatOverflowItem.CONVERSATION_INFO -> actions.openConversationInfo()
             ChatOverflowItem.SHARE -> actions.shareConversation()
             ChatOverflowItem.BOOKMARKS -> actions.openBookmarks()
             ChatOverflowItem.RENAME -> onRename()
             ChatOverflowItem.DUPLICATE -> actions.duplicateConversation()
+            ChatOverflowItem.HANDOFF -> showHandoff = true
+            ChatOverflowItem.SCHEDULE_IN_CHAT -> conversationId?.let { onScheduleInChat?.invoke(it) }
             ChatOverflowItem.ARCHIVE -> actions.archiveConversation()
             ChatOverflowItem.DELETE -> actions.showDeleteConfirmation()
         }
@@ -224,6 +254,8 @@ fun ChatFloatingTopBarContent(
             onOpenPullRequest = actions::openPullRequestSheet,
             onNewChat = if (hasNewChat) ({ currentOnNewChat?.invoke() }) else null,
             onFind = actions::openSearch,
+            onStopWatch = actions::stopEventWatch,
+            onRetryWatches = actions::retryEventWatches,
         )
     }
     val contextRing = uiState.contextGaugeDetails?.let { details ->
@@ -232,6 +264,7 @@ fun ChatFloatingTopBarContent(
             actions::compactConversation.takeIf { uiState.canCompactNow },
             actions::snoozeCompactNudge,
             contextRingDialogs,
+            actions::openConversationInfo.takeIf { uiState.conversationId != null },
         )
     }
 
@@ -323,6 +356,17 @@ fun ChatFloatingTopBarContent(
     if (showTraceViewer && conversationId != null) {
         traceViewerSheet(conversationId, uiState.isStreaming) { showTraceViewer = false }
     }
+    if (showHandoff && conversationId != null) {
+        // Read as the sheet opens and again as the branch changes under it: a reply that ends
+        // makes the branch available, one that starts takes it away.
+        val selection = remember(uiState.displayMessages, conversationId, uiState.isStreaming) {
+            handoffSelection(uiState.displayMessages.map { it.message }, conversationId, uiState.isStreaming)
+        }
+        val targets = remember(uiState.agents, uiState.serverUrl) {
+            uiState.agents.handoffAgentOptions(uiState.serverUrl)
+        }
+        sessionHandoffSheet(conversationId, selection, targets) { showHandoff = false }
+    }
 }
 
 /**
@@ -363,19 +407,26 @@ private fun SpecChatTopBar(
         // Material's heading scrolls the thread under it, as the floating bar does.
         materialStyle = MaterialBarStyle(translucent = true),
         belowBar = {
-            AnimatedVisibility(
-                visible = uiState.isSearchOpen,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                InConvoSearchBar(
-                    query = uiState.searchQuery,
-                    onQueryChange = actions.onSearchQueryChange,
-                    currentMatchIndex = uiState.currentSearchMatchIndex,
-                    totalMatches = uiState.searchMatchIndices.size,
-                    onPreviousMatch = actions.onPreviousMatch,
-                    onNextMatch = actions.onNextMatch,
-                    onClose = actions.onCloseSearch,
+            Column {
+                AnimatedVisibility(
+                    visible = uiState.isSearchOpen,
+                    enter = expandVertically(),
+                    exit = shrinkVertically(),
+                ) {
+                    InConvoSearchBar(
+                        query = uiState.searchQuery,
+                        onQueryChange = actions.onSearchQueryChange,
+                        currentMatchIndex = uiState.currentSearchMatchIndex,
+                        totalMatches = uiState.searchMatchIndices.size,
+                        onPreviousMatch = actions.onPreviousMatch,
+                        onNextMatch = actions.onNextMatch,
+                        onClose = actions.onCloseSearch,
+                    )
+                }
+                WatchingBanner(
+                    state = uiState.history.watches,
+                    onStop = actions.onStopWatch,
+                    onRetry = actions.onRetryWatches,
                 )
             }
         },
@@ -454,6 +505,7 @@ private fun MaterialChatTopBar(
                             agents = uiState.agents,
                             selectedSpec = uiState.selectedSpec,
                             modelSpecs = uiState.modelSpecs,
+                            endpointConfigs = uiState.endpointConfigs,
                         )
                         FloatingBarLabelChip(
                             text = label.displayModel ?: stringResource(Res.string.select_model),
@@ -557,6 +609,12 @@ private fun MaterialChatTopBar(
                 onClose = actions.onCloseSearch,
             )
         }
+        WatchingBanner(
+            state = uiState.history.watches,
+            onStop = actions.onStopWatch,
+            onRetry = actions.onRetryWatches,
+            modifier = Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn),
+        )
     }
 }
 
@@ -738,4 +796,6 @@ internal class ChatTopBarActions(
     /** The side rail's New chat; null leaves it out. */
     val onNewChat: (() -> Unit)?,
     val onFind: () -> Unit,
+    val onStopWatch: (watchId: String) -> Unit = {},
+    val onRetryWatches: () -> Unit = {},
 )

@@ -62,6 +62,7 @@ object ModelParamPayload {
         settingsEndpoint: String = endpoint,
         settingsProvider: String? = provider,
         alwaysSent: Set<String> = emptySet(),
+        firstPartyEndpoint: Boolean = false,
     ): JsonObject {
         val dropParams = EndpointDropParams.resolve(dropParamsMap, endpoint, provider, model)
         val definitions = EndpointParameterRegistry.getDefinitions(
@@ -70,12 +71,14 @@ object ModelParamPayload {
             provider = settingsProvider,
             model = model,
             dropParams = dropParams,
+            firstPartyEndpoint = firstPartyEndpoint,
         )
         val modelRemoved = EndpointParameterRegistry.modelRemovedOptions(
             endpoint = settingsEndpoint,
             provider = settingsProvider,
             model = model,
             dropParams = dropParams,
+            firstPartyEndpoint = firstPartyEndpoint,
         )
         val wireOnly = EndpointParameterRegistry.wireOnlyDefinitions(settingsEndpoint, settingsProvider, model, dropParams)
         val out = LinkedHashMap<String, JsonElement>()

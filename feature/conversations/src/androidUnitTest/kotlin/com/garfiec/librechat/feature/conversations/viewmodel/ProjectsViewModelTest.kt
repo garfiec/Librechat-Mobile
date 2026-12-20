@@ -1,10 +1,17 @@
 package com.garfiec.librechat.feature.conversations.viewmodel
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AllProjects
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.config.ChatProjectsConfig
+import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.response.ProjectListResponse
+import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -32,6 +39,8 @@ class ProjectsViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val projectRepository = mockk<ProjectRepository>(relaxed = true)
+    private val role = MutableStateFlow<UserRolePermissions?>(null)
+    private val roleRepository = mockk<RoleRepository> { every { userPermissions } returns role }
 
     private fun page(vararg names: String, next: String? = null) = Result.Success(
         ProjectListResponse(projects = names.map { ChatProject(id = "id-$it", name = it) }, nextCursor = next),
@@ -52,7 +61,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `first load asks for latest activity, newest first, with no search`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
@@ -67,7 +76,7 @@ class ProjectsViewModelTest {
         coEvery { projectRepository.listAllProjectsInCustomOrder(null) } returns Result.Success(
             AllProjects(listOf(ChatProject(id = "id-Beta", name = "Beta"), ChatProject(id = "id-Alpha", name = "Alpha")), true),
         )
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.setSort(ProjectSort.CUSTOM)
@@ -83,7 +92,7 @@ class ProjectsViewModelTest {
         every { projectRepository.orderRevision } returns orderRevision
         coEvery { projectRepository.listAllProjectsInCustomOrder(null) } returns
             Result.Success(AllProjects(listOf(ChatProject(id = "id-Alpha", name = "Alpha")), true))
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         orderRevision.value = 1
@@ -99,7 +108,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `changing the sort reloads with the new order`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.setSort(ProjectSort.NAME)
@@ -111,7 +120,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `typing collapses into one trimmed search after the debounce`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.onSearchQueryChange("th")
@@ -126,7 +135,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `clearing the search sends no search parameter`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.onSearchQueryChange("x")
@@ -141,7 +150,7 @@ class ProjectsViewModelTest {
     fun `the shown search trails the typed one until its results land`() = runTest(testDispatcher) {
         val unfiltered = CompletableDeferred<Result<ProjectListResponse>>()
         coEvery { projectRepository.listProjects(null, any(), any(), "zzz") } returns page()
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
         viewModel.onSearchQueryChange("zzz")
         advanceUntilIdle()
@@ -162,7 +171,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `a sort during the search debounce asks only once`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.onSearchQueryChange("thesis")
@@ -180,7 +189,7 @@ class ProjectsViewModelTest {
         coEvery { projectRepository.listProjects("c1", any(), any(), null) } coAnswers { slowAppend.await() }
         coEvery { projectRepository.listProjects(null, any(), any(), "zeta") } returns page("Zeta")
 
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         // The append is in flight when the user searches; it must not land on the search results.
@@ -199,7 +208,7 @@ class ProjectsViewModelTest {
     fun `a project change made elsewhere reloads the list`() = runTest(testDispatcher) {
         val revision = MutableStateFlow(0L)
         every { projectRepository.revision } returns revision
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
         coEvery { projectRepository.listProjects(any(), any(), any(), any()) } returns page("Alpha", "Beta", "Gamma")
 
@@ -214,7 +223,7 @@ class ProjectsViewModelTest {
     fun `creating a project opens it, without a blank description`() = runTest(testDispatcher) {
         coEvery { projectRepository.createProject("Thesis", null) } returns
             Result.Success(ChatProject(id = "id-new", name = "Thesis"))
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
         val events = mutableListOf<ProjectsEvent>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.events.collect { events += it } }
@@ -230,7 +239,7 @@ class ProjectsViewModelTest {
     fun `editing sends an emptied description so the server clears it`() = runTest(testDispatcher) {
         coEvery { projectRepository.updateProject(any(), any(), any()) } returns
             Result.Success(ChatProject(id = "id-1", name = "Thesis"))
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.editProject("id-1", "Thesis", "") {}
@@ -241,7 +250,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `setting the current sort again does not reload`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.setSort(ProjectSort.ACTIVITY)
@@ -252,7 +261,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `returning to the index reloads it without a spinner`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.refreshOnReturn()
@@ -266,7 +275,7 @@ class ProjectsViewModelTest {
 
     @Test
     fun `returning while the first load runs asks only once`() = runTest(testDispatcher) {
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
 
         viewModel.refreshOnReturn()
         advanceUntilIdle()
@@ -277,7 +286,7 @@ class ProjectsViewModelTest {
     @Test
     fun `a next page asked for during a reload runs from the reloaded list`() = runTest(testDispatcher) {
         coEvery { projectRepository.listProjects(null, any(), any(), null) } returns page("Alpha", next = "c1")
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
         val reload = CompletableDeferred<Result<ProjectListResponse>>()
         coEvery { projectRepository.listProjects(null, any(), any(), null) } coAnswers { reload.await() }
@@ -296,7 +305,7 @@ class ProjectsViewModelTest {
     fun `a reload keeps as many projects as were loaded`() = runTest(testDispatcher) {
         coEvery { projectRepository.listProjects(null, any(), any(), null, null) } returns
             page(*Array(30) { "P$it" })
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         viewModel.refreshOnReturn()
@@ -308,7 +317,7 @@ class ProjectsViewModelTest {
     @Test
     fun `a failed first load is a failure, not an empty list, until a retry lands`() = runTest(testDispatcher) {
         coEvery { projectRepository.listProjects(any(), any(), any(), any()) } returns Result.Error(message = "offline")
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.loadFailed).isTrue()
@@ -324,16 +333,16 @@ class ProjectsViewModelTest {
     @Test
     fun `a failed create answers the sheet and leaves the snackbar to it`() = runTest(testDispatcher) {
         coEvery { projectRepository.createProject("Thesis", null) } returns Result.Error(message = "offline")
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
         val events = mutableListOf<ProjectsEvent>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.events.collect { events += it } }
-        val answers = mutableListOf<Boolean>()
+        val answers = mutableListOf<ProjectSaveOutcome>()
 
         viewModel.createProject("Thesis", "") { answers += it }
         advanceUntilIdle()
 
-        assertThat(answers).containsExactly(false)
+        assertThat(answers).containsExactly(ProjectSaveOutcome.FAILED)
         assertThat(events).isEmpty()
     }
 
@@ -341,13 +350,58 @@ class ProjectsViewModelTest {
     fun `a saved edit answers the sheet`() = runTest(testDispatcher) {
         coEvery { projectRepository.updateProject(any(), any(), any()) } returns
             Result.Success(ChatProject(id = "id-1", name = "Thesis"))
-        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true))
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
         advanceUntilIdle()
-        val answers = mutableListOf<Boolean>()
+        val answers = mutableListOf<ProjectSaveOutcome>()
 
         viewModel.editProject("id-1", "Thesis", "") { answers += it }
         advanceUntilIdle()
 
-        assertThat(answers).containsExactly(true)
+        assertThat(answers).containsExactly(ProjectSaveOutcome.SAVED)
+    }
+
+    @Test
+    fun `a role without PROJECTS CREATE gets no create`() = runTest(testDispatcher) {
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.canCreate).isTrue()
+
+        role.value = UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.canCreate).isFalse()
+    }
+
+    @Test
+    fun `a create refused at the project cap says so`() = runTest(testDispatcher) {
+        coEvery { projectRepository.createProject("Thesis", null) } returns Result.Error(
+            exception = ApiException(409, "", body = """{"error":"Project limit reached","code":"CHAT_PROJECT_LIMIT"}"""),
+            message = "limit",
+        )
+        val viewModel = ProjectsViewModel(projectRepository, mockk(relaxed = true), roleRepository)
+        advanceUntilIdle()
+        val answers = mutableListOf<ProjectSaveOutcome>()
+
+        viewModel.createProject("Thesis", "") { answers += it }
+        advanceUntilIdle()
+
+        assertThat(answers).containsExactly(ProjectSaveOutcome.LIMIT_REACHED)
+    }
+
+    @Test
+    fun `with descriptions off a rename sends no description`() = runTest(testDispatcher) {
+        coEvery { projectRepository.updateProject(any(), any(), any()) } returns
+            Result.Success(ChatProject(id = "id-1", name = "Thesis"))
+        val config = mockk<ConfigRepository>(relaxed = true) {
+            every { startupConfig } returns MutableStateFlow(StartupConfig(projects = ChatProjectsConfig(maxDescriptionLength = 0)))
+        }
+        val viewModel = ProjectsViewModel(projectRepository, config, roleRepository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.projectLimits.collect {} }
+        advanceUntilIdle()
+
+        viewModel.editProject("id-1", "Renamed", "An old description") {}
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { projectRepository.updateProject("id-1", name = "Renamed", description = null) }
     }
 }

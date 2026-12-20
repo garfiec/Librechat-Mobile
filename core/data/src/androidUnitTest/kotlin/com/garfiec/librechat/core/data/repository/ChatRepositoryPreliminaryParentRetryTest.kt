@@ -228,6 +228,25 @@ class ChatRepositoryPreliminaryParentRetryTest {
     }
 
     @Test
+    fun `only a parent other than the one sent marks the turn as moved`() = runTest {
+        suspend fun createdParent(answered: String): String {
+            stubStart({ ChatStartResponse(conversationId = "conv-1", status = "resumed", parentMessageId = answered) })
+            val repo = repository(UnconfinedTestDispatcher(testScheduler))
+            val created = repo.startChat(
+                text = "hi",
+                conversationId = "conv-1",
+                endpoint = "agents",
+                model = "gpt-4o",
+                parentMessageId = "m1",
+            ).first()
+            return (created as StreamEvent.Created).parentMessageId
+        }
+
+        assertThat(createdParent("m1")).isEmpty()
+        assertThat(createdParent("m9")).isEqualTo("m9")
+    }
+
+    @Test
     fun `a start retry stops when the account changed during the wait`() = runTest {
         // The client resolves server and token per request, so a retry now would post this
         // account's message to the other account's server.

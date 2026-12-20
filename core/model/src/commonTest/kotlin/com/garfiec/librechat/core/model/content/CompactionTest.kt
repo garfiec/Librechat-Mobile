@@ -96,6 +96,26 @@ class CompactionTest {
     }
 
     @Test
+    fun anInlineSummaryIsNeitherALeafNorAUserCompaction() {
+        val inline = summary().copy(initiatedBy = "user", inline = true)
+        assertFalse(Compaction.isCompactedLeaf(message(inline)))
+        assertFalse(Compaction.isUserInitiatedCompaction(message(inline)))
+    }
+
+    @Test
+    fun endedWithoutSummaryNeedsAMarkedFailureAndNoMarkedSuccess() {
+        val failedSummary = summary(failed = true).copy(initiatedBy = "user")
+        val error = MessageContentPart(type = ContentType.ERROR, initiatedBy = "user")
+        assertTrue(Compaction.endedWithoutSummary(listOf(failedSummary)))
+        assertTrue(Compaction.endedWithoutSummary(listOf(error)))
+        assertFalse(Compaction.endedWithoutSummary(listOf(error, summary().copy(initiatedBy = "user"))))
+        // Unmarked failures and inline summaries are ordinary rounds, not a manual compaction.
+        assertFalse(Compaction.endedWithoutSummary(listOf(summary(failed = true))))
+        assertFalse(Compaction.endedWithoutSummary(listOf(failedSummary.copy(inline = true))))
+        assertFalse(Compaction.endedWithoutSummary(null))
+    }
+
+    @Test
     fun assistantsEndpointsDoNotSupportCompaction() {
         // Their thread lives on the provider, so a summary in the local history compacts nothing.
         assertFalse(Compaction.supportsCompaction("assistants"))
@@ -119,5 +139,18 @@ class CompactionTest {
                 MessageContentPart(type = ContentType.SUMMARY, text = "legacy top-level"),
             ) == "legacy top-level",
         )
+    }
+
+    @Test
+    fun aCheckpointCoversItsTurnAndEveryAncestorButNotWhatFollows() {
+        val root = Message(messageId = "a", conversationId = "c1", parentMessageId = "root")
+        val asked = Message(messageId = "b", conversationId = "c1", parentMessageId = "a")
+        val compacted = Message("c", "c1", parentMessageId = "b", content = listOf(summary()))
+        val after = Message(messageId = "d", conversationId = "c1", parentMessageId = "c")
+        val failed = Message("e", "c1", parentMessageId = "a", content = listOf(summary(failed = true)))
+
+        val covered = Compaction.coveredByCompaction(listOf(root, asked, compacted, after, failed))
+
+        kotlin.test.assertEquals(setOf("a", "b", "c"), covered)
     }
 }

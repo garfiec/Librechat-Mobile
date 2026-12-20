@@ -14,7 +14,17 @@ import kotlinx.coroutines.flow.StateFlow
  * [HardExpired]. A [Transient] result leaves the stored tokens intact so a later attempt (or an app
  * relaunch) can still recover.
  */
-enum class RefreshResult { Refreshed, HardExpired, Transient }
+enum class RefreshResult {
+    Refreshed,
+    HardExpired,
+    Transient,
+
+    /**
+     * The server answered `503 AUTH_SESSION_CHECK_UNAVAILABLE`: it couldn't look the session up. Kept
+     * like [Transient], but the user is told to try again, not to sign in again.
+     */
+    CheckUnavailable,
+}
 
 @Suppress("TooManyFunctions") // debt: 21 functions
 interface TokenManager : AuthGateHolder {

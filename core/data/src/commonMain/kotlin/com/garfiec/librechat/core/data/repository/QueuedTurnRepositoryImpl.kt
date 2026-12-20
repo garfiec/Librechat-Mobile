@@ -11,8 +11,10 @@ import com.garfiec.librechat.core.model.queuedturn.EnqueueQueuedTurnRequest
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnOutcome
 import com.garfiec.librechat.core.model.queuedturn.isDefiniteQueuedTurnRejection
 import com.garfiec.librechat.core.model.queuedturn.isDefiniteQueuedTurnsUnsupported
+import com.garfiec.librechat.core.network.api.QUEUED_TURNS_ROUTE
 import com.garfiec.librechat.core.network.api.QueuedTurnsApi
 import com.garfiec.librechat.core.network.api.chatRefusalText
+import com.garfiec.librechat.core.network.api.queuedTurnRoute
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -27,21 +29,23 @@ class QueuedTurnRepositoryImpl(
 
     override suspend fun enqueue(
         request: EnqueueQueuedTurnRequest,
+        reasoningRoute: Boolean,
     ): QueuedTurnOutcome<AgentQueuedTurnReceipt> = if (isUnsupported()) {
         // The route is already known to be absent; another POST would only buy another 404
         // before the turn falls back to the local drain.
         QueuedTurnOutcome.Unsupported
     } else {
-        enqueueLive(request)
+        enqueueLive(request, reasoningRoute)
     }
 
     private suspend fun enqueueLive(
         request: EnqueueQueuedTurnRequest,
+        reasoningRoute: Boolean,
     ): QueuedTurnOutcome<AgentQueuedTurnReceipt> = call(
-        // An absent v2 route says nothing about v1: this turn falls back alone.
-        latchWhenAbsent = request.codeApprovalMode == null,
+        // An absent versioned route says nothing about v1: this turn falls back alone.
+        latchWhenAbsent = queuedTurnRoute(request, reasoningRoute) == QUEUED_TURNS_ROUTE,
     ) {
-        val response = queuedTurnsApi.enqueueQueuedTurn(request)
+        val response = queuedTurnsApi.enqueueQueuedTurn(request, reasoningRoute)
         // A 2xx with `supported:false` is the announced capability saying no. It reads as an
         // ordinary success, so without this the caller would treat an absent receipt as a
         // committed row and refuse to drain a turn nothing will ever run.

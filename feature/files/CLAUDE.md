@@ -44,6 +44,11 @@
   the user can swipe between them as in Settings; the pager owns the filter and `setFilter` follows
   its settled page. `FilesUiState.filesByFilter` carries every page's list, since a page is drawn
   while it is swiped in, before it's selected; `displayFiles` is the selected page's list.
+- `FileTypeFilter.TRASH` is the last page, present only while `FilesUiState.trashAvailable` and never
+  in picker mode; read the page list from `FilesUiState.filters`, never `FileTypeFilter.entries`.
+- On a server with `GET /api/files/catalog` the picker searches the server (`FilesUiState.catalogSearch`
+  non-null): its pages are `CATALOG_FILTERS`, each `FileCatalogController`'s own query, and the paged
+  Files list never feeds them; Select all and Attach read the catalog's lists.
 
 ### Upload Progress
 - `UploadProgressCard` — animated card with filename, LinearProgressIndicator, cancel button

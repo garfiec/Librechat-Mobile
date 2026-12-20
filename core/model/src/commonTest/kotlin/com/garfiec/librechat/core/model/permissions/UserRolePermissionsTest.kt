@@ -11,6 +11,25 @@ class UserRolePermissionsTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
+    fun projectsAreAllowedWhenTheRoleHasNoProjectsEntry() {
+        val role = UserRolePermissions(name = "USER", permissions = mapOf("PROMPTS" to mapOf("USE" to true)))
+        assertTrue(role.canUseProjects())
+        assertTrue(role.canCreateProjects())
+    }
+
+    @Test
+    fun projectsCreateNeedsUseAsWell() {
+        val noUse =
+            UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to false, "CREATE" to true)))
+        assertFalse(noUse.canUseProjects())
+        assertFalse(noUse.canCreateProjects())
+        val noCreate =
+            UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
+        assertTrue(noCreate.canUseProjects())
+        assertFalse(noCreate.canCreateProjects())
+    }
+
+    @Test
     fun hasAccessReturnsTrueWhenPermissionExplicitlyGranted() {
         val role = UserRolePermissions(
             name = "ADMIN",

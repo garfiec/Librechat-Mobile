@@ -23,6 +23,11 @@ data class Balance(
      * when it runs out; `reset` replaces it with the allowance once the interval has passed.
      */
     val refillMode: String? = null,
+    /**
+     * ISO-8601 timestamp with an explicit offset that refill periods are aligned to (0.8.10-rc1); null
+     * or absent for periods that run from the last refill.
+     */
+    val refillAnchor: String? = null,
     /** The credits the current period was granted (0.8.9), valid only from [allottedAt] on. */
     val allotment: Double? = null,
     /** ISO-8601 date [allotment] was granted. */

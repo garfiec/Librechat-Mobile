@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
@@ -13,6 +14,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
 import com.garfiec.librechat.core.data.repository.CodeRunRepository
@@ -20,7 +22,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
@@ -36,7 +40,9 @@ import com.garfiec.librechat.core.data.repository.QueuedTurnRepository
 import com.garfiec.librechat.core.data.repository.ReasoningCapabilitiesRepository
 import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
 import com.garfiec.librechat.core.data.repository.SubagentRepository
@@ -49,12 +55,14 @@ import com.garfiec.librechat.core.data.update.AppUpdateRepository
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
+import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentThreadsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.TraceViewerViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.UpdateBannerViewModel
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
 import org.junit.Test
 import org.koin.core.Koin
@@ -73,9 +81,11 @@ class ChatModuleVerificationTest {
             extraTypes = listOf(
                 Context::class,
                 Application::class,
+                CoroutineScope::class,
                 AgentRepository::class,
                 BackgroundTaskRepository::class,
                 ChatRepository::class,
+                BalanceStatus::class,
                 MessageRepository::class,
                 ConfigRepository::class,
                 ConversationRepository::class,
@@ -96,6 +106,7 @@ class ChatModuleVerificationTest {
                 ShareLinkControllerFactory::class,
                 TagRepository::class,
                 SubagentRepository::class,
+                SessionHandoffRepository::class,
                 TraceRepository::class,
                 SpeechRepository::class,
                 McpRepository::class,
@@ -108,8 +119,12 @@ class ChatModuleVerificationTest {
                 McpAppLocationConsentStore::class,
                 CodeEnvironmentRepository::class,
                 CodeWorkspacePreferenceStore::class,
+                ComposerToolPinsStore::class,
                 PullRequestRepository::class,
+                EventWatchRepository::class,
+                FileExclusionRepository::class,
                 CodeRunRepository::class,
+                SideChatRepository::class,
                 SkillsRepository::class,
                 UserRepository::class,
                 ConnectivityObserver::class,
@@ -141,6 +156,7 @@ class ChatModuleVerificationTest {
                 module {
                     single<PromptRepository> { mockk(relaxed = true) }
                     single<SubagentRepository> { mockk(relaxed = true) }
+                    single<SessionHandoffRepository> { mockk(relaxed = true) }
                     single<TraceRepository> { mockk(relaxed = true) }
                     single<AppUpdateRepository> { mockk(relaxed = true) }
                     single<ShareRepository> { mockk(relaxed = true) }
@@ -153,6 +169,7 @@ class ChatModuleVerificationTest {
 
         assertTrue(koin.hasDefinitionFor { koin.get<PromptsViewModel>() }, "PromptsViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<SubagentThreadsViewModel>() }, "SubagentThreadsViewModel")
+        assertTrue(koin.hasDefinitionFor { koin.get<SessionHandoffViewModel>() }, "SessionHandoffViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<TraceViewerViewModel>() }, "TraceViewerViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<UpdateBannerViewModel>() }, "UpdateBannerViewModel")
         assertTrue(

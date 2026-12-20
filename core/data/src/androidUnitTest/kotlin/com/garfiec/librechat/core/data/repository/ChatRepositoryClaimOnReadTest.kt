@@ -78,7 +78,7 @@ class ChatRepositoryClaimOnReadTest {
 
     @Test
     fun `abortChat hands its ack steers to the claimer and empties the returned copy`() = runTest {
-        coEvery { chatApi.abortChat("conv-1", false) } returns
+        coEvery { chatApi.abortChat("conv-1", false, null) } returns
             ChatAbortResponse(success = true, aborted = "conv-1", pendingSteers = parked)
         val claimed = mutableListOf<List<PendingSteer>>()
 
@@ -92,7 +92,7 @@ class ChatRepositoryClaimOnReadTest {
     /** A failed abort has no body to claim from; the claimer must not be invoked with junk. */
     @Test
     fun `a failed abort does not invoke the claimer`() = runTest {
-        coEvery { chatApi.abortChat("conv-1", false) } throws RuntimeException("job not found")
+        coEvery { chatApi.abortChat("conv-1", false, null) } throws RuntimeException("job not found")
         val claimed = mutableListOf<List<PendingSteer>>()
 
         val result = repository().abortChat("conv-1", isTemporary = false) { claimed += it }

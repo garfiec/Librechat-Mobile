@@ -173,6 +173,7 @@ internal fun codeWorkspaceUiState(
         environments
             .filter { browsingMachineId == null || it.environment.id == browsingMachineId }
             .map { result ->
+                val additional = if (withoutWorkspace) emptyList() else additionalNames(result.selected, result.workspaces)
                 CodeMachineSection(
                     id = result.environment.id,
                     name = result.environment.displayName,
@@ -189,7 +190,9 @@ internal fun codeWorkspaceUiState(
                         selectedId = result.selected?.workspaceId.takeUnless { withoutWorkspace },
                         selectedCheckout = result.selected?.checkout,
                         allowCheckoutSelection = result.allowCheckoutSelection,
+                        marksPrimary = additional.isNotEmpty(),
                     ),
+                    additional = additional,
                 )
             }
     }
@@ -220,6 +223,11 @@ internal fun codeWorkspaceUiState(
         branch = onlyDescriptor?.environment?.ref?.takeIf { it.isNotBlank() && !withoutWorkspace },
         checkout = checkout,
         linkedWorktrees = linkedWorktrees,
+        additionalWorkspaces = if (withoutWorkspace) {
+            emptyList()
+        } else {
+            environments.flatMap { additionalNames(it.selected ?: it.recorded, it.workspaces) }
+        },
         requirements = requirements,
         graphRequirement = (requirements.isNotEmpty() || selectionConflict) && codingAgents.size > 1,
         selectionConflict = selectionConflict,
@@ -325,11 +333,21 @@ private fun machineStatusOf(status: StatusResult?, loaded: CodeEnvironmentStatus
     else -> CodeMachineStatus.READY
 }
 
+/** [selection]'s other workspaces by name (the id where the machine doesn't list one), primary left out. */
+private fun additionalNames(selection: CodeWorkspaceSelection?, workspaces: List<CodeWorkspaceDescriptor>): List<String> {
+    selection ?: return emptyList()
+    return selection.additionalWorkspaceIds.orEmpty()
+        .filter { it != selection.workspaceId }
+        .distinct()
+        .map { id -> workspaces.firstOrNull { it.id == id }?.displayName ?: id }
+}
+
 private fun rowsFor(
     workspaces: List<CodeWorkspaceDescriptor>,
     selectedId: String?,
     selectedCheckout: String?,
     allowCheckoutSelection: Boolean,
+    marksPrimary: Boolean = false,
 ): List<CodeWorkspaceRowView> {
     val nameCounts = workspaces.groupingBy { it.displayName }.eachCount()
     return workspaces.map { descriptor ->
@@ -344,6 +362,7 @@ private fun rowsFor(
             name = descriptor.displayName,
             subtitle = parts.joinToString(" · ").takeIf { it.isNotEmpty() },
             selected = selected,
+            primary = selected && marksPrimary,
             checkout = if (selected && allowCheckoutSelection) {
                 CodeCheckoutChoice(checkoutModeOf(selectedCheckout), descriptor.offersWorktree)
             } else {
@@ -366,9 +385,9 @@ internal fun CodeCheckoutMode.wire(): String? = when (this) {
 }
 
 /** The approval-mode chip for [picker]: shown only while the picker is available. */
-internal fun approvalChip(picker: CodeApproval.Picker): CodeApprovalChip? {
+internal fun approvalChip(picker: CodeApproval.Picker, appliesMidRun: Boolean = false): CodeApprovalChip? {
     val selected = picker.selected?.takeIf { picker.available }?.let(::approvalOption) ?: return null
-    return CodeApprovalChip(selected, picker.modes.mapNotNull(::approvalOption))
+    return CodeApprovalChip(selected, picker.modes.mapNotNull(::approvalOption), appliesMidRun)
 }
 
 private fun approvalOption(mode: String): CodeApprovalOption? = when (mode) {

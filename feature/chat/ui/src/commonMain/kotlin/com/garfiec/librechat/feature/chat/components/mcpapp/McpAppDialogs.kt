@@ -185,7 +185,7 @@ fun McpAppLocationDialog(request: McpAppLocationRequest, onAnswer: (allow: Boole
 
 /**
  * "Send message from app?" for a legacy MCP-UI resource's action: the exact text, Send once armed,
- * or Cancel (also Back and an outside tap). Web sends these without asking.
+ * or Cancel (also Back and an outside tap).
  */
 @Composable
 fun LegacyUiMessageDialog(text: String, onAnswer: (send: Boolean) -> Unit) {

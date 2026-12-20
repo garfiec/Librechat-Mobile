@@ -20,8 +20,12 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.ForkRight
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.DropdownMenuItem
@@ -51,6 +55,7 @@ import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestSummary
 import com.garfiec.librechat.core.ui.resources.bookmarks
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
+import com.garfiec.librechat.feature.chat.resources.action_conversation_info
 import com.garfiec.librechat.feature.chat.resources.action_duplicate
 import com.garfiec.librechat.feature.chat.resources.action_rename
 import com.garfiec.librechat.feature.chat.resources.action_search
@@ -61,10 +66,13 @@ import com.garfiec.librechat.feature.chat.resources.cd_comparison_enabled
 import com.garfiec.librechat.feature.chat.resources.compact_nudge_menu
 import com.garfiec.librechat.feature.chat.resources.compare_models
 import com.garfiec.librechat.feature.chat.resources.delete
+import com.garfiec.librechat.feature.chat.resources.handoff_action
 import com.garfiec.librechat.feature.chat.resources.load_preset
 import com.garfiec.librechat.feature.chat.resources.mcp_app_open_apps
 import com.garfiec.librechat.feature.chat.resources.prompts_library
 import com.garfiec.librechat.feature.chat.resources.save_as_preset
+import com.garfiec.librechat.feature.chat.resources.schedule_in_chat
+import com.garfiec.librechat.feature.chat.resources.side_chat_title
 import com.garfiec.librechat.feature.chat.resources.trace_open
 import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
 import org.jetbrains.compose.resources.stringResource
@@ -119,6 +127,8 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.mcp_app_open_apps, openApps), Icons.Outlined.Apps, select, dragTarget)
                     ChatOverflowItem.SEARCH ->
                         OverflowItem(stringResource(Res.string.action_search), Icons.Default.Search, select, dragTarget)
+                    ChatOverflowItem.SIDE_CHAT ->
+                        OverflowItem(stringResource(Res.string.side_chat_title), Icons.Outlined.Forum, select, dragTarget)
                     ChatOverflowItem.SHOW_ALL_MEDIA ->
                         OverflowItem(stringResource(Res.string.action_show_all_media), Icons.Outlined.PhotoLibrary, select, dragTarget)
                     ChatOverflowItem.LOAD_PRESET ->
@@ -150,6 +160,8 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.compact_nudge_menu), Icons.Outlined.Compress, select, dragTarget)
                     ChatOverflowItem.PULL_REQUEST ->
                         pullRequest?.let { PullRequestMenuItem(it, onClick = select, modifier = dragTarget) }
+                    ChatOverflowItem.CONVERSATION_INFO ->
+                        OverflowItem(stringResource(Res.string.action_conversation_info), Icons.Outlined.Info, select, dragTarget)
                     ChatOverflowItem.SHARE ->
                         OverflowItem(shareItemLabel(shareLinkActive), Icons.Outlined.Share, select, dragTarget)
                     ChatOverflowItem.BOOKMARKS ->
@@ -163,6 +175,10 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.action_rename), Icons.Outlined.Edit, select, dragTarget)
                     ChatOverflowItem.DUPLICATE ->
                         OverflowItem(stringResource(Res.string.action_duplicate), Icons.Outlined.ContentCopy, select, dragTarget)
+                    ChatOverflowItem.HANDOFF ->
+                        OverflowItem(stringResource(Res.string.handoff_action), Icons.Outlined.ForkRight, select, dragTarget)
+                    ChatOverflowItem.SCHEDULE_IN_CHAT ->
+                        OverflowItem(stringResource(Res.string.schedule_in_chat), Icons.Outlined.Schedule, select, dragTarget)
                     ChatOverflowItem.ARCHIVE ->
                         OverflowItem(stringResource(Res.string.action_archive), Icons.Outlined.Archive, select, dragTarget)
                     ChatOverflowItem.DELETE -> DropdownMenuItem(

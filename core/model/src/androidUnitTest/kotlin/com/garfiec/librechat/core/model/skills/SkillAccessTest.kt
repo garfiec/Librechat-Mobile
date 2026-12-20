@@ -54,6 +54,7 @@ class SkillAccessTest {
         canCreate: Boolean = true,
         canShareRole: Boolean = true,
         source: String? = "inline",
+        externalReadOnly: Boolean = false,
     ): SkillAccess {
         val s = skill(source)
         return resolveSkillAccess(
@@ -63,6 +64,7 @@ class SkillAccessTest {
             permissionBits = bits,
             canCreate = canCreate,
             canShareRole = canShareRole,
+            externalReadOnly = externalReadOnly,
         )
     }
 
@@ -120,6 +122,14 @@ class SkillAccessTest {
         val synced = access(userWithId, source = "github")
         assertThat(synced.canEdit).isTrue()
         assertThat(synced.canEditFiles).isFalse()
+    }
+
+    @Test
+    fun `a server that keeps synced skills read-only takes edit away but keeps delete`() {
+        val synced = access(userWithId, source = "github", externalReadOnly = true)
+        assertThat(synced.canEdit).isFalse()
+        assertThat(synced.canDelete).isTrue()
+        assertThat(access(userWithId, source = null, externalReadOnly = true).canEdit).isTrue()
     }
 
     @Test

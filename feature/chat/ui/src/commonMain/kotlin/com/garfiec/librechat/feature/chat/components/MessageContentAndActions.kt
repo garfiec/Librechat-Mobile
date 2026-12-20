@@ -18,14 +18,17 @@ import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.DropdownMenuItem
@@ -90,6 +93,33 @@ private const val DISABLED_ALPHA = 0.38f
 internal val LocalFeedbackEnabled = compositionLocalOf { true }
 
 /**
+ * Delete for the thread's messages (v0.8.10-rc1), provided by `MessageList` only where it is
+ * offered; null in comparison panes, shared links and chats that can't delete. A local rather than
+ * a bubble parameter because both platforms' bubbles reach the action row through
+ * [MessageContentAndActions].
+ */
+internal val LocalMessageDelete = compositionLocalOf<MessageDeleteHost?> { null }
+
+/** [onDelete] takes a message id; [undeletable] are ids the server would refuse (a saved summary covers them). */
+@Immutable
+class MessageDeleteHost(val onDelete: (messageId: String) -> Unit, val undeletable: Set<String>)
+
+/**
+ * The More menu's history entries, provided by `MessageList` like [LocalMessageDelete]: "Insert
+ * below" (Playground) where [onInsertBelow] is set, except under [insertBlocked] (a saved summary
+ * covers them), and "Turn usage" on the replies in [usageReplies].
+ */
+internal val LocalMessageHistory = compositionLocalOf<MessageHistoryHost?> { null }
+
+@Immutable
+class MessageHistoryHost(
+    val onInsertBelow: ((messageId: String) -> Unit)?,
+    val insertBlocked: Set<String> = emptySet(),
+    val onTurnUsage: ((messageId: String) -> Unit)? = null,
+    val usageReplies: Set<String> = emptySet(),
+)
+
+/**
  * Shared action buttons row for message bubbles (copy, edit, regenerate, feedback, read aloud, fork).
  * Used by both Android and iOS MessageBubble implementations.
  *
@@ -109,6 +139,9 @@ internal fun ActionButtons(
     isReading: Boolean,
     onFork: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
+    onInsertBelow: (() -> Unit)? = null,
+    onTurnUsage: (() -> Unit)? = null,
 ) {
     val idleTint = MaterialTheme.colorScheme.onSurfaceVariant
     val actions = buildList {
@@ -178,10 +211,25 @@ internal fun ActionButtons(
             add(MessageAction(Icons.AutoMirrored.Filled.CallSplit, stringResource(Res.string.cd_fork_conversation), idleTint, onFork))
         }
     }
+    // Destructive, so never a one-tap button in the row: always picked from the More menu.
+    val menuOnly = buildList {
+        if (onTurnUsage != null) {
+            val label = stringResource(Res.string.action_turn_usage)
+            add(MessageAction(Icons.Outlined.DataUsage, label, idleTint, onTurnUsage))
+        }
+        if (onInsertBelow != null) {
+            val label = stringResource(Res.string.action_insert_below)
+            add(MessageAction(Icons.AutoMirrored.Filled.PlaylistAdd, label, idleTint, onInsertBelow))
+        }
+        if (onDelete != null) {
+            val label = stringResource(Res.string.cd_delete_message)
+            add(MessageAction(Icons.Default.Delete, label, MaterialTheme.colorScheme.error, onDelete))
+        }
+    }
 
     BoxWithConstraints(modifier = modifier) {
         val slots = if (constraints.hasBoundedWidth) (maxWidth / ACTION_BUTTON_SIZE).toInt() else actions.size
-        val overflows = actions.size > slots
+        val overflows = actions.size > slots || (menuOnly.isNotEmpty() && actions.size >= slots)
         // The More button takes a slot of its own.
         val shown = if (overflows) actions.take((slots - 1).coerceAtLeast(0)) else actions
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -199,7 +247,7 @@ internal fun ActionButtons(
                     )
                 }
             }
-            if (overflows) ActionOverflowMenu(actions.drop(shown.size))
+            if (overflows || menuOnly.isNotEmpty()) ActionOverflowMenu(actions.drop(shown.size) + menuOnly)
         }
     }
 }
@@ -368,7 +416,7 @@ internal fun MessageContentAndActions(
         val inlineAttachments = remember(workspace.inline, message.content) {
             workspace.inline.withSubagentFilesAdopted(message.content)
         }
-        ProvideMarkdownMedia(effectiveAttachments, baseUrl) {
+        ProvideMarkdownMedia(effectiveAttachments, baseUrl, message.messageId) {
             // Unwrapped while the parts editor is open: it puts a text field in place of each
             // editable part, and a text field must never sit inside a SelectionContainer (the
             // registrar fights its own selection handling). The read-only parts lose selection for
@@ -785,9 +833,20 @@ internal fun MessageContentAndActions(
     }
 
     // Action row: sibling nav + message actions (tap-to-reveal)
+    val deleteHost = LocalMessageDelete.current
+    val onDelete = deleteHost?.takeIf { message.messageId !in it.undeletable }?.let { host ->
+        { host.onDelete(message.messageId) }
+    }
+    val historyHost = LocalMessageHistory.current
+    val onInsertBelow = historyHost?.onInsertBelow
+        ?.takeIf { message.messageId !in historyHost.insertBlocked }
+        ?.let { insert -> { insert(message.messageId) } }
+    val onTurnUsage = historyHost?.onTurnUsage
+        ?.takeIf { message.messageId in historyHost.usageReplies }
+        ?.let { open -> { open(message.messageId) } }
     val hasActions = siblingCount > 1 || onEdit != null || onRegenerate != null ||
         onCopy != null || onFeedback != null ||
-        onReadAloud != null || onFork != null
+        onReadAloud != null || onFork != null || onDelete != null || onInsertBelow != null || onTurnUsage != null
     if (hasActions) {
         AnimatedVisibility(
             visible = showActions,
@@ -827,6 +886,9 @@ internal fun MessageContentAndActions(
                         isReading = isReading,
                         onFork = onFork,
                         modifier = Modifier.weight(1f, fill = false),
+                        onDelete = onDelete,
+                        onInsertBelow = onInsertBelow,
+                        onTurnUsage = onTurnUsage,
                     )
                 }
             }

@@ -172,11 +172,12 @@ class McpApi constructor(
 
     /**
      * Saves this user's variables for [serverName] through web's plugin-auth route
-     * (`POST /api/user/plugins`, not `arg`-wrapped). Every key sent is overwritten, a blank one with
-     * an empty value, so callers send only what the user typed. The server drops the user's
-     * connection, so a reconnect follows.
+     * (`POST /api/user/plugins`, not `arg`-wrapped). A value replaces the saved one and, from
+     * 0.8.10-rc1, null clears it; an empty one keeps it there, but older servers overwrite it, so
+     * callers send only what the user typed or cleared. The server drops the user's connection, so a
+     * reconnect follows.
      */
-    suspend fun saveUserVars(serverName: String, values: Map<String, String>) {
+    suspend fun saveUserVars(serverName: String, values: Map<String, String?>) {
         client.post {
             url { path("api/user/plugins") }
             setBody(UpdateUserPluginAuthRequest(pluginKey = MCP_PLUGIN_PREFIX + serverName, action = "install", auth = values))

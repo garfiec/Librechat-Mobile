@@ -17,6 +17,7 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -77,6 +78,13 @@ class McpApiUserVarsTest {
         assertThat(body["pluginKey"]!!.jsonPrimitive.content).isEqualTo("mcp_gh")
         assertThat(body["action"]!!.jsonPrimitive.content).isEqualTo("install")
         assertThat(body["auth"]!!.jsonObject["TOKEN"]!!.jsonPrimitive.content).isEqualTo("secret")
+    }
+
+    @Test
+    fun `a variable to clear is sent as null`() = runTest {
+        api().saveUserVars("gh", mapOf("TOKEN" to null))
+
+        assertThat(requests.single().json()["auth"]!!.jsonObject["TOKEN"]).isEqualTo(JsonNull)
     }
 
     @Test

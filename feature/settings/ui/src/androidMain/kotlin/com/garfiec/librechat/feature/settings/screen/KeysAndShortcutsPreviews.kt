@@ -15,6 +15,8 @@ import com.garfiec.librechat.core.model.ArtifactShortcut
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.settings.viewmodel.ApiKeyAgentOption
+import com.garfiec.librechat.feature.settings.viewmodel.ApiKeyGrantUiState
 import com.garfiec.librechat.feature.settings.viewmodel.ApiKeysUiState
 
 // The API keys page and the artifact shortcuts list at the widths that squeeze them.
@@ -26,6 +28,10 @@ private fun ApiKeysEmptyPreview() = PreviewSurface(UiStyle.MATERIAL) { ApiKeysEm
 @PreviewNarrowScreens
 @Composable
 private fun ApiKeyCardPreview() = PreviewSurface(UiStyle.MATERIAL) { ApiKeyCardHost() }
+
+@PreviewNarrowScreens
+@Composable
+private fun ApiKeyGrantAgentsPreview() = PreviewSurface(UiStyle.MATERIAL) { ApiKeyGrantAgentsHost() }
 
 @PreviewNarrowScreens
 @Composable
@@ -57,10 +63,33 @@ private fun ApiKeysEmptyHost() {
 @Composable
 private fun ApiKeyCardHost() {
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ApiKeyMcpGrantsNote()
         ApiKeyCard(
             apiKey = ApiKey(name = "Home automation bridge", keyPrefix = "sk-lc-live-7f3a9c21d0", createdAt = "2026-09-12T10:00:00Z"),
             isDeleting = false,
             onDeleteClick = {},
+            onGrantsClick = {},
+        )
+    }
+}
+
+/** The MCP access sheet's agent picker: loaded with one picked, and a list that failed. */
+@Composable
+private fun ApiKeyGrantAgentsHost() {
+    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        AgentPicker(
+            ApiKeyGrantUiState(
+                keyId = "k1",
+                keyName = "Home automation bridge",
+                agents = listOf(ApiKeyAgentOption("agent_a", "Research helper"), ApiKeyAgentOption("agent_b", "agent_b")),
+                agentsLoading = false,
+                selectedAgentId = "agent_a",
+            ),
+            ApiKeyGrantActions(),
+        )
+        AgentPicker(
+            ApiKeyGrantUiState(keyId = "k1", keyName = "CI", agentsLoading = false, agentsFailed = true),
+            ApiKeyGrantActions(),
         )
     }
 }

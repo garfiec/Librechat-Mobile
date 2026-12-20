@@ -28,8 +28,10 @@ data class Schedule(
     @SerialName("agent_id") val agentId: String = "",
     val cadence: ScheduleCadence,
     val timezone: String = "",
-    /** Only `"new"` exists today: each run opens a fresh conversation. */
+    /** One of [ScheduleTarget]: a fresh conversation per run, or [targetConversationId] every time. */
     val target: String = ScheduleTarget.NEW,
+    /** The chat every run appends to, on a [ScheduleTarget.FIXED] schedule. */
+    val targetConversationId: String? = null,
     @SerialName("file_ids") val fileIds: List<String>? = null,
     /**
      * Already resolved against the deployment's pinned project, so this is the destination the
@@ -37,6 +39,11 @@ data class Schedule(
      */
     val chatProjectId: String? = null,
     val enabled: Boolean = true,
+    /**
+     * Runs only while every MCP server its agent uses is ready (0.8.10-rc1). Unset, a server that
+     * isn't ready is left out of the run and the rest goes ahead.
+     */
+    val mcpStrict: Boolean? = null,
     /** Why the SERVER turned this off. See [ScheduleDisabledReason]. */
     val disabledReason: String? = null,
     val nextRunAt: String? = null,
@@ -91,6 +98,11 @@ data class ScheduleMcpOutcome(
     val recovery: String? = null,
     /** `false` when the server will not replay the run once the cause is fixed; only ever `false`. */
     val automaticReplay: Boolean? = null,
+    /**
+     * The server was not ready and the run went without it (the schedule is not `mcpStrict`).
+     * [status] says why. Only ever `true`; a note, never a refusal of the run.
+     */
+    val skipped: Boolean? = null,
 )
 
 /**
@@ -98,8 +110,11 @@ data class ScheduleMcpOutcome(
  * the call and will not replay it), not a readiness snapshot or an ordinary tool error.
  */
 val ScheduleMcpOutcome.isAuthorizationFailure: Boolean
-    get() = detail == ScheduleMcpDetail.UNATTENDED_AUTH_REQUIRED ||
-        (status != ScheduleMcpStatus.READY && reason != null && automaticReplay == false)
+    get() = skipped != true &&
+        (
+            detail == ScheduleMcpDetail.UNATTENDED_AUTH_REQUIRED ||
+                (status != ScheduleMcpStatus.READY && reason != null && automaticReplay == false)
+            )
 
 /** Upstream `scheduledMCPFailureReasonSchema` (`packages/data-provider/src/types/scheduleConsent.ts`). */
 object ScheduleMcpFailureReason {
@@ -148,6 +163,67 @@ fun Schedule.blockedRunReceipts(): List<ScheduleMcpOutcome> {
     val persisted = run.mcp?.takeIf { outcomes -> outcomes.all { it.isKnownShape() } }
     return (persisted ?: readScheduleMcpOutcomes(run.error)).filter { it.isAuthorizationFailure }
 }
+
+/** Why the last run went without a server, as the schedule list words it (web `scheduleMCPStatusLabel`). */
+enum class SkippedServerCause { ADMINISTRATOR, AUTHORIZATION, SIGN_IN, CONFIGURATION, PERMISSION, UNAVAILABLE }
+
+/** [agentId] is the handoff or subagent whose tool needs the server; null for the schedule's own agent. */
+data class SkippedServer(val server: String, val cause: SkippedServerCause, val agentId: String? = null) {
+    /**
+     * Reconnecting in a chat with the agent can fix it (web `scheduleMCPNeedsAgentRecovery`): not an
+     * administrator's credential, the role's permission or the schedule's own authorization.
+     */
+    val opensAgent: Boolean
+        get() = cause == SkippedServerCause.SIGN_IN || cause == SkippedServerCause.CONFIGURATION ||
+            cause == SkippedServerCause.UNAVAILABLE
+}
+
+private val AUTHORIZATION_REASONS = setOf(
+    ScheduleMcpFailureReason.CONSENT_MISSING,
+    ScheduleMcpFailureReason.CONSENT_EXPIRED,
+    ScheduleMcpFailureReason.CONSENT_REVOKED,
+    ScheduleMcpFailureReason.BINDING_MISMATCH,
+)
+
+/**
+ * The servers the last run went without, one per server, the way out first: an administrator's
+ * provider, then the schedule's authorization, then the readiness status.
+ */
+fun ScheduleLastRun.skippedServers(): List<SkippedServer> =
+    mcp.orEmpty()
+        .filter { it.skipped == true && it.status != ScheduleMcpStatus.READY }
+        .distinctBy { it.server }
+        .map { outcome ->
+            val cause = when {
+                outcome.detail == ScheduleMcpDetail.UNATTENDED_AUTH_REQUIRED ||
+                    outcome.reason == ScheduleMcpFailureReason.PROVIDER_MISSING -> SkippedServerCause.ADMINISTRATOR
+                outcome.status == ScheduleMcpStatus.REAUTH_REQUIRED && outcome.reason in AUTHORIZATION_REASONS ->
+                    SkippedServerCause.AUTHORIZATION
+                outcome.status == ScheduleMcpStatus.REAUTH_REQUIRED -> SkippedServerCause.SIGN_IN
+                outcome.status == ScheduleMcpStatus.CONFIGURATION_MISSING -> SkippedServerCause.CONFIGURATION
+                outcome.status == ScheduleMcpStatus.PERMISSION_DENIED -> SkippedServerCause.PERMISSION
+                else -> SkippedServerCause.UNAVAILABLE
+            }
+            SkippedServer(outcome.server, cause, outcome.agentId)
+        }
+
+/**
+ * Identifies the last run while it needs the owner's attention (it failed, waits for approval, or went
+ * without a server), null otherwise. A newer run gives a new key, so seeing one doesn't hide the next.
+ */
+val Schedule.attentionKey: String?
+    get() {
+        val run = lastRun ?: return null
+        val needsAttention = run.status == ScheduleRunStatus.ERROR ||
+            run.status == ScheduleRunStatus.INTERRUPTED ||
+            run.status == ScheduleRunStatus.REQUIRES_ACTION ||
+            run.skippedServers().isNotEmpty()
+        return if (needsAttention) "${run.firedAt.orEmpty()}|${run.status.orEmpty()}" else null
+    }
+
+/** The servers whose tools the server refused this run (its receipts), by name. */
+fun ScheduleLastRun.refusedServers(): List<String> =
+    mcp.orEmpty().filter { it.isAuthorizationFailure }.map { it.server }.distinct()
 
 /** What the owner has to do about a blocked run, as the schedule list words it. */
 enum class BlockedRunRepair { SIGN_IN, CONSENT, ADMINISTRATOR, ACCESS, RETRY_LATER, UNKNOWN }
@@ -262,6 +338,9 @@ private val outcomesJson = Json { ignoreUnknownKeys = true }
 
 object ScheduleTarget {
     const val NEW = "new"
+
+    /** Every run appends to `targetConversationId`; its agent and project are locked. */
+    const val FIXED = "fixed"
 }
 
 object ScheduleRunStatus {
@@ -272,6 +351,15 @@ object ScheduleRunStatus {
     const val INTERRUPTED = "interrupted"
     const val SKIPPED_OVERLAP = "skipped_overlap"
     const val SKIPPED_BALANCE = "skipped_balance"
+
+    /** An event subscription's delivery its hourly cap left out (0.8.10-rc1). */
+    const val SKIPPED_CAP = "skipped_cap"
+
+    /** An event subscription's delivery refused before its run started (0.8.10-rc1). */
+    const val REFUSED = "refused"
+
+    /** The runs that began, so have a chat worth opening (web `CHAT_RUNS`). */
+    val CHAT_RUNS: Set<String> = setOf(STARTED, REQUIRES_ACTION, SUCCESS, ERROR, INTERRUPTED)
 }
 
 /**
@@ -356,6 +444,10 @@ data class ScheduleCadence(
             ScheduleCadence(frequency = ScheduleFrequency.CRON, expression = expression.trim())
     }
 }
+
+/** `mcpStrict` on create and edit (037474763318): `supportsFeature(detected, this, SCHEDULE_MCP_STRICT_LANDED)`. */
+const val SCHEDULE_MCP_STRICT_MIN_VERSION = "0.8.10-rc1"
+const val SCHEDULE_MCP_STRICT_LANDED = "2026-11-20"
 
 /** Bound on a stored cron expression; five fields each holding a list run long. */
 const val SCHEDULE_CRON_MAX_LENGTH = 256

@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.BookmarksGate
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.TagEvent
 import com.garfiec.librechat.core.data.repository.TagRepository
@@ -21,6 +22,7 @@ import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.ConversationTag
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
+import com.garfiec.librechat.feature.conversations.components.EventChatSourceLookup
 import com.garfiec.librechat.feature.conversations.components.message
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
@@ -65,12 +67,15 @@ class BookmarkChatsViewModel(
     private val roleRepository: RoleRepository,
     private val configRepository: ConfigRepository,
     agentRepository: AgentRepository,
+    messageRepository: MessageRepository,
     // Defaulted, as in ProjectChatsViewModel: the production flow never completes, which would hang
     // `advanceUntilIdle()` in tests.
     private val dayBoundaries: Flow<RelativeTimeReference> = dayBoundaryReferences(),
 ) : ViewModel() {
 
     private val agentNames = AgentNameLookup(agentRepository, viewModelScope)
+
+    private val eventSources = EventChatSourceLookup(messageRepository, viewModelScope)
 
     private val _uiState = MutableStateFlow(BookmarkChatsUiState(name = tag))
     val uiState: StateFlow<BookmarkChatsUiState> = _uiState.asStateFlow()
@@ -212,10 +217,11 @@ class BookmarkChatsViewModel(
                 configRepository.endpointConfigs,
                 configRepository.serverUrl,
                 dayBoundaries,
-                agentNames.names,
-            ) { convos, configs, serverUrl, reference, names ->
+                combine(agentNames.names, eventSources.sources, ::Pair),
+            ) { convos, configs, serverUrl, reference, (names, sources) ->
                 agentNames.request(convos)
-                groupConversationsByDate(convos, configs, serverUrl, reference, names) to convos.size
+                eventSources.request(convos)
+                groupConversationsByDate(convos, configs, serverUrl, reference, names, sources) to convos.size
             }.collect { (grouped, count) ->
                 _uiState.update {
                     it.copy(
@@ -245,8 +251,11 @@ class BookmarkChatsViewModel(
     private fun observeSharing() {
         viewModelScope.launch {
             combine(roleRepository.userPermissions, configRepository.startupConfig) { role, config ->
-                role.canCreateSharedLinks(config?.sharedLinksEnabled ?: false)
-            }.collect { enabled -> _uiState.update { it.copy(sharedLinksEnabled = enabled) } }
+                role.canCreateSharedLinks(config?.sharedLinksEnabled ?: false) to
+                    (config?.interfaceConfig?.conversationIcons ?: true)
+            }.collect { (enabled, icons) ->
+                _uiState.update { it.copy(sharedLinksEnabled = enabled, conversationIcons = icons) }
+            }
         }
     }
 

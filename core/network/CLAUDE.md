@@ -100,7 +100,7 @@ macro in C so the block stays in Network.framework's memory management.
   `ClosedByteChannelException` depending on which side loses a race, so a type-exact `catch` works
   only most of the time.
 
-## Gate credentials (Authelia)
+## Gate credentials (Authelia, Cloudflare Access)
 
 `GateCredentialPlugin` attaches the server's gate credential (`GateCredentialProvider`, stored by
 `:core:data` `GateCredentialStore`) on **all three** clients and the iOS SSE transport: a bearer as
@@ -146,10 +146,14 @@ from the `RequestIdentity` snapshot (rendered by `sseCustomHeaderLines`).
   into one comma-separated value (RFC 7230 §3.2.2). Ktor's `headers[name]` returns the first line, a
   naive parser keeps the last; either alone misses a second-line challenge.
 - **Install on every new client.**
-- **What counts as a gateway** (`AccessGatewaySignal`): the Cloudflare Access challenge; a **407**; a
-  **401 with an absolute off-authority `Location`** (LibreChat's 401s carry none); a 302/303/307
-  off-authority **with an `rd` return address** (forward-auth portals). Never a bare off-authority
-  redirect: presigned downloads 302 to object storage.
+- **What counts as a gateway** (`AccessGatewaySignal.rejection`, the one entry both transports call):
+  the Cloudflare Access challenge, or a 302/303/307 to an off-authority `/cdn-cgi/access/login` page;
+  a **407**; a **401 with an absolute off-authority `Location`** (LibreChat's 401s carry none); a
+  302/303/307 off-authority **with an `rd` return address** (forward-auth portals). Never a bare
+  off-authority redirect: presigned downloads 302 to object storage.
+- **Cloudflare Access is signed in to at the server** (`AccessGatewayException.signInAtServer`): the
+  page sign-in loads the server's `/api/config`, which Access redirects to a login URL it mints per
+  request. That login URL may be shown, never stored as the portal.
 - **Terminal, never retried — three separate opt-outs**: `SseClient` and the refresh loop each exit on
   it, and `configureRetryPolicy` excludes it in `retryOnExceptionIf` (`HttpRequestRetry` is installed
   first, so it's outermost and sees the throw). Exclude by predicate, not by install order.

@@ -62,8 +62,14 @@ interface McpRepository {
     /** Which of [serverName]'s user variables this user has saved, by key (see `McpApi.getUserVarFlags`). */
     suspend fun getUserVarFlags(serverName: String): Result<Map<String, Boolean>>
 
-    /** Saves the non-blank [values]; a blank one would erase the saved value (see `McpApi.saveUserVars`). */
-    suspend fun saveUserVars(serverName: String, values: Map<String, String>): Result<Unit>
+    /**
+     * Saves [values]: a non-blank value replaces the saved one, null clears it (only where
+     * [canClearOneUserVar]), and a blank one is not sent, so the saved value stays.
+     */
+    suspend fun saveUserVars(serverName: String, values: Map<String, String?>): Result<Unit>
+
+    /** The server clears a single saved variable sent as null (0.8.10-rc1); before, only Remove clears. */
+    fun canClearOneUserVar(): Boolean
 
     /** Deletes this user's variables for [serverName], and its OAuth tokens with them. */
     suspend fun removeUserVars(serverName: String): Result<Unit>

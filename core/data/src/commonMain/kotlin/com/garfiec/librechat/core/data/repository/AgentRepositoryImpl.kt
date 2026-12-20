@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
 import com.garfiec.librechat.core.model.AgentTool
 import com.garfiec.librechat.core.model.PaginatedAgents
+import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.request.CreateActionRequest
 import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.ResetToolApprovalsRequest
@@ -109,7 +110,7 @@ class AgentRepositoryImpl(
     }
 
     override suspend fun getAgentForEditing(id: String): Result<Agent> {
-        // No cache read: list rows and the VIEW route both lack instructions, tools and category.
+        // No cache read: list rows and the VIEW route both lack instructions, the full tools and category.
         return safeApiCall {
             agentsApi.getAgentForEditing(id)
         }
@@ -118,7 +119,7 @@ class AgentRepositoryImpl(
     override suspend fun createAgent(request: CreateAgentRequest): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.createAgent(request)
-            invalidateCache()
+            invalidateCache(editedId = agent.id)
             agent
         }
     }
@@ -130,7 +131,7 @@ class AgentRepositoryImpl(
             // could answer an update with a stale 200 (upstream da390fa9, "Save reverted" on
             // web, which cached it). Invalidate-and-refetch means a stale body can at most be
             // returned to the caller, which reads only its id.
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -142,10 +143,12 @@ class AgentRepositoryImpl(
         }
     }
 
+    override suspend fun invalidateAgents() = invalidateCache()
+
     override suspend fun duplicateAgent(id: String): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.duplicateAgent(id).agent
-            invalidateCache()
+            invalidateCache(editedId = agent.id)
             agent
         }
     }
@@ -153,7 +156,7 @@ class AgentRepositoryImpl(
     override suspend fun revertAgent(id: String, request: RevertAgentRequest): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.revertAgent(id, request)
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -167,6 +170,9 @@ class AgentRepositoryImpl(
         }
     }
 
+    override suspend fun getHandoffTargets(): Result<List<HandoffTarget>> =
+        safeApiCall { agentsApi.getHandoffTargets() }
+
     // --- Avatar ---
 
     override suspend fun uploadAgentAvatar(
@@ -176,7 +182,7 @@ class AgentRepositoryImpl(
     ): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.uploadAgentAvatar(id, imageBytes, mimeType)
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -184,7 +190,7 @@ class AgentRepositoryImpl(
     override suspend fun resetAgentAvatar(id: String): Result<Agent> {
         return safeApiCall {
             val agent = agentsApi.resetAgentAvatar(id)
-            invalidateCache()
+            invalidateCache(editedId = id)
             agent
         }
     }
@@ -210,7 +216,7 @@ class AgentRepositoryImpl(
             }
             val agent = json.decodeFromJsonElement(Agent.serializer(), jsonArray[0])
             val action = json.decodeFromJsonElement(AgentAction.serializer(), jsonArray[1])
-            invalidateCache()
+            invalidateCache(editedId = agentId)
             Pair(agent, action)
         }
     }
@@ -236,12 +242,14 @@ class AgentRepositoryImpl(
         agentsApi.resetToolApprovals(ResetToolApprovalsRequest(agentId = agentId, toolName = toolName))
     }
 
-    private suspend fun invalidateCache() {
+    /**
+     * [editedId]: an agent whose write the server just accepted, so this account can edit it.
+     * Every other verdict is kept: a write changes access to its own agent only, and a consumer
+     * that re-reads on [revision] (the chat's text-only check) must still find them.
+     */
+    private suspend fun invalidateCache(editedId: String? = null) {
         cache.invalidate()
-        // A mutation can change who may edit what (an ACL grant rides one), so the verdicts
-        // learned from the previous list are no longer evidence. Cleared rather than refreshed:
-        // absence hands the decision back to the detail screen's own permission probe.
-        editVerdicts.clear()
+        if (editedId != null) editVerdicts.markEditable(editedId)
         // Announce it as well as clearing: consumers outside this module memoize per-agent fields
         // (upload routing reads `provider`) and cannot see the cache drop any other way.
         _revision.value += 1

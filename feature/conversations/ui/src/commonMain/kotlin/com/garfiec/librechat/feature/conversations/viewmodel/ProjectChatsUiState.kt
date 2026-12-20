@@ -27,6 +27,8 @@ data class ProjectChatsUiState(
     val bookmarksEnabled: Boolean = true,
     /** Share shows on rows: the server has shared links on and the role may create them. */
     val sharedLinksEnabled: Boolean = false,
+    /** Each row's endpoint icon (`interface.conversationIcons`, on when absent). */
+    val conversationIcons: Boolean = true,
     /** The project itself, for the header and Edit. Null while loading, and always for Unassigned. */
     val project: ChatProject? = null,
     /** The server no longer has this project (deleted elsewhere): the page has nothing to show. */

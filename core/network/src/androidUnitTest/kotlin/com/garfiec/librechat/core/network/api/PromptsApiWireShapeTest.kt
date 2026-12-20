@@ -25,8 +25,8 @@ import org.junit.Test
 
 /**
  * Pins the wire shapes of the two prompt routes whose request and response bodies do not match the
- * bare-object convention the rest of `PromptsApi` follows, and of the full group list both prompt
- * surfaces load.
+ * bare-object convention the rest of `PromptsApi` follows, and of the group lists the prompt surfaces
+ * load.
  *
  * The add and promote bodies below are live captures from a v0.8.7 server. This has to live at
  * `:core:network`: no test above it can see a JSON key, so a mismatch here compiles, type-checks,
@@ -132,8 +132,9 @@ class PromptsApiWireShapeTest {
     fun `the full list decodes every field the library sorts and filters on`() = runTest {
         val groups = api(allResponse).getAllPromptGroups()
 
-        // The library sorts by numberOfGenerations and updatedAt, filters by category, and shows
-        // productionPrompt as the body — a key renamed here breaks those silently, not loudly.
+        // Both lists decode through PromptGroup: the library sorts by numberOfGenerations and
+        // updatedAt, filters by category, and shows productionPrompt as the body — a key renamed
+        // here breaks those silently, not loudly.
         val group = groups.single()
         assertThat(lastRequest.url.encodedPath).isEqualTo("/api/prompts/all")
         assertThat(group.numberOfGenerations).isEqualTo(7)
@@ -145,6 +146,41 @@ class PromptsApiWireShapeTest {
     @Test
     fun `an empty library decodes to an empty list`() = runTest {
         assertThat(api("[]").getAllPromptGroups()).isEmpty()
+    }
+
+    /**
+     * A page of `GET /api/prompts/groups` as a v0.8.9 server sends it with `filters.prompts` blocking
+     * the group's production body: the envelope's page fields are strings, and the group is kept
+     * with its body redacted.
+     */
+    private val libraryPage = """
+        {"promptGroups":[{"_id":"6a7d506cfee2d387a18fc986","name":"Deploy checklist",
+        "numberOfGenerations":0,"oneliner":"Blocked body","category":"fx",
+        "productionId":"6a7d506df4113f7e6c7140bc","author":"6a797e6b09dd4560d08b49d6",
+        "authorName":"Author","productionPrompt":{"prompt":"","contentFilterBlocked":true}}],
+        "pageNumber":"1","pageSize":"100","pages":"1","has_more":true,"after":"c1"}
+    """.trimIndent().replace("\n", "")
+
+    @Test
+    fun `the library page asks for a full page after the cursor and decodes a redacted group`() = runTest {
+        val api = api(libraryPage)
+
+        val first = api.getPromptGroupsPage(cursor = null)
+        // The route answers 500 without a page size, and caps it at 100.
+        assertThat(lastRequest.url.encodedPath).isEqualTo("/api/prompts/groups")
+        assertThat(lastRequest.url.parameters["pageSize"]).isEqualTo("100")
+        assertThat(lastRequest.url.parameters.contains("cursor")).isFalse()
+
+        val group = first.promptGroups.single()
+        assertThat(group.name).isEqualTo("Deploy checklist")
+        assertThat(group.productionPrompt?.prompt).isEmpty()
+        assertThat(group.productionPrompt?.contentFilterBlocked).isTrue()
+        assertThat(first.hasMore).isTrue()
+        assertThat(first.after).isEqualTo("c1")
+
+        api.getPromptGroupsPage(cursor = "c1")
+        assertThat(lastRequest.url.parameters["cursor"]).isEqualTo("c1")
+        assertThat(lastRequest.url.parameters["pageSize"]).isEqualTo("100")
     }
 
     /** `GET /api/prompts/groups/{id}/revisions`, built from upstream `TPromptRevisionChoicesResponse` (not a live capture). */

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Switchboard</string>
+    <string name="open_with_add_to_chat">Toevoegen aan Switchboard-chat</string>
+    <string name="no_connection">Geen internetverbinding</string>
+</resources>

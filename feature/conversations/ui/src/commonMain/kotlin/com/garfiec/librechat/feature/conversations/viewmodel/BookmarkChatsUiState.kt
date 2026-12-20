@@ -31,6 +31,8 @@ data class BookmarkChatsUiState(
     val bookmarksEnabled: Boolean = true,
     /** Share shows on rows: the server has shared links on and the role may create them. */
     val sharedLinksEnabled: Boolean = false,
+    /** Each row's endpoint icon (`interface.conversationIcons`, on when absent). */
+    val conversationIcons: Boolean = true,
     /** The Edit sheet is up; [BookmarkEditorState.editing] is the bookmark as it was opened. */
     val editor: BookmarkEditorState? = null,
     /** The bookmark is gone (deleted here or elsewhere): the screen closes itself. */

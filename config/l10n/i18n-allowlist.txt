@@ -50,6 +50,10 @@ key	feature/settings/ui/mcp_type_streamable_http
 # conventionally keep the acronym.
 key	feature/settings/ui/mcp_url_label
 
+# 'Top P' names the nucleus-sampling parameter as providers spell it; no locale translates
+# it (see core/ui param_label_top_p).
+key	feature/chat/ui/conversation_info_top_p
+
 # Version sigils: 'v%1$d' and 'v%1$d/%2$d'. The only translatable atom is the letter 'v',
 # which every locale but ar keeps.
 key	feature/chat/ui/version_number
@@ -98,48 +102,79 @@ pair	feature/agents/ui/values-zh	label_artifacts
 pair	feature/agents/ui/values-zh	version_snapshot_artifacts
 pair	feature/settings/ui/values-zh	section_artifacts
 pair	feature/chat/ui/values-zh	media_tab_artifacts
+pair	feature/chat/ui/values-zh	tool_artifacts
+
+# Prompt slash-command names allow only lowercase Latin letters, digits and hyphens, so the
+# example command name stays Latin in Thai.
+pair	feature/chat/ui/values-th	prompt_command_placeholder
 
 # 'OK' as a trace-step status (success) is conventionally kept in Latin in Japanese and
 # Russian developer UIs, as with the ja dismiss label above.
 pair	feature/chat/ui/values-ja	trace_status_ok
 pair	feature/chat/ui/values-ru	trace_status_ok
 
+# 'OK' as the instructions dialog's confirm button, as with the ja dismiss label above.
+pair	feature/conversations/ui/values-ja	project_instructions_ok
+
+# '%1$s URL': after the provider name only the acronym URL remains, which ja/ko/zh keep in
+# the sibling web_search_keys_url_optional ('%1$s URL（任意）') too.
+pair	core/ui/values-ja	web_search_keys_url
+pair	core/ui/values-ko	web_search_keys_url
+pair	core/ui/values-zh	web_search_keys_url
+
+# The 'IT' agent category: the web client keeps 'IT' in ja, zh-Hans and zh-Hant.
+pair	feature/agents/ui/values-ja	agent_category_it
+pair	feature/agents/ui/values-ko	agent_category_it
+pair	feature/agents/ui/values-zh	agent_category_it
+
+# Russian developer UIs keep 'Pull request' / 'Merge request' in Latin, matching the
+# 'PR #' / 'MR !' badges (pr_label, pr_label_gitlab) shown beside them.
+pair	core/ui/values-ru	pull_request
+pair	core/ui/values-ru	merge_request
+
+# 'Worktree' is the Git term; ar and ru keep it Latin in code_checkout_worktree_info, the
+# line under this label, so translating only the label would be inconsistent.
+pair	feature/chat/ui/values-ar	code_checkout_worktree
+pair	feature/chat/ui/values-ru	code_checkout_worktree
+
+# The example slash-command name. The field accepts only [a-z0-9-]
+# (CommandInputTransformation), so non-Latin-script locales can't write a native example.
+pair	feature/chat/ui/values-ar	prompt_command_placeholder
+pair	feature/chat/ui/values-ja	prompt_command_placeholder
+pair	feature/chat/ui/values-ko	prompt_command_placeholder
+pair	feature/chat/ui/values-zh	prompt_command_placeholder
+
 
 # =====================================================================================
 # [H] HARDCODED CANDIDATES — endpoint / provider proper nouns
 # =====================================================================================
-# Endpoint display names in one when-block. These are LibreChat endpoint identifiers
-# surfaced verbatim, matching the web client. 'Custom', 'Agents' and 'Assistants' are the
-# debatable members of the block — revisit them if endpoint labels ever get localized.
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:140
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:141
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:142
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:143
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:144
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:145
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:146
-site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:147
+# Endpoint display names in one when-block: provider names surfaced verbatim, matching the
+# web client. The generic labels (Custom, Agents, Assistants) are already string resources.
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:178
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:179
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:180
+site	feature/conversations/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/conversations/components/ConversationItem.kt:185
 
 
 # =====================================================================================
 # [H] HARDCODED CANDIDATES — wire values and technical placeholders
 # =====================================================================================
 # '3gp' is an audio container extension chosen for the recording request, never displayed.
-site	core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/SpeechApi.kt:44
+site	core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/SpeechApi.kt:53
 
 # An interpolated image URL assembled from baseUrl + filepath, not a message.
-site	feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ToolCallParsing.kt:345
+site	feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ToolCallParsing.kt:547
 
 # Example values shown inside input placeholders so the user can see the expected shape:
 # a header name, an OAuth scope list, and a support-address example. Translating them
 # would make them wrong.
-site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/ActionAuthConfigDialog.kt:162
-site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/ActionAuthConfigDialog.kt:230
-site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/AgentSupportContactSection.kt:64
+site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/ActionAuthConfigDialog.kt:171
+site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/ActionAuthConfigDialog.kt:239
+site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/AgentSupportContactSection.kt:69
 
-# An OpenAPI JSON skeleton rendered as a monospace placeholder. Line 228 is already
-# dropped by the prose gate ('{' prefix); 229 is its continuation line.
-site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/ActionEditorDialog.kt:229
+# An OpenAPI JSON skeleton rendered as a monospace placeholder. Line 215 is already
+# dropped by the prose gate ('{' prefix); 216 is its continuation line.
+site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/ActionEditorDialog.kt:216
 
 # The default value of an Exception subclass's `message` constructor parameter. Exception
 # text is out of scope by policy (the non-UI suppression drops every line containing

@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.common.ChatLayoutConstants
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.PendingAction
+import com.garfiec.librechat.core.model.media.ConversationFiles
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.glassBackdropSource
@@ -118,6 +119,14 @@ fun MessageList(
     readOnly: Boolean = false,
     onReadAloud: (messageId: String) -> Unit = {},
     onFork: (messageId: String) -> Unit = {},
+    /** Delete on each message's More menu; null offers none. Hidden while [readOnly] or streaming. */
+    deleteHost: MessageDeleteHost? = null,
+    /** The row left where a message waiting to be deleted was; null draws none. */
+    deletedMessage: DeletedMessagePlaceholder? = null,
+    /** An error marker drawn after the last message, as a saved error reply is; null draws none. */
+    startRefusal: String? = null,
+    /** The More menu's history entries ([MessageHistoryHost]); hidden while [readOnly] or streaming. */
+    historyHost: MessageHistoryHost? = null,
     /**
      * Retry / branch without files under a reply the branch's files may have failed (v0.8.9-rc1).
      * Off unless the caller allows it (an Assistants chat keeps its files upstream, so neither
@@ -128,6 +137,15 @@ fun MessageList(
     recoveryBusy: Boolean = false,
     onRetryWithoutFiles: (failedReplyId: String) -> Unit = {},
     onBranchWithoutFiles: (failedReplyId: String) -> Unit = {},
+    /**
+     * "Retry without older files" (0.8.10-rc1 file exclusion): [recoveryExclusionSupported] is its
+     * gate and [recoveryExcluded] what the conversation already leaves out (null until read, which
+     * [onLoadFileExclusion] asks for).
+     */
+    recoveryExclusionSupported: Boolean = false,
+    recoveryExcluded: Set<String>? = null,
+    onRetryWithoutOlderFiles: (failedReplyId: String) -> Unit = {},
+    onLoadFileExclusion: () -> Unit = {},
     /** The originals of redacted user turns (v0.8.9-rc1), for their authors' eyes only. */
     ownerTexts: Map<String, OwnerTextState> = emptyMap(),
     onRetryOwnerTexts: () -> Unit = {},
@@ -539,27 +557,44 @@ fun MessageList(
 
     val pullToRefreshState = rememberPullToRefreshState()
     val resubmit = canResubmit && !readOnly
-    val recoveryViews = remember(displayMessages, resubmit, recoveryAllowed, recoveryBranchSupported) {
+    val recoveryViews = remember(
+        displayMessages,
+        resubmit,
+        recoveryAllowed,
+        recoveryBranchSupported,
+        recoveryExclusionSupported,
+        recoveryExcluded,
+    ) {
         if (resubmit && recoveryAllowed) {
-            attachmentRecoveries(displayMessages.map { it.message }, recoveryBranchSupported)
+            attachmentRecoveries(
+                displayMessages.map { it.message },
+                recoveryBranchSupported,
+                recoveryExclusionSupported,
+                recoveryExcluded,
+            )
         } else {
             emptyMap()
         }
     }
     val retryWithoutFiles by rememberUpdatedState(onRetryWithoutFiles)
     val branchWithoutFiles by rememberUpdatedState(onBranchWithoutFiles)
+    val retryWithoutOlderFiles by rememberUpdatedState(onRetryWithoutOlderFiles)
+    val loadFileExclusion by rememberUpdatedState(onLoadFileExclusion)
     val recoveryHost = remember(recoveryViews, recoveryBusy || isStreaming) {
         AttachmentRecoveryHost(
             views = recoveryViews,
             busy = recoveryBusy || isStreaming,
             onRetry = { retryWithoutFiles(it) },
             onBranch = { branchWithoutFiles(it) },
+            onRetryWithoutOlder = { retryWithoutOlderFiles(it) },
+            onNeedsExclusionList = { loadFileExclusion() },
         )
     }
     val retryOwnerTexts by rememberUpdatedState(onRetryOwnerTexts)
     val ownerTextHost = remember(ownerTexts) { OwnerTextHost(ownerTexts) { retryOwnerTexts() } }
     // Parsed once per list; `contentType` below runs on every measure pass.
     val wakeups = remember(displayMessages) { wakeupsByMessageId(displayMessages) }
+    val conversationFiles = remember(displayMessages) { ConversationFiles(displayMessages.map { it.message }) }
 
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -589,7 +624,7 @@ fun MessageList(
         // drawing its own ancestor's recording recurses until the stack overflows (iOS SIGSEGV in
         // saveLayer). Cards in the thread draw their flat fallback, as in AdaptiveScaffold's body.
         val listBackdrop = LocalGlassBackdrop.current.takeIf { recordsGlassBackdrop }
-        CompositionLocalProvider(LocalGlassBackdrop provides null) {
+        CompositionLocalProvider(LocalGlassBackdrop provides null, LocalConversationFiles provides conversationFiles) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -609,6 +644,14 @@ fun MessageList(
                     bottom = bottomContentPadding + MESSAGE_LIST_BOTTOM_GAP + extraEndSpace,
                 ),
             ) {
+                if (deletedMessage != null && deletedMessage.afterMessageId == null) {
+                    item(key = "deleted_message_${deletedMessage.id}", contentType = "deleted_message") {
+                        DeletedMessagePlaceholderRow(
+                            placeholder = deletedMessage,
+                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                        )
+                    }
+                }
                 itemsIndexed(
                     items = displayMessages,
                     // Key by the conversation SLOT (parent in the active path), not the message's
@@ -623,6 +666,7 @@ fun MessageList(
                         val role = when {
                             !node.message.isCreatedByUser -> "assistant"
                             wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId) != null -> "system"
+                            eventOriginFor(node.message, isEditing = editing.editingMessageId == node.message.messageId) != null -> "origin"
                             else -> "user"
                         }
                         "${chatLayoutStyle}_$role"
@@ -655,6 +699,8 @@ fun MessageList(
                         LocalExpansionScope provides expansionScope(ExpansionPane.PRIMARY, node.message.parentMessageId),
                         LocalAttachmentRecovery provides recoveryHost,
                         LocalOwnerTexts provides ownerTextHost,
+                        LocalMessageDelete provides deleteHost?.takeIf { !isStreaming && !readOnly },
+                        LocalMessageHistory provides historyHost?.takeIf { !isStreaming && !readOnly },
                     ) {
                     // Built here, where the message is in hand: whether a rerun is possible, and
                     // whether the changes can ride it, are both questions about THIS message's parts
@@ -693,8 +739,31 @@ fun MessageList(
                     } else {
                         null
                     }
-                    val systemEvent = wakeups.wakeupOf(node, isEditing = editing.editingMessageId == node.message.messageId)
-                    if (systemEvent != null) {
+                    val nodeEditing = editing.editingMessageId == node.message.messageId
+                    val systemEvent = wakeups.wakeupOf(node, isEditing = nodeEditing)
+                    val origin = eventOriginFor(node.message, isEditing = nodeEditing)
+                    if (systemEvent == null && origin != null) {
+                        EventOriginRow(
+                            origin = origin,
+                            message = node.message,
+                            fontSizeMultiplier = fontSizeMultiplier,
+                            useKatex = useKatex,
+                            footer = SystemEventFooter(
+                                siblingIndex = node.siblingIndex,
+                                siblingCount = node.siblingCount,
+                                onSiblingNavigation = { newIndex ->
+                                    lastNavigatedParentKey = node.treeParentKey
+                                    onSiblingNavigation(node.treeParentKey, newIndex)
+                                },
+                                onCopy = { onCopyMessage(node.message.messageId) },
+                                onEdit = if (resubmit && editable) {
+                                    { onEditMessage(node.message.messageId) }
+                                } else {
+                                    null
+                                },
+                            ),
+                        )
+                    } else if (systemEvent != null) {
                         SystemEventRow(
                             display = systemEvent,
                             messageId = node.message.messageId,
@@ -797,7 +866,26 @@ fun MessageList(
                             modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
                         )
                     }
+                    ReplyOutputNotice(
+                        message = node.message,
+                        modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                    )
+                    if (deletedMessage != null && deletedMessage.afterMessageId == node.message.messageId) {
+                        DeletedMessagePlaceholderRow(
+                            placeholder = deletedMessage,
+                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                        )
                     }
+                    }
+                    }
+                }
+
+                if (startRefusal != null && !isStreaming) {
+                    item(key = "start_refusal", contentType = "start_refusal") {
+                        StreamErrorPart(
+                            raw = startRefusal,
+                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                        )
                     }
                 }
 

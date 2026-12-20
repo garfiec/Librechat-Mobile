@@ -12,7 +12,9 @@ import com.garfiec.librechat.feature.conversations.navigation.ArchivedConversati
 import com.garfiec.librechat.feature.conversations.navigation.BookmarkChats
 import com.garfiec.librechat.feature.conversations.navigation.Bookmarks
 import com.garfiec.librechat.feature.files.navigation.Files
+import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
+import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.SchedulesList
 import com.garfiec.librechat.feature.settings.navigation.McpServerEditor
 import com.garfiec.librechat.feature.settings.navigation.McpServers
@@ -46,7 +48,7 @@ internal fun NavKey?.workspaceDestination(): WorkspaceDestination? = when (this)
     SkillsList, is SkillDetail, is SkillEditor, is SkillFile -> WorkspaceDestination.SKILLS
     PromptsLibrary, is PromptEditor -> WorkspaceDestination.PROMPTS
     McpServers, is McpServerEditor -> WorkspaceDestination.MCP_SERVERS
-    SchedulesList, is ScheduleEditor -> WorkspaceDestination.SCHEDULES
+    SchedulesList, is ScheduleEditor, is ScheduleRunHistory, is FixedRunReview -> WorkspaceDestination.SCHEDULES
     Memories -> WorkspaceDestination.MEMORIES
     Bookmarks, is BookmarkChats -> WorkspaceDestination.BOOKMARKS
     Files -> WorkspaceDestination.FILES

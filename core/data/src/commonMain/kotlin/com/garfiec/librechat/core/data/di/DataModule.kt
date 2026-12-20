@@ -9,9 +9,11 @@ import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AccountScopedPrefsPurger
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
+import com.garfiec.librechat.core.data.datastore.DeploymentIconSync
 import com.garfiec.librechat.core.data.datastore.DeploymentThemeSync
 import com.garfiec.librechat.core.data.datastore.DrawerPinsStore
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
@@ -20,6 +22,7 @@ import com.garfiec.librechat.core.data.datastore.RoleCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
+import com.garfiec.librechat.core.data.datastore.SideChatCleanupStore
 import com.garfiec.librechat.core.data.datastore.SsoRiskDataStore
 import com.garfiec.librechat.core.data.datastore.ThemeDataStore
 import com.garfiec.librechat.core.data.datastore.TokenCacheWarmer
@@ -52,6 +55,7 @@ import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepositoryImpl
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.BannerRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BookmarksGate
@@ -71,8 +75,12 @@ import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.DraftRepositoryImpl
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepositoryImpl
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepositoryImpl
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
 import com.garfiec.librechat.core.data.repository.KeyRepository
@@ -117,9 +125,12 @@ import com.garfiec.librechat.core.data.repository.SearchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ServerSessionRevoker
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareChangeSignal
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.ShareRepositoryImpl
+import com.garfiec.librechat.core.data.repository.SideChatRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SpeechRepository
@@ -150,11 +161,13 @@ import com.garfiec.librechat.core.data.update.UpdateCheckCoordinator
 import com.garfiec.librechat.core.data.update.UpdateCheckStore
 import com.garfiec.librechat.core.data.util.AccountLabelBackfillSessionTask
 import com.garfiec.librechat.core.data.util.EndpointConfigFetchSessionTask
+import com.garfiec.librechat.core.data.util.ForegroundRoleRefresh
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.data.util.RefreshTagsSessionTask
 import com.garfiec.librechat.core.data.util.RoleFetchSessionTask
 import com.garfiec.librechat.core.data.util.SessionTask
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
+import com.garfiec.librechat.core.data.util.SideChatCleanupSessionTask
 import com.garfiec.librechat.core.data.util.SyncFavoritesSessionTask
 import com.garfiec.librechat.core.data.util.SyncPinnedSessionTask
 import com.garfiec.librechat.core.network.client.AccountReadyGate
@@ -283,7 +296,7 @@ val dataModule = module {
             prefsPurger = get(),
             sessionCacheCleaner = get(),
             configCache = get(),
-            serverHeadersProvider = get(),
+            serverRepository = get(),
         )
     }
     single { AccountScopedPrefsPurger(dataStore = get()) }
@@ -316,7 +329,6 @@ val dataModule = module {
             dataStore = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
             ioDispatcher = get(KoinQualifiers.IO),
-            keychainFallback = getOrNull(),
         )
     } bind ServerUrlProvider::class
     single { SsoRiskDataStore(dataStore = get()) }
@@ -334,6 +346,17 @@ val dataModule = module {
             configRepository = get(),
             serverDataStore = get(),
             themeDataStore = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
+    // Eager for the same reason: the icon must be on the roster and in the image cache before a
+    // background notification asks for it.
+    single(createdAtStart = true) {
+        DeploymentIconSync(
+            configRepository = get(),
+            serverDataStore = get(),
+            accountRoster = get(),
+            attachmentWarmer = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }
@@ -360,8 +383,10 @@ val dataModule = module {
     singleOf(::ConfigCacheDataStore)
     singleOf(::RoleCacheDataStore)
     singleOf(::ConversationWebSearchStore)
+    singleOf(::SideChatCleanupStore)
     singleOf(::McpAppLocationConsentStore)
     singleOf(::CodeWorkspacePreferenceStore)
+    singleOf(::ComposerToolPinsStore)
     single { ScheduleWatchList(dataStore = get(), accounts = get()) }
     single {
         DateTimePrefsStore(
@@ -442,6 +467,7 @@ val dataModule = module {
     singleOf(::EndpointConfigFetchSessionTask) bind SessionTask::class
     singleOf(::AccountLabelBackfillSessionTask) bind SessionTask::class
     singleOf(::SearchCapabilitySessionTask) bind SessionTask::class
+    singleOf(::SideChatCleanupSessionTask) bind SessionTask::class
     single {
         SearchIndexBackfillSessionTask(
             dao = get(),
@@ -503,6 +529,18 @@ val dataModule = module {
         )
     }
     single { UpdateCheckStore(dataStore = get()) }
+    // Eager, for the same reason as UpdateCheckCoordinator below.
+    single(createdAtStart = true) {
+        ForegroundRoleRefresh(
+            roleRepository = get(),
+            balanceStatus = get(),
+            foregroundSignal = get(),
+            connectivityObserver = get(),
+            permissionDeniedSignal = get(),
+            activeAccountProvider = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
     // Eager: a collector nobody resolves would never run the daily check.
     single(createdAtStart = true) {
         UpdateCheckCoordinator(
@@ -560,6 +598,17 @@ val dataModule = module {
         )
     }
 
+    single<SideChatRepository> {
+        SideChatRepositoryImpl(
+            messagesApi = get(),
+            conversationsApi = get(),
+            chatRepository = get(),
+            cleanupStore = get(),
+            activeAccountProvider = get(),
+            dispatcher = get(KoinQualifiers.Default),
+        )
+    }
+
     single<ConversationRepository> {
         ConversationRepositoryImpl(
             conversationsApi = get(),
@@ -607,6 +656,7 @@ val dataModule = module {
     // --- Repositories (simple auto-wiring) ---
 
     singleOf(::BalanceRepositoryImpl) bind BalanceRepository::class
+    singleOf(::BalanceStatus)
     single {
         ConfigRepositoryImpl(
             configApi = get(),
@@ -614,6 +664,8 @@ val dataModule = module {
             dispatcher = get(KoinQualifiers.Default),
             serverDataStore = get(),
             clientLimits = get(),
+            appLanguage = get<SettingsDataStore>().selectedLanguage,
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     } bind ConfigRepository::class
     singleOf(::FileRepositoryImpl) bind FileRepository::class
@@ -668,6 +720,7 @@ val dataModule = module {
     factoryOf(::ShareLinkControllerFactory)
     singleOf(::SkillsRepositoryImpl) bind SkillsRepository::class
     singleOf(::SubagentRepositoryImpl) bind SubagentRepository::class
+    singleOf(::SessionHandoffRepository)
     singleOf(::BackgroundTaskRepositoryImpl) bind BackgroundTaskRepository::class
     singleOf(::SpeechRepositoryImpl) bind SpeechRepository::class
     singleOf(::PasskeyRepositoryImpl) bind PasskeyRepository::class
@@ -677,6 +730,8 @@ val dataModule = module {
     singleOf(::CodeMachinesRepositoryImpl) bind CodeMachinesRepository::class
     singleOf(::CodeRunRepositoryImpl) bind CodeRunRepository::class
     single<PullRequestRepository> { PullRequestRepositoryImpl(api = get(), activeAccountProvider = get()) }
+    single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
+    single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(

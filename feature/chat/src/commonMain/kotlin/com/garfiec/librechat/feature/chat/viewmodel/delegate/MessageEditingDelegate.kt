@@ -84,6 +84,8 @@ class MessageEditingDelegate(
      * through its Room row, a temporary chat's only through a reload.
      */
     private val reloadTemporaryChat: (String) -> Unit = {},
+    /** `PendingActionDelegate.generationEpoch`: the live run's epoch, which a queued compaction names. */
+    private val liveGenerationEpoch: () -> Long? = { null },
 ) {
 
     /**
@@ -104,17 +106,35 @@ class MessageEditingDelegate(
      * without files" is for.
      */
     fun retryWithoutFiles(failedReplyId: String) {
-        val state = handle.state
-        if (state.isStreaming || state.codeWorkspace.holdsSend) return
-        val reply = state.messages.find { it.messageId == failedReplyId } ?: return
-        if (reply.isCreatedByUser) return
-        val parent = state.messages.find { it.messageId == reply.parentMessageId } ?: return
-        if (!parent.isCreatedByUser || parent.text.isBlank()) return
+        val parent = failedTurnOf(failedReplyId)?.takeIf { it.text.isNotBlank() } ?: return
         runWhenSendReady({}) { editUserMessage(parent, parent.text, withoutFiles = true) }
     }
 
+    /**
+     * The failed reply's user turn again, with its own files, as a new version beside it: what
+     * "Retry without older files" sends once the earlier files are left out (web's `ask` with
+     * `overrideFiles: parent.files`).
+     */
+    fun retryWithOwnFiles(failedReplyId: String) {
+        val parent = failedTurnOf(failedReplyId)
+            ?.takeIf { it.text.isNotBlank() || !it.files.isNullOrEmpty() } ?: return
+        runWhenSendReady({}) { editUserMessage(parent, parent.text, withoutFiles = false, isEdited = false) }
+    }
+
+    private fun failedTurnOf(failedReplyId: String): Message? {
+        val state = handle.state
+        if (state.isStreaming || state.codeWorkspace.holdsSend) return null
+        val reply = state.messages.find { it.messageId == failedReplyId }?.takeUnless { it.isCreatedByUser } ?: return null
+        return state.messages.find { it.messageId == reply.parentMessageId }?.takeIf { it.isCreatedByUser }
+    }
+
     @OptIn(ExperimentalUuidApi::class)
-    private fun editUserMessage(originalMessage: Message, newText: String, withoutFiles: Boolean = false) {
+    private fun editUserMessage(
+        originalMessage: Message,
+        newText: String,
+        withoutFiles: Boolean = false,
+        isEdited: Boolean = !withoutFiles,
+    ) {
         val files = if (withoutFiles) null else originalMessage.files
         // The server takes a resubmitted user turn's quotes only from the request body, so an
         // edit or retry replays the quoted excerpts (web's `overrideQuotes: message.quotes`).
@@ -160,8 +180,12 @@ class MessageEditingDelegate(
             quotes = quotes,
             manualSkills = originalMessage.manualSkills,
             reasoningOverride = originalMessage.reasoningOverride,
-            isEdited = !withoutFiles,
-            logLabel = if (withoutFiles) "retryWithoutFiles" else "editUserMessage",
+            isEdited = isEdited,
+            logLabel = when {
+                withoutFiles -> "retryWithoutFiles"
+                !isEdited -> "retryWithOwnFiles"
+                else -> "editUserMessage"
+            },
         )
     }
 
@@ -231,9 +255,34 @@ class MessageEditingDelegate(
      */
     fun compactConversation() {
         val state = handle.state
-        if (!state.canCompactNow || state.codeWorkspace.holdsSend) return
+        if (!state.canCompactNow) return
+        if (state.isStreaming) {
+            queueCompaction()
+            return
+        }
+        if (state.codeWorkspace.holdsSend) return
         val leaf = state.compactionLeaf ?: return
         runWhenSendReady({}) { compactConversationNow(leaf) }
+    }
+
+    /** Hands the compaction to the live run (0.8.10-rc1), which summarizes at its next safe point. */
+    private fun queueCompaction() {
+        val conversationId = handle.state.conversationId ?: return
+        val epoch = liveGenerationEpoch()
+        if (epoch == null) {
+            handle.setError(ChatNotice.COMPACTION_QUEUE_FAILED.marker())
+            return
+        }
+        handle.update { content = content.copy(compactionQueued = true) }
+        handle.scope.launch {
+            val result = chatRepository.queueCompaction(conversationId, epoch)
+            // A run that ended meanwhile retired the flag already: nothing is left to compact into.
+            if (result is Result.Error && handle.state.isStreaming) {
+                handle.update { content = content.copy(compactionQueued = false) }
+            }
+            val notice = if (result is Result.Success) ChatNotice.COMPACTION_QUEUED else ChatNotice.COMPACTION_QUEUE_FAILED
+            handle.setError(notice.marker())
+        }
     }
 
     private fun compactConversationNow(leaf: Message) {

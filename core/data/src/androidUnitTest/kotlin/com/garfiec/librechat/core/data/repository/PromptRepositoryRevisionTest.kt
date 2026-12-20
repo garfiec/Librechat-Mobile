@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.data.repository
 
+import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Prompt
 import com.garfiec.librechat.core.model.PromptGroup
 import com.garfiec.librechat.core.model.request.AddPromptToGroupRequest
@@ -7,9 +8,11 @@ import com.garfiec.librechat.core.model.request.CreatePromptData
 import com.garfiec.librechat.core.model.request.CreatePromptGroupData
 import com.garfiec.librechat.core.model.request.CreatePromptRequest
 import com.garfiec.librechat.core.model.request.UpdatePromptGroupRequest
+import com.garfiec.librechat.core.model.response.PromptGroupListResponse
 import com.garfiec.librechat.core.network.api.PromptsApi
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -59,11 +62,13 @@ class PromptRepositoryRevisionTest {
     @Test
     fun readsDoNotBumpTheRevision() = runTest {
         coEvery { promptsApi.getAllPromptGroups() } returns listOf(group)
+        coEvery { promptsApi.getPromptGroupsPage(null) } returns PromptGroupListResponse(listOf(group), hasMore = false)
         coEvery { promptsApi.getPromptGroup(any()) } returns group
         coEvery { promptsApi.getPromptsByGroupId(any()) } returns listOf(prompt)
 
         val start = repository.revision.value
         repository.getAllGroups()
+        repository.getLibraryGroups()
         repository.getGroup("g-1")
         repository.getPromptsByGroupId("g-1")
 
@@ -86,5 +91,43 @@ class PromptRepositoryRevisionTest {
         // failed delete would make the library refetch and repaint the prompt the user was told
         // was gone.
         assertThat(repository.revision.value).isEqualTo(start)
+    }
+
+    @Test
+    fun theLibraryFollowsTheCursorThroughEmptyPages() = runTest {
+        val a = group.copy(id = "a", name = "A")
+        val b = group.copy(id = "b", name = "B")
+        // A page can come back empty with more to follow: a group the filter drops by name still
+        // fills its slot before the server projects it out.
+        coEvery { promptsApi.getPromptGroupsPage(null) } returns PromptGroupListResponse(emptyList(), true, "c1")
+        coEvery { promptsApi.getPromptGroupsPage("c1") } returns PromptGroupListResponse(listOf(a), true, "c2")
+        coEvery { promptsApi.getPromptGroupsPage("c2") } returns PromptGroupListResponse(listOf(b), false, null)
+
+        val result = repository.getLibraryGroups()
+
+        assertThat((result as Result.Success).data).containsExactly(a, b).inOrder()
+        coVerify(exactly = 1) { promptsApi.getPromptGroupsPage(null) }
+        coVerify(exactly = 1) { promptsApi.getPromptGroupsPage("c1") }
+        coVerify(exactly = 1) { promptsApi.getPromptGroupsPage("c2") }
+    }
+
+    @Test
+    fun aFailedPageFailsTheWholeLoad() = runTest {
+        coEvery { promptsApi.getPromptGroupsPage(null) } returns PromptGroupListResponse(listOf(group), true, "c1")
+        coEvery { promptsApi.getPromptGroupsPage("c1") } throws RuntimeException("offline")
+
+        // A partial list would read as the whole library, with the missing prompts silently gone.
+        assertThat(repository.getLibraryGroups()).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun aServerWithoutCursorPagingReadsTheFullList() = runTest {
+        val all = (1..150).map { group.copy(id = "g-$it") }
+        coEvery { promptsApi.getPromptGroupsPage(null) } returns PromptGroupListResponse(all.take(100))
+        coEvery { promptsApi.getAllPromptGroups() } returns all
+
+        // No has_more: the server pages by number and ignores the cursor, so one page is all of it
+        // only by luck.
+        assertThat((repository.getLibraryGroups() as Result.Success).data).isEqualTo(all)
     }
 }

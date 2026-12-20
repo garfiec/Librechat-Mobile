@@ -17,17 +17,15 @@ import org.koin.compose.koinInject
 
 /**
  * Shows each reply or scheduled run that ended while the app was on another screen, with Open to
- * go to its chat ([onOpenChat]), or to the Schedules list when there is none ([onOpenSchedules]).
+ * follow the same link its system notification would ([onOpenLink]).
  */
 @Composable
 fun ReplySnackbars(
     snackbarHostState: SnackbarHostState,
-    onOpenChat: (conversationId: String) -> Unit,
-    onOpenSchedules: () -> Unit,
+    onOpenLink: (link: String) -> Unit,
 ) {
     val notifications = koinInject<ReplyNotifications>()
-    val currentOnOpenChat by rememberUpdatedState(onOpenChat)
-    val currentOnOpenSchedules by rememberUpdatedState(onOpenSchedules)
+    val currentOnOpenLink by rememberUpdatedState(onOpenLink)
     LaunchedEffect(notifications, snackbarHostState) {
         notifications.inApp.collect { notification ->
             val title = notification.titleText()
@@ -44,9 +42,7 @@ fun ReplySnackbars(
                 withDismissAction = true,
                 duration = SnackbarDuration.Long,
             )
-            if (result == SnackbarResult.ActionPerformed) {
-                notification.conversationId?.let(currentOnOpenChat) ?: currentOnOpenSchedules()
-            }
+            if (result == SnackbarResult.ActionPerformed) currentOnOpenLink(notification.link)
         }
     }
 }

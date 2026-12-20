@@ -5,9 +5,8 @@ import kotlinx.serialization.Serializable
 /**
  * The phase-1 envelope of the two-phase SSE protocol: `POST /api/agents/chat/{endpoint}`.
  *
- * [conversationId] is the only field this client acts on — it is also the stream id, and phase 2
- * is a GET against it. The rest is decode surface, recorded so a newer server's envelope is
- * readable rather than because anything branches on it.
+ * [conversationId] is the stream id, and phase 2 is a GET against it. [parentMessageId] says the
+ * server re-parented the turn. The rest is decode surface.
  *
  * **This client speaks generation protocol v1** and advertises nothing, so the server keeps it
  * there. Every v2-only behaviour (structured reconcile frames, `on_steer_updated`, steer
@@ -32,4 +31,11 @@ data class ChatStartResponse(
     val generationCreatedAt: Long? = null,
     /** The protocol the server settled on for this generation. 1 for this client. */
     val generationProtocolVersion: Int? = null,
+    /**
+     * Present only when the server moved the user turn under a different parent than the one sent
+     * (0.8.10-rc1): background completions added turns after the branch tip this client knew.
+     */
+    val parentMessageId: String? = null,
+    /** The reply's id, named alongside a moved parent and on a resumed start. */
+    val responseMessageId: String? = null,
 )

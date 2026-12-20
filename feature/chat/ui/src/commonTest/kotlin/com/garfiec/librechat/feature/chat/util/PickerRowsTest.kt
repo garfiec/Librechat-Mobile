@@ -85,6 +85,22 @@ class PickerRowsTest {
     }
 
     @Test
+    fun aModelLabelNamesTheRowAndIsSearchedBesideTheId() {
+        val inputs = PickerInputs(
+            availableModels = mapOf("gateway" to listOf("claude-opus-4-8", "gpt-x")),
+            endpointConfigs = mapOf("gateway" to EndpointConfig(modelLabels = mapOf("claude-opus-4-8" to " Opus 4.8 ", "gpt-x" to " "))),
+            expandAll = true,
+        )
+        val rows = pickerRows(inputs).filterIsInstance<PickerRow.Model>()
+        assertEquals(listOf("Opus 4.8", null), rows.map { it.label })
+        assertEquals(listOf("claude-opus-4-8"), rows.map { it.model }.filter { it.startsWith("claude") })
+        listOf("Opus", "claude-opus").forEach { query ->
+            val found = pickerRows(inputs.copy(searchQuery = query)).filterIsInstance<PickerRow.Model>()
+            assertEquals(listOf("claude-opus-4-8"), found.map { it.model }, query)
+        }
+    }
+
+    @Test
     fun modelNamesContainingUnderscoresDoNotCollideAcrossEndpoints() {
         val rows = pickerRows(
             PickerInputs(

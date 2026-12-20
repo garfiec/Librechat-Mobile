@@ -60,6 +60,8 @@ sealed interface PickerRow {
         override val key: String,
         val endpoint: String,
         val model: String,
+        /** The endpoint's display name for [model] (`modelLabels`); null shows the id. */
+        val label: String? = null,
         val isSelected: Boolean,
         val isFavorite: Boolean,
         val enabled: Boolean,
@@ -248,6 +250,7 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
             key = key,
             endpoint = endpoint,
             model = model,
+            label = inputs.endpointConfigs[endpoint]?.modelLabel(model),
             isSelected = endpoint == inputs.selectedEndpoint && model == rawSelectedModel,
             isFavorite = isFavorite,
             enabled = rawSelectable,
@@ -309,7 +312,9 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
 
     private fun endpointSection(endpoint: String, models: List<String>) {
         val listed = if (isSearching) {
-            searchByName(models, inputs.searchQuery) { it }
+            // A display name is searched beside the id, never instead of it.
+            val config = inputs.endpointConfigs[endpoint]
+            searchByName(models, inputs.searchQuery) { model -> listOfNotNull(config?.modelLabel(model), model).joinToString(" ") }
         } else {
             models.sortedByDescending { "$endpoint::$it" in inputs.favoriteModelKeys }
         }

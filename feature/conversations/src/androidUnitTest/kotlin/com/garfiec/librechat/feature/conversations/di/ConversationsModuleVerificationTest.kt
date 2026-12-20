@@ -10,15 +10,18 @@ import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BookmarksGate
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.SearchCapabilityRepository
 import com.garfiec.librechat.core.data.repository.SearchRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
@@ -37,6 +40,7 @@ class ConversationsModuleVerificationTest {
                 Application::class,
                 ConversationRepository::class,
                 ChatRepository::class,
+                BalanceStatus::class,
                 MessageRepository::class,
                 AgentRepository::class,
                 TagRepository::class,
@@ -61,6 +65,8 @@ class ConversationsModuleVerificationTest {
                 ConnectivityObserver::class,
                 // The drawer's pull request marks.
                 PullRequestRepository::class,
+                ScheduleRepository::class,
+                EventWatchRepository::class,
                 SavedStateHandle::class,
             ),
         )

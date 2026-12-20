@@ -8,7 +8,8 @@ data class FileDisplayData(
     val filename: String,
     val type: String,
     val formattedSize: String,
-    val createdAt: String?,
+    /** `updatedAt`, else `createdAt`: the date the Date sort orders by, so the list reads in order. */
+    val date: String?,
     val previewUrl: String?,
 )
 
@@ -21,4 +22,15 @@ data class FilePreviewDisplayData(
     val createdAt: String?,
     val source: String?,
     val userId: String?,
+)
+
+/** A row of the Trash page. */
+@Immutable
+data class TrashedFileDisplayData(
+    val fileId: String,
+    val filename: String,
+    val type: String,
+    val formattedSize: String,
+    /** ISO time the server purges it; null when the server didn't say. */
+    val purgeAfter: String?,
 )

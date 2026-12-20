@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.identity.flatMapAccountOrEmpty
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.common.result.suspendRunCatching
@@ -12,15 +13,21 @@ import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.db.dao.MessageDao
 import com.garfiec.librechat.core.data.db.dao.ToolCallPartDao
 import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
+import com.garfiec.librechat.core.data.mapper.decodeStoredTrigger
 import com.garfiec.librechat.core.data.mapper.feedbackColumnValue
 import com.garfiec.librechat.core.data.mapper.toEntity
 import com.garfiec.librechat.core.data.mapper.toModel
 import com.garfiec.librechat.core.data.mapper.toModels
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.error.ServerErrorCode
+import com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest
+import com.garfiec.librechat.core.model.playground.PlaygroundState
+import com.garfiec.librechat.core.model.playground.REASON_BUSY
 import com.garfiec.librechat.core.model.request.BranchMessageRequest
 import com.garfiec.librechat.core.model.request.OwnerTextRequest
 import com.garfiec.librechat.core.model.request.UpdateMessageRequest
@@ -31,6 +38,7 @@ import com.garfiec.librechat.core.network.api.MessagesApi
 import com.garfiec.librechat.core.network.api.SUBAGENT_CALLS_BATCH
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -54,8 +62,29 @@ class MessageRepositoryImpl(
                 .map { entities -> entities.toModels() }
         }.flowOn(dispatcher)
 
+    override suspend fun eventChatSources(conversationIds: Collection<String>): Map<String, EventChatSource> {
+        val accountId = activeAccountProvider.currentAccountId()?.value ?: return emptyMap()
+        if (conversationIds.isEmpty()) return emptyMap()
+        return withContext(dispatcher) {
+            buildMap {
+                conversationIds.distinct().chunked(TRIGGER_QUERY_CHUNK).forEach { chunk ->
+                    messageDao.triggersForAccount(accountId, chunk).forEach { row ->
+                        if (row.conversationId in this) return@forEach
+                        decodeStoredTrigger(row.trigger)?.let(EventChatSource::of)?.let { put(row.conversationId, it) }
+                    }
+                }
+            }
+        }
+    }
+
+    override suspend fun getPlayground(conversationId: String): Result<PlaygroundState> =
+        safeApiCall { messagesApi.getPlayground(conversationId) }
+
+    override suspend fun insertPlayground(conversationId: String, request: PlaygroundInsertRequest): Result<String> =
+        safeApiCall { messagesApi.insertPlayground(conversationId, request).messageId }
+
     override suspend fun getMessages(conversationId: String, toolPreviews: Boolean): Result<List<Message>> {
-        val result = safeApiCall {
+        val result = retryWhileHistoryBusy {
             // Capture identity before the network suspend so an in-flight account switch can't
             // mis-attribute these rows; skip caching when unresolved rather than stamping a null orphan.
             val accountId = activeAccountProvider.currentAccountId()?.value
@@ -69,7 +98,7 @@ class MessageRepositoryImpl(
     }
 
     override suspend fun fetchMessagesFull(conversationId: String): Result<List<Message>> =
-        safeApiCall { messagesApi.getMessagesOnce(conversationId) }
+        retryWhileHistoryBusy { messagesApi.getMessagesOnce(conversationId) }
             .orCachedMessages(conversationId)
 
     override suspend fun getToolCallPart(
@@ -201,7 +230,7 @@ class MessageRepositoryImpl(
                 Result.Error(IllegalStateException("Skipped message refresh for a non-active account"))
             }
         }
-        return safeApiCall {
+        return retryWhileHistoryBusy {
             val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster)
             val messages = messagesApi.getMessages(conversationId, toolPreviews)
             if (accountId != null) {
@@ -219,6 +248,18 @@ class MessageRepositoryImpl(
             }
             messages
         }
+    }
+
+    override suspend fun deleteMessage(
+        conversationId: String,
+        messageId: String,
+        originAccount: AccountId?,
+    ): Result<Unit> {
+        // The DELETE rides the live snapshot: after a switch it would reach another account's server.
+        if (!originTransportAllowed(originAccount, activeAccountProvider)) {
+            return Result.Error(IllegalStateException("Skipped message delete for a non-active account"))
+        }
+        return safeApiCall { messagesApi.deleteMessage(conversationId, messageId) }
     }
 
     override suspend fun updateFeedback(
@@ -343,3 +384,31 @@ class MessageRepositoryImpl(
 }
 
 private val partJson = Json { ignoreUnknownKeys = true }
+
+/**
+ * A history read that met a Playground write in progress (409 `conversation_busy`) is asked again
+ * after a short wait, at most [HISTORY_BUSY_DELAYS_MS]`.size` more times: the write lands in moments,
+ * and the caller keeps its cached rows meanwhile. Any other result returns at once.
+ */
+internal suspend fun <T> retryWhileHistoryBusy(
+    delays: List<Long> = HISTORY_BUSY_DELAYS_MS,
+    block: suspend () -> T,
+): Result<T> {
+    var result = safeApiCall { block() }
+    for (wait in delays) {
+        if (!result.isHistoryBusy()) break
+        delay(wait)
+        result = safeApiCall { block() }
+    }
+    return result
+}
+
+internal fun Result<*>.isHistoryBusy(): Boolean {
+    val error = (this as? Result.Error)?.exception as? ApiException ?: return false
+    return error.statusCode == 409 && ServerErrorCode.generationCodeOf(error.body) == REASON_BUSY
+}
+
+internal val HISTORY_BUSY_DELAYS_MS = listOf(500L, 1_000L, 2_000L)
+
+/** Conversation ids per trigger query, under SQLite's bind limit with the account id. */
+private const val TRIGGER_QUERY_CHUNK = 400

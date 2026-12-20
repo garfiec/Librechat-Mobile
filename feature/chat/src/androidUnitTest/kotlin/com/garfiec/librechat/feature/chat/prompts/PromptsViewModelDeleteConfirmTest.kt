@@ -59,7 +59,7 @@ class PromptsViewModelDeleteConfirmTest {
         every { roleRepository.userPermissions } returns MutableStateFlow(null)
         every { promptRepository.revision } returns MutableStateFlow(0L)
         coEvery { permissionGate.awaitRole() } returns UserRolePermissions(name = "USER")
-        coEvery { promptRepository.getAllGroups() } returns Result.Success(listOf(group))
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Success(listOf(group))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group)
         coEvery { promptRepository.getPromptsByGroupId(any()) } returns Result.Success(emptyList())
         coEvery { promptRepository.delete(any()) } returns Result.Success(Unit)

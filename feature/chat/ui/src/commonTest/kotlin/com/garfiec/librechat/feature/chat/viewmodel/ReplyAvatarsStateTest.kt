@@ -114,7 +114,7 @@ class ReplyAvatarsStateTest {
     }
 
     @Test
-    fun the_streaming_reply_hides_its_author_only_for_a_known_agent_under_when_different() {
+    fun the_streaming_reply_hides_its_author_for_a_known_agent_or_the_selected_model_under_when_different() {
         val agents = listOf(Agent(id = "a1"))
         val onAgent = state(ModelChoice.Raw(EndpointConstants.AGENTS, "a1"), agents = agents)
         assertEquals(false, onAgent.replyAvatars(server).streamingAuthorHidden)
@@ -123,6 +123,11 @@ class ReplyAvatarsStateTest {
         val unknownAgent = hiding.copy(selection = hiding.selection.copy(agents = emptyList()))
         assertEquals(false, unknownAgent.replyAvatars(server).streamingAuthorHidden)
         val raw = state(ModelChoice.Raw("My Router", "m"))
-        assertEquals(false, raw.copy(gates = raw.gates.copy(hidesSelectedAuthor = true)).replyAvatars(server).streamingAuthorHidden)
+        assertEquals(true, raw.copy(gates = raw.gates.copy(hidesSelectedAuthor = true)).replyAvatars(server).streamingAuthorHidden)
+        val comparing = raw.copy(
+            gates = raw.gates.copy(hidesSelectedAuthor = true),
+            comparisonState = raw.comparisonState.copy(isEnabled = true),
+        )
+        assertEquals(false, comparing.replyAvatars(server).streamingAuthorHidden)
     }
 }

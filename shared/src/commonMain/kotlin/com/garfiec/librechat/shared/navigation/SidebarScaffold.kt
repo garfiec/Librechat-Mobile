@@ -36,6 +36,8 @@ fun SidebarScaffold(
     isOpen: Boolean = true,
     // The Workspace destination the tablet's content pane shows; null on a phone.
     currentWorkspace: WorkspaceDestination? = null,
+    // The drawer's Usage row: the account's usage and billing.
+    onUsageClick: () -> Unit = onSettingsClick,
     viewModel: NavHostViewModel = koinViewModel(),
 ) {
     // Account list + switching stay in the nav shell; the drawer only renders the footer chip/sheet,
@@ -61,6 +63,7 @@ fun SidebarScaffold(
         onSwitchAccountInPlace = viewModel::switchAccount,
         onRemoveAccount = viewModel::removeAccount,
         isOpen = isOpen,
+        onUsageClick = onUsageClick,
         modifier = modifier,
     )
 }

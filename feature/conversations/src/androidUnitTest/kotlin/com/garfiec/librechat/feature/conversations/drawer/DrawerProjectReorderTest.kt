@@ -12,9 +12,13 @@ import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.AllProjects
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -51,13 +55,18 @@ class DrawerProjectReorderTest {
     private fun all(vararg ids: String, complete: Boolean = true) =
         Result.Success(AllProjects(ids.map(::project), isComplete = complete))
 
-    private fun viewModel() = DrawerViewModel(
+    private fun viewModel(
+        version: String? = null,
+        role: UserRolePermissions? = null,
+    ) = DrawerViewModel(
         conversationRepository = conversationRepository,
-        roleRepository = mockk(relaxed = true),
+        roleRepository = mockk<RoleRepository>(relaxed = true) {
+            every { userPermissions } returns MutableStateFlow(role)
+        },
         tagRepository = mockk(relaxed = true),
         projectRepository = projectRepository,
         configRepository = mockk<ConfigRepository>(relaxed = true) {
-            every { detectedBackendVersion } returns MutableStateFlow(null)
+            every { detectedBackendVersion } returns MutableStateFlow(version)
             every { endpointConfigs } returns MutableStateFlow(emptyMap())
             every { startupConfig } returns MutableStateFlow(null)
             every { serverUrl } returns flowOf("https://srv")
@@ -76,10 +85,13 @@ class DrawerProjectReorderTest {
             every { entries } returns flowOf(emptyMap())
             every { revision } returns MutableStateFlow(0L)
         },
+        eventWatchRepository = mockk<EventWatchRepository> { every { watches } returns flowOf(emptyMap()) },
+        messageRepository = mockk(relaxed = true),
         agentRepository = mockk(relaxed = true),
         search = mockk(relaxed = true),
         connectivityObserver = mockk<ConnectivityObserver> { every { isConnected } returns flowOf(true) },
         savedStateHandle = SavedStateHandle(),
+        scheduleRepository = mockk<ScheduleRepository> { every { attentionCount } returns flowOf(0) },
     )
 
     @Before
@@ -189,5 +201,30 @@ class DrawerProjectReorderTest {
 
         assertThat(vm.inlineProjectChats.value.loadFailed).isTrue()
         assertThat(vm.inlineProjectChats.value.isLoading).isFalse()
+    }
+
+    @Test
+    fun `a role without PROJECTS USE asks for no projects`() = runTest(testDispatcher) {
+        val denied = UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to false)))
+        val vm = viewModel(version = "0.8.9", role = denied)
+        try {
+            runCurrent()
+            coVerify(exactly = 0) { projectRepository.listAllProjectsInCustomOrder(any()) }
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `PROJECTS USE without CREATE still lists projects`() = runTest(testDispatcher) {
+        val useOnly =
+            UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "CREATE" to false)))
+        val vm = viewModel(version = "0.8.9", role = useOnly)
+        try {
+            runCurrent()
+            coVerify { projectRepository.listAllProjectsInCustomOrder(any()) }
+        } finally {
+            vm.viewModelScope.cancel()
+        }
     }
 }

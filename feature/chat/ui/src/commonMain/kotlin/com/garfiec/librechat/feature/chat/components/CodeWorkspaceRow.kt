@@ -1,7 +1,10 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,6 +75,7 @@ import com.garfiec.librechat.feature.chat.resources.code_linked_worktrees
 import com.garfiec.librechat.feature.chat.resources.code_linked_worktrees_info
 import com.garfiec.librechat.feature.chat.resources.code_machine
 import com.garfiec.librechat.feature.chat.resources.code_workspace
+import com.garfiec.librechat.feature.chat.resources.code_workspace_additional
 import com.garfiec.librechat.feature.chat.resources.code_workspace_agent_status
 import com.garfiec.librechat.feature.chat.resources.code_workspace_choose
 import com.garfiec.librechat.feature.chat.resources.code_workspace_graph_requirement
@@ -79,6 +83,7 @@ import com.garfiec.librechat.feature.chat.resources.code_workspace_graph_selecti
 import com.garfiec.librechat.feature.chat.resources.code_workspace_loading
 import com.garfiec.librechat.feature.chat.resources.code_workspace_locked_recovery
 import com.garfiec.librechat.feature.chat.resources.code_workspace_missing
+import com.garfiec.librechat.feature.chat.resources.code_workspace_primary
 import com.garfiec.librechat.feature.chat.resources.code_workspace_refresh
 import com.garfiec.librechat.feature.chat.resources.code_workspace_required_for
 import com.garfiec.librechat.feature.chat.resources.code_workspace_saved_on_send
@@ -239,6 +244,9 @@ private fun sealedDetails(state: CodeWorkspaceUiState): List<Pair<String, String
     }
     if (state.linkedWorktrees) {
         add(stringResource(Res.string.code_linked_worktrees) to stringResource(Res.string.code_linked_worktrees_info))
+    }
+    if (state.additionalWorkspaces.isNotEmpty()) {
+        add(stringResource(Res.string.code_workspace_additional) to state.additionalWorkspaces.joinToString(", "))
     }
     if (state.footnote == CodeFootnote.WITHOUT_WORKSPACE) {
         add(stringResource(Res.string.code_workspace_without) to stringResource(Res.string.code_workspace_without_info))
@@ -456,7 +464,10 @@ internal fun MachineSection(
             )
         }
         when (section.status) {
-            CodeMachineStatus.READY -> section.rows.forEach { row -> WorkspaceRow(section.id, row, onSelect, onSetCheckout) }
+            CodeMachineStatus.READY -> {
+                section.rows.forEach { row -> WorkspaceRow(section.id, row, onSelect, onSetCheckout) }
+                if (section.additional.isNotEmpty()) AdditionalWorkspaces(section.additional)
+            }
             else -> {
                 val text: StringResource = when (section.status) {
                     CodeMachineStatus.LOADING -> Res.string.code_workspace_loading
@@ -485,6 +496,31 @@ internal fun MachineSection(
     }
 }
 
+/** The machine's other workspaces the chat may touch, read only: web attaches and detaches them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AdditionalWorkspaces(names: List<String>) {
+    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) {
+        Text(
+            text = stringResource(Res.string.code_workspace_additional),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            names.forEach { name ->
+                CodeChip(
+                    icon = Icons.Outlined.Folder,
+                    label = name,
+                    description = name,
+                    onClick = null,
+                    isName = true,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun WorkspaceRow(
     environmentId: String,
@@ -493,9 +529,10 @@ private fun WorkspaceRow(
     onSetCheckout: (environmentId: String, mode: CodeCheckoutMode) -> Unit,
 ) {
     Column {
+        val primary = if (row.primary) stringResource(Res.string.code_workspace_primary) else null
         RadioRow(
             title = row.name,
-            subtitle = row.subtitle,
+            subtitle = listOfNotNull(primary, row.subtitle).joinToString(" · ").ifEmpty { null },
             selected = row.selected,
             onClick = { onSelect(environmentId, row.id) },
         )

@@ -72,6 +72,8 @@ fun LoginContent(
     onUseAnotherAccount: (() -> Unit)? = null,
     /** The diagnostic-log export offered under a connection error; nothing by default. */
     diagnosticLogLink: @Composable () -> Unit = {},
+    onOpenIdConsentAccept: () -> Unit = {},
+    onOpenIdConsentDecline: () -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -95,6 +97,7 @@ fun LoginContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
+                DeploymentLogoImage(uiState.logo)
                 Text(
                     text = uiState.appTitle?.let { stringResource(Res.string.login_title_server, it) }
                         ?: stringResource(Res.string.login_title),
@@ -274,6 +277,15 @@ fun LoginContent(
 
                 PolicyLinksFooter(uiState.policyLinks, modifier = Modifier.padding(top = 16.dp))
             }
+        }
+
+        uiState.openIdConsent?.let { consent ->
+            OpenIdConsentSheet(
+                consent = consent,
+                links = uiState.policyLinks,
+                onAccept = onOpenIdConsentAccept,
+                onDecline = onOpenIdConsentDecline,
+            )
         }
 
         uiState.pendingSsoProvider?.let {

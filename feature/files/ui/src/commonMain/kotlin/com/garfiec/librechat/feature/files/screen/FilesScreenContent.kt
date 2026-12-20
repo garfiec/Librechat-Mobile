@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -69,6 +71,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveTabRow
@@ -99,6 +102,7 @@ import com.garfiec.librechat.core.ui.media.mediaThumbnail
 import com.garfiec.librechat.core.ui.media.rememberSaveImageToGallery
 import com.garfiec.librechat.core.ui.media.rememberShareImage
 import com.garfiec.librechat.feature.files.FileDisplayData
+import com.garfiec.librechat.feature.files.TrashedFileDisplayData
 import com.garfiec.librechat.feature.files.components.UploadProgressCard
 import com.garfiec.librechat.feature.files.resources.*
 import com.garfiec.librechat.feature.files.resources.Res
@@ -117,6 +121,7 @@ class FilesActions(
     val onConfirmSelection: () -> Unit = {},
     val onFilterSettled: (FileTypeFilter) -> Unit = {},
     val onRefresh: () -> Unit = {},
+    val onLoadMore: () -> Unit = {},
     val onRetryLoad: () -> Unit = {},
     val onSelectAll: () -> Unit = {},
     val onToggleViewMode: () -> Unit = {},
@@ -135,6 +140,11 @@ class FilesActions(
     val onSubmitPdfPassword: (String) -> Unit = {},
     val onDismissPdfPassword: () -> Unit = {},
     val onDownloadFile: suspend (fileId: String, userId: String?) -> ByteArray? = { _, _ -> null },
+    val onRestoreTrashed: (fileId: String) -> Unit = {},
+    val onPurgeTrashed: (fileId: String) -> Unit = {},
+    val onLoadMoreTrash: () -> Unit = {},
+    val onRetryTrash: () -> Unit = {},
+    val onCatalogQueryChange: (String) -> Unit = {},
 )
 
 /**
@@ -157,6 +167,9 @@ fun FilesScreenContent(
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var singleDeleteFileId by remember { mutableStateOf<String?>(null) }
     var showCancelSelectionConfirmation by remember { mutableStateOf(false) }
+    var purgeTarget by remember { mutableStateOf<TrashedFileDisplayData?>(null) }
+    // With a Trash a delete is undoable, so it asks nothing; without one it is final and asks first.
+    val trashAvailable = uiState.trashAvailable
 
     // Not memoized: in the browser build, memoizing it crashes the screen's next recomposition.
     val requestExitSelection = @DontMemoize {
@@ -174,12 +187,22 @@ fun FilesScreenContent(
 
     // The pager owns the filter: a swipe or a tab tap moves it, and the view model follows once it
     // settles, so Select all and the image viewer act on the page in view.
-    val filters = FileTypeFilter.entries
-    val pagerState = rememberPagerState(initialPage = filters.indexOf(uiState.selectedFilter)) { filters.size }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { currentActions.onFilterSettled(filters[it]) }
+    // The picker attaches only live files, so it has no Trash page.
+    val catalogSearch = uiState.catalogSearch?.takeIf { pickerMode }
+    val searchesServer = catalogSearch != null
+    val filters = remember(trashAvailable, pickerMode, searchesServer) {
+        if (pickerMode) uiState.filters - FileTypeFilter.TRASH else uiState.filters
     }
+    val initialPage = filters.indexOf(uiState.selectedFilter).coerceAtLeast(0)
+    val pagerState = rememberPagerState(initialPage = initialPage) { filters.size }
+    val scope = rememberCoroutineScope()
+    val currentFilters by rememberUpdatedState(filters)
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            currentFilters.getOrNull(page)?.let(currentActions.onFilterSettled)
+        }
+    }
+    val onTrashPage = uiState.selectedFilter == FileTypeFilter.TRASH
 
     uiState.pdfPasswordPrompt?.let { prompt ->
         // Keyed so a re-prompt after a wrong password starts from an empty field.
@@ -286,7 +309,9 @@ fun FilesScreenContent(
                                 label = stringResource(Res.string.cd_delete_selected),
                                 tint = BarTint.DESTRUCTIVE,
                                 enabled = uiState.selectedFileIds.isNotEmpty(),
-                                onClick = { showDeleteConfirmation = true },
+                                onClick = {
+                                    if (trashAvailable) actions.onDeleteSelected() else showDeleteConfirmation = true
+                                },
                             ),
                             BarAction.Text(
                                 id = "done",
@@ -300,7 +325,9 @@ fun FilesScreenContent(
                     AdaptiveTopBarSpec(
                         navigation = onBack?.let { BarNavigation(BarIcons.Back, stringResource(Res.string.cd_back), it) },
                         title = BarTitle(stringResource(Res.string.files)),
+                        // The Trash page has nothing to select, sort or lay out as a grid.
                         actions = buildList {
+                            if (onTrashPage) return@buildList
                             if (uiState.hasFiles) {
                                 add(
                                     BarAction.Icon(
@@ -366,17 +393,28 @@ fun FilesScreenContent(
                     spec = spec,
                     materialStyle = MaterialBarStyle(translucent = true),
                     belowBar = {
-                        FileTypeFilterTabs(
-                            selected = filters[pagerState.selectedTabIndex()],
-                            onSelect = { scope.launch { pagerState.animateScrollToPage(filters.indexOf(it)) } },
-                            backdrop = LocalGlassBackdrop.current,
-                            containerColor = Color.Transparent,
-                        )
+                        Column {
+                            if (catalogSearch != null) {
+                                CatalogSearchField(
+                                    query = catalogSearch,
+                                    onQueryChange = actions.onCatalogQueryChange,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                            }
+                            FileTypeFilterTabs(
+                                filters = filters,
+                                trashCount = uiState.trash.total,
+                                selected = filters[pagerState.selectedTabIndex().coerceIn(0, filters.lastIndex)],
+                                onSelect = { scope.launch { pagerState.animateScrollToPage(filters.indexOf(it)) } },
+                                backdrop = LocalGlassBackdrop.current,
+                                containerColor = Color.Transparent,
+                            )
+                        }
                     },
                 )
             },
             floatingActionButton = {
-                if (!uiState.isSelectionMode && !pickerMode) {
+                if (!uiState.isSelectionMode && !pickerMode && !onTrashPage) {
                     AdaptiveFloatingActionButton(
                         onClick = actions.onUploadClick,
                     ) {
@@ -402,7 +440,16 @@ fun FilesScreenContent(
                     val filter = filters[page]
                     val pageFiles = uiState.filesByFilter[filter].orEmpty()
                     when {
-                        uiState.isLoading -> {
+                        filter == FileTypeFilter.TRASH -> TrashPage(
+                            trash = uiState.trash,
+                            active = onTrashPage,
+                            contentPadding = padding,
+                            onRestore = actions.onRestoreTrashed,
+                            onPurge = { purgeTarget = it },
+                            onLoadMore = actions.onLoadMoreTrash,
+                            onRetry = actions.onRetryTrash,
+                        )
+                        uiState.isLoading || (searchesServer && filter !in uiState.filesByFilter) -> {
                             Box(
                                 modifier = Modifier.fillMaxSize().padding(padding),
                                 contentAlignment = Alignment.Center,
@@ -417,12 +464,17 @@ fun FilesScreenContent(
                                 onRetry = actions.onRetryLoad,
                             )
                         }
-                        pageFiles.isEmpty() && !uiState.isRefreshing -> {
-                            FilesEmptyState(filter, modifier = Modifier.padding(padding))
+                        pageFiles.isEmpty() && !uiState.isRefreshing && !uiState.canLoadMore -> {
+                            FilesEmptyState(
+                                filter,
+                                modifier = Modifier.padding(padding),
+                                searched = catalogSearch?.trim()?.takeIf { it.isNotEmpty() },
+                            )
                         }
                         else -> {
                             // Room for the last row to scroll clear of the upload FAB.
                             val fabClearance = if (!uiState.isSelectionMode && !pickerMode) FabClearance else 0.dp
+                            val pageActive = filter == uiState.selectedFilter
                             when (uiState.viewMode) {
                                 FileViewMode.LIST -> {
                                     LazyColumn(
@@ -440,7 +492,13 @@ fun FilesScreenContent(
                                                 isSelected = file.fileId in uiState.selectedFileIds,
                                                 // The picker must never delete — it only attaches by reference.
                                                 showDelete = !pickerMode,
-                                                onDelete = { singleDeleteFileId = file.fileId },
+                                                onDelete = {
+                                                    if (trashAvailable) {
+                                                        actions.onDeleteFile(file.fileId)
+                                                    } else {
+                                                        singleDeleteFileId = file.fileId
+                                                    }
+                                                },
                                                 onLongClick = {
                                                     if (!pickerMode) {
                                                         actions.onEnterSelectionMode(file.fileId)
@@ -456,6 +514,11 @@ fun FilesScreenContent(
                                                     }
                                                 },
                                             )
+                                        }
+                                        if (uiState.canLoadMore) {
+                                            item(key = LOAD_MORE_KEY, contentType = LOAD_MORE_KEY) {
+                                                LoadMoreFooter(uiState.isLoadingMore, pageActive, actions.onLoadMore)
+                                            }
                                         }
                                     }
                                 }
@@ -492,6 +555,15 @@ fun FilesScreenContent(
                                                     }
                                                 },
                                             )
+                                        }
+                                        if (uiState.canLoadMore) {
+                                            item(
+                                                key = LOAD_MORE_KEY,
+                                                span = { GridItemSpan(maxLineSpan) },
+                                                contentType = LOAD_MORE_KEY,
+                                            ) {
+                                                LoadMoreFooter(uiState.isLoadingMore, pageActive, actions.onLoadMore)
+                                            }
                                         }
                                     }
                                 }
@@ -610,6 +682,35 @@ fun FilesScreenContent(
         )
     }
 
+    purgeTarget?.let { target ->
+        AdaptiveAlertDialog(
+            onDismissRequest = { purgeTarget = null },
+            title = { Text(stringResource(Res.string.purge_file_question)) },
+            text = {
+                Text(
+                    text = stringResource(Res.string.purge_file_message, target.filename),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    actions.onPurgeTrashed(target.fileId)
+                    purgeTarget = null
+                }) {
+                    Text(
+                        text = stringResource(Res.string.delete_permanently),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { purgeTarget = null }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
+    }
+
     // File preview dialog
     val previewFile = uiState.previewFile
     if (previewFile != null) {
@@ -624,15 +725,22 @@ fun FilesScreenContent(
 
 @Composable
 internal fun FileTypeFilterTabs(
+    filters: List<FileTypeFilter>,
     selected: FileTypeFilter,
     onSelect: (FileTypeFilter) -> Unit,
     modifier: Modifier = Modifier,
+    trashCount: Int? = null,
     backdrop: GlassBackdrop? = null,
     containerColor: Color = Color.Unspecified,
 ) {
-    val filters = FileTypeFilter.entries
     AdaptiveTabRow(
-        titles = filters.map { stringResource(it.label) },
+        titles = filters.map { filter ->
+            if (filter == FileTypeFilter.TRASH && trashCount != null && trashCount > 0) {
+                stringResource(Res.string.filter_trash_count, trashCount)
+            } else {
+                stringResource(filter.label)
+            }
+        },
         selectedIndex = filters.indexOf(selected),
         onSelect = { onSelect(filters[it]) },
         modifier = modifier,
@@ -642,8 +750,36 @@ internal fun FileTypeFilterTabs(
     )
 }
 
+private const val LOAD_MORE_KEY = "load_more"
+
+/**
+ * The end of a paged list: composing it asks for the next page, and again each time a load
+ * settles while it is still in view. Only the pager's selected page asks, so a neighbour drawn
+ * beside it doesn't page through the whole library.
+ */
 @Composable
-internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifier) {
+internal fun LoadMoreFooter(isLoadingMore: Boolean, active: Boolean, onLoadMore: () -> Unit) {
+    val loadMore by rememberUpdatedState(onLoadMore)
+    LaunchedEffect(isLoadingMore, active) {
+        if (active && !isLoadingMore) loadMore()
+    }
+    Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+        AdaptiveCircularProgressIndicator(modifier = Modifier.size(24.dp))
+    }
+}
+
+/** [searched]: the picker's server search found nothing for it. */
+@Composable
+internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifier, searched: String? = null) {
+    if (searched != null) {
+        EmptyState(
+            title = stringResource(Res.string.no_files_match, searched),
+            description = stringResource(Res.string.no_files_match_hint),
+            icon = Icons.Default.Search,
+            modifier = modifier,
+        )
+        return
+    }
     val emptyTitle = filter.emptyTitle
     EmptyState(
         title = stringResource(emptyTitle ?: Res.string.no_files),
@@ -654,6 +790,28 @@ internal fun FilesEmptyState(filter: FileTypeFilter, modifier: Modifier = Modifi
         },
         icon = Icons.Default.Folder,
         modifier = modifier,
+    )
+}
+
+/** The searching picker's field: the server matches file names, ignoring case. */
+@Composable
+internal fun CatalogSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    AdaptiveOutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.search_files_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cd_clear_search))
+                }
+            }
+        } else {
+            null
+        },
+        singleLine = true,
     )
 }
 
@@ -699,11 +857,11 @@ private fun FileItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val created = file.createdAt?.let { rememberAbsoluteTimestamp(it) }
+                val date = file.date?.let { rememberAbsoluteTimestamp(it) }
                 Text(
                     text = buildString {
                         append(file.formattedSize)
-                        created?.let { append(" \u00B7 $it") }
+                        date?.let { append(" \u00B7 $it") }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

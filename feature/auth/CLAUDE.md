@@ -36,10 +36,14 @@
 - `SsoWebView` owns the jar, and Android issues the load from its clear's callback so the clear can't race
   it. It wipes the jar **whole** before every round-trip, because the provider's session cookie is
   process-global and outlives sign-out, so the flow would silently complete as whoever was last signed in.
-  The one exception is `keepProviderSession` (`AccountSwitcher.signInReauthenticatesActive()`): re-signing
-  in the still-bound active account expires every cookie on the server's origin and keeps the provider's,
-  so the provider can skip its form. A round-trip that ends without a completed sign-in wipes the jar whole, and so
-  do account switches and a sign-in that resolves to another account. iOS uses `nonPersistentDataStore()`.
+  The exception is `keepProviderSession`: re-signing in the still-bound active account
+  (`AccountSwitcher.signInReauthenticatesActive()`), or the first SSO after a gate page sign-in on the same
+  server (`GatePageSession`, taken once), expires every cookie on the server's origin and keeps the
+  provider's, so the provider can skip its form. That page started from an empty jar, and the server
+  screen's `prepareForSignIn(keepWebSession = true)` keeps it; the shell's re-sign-in page clears it.
+  Whatever else ends that sign-in clears it too (`GatePageSession.drop`). A
+  round-trip that ends without a completed sign-in wipes the jar whole, and so do account switches and a
+  sign-in that resolves to another account. iOS uses `nonPersistentDataStore()`.
   The token cookie is expired again at capture (with `HttpOnly`, or Chromium refuses the overwrite).
 - `SsoNavigationGate` (commonMain) cancels the server's post-callback redirect: the web app would
   `silentRefresh()`, and the backend rotates `refreshTokenHash` on every refresh, so the second caller 401s.
@@ -79,6 +83,8 @@
   `authServerConfig` (pending add-account server, else live). `PolicyLinks.from` maps at the top. Read
   `safeExternalUrl`, never `externalUrl`, in any new consumer (`isSafeLinkUrl` drops blank/unsafe;
   `absoluteLinkUrl` resolves relative). Register's `LegalConsent` sentence is deliberately not ported.
+- Policy links open with `rememberAppLinkOpener` (a browser tab over the app), never `LocalUriHandler`, so
+  the user comes back to the sign-in screen or OpenID's policy-review sheet (`OpenIdConsentSheet`).
 
 ## Diagnostic log
 - `DiagnosticLogLink` offers the log export under a sign-in error (Settings → Data is unreachable signed out):

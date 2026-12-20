@@ -11,8 +11,14 @@ import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_LANDED
+import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_MIN_VERSION
 import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
+import com.garfiec.librechat.core.ui.grant.ConsentMessage
+import com.garfiec.librechat.core.ui.grant.GrantChoice
+import com.garfiec.librechat.core.ui.grant.RunGrantSheetState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +37,11 @@ class SchedulesListViewModel(
 
     init {
         observeGates()
+        viewModelScope.launch {
+            scheduleRepository.writesRefused.collect { refused ->
+                if (refused) _uiState.value = _uiState.value.copy(serverRefusedWrites = true)
+            }
+        }
     }
 
     /**
@@ -45,18 +56,36 @@ class SchedulesListViewModel(
         viewModelScope.launch {
             combine(
                 roleRepository.userPermissions,
-                configRepository.startupConfig.map { isSchedulesEnabled(it?.interfaceConfig?.schedules) },
+                configRepository.startupConfig,
                 // The consent routes are v0.8.9-rc1; schedules themselves are not version-gated.
                 configRepository.detectedBackendVersion.map { version ->
                     version != null && BackendVersion.isCompatibleOrNewer(version, CONSENT_MIN_VERSION)
                 },
-            ) { role, enabled, consentRoutes ->
-                Triple(enabled, role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE), consentRoutes)
-            }.collect { (enabled, canCreate, consentRoutes) ->
+                configRepository.detectedBackend.map { detected ->
+                    BackendVersion.supportsFeature(detected, RUN_GRANT_MIN_VERSION, RUN_GRANT_LANDED) to
+                        BackendVersion.supportsFeature(
+                            detected,
+                            SCHEDULE_RUN_HISTORY_MIN_VERSION,
+                            SCHEDULE_RUN_HISTORY_LANDED,
+                        )
+                },
+            ) { role, config, consentRoutes, (grantChoices, runHistory) ->
+                Gates(
+                    canCreate = role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
+                    enabled = isSchedulesEnabled(config?.interfaceConfig?.schedules),
+                    writesUnavailable = config?.automationsUnavailable != null,
+                    consentRoutes = consentRoutes,
+                    grantChoices = grantChoices,
+                    runHistory = runHistory,
+                )
+            }.collect { gated ->
                 _uiState.value = _uiState.value.copy(
-                    canCreate = canCreate,
-                    isDisabledOnServer = !enabled,
-                    consentRoutesAvailable = consentRoutes,
+                    canCreate = gated.canCreate,
+                    isDisabledOnServer = !gated.enabled,
+                    writesUnavailable = gated.writesUnavailable,
+                    consentRoutesAvailable = gated.consentRoutes,
+                    grantChoices = gated.grantChoices,
+                    runHistory = gated.runHistory,
                 )
             }
         }
@@ -79,12 +108,16 @@ class SchedulesListViewModel(
         )
         viewModelScope.launch {
             when (val result = scheduleRepository.listSchedules()) {
-                is Result.Success -> _uiState.value = _uiState.value.copy(
-                    schedules = result.data.schedules,
-                    limits = result.data.limits,
-                    isLoading = false,
-                    isRefreshing = false,
-                )
+                is Result.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        schedules = result.data.schedules,
+                        limits = result.data.limits,
+                        isLoading = false,
+                        isRefreshing = false,
+                    )
+                    // Every card on screen says what its schedule needs, so none of it is new any more.
+                    scheduleRepository.acknowledgeAttention()
+                }
                 is Result.Error -> _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isRefreshing = false,
@@ -109,7 +142,7 @@ class SchedulesListViewModel(
      * arm — present and future.
      */
     fun setEnabled(schedule: Schedule, enabled: Boolean) {
-        if (!_uiState.value.canCreate) return
+        if (!_uiState.value.canWrite) return
         write(schedule.id) {
             scheduleRepository.updateSchedule(
                 schedule.id,
@@ -122,13 +155,13 @@ class SchedulesListViewModel(
     }
 
     fun runNow(schedule: Schedule, onStarted: (conversationId: String) -> Unit) {
-        if (!_uiState.value.canCreate) return
+        if (!_uiState.value.canWrite) return
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(busyScheduleId = schedule.id, error = null)
             val result = scheduleRepository.runScheduleNow(schedule.id)
             when (result) {
                 is Result.Success -> onStarted(result.data.conversationId)
-                is Result.Error -> _uiState.value = _uiState.value.copy(error = result.message)
+                is Result.Error -> reportWriteFailure(result)
                 is Result.Loading -> Unit
             }
             refreshAndSettle()
@@ -144,10 +177,11 @@ class SchedulesListViewModel(
     fun openConsent(schedule: Schedule) {
         if (!_uiState.value.offersConsent(schedule)) return
         _uiState.value = _uiState.value.copy(
-            consent = ScheduleConsentSheetState(
-                scheduleId = schedule.id,
-                scheduleName = schedule.name,
-                canConfirm = _uiState.value.canCreate,
+            consent = RunGrantSheetState(
+                subjectId = schedule.id,
+                subjectName = schedule.name,
+                canConfirm = _uiState.value.canWrite,
+                grantChoices = _uiState.value.grantChoices,
             ),
         )
         loadConsent(schedule.id, keepMessage = false)
@@ -160,11 +194,15 @@ class SchedulesListViewModel(
     /** Retry after a failed read, and the reload after every write. */
     fun reloadConsent() {
         val consent = _uiState.value.consent ?: return
-        loadConsent(consent.scheduleId, keepMessage = false)
+        loadConsent(consent.subjectId, keepMessage = false)
     }
 
     fun onConsentHoursChanged(text: String) {
-        updateConsent(_uiState.value.consent?.scheduleId ?: return) { it.copy(hoursText = text) }
+        updateConsent(_uiState.value.consent?.subjectId ?: return) { it.copy(hoursText = text) }
+    }
+
+    fun onConsentChoiceChanged(choice: GrantChoice) {
+        updateConsent(_uiState.value.consent?.subjectId ?: return) { it.copy(choice = choice) }
     }
 
     fun confirmConsent() {
@@ -173,13 +211,25 @@ class SchedulesListViewModel(
         val offer = view.offer ?: return
         val hours = consent.validHours ?: return
         if (!consent.canSubmitConfirm) return
-        writeConsent(consent.scheduleId, ConsentMessage.CONFIRMED) {
-            scheduleRepository.confirmMcpConsent(
-                id = consent.scheduleId,
-                offerDigest = offer.digest,
-                expectedRevision = view.revision,
-                lifetimeHours = hours,
-            ).map { }
+        val choice = consent.choice
+        writeConsent(consent.subjectId, ConsentMessage.CONFIRMED) {
+            if (consent.grantChoices && choice != null) {
+                val base = ScheduleAuthorization(
+                    offerDigest = offer.digest,
+                    workspaceDigest = offer.workspaceDigest,
+                    expectedRevision = view.revision,
+                    lifetimeHours = hours,
+                    allow = emptyMap(),
+                )
+                scheduleRepository.confirmMcpGrant(consent.subjectId, choice.applyTo(base)).map { }
+            } else {
+                scheduleRepository.confirmMcpConsent(
+                    id = consent.subjectId,
+                    offerDigest = offer.digest,
+                    expectedRevision = view.revision,
+                    lifetimeHours = hours,
+                ).map { }
+            }
         }
     }
 
@@ -187,8 +237,8 @@ class SchedulesListViewModel(
         val consent = _uiState.value.consent ?: return
         val revision = consent.view?.revision ?: return
         if (!consent.showsRevoke || consent.isWriting) return
-        writeConsent(consent.scheduleId, ConsentMessage.REVOKED) {
-            scheduleRepository.revokeMcpConsent(consent.scheduleId, revision)
+        writeConsent(consent.subjectId, ConsentMessage.REVOKED) {
+            scheduleRepository.revokeMcpConsent(consent.subjectId, revision)
         }
     }
 
@@ -214,7 +264,12 @@ class SchedulesListViewModel(
             val result = scheduleRepository.getMcpConsent(scheduleId)
             updateConsent(scheduleId) {
                 when (result) {
-                    is Result.Success -> it.copy(view = result.data, isLoading = false)
+                    // The ticks start again from each read: after a write the stored grant is what moved.
+                    is Result.Success -> it.copy(
+                        view = result.data,
+                        choice = GrantChoice.from(result.data).takeIf { _ -> it.grantChoices },
+                        isLoading = false,
+                    )
                     is Result.Error -> it.copy(isLoading = false, loadFailed = it.view == null)
                     is Result.Loading -> it
                 }
@@ -223,23 +278,30 @@ class SchedulesListViewModel(
     }
 
     /** Applies [transform] only while the sheet for [scheduleId] is the one open, so a late answer can't land in another. */
-    private fun updateConsent(scheduleId: String, transform: (ScheduleConsentSheetState) -> ScheduleConsentSheetState) {
+    private fun updateConsent(scheduleId: String, transform: (RunGrantSheetState) -> RunGrantSheetState) {
         val current = _uiState.value.consent ?: return
-        if (current.scheduleId != scheduleId) return
+        if (current.subjectId != scheduleId) return
         _uiState.value = _uiState.value.copy(consent = transform(current))
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
+        _uiState.value = _uiState.value.copy(error = null, notice = null)
+    }
+
+    private fun reportWriteFailure(result: Result.Error) {
+        _uiState.value = if (result.isClusteredRefusal) {
+            scheduleRepository.noteWritesRefused()
+            _uiState.value.copy(serverRefusedWrites = true, notice = SchedulesListNotice.CLUSTERED)
+        } else {
+            _uiState.value.copy(error = result.message)
+        }
     }
 
     private fun write(scheduleId: String, block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(busyScheduleId = scheduleId, error = null)
             val result = block()
-            if (result is Result.Error) {
-                _uiState.value = _uiState.value.copy(error = result.message)
-            }
+            if (result is Result.Error) reportWriteFailure(result)
             // Refreshed either way: a refused write leaves the server's copy authoritative, and a
             // successful one moves fields (nextRunAt, disabledReason) this client cannot derive.
             // The row stays busy ACROSS the refresh — clearing first makes it flash settled and
@@ -263,8 +325,21 @@ class SchedulesListViewModel(
         }
     }
 
+    private data class Gates(
+        val canCreate: Boolean,
+        val enabled: Boolean,
+        val writesUnavailable: Boolean,
+        val consentRoutes: Boolean,
+        val grantChoices: Boolean,
+        val runHistory: Boolean,
+    )
+
     private companion object {
         const val CONSENT_MIN_VERSION = "0.8.9-rc1"
+
+        /** Confirm takes the owner's choice of tools (`allow`), and the old body answers 400. */
+        const val RUN_GRANT_MIN_VERSION = "0.8.10-rc1"
+        const val RUN_GRANT_LANDED = "2026-11-19"
     }
 
     private fun <T> Result<T>.map(transform: (T) -> Unit): Result<Unit> = when (this) {

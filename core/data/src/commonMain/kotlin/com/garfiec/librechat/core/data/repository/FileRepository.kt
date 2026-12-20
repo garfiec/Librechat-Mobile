@@ -5,11 +5,22 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.request.DeleteFileEntry
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
+import com.garfiec.librechat.core.model.response.FileCatalogView
+import com.garfiec.librechat.core.model.response.FileListPage
+import com.garfiec.librechat.core.model.response.FileListSortBy
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
+import com.garfiec.librechat.core.model.response.FileTrashResult
 import com.garfiec.librechat.core.model.response.FileUploadConfig
+import com.garfiec.librechat.core.model.response.TrashPage
 
 interface FileRepository {
     suspend fun getFiles(): Result<List<FileObject>>
+
+    /** One page of the user's files, `GET /api/files?paged=true` (v0.8.10-rc1). */
+    suspend fun getFilesPage(cursor: String?, sortBy: FileListSortBy, descending: Boolean): Result<FileListPage>
+
+    /** One page of the composer picker's catalog, `GET /api/files/catalog` (v0.8.10-rc1). */
+    suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): Result<FileListPage>
 
     /** Fetches the server's upload config (`GET /api/files/config`), including the
      *  per-endpoint `endpoints` map. Used to gate the chat attach controls. */
@@ -53,6 +64,21 @@ interface FileRepository {
         toolResource: String? = null,
     ): Result<DeleteFilesResponse>
     suspend fun downloadFile(userId: String, fileId: String): Result<ByteArray>
+
+    /** One page of the Trash (v0.8.10-rc1); a null [cursor] is the first. */
+    suspend fun getTrashPage(cursor: String?): Result<TrashPage>
+
+    /**
+     * Moves [fileIds] to the Trash. A partial move answers success: the caller reads
+     * [FileTrashResult.failed]. A batch over the server's size is split as the server asks.
+     */
+    suspend fun moveFilesToTrash(fileIds: List<String>): Result<FileTrashResult>
+
+    /** Brings [fileIds] back out of the Trash, with the same partial and batching rules. */
+    suspend fun restoreFiles(fileIds: List<String>): Result<FileTrashResult>
+
+    /** Deletes a trashed file for good. A 404 (no longer in the Trash) is an error the caller reads. */
+    suspend fun purgeFile(fileId: String): Result<Unit>
 
     /**
      * Downloads a generated file's bytes. A code-output download fallback (no `file_id`, a

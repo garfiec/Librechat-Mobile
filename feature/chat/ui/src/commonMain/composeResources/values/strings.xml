@@ -31,6 +31,62 @@
     <string name="edit_status_rerun_discards_changes">Rerun regenerates this reply and discards your changes.</string>
     <string name="edit_status_rerun_needs_user_turn">Rerunning needs a user message to replay.</string>
     <string name="notice_message_save_failed">Could not save your edit.</string>
+    <string name="notice_message_delete_failed">Could not delete the message. Try again.</string>
+    <string name="notice_message_delete_busy">Wait for the response to finish before deleting a message.</string>
+    <string name="notice_message_delete_agent_thread">This agent thread is read-only. Its messages are part of the agent’s execution history.</string>
+    <string name="notice_message_delete_compacted">A saved summary includes this message. Messages after the summary can still be deleted.</string>
+    <string name="notice_message_delete_read_only">This conversation is read-only.</string>
+    <string name="notice_playground_busy">Wait for the response to finish before changing conversation history.</string>
+    <string name="notice_playground_stale">The conversation changed. Review the current branch and try again.</string>
+    <string name="notice_playground_compacted">A saved summary includes this turn. Choose a later turn.</string>
+    <string name="notice_playground_failed">The conversation history could not be changed. Try again.</string>
+    <string name="notice_retry_older_files_failed">The older files could not be left out. Try again.</string>
+    <string name="notice_file_exclusion_limit">Too many files are left out of this conversation. Include some again first.</string>
+    <string name="notice_file_exclusion_failed">The file could not be changed. Try again.</string>
+    <string name="file_left_out">Left out of later turns</string>
+    <string name="cd_file_include">Include in later turns</string>
+    <string name="file_exclusion_load_failed">Couldn’t load which files this chat leaves out.</string>
+    <string name="action_insert_below">Insert below</string>
+    <string name="action_turn_usage">Turn usage</string>
+    <string name="action_conversation_info">Conversation info</string>
+    <string name="cd_context_ring_info">Conversation info</string>
+    <string name="conversation_info_title">Conversation info</string>
+    <string name="conversation_info_id">Conversation ID</string>
+    <string name="conversation_info_id_hint">Touch and hold to copy</string>
+    <string name="conversation_info_copied">Copied</string>
+    <string name="cd_copy_conversation_id">Copy conversation ID</string>
+    <string name="conversation_info_created">Created</string>
+    <string name="conversation_info_updated">Last updated</string>
+    <string name="conversation_info_messages">Messages across all branches</string>
+    <string name="conversation_info_responses">Assistant responses</string>
+    <string name="conversation_info_configuration">Model and settings</string>
+    <string name="conversation_info_endpoint">Endpoint</string>
+    <string name="conversation_info_model">Model</string>
+    <string name="conversation_info_agent">Agent ID</string>
+    <string name="conversation_info_spec">Model spec</string>
+    <string name="conversation_info_context_limit">Context limit</string>
+    <string name="conversation_info_max_output">Max output tokens</string>
+    <string name="conversation_info_temperature">Temperature</string>
+    <string name="conversation_info_top_p">Top P</string>
+    <string name="conversation_info_usage">Usage across all branches</string>
+    <string name="conversation_info_usage_none">No usage has been recorded for this conversation.</string>
+    <string name="turn_usage_title">Turn usage</string>
+    <string name="turn_usage_unavailable">Usage not available for this turn</string>
+    <string name="events_watches">Pull requests this conversation follows</string>
+    <string name="events_watching">Watching %1$s</string>
+    <string name="events_watches_error">The pull requests this conversation follows could not be loaded.</string>
+    <string name="events_watch_stop_error">Could not stop watching. Try again.</string>
+    <string name="cd_watch_stop">Stop watching %1$s</string>
+    <string name="events_watch_paused_off">Paused: the subscription is off</string>
+    <string name="events_watch_paused_watching">Paused: watching is turned off for this subscription</string>
+    <string name="events_watch_paused_unbound">Paused: the subscription no longer covers this conversation</string>
+    <string name="playground_inserting_below">Inserting below “%1$s”</string>
+    <string name="playground_inserting_below_untitled">Inserting below this message</string>
+    <string name="playground_role_user">User</string>
+    <string name="playground_role_assistant">Assistant</string>
+    <string name="cd_playground_cancel">Stop inserting</string>
+    <string name="message_deleted">Message deleted</string>
+    <string name="cd_delete_message">Delete message</string>
     <string name="preset_name_label">Preset name</string>
     <string name="code">Code</string>
     <string name="preview">Preview</string>
@@ -78,6 +134,14 @@
     <string name="send_queued_messages">Send queued (%1$d)</string>
     <string name="queued_attachment_only">Attachment</string>
     <string name="queued_turn_needs_attention">Needs attention</string>
+    <string name="queued_turn_unconfirmed">Delivery not confirmed. Check the chat before sending again</string>
+    <string name="queued_turn_promoted_interrupted">Interrupted, not sent</string>
+    <!-- Caption on a queued follow-up the server holds and will send itself -->
+    <string name="queued_turn_held_on_server">Queued · held on the server</string>
+    <!-- Line under the queue while the server holds a follow-up: leaving the app is safe -->
+    <string name="queued_turn_lock_phone_hint">You can lock your phone; it will send after this reply.</string>
+    <!-- Action on a queued follow-up whose delivery the server couldn't confirm: scroll to the newest message to check -->
+    <string name="queued_turn_jump_to_latest">Jump to latest</string>
     <string name="editing_queued_message">Editing queued message</string>
     <string name="cd_cancel_edit">Cancel edit</string>
     <string name="cd_update_queued_message">Update queued message</string>
@@ -159,7 +223,13 @@
     <string name="cd_expand_summary">Expand summary block</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
-    <string name="label_subagent">Subagent</string>
+    <string name="subagent_card_running">Running agent</string>
+    <string name="subagent_card_complete">Ran agent</string>
+    <string name="subagent_card_failed">Agent failed</string>
+    <string name="subagent_card_cancelled">Agent stopped</string>
+    <string name="subagent_card_starting_one">Starting a subagent</string>
+    <string name="subagent_card_briefing">Writing the brief…</string>
+    <string name="subagent_card_starting">Starting…</string>
     <string name="subagent_threads_title">Subagent thread</string>
     <string name="subagent_threads_open">View thread</string>
     <string name="subagent_threads_back">Back to threads</string>
@@ -174,6 +244,43 @@
     <string name="subagent_threads_truncated">Some of this was too long to show in full.</string>
     <string name="subagent_threads_load_older">Load older</string>
     <string name="subagent_threads_older_unavailable">Older history is no longer available.</string>
+    <string name="subagent_thread_panel_earlier">Show earlier messages</string>
+    <string name="subagent_thread_panel_earlier_failed">Couldn’t load earlier messages.</string>
+    <string name="subagent_thread_panel_empty">This thread has no messages yet.</string>
+    <string name="subagent_thread_panel_failed">Couldn’t load this thread.</string>
+    <string name="subagent_thread_panel_not_found">This thread is no longer available.</string>
+    <string name="subagent_thread_panel_read_only">This agent thread is read-only.</string>
+
+    <!-- Session handoff -->
+    <string name="handoff_action">Hand off session</string>
+    <string name="schedule_in_chat">Schedule in this chat…</string>
+    <string name="handoff_description">Copy the visible branch through its last message as text only. Files, tools and sibling branches are not copied. The original chat stays unchanged.</string>
+    <string name="handoff_status_description">Check the recorded outcome. Checking status never copies the chat or starts the agent again.</string>
+    <string name="handoff_target">Target agent</string>
+    <string name="handoff_input">New input</string>
+    <string name="handoff_transcript">Selected transcript (oldest first)</string>
+    <string name="handoff_user">User</string>
+    <string name="handoff_assistant">Assistant</string>
+    <string name="handoff_review">Review selection</string>
+    <string name="handoff_back">Back</string>
+    <string name="handoff_confirm">Copy and start agent</string>
+    <string name="handoff_check">Check status</string>
+    <string name="handoff_close">Close</string>
+    <string name="handoff_checking">Checking handoff status…</string>
+    <string name="handoff_preparing">Preparing the transcript preview…</string>
+    <string name="handoff_confirming">Confirming the handoff…</string>
+    <string name="handoff_open_copy">Open copied chat</string>
+    <string name="handoff_agents_empty">No agents are available for handoff.</string>
+    <string name="handoff_selection_unavailable">The visible branch is not available for handoff. Wait for the chat to finish loading or responding, then open this again.</string>
+    <string name="handoff_unavailable">Could not prepare the handoff. No confirmation was sent.</string>
+    <string name="handoff_denied">The handoff was refused. The branch or agent may no longer be available.</string>
+    <string name="handoff_transcript_mismatch">The server read a different branch than the one on screen. Reload the chat and try again. No confirmation was sent.</string>
+    <string name="handoff_start_fresh">Start a new proposal</string>
+    <string name="handoff_receipt_denied">You no longer have access to this handoff status.</string>
+    <string name="handoff_unconfirmed">The outcome could not be confirmed. Do not hand off again. Check status for a recorded copy.</string>
+    <string name="handoff_copied">The chat was copied. Agent start is not confirmed.</string>
+    <string name="handoff_admitted">The agent run was admitted. Completion is not confirmed.</string>
+    <string name="handoff_settled">The agent finished and the reply was saved in the copied chat.</string>
     <string name="cd_collapse_subagent">Collapse subagent %1$s</string>
     <string name="cd_expand_subagent">Expand subagent %1$s</string>
 
@@ -487,6 +594,7 @@
     <string name="prompt_managed_in_langfuse_named">Managed in Langfuse (prompt %1$s). Edit it in Langfuse.</string>
     <string name="prompt_managed_in_langfuse">Managed in Langfuse. Edit it in Langfuse.</string>
     <string name="prompt_text_unavailable">Could not load this prompt's text.</string>
+    <string name="prompt_blocked_by_filter">Blocked by content filter</string>
     <string name="prompt_managed_externally">Managed outside LibreChat, so it can't be changed here.</string>
     <string name="prompt_sort_label">Sort: %1$s</string>
 
@@ -583,6 +691,8 @@
     <string name="tool_approval_response_text">Reply to send instead of running the tool</string>
     <string name="tool_approval_invalid_json">Enter valid JSON</string>
     <string name="tool_approval_always_allow">Always allow</string>
+    <string name="tool_approval_schedule_owner">You asked to approve each use of this tool when this schedule runs.</string>
+    <string name="tool_approval_subscription_owner">You asked to approve each use of this tool when this event subscription runs.</string>
     <string name="tool_approval_always_allow_hint">Always allow: this tool will run without asking for the rest of this chat.</string>
     <string name="tool_approval_reject_reason">Reason (optional)</string>
     <string name="tool_approval_remember_chat">Approving remembers this tool for this agent in this chat, including calls with different arguments. Administrator rules still apply.</string>
@@ -619,19 +729,28 @@
     <string name="cd_tool_call_decided">Decided</string>
     <string name="cd_minimize_tool_approval">Minimize approvals</string>
     <string name="cd_restore_tool_approval">Show approvals</string>
-    <!-- Typed stream errors. An unrecognized code keeps the server's own text, so these cover
+    <!-- Typed stream errors. An unrecognized code reads as error_reply_unrecognized, so these cover
          only the codes with something actionable to say. -->
+    <string name="error_reply_unrecognized">Something went wrong with this reply.</string>
+    <string name="error_details">Details</string>
+    <string name="error_action_new_chat">New chat</string>
     <string name="error_resource_recovery_required">The files attached to this conversation could not be restored, so the assistant couldn't use them. Attach them again and retry.</string>
     <string name="error_model_not_found">The selected model is unavailable from this provider. Pick a different model, or ask an administrator to check the provider configuration.</string>
     <string name="error_missing_model">No model is selected. Choose a model and try again.</string>
     <string name="error_models_not_loaded">The model list couldn't be loaded. Pull to refresh and try again.</string>
     <string name="error_endpoint_models_not_loaded">This endpoint's models couldn't be loaded. Pull to refresh and try again.</string>
     <string name="error_invalid_agent_provider">This agent's provider isn't allowed on this server. Ask an administrator to enable it.</string>
+    <string name="error_agent_access">You don't have access to this agent.</string>
+    <string name="error_agent_not_found">This agent is no longer available.</string>
     <string name="error_refusal">The model declined to answer this. Rephrasing the request may help.</string>
+    <string name="error_output_budget_exhausted">The model used its whole output budget on reasoning before answering. Lower the thinking level or raise Max Output Tokens, then try again.</string>
+    <string name="error_model_tool_call_failed">The model stopped before answering because it couldn't make a valid tool call. Try again, or rephrase your message.</string>
+    <string name="error_model_no_answer">The model stopped without writing an answer. Try again, or rephrase your message.</string>
     <string name="error_input_length">This message is longer than the model accepts. Shorten it and try again.</string>
     <string name="error_moderation">This message was flagged by the server's moderation. Edit it, or start a new conversation.</string>
     <string name="error_stream_expired">This reply finished or expired before it could be shown. Reopen the conversation to load it.</string>
-    <string name="error_model_rate_limit">The provider is rate-limiting this model. Wait a moment and try again, or pick a different model.</string>
+    <string name="error_subscription_run_refused">This run wasn't carried out. Its event subscription was turned off or changed, can no longer use what it needs, or the run had already ended.</string>
+    <string name="error_model_limit_reached">The provider declined this request because a rate or spending limit was reached. If trying again later doesn't help, ask an administrator to review the provider's limits.</string>
     <string name="error_model_stream_closed">The model provider closed the connection before the response finished. Anything already received was kept. Try again; long reasoning runs are the most likely to be cut off.</string>
     <string name="error_model_stream_stalled">The model provider stopped sending the response, and the request timed out waiting for it. Anything already received was kept. Try again, or ask an administrator to check the provider.</string>
     <string name="error_mcp_authentication_rejected">A connected MCP server rejected your sign-in, so the message was not sent. Reconnect the server (or sign in again), then send it again.</string>
@@ -641,6 +760,13 @@
     <string name="error_project_context_changed">This chat's project changed while the response was paused, so it stopped. Send your message again to continue.</string>
     <string name="error_account_deletion_in_progress">Your account is being deleted, so no new messages can be sent.</string>
     <string name="error_generation_admission_unavailable">The server couldn't start the reply right now, so the message was not sent. Try again.</string>
+    <string name="error_completion_branch_changed">New replies arrived in this chat, so the message was not sent. The chat has been refreshed; send it again.</string>
+    <string name="error_assistant_output_unsupported">Reply protection on this server only allows a new text-only message. Send a new message without attachments instead of regenerating, continuing or editing.</string>
+    <string name="error_tool_output_unsupported">Tool output protection on this server only allows a new text-only agent chat.</string>
+    <string name="error_tool_output_withheld">The tool result was withheld because it couldn't pass privacy checks.</string>
+    <string name="conversation_read_only">This conversation is read-only because its endpoint is no longer available. You can still export it.</string>
+    <string name="reply_output_blocked">Blocked by reply privacy checks. Only the approved text is shown.</string>
+    <string name="reply_output_withheld">The reply was withheld because it could not pass privacy checks. Try rephrasing your request.</string>
     <string name="error_token_balance">You don't have enough balance left for this request.</string>
     <string name="error_agent_mcp_tools_unavailable">This agent's MCP tools aren't available. Check that its MCP servers are connected and that you can use their tools, then try again.</string>
     <string name="error_final_context_overflow">This conversation no longer fits the model's context window. Start a new conversation, or switch to a model with a larger window.</string>
@@ -698,6 +824,7 @@
     <string name="cd_skill_used">Skill used: %1$s</string>
     <string name="skill_call_running">Running %1$s</string>
     <string name="skill_call_finished">Ran %1$s</string>
+    <string name="skill_call_open">Open skill</string>
     <string name="skill_call_fallback_name">skill</string>
 
     <!-- Mid-run steering (v0.8.8): send into the reply that is still being written -->
@@ -727,6 +854,8 @@
     <string name="steer_interrupt_failed">Couldn’t interrupt. Your message may already be in the reply, or it will join at the next step.</string>
     <string name="steer_interrupt_unconfirmed">Couldn’t confirm the interrupt. Your message may join sooner, or at the next step.</string>
     <string name="tool_interrupted_by_you">Interrupted by your message</string>
+    <!-- A tool call the reviewer rejected in the approval step, so it never ran -->
+    <string name="tool_rejected_by_reviewer">Rejected</string>
     <!-- System events: wake-up turns (v0.8.8-rc4 styling) -->
     <string name="system_event_label">System</string>
     <string name="wakeup_explainer">This durable result woke the agent to continue the conversation.</string>
@@ -740,6 +869,26 @@
     <string name="wakeup_status_failed">Failed</string>
     <string name="wakeup_status_cancelled">Cancelled</string>
     <string name="wakeup_subagent_thread">Thread %1$s</string>
+    <!-- System events: turns an event subscription started -->
+    <string name="event_origin_review">Review submitted</string>
+    <string name="event_origin_review_comment">Review comment</string>
+    <string name="event_origin_comment">Comment</string>
+    <string name="event_origin_checks">Checks finished</string>
+    <string name="event_origin_closed">Pull request closed</string>
+    <string name="event_origin_issue_opened">Issue opened</string>
+    <string name="event_origin_issue_reopened">Issue reopened</string>
+    <string name="event_origin_issue_created">Issue created</string>
+    <string name="event_origin_issue_updated">Issue updated</string>
+    <string name="event_origin_generic">GitHub event</string>
+    <string name="event_origin_outside">Outside event</string>
+    <string name="event_origin_webhook">Webhook</string>
+    <string name="event_origin_mixed">%1$s across multiple items</string>
+    <string name="event_origin_open">Open %1$s</string>
+    <string name="event_origin_instructions">Instructions the agent was given</string>
+    <plurals name="event_origin_batch">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
     <string name="background_tasks_title">Background tasks</string>
     <string name="background_tasks_cd_chip">Background tasks, %1$d running</string>
     <string name="background_task_status_running">Running</string>
@@ -784,14 +933,27 @@
     <string name="background_tasks_subagent_wakeup_guidance">This subagent resumes the agent by itself when it finishes, so it does not need checking again.</string>
     <string name="background_tasks_subagent_poll_guidance">This subagent's result is not delivered automatically; the agent checks on it again later.</string>
     <string name="background_tasks_view_activity">View activity</string>
-    <string name="subagent_progress">Progress</string>
-    <string name="subagent_progress_counts">Turns %1$d · Tool calls %2$d · Failed %3$d</string>
     <string name="subagent_progress_nested">Turns %1$s · Tool calls %2$s</string>
     <string name="subagent_progress_more">+%1$s more</string>
     <string name="subagent_progress_reply">Reply</string>
     <string name="subagent_progress_thinking">Thinking</string>
-    <string name="subagent_progress_turn">Turn %1$s</string>
-    <string name="subagent_progress_turns">Turns %1$s</string>
+    <plurals name="subagent_progress_tool_calls">
+        <item quantity="one">%1$d tool call</item>
+        <item quantity="other">%1$d tool calls</item>
+    </plurals>
+    <plurals name="subagent_progress_steps">
+        <item quantity="one">across %1$d step</item>
+        <item quantity="other">across %1$d steps</item>
+    </plurals>
+    <plurals name="subagent_progress_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="subagent_progress_steps_range">Steps %1$s</string>
+    <string name="subagent_progress_calls_range">Calls %1$s</string>
+    <string name="subagent_progress_writing_reply">Writing the reply</string>
+    <string name="subagent_progress_wrote_reply">Wrote the reply</string>
+    <string name="subagent_progress_chars">%1$s characters</string>
     <string name="subagent_progress_evicted">Summary only: the detail of these turns is no longer kept.</string>
     <string name="subagent_progress_truncated">Some steps are folded to keep this summary short.</string>
     <string name="background_tasks_cancellation_requested">Cancellation requested. The task may still be running; check again for its final status.</string>
@@ -853,6 +1015,8 @@
     <string name="attachment_recovery_both_info">Retry without files resends only your last message without its files. Branch without files copies the conversation into a new chat with no files at all. Your original conversation is kept.</string>
     <string name="attachment_recovery_retry">Retry without files</string>
     <string name="attachment_recovery_branch">Branch without files</string>
+    <string name="attachment_recovery_retry_older">Retry without older files</string>
+    <string name="attachment_recovery_older_info">Retry without older files stops sending the files from earlier messages and sends your last message again with its own. Nothing is deleted: you can include any of them again under Files in Show all media.</string>
     <string name="notice_tool_decision_not_permitted">The server no longer allows one of these decisions. Choose another for each tool and try again.</string>
     <string name="notice_resume_context_unavailable">The paused response can't be reached right now. Try again in a moment.</string>
     <string name="notice_content_blocked">The server's content filter blocked this message. Nothing was sent.</string>
@@ -891,6 +1055,7 @@
     <!-- Accessibility label of a file's download button. %1$s is the file name -->
     <string name="cd_download_file">Download %1$s</string>
     <string name="cd_open_file">Open %1$s</string>
+    <string name="cd_file_link_actions">Open, save or share %1$s</string>
     <!-- A generated file's row while its preview renders, and when it never did. -->
     <string name="preview_preparing">Preparing preview…</string>
     <string name="preview_failed_download">Preview unavailable · download to view</string>
@@ -919,6 +1084,7 @@
     <!-- Shown when the user taps an expired generated file -->
     <string name="expired_explainer">Files from the code sandbox are kept for 24 hours. This one has expired and can no longer be downloaded.</string>
     <!-- Snackbar when a generated file could not be downloaded. %1$s is the file name -->
+    <string name="archived_file_key_required">Add your %1$s key to download archived files.</string>
     <string name="file_download_failed">Couldn't download %1$s</string>
     <!-- Title of the row that collapses a reply's generated files. %1$d = how many -->
     <plurals name="files_count_summary">
@@ -1079,6 +1245,8 @@
     <string name="code_workspace_choose">Choose workspace</string>
     <string name="code_workspace_loading">Loading workspace…</string>
     <string name="code_workspace_missing">Workspace missing</string>
+    <string name="code_workspace_primary">Primary</string>
+    <string name="code_workspace_additional">Additional workspaces</string>
     <string name="code_workspace_unavailable">Workspace unavailable</string>
     <string name="code_workspace_unsupported">Update worker for workspaces</string>
     <string name="code_workspace_without">No workspace</string>
@@ -1119,6 +1287,10 @@
     <string name="code_workspace_reconcile_failed">Couldn't confirm this chat's workspace decision. Sending stays paused until you retry successfully.</string>
     <string name="code_workspace_reconcile_retry">Retry workspace check</string>
     <string name="code_approval_mode">Code approval mode</string>
+    <string name="code_approval_mode_save_error">The approval mode could not be applied now. It will apply from your next message.</string>
+    <string name="tool_approval_allow_edits">Allow edits in this chat</string>
+    <string name="tool_approval_allow_edits_hint">Edits files without asking; still asks before commands</string>
+    <string name="tool_approval_workspace">Code workspace: %1$s</string>
     <string name="code_approval_ask">Ask before changes</string>
     <string name="code_approval_ask_description">Asks before edits and commands</string>
     <string name="code_approval_accept_edits">Accept edits</string>
@@ -1132,6 +1304,8 @@
     <string name="notice_queue_edit_waits_for_uploads">Wait for your attachments to finish, then edit the queued message.</string>
     <string name="notice_queue_server_holds">The server still holds a queued message. Try again in a moment.</string>
     <string name="notice_queue_restored_to_composer">Queued messages weren't sent, so they were put back in the message box.</string>
+    <string name="notice_compaction_queued">Compaction queued. It runs at the next safe point without interrupting this reply.</string>
+    <string name="notice_compaction_queue_failed">Couldn't queue compaction for this reply. Try again after it finishes.</string>
     <string name="tool_content_loading">Loading the full tool call…</string>
     <string name="tool_content_error">Couldn't load the full tool call.</string>
     <string name="code_branch">Branch</string>
@@ -1173,6 +1347,7 @@
     <string name="mcp_app_tool_line">%1$s / %2$s</string>
     <string name="mcp_app_binding_stale">This app's server changed. Run the tool again to get a new view.</string>
     <string name="mcp_app_disabled">MCP apps are turned off on this server.</string>
+    <string name="mcp_ui_message_too_large">This message is too large to send. The app asked for more than %1$d characters.</string>
     <string name="mcp_app_busy">The app's server is busy. Try again.</string>
     <string name="mcp_app_reauth">Sign in to %1$s again from MCP servers.</string>
     <string name="mcp_app_dont_ask_again">Don't ask again for %1$s until I close this app</string>
@@ -1253,6 +1428,7 @@
     <!-- Composer attachment strip -->
     <string name="draft_row_uploading">Uploading…</string>
     <string name="draft_row_failed">Didn't upload · Tap to retry</string>
+    <string name="draft_images_not_seen">This model won’t see pictures. The server sends it a short note in their place.</string>
     <string name="draft_row_skill">Skill</string>
     <string name="draft_row_quote">Quote</string>
     <string name="draft_subtitle_join">%1$s · %2$s</string>
@@ -1291,6 +1467,19 @@
     <string name="tools_from_spec">This model's tools are set by the server.</string>
     <string name="tool_state_on">On</string>
     <string name="tool_state_off">Off</string>
+    <string name="tool_state_pinned">Pinned</string>
+    <string name="tool_pin_to_composer">Pin to composer</string>
+    <string name="tool_unpin_from_composer">Unpin from composer</string>
+    <string name="tool_tile_options">More options</string>
+    <string name="mcp_servers_chip_open">Choose MCP servers</string>
+    <string name="tool_pin_hint">Long-press a tool to pin it to the composer.</string>
+    <string name="more_pinned_tools">+%1$d</string>
+    <plurals name="cd_more_pinned_tools">
+        <item quantity="one">%1$d more pinned tool</item>
+        <item quantity="other">%1$d more pinned tools</item>
+    </plurals>
+    <string name="tool_chip_turn_on">Turn on %1$s</string>
+    <string name="tool_chip_turn_off">Turn off %1$s</string>
     <plurals name="section_tools">
         <item quantity="one">Tools · %1$d on</item>
         <item quantity="other">Tools · %1$d on</item>
@@ -1309,4 +1498,28 @@
     <string name="web_search_keys_title">Search keys</string>
     <string name="prompt_editor_creating">Creating…</string>
     <string name="prompt_editor_saving">Saving…</string>
+    <string name="balance_low">Balance running low</string>
+    <string name="balance_out">Out of balance</string>
+    <string name="balance_percent_left">%1$d% left</string>
+    <string name="balance_low_dismiss">Dismiss until the balance resets</string>
+    <string name="balance_resets_on">Resets %1$s</string>
+    <string name="balance_refills_on">Refills %1$s</string>
+    <string name="side_chat_title">Side chat</string>
+    <string name="side_chat_new">New side chat</string>
+    <string name="side_chat_switch">Switch side chat</string>
+    <string name="side_chat_ended">Ended</string>
+    <string name="side_chat_ended_placeholder">This side chat has ended</string>
+    <string name="side_chat_changed">The chat has changed since this side chat started. Start a new side chat to keep asking.</string>
+    <string name="side_chat_placeholder">Ask on the side</string>
+    <string name="side_chat_experimental">Side chat is an experimental feature.</string>
+    <string name="side_chat_empty">Ask anything about this chat. It sees the chat up to its last reply. The answer stays here and isn't added to the chat.</string>
+    <string name="side_chat_pull">Pull for side chat</string>
+    <string name="side_chat_release">Release for side chat</string>
+    <string name="side_chat_preparing">Getting the chat ready…</string>
+    <string name="side_chat_error_not_started">Couldn't start the side chat. Try again.</string>
+    <string name="side_chat_error_busy">The server answers one reply at a time. Ask again when the chat's reply finishes.</string>
+    <string name="side_chat_error_failed">The side reply failed. Try again.</string>
+    <string name="side_chat_running_tool">Running %1$s</string>
+    <string name="side_chat_recap">Recap</string>
+    <string name="side_chat_recap_prompt">Recap this chat in one or two short sentences, as brief as a text message: what it's about and where it stands now. Plain text, no lists or headings.</string>
 </resources>

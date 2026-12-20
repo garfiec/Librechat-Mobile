@@ -156,4 +156,13 @@ class UserKeyEndpointsTest {
             userKeyEndpoints(configs, modelSpecs = null, hasAgentAccess = true),
         )
     }
+
+    @Test
+    fun only_the_two_assistants_endpoints_are_retired() {
+        assertTrue(isRetiredEndpoint("assistants"))
+        assertTrue(isRetiredEndpoint(" AzureAssistants "))
+        assertFalse(isRetiredEndpoint("agents"))
+        assertFalse(isRetiredEndpoint("myAssistants"))
+        assertFalse(isRetiredEndpoint(null))
+    }
 }

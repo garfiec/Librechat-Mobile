@@ -20,6 +20,8 @@ import com.garfiec.librechat.feature.settings.resources.server_headers_keep_edit
 import com.garfiec.librechat.feature.settings.resources.twofa_code_rejected
 import com.garfiec.librechat.feature.settings.resources.twofa_disable_instructions
 import com.garfiec.librechat.feature.settings.screen.sections.BackupCodesDialog
+import com.garfiec.librechat.feature.settings.viewmodel.delegate.DisplayNameDialogState
+import com.garfiec.librechat.feature.settings.viewmodel.delegate.DisplayNameError
 import org.jetbrains.compose.resources.stringResource
 
 @PreviewNarrowScreens
@@ -45,6 +47,28 @@ private fun ApiKeyCreatedMaterialPreview() = ApiKeyCreatedHost(UiStyle.MATERIAL)
 @PreviewNarrowScreens
 @Composable
 private fun AvatarUploadMaterialPreview() = AvatarUploadHost(UiStyle.MATERIAL)
+
+@PreviewNarrowScreens
+@Composable
+private fun DisplayNameInvalidMaterialPreview() = DialogPreviewHost(UiStyle.MATERIAL, height = 400.dp) {
+    DisplayNameDialog(
+        edit = DisplayNameDialogState(current = "Maya Chen", draft = "Maya <3"),
+        onDraftChange = {},
+        onSave = {},
+        onDismiss = {},
+    )
+}
+
+@PreviewNarrowScreens
+@Composable
+private fun DisplayNameRefusedGlassPreview() = DialogPreviewHost(UiStyle.LIQUID_GLASS, height = 400.dp) {
+    DisplayNameDialog(
+        edit = DisplayNameDialogState(current = "Maya Chen", draft = "Maya Chen-Ortiz", error = DisplayNameError.NotAllowed),
+        onDraftChange = {},
+        onSave = {},
+        onDismiss = {},
+    )
+}
 
 /** The confirmation `ServerHeadersDialog` raises over itself on a dirty close, with its strings. */
 @Composable

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.prompts
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -76,19 +77,19 @@ class PromptsViewModelLibraryRefreshTest {
 
     @Test
     fun aSaveInTheEditorRefreshesTheRetainedList() = runTest(testDispatcher) {
-        coEvery { promptRepository.getAllGroups() } returns response(group("g-1", "First"))
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
 
         val viewModel = newViewModel()
         advanceUntilIdle()
         assertEquals(listOf("First"), viewModel.uiState.value.groups.map { it.name })
 
-        coEvery { promptRepository.getAllGroups() } returns
+        coEvery { promptRepository.getLibraryGroups() } returns
             response(group("g-1", "First"), group("g-2", "Just authored"))
         revision.value += 1
         advanceUntilIdle()
 
         // Still in the editor: nothing fetched yet.
-        coVerify(exactly = 1) { promptRepository.getAllGroups() }
+        coVerify(exactly = 1) { promptRepository.getLibraryGroups() }
 
         viewModel.refreshIfStale()
         advanceUntilIdle()
@@ -101,7 +102,7 @@ class PromptsViewModelLibraryRefreshTest {
 
     @Test
     fun returningWithNothingChangedFetchesNothing() = runTest(testDispatcher) {
-        coEvery { promptRepository.getAllGroups() } returns response(group("g-1", "First"))
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
 
         val viewModel = newViewModel()
         advanceUntilIdle()
@@ -111,17 +112,17 @@ class PromptsViewModelLibraryRefreshTest {
 
         // Every re-entry drives this; without the revision check, backing out of the editor would
         // re-fetch the list each time even when nothing changed.
-        coVerify(exactly = 1) { promptRepository.getAllGroups() }
+        coVerify(exactly = 1) { promptRepository.getLibraryGroups() }
     }
 
     @Test
     fun aBackgroundReloadFailureIsNotShownToTheUser() = runTest(testDispatcher) {
-        coEvery { promptRepository.getAllGroups() } returns response(group("g-1", "First"))
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
 
         val viewModel = newViewModel()
         advanceUntilIdle()
 
-        coEvery { promptRepository.getAllGroups() } returns Result.Error(message = "offline")
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Error(message = "offline")
         revision.value += 1
         viewModel.refreshIfStale()
         advanceUntilIdle()
@@ -134,12 +135,12 @@ class PromptsViewModelLibraryRefreshTest {
 
     @Test
     fun aPullToRefreshFailureIsShownToTheUser() = runTest(testDispatcher) {
-        coEvery { promptRepository.getAllGroups() } returns response(group("g-1", "First"))
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
 
         val viewModel = newViewModel()
         advanceUntilIdle()
 
-        coEvery { promptRepository.getAllGroups() } returns Result.Error(message = "offline")
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Error(message = "offline")
         viewModel.refresh()
         advanceUntilIdle()
 
@@ -149,8 +150,21 @@ class PromptsViewModelLibraryRefreshTest {
     }
 
     @Test
+    fun aForbiddenLoadReadsAsThePermissionWordingNotTheServersEnglish() = runTest(testDispatcher) {
+        coEvery { promptRepository.getLibraryGroups() } returns Result.Error(
+            exception = ApiException(statusCode = 403, message = "Forbidden: Insufficient permissions"),
+            message = "Forbidden: Insufficient permissions",
+        )
+
+        val viewModel = newViewModel()
+        advanceUntilIdle()
+
+        assertEquals(PromptsError.Forbidden, viewModel.uiState.value.error)
+    }
+
+    @Test
     fun aFailedDeleteReportsTheFailureAndKeepsTheDetailOpen() = runTest(testDispatcher) {
-        coEvery { promptRepository.getAllGroups() } returns response(group("g-1", "First"))
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group("g-1", "First"))
         coEvery { promptRepository.getPromptsByGroupId(any()) } returns Result.Success(emptyList())
 
@@ -174,7 +188,7 @@ class PromptsViewModelLibraryRefreshTest {
 
     @Test
     fun anAcceptedDeleteClosesTheDetailView() = runTest(testDispatcher) {
-        coEvery { promptRepository.getAllGroups() } returns response(group("g-1", "First"))
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
         coEvery { promptRepository.getGroup(any()) } returns Result.Success(group("g-1", "First"))
         coEvery { promptRepository.getPromptsByGroupId(any()) } returns Result.Success(emptyList())
 

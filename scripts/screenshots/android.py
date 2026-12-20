@@ -8,13 +8,16 @@
     scripts/screenshots/android.py record out.gif --seconds 8 [--width 560]
     scripts/screenshots/android.py encode out.mp4 smaller.gif --posture closed --width 400 \\
         --start 1.5 --duration 12
+    scripts/screenshots/android.py encode out.mp4 site.mp4 --posture portrait --width 600 \\
+        --fps 30 --background '#eff2f5'
 
 `shot` and `record` capture whichever display is on (the outer one folded, the inner one
 unfolded) and frame it with frame.py. The emulator has two displays, so a capture must name
 one: without `-d`, screencap prefixes its PNG with a warning and the file is unreadable.
 
 `record` runs screenrecord for --seconds while you, or a script, drive the app, then frames
-every video frame and writes a looping GIF with transparent corners.
+every video frame and writes a looping GIF with transparent corners. `encode` to an .mp4 puts
+the framed video on a --background color instead, for the website.
 
 Set ANDROID_SERIAL to pick the emulator (default emulator-5554) and ANDROID_SKIN to the frame
 that matches it (default pixel_10_pro_fold; pixel_9_pro for the phone).
@@ -126,6 +129,8 @@ def record(out: Path, seconds: int, width: int, fps: int):
     """Record the lit display, keep the raw video beside the GIF (out.mp4), and encode."""
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg is needed for recordings")
+    if out.suffix == ".mp4":
+        raise SystemExit("record writes a GIF and keeps the raw .mp4 beside it; `encode` makes a site .mp4")
     display, posture, (w, h) = active_display()
     remote = "/sdcard/capture.mp4"
     print(f"recording {posture} for {seconds}s …", flush=True)
@@ -141,12 +146,19 @@ def record(out: Path, seconds: int, width: int, fps: int):
 
 
 def encode(video: Path, out: Path, posture: str, width: int, fps: int,
-           start: float = 0, duration: float | None = None):
-    """Frame a raw screen recording and write a looping GIF with transparent corners."""
+           start: float = 0, duration: float | None = None, background: str | None = None):
+    """Frame a raw screen recording: a looping GIF with transparent corners, or an .mp4 on a color."""
+    mp4 = out.suffix == ".mp4"
+    if mp4 and not background:
+        raise SystemExit("an .mp4 has no transparency: `encode` it with --background")
+    if mp4:
+        width += width % 2  # x264 needs even dimensions
     skin = frame.android_skin_dir(SKIN, posture)
     size, (x, y) = frame.android_layout(skin)
     back = Image.open(skin / "back.webp")
     height = round(back.height * width / back.width)
+    if mp4:
+        height += height % 2
     # Trim inside the graph, after resampling to a constant rate: screenrecord writes one
     # keyframe and only the frames where the screen changed, so a still stretch is a single
     # frame. An input seek (-ss) decodes from the wrong place, and trimming before `fps` drops
@@ -160,10 +172,16 @@ def encode(video: Path, out: Path, posture: str, width: int, fps: int,
         "[3:v]format=gray[corners];[raw][corners]alphamerge=shortest=1[screen];"
         f"[0:v][screen]overlay={x}:{y}:shortest=1[framed];"
         f"[framed][2:v]overlay={x}:{y}:shortest=1,"
-        f"scale={width}:{height}:flags=lanczos,split[a][b];"
-        "[a]palettegen=reserve_transparent=1:stats_mode=diff[p];"
-        "[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle:alpha_threshold=128"
+        f"scale={width}:{height}:flags=lanczos,"
     )
+    if mp4:
+        graph += (f"format=rgba[fg];color=c={background}:s={width}x{height}:r={fps}[bg];"
+                  "[bg][fg]overlay=shortest=1,format=yuv420p")
+        output = ["-c:v", "libx264", "-crf", "23", "-preset", "slow", "-movflags", "+faststart", "-an"]
+    else:
+        graph += ("split[a][b];[a]palettegen=reserve_transparent=1:stats_mode=diff[p];"
+                  "[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle:alpha_threshold=128")
+        output = ["-loop", "0"]
     with tempfile.NamedTemporaryFile(suffix=".png") as corners:
         (frame.android_screen_mask(skin) or Image.new("L", size, 255)).save(corners.name)
         subprocess.run([
@@ -172,7 +190,7 @@ def encode(video: Path, out: Path, posture: str, width: int, fps: int,
             "-i", str(video),
             "-loop", "1", "-framerate", str(fps), "-i", str(skin / "mask.webp"),
             "-loop", "1", "-framerate", str(fps), "-i", corners.name,
-            "-filter_complex", graph, "-loop", "0", str(out),
+            "-filter_complex", graph, *output, str(out),
         ], check=True)
     print(f"{out}: {width}x{height}, {out.stat().st_size / 1e6:.1f} MB ({posture})")
 
@@ -201,6 +219,7 @@ def main() -> int:
     e.add_argument("--fps", type=int, default=15)
     e.add_argument("--start", type=float, default=0, help="seconds to skip")
     e.add_argument("--duration", type=float, help="seconds to keep")
+    e.add_argument("--background", help="an .mp4's color around the frame, e.g. '#eff2f5'")
     args = p.parse_args()
 
     if args.cmd == "demo":
@@ -222,7 +241,7 @@ def main() -> int:
         record(args.out, args.seconds, args.width, args.fps)
     elif args.cmd == "encode":
         encode(args.video, args.out, args.posture, args.width, args.fps, args.start,
-               args.duration)
+               args.duration, args.background)
     return 0
 
 

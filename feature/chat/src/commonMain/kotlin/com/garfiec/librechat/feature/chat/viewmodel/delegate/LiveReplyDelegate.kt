@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.contextOverheadKey
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.mcp.isMcpOAuthPromptCall
@@ -112,7 +113,7 @@ class LiveReplyDelegate(
                     input = event.input,
                     preparationStarted = event.preparing,
                 )
-                handle.update { content = content.copy(activeToolCalls = content.activeToolCalls + newToolCall) }
+                handle.update { content = content.copy(activeToolCalls = content.activeToolCalls.withStarted(newToolCall)) }
             }
             is StreamEvent.ToolCallComplete -> {
                 handle.update {
@@ -137,6 +138,9 @@ class LiveReplyDelegate(
             is StreamEvent.ToolCallAuthRequired -> onAuthRequired(event, parentToolCallId = null)
             is StreamEvent.ToolCallPreparation -> handle.update {
                 content = content.copy(activeToolCalls = content.activeToolCalls.preparedBy(event))
+            }
+            is StreamEvent.ToolCallArgs -> handle.update {
+                content = content.copy(activeToolCalls = content.activeToolCalls.withArgs(event))
             }
             is StreamEvent.SandboxStarting -> handle.update {
                 content = content.copy(sandboxStartingToolCallIds = content.sandboxStartingToolCallIds + event.toolCallId)
@@ -224,8 +228,11 @@ class LiveReplyDelegate(
                     id = tc.id.orEmpty(),
                     name = tc.name.orEmpty(),
                     input = tc.args?.toString(),
-                    isComplete = !tc.output.isNullOrBlank(),
+                    // A rejected call never runs, so it has no output to wait for.
+                    isComplete = !tc.output.isNullOrBlank() || tc.rejectedByReviewer,
                     output = tc.output,
+                    closedStatus = RunStepStatus.CANCELLED.takeIf { tc.rejectedByReviewer },
+                    rejectedByReviewer = tc.rejectedByReviewer,
                     inputValidationError = tc.inputValidationError == true,
                     executor = tc.executor,
                 )
@@ -337,6 +344,16 @@ internal fun List<ActiveToolCall>.settled(id: String, settle: (ActiveToolCall) -
         }
     }
 
+/**
+ * Adds a started call. A sign-in prompt replaces the earlier prompt for the same server: the server
+ * keeps one step per server, and a re-issued flow must not leave the old URL on screen. Shared with
+ * the comparison panes.
+ */
+internal fun List<ActiveToolCall>.withStarted(call: ActiveToolCall): List<ActiveToolCall> {
+    val promptName = call.name.takeIf { it.isNotBlank() && isMcpOAuthPromptCall(call.id, it) } ?: return this + call
+    return filterNot { it.id != call.id && it.name == promptName && isMcpOAuthPromptCall(it.id, it.name) } + call
+}
+
 /** A subagent's child call finished, so the parent card stops offering its sign-in. */
 private fun MessagesState.withoutSubagentAuthFor(childToolCallId: String): MessagesState {
     val updated = activeToolCalls.withoutSubagentAuthFor(childToolCallId)
@@ -400,6 +417,12 @@ internal fun ActiveToolCall.completedBy(event: StreamEvent.ToolCallComplete) =
         inputValidationError = event.inputValidationError,
         executor = event.executor ?: executor,
     )
+
+/** A call's streamed arguments, unless it already completed with its own. Shared with the comparison panes. */
+internal fun List<ActiveToolCall>.withArgs(event: StreamEvent.ToolCallArgs): List<ActiveToolCall> {
+    if (none { it.id == event.toolCallId && !it.isComplete }) return this
+    return map { if (it.id == event.toolCallId && !it.isComplete) it.copy(input = event.input) else it }
+}
 
 /** A preparation marker or a dispatch, applied to the calls it names. Shared with the comparison panes. */
 internal fun List<ActiveToolCall>.preparedBy(event: StreamEvent.ToolCallPreparation): List<ActiveToolCall> {

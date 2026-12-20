@@ -23,6 +23,12 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 class SendReadinessDelegate(
     private val handle: SendReadinessHandle,
+    /**
+     * A message deleted on screen that the server may still hold. A run must not start before its
+     * DELETE lands, or the deleted message would be part of the history the run reads.
+     */
+    private val deletionPending: () -> Boolean = { false },
+    private val commitDeletions: suspend () -> Unit = {},
     /** `ChatViewModel.surfaceModelSheet`: opens the selector with the reason the send was refused. */
     private val surfaceModelSheet: (SendBlockReason) -> Unit,
 ) {
@@ -46,6 +52,17 @@ class SendReadinessDelegate(
      * on either refusal: a synchronous pre-flight block or a readiness timeout.
      */
     fun runWhenSendReady(onRefused: () -> Unit, action: () -> Unit) {
+        if (deletionPending()) {
+            handle.scope.launch {
+                commitDeletions()
+                runWhenDeletionsSettled(onRefused, action)
+            }
+            return
+        }
+        runWhenDeletionsSettled(onRefused, action)
+    }
+
+    private fun runWhenDeletionsSettled(onRefused: () -> Unit, action: () -> Unit) {
         val current = handle.state
         // Compare setup: nothing starts a run until it ends (see ChatUiState.canStartRun). The
         // controls already show why, so there is nothing to surface.

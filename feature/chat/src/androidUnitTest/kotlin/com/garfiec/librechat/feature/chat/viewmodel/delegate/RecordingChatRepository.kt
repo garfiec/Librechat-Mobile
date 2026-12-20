@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
@@ -49,6 +50,9 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
     )
 
     val sent = mutableListOf<Sent>()
+
+    /** Each `queueCompaction` call, as `conversationId to generationCreatedAt`. */
+    val queuedCompactions = mutableListOf<Pair<String, Long>>()
 
     @Suppress("LongParameterList")
     override fun startChat(
@@ -107,12 +111,18 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
     override suspend fun abortChat(
         streamId: String?,
         isTemporary: Boolean,
+        generationCreatedAt: Long?,
         claimSteers: (List<PendingSteer>) -> Unit,
     ): Result<ChatAbortResponse> = unused()
 
     override suspend fun resumeChat(request: ChatResumeRequest): Result<ChatResumeResponse> = unused()
 
     override suspend fun steerChat(request: SteerRequest) = unused<Nothing>()
+
+    override suspend fun queueCompaction(conversationId: String, generationCreatedAt: Long): Result<Unit> {
+        queuedCompactions += conversationId to generationCreatedAt
+        return Result.Success(Unit)
+    }
 
     override suspend fun cancelSteer(request: SteerCancelRequest) = unused<Nothing>()
 
@@ -124,6 +134,8 @@ class RecordingChatRepository : com.garfiec.librechat.core.data.repository.ChatR
     ): ChatStatusResponse = unused()
 
     override fun resumeStream(conversationId: String): Flow<StreamEvent> = unused()
+
+    override fun followTitle(conversationId: String): Flow<TitleStreamEvent> = unused()
 
     override suspend fun getActiveJobIds(): Result<Set<String>> = unused()
 

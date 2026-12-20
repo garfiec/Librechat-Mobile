@@ -1,9 +1,18 @@
 package com.garfiec.librechat.feature.schedules.navigation
 
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleEditorScreen
+import com.garfiec.librechat.feature.schedules.screen.ScheduleRunHistoryScreen
 import com.garfiec.librechat.feature.schedules.screen.SchedulesListScreen
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -13,27 +22,75 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data object SchedulesList : SchedulesRoute
 
-/** [scheduleId] null = create a new schedule; non-null = edit an existing one. */
-@Serializable data class ScheduleEditor(val scheduleId: String? = null) : SchedulesRoute
+/**
+ * [scheduleId] null = create a new schedule; non-null = edit an existing one. [inConversationId] creates
+ * one that posts into that chat on every run.
+ */
+@Serializable data class ScheduleEditor(val scheduleId: String? = null, val inConversationId: String? = null) : SchedulesRoute
 
+/** The run history; [scheduleId] narrows it to one schedule. */
+@Serializable data class ScheduleRunHistory(val scheduleId: String? = null) : SchedulesRoute
+
+/** The review of [scheduleId]'s fixed-chat run in [conversationId]; [runId] when already known. */
+@Serializable
+data class FixedRunReview(
+    val scheduleId: String,
+    val conversationId: String,
+    val runId: String? = null,
+) : SchedulesRoute
+
+/**
+ * [runHistoryReloads] fires when a link opens the run history while it is already on top;
+ * [reviewReopens] carries a review's route when a link opens it while it is already on top.
+ * [onOpenAgent] starts a new chat with an agent.
+ */
 fun EntryProviderScope<NavKey>.schedulesEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
+    onOpenAgent: (agentId: String) -> Unit = {},
+    runHistoryReloads: Flow<Unit> = emptyFlow(),
+    reviewReopens: Flow<FixedRunReview> = emptyFlow(),
 ) {
+    val review: (ScheduleRunRow) -> Unit = { row ->
+        row.conversationId?.let { onNavigate(FixedRunReview(row.scheduleId, it, row.id)) }
+    }
     entry<SchedulesList> {
         SchedulesListScreen(
             onBack = onBack,
             onCreate = { onNavigate(ScheduleEditor(scheduleId = null)) },
             onEdit = { id -> onNavigate(ScheduleEditor(scheduleId = id)) },
             onOpenConversation = onOpenConversation,
+            onOpenRuns = { onNavigate(ScheduleRunHistory()) },
+            onOpenAgent = onOpenAgent,
         )
     }
     entry<ScheduleEditor> { key ->
         ScheduleEditorScreen(
             scheduleId = key.scheduleId,
+            inConversationId = key.inConversationId,
             onBack = onBack,
             onSaveComplete = onBack,
+            onOpenConversation = onOpenConversation,
+            onReviewRun = review,
+            onSeeAllRuns = { id -> onNavigate(ScheduleRunHistory(scheduleId = id)) },
+        )
+    }
+    entry<ScheduleRunHistory> { key ->
+        ScheduleRunHistoryScreen(
+            scheduleId = key.scheduleId,
+            onBack = onBack,
+            onOpenConversation = onOpenConversation,
+            onReview = review,
+            reloads = runHistoryReloads,
+        )
+    }
+    entry<FixedRunReview> { key ->
+        FixedRunReviewScreen(
+            target = FixedRunTarget(key.scheduleId, key.conversationId, key.runId),
+            onBack = onBack,
+            onOpenConversation = onOpenConversation,
+            reopens = remember(key, reviewReopens) { reviewReopens.filter { it == key }.map { } },
         )
     }
 }
@@ -42,5 +99,7 @@ val schedulesSerializersModule = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(SchedulesList::class, SchedulesList.serializer())
         subclass(ScheduleEditor::class, ScheduleEditor.serializer())
+        subclass(ScheduleRunHistory::class, ScheduleRunHistory.serializer())
+        subclass(FixedRunReview::class, FixedRunReview.serializer())
     }
 }

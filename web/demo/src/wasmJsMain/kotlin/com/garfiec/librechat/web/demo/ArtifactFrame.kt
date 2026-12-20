@@ -111,7 +111,7 @@ private fun prefetchWhenIdle(urls: String): Unit = js(
  */
 @Composable
 internal fun ProvideDemoArtifacts(content: @Composable () -> Unit) {
-    val presentation = remember { ArtifactPresentationState() }
+    val presentation = remember { ArtifactPresentationState<ArtifactViewerHandoff.Entry>() }
     val origin = remember { ArtifactOrigin() }
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val currentWindowWidth by rememberUpdatedState(windowWidth)

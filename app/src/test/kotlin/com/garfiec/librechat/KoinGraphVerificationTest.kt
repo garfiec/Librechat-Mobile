@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.common.power.PowerStateObserver
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
+import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConfigCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
@@ -39,6 +40,7 @@ import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
+import com.garfiec.librechat.core.data.repository.BalanceStatus
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.BookmarksGate
 import com.garfiec.librechat.core.data.repository.ChatRepository
@@ -49,7 +51,9 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
@@ -72,7 +76,9 @@ import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.SearchCapabilityRepository
 import com.garfiec.librechat.core.data.repository.SearchRepository
 import com.garfiec.librechat.core.data.repository.ServerRepository
+import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
+import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
 import com.garfiec.librechat.core.data.repository.SubagentRepository
@@ -85,6 +91,7 @@ import com.garfiec.librechat.core.data.search.MessageSearchRepository
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.data.update.AppInstallSource
 import com.garfiec.librechat.core.data.update.AppUpdateRepository
+import com.garfiec.librechat.core.data.util.ForegroundRoleRefresh
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.data.util.SessionTask
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
@@ -119,6 +126,7 @@ import com.garfiec.librechat.core.network.api.PullRequestsApi
 import com.garfiec.librechat.core.network.api.QueuedTurnsApi
 import com.garfiec.librechat.core.network.api.SchedulesApi
 import com.garfiec.librechat.core.network.api.SearchApi
+import com.garfiec.librechat.core.network.api.SessionHandoffApi
 import com.garfiec.librechat.core.network.api.ShareApi
 import com.garfiec.librechat.core.network.api.SkillsApi
 import com.garfiec.librechat.core.network.api.SpeechApi
@@ -129,6 +137,7 @@ import com.garfiec.librechat.core.network.api.UserApi
 import com.garfiec.librechat.core.network.client.AccountReadyGate
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.core.network.client.GateCredentialProvider
+import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.core.network.client.SwitchGate
 import com.garfiec.librechat.core.network.client.TokenManager
@@ -136,6 +145,7 @@ import com.garfiec.librechat.core.network.sse.SseClient
 import com.garfiec.librechat.core.notifications.NotificationPermission
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.files.platform.FileReader
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.shared.di.sharedKoinModules
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -193,6 +203,7 @@ class KoinGraphVerificationTest {
             TokenManager::class,
             ServerUrlProvider::class,
             AccountReadyGate::class,
+            PermissionDeniedSignal::class,
             SwitchGate::class,
             CertificateTrustRegistry::class,
             SseClient::class,
@@ -228,6 +239,7 @@ class KoinGraphVerificationTest {
             SkillsApi::class,
             SpeechApi::class,
             SubagentsApi::class,
+            SessionHandoffApi::class,
             TagsApi::class,
             TracesApi::class,
             UserApi::class,
@@ -250,12 +262,15 @@ class KoinGraphVerificationTest {
             ConversationWebSearchStore::class,
             McpAppLocationConsentStore::class,
             CodeWorkspacePreferenceStore::class,
+            ComposerToolPinsStore::class,
             ScheduleWatchList::class,
             AgentRepository::class,
             AgentToolsRepository::class,
             ApiKeyRepository::class,
             AuthRepository::class,
             BalanceRepository::class,
+            BalanceStatus::class,
+            ForegroundRoleRefresh::class,
             BannerRepository::class,
             CodeEnvironmentRepository::class,
             CodeMachinesRepository::class,
@@ -280,6 +295,8 @@ class KoinGraphVerificationTest {
             PromptRepository::class,
             PullRequestConnectionRepository::class,
             PullRequestRepository::class,
+            EventWatchRepository::class,
+            FileExclusionRepository::class,
             CodeRunRepository::class,
             QueuedTurnRepository::class,
             ReasoningCapabilitiesRepository::class,
@@ -287,11 +304,13 @@ class KoinGraphVerificationTest {
             ScheduleRepository::class,
             PasskeyRepository::class,
             SearchRepository::class,
+            SideChatRepository::class,
             MessageSearchRepository::class,
             SearchCapabilityRepository::class,
             ShareRepository::class,
             SkillsRepository::class,
             SubagentRepository::class,
+            SessionHandoffRepository::class,
             SpeechRepository::class,
             TagRepository::class,
             ToolFavoritesRepository::class,
@@ -319,6 +338,8 @@ class KoinGraphVerificationTest {
             File::class,
             // ServerUrlViewModel's addAccount mode flag, injected via parametersOf
             Boolean::class,
+            // FixedRunReviewViewModel's run, injected via parametersOf
+            FixedRunTarget::class,
         )
 
         // Types whose libraries aren't on the app test classpath (transitive

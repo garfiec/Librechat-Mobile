@@ -1,10 +1,13 @@
 package com.garfiec.librechat.core.notifications
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
+import com.garfiec.librechat.core.data.datastore.SeenRun
 import com.garfiec.librechat.core.data.datastore.WatchedSchedule
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
@@ -15,7 +18,15 @@ import com.garfiec.librechat.core.model.schedule.ScheduleCadence
 import com.garfiec.librechat.core.model.schedule.ScheduleDisabledReason
 import com.garfiec.librechat.core.model.schedule.ScheduleLastRun
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpFailureReason
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpOutcome
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpStatus
+import com.garfiec.librechat.core.model.schedule.ScheduleRunEntry
+import com.garfiec.librechat.core.model.schedule.ScheduleRunHistory
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.core.model.schedule.ScheduleTarget
+import com.garfiec.librechat.core.model.schedule.SkippedServer
+import com.garfiec.librechat.core.model.schedule.SkippedServerCause
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -86,13 +97,99 @@ class ScheduledRunWatcherTest {
         )
         val failed = noticesFor(seen(), server(status = ScheduleRunStatus.ERROR)).single()
         assertEquals(ScheduledRunOutcome.Failed, failed.outcome)
-        // A failed run may have no chat: it opens the Schedules list instead.
-        assertNull(failed.conversationId)
+        assertEquals("c2", failed.conversationId)
+        // A run refused before generating has no chat: it opens the Schedules list instead.
+        val refusedEarly = server(status = ScheduleRunStatus.ERROR).let { it.copy(lastRun = it.lastRun!!.copy(conversationId = null)) }
+        assertNull(noticesFor(seen(), refusedEarly).single().conversationId)
         assertEquals(ScheduledRunOutcome.Failed, noticesFor(seen(), server(status = ScheduleRunStatus.INTERRUPTED)).single().outcome)
         assertEquals(
             ScheduledRunOutcome.SkippedForBalance,
             noticesFor(seen(), server(status = ScheduleRunStatus.SKIPPED_BALANCE)).single().outcome,
         )
+    }
+
+    @Test
+    fun aRunThatWentWithoutAServer_orHadToolsRefused_saysSo() {
+        val run = server().lastRun!!.copy(
+            mcp = listOf(
+                ScheduleMcpOutcome(server = "github", status = ScheduleMcpStatus.READY),
+                ScheduleMcpOutcome(server = "slack", status = ScheduleMcpStatus.REAUTH_REQUIRED, skipped = true),
+                ScheduleMcpOutcome(
+                    server = "drive",
+                    status = ScheduleMcpStatus.PERMISSION_DENIED,
+                    reason = ScheduleMcpFailureReason.TOOL_POLICY_DENIED,
+                    automaticReplay = false,
+                ),
+            ),
+        )
+        val notice = noticesFor(seen(), server().copy(lastRun = run)).single()
+        assertEquals(listOf(SkippedServer("slack", SkippedServerCause.SIGN_IN)), notice.skippedServers)
+        assertEquals(listOf("drive"), notice.refusedServers)
+    }
+
+    @Test
+    fun aFixedChatRunPausedForApproval_opensItsReview() {
+        val fixed = server(status = ScheduleRunStatus.REQUIRES_ACTION).let {
+            it.copy(
+                target = ScheduleTarget.FIXED,
+                targetConversationId = "fixed-chat",
+                lastRun = it.lastRun!!.copy(conversationId = null),
+            )
+        }
+        val notice = noticesFor(seen(), fixed).single()
+        assertEquals("fixed-chat", notice.conversationId)
+        assertEquals("librechat://schedule-review/s1?conversation=fixed-chat&account=server%3Aalice", notice.link)
+        // The same run finishing opens its chat, as any other run does.
+        val finishedRun = fixed.copy(lastRun = fixed.lastRun!!.copy(status = ScheduleRunStatus.SUCCESS))
+        val finished = noticesFor(seen(), finishedRun)
+        assertEquals(false, finished.single().reviewsFixedRun)
+    }
+
+    private fun run(id: String, firedAt: String, status: String = ScheduleRunStatus.SUCCESS) =
+        ScheduleRunEntry(id = id, scheduleId = "s1", firedAt = firedAt, status = status, conversationId = "c-$id")
+
+    @Test
+    fun missedRuns_areTheEndedRunsAfterTheLastOneCounted() {
+        val runs = listOf(
+            run("r5", "2026-11-10T08:30:00Z", ScheduleRunStatus.STARTED),
+            run("r4", "2026-11-10T08:00:00Z", ScheduleRunStatus.ERROR),
+            run("r3", "2026-11-10T07:00:00Z", ScheduleRunStatus.REQUIRES_ACTION),
+            run("r2", "2026-11-10T06:00:00Z"),
+            run("r1", "2026-11-10T05:00:00Z"),
+        )
+
+        val failedAt = Instant.parse("2026-11-10T08:00:00Z")
+        assertEquals(
+            MissedRuns(count = 3, failed = 1, waiting = 1, lastFailedAt = failedAt),
+            missedRunsSince(runs, SeenRun("2026-11-10T05:00:00Z", "r1")),
+        )
+        assertEquals(MissedRuns(count = 4, failed = 1, waiting = 1, lastFailedAt = failedAt), missedRunsSince(runs, SeenRun("", "")))
+        assertEquals(MissedRuns(0, 0, 0), missedRunsSince(runs, SeenRun("2026-11-10T08:30:00Z", "r5")))
+    }
+
+    @Test
+    fun missedRuns_ofOneListedSchedule_areToldUnderItsName() {
+        val runs = listOf(run("r2", "2026-11-10T08:00:00Z"), run("r1", "2026-11-10T07:00:00Z"))
+        val other = runs +
+            ScheduleRunEntry(id = "r0", scheduleId = "s2", firedAt = "2026-11-10T06:30:00Z", status = ScheduleRunStatus.SUCCESS)
+        val seen = SeenRun("2026-11-10T06:00:00Z", "r")
+
+        assertEquals("Hourly digest", missedRunsSince(runs, seen, mapOf("s1" to "Hourly digest")).scheduleName)
+        assertEquals(null, missedRunsSince(other, seen, mapOf("s1" to "Hourly digest", "s2" to "Weekly")).scheduleName)
+        assertEquals(null, missedRunsSince(runs, seen).scheduleName)
+    }
+
+    @Test
+    fun severalMissedRuns_areToldOnce_besideAPausedSchedule() {
+        val finished = ScheduledRunNotification(alice, "s1", "Morning brief", "c2", ScheduledRunOutcome.Finished)
+        val paused = ScheduledRunNotification(alice, "s2", "Weekly", null, ScheduledRunOutcome.Paused)
+
+        val told = withMissedRuns(listOf(finished, paused), MissedRuns(3, 1, 0), alice)
+
+        assertEquals(listOf(ScheduledRunOutcome.Paused, ScheduledRunOutcome.Missed), told.map { it.outcome })
+        assertEquals("librechat://schedule-runs?account=server%3Aalice", told.last().link)
+        assertEquals(listOf(finished), withMissedRuns(listOf(finished), MissedRuns(1, 0, 0), alice))
+        assertEquals(listOf(finished), withMissedRuns(listOf(finished), null, alice))
     }
 
     @Test
@@ -171,9 +268,16 @@ class ScheduledRunWatcherTest {
     private val foreground = ForegroundSignal()
     private val scheduler = mockk<ScheduleCheckScheduler>(relaxed = true)
 
-    private fun TestScope.watcher(schedulesFlag: Boolean, stored: List<WatchedSchedule>? = null) = run {
+    private fun TestScope.watcher(
+        schedulesFlag: Boolean,
+        stored: List<WatchedSchedule>? = null,
+        detected: DetectedBackend? = null,
+        refill: BalanceRefill? = null,
+    ) = run {
         val config = StartupConfig(interfaceConfig = InterfaceConfig(schedules = JsonPrimitive(schedulesFlag)))
         every { configRepository.startupConfig } returns MutableStateFlow(config)
+        every { configRepository.detectedBackend } returns MutableStateFlow(detected)
+        coEvery { configRepository.checkBackendVersion() } returns Result.Error(RuntimeException("offline"))
         every { watchList.observe() } returns (stored?.let { flowOf(it) } ?: emptyFlow())
         ScheduledRunWatcher(
             scheduleRepository = scheduleRepository,
@@ -188,7 +292,22 @@ class ScheduledRunWatcherTest {
             clock = object : Clock {
                 override fun now() = this@ScheduledRunWatcherTest.now
             },
+            nextBalanceRefill = { refill },
         )
+    }
+
+    @Test
+    fun aRunSkippedForTheBalance_saysWhenItRefills() = runTest {
+        coEvery { watchList.snapshot(alice) } returns listOf(seen())
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(listOf(server(status = ScheduleRunStatus.SKIPPED_BALANCE))))
+        val announced = slot<AppNotification>()
+        coEvery { notifications.announce(capture(announced)) } returns Unit
+        val refill = BalanceRefill(Instant.parse("2026-12-01T00:00:00Z"), reset = true)
+
+        watcher(schedulesFlag = true, refill = refill).check()
+
+        assertEquals(refill, (announced.captured as ScheduledRunNotification).balanceRefill)
     }
 
     @Test
@@ -308,5 +427,70 @@ class ScheduledRunWatcherTest {
         coEvery { scheduleRepository.listSchedules() } returns Result.Error(RuntimeException("502"))
 
         assertEquals(now + RETRY_AFTER_FAILURE, watcher(schedulesFlag = true).check())
+    }
+
+    private val withHistory = DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC)
+
+    @Test
+    fun theFirstHistoryRead_onlyRecordsWhereItStands() = runTest {
+        coEvery { watchList.snapshot(alice) } returns listOf(seen())
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(listOf(server(status = ScheduleRunStatus.ERROR))))
+        coEvery { watchList.seenRun(alice) } returns null
+        coEvery { scheduleRepository.listRunHistory(null, MISSED_RUNS_PAGE) } returns Result.Success(
+            ScheduleRunHistory(listOf(run("r2", "2026-11-10T09:00:00Z", ScheduleRunStatus.ERROR), run("r1", "2026-11-10T08:00:00Z"))),
+        )
+
+        watcher(schedulesFlag = true, detected = withHistory).check()
+
+        coVerify { watchList.markRunSeen(alice, SeenRun("2026-11-10T09:00:00Z", "r2")) }
+        coVerify { notifications.announce(match { it is ScheduledRunNotification && it.outcome == ScheduledRunOutcome.Failed }) }
+    }
+
+    @Test
+    fun runsMissedWhileAsleep_areToldInOneNotification() = runTest {
+        coEvery { watchList.snapshot(alice) } returns listOf(seen())
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(listOf(server(status = ScheduleRunStatus.ERROR))))
+        coEvery { watchList.seenRun(alice) } returns SeenRun("2026-11-10T06:00:00Z", "r1")
+        coEvery { scheduleRepository.listRunHistory(null, MISSED_RUNS_PAGE) } returns Result.Success(
+            ScheduleRunHistory(
+                listOf(
+                    run("r3", "2026-11-10T09:00:00Z", ScheduleRunStatus.ERROR),
+                    run("r2", "2026-11-10T07:00:00Z"),
+                    run("r1", "2026-11-10T06:00:00Z"),
+                ),
+            ),
+        )
+        val announced = mutableListOf<AppNotification>()
+        coEvery { notifications.announce(capture(announced)) } returns Unit
+
+        watcher(schedulesFlag = true, detected = withHistory).check()
+
+        val told = announced.single() as ScheduledRunNotification
+        assertEquals(ScheduledRunOutcome.Missed, told.outcome)
+        assertEquals(
+            MissedRuns(
+                count = 2,
+                failed = 1,
+                waiting = 0,
+                scheduleName = "Morning brief",
+                lastFailedAt = Instant.parse("2026-11-10T09:00:00Z"),
+            ),
+            told.missed,
+        )
+        coVerify { watchList.markRunSeen(alice, SeenRun("2026-11-10T09:00:00Z", "r3")) }
+    }
+
+    @Test
+    fun aServerWithoutRunHistory_isNeverAskedForIt() = runTest {
+        coEvery { watchList.snapshot(alice) } returns listOf(seen())
+        coEvery { scheduleRepository.listSchedules() } returns Result.Success(ScheduleListResponse(listOf(server())))
+        coEvery { replyReader.read("c2", alice) } returns FinishedReply("t", "", failed = false, isTemporary = false)
+
+        watcher(schedulesFlag = true).check()
+
+        coVerify(exactly = 0) { scheduleRepository.listRunHistory(any(), any()) }
+        coVerify { notifications.announce(match { it is ScheduledRunNotification && it.outcome == ScheduledRunOutcome.Finished }) }
     }
 }

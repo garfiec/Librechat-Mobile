@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.UnmappedBuildDetection
 import com.garfiec.librechat.core.common.generated.BackendCommitMap
 import com.garfiec.librechat.core.common.identity.deriveServerId
+import com.garfiec.librechat.core.common.locale.deviceLocaleTags
 import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.FailureKind
@@ -21,6 +22,8 @@ import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.logging.LogOrigin
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.config.localeCandidates
+import com.garfiec.librechat.core.model.config.withLocalizedSpecs
 import com.garfiec.librechat.core.model.endpoint.isAssistantsEndpoint
 import com.garfiec.librechat.core.model.response.Category
 import com.garfiec.librechat.core.network.api.ConfigApi
@@ -33,6 +36,7 @@ import io.ktor.http.Url
 import io.ktor.http.encodedPath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -40,8 +44,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
+import kotlin.concurrent.Volatile
 
 class ConfigRepositoryImpl(
     private val configApi: ConfigApi,
@@ -49,6 +58,9 @@ class ConfigRepositoryImpl(
     private val dispatcher: CoroutineDispatcher,
     private val serverDataStore: ServerDataStore,
     private val clientLimits: ClientLimitsHolder = ClientLimitsHolder(),
+    /** The in-app language (`SettingsDataStore.selectedLanguage`); model spec labels follow it. */
+    appLanguage: Flow<String> = emptyFlow(),
+    appScope: CoroutineScope = CoroutineScope(dispatcher),
 ) : ConfigRepository {
 
     override val serverUrl: Flow<String> = serverDataStore.currentUrlFlow
@@ -66,12 +78,40 @@ class ConfigRepositoryImpl(
     /**
      * The one writer of both config flows. [serverId] is captured before the cache read or request:
      * a cached config is tagged with the server whose cache it came from, and a fetched one must be
-     * dropped, not passed here, when the active server changed while it was in flight.
+     * dropped, not passed here, when the active server changed while it was in flight. Model spec
+     * labels are resolved for the app's then the device's languages here, and again when the app
+     * language changes, so every reader gets them as text; returns the config as published.
      */
-    private fun setStartupConfig(config: StartupConfig?, serverId: String?) {
+    private fun setStartupConfig(raw: StartupConfig?, serverId: String?): StartupConfig? {
+        val config = raw?.withLocalizedSpecs(specLocales())
         _startupConfigForServer.value = if (config != null && serverId != null) ServerStartupConfig(serverId, config) else null
         _startupConfig.value = config
         clientLimits.publish(config?.clientLimits)
+        return config
+    }
+
+    @Volatile
+    private var language: String? = null
+
+    private fun specLocales(): List<String> = localeCandidates(appLanguage = language, deviceTags = deviceLocaleTags())
+
+    init {
+        appScope.launch {
+            appLanguage.distinctUntilChanged().collect { selected ->
+                language = selected
+                relocalizeSpecs()
+            }
+        }
+    }
+
+    /** Re-resolves the published config's spec labels for the current languages; a newer publish wins. */
+    private fun relocalizeSpecs() {
+        val current = _startupConfig.value ?: return
+        val localized = current.withLocalizedSpecs(specLocales())
+        if (localized == current || !_startupConfig.compareAndSet(current, localized)) return
+        _startupConfigForServer.update { tagged ->
+            if (tagged?.config == current) tagged.copy(config = localized) else tagged
+        }
     }
 
     private suspend fun activeServerId(): String? =
@@ -134,8 +174,7 @@ class ConfigRepositoryImpl(
     }
 
     override suspend fun publishStartupConfig(config: StartupConfig) {
-        setStartupConfig(config, activeServerId())
-        _startupConfigRefreshes.tryEmit(config)
+        setStartupConfig(config, activeServerId())?.let { _startupConfigRefreshes.tryEmit(it) }
         configCache.saveStartupConfig(config)
         logConfigSnapshot(config)
     }
@@ -374,11 +413,11 @@ class ConfigRepositoryImpl(
             val config = configApi.getStartupConfig()
             // Answered after a server switch: it describes the old server, so neither publish nor cache it.
             if (activeServerId() != serverId) return@safeApiCall config
-            setStartupConfig(config, serverId)
-            _startupConfigRefreshes.tryEmit(config)
+            val published = setStartupConfig(config, serverId) ?: config
+            _startupConfigRefreshes.tryEmit(published)
             configCache.saveStartupConfig(config)
-            logConfigSnapshot(config)
-            config
+            logConfigSnapshot(published)
+            published
         }
 
         // On network failure, return cached data if available

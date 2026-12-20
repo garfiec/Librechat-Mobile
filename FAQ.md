@@ -128,3 +128,9 @@ forward_auth authelia:9091 {
 ```
 
 Refresh tokens last 90 minutes by default, so a phone left alone longer has to sign in to Authelia again. To keep users signed in longer, give the client longer token lifespans (`identity_providers.oidc.lifespans.custom`, then `lifespan:` on the client), for example 30 days for refresh tokens.
+
+## Can I use Switchboard behind Cloudflare Access?
+
+Yes. When Cloudflare Access answers instead of your server, Switchboard offers to sign you in to Access. You sign in on Access's own page inside the app, with whatever identity provider your team uses, and the app keeps the `CF_Authorization` cookie Access sets on your server's address, sending it to that server only. Your LibreChat sign-in comes next, as usual. When the Access session ends (its length is the application's session duration in Zero Trust), the app asks you to sign in to Access again; you stay signed in to LibreChat.
+
+Nothing needs setting up for this. A service token instead of a personal sign-in still works: add its `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers under **Advanced** on the server URL screen.

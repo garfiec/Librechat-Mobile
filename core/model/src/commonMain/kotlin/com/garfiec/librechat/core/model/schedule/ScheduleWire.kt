@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
 data class ScheduleLimits(
     /** Whether this deployment asks owners to consent before MCP servers run unattended (v0.8.9-rc1). */
     val mcpConsent: Boolean? = null,
+    /** This user may create a schedule that posts into an existing chat (0.8.10-rc1). */
+    val fixed: Boolean? = null,
     val maxPerUser: Int = 0,
     val minIntervalMinutes: Int = 1,
     /** Every schedule must be filed under a chat project. Implied by [projectId]. */
@@ -46,9 +48,15 @@ data class CreateScheduleRequest(
     val timezone: String,
     val clientRequestId: String,
     val target: String = ScheduleTarget.NEW,
+    /** The chat every run appends to; set exactly when [target] is [ScheduleTarget.FIXED]. */
+    val targetConversationId: String? = null,
     @SerialName("file_ids") val fileIds: List<String>? = null,
     val chatProjectId: String? = null,
     val enabled: Boolean = true,
+    /** Sent only as `true`; see [Schedule.mcpStrict]. */
+    val mcpStrict: Boolean? = null,
+    /** Where the deployment asks for consent: what the schedule may use from the start (0.8.10-rc1). */
+    val authorization: ScheduleAuthorization? = null,
 )
 
 /**
@@ -74,13 +82,20 @@ data class UpdateScheduleRequest(
     @SerialName("file_ids") val fileIds: List<String>? = null,
     val chatProjectId: String? = null,
     val enabled: Boolean? = null,
+    /** See [Schedule.mcpStrict]. */
+    val mcpStrict: Boolean? = null,
     val expectedConfigRevision: Int? = null,
+    /**
+     * Where the deployment asks for consent, the edit ends the schedule's grant: this makes it again
+     * in the same write (0.8.10-rc1). Not an edit by itself, so [isEmpty] ignores it.
+     */
+    val authorization: ScheduleAuthorization? = null,
 ) {
     /** The server refuses an update that changes nothing (`400`), so ask before sending. */
     val isEmpty: Boolean
         get() = name == null && prompt == null && agentId == null && cadence == null &&
             timezone == null && target == null && fileIds == null && chatProjectId == null &&
-            enabled == null
+            enabled == null && mcpStrict == null
 }
 
 /** `POST /api/schedules/:id/run`. */
@@ -108,6 +123,21 @@ object ScheduleErrorCode {
      * obeying a backoff would poll a condition that cannot change without operator action.
      */
     const val UNAVAILABLE = "SCHEDULES_UNAVAILABLE"
+
+    /** `501` — a clustered server: schedules can be read and deleted, never written or run. */
+    const val NOT_SUPPORTED = "SCHEDULES_NOT_SUPPORTED"
+
+    /**
+     * The prefix of every code refusing the authorization sent with a write (`403 consent_forbidden`,
+     * `409` otherwise): nothing was written, and the offer the choice was made from is stale.
+     */
+    const val CONSENT_PREFIX = "consent_"
+
+    /** `400` — the chat a fixed schedule names can't take one (another agent or project, temporary, expiring). */
+    const val FIXED_TARGET_UNAVAILABLE = "fixed_schedule_target_unavailable"
+
+    /** `403` — this user may not create a schedule that posts into an existing chat. */
+    const val FIXED_DISABLED = "fixed_schedule_disabled"
 
     /** Run-now preflight: an MCP server the agent needs could not be reached. */
     const val MCP_UNAVAILABLE = "mcp_unavailable"

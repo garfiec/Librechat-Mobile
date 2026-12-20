@@ -119,4 +119,19 @@ class McpDisplayStatusTest {
         assertTrue(McpDisplayStatus.NEEDS_SETUP.needsAttention)
         assertFalse(McpDisplayStatus.ON_DEMAND.needsAttention)
     }
+
+    @Test
+    fun a_state_the_server_could_not_observe_is_unknown_not_disconnected() {
+        val unobserved = McpServerStatus(connectionStateSource = McpConnectionStateSources.UNOBSERVED)
+        assertEquals(McpDisplayStatus.UNKNOWN, status(status = unobserved))
+        assertEquals(McpDisplayStatus.UNKNOWN, status(status = unobserved.copy(requiresOAuth = true)))
+        assertEquals(McpDisplayStatus.FAILED, status(status = unobserved.copy(connectionState = "error")))
+        assertEquals(McpDisplayStatus.CONNECTED, status(status = unobserved.copy(connectionState = "connected")))
+        val unavailable = McpServerStatus(connectionStateSource = McpConnectionStateSources.UNAVAILABLE)
+        assertEquals(McpDisplayStatus.UNKNOWN, status(status = unavailable.copy(requiresOAuth = true)))
+        assertEquals(
+            McpDisplayStatus.NEEDS_SIGN_IN,
+            status(status = unavailable.copy(authorizationState = McpAuthorizationStates.NEEDS_AUTHORIZATION)),
+        )
+    }
 }

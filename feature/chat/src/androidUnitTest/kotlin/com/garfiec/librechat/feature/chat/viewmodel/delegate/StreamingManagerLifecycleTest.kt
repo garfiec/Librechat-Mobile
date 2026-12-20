@@ -4,12 +4,18 @@ import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ChatRepository
+import com.garfiec.librechat.core.model.CreatedTurn
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingSteer
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.TitleStreamEvent
+import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
+import com.garfiec.librechat.core.model.response.TerminalOutcome
 import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
+import com.garfiec.librechat.feature.chat.util.AttachedRun
+import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
@@ -50,6 +56,7 @@ class StreamingManagerLifecycleTest {
     private val queueDelegate = mockk<MessageQueueDelegate>(relaxed = true)
     private val host = mockk<StreamingHost>(relaxed = true)
     private val steeringDelegate = mockk<SteeringDelegate>(relaxed = true)
+    private val pendingActionDelegate = mockk<PendingActionDelegate>(relaxed = true)
 
     /**
      * Mirrors what `ChatRepositoryImpl.checkStreamStatus` does: hand the parked steers to the
@@ -101,7 +108,7 @@ class StreamingManagerLifecycleTest {
             liveReply = LiveReplyDelegate(StreamingHandle(root), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true)),
             completionDelegate = completionDelegate,
             queueDelegate = queueDelegate,
-            pendingActionDelegate = mockk(relaxed = true),
+            pendingActionDelegate = pendingActionDelegate,
             steeringDelegate = steeringDelegate,
             host = host,
         )
@@ -120,7 +127,7 @@ class StreamingManagerLifecycleTest {
     @Test
     fun `stop then background still delivers the partial and resume touches nothing`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(this)
             delegate.launchStream(events.receiveAsFlow())
@@ -234,7 +241,7 @@ class StreamingManagerLifecycleTest {
     @Test
     fun `a stop during the resume reattach window preserves the partial`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } returns Result.Success(ChatAbortResponse())
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
             val statusGate = CompletableDeferred<ChatStatusResponse>()
             coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers { statusGate.await() }
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
@@ -453,6 +460,110 @@ class StreamingManagerLifecycleTest {
         verify(exactly = 0) { host.reloadConversation(any()) }
     }
 
+    /** A just-created chat names itself from the title stream while its first reply is still streaming. */
+    @Test
+    fun `a handed-off new chat takes its title from the title stream`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(ChatStatusResponse(active = true))
+        }
+        every { chatRepository.resumeStream("conv-1") } returns Channel<StreamEvent>().receiveAsFlow()
+        every { chatRepository.followTitle("conv-1") } returns
+            flowOf(TitleStreamEvent.Title("Alpine trip", setByUser = false), TitleStreamEvent.Ended(settled = true))
+        every { host.isHandedOffNewChat } returns true
+        val state = idleState().let { it.copy(gates = it.gates.copy(titleStreamSupported = true)) }
+        val (delegate, flow) = delegateWith(this, state = state)
+
+        delegate.resumeActiveStreamIfNeeded("conv-1")
+        runCurrent()
+
+        assertThat(flow.value.conversationTitle).isEqualTo("Alpine trip")
+        delegate.reset()
+        advanceUntilIdle()
+    }
+
+    /** Backgrounds a live stream, then comes back to a server that reports the run ended as [outcome]. */
+    private fun TestScope.returnToEndedRun(outcome: TerminalOutcome?, turnUserMessageId: String? = null): ChatUiState {
+        every { pendingActionDelegate.generationEpoch } returns successorEpoch
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(ChatStatusResponse(active = false, terminalOutcome = outcome))
+        }
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        if (turnUserMessageId != null) delegate.beginStreaming(isEdit = false, optimisticUserMessageId = turnUserMessageId)
+        delegate.launchStream(events.receiveAsFlow())
+        runCurrent()
+        delegate.onPause()
+        delegate.onResume()
+        advanceUntilIdle()
+        events.close()
+        return flow.value
+    }
+
+    private fun outcome(status: String, userMessageId: String) =
+        TerminalOutcome(createdAt = successorEpoch, status = status, userMessageId = userMessageId)
+
+    @Test
+    fun `coming back to this turn's failed run shows the reply error like a live failure`() =
+        runTest(StandardTestDispatcher()) {
+            val failed = outcome(TerminalOutcome.STATUS_ERROR, userMessageId = "u1")
+
+            assertThat(returnToEndedRun(failed, turnUserMessageId = "u1").error).isEqualTo(StreamErrorType.UNRECOGNIZED_MARKER)
+        }
+
+    @Test
+    fun `a stopped run, another turn's failure or an older server shows no error`() = runTest(StandardTestDispatcher()) {
+        val stopped = outcome(TerminalOutcome.STATUS_ABORTED, userMessageId = "u1")
+        val otherTurn = outcome(TerminalOutcome.STATUS_ERROR, userMessageId = "u0")
+
+        assertThat(returnToEndedRun(stopped, turnUserMessageId = "u1").error).isNull()
+        assertThat(returnToEndedRun(otherTurn, turnUserMessageId = "u1").error).isNull()
+        assertThat(returnToEndedRun(null, turnUserMessageId = "u1").error).isNull()
+    }
+
+    @Test
+    fun `coming back to a run the server reports completed drains the queue like its Final`() =
+        runTest(StandardTestDispatcher()) {
+            returnToEndedRun(TerminalOutcome(createdAt = successorEpoch, status = TerminalOutcome.STATUS_COMPLETE))
+
+            verify(exactly = 1) { queueDelegate.drainNext(any(), successorEpoch) }
+            verify(exactly = 0) { queueDelegate.pause() }
+            verify(exactly = 1) { host.reloadConversation("conv-1") }
+        }
+
+    @Test
+    fun `coming back to a stopped or failed run holds the queue`() = runTest(StandardTestDispatcher()) {
+        returnToEndedRun(TerminalOutcome(createdAt = successorEpoch, status = TerminalOutcome.STATUS_ABORTED))
+        returnToEndedRun(TerminalOutcome(createdAt = successorEpoch, status = TerminalOutcome.STATUS_ERROR))
+
+        verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
+        verify(exactly = 2) { queueDelegate.pause() }
+    }
+
+    @Test
+    fun `another run's completion or none at all holds the queue`() = runTest(StandardTestDispatcher()) {
+        returnToEndedRun(TerminalOutcome(createdAt = successorEpoch + 1, status = TerminalOutcome.STATUS_COMPLETE))
+        returnToEndedRun(null)
+
+        verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
+        verify(exactly = 2) { queueDelegate.pause() }
+    }
+
+    /** A run that started and finished while the client was away still proves the boundaries before it. */
+    @Test
+    fun `a finished run's outcome retires the admissions it overtook`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } coAnswers {
+            claimingStatusAnswer(
+                ChatStatusResponse(active = false, terminalOutcome = TerminalOutcome(createdAt = successorEpoch, status = "complete")),
+            )
+        }
+        val (delegate, _) = delegateWith(this, state = idleState())
+
+        delegate.resumeActiveStreamIfNeeded("conv-1")
+        advanceUntilIdle()
+
+        verify(exactly = 1) { queueDelegate.retireAdmissionsBefore(successorEpoch) }
+    }
+
     /** Nothing to retire against: a status with no epoch leaves the evidence exactly as it was. */
     @Test
     fun `an epochless status retires nothing`() = runTest(StandardTestDispatcher()) {
@@ -507,7 +618,7 @@ class StreamingManagerLifecycleTest {
         runTest(StandardTestDispatcher()) {
             val staleAck = CompletableDeferred<Result<ChatAbortResponse>>()
             var abortCalls = 0
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } coAnswers {
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } coAnswers {
                 abortCalls++
                 if (abortCalls == 1) staleAck.await() else Result.Success(ChatAbortResponse())
             }
@@ -577,7 +688,7 @@ class StreamingManagerLifecycleTest {
     fun `resumeActiveStreamIfNeeded defers while a stop is pending`() =
         runTest(StandardTestDispatcher()) {
             val gate = CompletableDeferred<Result<ChatAbortResponse>>()
-            coEvery { chatRepository.abortChat("conv-1", any(), any()) } coAnswers { gate.await() }
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } coAnswers { gate.await() }
             val events = Channel<StreamEvent>(Channel.UNLIMITED)
             val (delegate, _) = delegateWith(this)
             delegate.launchStream(events.receiveAsFlow())
@@ -593,4 +704,28 @@ class StreamingManagerLifecycleTest {
             events.close()
             advanceUntilIdle()
         }
+
+    @Test
+    fun `a continued run's created frame keeps the reply it carries on off the path`() {
+        val user = Message(messageId = "u", conversationId = "c", text = "hi", isCreatedByUser = true)
+        val stopped = Message(messageId = "r", conversationId = "c", parentMessageId = "u", text = "half")
+        val messages = listOf(user, stopped)
+        val state = MessagesState(
+            messages = messages,
+            displayMessages = buildActiveMessagePath(messages),
+            isStreaming = true,
+            attachedRun = AttachedRun(),
+        )
+        val created = StreamEvent.Created(
+            conversationId = "c",
+            messageId = "u",
+            parentMessageId = "",
+            turn = CreatedTurn(responseMessageId = "r", sourceMessageId = "r", isContinued = true),
+        )
+
+        val placed = state.placedBy(created)
+
+        assertThat(placed.attachedRun).isEqualTo(AttachedRun(requestId = "u", responseId = "r"))
+        assertThat(placed.displayMessages.map { it.message.messageId }).containsExactly("u")
+    }
 }

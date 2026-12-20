@@ -50,6 +50,8 @@ internal fun ChatFloatingTopBar(
     widePane: Boolean = false,
     railMode: Boolean = false,
     onNewChat: (() -> Unit)? = null,
+    onOpenConversation: ((String) -> Unit)? = null,
+    onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
     // Apps live beside the chat state (McpAppsViewModel), so the count is read here, once.
     val mcpAppsViewModel = LocalMcpApps.current?.controller?.viewModel
@@ -73,11 +75,21 @@ internal fun ChatFloatingTopBar(
             TraceViewerSheet(conversationId = conversationId, isStreaming = isStreaming, onDismiss = onDismiss)
         },
         modifier = modifier,
+        sessionHandoffSheet = { conversationId, selection, targets, onDismiss ->
+            SessionHandoffSheet(
+                conversationId = conversationId,
+                selection = selection,
+                targets = targets,
+                onOpenConversation = { onOpenConversation?.invoke(it) },
+                onDismiss = onDismiss,
+            )
+        },
         onOpenDrawer = onOpenDrawer,
         onShowAllMedia = onShowAllMedia,
         onOpenPromptsLibrary = onOpenPromptsLibrary,
         widePane = widePane,
         railMode = railMode,
         onNewChat = onNewChat,
+        onScheduleInChat = onScheduleInChat,
     )
 }

@@ -5,8 +5,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 
 /**
  * Tells whether the user changed the shown model or parameters while something was out (the
- * conversation load's backfill fetch). The seeder's config rewrites (a spec the config stopped
- * offering, an enforced preset) are not the user's: a watch follows them.
+ * conversation load's backfill fetch). Config rewrites (a spec the config stopped offering, an
+ * enforced preset, the fallback off an endpoint the config dropped) are not the user's: a watch
+ * follows them.
  */
 internal class SelectionWatches(private val shown: () -> Pair<ModelChoice, ModelParameters>) {
 

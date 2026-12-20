@@ -263,7 +263,7 @@ class SendCompletionDelegateTest {
     @Test
     fun `an aborted turn never saves the stub conversation and re-reads the title network-first`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { conversationRepository.refreshConversation(any(), any()) } returns
+            coEvery { conversationRepository.refreshConversationIfSaved(any(), any()) } returns
                 Result.Success(Conversation(conversationId = AbortFrameFixtures.CONVERSATION_ID, title = "Real Title"))
             val (delegate, flow) = delegateWith(this)
 
@@ -277,7 +277,7 @@ class SendCompletionDelegateTest {
             // title that finished before the Stop exists server-side while the cache still holds
             // the placeholder).
             coVerify(exactly = 0) { conversationRepository.generateTitle(any(), any()) }
-            coVerify(exactly = 1) { conversationRepository.refreshConversation(any(), any()) }
+            coVerify(exactly = 1) { conversationRepository.refreshConversationIfSaved(any(), any()) }
             assertThat(flow.value.conversation.conversationTitle).isEqualTo("Real Title")
         }
 
@@ -290,7 +290,7 @@ class SendCompletionDelegateTest {
      */
     @Test
     fun `the aborted title re-read retries past the placeholder`() = runTest(StandardTestDispatcher()) {
-        coEvery { conversationRepository.refreshConversation(any(), any()) } returnsMany listOf(
+        coEvery { conversationRepository.refreshConversationIfSaved(any(), any()) } returnsMany listOf(
             Result.Success(Conversation(conversationId = AbortFrameFixtures.CONVERSATION_ID, title = "New Chat")),
             Result.Success(Conversation(conversationId = AbortFrameFixtures.CONVERSATION_ID, title = "Real Title")),
         )
@@ -300,7 +300,7 @@ class SendCompletionDelegateTest {
         advanceUntilIdle()
 
         assertThat(flow.value.conversation.conversationTitle).isEqualTo("Real Title")
-        coVerify(exactly = 2) { conversationRepository.refreshConversation(any(), any()) }
+        coVerify(exactly = 2) { conversationRepository.refreshConversationIfSaved(any(), any()) }
     }
 
     /**
@@ -311,7 +311,7 @@ class SendCompletionDelegateTest {
     @Test
     fun `a placeholder-only title re-read never downgrades the in-memory title`() =
         runTest(StandardTestDispatcher()) {
-            coEvery { conversationRepository.refreshConversation(any(), any()) } returns
+            coEvery { conversationRepository.refreshConversationIfSaved(any(), any()) } returns
                 Result.Success(Conversation(conversationId = AbortFrameFixtures.CONVERSATION_ID, title = "New Chat"))
             val state = baseState().let {
                 it.copy(conversation = it.conversation.copy(conversationTitle = "History of Computing Essay"))
@@ -322,7 +322,7 @@ class SendCompletionDelegateTest {
             advanceUntilIdle()
 
             assertThat(flow.value.conversation.conversationTitle).isEqualTo("History of Computing Essay")
-            coVerify(exactly = 3) { conversationRepository.refreshConversation(any(), any()) }
+            coVerify(exactly = 3) { conversationRepository.refreshConversationIfSaved(any(), any()) }
         }
 
     /** The post-final cache-first read can return the row cached at `created`, before the title existed. */

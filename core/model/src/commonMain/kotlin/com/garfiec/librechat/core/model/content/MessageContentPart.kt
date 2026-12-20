@@ -88,6 +88,11 @@ data class MessageContentPart(
      * existed, so it can only ever confirm, never rule out.
      */
     val initiatedBy: String? = null,
+    /**
+     * SUMMARY parts: a summary the run wrote into a reply's own content while it kept going (queued
+     * compaction during a live reply). Not a compaction boundary the user asked for.
+     */
+    val inline: Boolean? = null,
     val summaryVersion: Int? = null,
     val model: String? = null,
     val provider: String? = null,

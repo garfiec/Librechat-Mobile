@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.conversations.drawer
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.media.ProviderId
 import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.core.model.pullrequest.PullRequestPresentation
@@ -43,6 +44,10 @@ data class DrawerConversationDisplayData(
     val isRunning: Boolean = false,
     /** The pull request its code workspace opened, as the row's mark shows it; never on a running row. */
     val pullRequest: DrawerPullRequestMark? = null,
+    /** The chat follows a pull request whose events still continue it (known once the chat was opened). */
+    val isWatching: Boolean = false,
+    /** The service whose event started the chat (known once its messages are cached); null for any other chat. */
+    val eventSource: EventChatSource? = null,
 )
 
 /** A drawer row's pull request, presented once in the mapping rather than per frame. */
@@ -76,6 +81,8 @@ data class AccountUiModel(
     val serverHost: String,
     val avatarUrl: String?,
     val isActive: Boolean,
+    /** The server's own icon (`interface.logo.iconUrl`): the avatar when the user has none, else a badge. */
+    val serverIconUrl: String? = null,
     /** The session expired: the account stays listed, but needs signing in to before it's usable. */
     val needsSignIn: Boolean = false,
     /**
@@ -107,6 +114,8 @@ data class DrawerUiState(
      * Favorites, the menu's Favorite and "Bookmarks…".
      */
     val bookmarksEnabled: Boolean = true,
+    /** Each row's endpoint icon (`interface.conversationIcons`, on when absent). */
+    val conversationIcons: Boolean = true,
     /** Role SKILLS.USE (permissive) AND the agents `skills` capability (fail-closed). */
     val skillsEnabled: Boolean = false,
     /** PROMPTS USE, permissive: the chat menu's Prompts gate. */
@@ -123,8 +132,10 @@ data class DrawerUiState(
     // Version-gated (v0.8.7+): whether the pin/unpin action is offered. Older servers lack
     // POST /api/convos/pin, so the action is hidden there.
     val pinEnabled: Boolean = false,
-    // Version-gated (v0.8.7+): whether the move-to-project action is offered.
+    // Version-gated (v0.8.7+) and PROJECTS USE: whether the Projects tab and move-to-project are offered.
     val projectsEnabled: Boolean = false,
+    /** PROJECTS CREATE on top of [projectsEnabled]: the Projects tab's + and the picker's new-project row. */
+    val canCreateProjects: Boolean = false,
     /** Message hits for the current query; [DrawerMessageSearch.Idle] while not searching. */
     val messageSearch: DrawerMessageSearch = DrawerMessageSearch.Idle,
     /** Version-gated (v0.8.9-rc1): the menu's "Mark as unread" / "Mark as read". */

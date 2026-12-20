@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.settings.screen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
+import com.garfiec.librechat.core.model.balance.RefillIntervalUnit
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.components.AdaptiveGroupedPage
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
@@ -11,7 +12,6 @@ import com.garfiec.librechat.core.ui.datetime.ProvideDateTimeFormat
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.settings.model.AutoRefillInfo
-import com.garfiec.librechat.feature.settings.model.RefillIntervalUnit
 import com.garfiec.librechat.feature.settings.viewmodel.BalanceUiState
 import kotlin.time.Instant
 
