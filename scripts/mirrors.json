@@ -6765,7 +6765,7 @@
     {
       "id": "mcp-ui-marker-plugin",
       "upstream": {
-        "file": "client/src/components/MCPUIResource/plugin.ts",
+        "file": "packages/chat/src/core/markdown/resources.ts",
         "mode": "file"
       },
       "kotlin": {

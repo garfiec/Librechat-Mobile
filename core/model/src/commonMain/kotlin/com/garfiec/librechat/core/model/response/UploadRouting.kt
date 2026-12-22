@@ -126,6 +126,8 @@ private val MIME_TYPE_ALIASES: Map<String, String> = mapOf(
     "text/x-basic" to "text/plain",
     "text/x-rst" to "text/plain",
     "text/prs.fallenstein.rst" to "text/plain",
+    "text/vnd.typst" to "text/plain",
+    "text/x-typst" to "text/plain",
     "text/x-ms-regedit" to "text/plain",
     "application/jsonl" to "text/plain",
     "application/jsonlines" to "text/plain",
