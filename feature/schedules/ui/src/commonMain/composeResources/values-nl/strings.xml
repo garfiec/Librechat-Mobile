@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Gepauzeerd: onvoldoende saldo om uit te voeren.</string>
     <string name="schedule_disabled_project">Gepauzeerd: het project waaronder de uitvoeringen werden opgeslagen, is verwijderd.</string>
     <string name="schedule_disabled_project_required">Gepauzeerd: deze server vereist nu een project en deze planning heeft er geen.</string>
+    <string name="schedule_disabled_sign_in_required">Gepauzeerd: deze planning handelt namens jou en heeft een aanmelding op de achtergrond nodig. Meld je op het web aan via Instellingen, Integraties, Aanmelding op de achtergrond.</string>
+    <string name="schedule_sign_in_required">Deze planning handelt namens jou en heeft daarom een aanmelding op de achtergrond nodig. Meld je op het web aan via Instellingen, Integraties en voer hem daarna uit.</string>
     <string name="schedule_disabled_unknown">Gepauzeerd door de server.</string>
     <string name="schedule_weekday_sun">Zo</string>
     <string name="schedule_weekday_mon">Ma</string>

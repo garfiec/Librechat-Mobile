@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Pozastaveno: nedostatečný zůstatek pro spuštění.</string>
     <string name="schedule_disabled_project">Pozastaveno: projekt, do kterého ukládal spuštění, byl smazán.</string>
     <string name="schedule_disabled_project_required">Pozastaveno: tento server nyní vyžaduje projekt a tento plán žádný nemá.</string>
+    <string name="schedule_disabled_sign_in_required">Pozastaveno: tento plán jedná vaším jménem a potřebuje přihlášení na pozadí. Přihlaste se na webu v Nastavení, Integrace, Přihlášení na pozadí.</string>
+    <string name="schedule_sign_in_required">Tento plán jedná vaším jménem, proto potřebuje přihlášení na pozadí. Přihlaste se na webu v Nastavení, Integrace a pak ho spusťte.</string>
     <string name="schedule_disabled_unknown">Pozastaveno serverem.</string>
     <string name="schedule_weekday_sun">Ne</string>
     <string name="schedule_weekday_mon">Po</string>

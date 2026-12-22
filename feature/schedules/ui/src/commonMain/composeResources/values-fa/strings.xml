@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">متوقف شد: موجودی برای اجرا کافی نیست.</string>
     <string name="schedule_disabled_project">متوقف شد: پروژه‌ای که اجراها در آن قرار می‌گرفتند حذف شده است.</string>
     <string name="schedule_disabled_project_required">متوقف شد: این سرور اکنون پروژه را الزامی کرده است و این زمان‌بندی پروژه‌ای ندارد.</string>
+    <string name="schedule_disabled_sign_in_required">متوقف شد: این زمان‌بندی به نام شما اجرا می‌شود و به ورود پس‌زمینه نیاز دارد. در نسخهٔ وب از تنظیمات، یکپارچه‌سازی‌ها، ورود پس‌زمینه وارد شوید.</string>
+    <string name="schedule_sign_in_required">این زمان‌بندی به نام شما اجرا می‌شود، پس به ورود پس‌زمینه نیاز دارد. در نسخهٔ وب از تنظیمات، یکپارچه‌سازی‌ها وارد شوید و سپس آن را اجرا کنید.</string>
     <string name="schedule_disabled_unknown">سرور آن را متوقف کرد.</string>
     <string name="schedule_weekday_sun">یکشنبه</string>
     <string name="schedule_weekday_mon">دوشنبه</string>

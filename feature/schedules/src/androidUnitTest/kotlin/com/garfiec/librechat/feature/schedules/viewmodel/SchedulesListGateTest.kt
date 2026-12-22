@@ -136,6 +136,21 @@ class SchedulesListGateTest {
     }
 
     @Test
+    fun run_now_without_a_background_sign_in_says_where_to_sign_in() = runTest(dispatcher) {
+        coEvery { scheduleRepository.runScheduleNow("s1") } returns Result.Error(
+            exception = ApiException(statusCode = 409, message = "Conflict", body = """{"skipped":"sign_in_required"}"""),
+            message = "Conflict",
+        )
+        val vm = viewModel(element("true"), canCreate = true)
+
+        vm.runNow(Schedule(id = "s1", cadence = ScheduleCadence.cron("0 9 * * *")), onStarted = {})
+
+        assertThat(vm.uiState.value.notice).isEqualTo(SchedulesListNotice.SIGN_IN_REQUIRED)
+        assertThat(vm.uiState.value.error).isNull()
+        assertThat(vm.uiState.value.canWrite).isTrue()
+    }
+
+    @Test
     fun a_write_the_editor_saw_refused_as_clustered_makes_the_list_read_only() = runTest(dispatcher) {
         every { scheduleRepository.writesRefused } returns flowOf(true)
 

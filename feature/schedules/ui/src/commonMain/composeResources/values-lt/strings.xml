@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Pristabdyta: vykdymui nepakanka lėšų.</string>
     <string name="schedule_disabled_project">Pristabdyta: projektas, kuriame buvo išsaugomi pokalbiai, ištrintas.</string>
     <string name="schedule_disabled_project_required">Pristabdyta: serveris dabar reikalauja projekto, bet šiam tvarkaraščiui jis nepriskirtas.</string>
+    <string name="schedule_disabled_sign_in_required">Pristabdyta: šis tvarkaraštis veikia jūsų vardu ir jam reikia prisijungimo fone. Prisijunkite žiniatinklyje: Nustatymai, Integracijos, Prisijungimas fone.</string>
+    <string name="schedule_sign_in_required">Šis tvarkaraštis veikia jūsų vardu, todėl jam reikia prisijungimo fone. Prisijunkite žiniatinklyje: Nustatymai, Integracijos, tada jį paleiskite.</string>
     <string name="schedule_disabled_unknown">Pristabdė serveris.</string>
     <string name="schedule_weekday_sun">Sk</string>
     <string name="schedule_weekday_mon">Pr</string>

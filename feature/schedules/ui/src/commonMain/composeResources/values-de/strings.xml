@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Pausiert: Nicht genug Guthaben für die Ausführung.</string>
     <string name="schedule_disabled_project">Pausiert: Das Projekt, in dem die Ausführungen abgelegt wurden, wurde gelöscht.</string>
     <string name="schedule_disabled_project_required">Pausiert: Dieser Server erfordert jetzt ein Projekt, und dieser Zeitplan hat keins.</string>
+    <string name="schedule_disabled_sign_in_required">Pausiert: Dieser Zeitplan handelt in deinem Namen und braucht eine Hintergrundanmeldung. Melde dich im Web unter Einstellungen, Integrationen, Hintergrundanmeldung an.</string>
+    <string name="schedule_sign_in_required">Dieser Zeitplan handelt in deinem Namen und braucht daher eine Hintergrundanmeldung. Melde dich im Web unter Einstellungen, Integrationen an und starte ihn dann.</string>
     <string name="schedule_disabled_unknown">Vom Server pausiert.</string>
     <string name="schedule_weekday_sun">So</string>
     <string name="schedule_weekday_mon">Mo</string>

@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">In pausa: saldo insufficiente per l'esecuzione.</string>
     <string name="schedule_disabled_project">In pausa: il progetto in cui salvava le esecuzioni è stato eliminato.</string>
     <string name="schedule_disabled_project_required">In pausa: questo server ora richiede un progetto e questa pianificazione non ne ha uno.</string>
+    <string name="schedule_disabled_sign_in_required">In pausa: questa pianificazione agisce a tuo nome e richiede un accesso in background. Accedi dal web in Impostazioni, Integrazioni, Accesso in background.</string>
+    <string name="schedule_sign_in_required">Questa pianificazione agisce a tuo nome, quindi richiede un accesso in background. Accedi dal web in Impostazioni, Integrazioni, poi avviala.</string>
     <string name="schedule_disabled_unknown">Messa in pausa dal server.</string>
     <string name="schedule_weekday_sun">Dom</string>
     <string name="schedule_weekday_mon">Lun</string>

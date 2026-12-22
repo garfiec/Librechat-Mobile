@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Призупинено: недостатній баланс для запуску.</string>
     <string name="schedule_disabled_project">Призупинено: проєкт, у якому зберігалися запуски, видалено.</string>
     <string name="schedule_disabled_project_required">Призупинено: тепер цей сервер вимагає проєкт, а в цього розкладу його немає.</string>
+    <string name="schedule_disabled_sign_in_required">Призупинено: цей розклад діє від вашого імені й потребує фонового входу. Увійдіть у вебверсії: Налаштування, Інтеграції, Фоновий вхід.</string>
+    <string name="schedule_sign_in_required">Цей розклад діє від вашого імені, тому потребує фонового входу. Увійдіть у вебверсії: Налаштування, Інтеграції, а потім запустіть його.</string>
     <string name="schedule_disabled_unknown">Призупинено сервером.</string>
     <string name="schedule_weekday_sun">Нд</string>
     <string name="schedule_weekday_mon">Пн</string>

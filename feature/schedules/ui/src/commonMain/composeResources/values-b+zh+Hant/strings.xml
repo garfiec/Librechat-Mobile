@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">已暫停：餘額不足，無法執行。</string>
     <string name="schedule_disabled_project">已暫停：用來歸檔執行結果的專案已被刪除。</string>
     <string name="schedule_disabled_project_required">已暫停：此伺服器現在要求指定專案，但此排程沒有專案。</string>
+    <string name="schedule_disabled_sign_in_required">已暫停：此排程以你的身分執行，需要背景登入。請在網頁版的「設定」&gt;「整合」&gt;「背景登入」中登入。</string>
+    <string name="schedule_sign_in_required">此排程以你的身分執行，因此需要背景登入。請在網頁版的「設定」&gt;「整合」中登入，然後再執行。</string>
     <string name="schedule_disabled_unknown">已被伺服器暫停。</string>
     <string name="schedule_weekday_sun">週日</string>
     <string name="schedule_weekday_mon">週一</string>

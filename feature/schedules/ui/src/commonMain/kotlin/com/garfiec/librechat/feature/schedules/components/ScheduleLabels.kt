@@ -25,6 +25,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_mcp_u
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_permission
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_project
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_project_required
+import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_sign_in_required
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_unknown
 import com.garfiec.librechat.feature.schedules.resources.schedule_frequency_cron
 import com.garfiec.librechat.feature.schedules.resources.schedule_frequency_daily
@@ -75,6 +76,7 @@ private fun serverPauseLabel(reason: String?): String = when (reason) {
     ScheduleDisabledReason.INSUFFICIENT_BALANCE -> stringResource(Res.string.schedule_disabled_balance)
     ScheduleDisabledReason.PROJECT_DELETED -> stringResource(Res.string.schedule_disabled_project)
     ScheduleDisabledReason.PROJECT_REQUIRED -> stringResource(Res.string.schedule_disabled_project_required)
+    ScheduleDisabledReason.SIGN_IN_REQUIRED -> stringResource(Res.string.schedule_disabled_sign_in_required)
     else -> stringResource(Res.string.schedule_disabled_unknown)
 }
 

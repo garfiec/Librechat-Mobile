@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">متوقفة مؤقتًا: الرصيد غير كافٍ للتشغيل.</string>
     <string name="schedule_disabled_project">متوقفة مؤقتًا: حُذف المشروع الذي كانت تُحفظ فيه التشغيلات.</string>
     <string name="schedule_disabled_project_required">متوقفة مؤقتًا: يتطلب هذا الخادم الآن مشروعًا، ولا مشروع لهذه الجدولة.</string>
+    <string name="schedule_disabled_sign_in_required">متوقف مؤقتًا: يعمل هذا الجدول باسمك ويحتاج إلى تسجيل دخول في الخلفية. سجّل الدخول على الويب من الإعدادات، ثم التكاملات، ثم تسجيل الدخول في الخلفية.</string>
+    <string name="schedule_sign_in_required">يعمل هذا الجدول باسمك، لذا يحتاج إلى تسجيل دخول في الخلفية. سجّل الدخول على الويب من الإعدادات، ثم التكاملات، ثم شغّله.</string>
     <string name="schedule_disabled_unknown">أوقفها الخادم مؤقتًا.</string>
     <string name="schedule_weekday_sun">الأحد</string>
     <string name="schedule_weekday_mon">الاثنين</string>

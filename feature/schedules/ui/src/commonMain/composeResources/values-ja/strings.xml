@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">一時停止中: 実行に必要な残高が不足しています。</string>
     <string name="schedule_disabled_project">一時停止中: 実行結果の保存先プロジェクトが削除されました。</string>
     <string name="schedule_disabled_project_required">一時停止中: このサーバーではプロジェクトが必須になりましたが、このスケジュールには設定されていません。</string>
+    <string name="schedule_disabled_sign_in_required">一時停止中: このスケジュールはあなたとして実行されるため、バックグラウンドサインインが必要です。Web 版の［設定］&gt;［連携］&gt;［バックグラウンドサインイン］でサインインしてください。</string>
+    <string name="schedule_sign_in_required">このスケジュールはあなたとして実行されるため、バックグラウンドサインインが必要です。Web 版の［設定］&gt;［連携］でサインインしてから実行してください。</string>
     <string name="schedule_disabled_unknown">サーバーにより一時停止されました。</string>
     <string name="schedule_weekday_sun">日</string>
     <string name="schedule_weekday_mon">月</string>

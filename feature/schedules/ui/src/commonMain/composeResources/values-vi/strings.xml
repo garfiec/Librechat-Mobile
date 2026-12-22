@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Đã tạm dừng: không đủ số dư để chạy.</string>
     <string name="schedule_disabled_project">Đã tạm dừng: dự án dùng để lưu các lần chạy đã bị xóa.</string>
     <string name="schedule_disabled_project_required">Đã tạm dừng: máy chủ này hiện yêu cầu dự án nhưng lịch này chưa có.</string>
+    <string name="schedule_disabled_sign_in_required">Đã tạm dừng: lịch này hoạt động thay bạn và cần đăng nhập nền. Hãy đăng nhập trên web tại Cài đặt, Tích hợp, Đăng nhập nền.</string>
+    <string name="schedule_sign_in_required">Lịch này hoạt động thay bạn nên cần đăng nhập nền. Hãy đăng nhập trên web tại Cài đặt, Tích hợp rồi chạy lại.</string>
     <string name="schedule_disabled_unknown">Đã bị máy chủ tạm dừng.</string>
     <string name="schedule_weekday_sun">CN</string>
     <string name="schedule_weekday_mon">T2</string>

@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Suspendue : solde insuffisant pour l'exécution.</string>
     <string name="schedule_disabled_project">Suspendue : le projet dans lequel elle classait ses exécutions a été supprimé.</string>
     <string name="schedule_disabled_project_required">Suspendue : ce serveur exige désormais un projet, et cette planification n'en a aucun.</string>
+    <string name="schedule_disabled_sign_in_required">Suspendue : cette planification agit en votre nom et a besoin d'une connexion en arrière-plan. Connectez-vous sur le web dans Paramètres, Intégrations, Connexion en arrière-plan.</string>
+    <string name="schedule_sign_in_required">Cette planification agit en votre nom et a donc besoin d'une connexion en arrière-plan. Connectez-vous sur le web dans Paramètres, Intégrations, puis lancez-la.</string>
     <string name="schedule_disabled_unknown">Suspendue par le serveur.</string>
     <string name="schedule_weekday_sun">Dim</string>
     <string name="schedule_weekday_mon">Lun</string>

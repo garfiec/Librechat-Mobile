@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">일시정지됨: 실행할 잔액이 부족합니다.</string>
     <string name="schedule_disabled_project">일시정지됨: 실행 결과를 저장하던 프로젝트가 삭제되었습니다.</string>
     <string name="schedule_disabled_project_required">일시정지됨: 이제 이 서버에는 프로젝트가 필요하지만 이 예약에는 프로젝트가 없습니다.</string>
+    <string name="schedule_disabled_sign_in_required">일시정지됨: 이 예약은 사용자 본인으로 실행되므로 백그라운드 로그인이 필요합니다. 웹의 설정 &gt; 통합 &gt; 백그라운드 로그인에서 로그인하세요.</string>
+    <string name="schedule_sign_in_required">이 예약은 사용자 본인으로 실행되므로 백그라운드 로그인이 필요합니다. 웹의 설정 &gt; 통합에서 로그인한 뒤 실행하세요.</string>
     <string name="schedule_disabled_unknown">서버에서 일시정지했습니다.</string>
     <string name="schedule_weekday_sun">일</string>
     <string name="schedule_weekday_mon">월</string>

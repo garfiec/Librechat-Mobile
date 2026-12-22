@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Приостановлено: недостаточно средств на балансе для запуска.</string>
     <string name="schedule_disabled_project">Приостановлено: проект, в который сохранялись запуски, был удалён.</string>
     <string name="schedule_disabled_project_required">Приостановлено: теперь сервер требует проект, а у этого расписания его нет.</string>
+    <string name="schedule_disabled_sign_in_required">Приостановлено: это расписание действует от вашего имени и требует фонового входа. Войдите в веб-версии: Настройки, Интеграции, Фоновый вход.</string>
+    <string name="schedule_sign_in_required">Это расписание действует от вашего имени, поэтому требует фонового входа. Войдите в веб-версии: Настройки, Интеграции, а затем запустите его.</string>
     <string name="schedule_disabled_unknown">Приостановлено сервером.</string>
     <string name="schedule_weekday_sun">Вс</string>
     <string name="schedule_weekday_mon">Пн</string>

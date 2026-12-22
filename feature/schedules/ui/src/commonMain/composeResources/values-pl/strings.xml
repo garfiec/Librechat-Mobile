@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Wstrzymano: za niskie saldo na uruchomienie.</string>
     <string name="schedule_disabled_project">Wstrzymano: projekt, w którym zapisywano uruchomienia, został usunięty.</string>
     <string name="schedule_disabled_project_required">Wstrzymano: ten serwer wymaga teraz projektu, a ten harmonogram żadnego nie ma.</string>
+    <string name="schedule_disabled_sign_in_required">Wstrzymano: ten harmonogram działa w Twoim imieniu i wymaga logowania w tle. Zaloguj się w wersji webowej w Ustawienia, Integracje, Logowanie w tle.</string>
+    <string name="schedule_sign_in_required">Ten harmonogram działa w Twoim imieniu, więc wymaga logowania w tle. Zaloguj się w wersji webowej w Ustawienia, Integracje, a potem go uruchom.</string>
     <string name="schedule_disabled_unknown">Wstrzymany przez serwer.</string>
     <string name="schedule_weekday_sun">Nd</string>
     <string name="schedule_weekday_mon">Pn</string>

@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Paused: not enough balance to run.</string>
     <string name="schedule_disabled_project">Paused: the project it filed runs under was deleted.</string>
     <string name="schedule_disabled_project_required">Paused: this server now requires a project, and this schedule has none.</string>
+    <string name="schedule_disabled_sign_in_required">Paused: this schedule acts as you and needs a background sign-in. Sign in on the web under Settings, Integrations, Background sign-in.</string>
+    <string name="schedule_sign_in_required">This schedule acts as you, so it needs a background sign-in. Sign in on the web under Settings, Integrations, then run it.</string>
     <string name="schedule_disabled_unknown">Paused by the server.</string>
     <string name="schedule_weekday_sun">Sun</string>
     <string name="schedule_weekday_mon">Mon</string>

@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Dijeda: saldo tidak cukup untuk menjalankannya.</string>
     <string name="schedule_disabled_project">Dijeda: proyek tempat hasil prosesnya disimpan telah dihapus.</string>
     <string name="schedule_disabled_project_required">Dijeda: server ini sekarang mewajibkan proyek, dan jadwal ini tidak memilikinya.</string>
+    <string name="schedule_disabled_sign_in_required">Dijeda: jadwal ini bertindak atas nama Anda dan memerlukan login latar belakang. Masuk di web melalui Pengaturan, Integrasi, Login latar belakang.</string>
+    <string name="schedule_sign_in_required">Jadwal ini bertindak atas nama Anda, jadi memerlukan login latar belakang. Masuk di web melalui Pengaturan, Integrasi, lalu jalankan.</string>
     <string name="schedule_disabled_unknown">Dijeda oleh server.</string>
     <string name="schedule_weekday_sun">Min</string>
     <string name="schedule_weekday_mon">Sen</string>

@@ -141,4 +141,7 @@ object ScheduleErrorCode {
 
     /** Run-now preflight: an MCP server the agent needs could not be reached. */
     const val MCP_UNAVAILABLE = "mcp_unavailable"
+
+    /** Run-now `409 { skipped }`: the schedule needs a background sign-in the user hasn't stored. */
+    const val SKIPPED_SIGN_IN_REQUIRED = "sign_in_required"
 }

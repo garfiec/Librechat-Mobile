@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Pausado: saldo insuficiente para executar.</string>
     <string name="schedule_disabled_project">Pausado: o projeto em que as execuções eram arquivadas foi excluído.</string>
     <string name="schedule_disabled_project_required">Pausado: este servidor agora exige um projeto, e este agendamento não tem nenhum.</string>
+    <string name="schedule_disabled_sign_in_required">Pausado: este agendamento age em seu nome e precisa de um login em segundo plano. Entre na web em Configurações, Integrações, Login em segundo plano.</string>
+    <string name="schedule_sign_in_required">Este agendamento age em seu nome, então precisa de um login em segundo plano. Entre na web em Configurações, Integrações e depois execute-o.</string>
     <string name="schedule_disabled_unknown">Pausado pelo servidor.</string>
     <string name="schedule_weekday_sun">Dom</string>
     <string name="schedule_weekday_mon">Seg</string>

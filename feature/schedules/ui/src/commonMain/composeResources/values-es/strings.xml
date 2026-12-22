@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">En pausa: no hay saldo suficiente para ejecutarla.</string>
     <string name="schedule_disabled_project">En pausa: se eliminó el proyecto donde se guardaban sus ejecuciones.</string>
     <string name="schedule_disabled_project_required">En pausa: este servidor ahora requiere un proyecto y esta programación no tiene ninguno.</string>
+    <string name="schedule_disabled_sign_in_required">En pausa: esta programación actúa en tu nombre y necesita un inicio de sesión en segundo plano. Inicia sesión en la web en Configuración, Integraciones, Inicio de sesión en segundo plano.</string>
+    <string name="schedule_sign_in_required">Esta programación actúa en tu nombre, así que necesita un inicio de sesión en segundo plano. Inicia sesión en la web en Configuración, Integraciones y luego ejecútala.</string>
     <string name="schedule_disabled_unknown">Pausada por el servidor.</string>
     <string name="schedule_weekday_sun">Dom</string>
     <string name="schedule_weekday_mon">Lun</string>
