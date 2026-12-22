@@ -16,9 +16,9 @@ import kotlinx.serialization.json.JsonPrimitive
  *
  * The App itself runs in an inner `srcdoc` frame with an opaque origin (`sandbox` from
  * [McpAppProtocol.SANDBOX_TOKENS], never `allow-same-origin`), so neither the bridge nor the relay's
- * globals reach it. Its View CSP goes in as a `<meta>` ahead of its own markup, with a nonce
- * heartbeat; the relay forwards only messages whose source is that frame and only while the nonce
- * attests, exactly as `mcp-sandbox.html` does. Nothing is fetched to build the page: it names no
+ * globals reach it. Its View CSP goes in as a `<meta>` ahead of its own markup, with a bootstrap
+ * that hands the relay a `MessagePort` under a nonce; the relay forwards a batch only after the
+ * document on that port answers a fresh challenge, exactly as `mcp-sandbox.html` does. Nothing is fetched to build the page: it names no
  * script or stylesheet, so there is nothing to vendor.
  */
 @Immutable
@@ -93,10 +93,13 @@ internal object McpAppRelayPage {
   var SANDBOX_PREFIX = 'ui/notifications/sandbox-';
   var ATTEST_METHOD = 'ui/notifications/sandbox-frame-attest';
   var CHALLENGE_METHOD = 'ui/notifications/sandbox-frame-challenge';
+  var LOAD_METHOD = 'ui/notifications/sandbox-check-load';
   var DETACH_METHOD = 'ui/notifications/sandbox-frame-detach';
+  var LIVE_METHOD = 'ui/notifications/sandbox-check-view';
+  var LIVE_RESULT_METHOD = 'ui/notifications/sandbox-view-checked';
+  var ENDED_METHOD = 'ui/notifications/sandbox-view-ended';
   var RESOURCE_READY_METHOD = 'ui/notifications/sandbox-resource-ready';
   var PROXY_READY_METHOD = 'ui/notifications/sandbox-proxy-ready';
-  var ATTEST_INTERVAL_MS = 400;
   var ATTEST_TTL_MS = 1200;
   var READY_RETRY_MS = 500;
   var READY_MAX_RETRIES = 20;
@@ -111,6 +114,14 @@ internal object McpAppRelayPage {
   var attestNonce = null;
   var pendingChallenge = null;
   var attestedAt = 0;
+  var challenged = [];
+  var pendingChecks = [];
+  var challengedChecks = [];
+  var viewPort = null;
+  var challengedAt = 0;
+  var loaded = false;
+  var loadProof = null;
+  var loadTimer = null;
   var pendingToInner = [];
   var pendingToHost = [];
 
@@ -128,6 +139,8 @@ internal object McpAppRelayPage {
     return hex;
   }
 
+  // Each injected document owns a MessagePort. Its WindowProxy survives navigation, but the port
+  // ends with the old document. The nonce authenticates only the port's first transfer.
   function frameUsable() { return !!innerFrame && !!innerFrame.contentWindow; }
   function attestFresh() { return Date.now() - attestedAt < ATTEST_TTL_MS; }
 
@@ -136,32 +149,82 @@ internal object McpAppRelayPage {
     queue.push(msg);
   }
 
-  function flushPending() {
-    var toInner = pendingToInner;
-    var toHost = pendingToHost;
-    pendingToInner = [];
+  // A batch is frozen before its challenge goes out: anything arriving during the round trip needs
+  // a proof of its own, so a replacement document never rides an earlier proof.
+  function challenge() {
+    if (!viewPort || pendingChallenge) return;
+    challenged = pendingToHost;
+    challengedChecks = pendingChecks;
     pendingToHost = [];
-    for (var i = 0; i < toInner.length; i += 1) { innerFrame.contentWindow.postMessage(toInner[i], '*'); }
-    for (var j = 0; j < toHost.length; j += 1) { postToHost(toHost[j]); }
+    pendingChecks = [];
+    requestProof();
   }
 
-  function discardPending() { pendingToInner = []; pendingToHost = []; }
+  function requestProof() {
+    challengedAt = Date.now();
+    pendingChallenge = mintNonce();
+    viewPort.postMessage({ method: CHALLENGE_METHOD, challenge: pendingChallenge });
+  }
+
+  function receiveProof(event) {
+    if (loadProof != null && event.data === loadProof) {
+      clearTimeout(loadTimer);
+      loadProof = null;
+      return;
+    }
+    if (!pendingChallenge || event.data !== pendingChallenge) return;
+    if (Date.now() - challengedAt >= ATTEST_TTL_MS) { requestProof(); return; }
+    pendingChallenge = null;
+    attestedAt = Date.now();
+    for (var i = 0; i < challenged.length; i += 1) { postToHost(challenged[i]); }
+    for (var j = 0; j < challengedChecks.length; j += 1) {
+      postToHost({ jsonrpc: '2.0', method: LIVE_RESULT_METHOD, params: { id: challengedChecks[j] } });
+    }
+    challenged = [];
+    challengedChecks = [];
+    var toInner = pendingToInner;
+    pendingToInner = [];
+    for (var k = 0; k < toInner.length; k += 1) { viewPort.postMessage({ message: toInner[k] }); }
+    if (pendingToHost.length || pendingChecks.length) challenge();
+  }
+
+  function isBestEffortNotification(message) {
+    return !Object.prototype.hasOwnProperty.call(message, 'id') &&
+      (message.method === 'notifications/message' ||
+        message.method === 'notifications/tools/list_changed' ||
+        message.method === 'ui/notifications/size-changed');
+  }
+
+  function endView(reason) {
+    if (!innerFrame) return;
+    var frame = innerFrame;
+    innerFrame = null;
+    attestNonce = null;
+    frame.remove();
+    clearTimeout(loadTimer);
+    loadProof = null;
+    attestedAt = 0;
+    pendingChallenge = null;
+    challenged = [];
+    challengedChecks = [];
+    pendingChecks = [];
+    pendingToInner = [];
+    pendingToHost = [];
+    if (viewPort) viewPort.close();
+    viewPort = null;
+    postToHost({ jsonrpc: '2.0', method: ENDED_METHOD, params: reason ? { reason: reason } : {} });
+  }
 
   function stopReadyInterval() {
     if (readyInterval) { clearInterval(readyInterval); readyInterval = null; }
   }
 
-  function releaseInnerFrame() {
-    discardPending();
-    if (innerFrame) { innerFrame.remove(); innerFrame = null; }
-  }
-
   function notifyReady() {
-    postToHost({ jsonrpc: '2.0', method: PROXY_READY_METHOD, params: {} });
+    postToHost({ jsonrpc: '2.0', method: PROXY_READY_METHOD, params: { documentPort: true } });
     readyInterval = setInterval(function () {
       if (innerFrame || readyRetries >= READY_MAX_RETRIES) { stopReadyInterval(); return; }
       readyRetries += 1;
-      postToHost({ jsonrpc: '2.0', method: PROXY_READY_METHOD, params: {} });
+      postToHost({ jsonrpc: '2.0', method: PROXY_READY_METHOD, params: { documentPort: true } });
     }, READY_RETRY_MS);
   }
 
@@ -174,46 +237,66 @@ internal object McpAppRelayPage {
       createInnerFrame(msg.params || {});
       return;
     }
+    if (msg.method === LIVE_METHOD) {
+      if (viewPort && msg.params && typeof msg.params.id === 'string') {
+        enqueue(pendingChecks, msg.params.id);
+        challenge();
+      }
+      return;
+    }
     if (!frameUsable()) return;
-    if (!attestFresh()) { enqueue(pendingToInner, msg); return; }
-    innerFrame.contentWindow.postMessage(msg, '*');
+    if (!viewPort || !attestFresh()) { enqueue(pendingToInner, msg); challenge(); return; }
+    viewPort.postMessage({ message: msg });
   };
 
   window.addEventListener('message', function (event) {
-    if (!innerFrame || event.source !== innerFrame.contentWindow) return;
     var msg;
     try { msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; } catch (e) { return; }
     if (!msg || msg.jsonrpc !== '2.0') return;
     var attested = !!attestNonce && !!msg.params && msg.params.nonce === attestNonce;
-    if (msg.method === ATTEST_METHOD) {
-      if (attested && frameUsable() && (pendingChallenge === null || msg.params.challenge === pendingChallenge)) {
-        pendingChallenge = null;
-        attestedAt = Date.now();
-        flushPending();
-      }
+    // Navigation can change the event source before a queued pagehide is delivered.
+    if (msg.method === DETACH_METHOD && attested) {
+      attestNonce = null;
+      endView();
       return;
     }
-    if (msg.method === DETACH_METHOD) {
-      if (attested) { attestedAt = 0; releaseInnerFrame(); }
+    if (!frameUsable() || event.source !== innerFrame.contentWindow) return;
+    if (msg.method === ATTEST_METHOD && attested && !viewPort && event.ports.length === 1) {
+      viewPort = event.ports[0];
+      viewPort.onmessage = receiveProof;
+      challenge();
       return;
     }
     if (typeof msg.method === 'string' && msg.method.indexOf(SANDBOX_PREFIX) === 0) return;
-    if (!frameUsable()) return;
-    if (!attestFresh()) { enqueue(pendingToHost, msg); return; }
-    postToHost(msg);
+    if (!viewPort) return;
+    if (pendingToHost.length >= MAX_PENDING_MESSAGES) {
+      if (isBestEffortNotification(msg)) return;
+      var notification = pendingToHost.findIndex(isBestEffortNotification);
+      if (notification >= 0) {
+        pendingToHost.splice(notification, 1);
+      } else {
+        endView('overloaded');
+        return;
+      }
+    }
+    pendingToHost.push(msg);
+    challenge();
   });
 
   function buildBootstrap(nonce) {
     return (
-      '<script>(function(){var N=' + JSON.stringify(nonce) +
-      ';var post=function(m){parent.postMessage({jsonrpc:"2.0",method:m,params:{nonce:N}},"*")};' +
-      'addEventListener("message",function(e){if(e.source===parent&&e.data&&e.data.method===' +
-      JSON.stringify(CHALLENGE_METHOD) +
-      '){parent.postMessage({jsonrpc:"2.0",method:' + JSON.stringify(ATTEST_METHOD) +
-      ',params:{nonce:N,challenge:e.data.params.challenge}},"*")}});' +
-      'post(' + JSON.stringify(ATTEST_METHOD) + ');setInterval(function(){post(' + JSON.stringify(ATTEST_METHOD) +
-      ')},' + ATTEST_INTERVAL_MS + ');addEventListener("pagehide",function(){post(' + JSON.stringify(DETACH_METHOD) +
-      ')},{capture:true});})();<\/script>'
+      '<script>(function(){var C=new MessageChannel(),P=parent;' +
+      'C.port1.onmessage=function(e){var d=e.data;if(d.method===' + JSON.stringify(CHALLENGE_METHOD) +
+      '){C.port1.postMessage(d.challenge)}else if(d.message){' +
+      'dispatchEvent(new MessageEvent("message",{data:d.message,source:P,origin:' +
+      JSON.stringify(window.location.origin) + '}))}};' +
+      'addEventListener("message",function(e){if(e.source===P&&e.data&&e.data.method===' +
+      JSON.stringify(LOAD_METHOD) + ')C.port1.postMessage(e.data.challenge)});' +
+      'P.postMessage({jsonrpc:"2.0",method:' + JSON.stringify(ATTEST_METHOD) +
+      ',params:{nonce:' + JSON.stringify(nonce) + '}},"*",[C.port2]);' +
+      'addEventListener("pagehide",function(){C.port1.close();P.postMessage({jsonrpc:"2.0",method:' +
+      JSON.stringify(DETACH_METHOD) + ',params:{nonce:' + JSON.stringify(nonce) +
+      '}},"*")},{capture:true});})();<\/script>'
     );
   }
 
@@ -295,11 +378,13 @@ internal object McpAppRelayPage {
     innerFrame.style.cssText = 'width:100%;height:100%;border:none;display:block';
     frame.addEventListener('load', function () {
       if (innerFrame !== frame) return;
-      attestedAt = 0;
-      discardPending();
-      pendingChallenge = mintNonce();
-      frame.contentWindow.postMessage(
-        { jsonrpc: '2.0', method: CHALLENGE_METHOD, params: { challenge: pendingChallenge } }, '*');
+      if (loaded) { attestNonce = null; endView(); return; }
+      loaded = true;
+      // A successor may be the first document to reach load: challenge the document now in the
+      // WindowProxy and require the answer on the port.
+      loadProof = mintNonce();
+      frame.contentWindow.postMessage({ method: LOAD_METHOD, challenge: loadProof }, '*');
+      loadTimer = setTimeout(function () { attestNonce = null; endView(); }, 5000);
     });
     document.body.appendChild(innerFrame);
   }

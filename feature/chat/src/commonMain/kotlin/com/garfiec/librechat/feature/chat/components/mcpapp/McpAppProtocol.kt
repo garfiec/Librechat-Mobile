@@ -35,6 +35,9 @@ internal object McpAppProtocol {
     // Relay (sandbox proxy) notifications.
     const val SANDBOX_PROXY_READY = "ui/notifications/sandbox-proxy-ready"
     const val SANDBOX_RESOURCE_READY = "ui/notifications/sandbox-resource-ready"
+    const val SANDBOX_CHECK_VIEW = "ui/notifications/sandbox-check-view"
+    const val SANDBOX_VIEW_CHECKED = "ui/notifications/sandbox-view-checked"
+    const val SANDBOX_VIEW_ENDED = "ui/notifications/sandbox-view-ended"
 
     /** The inner frame's `sandbox` tokens, from upstream's allowlist (never `allow-same-origin`). */
     const val SANDBOX_TOKENS = "allow-scripts allow-forms"

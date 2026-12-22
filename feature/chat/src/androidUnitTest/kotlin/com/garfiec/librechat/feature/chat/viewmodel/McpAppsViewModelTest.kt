@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.mcp.McpAppsPolicy
 import com.garfiec.librechat.core.model.mcp.selectToolCallUiResources
 import com.garfiec.librechat.core.model.preferences.McpAppLocationConsent
+import com.garfiec.librechat.feature.chat.components.mcpapp.McpAppHost
 import com.garfiec.librechat.feature.chat.components.mcpapp.McpAppNotice
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -342,9 +343,21 @@ class McpAppsViewModelTest {
 
     private fun McpAppsViewModel.ids() = state.value.sessions.map { it.id }
 
+    /** Stands in for the relay: proves the App's document live whenever the host asks. */
+    private fun McpAppHost.answerViewChecks() {
+        send = { raw ->
+            Regex(""""method":"ui/notifications/sandbox-check-view","params":\{"id":"(\d+)"""").find(raw)?.let {
+                onRelayMessage(
+                    """{"jsonrpc":"2.0","method":"ui/notifications/sandbox-view-checked","params":{"id":"${it.groupValues[1]}"}}""",
+                )
+            }
+        }
+    }
+
     private fun McpAppsViewModel.askTool(id: Long, toolName: String = "refresh") {
         val host = state.value.sessions.first { it.id == id }.host
-        host.onRelayMessage("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        host.answerViewChecks()
+        host.onRelayMessage("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         host.onRelayMessage(
             """{"jsonrpc":"2.0","id":1,"method":"ui/initialize","params":{"protocolVersion":"2026-01-26"}}""",
         )
@@ -404,7 +417,8 @@ class McpAppsViewModelTest {
         val id = vm.ids().single()
         vm.expand(id)
         val host = vm.state.value.sessions.single().host
-        host.onRelayMessage("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        host.answerViewChecks()
+        host.onRelayMessage("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         host.onRelayMessage("""{"jsonrpc":"2.0","method":"ui/notifications/initialized"}""")
         host.onRelayMessage("""{"jsonrpc":"2.0","id":3,"method":"ui/message","params":{"content":[{"type":"text","text":"hi"}]}}""")
         host.approve(host.pendingAction.value!!)
