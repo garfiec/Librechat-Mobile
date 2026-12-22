@@ -180,6 +180,29 @@ class AgentEditorUnsavedChangesTest {
     }
 
     @Test
+    fun `a new agent starts on the only provider and its first model, untouched`() = runTest(dispatcher) {
+        coEvery { configRepository.fetchModels() } returns
+            Result.Success(mapOf("agents" to listOf("x"), "openAI" to listOf("gpt-5", "gpt-4o")))
+        val viewModel = editor(agentId = null)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.provider).isEqualTo("openAI")
+        assertThat(viewModel.uiState.value.model).isEqualTo("gpt-5")
+        assertThat(viewModel.hasUnsavedChanges.value).isFalse()
+    }
+
+    @Test
+    fun `a new agent with several providers starts with none picked`() = runTest(dispatcher) {
+        coEvery { configRepository.fetchModels() } returns
+            Result.Success(mapOf("openAI" to listOf("gpt-5"), "anthropic" to listOf("claude")))
+        val viewModel = editor(agentId = null)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.provider).isEmpty()
+        assertThat(viewModel.uiState.value.model).isEmpty()
+    }
+
+    @Test
     fun `the MCP catalog landing after the agent is not an edit`() {
         val beforeCatalog = loaded()
         assertThat(beforeCatalog.selectedMcpTools).containsExactly("Google_Workspace")

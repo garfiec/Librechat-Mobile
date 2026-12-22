@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.request.UpdateAgentRequest
 import com.garfiec.librechat.feature.agents.components.agentModelRemovedOptions
 import com.garfiec.librechat.feature.agents.components.model.AgentVisibility
 import com.garfiec.librechat.feature.agents.components.withoutModelRemovedValues
+import com.garfiec.librechat.feature.agents.viewmodel.delegate.soleProviderModel
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -22,11 +23,17 @@ import kotlinx.serialization.json.JsonObject
  * agent does without being anything the user changed.
  */
 internal fun AgentEditorUiState.hasUnsavedChanges(): Boolean {
-    val baseline = applyAgentData(loadedAgent ?: EMPTY_AGENT)
+    val baseline = applyAgentData(loadedAgent ?: newAgentBaseline())
     return toUpdateAgentRequest() != baseline.toUpdateAgentRequest()
 }
 
 private val EMPTY_AGENT = Agent(id = "")
+
+/** A new agent's untouched form includes the provider and model preselected for it. */
+private fun AgentEditorUiState.newAgentBaseline(): Agent {
+    val sole = soleProviderModel(availableModels.groupBy({ it.endpoint }, { it.id })) ?: return EMPTY_AGENT
+    return EMPTY_AGENT.copy(provider = sole.first, model = sole.second)
+}
 
 internal fun AgentEditorUiState.isCodeGitIdentityShown(): Boolean =
     code.gitIdentityShown(statefulCodeConfig, isStatefulCodeAvailable, codeInterpreterEnabled && isCodeInterpreterAvailable)

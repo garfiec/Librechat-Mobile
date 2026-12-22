@@ -137,7 +137,14 @@ class AgentLoaderDelegate(
                 ModelOption(id = modelName, name = modelName, endpoint = endpoint)
             }
         }
-        stateHandle.update { copy(availableModels = modelOptions) }
+        stateHandle.update {
+            val sole = if (editAgentId == null && provider.isBlank()) soleProviderModel(models) else null
+            if (sole == null) {
+                copy(availableModels = modelOptions)
+            } else {
+                copy(availableModels = modelOptions, provider = sole.first, model = sole.second)
+            }
+        }
     }
 
     private fun loadMcpTools() = launchBestEffort(mcpRepository::getTools) { catalog ->
@@ -204,3 +211,15 @@ class AgentLoaderDelegate(
         }
     }
 }
+
+/**
+ * A new agent starts on the only provider there is and its first model (upstream
+ * `getInitialAgentSelection`); with several providers, or none with models, the user picks.
+ */
+internal fun soleProviderModel(models: Map<String, List<String>>): Pair<String, String>? {
+    val providers = models.filterKeys { it !in NON_PROVIDER_ENDPOINTS }
+    val (provider, names) = providers.entries.singleOrNull() ?: return null
+    return names.firstOrNull()?.let { provider to it }
+}
+
+private val NON_PROVIDER_ENDPOINTS = setOf("agents", "assistants", "azureAssistants")
