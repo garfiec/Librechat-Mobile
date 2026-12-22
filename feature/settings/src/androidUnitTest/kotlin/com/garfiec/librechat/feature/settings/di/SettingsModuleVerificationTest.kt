@@ -26,6 +26,7 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -62,6 +63,7 @@ class SettingsModuleVerificationTest {
     fun verifySettingsModule() {
         settingsModule.verify(
             extraTypes = listOf(
+                IntegrationsRepository::class,
                 Context::class,
                 Application::class,
                 // Supplied by a ViewModel's CreationExtras at resolution time, never declared.

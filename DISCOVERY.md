@@ -2669,7 +2669,11 @@ GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId
 GET|POST /api/convos/import/jobs[/:id]          background import jobs (NOT BUILT, wave 2); the legacy
                                                 import still works and now answers {imported, failed}
 GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (NOT BUILT, wave 2)
-/api/integrations/*                             GitHub accounts in Settings (NOT BUILT, wave 2)
+/api/integrations/*                             GitHub accounts in Settings (BUILT: list, add for
+                                                pulls, default, reconnect, disconnect; the connect
+                                                response's oauth_csrf cookie seeds the in-app sign-in;
+                                                events are set up on the web). Logout can 500 after
+                                                clearing cookies (verified: local teardown still runs)
 GET|POST|DELETE /api/background-sign-in         stored OpenID sign-in for background runs; POST and
                                                 DELETE are requireSameOrigin, so mobile can't store it
                                                 (BUILT: the schedule's repair label only)
@@ -2738,7 +2742,10 @@ context breakdown                 last response cost beside the running total (n
 markdown                          single tilde no longer strikes through (no change: mobile's GFM
                                   parser strikes only ~~double~~); bare <br> lines break (BUILT)
 mcp                               OAuth buttons named by server title, lists sorted by name (BUILT);
-                                  connection reason credentials_rejected (NOT BUILT, wave 2)
+                                  connection reason credentials_rejected (BUILT: says so; a failed or
+                                  disconnected server with user variables offers Configure);
+                                  support_contact / owner_contact under interface.mcpServers.contacts
+                                  (BUILT: contact line; an edit resends support_contact)
 KnownEndpoints                    + scaleway (BUILT)
 /api/agents/v1/*                  upstream-flagged breaking changes; mobile does not call these
 ```

@@ -84,6 +84,7 @@ import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
+import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.KeyRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
@@ -745,6 +746,7 @@ val dataModule = module {
     single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
     single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
+    singleOf(::IntegrationsRepository)
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(
             favoritesApi = get(),

@@ -33,6 +33,8 @@ import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.screen.sections.BackupCodesDialog
 import com.garfiec.librechat.feature.settings.screen.sections.TwoFactorSetupDialog
 import com.garfiec.librechat.feature.settings.viewmodel.AccountSettingsUiState
+import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsUiState
+import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountStatus
 import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountUiState
 import com.garfiec.librechat.feature.settings.viewmodel.TwoFactorCodeError
 import org.jetbrains.compose.resources.pluralStringResource
@@ -75,6 +77,10 @@ class AccountSettingsActions(
     val pullRequestSignInOutcome: (McpOAuthOutcome) -> Unit,
     val confirmPullRequestDisconnect: () -> Unit,
     val dismissPullRequestDisconnect: () -> Unit,
+    val integrationAccounts: IntegrationAccountActions = IntegrationAccountActions({}, {}, {}, {}),
+    val integrationSignInOutcome: (McpOAuthOutcome) -> Unit = {},
+    val confirmIntegrationDisconnect: () -> Unit = {},
+    val dismissIntegrationDisconnect: () -> Unit = {},
 )
 
 /** Settings › Account's page: [uiState] and [pullRequestAccount] drawn, every change sent through [actions]. */
@@ -85,6 +91,7 @@ fun AccountSettingsContent(
     actions: AccountSettingsActions,
     onNavigateToPasskeys: () -> Unit,
     modifier: Modifier = Modifier,
+    integrationAccounts: IntegrationAccountsUiState = IntegrationAccountsUiState(),
     contentPadding: PaddingValues = PaddingValues(),
     rememberAvatarPicker: @Composable (onPick: (PickedAvatar) -> Unit) -> () -> Unit = { {} },
 ) {
@@ -184,17 +191,37 @@ fun AccountSettingsContent(
                 }
             }
 
-            // Connected accounts: web's Settings › Account › Connected accounts section.
-            if (pullRequestAccount.visible) {
+            // Connected accounts: web's Settings › Account › Connected accounts section, and its
+            // Integrations GitHub accounts. Beside those the legacy row lists only a grant to remove.
+            val legacyConnected = pullRequestAccount.status == PullRequestAccountStatus.CONNECTED ||
+                pullRequestAccount.status == PullRequestAccountStatus.NOT_IN_USE
+            val showLegacy = pullRequestAccount.visible && (!integrationAccounts.visible || legacyConnected)
+            if (showLegacy || integrationAccounts.visible) {
                 item(key = "connections_header") {
                     AdaptiveSectionHeader(stringResource(Res.string.section_connected_accounts))
                 }
                 adaptiveSection {
-                    row(key = "pull_request_account") {
-                        PullRequestAccountRow(
-                            state = pullRequestAccount,
-                            onClick = actions.pullRequestRowClick,
-                        )
+                    if (showLegacy) {
+                        row(key = "pull_request_account") {
+                            PullRequestAccountRow(
+                                state = pullRequestAccount,
+                                onClick = actions.pullRequestRowClick,
+                            )
+                        }
+                    }
+                    integrationAccounts.accounts.forEach { account ->
+                        row(key = "integration_account_${account.id}") {
+                            IntegrationAccountRowItem(
+                                row = account,
+                                busy = integrationAccounts.busy,
+                                actions = actions.integrationAccounts,
+                            )
+                        }
+                    }
+                    if (integrationAccounts.canAdd) {
+                        row(key = "integration_add") {
+                            AddIntegrationAccountRow(busy = integrationAccounts.busy, onClick = actions.integrationAccounts.add)
+                        }
                     }
                 }
             }
@@ -236,6 +263,18 @@ fun AccountSettingsContent(
 
         pullRequestAccount.signIn?.let { launch ->
             McpOAuthSignInDialog(launch = launch, onOutcome = actions.pullRequestSignInOutcome)
+        }
+        integrationAccounts.signIn?.let { launch ->
+            McpOAuthSignInDialog(launch = launch, onOutcome = actions.integrationSignInOutcome)
+        }
+        integrationAccounts.confirmingDisconnect?.let { row ->
+            IntegrationDisconnectDialog(
+                row = row,
+                disconnecting = integrationAccounts.disconnecting,
+                failed = integrationAccounts.disconnectFailed,
+                onConfirm = actions.confirmIntegrationDisconnect,
+                onDismiss = actions.dismissIntegrationDisconnect,
+            )
         }
         if (pullRequestAccount.confirmingDisconnect) {
             PullRequestDisconnectDialog(

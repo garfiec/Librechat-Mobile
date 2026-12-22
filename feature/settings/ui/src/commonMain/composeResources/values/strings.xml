@@ -1070,6 +1070,17 @@
     <string name="pr_account_disconnect_error">Couldn't disconnect. Try again.</string>
     <string name="pr_account_connect_error">Couldn't start connecting. Try again.</string>
     <string name="pr_account_not_available">Connecting an account isn't available on this server.</string>
+    <string name="integration_add_github_account">Add GitHub account</string>
+    <string name="integration_account_active">Connected</string>
+    <string name="integration_account_expired">Expired</string>
+    <string name="integration_account_reconnect_needed">Needs reconnect</string>
+    <string name="integration_account_missing_permission">Missing permission</string>
+    <!-- Marks the GitHub account pull request lookups use -->
+    <string name="integration_default_pulls">Pull request default</string>
+    <string name="integration_use_pulls">Use for pull requests</string>
+    <string name="integration_reconnect">Reconnect</string>
+    <string name="integration_default_error">Couldn't change the default account. Try again.</string>
+    <string name="integration_accounts_error">Couldn't load your GitHub accounts</string>
     <string name="speech_error_voice_preview">Couldn't preview the voice. Try again.</string>
     <string name="speech_error_playback">Couldn't play the audio.</string>
     <string name="accent_name_blue">Blue</string>

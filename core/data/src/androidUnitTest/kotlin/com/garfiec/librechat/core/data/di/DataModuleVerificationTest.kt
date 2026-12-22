@@ -26,6 +26,7 @@ import com.garfiec.librechat.core.network.api.FavoritesApi
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.api.GateOAuthApi
+import com.garfiec.librechat.core.network.api.IntegrationsApi
 import com.garfiec.librechat.core.network.api.KeysApi
 import com.garfiec.librechat.core.network.api.McpApi
 import com.garfiec.librechat.core.network.api.McpAppsApi
@@ -94,6 +95,7 @@ class DataModuleVerificationTest {
                 SearchApi::class,
                 EndpointTokenApi::class,
                 ProjectsApi::class,
+                IntegrationsApi::class,
                 MessagesApi::class,
                 FavoritesApi::class,
                 FilesApi::class,

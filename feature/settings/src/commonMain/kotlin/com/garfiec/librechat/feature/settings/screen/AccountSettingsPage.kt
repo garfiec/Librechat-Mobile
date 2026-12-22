@@ -13,6 +13,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.AccountSettingsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsNotice
+import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountNotice
 import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.EmailChangeNotice
@@ -30,9 +32,11 @@ fun AccountSettingsPage(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     viewModel: AccountSettingsViewModel = koinViewModel(),
     pullRequestAccountViewModel: PullRequestAccountViewModel = koinViewModel(),
+    integrationAccountsViewModel: IntegrationAccountsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pullRequestAccount by pullRequestAccountViewModel.uiState.collectAsStateWithLifecycle()
+    val integrationAccounts by integrationAccountsViewModel.uiState.collectAsStateWithLifecycle()
     val currentOnLogout by rememberUpdatedState(onLogout)
     val currentOnSignInAgain by rememberUpdatedState(onSignInAgain)
     val retryLabel = stringResource(Res.string.action_retry)
@@ -45,6 +49,7 @@ fun AccountSettingsPage(
         viewModel.refreshOnReturn()
         // A connect made on the web, or one whose page was closed, shows on return.
         pullRequestAccountViewModel.refresh()
+        integrationAccountsViewModel.refresh()
     }
 
     val errorResText = uiState.errorRes?.let { stringResource(it) }
@@ -84,6 +89,18 @@ fun AccountSettingsPage(
         pullRequestAccountViewModel.consumeNotice()
     }
 
+    val integrationNotice = when (integrationAccounts.notice) {
+        IntegrationAccountsNotice.CONNECT_FAILED -> stringResource(Res.string.pr_account_connect_error)
+        IntegrationAccountsNotice.DEFAULT_FAILED -> stringResource(Res.string.integration_default_error)
+        IntegrationAccountsNotice.LOAD_FAILED -> stringResource(Res.string.integration_accounts_error)
+        null -> null
+    }
+    LaunchedEffect(integrationNotice) {
+        val text = integrationNotice ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message = text)
+        integrationAccountsViewModel.consumeNotice()
+    }
+
     LaunchedEffect(uiState.isLoggedOut, uiState.isAccountDeleted) {
         if (uiState.isLoggedOut || uiState.isAccountDeleted) {
             currentOnLogout()
@@ -93,7 +110,7 @@ fun AccountSettingsPage(
         if (uiState.isSignInAgainRequested) currentOnSignInAgain()
     }
 
-    val actions = remember(viewModel, pullRequestAccountViewModel) {
+    val actions = remember(viewModel, pullRequestAccountViewModel, integrationAccountsViewModel) {
         AccountSettingsActions(
             retry = viewModel::retry,
             retryBalance = viewModel::retryBalance,
@@ -129,11 +146,21 @@ fun AccountSettingsPage(
             pullRequestSignInOutcome = pullRequestAccountViewModel::onSignInOutcome,
             confirmPullRequestDisconnect = pullRequestAccountViewModel::confirmDisconnect,
             dismissPullRequestDisconnect = pullRequestAccountViewModel::dismissDisconnect,
+            integrationAccounts = IntegrationAccountActions(
+                add = integrationAccountsViewModel::addAccount,
+                usePullsDefault = integrationAccountsViewModel::usePullsDefault,
+                reconnect = integrationAccountsViewModel::reconnect,
+                disconnect = integrationAccountsViewModel::requestDisconnect,
+            ),
+            integrationSignInOutcome = integrationAccountsViewModel::onSignInOutcome,
+            confirmIntegrationDisconnect = integrationAccountsViewModel::confirmDisconnect,
+            dismissIntegrationDisconnect = integrationAccountsViewModel::dismissDisconnect,
         )
     }
     AccountSettingsContent(
         uiState = uiState,
         pullRequestAccount = pullRequestAccount,
+        integrationAccounts = integrationAccounts,
         actions = actions,
         onNavigateToPasskeys = onNavigateToPasskeys,
         rememberAvatarPicker = { onPick -> rememberAvatarPicker(onPick) },
