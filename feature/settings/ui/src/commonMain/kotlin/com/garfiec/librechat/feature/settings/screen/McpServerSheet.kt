@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +55,7 @@ import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.resources.mcp_app_location_allowed
 import com.garfiec.librechat.feature.settings.resources.mcp_app_location_not_allowed
 import com.garfiec.librechat.feature.settings.resources.mcp_app_location_setting
+import com.garfiec.librechat.feature.settings.viewmodel.McpServerContact
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerRow
 import org.jetbrains.compose.resources.stringResource
 
@@ -233,10 +236,17 @@ internal fun McpServerSheetHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        row.contact?.let { McpContactLine(it) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val action = row.cardAction()
-            if (action == McpCardAction.SET_UP) {
+            if (action?.opensVariables == true) {
                 AdaptiveFilledTonalButton(onClick = onVariables) { Text(stringResource(action.label)) }
+                if (action == McpCardAction.CONFIGURE) {
+                    AdaptiveOutlinedButton(onClick = onReconnect) {
+                        Icon(Icons.Default.Refresh, contentDescription = null)
+                        Text(stringResource(Res.string.mcp_action_reconnect), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
             } else if (action != null) {
                 AdaptiveFilledTonalButton(onClick = onReconnect) { Text(stringResource(action.label)) }
             } else {
@@ -245,8 +255,8 @@ internal fun McpServerSheetHeader(
                     Text(stringResource(Res.string.mcp_action_reconnect), modifier = Modifier.padding(start = 8.dp))
                 }
             }
-            // Set up already opens the same sheet.
-            if (row.userVars.isNotEmpty() && action != McpCardAction.SET_UP) {
+            // Set up and Configure already open the same sheet.
+            if (row.userVars.isNotEmpty() && action?.opensVariables != true) {
                 AdaptiveOutlinedButton(onClick = onVariables) { Text(stringResource(Res.string.mcp_action_variables)) }
             }
             if (row.access.canEdit) {
@@ -258,6 +268,33 @@ internal fun McpServerSheetHeader(
                 }
             }
         }
+    }
+}
+
+/** "Contact: Platform Team", a mail link when the contact has an email. */
+@Composable
+private fun McpContactLine(contact: McpServerContact) {
+    val uriHandler = LocalUriHandler.current
+    val name = contact.name ?: stringResource(Res.string.mcp_no_contact_available)
+    val email = contact.email
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(Res.string.mcp_contact_label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (email != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = if (email != null) {
+                Modifier.clickable(role = Role.Button) { runCatching { uriHandler.openUri("mailto:$email") } }
+            } else {
+                Modifier
+            },
+        )
     }
 }
 

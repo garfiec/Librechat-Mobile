@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.mcp.McpApiKeyConfig
 import com.garfiec.librechat.core.model.mcp.McpApiKeySource
 import com.garfiec.librechat.core.model.mcp.McpAuthorizationType
@@ -154,8 +155,17 @@ class McpApi constructor(
                 chatMenu = (config["chatMenu"] as? JsonPrimitive)?.booleanOrNull ?: true,
                 requestScoped = (config["requestScoped"] as? JsonPrimitive)?.booleanOrNull ?: false,
                 customUserVars = (config["customUserVars"] as? JsonObject)?.let(::parseUserVars).orEmpty(),
+                supportContact = (config["support_contact"] as? JsonObject)?.let(::parseSupportContact),
+                ownerContactName = ((config["owner_contact"] as? JsonObject)?.get("name") as? JsonPrimitive)
+                    ?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() },
             )
         }
+    }
+
+    private fun parseSupportContact(obj: JsonObject): SupportContact? {
+        val name = (obj["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+        val email = (obj["email"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+        return if (name == null && email == null) null else SupportContact(name = name, email = email)
     }
 
     /**
@@ -244,10 +254,11 @@ class McpApi constructor(
         oauth: McpOAuthConfig? = null,
         iconPath: String? = null,
         obo: McpOboConfig? = null,
+        supportContact: SupportContact? = null,
     ): McpServer {
         val response: JsonObject = client.patch {
             url { path("api/mcp/servers/$serverName") }
-            setBody(serverWriteBody(name, description, url, type, apiKey, oauth, iconPath, obo))
+            setBody(serverWriteBody(name, description, url, type, apiKey, oauth, iconPath, obo, supportContact))
         }.body()
         // The update route answers with the parsed config alone — the name is the one in the path.
         return McpServer(
@@ -260,6 +271,7 @@ class McpApi constructor(
             oauth = oauth,
             iconPath = iconPath,
             obo = obo,
+            supportContact = supportContact,
         )
     }
 
@@ -280,6 +292,7 @@ class McpApi constructor(
         oauth: McpOAuthConfig?,
         iconPath: String?,
         obo: McpOboConfig?,
+        supportContact: SupportContact? = null,
     ): JsonObject = buildJsonObject {
         putJsonObject("config") {
             put("url", url)
@@ -291,6 +304,12 @@ class McpApi constructor(
             // to obo. Same shape upstream's form sends.
             if (!iconPath.isNullOrBlank()) put("iconPath", iconPath)
             if (obo != null) putJsonObject("obo") { put("scopes", obo.scopes) }
+            if (supportContact != null) {
+                putJsonObject("support_contact") {
+                    supportContact.name?.let { put("name", it) }
+                    supportContact.email?.let { put("email", it) }
+                }
+            }
             if (apiKey != null) {
                 putJsonObject("apiKey") {
                     put("source", apiKey.source.serialName)

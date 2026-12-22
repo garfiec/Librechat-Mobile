@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.mcp.McpApiKeyConfig
 import com.garfiec.librechat.core.model.mcp.McpAuthMode
@@ -48,7 +49,7 @@ class McpServerEditorSaveRouteTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         coEvery { mcpRepository.listServers() } returns Result.Success(listOf(SERVER, OBO_SERVER))
         coEvery { mcpRepository.createServer(any(), any(), any(), any(), any(), any()) } returns Result.Success(SERVER)
-        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
             Result.Success(SERVER)
     }
 
@@ -60,7 +61,7 @@ class McpServerEditorSaveRouteTest {
     private fun editor(serverName: String? = SERVER.name) = McpServerEditorViewModel(mcpRepository, configRepository, serverName)
 
     private fun refuseUpdate(code: String) {
-        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
             Result.Error(exception = ApiException(statusCode = 400, message = "x", body = """{"error":"$code"}"""))
     }
 
@@ -111,7 +112,7 @@ class McpServerEditorSaveRouteTest {
                 oauth = null,
             )
         }
-        coVerify(exactly = 0) { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
     }
 
     /**
@@ -166,7 +167,7 @@ class McpServerEditorSaveRouteTest {
 
     @Test
     fun `an unrelated failure does not ask for the client secret`() = runTest {
-        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
             Result.Error(message = "Server unreachable")
         val vm = editor()
 
@@ -185,7 +186,7 @@ class McpServerEditorSaveRouteTest {
         vm.save()
         assertThat(vm.uiState.value.apiKeyReentryRequired).isTrue()
 
-        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { mcpRepository.updateServer(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
             Result.Error(message = "Server unreachable")
         vm.save()
 
@@ -243,7 +244,7 @@ class McpServerEditorSaveRouteTest {
      * upstream drops it when the user picks another auth type.
      */
     @Test
-    fun `an edit resends the stored icon and OBO scopes`() = runTest {
+    fun `an edit resends the stored icon, support contact and OBO scopes`() = runTest {
         val vm = editor(OBO_SERVER.name)
         vm.update { it.copy(name = "Obo (renamed)") }
         vm.save()
@@ -259,6 +260,7 @@ class McpServerEditorSaveRouteTest {
                 oauth = null,
                 iconPath = "https://obo.example.test/icon.png",
                 obo = McpOboConfig(scopes = "api://obo/Mcp.Tools"),
+                supportContact = OBO_SERVER.supportContact,
             )
         }
 
@@ -277,6 +279,7 @@ class McpServerEditorSaveRouteTest {
                 oauth = null,
                 iconPath = "https://obo.example.test/icon.png",
                 obo = null,
+                supportContact = OBO_SERVER.supportContact,
             )
         }
     }
@@ -308,6 +311,7 @@ class McpServerEditorSaveRouteTest {
             title = "Obo",
             iconPath = "https://obo.example.test/icon.png",
             obo = McpOboConfig(scopes = "api://obo/Mcp.Tools"),
+            supportContact = SupportContact(name = "Platform Team", email = "platform@example.test"),
         )
     }
 }

@@ -15,6 +15,7 @@ import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.McpViewModel
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -52,10 +53,16 @@ fun McpServersScreen(
     val signedInMessage = stringResource(Res.string.mcp_oauth_signed_in)
     LaunchedEffect(uiState.successMessage) {
         val message = uiState.successMessage ?: return@LaunchedEffect
+        val rejectedServer = message.removePrefix(McpViewModel.CREDENTIALS_REJECTED_MARKER)
+            .takeIf { message.startsWith(McpViewModel.CREDENTIALS_REJECTED_MARKER) }
         snackbarHostState.showSnackbar(
-            message = when (message) {
-                McpViewModel.DEFERRED_MARKER -> deferredMessage
-                McpViewModel.OAUTH_SIGNED_IN_MARKER -> signedInMessage
+            message = when {
+                rejectedServer != null -> getString(
+                    Res.string.mcp_credentials_rejected,
+                    uiState.serverTitles[rejectedServer] ?: rejectedServer,
+                )
+                message == McpViewModel.DEFERRED_MARKER -> deferredMessage
+                message == McpViewModel.OAUTH_SIGNED_IN_MARKER -> signedInMessage
                 else -> message
             },
         )

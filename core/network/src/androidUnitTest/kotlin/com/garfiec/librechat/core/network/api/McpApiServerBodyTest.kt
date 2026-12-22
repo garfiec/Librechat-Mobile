@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.mcp.McpApiKeyConfig
 import com.garfiec.librechat.core.model.mcp.McpApiKeySource
 import com.garfiec.librechat.core.model.mcp.McpAuthorizationType
@@ -141,6 +142,24 @@ class McpApiServerBodyTest {
         assertThat(sentBody()).isEqualTo(
             Json.parseToJsonElement(
                 """{"config":{"url":"https://docs.example.test/mcp","type":"streamable-http","title":"Docs"}}""",
+            ),
+        )
+    }
+
+    @Test
+    fun `an edit resends the stored support contact`() = runTest {
+        api().updateServer(
+            serverName = "docs_mcp",
+            name = "Docs",
+            url = "https://docs.example.test/mcp",
+            type = McpServerType.SSE,
+            supportContact = SupportContact(name = "Team", email = "team@example.test"),
+        )
+
+        assertThat(sentBody()).isEqualTo(
+            Json.parseToJsonElement(
+                """{"config":{"url":"https://docs.example.test/mcp","type":"sse","title":"Docs",
+                   "support_contact":{"name":"Team","email":"team@example.test"}}}""",
             ),
         )
     }

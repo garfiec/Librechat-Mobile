@@ -99,6 +99,7 @@ class McpServerEditorViewModel(
                     oauth = oauth,
                     iconPath = preserved.iconPath,
                     obo = preserved.obo,
+                    supportContact = preserved.supportContact,
                 )
             } else {
                 mcpRepository.createServer(

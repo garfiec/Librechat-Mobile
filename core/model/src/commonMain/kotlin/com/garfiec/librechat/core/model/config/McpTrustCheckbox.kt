@@ -18,6 +18,10 @@ fun InterfaceConfig.mcpTrustCheckbox(): McpTrustCheckbox? {
     return McpTrustCheckbox(label = trust["label"], subLabel = trust["subLabel"])
 }
 
+/** `interface.mcpServers.contacts`: show each server's support contact. Off unless set true. */
+fun InterfaceConfig.mcpContactsEnabled(): Boolean =
+    ((mcpServers as? JsonObject)?.get("contacts") as? JsonPrimitive)?.content == "true"
+
 /**
  * Text for [languageTag] from a config value that is either a plain string or a map keyed by
  * language tag: the exact tag, then its base language, then English, then whatever comes first.

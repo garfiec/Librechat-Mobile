@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.mcp.McpApiKeyConfig
 import com.garfiec.librechat.core.model.mcp.McpOAuthConfig
 import com.garfiec.librechat.core.model.mcp.McpOboConfig
@@ -43,6 +44,7 @@ interface McpRepository {
         oauth: McpOAuthConfig? = null,
         iconPath: String? = null,
         obo: McpOboConfig? = null,
+        supportContact: SupportContact? = null,
     ): Result<McpServer>
     suspend fun deleteServer(serverName: String): Result<Unit>
     suspend fun reinitialize(serverName: String): Result<McpReinitializeResponse>

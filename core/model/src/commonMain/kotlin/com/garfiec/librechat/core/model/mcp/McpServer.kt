@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.model.mcp
 
+import com.garfiec.librechat.core.model.SupportContact
+
 /**
  * Represents an MCP server as shown in the UI.
  * The backend returns a map of server name -> config from GET /api/mcp/servers.
@@ -39,4 +41,11 @@ data class McpServer(
     val requestScoped: Boolean = false,
     /** What each user must enter before it connects, in the server's declared order. */
     val customUserVars: List<McpUserVar> = emptyList(),
+    /**
+     * Who to ask for help with it. Resent unchanged on an edit: the update route replaces the stored
+     * config, so an edit that omits it deletes it.
+     */
+    val supportContact: SupportContact? = null,
+    /** The first owner's name, which the server lists when [supportContact] names no one. */
+    val ownerContactName: String? = null,
 )
