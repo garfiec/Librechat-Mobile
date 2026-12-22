@@ -607,4 +607,34 @@
     <string name="cert_block_change">Block instead of warn</string>
     <!-- Explains the block switch -->
     <string name="cert_block_change_hint">Refuse this server if its certificate authority changes</string>
+    <!-- Share sheet: share a chat read-only with its project -->
+    <string name="project_chat_share">Share with project</string>
+    <string name="project_chat_update">Update</string>
+    <string name="project_chat_the_project">the project</string>
+    <string name="project_chat_audience">Everyone who can open "%1$s" can read this chat, also people who join later.</string>
+    <string name="project_chat_audience_owner">Only you can open this project now. Anyone you add later can read this chat.</string>
+    <plurals name="project_chat_messages">
+        <item quantity="one">%1$d message goes along.</item>
+        <item quantity="other">%1$d messages go along.</item>
+    </plurals>
+    <string name="project_chat_tools">Results of these tools are visible: %1$s.</string>
+    <string name="project_chat_copies">People can keep a copy. New messages stay private until you update.</string>
+    <string name="project_chat_since">Members of "%1$s" can read this chat as it was %2$s. Moving it out of the project ends that.</string>
+    <string name="project_chat_detached">This chat is shared with a project you can no longer open. Its members can still read it.</string>
+    <plurals name="project_chat_newer">
+        <item quantity="one">%1$d newer message is not included.</item>
+        <item quantity="other">%1$d newer messages are not included.</item>
+    </plurals>
+    <plurals name="project_chat_files">
+        <item quantity="one">Include %1$d file</item>
+        <item quantity="other">Include %1$d files</item>
+    </plurals>
+    <string name="project_chat_load_error">Could not check how this chat is shared</string>
+    <string name="project_chat_error">Could not share this chat with the project</string>
+    <string name="project_chat_temporary">Temporary chats can't be shared.</string>
+    <string name="project_chat_stop">Stop sharing</string>
+    <string name="project_chat_stop_error">Could not stop sharing this chat</string>
+    <string name="project_chat_shared">Shared with the project</string>
+    <string name="project_chat_updated">Shared chat updated</string>
+    <string name="project_chat_stopped">No longer shared with the project</string>
 </resources>

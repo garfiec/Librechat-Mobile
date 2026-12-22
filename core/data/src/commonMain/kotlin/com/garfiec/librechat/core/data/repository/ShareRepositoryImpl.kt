@@ -121,21 +121,22 @@ class ShareRepositoryImpl(
             if ((e as? ApiException)?.statusCode == HTTP_NOT_FOUND) Result.Success(Unit) else e.toSafeError()
         }.bumpOnSuccess()
 
-    override suspend fun getSharedSnapshot(shareId: String): Result<SharedConversationSnapshot> =
-        safeApiCall { shareApi.getSharedSnapshot(shareId) }
+    override suspend fun getSharedSnapshot(shareId: String, projectId: String?): Result<SharedConversationSnapshot> =
+        safeApiCall { shareApi.getSharedSnapshot(shareId, projectId) }
 
-    override suspend fun downloadSharedFile(shareId: String, fileId: String): Result<ByteArray> =
-        safeApiCall { shareApi.downloadSharedFile(shareId, fileId) }
+    override suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String?): Result<ByteArray> =
+        safeApiCall { shareApi.downloadSharedFile(shareId, fileId, projectId) }
 
     override suspend fun forkSharedConversation(
         shareId: String,
         targetMessageIndex: Int?,
         shareRevision: String?,
+        projectId: String?,
     ): Result<ForkConversationResponse> {
         // Not gated here: the viewer hides Continue on a server confirmed older than the route
         // (0.8.8-rc1) and reads a 404 from an unplaced one (SharedChatViewModel.canContinue).
         return safeApiCall {
-            shareApi.forkSharedConversation(shareId, targetMessageIndex, shareRevision)
+            shareApi.forkSharedConversation(shareId, targetMessageIndex, shareRevision, projectId)
         }
     }
 

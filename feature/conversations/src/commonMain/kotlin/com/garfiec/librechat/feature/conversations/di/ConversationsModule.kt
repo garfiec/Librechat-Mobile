@@ -14,6 +14,7 @@ import com.garfiec.librechat.feature.conversations.viewmodel.BookmarkChatsViewMo
 import com.garfiec.librechat.feature.conversations.viewmodel.BookmarksViewModel
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectChatsViewModel
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectInstructionsViewModel
+import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSharingViewModel
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
@@ -70,6 +71,15 @@ val conversationsModule = module {
             fileRepository = get(),
             agentRepository = get(),
             messageRepository = get(),
+        )
+    }
+    viewModel { params ->
+        ProjectSharingViewModel(
+            projectId = params.get(),
+            repository = get(),
+            configRepository = get(),
+            roleRepository = get(),
+            permissionsRepository = get(),
         )
     }
     // The instructions editor's projectId arrives from the navigation layer via parametersOf.

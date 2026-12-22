@@ -55,6 +55,8 @@ fun EntryProviderScope<NavKey>.conversationsEntries(
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
     /** The project page's Instructions card asked for its editor. */
     onOpenProjectInstructions: (projectId: String) -> Unit = {},
+    /** A chat a member shared with the project was tapped: open it read-only. */
+    onOpenProjectChat: (projectId: String, chatId: String) -> Unit = { _, _ -> },
     /** A bookmark card was tapped: open that bookmark's chats. */
     onNavigateToBookmark: (tag: String) -> Unit = {},
     onBack: () -> Unit = {},
@@ -108,6 +110,7 @@ fun EntryProviderScope<NavKey>.conversationsEntries(
             onCloseSelf = { onRemove(route) },
             onNewChatInProject = onNewChatInProject,
             onEditInstructions = onOpenProjectInstructions,
+            onOpenSharedChat = onOpenProjectChat,
         )
     }
     entry<ProjectInstructions> { route ->

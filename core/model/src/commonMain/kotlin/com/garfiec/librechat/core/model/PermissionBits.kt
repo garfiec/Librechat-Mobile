@@ -22,6 +22,7 @@ object ResourceType {
     const val REMOTE_AGENT = "remoteAgent"
     const val SKILL = "skill"
     const val SHARED_LINK = "sharedLink"
+    const val PROJECT = "project"
 }
 
 /**

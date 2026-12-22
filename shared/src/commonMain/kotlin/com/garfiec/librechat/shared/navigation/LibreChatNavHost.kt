@@ -109,6 +109,7 @@ import com.garfiec.librechat.feature.chat.components.LocalOpenSkill
 import com.garfiec.librechat.feature.chat.components.rememberPlatformChatContentRenderers
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.NewChat
+import com.garfiec.librechat.feature.chat.navigation.SharedChat
 import com.garfiec.librechat.feature.chat.navigation.chatEntries
 import com.garfiec.librechat.feature.chat.navigation.handoffKey
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNoticeHandoff
@@ -972,6 +973,7 @@ fun MainNavDisplay(
                     navigator.navigateToNewChatInProject(projectId, projectName)
                 },
                 onOpenProjectInstructions = { projectId -> navigator.navigate(ProjectInstructions(projectId)) },
+                onOpenProjectChat = { projectId, chatId -> navigator.navigate(SharedChat(chatId, projectId)) },
                 onNavigateToBookmark = { tag -> navigator.navigate(BookmarkChats(tag)) },
                 onBack = { navigator.goBack() },
                 onRemove = { navigator.remove(it) },

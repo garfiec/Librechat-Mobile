@@ -2662,8 +2662,15 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 BUILT, wave 2; opt-in)
 GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId/files/:fileId[/preview|
 /download], GET /api/projects/conversations/:id/share, GET /api/projects/:id/files/:fileId
-                                                shared projects (NOT BUILT, wave 2;
-                                                interface.projects.share off by default)
+                                                shared projects (BUILT: Projects › Shared with
+                                                you; project page owner line, Share (project ACL,
+                                                viewer/editor, PROJECTS SHARE scopes), Shared chats
+                                                opened read-only with Continue, stop; share sheet ›
+                                                Share with project (SHARE_CHATS); files show who
+                                                added them; owner-only actions hidden by
+                                                permissions bits. Chat routes gated supportsFeature
+                                                0.8.10-rc1 / 2026-12-20. A chat in no project is
+                                                not offered a project to share into)
 /api/skills/:id/revisions*, /api/skills/suggestions*
                                                 adaptive skills (BUILT: skill page › Self-improve,
                                                 Suggestions, History for the author; skill
@@ -2734,7 +2741,12 @@ GET /api/config                   + backgroundSignIn, autoSubmitFromUrlOptIn (au
                                   defaults false; mobile has no URL prompt), usageStats; exhibits*,
                                   marketplaceV2, interface.projects.share, interface.skills.githubImport,
                                   interface.mcpServers.contacts (wave 2)
-role permissions                  + SHARE_GROUPS (group/role grants; absent inherits SHARE) (BUILT)
+role permissions                  + SHARE_GROUPS (group/role grants; absent inherits SHARE) (BUILT);
+                                  PROJECTS SHARE/SHARE_GROUPS/SHARE_PUBLIC/SHARE_CHATS (BUILT)
+PATCH /api/projects/:id           204 with no body for a member without VIEW (BUILT: the project is
+                                  read back); responses carry permissions, owner, sharedWith,
+                                  instructionsEditor; the list's first page carries shared[] and
+                                  moreShared (BUILT)
 skills                            source "marketplace" is user-editable (BUILT)
 POST /api/files                   + warning when fallback text extraction fails (BUILT: a chat notice);
                                   takes execute_code="true" for a spreadsheet in an ephemeral

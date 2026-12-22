@@ -355,6 +355,24 @@ class AclControllerTest {
     }
 
     @Test
+    fun `a project offers only the people its owner's role may share with`() = runTest {
+        role.value = fullRole().let {
+            it.copy(permissions = it.permissions + ("PROJECTS" to mapOf("SHARE" to true, "SHARE_GROUPS" to false)))
+        }
+        coEvery { api.getResourceRoles("project") } returns emptyList()
+        coEvery { api.getResourcePermissions("project", "p1") } returns ResourcePermissions()
+        coEvery { api.searchPrincipals("be", any()) } returns listOf(viewer.copy(accessRoleId = null), group)
+        val controller = AclController(AclPolicy.Project, repository, roleRepository, backgroundScope)
+        controller.open("p1")
+        assertThat(controller.awaitReady().grantRoleId).isEqualTo("project_viewer")
+
+        controller.onSearchQueryChange("be")
+        val state = controller.state.first { it is AclState.Ready && it.search.results.isNotEmpty() } as AclState.Ready
+
+        assertThat(state.search.results.map { it.type }).containsExactly(PrincipalType.USER)
+    }
+
+    @Test
     fun `a one-character query is not sent, since the server refuses it`() = runTest {
         serve(owner)
         val controller = controller()

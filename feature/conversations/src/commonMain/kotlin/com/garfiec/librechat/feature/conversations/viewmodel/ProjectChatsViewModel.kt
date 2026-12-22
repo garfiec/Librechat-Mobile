@@ -171,6 +171,7 @@ class ProjectChatsViewModel(
                 files = files.takeIf { gate.showFiles },
                 canUploadFiles = gate.canUploadFiles,
                 maxFiles = gate.limits.maxFiles,
+                canEdit = project.rights().canEdit,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)

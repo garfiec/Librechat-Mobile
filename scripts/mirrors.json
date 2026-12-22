@@ -8042,6 +8042,48 @@
       },
       "why": "What a revision or suggestion is compared on (name, description, always-apply, sorted settings, body) and how the changed span and its context are cut.",
       "failure_mode": "The phone shows a different change than web for the same restore or approval, so a restore that renames the skill can look like a body edit. No error."
+    },
+    {
+      "id": "project-rights",
+      "upstream": {
+        "file": "client/src/data-provider/Projects/lists.ts",
+        "symbol": "projectRights",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/ChatProject.kt",
+        "symbol": "ChatProject.rights"
+      },
+      "why": "What a project's permissions bits let the user do: a project without permissions or owner is the user's own (lists and older servers leave them out), Share needs SHARE on a project that sent its bits.",
+      "failure_mode": "Edit, delete or Share show on a project the user may not change (the server refuses), or hide on their own. No error."
+    },
+    {
+      "id": "share-scope-types",
+      "upstream": {
+        "file": "packages/data-provider/src/sharing.ts",
+        "symbol": "SHARE_SCOPE_TYPES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/permissions/UserRolePermissions.kt",
+        "symbol": "SHARE_SCOPE_TYPES"
+      },
+      "why": "The resource types whose role permissions carry the SHARE / SHARE_GROUPS / SHARE_PUBLIC scopes; any other type shares with anyone the picker finds.",
+      "failure_mode": "A share dialog offers people or groups the role may not grant to, and the server refuses the grant. No error until then."
+    },
+    {
+      "id": "projects-share-chats-default",
+      "upstream": {
+        "file": "packages/data-provider/src/permissions.ts",
+        "symbol": "hasProjectsPermission",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/permissions/UserRolePermissions.kt",
+        "symbol": "canShareProjectChats / canUseProjects"
+      },
+      "why": "A role without a PROJECTS entry keeps USE and CREATE (projects predate the permission) but not SHARE_CHATS, and every action needs USE.",
+      "failure_mode": "Share with project shows for a role the server refuses, or hides for one it allows. No error."
     }
   ]
 }

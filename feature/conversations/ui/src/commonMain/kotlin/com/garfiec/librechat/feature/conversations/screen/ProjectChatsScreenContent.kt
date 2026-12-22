@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +79,7 @@ import com.garfiec.librechat.feature.conversations.components.ProjectInstruction
 import com.garfiec.librechat.feature.conversations.components.ProjectSaveOutcome
 import com.garfiec.librechat.feature.conversations.components.ProjectTile
 import com.garfiec.librechat.feature.conversations.components.conversationDividerInset
+import com.garfiec.librechat.feature.conversations.components.sharedChatItems
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
 import com.garfiec.librechat.feature.conversations.export.ExportFormatPicker
 import com.garfiec.librechat.feature.conversations.resources.Res
@@ -88,14 +90,22 @@ import com.garfiec.librechat.feature.conversations.resources.project_chats_load_
 import com.garfiec.librechat.feature.conversations.resources.project_edit
 import com.garfiec.librechat.feature.conversations.resources.project_empty_chats
 import com.garfiec.librechat.feature.conversations.resources.project_new_chat_in
+import com.garfiec.librechat.feature.conversations.resources.project_role_editor
+import com.garfiec.librechat.feature.conversations.resources.project_role_viewer
+import com.garfiec.librechat.feature.conversations.resources.project_share
+import com.garfiec.librechat.feature.conversations.resources.project_shared_by
+import com.garfiec.librechat.feature.conversations.resources.project_shared_role
 import com.garfiec.librechat.feature.conversations.resources.project_sort_created
 import com.garfiec.librechat.feature.conversations.resources.project_sort_label
 import com.garfiec.librechat.feature.conversations.resources.project_sort_updated
 import com.garfiec.librechat.feature.conversations.resources.project_update_failed
+import com.garfiec.librechat.feature.conversations.resources.projects_shared_with_you
 import com.garfiec.librechat.feature.conversations.resources.save
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectChatsSort
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectChatsUiState
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectContextUi
+import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSharedChatsUi
+import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSharingActions
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -131,8 +141,14 @@ fun ProjectChatsScreenContent(
     onDuplicate: (id: String, title: String) -> Unit,
     onExport: (id: String, title: String?, format: ExportFormat) -> Unit,
     modifier: Modifier = Modifier,
+    /** The chats members share with the project (v0.8.10-rc1). */
+    sharedChats: ProjectSharedChatsUi = ProjectSharedChatsUi(),
+    /** The user may share the project itself: the top bar's Share. */
+    canShareProject: Boolean = false,
+    sharingActions: ProjectSharingActions? = null,
 ) {
     val uiState by rememberUpdatedState(state)
+    val rights = uiState.rights
     var selectedConversation by remember { mutableStateOf<Conversation?>(null) }
     var showExportFormatPicker by remember { mutableStateOf(false) }
     var exportConversation by remember { mutableStateOf<Conversation?>(null) }
@@ -167,7 +183,15 @@ fun ProjectChatsScreenContent(
                     navigation = BarNavigation(BarIcons.Back, stringResource(Res.string.back), onNavigateBack),
                     title = BarTitle(displayName),
                     actions = listOfNotNull(
-                        uiState.project?.let {
+                        sharingActions?.takeIf { canShareProject }?.let { sharing ->
+                            BarAction.Icon(
+                                id = "share",
+                                icon = BarIcons.Share,
+                                label = stringResource(Res.string.project_share),
+                                onClick = sharing.onShareProject,
+                            )
+                        },
+                        uiState.project?.takeIf { rights?.canEdit == true }?.let {
                             BarAction.Icon(
                                 id = "edit",
                                 icon = BarIcons.Edit,
@@ -218,6 +242,8 @@ fun ProjectChatsScreenContent(
                             projectId = projectId,
                             name = displayName,
                             description = uiState.project?.description?.takeIf { uiState.descriptionLimit > 0 },
+                            owner = uiState.project?.owner,
+                            canEdit = rights?.canEdit == true,
                         )
                     }
                     item(key = "new_chat", contentType = "new_chat") {
@@ -232,6 +258,9 @@ fun ProjectChatsScreenContent(
                             onEditInstructions = { onEditInstructions(projectId) },
                             fileActions = fileActions,
                         )
+                    }
+                    if (sharingActions != null && sharedChats.visible) {
+                        sharedChatItems(sharedChats, sharingActions)
                     }
                 }
                 when {
@@ -377,7 +406,7 @@ private fun LazyListScope.projectContextItems(
 ) {
     context.instructions?.let { instructions ->
         item(key = "instructions", contentType = "instructions") {
-            ProjectInstructionsCard(instructions = instructions, onEdit = onEditInstructions)
+            ProjectInstructionsCard(instructions = instructions, onEdit = onEditInstructions.takeIf { context.canEdit })
         }
     }
     context.files?.let { files ->
@@ -389,6 +418,7 @@ private fun LazyListScope.projectContextItems(
                 atLimit = context.atFileLimit,
                 actions = fileActions,
                 modifier = Modifier.padding(top = 8.dp),
+                canEdit = context.canEdit,
             )
         }
     }
@@ -396,23 +426,41 @@ private fun LazyListScope.projectContextItems(
 }
 
 @Composable
-private fun ProjectHeader(projectId: String, name: String, description: String?) {
+private fun ProjectHeader(projectId: String, name: String, description: String?, owner: String?, canEdit: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProjectTile(projectId = projectId, name = name, size = 48.dp)
         val text = description?.trim().orEmpty()
-        if (text.isNotEmpty()) {
+        if (text.isNotEmpty() || owner != null) {
             Spacer(Modifier.width(16.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                // A project somebody else owns says whose it is and what the user may do in it.
+                if (owner != null) {
+                    val shared = if (owner.isEmpty()) {
+                        stringResource(Res.string.projects_shared_with_you)
+                    } else {
+                        stringResource(Res.string.project_shared_by, owner)
+                    }
+                    val role =
+                        stringResource(if (canEdit) Res.string.project_role_editor else Res.string.project_role_viewer)
+                    Text(
+                        text = stringResource(Res.string.project_shared_role, shared, role),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (text.isNotEmpty()) {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

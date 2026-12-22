@@ -5,13 +5,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.data.share.ShareLinkController
+import com.garfiec.librechat.core.model.share.ProjectChatShareState
 import com.garfiec.librechat.core.model.share.ShareSheetState
 import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.components.share.LocalOpenSharedChat
+import com.garfiec.librechat.core.ui.components.share.ProjectChatShareActions
 import com.garfiec.librechat.core.ui.components.share.ShareLinkSheet
 import com.garfiec.librechat.core.ui.resources.share_sheet_title
 import com.garfiec.librechat.feature.conversations.platform.RegisterPlatformActions
 import com.garfiec.librechat.feature.conversations.platform.copyToClipboard
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.jetbrains.compose.resources.stringResource
 import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
@@ -26,6 +29,20 @@ internal fun ShareLinkSheetHost(controller: ShareLinkController, onDismiss: () -
     RegisterPlatformActions()
     val state by controller.state.collectAsStateWithLifecycle()
     val access by controller.access.state.collectAsStateWithLifecycle()
+    val projectChatFlow = remember(controller) {
+        controller.projectChat?.state ?: MutableStateFlow(ProjectChatShareState.Hidden)
+    }
+    val projectChat by projectChatFlow.collectAsStateWithLifecycle()
+    val projectChatActions = remember(controller) {
+        controller.projectChat?.let {
+            ProjectChatShareActions(
+                onShare = it::share,
+                onStop = it::stop,
+                onIncludeFilesChange = it::setIncludeFiles,
+                onRetry = it::retry,
+            )
+        } ?: ProjectChatShareActions.None
+    }
     val openSharedChat = LocalOpenSharedChat.current
     val clipLabel = stringResource(CoreRes.string.share_sheet_title)
     val accessActions = remember(controller) {
@@ -61,5 +78,7 @@ internal fun ShareLinkSheetHost(controller: ShareLinkController, onDismiss: () -
         access = access,
         accessActions = accessActions,
         onCloseAccess = controller::closeAccess,
+        projectChat = projectChat,
+        projectChatActions = projectChatActions,
     )
 }

@@ -105,4 +105,10 @@ interface ProjectRepository {
  * its page cap with the server still handing back a cursor: a project missing from [projects] may then
  * just lie past the cut-off, not be deleted.
  */
-data class AllProjects(val projects: List<ChatProject>, val isComplete: Boolean)
+data class AllProjects(
+    val projects: List<ChatProject>,
+    val isComplete: Boolean,
+    /** The projects others share with the caller (first page's [ProjectListResponse.shared]); never ordered or saved. */
+    val shared: List<ChatProject> = emptyList(),
+    val moreShared: Boolean = false,
+)

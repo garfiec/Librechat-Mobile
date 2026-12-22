@@ -14,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.feature.conversations.components.AvailableProjectFilesSheet
 import com.garfiec.librechat.feature.conversations.components.BookmarkPickerHost
 import com.garfiec.librechat.feature.conversations.components.ProjectFilesActions
+import com.garfiec.librechat.feature.conversations.components.ProjectShareSheet
 import com.garfiec.librechat.feature.conversations.components.ShareLinkSheetHost
 import com.garfiec.librechat.feature.conversations.export.ExportFormat
 import com.garfiec.librechat.feature.conversations.platform.FileSaver
@@ -24,11 +26,14 @@ import com.garfiec.librechat.feature.conversations.platform.rememberProjectFileP
 import com.garfiec.librechat.feature.conversations.platform.showToast
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.conversation_exported
+import com.garfiec.librechat.feature.conversations.resources.project_chat_stop_error
 import com.garfiec.librechat.feature.conversations.resources.project_files_at_limit
 import com.garfiec.librechat.feature.conversations.resources.project_files_excess
 import com.garfiec.librechat.feature.conversations.viewmodel.ConversationListEvent
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectChatsViewModel
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectFilesMessage
+import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSharingActions
+import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSharingViewModel
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -51,9 +56,16 @@ fun ProjectChatsScreen(
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
     /** Opens the project's instructions editor (v0.8.9-rc1). */
     onEditInstructions: (projectId: String) -> Unit = {},
+    /** Opens a chat a member shared with this project, read-only (v0.8.10-rc1). */
+    onOpenSharedChat: (projectId: String, chatId: String) -> Unit = { _, _ -> },
     viewModel: ProjectChatsViewModel = koinViewModel { parametersOf(projectId) },
+    sharingViewModel: ProjectSharingViewModel = koinViewModel { parametersOf(projectId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sharedChats by sharingViewModel.sharedChats.collectAsStateWithLifecycle()
+    val canShareProject by sharingViewModel.canShareProject.collectAsStateWithLifecycle()
+    val shareAccess by sharingViewModel.access.state.collectAsStateWithLifecycle()
+    LaunchedEffect(uiState.project) { sharingViewModel.bind(uiState.project) }
     val projectContext by viewModel.projectContext.collectAsStateWithLifecycle()
     val availableFiles by viewModel.projectFiles.available.collectAsStateWithLifecycle()
     val filePicker = rememberProjectFilePicker { picked -> viewModel.projectFiles.upload(picked) }
@@ -107,6 +119,13 @@ fun ProjectChatsScreen(
         }
     }
 
+    LaunchedEffect(sharedChats.stopFailed) {
+        if (sharedChats.stopFailed) {
+            sharingViewModel.consumeStopFailure()
+            snackbarHostState.showSnackbar(getString(Res.string.project_chat_stop_error))
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.projectFiles.messages.collect { message ->
             when (message) {
@@ -153,6 +172,38 @@ fun ProjectChatsScreen(
         onDuplicate = viewModel::duplicateConversation,
         onExport = viewModel::exportConversation,
         modifier = modifier,
+        sharedChats = sharedChats,
+        canShareProject = canShareProject,
+        sharingActions = remember(sharingViewModel, projectId) {
+            ProjectSharingActions(
+                onOpenChat = { chatId -> onOpenSharedChat(projectId, chatId) },
+                onStopChat = sharingViewModel::stop,
+                onLoadMore = sharingViewModel::loadMore,
+                onRetry = sharingViewModel::load,
+                onShareProject = sharingViewModel::openShare,
+            )
+        },
+    )
+
+    val shareActions = remember(sharingViewModel) {
+        val acl = sharingViewModel.access
+        AclSharingActions(
+            onPublicChange = acl::setPublic,
+            onSearchQueryChange = acl::onSearchQueryChange,
+            onGrant = acl::grant,
+            onRevoke = acl::revoke,
+            onGrantRoleChange = acl::setGrantRole,
+            onRetry = acl::retry,
+        )
+    }
+    ProjectShareSheet(
+        state = shareAccess,
+        actions = shareActions,
+        onDismiss = {
+            sharingViewModel.closeShare()
+            // Who it is shared with moved: the page's member count and the shared chats follow it.
+            viewModel.refreshOnReturn()
+        },
     )
 
     ShareLinkSheetHost(controller = viewModel.shareLink, onDismiss = viewModel::closeShareSheet)

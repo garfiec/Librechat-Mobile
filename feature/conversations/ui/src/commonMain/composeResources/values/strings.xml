@@ -422,4 +422,27 @@
     <string name="event_chat_source_linear">Linear event</string>
     <string name="event_chat_source_webhook">Webhook event</string>
     <string name="event_chat_source_other">Event</string>
+    <!-- Shared projects (v0.8.10-rc1) -->
+    <string name="projects_shared_with_you">Shared with you</string>
+    <string name="projects_shared_cut">Not every project shared with you is listed. Search to find the others.</string>
+    <string name="project_shared_by">Shared by %1$s</string>
+    <string name="project_shared_role">%1$s · %2$s</string>
+    <string name="project_role_editor">Editor</string>
+    <string name="project_role_viewer">Viewer</string>
+    <string name="project_share">Share project</string>
+    <string name="project_share_notice">Members see the instructions and files. Chats stay private.</string>
+    <string name="project_share_everyone">Everyone signed in to this server</string>
+    <string name="project_file_added_by">%1$s · Added by %2$s</string>
+    <string name="project_chats_shared">Shared chats</string>
+    <string name="project_chats_empty">No shared chats yet. Open one of your chats and choose Share to add it here.</string>
+    <string name="project_chats_error">Could not load shared chats</string>
+    <string name="project_chats_load_more">Load more</string>
+    <string name="project_chat_untitled">Untitled</string>
+    <string name="project_chat_you">You</string>
+    <string name="project_chat_stop">Stop sharing</string>
+    <string name="project_chat_stop_name">Stop sharing %1$s</string>
+    <string name="project_chat_stop_title">Stop sharing "%1$s"?</string>
+    <string name="project_chat_stop_mine">Members can no longer read it. Your chat stays, and so do copies people made.</string>
+    <string name="project_chat_stop_theirs">Members can no longer read it. The chat itself stays with its author, and so do copies people made.</string>
+    <string name="project_chat_stop_error">Could not stop sharing this chat</string>
 </resources>

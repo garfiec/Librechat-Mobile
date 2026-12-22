@@ -32,4 +32,8 @@ data class ProjectsUiState(
     val shownQuery: String = "",
     /** PROJECTS CREATE: the New project button and the empty state's Create. */
     val canCreate: Boolean = true,
+    /** Projects others share with the user, each with its owner's name; listed after the user's own. */
+    val sharedProjects: List<ChatProject> = emptyList(),
+    /** [sharedProjects] was cut at the server's limit; a search finds the rest. */
+    val moreShared: Boolean = false,
 )

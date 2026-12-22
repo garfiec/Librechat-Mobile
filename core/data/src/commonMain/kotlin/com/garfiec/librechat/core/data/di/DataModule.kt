@@ -103,6 +103,8 @@ import com.garfiec.librechat.core.data.repository.PermissionsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PresetRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ProjectChangeSignal
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepository
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PromptRepository
@@ -727,12 +729,13 @@ val dataModule = module {
     singleOf(::PresetRepositoryImpl) bind PresetRepository::class
     singleOf(::ProjectChangeSignal)
     singleOf(::ProjectRepositoryImpl) bind ProjectRepository::class
+    singleOf(::ProjectChatShareRepositoryImpl) bind ProjectChatShareRepository::class
     singleOf(::PromptRepositoryImpl) bind PromptRepository::class
     singleOf(::QueuedTurnRepositoryImpl) bind QueuedTurnRepository::class
     singleOf(::ScheduleRepositoryImpl) bind ScheduleRepository::class
     singleOf(::ShareChangeSignal)
     singleOf(::ShareRepositoryImpl) bind ShareRepository::class
-    factoryOf(::ShareLinkControllerFactory)
+    factory { ShareLinkControllerFactory(get(), get(), get(), get(), get(), get()) }
     singleOf(::SkillsRepositoryImpl) bind SkillsRepository::class
     singleOf(::SkillLearningRepositoryImpl) bind SkillLearningRepository::class
     singleOf(::SubagentRepositoryImpl) bind SubagentRepository::class

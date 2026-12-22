@@ -66,14 +66,21 @@ class ProjectRepositoryImpl(
         val accountId = activeAccountProvider.currentAccountId()?.value
         val fetched = safeApiCall {
             val all = mutableListOf<ChatProject>()
+            var first: ProjectListResponse? = null
             var cursor: String? = null
             var pages = 0
             do {
                 val page = projectsApi.listProjects(cursor = cursor, limit = PAGE_LIMIT, search = search)
+                if (first == null) first = page
                 all += page.projects
                 cursor = page.nextCursor
             } while (cursor != null && ++pages < MAX_PAGES)
-            AllProjects(all.distinctBy { it.id }, isComplete = cursor == null)
+            AllProjects(
+                all.distinctBy { it.id },
+                isComplete = cursor == null,
+                shared = first?.shared.orEmpty(),
+                moreShared = first?.moreShared == true,
+            )
         }
         if (fetched !is Result.Success || accountId == null) return fetched
 
@@ -108,14 +115,17 @@ class ProjectRepositoryImpl(
         name: String?,
         description: String?,
     ): Result<ChatProject> =
-        safeApiCall { projectsApi.updateProject(projectId, name, description) }.bumpOnSuccess()
+        safeApiCall { projectsApi.updateProject(projectId, name, description) ?: projectsApi.getProject(projectId) }
+            .bumpOnSuccess()
 
     override suspend fun updateInstructions(
         projectId: String,
         instructions: String,
         contextRevision: Int?,
     ): Result<ChatProject> =
-        safeApiCall { projectsApi.updateInstructions(projectId, instructions, contextRevision) }.bumpOnSuccess()
+        safeApiCall {
+            projectsApi.updateInstructions(projectId, instructions, contextRevision) ?: projectsApi.getProject(projectId)
+        }.bumpOnSuccess()
 
     override suspend fun listProjectFiles(projectId: String): Result<List<ChatProjectFile>> =
         safeApiCall { projectsApi.listProjectFiles(projectId) }

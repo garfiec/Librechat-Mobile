@@ -56,8 +56,10 @@ fun SharedChatScreen(
     onNavigateBack: () -> Unit,
     onOpenConversation: (conversationId: String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Reads [shareId] as a chat shared with this project. */
+    projectId: String? = null,
 ) {
-    val viewModel: SharedChatViewModel = koinViewModel { parametersOf(shareId) }
+    val viewModel: SharedChatViewModel = koinViewModel { parametersOf(shareId, projectId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val display = rememberSharedChatDisplay()
     val snackbarHostState = remember { SnackbarHostState() }

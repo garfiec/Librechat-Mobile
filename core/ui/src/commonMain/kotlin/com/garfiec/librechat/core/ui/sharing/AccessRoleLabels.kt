@@ -11,7 +11,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The agent and skill roles upstream seeds (`packages/data-schemas/src/methods/accessRole.ts`
+ * The agent, skill and project roles upstream seeds (`packages/data-schemas/src/methods/accessRole.ts`
  * `seedDefaultRoles`), by the web localization key `GET /api/permissions/{type}/roles` sends as each
  * role's `name`. The key names a string the web client carries, not text to show, so the app
  * carries its own. MCP servers and remote agents are seeded under keys of their own and aren't
@@ -24,7 +24,7 @@ internal val BUILT_IN_ACCESS_ROLE_LABELS: Map<String, StringResource> = mapOf(
 )
 
 /** The resource types whose seeded roles carry the `com_ui_role_*` names above. */
-private val BUILT_IN_ROLE_RESOURCE_TYPES = setOf(ResourceType.AGENT, ResourceType.SKILL)
+private val BUILT_IN_ROLE_RESOURCE_TYPES = setOf(ResourceType.AGENT, ResourceType.SKILL, ResourceType.PROJECT)
 
 /** Upstream `AccessRoleIds`: `agent_viewer`, `skill_owner`, and so on. */
 private fun builtInRoleId(resourceType: String, suffix: String) = "${resourceType}_$suffix"

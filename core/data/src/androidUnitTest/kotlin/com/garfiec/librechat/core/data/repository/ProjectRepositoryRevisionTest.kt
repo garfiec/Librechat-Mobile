@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.db.dao.ConversationDao
 import com.garfiec.librechat.core.data.db.dao.ProjectOrderDao
 import com.garfiec.librechat.core.model.ChatProject
@@ -63,5 +64,15 @@ class ProjectRepositoryRevisionTest {
         repository.listProjects()
 
         assertThat(repository.revision.value).isEqualTo(start)
+    }
+
+    @Test
+    fun anEditAnsweredWithNoContentReadsTheProjectBack() = runTest {
+        coEvery { projectsApi.updateProject(any(), any(), any()) } returns null
+        coEvery { projectsApi.getProject("p-1") } returns project.copy(name = "Thesis 2")
+
+        val result = repository.updateProject("p-1", name = "Thesis 2")
+
+        assertThat((result as Result.Success).data.name).isEqualTo("Thesis 2")
     }
 }

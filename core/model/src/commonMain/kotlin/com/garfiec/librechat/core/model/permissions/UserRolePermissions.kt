@@ -82,6 +82,13 @@ fun UserRolePermissions?.canCreateProjects(): Boolean =
     canUseProjects() && hasAccessOrPermissive(PermissionType.PROJECTS, Permission.CREATE)
 
 /**
+ * Whether the role may share a chat with its project: `PROJECTS` SHARE_CHATS with USE. Unlike the
+ * other project permissions a missing field means no, and so does a role not loaded yet.
+ */
+fun UserRolePermissions?.canShareProjectChats(): Boolean =
+    this != null && canUseProjects() && hasAccessStrict(PermissionType.PROJECTS, Permission.SHARE_CHATS)
+
+/**
  * Whether saved memories may be listed: MEMORIES USE and READ, the pair the list route
  * (`GET /api/memories`) checks. Permissive on an unknown role or key (via [hasAccessOrPermissive]).
  * Gates the Memories page's list and a chat memory card's Manage.
@@ -168,4 +175,5 @@ private val SHARE_SCOPE_TYPES = setOf(
     PermissionType.MCP_SERVERS,
     PermissionType.REMOTE_AGENTS,
     PermissionType.SKILLS,
+    PermissionType.PROJECTS,
 )

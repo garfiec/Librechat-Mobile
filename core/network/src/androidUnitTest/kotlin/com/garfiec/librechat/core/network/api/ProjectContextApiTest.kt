@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.ShareProjectChatRequest
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -25,10 +26,10 @@ class ProjectContextApiTest {
 
     private val requests = mutableListOf<HttpRequestData>()
 
-    private fun client(body: String): HttpClient = HttpClient(
+    private fun client(body: String, status: HttpStatusCode = HttpStatusCode.OK): HttpClient = HttpClient(
         MockEngine { request ->
             requests += request
-            respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
         },
     ) {
         install(ContentNegotiation) { json(librechatJson) }
@@ -47,13 +48,44 @@ class ProjectContextApiTest {
     @Test
     fun `instructions save sends only instructions and the revision`() = runTest {
         val api = ProjectsApi(client(project))
-        val saved = api.updateInstructions("p1", "Be brief", 3)
+        val saved = checkNotNull(api.updateInstructions("p1", "Be brief", 3))
         val request = requests.single()
         assertThat(request.method).isEqualTo(HttpMethod.Patch)
         assertThat(request.url.encodedPath).isEqualTo("/api/projects/p1")
         assertThat(request.bodyText()).isEqualTo("""{"instructions":"Be brief","contextRevision":3}""")
         assertThat(saved.contextRevision).isEqualTo(4)
         assertThat(saved.fileIds).containsExactly("f1", "f2").inOrder()
+    }
+
+    @Test
+    fun `an edit answered with no content returns no project`() = runTest {
+        val api = ProjectsApi(client("", HttpStatusCode.NoContent))
+        assertThat(api.updateProject("p1", name = "Grant")).isNull()
+        assertThat(api.updateInstructions("p1", "Be brief", 3)).isNull()
+    }
+
+    @Test
+    fun `a chat shared with a project is read and continued through the project`() = runTest {
+        val api = ShareApi(client("""{"shareId":"c1","messages":[],"author":"Ana","mine":false}"""))
+        api.getSharedSnapshot("c1", projectId = "p1")
+        api.downloadSharedFile("c1", "f1", projectId = "p1")
+        runCatching { api.forkSharedConversation("c1", 2, "rev", projectId = "p1") }
+        assertThat(requests.map { it.url.encodedPath }).containsExactly(
+            "/api/projects/p1/chats/c1",
+            "/api/projects/p1/chats/c1/files/f1",
+            "/api/projects/p1/chats/c1/continue",
+        ).inOrder()
+    }
+
+    @Test
+    fun `sharing a chat with its project sends the chat and the files choice`() = runTest {
+        val api = ProjectsApi(client("""{"chatId":"s1","projectId":"p1","title":"T","files":true}"""))
+        val shared = api.shareProjectChat("p1", ShareProjectChatRequest(conversationId = "c1", files = false))
+        val request = requests.single()
+        assertThat(request.method).isEqualTo(HttpMethod.Put)
+        assertThat(request.url.encodedPath).isEqualTo("/api/projects/p1/chats")
+        assertThat(request.bodyText()).isEqualTo("""{"conversationId":"c1","files":false}""")
+        assertThat(shared.chatId).isEqualTo("s1")
     }
 
     @Test

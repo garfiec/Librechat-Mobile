@@ -7,6 +7,8 @@ import com.garfiec.librechat.core.data.acl.AclController
 import com.garfiec.librechat.core.data.acl.AclPolicy
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepository
+import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.model.PermissionBits
@@ -40,9 +42,18 @@ class ShareLinkControllerFactory(
     private val configRepository: ConfigRepository,
     private val roleRepository: RoleRepository,
     private val permissionsRepository: PermissionsRepository,
+    /** Without both, the sheet has no "Share with project" part. */
+    private val projectChatShareRepository: ProjectChatShareRepository? = null,
+    private val projectRepository: ProjectRepository? = null,
 ) {
-    fun create(scope: CoroutineScope): ShareLinkController =
-        ShareLinkController(shareRepository, configRepository, roleRepository, permissionsRepository, scope)
+    fun create(scope: CoroutineScope): ShareLinkController {
+        val projectChat = if (projectChatShareRepository != null && projectRepository != null) {
+            ProjectChatShareController(projectChatShareRepository, projectRepository, configRepository, roleRepository, scope)
+        } else {
+            null
+        }
+        return ShareLinkController(shareRepository, configRepository, roleRepository, permissionsRepository, scope, projectChat)
+    }
 }
 
 /**
@@ -70,6 +81,8 @@ class ShareLinkController internal constructor(
     private val roleRepository: RoleRepository,
     private val permissionsRepository: PermissionsRepository,
     private val scope: CoroutineScope,
+    /** The sheet's "Share with project" part, opened and closed with it. */
+    val projectChat: ProjectChatShareController? = null,
 ) {
     private val phase = MutableStateFlow<Phase>(Phase.Closed)
 
@@ -134,6 +147,7 @@ class ShareLinkController internal constructor(
         access.close()
         val next = Session(conversationId, target, focusShareId)
         session = next
+        projectChat?.open(conversationId, target)
         val gen = ++generation
         phase.value = Phase.Loading
         scope.launch { load(gen, next) }
@@ -149,6 +163,7 @@ class ShareLinkController internal constructor(
 
     fun close() {
         access.close()
+        projectChat?.close()
         generation++
         session = null
         phase.value = Phase.Closed

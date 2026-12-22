@@ -18,6 +18,9 @@ enum class Permission(val serverKey: String) {
     OPT_OUT("OPT_OUT"),
     SHARE_PUBLIC("SHARE_PUBLIC"),
 
+    /** PROJECTS: may share a chat of one's own with the project it is in. Absent means no. */
+    SHARE_CHATS("SHARE_CHATS"),
+
     /** PEOPLE_PICKER: may search users to grant them access. */
     VIEW_USERS("VIEW_USERS"),
 

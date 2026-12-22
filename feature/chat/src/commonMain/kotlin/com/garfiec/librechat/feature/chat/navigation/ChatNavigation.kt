@@ -120,8 +120,9 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
 /**
  * The in-app viewer for one of the ACTIVE account's shared links, by [shareId]. A link on another
  * signed-in account's server is pushed only after the switch to that account has reset the stack.
+ * With [projectId], [shareId] is a chat shared read-only with that project.
  */
-@Serializable data class SharedChat(val shareId: String) : ChatRoute
+@Serializable data class SharedChat(val shareId: String, val projectId: String? = null) : ChatRoute
 
 @Suppress("LongParameterList") // one callback per host navigation action
 fun EntryProviderScope<NavKey>.chatEntries(
@@ -269,6 +270,7 @@ private fun EntryProviderScope<NavKey>.sharedChatEntry(
         ProvideOpenArtifact(onNavigate) {
             SharedChatScreen(
                 shareId = key.shareId,
+                projectId = key.projectId,
                 onNavigateBack = onBack,
                 onOpenConversation = { conversationId ->
                     onRemove(key)

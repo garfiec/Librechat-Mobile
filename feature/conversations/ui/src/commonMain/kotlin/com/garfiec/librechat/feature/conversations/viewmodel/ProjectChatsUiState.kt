@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.conversations.viewmodel
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.datetime.DateGroup
 import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.ProjectRights
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
 import com.garfiec.librechat.feature.conversations.components.ConversationDisplayData
 
@@ -35,4 +36,7 @@ data class ProjectChatsUiState(
     val projectDeleted: Boolean = false,
     /** The Edit sheet's description cap (`projects.maxDescriptionLength`). */
     val descriptionLimit: Int = ChatProjectLimits.DEFAULT_MAX_DESCRIPTION_LENGTH,
-)
+) {
+    /** What the user may do with the loaded project; null until it loads. */
+    val rights: ProjectRights? get() = project?.rights()
+}

@@ -101,9 +101,9 @@ class ShareApi constructor(
      * when the link is gone, 429 past the share-view rate limit, and a content-filter 400 when
      * the server's filter now refuses the content.
      */
-    suspend fun getSharedSnapshot(shareId: String): SharedConversationSnapshot =
+    suspend fun getSharedSnapshot(shareId: String, projectId: String? = null): SharedConversationSnapshot =
         client.get {
-            url { path("api/share/$shareId") }
+            url { path(sharedChatPath(shareId, projectId)) }
         }.body()
 
     /**
@@ -113,9 +113,9 @@ class ShareApi constructor(
      * `text/plain`. The owner's `/api/files/download/...` route refuses a viewer; this one checks
      * the share's own ACL.
      */
-    suspend fun downloadSharedFile(shareId: String, fileId: String): ByteArray =
+    suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String? = null): ByteArray =
         client.get {
-            url { path("api/share/$shareId/files/$fileId") }
+            url { path("${sharedChatPath(shareId, projectId)}/files/$fileId") }
         }.body()
 
     /**
@@ -137,10 +137,19 @@ class ShareApi constructor(
         shareId: String,
         targetMessageIndex: Int? = null,
         shareRevision: String? = null,
+        projectId: String? = null,
     ): ForkConversationResponse =
         client.post {
-            url { path("api/share/$shareId/fork") }
+            url { path(if (projectId == null) "api/share/$shareId/fork" else "${sharedChatPath(shareId, projectId)}/continue") }
             withToolCallPreviews()
             setBody(ForkSharedConversationRequest(targetMessageIndex, shareRevision))
         }.body()
+
+    /**
+     * Where a shared chat is read: its link, or, with [projectId], the project it is shared with
+     * (v0.8.10-rc1), whose routes answer the same snapshot, files and copy under the project's ACL.
+     * A project chat's copy is `continue`, refused with 409 `changing` after an update.
+     */
+    private fun sharedChatPath(shareId: String, projectId: String?): String =
+        if (projectId == null) "api/share/$shareId" else "api/projects/$projectId/chats/$shareId"
 }

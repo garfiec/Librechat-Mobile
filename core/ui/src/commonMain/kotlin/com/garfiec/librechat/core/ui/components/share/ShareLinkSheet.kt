@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.share.FilesOption
+import com.garfiec.librechat.core.model.share.ProjectChatShareState
 import com.garfiec.librechat.core.model.share.ShareAudience
 import com.garfiec.librechat.core.model.share.ShareSheetBusy
 import com.garfiec.librechat.core.model.share.ShareSheetError
@@ -181,6 +182,8 @@ fun ShareLinkSheet(
     access: AclState = AclState.Closed,
     accessActions: AclSharingActions = AclSharingActions.None,
     onCloseAccess: () -> Unit = {},
+    projectChat: ProjectChatShareState = ProjectChatShareState.Hidden,
+    projectChatActions: ProjectChatShareActions = ProjectChatShareActions.None,
 ) {
     if (state == ShareSheetState.Closed) return
     val onAccessPage = access != AclState.Closed && ShareSheetControls.of(state).manageAccess
@@ -225,6 +228,8 @@ fun ShareLinkSheet(
                     onRetry = onRetry,
                     onPreview = onPreview,
                     onManageAccess = onManageAccess,
+                    projectChat = projectChat,
+                    projectChatActions = projectChatActions,
                 )
             }
         }
@@ -291,6 +296,8 @@ fun ShareLinkSheetContent(
     modifier: Modifier = Modifier,
     onPreview: (() -> Unit)? = null,
     onManageAccess: () -> Unit = {},
+    projectChat: ProjectChatShareState = ProjectChatShareState.Hidden,
+    projectChatActions: ProjectChatShareActions = ProjectChatShareActions.None,
 ) {
     val controls = ShareSheetControls.of(state)
     Column(
@@ -307,6 +314,7 @@ fun ShareLinkSheetContent(
                 .padding(horizontal = 24.dp, vertical = 8.dp)
                 .semantics { heading() },
         )
+        ProjectChatShareSection(state = projectChat, actions = projectChatActions)
         when {
             controls.progress -> LoadingBody()
             controls.retry -> FailedBody(error = controls.error, onRetry = onRetry)

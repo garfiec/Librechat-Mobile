@@ -87,6 +87,7 @@ val chatModule = module {
             activeAccountProvider = get(),
             serverUrlProvider = get(),
             configRepository = get(),
+            projectId = params.values.getOrNull(1) as? String,
         )
     }
 }
