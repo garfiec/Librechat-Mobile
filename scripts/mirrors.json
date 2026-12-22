@@ -3925,7 +3925,7 @@
     {
       "id": "citation-clipboard-numbering",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "createCitationProcessor",
         "mode": "block"
       },
@@ -3939,7 +3939,7 @@
     {
       "id": "message-clipboard-part-types",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "getPartText",
         "mode": "block"
       },
@@ -3953,7 +3953,7 @@
     {
       "id": "message-clipboard-parts",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "getMessageParts",
         "mode": "block"
       },
@@ -3967,7 +3967,7 @@
     {
       "id": "message-clipboard-wakeup-source",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "getMessageClipboardSource",
         "mode": "block"
       },
@@ -6737,7 +6737,7 @@
     {
       "id": "mcp-app-host-style-vars",
       "upstream": {
-        "file": "client/src/hooks/MCP/useAppBridge.ts",
+        "file": "client/src/hooks/MCP/styles.ts",
         "symbol": "HOST_STYLE_VAR_MAP",
         "mode": "block"
       },
@@ -7226,7 +7226,7 @@
     {
       "id": "approval-preview-titles",
       "upstream": {
-        "file": "packages/chat/src/components/approval/Review.tsx",
+        "file": "packages/chat/src/components/approval/Card.tsx",
         "symbol": "previewTitle",
         "mode": "block"
       },
@@ -7987,6 +7987,20 @@
       },
       "why": "A reply whose finish_reason names a provider content filter gets the 'stopped by a content filter' line and no Continue chip (a refusal already drawn as its error part gets no second line).",
       "failure_mode": "A filter reason added upstream leaves such a reply looking merely cut short, offering Continue, which the provider filters again. Nothing errors."
+    },
+    {
+      "id": "upload-warning-keys",
+      "upstream": {
+        "file": "client/src/hooks/Files/useFileHandling.ts",
+        "symbol": "UPLOAD_WARNING_KEYS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/ChatNotice.kt",
+        "symbol": "UPLOAD_WARNINGS"
+      },
+      "why": "Which upload-response warning codes get a worded notice naming the file.",
+      "failure_mode": "A warning code upstream adds shows to the user as its raw string instead of a sentence. No error."
     }
   ]
 }
