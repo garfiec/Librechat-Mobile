@@ -20,4 +20,6 @@ data class UpdateSkillRequest(
     val category: String? = null,
     val frontmatter: JsonObject? = null,
     val alwaysApply: Boolean? = null,
+    /** Author only: anyone else gets a 403 `SKILL_LEARNING_AUTHOR_ONLY`. */
+    val learning: String? = null,
 )

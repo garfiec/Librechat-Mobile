@@ -279,4 +279,47 @@ class ApprovalPreviewTest {
         assertTrue(previews.all { it.truncated })
         assertEquals(MAX_BATCH_PREVIEW_CHARS, previews.sumOf { it.body.length + it.toolName.length })
     }
+
+    // --- skill changes ---
+
+    @Test
+    fun anEditToASkillFileReadsAsADiffOfThatSkill() {
+        val args = buildJsonObject {
+            put("path", "skills/pdf-tools/SKILL.md")
+            put("old_text", "Use pdftk.\n")
+            put("new_text", "Use qpdf.\n")
+        }
+        val preview = buildApprovalPreview(request("edit_file", args, description = "Edit a file"))
+        assertEquals("pdf-tools", preview.skill)
+        assertEquals("@@\n-Use pdftk.\n+Use qpdf.", preview.body)
+        // The first changed line names an edit the agent gave no title.
+        assertEquals("Use qpdf.", preview.description)
+    }
+
+    @Test
+    fun anOverwriteOrAReplaceAllKeepsTheArgumentPreview() {
+        val overwrite = buildJsonObject {
+            put("path", "skills/pdf-tools/SKILL.md")
+            put("content", "new")
+            put("overwrite", true)
+        }
+        assertNull(buildApprovalPreview(request("create_file", overwrite)).skill)
+        val replaceAll = buildJsonObject {
+            put("path", "skills/pdf-tools/SKILL.md")
+            put("old_text", "a")
+            put("new_text", "b")
+            put("replace_all", true)
+        }
+        assertNull(buildApprovalPreview(request("edit_file", replaceAll)).skill)
+    }
+
+    @Test
+    fun aFileOutsideSkillsIsNoSkillChange() {
+        val args = buildJsonObject {
+            put("path", "src/main.kt")
+            put("old_text", "a")
+            put("new_text", "b")
+        }
+        assertNull(buildApprovalPreview(request("edit_file", args)).skill)
+    }
 }

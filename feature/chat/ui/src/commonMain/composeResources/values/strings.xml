@@ -1392,6 +1392,7 @@
     <string name="tool_approval_review_create_file_generic">Create file</string>
     <string name="tool_approval_review_edit_file">Edit %1$s</string>
     <string name="tool_approval_review_edit_file_generic">Edit file</string>
+    <string name="tool_approval_review_improve_skill">Improve skill %1$s</string>
     <string name="tool_approval_proposed_command">Proposed command</string>
     <string name="tool_approval_proposed_contents">Proposed contents</string>
     <string name="tool_approval_proposed_replacements">Proposed replacements</string>

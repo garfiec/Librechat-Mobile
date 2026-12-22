@@ -2665,7 +2665,11 @@ GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId
                                                 shared projects (NOT BUILT, wave 2;
                                                 interface.projects.share off by default)
 /api/skills/:id/revisions*, /api/skills/suggestions*
-                                                adaptive skills (NOT BUILT, wave 2)
+                                                adaptive skills (BUILT: skill page › Self-improve,
+                                                Suggestions, History for the author; skill
+                                                approvals read "Improve skill …" with a diff;
+                                                gated featureSupport 0.8.10-rc1 / 2026-12-18,
+                                                probed once per page on an unplaced server)
 POST /api/skills/import/github                  install a skill from GitHub (BUILT: skills list ›
                                                 More › Install from GitHub; gated supportsFeature
                                                 0.8.10-rc1 / 2026-12-22 and

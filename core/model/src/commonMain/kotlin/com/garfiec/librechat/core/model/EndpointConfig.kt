@@ -74,6 +74,8 @@ data class EndpointConfig(
     val maxSubagents: Int? = null,
     /** `false`: the endpoint's models can't read images (a model spec's own `vision` outranks it). */
     val vision: Boolean? = null,
+    /** The agents entry's skill settings (0.8.10-rc1): only learning's switch and ceiling. */
+    val skills: EndpointSkills? = null,
 ) {
     /**
      * Whether this endpoint is OpenAI's or Azure's own for [model], as the server routes it: the
@@ -189,3 +191,10 @@ data class DeclaredParam(
     /** `enum`, `number`, … or null when it states none. */
     val type: String?,
 )
+
+@Serializable
+data class EndpointSkills(val learning: EndpointSkillLearning? = null)
+
+/** `endpoints.agents.skills.learning`: off unless [enabled]; [maxMode] defaults to `review`. */
+@Serializable
+data class EndpointSkillLearning(val enabled: Boolean? = null, val maxMode: String? = null)

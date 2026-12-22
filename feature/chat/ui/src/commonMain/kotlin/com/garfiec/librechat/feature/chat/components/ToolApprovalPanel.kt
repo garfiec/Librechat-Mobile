@@ -578,7 +578,9 @@ private fun ToolCallBody(
                 ToolApprovalRequest.HOOK_FAILED -> stringResource(Res.string.tool_approval_hook_failed)
                 else -> null
             }
-            (ownerApproval ?: preview?.description ?: call.description)?.takeIf { it.isNotBlank() }?.let { description ->
+            // A skill change is headed by its own title alone: the call's generic ask adds nothing.
+            val described = if (preview?.skill != null) preview.description else preview?.description ?: call.description
+            (ownerApproval ?: described)?.takeIf { it.isNotBlank() }?.let { description ->
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
@@ -917,14 +919,18 @@ fun ToolApprovalWaitingMarker(modifier: Modifier = Modifier) {
  * else the tool's name, with its hidden controls spelled out. Blank when the call has no name.
  */
 @Composable
-private fun approvalTitle(preview: ApprovalPreview?): String = when (preview?.kind) {
-    null -> ""
-    ApprovalPreview.Kind.COMMAND -> stringResource(Res.string.tool_approval_review_run_command)
-    ApprovalPreview.Kind.CREATE -> preview.target?.let { stringResource(Res.string.tool_approval_review_create_file, it) }
-        ?: stringResource(Res.string.tool_approval_review_create_file_generic)
-    ApprovalPreview.Kind.EDIT -> preview.target?.let { stringResource(Res.string.tool_approval_review_edit_file, it) }
-        ?: stringResource(Res.string.tool_approval_review_edit_file_generic)
-    ApprovalPreview.Kind.GENERIC -> preview.toolName
+private fun approvalTitle(preview: ApprovalPreview?): String {
+    val skill = preview?.skill?.takeIf { preview.kind != ApprovalPreview.Kind.COMMAND }
+    if (skill != null) return stringResource(Res.string.tool_approval_review_improve_skill, skill)
+    return when (preview?.kind) {
+        null -> ""
+        ApprovalPreview.Kind.COMMAND -> stringResource(Res.string.tool_approval_review_run_command)
+        ApprovalPreview.Kind.CREATE -> preview.target?.let { stringResource(Res.string.tool_approval_review_create_file, it) }
+            ?: stringResource(Res.string.tool_approval_review_create_file_generic)
+        ApprovalPreview.Kind.EDIT -> preview.target?.let { stringResource(Res.string.tool_approval_review_edit_file, it) }
+            ?: stringResource(Res.string.tool_approval_review_edit_file_generic)
+        ApprovalPreview.Kind.GENERIC -> preview.toolName
+    }
 }
 
 /**
@@ -950,15 +956,24 @@ private fun CodeActionPreview(preview: ApprovalPreview, modifier: Modifier = Mod
             style = MaterialTheme.typography.labelSmall,
             color = colors.onSurfaceVariant,
         )
-        Text(
-            text = preview.body.ifEmpty { stringResource(Res.string.tool_approval_no_arguments) },
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.surfaceContainerHighest, PREVIEW_SHAPE)
-                .padding(8.dp),
-        )
+        val skill = preview.skill
+        if (skill != null && preview.body.isNotEmpty()) {
+            // The skill's folder already heads the review, so the file is named from inside it.
+            preview.target?.removePrefix("skills/$skill/")?.let { file ->
+                Text(text = file, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace)
+            }
+            SkillChangeLines(preview.body, PREVIEW_SHAPE)
+        } else {
+            Text(
+                text = preview.body.ifEmpty { stringResource(Res.string.tool_approval_no_arguments) },
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.surfaceContainerHighest, PREVIEW_SHAPE)
+                    .padding(8.dp),
+            )
+        }
         if (preview.truncated) {
             Text(
                 text = stringResource(Res.string.tool_approval_preview_truncated),

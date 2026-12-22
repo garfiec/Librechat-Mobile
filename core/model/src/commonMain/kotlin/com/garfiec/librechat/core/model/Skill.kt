@@ -31,6 +31,8 @@ data class Skill(
     val fileCount: Int = 0,
     val alwaysApply: Boolean? = null,
     val isPublic: Boolean? = null,
+    /** How agent edits to it are handled (`SkillLearningModes`, 0.8.10-rc1); absent means off. */
+    val learning: String? = null,
     val tenantId: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,

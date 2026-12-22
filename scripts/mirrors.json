@@ -8001,6 +8001,47 @@
       },
       "why": "Which upload-response warning codes get a worded notice naming the file.",
       "failure_mode": "A warning code upstream adds shows to the user as its raw string instead of a sentence. No error."
+    },
+    {
+      "id": "skill-edit-title",
+      "upstream": {
+        "file": "packages/data-provider/src/types/skills.ts",
+        "symbol": "skillEditTitle",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/skills/SkillLearning.kt",
+        "symbol": "skillEditTitle / skillChangeTitle"
+      },
+      "why": "How a model-written skill edit title is made safe (control and format characters, the generic 'Suggested edit', the 80-character cut) and the first-changed-line fallback.",
+      "failure_mode": "A revision, suggestion or skill approval shows a title web drops or cuts differently, or bidi overrides reach the screen. No error."
+    },
+    {
+      "id": "skill-learning-hold-reasons",
+      "upstream": {
+        "file": "packages/data-provider/src/types/skills.ts",
+        "symbol": "skillLearningHoldReasons",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/skills/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/skills/components/SkillLearningSection.kt",
+        "symbol": "heldReason"
+      },
+      "why": "The codes a held automatic edit carries, each worded under Recent edits held for your review.",
+      "failure_mode": "A reason upstream adds reads as the generic 'An edit that needed your review'. No error."
+    },
+    {
+      "id": "skill-revision-diff",
+      "upstream": {
+        "file": "client/src/components/Skills/page/diff.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/skills/SkillLearning.kt",
+        "symbol": "diffText / skillDiff"
+      },
+      "why": "What a revision or suggestion is compared on (name, description, always-apply, sorted settings, body) and how the changed span and its context are cut.",
+      "failure_mode": "The phone shows a different change than web for the same restore or approval, so a restore that renames the skill can look like a body edit. No error."
     }
   ]
 }
