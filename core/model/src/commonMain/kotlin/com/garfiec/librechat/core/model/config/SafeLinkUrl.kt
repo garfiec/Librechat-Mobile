@@ -95,6 +95,6 @@ private fun Char.isAsciiLetter(): Boolean = this in 'a'..'z' || this in 'A'..'Z'
 /** C0 controls and space, plus what JavaScript's `\s` (and so `String.prototype.trim`) matches. */
 private fun isSkippable(c: Char): Boolean =
     c <= ' ' ||
-        c == ' ' || c == ' ' || c in ' '..' ' ||
-        c == ' ' || c == ' ' || c == ' ' || c == ' ' ||
-        c == '　' || c == '﻿'
+        c == '\u00A0' || c == '\u1680' || c in '\u2000'..'\u200A' ||
+        c == '\u2028' || c == '\u2029' || c == '\u202F' || c == '\u205F' ||
+        c == '\u3000' || c == '\uFEFF'

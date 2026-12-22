@@ -105,6 +105,8 @@ internal class MediaThumbnailNode(
     fun cornerRadius(coordinates: LayoutCoordinates): Float =
         shape.topStart.toPx(coordinates.size.toSize(), requireDensity())
 
+    // The registry is provided once per host and never swapped, so reading it at attach is enough.
+    @Suppress("SuspiciousCompositionLocalModifierRead")
     override fun onAttach() {
         registry = currentValueOf(LocalMediaThumbnails)?.also { it.add(this) }
     }

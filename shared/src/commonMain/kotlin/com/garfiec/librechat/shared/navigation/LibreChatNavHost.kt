@@ -218,6 +218,7 @@ fun LibreChatNavHost(
     // animation over it — a third of a second of "signed in" before the auth screen, on every
     // logged-out cold start. This reads the same seed the redirect below does, which leaves that
     // redirect a backstop for the deep-link path rather than the thing that picks the screen.
+    @Suppress("StateFlowValueCalledInComposition")
     val backStack = rememberNavBackStack(
         navigationSavedStateConfig,
         if (navHostViewModel.isLoggedIn.value) NewChat() else ServerUrl,
