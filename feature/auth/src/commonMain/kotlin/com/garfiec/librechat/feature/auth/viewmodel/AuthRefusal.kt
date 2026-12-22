@@ -21,6 +21,10 @@ internal fun authRefusalOf(statusCode: Int?, body: String?): AuthRefusal? {
 internal fun Result.Error.isCredentialRetirementIncomplete(): Boolean =
     ServerErrorCode.from((exception as? ApiException)?.body) == ServerErrorCode.CREDENTIAL_RETIREMENT_INCOMPLETE
 
+/** `400 INVALID_RESET_TOKEN`: the reset link is invalid, used or expired. */
+internal fun Result.Error.isInvalidResetToken(): Boolean =
+    ServerErrorCode.from((exception as? ApiException)?.body) == ServerErrorCode.INVALID_RESET_TOKEN
+
 /** The refusal this failure carries, or null. See [authRefusalOf]. */
 internal fun Result.Error.authRefusalOrNull(): AuthRefusal? =
     (exception as? ApiException)?.let { authRefusalOf(it.statusCode, it.body) }

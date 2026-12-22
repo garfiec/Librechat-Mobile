@@ -13,6 +13,7 @@ import org.koin.core.parameter.parametersOf
 fun ResetPasswordScreen(
     onResetComplete: () -> Unit,
     onBack: () -> Unit,
+    onRequestNewLink: () -> Unit,
     modifier: Modifier = Modifier,
     userId: String? = null,
     token: String? = null,
@@ -27,6 +28,7 @@ fun ResetPasswordScreen(
         onResetComplete = onResetComplete,
         onBack = onBack,
         modifier = modifier,
+        onRequestNewLink = onRequestNewLink,
         diagnosticLogLink = { DiagnosticLogLink() },
     )
 }

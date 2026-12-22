@@ -81,6 +81,8 @@ class ResetPasswordViewModel(
                 }
                 is Result.Error -> if (result.isCredentialRetirementIncomplete()) {
                     _uiState.value = _uiState.value.copy(isLoading = false, isReset = true, sessionsNotRetired = true)
+                } else if (result.isInvalidResetToken()) {
+                    _uiState.value = _uiState.value.copy(isLoading = false, resetError = ResetPasswordError.InvalidLink)
                 } else {
                     val rateLimitMessage = result.rateLimitMessageOrNull()
                     _uiState.value = _uiState.value.copy(

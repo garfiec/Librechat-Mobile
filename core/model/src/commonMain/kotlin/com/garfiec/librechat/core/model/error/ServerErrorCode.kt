@@ -216,6 +216,9 @@ object ServerErrorCode {
      */
     const val CREDENTIAL_RETIREMENT_INCOMPLETE = "CREDENTIAL_RETIREMENT_INCOMPLETE"
 
+    /** 400 from a password reset: the link's token is invalid, used or expired; a new link is needed. */
+    const val INVALID_RESET_TOKEN = "INVALID_RESET_TOKEN"
+
     /**
      * 403 from a write while `interface.termsOfService.modalAcceptance` is on and the user has not
      * accepted (v0.8.9-rc1). Lower-case on the wire. Flat `{ code }` on most routes; the remote

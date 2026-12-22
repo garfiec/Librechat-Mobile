@@ -120,6 +120,30 @@ class PasswordResetPolicyLinksTest {
     }
 
     @Test
+    fun `an expired reset link says so instead of a generic failure`() = runTest {
+        coEvery { authRepository.resetPassword("u1", "t1", "new-password", "new-password") } returns Result.Error(
+            ApiException(400, "Invalid or expired password reset token", body = """{"code":"INVALID_RESET_TOKEN"}"""),
+        )
+        val viewModel = ResetPasswordViewModel(
+            authRepository,
+            configRepository,
+            accountSwitcher,
+            serverDataStore,
+            bannerRepository,
+            initialUserId = "u1",
+            initialToken = "t1",
+        )
+        viewModel.onPasswordChanged("new-password")
+        viewModel.onConfirmPasswordChanged("new-password")
+
+        viewModel.resetPassword()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.resetError).isEqualTo(ResetPasswordError.InvalidLink)
+        assertThat(viewModel.uiState.value.isReset).isFalse()
+    }
+
+    @Test
     fun `a reset that could not sign out every session still reports the new password as active`() = runTest {
         coEvery { authRepository.resetPassword("u1", "t1", "new-password", "new-password") } returns Result.Error(
             ApiException(500, "x", body = """{"code":"CREDENTIAL_RETIREMENT_INCOMPLETE"}"""),
