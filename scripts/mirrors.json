@@ -7973,6 +7973,20 @@
       },
       "why": "A call made through the agents SDK dispatcher (`call_tool`) is stored in the model's form; cards route and draw on the tool it ran: `dispatched` once complete, else the dispatcher's own `{ name, arguments }` once they parse.",
       "failure_mode": "If the dispatcher's name or argument shape changes, those calls render as a generic `call_tool` card instead of their search, file or skill card. Nothing errors."
+    },
+    {
+      "id": "content-filter-finish-reasons",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/contentFilter.ts",
+        "symbol": "CONTENT_FILTER_FINISH_REASONS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ReplyOutputNotice.kt",
+        "symbol": "CONTENT_FILTER_FINISH_REASONS"
+      },
+      "why": "A reply whose finish_reason names a provider content filter gets the 'stopped by a content filter' line and no Continue chip (a refusal already drawn as its error part gets no second line).",
+      "failure_mode": "A filter reason added upstream leaves such a reply looking merely cut short, offering Continue, which the provider filters again. Nothing errors."
     }
   ]
 }

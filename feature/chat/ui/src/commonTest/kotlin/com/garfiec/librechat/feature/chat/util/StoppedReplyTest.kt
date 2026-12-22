@@ -53,6 +53,8 @@ class StoppedReplyTest {
         // The server refuses to continue a protected reply.
         assertNull(id(stopped.copy(unfinished = false, finishReason = "assistant_output_blocked")))
         assertNull(id(stopped.copy(finishReason = "assistant_output_failed")))
+        assertNull(id(stopped.copy(unfinished = false, finishReason = "content_filter")))
+        assertNull(id(stopped.copy(unfinished = false, finishReason = " SAFETY ")))
     }
 
     @Test

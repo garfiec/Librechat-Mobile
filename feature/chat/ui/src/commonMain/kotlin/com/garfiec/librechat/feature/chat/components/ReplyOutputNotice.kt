@@ -13,8 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.reply_content_filtered
 import com.garfiec.librechat.feature.chat.resources.reply_output_blocked
 import com.garfiec.librechat.feature.chat.resources.reply_output_withheld
 import org.jetbrains.compose.resources.StringResource
@@ -26,8 +29,34 @@ private const val ASSISTANT_OUTPUT_BLOCKED_FINISH_REASON = "assistant_output_blo
 /** `Constants.ASSISTANT_OUTPUT_FAILED_FINISH_REASON`: reply protection could not check the reply and withheld it. */
 private const val ASSISTANT_OUTPUT_FAILED_FINISH_REASON = "assistant_output_failed"
 
-/** Whether reply protection ended this reply. Such a reply was not cut short, and Continue is refused. */
-internal fun Message.endedByOutputProtection(): Boolean = outputProtectionText() != null
+/** Provider finish reasons that mean a content filter stopped the reply (upstream `CONTENT_FILTER_FINISH_REASONS`). */
+private val CONTENT_FILTER_FINISH_REASONS = setOf(
+    "content_filter",
+    "content_filtered",
+    "refusal",
+    "safety",
+    "recitation",
+    "blocklist",
+    "prohibited_content",
+    "spii",
+    "image_safety",
+    "image_prohibited_content",
+    "image_recitation",
+)
+
+/**
+ * Whether reply protection or a provider's content filter ended this reply. Such a reply was not
+ * cut short, and Continue would only be filtered again.
+ */
+internal fun Message.endedByOutputProtection(): Boolean = outputProtectionText() != null || stoppedByContentFilter()
+
+private fun Message.stoppedByContentFilter(): Boolean =
+    !isCreatedByUser && finishReason?.trim()?.lowercase() in CONTENT_FILTER_FINISH_REASONS
+
+/** The refusal is already drawn as its error part, so it gets no second line (upstream `isContentFilteredMessage`). */
+private fun Message.hasRefusalErrorPart(): Boolean = content?.any { part ->
+    part.type == ContentType.ERROR && part.error?.let(StreamErrorType::parse) == StreamErrorType.REFUSAL
+} == true
 
 private fun Message.outputProtectionText(): StringResource? = when {
     isCreatedByUser -> null
@@ -36,10 +65,13 @@ private fun Message.outputProtectionText(): StringResource? = when {
     else -> null
 }
 
-/** The line under a reply that reply protection blocked or withheld; nothing for any other reply. */
+private fun Message.noticeText(): StringResource? = outputProtectionText()
+    ?: Res.string.reply_content_filtered.takeIf { !error && stoppedByContentFilter() && !hasRefusalErrorPart() }
+
+/** The line under a reply that reply protection or a content filter stopped; nothing for any other reply. */
 @Composable
 fun ReplyOutputNotice(message: Message, modifier: Modifier = Modifier) {
-    val text = message.outputProtectionText() ?: return
+    val text = message.noticeText() ?: return
     Row(
         modifier = modifier.padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
