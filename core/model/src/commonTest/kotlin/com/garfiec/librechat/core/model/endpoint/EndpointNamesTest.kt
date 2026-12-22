@@ -11,6 +11,7 @@ class EndpointNamesTest {
         assertEquals("Anthropic", endpointDisplayName("anthropic", null))
         assertEquals("Azure OpenAI", endpointDisplayName("azureOpenAI", EndpointConfig()))
         assertEquals("AWS Bedrock", endpointDisplayName("bedrock", null))
+        assertEquals("Scaleway", endpointDisplayName("scaleway", EndpointConfig()))
     }
 
     @Test

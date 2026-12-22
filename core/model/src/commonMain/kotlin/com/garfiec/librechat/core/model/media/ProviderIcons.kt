@@ -33,6 +33,7 @@ enum class ProviderId(val id: String) {
     OPENROUTER("openrouter"),
     PERPLEXITY("perplexity"),
     QWEN("qwen"),
+    SCALEWAY("scaleway"),
     SHUTTLEAI("shuttleai"),
     TOGETHER("together"),
     UNIFY("unify"),
@@ -197,6 +198,7 @@ val ProviderId.label: String
         ProviderId.OPENROUTER -> "OpenRouter"
         ProviderId.PERPLEXITY -> "Perplexity"
         ProviderId.QWEN -> "Qwen"
+        ProviderId.SCALEWAY -> "Scaleway"
         ProviderId.SHUTTLEAI -> "ShuttleAI"
         ProviderId.TOGETHER -> "Together AI"
         ProviderId.UNIFY -> "Unify"
@@ -231,6 +233,7 @@ val ProviderId.monogram: String
         ProviderId.OPENROUTER -> "OR"
         ProviderId.PERPLEXITY -> "Px"
         ProviderId.QWEN -> "Qw"
+        ProviderId.SCALEWAY -> "Sc"
         ProviderId.SHUTTLEAI -> "Sh"
         ProviderId.TOGETHER -> "To"
         ProviderId.UNIFY -> "Un"
