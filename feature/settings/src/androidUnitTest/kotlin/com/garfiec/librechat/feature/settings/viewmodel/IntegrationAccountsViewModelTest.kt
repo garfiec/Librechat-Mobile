@@ -36,7 +36,8 @@ class IntegrationAccountsViewModelTest {
     private val accounts = mockk<ActiveAccountProvider> {
         every { state } returns MutableStateFlow<AccountState>(AccountState.Resolved(AccountId("a")))
     }
-    private val github = IntegrationProviderInfo(provider = "github", host = "github.com", features = listOf("pulls", "events"))
+    private val github =
+        IntegrationProviderInfo(provider = "github", host = "github.com", features = listOf("pulls", "events"))
     private val octocat = IntegrationAccount(
         id = "acc1",
         provider = "github",
@@ -44,7 +45,12 @@ class IntegrationAccountsViewModelTest {
         features = mapOf("pulls" to true),
         defaults = mapOf("pulls" to false),
     )
-    private val launch = McpOAuthLaunch.InApp("GitHub", "https://github.com/login/oauth/authorize", "https://chat.example.com", listOf("oauth_csrf=a"))
+    private val launch = McpOAuthLaunch.InApp(
+        "GitHub",
+        "https://github.com/login/oauth/authorize",
+        "https://chat.example.com",
+        listOf("oauth_csrf=a"),
+    )
 
     @Before
     fun setUp() {

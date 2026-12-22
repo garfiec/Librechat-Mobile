@@ -1194,4 +1194,30 @@
     <string name="server_certificates_change_warning">Warn if a server's authority changes</string>
     <!-- Explains the switch: it catches traffic inspection by a workplace network or an app -->
     <string name="server_certificates_change_warning_hint">Catches inspection by a workplace network or an app</string>
+    <!-- Conversation import (Settings › Privacy & data) -->
+    <string name="import_conversations">Import conversations</string>
+    <string name="import_conversations_help">ChatGPT, Claude, Grok, LibreChat or Chatbot UI export, as ZIP or JSON</string>
+    <string name="import_choose">Choose file</string>
+    <string name="import_uploading">Uploading…</string>
+    <string name="import_inspecting">Checking export… %1$d found</string>
+    <plurals name="import_ready">
+        <item quantity="one">%1$s · %2$d conversation</item>
+        <item quantity="other">%1$s · %2$d conversations</item>
+    </plurals>
+    <string name="import_progress">Importing %1$d of %2$d</string>
+    <string name="import_cancelling">Finishing the current conversation…</string>
+    <string name="import_cancelled">Cancelled. %1$d imported.</string>
+    <string name="import_success">%1$d imported, %2$d skipped</string>
+    <string name="import_saved">%1$d imported.</string>
+    <string name="import_action">Import</string>
+    <string name="import_dismiss">Dismiss</string>
+    <string name="import_error_invalid">Could not read this export. Choose a valid ZIP or JSON file.</string>
+    <string name="import_error_limit">The export exceeds the import limits.</string>
+    <string name="import_error_blocked">Some content was blocked by your workspace.</string>
+    <string name="import_error_expired">Preview expired. Choose the file again.</string>
+    <string name="import_error_failed">Import failed. Try the export again.</string>
+    <string name="import_error_busy">An import is already active. Try again shortly.</string>
+    <string name="import_error_update">Could not update the import. Try again.</string>
+    <string name="import_error_read">Could not read the chosen file.</string>
+    <string name="import_error_previews">This export holds shortened tool output, which would import incomplete. Export the chats again from the web.</string>
 </resources>

@@ -2288,7 +2288,7 @@ version gate: the code path is the same either way.
 - Write guard: only `POST /api/messages/:c` refuses marker-bearing content (400 "Tool call previews
   cannot be saved as message content"); mobile never calls it. **`POST /api/convos/import` has no
   guard**: a file with previews would be stored shortened for good, so the importer and
-  `ConversationRepository.importConversation` refuse such a file client-side
+  `ConversationRepository.importConversations`/`startImportJob` refuse such a JSON file client-side
   (`ToolCallPreviewImportException`).
 
 ### v0.8.9 sync (tag v0.8.9, commit d4e85d22, 2026-11-17) — endpoint index
@@ -2666,8 +2666,11 @@ GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId
                                                 interface.projects.share off by default)
 /api/skills/:id/revisions*, /api/skills/suggestions*, POST /api/skills/import/github
                                                 adaptive skills and GitHub import (NOT BUILT, wave 2)
-GET|POST /api/convos/import/jobs[/:id]          background import jobs (NOT BUILT, wave 2); the legacy
-                                                import still works and now answers {imported, failed}
+GET|POST /api/convos/import/jobs[/:id]          background import jobs (BUILT: Settings › Privacy &
+                                                data › Import conversations, preview then confirm,
+                                                polled; gated supportsFeature 0.8.10-rc1 /
+                                                2026-12-21); older servers use the legacy import,
+                                                which now answers {imported, failed}
 GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (BUILT: the
                                                 fixed-run review follows a generating run read-only;
                                                 404 = the run ended or changed; gated

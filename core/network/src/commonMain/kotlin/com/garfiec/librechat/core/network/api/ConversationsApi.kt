@@ -1,6 +1,9 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.ConversationImportJob
+import com.garfiec.librechat.core.model.ConversationImportJobResponse
+import com.garfiec.librechat.core.model.ConversationImportSummary
 import com.garfiec.librechat.core.model.ConversationListFilters
 import com.garfiec.librechat.core.model.asFullDocument
 import com.garfiec.librechat.core.model.background.BackgroundTaskCancelRequest
@@ -45,6 +48,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodeURLPathPart
 import io.ktor.http.path
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class ConversationsApi constructor(
     private val client: HttpClient,
@@ -205,21 +210,42 @@ class ConversationsApi constructor(
         }
     }
 
+    /** The legacy import: written at once, answering how many were imported and how many failed. */
     suspend fun importConversations(
         fileBytes: ByteArray,
         filename: String,
         contentType: String = "application/json",
-    ): Conversation =
-        client.submitFormWithBinaryData(
-            formData = formData {
-                append("file", fileBytes, Headers.build {
-                    append(HttpHeaders.ContentDisposition, "filename=\"$filename\"")
-                    append(HttpHeaders.ContentType, contentType)
-                })
-            },
-        ) {
+    ): ConversationImportSummary =
+        client.submitFormWithBinaryData(formData = exportForm(fileBytes, filename, contentType)) {
             url { path("api/convos/import") }
         }.body()
+
+    /**
+     * `POST /api/convos/import/jobs` (0.8.10-rc1) → 202 with the job, which inspects the export in
+     * the background. 409 `{error: "busy"}` while another import is active; 413 over the size limit.
+     */
+    suspend fun startImportJob(fileBytes: ByteArray, filename: String, contentType: String): ConversationImportJob =
+        client.submitFormWithBinaryData(formData = exportForm(fileBytes, filename, contentType)) {
+            url { path("api/convos/import/jobs") }
+        }.body()
+
+    /** `GET /api/convos/import/jobs`: the user's one job, or null. */
+    suspend fun getImportJob(): ConversationImportJobResponse =
+        client.get { url { path("api/convos/import/jobs") } }.body()
+
+    /** `POST /api/convos/import/jobs/:id {action}` (not `arg`-wrapped); 409 `stale` for another job. */
+    suspend fun updateImportJob(id: String, action: String): ConversationImportJobResponse =
+        client.post {
+            url { path("api/convos/import/jobs/${id.encodeURLPathPart()}") }
+            setBody(buildJsonObject { put("action", action) })
+        }.body()
+
+    private fun exportForm(fileBytes: ByteArray, filename: String, contentType: String) = formData {
+        append("file", fileBytes, Headers.build {
+            append(HttpHeaders.ContentDisposition, "filename=\"$filename\"")
+            append(HttpHeaders.ContentType, contentType)
+        })
+    }
 
     suspend fun generateTitle(conversationId: String): GenerateTitleResponse =
         client.get {

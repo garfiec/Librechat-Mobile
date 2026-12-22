@@ -10,6 +10,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.ChatSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.CodeExecutionViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.CodeSetupViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ContextUsageSettingsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.ConversationImportViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.DataSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.FavoritesViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.GeneralSettingsViewModel
@@ -97,6 +98,7 @@ val settingsModule = module {
     viewModelOf(::PasskeysViewModel)
     viewModelOf(::PullRequestAccountViewModel)
     viewModelOf(::IntegrationAccountsViewModel)
+    viewModelOf(::ConversationImportViewModel)
     viewModel { CodeExecutionViewModel(get(), get(), get(), get()) }
     // viewModelOf can't read parametersOf: the page takes the attempt it approves.
     viewModel { params -> CodeSetupViewModel(params.get(), get(), get()) }
