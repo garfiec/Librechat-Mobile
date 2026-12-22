@@ -47,6 +47,7 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.displayed
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.attachmentsOwnedByHints
@@ -74,9 +75,15 @@ internal fun ToolCallDispatcher(
     // True while this call renders inside an activity group, which hoists its tool calls' files out.
     hideAttachments: Boolean = false,
 ) {
+    // A dispatcher (`call_tool`) call routes and draws as the tool it ran.
+    val shown = remember(part) {
+        val call = part.toolCall
+        val displayed = call?.displayed()
+        if (displayed == null || displayed == call) part else part.copy(toolCall = displayed)
+    }
     CompositionLocalProvider(LocalToolPreview provides rememberToolPreviewScope(part.toolCall, part.agentId)) {
         ToolCallDispatcherContent(
-            part = part,
+            part = shown,
             baseUrl = baseUrl,
             attachments = attachments,
             showImageDescriptions = showImageDescriptions,

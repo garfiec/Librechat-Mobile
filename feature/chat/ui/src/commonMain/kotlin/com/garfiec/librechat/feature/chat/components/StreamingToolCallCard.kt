@@ -43,6 +43,7 @@ import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.outputToolCallIds
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
+import com.garfiec.librechat.feature.chat.viewmodel.displayed
 import org.jetbrains.compose.resources.stringResource
 
 // A dispatcher: each branch emits one card and returns. Wrapping it to satisfy the rule would
@@ -65,24 +66,26 @@ fun StreamingToolCallCard(
      */
     replyLength: () -> Int = { 0 },
 ) {
+    // A dispatcher (`call_tool`) call draws as the tool it ran once its arguments parse.
+    val call = remember(toolCall) { toolCall.displayed() }
     // The run is holding this call for an MCP sign-in (delta.auth). Upstream shows the action only
     // while the step runs; the completion that follows the callback flips isComplete and hides it.
-    val authUrl = toolCall.authUrl
-    if (authUrl != null && !toolCall.isComplete) {
+    val authUrl = call.authUrl
+    if (authUrl != null && !call.isComplete) {
         McpSignInToolCallCard(
-            serverName = toolCall.authServerName,
+            serverName = call.authServerName,
             authUrl = authUrl,
             modifier = modifier,
-            actionId = toolCall.authActionId,
+            actionId = call.authActionId,
         )
         return
     }
 
     // The card the saved message draws, fed by the live trace, so the child's name, avatar and
     // brief show while it runs. Its child calls' files are adopted onto this call's id upstream of here.
-    if (toolCall.name.lowercase() == ToolConstants.SUBAGENT) {
-        val call = remember(toolCall) { toolCall.asSubagentCall() }
-        val trace = LocalSubagentProgress.current[toolCall.id]
+    if (call.name.lowercase() == ToolConstants.SUBAGENT) {
+        val subagentCall = remember(call) { call.asSubagentCall() }
+        val trace = LocalSubagentProgress.current[call.id]
         Column(modifier = modifier.fillMaxWidth()) {
             SubagentTraceCard(
                 persistedParts = null,
@@ -91,21 +94,21 @@ fun StreamingToolCallCard(
                 baseUrl = baseUrl,
                 attachments = streamingAttachments,
                 showImageDescriptions = showImageDescriptions,
-                parentToolCallId = toolCall.id,
-                stateKey = toolCall.id,
-                toolCall = call,
-                callComplete = toolCall.isComplete,
-                briefing = toolCall.isPreparing,
+                parentToolCallId = call.id,
+                stateKey = call.id,
+                toolCall = subagentCall,
+                callComplete = call.isComplete,
+                briefing = call.isPreparing,
             )
             ToolCallAttachments(
                 attachments = streamingAttachments,
-                toolCallId = toolCall.id,
+                toolCallId = call.id,
                 baseUrl = baseUrl,
                 modifier = Modifier.padding(top = 8.dp),
                 live = true,
             )
-            val appOwnerIds = remember(toolCall.id, trace) {
-                listOf(toolCall.id) + outputToolCallIds(trace?.parts.orEmpty())
+            val appOwnerIds = remember(call.id, trace) {
+                listOf(call.id) + outputToolCallIds(trace?.parts.orEmpty())
             }
             LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, appOwnerIds, Modifier.padding(top = 8.dp))
         }
@@ -115,13 +118,13 @@ fun StreamingToolCallCard(
     // Image-gen tool calls render as an ImageGenCard placeholder (matching web): a
     // faux-progress spinner while generating, swapping to the real image the moment
     // its attachment SSE event arrives (linked by toolCallId) — before the final reload.
-    if (isImageGenToolCall(toolCall.name.lowercase())) {
-        val imageResult = remember(toolCall, streamingAttachments, baseUrl) {
-            parseStreamingImageGenResult(toolCall, baseUrl, streamingAttachments)
+    if (isImageGenToolCall(call.name.lowercase())) {
+        val imageResult = remember(call, streamingAttachments, baseUrl) {
+            parseStreamingImageGenResult(call, baseUrl, streamingAttachments)
         }
         if (imageResult.fallsBackToToolCard) {
-            val status = failedImageCallStatus(toolCall.output, toolCall.closedStatus)
-            GenericStreamingToolCard(toolCall.copy(closedStatus = status), baseUrl, streamingAttachments, modifier)
+            val status = failedImageCallStatus(call.output, call.closedStatus)
+            GenericStreamingToolCard(call.copy(closedStatus = status), baseUrl, streamingAttachments, modifier)
         } else {
             ImageGenCard(
                 result = imageResult,
@@ -137,13 +140,13 @@ fun StreamingToolCallCard(
     // never reaches here — `withoutUnansweredQuestions` drops it while the pause card owns it —
     // but a parallel sibling ask still awaiting its own pause does, and renders as the record
     // card with an empty answer: its question visible, no spinner lying about progress.
-    if (isAskUserQuestionToolCall(toolCall.name.lowercase())) {
+    if (isAskUserQuestionToolCall(call.name.lowercase())) {
         // A batched ask reads its questions from `questions[]` and its answers from the output's
         // `{"answers": {…}}` map; neither is visible to the single-question parse below.
-        val batch = remember(toolCall.input) { parseAskUserQuestionBatch(toolCall.input) }
-        val failed = toolCall.inputValidationError
+        val batch = remember(call.input) { parseAskUserQuestionBatch(call.input) }
+        val failed = call.inputValidationError
         if (batch.isNotEmpty()) {
-            val answers = remember(toolCall.output, failed) { askUserAnswersOrEmpty(toolCall.output, failed) }
+            val answers = remember(call.output, failed) { askUserAnswersOrEmpty(call.output, failed) }
             AskUserQuestionBatchRecordCard(
                 questions = batch,
                 answers = answers,
@@ -152,10 +155,10 @@ fun StreamingToolCallCard(
             )
             return
         }
-        val question = remember(toolCall.input) { parseAskUserQuestion(toolCall.input) }
+        val question = remember(call.input) { parseAskUserQuestion(call.input) }
         AskUserQuestionRecordCard(
             question = question,
-            answer = toolCall.output.orEmpty(),
+            answer = call.output.orEmpty(),
             modifier = modifier,
             failed = failed,
         )
@@ -166,8 +169,8 @@ fun StreamingToolCallCard(
     // arrives (web renders MemoryCall live and persisted alike), so a refused write is red at once
     // rather than a generic green check until the message finalizes. Before then, the generic
     // running card: empty output is not a failure.
-    val memoryArtifacts = remember(toolCall.name, toolCall.output, toolCall.id, streamingAttachments) {
-        streamingMemoryArtifacts(toolCall, streamingAttachments)
+    val memoryArtifacts = remember(call.name, call.output, call.id, streamingAttachments) {
+        streamingMemoryArtifacts(call, streamingAttachments)
     }
     if (memoryArtifacts.isNotEmpty()) {
         val onManage = LocalOpenMemories.current
@@ -176,7 +179,7 @@ fun StreamingToolCallCard(
                 MemoryArtifactCard(
                     artifact = artifact,
                     onManage = onManage,
-                    stateKey = memoryCardStateKey(toolCall.id, index),
+                    stateKey = memoryCardStateKey(call.id, index),
                     live = true,
                 )
             }
@@ -186,16 +189,16 @@ fun StreamingToolCallCard(
 
     // A model-invoked skill streams like any tool call; a manual pick's card only comes with the
     // final message (see PendingSkillCallRow), or with a resync after the run.
-    if (isSkillToolCall(toolCall.name)) {
-        val skillName = remember(toolCall.input) { parseSkillName(toolCall.input) }
-        val intent = remember(toolCall.input) { parseToolIntent(toolCall.input) }
+    if (isSkillToolCall(call.name)) {
+        val skillName = remember(call.input) { parseSkillName(call.input) }
+        val intent = remember(call.input) { parseToolIntent(call.input) }
         SkillCallCard(
             skillName = skillName,
-            verdict = toolCallVerdict(toolCall.closedStatus, toolCall.isComplete),
+            verdict = toolCallVerdict(call.closedStatus, call.isComplete),
             intent = intent,
-            durationMs = toolCall.durationMs,
-            output = toolCall.output,
-            stateKey = toolCall.id,
+            durationMs = call.durationMs,
+            output = call.output,
+            stateKey = call.id,
             modifier = modifier,
         )
         return
@@ -203,24 +206,24 @@ fun StreamingToolCallCard(
 
     // The card the reload draws. While the call runs its args are usually still unknown (this client
     // does not follow argument deltas), so it reads "Reading file" until the completion names it.
-    val fileToolKind = FileToolKind.of(toolCall.name)
+    val fileToolKind = FileToolKind.of(call.name)
     if (fileToolKind != null) {
-        val intent = remember(toolCall.input) { parseToolIntent(toolCall.input) }
-        val view = remember(fileToolKind, toolCall.input, toolCall.output, intent) {
-            fileToolView(fileToolKind, toolCall.input, toolCall.output, intent)
+        val intent = remember(call.input) { parseToolIntent(call.input) }
+        val view = remember(fileToolKind, call.input, call.output, intent) {
+            fileToolView(fileToolKind, call.input, call.output, intent)
         }
         Column(modifier = modifier.fillMaxWidth()) {
             FileToolCallCard(
                 view = view,
-                verdict = toolCallVerdict(toolCall.closedStatus, toolCall.isComplete),
-                outputFailed = isToolErrorOutput(toolCall.output),
-                durationMs = toolCall.durationMs,
-                stateKey = toolCall.id,
+                verdict = toolCallVerdict(call.closedStatus, call.isComplete),
+                outputFailed = isToolErrorOutput(call.output),
+                durationMs = call.durationMs,
+                stateKey = call.id,
                 live = true,
             )
             ToolCallAttachments(
                 attachments = streamingAttachments,
-                toolCallId = toolCall.id,
+                toolCallId = call.id,
                 baseUrl = baseUrl,
                 modifier = Modifier.padding(top = 8.dp),
                 live = true,
@@ -231,40 +234,40 @@ fun StreamingToolCallCard(
 
     // Status only while the step runs — the wire carries no args at step start and no progressive
     // output — then the code and output the completion reports, in the card the reload renders.
-    if (isCodeExecutionToolCall(toolCall.name.lowercase())) {
-        val result = remember(toolCall.name, toolCall.input, toolCall.output, toolCall.executor) {
-            parseCodeExecution(toolCall.name, toolCall.input, toolCall.output)
-                ?.withAttachedCommand(toolCall.executor, toolCall.output)
+    if (isCodeExecutionToolCall(call.name.lowercase())) {
+        val result = remember(call.name, call.input, call.output, call.executor) {
+            parseCodeExecution(call.name, call.input, call.output)
+                ?.withAttachedCommand(call.executor, call.output)
         }
-        val verdict = toolCallVerdict(toolCall.closedStatus, toolCall.isComplete)
+        val verdict = toolCallVerdict(call.closedStatus, call.isComplete)
         Column(modifier = modifier.fillMaxWidth()) {
             CodeExecutionCard(
                 result = result ?: EMPTY_CODE_RESULT,
                 phase = codeExecutionPhase(verdict, sandboxStarting, result),
-                durationMs = toolCall.durationMs,
-                stateKey = toolCall.id,
+                durationMs = call.durationMs,
+                stateKey = call.id,
                 live = true,
-                toolCallId = toolCall.id,
+                toolCallId = call.id,
             )
             ToolCallAttachments(
                 attachments = streamingAttachments,
-                toolCallId = toolCall.id,
+                toolCallId = call.id,
                 baseUrl = baseUrl,
                 modifier = Modifier.padding(top = 8.dp),
                 live = true,
             )
-            LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, listOf(toolCall.id), Modifier.padding(top = 8.dp))
+            LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, listOf(call.id), Modifier.padding(top = 8.dp))
         }
         return
     }
 
-    val nameLower = toolCall.name.lowercase()
-    val verdict = toolCallVerdict(toolCall.closedStatus, toolCall.isComplete)
+    val nameLower = call.name.lowercase()
+    val verdict = toolCallVerdict(call.closedStatus, call.isComplete)
     // The reply's length when this call finished: text growing past it means the model has moved on.
     val replyLengthAtComplete =
         // Saveable: this is a LazyColumn item, and a plain remember re-captured on scroll-back would
         // put a settled search back to "Reading results".
-        rememberSaveable(toolCall.id, toolCall.isComplete) { if (toolCall.isComplete) replyLength() else -1 }
+        rememberSaveable(call.id, call.isComplete) { if (call.isComplete) replyLength() else -1 }
     val replyMovedOn by remember(replyLengthAtComplete, replyLength) {
         derivedStateOf { replyLengthAtComplete >= 0 && replyLength() > replyLengthAtComplete }
     }
@@ -274,10 +277,10 @@ fun StreamingToolCallCard(
     // arriving live as each `web_search` attachment re-emits.
     if (isWebSearchToolCall(nameLower)) {
         val searchData =
-            remember(streamingAttachments, toolCall.id) { webSearchData(streamingAttachments, toolCall.id) }
+            remember(streamingAttachments, call.id) { webSearchData(streamingAttachments, call.id) }
         val sources =
-            remember(streamingAttachments, toolCall.id) { collectWebSearchSources(streamingAttachments, toolCall.id) }
-        val outcome = searchOutcome(verdict, toolCall.output)
+            remember(streamingAttachments, call.id) { collectWebSearchSources(streamingAttachments, call.id) }
+        val outcome = searchOutcome(verdict, call.output)
         val searchCard = claimsWebSearchCard(nameLower, hasSources = sources.isNotEmpty())
         if (searchCard && outcome == SearchOutcome.HIDDEN) return
         if (searchCard && outcome == SearchOutcome.SHOWN) {
@@ -292,20 +295,20 @@ fun StreamingToolCallCard(
                 phase = phase,
                 modifier = modifier,
                 turn = webSearchTurn(searchData),
-                intent = remember(toolCall.input) { parseToolIntent(toolCall.input) },
-                query = remember(toolCall.input) { parseSearchQuery(toolCall.input) },
+                intent = remember(call.input) { parseToolIntent(call.input) },
+                query = remember(call.input) { parseSearchQuery(call.input) },
                 answerBox = remember(searchData) { webSearchAnswerBox(searchData) },
                 verticals = remember(searchData) { collectSearchVerticals(searchData) },
-                stateKey = toolCall.id,
+                stateKey = call.id,
             )
             return
         }
     }
 
     // File search: "Searching your files" while it runs, then its sources card.
-    if (isFileSearchToolCall(nameLower) && searchOutcome(verdict, toolCall.output) != SearchOutcome.FAILED) {
-        val citations = remember(streamingAttachments, toolCall.id, toolCall.output) {
-            fileSearchResults(streamingAttachments, toolCall.id, toolCall.output)
+    if (isFileSearchToolCall(nameLower) && searchOutcome(verdict, call.output) != SearchOutcome.FAILED) {
+        val citations = remember(streamingAttachments, call.id, call.output) {
+            fileSearchResults(streamingAttachments, call.id, call.output)
         }
         // A settled search with nothing to list falls through to the generic card, so its output stays readable.
         if (citations.isNotEmpty() || verdict != ToolCallVerdict.COMPLETED) {
@@ -313,10 +316,10 @@ fun StreamingToolCallCard(
             FileSearchSourcesCard(
                 citations = citations,
                 modifier = modifier,
-                stateKey = toolCall.id,
+                stateKey = call.id,
                 verdict = verdict,
-                intent = remember(toolCall.input) { parseToolIntent(toolCall.input) },
-                durationMs = toolCall.durationMs,
+                intent = remember(call.input) { parseToolIntent(call.input) },
+                durationMs = call.durationMs,
                 onOpen = { citation -> citation.asAttachment()?.let(fileActions::openToolFile) },
             )
             return
@@ -324,7 +327,7 @@ fun StreamingToolCallCard(
     }
 
     GenericStreamingToolCard(
-        toolCall = toolCall,
+        toolCall = call,
         baseUrl = baseUrl,
         streamingAttachments = streamingAttachments,
         modifier = modifier,

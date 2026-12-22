@@ -7959,6 +7959,20 @@
       },
       "why": "A reopened comparison reads lane B's endpoint, model and sender back from the ephemeral agent id the server stamped on its parts (`encodeEphemeralAgentId` in added.ts): `[__v2__]endpoint__model___sender____index`, where a `__v2__` id percent-escapes `%`, `:` and underscore runs in each segment and a legacy one writes `:` as `__`.",
       "failure_mode": "If the format changes, lane B's id stops parsing (or parses to the wrong model): a reopened comparison falls back to the agents endpoint with the whole id as the model, and the next send targets the wrong thing. Nothing errors."
+    },
+    {
+      "id": "tool-dispatch-display",
+      "upstream": {
+        "file": "packages/data-provider/src/toolDispatch.ts",
+        "symbol": "resolveDisplayToolCall",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/content/ToolDispatch.kt",
+        "symbol": "AgentToolCall.displayed / displayedToolCall"
+      },
+      "why": "A call made through the agents SDK dispatcher (`call_tool`) is stored in the model's form; cards route and draw on the tool it ran: `dispatched` once complete, else the dispatcher's own `{ name, arguments }` once they parse.",
+      "failure_mode": "If the dispatcher's name or argument shape changes, those calls render as a generic `call_tool` card instead of their search, file or skill card. Nothing errors."
     }
   ]
 }
