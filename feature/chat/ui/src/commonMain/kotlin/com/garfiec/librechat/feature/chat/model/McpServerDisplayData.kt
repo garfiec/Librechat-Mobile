@@ -35,3 +35,14 @@ data class McpServerDisplayData(
     val signInPending: Boolean
         get() = requiresOAuth && status == McpDisplayStatus.CONNECTING
 }
+
+/** Each server's title by its key, for the servers that have one. */
+fun List<McpServerDisplayData>.mcpServerTitles(): Map<String, String> =
+    mapNotNull { server -> server.title?.takeIf { it.isNotBlank() }?.let { server.name to it } }.toMap()
+
+/**
+ * The order servers are listed in, upstream `compareMCPServerNames`: by the name shown, ignoring
+ * case, then by key so equal titles keep one order.
+ */
+val McpServerListOrder: Comparator<McpServerDisplayData> =
+    compareBy<McpServerDisplayData> { it.label.lowercase() }.thenBy { it.name }

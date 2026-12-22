@@ -66,7 +66,7 @@ internal fun McpSignInToolCallCard(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = if (serverName != null) {
-                        stringResource(Res.string.mcp_sign_in_needed, serverName)
+                        stringResource(Res.string.mcp_sign_in_needed, signIn?.titleOf(serverName) ?: serverName)
                     } else {
                         stringResource(Res.string.mcp_sign_in_needed_unnamed)
                     },

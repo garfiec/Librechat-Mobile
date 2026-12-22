@@ -22,6 +22,7 @@ import com.garfiec.librechat.feature.chat.components.mcpapp.rememberLegacyUiReso
 import com.garfiec.librechat.feature.chat.components.mcpapp.rememberMcpApps
 import com.garfiec.librechat.feature.chat.components.rememberChatAttachmentActions
 import com.garfiec.librechat.feature.chat.components.rememberMcpSignIn
+import com.garfiec.librechat.feature.chat.model.mcpServerTitles
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatViewModel
@@ -29,6 +30,8 @@ import com.garfiec.librechat.feature.chat.viewmodel.McpAppsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.McpSignInViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.UpdateBannerViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.conversationUiResources
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -101,7 +104,15 @@ fun ChatScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     // Nothing here cancels an OAuth flow: only a connecting chip's "Cancel sign-in" does.
     val mcpSignInViewModel: McpSignInViewModel = koinViewModel()
-    val mcpSignIn = rememberMcpSignIn(mcpSignInViewModel, snackbarHostState, onSignInEnd = viewModel::onMcpSignInEnded)
+    val mcpTitles by remember(viewModel) {
+        viewModel.uiState.map { state -> state.mcpServers.mcpServerTitles() }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(emptyMap())
+    val mcpSignIn = rememberMcpSignIn(
+        mcpSignInViewModel,
+        snackbarHostState,
+        onSignInEnd = viewModel::onMcpSignInEnded,
+        serverTitles = mcpTitles,
+    )
     // MCP Apps: the panel and its approval dialogs live here; rows read the result.
     val mcpAppsViewModel: McpAppsViewModel = koinViewModel()
     val mcpApps = rememberMcpApps(mcpAppsViewModel, snackbarHostState, onSendMessage = viewModel::sendAppMessage)

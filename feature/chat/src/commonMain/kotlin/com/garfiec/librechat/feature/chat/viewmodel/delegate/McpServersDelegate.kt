@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.mcp.applyDiscoveryAuthorizationState
 import com.garfiec.librechat.core.model.mcp.mcpDisplayStatus
 import com.garfiec.librechat.feature.chat.model.McpServerDisplayData
+import com.garfiec.librechat.feature.chat.model.McpServerListOrder
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionHandle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -152,7 +153,7 @@ class McpServersDelegate(
                 requiresOAuth = status?.requiresOAuth == true,
                 signInBusy = signInBusy,
             )
-        }
+        }.sortedWith(McpServerListOrder)
         if (servers != handle.state.mcpServers) handle.update { selection = selection.copy(mcpServers = servers) }
         if (statusMap != null && signingIn == null) selectIfConnected(servers)
     }
