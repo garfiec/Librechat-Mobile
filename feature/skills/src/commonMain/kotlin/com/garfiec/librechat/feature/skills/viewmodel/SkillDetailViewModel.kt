@@ -396,5 +396,6 @@ internal fun readOnlySyncSource(source: String?, detected: () -> DetectedBackend
     }
 }
 
-/** Kept in sync from outside (GitHub, Notion…): neither written here nor a deployment skill. */
-private fun isSyncedSource(source: String?): Boolean = (source ?: SkillSource.INLINE) !in setOf(SkillSource.INLINE, SkillSource.DEPLOYMENT)
+/** Kept in sync from outside (GitHub, Notion…): neither the user's own (inline, marketplace) nor a deployment skill. */
+private fun isSyncedSource(source: String?): Boolean =
+    (source ?: SkillSource.INLINE) !in setOf(SkillSource.INLINE, SkillSource.MARKETPLACE, SkillSource.DEPLOYMENT)

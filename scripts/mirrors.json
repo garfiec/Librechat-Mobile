@@ -3051,7 +3051,7 @@
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/skills/SkillActiveState.kt",
         "symbol": "resolveSkillActive / resolveSkillDefaultActive"
       },
-      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it.",
+      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it. The server's first step (an installed Marketplace copy whose listing was taken down, `marketplace.disabled`) is not ported: the skill routes never serve `marketplace`.",
       "failure_mode": "The switch shows a skill on (or off) while the server's runs treat it the other way, and the toggle stores or deletes the wrong override. Nothing errors."
     },
     {

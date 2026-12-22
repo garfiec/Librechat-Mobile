@@ -23,9 +23,10 @@ class SkillDetailSyncedSourceTest {
     }
 
     @Test
-    fun `inline and deployment skills are not synced`() {
+    fun `inline, deployment and marketplace skills are not synced`() {
         assertThat(readOnlySyncSource(null) { gated }).isNull()
         assertThat(readOnlySyncSource("inline") { gated }).isNull()
         assertThat(readOnlySyncSource("deployment") { gated }).isNull()
+        assertThat(readOnlySyncSource("marketplace") { gated }).isNull()
     }
 }
