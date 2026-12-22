@@ -200,6 +200,9 @@ object ServerErrorCode {
      */
     const val TWO_FACTOR_FEDERATED_LOGIN_BLOCKED = "TWO_FACTOR_FEDERATED_LOGIN_BLOCKED"
 
+    /** 403 from login when the server has email login turned off. Older servers send it uncoded. */
+    const val EMAIL_LOGIN_DISABLED = "EMAIL_LOGIN_DISABLED"
+
     /**
      * 503 from `/api/auth/refresh` when the server couldn't look the session up (its store is briefly
      * unreachable). The session is still valid; only the check failed.
