@@ -79,6 +79,16 @@ class ReasoningSettingResolverTest {
     }
 
     @Test
+    fun geminiHeliumTakesALevelThoughItsIdNamesNoVersion() {
+        val helium = ReasoningSettingResolver.resolve("google", "google/gemini-helium-preview", thinkingLevelXhighSupported = true)
+        assertEquals("thinkingLevel", helium?.key)
+        assertEquals(listOf("", "minimal", "low", "medium", "high", "xhigh"), helium?.options)
+        assertEquals(null, ReasoningSettingResolver.resolve("google", "gemini-heliumx"))
+        val carbon = ReasoningSettingResolver.resolve("google", "gemini-4-carbon")
+        assertEquals(listOf("", "low", "medium", "high"), carbon?.options)
+    }
+
+    @Test
     fun geminiHydrogenTakesALevelWithXhighAndNoMinimal() {
         val hydrogen = ReasoningSettingResolver.resolve("google", "gemini-4-hydrogen", thinkingLevelXhighSupported = true)
         assertEquals("thinkingLevel", hydrogen?.key)
