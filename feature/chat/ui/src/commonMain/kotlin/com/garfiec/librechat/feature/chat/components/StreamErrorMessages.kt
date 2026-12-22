@@ -11,6 +11,11 @@ import com.garfiec.librechat.core.model.error.unrecognizedDetail
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_empty
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_failed
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_parser_limit
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_policy
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_storage_limit
 import com.garfiec.librechat.feature.chat.screen.userKeyErrorMessage
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import org.jetbrains.compose.resources.pluralStringResource
@@ -155,6 +160,11 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.UPLOAD_FAILED_UNKNOWN -> Res.string.notice_upload_failed_unknown
         ChatNotice.UPLOAD_UNREADABLE -> Res.string.notice_upload_unreadable
         ChatNotice.UPLOAD_TOO_LARGE -> Res.string.notice_upload_too_large
+        ChatNotice.UPLOAD_EXTRACTION_EMPTY -> Res.string.notice_upload_extraction_empty
+        ChatNotice.UPLOAD_EXTRACTION_FAILED -> Res.string.notice_upload_extraction_failed
+        ChatNotice.UPLOAD_EXTRACTION_PARSER_LIMIT -> Res.string.notice_upload_extraction_parser_limit
+        ChatNotice.UPLOAD_EXTRACTION_POLICY -> Res.string.notice_upload_extraction_policy
+        ChatNotice.UPLOAD_EXTRACTION_STORAGE_LIMIT -> Res.string.notice_upload_extraction_storage_limit
         ChatNotice.SPEECH_PERMISSION_DENIED -> Res.string.notice_speech_permission_denied
         ChatNotice.SPEECH_UNAVAILABLE -> Res.string.notice_speech_unavailable
         ChatNotice.SEND_REFUSED -> Res.string.notice_send_refused

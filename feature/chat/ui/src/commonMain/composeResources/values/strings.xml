@@ -1000,6 +1000,11 @@
     <string name="notice_upload_failed">Failed to upload %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Failed to upload %1$s: Unknown error</string>
     <string name="notice_upload_unreadable">Failed to upload %1$s: Could not read file</string>
+    <string name="notice_upload_extraction_empty">No readable text could be extracted from “%1$s”. It may be scanned or image-only.</string>
+    <string name="notice_upload_extraction_failed">Text extraction failed for “%1$s”, so no fallback text is available.</string>
+    <string name="notice_upload_extraction_parser_limit">“%1$s” exceeds the document parser limit, so no readable text could be extracted.</string>
+    <string name="notice_upload_extraction_policy">No fallback text could be stored for “%1$s” because it could not pass content policy checks.</string>
+    <string name="notice_upload_extraction_storage_limit">Extracted text from “%1$s” exceeds the storage limit, so no fallback text could be stored.</string>
     <string name="notice_upload_too_large">%1$s is larger than the server limit of %2$s.</string>
     <string name="notice_speech_permission_denied">Speech recognition permission denied</string>
     <string name="notice_speech_unavailable">Speech recognition not available. Check Settings &gt; Privacy &gt; Speech Recognition.</string>

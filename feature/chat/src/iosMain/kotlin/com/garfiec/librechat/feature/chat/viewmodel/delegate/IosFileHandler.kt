@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.chat.util.IosImageData
 import com.garfiec.librechat.feature.chat.util.IosPickedData
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ErrorOnlyHandle
+import com.garfiec.librechat.feature.chat.viewmodel.uploadsToCodeInterpreter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -135,7 +136,12 @@ class IosFileHandler(
                 }
 
                 when (result) {
-                    is Result.Success -> onUploaded(key, result.data, keepsDimensions = image == null)
+                    is Result.Success -> {
+                        onUploaded(key, result.data, keepsDimensions = image == null)
+                        result.data.warning?.takeIf { it.isNotBlank() }?.let {
+                            handle.setError(ChatNotice.uploadWarning(filename, it))
+                        }
+                    }
                     is Result.Error -> onUploadError(key, file, filename, result)
                     is Result.Loading -> { /* unexpected */ }
                 }
