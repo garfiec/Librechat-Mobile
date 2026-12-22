@@ -79,6 +79,7 @@ import com.garfiec.librechat.core.ui.components.VerbatimKeyboardOptions
 import com.garfiec.librechat.core.ui.components.rememberDraftField
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.tool_approval_hook_failed
 import com.garfiec.librechat.feature.chat.util.DEFAULT_ALLOWED_TOOL_DECISIONS
 import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
 import com.garfiec.librechat.feature.chat.util.allowedDecisionsByCallId
@@ -574,6 +575,7 @@ private fun ToolCallBody(
             val ownerApproval = when (call.description) {
                 ToolApprovalRequest.SCHEDULE_OWNER_APPROVAL -> stringResource(Res.string.tool_approval_schedule_owner)
                 ToolApprovalRequest.SUBSCRIPTION_OWNER_APPROVAL -> stringResource(Res.string.tool_approval_subscription_owner)
+                ToolApprovalRequest.HOOK_FAILED -> stringResource(Res.string.tool_approval_hook_failed)
                 else -> null
             }
             (ownerApproval ?: preview?.description ?: call.description)?.takeIf { it.isNotBlank() }?.let { description ->

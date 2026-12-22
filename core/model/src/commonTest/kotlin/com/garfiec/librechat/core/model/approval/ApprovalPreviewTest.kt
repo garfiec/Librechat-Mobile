@@ -100,6 +100,13 @@ class ApprovalPreviewTest {
     }
 
     @Test
+    fun anOverwritingCreateShowsItsArgumentsNotJustTheContents() {
+        val args = buildJsonObject { put("path", "a.txt"); put("content", "x"); put("overwrite", true) }
+        val preview = buildApprovalPreview(request("create_file", args))
+        assertEquals("{\n  \"path\": \"a.txt\",\n  \"content\": \"x\",\n  \"overwrite\": true\n}", preview.body)
+    }
+
+    @Test
     fun createFileFallsBackToFilePathAndToTheWholeArguments() {
         val args = buildJsonObject { put("file_path", "a.txt") }
         val preview = buildApprovalPreview(request("create_file", args))

@@ -46,7 +46,7 @@ fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVI
     } else if (isCode && request.name == CREATE_FILE && parsed != null) {
         kind = ApprovalPreview.Kind.CREATE
         target = stringField(parsed, "path", "file_path").ifEmpty { null }
-        rawBody = stringField(parsed, "content").ifEmpty { stringifyArguments(request.arguments) }
+        rawBody = createFileBody(parsed, request.arguments)
     } else if (isCode && request.name == EDIT_FILE && parsed != null) {
         kind = ApprovalPreview.Kind.EDIT
         target = stringField(parsed, "path", "file_path").ifEmpty { null }
@@ -76,6 +76,12 @@ fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVI
             description?.truncated == true || toolName.truncated,
         workspace = boundedWorkspace?.label?.ifEmpty { null },
     )
+}
+
+/** Contents alone would read as a new file, so an overwrite shows its arguments and flag. */
+private fun createFileBody(parsed: JsonObject, arguments: JsonElement?): String {
+    val overwrite = (parsed["overwrite"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+    return (if (overwrite) "" else stringField(parsed, "content")).ifEmpty { stringifyArguments(arguments) }
 }
 
 /**

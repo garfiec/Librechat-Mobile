@@ -57,6 +57,7 @@ fun serverOrigin(url: String): String {
 
 /** Drops one trailing web-UI route from [path] (no trailing slash), or returns it unchanged. */
 private fun stripWebRoute(path: String): String {
+    MULTI_SEGMENT_ROUTES.firstNotNullOfOrNull { it.find(path) }?.let { return path.substring(0, it.range.first) }
     stripIdRoute(path, WORKSPACE_ROUTES_WITH_ID)?.let { return it }
     WORKSPACE_ROUTES_EXACT.firstOrNull { path.endsWith(it) }?.let { return path.removeSuffix(it) }
     WEB_ROUTES_EXACT.firstOrNull { path.endsWith(it) }?.let { return path.removeSuffix(it) }
@@ -90,7 +91,7 @@ private val WORKSPACE_ROUTES_WITH_ID = listOf("/workspace/projects/", "/workspac
 
 private val WORKSPACE_ROUTES_EXACT = listOf(
     "automations/activity", "conversations", "projects", "agents", "skills", "automations", "prompts",
-    "bookmarks", "parameters", "mcp-builder", "insights", "memories", "marketplace",
+    "bookmarks", "parameters", "mcp-builder", "insights", "memories", "marketplace", "artifacts",
 ).map { "/workspace/$it" }
 
 private val WEB_ROUTES_EXACT = listOf(
@@ -98,11 +99,19 @@ private val WEB_ROUTES_EXACT = listOf(
     "/events/connect", "/events", "/channels/discord/install/resume", "/channels/discord/install",
     "/channels/discord/result", "/login/2fa/setup", "/login/2fa", "/login", "/register", "/forgot-password", "/reset-password", "/verify",
     "/oauth/success", "/oauth/error", "/search", "/c", "/prompts/new", "/prompts", "/skills/new",
-    "/skills", "/insights", "/projects", "/agents", "/channels/link",
+    "/skills", "/insights", "/projects", "/agents", "/channels/link/result", "/channels/link",
+    "/background-sign-in", "/settings/connections",
 )
 
 private val WEB_ROUTES_WITH_ID = listOf(
-    "/events/connect/", "/c/", "/share/", "/prompts/", "/skills/", "/projects/", "/agents/", "/code/setup/",
+    "/events/connect/", "/c/", "/share/", "/prompts/", "/skills/", "/projects/", "/agents/", "/code/setup/", "/a/",
+)
+
+// Routes with a fixed segment after their id; matched before the one-id routes they would shadow.
+private val MULTI_SEGMENT_ROUTES = listOf(
+    Regex("/share/artifact/[^/]+$"),
+    Regex("/workspace/marketplace/l/[^/]+$"),
+    Regex("/workspace/projects/[^/]+/chats/[^/]+$"),
 )
 
 // `responses/:responseId/review`: the one route with a segment after its id.

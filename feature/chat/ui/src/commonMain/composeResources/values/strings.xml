@@ -693,6 +693,7 @@
     <string name="tool_approval_always_allow">Always allow</string>
     <string name="tool_approval_schedule_owner">You asked to approve each use of this tool when this schedule runs.</string>
     <string name="tool_approval_subscription_owner">You asked to approve each use of this tool when this event subscription runs.</string>
+    <string name="tool_approval_hook_failed">An approval check could not run, so this call needs your approval.</string>
     <string name="tool_approval_always_allow_hint">Always allow: this tool will run without asking for the rest of this chat.</string>
     <string name="tool_approval_reject_reason">Reason (optional)</string>
     <string name="tool_approval_remember_chat">Approving remembers this tool for this agent in this chat, including calls with different arguments. Administrator rules still apply.</string>
