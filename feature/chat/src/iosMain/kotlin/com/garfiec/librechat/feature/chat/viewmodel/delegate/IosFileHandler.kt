@@ -132,6 +132,8 @@ class IosFileHandler(
                         pdfPassword = pdfPassword,
                         conversationId = state.conversationId,
                         isTemporary = state.isTemporaryChat,
+                        executeCode = (image != null || effectiveRoute.toolResource() == null) &&
+                            state.uploadsToCodeInterpreter,
                     )
                 }
 

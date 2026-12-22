@@ -104,6 +104,7 @@ class FileRepositoryImpl(
         pdfPassword: String?,
         conversationId: String?,
         isTemporary: Boolean,
+        executeCode: Boolean,
     ): Result<FileObject> =
         withUploadBytes(bytes, filename, type, pdfPassword) { uploadBytes ->
             filesApi.uploadFile(
@@ -121,6 +122,7 @@ class FileRepositoryImpl(
                 onProgress = onProgress,
                 conversationId = conversationId,
                 isTemporary = isTemporary,
+                executeCode = executeCode,
             )
         }
 

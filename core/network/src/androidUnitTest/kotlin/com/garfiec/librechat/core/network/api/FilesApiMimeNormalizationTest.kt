@@ -52,6 +52,7 @@ class FilesApiMimeNormalizationTest {
         conversationId: String? = null,
         isTemporary: Boolean = false,
         filename: String = "deploy.sh",
+        executeCode: Boolean = false,
         endpoint: String? = null,
     ): String {
         var body: String? = null
@@ -71,6 +72,7 @@ class FilesApiMimeNormalizationTest {
             endpoint = endpoint,
             conversationId = conversationId,
             isTemporary = isTemporary,
+            executeCode = executeCode,
         )
         return body!!
     }
@@ -140,6 +142,15 @@ class FilesApiMimeNormalizationTest {
 
         assertThat(body).doesNotContain("conversationId")
         assertThat(body).doesNotContain("isTemporary")
+        assertThat(body).doesNotContain("execute_code")
+    }
+
+    @Test
+    fun `an upload with the code interpreter on says execute_code once`() = runTest {
+        val body = uploadWithType("text/csv", executeCode = true)
+
+        assertThat(body).containsMatch("name=\"?execute_code\"?\r\n(?:[^\r\n]+\r\n)*\r\ntrue\r\n")
+        assertThat(Regex("execute_code").findAll(body).count()).isEqualTo(1)
     }
 
     @Test

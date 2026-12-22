@@ -117,6 +117,7 @@ class FilesApi constructor(
         onProgress: ((Float) -> Unit)? = null,
         conversationId: String? = null,
         isTemporary: Boolean = false,
+        executeCode: Boolean = false,
     ): FileObject {
         // The one place the part's Content-Type is written, so the one place a platform spelling
         // the server has never heard of can be rewritten. Android reports `.sh` as `text/x-sh`,
@@ -142,6 +143,8 @@ class FilesApi constructor(
                 if (height != null) append("height", height.toString())
                 if (conversationId != null) append("conversationId", conversationId)
                 if (isTemporary) append("isTemporary", "true")
+                // From 0.8.10-rc1 a spreadsheet goes to the code environment; older servers ignore it.
+                if (executeCode) append("execute_code", "true")
                 // Last: the server's upload gate picks the file-type policy from the fields multer
                 // has already parsed when it reaches the file part, so `endpoint` must come first.
                 append("file", bytes, Headers.build {

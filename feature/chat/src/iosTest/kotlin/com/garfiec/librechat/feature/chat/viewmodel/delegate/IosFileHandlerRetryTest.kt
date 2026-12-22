@@ -59,6 +59,7 @@ class IosFileHandlerRetryTest {
             pdfPassword: String?,
             conversationId: String?,
             isTemporary: Boolean,
+            executeCode: Boolean,
         ): Result<FileObject> {
             uploads += Upload(bytes, filename, toolResource)
             if (failed.add(filename)) return Result.Error(message = "offline")

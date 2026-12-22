@@ -258,6 +258,7 @@ class FileAttachmentDelegate(
                     pdfPassword = pdfPassword,
                     conversationId = state.conversationId,
                     isTemporary = state.isTemporaryChat,
+                    executeCode = effectiveRoute.toolResource() == null && state.uploadsToCodeInterpreter,
                 )
 
                 when (result) {
