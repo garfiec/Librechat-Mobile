@@ -39,25 +39,36 @@ fun isEphemeralAgentId(agentId: String?): Boolean = agentId?.startsWith("agent_"
 /** Strips a trailing `____N` index suffix if present (works for real and ephemeral ids). */
 fun stripAgentIdSuffix(agentId: String): String = agentId.replace(INDEX_SUFFIX, "")
 
+/** Prefix of an id whose segments are percent-escaped (a `:` or an underscore run in a segment). */
+private const val ESCAPED_EPHEMERAL_PREFIX = "__v2__"
+
+private val EPHEMERAL_ESCAPE = Regex("%(25|3A|5F)")
+
+/** Single-pass decode of a `__v2__` segment; legacy ids keep literal `%25`, `%3A`, `%5F`. */
+private fun unescapeEphemeralSegment(value: String): String = EPHEMERAL_ESCAPE.replace(value) {
+    when (it.groupValues[1]) {
+        "25" -> "%"
+        "3A" -> ":"
+        else -> "_"
+    }
+}
+
 /**
  * Parses an ephemeral agent id back into its components, or null if it isn't the
- * ephemeral format. Format: `endpoint__model___sender____index`, where `__` escapes
- * `:` in endpoint/model, `___` separates the optional sender, and `____` separates
- * the optional index.
+ * ephemeral format. Format: `[__v2__]endpoint__model___sender____index`: `___` separates the
+ * optional sender and `____` the optional index. A `__v2__` id percent-escapes its segments;
+ * a legacy id writes `:` in the model or sender as `__`.
  */
 fun parseEphemeralAgentId(agentId: String): ParsedEphemeralAgentId? {
-    if (!agentId.contains("__")) return null
+    val escaped = agentId.startsWith(ESCAPED_EPHEMERAL_PREFIX)
+    var workingId = if (escaped) agentId.removePrefix(ESCAPED_EPHEMERAL_PREFIX) else agentId
+    if (!workingId.contains("__")) return null
 
     // Peel off the optional ____index suffix first.
-    var workingId = agentId
     var index: Int? = null
-    if (agentId.contains("____")) {
-        val sep = agentId.lastIndexOf("____")
-        val parsed = agentId.substring(sep + 4).toIntOrNull()
-        if (parsed != null) {
-            index = parsed
-            workingId = agentId.substring(0, sep)
-        }
+    INDEX_SUFFIX.find(workingId)?.let { match ->
+        index = match.value.removePrefix("____").toIntOrNull()
+        workingId = workingId.substring(0, match.range.first)
     }
 
     // Then the optional ___sender segment.
@@ -66,12 +77,21 @@ fun parseEphemeralAgentId(agentId: String): ParsedEphemeralAgentId? {
     if (workingId.contains("___")) {
         val parts = workingId.split("___", limit = 2)
         mainPart = parts[0]
-        sender = parts.getOrNull(1)?.replace("__", ":")
+        sender = parts[1].let { if (escaped) unescapeEphemeralSegment(it) else it.replace("__", ":") }
     }
 
     val segments = mainPart.split("__")
-    val endpoint = segments.firstOrNull()
-    if (endpoint.isNullOrEmpty() || segments.size < 2) return null
+    val endpoint = segments.first()
+    if (endpoint.isEmpty() || segments.size < 2) return null
+    if (escaped) {
+        if (segments.size != 2) return null
+        return ParsedEphemeralAgentId(
+            endpoint = unescapeEphemeralSegment(endpoint),
+            model = unescapeEphemeralSegment(segments[1]),
+            sender = sender,
+            index = index,
+        )
+    }
     // Model names may themselves contain `:` (escaped as `__`); rejoin the remainder.
     val model = segments.drop(1).joinToString(":")
     return ParsedEphemeralAgentId(endpoint = endpoint, model = model, sender = sender, index = index)

@@ -81,6 +81,16 @@ class ParallelContentTest {
     }
 
     @Test
+    fun `parseEphemeralAgentId unescapes a v2 id once per segment`() {
+        val parsed = parseEphemeralAgentId("__v2__bedrock__anthropic.claude-v1%3A0___My%5F%5FBot%2525____1")
+        assertThat(parsed).isEqualTo(
+            ParsedEphemeralAgentId(endpoint = "bedrock", model = "anthropic.claude-v1:0", sender = "My__Bot%25", index = 1),
+        )
+        assertThat(parseEphemeralAgentId("__v2__ollama__llama3__8b")).isNull()
+        assertThat(parseEphemeralAgentId("openAI__gpt%3A4")!!.model).isEqualTo("gpt%3A4")
+    }
+
+    @Test
     fun `parseEphemeralAgentId returns null for non-ephemeral ids`() {
         assertThat(parseEphemeralAgentId("agentabc")).isNull()
     }

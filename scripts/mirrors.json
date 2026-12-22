@@ -7945,6 +7945,20 @@
       },
       "why": "A side chat's copy is temporary only because its first turn says isTemporary: true, and stays so because a stored conversation's isTemporary wins over a later request's. Side turns still send isTemporary: true, which v0.8.4 to v0.8.9 need (they clear the expiry on any save without it).",
       "failure_mode": "If the request's flag starts to win, or the stored flag stops being read, a side chat copy can turn into a normal chat that appears in the user's history. Nothing errors."
+    },
+    {
+      "id": "ephemeral-agent-id-format",
+      "upstream": {
+        "file": "packages/data-provider/src/parsers.ts",
+        "symbol": "parseEphemeralAgentId",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/ParallelContent.kt",
+        "symbol": "parseEphemeralAgentId"
+      },
+      "why": "A reopened comparison reads lane B's endpoint, model and sender back from the ephemeral agent id the server stamped on its parts (`encodeEphemeralAgentId` in added.ts): `[__v2__]endpoint__model___sender____index`, where a `__v2__` id percent-escapes `%`, `:` and underscore runs in each segment and a legacy one writes `:` as `__`.",
+      "failure_mode": "If the format changes, lane B's id stops parsing (or parses to the wrong model): a reopened comparison falls back to the agents endpoint with the whole id as the model, and the next send targets the wrong thing. Nothing errors."
     }
   ]
 }
