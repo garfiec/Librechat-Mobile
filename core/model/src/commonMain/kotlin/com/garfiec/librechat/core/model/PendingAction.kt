@@ -21,6 +21,8 @@ import kotlinx.serialization.json.JsonElement
 data class PendingAction(
     val actionId: String? = null,
     val streamId: String? = null,
+    /** The agent that owns this pause (a handoff or steered agent can differ from the turn's). */
+    val resumeAgentId: String? = null,
     val conversationId: String? = null,
     val runId: String? = null,
     val responseMessageId: String? = null,

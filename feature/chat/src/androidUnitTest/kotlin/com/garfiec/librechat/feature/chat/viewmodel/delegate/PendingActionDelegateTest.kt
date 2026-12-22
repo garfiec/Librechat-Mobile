@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
+import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.ChatResumeResponse
@@ -982,6 +983,52 @@ class PendingActionDelegateTest {
 
             assertThat(flow.value.error).isEqualTo(FINGERPRINT_REJECTED)
         }
+
+    private suspend fun TestScope.resumeFailsWith(statusCode: Int, body: String, message: String): ChatUiState {
+        coEvery { chatRepository.resumeChat(any()) } returns
+            Result.Error(ApiException(statusCode = statusCode, message = message, body = body), message = message)
+        val (delegate, flow) = delegateWith(this)
+        delegate.onPendingAction(toolApproval())
+        delegate.submitToolDecisions(
+            listOf(ToolApprovalResolution(toolCallId = "call-1", decision = ToolApprovalDecisions.APPROVE)),
+        )
+        return flow.value
+    }
+
+    @Test
+    fun `a denied resume names the violation, not the fingerprint`() = runTest(UnconfinedTestDispatcher()) {
+        val limit = """{"type":"message_limit","max":5,"windowInMinutes":1,"retryAfterSeconds":30}"""
+        val limited = resumeFailsWith(429, buildJsonObject { put("message", limit) }.toString(), limit)
+        assertThat(limited.error).isEqualTo(ChatNotice.MESSAGE_LIMIT_RETRY.marker(30))
+        assertThat(limited.pendingAction).isNotNull()
+
+        val moderated = resumeFailsWith(403, """{"message":"error in moderation check"}""", "error in moderation check")
+        assertThat(moderated.error).isEqualTo("error in moderation check")
+    }
+
+    @Test
+    fun `an empty balance keeps the pause and shows the balance notice`() = runTest(UnconfinedTestDispatcher()) {
+        val state = resumeFailsWith(429, """{"code":"token_balance","generationProtocolVersion":2}""", "token_balance")
+        assertThat(state.error).isEqualTo(StreamErrorType.TOKEN_BALANCE.marker)
+        assertThat(state.pendingAction).isNotNull()
+    }
+
+    @Test
+    fun `a pause owned by another saved agent resumes as that agent`() = runTest(UnconfinedTestDispatcher()) {
+        val (delegate, _) = delegateWith(this)
+        val request = slot<ChatResumeRequest>()
+        coEvery { chatRepository.resumeChat(capture(request)) } returns
+            Result.Success(ChatResumeResponse(status = "resuming"))
+
+        delegate.onPendingAction(toolApproval().copy(resumeAgentId = "agent_handoff"))
+        delegate.submitToolDecisions(
+            listOf(ToolApprovalResolution(toolCallId = "call-1", decision = ToolApprovalDecisions.APPROVE)),
+        )
+
+        assertThat(request.captured.endpoint).isEqualTo("agents")
+        assertThat(request.captured.agentId).isEqualTo("agent_handoff")
+        assertThat(request.captured.model).isNull()
+    }
 
     /** Tool decisions carry no prose, so there is nothing to hand back. */
     @Test
