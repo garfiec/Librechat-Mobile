@@ -188,6 +188,7 @@
 
     <!-- Content descriptions - Code -->
     <string name="cd_copy_code">Copiar código</string>
+    <string name="cd_wrap_lines">Quebrar linhas</string>
     <string name="cd_copied">Copiado</string>
     <string name="cd_code_execution_result">Resultado da execução do código</string>
     <string name="cd_exit_code_success">Código de saída 0 (sucesso)</string>
@@ -667,6 +668,7 @@
     <string name="tool_approval_always_allow">Sempre permitir</string>
     <string name="tool_approval_schedule_owner">Você pediu para aprovar cada uso desta ferramenta quando este agendamento for executado.</string>
     <string name="tool_approval_subscription_owner">Você pediu para aprovar cada uso desta ferramenta quando esta assinatura de eventos for executada.</string>
+    <string name="tool_approval_hook_failed">Uma verificação de aprovação não pôde ser executada, então esta chamada precisa da sua aprovação.</string>
     <string name="tool_approval_always_allow_hint">Sempre permitir: esta ferramenta será executada sem perguntar pelo resto desta conversa.</string>
     <string name="tool_approval_reject_reason">Motivo (opcional)</string>
     <string name="tool_approval_remember_chat">Aprovar memoriza esta ferramenta para este agente nesta conversa, incluindo chamadas com argumentos diferentes. As regras do administrador continuam valendo.</string>
@@ -716,6 +718,11 @@
     <string name="error_agent_not_found">Este agente não está mais disponível.</string>
     <string name="error_refusal">O modelo se recusou a responder. Reformular o pedido pode ajudar.</string>
     <string name="error_output_budget_exhausted">O modelo usou todo o orçamento de saída em raciocínio antes de responder. Reduza o nível de raciocínio ou aumente o máx. de tokens de saída e tente novamente.</string>
+    <string name="error_tool_call_truncated">O modelo atingiu o máximo de tokens de saída antes de concluir uma chamada de ferramenta. Aumente o máx. de tokens de saída ou peça uma saída menor e tente novamente.</string>
+    <string name="error_document_page_limit">Os PDFs anexados a esta mensagem têm mais páginas do que uma solicitação comporta. Envie menos PDFs ou PDFs mais curtos, ou divida-os entre mensagens.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Uma planilha anexada só pode ser lida executando código. Ative "Executar código" ou anexe o arquivo novamente com "Executar código" desativado.</string>
+    <string name="error_session_run_budget_exhausted">Esta execução de sessão atingiu seu limite de gastos.</string>
+    <string name="error_session_run_budget_unavailable">Esta execução de sessão não conseguiu verificar seu limite de gastos, por isso não foi iniciada.</string>
     <string name="error_model_tool_call_failed">O modelo parou antes de responder porque não conseguiu fazer uma chamada de ferramenta válida. Tente novamente ou reformule sua mensagem.</string>
     <string name="error_model_no_answer">O modelo parou sem escrever uma resposta. Tente novamente ou reformule sua mensagem.</string>
     <string name="error_input_length">Esta mensagem é mais longa do que o modelo aceita. Encurte-a e tente novamente.</string>
@@ -739,6 +746,8 @@
     <string name="conversation_read_only">Esta conversa é somente leitura porque o endpoint dela não está mais disponível. Você ainda pode exportá-la.</string>
     <string name="reply_output_blocked">Bloqueado pelas verificações de privacidade de respostas. Apenas o texto aprovado é exibido.</string>
     <string name="reply_output_withheld">A resposta foi retida porque não passou nas verificações de privacidade. Tente reformular sua solicitação.</string>
+    <string name="reply_content_filtered">Esta resposta foi interrompida por um filtro de conteúdo.</string>
+    <string name="reply_context_reloaded">O contexto anterior foi recarregado; a próxima resposta pode ser mais lenta.</string>
     <string name="error_token_balance">Você não tem saldo suficiente para esta solicitação.</string>
     <string name="error_agent_mcp_tools_unavailable">As ferramentas MCP deste agente não estão disponíveis. Verifique se os servidores MCP dele estão conectados e se você pode usar as ferramentas, depois tente novamente.</string>
     <string name="error_final_context_overflow">Esta conversa não cabe mais na janela de contexto do modelo. Inicie uma nova conversa ou mude para um modelo com uma janela maior.</string>
@@ -967,6 +976,11 @@
     <string name="notice_upload_failed">Não foi possível enviar %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Não foi possível enviar %1$s: erro desconhecido</string>
     <string name="notice_upload_unreadable">Não foi possível enviar %1$s: não foi possível ler o arquivo</string>
+    <string name="notice_upload_extraction_empty">Não foi possível extrair texto legível de "%1$s". Ele pode estar digitalizado ou conter só imagens.</string>
+    <string name="notice_upload_extraction_failed">A extração de texto de "%1$s" falhou, então não há texto alternativo disponível.</string>
+    <string name="notice_upload_extraction_parser_limit">"%1$s" excede o limite do analisador de documentos, então não foi possível extrair texto legível.</string>
+    <string name="notice_upload_extraction_policy">Não foi possível armazenar texto alternativo para "%1$s" porque ele não passou nas verificações da política de conteúdo.</string>
+    <string name="notice_upload_extraction_storage_limit">O texto extraído de "%1$s" excede o limite de armazenamento, então não foi possível armazenar texto alternativo.</string>
     <string name="notice_upload_too_large">%1$s é maior que o limite do servidor de %2$s.</string>
     <string name="notice_speech_permission_denied">Permissão de reconhecimento de fala negada</string>
     <string name="notice_speech_unavailable">O reconhecimento de fala não está disponível. Verifique Ajustes &gt; Privacidade &gt; Reconhecimento de Fala.</string>

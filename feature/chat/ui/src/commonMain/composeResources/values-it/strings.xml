@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Cancella ricerca</string>
     <string name="hint_find_in_conversation">Cerca nella chat…</string>
     <string name="cd_copy_code">Copia codice</string>
+    <string name="cd_wrap_lines">Manda a capo le righe</string>
     <string name="cd_copied">Copiato</string>
     <string name="cd_code_execution_result">Risultato dell'esecuzione del codice</string>
     <string name="cd_exit_code_success">Codice di uscita 0 (successo)</string>
@@ -588,6 +589,7 @@
     <string name="tool_approval_always_allow">Consenti sempre</string>
     <string name="tool_approval_schedule_owner">Hai chiesto di approvare ogni uso di questo strumento quando viene eseguita questa pianificazione.</string>
     <string name="tool_approval_subscription_owner">Hai chiesto di approvare ogni uso di questo strumento quando viene eseguita questa sottoscrizione agli eventi.</string>
+    <string name="tool_approval_hook_failed">Non è stato possibile eseguire un controllo di approvazione, quindi questa chiamata richiede la tua approvazione.</string>
     <string name="tool_approval_always_allow_hint">Consenti sempre: questo strumento verrà eseguito senza chiedere per il resto della chat.</string>
     <string name="tool_approval_reject_reason">Motivo (facoltativo)</string>
     <string name="tool_approval_remember_chat">Se approvi, questo strumento viene ricordato per questo agente in questa chat, anche per chiamate con argomenti diversi. Le regole dell'amministratore restano valide.</string>
@@ -637,6 +639,11 @@
     <string name="error_agent_not_found">Questo agente non è più disponibile.</string>
     <string name="error_refusal">Il modello si è rifiutato di rispondere. Riformulare la richiesta potrebbe aiutare.</string>
     <string name="error_output_budget_exhausted">Il modello ha usato tutto il suo budget di output per ragionare prima di rispondere. Abbassa il livello di ragionamento o aumenta i token di output massimi, poi riprova.</string>
+    <string name="error_tool_call_truncated">Il modello ha raggiunto il numero massimo di token di output prima di completare una chiamata a uno strumento. Aumenta i token di output massimi o chiedi un output più breve, poi riprova.</string>
+    <string name="error_document_page_limit">I PDF allegati a questo messaggio hanno più pagine di quante una richiesta ne possa contenere. Invia PDF meno numerosi o più brevi, oppure suddividili in più messaggi.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Un foglio di calcolo allegato può essere letto solo eseguendo codice. Attiva «Esegui codice» oppure allega di nuovo il file con «Esegui codice» disattivato.</string>
+    <string name="error_session_run_budget_exhausted">Questa esecuzione di sessione ha raggiunto il suo limite di spesa.</string>
+    <string name="error_session_run_budget_unavailable">Questa esecuzione di sessione non ha potuto verificare il suo limite di spesa, quindi non è stata avviata.</string>
     <string name="error_model_tool_call_failed">Il modello si è fermato prima di rispondere perché non è riuscito a effettuare una chiamata a uno strumento valida. Riprova o riformula il messaggio.</string>
     <string name="error_model_no_answer">Il modello si è fermato senza scrivere una risposta. Riprova o riformula il messaggio.</string>
     <string name="error_input_length">Questo messaggio supera la lunghezza accettata dal modello. Accorcialo e riprova.</string>
@@ -660,6 +667,8 @@
     <string name="conversation_read_only">Questa conversazione è di sola lettura perché il suo endpoint non è più disponibile. Puoi comunque esportarla.</string>
     <string name="reply_output_blocked">Bloccato dai controlli sulla privacy delle risposte. Viene mostrato solo il testo approvato.</string>
     <string name="reply_output_withheld">La risposta è stata trattenuta perché non ha superato i controlli sulla privacy. Prova a riformulare la richiesta.</string>
+    <string name="reply_content_filtered">Questa risposta è stata interrotta da un filtro dei contenuti.</string>
+    <string name="reply_context_reloaded">Il contesto precedente è stato ricaricato; la prossima risposta potrebbe essere più lenta.</string>
     <string name="error_token_balance">Non hai saldo sufficiente per questa richiesta.</string>
     <string name="error_agent_mcp_tools_unavailable">Gli strumenti MCP di questo agente non sono disponibili. Verifica che i suoi server MCP siano connessi e che tu possa usarne gli strumenti, poi riprova.</string>
     <string name="error_final_context_overflow">Questa chat non rientra più nella finestra di contesto del modello. Avvia una nuova chat o passa a un modello con una finestra più ampia.</string>
@@ -882,6 +891,11 @@
     <string name="notice_upload_failed">Impossibile caricare %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Impossibile caricare %1$s: errore sconosciuto</string>
     <string name="notice_upload_unreadable">Impossibile caricare %1$s: impossibile leggere il file</string>
+    <string name="notice_upload_extraction_empty">Impossibile estrarre testo leggibile da «%1$s». Potrebbe essere scansionato o contenere solo immagini.</string>
+    <string name="notice_upload_extraction_failed">L'estrazione del testo da «%1$s» non è riuscita, quindi non è disponibile alcun testo alternativo.</string>
+    <string name="notice_upload_extraction_parser_limit">«%1$s» supera il limite del parser dei documenti, quindi non è stato possibile estrarre testo leggibile.</string>
+    <string name="notice_upload_extraction_policy">Impossibile salvare un testo alternativo per «%1$s» perché non ha superato i controlli dei criteri sui contenuti.</string>
+    <string name="notice_upload_extraction_storage_limit">Il testo estratto da «%1$s» supera il limite di archiviazione, quindi non è stato possibile salvare un testo alternativo.</string>
     <string name="notice_upload_too_large">%1$s supera il limite del server di %2$s.</string>
     <string name="notice_speech_permission_denied">Autorizzazione al riconoscimento vocale negata</string>
     <string name="notice_speech_unavailable">Riconoscimento vocale non disponibile. Controlla Impostazioni &gt; Privacy e sicurezza &gt; Riconoscimento vocale.</string>

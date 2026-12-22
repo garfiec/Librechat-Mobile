@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Bersihkan pencarian</string>
     <string name="hint_find_in_conversation">Cari di chat…</string>
     <string name="cd_copy_code">Salin kode</string>
+    <string name="cd_wrap_lines">Bungkus baris</string>
     <string name="cd_copied">Disalin</string>
     <string name="cd_code_execution_result">Hasil eksekusi kode</string>
     <string name="cd_exit_code_success">Kode keluar 0 (berhasil)</string>
@@ -576,6 +577,7 @@
     <string name="tool_approval_always_allow">Selalu izinkan</string>
     <string name="tool_approval_schedule_owner">Anda meminta untuk menyetujui setiap penggunaan alat ini saat jadwal ini berjalan.</string>
     <string name="tool_approval_subscription_owner">Anda meminta untuk menyetujui setiap penggunaan alat ini saat langganan peristiwa ini berjalan.</string>
+    <string name="tool_approval_hook_failed">Pemeriksaan persetujuan tidak dapat dijalankan, jadi panggilan ini memerlukan persetujuan Anda.</string>
     <string name="tool_approval_always_allow_hint">Selalu izinkan: alat ini akan berjalan tanpa bertanya selama sisa chat ini.</string>
     <string name="tool_approval_reject_reason">Alasan (opsional)</string>
     <string name="tool_approval_remember_chat">Persetujuan akan mengingat alat ini untuk agen ini di chat ini, termasuk panggilan dengan argumen berbeda. Aturan administrator tetap berlaku.</string>
@@ -625,6 +627,11 @@
     <string name="error_agent_not_found">Agen ini tidak lagi tersedia.</string>
     <string name="error_refusal">Model menolak menjawab ini. Coba ubah susunan kalimat permintaan Anda.</string>
     <string name="error_output_budget_exhausted">Model menghabiskan seluruh anggaran output-nya untuk penalaran sebelum menjawab. Turunkan tingkat berpikir atau naikkan Token output maks, lalu coba lagi.</string>
+    <string name="error_tool_call_truncated">Model mencapai token output maks sebelum menyelesaikan panggilan alat. Naikkan token output maks atau minta output yang lebih pendek, lalu coba lagi.</string>
+    <string name="error_document_page_limit">PDF yang dilampirkan ke pesan ini memiliki lebih banyak halaman daripada yang dapat dimuat satu permintaan. Kirim lebih sedikit atau lebih pendek PDF, atau bagi ke beberapa pesan.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Spreadsheet yang dilampirkan hanya dapat dibaca dengan menjalankan kode. Aktifkan "Jalankan Kode", atau lampirkan file lagi dengan "Jalankan Kode" nonaktif.</string>
+    <string name="error_session_run_budget_exhausted">Eksekusi sesi ini telah mencapai batas pengeluarannya.</string>
+    <string name="error_session_run_budget_unavailable">Eksekusi sesi ini tidak dapat memeriksa batas pengeluarannya, jadi tidak dimulai.</string>
     <string name="error_model_tool_call_failed">Model berhenti sebelum menjawab karena tidak dapat membuat panggilan alat yang valid. Coba lagi, atau ubah susunan kalimat pesan Anda.</string>
     <string name="error_model_no_answer">Model berhenti tanpa menulis jawaban. Coba lagi, atau ubah susunan kalimat pesan Anda.</string>
     <string name="error_input_length">Pesan ini lebih panjang dari yang dapat diterima model. Persingkat, lalu coba lagi.</string>
@@ -648,6 +655,8 @@
     <string name="conversation_read_only">Percakapan ini hanya-baca karena endpoint-nya tidak lagi tersedia. Anda masih dapat mengekspornya.</string>
     <string name="reply_output_blocked">Diblokir oleh pemeriksaan privasi balasan. Hanya teks yang disetujui yang ditampilkan.</string>
     <string name="reply_output_withheld">Balasan ditahan karena tidak lolos pemeriksaan privasi. Coba ubah susunan kalimat permintaan Anda.</string>
+    <string name="reply_content_filtered">Respons ini dihentikan oleh filter konten.</string>
+    <string name="reply_context_reloaded">Konteks sebelumnya dimuat ulang; balasan berikutnya mungkin lebih lambat.</string>
     <string name="error_token_balance">Saldo Anda tidak cukup untuk permintaan ini.</string>
     <string name="error_agent_mcp_tools_unavailable">Alat MCP agen ini tidak tersedia. Pastikan server MCP-nya terhubung dan Anda dapat menggunakan alatnya, lalu coba lagi.</string>
     <string name="error_final_context_overflow">Chat ini tidak lagi muat di jendela konteks model. Mulai chat baru, atau beralih ke model dengan jendela lebih besar.</string>
@@ -862,6 +871,11 @@
     <string name="notice_upload_failed">Gagal mengunggah %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Gagal mengunggah %1$s: Kesalahan tidak diketahui</string>
     <string name="notice_upload_unreadable">Gagal mengunggah %1$s: Tidak dapat membaca file</string>
+    <string name="notice_upload_extraction_empty">Tidak ada teks yang dapat dibaca yang bisa diekstrak dari "%1$s". File mungkin hasil pindaian atau hanya berisi gambar.</string>
+    <string name="notice_upload_extraction_failed">Ekstraksi teks untuk "%1$s" gagal, jadi tidak ada teks cadangan.</string>
+    <string name="notice_upload_extraction_parser_limit">"%1$s" melebihi batas pengurai dokumen, jadi tidak ada teks yang dapat dibaca yang bisa diekstrak.</string>
+    <string name="notice_upload_extraction_policy">Teks cadangan untuk "%1$s" tidak dapat disimpan karena tidak lolos pemeriksaan kebijakan konten.</string>
+    <string name="notice_upload_extraction_storage_limit">Teks yang diekstrak dari "%1$s" melebihi batas penyimpanan, jadi teks cadangan tidak dapat disimpan.</string>
     <string name="notice_upload_too_large">%1$s melebihi batas server sebesar %2$s.</string>
     <string name="notice_speech_permission_denied">Izin pengenalan ucapan ditolak</string>
     <string name="notice_speech_unavailable">Pengenalan ucapan tidak tersedia. Periksa Pengaturan &gt; Privasi &gt; Pengenalan Ucapan.</string>

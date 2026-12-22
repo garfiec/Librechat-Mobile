@@ -178,6 +178,7 @@
     <string name="cd_clear_search">پاک کردن جستجو</string>
     <string name="hint_find_in_conversation">جستجو در چت…</string>
     <string name="cd_copy_code">کپی کد</string>
+    <string name="cd_wrap_lines">شکستن خطوط</string>
     <string name="cd_copied">کپی شد</string>
     <string name="cd_code_execution_result">نتیجه اجرای کد</string>
     <string name="cd_exit_code_success">کد خروج 0 (موفق)</string>
@@ -582,6 +583,7 @@
     <string name="tool_approval_always_allow">همیشه مجاز</string>
     <string name="tool_approval_schedule_owner">خواسته‌اید هر بار که این زمان‌بندی اجرا می‌شود، هر استفاده از این ابزار را تأیید کنید.</string>
     <string name="tool_approval_subscription_owner">خواسته‌اید هر بار که این اشتراک رویداد اجرا می‌شود، هر استفاده از این ابزار را تأیید کنید.</string>
+    <string name="tool_approval_hook_failed">بررسی تأیید اجرا نشد، بنابراین این فراخوانی به تأیید شما نیاز دارد.</string>
     <string name="tool_approval_always_allow_hint">همیشه مجاز: این ابزار در ادامه این چت بدون پرسیدن اجرا می‌شود.</string>
     <string name="tool_approval_reject_reason">دلیل (اختیاری)</string>
     <string name="tool_approval_remember_chat">با تأیید، این ابزار برای این ایجنت در این چت به خاطر سپرده می‌شود، حتی برای فراخوانی‌هایی با آرگومان‌های متفاوت. قوانین مدیر همچنان اعمال می‌شوند.</string>
@@ -631,6 +633,11 @@
     <string name="error_agent_not_found">این ایجنت دیگر در دسترس نیست.</string>
     <string name="error_refusal">مدل از پاسخ به این درخواست خودداری کرد. شاید بیان دوباره درخواست کمک کند.</string>
     <string name="error_output_budget_exhausted">مدل پیش از پاسخ دادن، کل بودجه خروجی خود را صرف استدلال کرد. سطح تفکر را پایین بیاورید یا حداکثر توکن‌های خروجی را بالا ببرید، سپس دوباره امتحان کنید.</string>
+    <string name="error_tool_call_truncated">مدل پیش از پایان یک فراخوانی ابزار به حداکثر توکن‌های خروجی رسید. حداکثر توکن‌های خروجی را افزایش دهید یا خروجی کوتاه‌تری بخواهید، سپس دوباره امتحان کنید.</string>
+    <string name="error_document_page_limit">فایل‌های PDF پیوست این پیام صفحه‌هایی بیش از ظرفیت یک درخواست دارند. PDFهای کمتر یا کوتاه‌تری بفرستید یا آن‌ها را در چند پیام تقسیم کنید.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">صفحه‌گسترده پیوست‌شده فقط با اجرای کد خوانده می‌شود. «اجرای کد» را روشن کنید یا فایل را با «اجرای کد» خاموش دوباره پیوست کنید.</string>
+    <string name="error_session_run_budget_exhausted">این اجرای جلسه به سقف هزینه‌اش رسید.</string>
+    <string name="error_session_run_budget_unavailable">این اجرای جلسه نتوانست سقف هزینه‌اش را بررسی کند، بنابراین شروع نشد.</string>
     <string name="error_model_tool_call_failed">مدل پیش از پاسخ متوقف شد، چون نتوانست یک فراخوانی ابزار معتبر انجام دهد. دوباره امتحان کنید یا پیامتان را به شکل دیگری بنویسید.</string>
     <string name="error_model_no_answer">مدل بدون نوشتن پاسخ متوقف شد. دوباره امتحان کنید یا پیامتان را به شکل دیگری بنویسید.</string>
     <string name="error_input_length">این پیام از حد مجاز مدل طولانی‌تر است. آن را کوتاه کنید و دوباره امتحان کنید.</string>
@@ -654,6 +661,8 @@
     <string name="conversation_read_only">این چت فقط‌خواندنی است، چون اندپوینت آن دیگر در دسترس نیست. همچنان می‌توانید آن را خروجی بگیرید.</string>
     <string name="reply_output_blocked">بررسی‌های حریم خصوصی پاسخ آن را مسدود کرد. فقط متن تأییدشده نمایش داده می‌شود.</string>
     <string name="reply_output_withheld">پاسخ نگه داشته شد، چون از بررسی‌های حریم خصوصی رد نشد. درخواستتان را به شکل دیگری بنویسید.</string>
+    <string name="reply_content_filtered">این پاسخ با فیلتر محتوا متوقف شد.</string>
+    <string name="reply_context_reloaded">زمینه قبلی دوباره بارگیری شد؛ پاسخ بعدی ممکن است کندتر باشد.</string>
     <string name="error_token_balance">موجودی کافی برای این درخواست ندارید.</string>
     <string name="error_agent_mcp_tools_unavailable">ابزارهای MCP این ایجنت در دسترس نیستند. بررسی کنید که سرورهای MCP آن متصل باشند و اجازه استفاده از ابزارهایشان را داشته باشید، سپس دوباره امتحان کنید.</string>
     <string name="error_final_context_overflow">این چت دیگر در پنجره زمینه مدل جا نمی‌شود. چت جدیدی شروع کنید یا به مدلی با پنجره بزرگ‌تر بروید.</string>
@@ -872,6 +881,11 @@
     <string name="notice_upload_failed">آپلود %1$s ناموفق بود: %2$s</string>
     <string name="notice_upload_failed_unknown">آپلود %1$s ناموفق بود: خطای ناشناخته</string>
     <string name="notice_upload_unreadable">آپلود %1$s ناموفق بود: خواندن فایل ممکن نشد</string>
+    <string name="notice_upload_extraction_empty">هیچ متن خوانایی از «%1$s» استخراج نشد. ممکن است اسکن‌شده یا فقط تصویری باشد.</string>
+    <string name="notice_upload_extraction_failed">استخراج متن از «%1$s» ناموفق بود، بنابراین متن جایگزینی در دسترس نیست.</string>
+    <string name="notice_upload_extraction_parser_limit">«%1$s» از حد تجزیه‌گر اسناد فراتر است، بنابراین متن خوانایی استخراج نشد.</string>
+    <string name="notice_upload_extraction_policy">متن جایگزین برای «%1$s» ذخیره نشد، چون از بررسی‌های سیاست محتوا عبور نکرد.</string>
+    <string name="notice_upload_extraction_storage_limit">متن استخراج‌شده از «%1$s» از حد ذخیره‌سازی فراتر است، بنابراین متن جایگزین ذخیره نشد.</string>
     <string name="notice_upload_too_large">حجم %1$s از سقف مجاز سرور (%2$s) بیشتر است.</string>
     <string name="notice_speech_permission_denied">مجوز تشخیص گفتار داده نشد</string>
     <string name="notice_speech_unavailable">تشخیص گفتار در دسترس نیست. تنظیمات &gt; حریم خصوصی &gt; تشخیص گفتار را بررسی کنید.</string>

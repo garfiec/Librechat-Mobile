@@ -178,6 +178,7 @@
     <string name="cd_clear_search">清除搜尋</string>
     <string name="hint_find_in_conversation">在對話中尋找…</string>
     <string name="cd_copy_code">複製程式碼</string>
+    <string name="cd_wrap_lines">自動換行</string>
     <string name="cd_copied">已複製</string>
     <string name="cd_code_execution_result">程式碼執行結果</string>
     <string name="cd_exit_code_success">結束代碼 0（成功）</string>
@@ -576,6 +577,7 @@
     <string name="tool_approval_always_allow">一律允許</string>
     <string name="tool_approval_schedule_owner">您要求在此排程執行時，每次使用這個工具前都需經您核准。</string>
     <string name="tool_approval_subscription_owner">您要求在此事件訂閱執行時，每次使用這個工具前都需經您核准。</string>
+    <string name="tool_approval_hook_failed">審核檢查無法執行，因此此呼叫需要你的核准。</string>
     <string name="tool_approval_always_allow_hint">一律允許：在這個對話接下來的部分，這個工具會直接執行，不再詢問。</string>
     <string name="tool_approval_reject_reason">原因（選填）</string>
     <string name="tool_approval_remember_chat">核准後，會在這個對話中記住此代理的這個工具，引數不同的呼叫也適用。管理員規則仍然有效。</string>
@@ -625,6 +627,11 @@
     <string name="error_agent_not_found">此代理已無法使用。</string>
     <string name="error_refusal">模型拒絕回答這個問題。換個方式提問或許會有幫助。</string>
     <string name="error_output_budget_exhausted">模型在回答前就把整個輸出額度用在推理上了。請降低思考等級或提高最大輸出 token 數，然後再試一次。</string>
+    <string name="error_tool_call_truncated">模型在完成工具呼叫前已達到最大輸出 token 數。請提高最大輸出 token 數或要求更短的輸出，然後再試一次。</string>
+    <string name="error_document_page_limit">此訊息附加的 PDF 頁數超過單次請求可承載的上限。請減少 PDF 數量或傳送較短的 PDF，或將其拆分到多則訊息中。</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">附加的試算表只能透過執行程式碼讀取。請開啟「執行程式碼」，或在關閉「執行程式碼」後重新附加該檔案。</string>
+    <string name="error_session_run_budget_exhausted">此工作階段執行已達到支出上限。</string>
+    <string name="error_session_run_budget_unavailable">此工作階段執行無法檢查支出上限，因此未啟動。</string>
     <string name="error_model_tool_call_failed">模型無法產生有效的工具呼叫，因此在回答前停止了。請再試一次，或換個方式描述您的訊息。</string>
     <string name="error_model_no_answer">模型沒有寫出回答就停止了。請再試一次，或換個方式描述您的訊息。</string>
     <string name="error_input_length">這則訊息超過模型可接受的長度。請縮短後再試一次。</string>
@@ -648,6 +655,8 @@
     <string name="conversation_read_only">此對話為唯讀，因為它的端點已無法使用。您仍可匯出它。</string>
     <string name="reply_output_blocked">已被回覆隱私檢查封鎖。僅顯示核准的文字。</string>
     <string name="reply_output_withheld">回覆未通過隱私檢查，因此已被隱藏。請試著換個方式描述您的要求。</string>
+    <string name="reply_content_filtered">此回覆已被內容篩選器停止。</string>
+    <string name="reply_context_reloaded">先前的內容脈絡已重新載入；下一則回覆可能會較慢。</string>
     <string name="error_token_balance">您的餘額不足以處理這項要求。</string>
     <string name="error_agent_mcp_tools_unavailable">無法使用這個代理的 MCP 工具。請確認它的 MCP 伺服器已連線，且您有權使用這些工具，然後再試一次。</string>
     <string name="error_final_context_overflow">這個對話已超出模型的前後文視窗。請開始新對話，或改用前後文視窗更大的模型。</string>
@@ -862,6 +871,11 @@
     <string name="notice_upload_failed">無法上傳 %1$s：%2$s</string>
     <string name="notice_upload_failed_unknown">無法上傳 %1$s：未知的錯誤</string>
     <string name="notice_upload_unreadable">無法上傳 %1$s：無法讀取檔案</string>
+    <string name="notice_upload_extraction_empty">無法從「%1$s」擷取可讀文字。它可能是掃描檔或僅包含圖片。</string>
+    <string name="notice_upload_extraction_failed">「%1$s」的文字擷取失敗，因此沒有可用的備用文字。</string>
+    <string name="notice_upload_extraction_parser_limit">「%1$s」超出文件剖析器的限制，因此無法擷取可讀文字。</string>
+    <string name="notice_upload_extraction_policy">「%1$s」未通過內容政策檢查，因此無法儲存備用文字。</string>
+    <string name="notice_upload_extraction_storage_limit">從「%1$s」擷取的文字超出儲存上限，因此無法儲存備用文字。</string>
     <string name="notice_upload_too_large">%1$s 超過伺服器的大小上限 %2$s。</string>
     <string name="notice_speech_permission_denied">語音辨識權限遭拒</string>
     <string name="notice_speech_unavailable">無法使用語音辨識。請檢查「設定 &gt; 隱私權 &gt; 語音辨識」。</string>

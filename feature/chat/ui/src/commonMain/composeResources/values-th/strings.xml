@@ -178,6 +178,7 @@
     <string name="cd_clear_search">ล้างการค้นหา</string>
     <string name="hint_find_in_conversation">ค้นหาในแชท…</string>
     <string name="cd_copy_code">คัดลอกโค้ด</string>
+    <string name="cd_wrap_lines">ตัดบรรทัด</string>
     <string name="cd_copied">คัดลอกแล้ว</string>
     <string name="cd_code_execution_result">ผลการเรียกใช้โค้ด</string>
     <string name="cd_exit_code_success">รหัสออก 0 (สำเร็จ)</string>
@@ -576,6 +577,7 @@
     <string name="tool_approval_always_allow">อนุญาตเสมอ</string>
     <string name="tool_approval_schedule_owner">คุณเลือกให้ขออนุมัติทุกครั้งที่ใช้เครื่องมือนี้เมื่อแชทตั้งเวลานี้ทำงาน</string>
     <string name="tool_approval_subscription_owner">คุณเลือกให้ขออนุมัติทุกครั้งที่ใช้เครื่องมือนี้เมื่อการสมัครรับเหตุการณ์นี้ทำงาน</string>
+    <string name="tool_approval_hook_failed">ไม่สามารถเรียกใช้การตรวจสอบการอนุมัติได้ การเรียกนี้จึงต้องได้รับการอนุมัติจากคุณ</string>
     <string name="tool_approval_always_allow_hint">อนุญาตเสมอ: เครื่องมือนี้จะทำงานโดยไม่ถามอีกตลอดแชทนี้</string>
     <string name="tool_approval_reject_reason">เหตุผล (ไม่บังคับ)</string>
     <string name="tool_approval_remember_chat">การอนุมัติจะจดจำเครื่องมือนี้สำหรับเอเจนต์นี้ในแชทนี้ รวมถึงการเรียกใช้ที่มีอาร์กิวเมนต์ต่างกัน กฎของผู้ดูแลระบบยังมีผลอยู่</string>
@@ -625,6 +627,11 @@
     <string name="error_agent_not_found">เอเจนต์นี้ไม่มีให้ใช้แล้ว</string>
     <string name="error_refusal">โมเดลปฏิเสธที่จะตอบคำขอนี้ การเรียบเรียงคำขอใหม่อาจช่วยได้</string>
     <string name="error_output_budget_exhausted">โมเดลใช้งบเอาต์พุตทั้งหมดไปกับการให้เหตุผลก่อนตอบ ลดระดับการคิดหรือเพิ่ม "โทเค็นเอาต์พุตสูงสุด" แล้วลองอีกครั้ง</string>
+    <string name="error_tool_call_truncated">โมเดลใช้โทเค็นเอาต์พุตถึงขีดจำกัดสูงสุดก่อนเรียกใช้เครื่องมือเสร็จ เพิ่มโทเค็นเอาต์พุตสูงสุดหรือขอเอาต์พุตที่สั้นลง แล้วลองอีกครั้ง</string>
+    <string name="error_document_page_limit">PDF ที่แนบกับข้อความนี้มีจำนวนหน้ามากกว่าที่คำขอเดียวรองรับได้ ส่ง PDF น้อยลงหรือสั้นลง หรือแบ่งไปหลายข้อความ</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">สเปรดชีตที่แนบมาอ่านได้ด้วยการรันโค้ดเท่านั้น เปิด "รันโค้ด" หรือแนบไฟล์อีกครั้งโดยปิด "รันโค้ด"</string>
+    <string name="error_session_run_budget_exhausted">การรันเซสชันนี้ถึงขีดจำกัดค่าใช้จ่ายแล้ว</string>
+    <string name="error_session_run_budget_unavailable">การรันเซสชันนี้ตรวจสอบขีดจำกัดค่าใช้จ่ายไม่ได้ จึงไม่ได้เริ่มทำงาน</string>
     <string name="error_model_tool_call_failed">โมเดลหยุดก่อนตอบเพราะเรียกใช้เครื่องมือได้ไม่ถูกต้อง ลองอีกครั้งหรือเรียบเรียงข้อความใหม่</string>
     <string name="error_model_no_answer">โมเดลหยุดโดยไม่ได้เขียนคำตอบ ลองอีกครั้งหรือเรียบเรียงข้อความใหม่</string>
     <string name="error_input_length">ข้อความนี้ยาวเกินกว่าที่โมเดลรับได้ ทำให้สั้นลงแล้วลองอีกครั้ง</string>
@@ -648,6 +655,8 @@
     <string name="conversation_read_only">แชทนี้อ่านได้อย่างเดียวเพราะเอนด์พอยต์ไม่มีให้ใช้แล้ว แต่ยังส่งออกได้</string>
     <string name="reply_output_blocked">การตรวจสอบความเป็นส่วนตัวของคำตอบบล็อกไว้ แสดงเฉพาะข้อความที่ผ่านการอนุมัติ</string>
     <string name="reply_output_withheld">ระงับคำตอบไว้เพราะไม่ผ่านการตรวจสอบความเป็นส่วนตัว ลองเรียบเรียงคำขอใหม่</string>
+    <string name="reply_content_filtered">คำตอบนี้ถูกหยุดโดยตัวกรองเนื้อหา</string>
+    <string name="reply_context_reloaded">โหลดบริบทก่อนหน้าใหม่แล้ว คำตอบถัดไปอาจช้าลง</string>
     <string name="error_token_balance">ยอดคงเหลือไม่พอสำหรับคำขอนี้</string>
     <string name="error_agent_mcp_tools_unavailable">เครื่องมือ MCP ของเอเจนต์นี้ใช้ไม่ได้ ตรวจสอบว่าเซิร์ฟเวอร์ MCP ของเอเจนต์เชื่อมต่ออยู่และคุณใช้เครื่องมือเหล่านั้นได้ แล้วลองอีกครั้ง</string>
     <string name="error_final_context_overflow">แชทนี้ยาวเกินหน้าต่างบริบทของโมเดลแล้ว เริ่มแชทใหม่ หรือเปลี่ยนไปใช้โมเดลที่มีหน้าต่างบริบทใหญ่กว่า</string>
@@ -862,6 +871,11 @@
     <string name="notice_upload_failed">ไม่สามารถอัปโหลด %1$s ได้: %2$s</string>
     <string name="notice_upload_failed_unknown">ไม่สามารถอัปโหลด %1$s ได้: ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
     <string name="notice_upload_unreadable">ไม่สามารถอัปโหลด %1$s ได้: อ่านไฟล์ไม่ได้</string>
+    <string name="notice_upload_extraction_empty">ไม่สามารถดึงข้อความที่อ่านได้จาก "%1$s" ไฟล์อาจเป็นภาพสแกนหรือมีแต่รูปภาพ</string>
+    <string name="notice_upload_extraction_failed">การดึงข้อความจาก "%1$s" ล้มเหลว จึงไม่มีข้อความสำรอง</string>
+    <string name="notice_upload_extraction_parser_limit">"%1$s" เกินขีดจำกัดของตัวแยกวิเคราะห์เอกสาร จึงดึงข้อความที่อ่านได้ไม่ได้</string>
+    <string name="notice_upload_extraction_policy">ไม่สามารถบันทึกข้อความสำรองสำหรับ "%1$s" เพราะไม่ผ่านการตรวจสอบนโยบายเนื้อหา</string>
+    <string name="notice_upload_extraction_storage_limit">ข้อความที่ดึงจาก "%1$s" เกินขีดจำกัดพื้นที่จัดเก็บ จึงบันทึกข้อความสำรองไม่ได้</string>
     <string name="notice_upload_too_large">%1$s ใหญ่เกินขีดจำกัดของเซิร์ฟเวอร์ที่ %2$s</string>
     <string name="notice_speech_permission_denied">ไม่ได้รับสิทธิ์การรู้จำคำพูด</string>
     <string name="notice_speech_unavailable">การรู้จำคำพูดใช้ไม่ได้ ตรวจสอบที่การตั้งค่า &gt; ความเป็นส่วนตัว &gt; การรู้จำคำพูด</string>

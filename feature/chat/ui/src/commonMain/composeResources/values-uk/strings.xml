@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Очистити пошук</string>
     <string name="hint_find_in_conversation">Знайти в чаті…</string>
     <string name="cd_copy_code">Копіювати код</string>
+    <string name="cd_wrap_lines">Переносити рядки</string>
     <string name="cd_copied">Скопійовано</string>
     <string name="cd_code_execution_result">Результат виконання коду</string>
     <string name="cd_exit_code_success">Код виходу 0 (успіх)</string>
@@ -594,6 +595,7 @@
     <string name="tool_approval_always_allow">Завжди дозволяти</string>
     <string name="tool_approval_schedule_owner">Ви попросили схвалювати кожне використання цього інструмента під час запуску цього розкладу.</string>
     <string name="tool_approval_subscription_owner">Ви попросили схвалювати кожне використання цього інструмента під час запуску цієї підписки на події.</string>
+    <string name="tool_approval_hook_failed">Не вдалося виконати перевірку схвалення, тому цей виклик потребує вашого схвалення.</string>
     <string name="tool_approval_always_allow_hint">Завжди дозволяти: до кінця цього чату інструмент запускатиметься без запиту.</string>
     <string name="tool_approval_reject_reason">Причина (необов'язково)</string>
     <string name="tool_approval_remember_chat">Схвалення запам'ятовує цей інструмент для цього агента в цьому чаті, зокрема для викликів з іншими аргументами. Правила адміністратора й далі діють.</string>
@@ -643,6 +645,11 @@
     <string name="error_agent_not_found">Цей агент більше недоступний.</string>
     <string name="error_refusal">Модель відмовилася на це відповідати. Спробуйте переформулювати запит.</string>
     <string name="error_output_budget_exhausted">Модель витратила весь бюджет виводу на міркування, так і не відповівши. Знизьте рівень міркувань або збільште макс. вихідних токенів і спробуйте ще раз.</string>
+    <string name="error_tool_call_truncated">Модель досягла максимуму вихідних токенів, не завершивши виклик інструмента. Збільште макс. вихідних токенів або попросіть коротшу відповідь, а потім спробуйте ще раз.</string>
+    <string name="error_document_page_limit">PDF-файли в цьому повідомленні мають більше сторінок, ніж вміщує один запит. Надішліть менше або коротші PDF чи розділіть їх на кілька повідомлень.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Прикріплену таблицю можна прочитати лише виконавши код. Увімкніть «Виконання коду» або прикріпіть файл знову з вимкненим «Виконанням коду».</string>
+    <string name="error_session_run_budget_exhausted">Цей запуск сеансу досяг ліміту витрат.</string>
+    <string name="error_session_run_budget_unavailable">Цей запуск сеансу не зміг перевірити ліміт витрат, тому не розпочався.</string>
     <string name="error_model_tool_call_failed">Модель зупинилася, не відповівши, бо не змогла коректно викликати інструмент. Спробуйте ще раз або переформулюйте повідомлення.</string>
     <string name="error_model_no_answer">Модель зупинилася, не написавши відповіді. Спробуйте ще раз або переформулюйте повідомлення.</string>
     <string name="error_input_length">Це повідомлення довше, ніж приймає модель. Скоротіть його й спробуйте ще раз.</string>
@@ -666,6 +673,8 @@
     <string name="conversation_read_only">Ця розмова доступна лише для читання, бо її ендпоінт більше недоступний. Ви й надалі можете її експортувати.</string>
     <string name="reply_output_blocked">Заблоковано перевірками конфіденційності відповідей. Показано лише схвалений текст.</string>
     <string name="reply_output_withheld">Відповідь приховано, бо вона не пройшла перевірки конфіденційності. Спробуйте переформулювати запит.</string>
+    <string name="reply_content_filtered">Цю відповідь зупинив фільтр вмісту.</string>
+    <string name="reply_context_reloaded">Попередній контекст завантажено знову; наступна відповідь може бути повільнішою.</string>
     <string name="error_token_balance">Вашого балансу недостатньо для цього запиту.</string>
     <string name="error_agent_mcp_tools_unavailable">Інструменти MCP цього агента недоступні. Переконайтеся, що його MCP-сервери підключено і ви маєте доступ до їхніх інструментів, а потім спробуйте ще раз.</string>
     <string name="error_final_context_overflow">Цей чат більше не вміщується у вікно контексту моделі. Почніть новий чат або перейдіть на модель із більшим вікном.</string>
@@ -892,6 +901,11 @@
     <string name="notice_upload_failed">Не вдалося завантажити %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Не вдалося завантажити %1$s: невідома помилка</string>
     <string name="notice_upload_unreadable">Не вдалося завантажити %1$s: не вдалося прочитати файл</string>
+    <string name="notice_upload_extraction_empty">Не вдалося видобути читабельний текст із «%1$s». Можливо, це скан або файл лише із зображеннями.</string>
+    <string name="notice_upload_extraction_failed">Не вдалося видобути текст із «%1$s», тому резервного тексту немає.</string>
+    <string name="notice_upload_extraction_parser_limit">«%1$s» перевищує ліміт обробника документів, тому видобути читабельний текст не вдалося.</string>
+    <string name="notice_upload_extraction_policy">Не вдалося зберегти резервний текст для «%1$s»: він не пройшов перевірку політики вмісту.</string>
+    <string name="notice_upload_extraction_storage_limit">Текст, видобутий із «%1$s», перевищує ліміт сховища, тому резервний текст зберегти не вдалося.</string>
     <string name="notice_upload_too_large">%1$s перевищує ліміт сервера (%2$s).</string>
     <string name="notice_speech_permission_denied">Немає дозволу на розпізнавання мовлення</string>
     <string name="notice_speech_unavailable">Розпізнавання мовлення недоступне. Перевірте Параметри &gt; Приватність і безпека &gt; Розпізнавання мовлення.</string>

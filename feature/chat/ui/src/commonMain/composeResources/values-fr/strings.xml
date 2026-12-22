@@ -188,6 +188,7 @@
 
     <!-- Content descriptions - Code -->
     <string name="cd_copy_code">Copier le code</string>
+    <string name="cd_wrap_lines">Retour à la ligne</string>
     <string name="cd_copied">Copié</string>
     <string name="cd_code_execution_result">Résultat de l'exécution du code</string>
     <string name="cd_exit_code_success">Code de sortie 0 (succès)</string>
@@ -667,6 +668,7 @@
     <string name="tool_approval_always_allow">Toujours autoriser</string>
     <string name="tool_approval_schedule_owner">Vous avez demandé à approuver chaque utilisation de cet outil lors de l'exécution de cette planification.</string>
     <string name="tool_approval_subscription_owner">Vous avez demandé à approuver chaque utilisation de cet outil lors de l'exécution de cet abonnement aux événements.</string>
+    <string name="tool_approval_hook_failed">Une vérification d'approbation n'a pas pu s'exécuter, cet appel nécessite donc votre approbation.</string>
     <string name="tool_approval_always_allow_hint">Toujours autoriser : cet outil s'exécutera sans demander pour le reste de cette discussion.</string>
     <string name="tool_approval_reject_reason">Raison (facultatif)</string>
     <string name="tool_approval_remember_chat">Approuver mémorise cet outil pour cet agent dans cette discussion, y compris pour les appels avec d'autres arguments. Les règles de l'administrateur s'appliquent toujours.</string>
@@ -716,6 +718,11 @@
     <string name="error_agent_not_found">Cet agent n'est plus disponible.</string>
     <string name="error_refusal">Le modèle a refusé de répondre. Reformuler la demande peut aider.</string>
     <string name="error_output_budget_exhausted">Le modèle a consacré tout son budget de sortie au raisonnement avant de répondre. Baissez le niveau de réflexion ou augmentez les jetons de sortie max., puis réessayez.</string>
+    <string name="error_tool_call_truncated">Le modèle a atteint son nombre maximal de jetons de sortie avant de terminer un appel d'outil. Augmentez les jetons de sortie max. ou demandez une sortie plus courte, puis réessayez.</string>
+    <string name="error_document_page_limit">Les PDF joints à ce message ont plus de pages qu'une requête ne peut en transporter. Envoyez des PDF moins nombreux ou plus courts, ou répartissez-les sur plusieurs messages.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Une feuille de calcul jointe ne peut être lue qu'en exécutant du code. Activez « Exécuter du code » ou joignez à nouveau le fichier avec « Exécuter du code » désactivé.</string>
+    <string name="error_session_run_budget_exhausted">Cette exécution de session a atteint sa limite de dépenses.</string>
+    <string name="error_session_run_budget_unavailable">Cette exécution de session n'a pas pu vérifier sa limite de dépenses, elle n'a donc pas démarré.</string>
     <string name="error_model_tool_call_failed">Le modèle s'est arrêté avant de répondre car il n'a pas pu effectuer un appel d'outil valide. Réessayez ou reformulez votre message.</string>
     <string name="error_model_no_answer">Le modèle s'est arrêté sans écrire de réponse. Réessayez ou reformulez votre message.</string>
     <string name="error_input_length">Ce message est plus long que ce que le modèle accepte. Raccourcissez-le et réessayez.</string>
@@ -739,6 +746,8 @@
     <string name="conversation_read_only">Cette conversation est en lecture seule car son point de terminaison n'est plus disponible. Vous pouvez toujours l'exporter.</string>
     <string name="reply_output_blocked">Bloqué par les contrôles de confidentialité des réponses. Seul le texte approuvé est affiché.</string>
     <string name="reply_output_withheld">La réponse a été retenue car elle n'a pas passé les contrôles de confidentialité. Essayez de reformuler votre demande.</string>
+    <string name="reply_content_filtered">Cette réponse a été arrêtée par un filtre de contenu.</string>
+    <string name="reply_context_reloaded">Le contexte précédent a été rechargé ; la prochaine réponse peut être plus lente.</string>
     <string name="error_token_balance">Votre solde est insuffisant pour cette requête.</string>
     <string name="error_agent_mcp_tools_unavailable">Les outils MCP de cet agent ne sont pas disponibles. Vérifiez que ses serveurs MCP sont connectés et que vous pouvez utiliser leurs outils, puis réessayez.</string>
     <string name="error_final_context_overflow">Cette conversation ne tient plus dans la fenêtre de contexte du modèle. Démarrez une nouvelle conversation ou choisissez un modèle avec une fenêtre plus grande.</string>
@@ -967,6 +976,11 @@
     <string name="notice_upload_failed">Impossible d'envoyer %1$s : %2$s</string>
     <string name="notice_upload_failed_unknown">Impossible d'envoyer %1$s : erreur inconnue</string>
     <string name="notice_upload_unreadable">Impossible d'envoyer %1$s : impossible de lire le fichier</string>
+    <string name="notice_upload_extraction_empty">Aucun texte lisible n'a pu être extrait de « %1$s ». Il s'agit peut-être d'un document numérisé ou composé uniquement d'images.</string>
+    <string name="notice_upload_extraction_failed">L'extraction du texte de « %1$s » a échoué, aucun texte de secours n'est donc disponible.</string>
+    <string name="notice_upload_extraction_parser_limit">« %1$s » dépasse la limite de l'analyseur de documents, aucun texte lisible n'a donc pu être extrait.</string>
+    <string name="notice_upload_extraction_policy">Aucun texte de secours n'a pu être enregistré pour « %1$s », car il n'a pas passé les contrôles de la politique de contenu.</string>
+    <string name="notice_upload_extraction_storage_limit">Le texte extrait de « %1$s » dépasse la limite de stockage, aucun texte de secours n'a donc pu être enregistré.</string>
     <string name="notice_upload_too_large">%1$s dépasse la limite du serveur de %2$s.</string>
     <string name="notice_speech_permission_denied">Autorisation de reconnaissance vocale refusée</string>
     <string name="notice_speech_unavailable">La reconnaissance vocale n'est pas disponible. Vérifiez Réglages &gt; Confidentialité &gt; Reconnaissance vocale.</string>

@@ -188,6 +188,7 @@
 
     <!-- Content descriptions - Code -->
     <string name="cd_copy_code">نسخ الكود</string>
+    <string name="cd_wrap_lines">التفاف الأسطر</string>
     <string name="cd_copied">تم النسخ</string>
     <string name="cd_code_execution_result">نتيجة تنفيذ الكود</string>
     <string name="cd_exit_code_success">رمز الخروج 0 (نجاح)</string>
@@ -688,6 +689,7 @@
     <string name="tool_approval_always_allow">السماح دائمًا</string>
     <string name="tool_approval_schedule_owner">طلبت الموافقة على كل استخدام لهذه الأداة عند تشغيل هذه الجدولة.</string>
     <string name="tool_approval_subscription_owner">طلبت الموافقة على كل استخدام لهذه الأداة عند تشغيل اشتراك الأحداث هذا.</string>
+    <string name="tool_approval_hook_failed">تعذّر تشغيل فحص الموافقة، لذا يحتاج هذا الاستدعاء إلى موافقتك.</string>
     <string name="tool_approval_always_allow_hint">السماح دائمًا: ستعمل هذه الأداة دون سؤال طوال ما تبقى من هذه المحادثة.</string>
     <string name="tool_approval_reject_reason">السبب (اختياري)</string>
     <string name="tool_approval_remember_chat">الموافقة تجعل هذه الأداة محفوظة لهذا الوكيل في هذه المحادثة، بما في ذلك الاستدعاءات بوسائط مختلفة. تظل قواعد المسؤول سارية.</string>
@@ -737,6 +739,11 @@
     <string name="error_agent_not_found">لم يعد هذا الوكيل متاحًا.</string>
     <string name="error_refusal">رفض النموذج الإجابة عن هذا. قد تفيد إعادة صياغة الطلب.</string>
     <string name="error_output_budget_exhausted">استهلك النموذج كامل ميزانية الإخراج في الاستدلال قبل أن يجيب. اخفض مستوى التفكير أو ارفع الحد الأقصى لرموز الإخراج، ثم حاول مرة أخرى.</string>
+    <string name="error_tool_call_truncated">وصل النموذج إلى الحد الأقصى لرموز الإخراج قبل إنهاء استدعاء أداة. ارفع الحد الأقصى لرموز الإخراج أو اطلب إخراجًا أقصر، ثم حاول مرة أخرى.</string>
+    <string name="error_document_page_limit">ملفات PDF المرفقة بهذه الرسالة تحتوي على صفحات أكثر مما يتسع له طلب واحد. أرسل ملفات PDF أقل أو أقصر، أو وزّعها على عدة رسائل.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">لا يمكن قراءة جدول البيانات المرفق إلا بتشغيل الكود. فعّل «تشغيل الكود»، أو أرفق الملف مرة أخرى مع إيقاف «تشغيل الكود».</string>
+    <string name="error_session_run_budget_exhausted">بلغ تشغيل هذه الجلسة حد الإنفاق الخاص به.</string>
+    <string name="error_session_run_budget_unavailable">تعذّر على تشغيل هذه الجلسة التحقق من حد الإنفاق، لذا لم يبدأ.</string>
     <string name="error_model_tool_call_failed">توقّف النموذج قبل الإجابة لأنه لم يتمكن من إجراء استدعاء أداة صالح. حاول مرة أخرى، أو أعد صياغة رسالتك.</string>
     <string name="error_model_no_answer">توقّف النموذج دون أن يكتب إجابة. حاول مرة أخرى، أو أعد صياغة رسالتك.</string>
     <string name="error_input_length">هذه الرسالة أطول مما يقبله النموذج. اختصرها وحاول مرة أخرى.</string>
@@ -760,6 +767,8 @@
     <string name="conversation_read_only">هذه المحادثة للقراءة فقط لأن نقطة النهاية الخاصة بها لم تعد متاحة. لا يزال بإمكانك تصديرها.</string>
     <string name="reply_output_blocked">حُظر بواسطة فحوصات خصوصية الرد. يُعرض النص المعتمد فقط.</string>
     <string name="reply_output_withheld">حُجب الرد لأنه لم يجتز فحوصات الخصوصية. حاول إعادة صياغة طلبك.</string>
+    <string name="reply_content_filtered">أوقف عامل تصفية المحتوى هذا الرد.</string>
+    <string name="reply_context_reloaded">أُعيد تحميل السياق السابق؛ قد يكون الرد التالي أبطأ.</string>
     <string name="error_token_balance">رصيدك لا يكفي لهذا الطلب.</string>
     <string name="error_agent_mcp_tools_unavailable">أدوات MCP الخاصة بهذا الوكيل غير متاحة. تحقق من أن خوادم MCP الخاصة به متصلة وأنه يمكنك استخدام أدواتها، ثم حاول مرة أخرى.</string>
     <string name="error_final_context_overflow">لم تعد هذه المحادثة تتسع في نافذة سياق النموذج. ابدأ محادثة جديدة، أو انتقل إلى نموذج بنافذة أكبر.</string>
@@ -1000,6 +1009,11 @@
     <string name="notice_upload_failed">تعذّر رفع %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">تعذّر رفع %1$s: خطأ غير معروف</string>
     <string name="notice_upload_unreadable">تعذّر رفع %1$s: تعذّرت قراءة الملف</string>
+    <string name="notice_upload_extraction_empty">تعذّر استخراج نص مقروء من «%1$s». قد يكون ممسوحًا ضوئيًا أو يحتوي على صور فقط.</string>
+    <string name="notice_upload_extraction_failed">فشل استخراج النص من «%1$s»، لذا لا يتوفر نص بديل.</string>
+    <string name="notice_upload_extraction_parser_limit">يتجاوز «%1$s» حد محلل المستندات، لذا تعذّر استخراج نص مقروء.</string>
+    <string name="notice_upload_extraction_policy">تعذّر حفظ نص بديل لـ «%1$s» لأنه لم يجتز فحوص سياسة المحتوى.</string>
+    <string name="notice_upload_extraction_storage_limit">النص المستخرج من «%1$s» يتجاوز حد التخزين، لذا تعذّر حفظ نص بديل.</string>
     <string name="notice_upload_too_large">حجم %1$s أكبر من الحد الأقصى للخادم وهو %2$s.</string>
     <string name="notice_speech_permission_denied">تم رفض إذن التعرّف على الكلام</string>
     <string name="notice_speech_unavailable">التعرّف على الكلام غير متاح. تحقّق من الإعدادات &gt; الخصوصية &gt; التعرّف على الكلام.</string>

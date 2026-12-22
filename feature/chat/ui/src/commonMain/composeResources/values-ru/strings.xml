@@ -188,6 +188,7 @@
 
     <!-- Content descriptions - Code -->
     <string name="cd_copy_code">Скопировать код</string>
+    <string name="cd_wrap_lines">Переносить строки</string>
     <string name="cd_copied">Скопировано</string>
     <string name="cd_code_execution_result">Результат выполнения кода</string>
     <string name="cd_exit_code_success">Код выхода 0 (успех)</string>
@@ -676,6 +677,7 @@
     <string name="tool_approval_always_allow">Всегда разрешать</string>
     <string name="tool_approval_schedule_owner">Вы попросили одобрять каждое использование этого инструмента при запуске этого расписания.</string>
     <string name="tool_approval_subscription_owner">Вы попросили одобрять каждое использование этого инструмента при запуске этой подписки на события.</string>
+    <string name="tool_approval_hook_failed">Не удалось выполнить проверку одобрения, поэтому этому вызову нужно ваше одобрение.</string>
     <string name="tool_approval_always_allow_hint">Всегда разрешать: этот инструмент будет запускаться без запроса до конца этого чата.</string>
     <string name="tool_approval_reject_reason">Причина (необязательно)</string>
     <string name="tool_approval_remember_chat">Одобрение запоминает этот инструмент для этого агента в этом чате, включая вызовы с другими аргументами. Правила администратора по-прежнему действуют.</string>
@@ -725,6 +727,11 @@
     <string name="error_agent_not_found">Этот агент больше недоступен.</string>
     <string name="error_refusal">Модель отказалась отвечать. Попробуйте переформулировать запрос.</string>
     <string name="error_output_budget_exhausted">Модель израсходовала весь бюджет ответа на рассуждения, так и не ответив. Понизьте уровень размышлений или увеличьте макс. токенов ответа и попробуйте снова.</string>
+    <string name="error_tool_call_truncated">Модель достигла максимума токенов ответа, не завершив вызов инструмента. Увеличьте макс. токенов ответа или попросите более короткий ответ, затем повторите попытку.</string>
+    <string name="error_document_page_limit">У PDF-файлов в этом сообщении больше страниц, чем вмещает один запрос. Отправьте меньше или более короткие PDF или разделите их на несколько сообщений.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Прикреплённую таблицу можно прочитать, только выполнив код. Включите «Выполнение кода» или прикрепите файл снова с выключенным «Выполнением кода».</string>
+    <string name="error_session_run_budget_exhausted">Этот запуск сеанса достиг лимита расходов.</string>
+    <string name="error_session_run_budget_unavailable">Этот запуск сеанса не смог проверить лимит расходов, поэтому не начался.</string>
     <string name="error_model_tool_call_failed">Модель остановилась, не ответив, потому что не смогла корректно вызвать инструмент. Попробуйте снова или переформулируйте сообщение.</string>
     <string name="error_model_no_answer">Модель остановилась, не написав ответа. Попробуйте снова или переформулируйте сообщение.</string>
     <string name="error_input_length">Это сообщение длиннее, чем допускает модель. Сократите его и попробуйте снова.</string>
@@ -748,6 +755,8 @@
     <string name="conversation_read_only">Этот разговор доступен только для чтения, потому что его конечная точка больше недоступна. Вы по-прежнему можете его экспортировать.</string>
     <string name="reply_output_blocked">Заблокировано проверками конфиденциальности ответов. Показан только одобренный текст.</string>
     <string name="reply_output_withheld">Ответ скрыт, потому что не прошёл проверки конфиденциальности. Попробуйте переформулировать запрос.</string>
+    <string name="reply_content_filtered">Этот ответ остановлен фильтром контента.</string>
+    <string name="reply_context_reloaded">Предыдущий контекст загружен заново; следующий ответ может быть медленнее.</string>
     <string name="error_token_balance">Вашего баланса недостаточно для этого запроса.</string>
     <string name="error_agent_mcp_tools_unavailable">Инструменты MCP этого агента недоступны. Проверьте, что его серверы MCP подключены и у вас есть доступ к их инструментам, затем попробуйте снова.</string>
     <string name="error_final_context_overflow">Эта беседа больше не помещается в окно контекста модели. Начните новую беседу или выберите модель с большим окном контекста.</string>
@@ -980,6 +989,11 @@
     <string name="notice_upload_failed">Не удалось загрузить %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Не удалось загрузить %1$s: неизвестная ошибка</string>
     <string name="notice_upload_unreadable">Не удалось загрузить %1$s: не удалось прочитать файл</string>
+    <string name="notice_upload_extraction_empty">Не удалось извлечь читаемый текст из «%1$s». Возможно, это скан или файл только с изображениями.</string>
+    <string name="notice_upload_extraction_failed">Не удалось извлечь текст из «%1$s», поэтому резервного текста нет.</string>
+    <string name="notice_upload_extraction_parser_limit">«%1$s» превышает лимит обработчика документов, поэтому извлечь читаемый текст не удалось.</string>
+    <string name="notice_upload_extraction_policy">Не удалось сохранить резервный текст для «%1$s»: он не прошёл проверку политики контента.</string>
+    <string name="notice_upload_extraction_storage_limit">Текст, извлечённый из «%1$s», превышает лимит хранилища, поэтому резервный текст сохранить не удалось.</string>
     <string name="notice_upload_too_large">%1$s превышает ограничение сервера в %2$s.</string>
     <string name="notice_speech_permission_denied">Нет разрешения на распознавание речи</string>
     <string name="notice_speech_unavailable">Распознавание речи недоступно. Проверьте «Настройки» &gt; «Конфиденциальность» &gt; «Распознавание речи».</string>

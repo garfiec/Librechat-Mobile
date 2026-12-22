@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Zoekopdracht wissen</string>
     <string name="hint_find_in_conversation">Zoeken in chat…</string>
     <string name="cd_copy_code">Code kopiëren</string>
+    <string name="cd_wrap_lines">Regels laten teruglopen</string>
     <string name="cd_copied">Gekopieerd</string>
     <string name="cd_code_execution_result">Resultaat van code-uitvoering</string>
     <string name="cd_exit_code_success">Exitcode 0 (geslaagd)</string>
@@ -582,6 +583,7 @@
     <string name="tool_approval_always_allow">Altijd toestaan</string>
     <string name="tool_approval_schedule_owner">Je hebt gevraagd om elk gebruik van deze tool goed te keuren wanneer deze planning wordt uitgevoerd.</string>
     <string name="tool_approval_subscription_owner">Je hebt gevraagd om elk gebruik van deze tool goed te keuren wanneer dit eventabonnement wordt uitgevoerd.</string>
+    <string name="tool_approval_hook_failed">Een goedkeuringscontrole kon niet worden uitgevoerd, dus deze aanroep heeft jouw goedkeuring nodig.</string>
     <string name="tool_approval_always_allow_hint">Altijd toestaan: deze tool wordt de rest van deze chat uitgevoerd zonder te vragen.</string>
     <string name="tool_approval_reject_reason">Reden (optioneel)</string>
     <string name="tool_approval_remember_chat">Bij goedkeuring wordt deze tool onthouden voor deze agent in deze chat, ook voor aanroepen met andere argumenten. Beheerdersregels blijven van toepassing.</string>
@@ -631,6 +633,11 @@
     <string name="error_agent_not_found">Deze agent is niet meer beschikbaar.</string>
     <string name="error_refusal">Het model weigerde hierop te antwoorden. Misschien helpt het om je verzoek anders te formuleren.</string>
     <string name="error_output_budget_exhausted">Het model heeft zijn volledige uitvoerbudget aan redeneren besteed voordat het antwoordde. Verlaag het denkniveau of verhoog Max. uitvoertokens en probeer het opnieuw.</string>
+    <string name="error_tool_call_truncated">Het model bereikte zijn maximale aantal uitvoertokens voordat een toolaanroep klaar was. Verhoog de max. uitvoertokens of vraag om een kortere uitvoer en probeer het opnieuw.</string>
+    <string name="error_document_page_limit">De pdf's bij dit bericht hebben meer pagina's dan één verzoek kan bevatten. Stuur minder of kortere pdf's, of verdeel ze over meerdere berichten.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Een bijgevoegde spreadsheet kan alleen worden gelezen door code uit te voeren. Zet 'Code uitvoeren' aan, of voeg het bestand opnieuw toe met 'Code uitvoeren' uit.</string>
+    <string name="error_session_run_budget_exhausted">Deze sessierun heeft zijn bestedingslimiet bereikt.</string>
+    <string name="error_session_run_budget_unavailable">Deze sessierun kon zijn bestedingslimiet niet controleren en is daarom niet gestart.</string>
     <string name="error_model_tool_call_failed">Het model stopte voordat het antwoordde, omdat het geen geldige toolaanroep kon doen. Probeer het opnieuw of formuleer je bericht anders.</string>
     <string name="error_model_no_answer">Het model stopte zonder een antwoord te schrijven. Probeer het opnieuw of formuleer je bericht anders.</string>
     <string name="error_input_length">Dit bericht is langer dan het model accepteert. Maak het korter en probeer het opnieuw.</string>
@@ -654,6 +661,8 @@
     <string name="conversation_read_only">Dit gesprek is alleen-lezen omdat het endpoint niet meer beschikbaar is. Je kunt het nog wel exporteren.</string>
     <string name="reply_output_blocked">Geblokkeerd door privacycontroles op antwoorden. Alleen de goedgekeurde tekst wordt getoond.</string>
     <string name="reply_output_withheld">Het antwoord is achtergehouden omdat het de privacycontroles niet doorstond. Probeer je verzoek anders te formuleren.</string>
+    <string name="reply_content_filtered">Dit antwoord is gestopt door een inhoudsfilter.</string>
+    <string name="reply_context_reloaded">Eerdere context is opnieuw geladen; het volgende antwoord kan trager zijn.</string>
     <string name="error_token_balance">Je hebt niet genoeg saldo meer voor dit verzoek.</string>
     <string name="error_agent_mcp_tools_unavailable">De MCP-tools van deze agent zijn niet beschikbaar. Controleer of de MCP-servers verbonden zijn en of je hun tools mag gebruiken, en probeer het dan opnieuw.</string>
     <string name="error_final_context_overflow">Deze chat past niet meer in het contextvenster van het model. Start een nieuwe chat of kies een model met een groter venster.</string>
@@ -872,6 +881,11 @@
     <string name="notice_upload_failed">Uploaden van %1$s mislukt: %2$s</string>
     <string name="notice_upload_failed_unknown">Uploaden van %1$s mislukt: onbekende fout</string>
     <string name="notice_upload_unreadable">Uploaden van %1$s mislukt: kan bestand niet lezen</string>
+    <string name="notice_upload_extraction_empty">Er kon geen leesbare tekst uit '%1$s' worden gehaald. Het is mogelijk gescand of bevat alleen afbeeldingen.</string>
+    <string name="notice_upload_extraction_failed">Tekstextractie voor '%1$s' is mislukt, dus er is geen vervangende tekst beschikbaar.</string>
+    <string name="notice_upload_extraction_parser_limit">'%1$s' overschrijdt de limiet van de documentparser, dus er kon geen leesbare tekst worden gehaald.</string>
+    <string name="notice_upload_extraction_policy">Er kon geen vervangende tekst voor '%1$s' worden opgeslagen, omdat het de controles van het inhoudsbeleid niet doorstond.</string>
+    <string name="notice_upload_extraction_storage_limit">Geëxtraheerde tekst uit '%1$s' overschrijdt de opslaglimiet, dus er kon geen vervangende tekst worden opgeslagen.</string>
     <string name="notice_upload_too_large">%1$s is groter dan de serverlimiet van %2$s.</string>
     <string name="notice_speech_permission_denied">Toestemming voor spraakherkenning geweigerd</string>
     <string name="notice_speech_unavailable">Spraakherkenning niet beschikbaar. Controleer Instellingen &gt; Privacy en beveiliging &gt; Spraakherkenning.</string>

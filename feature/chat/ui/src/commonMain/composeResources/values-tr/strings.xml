@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Aramayı temizle</string>
     <string name="hint_find_in_conversation">Sohbette bul…</string>
     <string name="cd_copy_code">Kodu kopyala</string>
+    <string name="cd_wrap_lines">Satırları kaydır</string>
     <string name="cd_copied">Kopyalandı</string>
     <string name="cd_code_execution_result">Kod çalıştırma sonucu</string>
     <string name="cd_exit_code_success">Çıkış kodu 0 (başarılı)</string>
@@ -582,6 +583,7 @@
     <string name="tool_approval_always_allow">Her zaman izin ver</string>
     <string name="tool_approval_schedule_owner">Bu zamanlama çalıştığında bu aracın her kullanımını onaylamak istediniz.</string>
     <string name="tool_approval_subscription_owner">Bu olay aboneliği çalıştığında bu aracın her kullanımını onaylamak istediniz.</string>
+    <string name="tool_approval_hook_failed">Bir onay denetimi çalıştırılamadı, bu yüzden bu çağrı onayınızı gerektiriyor.</string>
     <string name="tool_approval_always_allow_hint">Her zaman izin ver: bu araç, bu sohbetin geri kalanında sormadan çalışır.</string>
     <string name="tool_approval_reject_reason">Neden (isteğe bağlı)</string>
     <string name="tool_approval_remember_chat">Onaylarsanız bu araç, bu sohbette bu ajan için farklı argümanlı çağrılar dahil hatırlanır. Yönetici kuralları yine de geçerlidir.</string>
@@ -631,6 +633,11 @@
     <string name="error_agent_not_found">Bu ajan artık kullanılamıyor.</string>
     <string name="error_refusal">Model bunu yanıtlamayı reddetti. İsteği farklı ifade etmek işe yarayabilir.</string>
     <string name="error_output_budget_exhausted">Model, yanıtlamadan önce tüm çıktı bütçesini akıl yürütmeye harcadı. Düşünme düzeyini düşürün veya maks. çıktı token'ını artırın, ardından tekrar deneyin.</string>
+    <string name="error_tool_call_truncated">Model, bir araç çağrısını bitirmeden maks. çıktı token'ı sınırına ulaştı. Maks. çıktı token'ını artırın veya daha kısa bir çıktı isteyin, sonra tekrar deneyin.</string>
+    <string name="error_document_page_limit">Bu mesaja eklenen PDF'lerde bir isteğin taşıyabileceğinden fazla sayfa var. Daha az veya daha kısa PDF gönderin ya da bunları birkaç mesaja bölün.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Eklenen bir elektronik tablo yalnızca kod çalıştırılarak okunabilir. "Kod çalıştırma"yı açın veya dosyayı "Kod çalıştırma" kapalıyken yeniden ekleyin.</string>
+    <string name="error_session_run_budget_exhausted">Bu oturum çalıştırması harcama sınırına ulaştı.</string>
+    <string name="error_session_run_budget_unavailable">Bu oturum çalıştırması harcama sınırını kontrol edemedi, bu yüzden başlamadı.</string>
     <string name="error_model_tool_call_failed">Model geçerli bir araç çağrısı yapamadığı için yanıtlamadan önce durdu. Tekrar deneyin veya mesajınızı farklı ifade edin.</string>
     <string name="error_model_no_answer">Model bir yanıt yazmadan durdu. Tekrar deneyin veya mesajınızı farklı ifade edin.</string>
     <string name="error_input_length">Bu mesaj modelin kabul ettiğinden uzun. Kısaltıp tekrar deneyin.</string>
@@ -654,6 +661,8 @@
     <string name="conversation_read_only">Bu sohbetin uç noktası artık kullanılamadığı için sohbet salt okunur. Yine de dışa aktarabilirsiniz.</string>
     <string name="reply_output_blocked">Yanıt gizlilik denetimleri tarafından engellendi. Yalnızca onaylanan metin gösteriliyor.</string>
     <string name="reply_output_withheld">Yanıt, gizlilik denetimlerinden geçemediği için gizlendi. İsteğinizi farklı ifade etmeyi deneyin.</string>
+    <string name="reply_content_filtered">Bu yanıt bir içerik filtresi tarafından durduruldu.</string>
+    <string name="reply_context_reloaded">Önceki bağlam yeniden yüklendi; sonraki yanıt daha yavaş olabilir.</string>
     <string name="error_token_balance">Bu istek için yeterli bakiyeniz kalmadı.</string>
     <string name="error_agent_mcp_tools_unavailable">Bu ajanın MCP araçları kullanılamıyor. MCP sunucularının bağlı olduğunu ve araçlarını kullanabildiğinizi kontrol edip tekrar deneyin.</string>
     <string name="error_final_context_overflow">Bu sohbet artık modelin bağlam penceresine sığmıyor. Yeni bir sohbet başlatın veya daha geniş pencereli bir modele geçin.</string>
@@ -872,6 +881,11 @@
     <string name="notice_upload_failed">%1$s yüklenemedi: %2$s</string>
     <string name="notice_upload_failed_unknown">%1$s yüklenemedi: Bilinmeyen hata</string>
     <string name="notice_upload_unreadable">%1$s yüklenemedi: Dosya okunamadı</string>
+    <string name="notice_upload_extraction_empty">"%1$s" dosyasından okunabilir metin çıkarılamadı. Taranmış veya yalnızca görüntü içeriyor olabilir.</string>
+    <string name="notice_upload_extraction_failed">"%1$s" için metin çıkarma başarısız oldu, bu yüzden yedek metin yok.</string>
+    <string name="notice_upload_extraction_parser_limit">"%1$s" belge ayrıştırıcı sınırını aşıyor, bu yüzden okunabilir metin çıkarılamadı.</string>
+    <string name="notice_upload_extraction_policy">İçerik politikası denetimlerini geçemediği için "%1$s" için yedek metin saklanamadı.</string>
+    <string name="notice_upload_extraction_storage_limit">"%1$s" dosyasından çıkarılan metin depolama sınırını aşıyor, bu yüzden yedek metin saklanamadı.</string>
     <string name="notice_upload_too_large">%1$s, sunucu sınırından (%2$s) büyük.</string>
     <string name="notice_speech_permission_denied">Konuşma tanıma izni reddedildi</string>
     <string name="notice_speech_unavailable">Konuşma tanıma kullanılamıyor. Ayarlar &gt; Gizlilik &gt; Konuşma Tanıma bölümünü kontrol edin.</string>

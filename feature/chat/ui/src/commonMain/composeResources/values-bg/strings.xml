@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Изчистване на търсенето</string>
     <string name="hint_find_in_conversation">Търсене в чата…</string>
     <string name="cd_copy_code">Копиране на кода</string>
+    <string name="cd_wrap_lines">Пренасяне на редовете</string>
     <string name="cd_copied">Копирано</string>
     <string name="cd_code_execution_result">Резултат от изпълнението на кода</string>
     <string name="cd_exit_code_success">Код на изход 0 (успех)</string>
@@ -582,6 +583,7 @@
     <string name="tool_approval_always_allow">Разрешаване винаги</string>
     <string name="tool_approval_schedule_owner">Поискахте да одобрявате всяко използване на този инструмент, когато се изпълнява този график.</string>
     <string name="tool_approval_subscription_owner">Поискахте да одобрявате всяко използване на този инструмент, когато се изпълнява този абонамент за събития.</string>
+    <string name="tool_approval_hook_failed">Проверка за одобрение не можа да се изпълни, затова това извикване изисква вашето одобрение.</string>
     <string name="tool_approval_always_allow_hint">Разрешаване винаги: този инструмент ще се изпълнява без питане до края на този чат.</string>
     <string name="tool_approval_reject_reason">Причина (по избор)</string>
     <string name="tool_approval_remember_chat">Одобрението запомня този инструмент за този агент в този чат, включително извиквания с други аргументи. Правилата на администратора продължават да важат.</string>
@@ -631,6 +633,11 @@
     <string name="error_agent_not_found">Този агент вече не е наличен.</string>
     <string name="error_refusal">Моделът отказа да отговори на това. Преформулирането на заявката може да помогне.</string>
     <string name="error_output_budget_exhausted">Моделът изразходва целия си бюджет за изход за разсъждение, преди да отговори. Намалете нивото на разсъждение или увеличете „Макс. изходни токени“, след което опитайте отново.</string>
+    <string name="error_tool_call_truncated">Моделът достигна максималния брой изходни токени, преди да завърши извикване на инструмент. Увеличете макс. изходни токени или поискайте по-кратък изход и опитайте отново.</string>
+    <string name="error_document_page_limit">PDF файловете към това съобщение имат повече страници, отколкото побира една заявка. Изпратете по-малко или по-кратки PDF файлове или ги разделете в няколко съобщения.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Прикачена електронна таблица може да се прочете само чрез изпълнение на код. Включете „Изпълнение на код“ или прикачете файла отново с изключено „Изпълнение на код“.</string>
+    <string name="error_session_run_budget_exhausted">Това изпълнение на сесия достигна лимита си на разходи.</string>
+    <string name="error_session_run_budget_unavailable">Това изпълнение на сесия не успя да провери лимита си на разходи, затова не започна.</string>
     <string name="error_model_tool_call_failed">Моделът спря, преди да отговори, защото не успя да направи валидно извикване на инструмент. Опитайте отново или преформулирайте съобщението си.</string>
     <string name="error_model_no_answer">Моделът спря, без да напише отговор. Опитайте отново или преформулирайте съобщението си.</string>
     <string name="error_input_length">Това съобщение е по-дълго, отколкото моделът приема. Съкратете го и опитайте отново.</string>
@@ -654,6 +661,8 @@
     <string name="conversation_read_only">Този чат е само за четене, защото крайната му точка вече не е налична. Все още можете да го експортирате.</string>
     <string name="reply_output_blocked">Блокирано от проверките за поверителност на отговорите. Показва се само одобреният текст.</string>
     <string name="reply_output_withheld">Отговорът беше задържан, защото не премина проверките за поверителност. Опитайте да преформулирате заявката си.</string>
+    <string name="reply_content_filtered">Този отговор беше спрян от филтър за съдържание.</string>
+    <string name="reply_context_reloaded">По-ранният контекст беше зареден отново; следващият отговор може да е по-бавен.</string>
     <string name="error_token_balance">Нямате достатъчно баланс за тази заявка.</string>
     <string name="error_agent_mcp_tools_unavailable">MCP инструментите на този агент не са налични. Проверете дали MCP сървърите му са свързани и дали можете да използвате инструментите им, след което опитайте отново.</string>
     <string name="error_final_context_overflow">Този чат вече не се побира в контекстния прозорец на модела. Започнете нов чат или превключете към модел с по-голям прозорец.</string>
@@ -872,6 +881,11 @@
     <string name="notice_upload_failed">Неуспешно качване на %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Неуспешно качване на %1$s: неизвестна грешка</string>
     <string name="notice_upload_unreadable">Неуспешно качване на %1$s: файлът не може да бъде прочетен</string>
+    <string name="notice_upload_extraction_empty">Не можа да се извлече четим текст от „%1$s“. Може да е сканиран или да съдържа само изображения.</string>
+    <string name="notice_upload_extraction_failed">Извличането на текст от „%1$s“ се провали, затова няма резервен текст.</string>
+    <string name="notice_upload_extraction_parser_limit">„%1$s“ надвишава лимита на анализатора на документи, затова не можа да се извлече четим текст.</string>
+    <string name="notice_upload_extraction_policy">Не можа да се запази резервен текст за „%1$s“, защото не премина проверките на правилата за съдържание.</string>
+    <string name="notice_upload_extraction_storage_limit">Извлеченият текст от „%1$s“ надвишава лимита за съхранение, затова не можа да се запази резервен текст.</string>
     <string name="notice_upload_too_large">Файлът %1$s надвишава ограничението на сървъра от %2$s.</string>
     <string name="notice_speech_permission_denied">Разрешението за разпознаване на реч е отказано</string>
     <string name="notice_speech_unavailable">Разпознаването на реч не е налично. Проверете Настройки &gt; Поверителност &gt; Разпознаване на реч.</string>

@@ -188,6 +188,7 @@
 
     <!-- Content descriptions - Code -->
     <string name="cd_copy_code">Code kopieren</string>
+    <string name="cd_wrap_lines">Zeilen umbrechen</string>
     <string name="cd_copied">Kopiert</string>
     <string name="cd_code_execution_result">Ergebnis der Code-Ausführung</string>
     <string name="cd_exit_code_success">Exit-Code 0 (Erfolg)</string>
@@ -664,6 +665,7 @@
     <string name="tool_approval_always_allow">Immer erlauben</string>
     <string name="tool_approval_schedule_owner">Du wolltest jede Nutzung dieses Tools genehmigen, wenn dieser Zeitplan läuft.</string>
     <string name="tool_approval_subscription_owner">Du wolltest jede Nutzung dieses Tools genehmigen, wenn dieses Ereignisabonnement läuft.</string>
+    <string name="tool_approval_hook_failed">Eine Freigabeprüfung konnte nicht ausgeführt werden, daher braucht dieser Aufruf deine Freigabe.</string>
     <string name="tool_approval_always_allow_hint">Immer erlauben: Dieses Tool wird für den Rest dieses Chats ohne Nachfrage ausgeführt.</string>
     <string name="tool_approval_reject_reason">Grund (optional)</string>
     <string name="tool_approval_remember_chat">Die Genehmigung merkt sich dieses Tool für diesen Agenten in diesem Chat, auch für Aufrufe mit anderen Argumenten. Administratorregeln gelten weiterhin.</string>
@@ -713,6 +715,11 @@
     <string name="error_agent_not_found">Dieser Agent ist nicht mehr verfügbar.</string>
     <string name="error_refusal">Das Modell hat die Antwort darauf abgelehnt. Eine Umformulierung der Anfrage kann helfen.</string>
     <string name="error_output_budget_exhausted">Das Modell hat sein gesamtes Ausgabebudget vor der Antwort fürs Nachdenken verbraucht. Senke die Denkstufe oder erhöhe Max. Ausgabe-Token und versuche es dann erneut.</string>
+    <string name="error_tool_call_truncated">Das Modell hat seine maximale Anzahl an Ausgabe-Token erreicht, bevor ein Tool-Aufruf fertig war. Erhöhe die maximalen Ausgabe-Token oder bitte um eine kürzere Ausgabe und versuche es dann erneut.</string>
+    <string name="error_document_page_limit">Die an diese Nachricht angehängten PDFs haben mehr Seiten, als eine Anfrage tragen kann. Sende weniger oder kürzere PDFs oder verteile sie auf mehrere Nachrichten.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Eine angehängte Tabelle kann nur durch Ausführen von Code gelesen werden. Schalte „Code ausführen“ ein oder hänge die Datei mit ausgeschaltetem „Code ausführen“ erneut an.</string>
+    <string name="error_session_run_budget_exhausted">Dieser Sitzungslauf hat sein Ausgabenlimit erreicht.</string>
+    <string name="error_session_run_budget_unavailable">Dieser Sitzungslauf konnte sein Ausgabenlimit nicht prüfen und wurde daher nicht gestartet.</string>
     <string name="error_model_tool_call_failed">Das Modell hat vor der Antwort aufgehört, weil es keinen gültigen Tool-Aufruf erstellen konnte. Versuche es erneut oder formuliere deine Nachricht um.</string>
     <string name="error_model_no_answer">Das Modell hat aufgehört, ohne eine Antwort zu schreiben. Versuche es erneut oder formuliere deine Nachricht um.</string>
     <string name="error_input_length">Diese Nachricht ist länger, als das Modell akzeptiert. Kürze sie und versuche es erneut.</string>
@@ -736,6 +743,8 @@
     <string name="conversation_read_only">Dieser Chat ist schreibgeschützt, weil sein Endpunkt nicht mehr verfügbar ist. Du kannst ihn weiterhin exportieren.</string>
     <string name="reply_output_blocked">Von den Datenschutzprüfungen für Antworten blockiert. Nur der freigegebene Text wird angezeigt.</string>
     <string name="reply_output_withheld">Die Antwort wurde zurückgehalten, weil sie die Datenschutzprüfungen nicht bestanden hat. Versuche, deine Anfrage umzuformulieren.</string>
+    <string name="reply_content_filtered">Diese Antwort wurde von einem Inhaltsfilter gestoppt.</string>
+    <string name="reply_context_reloaded">Früherer Kontext wurde neu geladen; die nächste Antwort kann langsamer sein.</string>
     <string name="error_token_balance">Dein Guthaben reicht für diese Anfrage nicht aus.</string>
     <string name="error_agent_mcp_tools_unavailable">Die MCP-Tools dieses Agenten sind nicht verfügbar. Prüfe, ob seine MCP-Server verbunden sind und du ihre Tools nutzen darfst, und versuche es dann erneut.</string>
     <string name="error_final_context_overflow">Diese Unterhaltung passt nicht mehr in das Kontextfenster des Modells. Beginne eine neue Unterhaltung oder wechsle zu einem Modell mit größerem Kontextfenster.</string>
@@ -960,6 +969,11 @@
     <string name="notice_upload_failed">%1$s konnte nicht hochgeladen werden: %2$s</string>
     <string name="notice_upload_failed_unknown">%1$s konnte nicht hochgeladen werden: Unbekannter Fehler</string>
     <string name="notice_upload_unreadable">%1$s konnte nicht hochgeladen werden: Datei konnte nicht gelesen werden</string>
+    <string name="notice_upload_extraction_empty">Aus „%1$s“ konnte kein lesbarer Text extrahiert werden. Die Datei ist möglicherweise gescannt oder enthält nur Bilder.</string>
+    <string name="notice_upload_extraction_failed">Die Textextraktion für „%1$s“ ist fehlgeschlagen, daher ist kein Ersatztext verfügbar.</string>
+    <string name="notice_upload_extraction_parser_limit">„%1$s“ überschreitet das Limit des Dokumentparsers, daher konnte kein lesbarer Text extrahiert werden.</string>
+    <string name="notice_upload_extraction_policy">Für „%1$s“ konnte kein Ersatztext gespeichert werden, weil die Inhaltsrichtlinien-Prüfung nicht bestanden wurde.</string>
+    <string name="notice_upload_extraction_storage_limit">Der extrahierte Text aus „%1$s“ überschreitet das Speicherlimit, daher konnte kein Ersatztext gespeichert werden.</string>
     <string name="notice_upload_too_large">%1$s ist größer als das Serverlimit von %2$s.</string>
     <string name="notice_speech_permission_denied">Berechtigung für die Spracherkennung verweigert</string>
     <string name="notice_speech_unavailable">Spracherkennung nicht verfügbar. Prüfe Einstellungen &gt; Datenschutz &gt; Spracherkennung.</string>

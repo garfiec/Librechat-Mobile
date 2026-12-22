@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Vymazat hledání</string>
     <string name="hint_find_in_conversation">Najít v chatu…</string>
     <string name="cd_copy_code">Kopírovat kód</string>
+    <string name="cd_wrap_lines">Zalamovat řádky</string>
     <string name="cd_copied">Zkopírováno</string>
     <string name="cd_code_execution_result">Výsledek spuštění kódu</string>
     <string name="cd_exit_code_success">Návratový kód 0 (úspěch)</string>
@@ -594,6 +595,7 @@
     <string name="tool_approval_always_allow">Vždy povolit</string>
     <string name="tool_approval_schedule_owner">Požádali jste o schválení každého použití tohoto nástroje při spuštění tohoto plánu.</string>
     <string name="tool_approval_subscription_owner">Požádali jste o schválení každého použití tohoto nástroje při spuštění tohoto odběru událostí.</string>
+    <string name="tool_approval_hook_failed">Kontrolu schválení nebylo možné spustit, takže toto volání potřebuje vaše schválení.</string>
     <string name="tool_approval_always_allow_hint">Vždy povolit: tento nástroj se po zbytek chatu spustí bez dotazu.</string>
     <string name="tool_approval_reject_reason">Důvod (volitelné)</string>
     <string name="tool_approval_remember_chat">Schválením si tento nástroj zapamatujete pro tohoto agenta v tomto chatu, včetně volání s jinými argumenty. Pravidla administrátora platí i nadále.</string>
@@ -643,6 +645,11 @@
     <string name="error_agent_not_found">Tento agent už není k dispozici.</string>
     <string name="error_refusal">Model odmítl na toto odpovědět. Může pomoci požadavek přeformulovat.</string>
     <string name="error_output_budget_exhausted">Model před odpovědí spotřeboval celý výstupní limit na uvažování. Snižte úroveň přemýšlení nebo zvyšte „Max. počet výstupních tokenů“ a zkuste to znovu.</string>
+    <string name="error_tool_call_truncated">Model dosáhl maximálního počtu výstupních tokenů dřív, než dokončil volání nástroje. Zvyšte max. počet výstupních tokenů nebo požádejte o kratší výstup a zkuste to znovu.</string>
+    <string name="error_document_page_limit">Soubory PDF připojené k této zprávě mají víc stránek, než unese jeden požadavek. Pošlete méně nebo kratších PDF, nebo je rozdělte do více zpráv.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Připojenou tabulku lze přečíst jen spuštěním kódu. Zapněte „Spouštění kódu“, nebo soubor připojte znovu s vypnutým „Spouštěním kódu“.</string>
+    <string name="error_session_run_budget_exhausted">Tento běh relace dosáhl limitu útraty.</string>
+    <string name="error_session_run_budget_unavailable">Tento běh relace nemohl ověřit limit útraty, a proto se nespustil.</string>
     <string name="error_model_tool_call_failed">Model se zastavil před odpovědí, protože nedokázal provést platné volání nástroje. Zkuste to znovu nebo zprávu přeformulujte.</string>
     <string name="error_model_no_answer">Model se zastavil, aniž by napsal odpověď. Zkuste to znovu nebo zprávu přeformulujte.</string>
     <string name="error_input_length">Tato zpráva je delší, než model přijímá. Zkraťte ji a zkuste to znovu.</string>
@@ -666,6 +673,8 @@
     <string name="conversation_read_only">Tento chat je jen pro čtení, protože jeho koncový bod už není k dispozici. Stále ho můžete exportovat.</string>
     <string name="reply_output_blocked">Zablokováno kontrolami soukromí odpovědí. Zobrazuje se jen schválený text.</string>
     <string name="reply_output_withheld">Odpověď byla zadržena, protože neprošla kontrolami soukromí. Zkuste požadavek přeformulovat.</string>
+    <string name="reply_content_filtered">Tuto odpověď zastavil filtr obsahu.</string>
+    <string name="reply_context_reloaded">Dřívější kontext byl znovu načten; další odpověď může být pomalejší.</string>
     <string name="error_token_balance">Na tento požadavek nemáte dostatečný zůstatek.</string>
     <string name="error_agent_mcp_tools_unavailable">Nástroje MCP tohoto agenta nejsou k dispozici. Zkontrolujte, že jsou jeho MCP servery připojené a že můžete používat jejich nástroje, a zkuste to znovu.</string>
     <string name="error_final_context_overflow">Tento chat se už nevejde do kontextového okna modelu. Začněte nový chat nebo přepněte na model s větším oknem.</string>
@@ -892,6 +901,11 @@
     <string name="notice_upload_failed">Nepodařilo se nahrát %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Nepodařilo se nahrát %1$s: neznámá chyba</string>
     <string name="notice_upload_unreadable">Nepodařilo se nahrát %1$s: soubor nelze přečíst</string>
+    <string name="notice_upload_extraction_empty">Z „%1$s“ se nepodařilo získat čitelný text. Soubor může být naskenovaný nebo obsahovat jen obrázky.</string>
+    <string name="notice_upload_extraction_failed">Extrakce textu z „%1$s“ selhala, takže náhradní text není k dispozici.</string>
+    <string name="notice_upload_extraction_parser_limit">„%1$s“ překračuje limit analyzátoru dokumentů, takže se nepodařilo získat čitelný text.</string>
+    <string name="notice_upload_extraction_policy">Pro „%1$s“ nešlo uložit náhradní text, protože neprošel kontrolami zásad obsahu.</string>
+    <string name="notice_upload_extraction_storage_limit">Text získaný z „%1$s“ překračuje limit úložiště, takže nešlo uložit náhradní text.</string>
     <string name="notice_upload_too_large">Soubor %1$s překračuje limit serveru %2$s.</string>
     <string name="notice_speech_permission_denied">Oprávnění k rozpoznávání řeči bylo zamítnuto</string>
     <string name="notice_speech_unavailable">Rozpoznávání řeči není k dispozici. Zkontrolujte Nastavení &gt; Soukromí a zabezpečení &gt; Rozpoznávání řeči.</string>

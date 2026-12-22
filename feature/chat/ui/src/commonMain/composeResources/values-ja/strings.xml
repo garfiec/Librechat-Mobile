@@ -188,6 +188,7 @@
 
     <!-- Content descriptions - Code -->
     <string name="cd_copy_code">コードをコピー</string>
+    <string name="cd_wrap_lines">行を折り返す</string>
     <string name="cd_copied">コピー済み</string>
     <string name="cd_code_execution_result">コードの実行結果</string>
     <string name="cd_exit_code_success">終了コード 0（成功）</string>
@@ -658,6 +659,7 @@
     <string name="tool_approval_always_allow">常に許可</string>
     <string name="tool_approval_schedule_owner">このスケジュールの実行時は、このツールを使うたびに承認するよう指定しています。</string>
     <string name="tool_approval_subscription_owner">このイベントサブスクリプションの実行時は、このツールを使うたびに承認するよう指定しています。</string>
+    <string name="tool_approval_hook_failed">承認チェックを実行できなかったため、この呼び出しにはあなたの承認が必要です。</string>
     <string name="tool_approval_always_allow_hint">常に許可：このチャットの残りの間、このツールは確認なしで実行されます。</string>
     <string name="tool_approval_reject_reason">理由（任意）</string>
     <string name="tool_approval_remember_chat">承認すると、このチャットでこのエージェントに対してこのツールが記憶されます。引数が異なる呼び出しも含みます。管理者のルールは引き続き適用されます。</string>
@@ -707,6 +709,11 @@
     <string name="error_agent_not_found">このエージェントは利用できなくなりました。</string>
     <string name="error_refusal">モデルはこの依頼への回答を断りました。依頼の言い方を変えると回答される場合があります。</string>
     <string name="error_output_budget_exhausted">モデルが回答する前に、出力予算をすべて推論に使い切りました。思考レベルを下げるか最大出力トークンを増やしてから、もう一度お試しください。</string>
+    <string name="error_tool_call_truncated">ツール呼び出しを完了する前に、モデルが最大出力トークンに達しました。最大出力トークンを増やすか、より短い出力を依頼してから、もう一度お試しください。</string>
+    <string name="error_document_page_limit">このメッセージに添付された PDF のページ数が、1 回のリクエストで送れる量を超えています。PDF の数を減らすか短くするか、複数のメッセージに分けてください。</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">添付されたスプレッドシートは、コードを実行しないと読み取れません。「コードの実行」をオンにするか、「コードの実行」をオフにしてファイルを添付し直してください。</string>
+    <string name="error_session_run_budget_exhausted">このセッション実行は利用上限に達しました。</string>
+    <string name="error_session_run_budget_unavailable">このセッション実行は利用上限を確認できなかったため、開始されませんでした。</string>
     <string name="error_model_tool_call_failed">有効なツール呼び出しを行えなかったため、モデルは回答する前に停止しました。もう一度試すか、メッセージの言い方を変えてください。</string>
     <string name="error_model_no_answer">モデルは回答を書かずに停止しました。もう一度試すか、メッセージの言い方を変えてください。</string>
     <string name="error_input_length">このメッセージはモデルが受け付ける長さを超えています。短くしてもう一度お試しください。</string>
@@ -730,6 +737,8 @@
     <string name="conversation_read_only">エンドポイントが利用できなくなったため、この会話は読み取り専用です。エクスポートは引き続き可能です。</string>
     <string name="reply_output_blocked">返信のプライバシーチェックによりブロックされました。承認されたテキストのみ表示されます。</string>
     <string name="reply_output_withheld">プライバシーチェックを通過できなかったため、返信は表示されません。リクエストの言い方を変えてお試しください。</string>
+    <string name="reply_content_filtered">この応答はコンテンツフィルターによって停止されました。</string>
+    <string name="reply_context_reloaded">以前のコンテキストが再読み込みされました。次の返信は遅くなる場合があります。</string>
     <string name="error_token_balance">このリクエストに必要な残高が不足しています。</string>
     <string name="error_agent_mcp_tools_unavailable">このエージェントの MCP ツールを利用できません。MCP サーバーが接続されていて、そのツールを使用できることを確認してから、もう一度お試しください。</string>
     <string name="error_final_context_overflow">この会話はモデルのコンテキストウィンドウに収まらなくなりました。新しい会話を始めるか、より大きなコンテキストウィンドウを持つモデルに切り替えてください。</string>
@@ -950,6 +959,11 @@
     <string name="notice_upload_failed">%1$s をアップロードできませんでした: %2$s</string>
     <string name="notice_upload_failed_unknown">%1$s をアップロードできませんでした: 不明なエラー</string>
     <string name="notice_upload_unreadable">%1$s をアップロードできませんでした: ファイルを読み取れませんでした</string>
+    <string name="notice_upload_extraction_empty">「%1$s」から読み取れるテキストを抽出できませんでした。スキャンした文書か画像のみのファイルの可能性があります。</string>
+    <string name="notice_upload_extraction_failed">「%1$s」のテキスト抽出に失敗したため、代替テキストはありません。</string>
+    <string name="notice_upload_extraction_parser_limit">「%1$s」はドキュメントパーサーの上限を超えているため、読み取れるテキストを抽出できませんでした。</string>
+    <string name="notice_upload_extraction_policy">「%1$s」はコンテンツポリシーのチェックを通過できなかったため、代替テキストを保存できませんでした。</string>
+    <string name="notice_upload_extraction_storage_limit">「%1$s」から抽出したテキストが保存容量の上限を超えているため、代替テキストを保存できませんでした。</string>
     <string name="notice_upload_too_large">%1$s はサーバーの上限 %2$s を超えています。</string>
     <string name="notice_speech_permission_denied">音声認識へのアクセスが許可されていません</string>
     <string name="notice_speech_unavailable">音声認識を利用できません。設定 &gt; プライバシー &gt; 音声認識 を確認してください。</string>

@@ -178,6 +178,7 @@
     <string name="cd_clear_search">Wyczyść wyszukiwanie</string>
     <string name="hint_find_in_conversation">Znajdź w czacie…</string>
     <string name="cd_copy_code">Kopiuj kod</string>
+    <string name="cd_wrap_lines">Zawijaj wiersze</string>
     <string name="cd_copied">Skopiowano</string>
     <string name="cd_code_execution_result">Wynik wykonania kodu</string>
     <string name="cd_exit_code_success">Kod wyjścia 0 (sukces)</string>
@@ -594,6 +595,7 @@
     <string name="tool_approval_always_allow">Zawsze zezwalaj</string>
     <string name="tool_approval_schedule_owner">Ustawiono, że każde użycie tego narzędzia wymaga twojego zatwierdzenia, gdy działa ten harmonogram.</string>
     <string name="tool_approval_subscription_owner">Ustawiono, że każde użycie tego narzędzia wymaga twojego zatwierdzenia, gdy działa ta subskrypcja zdarzeń.</string>
+    <string name="tool_approval_hook_failed">Nie udało się uruchomić kontroli zatwierdzania, więc to wywołanie wymaga Twojego zatwierdzenia.</string>
     <string name="tool_approval_always_allow_hint">Zawsze zezwalaj: do końca tego czatu to narzędzie będzie uruchamiane bez pytania.</string>
     <string name="tool_approval_reject_reason">Powód (opcjonalnie)</string>
     <string name="tool_approval_remember_chat">Zatwierdzenie zapamięta to narzędzie dla tego agenta w tym czacie, także dla wywołań z innymi argumentami. Reguły administratora nadal obowiązują.</string>
@@ -643,6 +645,11 @@
     <string name="error_agent_not_found">Ten agent nie jest już dostępny.</string>
     <string name="error_refusal">Model odmówił odpowiedzi. Może pomóc przeformułowanie prośby.</string>
     <string name="error_output_budget_exhausted">Model zużył cały budżet wyjściowy na rozumowanie, zanim odpowiedział. Obniż poziom myślenia lub zwiększ maks. liczbę tokenów wyjściowych, a następnie spróbuj ponownie.</string>
+    <string name="error_tool_call_truncated">Model osiągnął maksymalną liczbę tokenów wyjściowych przed ukończeniem wywołania narzędzia. Zwiększ maks. tokenów wyjściowych lub poproś o krótszą odpowiedź, a potem spróbuj ponownie.</string>
+    <string name="error_document_page_limit">Pliki PDF dołączone do tej wiadomości mają więcej stron, niż zmieści jedno żądanie. Wyślij mniej lub krótsze pliki PDF albo podziel je na kilka wiadomości.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">Dołączony arkusz kalkulacyjny można odczytać tylko przez uruchomienie kodu. Włącz „Uruchamianie kodu” lub dołącz plik ponownie z wyłączonym „Uruchamianiem kodu”.</string>
+    <string name="error_session_run_budget_exhausted">To uruchomienie sesji osiągnęło limit wydatków.</string>
+    <string name="error_session_run_budget_unavailable">To uruchomienie sesji nie mogło sprawdzić limitu wydatków, więc się nie rozpoczęło.</string>
     <string name="error_model_tool_call_failed">Model zatrzymał się przed odpowiedzią, ponieważ nie mógł poprawnie wywołać narzędzia. Spróbuj ponownie lub przeformułuj wiadomość.</string>
     <string name="error_model_no_answer">Model zatrzymał się, nie pisząc odpowiedzi. Spróbuj ponownie lub przeformułuj wiadomość.</string>
     <string name="error_input_length">Ta wiadomość jest dłuższa, niż model akceptuje. Skróć ją i spróbuj ponownie.</string>
@@ -666,6 +673,8 @@
     <string name="conversation_read_only">Ta rozmowa jest tylko do odczytu, ponieważ jej punkt końcowy nie jest już dostępny. Nadal możesz ją wyeksportować.</string>
     <string name="reply_output_blocked">Zablokowano przez kontrole prywatności odpowiedzi. Wyświetlany jest tylko zatwierdzony tekst.</string>
     <string name="reply_output_withheld">Odpowiedź została wstrzymana, ponieważ nie przeszła kontroli prywatności. Spróbuj przeformułować prośbę.</string>
+    <string name="reply_content_filtered">Ta odpowiedź została zatrzymana przez filtr treści.</string>
+    <string name="reply_context_reloaded">Wcześniejszy kontekst został wczytany ponownie; następna odpowiedź może być wolniejsza.</string>
     <string name="error_token_balance">Nie masz wystarczającego salda na to żądanie.</string>
     <string name="error_agent_mcp_tools_unavailable">Narzędzia MCP tego agenta są niedostępne. Sprawdź, czy jego serwery MCP są połączone i czy możesz używać ich narzędzi, a potem spróbuj ponownie.</string>
     <string name="error_final_context_overflow">Ten czat nie mieści się już w oknie kontekstu modelu. Rozpocznij nowy czat lub przełącz się na model z większym oknem.</string>
@@ -892,6 +901,11 @@
     <string name="notice_upload_failed">Nie udało się przesłać %1$s: %2$s</string>
     <string name="notice_upload_failed_unknown">Nie udało się przesłać %1$s: nieznany błąd</string>
     <string name="notice_upload_unreadable">Nie udało się przesłać %1$s: nie można odczytać pliku</string>
+    <string name="notice_upload_extraction_empty">Nie udało się wyodrębnić czytelnego tekstu z „%1$s”. Plik może być zeskanowany lub zawierać tylko obrazy.</string>
+    <string name="notice_upload_extraction_failed">Wyodrębnianie tekstu z „%1$s” nie powiodło się, więc tekst zastępczy jest niedostępny.</string>
+    <string name="notice_upload_extraction_parser_limit">„%1$s” przekracza limit parsera dokumentów, więc nie udało się wyodrębnić czytelnego tekstu.</string>
+    <string name="notice_upload_extraction_policy">Nie udało się zapisać tekstu zastępczego dla „%1$s”, ponieważ nie przeszedł kontroli zasad dotyczących treści.</string>
+    <string name="notice_upload_extraction_storage_limit">Tekst wyodrębniony z „%1$s” przekracza limit miejsca, więc nie udało się zapisać tekstu zastępczego.</string>
     <string name="notice_upload_too_large">Plik %1$s przekracza limit serwera (%2$s).</string>
     <string name="notice_speech_permission_denied">Odmówiono uprawnienia do rozpoznawania mowy</string>
     <string name="notice_speech_unavailable">Rozpoznawanie mowy jest niedostępne. Sprawdź Ustawienia &gt; Prywatność i ochrona &gt; Rozpoznawanie mowy.</string>
