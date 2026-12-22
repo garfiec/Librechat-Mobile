@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
@@ -40,6 +43,11 @@ import com.garfiec.librechat.feature.schedules.resources.fixed_run_check
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_description
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_error
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_following
+import com.garfiec.librechat.feature.schedules.resources.fixed_run_live_finished
+import com.garfiec.librechat.feature.schedules.resources.fixed_run_live_following
+import com.garfiec.librechat.feature.schedules.resources.fixed_run_live_interrupted
+import com.garfiec.librechat.feature.schedules.resources.fixed_run_live_reconcile
+import com.garfiec.librechat.feature.schedules.resources.fixed_run_live_reconnect
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_loading
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_open_chat
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_posts_into
@@ -53,6 +61,8 @@ import com.garfiec.librechat.feature.schedules.resources.fixed_run_stop_done
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_stop_error
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_submitting
 import com.garfiec.librechat.feature.schedules.resources.fixed_run_unavailable
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunLive
+import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunLiveEnd
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunReviewPhase
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunReviewUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunStop
@@ -153,7 +163,12 @@ private fun ReviewStatus(uiState: FixedRunReviewUiState, onRetry: () -> Unit) {
         Note(Res.string.fixed_run_stop_done)
         return
     }
-    if (uiState.running) Note(Res.string.fixed_run_running)
+    val live = uiState.live
+    if (live != null) {
+        LiveRun(live, onReconnect = onRetry)
+    } else if (uiState.running) {
+        Note(Res.string.fixed_run_running)
+    }
     when (uiState.phase) {
         FixedRunReviewPhase.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
             AdaptiveCircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -170,6 +185,32 @@ private fun ReviewStatus(uiState: FixedRunReviewUiState, onRetry: () -> Unit) {
         FixedRunReviewPhase.Ready -> if (uiState.isSubmitting) Note(Res.string.fixed_run_submitting)
     }
     if (uiState.stop == FixedRunStop.Failed) Note(Res.string.fixed_run_stop_error, error = true)
+}
+
+/** The generating run's reply as it streams, with how the follow ended (web `LiveRun`). */
+@Composable
+private fun LiveRun(live: FixedRunLive, onReconnect: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(
+                when (live.end) {
+                    null -> Res.string.fixed_run_live_following
+                    FixedRunLiveEnd.Complete -> Res.string.fixed_run_live_finished
+                    FixedRunLiveEnd.Reconcile -> Res.string.fixed_run_live_reconcile
+                    FixedRunLiveEnd.Interrupted -> Res.string.fixed_run_live_interrupted
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (live.output.isNotEmpty()) {
+            Text(text = live.output, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (live.end == FixedRunLiveEnd.Interrupted || live.end == FixedRunLiveEnd.Reconcile) {
+            AdaptiveOutlinedButton(onClick = onReconnect) { Text(stringResource(Res.string.fixed_run_live_reconnect)) }
+        }
+    }
 }
 
 @Composable

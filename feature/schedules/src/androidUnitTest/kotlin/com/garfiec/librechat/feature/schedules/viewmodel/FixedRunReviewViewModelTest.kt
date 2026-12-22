@@ -1,16 +1,23 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
+import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
 import com.garfiec.librechat.core.model.ToolApprovalRequest
 import com.garfiec.librechat.core.model.ToolReviewConfig
+import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
 import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
@@ -28,6 +35,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -48,6 +57,8 @@ class FixedRunReviewViewModelTest {
     private val scheduleRepository = mockk<ScheduleRepository>()
     private val messageRepository = mockk<MessageRepository>()
     private val conversationRepository = mockk<ConversationRepository>()
+    private val detected = MutableStateFlow<DetectedBackend?>(null)
+    private val configRepository = mockk<ConfigRepository> { every { detectedBackend } returns detected }
     private val now = Instant.parse("2026-12-10T09:05:00Z")
     private val clock = object : Clock {
         override fun now() = this@FixedRunReviewViewModelTest.now
@@ -91,7 +102,45 @@ class FixedRunReviewViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(runId: String? = "run_1") =
-        FixedRunReviewViewModel(scheduleRepository, messageRepository, conversationRepository, FixedRunTarget("s1", "c1", runId), clock)
+        FixedRunReviewViewModel(
+            scheduleRepository,
+            messageRepository,
+            conversationRepository,
+            configRepository,
+            FixedRunTarget("s1", "c1", runId),
+            clock,
+        )
+
+    @Test
+    fun a_generating_run_streams_its_reply_and_refreshes_the_chat_when_it_ends() = runTest(dispatcher) {
+        detected.value = DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC)
+        coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Error(ApiException(404, "gone"), "gone")
+        coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget.copy(paused = false))
+        every { scheduleRepository.followFixedRun("run_1") } returns flowOf(
+            StreamEvent.Sync(listOf(MessageContentPart(type = ContentType.TEXT, text = "Hel"))),
+            StreamEvent.ContentDelta("lo"),
+            StreamEvent.Final(responseMessage = Message(messageId = "m1", text = "Hello", conversationId = "c1")),
+        )
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.live).isEqualTo(FixedRunLive(output = "Hello", end = FixedRunLiveEnd.Complete))
+        coVerify { messageRepository.getMessages("c1", toolPreviews = true) }
+    }
+
+    @Test
+    fun a_run_that_ended_before_attaching_asks_for_a_check() = runTest(dispatcher) {
+        detected.value = DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC)
+        coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Error(ApiException(404, "gone"), "gone")
+        coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget.copy(paused = false))
+        every { scheduleRepository.followFixedRun("run_1") } returns emptyFlow()
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.live?.end).isEqualTo(FixedRunLiveEnd.Reconcile)
+    }
 
     @Test
     fun the_header_names_the_schedule_and_the_chat_it_posts_into() = runTest(dispatcher) {

@@ -2,12 +2,17 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
+import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
+import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
 import com.garfiec.librechat.core.model.schedule.FixedScheduleStop
@@ -27,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -46,6 +52,7 @@ class FixedRunReviewViewModel(
     private val scheduleRepository: ScheduleRepository,
     private val messageRepository: MessageRepository,
     private val conversationRepository: ConversationRepository,
+    private val configRepository: ConfigRepository,
     private val target: FixedRunTarget,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -59,6 +66,7 @@ class FixedRunReviewViewModel(
     private var reading: Job? = null
     private var deciding: Job? = null
     private var autoAdvance: Job? = null
+    private var following: Job? = null
     private var shown = false
 
     init {
@@ -86,6 +94,7 @@ class FixedRunReviewViewModel(
     fun check() {
         reading?.cancel()
         autoAdvance?.cancel()
+        following?.cancel()
         runId = target.runId
         _uiState.update { FixedRunReviewUiState(scheduleName = it.scheduleName, chatTitle = it.chatTitle) }
         reading = viewModelScope.launch {
@@ -121,6 +130,51 @@ class FixedRunReviewViewModel(
                     running = stop?.paused == false,
                     stop = stop.stopState(),
                 )
+            }
+            if (pause == null && stop?.paused == false) followLive(id)
+        }
+    }
+
+    /**
+     * Shows the generating run's reply as it streams, read-only (web `followFixedRun`). A sync frame
+     * replaces what is shown; the end refreshes the chat's cached messages.
+     */
+    private fun followLive(runId: String) {
+        if (!BackendVersion.supportsFeature(configRepository.detectedBackend.value, LIVE_MIN_VERSION, LIVE_LANDED)) return
+        following?.cancel()
+        _uiState.update { it.copy(live = FixedRunLive()) }
+        following = viewModelScope.launch {
+            var output = ""
+            var synced = false
+            var end: FixedRunLiveEnd? = null
+            scheduleRepository.followFixedRun(runId).transformWhile { event ->
+                when (event) {
+                    is StreamEvent.Sync -> {
+                        synced = true
+                        output = event.aggregatedContent.joinedText()
+                    }
+                    is StreamEvent.ContentDelta -> if (synced) output += event.chunk
+                    is StreamEvent.Final -> if (synced) {
+                        event.responseMessage?.let { message ->
+                            output = message.content?.joinedText()?.ifEmpty { null } ?: message.text.orEmpty()
+                        }
+                        end = if (event.aborted || event.responseMessage?.unfinished == true) {
+                            FixedRunLiveEnd.Interrupted
+                        } else {
+                            FixedRunLiveEnd.Complete
+                        }
+                    }
+                    is StreamEvent.Error -> end = FixedRunLiveEnd.Interrupted
+                    else -> Unit
+                }
+                emit(output)
+                end == null
+            }.collect { text -> _uiState.update { it.copy(live = FixedRunLive(output = text)) } }
+            // A 404 closes the stream with no event: the run ended or moved on before it attached.
+            val outcome = end ?: if (synced) FixedRunLiveEnd.Interrupted else FixedRunLiveEnd.Reconcile
+            _uiState.update { it.copy(live = FixedRunLive(output = output, end = outcome)) }
+            if (outcome != FixedRunLiveEnd.Interrupted) {
+                messageRepository.getMessages(target.conversationId, toolPreviews = true)
             }
         }
     }
@@ -286,12 +340,17 @@ class FixedRunReviewViewModel(
         if (this != null && expiresAt > clock.now().toEpochMilliseconds()) FixedRunStop.Available else FixedRunStop.None
 
     private companion object {
+        const val LIVE_MIN_VERSION = "0.8.10-rc1"
+        const val LIVE_LANDED = "2026-12-11"
         const val PAGE_SIZE = 50
         const val MAX_PAGES_SEARCHED = 4
         const val FOLLOW_POLL_MS = 3_000L
         const val MAX_FOLLOW_POLLS = 100
     }
 }
+
+private fun List<MessageContentPart>.joinedText(): String =
+    filter { it.type == ContentType.TEXT }.joinToString("") { it.text.orEmpty() }
 
 private fun ScheduleRunEntry.isActiveRunOf(target: FixedRunTarget): Boolean =
     scheduleId == target.scheduleId &&

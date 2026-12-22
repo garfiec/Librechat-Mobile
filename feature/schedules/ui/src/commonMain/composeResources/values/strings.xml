@@ -163,4 +163,9 @@
     <string name="fixed_run_check">Check this run</string>
     <string name="fixed_run_open_chat">Open chat</string>
     <string name="fixed_run_retry">Retry</string>
+    <string name="fixed_run_live_following">The scheduled run is continuing…</string>
+    <string name="fixed_run_live_finished">The scheduled run’s stream ended.</string>
+    <string name="fixed_run_live_reconcile">This run changed. Check for a new review or see its result in Activity.</string>
+    <string name="fixed_run_live_interrupted">The private stream ended early. Check this run before taking another action.</string>
+    <string name="fixed_run_live_reconnect">Reconnect to this run</string>
 </resources>

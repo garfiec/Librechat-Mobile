@@ -2668,7 +2668,10 @@ GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId
                                                 adaptive skills and GitHub import (NOT BUILT, wave 2)
 GET|POST /api/convos/import/jobs[/:id]          background import jobs (NOT BUILT, wave 2); the legacy
                                                 import still works and now answers {imported, failed}
-GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (NOT BUILT, wave 2)
+GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (BUILT: the
+                                                fixed-run review follows a generating run read-only;
+                                                404 = the run ended or changed; gated
+                                                supportsFeature 0.8.10-rc1 / 2026-12-11)
 /api/integrations/*                             GitHub accounts in Settings (BUILT: list, add for
                                                 pulls, default, reconnect, disconnect; the connect
                                                 response's oauth_csrf cookie seeds the in-app sign-in;

@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
+import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
@@ -23,6 +24,8 @@ import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.confirmRunGrantBody
 import com.garfiec.librechat.core.model.schedule.confirmScheduleMcpConsentBody
 import com.garfiec.librechat.core.network.api.SchedulesApi
+import com.garfiec.librechat.core.network.sse.SseClient
+import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -32,6 +35,7 @@ class ScheduleRepositoryImpl(
     private val schedulesApi: SchedulesApi,
     private val watchList: ScheduleWatchList,
     private val accounts: ActiveAccountProvider,
+    private val sseClient: SseClient,
 ) : ScheduleRepository {
 
     override val attentionCount: Flow<Int> = watchList.attentionCount()
@@ -138,6 +142,9 @@ class ScheduleRepositoryImpl(
             ),
         )
     }
+
+    override fun followFixedRun(runId: String): Flow<StreamEvent> =
+        sseClient.connect("api/schedules/runs/${runId.encodeURLPathPart()}/stream", resume = true)
 
     private companion object {
         const val AGENTS_ENDPOINT = "agents"
