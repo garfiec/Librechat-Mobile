@@ -102,6 +102,15 @@ class ComposerReasoningTest {
     }
 
     @Test
+    fun anAgentOnACustomEndpointResolvesAgainstThatEndpointsParameterSet() {
+        val custom = EndpointConfig(type = "custom", customParams = CustomParams(defaultParamsEndpoint = "anthropic"))
+        val configs = mapOf("Provider A" to custom, "Plain" to EndpointConfig(type = "custom"))
+        val target = reasoningTarget("agents", "agent_1", "Provider A", "claude-opus-4-6")
+        assertEquals("effort", setting(target = target, configs = configs)?.key)
+        assertNull(setting(target = reasoningTarget("agents", "agent_2", "Plain", "plain-model"), configs = configs))
+    }
+
+    @Test
     fun anOpenRouterEndpointWaitsForItsCatalog() {
         val target = ReasoningTarget("OpenRouter", "openai/gpt-5")
         val configs = mapOf("OpenRouter" to openRouter)

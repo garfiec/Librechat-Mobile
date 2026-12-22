@@ -2640,7 +2640,7 @@ GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides C
 ### v0.8.9 +dev partial sync (untagged dev commit 64f26ef0, 2026-12-22) — endpoint index
 
 Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The next line is assumed to be
-0.8.10-rc1. Wave 1 is built except entries marked PENDING (approved, not on this branch yet); the wave 2 items (artifact library, Marketplace v2, shared projects,
+0.8.10-rc1. Wave 1 is built; entries marked "no change" needed none on mobile. The wave 2 items (artifact library, Marketplace v2, shared projects,
 adaptive skills, GitHub skill import, import jobs, scheduled-run reattach, MCP contacts and
 `credentials_rejected`, Integrations) are marked NOT BUILT until wave 2 lands. Only one gated code
 path came out of wave 1 (tag route escaping, VERSION_GATES.md); everything else is announced by the
@@ -2692,9 +2692,14 @@ POST /api/agents/chat/resume      a denial is 429/403 JSON {message: <stringifie
 GET  /api/agents/chat/status/:id  + codeApprovalMode (BUILT: approval mode narrowed to the run's)
 pendingAction                     + resumeAgentId (BUILT: sent as the resume's agent_id when it differs)
 tool calls                        + dispatched {name, args} for call_tool dispatcher calls (BUILT: card
-                                  shows the real tool); sign_in_mcp_<server> calls carry the MCP OAuth
-                                  prompt (PENDING)
-on_token_usage                    + context_input_tokens, preferred for the prompt count (PENDING)
+                                  shows the real tool); sign_in_mcp_<server> calls raise the MCP OAuth
+                                  prompt as its own `oauth:<call id>` step, projected into
+                                  pendingOAuthPrompts like any other (no change: mobile already ties an
+                                  `oauth:` prompt to the call its id names)
+on_token_usage                    + context_input_tokens, preferred for the prompt count (no change:
+                                  mobile never reconciles the live gauge to on_token_usage; the saved
+                                  and resumed snapshots are reconciled server-side with it, and
+                                  aggregate input stays the billing figure)
 on_artifact_version               new step event (NOT BUILT, wave 2; exhibits servers only)
 sync frame pendingEvents          replay earlier attachments (BUILT: duplicates dropped); an initial GET
                                   may carry created + sync inline (verified)
@@ -2719,9 +2724,19 @@ POST /api/files                   + warning when fallback text extraction fails 
                                   fields are refused (mobile complies)
 /images/*                         Azure blob URL credentials stripped, private Azure images rewritten
                                   to /images/...; /images also takes a Bearer token (BUILT: docs)
-presets                           a cleared field must be sent as null to $unset it (PENDING)
+presets                           a cleared field must be sent as null to $unset it (no change: mobile
+                                  never updates a preset's fields; Save always creates a new preset)
 message search                    protected search may return sparse hits (no model/sender/createdAt,
-                                  nextCursor null) or 503 (PENDING)
+                                  nextCursor null) or 503 (verified: a sparse hit decodes and merges;
+                                  a 503 leaves the local hits with the server half marked failed)
+composer reasoning                agent chats on custom endpoints (web read endpointType first; no
+                                  change: mobile resolves an agent through its provider's config)
+citations                         unfinished trailing marker and withoutCitations (ChatPanel package;
+                                  no change: mobile already holds back a partial tail and strips copy)
+context breakdown                 last response cost beside the running total (no change: the "Both"
+                                  cost scope already puts the last turn's cost in its header)
+markdown                          single tilde no longer strikes through (no change: mobile's GFM
+                                  parser strikes only ~~double~~); bare <br> lines break (BUILT)
 mcp                               OAuth buttons named by server title, lists sorted by name (BUILT);
                                   connection reason credentials_rejected (NOT BUILT, wave 2)
 KnownEndpoints                    + scaleway (BUILT)
