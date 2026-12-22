@@ -2637,6 +2637,97 @@ GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides C
                                   and /api/endpoints serves no vision (decode tolerates both anyway)
 ```
 
+### v0.8.9 +dev partial sync (untagged dev commit 64f26ef0, 2026-12-22) — endpoint index
+
+Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The next line is assumed to be
+0.8.10-rc1. Wave 1 is built except entries marked PENDING (approved, not on this branch yet); the wave 2 items (artifact library, Marketplace v2, shared projects,
+adaptive skills, GitHub skill import, import jobs, scheduled-run reattach, MCP contacts and
+`credentials_rejected`, Integrations) are marked NOT BUILT until wave 2 lands. Only one gated code
+path came out of wave 1 (tag route escaping, VERSION_GATES.md); everything else is announced by the
+response itself.
+
+**Removed endpoints**
+```
+none (route files only gained middleware: limiters, checkBan, configMiddleware)
+```
+
+**New endpoints**
+```
+/api/artifacts/*                                artifact library: list/create/get/patch/delete, copy,
+                                                archive, versions, view, link; versions/:n/report
+                                                answers on_artifact_version (NOT BUILT, wave 2;
+                                                exhibits.enabled, off by default)
+/api/share/artifact/:linkId, /share/artifact    public artifact links (NOT BUILT, wave 2)
+/api/marketplace/*                              Marketplace v2 for prompts, skills, MCP, agents (NOT
+                                                BUILT, wave 2; opt-in)
+GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId/files/:fileId[/preview|
+/download], GET /api/projects/conversations/:id/share, GET /api/projects/:id/files/:fileId
+                                                shared projects (NOT BUILT, wave 2;
+                                                interface.projects.share off by default)
+/api/skills/:id/revisions*, /api/skills/suggestions*, POST /api/skills/import/github
+                                                adaptive skills and GitHub import (NOT BUILT, wave 2)
+GET|POST /api/convos/import/jobs[/:id]          background import jobs (NOT BUILT, wave 2); the legacy
+                                                import still works and now answers {imported, failed}
+GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (NOT BUILT, wave 2)
+/api/integrations/*                             GitHub accounts in Settings (NOT BUILT, wave 2)
+GET|POST|DELETE /api/background-sign-in         stored OpenID sign-in for background runs; POST and
+                                                DELETE are requireSameOrigin, so mobile can't store it
+                                                (BUILT: the schedule's repair label only)
+GET /api/insights/usage/:view                   usageStats (not used by mobile)
+```
+
+**Revised response shapes and behaviour**
+```
+PUT|DELETE /api/tags/:tag         :tag decoded once (958762a3, 2026-12-18); a double escape 404s
+                                  (BUILT, gated: escaped twice only on a proven-older server and only
+                                  for a name with '%')
+POST /api/auth/login              banned account: 403 {message: "auth_banned"} (BUILT: shown as a ban);
+                                  email login off: 403 + code EMAIL_LOGIN_DISABLED (BUILT, keyed on the
+                                  code, status fallback kept)
+POST /api/auth/resetPassword      invalid/expired token: 400 code INVALID_RESET_TOKEN (BUILT: expired
+                                  link state with a new-link action)
+POST /api/agents/chat/resume      a denial is 429/403 JSON {message: <stringified violation or text>},
+                                  no longer SSE refusal frames (BUILT); empty balance: 429
+                                  {code: token_balance} (BUILT: balance notice, approval kept)
+GET  /api/agents/chat/status/:id  + codeApprovalMode (BUILT: approval mode narrowed to the run's)
+pendingAction                     + resumeAgentId (BUILT: sent as the resume's agent_id when it differs)
+tool calls                        + dispatched {name, args} for call_tool dispatcher calls (BUILT: card
+                                  shows the real tool); sign_in_mcp_<server> calls carry the MCP OAuth
+                                  prompt (PENDING)
+on_token_usage                    + context_input_tokens, preferred for the prompt count (PENDING)
+on_artifact_version               new step event (NOT BUILT, wave 2; exhibits servers only)
+sync frame pendingEvents          replay earlier attachments (BUILT: duplicates dropped); an initial GET
+                                  may carry created + sync inline (verified)
+message                           finish_reason content_filter (BUILT: notice, no Continue);
+                                  metadata.promptCacheReset (BUILT: notice); contextUpdates never user
+                                  text
+error types                       + tool_call_truncated, document_page_limit {pages, limit},
+                                  code_interpreter_spreadsheet_unavailable, session_run_budget_exhausted,
+                                  session_run_budget_unavailable (BUILT: worded)
+approval description codes        + tool_approval_hook_failed (BUILT: worded); overwrite args shown
+ephemeral agent ids               + `__v2__` percent-escaped form (BUILT: parsed on Compare reopen)
+schedules                         disabledReason sign_in_required (BUILT: repair label)
+GET /api/config                   + backgroundSignIn, autoSubmitFromUrlOptIn (autoSubmitFromUrl now
+                                  defaults false; mobile has no URL prompt), usageStats; exhibits*,
+                                  marketplaceV2, interface.projects.share, interface.skills.githubImport,
+                                  interface.mcpServers.contacts (wave 2)
+role permissions                  + SHARE_GROUPS (group/role grants; absent inherits SHARE) (BUILT)
+skills                            source "marketplace" is user-editable (BUILT)
+POST /api/files                   + warning when fallback text extraction fails (BUILT: a chat notice);
+                                  takes execute_code="true" for a spreadsheet in an ephemeral
+                                  chat with Run Code on (BUILT); non-string or repeated multipart
+                                  fields are refused (mobile complies)
+/images/*                         Azure blob URL credentials stripped, private Azure images rewritten
+                                  to /images/...; /images also takes a Bearer token (BUILT: docs)
+presets                           a cleared field must be sent as null to $unset it (PENDING)
+message search                    protected search may return sparse hits (no model/sender/createdAt,
+                                  nextCursor null) or 503 (PENDING)
+mcp                               OAuth buttons named by server title, lists sorted by name (BUILT);
+                                  connection reason credentials_rejected (NOT BUILT, wave 2)
+KnownEndpoints                    + scaleway (BUILT)
+/api/agents/v1/*                  upstream-flagged breaking changes; mobile does not call these
+```
+
 ### Other
 ```
 GET/POST/DELETE /api/presets

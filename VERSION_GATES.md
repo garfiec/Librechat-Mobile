@@ -192,6 +192,7 @@ from `backendTargetVersion` in the root `version.properties` by core/common's
 | Synced skills read-only (`PATCH /api/skills/:id` 403 "Externally managed skills are read-only"; ac2dbbb46534 #19892 landed 2026-12-09 08:01 UTC) | `isSyncedSource(skill.source) && supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-12-09")` (`SkillDetailViewModel.recompute` → `resolveSkillAccess(externalReadOnly)`) — **PRESENT only, fail-closed to the old affordance**: an unknown server keeps Edit, and a 0.8.10-rc1+ server refuses the save with its 403. Same-day direction: the landing day; the 44 same-day predecessors read PRESENT and hide Edit on a synced skill they would still let the user edit | Edit offered on a synced skill | Edit hidden on a GitHub/Notion-synced skill | `feature/skills/.../viewmodel/SkillDetailViewModel.kt` (`recompute`) + `core/model/.../skills/SkillAccess.kt` | **Date:** drop at the 0.8.10-rc1 sync for a plain `supportsFeature(detected, "0.8.10-rc1")`. **Gate:** drop when the minimum supported server is ≥ v0.8.10-rc1 |
 | `.xlsm`/`.xlsb` routed to text (`excelFileTypes` + parser; cf9ddeafb058 #19407 landed 2026-12-03 10:23 UTC, `.xlsb` 8d1f4c59c #19417 at 10:41 UTC) | `parsesMacroExcel(detected)` = `supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-12-04")` (`FeatureGatesState.macroExcelTextSupported` → `isTextExtractable(macroExcelParsed)`) — **PRESENT only, fail-closed**: an older parser reads the bytes as UTF-8. Same-day direction: the day AFTER the later (`.xlsb`) commit; the 71 same-day successors of cf9ddeafb058 read ABSENT and route the workbook natively or as a plain file, as before. Upload and picker types are not gated (the server's `fileConfig` decides acceptance) | Not offered as text; routed natively or as a plain file | Routed to text like other spreadsheets | `core/model/.../response/UploadRouting.kt` (`parsesMacroExcel`, `isTextExtractable`) → `feature/chat/.../viewmodel/ChatViewModel.kt` → `feature/chat/ui/.../viewmodel/ChatUiState.kt` (`uploadRouteFor`, `uploadRouteIsAmbiguous`) | **Date:** drop at the 0.8.10-rc1 sync for a plain `supportsFeature(detected, "0.8.10-rc1")`. **Gate:** drop when the minimum supported server is ≥ v0.8.10-rc1 |
 | Agent "Text-only model" switch (`text_only` on agent create/update and `/expanded`; 252af197d7e8 #19017 landed 2026-11-27 18:44 UTC) | `supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-11-27")` (`AgentCapabilitiesDelegate` → `AgentEditorUiState.isTextOnlyAvailable`; the chat's `ChatViewModel` `isSavedTextOnly`) — **PRESENT only, fail-closed**: an older server's schema drops the key. Decoding is ungated. Same-day direction: the landing day; same-day predecessors read PRESENT and show a switch their server doesn't store | No switch; `text_only` is never sent (the update route keeps a stored value); the chat never reads it | The editor's switch under the model; the chat reads `/expanded` for an agent the account can edit and notes under an attached picture that the model won't see it | `feature/agents/.../viewmodel/delegate/AgentCapabilitiesDelegate.kt`, `viewmodel/AgentEditorRequests.kt`; `feature/chat/.../viewmodel/ChatViewModel.kt` (`isSavedTextOnly`) | **Date:** drop at the 0.8.10-rc1 sync for a plain `supportsFeature(detected, "0.8.10-rc1")`. **Gate:** drop when the minimum supported server is ≥ v0.8.10-rc1 |
+| Tag rename and delete escape `:tag` once (`PUT`/`DELETE /api/tags/:tag`, server decodes once; 958762a34aa2 #20643 landed 2026-12-18 16:22 UTC) | `featureSupport(detected, "0.8.10-rc1", landedDate = "2026-12-18").isRuledOut` (`TagRepositoryImpl.pathName` → `TagsApi.forDoubleDecodingServer`) — **acts only on ABSENT; UNKNOWN is treated as new**, since an unplaceable server is most likely past the pin and escaping once is wrong on an old server only for a name with `%`. Same-day direction: the landing day; the 47 same-day predecessors read PRESENT and get a `%` name escaped once, which their extra decode rejects (rename/delete of that tag fails) | A name containing `%` is escaped twice (the old route decodes it again); any other name once | Every name escaped once | `core/data/.../repository/TagRepositoryImpl.kt` (`pathName`, `SINGLE_DECODE_VERSION`/`_LANDED`) + `core/network/.../api/TagsApi.kt` (`forDoubleDecodingServer`) | **Date:** drop at the 0.8.10-rc1 sync for a plain `featureSupport(detected, "0.8.10-rc1")`; dev builds from 2026-12-18 to rc1 then read UNKNOWN, which already takes the new path. **Gate:** drop when the minimum supported server is ≥ v0.8.10-rc1 |
 
 ## Sync notes
 
@@ -465,6 +466,28 @@ from `backendTargetVersion` in the root `version.properties` by core/common's
   vision, deployment logo, PR watching, conversation usage, live permission push) is approved at
   `supportsFeature(detected, "0.8.10-rc1", landedDate)` where a gate applies and adds its rows when
   built.
+- **v0.8.9 +dev partial sync (`64f26ef0`, 2026-12-22, wave 1):** no upstream tag in range
+  (`package.json` still v0.8.9), so `backendTargetVersion=0.8.9+dev.64f26ef0`; the next line is still
+  assumed to be 0.8.10-rc1. One gated path, with its row above: tag rename and delete escape `:tag`
+  once (958762a34aa2, landed 2026-12-18), `featureSupport(detected, "0.8.10-rc1", landedDate =
+  "2026-12-18")`, acting only on ABSENT. Its `landedDate` can be dropped at the 0.8.10-rc1 sync.
+  Deliberate non-gates:
+  - **Shape- or code-keyed.** The resume route's 429/403 JSON refusal and `token_balance`, the banned
+    login's `auth_banned`, `EMAIL_LOGIN_DISABLED`, `INVALID_RESET_TOKEN`, the new error types
+    (`tool_call_truncated`, `document_page_limit`, `code_interpreter_spreadsheet_unavailable`,
+    `session_run_budget_exhausted` / `_unavailable`), `tool_approval_hook_failed`, `finish_reason`
+    `content_filter`, `__v2__` ephemeral agent ids and `sign_in_required` are answers an older server
+    never sends.
+  - **Self-proving on a received payload.** `dispatched`, `resumeAgentId`, `codeApprovalMode` on chat
+    status, `metadata.promptCacheReset`, the upload `warning` and replayed sync-frame attachments.
+  - **Announced by the server.** `SHARE_GROUPS` (absent inherits `SHARE`, as upstream) and skill
+    source `marketplace`.
+  - **Correct on every server.** `execute_code` on spreadsheet uploads (older servers ignore it), the
+    MCP App relay liveness check, the new parameter rules (model-keyed) and the server-URL cleaner
+    routes.
+  Wave 2 (artifact library, Marketplace v2, shared projects, adaptive skills, GitHub skill import,
+  import jobs, scheduled-run reattach) is approved at `supportsFeature(detected, "0.8.10-rc1",
+  landedDate)` where a gate applies and adds its rows when built.
 
 ## Guidelines for adding a new gate
 
