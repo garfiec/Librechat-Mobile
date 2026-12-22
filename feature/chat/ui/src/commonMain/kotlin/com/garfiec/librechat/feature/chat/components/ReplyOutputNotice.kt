@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -12,14 +13,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.reply_content_filtered
+import com.garfiec.librechat.feature.chat.resources.reply_context_reloaded
 import com.garfiec.librechat.feature.chat.resources.reply_output_blocked
 import com.garfiec.librechat.feature.chat.resources.reply_output_withheld
+import kotlinx.serialization.json.JsonArray
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,17 +72,32 @@ private fun Message.outputProtectionText(): StringResource? = when {
 private fun Message.noticeText(): StringResource? = outputProtectionText()
     ?: Res.string.reply_content_filtered.takeIf { !error && stoppedByContentFilter() && !hasRefusalErrorPart() }
 
-/** The line under a reply that reply protection or a content filter stopped; nothing for any other reply. */
+/**
+ * The server reloaded earlier context for this reply (`metadata.promptCacheReset`, upstream
+ * `hasPromptCacheReset`): it records that only for a provider with a prompt cache.
+ */
+internal fun Message.hadPromptCacheReset(): Boolean =
+    !isCreatedByUser && (metadata?.get("promptCacheReset") as? JsonArray)?.isNotEmpty() == true
+
+/**
+ * The lines under a reply: that its earlier context was reloaded, and that reply protection or a
+ * content filter stopped it; nothing for any other reply.
+ */
 @Composable
 fun ReplyOutputNotice(message: Message, modifier: Modifier = Modifier) {
-    val text = message.noticeText() ?: return
+    if (message.hadPromptCacheReset()) NoticeLine(Icons.Outlined.Refresh, Res.string.reply_context_reloaded, modifier)
+    message.noticeText()?.let { NoticeLine(Icons.Outlined.Shield, it, modifier) }
+}
+
+@Composable
+private fun NoticeLine(icon: ImageVector, text: StringResource, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(
-            imageVector = Icons.Outlined.Shield,
+            imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp),

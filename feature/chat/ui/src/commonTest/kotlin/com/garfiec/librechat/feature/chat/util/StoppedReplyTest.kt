@@ -3,9 +3,15 @@ package com.garfiec.librechat.feature.chat.util
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.feature.chat.components.hadPromptCacheReset
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StoppedReplyTest {
 
@@ -101,5 +107,13 @@ class StoppedReplyTest {
         assertNull(id(compared))
         assertEquals("a1", id(compared, comparing = true))
         assertNull(id(stopped, comparing = true))
+    }
+
+    @Test
+    fun aReplyWhoseContextWasReloadedSaysSoAndAUserTurnNever() {
+        val reset = buildJsonObject { put("promptCacheReset", JsonArray(listOf(JsonPrimitive("mcp_hidden")))) }
+        assertTrue(stopped.copy(metadata = reset).hadPromptCacheReset())
+        assertFalse(stopped.hadPromptCacheReset())
+        assertFalse(turn.copy(metadata = reset).hadPromptCacheReset())
     }
 }
