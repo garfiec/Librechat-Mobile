@@ -116,7 +116,7 @@ private fun tableCellCitationAnnotator(
 
 private val LineBreakTags = setOf("<br>", "<br/>")
 
-private fun isLineBreakTag(tag: CharSequence): Boolean =
+internal fun isLineBreakTag(tag: CharSequence): Boolean =
     tag.filterNot { it.isWhitespace() }.toString().lowercase() in LineBreakTags
 
 private val PlainCellSettings = DefaultAnnotatorSettings(

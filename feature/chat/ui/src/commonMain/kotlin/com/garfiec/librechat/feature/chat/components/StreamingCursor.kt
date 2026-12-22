@@ -45,7 +45,9 @@ import com.mikepenz.markdown.model.MarkdownAnnotator
 import com.mikepenz.markdown.model.MarkdownInlineContent
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownInlineContent
+import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
+import org.intellij.markdown.ast.getTextInNode
 import org.jetbrains.compose.resources.stringResource
 
 /*
@@ -162,8 +164,9 @@ internal val streamingCursorAnnotate: AnnotatedString.Builder.(String, ASTNode) 
     }
 
 /** One process-wide instance: the renderer keys internal `remember`s on it. */
-internal val StreamingCursorAnnotator: MarkdownAnnotator =
-    markdownAnnotator(annotate = streamingCursorAnnotate)
+internal val StreamingCursorAnnotator: MarkdownAnnotator = markdownAnnotator { content, child ->
+    streamingCursorAnnotate(this, content, child) || lineBreakAnnotate(this, content, child)
+}
 
 /**
  * Resolves [STREAMING_CURSOR_INLINE_ID] to the animated cursor. The placeholder is sized in `em` so
@@ -189,8 +192,21 @@ internal val StreamingCursorInlineContent: Map<String, InlineTextContent> = mapO
 internal fun rememberStreamingCursorInlineContent(): MarkdownInlineContent =
     markdownInlineContent(StreamingCursorInlineContent)
 
-/** The renderer's no-op default, hoisted so the non-cursor path allocates nothing per composition. */
-internal val NoOpMarkdownAnnotator: MarkdownAnnotator = markdownAnnotator()
+/**
+ * A `<br>` written in prose breaks the line (web's `breaks.ts`); any other inline HTML stays dropped.
+ * Every prose annotator falls back to it, and find counts through [ProseMarkdownAnnotator], so the
+ * text drawn and the text searched keep the same characters.
+ */
+internal val lineBreakAnnotate: AnnotatedString.Builder.(String, ASTNode) -> Boolean = { content, child ->
+    val lineBreak = child.type == MarkdownTokenTypes.HTML_TAG &&
+        !child.isInCode() &&
+        isLineBreakTag(child.getTextInNode(content))
+    if (lineBreak) append('\n')
+    lineBreak
+}
+
+/** The renderer's default, hoisted so the non-cursor path allocates nothing per composition. */
+internal val ProseMarkdownAnnotator: MarkdownAnnotator = markdownAnnotator(annotate = lineBreakAnnotate)
 
 /** The pulsing bar itself, drawn to whatever box it is given. */
 @Composable

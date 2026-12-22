@@ -115,7 +115,7 @@ private fun AnnotatedString.Builder.appendWithCursor(text: String) {
     }
 }
 
-private fun ASTNode.isInCode(): Boolean {
+internal fun ASTNode.isInCode(): Boolean {
     var node = parent
     while (node != null) {
         if (node.type == MarkdownElementTypes.CODE_SPAN ||
@@ -130,10 +130,13 @@ private fun ASTNode.isInCode(): Boolean {
 }
 
 /** One process-wide instance each: the renderer keys internal `remember`s on the annotator. */
-internal val CitationAnnotator: MarkdownAnnotator = markdownAnnotator(annotate = citationAnnotate)
+internal val CitationAnnotator: MarkdownAnnotator = markdownAnnotator { content, child ->
+    citationAnnotate(this, content, child) || lineBreakAnnotate(this, content, child)
+}
 
 internal val CursorAndCitationAnnotator: MarkdownAnnotator = markdownAnnotator { content, child ->
-    citationAnnotate(this, content, child) || streamingCursorAnnotate(this, content, child)
+    citationAnnotate(this, content, child) || streamingCursorAnnotate(this, content, child) ||
+        lineBreakAnnotate(this, content, child)
 }
 
 /** The pill's text: the first source's label, and how many more the group cites. */
