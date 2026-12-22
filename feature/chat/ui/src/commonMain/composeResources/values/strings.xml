@@ -744,6 +744,11 @@
     <string name="error_agent_not_found">This agent is no longer available.</string>
     <string name="error_refusal">The model declined to answer this. Rephrasing the request may help.</string>
     <string name="error_output_budget_exhausted">The model used its whole output budget on reasoning before answering. Lower the thinking level or raise Max Output Tokens, then try again.</string>
+    <string name="error_tool_call_truncated">The model reached its Max Output Tokens before finishing a tool call. Raise Max Output Tokens or ask for a smaller output, then try again.</string>
+    <string name="error_document_page_limit">The PDFs attached to this message have more pages than one request can carry. Send fewer or shorter PDFs, or split them across messages.</string>
+    <string name="error_code_interpreter_spreadsheet_unavailable">An attached spreadsheet can only be read by running code. Turn on Run Code, or attach the file again with Run Code off.</string>
+    <string name="error_session_run_budget_exhausted">This session run reached its spending limit.</string>
+    <string name="error_session_run_budget_unavailable">This session run couldn't check its spending limit, so it didn't start.</string>
     <string name="error_model_tool_call_failed">The model stopped before answering because it couldn't make a valid tool call. Try again, or rephrase your message.</string>
     <string name="error_model_no_answer">The model stopped without writing an answer. Try again, or rephrase your message.</string>
     <string name="error_input_length">This message is longer than the model accepts. Shorten it and try again.</string>
