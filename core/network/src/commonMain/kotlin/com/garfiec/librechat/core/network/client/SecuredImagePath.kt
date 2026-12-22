@@ -11,11 +11,9 @@ private const val IMAGES_SEGMENT = "images"
  * Two plugins must agree on this, which is why it is shared rather than inlined twice:
  *
  * - [AuthInterceptorPlugin] keeps these out of the 401 refresh/session-expiry leg. Since upstream
- *   0.8.8-rc2 the mount is guarded by a middleware that authenticates on a **cookie only** — there is
- *   no `Authorization` branch, no query token and no signed URL — and it is secured by *default*
- *   (`secureImageLinks !== false`, so unset now means on). A bearer therefore cannot change the
- *   verdict: refreshing and re-sending it produces a second 401, which the plugin would otherwise read
- *   as a dead session and log the user out of a perfectly live one.
+ *   0.8.8-rc2 the mount is guarded by a middleware secured by *default* (`secureImageLinks !== false`)
+ *   that authenticates on the cookie; before 0.8.10-rc1 it had no `Authorization` branch, so a 401
+ *   there is no verdict on the session, and reading it as one would log the user out of a live one.
  * - [ImageCookiePlugin] uses it as the attach gate, so the refresh-token cookie goes to this mount and
  *   nowhere else.
  *
