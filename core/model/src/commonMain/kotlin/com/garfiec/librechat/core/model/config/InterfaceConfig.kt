@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.model.config
 import com.garfiec.librechat.core.common.BackendVersion
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -264,6 +265,17 @@ const val CONVERSATION_TITLE_OWNERSHIP_VERSION: Int = 1
 fun skillsDefaultActiveOnShare(skills: JsonElement?): Boolean {
     val obj = skills as? JsonObject ?: return false
     return (obj["defaultActiveOnShare"] as? JsonPrimitive)?.let { !it.isString && it.booleanOrNull == true } == true
+}
+
+/**
+ * Whether skill creators may install from GitHub: `interface.skills.githubImport`, on unless set
+ * false, and off with the whole section off. Mirrors upstream `isGitHubSkillImportEnabled`.
+ */
+fun skillsGitHubImportEnabled(skills: JsonElement?): Boolean {
+    if ((skills as? JsonPrimitive)?.let { !it.isString && it.booleanOrNull == false } == true) return false
+    val setting = (skills as? JsonObject)?.get("githubImport") as? JsonPrimitive ?: return true
+    if (setting is JsonNull) return true
+    return !setting.isString && setting.booleanOrNull == true
 }
 
 /**

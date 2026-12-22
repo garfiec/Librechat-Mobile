@@ -31,4 +31,15 @@ class SkillsDefaultActiveOnShareTest {
         assertFalse(skillsDefaultActiveOnShare(config("""{"skills": {"defaultActiveOnShare": false}}""").skills))
         assertFalse(skillsDefaultActiveOnShare(config("""{"skills": {"defaultActiveOnShare": "true"}}""").skills))
     }
+
+    @Test
+    fun github_import_is_on_unless_set_off() {
+        assertTrue(skillsGitHubImportEnabled(config("{}").skills))
+        assertTrue(skillsGitHubImportEnabled(config("""{"skills": true}""").skills))
+        assertTrue(skillsGitHubImportEnabled(config("""{"skills": {"use": true}}""").skills))
+        assertTrue(skillsGitHubImportEnabled(config("""{"skills": {"githubImport": null}}""").skills))
+        assertFalse(skillsGitHubImportEnabled(config("""{"skills": false}""").skills))
+        assertFalse(skillsGitHubImportEnabled(config("""{"skills": {"githubImport": false}}""").skills))
+        assertFalse(skillsGitHubImportEnabled(config("""{"skills": {"githubImport": "yes"}}""").skills))
+    }
 }

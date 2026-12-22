@@ -176,4 +176,17 @@
         <item quantity="one">Import failed for %1$d file. The incomplete skill was removed, but automatic cleanup did not finish.</item>
         <item quantity="other">Import failed for %1$d files. The incomplete skill was removed, but automatic cleanup did not finish.</item>
     </plurals>
+    <!-- Install a skill from GitHub -->
+    <string name="skill_github">Install from GitHub</string>
+    <string name="skill_github_source">Public repository or skills command</string>
+    <string name="skill_github_example">npx skills add vercel-labs/agent-skills</string>
+    <string name="skill_github_trust">Only install skills from sources you trust.</string>
+    <string name="skill_github_choose">Choose a skill</string>
+    <string name="skill_github_install">Install</string>
+    <string name="skill_github_busy">Too many installs right now. Try again shortly.</string>
+    <string name="skill_github_invalid">Enter owner/repo, a GitHub URL, or a skills add command.</string>
+    <string name="skill_github_empty">No matching SKILL.md found. Check the repository or skill name.</string>
+    <string name="skill_github_download">Couldn’t download the repository. Check that it’s public and within the upload limit.</string>
+    <string name="skill_github_failed">Couldn’t install this skill. Check its files and try again.</string>
+    <string name="skill_github_duplicate">A skill with this name already exists.</string>
 </resources>

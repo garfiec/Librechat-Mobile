@@ -2664,8 +2664,12 @@ GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId
 /download], GET /api/projects/conversations/:id/share, GET /api/projects/:id/files/:fileId
                                                 shared projects (NOT BUILT, wave 2;
                                                 interface.projects.share off by default)
-/api/skills/:id/revisions*, /api/skills/suggestions*, POST /api/skills/import/github
-                                                adaptive skills and GitHub import (NOT BUILT, wave 2)
+/api/skills/:id/revisions*, /api/skills/suggestions*
+                                                adaptive skills (NOT BUILT, wave 2)
+POST /api/skills/import/github                  install a skill from GitHub (BUILT: skills list ›
+                                                More › Install from GitHub; gated supportsFeature
+                                                0.8.10-rc1 / 2026-12-22 and
+                                                interface.skills.githubImport != false)
 GET|POST /api/convos/import/jobs[/:id]          background import jobs (BUILT: Settings › Privacy &
                                                 data › Import conversations, preview then confirm,
                                                 polled; gated supportsFeature 0.8.10-rc1 /

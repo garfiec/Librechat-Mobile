@@ -64,6 +64,7 @@ import com.garfiec.librechat.feature.skills.components.SkillCard
 import com.garfiec.librechat.feature.skills.components.SkillCardPlaceholder
 import com.garfiec.librechat.feature.skills.components.SkillImportFailureDialog
 import com.garfiec.librechat.feature.skills.resources.Res
+import com.garfiec.librechat.feature.skills.resources.skill_github
 import com.garfiec.librechat.feature.skills.resources.skills_back
 import com.garfiec.librechat.feature.skills.resources.skills_empty
 import com.garfiec.librechat.feature.skills.resources.skills_empty_body
@@ -101,6 +102,8 @@ class SkillsListActions(
     val onLoadFirstPage: () -> Unit = {},
     val onSearchQueryChange: (String) -> Unit = {},
     val onDismissImportFailure: () -> Unit = {},
+    /** Install from GitHub; null where the server does not offer it. */
+    val onInstallFromGitHub: (() -> Unit)? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -160,6 +163,15 @@ fun SkillsListScreenContent(
                                                 enabled = !uiState.isImporting,
                                                 onClick = onImport,
                                             ),
+                                        ) + listOfNotNull(
+                                            actions.onInstallFromGitHub?.let { onInstall ->
+                                                BarMenuItem(
+                                                    id = "github",
+                                                    label = stringResource(Res.string.skill_github),
+                                                    icon = BarIcons.Source,
+                                                    onClick = onInstall,
+                                                )
+                                            },
                                         ),
                                     ),
                                 ),

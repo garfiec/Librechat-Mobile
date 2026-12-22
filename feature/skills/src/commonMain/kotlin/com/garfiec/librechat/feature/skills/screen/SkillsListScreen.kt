@@ -13,10 +13,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.feature.skills.SkillErrorKind
+import com.garfiec.librechat.feature.skills.components.GitHubSkillDialog
+import com.garfiec.librechat.feature.skills.components.GitHubSkillDialogActions
+import com.garfiec.librechat.feature.skills.components.SkillImportFailureDialog
 import com.garfiec.librechat.feature.skills.components.rememberSkillFilePicker
 import com.garfiec.librechat.feature.skills.resources.Res
 import com.garfiec.librechat.feature.skills.resources.skills_load_more_failed
 import com.garfiec.librechat.feature.skills.resources.skills_retry
+import com.garfiec.librechat.feature.skills.viewmodel.GitHubSkillImportViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillsListEvent
 import com.garfiec.librechat.feature.skills.viewmodel.SkillsListViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -29,8 +33,10 @@ fun SkillsListScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SkillsListViewModel = koinViewModel(),
+    gitHubViewModel: GitHubSkillImportViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val gitHub by gitHubViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val importPicker = rememberSkillFilePicker(onPick = { doc -> viewModel.importSkill(doc) })
 
@@ -57,6 +63,31 @@ fun SkillsListScreen(
         }
     }
 
+    val openSkill by rememberUpdatedState(onSkillClick)
+    val installedSkillId = gitHub.installedSkillId
+    LaunchedEffect(installedSkillId) {
+        if (installedSkillId == null) return@LaunchedEffect
+        gitHubViewModel.consumeInstalled()
+        openSkill(installedSkillId)
+    }
+    // A per-file failure can leave a partial skill listed until it is removed by hand.
+    val gitHubFailure = gitHub.failure
+    LaunchedEffect(gitHubFailure) { if (gitHubFailure != null) viewModel.refresh() }
+    if (gitHub.open) {
+        GitHubSkillDialog(
+            state = gitHub,
+            actions = remember(gitHubViewModel) {
+                GitHubSkillDialogActions(
+                    onSourceChange = gitHubViewModel::onSourceChange,
+                    onChoose = gitHubViewModel::onChoose,
+                    onInstall = gitHubViewModel::install,
+                    onDismiss = gitHubViewModel::close,
+                )
+            },
+        )
+    }
+    gitHubFailure?.let { SkillImportFailureDialog(failure = it, onDismiss = gitHubViewModel::dismissFailure) }
+
     SkillsListScreenContent(
         uiState = uiState,
         actions = SkillsListActions(
@@ -70,6 +101,7 @@ fun SkillsListScreen(
             onLoadFirstPage = viewModel::loadFirstPage,
             onSearchQueryChange = viewModel::onSearchQueryChanged,
             onDismissImportFailure = viewModel::dismissImportFailure,
+            onInstallFromGitHub = if (gitHub.available) gitHubViewModel::open else null,
         ),
         snackbarHostState = snackbarHostState,
         modifier = modifier,

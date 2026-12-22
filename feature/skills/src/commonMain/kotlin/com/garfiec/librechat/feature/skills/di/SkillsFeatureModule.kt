@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.skills.di
 
 import com.garfiec.librechat.feature.skills.SkillFileChanges
 import com.garfiec.librechat.feature.skills.SkillSaveNotices
+import com.garfiec.librechat.feature.skills.viewmodel.GitHubSkillImportViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillAclViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillDetailViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillEditorViewModel
@@ -18,6 +19,7 @@ val skillsFeatureModule = module {
     // One per app: the file screen posts a save, the detail page's file list reloads for it.
     single { SkillFileChanges() }
     viewModelOf(::SkillsListViewModel)
+    viewModelOf(::GitHubSkillImportViewModel)
     viewModelOf(::SkillAclViewModel)
 
     // SkillDetail/SkillEditor VMs receive skillId via parametersOf from the nav

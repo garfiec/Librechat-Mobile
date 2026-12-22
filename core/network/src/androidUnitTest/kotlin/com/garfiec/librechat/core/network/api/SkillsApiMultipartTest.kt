@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.skills.GitHubSkillImport
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -197,5 +198,29 @@ class SkillsApiMultipartTest {
         val prefix = SkillsApi(client(engine)).getSkillFileRawPrefix("sk-1", "a.txt", maxBytes = 1025)
 
         assertThat(prefix.decodeToString()).isEqualTo("short")
+    }
+
+    @Test
+    fun `importGitHubSkill sends the source and reads either choices or the installed skill`() = runTest {
+        val bodies = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            bodies += (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            val answer = if (bodies.size == 1) {
+                """{"commit":"abc","choices":[{"path":"","name":"root"},{"path":"skills/pdf","name":"pdf"}]}"""
+            } else {
+                skillJson
+            }
+            respond(answer, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val api = SkillsApi(client(engine))
+
+        val first = api.importGitHubSkill("owner/repo", selection = null, commit = null)
+        val choices = (first as GitHubSkillImport.Choose).choices
+        assertThat(choices.choices.map { it.name }).containsExactly("root", "pdf").inOrder()
+        val second = api.importGitHubSkill("owner/repo", choices.choices[1], choices.commit)
+
+        assertThat((second as GitHubSkillImport.Installed).skill.id).isEqualTo("sk-1")
+        assertThat(bodies[0]).isEqualTo("""{"source":"owner/repo"}""")
+        assertThat(bodies[1]).isEqualTo("""{"source":"owner/repo","selection":{"commit":"abc","path":"skills/pdf"}}""")
     }
 }
