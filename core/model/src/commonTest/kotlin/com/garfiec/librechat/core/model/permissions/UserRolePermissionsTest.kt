@@ -178,4 +178,47 @@ class UserRolePermissionsTest {
             }
         """.trimIndent()
     }
+
+    @Test
+    fun shareGroupsScopesGroupAndRoleGrantsApartFromPeople() {
+        val role = UserRolePermissions(
+            name = "USER",
+            permissions = mapOf(
+                "AGENTS" to mapOf("SHARE" to true, "SHARE_GROUPS" to false, "SHARE_PUBLIC" to false),
+                "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true, "VIEW_GROUPS" to true, "VIEW_ROLES" to true),
+            ),
+        )
+        val scopes = role.shareScopes(PermissionType.AGENTS)
+        assertTrue(scopes.allows("user"))
+        assertFalse(scopes.allows("group"))
+        assertFalse(scopes.allows("role"))
+        assertTrue(scopes.canShare)
+    }
+
+    @Test
+    fun shareGroupsFallsBackToShareOnAnOlderServer() {
+        val role = UserRolePermissions(
+            name = "USER",
+            permissions = mapOf(
+                "SKILLS" to mapOf("SHARE" to true),
+                "PEOPLE_PICKER" to mapOf("VIEW_GROUPS" to true),
+            ),
+        )
+        val scopes = role.shareScopes(PermissionType.SKILLS)
+        assertTrue(scopes.allows("group"))
+        assertFalse(scopes.allows("user"))
+    }
+
+    @Test
+    fun noShareScopeAndNoPublicMeansNothingToShare() {
+        val role = UserRolePermissions(
+            name = "USER",
+            permissions = mapOf(
+                "PROMPTS" to mapOf("SHARE" to false, "SHARE_GROUPS" to true, "SHARE_PUBLIC" to false),
+                "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true),
+            ),
+        )
+        assertFalse(role.shareScopes(PermissionType.PROMPTS).canShare)
+        assertFalse(null.shareScopes(PermissionType.PROMPTS).canShare)
+    }
 }

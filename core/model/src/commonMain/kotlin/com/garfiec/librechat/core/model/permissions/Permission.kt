@@ -12,6 +12,9 @@ enum class Permission(val serverKey: String) {
     UPDATE("UPDATE"),
     READ("READ"),
     SHARE("SHARE"),
+
+    /** Sharing with groups and roles. A role stored without it inherits [SHARE] (see [shareScopes]). */
+    SHARE_GROUPS("SHARE_GROUPS"),
     OPT_OUT("OPT_OUT"),
     SHARE_PUBLIC("SHARE_PUBLIC"),
 

@@ -239,6 +239,24 @@ class AgentAclViewModelTest {
         assertThat(viewModel.uiState.value.searchResults).containsExactly(bob)
     }
 
+    @Test
+    fun `search offers groups only when the role may share with groups`() = runTest(testDispatcher) {
+        val team = Principal(type = "group", id = "g-team", name = "Team")
+        coEvery { permissionsRepository.searchPrincipals(any(), any()) } returns Result.Success(listOf(bob, team))
+        role.value = sharingUser.copy(
+            permissions = mapOf(
+                "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true, "VIEW_GROUPS" to true),
+                "AGENTS" to mapOf("SHARE" to true, "SHARE_GROUPS" to false),
+            ),
+        )
+        val viewModel = loaded()
+
+        viewModel.onSearchQueryChanged("te")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.searchResults).containsExactly(bob)
+    }
+
     // --- a change during the first load ---
 
     @Test
@@ -404,7 +422,10 @@ class AgentAclViewModelTest {
     fun `without AGENTS SHARE_PUBLIC public access can't be turned on`() = runTest(testDispatcher) {
         role.value = UserRolePermissions(
             name = "USER",
-            permissions = mapOf("AGENTS" to mapOf("SHARE" to true, "SHARE_PUBLIC" to false)),
+            permissions = mapOf(
+                "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true),
+                "AGENTS" to mapOf("SHARE" to true, "SHARE_PUBLIC" to false),
+            ),
         )
         serverGrants = serverGrants.copy(public = false, publicAccessRoleId = null)
         val viewModel = loaded()

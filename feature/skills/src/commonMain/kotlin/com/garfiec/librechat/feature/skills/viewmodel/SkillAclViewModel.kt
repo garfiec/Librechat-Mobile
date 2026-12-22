@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.canSearchPeople
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
+import com.garfiec.librechat.core.model.permissions.shareScopes
 import com.garfiec.librechat.feature.skills.principalKey
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -190,7 +191,10 @@ class SkillAclViewModel(
     private suspend fun runSearch(trimmed: String) {
         when (val r = permissionsRepository.searchPrincipals(trimmed)) {
             is Result.Success -> _uiState.value = _uiState.value.copy(
-                searchResults = r.data,
+                // Only the principal types this role may grant on skills (SHARE vs SHARE_GROUPS).
+                searchResults = r.data.filter {
+                    roleRepository.userPermissions.value.shareScopes(PermissionType.SKILLS).allows(it.type)
+                },
                 isSearching = false,
                 searchFailed = false,
             )

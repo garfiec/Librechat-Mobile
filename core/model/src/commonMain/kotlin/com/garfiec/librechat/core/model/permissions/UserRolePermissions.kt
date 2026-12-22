@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.permissions
 
+import com.garfiec.librechat.core.model.PrincipalType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -115,3 +116,56 @@ fun UserRolePermissions?.canSearchPeople(): Boolean =
 private const val PEOPLE_PICKER_ADMIN_ROLE = "ADMIN"
 
 private val PEOPLE_PICKER_VIEWS = listOf(Permission.VIEW_USERS, Permission.VIEW_GROUPS, Permission.VIEW_ROLES)
+
+/**
+ * What a role can grant on one resource type: upstream `useShareScopes` over `getShareScopes`
+ * (`packages/data-provider/src/sharing.ts`, mirrored). People need SHARE, groups and roles
+ * SHARE_GROUPS (inherited from SHARE while absent), everyone SHARE_PUBLIC; each principal type also
+ * needs its people-picker lookup. A type outside the scope model shares with anyone it can look up.
+ * A null role grants nothing.
+ */
+data class ShareScopes(
+    val people: Boolean,
+    val groups: Boolean,
+    val everyone: Boolean,
+    private val lookups: Set<String>,
+) {
+    /** Whether a grant to a principal of [principalType] (`user`, `group`, `role`) may be offered. */
+    fun allows(principalType: String): Boolean = principalType in lookups && when (principalType) {
+        PrincipalType.USER -> people
+        PrincipalType.GROUP, PrincipalType.ROLE -> groups
+        else -> false
+    }
+
+    /** The role can share this resource some way, so the share action is worth offering. */
+    val canShare: Boolean get() = lookups.any(::allows) || everyone
+
+    companion object {
+        val NONE = ShareScopes(people = false, groups = false, everyone = false, lookups = emptySet())
+    }
+}
+
+fun UserRolePermissions?.shareScopes(type: PermissionType): ShareScopes {
+    val role = this ?: return ShareScopes.NONE
+    val flags = role.permissions[type.serverKey]
+    val admin = role.name == PEOPLE_PICKER_ADMIN_ROLE
+    val lookups = buildSet {
+        if (admin || role.hasAccessStrict(PermissionType.PEOPLE_PICKER, Permission.VIEW_USERS)) add(PrincipalType.USER)
+        if (admin || role.hasAccessStrict(PermissionType.PEOPLE_PICKER, Permission.VIEW_GROUPS)) add(PrincipalType.GROUP)
+        if (admin || role.hasAccessStrict(PermissionType.PEOPLE_PICKER, Permission.VIEW_ROLES)) add(PrincipalType.ROLE)
+    }
+    val everyone = flags?.get(Permission.SHARE_PUBLIC.serverKey) == true
+    if (type !in SHARE_SCOPE_TYPES) return ShareScopes(people = true, groups = true, everyone = everyone, lookups = lookups)
+    val people = flags?.get(Permission.SHARE.serverKey) == true
+    val groups = flags?.get(Permission.SHARE_GROUPS.serverKey) ?: people
+    return ShareScopes(people = people, groups = groups, everyone = everyone, lookups = lookups)
+}
+
+/** Upstream `SHARE_SCOPE_TYPES`: the resource types whose role permissions carry the three scopes. */
+private val SHARE_SCOPE_TYPES = setOf(
+    PermissionType.AGENTS,
+    PermissionType.PROMPTS,
+    PermissionType.MCP_SERVERS,
+    PermissionType.REMOTE_AGENTS,
+    PermissionType.SKILLS,
+)

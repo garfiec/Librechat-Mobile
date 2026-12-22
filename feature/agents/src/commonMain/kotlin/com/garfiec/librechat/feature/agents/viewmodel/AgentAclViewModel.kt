@@ -19,6 +19,7 @@ import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.canSearchPeople
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
+import com.garfiec.librechat.core.model.permissions.shareScopes
 import com.garfiec.librechat.core.model.skills.SkillViewer
 import com.garfiec.librechat.core.model.skills.toSkillViewer
 import kotlinx.coroutines.Job
@@ -299,7 +300,10 @@ class AgentAclViewModel(
     private suspend fun runSearch(trimmed: String) {
         when (val r = permissionsRepository.searchPrincipals(trimmed)) {
             is Result.Success -> _uiState.value = _uiState.value.copy(
-                searchResults = r.data,
+                // Only the principal types this role may grant on agents (SHARE vs SHARE_GROUPS).
+                searchResults = r.data.filter {
+                    roleRepository.userPermissions.value.shareScopes(PermissionType.AGENTS).allows(it.type)
+                },
                 isSearching = false,
                 searchFailed = false,
             )
@@ -414,7 +418,7 @@ internal fun resolveAgentCanShare(
 ): Boolean {
     val isAdmin = viewer?.isAdmin == true
     val isAuthor = !authorId.isNullOrBlank() && authorId == viewer?.userId
-    val roleAllows = isAdmin || role.hasAccessStrictOrDenied(PermissionType.AGENTS, Permission.SHARE)
+    val roleAllows = isAdmin || role.shareScopes(PermissionType.AGENTS).canShare
     return roleAllows && (isAuthor || isAdmin || PermissionBits.has(agentBits, PermissionBits.SHARE))
 }
 
