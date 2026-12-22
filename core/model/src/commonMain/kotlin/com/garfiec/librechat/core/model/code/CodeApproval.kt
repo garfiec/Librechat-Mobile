@@ -119,6 +119,17 @@ object CodeApproval {
     }
 
     /**
+     * The mode a turn asks for while an attached run reports [running]: never more than either
+     * (`narrowCodeApprovalMode`), since a run can report a mode nobody granted it. Null [requested]
+     * is `ask`.
+     */
+    fun narrow(requested: String?, running: String?): String? {
+        if (running == null) return requested
+        val chosen = requested ?: CodeApprovalMode.ASK
+        return CodeApprovalMode.ALL.firstOrNull { it == chosen || it == running } ?: CodeApprovalMode.ASK
+    }
+
+    /**
      * The mode a turn carries: the chat's pick while policy offers it, else the picker's
      * fallback; `ask` for a turn sent without a workspace; null when the picker isn't [Picker.supported].
      */

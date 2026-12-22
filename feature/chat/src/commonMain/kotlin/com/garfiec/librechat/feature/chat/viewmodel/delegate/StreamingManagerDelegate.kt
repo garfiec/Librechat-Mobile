@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.content.Compaction
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.error.parseUserKeyError
+import com.garfiec.librechat.core.model.response.ChatAbortResponse
 import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.core.model.response.StatusResumeUserMessage
 import com.garfiec.librechat.core.model.response.TerminalOutcome
@@ -32,6 +33,7 @@ import com.garfiec.librechat.feature.chat.util.isSpecRefusal
 import com.garfiec.librechat.feature.chat.util.keyEndpointOf
 import com.garfiec.librechat.feature.chat.util.resolvedResponseMessage
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
+import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
@@ -628,6 +630,7 @@ class StreamingManagerDelegate(
         // Re-asserted in endStream, since anything queued between here and the final frame
         // arrives after this pause() has already no-opped on an empty queue.
         queueDelegate.pause()
+        val unanswered = !currentTurnCreated
         scope.launch {
             val abortResult = chatRepository.abortChat(
                 streamId = handle.state.conversationId,
@@ -638,7 +641,7 @@ class StreamingManagerDelegate(
                 // The ack hands back the steers the stopped run never injected — the only report
                 // for this ending. Claimed inside the call so it cannot be skipped.
                 claimSteers = steeringDelegate::reclaimAborted,
-            )
+            ).orUnansweredAbort(unanswered, chatRepository, handle.state, steeringDelegate, queueDelegate)
             // RUN_REPLACED: the stopped run had already ended and the server left the newer run
             // alone; the ended run's own Final settles the turn, with the watchdog as backstop.
             if (abortResult is Result.Error && !abortResult.isRunReplaced()) {
@@ -1324,6 +1327,7 @@ internal fun MessagesState.attachedTo(status: ChatStatusResponse): MessagesState
     val run = AttachedRun(
         requestId = status.resumeState?.userMessage?.messageId?.takeIf { it.isNotBlank() },
         responseId = status.resumeState?.responseMessageId?.takeIf { it.isNotBlank() },
+        approvalMode = status.codeApprovalMode,
     )
     val unseenRequest = status.resumeState?.userMessage?.toMessage()?.takeIf { request ->
         messages.none { it.messageId == request.messageId || request.isServerCopyOf(it) }
@@ -1444,6 +1448,29 @@ private suspend fun ChatRepository.runStatus(
     if (!status.active) status.terminalOutcome?.createdAt?.let(queue::retireAdmissionsBefore)
 }
 
+/**
+ * A turn the server hasn't answered may not run under its conversation yet: when [unanswered] and
+ * this abort missed, stops the generation `/chat/status` names there (upstream's `stopUnanswered`).
+ */
+private suspend fun Result<ChatAbortResponse>.orUnansweredAbort(
+    unanswered: Boolean,
+    repository: ChatRepository,
+    state: ChatUiState,
+    steering: SteeringDelegate,
+    queue: MessageQueueDelegate,
+): Result<ChatAbortResponse> {
+    val conversationId = state.conversationId
+    if (this !is Result.Error || isRunReplaced() || !unanswered || conversationId == null) return this
+    val status = suspendRunCatching { repository.runStatus(conversationId, steering, queue) }.getOrNull()
+    if (status?.active != true) return this
+    return repository.abortChat(
+        streamId = conversationId,
+        isTemporary = state.isTemporaryChat,
+        generationCreatedAt = status.createdAt,
+        claimSteers = steering::reclaimAborted,
+    )
+}
+
 private val MessagesState.compactionPending: Boolean get() = isCompacting || compactionQueued
 
 /**
@@ -1456,6 +1483,7 @@ internal fun MessagesState.placedBy(created: StreamEvent.Created): MessagesState
     val run = AttachedRun(
         requestId = created.messageId.takeIf { it.isNotBlank() } ?: attachedRun?.requestId,
         responseId = turn.liveReplyId?.takeIf { it.isNotBlank() } ?: attachedRun?.responseId,
+        approvalMode = attachedRun?.approvalMode,
     )
     if (run == attachedRun) return this
     return copy(

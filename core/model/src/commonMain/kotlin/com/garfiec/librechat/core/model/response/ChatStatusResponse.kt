@@ -46,6 +46,8 @@ data class ChatStatusResponse(
     val resumeState: StatusResumeState? = null,
     /** How the conversation's last run ended (0.8.10-rc1), once its end is persisted; null while live. */
     val terminalOutcome: TerminalOutcome? = null,
+    /** The approval mode the live run decides its gated code calls under; absent once it ended. */
+    val codeApprovalMode: String? = null,
 )
 
 /** A finished run's identity and disposition, as `/chat/status` reports it for an inactive run. */
