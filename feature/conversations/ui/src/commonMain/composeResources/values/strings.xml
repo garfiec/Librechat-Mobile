@@ -445,4 +445,6 @@
     <string name="project_chat_stop_mine">Members can no longer read it. Your chat stays, and so do copies people made.</string>
     <string name="project_chat_stop_theirs">Members can no longer read it. The chat itself stays with its author, and so do copies people made.</string>
     <string name="project_chat_stop_error">Could not stop sharing this chat</string>
+    <string name="workspace_artifacts">Artifacts</string>
+    <string name="workspace_hint_artifacts">Pages, documents and diagrams your agents made</string>
 </resources>

@@ -8168,6 +8168,88 @@
       },
       "why": "The card limits the publish form checks before sending: name 128, summary 512, 10 tags of 32 characters.",
       "failure_mode": "A card within the form limits is refused by the server as invalid, or the form blocks one the server accepts."
+    },
+    {
+      "id": "artifact-tool-results",
+      "upstream": {
+        "file": "packages/data-provider/src/exhibits.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/ArtifactToolResults.kt",
+        "symbol": "ArtifactTools / ArtifactToolResults (RESULT, LOCKED_OUTCOME, outcome)"
+      },
+      "why": "The artifact tool names, which calls draw a row (ROW_TOOLS), the RESULT regex read off the start of a possibly shortened output, and the shared/locked prefixes. Ported regex for regex.",
+      "failure_mode": "A renamed tool or a reordered result field makes artifact calls render as generic tool calls with raw JSON, or a published version reads as refused. Nothing fails to decode."
+    },
+    {
+      "id": "artifact-refusal-outcome",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/exhibit.ts",
+        "symbol": "parseRefusal",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/ArtifactToolResults.kt",
+        "symbol": "ArtifactToolResults.isRefusal"
+      },
+      "why": "Which writer outputs count as a call that saved nothing: refused, unknown, or a locked call that failed or is unknown (stopped is not).",
+      "failure_mode": "An activity group's failed count disagrees with the web's: a refused write reads as done, or a stopped one as failed."
+    },
+    {
+      "id": "artifact-refusal-reasons",
+      "upstream": {
+        "file": "packages/chat/src/components/parts/ArtifactCall.tsx",
+        "symbol": "REFUSALS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/LibraryArtifactCallCard.kt",
+        "symbol": "REFUSALS"
+      },
+      "why": "The refusal codes that get their own wording on an artifact call card; any other code reads the generic \"not saved\".",
+      "failure_mode": "A new refusal code upstream words its reason on the web while mobile shows only \"not saved\"."
+    },
+    {
+      "id": "share-include-artifacts",
+      "upstream": {
+        "file": "packages/api/src/exhibit/chat.ts",
+        "symbol": "chosenSchema",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/share/ShareLinkController.kt",
+        "symbol": "includeArtifacts()"
+      },
+      "why": "Share create and update read includeArtifacts as the literal true; an update re-derives it, so a missing value stops sharing the chat's artifacts. The sheet sends true or false while the chat showed any, nothing otherwise.",
+      "failure_mode": "If upstream starts keeping the stored choice on an omitted field, or reads another key, an update silently drops or keeps artifacts against the switch."
+    },
+    {
+      "id": "artifact-findings-explain",
+      "upstream": {
+        "file": "client/src/components/Exhibit/useFindings.ts",
+        "symbol": "explain",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactViewerViewModel.kt",
+        "symbol": "explainFindings"
+      },
+      "why": "Before a report is sent, a failed request for a path the version does not have is marked not_in_artifact, so the agent learns the file is missing rather than that the network failed.",
+      "failure_mode": "The agent reads the same display differently from mobile and from the web, and may retry a fetch instead of adding the file."
+    },
+    {
+      "id": "artifact-viewer-bridge",
+      "upstream": {
+        "file": "client/src/components/Exhibit/bridge.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
+        "symbol": "LibraryArtifactPage (+ openableLink in LibraryArtifactViewerViewModel.kt)"
+      },
+      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report and ui/open-link (https, http, mailto, at most 64k characters).",
+      "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined."
     }
   ]
 }

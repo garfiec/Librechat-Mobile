@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.result.apiCallCatching
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.common.result.toSafeError
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
@@ -57,16 +58,18 @@ class ShareRepositoryImpl(
         conversationId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean?,
     ): Result<String> =
-        safeApiCall { createOrAdopt(conversationId, targetMessageId, snapshotFiles) }.bumpOnSuccess()
+        safeApiCall { createOrAdopt(conversationId, targetMessageId, snapshotFiles, includeArtifacts) }.bumpOnSuccess()
 
     private suspend fun createOrAdopt(
         conversationId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean?,
     ): String =
         try {
-            shareApi.createShareLink(conversationId, targetMessageId, snapshotFiles).shareId
+            shareApi.createShareLink(conversationId, targetMessageId, snapshotFiles, includeArtifacts).shareId
                 ?: throw IllegalStateException("Server returned no shareId")
         } catch (e: ApiException) {
             if (e.statusCode != HTTP_CONFLICT) throw e
@@ -74,6 +77,9 @@ class ShareRepositoryImpl(
         }
 
     private fun ShareLinkLookup.liveShareId(): String? = shareId?.takeIf { success }
+
+    override suspend fun chatArtifacts(conversationId: String, targetMessageId: String?): Result<ChatArtifacts> =
+        safeApiCall { shareApi.getChatArtifacts(conversationId, targetMessageId) }
 
     override suspend fun getSharedLinksPaginated(
         cursor: String?,
@@ -96,11 +102,12 @@ class ShareRepositoryImpl(
         shareId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean?,
     ): Result<SharedLink> =
         apiCallCatching<Result<SharedLink>>(
             {
                 Result.Success(
-                    shareApi.updateShareLink(shareId, UpdateShareRequest(targetMessageId, snapshotFiles)),
+                    shareApi.updateShareLink(shareId, UpdateShareRequest(targetMessageId, snapshotFiles, includeArtifacts)),
                 )
             },
         ) { e ->

@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
@@ -37,11 +38,13 @@ interface ShareRepository {
      * @param targetMessageId the branch tail to share up to, or null for the newest branch.
      * @param snapshotFiles whether the link includes files; null is omitted, which the server
      *   reads as true.
+     * @param includeArtifacts true shares the chat's library artifacts; null shares none.
      */
     suspend fun createShareLink(
         conversationId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean? = null,
     ): Result<String>
 
     /**
@@ -53,12 +56,17 @@ interface ShareRepository {
      *
      * @param snapshotFiles the link's file choice. The server re-derives it from every update and
      *   reads an omitted value as true, so a null here turns files back on: pass the stored choice.
+     * @param includeArtifacts re-derived the same way, but an omitted value stops sharing them.
      */
     suspend fun updateShareLink(
         shareId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean? = null,
     ): Result<SharedLink>
+
+    /** How many library artifacts the chat shows, and how many the caller may share with it. */
+    suspend fun chatArtifacts(conversationId: String, targetMessageId: String?): Result<ChatArtifacts>
 
     /** Revokes a link. A link that is already gone (404) counts as deleted. */
     suspend fun deleteShareLink(shareId: String): Result<Unit>

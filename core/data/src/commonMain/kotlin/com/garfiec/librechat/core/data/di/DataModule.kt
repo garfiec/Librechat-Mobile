@@ -51,6 +51,8 @@ import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.ApiKeyRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepository
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepositoryImpl
+import com.garfiec.librechat.core.data.repository.ArtifactsRepository
+import com.garfiec.librechat.core.data.repository.ArtifactsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.AuthRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
@@ -614,6 +616,17 @@ val dataModule = module {
             json = get(),
             projectChanges = get(),
             activeAccountProvider = get(),
+            artifacts = get(),
+        )
+    }
+
+    single<ArtifactsRepository> {
+        ArtifactsRepositoryImpl(
+            api = get(),
+            serverUrlProvider = get(),
+            configRepository = get(),
+            roleRepository = get(),
+            scope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }
 

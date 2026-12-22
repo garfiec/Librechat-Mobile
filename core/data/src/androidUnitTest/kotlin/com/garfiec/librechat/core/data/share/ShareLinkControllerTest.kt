@@ -4,8 +4,10 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
+import com.garfiec.librechat.core.model.share.ArtifactsOption
 import com.garfiec.librechat.core.model.share.FilesOption
 import com.garfiec.librechat.core.model.share.ShareAudience
 import com.garfiec.librechat.core.model.share.ShareSheetError
@@ -133,12 +135,61 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
         assertThat(controller.awaitLinked().shareId).isEqualTo("s1")
     }
 
+    // ── artifacts ──────────────────────────────────────────────────────────
+
+    @Test
+    fun `a chat that showed artifacts offers the switch off, and Create sends the choice`() = runTest {
+        config.value = config.value?.copy(exhibitsEnabled = true)
+        coEvery { shareApi.getShareLink("convo") } returns none andThen live("new")
+        coEvery { shareApi.getChatArtifacts("convo", null) } returns ChatArtifacts(shown = 3, allowed = 2)
+        coEvery { shareApi.createShareLink("convo", null, true, true) } returns link("new")
+        val controller = controller()
+
+        controller.open("convo")
+        val offered = controller.await { (it as? ShareSheetState.NoLink)?.artifactsOption != null } as ShareSheetState.NoLink
+        controller.setIncludeArtifacts(true)
+        controller.create()
+        controller.awaitLinked()
+
+        assertThat(offered.artifactsOption).isEqualTo(ArtifactsOption(include = false, allowed = 2, shown = 3))
+        coVerify(exactly = 1) { shareApi.createShareLink("convo", null, true, true) }
+    }
+
+    @Test
+    fun `a chat that showed no artifacts offers no switch and sends nothing about them`() = runTest {
+        config.value = config.value?.copy(exhibitsEnabled = true)
+        coEvery { shareApi.getShareLink("convo") } returns none andThen live("new")
+        coEvery { shareApi.getChatArtifacts("convo", null) } returns ChatArtifacts(shown = 0, allowed = 0)
+        coEvery { shareApi.createShareLink("convo", null, true, null) } returns link("new")
+        val controller = controller()
+
+        controller.open("convo")
+        settle()
+        assertThat(controller.awaitNoLink().artifactsOption).isNull()
+        controller.create()
+        controller.awaitLinked()
+
+        coVerify(exactly = 1) { shareApi.createShareLink("convo", null, true, null) }
+    }
+
+    @Test
+    fun `without exhibits on the server the chat's artifacts are never asked for`() = runTest {
+        coEvery { shareApi.getShareLink("convo") } returns none
+        val controller = controller()
+
+        controller.open("convo")
+        settle()
+
+        assertThat(controller.awaitNoLink().artifactsOption).isNull()
+        coVerify(exactly = 0) { shareApi.getChatArtifacts(any(), any()) }
+    }
+
     // ── create ─────────────────────────────────────────────────────────────
 
     @Test
     fun `Create sends the switch and shows the link the server now holds`() = runTest {
         coEvery { shareApi.getShareLink("convo") } returns none andThen live("new", snapshotFiles = false)
-        coEvery { shareApi.createShareLink("convo", null, false) } returns link("new")
+        coEvery { shareApi.createShareLink("convo", null, false, null) } returns link("new")
         val controller = controller()
 
         controller.open("convo")
@@ -156,7 +207,7 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
     fun `Create sends the file choice even when the switch is hidden`() = runTest {
         config.value = StartupConfig(sharedLinksEnabled = true)
         coEvery { shareApi.getShareLink("convo") } returns none andThen live("new")
-        coEvery { shareApi.createShareLink("convo", null, true) } returns link("new")
+        coEvery { shareApi.createShareLink("convo", null, true, null) } returns link("new")
         val controller = controller()
 
         controller.open("convo")
@@ -164,13 +215,13 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
         controller.create()
         controller.awaitLinked()
 
-        coVerify(exactly = 1) { shareApi.createShareLink("convo", null, true) }
+        coVerify(exactly = 1) { shareApi.createShareLink("convo", null, true, null) }
     }
 
     @Test
     fun `a link made elsewhere since the lookup is adopted, not an error`() = runTest {
         coEvery { shareApi.getShareLink("convo") } returns none andThen live("other")
-        coEvery { shareApi.createShareLink("convo", null, true) } throws
+        coEvery { shareApi.createShareLink("convo", null, true, null) } throws
             ApiException(409, "Share already exists", body = """{"message":"x","code":"SHARE_EXISTS"}""")
         val controller = controller()
 
@@ -186,7 +237,7 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
     @Test
     fun `from the chat, Create waits for a saved branch tail and retries once`() = runTest {
         coEvery { shareApi.getShareLink("convo") } returns none andThen live("new")
-        coEvery { shareApi.createShareLink("convo", "m2", true) } returns link("new")
+        coEvery { shareApi.createShareLink("convo", "m2", true, null) } returns link("new")
         val answers = ArrayDeque(listOf(ShareTarget.NotSaved, ShareTarget.Saved("m2")))
         val controller = controller()
 
@@ -201,8 +252,8 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
     @Test
     fun `a server-side TARGET_MESSAGE_NOT_FOUND re-resolves the target and retries once`() = runTest {
         coEvery { shareApi.getShareLink("convo") } returns none andThen live("new")
-        coEvery { shareApi.createShareLink("convo", "m1", true) } throws targetRejected("TARGET_MESSAGE_NOT_FOUND")
-        coEvery { shareApi.createShareLink("convo", "m2", true) } returns link("new")
+        coEvery { shareApi.createShareLink("convo", "m1", true, null) } throws targetRejected("TARGET_MESSAGE_NOT_FOUND")
+        coEvery { shareApi.createShareLink("convo", "m2", true, null) } returns link("new")
         val answers = ArrayDeque(listOf(ShareTarget.Saved("m1"), ShareTarget.Saved("m2")))
         val controller = controller()
 
@@ -254,7 +305,7 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
         val state = controller.await { it is ShareSheetState.NoLink && it.error != null } as ShareSheetState.NoLink
 
         assertThat(state.error).isEqualTo(ShareSheetError.NoMessages)
-        coVerify(exactly = 1) { shareApi.createShareLink("convo", null, true) }
+        coVerify(exactly = 1) { shareApi.createShareLink("convo", null, true, null) }
     }
 
     // ── update ─────────────────────────────────────────────────────────────
@@ -389,7 +440,7 @@ class ShareLinkControllerTest : ShareLinkControllerTestBase() {
     fun `after a card's link turns out gone, a new link opens in full`() = runTest {
         coEvery { shareApi.getShareLink("convo") } returns live("s1") andThen live("s2")
         coEvery { shareApi.updateShareLink("s1", any()) } throws ApiException(404, "Not Found")
-        coEvery { shareApi.createShareLink("convo", null, true) } returns link("s2")
+        coEvery { shareApi.createShareLink("convo", null, true, null) } returns link("s2")
         val controller = controller()
 
         controller.open("convo", focusShareId = "s1")

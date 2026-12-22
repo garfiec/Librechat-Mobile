@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.request.CreateShareRequest
 import com.garfiec.librechat.core.model.request.ForkSharedConversationRequest
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
@@ -62,10 +63,21 @@ class ShareApi constructor(
         conversationId: String,
         targetMessageId: String? = null,
         snapshotFiles: Boolean? = null,
+        includeArtifacts: Boolean? = null,
     ): SharedLink =
         client.post {
             url { path("api/share/$conversationId") }
-            setBody(CreateShareRequest(targetMessageId = targetMessageId, snapshotFiles = snapshotFiles))
+            setBody(CreateShareRequest(targetMessageId, snapshotFiles, includeArtifacts))
+        }.body()
+
+    /**
+     * GET /api/share/link/:conversationId/artifacts (0.8.10-rc1): how many library artifacts the
+     * chat shows up to [targetMessageId], and how many of them the caller may share with a link.
+     */
+    suspend fun getChatArtifacts(conversationId: String, targetMessageId: String?): ChatArtifacts =
+        client.get {
+            url { path("api/share/link/$conversationId/artifacts") }
+            parameter("targetMessageId", targetMessageId)
         }.body()
 
     /**

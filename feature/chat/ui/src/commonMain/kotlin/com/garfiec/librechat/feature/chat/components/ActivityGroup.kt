@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskOutcome
 import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
 import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.files_searched
@@ -311,6 +312,7 @@ internal fun toolCallOutcome(call: AgentToolCall, attachments: List<Attachment>)
         isFailedMemoryToolCall(toolName = name, output = output, attachments = attachments, toolCallId = call.id)
     } else {
         isToolErrorOutput(output) ||
+            ArtifactToolResults.isRefusal(name, output) ||
             (
                 name == ToolConstants.BASH_TOOL &&
                     call.executor == AgentToolCall.EXECUTOR_ATTACHED_WORKSPACE &&

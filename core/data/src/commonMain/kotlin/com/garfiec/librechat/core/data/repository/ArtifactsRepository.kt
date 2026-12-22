@@ -1,0 +1,171 @@
+package com.garfiec.librechat.core.data.repository
+
+import com.garfiec.librechat.core.common.identity.cleanServerUrl
+import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.common.result.safeApiCall
+import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactErrorBody
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
+import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
+import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
+import com.garfiec.librechat.core.model.exhibits.SeenLink
+import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
+import com.garfiec.librechat.core.model.permissions.Permission
+import com.garfiec.librechat.core.model.permissions.PermissionType
+import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
+import com.garfiec.librechat.core.network.api.ArtifactsApi
+import com.garfiec.librechat.core.network.client.ServerUrlProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlin.concurrent.Volatile
+
+/** One version of a library artifact. */
+data class ArtifactVersionRef(val artifactId: String, val version: Int)
+
+/**
+ * The artifact library (`/api/artifacts`, 0.8.10-rc1): the server's `exhibitsEnabled` and ARTIFACTS
+ * USE. Also answers the run's `on_artifact_version` question: a version the library viewer shows
+ * is answered by the viewer's own report, any other one is declined at once, so the agent's call
+ * never waits for a display nobody sees.
+ */
+interface ArtifactsRepository {
+    /** Null while the config or role is unknown. */
+    val available: Flow<Boolean?>
+
+    /** Artifacts may have public links on this server. */
+    val publicLinks: Flow<Boolean>
+
+    suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
+    suspend fun get(artifactId: String): Result<LibraryArtifactView>
+    suspend fun rename(artifact: LibraryArtifact, title: String): Result<LibraryArtifact>
+    suspend fun delete(artifactId: String): Result<Unit>
+    suspend fun versions(artifactId: String, before: Int?): Result<LibraryArtifactVersionList>
+
+    /** A new live version with [from]'s files, made from live version [base]. */
+    suspend fun restore(artifactId: String, base: Int, from: Int): Result<LibraryArtifactDetail>
+
+    /** The signed address of [version], or of the newest when null. */
+    suspend fun view(artifactId: String, version: Int?): Result<LibraryArtifactAddress>
+
+    /** What the page found out when it displayed [ref], answering any run waiting on it. */
+    suspend fun report(ref: ArtifactVersionRef, findings: JsonObject, renderId: String): Result<Unit>
+
+    suspend fun link(artifactId: String): Result<LibraryArtifactLinkState>
+
+    /** Makes the link, or keeps [seen]'s, following the newest version with no end. */
+    suspend fun saveLink(artifactId: String, seen: LibraryArtifactLink?): Result<LibraryArtifactLink>
+    suspend fun withdrawLink(artifactId: String): Result<Unit>
+
+    /** `<server>/share/artifact/<linkId>`, which opens without an account. */
+    fun publicLinkUrl(linkId: String): String
+
+    /** The version the library viewer shows now, or null. */
+    fun setShown(ref: ArtifactVersionRef?)
+
+    /** Answers a run's question about a version: declined unless the viewer shows it. */
+    fun answerDisplay(event: StreamEvent.ArtifactVersion)
+}
+
+class ArtifactsRepositoryImpl(
+    private val api: ArtifactsApi,
+    private val serverUrlProvider: ServerUrlProvider,
+    configRepository: ConfigRepository,
+    roleRepository: RoleRepository,
+    private val scope: CoroutineScope,
+) : ArtifactsRepository {
+    @Volatile
+    private var shown: ArtifactVersionRef? = null
+
+    override val available: Flow<Boolean?> =
+        combine(configRepository.startupConfig, roleRepository.userPermissions) { config, role ->
+            when {
+                config == null -> null
+                config.exhibitsEnabled != true -> false
+                role == null -> null
+                else -> role.hasAccessOrPermissive(PermissionType.ARTIFACTS, Permission.USE)
+            }
+        }
+
+    override val publicLinks: Flow<Boolean> = configRepository.startupConfig.map { it?.exhibitsPublicLinks == true }
+
+    override suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?) =
+        safeApiCall { api.list(scope, query, archived, cursor) }
+
+    override suspend fun get(artifactId: String) = safeApiCall { api.get(artifactId) }
+
+    override suspend fun rename(artifact: LibraryArtifact, title: String) = safeApiCall {
+        api.update(artifact.artifactId, UpdateLibraryArtifactRequest(expectedRevision = artifact.revision, title = title))
+    }
+
+    override suspend fun delete(artifactId: String) = safeApiCall { api.delete(artifactId) }
+
+    override suspend fun versions(artifactId: String, before: Int?) = safeApiCall { api.versions(artifactId, before) }
+
+    override suspend fun restore(artifactId: String, base: Int, from: Int) =
+        safeApiCall { api.restore(artifactId, RestoreLibraryArtifactRequest(baseVersion = base, from = from)) }
+
+    override suspend fun view(artifactId: String, version: Int?) =
+        safeApiCall { api.view(artifactId, version?.toString() ?: LIVE) }
+
+    override suspend fun report(ref: ArtifactVersionRef, findings: JsonObject, renderId: String) = safeApiCall {
+        api.report(ref.artifactId, ref.version, buildJsonObject {
+            findings.forEach { (key, value) -> put(key, value) }
+            put("renderId", JsonPrimitive(renderId))
+        })
+    }
+
+    override suspend fun link(artifactId: String) = safeApiCall { api.link(artifactId) }
+
+    override suspend fun saveLink(artifactId: String, seen: LibraryArtifactLink?) = safeApiCall {
+        api.saveLink(
+            artifactId,
+            SaveLibraryArtifactLinkRequest(seen = seen?.let { SeenLink(it.linkId, it.revision) }, version = null),
+        )
+    }
+
+    override suspend fun withdrawLink(artifactId: String) = safeApiCall { api.withdrawLink(artifactId) }
+
+    override fun publicLinkUrl(linkId: String): String =
+        "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/share/artifact/$linkId"
+
+    override fun setShown(ref: ArtifactVersionRef?) {
+        shown = ref
+    }
+
+    override fun answerDisplay(event: StreamEvent.ArtifactVersion) {
+        if (shown == ArtifactVersionRef(event.artifactId, event.version)) return
+        scope.launch {
+            safeApiCall {
+                api.decline(event.artifactId, event.version, DeclineArtifactDisplay(renderId = event.ask, declined = true))
+            }
+        }
+    }
+
+    private companion object {
+        const val LIVE = "live"
+    }
+}
+
+private val errorJson = Json { ignoreUnknownKeys = true }
+
+/** The `{error: {code}}` of a refused artifact request, or null. */
+fun Result.Error.artifactErrorCode(): String? {
+    val body = (exception as? ApiException)?.body ?: return null
+    return runCatching { errorJson.decodeFromString(LibraryArtifactErrorBody.serializer(), body).error?.code }.getOrNull()
+}

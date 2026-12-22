@@ -2640,9 +2640,7 @@ GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides C
 ### v0.8.9 +dev partial sync (untagged dev commit 64f26ef0, 2026-12-22) — endpoint index
 
 Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The next line is assumed to be
-0.8.10-rc1. Wave 1 is built; entries marked "no change" needed none on mobile. The wave 2 items (artifact library, Marketplace v2, shared projects,
-adaptive skills, GitHub skill import, import jobs, scheduled-run reattach, MCP contacts and
-`credentials_rejected`, Integrations) are marked NOT BUILT until wave 2 lands. Only one gated code
+0.8.10-rc1. Wave 1 is built; entries marked "no change" needed none on mobile. Only one gated code
 path came out of wave 1 (tag route escaping, VERSION_GATES.md); everything else is announced by the
 response itself.
 
@@ -2655,9 +2653,27 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
 ```
 /api/artifacts/*                                artifact library: list/create/get/patch/delete, copy,
                                                 archive, versions, view, link; versions/:n/report
-                                                answers on_artifact_version (NOT BUILT, wave 2;
-                                                exhibits.enabled, off by default)
-/api/share/artifact/:linkId, /share/artifact    public artifact links (NOT BUILT, wave 2)
+                                                answers on_artifact_version (BUILT, gated on config
+                                                exhibitsEnabled + ARTIFACTS USE: drawer Workspace ›
+                                                Artifacts with Mine/Shared tabs and search; viewer
+                                                frames the signed view address in a host page at
+                                                the server origin with the exhibit/hello channel,
+                                                reports findings (not_in_artifact explained), asks
+                                                before opening a link; rename, delete, versions
+                                                with restore, public link on/off and copy with
+                                                SHARE + exhibitsPublicLinks. Not built: archive and
+                                                the Archived tab, copy and create, editing, ACL
+                                                sharing, draft previews, the 8 s silence timeout
+                                                report, and live auto-open of a version a run saves)
+/api/share/artifact/:linkId, /share/artifact    public artifact links (BUILT: the viewer makes,
+                                                keeps and withdraws the link and copies
+                                                <server>/share/artifact/<linkId>; opening one in
+                                                the app is not built)
+GET /api/share/link/:conversationId/artifacts   artifacts a chat showed (BUILT: share sheet's
+                                                "Include artifacts (n)" switch, off by default,
+                                                sends includeArtifacts on create and update; an
+                                                update that omits it stops sharing them. Shared
+                                                chats' artifacts are not openable in the app)
 /api/marketplace/*                              Marketplace v2 for prompts, skills, MCP, agents
                                                 (BUILT, gated on config marketplaceV2 + MARKETPLACE
                                                 USE: the Agents drawer entry opens browse (kind
@@ -2739,7 +2755,9 @@ on_token_usage                    + context_input_tokens, preferred for the prom
                                   mobile never reconciles the live gauge to on_token_usage; the saved
                                   and resumed snapshots are reconciled server-side with it, and
                                   aggregate input stays the billing figure)
-on_artifact_version               new step event (NOT BUILT, wave 2; exhibits servers only)
+on_artifact_version               new step event (BUILT: the chat repository declines it at once
+                                  unless the library viewer shows that version, whose report answers
+                                  it; artifact tool calls draw cards, refusals count as failed)
 sync frame pendingEvents          replay earlier attachments (BUILT: duplicates dropped); an initial GET
                                   may carry created + sync inline (verified)
 message                           finish_reason content_filter (BUILT: notice, no Continue);
@@ -2752,9 +2770,10 @@ approval description codes        + tool_approval_hook_failed (BUILT: worded); o
 ephemeral agent ids               + `__v2__` percent-escaped form (BUILT: parsed on Compare reopen)
 schedules                         disabledReason sign_in_required (BUILT: repair label)
 GET /api/config                   + backgroundSignIn, autoSubmitFromUrlOptIn (autoSubmitFromUrl now
-                                  defaults false; mobile has no URL prompt), usageStats; exhibits*,
-                                  marketplaceV2 (BUILT), interface.projects.share, interface.skills.githubImport,
-                                  interface.mcpServers.contacts (wave 2)
+                                  defaults false; mobile has no URL prompt), usageStats; exhibitsEnabled,
+                                  exhibitsPublicLinks, marketplaceV2 (BUILT); exhibitsFileSizeLimit
+                                  (decoded; mobile uploads no artifact files), interface.projects.share, interface.skills.githubImport,
+                                  interface.mcpServers.contacts
 role permissions                  + SHARE_GROUPS (group/role grants; absent inherits SHARE) (BUILT);
                                   PROJECTS SHARE/SHARE_GROUPS/SHARE_PUBLIC/SHARE_CHATS (BUILT)
 PATCH /api/projects/:id           204 with no body for a member without VIEW (BUILT: the project is

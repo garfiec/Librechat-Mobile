@@ -14,5 +14,7 @@ data class ShareLinkLookup(
     val shareId: String? = null,
     val targetMessageId: String? = null,
     val snapshotFiles: Boolean? = null,
+    /** The link shares the chat's library artifacts (0.8.10-rc1). */
+    val includeArtifacts: Boolean? = null,
     val conversationId: String? = null,
 )

@@ -1431,4 +1431,35 @@ class SseEventMapperTest {
         assertThat(att.status).isEqualTo("failed")
         assertThat(att.previewError).isEqualTo("timeout")
     }
+
+    @Test
+    fun `maps on_artifact_version with the call it belongs to`() {
+        val event = SseEvent(
+            event = "",
+            data = """{"event":"on_artifact_version","data":{"artifactId":"a1","version":3,"kind":"html","title":"Plan",""" +
+                """"ask":"ask-1","tool_call_id":"call_1","message_id":"m1"}}""",
+        )
+        val result = mapper.map(event)
+        assertThat(result).isEqualTo(
+            StreamEvent.ArtifactVersion(
+                artifactId = "a1",
+                version = 3,
+                kind = "html",
+                title = "Plan",
+                ask = "ask-1",
+                toolCallId = "call_1",
+                messageId = "m1",
+                inspect = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `drops on_artifact_version without an ask, which nothing could answer`() {
+        val event = SseEvent(
+            event = "",
+            data = """{"event":"on_artifact_version","data":{"artifactId":"a1","version":3,"inspect":true}}""",
+        )
+        assertThat(mapper.map(event)).isNull()
+    }
 }

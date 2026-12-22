@@ -2,20 +2,27 @@ package com.garfiec.librechat.feature.chat.components
 
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
+import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.background_tasks_title
 import com.garfiec.librechat.feature.chat.resources.picker_type_skill
+import com.garfiec.librechat.feature.chat.resources.tool_name_artifact_guide
 import com.garfiec.librechat.feature.chat.resources.tool_name_ask_user_question
 import com.garfiec.librechat.feature.chat.resources.tool_name_code
 import com.garfiec.librechat.feature.chat.resources.tool_name_code_analysis
+import com.garfiec.librechat.feature.chat.resources.tool_name_create_artifact
 import com.garfiec.librechat.feature.chat.resources.tool_name_create_file
 import com.garfiec.librechat.feature.chat.resources.tool_name_delete_memory
 import com.garfiec.librechat.feature.chat.resources.tool_name_edit_file
 import com.garfiec.librechat.feature.chat.resources.tool_name_file_search
 import com.garfiec.librechat.feature.chat.resources.tool_name_image_edit
 import com.garfiec.librechat.feature.chat.resources.tool_name_image_gen
+import com.garfiec.librechat.feature.chat.resources.tool_name_inspect_artifact
+import com.garfiec.librechat.feature.chat.resources.tool_name_list_artifacts
+import com.garfiec.librechat.feature.chat.resources.tool_name_read_artifact
 import com.garfiec.librechat.feature.chat.resources.tool_name_read_file
 import com.garfiec.librechat.feature.chat.resources.tool_name_set_memory
+import com.garfiec.librechat.feature.chat.resources.tool_name_update_artifact
 import com.garfiec.librechat.feature.chat.resources.tool_name_web_search
 import org.jetbrains.compose.resources.StringResource
 
@@ -40,6 +47,10 @@ internal fun parseToolName(raw: String): ParsedToolName {
     return ParsedToolName(mcpServer = null, toolName = raw, friendlyName = TOOL_FRIENDLY_NAMES[raw])
 }
 
+/** The name web gives an artifact tool's plain card ("Artifact Guide"); null for any other tool. */
+internal fun artifactToolLabel(name: String?): StringResource? =
+    name?.takeIf(ArtifactTools::isArtifactTool)?.let(TOOL_FRIENDLY_NAMES::get)
+
 internal const val MCP_TOOL_DELIMITER = "_mcp_"
 
 /** Upstream `TOOL_FRIENDLY_NAME_KEYS`, in its order. */
@@ -63,4 +74,10 @@ private val TOOL_FRIENDLY_NAMES: Map<String, StringResource> = mapOf(
     ToolConstants.DELETE_MEMORY to Res.string.tool_name_delete_memory,
     "skill" to Res.string.picker_type_skill,
     FileToolKind.READ.toolName to Res.string.tool_name_read_file,
+    ArtifactTools.CREATE to Res.string.tool_name_create_artifact,
+    ArtifactTools.UPDATE to Res.string.tool_name_update_artifact,
+    ArtifactTools.READ to Res.string.tool_name_read_artifact,
+    ArtifactTools.LIST to Res.string.tool_name_list_artifacts,
+    ArtifactTools.INSPECT to Res.string.tool_name_inspect_artifact,
+    ArtifactTools.GUIDE to Res.string.tool_name_artifact_guide,
 )

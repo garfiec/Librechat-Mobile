@@ -7,6 +7,8 @@ import com.garfiec.librechat.feature.agents.navigation.AgentEditorCreate
 import com.garfiec.librechat.feature.agents.navigation.AgentEditorEdit
 import com.garfiec.librechat.feature.agents.navigation.AgentMarketplace
 import com.garfiec.librechat.feature.agents.navigation.MarketplaceListing
+import com.garfiec.librechat.feature.chat.navigation.ArtifactLibrary
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactViewer
 import com.garfiec.librechat.feature.chat.navigation.PromptEditor
 import com.garfiec.librechat.feature.chat.navigation.PromptsLibrary
 import com.garfiec.librechat.feature.conversations.drawer.WorkspaceDestination
@@ -37,6 +39,7 @@ internal fun WorkspaceDestination.route(): NavKey = when (this) {
     WorkspaceDestination.MEMORIES -> Memories
     WorkspaceDestination.BOOKMARKS -> Bookmarks
     WorkspaceDestination.FILES -> Files
+    WorkspaceDestination.ARTIFACTS -> ArtifactLibrary
     WorkspaceDestination.SHARED_LINKS -> SharedLinks
     WorkspaceDestination.ARCHIVED -> ArchivedConversations
 }
@@ -55,6 +58,7 @@ internal fun NavKey?.workspaceDestination(): WorkspaceDestination? = when (this)
     Memories -> WorkspaceDestination.MEMORIES
     Bookmarks, is BookmarkChats -> WorkspaceDestination.BOOKMARKS
     Files -> WorkspaceDestination.FILES
+    ArtifactLibrary, is LibraryArtifactViewer -> WorkspaceDestination.ARTIFACTS
     SharedLinks -> WorkspaceDestination.SHARED_LINKS
     ArchivedConversations -> WorkspaceDestination.ARCHIVED
     else -> null

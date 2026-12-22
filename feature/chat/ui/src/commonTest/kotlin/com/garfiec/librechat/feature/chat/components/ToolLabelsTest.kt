@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.components
 
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.tool_name_artifact_guide
 import com.garfiec.librechat.feature.chat.resources.tool_name_code
 import com.garfiec.librechat.feature.chat.resources.tool_name_read_file
 import kotlin.test.Test
@@ -32,5 +33,12 @@ class ToolLabelsTest {
         val parsed = parseToolName("my_tool")
         assertEquals("my_tool", parsed.toolName)
         assertNull(parsed.friendlyName)
+    }
+
+    @Test
+    fun only_artifact_tools_take_their_friendly_name_on_a_plain_card() {
+        assertEquals(Res.string.tool_name_artifact_guide, artifactToolLabel("artifact_guide"))
+        assertNull(artifactToolLabel("read_file"))
+        assertNull(artifactToolLabel(null))
     }
 }

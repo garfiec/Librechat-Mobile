@@ -1,0 +1,90 @@
+package com.garfiec.librechat.core.data.repository
+
+import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
+import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.network.api.ArtifactsApi
+import com.garfiec.librechat.core.network.client.ServerUrlProvider
+import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.runs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+class ArtifactsRepositoryTest {
+    private val api = mockk<ArtifactsApi> {
+        coEvery { decline(any(), any(), any()) } just runs
+    }
+    private val config = MutableStateFlow<StartupConfig?>(StartupConfig(exhibitsEnabled = true))
+    private val role = MutableStateFlow<UserRolePermissions?>(null)
+    private val configRepository = mockk<ConfigRepository> { every { startupConfig } returns config }
+    private val roleRepository = mockk<RoleRepository> { every { userPermissions } returns role }
+
+    private fun TestScope.repository() = ArtifactsRepositoryImpl(
+        api = api,
+        serverUrlProvider = object : ServerUrlProvider {
+            override fun getBaseUrl() = "https://chat.example.com/sub/"
+        },
+        configRepository = configRepository,
+        roleRepository = roleRepository,
+        scope = backgroundScope,
+    )
+
+    private fun event(version: Int) = StreamEvent.ArtifactVersion(
+        artifactId = "a1",
+        version = version,
+        kind = "html",
+        title = "T",
+        ask = "ask-$version",
+    )
+
+    @Test
+    fun `a version nobody is looking at is declined at once with the run's ask`() = runTest {
+        val repository = repository()
+
+        repository.answerDisplay(event(2))
+        runCurrent()
+
+        coVerify(exactly = 1) { api.decline("a1", 2, DeclineArtifactDisplay(renderId = "ask-2", declined = true)) }
+    }
+
+    @Test
+    fun `the version the viewer shows is left for the viewer's report to answer`() = runTest {
+        val repository = repository()
+        repository.setShown(ArtifactVersionRef("a1", 2))
+
+        repository.answerDisplay(event(2))
+        repository.answerDisplay(event(3))
+        runCurrent()
+
+        coVerify(exactly = 0) { api.decline("a1", 2, any()) }
+        coVerify(exactly = 1) { api.decline("a1", 3, any()) }
+    }
+
+    @Test
+    fun `the library is off without the server flag and waits for the role with it`() = runTest {
+        val repository = repository()
+
+        assertThat(repository.available.first()).isNull()
+        role.value = UserRolePermissions(name = "USER", permissions = mapOf("ARTIFACTS" to mapOf("USE" to false)))
+        assertThat(repository.available.first()).isFalse()
+        role.value = UserRolePermissions(name = "USER", permissions = mapOf("ARTIFACTS" to mapOf("USE" to true)))
+        assertThat(repository.available.first()).isTrue()
+        config.value = StartupConfig(exhibitsEnabled = null)
+        assertThat(repository.available.first()).isFalse()
+    }
+
+    @Test
+    fun `a public link opens under the deployment root`() = runTest {
+        assertThat(repository().publicLinkUrl("L1")).isEqualTo("https://chat.example.com/sub/share/artifact/L1")
+    }
+}

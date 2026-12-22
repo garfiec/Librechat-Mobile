@@ -446,7 +446,8 @@ class StreamingManagerDelegate(
             is StreamEvent.PendingSteersSynced -> {
                 steeringDelegate.onPendingSteersSynced(event.pendingSteers)
             }
-            is StreamEvent.Retrying,
+            // ArtifactVersion is answered by the chat repository, below every screen that follows the run.
+            is StreamEvent.ArtifactVersion, is StreamEvent.Retrying,
             is StreamEvent.ToolCallStart,
             is StreamEvent.ToolCallComplete,
             is StreamEvent.ToolCallClosed,

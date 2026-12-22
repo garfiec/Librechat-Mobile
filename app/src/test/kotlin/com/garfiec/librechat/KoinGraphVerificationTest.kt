@@ -38,6 +38,7 @@ import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.AgentToolsRepository
 import com.garfiec.librechat.core.data.repository.ApiKeyRepository
+import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
@@ -105,6 +106,7 @@ import com.garfiec.librechat.core.logging.PlatformInfo
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
+import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.api.AuthApi
 import com.garfiec.librechat.core.network.api.BalanceApi
 import com.garfiec.librechat.core.network.api.BannerApi
@@ -237,6 +239,7 @@ class KoinGraphVerificationTest {
             McpAppsApi::class,
             IntegrationsApi::class,
             MarketplaceApi::class,
+            ArtifactsApi::class,
             MemoriesApi::class,
             MessagesApi::class,
             PermissionsApi::class,
@@ -333,6 +336,7 @@ class KoinGraphVerificationTest {
             IntegrationsRepository::class,
             ProjectChatShareRepository::class,
             MarketplacePublishControllerFactory::class,
+            ArtifactsRepository::class,
             MarketplaceRepository::class,
             PermissionGate::class,
             BookmarksGate::class,

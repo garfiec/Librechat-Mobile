@@ -541,13 +541,17 @@ class SharedLinksViewModelTest {
             conversationId: String,
             targetMessageId: String?,
             snapshotFiles: Boolean?,
+            includeArtifacts: Boolean?,
         ): Result<String> = error("unused")
 
         override suspend fun updateShareLink(
             shareId: String,
             targetMessageId: String?,
             snapshotFiles: Boolean?,
+            includeArtifacts: Boolean?,
         ): Result<SharedLink> = error("unused")
+
+        override suspend fun chatArtifacts(conversationId: String, targetMessageId: String?) = error("unused")
 
         override suspend fun getSharedSnapshot(shareId: String, projectId: String?): Result<SharedConversationSnapshot> =
             error("unused")

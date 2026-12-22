@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Attachment
+import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
+import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -201,6 +203,14 @@ fun StreamingToolCallCard(
             stateKey = call.id,
             modifier = modifier,
         )
+        return
+    }
+
+    // The artifact row the reload draws: "Creating <title>" while it runs, its version once it answers.
+    if (call.name in ArtifactTools.rows) {
+        val outcome = remember(call.name, call.output) { ArtifactToolResults.outcome(call.name, call.output) }
+        val title = remember(call.input) { parseArtifactTitle(call.input) }
+        LibraryArtifactCallCard(toolName = call.name, outcome = outcome, title = title, modifier = modifier)
         return
     }
 
@@ -377,6 +387,7 @@ private fun GenericStreamingToolCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = preparingToolLabel(toolCall)?.let { stringResource(Res.string.tool_preparing, it) }
+                            ?: artifactToolLabel(toolCall.name)?.let { stringResource(it) }
                             ?: toolCall.name,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -480,7 +491,8 @@ private val EMPTY_CODE_RESULT =
 fun preparingToolLabel(toolCall: ActiveToolCall): String? {
     if (!toolCall.isPreparing) return null
     val name = toolCall.name
-    if (name.isBlank() || MCP_TOOL_DELIMITER in name || ACTION_DELIMITER in name) return null
+    // An artifact writer names its artifact while the arguments arrive, as integrations name themselves.
+    if (name.isBlank() || MCP_TOOL_DELIMITER in name || ACTION_DELIMITER in name || ArtifactTools.isWriter(name)) return null
     return name
 }
 

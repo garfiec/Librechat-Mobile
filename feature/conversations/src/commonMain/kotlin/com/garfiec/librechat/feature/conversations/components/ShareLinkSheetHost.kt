@@ -63,6 +63,7 @@ internal fun ShareLinkSheetHost(controller: ShareLinkController, onDismiss: () -
         onUpdate = controller::update,
         onDelete = controller::delete,
         onIncludeFilesChange = controller::setIncludeFiles,
+        onIncludeArtifactsChange = controller::setIncludeArtifacts,
         onCopy = { url -> copyToClipboard(url, clipLabel) },
         onRetry = controller::retry,
         // The viewer is pushed over this screen; the sheet would otherwise stay up over it.

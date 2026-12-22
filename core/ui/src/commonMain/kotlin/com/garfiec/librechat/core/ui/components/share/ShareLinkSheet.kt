@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.garfiec.librechat.core.model.acl.AclState
+import com.garfiec.librechat.core.model.share.ArtifactsOption
 import com.garfiec.librechat.core.model.share.FilesOption
 import com.garfiec.librechat.core.model.share.ProjectChatShareState
 import com.garfiec.librechat.core.model.share.ShareAudience
@@ -103,6 +104,7 @@ import com.garfiec.librechat.core.ui.resources.acl_public_anyone
 import com.garfiec.librechat.core.ui.resources.acl_public_signed_in
 import com.garfiec.librechat.core.ui.resources.cd_loading
 import com.garfiec.librechat.core.ui.resources.error_banner_retry
+import com.garfiec.librechat.core.ui.resources.share_sheet_artifacts_closed
 import com.garfiec.librechat.core.ui.resources.share_sheet_audience_anyone
 import com.garfiec.librechat.core.ui.resources.share_sheet_audience_people_added
 import com.garfiec.librechat.core.ui.resources.share_sheet_audience_signed_in
@@ -127,6 +129,8 @@ import com.garfiec.librechat.core.ui.resources.share_sheet_error_not_found
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_rate_limited
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_target_not_saved
 import com.garfiec.librechat.core.ui.resources.share_sheet_hide_qr
+import com.garfiec.librechat.core.ui.resources.share_sheet_include_artifacts
+import com.garfiec.librechat.core.ui.resources.share_sheet_include_artifacts_description
 import com.garfiec.librechat.core.ui.resources.share_sheet_include_files
 import com.garfiec.librechat.core.ui.resources.share_sheet_include_files_description
 import com.garfiec.librechat.core.ui.resources.share_sheet_include_files_on_update
@@ -144,6 +148,7 @@ import com.garfiec.librechat.core.ui.resources.share_sheet_title
 import com.garfiec.librechat.core.ui.resources.share_sheet_update
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val COPIED_FEEDBACK_MS = 2_000L
@@ -184,6 +189,7 @@ fun ShareLinkSheet(
     onCloseAccess: () -> Unit = {},
     projectChat: ProjectChatShareState = ProjectChatShareState.Hidden,
     projectChatActions: ProjectChatShareActions = ProjectChatShareActions.None,
+    onIncludeArtifactsChange: (Boolean) -> Unit = {},
 ) {
     if (state == ShareSheetState.Closed) return
     val onAccessPage = access != AclState.Closed && ShareSheetControls.of(state).manageAccess
@@ -230,6 +236,7 @@ fun ShareLinkSheet(
                     onManageAccess = onManageAccess,
                     projectChat = projectChat,
                     projectChatActions = projectChatActions,
+                    onIncludeArtifactsChange = onIncludeArtifactsChange,
                 )
             }
         }
@@ -298,6 +305,7 @@ fun ShareLinkSheetContent(
     onManageAccess: () -> Unit = {},
     projectChat: ProjectChatShareState = ProjectChatShareState.Hidden,
     projectChatActions: ProjectChatShareActions = ProjectChatShareActions.None,
+    onIncludeArtifactsChange: (Boolean) -> Unit = {},
 ) {
     val controls = ShareSheetControls.of(state)
     Column(
@@ -318,12 +326,20 @@ fun ShareLinkSheetContent(
         when {
             controls.progress -> LoadingBody()
             controls.retry -> FailedBody(error = controls.error, onRetry = onRetry)
-            controls.create -> NoLinkBody(controls, onCreate = onCreate, onIncludeFilesChange = onIncludeFilesChange)
+            controls.create -> NoLinkBody(controls, onCreate, onIncludeFilesChange, onIncludeArtifactsChange)
             controls.url != null -> LinkedBody(
                 controls = controls,
                 url = controls.url,
                 updateKeepsUrl = (state as? ShareSheetState.Linked)?.updateKeepsUrl ?: true,
-                actions = LinkedActions(onUpdate, onDelete, onIncludeFilesChange, onCopy, onPreview, onManageAccess),
+                actions = LinkedActions(
+                    onUpdate,
+                    onDelete,
+                    onIncludeFilesChange,
+                    onCopy,
+                    onPreview,
+                    onManageAccess,
+                    onIncludeArtifactsChange,
+                ),
             )
         }
     }
@@ -337,6 +353,7 @@ private class LinkedActions(
     val onCopy: (String) -> Unit,
     val onPreview: (() -> Unit)?,
     val onManageAccess: () -> Unit,
+    val onIncludeArtifactsChange: (Boolean) -> Unit,
 )
 
 @Composable
@@ -370,6 +387,7 @@ private fun NoLinkBody(
     controls: ShareSheetControls,
     onCreate: () -> Unit,
     onIncludeFilesChange: (Boolean) -> Unit,
+    onIncludeArtifactsChange: (Boolean) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         controls.audience?.let { AudienceLine(it) }
@@ -382,6 +400,7 @@ private fun NoLinkBody(
                 onChange = onIncludeFilesChange,
             )
         }
+        controls.artifacts?.let { ArtifactsSwitchRow(it, appliesOnUpdate = false, controls.enabled, onIncludeArtifactsChange) }
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
             AdaptiveButton(onClick = onCreate, enabled = controls.createEnabled, modifier = Modifier.fillMaxWidth()) {
                 ButtonLabel(stringResource(Res.string.share_sheet_create), busy = controls.busy == ShareSheetBusy.CREATING)
@@ -452,6 +471,7 @@ private fun LinkedBody(
                 onChange = actions.onIncludeFilesChange,
             )
         }
+        controls.artifacts?.let { ArtifactsSwitchRow(it, appliesOnUpdate = true, controls.enabled, actions.onIncludeArtifactsChange) }
         // Opens the shared-chat viewer on the owner's own link; hidden where the host has no viewer.
         val onPreview = actions.onPreview
         if (controls.preview && onPreview != null) {
@@ -708,6 +728,46 @@ private fun FilesSwitchRow(
         }
         Spacer(Modifier.width(16.dp))
         AdaptiveSwitch(checked = files.includeFiles, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** Readers of the shared chat may open its library artifacts; off until turned on. */
+@Composable
+private fun ArtifactsSwitchRow(
+    option: ArtifactsOption,
+    appliesOnUpdate: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    val canShare = enabled && option.allowed > 0
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = option.include, enabled = canShare, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.share_sheet_include_artifacts, option.allowed),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            val description = stringResource(Res.string.share_sheet_include_artifacts_description)
+            val closed = option.shown - option.allowed
+            Text(
+                text = listOfNotNull(
+                    description,
+                    stringResource(Res.string.share_sheet_include_files_on_update).takeIf { appliesOnUpdate },
+                    if (closed > 0) pluralStringResource(Res.plurals.share_sheet_artifacts_closed, closed, closed) else null,
+                ).joinToString(" "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        AdaptiveSwitch(checked = option.include, onCheckedChange = null, enabled = canShare)
     }
 }
 

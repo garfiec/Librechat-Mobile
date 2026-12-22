@@ -111,6 +111,8 @@ data class DrawerUiState(
     val marketplaceEnabled: Boolean = true,
     /** Marketplace v2 lists prompts, skills and MCP servers too, so it needs no AGENTS.USE. */
     val marketplaceV2: Boolean = false,
+    /** The server's artifact library (`exhibitsEnabled`) and the role's ARTIFACTS.USE. */
+    val artifactsEnabled: Boolean = false,
     /**
      * Bookmarks and the favorite star (BOOKMARKS USE and `interface.bookmarks`): the stars,
      * Favorites, the menu's Favorite and "Bookmarks…".
@@ -174,6 +176,7 @@ data class DrawerUiState(
             WorkspaceDestination.SCHEDULES -> schedulesEnabled
             WorkspaceDestination.MEMORIES -> memoriesEnabled
             WorkspaceDestination.BOOKMARKS -> bookmarksEnabled
+            WorkspaceDestination.ARTIFACTS -> artifactsEnabled
             WorkspaceDestination.FILES, WorkspaceDestination.SHARED_LINKS, WorkspaceDestination.ARCHIVED -> true
         }
     }

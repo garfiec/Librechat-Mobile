@@ -282,6 +282,12 @@
     <string name="share_sheet_include_files">Include files</string>
     <string name="share_sheet_include_files_description">Images and files in this chat are visible to viewers only when this is on.</string>
     <string name="share_sheet_include_files_on_update">Takes effect when you update the link.</string>
+    <string name="share_sheet_include_artifacts">Include artifacts (%1$d)</string>
+    <string name="share_sheet_include_artifacts_description">Everyone who can open this link can also view these artifacts, with all their files, at the versions this chat shows. The source code of React artifacts is not included. Otherwise they only see the titles.</string>
+    <plurals name="share_sheet_artifacts_closed">
+        <item quantity="one">%1$d stays closed: you can’t share it, or it is archived or deleted.</item>
+        <item quantity="other">%1$d stay closed: you can’t share them, or they are archived or deleted.</item>
+    </plurals>
     <string name="share_sheet_update">Update link</string>
     <string name="share_sheet_delete">Delete link</string>
     <string name="share_sheet_create">Create link</string>
