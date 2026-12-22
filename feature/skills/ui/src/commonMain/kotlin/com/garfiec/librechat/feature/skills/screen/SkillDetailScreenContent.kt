@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.adaptiveSection
+import com.garfiec.librechat.core.ui.components.marketplace.marketplacePublishMenuItem
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
@@ -133,6 +134,8 @@ class SkillDetailActions(
     val onDismissRemoveFile: () -> Unit = {},
     val onConfirmReplaceFile: () -> Unit = {},
     val onDismissReplaceFile: () -> Unit = {},
+    /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the skill). */
+    val onPublish: (() -> Unit)? = null,
 )
 
 /** One skill: its header, use-in-chats and sharing rows, body and files, and the dialogs over them. */
@@ -164,6 +167,7 @@ fun SkillDetailScreenContent(
                     onToggleSource = actions.onToggleSource,
                     onShare = actions.onOpenSharing,
                     onDelete = actions.onRequestDelete,
+                    onPublish = actions.onPublish,
                 ),
             )
         },
@@ -273,6 +277,7 @@ private fun detailTopBarSpec(
     onToggleSource: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onPublish: (() -> Unit)?,
 ): AdaptiveTopBarSpec {
     val skill = state.skill
     val idle = !state.isHeld
@@ -292,6 +297,7 @@ private fun detailTopBarSpec(
             if (canShare) {
                 add(BarMenuItem("share", stringResource(Res.string.skill_share), BarIcons.Share, onShare, enabled = idle))
             }
+            onPublish?.let { add(marketplacePublishMenuItem(it).copy(enabled = idle)) }
             if (state.canDelete) {
                 add(
                     BarMenuItem(

@@ -31,6 +31,7 @@ import com.garfiec.librechat.core.data.db.LibreChatDatabase
 import com.garfiec.librechat.core.data.gate.GateAccess
 import com.garfiec.librechat.core.data.gate.GateCredentialStore
 import com.garfiec.librechat.core.data.gate.GateSignIn
+import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.prefetch.PrefetchBackgroundRunner
 import com.garfiec.librechat.core.data.prefetch.PrefetchController
 import com.garfiec.librechat.core.data.prefetch.PrefetchEngine
@@ -87,6 +88,8 @@ import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.KeyRepositoryImpl
+import com.garfiec.librechat.core.data.repository.MarketplaceRepository
+import com.garfiec.librechat.core.data.repository.MarketplaceRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
@@ -736,6 +739,7 @@ val dataModule = module {
     singleOf(::ShareChangeSignal)
     singleOf(::ShareRepositoryImpl) bind ShareRepository::class
     factory { ShareLinkControllerFactory(get(), get(), get(), get(), get(), get()) }
+    factoryOf(::MarketplacePublishControllerFactory)
     singleOf(::SkillsRepositoryImpl) bind SkillsRepository::class
     singleOf(::SkillLearningRepositoryImpl) bind SkillLearningRepository::class
     singleOf(::SubagentRepositoryImpl) bind SubagentRepository::class
@@ -753,6 +757,7 @@ val dataModule = module {
     single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
     singleOf(::IntegrationsRepository)
+    singleOf(::MarketplaceRepositoryImpl) bind MarketplaceRepository::class
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(
             favoritesApi = get(),

@@ -21,6 +21,9 @@ enum class Permission(val serverKey: String) {
     /** PROJECTS: may share a chat of one's own with the project it is in. Absent means no. */
     SHARE_CHATS("SHARE_CHATS"),
 
+    /** MARKETPLACE: may publish a listing (and relist one of one's own). */
+    PUBLISH("PUBLISH"),
+
     /** PEOPLE_PICKER: may search users to grant them access. */
     VIEW_USERS("VIEW_USERS"),
 

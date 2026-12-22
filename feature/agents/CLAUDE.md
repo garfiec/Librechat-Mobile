@@ -13,6 +13,8 @@
 - Needs AGENTS.USE **and** MARKETPLACE.USE (web parity). Without either the drawer/sidebar hide Agents
   (`DrawerUiState.agentsEntryVisible`, feature/conversations), the VM reads nothing, and a screen reached via a
   stale back stack shows "not available". So no MARKETPLACE.USE = no way into the editor: a decision, not a bug.
+- With the startup `marketplaceV2` flag the same entry opens Marketplace v2 (`MarketplaceScreen` picks v2, v1, or
+  nothing while unknown) and needs MARKETPLACE.USE only; the v1 agents index stays reachable as `AgentDirectory`.
 
 ## Marketplace ViewModel
 - Cursor pagination (`AgentRepository.getAgentsPaginated()`, 20/page): each page's `after` (`nextCursor`) is the

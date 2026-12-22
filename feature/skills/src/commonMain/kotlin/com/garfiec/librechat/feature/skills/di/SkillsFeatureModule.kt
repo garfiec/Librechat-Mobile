@@ -9,6 +9,7 @@ import com.garfiec.librechat.feature.skills.viewmodel.SkillEditorViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFileViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillLearningViewModel
+import com.garfiec.librechat.feature.skills.viewmodel.SkillPublishViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillsListViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -22,6 +23,7 @@ val skillsFeatureModule = module {
     viewModelOf(::SkillsListViewModel)
     viewModelOf(::GitHubSkillImportViewModel)
     viewModelOf(::SkillAclViewModel)
+    viewModelOf(::SkillPublishViewModel)
 
     // SkillDetail/SkillEditor VMs receive skillId via parametersOf from the nav
     // layer, so the lambda-form viewModel { params -> ... } DSL is required

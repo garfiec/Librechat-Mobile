@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.DataSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.FavoritesViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.GeneralSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.McpPublishViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerEditorViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.MemoriesViewModel
@@ -83,6 +84,7 @@ val settingsModule = module {
             roleRepository = get(),
         )
     }
+    viewModelOf(::McpPublishViewModel)
     viewModelOf(::ApiKeysViewModel)
     viewModelOf(::ServerCertificatesViewModel)
     viewModelOf(::AppearanceSettingsViewModel)

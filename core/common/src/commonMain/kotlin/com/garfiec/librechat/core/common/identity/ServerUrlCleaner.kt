@@ -110,6 +110,8 @@ private val WEB_ROUTES_WITH_ID = listOf(
 // Routes with a fixed segment after their id; matched before the one-id routes they would shadow.
 private val MULTI_SEGMENT_ROUTES = listOf(
     Regex("/share/artifact/[^/]+$"),
+    Regex("/workspace/marketplace/v2/l/[^/]+$"),
+    Regex("/workspace/marketplace/v2/review$"),
     Regex("/workspace/marketplace/l/[^/]+$"),
     Regex("/workspace/projects/[^/]+/chats/[^/]+$"),
 )

@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.marketplace.ListingKind
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
+import com.garfiec.librechat.core.ui.components.marketplace.MarketplacePublishSheet
 import com.garfiec.librechat.feature.skills.SkillErrorKind
 import com.garfiec.librechat.feature.skills.components.SkillFilesActions
 import com.garfiec.librechat.feature.skills.components.SkillLearningActions
@@ -31,6 +33,7 @@ import com.garfiec.librechat.feature.skills.viewmodel.SkillDetailViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesEvent
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillLearningViewModel
+import com.garfiec.librechat.feature.skills.viewmodel.SkillPublishViewModel
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -51,6 +54,9 @@ fun SkillDetailScreen(
     val aclViewModel: SkillAclViewModel = koinViewModel()
     val filesViewModel: SkillFilesViewModel = koinViewModel { parametersOf(skillId) }
     val learningViewModel: SkillLearningViewModel = koinViewModel { parametersOf(skillId) }
+    val publishViewModel: SkillPublishViewModel = koinViewModel()
+    val publishState by publishViewModel.publish.state.collectAsStateWithLifecycle()
+    val canPublish by publishViewModel.publish.available.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val aclState by aclViewModel.uiState.collectAsStateWithLifecycle()
     val filesState by filesViewModel.uiState.collectAsStateWithLifecycle()
@@ -89,6 +95,7 @@ fun SkillDetailScreen(
     LaunchedEffect(uiState.skill, uiState.isOwnedByViewer) {
         learningViewModel.bind(uiState.skill, uiState.isOwnedByViewer)
     }
+    LaunchedEffect(skillId) { publishViewModel.publish.bind(ListingKind.SKILL, skillId) }
     LaunchedEffect(learningViewModel) { learningViewModel.skillChanged.collect { viewModel.load() } }
     val learningNotice = learningState.notice?.let { stringResource(it.message()) }
     LaunchedEffect(learningNotice) {
@@ -173,6 +180,9 @@ fun SkillDetailScreen(
             onDismissRemoveFile = filesViewModel::dismissRemove,
             onConfirmReplaceFile = filesViewModel::confirmReplace,
             onDismissReplaceFile = filesViewModel::dismissReplace,
+            onPublish = uiState.skill?.takeIf { canPublish }?.let { skill ->
+                { publishViewModel.publish.open(ListingKind.SKILL, skill.id, skill.displayTitle ?: skill.name, skill.description) }
+            },
         ),
         filesActions = SkillFilesActions(
             onOpen = { file -> onOpenFile(file.relativePath) },
@@ -209,6 +219,7 @@ fun SkillDetailScreen(
             onDismissDelete = learningViewModel::dismissDelete,
         ),
     )
+    MarketplacePublishSheet(publishState, publishViewModel.actions)
 }
 
 private data class DetailSnackbarLabels(

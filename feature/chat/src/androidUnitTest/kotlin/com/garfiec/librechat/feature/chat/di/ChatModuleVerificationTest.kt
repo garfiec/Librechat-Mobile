@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
+import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceStatus
@@ -79,6 +80,7 @@ class ChatModuleVerificationTest {
     fun verifyChatModule() {
         chatModule.verify(
             extraTypes = listOf(
+                MarketplacePublishControllerFactory::class,
                 Context::class,
                 Application::class,
                 CoroutineScope::class,

@@ -187,6 +187,11 @@ data class StartupConfig(
      * one with another agent. Sent only while `modelSpecs.enforce` is off; absent otherwise.
      */
     val sessionHandoff: Boolean? = null,
+    /**
+     * `marketplace.enabled` (0.8.10-rc1, post-login only): Marketplace v2 lists prompts, skills, MCP
+     * servers and agents, and offers publishing. False or absent keeps the v1 agent marketplace.
+     */
+    val marketplaceV2: Boolean? = null,
     /** The batch lookup route's version; the drawer asks in batches only when it is 1. */
     val pullRequestsBatchVersion: Int? = null,
     /** How many lookups the server runs at once (default 4); bounds the batch chunks in flight. */

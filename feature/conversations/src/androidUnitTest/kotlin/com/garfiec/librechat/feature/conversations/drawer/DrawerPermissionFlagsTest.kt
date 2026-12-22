@@ -44,6 +44,14 @@ class DrawerPermissionFlagsTest {
     }
 
     @Test
+    fun `Marketplace v2 shows the entry without AGENTS use, never without MARKETPLACE use`() {
+        assertThat(DrawerUiState(agentsEnabled = false, marketplaceEnabled = true, marketplaceV2 = true).agentsEntryVisible)
+            .isTrue()
+        assertThat(DrawerUiState(agentsEnabled = true, marketplaceEnabled = false, marketplaceV2 = true).agentsEntryVisible)
+            .isFalse()
+    }
+
+    @Test
     fun `MARKETPLACE use gates only the Agents entry`() {
         val flags = drawerPermissionFlags(role("MARKETPLACE" to mapOf("USE" to false)), skillsCapable)
 

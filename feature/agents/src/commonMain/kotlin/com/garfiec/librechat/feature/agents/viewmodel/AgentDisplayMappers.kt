@@ -29,6 +29,7 @@ internal fun Agent.toCardDisplayData(baseUrl: String): AgentCardDisplayData {
 /** The agent page's copy of [this]. The description is kept as written: the page renders its HTML. */
 internal fun Agent.toDetailDisplayData(baseUrl: String): AgentDetailDisplayData = AgentDetailDisplayData(
     id = id,
+    dbId = mongoId,
     name = name?.trim()?.takeIf { it.isNotEmpty() },
     description = description?.takeIf { it.isNotBlank() },
     avatarUrl = resolveAvatarUrl(avatarUrl, baseUrl),

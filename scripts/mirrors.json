@@ -8084,6 +8084,90 @@
       },
       "why": "A role without a PROJECTS entry keeps USE and CREATE (projects predate the permission) but not SHARE_CHATS, and every action needs USE.",
       "failure_mode": "Share with project shows for a role the server refuses, or hides for one it allows. No error."
+    },
+    {
+      "id": "marketplace-listing-kinds",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "LISTING_KINDS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingKind"
+      },
+      "why": "The listing kinds browse filters by and publish sends as the source type.",
+      "failure_mode": "A new kind shows as an unlabelled listing and cannot be filtered or published. No error."
+    },
+    {
+      "id": "marketplace-listing-kind-permission",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "LISTING_KIND_PERMISSION",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingKind.permissionType"
+      },
+      "why": "The permission type whose SHARE_PUBLIC lets a publisher offer \"All users\" for each kind.",
+      "failure_mode": "\"All users\" is offered where the listing ACL write is refused (the listing stays private) or hidden where it is allowed."
+    },
+    {
+      "id": "marketplace-listing-error-codes",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "ListingErrorCodes",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingErrorCode"
+      },
+      "why": "Install and publish branch on these codes: LISTING_ALREADY_LISTED switches to a new version, WARNINGS_UNACKNOWLEDGED and PREVIEW_CHANGED return to review, the rest are worded.",
+      "failure_mode": "A renamed code reads as a generic failure: an already-listed source cannot publish a version, warnings cannot be acknowledged."
+    },
+    {
+      "id": "marketplace-simple-capabilities",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "SIMPLE_CAPABILITIES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/marketplace/MarketplaceCapabilities.kt",
+        "symbol": "capabilityLabel"
+      },
+      "why": "The capability names a listing declares, labelled on the listing page and the publish review.",
+      "failure_mode": "A new capability shows under its raw name. No error."
+    },
+    {
+      "id": "marketplace-prefixed-capabilities",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "PREFIXED_CAPABILITY",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/marketplace/MarketplaceCapabilities.kt",
+        "symbol": "capabilityLabel"
+      },
+      "why": "The name:value capability prefixes (network, oauth, tools, actions, skills, servers) the label map covers.",
+      "failure_mode": "A new prefix shows under its raw name. No error."
+    },
+    {
+      "id": "marketplace-card-limits",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "cardInputSchema",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/MarketplacePublishState.kt",
+        "symbol": "PublishDraft (MAX_TAGS, MAX_TAG) / MarketplacePublishController (MAX_NAME, MAX_SUMMARY)"
+      },
+      "why": "The card limits the publish form checks before sending: name 128, summary 512, 10 tags of 32 characters.",
+      "failure_mode": "A card within the form limits is refused by the server as invalid, or the form blocks one the server accepts."
     }
   ]
 }

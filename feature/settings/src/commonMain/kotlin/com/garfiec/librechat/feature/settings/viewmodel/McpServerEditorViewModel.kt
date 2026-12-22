@@ -53,6 +53,7 @@ class McpServerEditorViewModel(
             _uiState.value = _uiState.value.copy(
                 draft = draft,
                 loadedDraft = draft,
+                dbId = server?.dbId,
                 isLoading = false,
                 loadFailed = server == null,
             )

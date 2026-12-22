@@ -30,6 +30,7 @@ import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.datastore.SsoRiskDataStore
 import com.garfiec.librechat.core.data.datastore.ThemeDataStore
 import com.garfiec.librechat.core.data.gate.GateAccess
+import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.prefetch.AttachmentWarmer
 import com.garfiec.librechat.core.data.prefetch.PrefetchController
 import com.garfiec.librechat.core.data.prefetch.PrefetchStatusReporter
@@ -55,7 +56,9 @@ import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
+import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -64,6 +67,7 @@ import com.garfiec.librechat.core.data.repository.MessageRepository
 import com.garfiec.librechat.core.data.repository.PasskeyRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.PresetRepository
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.PullRequestConnectionRepository
@@ -79,6 +83,7 @@ import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.SessionHandoffRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.SideChatRepository
+import com.garfiec.librechat.core.data.repository.SkillLearningRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
 import com.garfiec.librechat.core.data.repository.SubagentRepository
@@ -112,7 +117,9 @@ import com.garfiec.librechat.core.network.api.FavoritesApi
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.api.GateOAuthApi
+import com.garfiec.librechat.core.network.api.IntegrationsApi
 import com.garfiec.librechat.core.network.api.KeysApi
+import com.garfiec.librechat.core.network.api.MarketplaceApi
 import com.garfiec.librechat.core.network.api.McpApi
 import com.garfiec.librechat.core.network.api.McpAppsApi
 import com.garfiec.librechat.core.network.api.MemoriesApi
@@ -228,6 +235,8 @@ class KoinGraphVerificationTest {
             KeysApi::class,
             McpApi::class,
             McpAppsApi::class,
+            IntegrationsApi::class,
+            MarketplaceApi::class,
             MemoriesApi::class,
             MessagesApi::class,
             PermissionsApi::class,
@@ -320,6 +329,11 @@ class KoinGraphVerificationTest {
             UserRepository::class,
             WebSearchReadinessRepository::class,
             ShareLinkControllerFactory::class,
+            SkillLearningRepository::class,
+            IntegrationsRepository::class,
+            ProjectChatShareRepository::class,
+            MarketplacePublishControllerFactory::class,
+            MarketplaceRepository::class,
             PermissionGate::class,
             BookmarksGate::class,
             SessionTask::class,

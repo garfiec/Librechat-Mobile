@@ -61,12 +61,14 @@ import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
+import com.garfiec.librechat.core.ui.resources.marketplace_publish
 import com.garfiec.librechat.core.ui.theme.LocalAppLocale
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerDraft
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerEditorUiState
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
 /** The add/edit form's page for [uiState]: bar, discard prompt and form. */
 @Composable
@@ -79,7 +81,10 @@ fun McpServerEditorContent(
     onDiscardChanges: () -> Unit,
     onDismissDiscardConfirmation: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the server). */
+    onPublish: (() -> Unit)? = null,
 ) {
+    val publishLabel = stringResource(CoreRes.string.marketplace_publish)
     // Only while dirty, saving or saved, so a clean form keeps the predictive-back preview. A saved
     // form may be clean (an unchanged Save), and its pop is already on the way.
     PlatformBackHandler(
@@ -99,7 +104,10 @@ fun McpServerEditorContent(
                     // Through the same check as system back, which never fires on iOS.
                     navigation = BarNavigation(BarIcons.Back, stringResource(Res.string.cd_back), onBackRequest),
                     title = BarTitle(stringResource(if (uiState.isEditing) Res.string.edit_mcp_server else Res.string.add_mcp_server)),
-                    actions = listOf(
+                    actions = listOfNotNull(
+                        onPublish?.let {
+                            BarAction.Icon(id = "publish_marketplace", icon = BarIcons.Publish, label = publishLabel, onClick = it)
+                        },
                         BarAction.Text(
                             id = "save",
                             label = stringResource(if (uiState.isEditing) Res.string.action_save else Res.string.action_add),

@@ -60,6 +60,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
+import com.garfiec.librechat.core.ui.components.marketplace.marketplacePublishMenuItem
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
@@ -108,6 +109,8 @@ class AgentDetailActions(
     val onDismissApprovalReset: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onDismissActionError: () -> Unit = {},
+    /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the agent). */
+    val onPublish: (() -> Unit)? = null,
 )
 
 @Composable
@@ -220,8 +223,10 @@ private fun agentBarActions(
     val duplicate = stringResource(Res.string.duplicate)
     val delete = stringResource(Res.string.delete)
     val resetApprovals = stringResource(Res.string.tool_approval_reset)
+    val publish = actions.onPublish?.let { marketplacePublishMenuItem(it) }
     val items = buildList {
         add(BarMenuItem(id = "copy_link", label = copyLink, icon = BarIcons.Link, onClick = onCopyLink))
+        publish?.let(::add)
         // VIEW access is enough to forget one's own remembered approvals, so not gated on edit.
         if (uiState.canResetApprovals) {
             add(

@@ -81,6 +81,10 @@ fun UserRolePermissions?.canUseProjects(): Boolean = hasAccessOrPermissive(Permi
 fun UserRolePermissions?.canCreateProjects(): Boolean =
     canUseProjects() && hasAccessOrPermissive(PermissionType.PROJECTS, Permission.CREATE)
 
+/** MARKETPLACE PUBLISH: may publish a listing. The web client reads it strictly; so does this. */
+fun UserRolePermissions?.canPublishToMarketplace(): Boolean =
+    hasAccessStrictOrDenied(PermissionType.MARKETPLACE, Permission.PUBLISH)
+
 /**
  * Whether the role may share a chat with its project: `PROJECTS` SHARE_CHATS with USE. Unlike the
  * other project permissions a missing field means no, and so does a role not loaded yet.

@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.di
 import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
+import com.garfiec.librechat.feature.chat.prompts.PromptPublishViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.BackgroundTasksViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
@@ -38,6 +39,7 @@ val chatModule = module {
     single { SiteIconPromptSession() }
     single { LocalQueueStash() }
     viewModelOf(::PromptsViewModel)
+    viewModelOf(::PromptPublishViewModel)
     viewModelOf(::SubagentThreadsViewModel)
     viewModelOf(::SubagentThreadPanelViewModel)
     viewModelOf(::SessionHandoffViewModel)

@@ -22,6 +22,8 @@ data class AgentCardDisplayData(
 @Immutable
 data class AgentDetailDisplayData(
     val id: String,
+    /** The database `_id`: what the permissions and marketplace routes take, not [id]. */
+    val dbId: String? = null,
     /** Null for an unnamed agent; the page says so in the user's language. */
     val name: String?,
     /** As written: plain text, or HTML the page renders. Null when blank. */

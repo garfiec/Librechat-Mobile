@@ -23,6 +23,9 @@ object ResourceType {
     const val SKILL = "skill"
     const val SHARED_LINK = "sharedLink"
     const val PROJECT = "project"
+
+    /** A Marketplace v2 listing: who can find and install it, never anything on its source. */
+    const val LISTING = "listing"
 }
 
 /**
@@ -35,6 +38,9 @@ object AccessRoleIds {
 
     /** The link's creator. The server refuses to grant, move or revoke it. */
     const val SHARED_LINK_OWNER = "sharedLink_owner"
+
+    /** Finds and installs a Marketplace listing; the role public access takes on one. */
+    const val LISTING_VIEWER = "listing_viewer"
 }
 
 /**

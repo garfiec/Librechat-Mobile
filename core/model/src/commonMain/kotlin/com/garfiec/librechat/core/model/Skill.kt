@@ -33,6 +33,8 @@ data class Skill(
     val isPublic: Boolean? = null,
     /** How agent edits to it are handled (`SkillLearningModes`, 0.8.10-rc1); absent means off. */
     val learning: String? = null,
+    /** Set on a copy installed from a Marketplace listing (0.8.10-rc1). */
+    val marketplace: MarketplaceCopy? = null,
     val tenantId: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
@@ -50,4 +52,13 @@ data class SkillWarning(
     val code: String = "",
     val message: String = "",
     val severity: String = "warning",
+)
+
+/**
+ * Where a Marketplace copy came from. [disabled] is a takedown: the server refuses to run the copy.
+ */
+@Serializable
+data class MarketplaceCopy(
+    val listingId: String? = null,
+    val disabled: Boolean = false,
 )

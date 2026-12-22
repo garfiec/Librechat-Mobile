@@ -2658,8 +2658,22 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 answers on_artifact_version (NOT BUILT, wave 2;
                                                 exhibits.enabled, off by default)
 /api/share/artifact/:linkId, /share/artifact    public artifact links (NOT BUILT, wave 2)
-/api/marketplace/*                              Marketplace v2 for prompts, skills, MCP, agents (NOT
-                                                BUILT, wave 2; opt-in)
+/api/marketplace/*                              Marketplace v2 for prompts, skills, MCP, agents
+                                                (BUILT, gated on config marketplaceV2 + MARKETPLACE
+                                                USE: the Agents drawer entry opens browse (kind
+                                                chips, search, Popular, Mine, promoted rail) with
+                                                the agents list one tap away; listing page with
+                                                install/update/uninstall (idempotency key kept on a
+                                                timeout or 5xx, pending installs polled 2 s for
+                                                60 s), owner unlist/relist; Publish to Marketplace
+                                                on agent, skill, prompt and MCP server pages
+                                                (MARKETPLACE PUBLISH + SHARE on the source): dry-run
+                                                review with warnings to acknowledge, a source
+                                                already listed publishes a new version, "All users"
+                                                is a listing ACL write after publish. Not built:
+                                                the moderator queue, a "Selected people" audience,
+                                                and connecting an installed MCP server that needs
+                                                sign-in from the listing page)
 GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId/files/:fileId[/preview|
 /download], GET /api/projects/conversations/:id/share, GET /api/projects/:id/files/:fileId
                                                 shared projects (BUILT: Projects › Shared with
@@ -2739,7 +2753,7 @@ ephemeral agent ids               + `__v2__` percent-escaped form (BUILT: parsed
 schedules                         disabledReason sign_in_required (BUILT: repair label)
 GET /api/config                   + backgroundSignIn, autoSubmitFromUrlOptIn (autoSubmitFromUrl now
                                   defaults false; mobile has no URL prompt), usageStats; exhibits*,
-                                  marketplaceV2, interface.projects.share, interface.skills.githubImport,
+                                  marketplaceV2 (BUILT), interface.projects.share, interface.skills.githubImport,
                                   interface.mcpServers.contacts (wave 2)
 role permissions                  + SHARE_GROUPS (group/role grants; absent inherits SHARE) (BUILT);
                                   PROJECTS SHARE/SHARE_GROUPS/SHARE_PUBLIC/SHARE_CHATS (BUILT)
@@ -2747,7 +2761,8 @@ PATCH /api/projects/:id           204 with no body for a member without VIEW (BU
                                   read back); responses carry permissions, owner, sharedWith,
                                   instructionsEditor; the list's first page carries shared[] and
                                   moreShared (BUILT)
-skills                            source "marketplace" is user-editable (BUILT)
+skills                            source "marketplace" is user-editable (BUILT); + marketplace
+                                  {listingId, disabled} on installed copies (decoded)
 POST /api/files                   + warning when fallback text extraction fails (BUILT: a chat notice);
                                   takes execute_code="true" for a spreadsheet in an ephemeral
                                   chat with Run Code on (BUILT); non-string or repeated multipart

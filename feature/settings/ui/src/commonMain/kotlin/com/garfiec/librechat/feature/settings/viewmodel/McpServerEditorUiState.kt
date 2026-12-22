@@ -63,6 +63,8 @@ data class McpServerDraft(
 @Immutable
 data class McpServerEditorUiState(
     val draft: McpServerDraft = McpServerDraft(),
+    /** The stored server's id; null for a new server and one from the server's config. */
+    val dbId: String? = null,
     val loadedDraft: McpServerDraft? = null,
     val isEditing: Boolean = false,
     val isLoading: Boolean = true,
