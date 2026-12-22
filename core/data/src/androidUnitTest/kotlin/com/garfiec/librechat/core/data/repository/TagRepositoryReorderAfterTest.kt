@@ -52,6 +52,7 @@ class TagRepositoryReorderAfterTest {
             activeAccountProvider = activeAccountProvider,
             changes = TagChangeSignal(),
             applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            detectedBackend = { null },
         )
     }
 

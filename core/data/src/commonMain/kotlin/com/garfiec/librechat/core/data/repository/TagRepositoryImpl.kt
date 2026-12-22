@@ -1,6 +1,8 @@
 package com.garfiec.librechat.core.data.repository
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.identity.flatMapAccountOrEmpty
@@ -49,6 +51,7 @@ class TagRepositoryImpl(
     private val activeAccountProvider: ActiveAccountProvider,
     private val changes: TagChangeSignal,
     private val applicationScope: CoroutineScope,
+    private val detectedBackend: () -> DetectedBackend?,
 ) : TagRepository {
 
     /**
@@ -206,7 +209,7 @@ class TagRepositoryImpl(
     ): Result<ConversationTag> {
         val result = safeApiCall {
             val updated = tagsApi.updateTag(
-                currentTag = name,
+                currentTag = pathName(name),
                 newTag = renamed?.takeIf { it != name },
                 description = description,
                 position = position,
@@ -299,10 +302,10 @@ class TagRepositoryImpl(
         val result = safeApiCall {
             spread?.moves?.forEach { (tag, position) ->
                 requireLiveAccount(accountId)
-                tagsApi.updateTag(currentTag = tag, position = position)
+                tagsApi.updateTag(currentTag = pathName(tag), position = position)
             }
             requireLiveAccount(accountId)
-            tagsApi.updateTag(currentTag = name, position = target)
+            tagsApi.updateTag(currentTag = pathName(name), position = target)
         }
         return when (result) {
             is Result.Success -> {
@@ -398,7 +401,7 @@ class TagRepositoryImpl(
     /** Deletes [name] on the server; one already gone (deleted or renamed elsewhere) is what was asked. */
     private suspend fun deleteOnServer(name: String) {
         try {
-            tagsApi.deleteTag(name)
+            tagsApi.deleteTag(pathName(name))
         } catch (e: ApiException) {
             if (e.statusCode != HTTP_NOT_FOUND) throw e
             Logger.i { "Bookmark to delete was already gone on the server" }
@@ -443,7 +446,17 @@ class TagRepositoryImpl(
     private fun decodeTags(json: String): List<String> =
         runCatching { Json.decodeFromString(ListSerializer(String.serializer()), json) }.getOrDefault(emptyList())
 
+    /** [name] as the `:tag` route wants it: escaped once more only on a server known to decode it twice. */
+    private fun pathName(name: String): String =
+        if (BackendVersion.featureSupport(detectedBackend(), SINGLE_DECODE_VERSION, SINGLE_DECODE_LANDED).isRuledOut) {
+            TagsApi.forDoubleDecodingServer(name)
+        } else {
+            name
+        }
+
     private companion object {
+        const val SINGLE_DECODE_VERSION = "0.8.10-rc1"
+        const val SINGLE_DECODE_LANDED = "2026-12-18"
         const val IDS_PER_QUERY = 500
         const val HTTP_NOT_FOUND = 404
     }

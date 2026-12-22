@@ -4886,8 +4886,8 @@
         "file": "core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/TagsApi.kt",
         "symbol": "tagPath"
       },
-      "why": "The edit and delete routes run `decodeURIComponent` on a tag param Express has already decoded, so the client escapes the name twice. Check that the extra decode is still there.",
-      "failure_mode": "If upstream drops the extra decode, a name with `%` or an escaped character is edited or deleted under the wrong spelling: a 404, or the wrong bookmark. Plain names keep working, so it goes unnoticed."
+      "why": "From 0.8.10-rc1 the edit and delete routes use the tag param as Express decoded it, so the client escapes the name once. Older servers decoded it a second time, so `TagRepositoryImpl` pre-escapes a name containing `%` (`TagsApi.forDoubleDecodingServer`) only when the detected server is known to predate that. Check that the route still decodes exactly once.",
+      "failure_mode": "If upstream adds a decode back, a name with `%` is edited or deleted under the wrong spelling (a 500 or 404) while plain names keep working, so it goes unnoticed."
     },
     {
       "id": "tag-position-shift",

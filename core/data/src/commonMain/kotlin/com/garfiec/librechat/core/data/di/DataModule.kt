@@ -693,6 +693,7 @@ val dataModule = module {
             activeAccountProvider = get(),
             changes = get(),
             applicationScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+            detectedBackend = get<ConfigRepository>().detectedBackend::value,
         )
     }
     singleOf(::BookmarksGate)

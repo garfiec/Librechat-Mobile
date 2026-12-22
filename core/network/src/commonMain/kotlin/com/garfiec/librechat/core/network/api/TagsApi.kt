@@ -65,18 +65,22 @@ class TagsApi(
             setBody(TagUpdateRequest(tags = tags))
         }.body()
 
-    /**
-     * `api/tags/{tag}` with the name escaped TWICE, unlike every other path parameter in the app.
-     * Upstream `api/server/routes/tags.js` runs `decodeURIComponent(req.params.tag)` on a param
-     * Express has already decoded once, so a name escaped once (as the web client sends it) loses a
-     * `%`: `50%` throws in the second decode (500) and a literal `%20` turns into a space (404).
-     * Escaping twice makes the two decodes give back the name exactly. Registered in
-     * `scripts/mirrors.json`: if upstream drops its extra decode, this must go back to escaping once.
-     */
+    /** `api/tags/{tag}` with the name escaped once, as one segment (a `/` in the name stays in it). */
     private fun HttpRequestBuilder.tagPath(tag: String) {
         url {
             appendPathSegments("api", "tags")
-            appendPathSegments(tag.encodeURLParameter(), encodeSlash = true)
+            appendPathSegments(tag, encodeSlash = true)
         }
+    }
+
+    companion object {
+        /**
+         * The name to pass to [updateTag]/[deleteTag] on a server that runs `decodeURIComponent` on
+         * `:tag` after Express has already decoded it (before 0.8.10-rc1). Only a name with `%` needs
+         * it there; any other name decodes to itself the second time. Registered in
+         * `scripts/mirrors.json` (`tag-route-double-decode`).
+         */
+        fun forDoubleDecodingServer(tag: String): String =
+            if ('%' in tag) tag.encodeURLParameter() else tag
     }
 }
