@@ -751,6 +751,7 @@ fun PhoneLayout(
             if (!navigator.isInAuthFlow) {
                 val gateHost = gateSignInRequired
                 ReconnectingBanner(navHostViewModel.reconnectingTo)
+                ServerCertificateBanner()
                 SessionRenewalBlockedBanner(
                     visible = sessionRenewalBlocked || gateHost != null,
                     onSignInAgain = if (gateHost != null) navHostViewModel.gateSession::signIn else navHostViewModel::signInAgain,

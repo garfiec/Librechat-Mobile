@@ -14,14 +14,18 @@ import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.LoginOutcome
 import com.garfiec.librechat.core.model.config.StartupConfig
-import com.garfiec.librechat.core.network.client.CertificateAuthority
+import com.garfiec.librechat.core.model.server.CertificateAuthority
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ServerTrustStore
+import com.garfiec.librechat.core.ui.certificates.CertificateStatus
+import com.garfiec.librechat.core.ui.certificates.certificateDetails
 import com.garfiec.librechat.feature.auth.diagnostics.offersDiagnosticLog
 import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -95,6 +99,7 @@ class LoginViewModel(
     certificateTrust: CertificateTrustRegistry,
     bannerRepository: BannerRepository,
     private val savedStateHandle: SavedStateHandle,
+    trustStore: ServerTrustStore = ServerTrustStore(),
 ) : ViewModel() {
 
     /** The typed email is restored after process death; the password is never saved. */
@@ -152,7 +157,7 @@ class LoginViewModel(
         if (accountSwitcher.pendingAdd == null && configRepository.startupConfig.value == null) {
             viewModelScope.launch { configRepository.fetchStartupConfig() }
         }
-        observeCertificateTrust(serverDataStore, certificateTrust)
+        observeCertificateTrust(serverDataStore, certificateTrust, trustStore)
         observeTwoFactorSetupMarkers(serverDataStore)
         viewModelScope.launch {
             val banner = publicBanner(bannerRepository, accountSwitcher)
@@ -189,11 +194,26 @@ class LoginViewModel(
 
     /** The server screen's probe has just connected, so this is known by the time the screen shows. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeCertificateTrust(serverDataStore: ServerDataStore, certificateTrust: CertificateTrustRegistry) {
+    private fun observeCertificateTrust(
+        serverDataStore: ServerDataStore,
+        certificateTrust: CertificateTrustRegistry,
+        trustStore: ServerTrustStore,
+    ) {
         val serverUrl = accountSwitcher.pendingAdd?.serverUrl?.let(::flowOf) ?: serverDataStore.currentUrlFlow
         viewModelScope.launch {
-            serverUrl.flatMapLatest(certificateTrust::observe).collect { authority ->
-                _uiState.update { it.copy(trustedViaUserCa = authority == CertificateAuthority.UserInstalled) }
+            serverUrl.flatMapLatest { url ->
+                combine(certificateTrust.observe(url), trustStore.trusted) { seen, trusted ->
+                    seen?.let { certificateDetails(it.endpoint, it, trusted[it.endpoint].orEmpty()) } to seen
+                }
+            }.collect { (details, seen) ->
+                _uiState.update {
+                    it.copy(
+                        trustedViaUserCa = seen?.lastGood?.authority == CertificateAuthority.UserInstalled,
+                        // From details, not lastGood.authority: trust taken away since then no longer counts.
+                        trustedInApp = details?.status is CertificateStatus.TrustedInApp,
+                        serverCertificate = details,
+                    )
+                }
             }
         }
     }

@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
 class ReplayableUploadBodiesTest {
 
     private val server = IdleClosingServer(idleMs = 500)
-    private val client = HttpClient(CertificateTrustOkHttp(EventListener.NONE)) {
+    private val client = HttpClient(CertificateTrustOkHttp(EventListener.NONE, AppTls(ServerTrustStore()))) {
         install(HttpRequestRetry) { configureRetryPolicy() }
     }
     private val url = "http://127.0.0.1:${server.port}/api/files"

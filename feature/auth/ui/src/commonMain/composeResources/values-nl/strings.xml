@@ -170,6 +170,10 @@
     <string name="server_url_error_unreachable">Kan de server niet bereiken. Controleer het adres en je verbinding.</string>
     <string name="server_url_error_timeout">De verbinding duurde te lang. Controleer het adres en probeer het opnieuw.</string>
     <string name="server_url_error_tls">Het beveiligingscertificaat van deze server is geweigerd: het wordt niet vertrouwd door dit apparaat, is verlopen of is uitgegeven voor een ander adres. Gebruikt de server een eigen certificeringsinstantie? Installeer dan het certificaat van die instantie op dit apparaat.</string>
+    <string name="server_url_error_tls_untrusted">Het beveiligingscertificaat van deze server is uitgegeven door een instantie die dit apparaat niet vertrouwt. Als het je server is, bekijk dan het certificaat om het in deze app te vertrouwen.</string>
+    <string name="server_url_error_tls_expired">Het beveiligingscertificaat van deze server is verlopen. De eigenaar van de server moet het vernieuwen voordat je verbinding kunt maken.</string>
+    <string name="server_url_error_tls_not_yet_valid">Het beveiligingscertificaat van deze server is nog niet geldig. Controleer of de datum en tijd op dit apparaat kloppen.</string>
+    <string name="server_url_error_tls_wrong_host">Het beveiligingscertificaat van deze server is uitgegeven voor een ander adres. Controleer het ingevoerde adres.</string>
     <string name="server_url_error_cleartext">iOS vereist https:// voor dit adres. Gebruik https, of het lokale IP-adres of de .local-naam van de server.</string>
     <string name="server_url_error_access_gateway">De toegangsgateway van je server heeft dit verzoek geweigerd. Controleer de gateway-headers onder Geavanceerd.</string>
     <string name="server_url_error_not_librechat">Dit lijkt geen LibreChat-server te zijn</string>
@@ -177,4 +181,7 @@
     <string name="server_url_error_redirect_loop">Dit adres stuurt te vaak door.</string>
     <string name="server_url_error_add_account_failed">Kan het toevoegen van een account niet starten. Probeer het opnieuw.</string>
     <string name="server_url_error_generic">Kan geen verbinding maken met de server</string>
+    <string name="server_url_connect_instead">In plaats daarvan verbinden met %1$s</string>
+    <string name="server_url_error_tls_authority_changed">Een andere certificeringsinstantie staat nu in voor deze server. Werknetwerken en beveiligingsapps doen dit om verkeer te inspecteren. Verwacht je dat hier niet, maak dan geen verbinding.</string>
+    <string name="server_url_error_tls_identity_changed">Het certificaat van deze server is niet het certificaat dat je vertrouwde. Heb je het niet zelf gewijzigd, dan onderschept iemand mogelijk deze verbinding: log niet in.</string>
 </resources>

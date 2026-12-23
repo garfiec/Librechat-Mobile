@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
 import com.garfiec.librechat.core.model.config.BuildInfo
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.DEFAULT_LANGUAGE
+import com.garfiec.librechat.core.ui.certificates.CertificateDetails
 
 @Immutable
 data class GeneralSettingsUiState(
@@ -15,6 +16,8 @@ data class GeneralSettingsUiState(
     val advancedSearchEnabled: Boolean = false,
     val serverUrl: String = "",
     val serverTrustedViaUserCa: Boolean = false,
+    /** What the app has seen of the active server's certificate; null for none yet or `http://`. */
+    val serverCertificate: CertificateDetails? = null,
     /** Human-facing app version (e.g. `0.1.0`), sourced from the installed package. */
     val appVersion: String = "",
     /** Short git commit the build was cut from (e.g. `1a2b3c4d`), or `unknown`. */

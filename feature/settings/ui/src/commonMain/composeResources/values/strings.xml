@@ -1167,4 +1167,14 @@
     <string name="notifications_system_settings_description">Sound, lock screen and more, in your device's settings</string>
     <string name="notifications_scheduled">Scheduled chats</string>
     <string name="notifications_scheduled_description">When a scheduled chat runs, or your server pauses one</string>
+    <!-- Settings › Advanced › Server: the page listing each saved server's security certificate -->
+    <string name="server_certificates">Server certificates</string>
+    <!-- Summary of the Server certificates row -->
+    <string name="server_certificates_subtitle">How each saved server's security certificate is trusted</string>
+    <!-- A saved server reached over plain http, which has no certificate -->
+    <string name="server_certificates_cleartext">Unencrypted connection (http), no certificate</string>
+    <!-- Switch on the Server certificates page: warn when a different, non-built-in certificate authority starts vouching for a server -->
+    <string name="server_certificates_change_warning">Warn if a server's authority changes</string>
+    <!-- Explains the switch: it catches traffic inspection by a workplace network or an app -->
+    <string name="server_certificates_change_warning_hint">Catches inspection by a workplace network or an app</string>
 </resources>

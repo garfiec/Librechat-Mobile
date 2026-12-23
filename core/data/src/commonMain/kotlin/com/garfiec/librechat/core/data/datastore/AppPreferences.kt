@@ -3,6 +3,10 @@ package com.garfiec.librechat.core.data.datastore
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
+import com.garfiec.librechat.core.model.server.ServerCertificate
+import com.garfiec.librechat.core.model.server.TrustedCertificate
+import com.garfiec.librechat.core.model.server.WatchedServer
+import kotlinx.serialization.json.Json
 
 /**
  * Registry of device-wide preferences read through [PreferenceStore]. A new preference is one entry
@@ -85,6 +89,39 @@ object AppPreferences {
     val ArtifactLibraryAnswers = stringListPreference("artifact_library_answers")
 
     /**
+     * The certificate chain of each saved server's last good connection, as JSON. Read and written
+     * only by [ServerCertificateStore]; unreadable JSON reads as nothing seen.
+     */
+    val ServerCertificates = stringPreference(
+        "server_certificates",
+        default = always(emptyList()),
+        decode = { stored -> runCatching { certificateJson.decodeFromString<List<ServerCertificate>>(stored) }.getOrNull() },
+        encode = { certificateJson.encodeToString(it) },
+    )
+
+    /** Certificates the user trusted in the app, each for one server (`ServerTrustStore`). */
+    val TrustedCertificates = stringPreference(
+        "trusted_certificates",
+        default = always(emptyList()),
+        decode = { stored -> runCatching { certificateJson.decodeFromString<List<TrustedCertificate>>(stored) }.getOrNull() },
+        encode = { certificateJson.encodeToString(it) },
+    )
+
+    /**
+     * The root authority remembered for each saved server, and whether a change is blocked
+     * (`ServerTrustStore.watched`), as JSON. Read and written only by [ServerCertificateStore].
+     */
+    val WatchedServers = stringPreference(
+        "watched_servers",
+        default = always(emptyList()),
+        decode = { stored -> runCatching { certificateJson.decodeFromString<List<WatchedServer>>(stored) }.getOrNull() },
+        encode = { certificateJson.encodeToString(it) },
+    )
+
+    /** Warn when a different, non-built-in authority starts vouching for a server. On by default. */
+    val CertificateChangeWarning = boolPreference("certificate_change_warning", default = always(true))
+
+    /**
      * Whether a long user message renders collapsed to a preview with Show more (web's
      * `collapseLongUserMessages`, Settings › Chat, on by default as on web).
      */
@@ -146,6 +183,10 @@ object AppPreferences {
             WebSearchFirst,
             DrawerPinned,
             ArtifactLibraryAnswers,
+            ServerCertificates,
+            TrustedCertificates,
+            WatchedServers,
+            CertificateChangeWarning,
             CollapseLongUserMessages,
             ClientImageResize,
             ReplyNotifications,
@@ -155,3 +196,5 @@ object AppPreferences {
             ArtifactSplitFraction,
         )
 }
+
+private val certificateJson = Json { ignoreUnknownKeys = true }

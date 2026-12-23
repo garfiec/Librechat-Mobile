@@ -196,6 +196,10 @@
     <string name="server_url_error_unreachable">تعذّر الوصول إلى الخادم. تحقّق من عنوان URL ومن اتصالك.</string>
     <string name="server_url_error_timeout">انتهت مهلة الاتصال. تحقّق من عنوان URL وحاول مرة أخرى.</string>
     <string name="server_url_error_tls">رُفضت شهادة الأمان لهذا الخادم: فهي غير موثوقة على هذا الجهاز، أو منتهية الصلاحية، أو صادرة لعنوان مختلف. إذا كان الخادم يستخدم مرجع تصديق خاصًا، فثبّت شهادة ذلك المرجع على هذا الجهاز.</string>
+    <string name="server_url_error_tls_untrusted">صدرت شهادة الأمان لهذا الخادم من جهة لا يثق بها هذا الجهاز. إذا كان هذا خادمك، فراجع شهادته لتثق بها في هذا التطبيق.</string>
+    <string name="server_url_error_tls_expired">انتهت صلاحية شهادة الأمان لهذا الخادم. يجب على مالك الخادم تجديدها قبل أن تتمكن من الاتصال.</string>
+    <string name="server_url_error_tls_not_yet_valid">شهادة الأمان لهذا الخادم غير صالحة بعد. تحقق من صحة التاريخ والوقت على هذا الجهاز.</string>
+    <string name="server_url_error_tls_wrong_host">صدرت شهادة الأمان لهذا الخادم لعنوان مختلف. تحقق من العنوان الذي أدخلته.</string>
     <string name="server_url_error_cleartext">يتطلب iOS استخدام https:// لهذا العنوان. استخدم https، أو عنوان IP المحلي للخادم أو اسمه .local.</string>
     <string name="server_url_error_access_gateway">رفضت بوابة الوصول الخاصة بخادمك هذا الطلب. تحقّق من ترويسات البوابة ضمن «متقدم».</string>
     <string name="server_url_error_not_librechat">لا يبدو أن هذا خادم LibreChat</string>
@@ -203,4 +207,7 @@
     <string name="server_url_error_redirect_loop">هذا العنوان يعيد التوجيه مرات كثيرة جدًا.</string>
     <string name="server_url_error_add_account_failed">تعذّر بدء إضافة حساب. حاول مرة أخرى.</string>
     <string name="server_url_error_generic">تعذّر الاتصال بالخادم</string>
+    <string name="server_url_connect_instead">الاتصال بـ %1$s بدلًا من ذلك</string>
+    <string name="server_url_error_tls_authority_changed">جهة إصدار شهادات مختلفة تشهد الآن لهذا الخادم. تفعل شبكات العمل وتطبيقات الأمان ذلك لفحص حركة البيانات. إن لم تكن تتوقع ذلك هنا، فلا تتصل.</string>
+    <string name="server_url_error_tls_identity_changed">شهادة هذا الخادم ليست التي وثقت بها. إن لم تغيّرها أنت، فقد يعترض أحدهم هذا الاتصال: لا تسجّل الدخول.</string>
 </resources>

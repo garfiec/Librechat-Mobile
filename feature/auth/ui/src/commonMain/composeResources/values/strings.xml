@@ -196,6 +196,10 @@
     <string name="server_url_error_unreachable">Could not reach the server. Check the URL and your connection.</string>
     <string name="server_url_error_timeout">Connection timed out. Check the URL and try again.</string>
     <string name="server_url_error_tls">This server's security certificate was rejected: it isn't trusted by this device, has expired, or was issued for a different address. If the server uses a private certificate authority, install that authority's certificate on this device.</string>
+    <string name="server_url_error_tls_untrusted">This server's security certificate was issued by an authority this device doesn't trust. If it's your server, review its certificate to trust it in this app.</string>
+    <string name="server_url_error_tls_expired">This server's security certificate has expired. The server's owner needs to renew it before you can connect.</string>
+    <string name="server_url_error_tls_not_yet_valid">This server's security certificate isn't valid yet. Check that this device's date and time are correct.</string>
+    <string name="server_url_error_tls_wrong_host">This server's security certificate was issued for a different address. Check the address you entered.</string>
     <string name="server_url_error_cleartext">iOS requires https:// for this address. Use https, or the server's local IP or .local name.</string>
     <string name="server_url_error_access_gateway">Your server's access gateway rejected this request. Check the gateway headers under Advanced.</string>
     <string name="server_url_error_not_librechat">This doesn't appear to be a LibreChat server</string>
@@ -203,4 +207,10 @@
     <string name="server_url_error_redirect_loop">This address redirects too many times.</string>
     <string name="server_url_error_add_account_failed">Could not start adding an account. Try again.</string>
     <string name="server_url_error_generic">Could not connect to server</string>
+    <!-- Button under a wrong-address certificate error: connect to the one address the certificate names. %1$s is that host name -->
+    <string name="server_url_connect_instead">Connect to %1$s instead</string>
+    <!-- Server screen error: a different, non-built-in certificate authority now vouches for the server, as interception does -->
+    <string name="server_url_error_tls_authority_changed">A different certificate authority now vouches for this server. Workplace networks and security apps do this to inspect traffic. If you don't expect that here, don't connect.</string>
+    <!-- Server screen error: the server no longer presents the certificate the user trusted, possibly interception -->
+    <string name="server_url_error_tls_identity_changed">This server's certificate isn't the one you trusted. If you didn't change it, someone may be intercepting this connection: don't sign in.</string>
 </resources>

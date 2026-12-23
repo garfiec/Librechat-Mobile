@@ -169,6 +169,10 @@
     <string name="server_url_error_unreachable">Không thể kết nối với máy chủ. Kiểm tra URL và kết nối mạng.</string>
     <string name="server_url_error_timeout">Hết thời gian kết nối. Kiểm tra URL rồi thử lại.</string>
     <string name="server_url_error_tls">Chứng chỉ bảo mật của máy chủ này bị từ chối: thiết bị không tin cậy chứng chỉ, chứng chỉ đã hết hạn hoặc được cấp cho một địa chỉ khác. Nếu máy chủ dùng cơ quan cấp chứng chỉ riêng, hãy cài chứng chỉ của cơ quan đó trên thiết bị này.</string>
+    <string name="server_url_error_tls_untrusted">Chứng chỉ bảo mật của máy chủ này do một tổ chức mà thiết bị này không tin cậy cấp. Nếu đây là máy chủ của bạn, hãy xem lại chứng chỉ để tin cậy nó trong ứng dụng này.</string>
+    <string name="server_url_error_tls_expired">Chứng chỉ bảo mật của máy chủ này đã hết hạn. Chủ sở hữu máy chủ cần gia hạn trước khi bạn có thể kết nối.</string>
+    <string name="server_url_error_tls_not_yet_valid">Chứng chỉ bảo mật của máy chủ này chưa có hiệu lực. Hãy kiểm tra ngày và giờ trên thiết bị này.</string>
+    <string name="server_url_error_tls_wrong_host">Chứng chỉ bảo mật của máy chủ này được cấp cho một địa chỉ khác. Hãy kiểm tra địa chỉ bạn đã nhập.</string>
     <string name="server_url_error_cleartext">iOS yêu cầu https:// cho địa chỉ này. Hãy dùng https, hoặc IP cục bộ hay tên .local của máy chủ.</string>
     <string name="server_url_error_access_gateway">Cổng truy cập của máy chủ đã từ chối yêu cầu này. Hãy kiểm tra các header của cổng trong mục Nâng cao.</string>
     <string name="server_url_error_not_librechat">Đây có vẻ không phải máy chủ LibreChat</string>
@@ -176,4 +180,7 @@
     <string name="server_url_error_redirect_loop">Địa chỉ này chuyển hướng quá nhiều lần.</string>
     <string name="server_url_error_add_account_failed">Không thể bắt đầu thêm tài khoản. Hãy thử lại.</string>
     <string name="server_url_error_generic">Không thể kết nối với máy chủ</string>
+    <string name="server_url_connect_instead">Kết nối tới %1$s thay thế</string>
+    <string name="server_url_error_tls_authority_changed">Giờ đây một tổ chức cấp chứng chỉ khác đang bảo chứng cho máy chủ này. Mạng nơi làm việc và ứng dụng bảo mật làm vậy để kiểm tra lưu lượng. Nếu bạn không mong đợi điều này ở đây, đừng kết nối.</string>
+    <string name="server_url_error_tls_identity_changed">Chứng chỉ của máy chủ này không phải chứng chỉ bạn đã tin cậy. Nếu bạn không đổi nó, có thể ai đó đang chặn kết nối này: đừng đăng nhập.</string>
 </resources>

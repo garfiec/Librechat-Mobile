@@ -29,6 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -40,26 +44,37 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
+import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
+import com.garfiec.librechat.core.ui.certificates.CertificateTrustActions
+import com.garfiec.librechat.core.ui.certificates.rememberCertificateFilePicker
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 import com.garfiec.librechat.core.ui.components.CustomHeaderRowError
 import com.garfiec.librechat.core.ui.components.CustomHeadersEditor
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.UrlKeyboardOptions
 import com.garfiec.librechat.core.ui.components.testTagsAsResourceIdSubtree
+import com.garfiec.librechat.core.ui.resources.cert_details_action
+import com.garfiec.librechat.core.ui.resources.cert_file_unreadable
+import com.garfiec.librechat.core.ui.resources.cert_review_action
+import com.garfiec.librechat.core.ui.resources.cert_use_file
 import com.garfiec.librechat.core.ui.resources.server_headers_load_error
 import com.garfiec.librechat.core.ui.resources.server_headers_no_server
 import com.garfiec.librechat.core.ui.resources.server_headers_save_error
 import com.garfiec.librechat.core.ui.resources.server_headers_unverified_delete
 import com.garfiec.librechat.feature.auth.resources.*
 import com.garfiec.librechat.feature.auth.resources.Res
+import com.garfiec.librechat.feature.auth.resources.server_url_connect_instead
 import com.garfiec.librechat.feature.auth.viewmodel.GateUi
 import com.garfiec.librechat.feature.auth.viewmodel.HeaderFieldError
 import com.garfiec.librechat.feature.auth.viewmodel.KnownServer
@@ -210,6 +225,11 @@ fun ServerUrlContent(
                 }
             }
 
+            val tls = uiState.error as? ServerUrlError.Tls
+            if (tls != null && !uiState.isLoading) {
+                CertificateActions(tls, actions)
+            }
+
             if (uiState.error != null && !uiState.isLoading) {
                 Spacer(modifier = Modifier.height(8.dp))
                 diagnosticLogLink()
@@ -231,6 +251,78 @@ fun ServerUrlContent(
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 gatePage(pageGate)
             }
+        }
+    }
+}
+
+/**
+ * Under a rejected certificate: the address it names when that's another one; for an issuer this
+ * device doesn't know, or a changed one, a review that can trust or accept it (and a certificate
+ * file to trust instead); else its details.
+ */
+@Composable
+private fun CertificateActions(error: ServerUrlError.Tls, actions: ServerUrlActions) {
+    var showDetails by rememberSaveable { mutableStateOf(false) }
+    val pickFile = rememberCertificateFilePicker(onPick = actions.onCertificateFile)
+    val certificate = error.certificate
+    val reviewable = certificate != null && (certificate.trustChoices.isNotEmpty() || certificate.canAcceptChange)
+    Column(Modifier.fillMaxWidth()) {
+        error.connectInstead?.let { instead ->
+            Spacer(modifier = Modifier.height(8.dp))
+            AdaptiveOutlinedButton(
+                onClick = { actions.onConnectInstead(instead.url) },
+                modifier = Modifier.fillMaxWidth().testTag("server_url_connect_instead"),
+            ) {
+                Text(stringResource(Res.string.server_url_connect_instead, instead.host))
+            }
+        }
+        if (reviewable) {
+            Spacer(modifier = Modifier.height(8.dp))
+            AdaptiveOutlinedButton(
+                onClick = { showDetails = true },
+                modifier = Modifier.fillMaxWidth().testTag("server_url_review_certificate"),
+            ) {
+                Text(stringResource(UiRes.string.cert_review_action))
+            }
+        } else if (certificate != null) {
+            AdaptiveTextButton(onClick = { showDetails = true }, modifier = Modifier.testTag("server_url_certificate_details")) {
+                Text(stringResource(UiRes.string.cert_details_action))
+            }
+        }
+        if (pickFile != null && error.problem == CertificateProblem.Untrusted) {
+            AdaptiveTextButton(onClick = pickFile, modifier = Modifier.testTag("server_url_certificate_file")) {
+                Text(stringResource(UiRes.string.cert_use_file))
+            }
+        }
+        if (error.fileUnreadable) {
+            Text(
+                stringResource(UiRes.string.cert_file_unreadable),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("server_url_certificate_file_error"),
+            )
+        }
+        if (certificate != null && showDetails) {
+            CertificateDetailsSheet(
+                certificate,
+                onDismiss = { showDetails = false },
+                actions = CertificateTrustActions(
+                    onTrust = { choice ->
+                        showDetails = false
+                        actions.onTrustCertificate(choice)
+                    },
+                    onUseFile = pickFile?.let { pick ->
+                        {
+                            showDetails = false
+                            pick()
+                        }
+                    }?.takeIf { certificate.trustChoices.isNotEmpty() },
+                    onAcceptChange = {
+                        showDetails = false
+                        actions.onAcceptCertificateChange()
+                    },
+                ),
+            )
         }
     }
 }
@@ -371,7 +463,17 @@ internal fun serverUrlErrorText(error: ServerUrlError): String = when (error) {
     ServerUrlError.EmptyUrl -> stringResource(Res.string.server_url_error_empty)
     ServerUrlError.Unreachable -> stringResource(Res.string.server_url_error_unreachable)
     ServerUrlError.Timeout -> stringResource(Res.string.server_url_error_timeout)
-    ServerUrlError.Tls -> stringResource(Res.string.server_url_error_tls)
+    is ServerUrlError.Tls -> stringResource(
+        when (error.problem) {
+            CertificateProblem.Untrusted -> Res.string.server_url_error_tls_untrusted
+            CertificateProblem.Expired -> Res.string.server_url_error_tls_expired
+            CertificateProblem.NotYetValid -> Res.string.server_url_error_tls_not_yet_valid
+            CertificateProblem.WrongHost -> Res.string.server_url_error_tls_wrong_host
+            CertificateProblem.AuthorityChanged -> Res.string.server_url_error_tls_authority_changed
+            CertificateProblem.IdentityChanged -> Res.string.server_url_error_tls_identity_changed
+            null -> Res.string.server_url_error_tls
+        },
+    )
     ServerUrlError.Cleartext -> stringResource(Res.string.server_url_error_cleartext)
     ServerUrlError.AccessGateway -> stringResource(Res.string.server_url_error_access_gateway)
     ServerUrlError.NotLibreChat -> stringResource(Res.string.server_url_error_not_librechat)

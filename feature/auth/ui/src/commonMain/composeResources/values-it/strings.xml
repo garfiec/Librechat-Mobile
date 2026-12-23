@@ -171,6 +171,10 @@
     <string name="server_url_error_unreachable">Impossibile raggiungere il server. Controlla l'URL e la connessione.</string>
     <string name="server_url_error_timeout">Tempo di connessione scaduto. Controlla l'URL e riprova.</string>
     <string name="server_url_error_tls">Il certificato di sicurezza di questo server è stato rifiutato: non è considerato attendibile da questo dispositivo, è scaduto o è stato rilasciato per un indirizzo diverso. Se il server usa un'autorità di certificazione privata, installa il certificato di quell'autorità su questo dispositivo.</string>
+    <string name="server_url_error_tls_untrusted">Il certificato di sicurezza di questo server è stato emesso da un'autorità di cui questo dispositivo non si fida. Se è il tuo server, esamina il suo certificato per considerarlo attendibile in questa app.</string>
+    <string name="server_url_error_tls_expired">Il certificato di sicurezza di questo server è scaduto. Il proprietario del server deve rinnovarlo prima che tu possa connetterti.</string>
+    <string name="server_url_error_tls_not_yet_valid">Il certificato di sicurezza di questo server non è ancora valido. Controlla che data e ora di questo dispositivo siano corrette.</string>
+    <string name="server_url_error_tls_wrong_host">Il certificato di sicurezza di questo server è stato emesso per un altro indirizzo. Controlla l'indirizzo inserito.</string>
     <string name="server_url_error_cleartext">iOS richiede https:// per questo indirizzo. Usa https, oppure l'IP locale o il nome .local del server.</string>
     <string name="server_url_error_access_gateway">Il gateway di accesso del tuo server ha rifiutato questa richiesta. Controlla le intestazioni del gateway in Avanzate.</string>
     <string name="server_url_error_not_librechat">Questo non sembra un server LibreChat</string>
@@ -178,4 +182,7 @@
     <string name="server_url_error_redirect_loop">Questo indirizzo reindirizza troppe volte.</string>
     <string name="server_url_error_add_account_failed">Impossibile iniziare l'aggiunta di un account. Riprova.</string>
     <string name="server_url_error_generic">Impossibile connettersi al server</string>
+    <string name="server_url_connect_instead">Connettiti invece a %1$s</string>
+    <string name="server_url_error_tls_authority_changed">Ora un'altra autorità di certificazione garantisce questo server. Le reti aziendali e le app di sicurezza lo fanno per ispezionare il traffico. Se qui non te lo aspetti, non connetterti.</string>
+    <string name="server_url_error_tls_identity_changed">Il certificato di questo server non è quello che hai considerato attendibile. Se non l'hai cambiato tu, qualcuno potrebbe intercettare questa connessione: non accedere.</string>
 </resources>

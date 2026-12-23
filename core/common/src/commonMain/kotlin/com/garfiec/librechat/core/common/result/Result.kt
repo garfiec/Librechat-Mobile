@@ -87,7 +87,11 @@ fun Throwable.toSafeError(): Result.Error {
     }
     return Result.Error(
         exception = this,
-        message = apiMessage ?: kind.defaultMessage(),
+        message = apiMessage ?: if (kind == FailureKind.Tls) {
+            certificateFailureMessage(certificateProblem())
+        } else {
+            kind.defaultMessage()
+        },
         kind = kind,
     )
 }

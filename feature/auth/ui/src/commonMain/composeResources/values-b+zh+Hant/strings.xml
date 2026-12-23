@@ -169,6 +169,10 @@
     <string name="server_url_error_unreachable">無法連線到伺服器。請檢查網址和網路連線。</string>
     <string name="server_url_error_timeout">連線逾時。請檢查網址後再試一次。</string>
     <string name="server_url_error_tls">此伺服器的安全性憑證遭到拒絕：可能是這部裝置不信任該憑證、憑證已過期，或憑證是核發給其他位址。如果伺服器使用私人憑證授權單位，請在這部裝置上安裝該單位的憑證。</string>
+    <string name="server_url_error_tls_untrusted">此伺服器的安全憑證由這部裝置不信任的機構簽發。如果這是你的伺服器，請檢視它的憑證，以便在此 App 中信任它。</string>
+    <string name="server_url_error_tls_expired">此伺服器的安全憑證已過期。伺服器擁有者必須先更新憑證，你才能連線。</string>
+    <string name="server_url_error_tls_not_yet_valid">此伺服器的安全憑證尚未生效。請確認這部裝置的日期和時間是否正確。</string>
+    <string name="server_url_error_tls_wrong_host">此伺服器的安全憑證是為其他位址簽發的。請檢查你輸入的位址。</string>
     <string name="server_url_error_cleartext">iOS 要求此位址使用 https://。請改用 https，或使用伺服器的區域網路 IP 或 .local 名稱。</string>
     <string name="server_url_error_access_gateway">伺服器的存取閘道拒絕了此要求。請檢查「進階」中的閘道標頭。</string>
     <string name="server_url_error_not_librechat">這似乎不是 LibreChat 伺服器</string>
@@ -176,4 +180,7 @@
     <string name="server_url_error_redirect_loop">此位址重新導向次數過多。</string>
     <string name="server_url_error_add_account_failed">無法開始新增帳號。請再試一次。</string>
     <string name="server_url_error_generic">無法連線到伺服器</string>
+    <string name="server_url_connect_instead">改為連線至 %1$s</string>
+    <string name="server_url_error_tls_authority_changed">現在由另一個憑證機構為此伺服器擔保。公司網路和安全性 App 會這樣做來檢查流量。如果你預期這裡不會這樣，請不要連線。</string>
+    <string name="server_url_error_tls_identity_changed">此伺服器的憑證不是你信任的那一個。如果不是你更換的，可能有人正在攔截此連線：請不要登入。</string>
 </resources>

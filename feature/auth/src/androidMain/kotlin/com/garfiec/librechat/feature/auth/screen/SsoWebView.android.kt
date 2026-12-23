@@ -2,8 +2,10 @@ package com.garfiec.librechat.feature.auth.screen
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.net.http.SslError
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -19,6 +21,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.model.auth.AuthCookies
 import com.garfiec.librechat.core.network.client.CookieHelper
+import com.garfiec.librechat.core.network.client.ServerTrustStore
+import com.garfiec.librechat.core.network.client.acceptsWebViewError
 import com.garfiec.librechat.core.network.client.isAccessGatewayRefusal
 import com.garfiec.librechat.core.ui.platform.findActivity
 import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
@@ -29,6 +33,7 @@ import com.garfiec.librechat.feature.auth.oauth.extractRefreshTokenFromCookies
 import com.garfiec.librechat.feature.auth.oauth.ssoFailureCode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 /**
  * `HttpOnly` is load-bearing, not decoration: the server sets every auth cookie with it, and
@@ -54,6 +59,7 @@ actual fun SsoWebView(
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
+    val trustStore = koinInject<ServerTrustStore>()
     val currentOnTokenCapture by rememberUpdatedState(onTokenCapture)
     val currentOnOAuthError by rememberUpdatedState(onOAuthError)
     val currentOnCaptureFail by rememberUpdatedState(onCaptureFail)
@@ -175,6 +181,12 @@ actual fun SsoWebView(
                     ) {
                         super.onReceivedError(view, request, error)
                         if (request.isForMainFrame) finish(view, null)
+                    }
+
+                    // A certificate the user trusted in the app for a host applies to its pages
+                    // here too; any other certificate error cancels the load.
+                    override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                        if (trustStore.acceptsWebViewError(error)) handler.proceed() else handler.cancel()
                     }
 
                     // Restricted to the server's own host, unlike onReceivedError. A status code

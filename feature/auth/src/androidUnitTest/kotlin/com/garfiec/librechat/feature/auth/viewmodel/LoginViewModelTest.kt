@@ -25,7 +25,7 @@ import com.garfiec.librechat.core.model.config.LdapConfig
 import com.garfiec.librechat.core.model.config.PrivacyPolicyConfig
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.TermsOfServiceConfig
-import com.garfiec.librechat.core.network.client.CertificateAuthority
+import com.garfiec.librechat.core.model.server.CertificateAuthority
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import com.google.common.truth.Truth.assertThat
@@ -156,7 +156,7 @@ class LoginViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.trustedViaUserCa).isFalse()
 
-        certificateTrust.record("chat.example.com", 443, CertificateAuthority.UserInstalled)
+        certificateTrust.connected("chat.example.com", 443, emptyList(), CertificateAuthority.UserInstalled)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.trustedViaUserCa).isTrue()
     }
@@ -170,14 +170,14 @@ class LoginViewModelTest {
         configFlow.value = StartupConfig(appTitle = "Live Chat")
         coEvery { bannerRepository.getBanner() } returns Result.Success(Banner(bannerId = "b1", isPublic = true))
         viewModel = createViewModel()
-        certificateTrust.record("chat.example.com", 443, CertificateAuthority.UserInstalled)
+        certificateTrust.connected("chat.example.com", 443, emptyList(), CertificateAuthority.UserInstalled)
         advanceUntilIdle()
         val state = viewModel.uiState.value
         assertThat(Triple(state.appTitle, state.serverLabel, state.banner?.bannerId))
             .isEqualTo(Triple("Pending Chat", "pending.example.com:8443", "b1"))
         assertThat(viewModel.uiState.value.trustedViaUserCa).isFalse()
 
-        certificateTrust.record("pending.example.com", 8443, CertificateAuthority.UserInstalled)
+        certificateTrust.connected("pending.example.com", 8443, emptyList(), CertificateAuthority.UserInstalled)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.trustedViaUserCa).isTrue()
     }

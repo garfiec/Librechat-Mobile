@@ -1,6 +1,8 @@
 package com.garfiec.librechat.core.network.client
 
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.common.result.FailureKind
+import com.garfiec.librechat.core.common.result.certificateProblem
 import com.garfiec.librechat.core.common.result.failureKind
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -36,7 +38,7 @@ class TransportRecoveryPluginTest {
         when (it) {
             is Stale -> TransportVerdict.StaleConnection
             is Offline -> TransportVerdict.Network
-            is BadCertificate -> TransportVerdict.Tls
+            is BadCertificate -> TransportVerdict.Tls(CertificateProblem.Expired)
             is Cleartext -> TransportVerdict.CleartextBlocked
             else -> null
         }
@@ -111,9 +113,10 @@ class TransportRecoveryPluginTest {
 
         assertThat(failureFor(Offline()).failureKind()).isEqualTo(FailureKind.Network)
         assertThat(failureFor(BadCertificate()).failureKind()).isEqualTo(FailureKind.Tls)
+        assertThat(failureFor(BadCertificate()).certificateProblem()).isEqualTo(CertificateProblem.Expired)
         assertThat(failureFor(Cleartext()).failureKind()).isEqualTo(FailureKind.CleartextBlocked)
         assertThat(failureFor(Other())).isInstanceOf(Other::class.java)
-        assertThat(bodies).hasSize(4)
+        assertThat(bodies).hasSize(5)
     }
 
     @Test

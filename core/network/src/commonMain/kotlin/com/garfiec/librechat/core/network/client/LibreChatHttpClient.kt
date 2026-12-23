@@ -57,11 +57,10 @@ object LibreChatHttpClient {
         requestActivityTracker: RequestActivityTracker? = null,
         gateCredentialProvider: GateCredentialProvider = NoGateCredentials,
         permissionDeniedSignal: PermissionDeniedSignal? = null,
+        certificateTrust: CertificateTrustRegistry? = null,
         debug: Boolean = false,
     ): HttpClient = HttpClient(engineFactory) {
-        install(ContentNegotiation) {
-            json(json)
-        }
+        install(ContentNegotiation) { json(json) }
 
         install(Logging) {
             logger = object : KtorLogger {
@@ -209,6 +208,7 @@ object LibreChatHttpClient {
             contentType(ContentType.Application.Json)
         }
 
+        certificateTrust?.let { install(CertificateOutcomePlugin) { registry = it } }
         // Keep last: the innermost send interceptor, between the engine and the other plugins.
         installTransportRecovery()
     }

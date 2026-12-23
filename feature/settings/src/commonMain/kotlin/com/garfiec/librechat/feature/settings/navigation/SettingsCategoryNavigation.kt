@@ -111,6 +111,7 @@ internal fun SettingsPaneContent(
             onNavigateToPresets = { onNavigate(PresetManager) },
             onNavigateToApiKeys = { onNavigate(ApiKeys) },
             onNavigateToCodeExecution = { onNavigate(CodeExecution) },
+            onNavigateToServerCertificates = { onNavigate(ServerCertificates) },
             contentPadding = contentPadding,
             snackbarHostState = snackbarHostState,
         )

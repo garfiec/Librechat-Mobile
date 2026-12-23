@@ -12,15 +12,17 @@ import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.logging.PlatformInfo
 import com.garfiec.librechat.core.model.config.BuildInfo
-import com.garfiec.librechat.core.network.client.CertificateAuthority
+import com.garfiec.librechat.core.model.server.CertificateAuthority
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ServerTrustStore
+import com.garfiec.librechat.core.ui.certificates.CertificateDetails
+import com.garfiec.librechat.core.ui.certificates.certificateDetails
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -57,7 +59,7 @@ internal fun diagnosticsInstallSource(appInfo: AppInfo, platformInfo: PlatformIn
     listOfNotNull(appInfo.channel.wireName, platformInfo.installSource).joinToString(" · ")
 
 /** The active server and how its certificate is trusted, combined first to stay within `combine`'s five-flow overload. */
-private data class GeneralServer(val url: String, val trustedViaUserCa: Boolean)
+private data class GeneralServer(val url: String, val trustedViaUserCa: Boolean, val certificate: CertificateDetails?)
 
 /** Persisted preferences, combined first to stay within `combine`'s five-flow overload. */
 private data class GeneralPrefs(
@@ -78,6 +80,7 @@ class GeneralSettingsViewModel(
     private val preferenceStore: PreferenceStore,
     certificateTrust: CertificateTrustRegistry,
     platformInfo: PlatformInfo,
+    trustStore: ServerTrustStore = ServerTrustStore(),
 ) : ViewModel() {
 
     private val device = diagnosticsDevice(platformInfo)
@@ -100,7 +103,13 @@ class GeneralSettingsViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val server = serverDataStore.currentUrlFlow.flatMapLatest { url ->
-        certificateTrust.observe(url).map { GeneralServer(url, it == CertificateAuthority.UserInstalled) }
+        combine(certificateTrust.observe(url), trustStore.trusted) { seen, trusted ->
+            GeneralServer(
+                url = url,
+                trustedViaUserCa = seen?.lastGood?.authority == CertificateAuthority.UserInstalled,
+                certificate = seen?.let { certificateDetails(it.endpoint, it, trusted[it.endpoint].orEmpty()) },
+            )
+        }
     }
 
     private val initial = GeneralSettingsUiState(appVersion = appInfo.versionName, gitSha = appInfo.gitSha)
@@ -120,6 +129,7 @@ class GeneralSettingsViewModel(
             advancedSearchEnabled = prefs.advancedSearch,
             serverUrl = server.url,
             serverTrustedViaUserCa = server.trustedViaUserCa,
+            serverCertificate = server.certificate,
             buildInfo = config?.buildInfo,
             serverVersion = version,
             adminPanelUrl = config?.adminPanelURL?.takeIf { it.isNotBlank() },

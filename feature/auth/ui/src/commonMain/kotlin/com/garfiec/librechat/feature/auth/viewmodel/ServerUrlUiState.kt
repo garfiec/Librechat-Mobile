@@ -1,9 +1,11 @@
 package com.garfiec.librechat.feature.auth.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
 import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
+import com.garfiec.librechat.core.ui.certificates.CertificateDetails
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 
 /**
@@ -77,7 +79,19 @@ sealed interface ServerUrlError {
     data object EmptyUrl : ServerUrlError
     data object Unreachable : ServerUrlError
     data object Timeout : ServerUrlError
-    data object Tls : ServerUrlError
+
+    /**
+     * The server's certificate was rejected, for [problem] when the platform said which.
+     * [certificate] is what the app saw of it; [connectInstead] is the one other address the
+     * certificate names, offered when it was issued for a different host. [fileUnreadable]: the
+     * certificate file the user picked held no certificate.
+     */
+    data class Tls(
+        val problem: CertificateProblem? = null,
+        val certificate: CertificateDetails? = null,
+        val connectInstead: AlternateAddress? = null,
+        val fileUnreadable: Boolean = false,
+    ) : ServerUrlError
     data object Cleartext : ServerUrlError
     data object AccessGateway : ServerUrlError
     data object NotLibreChat : ServerUrlError
@@ -89,6 +103,10 @@ sealed interface ServerUrlError {
     /** Text the app doesn't own (a server's own error or an HTTP status), shown as it came. */
     data class Unlocalized(val text: String) : ServerUrlError
 }
+
+/** The address [host] names, as the URL Connect would try instead. */
+@Immutable
+data class AlternateAddress(val host: String, val url: String)
 
 sealed interface GateProblem {
     /** The gate's OAuth provider has no usable public client by that id. */

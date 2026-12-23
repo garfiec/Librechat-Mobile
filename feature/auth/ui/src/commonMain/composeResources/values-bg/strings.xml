@@ -170,6 +170,10 @@
     <string name="server_url_error_unreachable">Няма връзка със сървъра. Проверете адреса и връзката си.</string>
     <string name="server_url_error_timeout">Времето за свързване изтече. Проверете адреса и опитайте отново.</string>
     <string name="server_url_error_tls">Сертификатът за сигурност на този сървър беше отхвърлен: това устройство не го приема за доверен, изтекъл е или е издаден за друг адрес. Ако сървърът използва частен сертифициращ орган, инсталирайте сертификата на този орган на устройството.</string>
+    <string name="server_url_error_tls_untrusted">Сертификатът за сигурност на този сървър е издаден от орган, на който това устройство няма доверие. Ако това е вашият сървър, прегледайте сертификата му, за да му се доверите в това приложение.</string>
+    <string name="server_url_error_tls_expired">Сертификатът за сигурност на този сървър е изтекъл. Собственикът на сървъра трябва да го поднови, преди да можете да се свържете.</string>
+    <string name="server_url_error_tls_not_yet_valid">Сертификатът за сигурност на този сървър все още не е валиден. Проверете дали датата и часът на устройството са верни.</string>
+    <string name="server_url_error_tls_wrong_host">Сертификатът за сигурност на този сървър е издаден за друг адрес. Проверете въведения адрес.</string>
     <string name="server_url_error_cleartext">iOS изисква https:// за този адрес. Използвайте https или локалния IP адрес или .local името на сървъра.</string>
     <string name="server_url_error_access_gateway">Шлюзът за достъп на сървъра ви отхвърли тази заявка. Проверете заглавките на шлюза в „Разширени“.</string>
     <string name="server_url_error_not_librechat">Това не изглежда да е сървър на LibreChat</string>
@@ -177,4 +181,7 @@
     <string name="server_url_error_redirect_loop">Този адрес пренасочва твърде много пъти.</string>
     <string name="server_url_error_add_account_failed">Неуспешно започване на добавянето на профил. Опитайте отново.</string>
     <string name="server_url_error_generic">Неуспешно свързване със сървъра</string>
+    <string name="server_url_connect_instead">Свързване с %1$s вместо това</string>
+    <string name="server_url_error_tls_authority_changed">Сега за този сървър гарантира друг сертифициращ орган. Служебните мрежи и приложенията за сигурност правят това, за да проверяват трафика. Ако не очаквате това тук, не се свързвайте.</string>
+    <string name="server_url_error_tls_identity_changed">Сертификатът на този сървър не е този, на който сте се доверили. Ако не сте го сменили вие, някой може да прихваща връзката: не влизайте.</string>
 </resources>

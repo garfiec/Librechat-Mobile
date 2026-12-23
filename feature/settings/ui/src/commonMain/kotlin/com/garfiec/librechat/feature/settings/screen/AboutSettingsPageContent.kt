@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -22,16 +23,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.config.BuildInfo
+import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
+import com.garfiec.librechat.core.ui.certificates.statusLabel
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
+import com.garfiec.librechat.core.ui.resources.cert_details_title
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.DataSettingsUiState
@@ -39,6 +44,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.GeneralSettingsUiState
 import com.garfiec.librechat.feature.settings.viewmodel.UpdateCheckUiState
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as UiRes
 
 /** Settings › About's page: the builds, troubleshooting rows and updates; Copy diagnostics confirms on [snackbarHostState]. */
 @Composable
@@ -60,6 +66,7 @@ fun AboutSettingsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var showClearLogsDialog by remember { mutableStateOf(false) }
+    var showCertificate by rememberSaveable { mutableStateOf(false) }
     val clipboard = rememberClipboardWriter()
     val scope = rememberCoroutineScope()
     val copiedMsg = stringResource(Res.string.copied_to_clipboard)
@@ -83,6 +90,16 @@ fun AboutSettingsContent(
                         gitSha = uiState.gitSha,
                         serverTrustedViaUserCa = uiState.serverTrustedViaUserCa,
                         buildInfo = uiState.buildInfo,
+                    )
+                }
+            }
+            uiState.serverCertificate?.let { certificate ->
+                row(key = "server_certificate") {
+                    SettingsRow(
+                        icon = Icons.Outlined.Lock,
+                        title = stringResource(UiRes.string.cert_details_title),
+                        summary = stringResource(certificate.status.statusLabel()),
+                        onClick = { showCertificate = true },
                     )
                 }
             }
@@ -183,6 +200,10 @@ fun AboutSettingsContent(
         item { Spacer(modifier = Modifier.height(32.dp)) }
     }
 
+    val certificate = uiState.serverCertificate
+    if (showCertificate && certificate != null) {
+        CertificateDetailsSheet(certificate, onDismiss = { showCertificate = false })
+    }
     if (showClearLogsDialog) {
         ConfirmDialog(
             title = Res.string.dialog_title_clear_logs,

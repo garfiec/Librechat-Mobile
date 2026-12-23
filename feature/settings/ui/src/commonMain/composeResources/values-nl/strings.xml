@@ -1069,4 +1069,9 @@
     <string name="notifications_system_settings_description">Geluid, vergrendelscherm en meer, in de instellingen van je apparaat</string>
     <string name="notifications_scheduled">Geplande chats</string>
     <string name="notifications_scheduled_description">Als een geplande chat wordt uitgevoerd, of je server er een pauzeert</string>
+    <string name="server_certificates">Servercertificaten</string>
+    <string name="server_certificates_subtitle">Hoe het beveiligingscertificaat van elke opgeslagen server wordt vertrouwd</string>
+    <string name="server_certificates_cleartext">Onversleutelde verbinding (http), geen certificaat</string>
+    <string name="server_certificates_change_warning">Waarschuwen als de instantie van een server verandert</string>
+    <string name="server_certificates_change_warning_hint">Merkt inspectie door een werknetwerk of app op</string>
 </resources>

@@ -1085,4 +1085,9 @@
     <string name="notifications_system_settings_description">Garsas, užrakto ekranas ir kitos parinktys įrenginio nustatymuose</string>
     <string name="notifications_scheduled">Suplanuoti pokalbiai</string>
     <string name="notifications_scheduled_description">Kai paleidžiamas suplanuotas pokalbis arba serveris jį pristabdo</string>
+    <string name="server_certificates">Serverių sertifikatai</string>
+    <string name="server_certificates_subtitle">Kaip pasitikima kiekvieno išsaugoto serverio saugos sertifikatu</string>
+    <string name="server_certificates_cleartext">Nešifruotas ryšys (http), be sertifikato</string>
+    <string name="server_certificates_change_warning">Įspėti, jei pasikeičia serverio institucija</string>
+    <string name="server_certificates_change_warning_hint">Aptinka darbo tinklo ar programos atliekamą tikrinimą</string>
 </resources>

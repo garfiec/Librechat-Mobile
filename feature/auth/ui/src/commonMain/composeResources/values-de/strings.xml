@@ -192,6 +192,10 @@
     <string name="server_url_error_unreachable">Der Server ist nicht erreichbar. Prüfe die URL und deine Verbindung.</string>
     <string name="server_url_error_timeout">Zeitüberschreitung der Verbindung. Prüfe die URL und versuche es erneut.</string>
     <string name="server_url_error_tls">Das Sicherheitszertifikat dieses Servers wurde abgelehnt: Es ist auf diesem Gerät nicht vertrauenswürdig, abgelaufen oder für eine andere Adresse ausgestellt. Wenn der Server eine private Zertifizierungsstelle verwendet, installiere deren Zertifikat auf diesem Gerät.</string>
+    <string name="server_url_error_tls_untrusted">Das Sicherheitszertifikat dieses Servers wurde von einer Stelle ausgestellt, der dieses Gerät nicht vertraut. Wenn es dein Server ist, prüfe sein Zertifikat, um ihm in dieser App zu vertrauen.</string>
+    <string name="server_url_error_tls_expired">Das Sicherheitszertifikat dieses Servers ist abgelaufen. Der Betreiber des Servers muss es erneuern, bevor du dich verbinden kannst.</string>
+    <string name="server_url_error_tls_not_yet_valid">Das Sicherheitszertifikat dieses Servers ist noch nicht gültig. Prüfe, ob Datum und Uhrzeit auf diesem Gerät stimmen.</string>
+    <string name="server_url_error_tls_wrong_host">Das Sicherheitszertifikat dieses Servers wurde für eine andere Adresse ausgestellt. Prüfe die eingegebene Adresse.</string>
     <string name="server_url_error_cleartext">iOS verlangt für diese Adresse https://. Verwende https oder die lokale IP-Adresse bzw. den .local-Namen des Servers.</string>
     <string name="server_url_error_access_gateway">Das Zugangs-Gateway deines Servers hat diese Anfrage abgelehnt. Prüfe die Gateway-Header unter Erweitert.</string>
     <string name="server_url_error_not_librechat">Das scheint kein LibreChat-Server zu sein</string>
@@ -199,4 +203,7 @@
     <string name="server_url_error_redirect_loop">Diese Adresse leitet zu oft weiter.</string>
     <string name="server_url_error_add_account_failed">Das Hinzufügen eines Kontos konnte nicht gestartet werden. Versuche es erneut.</string>
     <string name="server_url_error_generic">Verbindung zum Server fehlgeschlagen</string>
+    <string name="server_url_connect_instead">Stattdessen mit %1$s verbinden</string>
+    <string name="server_url_error_tls_authority_changed">Jetzt bürgt eine andere Zertifizierungsstelle für diesen Server. Firmennetzwerke und Sicherheits-Apps tun das, um den Datenverkehr zu prüfen. Wenn du das hier nicht erwartest, verbinde dich nicht.</string>
+    <string name="server_url_error_tls_identity_changed">Das Zertifikat dieses Servers ist nicht das, dem du vertraut hast. Wenn du es nicht geändert hast, fängt vielleicht jemand diese Verbindung ab: Melde dich nicht an.</string>
 </resources>

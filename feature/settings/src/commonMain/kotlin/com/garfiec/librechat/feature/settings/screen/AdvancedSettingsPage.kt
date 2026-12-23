@@ -33,6 +33,7 @@ fun AdvancedSettingsPage(
     onNavigateToPresets: () -> Unit,
     onNavigateToApiKeys: () -> Unit,
     onNavigateToCodeExecution: () -> Unit,
+    onNavigateToServerCertificates: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -128,6 +129,7 @@ fun AdvancedSettingsPage(
         onNavigateToPresets = onNavigateToPresets,
         onNavigateToApiKeys = onNavigateToApiKeys,
         onNavigateToCodeExecution = onNavigateToCodeExecution,
+        onNavigateToServerCertificates = onNavigateToServerCertificates,
         modifier = modifier,
         contentPadding = contentPadding,
     )

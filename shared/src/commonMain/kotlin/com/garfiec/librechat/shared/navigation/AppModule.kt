@@ -7,6 +7,7 @@ import org.koin.dsl.module
 
 val sharedAppModule = module {
     viewModelOf(::NavHostViewModel)
+    viewModelOf(::ServerCertificateBannerViewModel)
     single { DeepLinkInbox() }
     single<SerializersModule>(named("navigation")) { navigationSerializersModule }
 }

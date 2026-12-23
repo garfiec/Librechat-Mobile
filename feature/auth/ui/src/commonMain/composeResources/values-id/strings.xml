@@ -169,6 +169,10 @@
     <string name="server_url_error_unreachable">Tidak dapat menghubungi server. Periksa URL dan koneksi Anda.</string>
     <string name="server_url_error_timeout">Waktu koneksi habis. Periksa URL, lalu coba lagi.</string>
     <string name="server_url_error_tls">Sertifikat keamanan server ini ditolak: tidak dipercaya oleh perangkat ini, sudah kedaluwarsa, atau diterbitkan untuk alamat lain. Jika server memakai otoritas sertifikat pribadi, pasang sertifikat otoritas tersebut di perangkat ini.</string>
+    <string name="server_url_error_tls_untrusted">Sertifikat keamanan server ini diterbitkan oleh otoritas yang tidak dipercaya perangkat ini. Jika ini server Anda, tinjau sertifikatnya untuk memercayainya di aplikasi ini.</string>
+    <string name="server_url_error_tls_expired">Sertifikat keamanan server ini sudah kedaluwarsa. Pemilik server perlu memperbaruinya sebelum Anda dapat terhubung.</string>
+    <string name="server_url_error_tls_not_yet_valid">Sertifikat keamanan server ini belum berlaku. Pastikan tanggal dan waktu di perangkat ini sudah benar.</string>
+    <string name="server_url_error_tls_wrong_host">Sertifikat keamanan server ini diterbitkan untuk alamat lain. Periksa alamat yang Anda masukkan.</string>
     <string name="server_url_error_cleartext">iOS mewajibkan https:// untuk alamat ini. Gunakan https, IP lokal server, atau nama .local server.</string>
     <string name="server_url_error_access_gateway">Gateway akses server Anda menolak permintaan ini. Periksa header gateway di bagian Lanjutan.</string>
     <string name="server_url_error_not_librechat">Ini sepertinya bukan server LibreChat</string>
@@ -176,4 +180,7 @@
     <string name="server_url_error_redirect_loop">Alamat ini terlalu sering dialihkan.</string>
     <string name="server_url_error_add_account_failed">Tidak dapat mulai menambahkan akun. Coba lagi.</string>
     <string name="server_url_error_generic">Tidak dapat terhubung ke server</string>
+    <string name="server_url_connect_instead">Hubungkan ke %1$s saja</string>
+    <string name="server_url_error_tls_authority_changed">Kini otoritas sertifikat lain yang menjamin server ini. Jaringan kantor dan aplikasi keamanan melakukan ini untuk memeriksa lalu lintas. Jika Anda tidak mengharapkannya di sini, jangan terhubung.</string>
+    <string name="server_url_error_tls_identity_changed">Sertifikat server ini bukan yang Anda percayai. Jika Anda tidak mengubahnya, mungkin ada yang menyadap koneksi ini: jangan masuk.</string>
 </resources>

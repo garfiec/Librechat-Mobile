@@ -191,6 +191,10 @@
     <string name="server_url_error_unreachable">サーバーに接続できませんでした。URL と接続状況を確認してください。</string>
     <string name="server_url_error_timeout">接続がタイムアウトしました。URL を確認して、もう一度お試しください。</string>
     <string name="server_url_error_tls">このサーバーのセキュリティ証明書は拒否されました。このデバイスで信頼されていないか、有効期限が切れているか、別のアドレス向けに発行されています。サーバーがプライベート認証局を使用している場合は、その認証局の証明書をこのデバイスにインストールしてください。</string>
+    <string name="server_url_error_tls_untrusted">このサーバーのセキュリティ証明書は、このデバイスが信頼していない機関によって発行されています。ご自身のサーバーであれば、証明書を確認してこのアプリで信頼してください。</string>
+    <string name="server_url_error_tls_expired">このサーバーのセキュリティ証明書は有効期限が切れています。接続するには、サーバーの管理者が証明書を更新する必要があります。</string>
+    <string name="server_url_error_tls_not_yet_valid">このサーバーのセキュリティ証明書はまだ有効になっていません。このデバイスの日付と時刻が正しいか確認してください。</string>
+    <string name="server_url_error_tls_wrong_host">このサーバーのセキュリティ証明書は別のアドレス用に発行されています。入力したアドレスを確認してください。</string>
     <string name="server_url_error_cleartext">このアドレスには iOS で https:// が必要です。https を使用するか、サーバーのローカル IP または .local 名を使用してください。</string>
     <string name="server_url_error_access_gateway">サーバーのアクセスゲートウェイがこのリクエストを拒否しました。詳細設定でゲートウェイのヘッダーを確認してください。</string>
     <string name="server_url_error_not_librechat">LibreChat サーバーではないようです</string>
@@ -198,4 +202,7 @@
     <string name="server_url_error_redirect_loop">このアドレスはリダイレクトが多すぎます。</string>
     <string name="server_url_error_add_account_failed">アカウントの追加を開始できませんでした。もう一度お試しください。</string>
     <string name="server_url_error_generic">サーバーに接続できませんでした</string>
+    <string name="server_url_connect_instead">代わりに %1$s に接続</string>
+    <string name="server_url_error_tls_authority_changed">現在、別の認証局がこのサーバーを保証しています。職場のネットワークやセキュリティアプリは通信を検査するためにこれを行います。ここで想定していない場合は接続しないでください。</string>
+    <string name="server_url_error_tls_identity_changed">このサーバーの証明書は、信頼したものではありません。自分で変更していない場合、この接続が傍受されている可能性があります。サインインしないでください。</string>
 </resources>

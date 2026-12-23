@@ -20,16 +20,28 @@ implemented in `:core:data`.
   501/505) or transport failure. A caller that polls or has its own 5xx backoff opts out with
   `noServerErrorRetry()`, a request attribute both predicates read (never match by path: subpath
   deployments). Transport failures still retry.
-- **TLS failure (`FailureKind.Tls`) is terminal** in `configureRetryPolicy` and `SseClient`, Android
-  only, and only from the certificate exception *beneath* the TLS failure: a bare
+- **TLS failure (`FailureKind.Tls`) is terminal** in `configureRetryPolicy` and `SseClient`,
+  and only from the certificate exception *beneath* the TLS failure: a bare
   `SSLHandshakeException` can be a mid-handshake reset or `https://` to a plain-HTTP port and must stay
-  retryable. iOS never classifies it (Darwin's exception is untyped; the iOS SSE transport maps
-  `nw_error_domain_tls` to a plain `Exception`, retried normally).
+  retryable. On iOS `TransportRecoveryPlugin` turns Darwin's server-certificate codes into
+  `CertificateRejectedException` carrying the `CertificateProblem`; the iOS SSE transport maps
+  `nw_error_domain_tls` to a plain `Exception`, retried normally.
 - **User-installed CAs are trusted on Android** (`app/src/main/res/xml/network_security_config.xml`).
-  `CertificateTrustListener` (OkHttp `EventListener` on every client, via `CertificateTrustOkHttp`)
-  records user-added trust anchors in `CertificateTrustRegistry` per host:port; sign-in and About show
-  a notice. Informational only: nothing is blocked, anchor changes aren't flagged (#36). iOS records
-  nothing.
+- **`CertificateTrustRegistry` is informational only**: it never trusts or refuses anything; trust
+  decisions belong to `ServerTrustStore`. Its KDoc lists what feeds it.
+- **`ServerTrustStore` is the app's own trust, per `host:port`, and only adds to the platform's.** It
+  is consulted only after the platform refuses a chain; dates and names are always checked, never
+  overridden. Every TLS path in the app must go through it: Android `AppTls` (Ktor engine, Media3,
+  and the SSO WebView's `acceptsWebViewError`); iOS `ServerTrustStore.accepts` in the Darwin
+  challenge handler, the SSO `WKWebView` and the video resource loader, and anchors on the SSE
+  `NWConnection`. Removing trust must drop pooled connections and resumable TLS sessions
+  (`onTrustRemoved`); its listeners run on the caller's thread, which may be main.
+- **The change watch (`ServerTrustStore.checkRoot`) runs after a chain is accepted**, in
+  `AppTrustManager` (Android) and `CertificateTrustDarwin` (iOS), and refuses with
+  `AuthorityChanged`/`IdentityChanged`. Android throws a `CertificateChangeException` subclass whose
+  name `certificateProblem()` reads; iOS cancels the challenge and notes the reason in
+  `CertificateWatchTrips` for `darwinTransportVerdict`. The iOS SSE transport, SSO web view and video
+  loader don't watch.
 
 ## URLs: the deployment root
 

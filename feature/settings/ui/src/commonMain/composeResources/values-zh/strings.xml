@@ -1136,4 +1136,9 @@
     <string name="notifications_system_settings_description">声音、锁屏等，在设备设置中</string>
     <string name="notifications_scheduled">定时聊天</string>
     <string name="notifications_scheduled_description">定时聊天运行时，或服务器将其暂停时</string>
+    <string name="server_certificates">服务器证书</string>
+    <string name="server_certificates_subtitle">每个已保存服务器的安全证书如何受信任</string>
+    <string name="server_certificates_cleartext">未加密连接 (http)，无证书</string>
+    <string name="server_certificates_change_warning">服务器的证书颁发机构变更时发出警告</string>
+    <string name="server_certificates_change_warning_hint">可发现工作网络或应用检查流量</string>
 </resources>

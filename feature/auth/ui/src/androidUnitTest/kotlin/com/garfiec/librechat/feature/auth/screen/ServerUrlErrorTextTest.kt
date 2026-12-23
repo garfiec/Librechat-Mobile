@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.auth.screen
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.feature.auth.viewmodel.ServerUrlError
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -21,7 +22,20 @@ class ServerUrlErrorTextTest {
         ServerUrlError.EmptyUrl to "Please enter a server URL",
         ServerUrlError.Unreachable to "Could not reach the server. Check the URL and your connection.",
         ServerUrlError.Timeout to "Connection timed out. Check the URL and try again.",
-        ServerUrlError.Tls to "This server's security certificate was rejected: it isn't trusted by this " +
+        ServerUrlError.Tls(CertificateProblem.Untrusted) to "This server's security certificate was issued by an " +
+            "authority this device doesn't trust. If it's your server, review its certificate to trust it in this app.",
+        ServerUrlError.Tls(CertificateProblem.Expired) to "This server's security certificate has expired. " +
+            "The server's owner needs to renew it before you can connect.",
+        ServerUrlError.Tls(CertificateProblem.NotYetValid) to "This server's security certificate isn't valid " +
+            "yet. Check that this device's date and time are correct.",
+        ServerUrlError.Tls(CertificateProblem.WrongHost) to "This server's security certificate was issued for " +
+            "a different address. Check the address you entered.",
+        ServerUrlError.Tls(CertificateProblem.AuthorityChanged) to "A different certificate authority now vouches " +
+            "for this server. Workplace networks and security apps do this to inspect traffic. If you don't expect " +
+            "that here, don't connect.",
+        ServerUrlError.Tls(CertificateProblem.IdentityChanged) to "This server's certificate isn't the one you " +
+            "trusted. If you didn't change it, someone may be intercepting this connection: don't sign in.",
+        ServerUrlError.Tls() to "This server's security certificate was rejected: it isn't trusted by this " +
             "device, has expired, or was issued for a different address. If the server uses a " +
             "private certificate authority, install that authority's certificate on this device.",
         ServerUrlError.Cleartext to "iOS requires https:// for this address. " +

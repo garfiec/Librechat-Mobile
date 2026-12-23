@@ -7,7 +7,9 @@ import com.garfiec.librechat.core.common.extensions.serverHostLabel
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.identity.serverOrigin
 import com.garfiec.librechat.core.common.result.AccessGatewayException
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.common.result.certificateProblem
 import com.garfiec.librechat.core.common.result.suspendRunCatching
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
@@ -22,7 +24,11 @@ import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerResolution
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.core.network.client.CustomHeaderRules
+import com.garfiec.librechat.core.network.client.ServerTrustStore
+import com.garfiec.librechat.core.ui.certificates.TrustChoice
+import com.garfiec.librechat.core.ui.certificates.certificateDetails
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 import com.garfiec.librechat.core.ui.components.toPairs
 import com.garfiec.librechat.feature.auth.screen.GatePageSession
@@ -64,6 +70,7 @@ internal fun knownServersOf(entries: List<AccountEntry>): List<KnownServer> =
  *   on that session instead of being published or stored. The field starts empty; the live
  *   server is the first of [ServerUrlUiState.knownServers].
  */
+@Suppress("TooManyFunctions") // one entry point per user action on the screen, its headers and its gate
 class ServerUrlViewModel(
     private val serverDataStore: ServerDataStore,
     private val serverRepository: ServerRepository,
@@ -74,6 +81,8 @@ class ServerUrlViewModel(
     private val addAccount: Boolean = false,
     private val cleartextBlockedForDomainNames: Boolean = platformBlocksCleartextToDomainNames,
     private val gateAccess: GateAccess? = null,
+    private val certificateTrust: CertificateTrustRegistry = CertificateTrustRegistry(),
+    private val trustStore: ServerTrustStore = ServerTrustStore(),
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ServerUrlUiState())
@@ -242,6 +251,28 @@ class ServerUrlViewModel(
         saveDraft()
     }
 
+    /**
+     * Trusts a certificate for the server whose certificate was just rejected, then connects again.
+     * A file holding no certificate is reported on the error instead.
+     */
+    fun trustAndConnect(trust: CertificateTrust) {
+        val tls = _uiState.value.error as? ServerUrlError.Tls ?: return
+        val endpoint = CertificateTrustRegistry.httpsEndpointKey(cleanServerUrl(_uiState.value.url)) ?: return
+        val trusted = when (trust) {
+            is CertificateTrust.Presented -> trustStore.trustPresented(endpoint, trust.choice.kind, trust.choice.sha256, certificateTrust)
+            is CertificateTrust.File -> trust.bytes != null && trustStore.trustFile(endpoint, trust.bytes)
+            CertificateTrust.AcceptChange -> {
+                trustStore.acceptChange(endpoint)
+                true
+            }
+        }
+        if (trusted) {
+            validateAndConnect()
+        } else {
+            _uiState.value = _uiState.value.copy(error = tls.copy(fileUnreadable = trust is CertificateTrust.File))
+        }
+    }
+
     fun validateAndConnect() {
         val url = cleanServerUrl(_uiState.value.url)
         if (url.isBlank()) {
@@ -359,7 +390,7 @@ class ServerUrlViewModel(
                 // abandoned attempt is dropped so no staged state outlives it.
                 if (addAccount) accountSwitcher.cancelAdd()
                 val gateBlock = resolution.error.exception as? AccessGatewayException
-                val serverUrlError = resolution.reason.toServerUrlError(resolution.error)
+                val serverUrlError = resolution.reason.toServerUrlError(resolution.error).withCertificate(url, certificateTrust, trustStore)
                 when {
                     gateBlock == null || gateAccess == null -> showError(serverUrlError)
                     // Cloudflare Access refusing the user's own Access credential (a service token)
@@ -551,10 +582,49 @@ class ServerUrlViewModel(
     }
 }
 
+/** What the user chose to trust for a server whose certificate was rejected. */
+sealed interface CertificateTrust {
+    data class Presented(val choice: TrustChoice) : CertificateTrust
+
+    class File(val bytes: ByteArray?) : CertificateTrust
+
+    /** Accept the authority that now vouches for the server. */
+    data object AcceptChange : CertificateTrust
+}
+
+/** Adds what [certificateTrust] saw of [url]'s certificate, and what [trustStore] holds for it, to a certificate error. */
+internal fun ServerUrlError.withCertificate(
+    url: String,
+    certificateTrust: CertificateTrustRegistry,
+    trustStore: ServerTrustStore,
+): ServerUrlError {
+    if (this !is ServerUrlError.Tls) return this
+    val endpoint = CertificateTrustRegistry.httpsEndpointKey(url) ?: return this
+    val seen = certificateTrust.endpoints.value[endpoint] ?: return this
+    val details =
+        certificateDetails(endpoint, seen, trustStore.trusted.value[endpoint].orEmpty(), trustStore.watched.value[endpoint])
+    val instead = if (problem == CertificateProblem.WrongHost) alternateAddress(url, details.leaf?.names.orEmpty()) else null
+    return copy(certificate = details, connectInstead = instead)
+}
+
+/**
+ * [url] with its host replaced by the one name [names] gives other than a wildcard, or null when the
+ * certificate names several (no way to tell which was meant) or only the host already tried.
+ */
+internal fun alternateAddress(url: String, names: List<String>): AlternateAddress? {
+    val name = names.filterNot { it.startsWith("*") }.distinct().singleOrNull() ?: return null
+    val host = HOST_IN_URL.find(url)?.groups?.get(2) ?: return null
+    if (host.value.equals(name, ignoreCase = true)) return null
+    val shown = if (':' in name) "[$name]" else name
+    return AlternateAddress(name, url.replaceRange(host.range, shown))
+}
+
+private val HOST_IN_URL = Regex("""^(https://)(\[[^\]]*]|[^/:?#]+)""", RegexOption.IGNORE_CASE)
+
 private fun ServerProbeFailure.toServerUrlError(error: Result.Error): ServerUrlError = when (this) {
     ServerProbeFailure.Unreachable -> ServerUrlError.Unreachable
     ServerProbeFailure.Timeout -> ServerUrlError.Timeout
-    ServerProbeFailure.Tls -> ServerUrlError.Tls
+    ServerProbeFailure.Tls -> ServerUrlError.Tls(error.exception?.certificateProblem())
     ServerProbeFailure.Cleartext -> ServerUrlError.Cleartext
     ServerProbeFailure.AccessGateway -> ServerUrlError.AccessGateway
     ServerProbeFailure.NotLibreChat -> ServerUrlError.NotLibreChat

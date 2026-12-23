@@ -1053,4 +1053,9 @@
     <string name="notifications_system_settings_description">Suara, layar kunci, dan lainnya, di pengaturan perangkat</string>
     <string name="notifications_scheduled">Chat terjadwal</string>
     <string name="notifications_scheduled_description">Saat chat terjadwal berjalan, atau server Anda menjedanya</string>
+    <string name="server_certificates">Sertifikat server</string>
+    <string name="server_certificates_subtitle">Bagaimana sertifikat keamanan tiap server tersimpan dipercaya</string>
+    <string name="server_certificates_cleartext">Koneksi tidak terenkripsi (http), tanpa sertifikat</string>
+    <string name="server_certificates_change_warning">Peringatkan jika otoritas server berubah</string>
+    <string name="server_certificates_change_warning_hint">Mendeteksi pemeriksaan oleh jaringan kantor atau aplikasi</string>
 </resources>

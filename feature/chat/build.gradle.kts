@@ -42,6 +42,7 @@ kotlin {
             implementation(libs.media3.exoplayer)
             implementation(libs.media3.ui)
             implementation(libs.media3.datasource)
+            implementation(libs.media3.datasource.okhttp)
         }
         getByName("androidUnitTest").dependencies {
             implementation(libs.koin.test)
