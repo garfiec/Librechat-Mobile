@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.client
 
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import io.ktor.client.engine.darwin.DarwinHttpRequestException
 import platform.Foundation.NSError
 import platform.Foundation.NSURLErrorDomain
@@ -27,8 +28,14 @@ class DarwinTransportVerdictTest {
 
     @Test
     fun serverCertificateErrorsReadAsTlsButClientCertificateAndFailedSecureConnectionDoNot() {
-        for (code in -1204L..-1201L) {
-            assertEquals(TransportVerdict.Tls, darwinTransportVerdict(darwin(code)), "code $code")
+        val causes = mapOf(
+            -1201L to CertificateProblem.Expired,
+            -1202L to null,
+            -1203L to CertificateProblem.Untrusted,
+            -1204L to CertificateProblem.NotYetValid,
+        )
+        for ((code, problem) in causes) {
+            assertEquals(TransportVerdict.Tls(problem), darwinTransportVerdict(darwin(code)), "code $code")
         }
         for (code in listOf(-1206L, -1205L, -1200L)) {
             assertNull(darwinTransportVerdict(darwin(code)), "code $code")

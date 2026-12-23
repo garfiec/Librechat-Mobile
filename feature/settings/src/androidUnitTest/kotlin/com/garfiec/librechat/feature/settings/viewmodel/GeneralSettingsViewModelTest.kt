@@ -17,7 +17,7 @@ import com.garfiec.librechat.core.model.config.BuildInfo
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.DEFAULT_LANGUAGE
-import com.garfiec.librechat.core.network.client.CertificateAuthority
+import com.garfiec.librechat.core.model.server.CertificateAuthority
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -126,11 +126,11 @@ class GeneralSettingsViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.serverTrustedViaUserCa).isFalse()
 
-        certificateTrust.record("chat.example.com", 443, CertificateAuthority.UserInstalled)
+        certificateTrust.connected("chat.example.com", 443, emptyList(), CertificateAuthority.UserInstalled)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.serverTrustedViaUserCa).isTrue()
 
-        certificateTrust.record("chat.example.com", 443, CertificateAuthority.System)
+        certificateTrust.connected("chat.example.com", 443, emptyList(), CertificateAuthority.System)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.serverTrustedViaUserCa).isFalse()
     }

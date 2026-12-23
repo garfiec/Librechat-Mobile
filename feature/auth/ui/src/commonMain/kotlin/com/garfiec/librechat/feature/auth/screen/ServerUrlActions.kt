@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.auth.screen
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.ui.certificates.TrustChoice
 
 @Immutable
 data class ServerUrlActions(
@@ -14,6 +15,14 @@ data class ServerUrlActions(
     val onAddHeader: () -> Unit = {},
     val onRemoveHeader: (Int) -> Unit = {},
     val onSelectKnownServer: (String) -> Unit = {},
+    /** Connects to the other address a rejected certificate names. */
+    val onConnectInstead: (String) -> Unit = {},
+    /** Trusts one certificate of the rejected chain for this server, then connects. */
+    val onTrustCertificate: (TrustChoice) -> Unit = {},
+    /** Trusts what a picked certificate file holds (null: it couldn't be read), then connects. */
+    val onCertificateFile: (ByteArray?) -> Unit = {},
+    /** Accepts the certificate authority that now vouches for this server, then connects. */
+    val onAcceptCertificateChange: () -> Unit = {},
     val onGateClientIdChange: (String) -> Unit = {},
     val onSignInToGate: () -> Unit = {},
     val onOpenGatePage: () -> Unit = {},

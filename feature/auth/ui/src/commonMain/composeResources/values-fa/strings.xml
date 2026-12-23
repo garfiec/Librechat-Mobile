@@ -170,6 +170,10 @@
     <string name="server_url_error_unreachable">دسترسی به سرور ممکن نشد. نشانی و اتصال خود را بررسی کنید.</string>
     <string name="server_url_error_timeout">مهلت اتصال به پایان رسید. نشانی را بررسی و دوباره امتحان کنید.</string>
     <string name="server_url_error_tls">گواهی امنیتی این سرور رد شد: این دستگاه به آن اعتماد ندارد، منقضی شده است یا برای نشانی دیگری صادر شده است. اگر سرور از مرجع صدور گواهی خصوصی استفاده می‌کند، گواهی آن مرجع را روی این دستگاه نصب کنید.</string>
+    <string name="server_url_error_tls_untrusted">گواهی امنیتی این سرور را مرجعی صادر کرده است که این دستگاه به آن اعتماد ندارد. اگر این سرور شماست، گواهی آن را بررسی کنید تا در این برنامه به آن اعتماد کنید.</string>
+    <string name="server_url_error_tls_expired">گواهی امنیتی این سرور منقضی شده است. مالک سرور باید پیش از اتصال شما آن را تمدید کند.</string>
+    <string name="server_url_error_tls_not_yet_valid">گواهی امنیتی این سرور هنوز معتبر نشده است. درست بودن تاریخ و ساعت این دستگاه را بررسی کنید.</string>
+    <string name="server_url_error_tls_wrong_host">گواهی امنیتی این سرور برای نشانی دیگری صادر شده است. نشانی واردشده را بررسی کنید.</string>
     <string name="server_url_error_cleartext">برای این نشانی، iOS به https:// نیاز دارد. از https یا از IP محلی یا نام .local سرور استفاده کنید.</string>
     <string name="server_url_error_access_gateway">درگاه دسترسی سرور شما این درخواست را رد کرد. هدرهای درگاه را در بخش «پیشرفته» بررسی کنید.</string>
     <string name="server_url_error_not_librechat">به نظر نمی‌رسد این یک سرور LibreChat باشد</string>
@@ -177,4 +181,7 @@
     <string name="server_url_error_redirect_loop">این نشانی بیش از حد تغییر مسیر می‌دهد.</string>
     <string name="server_url_error_add_account_failed">شروع افزودن حساب ممکن نشد. دوباره امتحان کنید.</string>
     <string name="server_url_error_generic">اتصال به سرور ممکن نشد</string>
+    <string name="server_url_connect_instead">به‌جای آن به %1$s وصل شو</string>
+    <string name="server_url_error_tls_authority_changed">اکنون مرجع صدور گواهی دیگری این سرور را تأیید می‌کند. شبکه‌های محل کار و برنامه‌های امنیتی برای بررسی ترافیک این کار را می‌کنند. اگر اینجا انتظارش را ندارید، وصل نشوید.</string>
+    <string name="server_url_error_tls_identity_changed">گواهی این سرور همانی نیست که به آن اعتماد کردید. اگر خودتان تغییرش نداده‌اید، ممکن است کسی این اتصال را شنود کند: وارد نشوید.</string>
 </resources>

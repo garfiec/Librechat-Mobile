@@ -31,6 +31,18 @@ class SafeErrorMessageTest {
 
     private class SSLException(message: String) : Exception(message)
 
+    private class ChainedCertificateException(cause: Throwable) : Exception("chain", cause)
+
+    private class ChainedCertPathValidatorException(cause: Throwable?) : Exception("validator", cause)
+
+    private class CertificateAuthorityChangedException : Exception("authority changed")
+
+    private class CertificateIdentityChangedException(cause: Throwable?) : Exception("identity changed", cause)
+
+    private class CertificateExpiredException(message: String) : Exception(message)
+
+    private class CertificateNotYetValidException(message: String) : Exception(message)
+
     private val gatewayRedirectMessage =
         "Expected response body of the type 'class com.garfiec.librechat.core.model.User' " +
             "but was 'class io.ktor.utils.io.SourceByteReadChannel'\n" +
@@ -73,6 +85,43 @@ class SafeErrorMessageTest {
         // Android reports an untrusted chain with the validator's exception as the cause.
         val wrapped = RuntimeException("wrapped", CertPathValidatorException("Trust anchor not found"))
         assertEquals(FailureKind.Tls, wrapped.toSafeError().kind)
+    }
+
+    @Test
+    fun `a certificate failure names its cause when the platform gave one`() {
+        // Android's chain: SSLHandshakeException > CertificateException > CertPathValidatorException,
+        // and for a date problem the validator's own cause is the dated exception.
+        fun chain(validatorCause: Throwable?) = SSLHandshakeException(
+            "handshake",
+            ChainedCertificateException(ChainedCertPathValidatorException(validatorCause)),
+        )
+
+        val untrusted = chain(null).toSafeError()
+        assertEquals(CertificateProblem.Untrusted, chain(null).certificateProblem())
+        assertEquals(FailureMessages.TLS_UNTRUSTED, untrusted.message)
+
+        val expired = chain(CertificateExpiredException("timestamp check failed")).toSafeError()
+        assertEquals(FailureKind.Tls, expired.kind)
+        assertEquals(FailureMessages.TLS_EXPIRED, expired.message)
+
+        val notYet = chain(CertificateNotYetValidException("timestamp check failed")).toSafeError()
+        assertEquals(FailureMessages.TLS_NOT_YET_VALID, notYet.message)
+
+        val wrongHost = SSLPeerUnverifiedException("Hostname example.com not verified").toSafeError()
+        assertEquals(FailureMessages.TLS_WRONG_HOST, wrongHost.message)
+
+        val ios = CertificateRejectedException(CertificateProblem.NotYetValid, RuntimeException("darwin"))
+        assertEquals(FailureKind.Tls, ios.toSafeError().kind)
+        assertEquals(FailureMessages.TLS_NOT_YET_VALID, ios.toSafeError().message)
+        assertEquals(FailureMessages.TLS, CertificateRejectedException(problem = null).toSafeError().message)
+
+        // The app's own refusals for a changed certificate, named so they can be read the same way.
+        val authority = SSLHandshakeException("handshake", CertificateAuthorityChangedException())
+        assertEquals(CertificateProblem.AuthorityChanged, authority.certificateProblem())
+        assertEquals(FailureMessages.TLS_AUTHORITY_CHANGED, authority.toSafeError().message)
+        val identity =
+            SSLHandshakeException("handshake", CertificateIdentityChangedException(ChainedCertPathValidatorException(null)))
+        assertEquals(CertificateProblem.IdentityChanged, identity.certificateProblem())
     }
 
     @Test

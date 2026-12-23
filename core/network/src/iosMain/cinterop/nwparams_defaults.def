@@ -1,8 +1,8 @@
 package = com.garfiec.librechat.core.network.sse.nwparams
 language = Objective-C
-headers = Network/Network.h
-compilerOpts = -framework Network
-linkerOpts = -framework Network
+headers = Network/Network.h Security/Security.h Foundation/Foundation.h
+compilerOpts = -framework Network -framework Security -framework Foundation
+linkerOpts = -framework Network -framework Security -framework Foundation
 
 ---
 
@@ -53,4 +53,46 @@ static inline void librechat_nw_connection_receive(
             (void)context;
             completion(content, is_complete, error);
         });
+}
+
+// Evaluates a server trust that also accepts the given certificates (DER) as anchors, alongside the
+// system's. A leaf among them is trusted as itself. The host name and dates are still checked by
+// the trust's SSL policy. Used only for a server the user trusted a certificate for in the app.
+static inline bool librechat_evaluate_with_anchors(SecTrustRef trust, NSArray<NSData *> *ders) {
+    CFMutableArrayRef anchors = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
+    for (NSData *der in ders) {
+        SecCertificateRef certificate = SecCertificateCreateWithData(NULL, (__bridge CFDataRef)der);
+        if (certificate != NULL) {
+            CFArrayAppendValue(anchors, certificate);
+            CFRelease(certificate);
+        }
+    }
+    bool trusted = false;
+    if (CFArrayGetCount(anchors) > 0 && SecTrustSetAnchorCertificates(trust, anchors) == errSecSuccess) {
+        SecTrustSetAnchorCertificatesOnly(trust, false);
+        trusted = SecTrustEvaluateWithError(trust, NULL);
+    }
+    CFRelease(anchors);
+    return trusted;
+}
+
+// TLS+TCP parameters whose verification also accepts the given certificates (DER) as anchors. The
+// verify block is built here, in C, for the same reason as above: Kotlin never sees a block.
+static inline nw_parameters_t librechat_make_tls_tcp_parameters_with_anchors(NSArray<NSData *> *ders) {
+    NSArray<NSData *> *kept = [ders copy];
+    dispatch_queue_t queue = dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0);
+    return nw_parameters_create_secure_tcp(
+        ^(nw_protocol_options_t tls_options) {
+            sec_protocol_options_t options = nw_tls_copy_sec_protocol_options(tls_options);
+            sec_protocol_options_set_verify_block(options,
+                ^(sec_protocol_metadata_t metadata, sec_trust_t trust_ref, sec_protocol_verify_complete_t complete) {
+                    (void)metadata;
+                    SecTrustRef trust = sec_trust_copy_ref(trust_ref);
+                    bool trusted = SecTrustEvaluateWithError(trust, NULL) || librechat_evaluate_with_anchors(trust, kept);
+                    CFRelease(trust);
+                    complete(trusted);
+                }, queue);
+        },
+        NW_PARAMETERS_DEFAULT_CONFIGURATION
+    );
 }

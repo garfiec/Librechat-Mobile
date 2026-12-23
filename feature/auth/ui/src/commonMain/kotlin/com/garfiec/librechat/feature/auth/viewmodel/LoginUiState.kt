@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.Banner
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.absoluteLinkUrl
 import com.garfiec.librechat.core.model.config.deploymentImageUrl
+import com.garfiec.librechat.core.ui.certificates.CertificateDetails
 
 @Immutable
 data class LoginUiState(
@@ -43,6 +44,10 @@ data class LoginUiState(
     val openIdConsent: OpenIdConsent? = null,
     val ssoProvider: String? = null,
     val trustedViaUserCa: Boolean = false,
+    /** The server is trusted through a certificate the user added in this app. */
+    val trustedInApp: Boolean = false,
+    /** What the app has seen of the server's certificate; null before any connection to it. */
+    val serverCertificate: CertificateDetails? = null,
     /** The server's published policy links, absolute and safe to open; null hides each. */
     val policyLinks: PolicyLinks = PolicyLinks(),
     /**

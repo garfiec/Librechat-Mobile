@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.network.client
 
+import com.garfiec.librechat.core.common.result.CertificateProblem
+import com.garfiec.librechat.core.common.result.CertificateRejectedException
 import com.garfiec.librechat.core.common.result.CleartextBlockedException
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpClientPlugin
@@ -15,12 +17,14 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.io.IOException
 
-internal enum class TransportVerdict {
+internal sealed interface TransportVerdict {
     /** The connection died before the request was processed: a pooled one the server had closed. */
-    StaleConnection,
-    Network,
-    Tls,
-    CleartextBlocked,
+    data object StaleConnection : TransportVerdict
+    data object Network : TransportVerdict
+
+    /** The server's certificate was rejected, for [problem] when the platform said which. */
+    data class Tls(val problem: CertificateProblem?) : TransportVerdict
+    data object CleartextBlocked : TransportVerdict
 }
 
 /**
@@ -31,9 +35,6 @@ internal expect val platformTransportVerdict: ((Throwable) -> TransportVerdict?)
 
 /** A transport failure that `classifyFailure` reads as Network (its name contains "IOException"). */
 internal class TransportIOException(cause: Throwable) : IOException("Transport failure", cause)
-
-/** A transport failure that `classifyFailure` reads as Tls (its name contains "Certificate"). */
-internal class TransportCertificateException(cause: Throwable) : Exception("Certificate failure", cause)
 
 /**
  * Sends a multipart upload once more when its connection turned out to be one the server had
@@ -68,13 +69,13 @@ internal class TransportRecoveryPlugin private constructor(private val verdict: 
                         currentCoroutineContext().ensureActive()
                         if (!request.executionContext.isActive) throw e
                         val cause = e.unwrapCancellationException()
-                        when (plugin.verdict(cause)) {
+                        when (val verdict = plugin.verdict(cause)) {
                             TransportVerdict.StaleConnection -> {
                                 if (resent || !request.isMultipart()) throw TransportIOException(cause)
                                 resent = true
                             }
                             TransportVerdict.Network -> throw TransportIOException(cause)
-                            TransportVerdict.Tls -> throw TransportCertificateException(cause)
+                            is TransportVerdict.Tls -> throw CertificateRejectedException(verdict.problem, cause)
                             TransportVerdict.CleartextBlocked -> throw CleartextBlockedException(cause)
                             null -> throw e
                         }

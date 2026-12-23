@@ -31,6 +31,8 @@ val authModule = module {
             savedStateHandle = get(),
             addAccount = params.getOrNull() ?: false,
             gateAccess = get(),
+            certificateTrust = get(),
+            trustStore = get(),
         )
     }
     viewModelOf(::LoginViewModel)

@@ -521,4 +521,90 @@
     <string name="run_grant_changed">The agent, a resource binding or an allowed tool changed. Review and confirm again.</string>
     <string name="run_grant_unsupported">This deployment cannot resolve this MCP authorization.</string>
     <string name="run_grant_confirmed">Authorization recorded.</string>
+    <!-- Title of the sheet that shows a server's security certificate -->
+    <string name="cert_details_title">Server certificate</string>
+    <!-- Certificate status: the issuing authority isn't trusted by this device -->
+    <string name="cert_status_untrusted">Not trusted: issued by an authority this device doesn't trust</string>
+    <!-- Certificate status: past its end date -->
+    <string name="cert_status_expired">Not trusted: this certificate has expired</string>
+    <!-- Certificate status: before its start date -->
+    <string name="cert_status_not_yet_valid">Not trusted: this certificate isn't valid yet</string>
+    <!-- Certificate status: issued for another host name -->
+    <string name="cert_status_wrong_host">Not trusted: this certificate is for a different address</string>
+    <!-- Certificate status: rejected, with no reason given by the system -->
+    <string name="cert_status_rejected">Not trusted</string>
+    <!-- Certificate status: trusted because the user installed the authority's certificate -->
+    <string name="cert_status_user_authority">Trusted through a certificate authority installed on this device</string>
+    <!-- Certificate status: trusted by the system -->
+    <string name="cert_status_trusted">Trusted by this device</string>
+    <!-- Certificate status: the app hasn't connected to this server yet -->
+    <string name="cert_status_unknown">Not connected yet</string>
+    <!-- Label: who the certificate was issued to -->
+    <string name="cert_issued_to">Issued to</string>
+    <!-- Label: the host names and addresses the certificate covers -->
+    <string name="cert_valid_for">Valid for</string>
+    <!-- Label: the authority that issued the certificate -->
+    <string name="cert_issued_by">Issued by</string>
+    <!-- Label: the certificate's start date -->
+    <string name="cert_valid_from">Valid from</string>
+    <!-- Label: the certificate's end date -->
+    <string name="cert_valid_until">Valid until</string>
+    <!-- Label: the certificate's SHA-256 fingerprint -->
+    <string name="cert_fingerprint">SHA-256 fingerprint</string>
+    <!-- Button: copy the certificate's fingerprint -->
+    <string name="cert_copy_fingerprint">Copy fingerprint</string>
+    <!-- Heading: the list of certificates from the server's up to the authority's -->
+    <string name="cert_chain">Certificate chain</string>
+    <!-- Tag on a chain entry that is a certificate authority -->
+    <string name="cert_chain_authority">Certificate authority</string>
+    <!-- When the server last connected without a certificate problem. %1$s is a date and time -->
+    <string name="cert_last_good">Last connected securely: %1$s</string>
+    <!-- Shown when the app has no certificate details for a server -->
+    <string name="cert_none">No certificate has been seen for this server yet.</string>
+    <!-- Button that opens a server's certificate details -->
+    <string name="cert_details_action">Certificate details</string>
+    <!-- Banner when the signed-in server's certificate was rejected. %1$s is the server's address -->
+    <string name="cert_banner_message">Can't connect securely to %1$s</string>
+    <!-- Button: retry connecting to the server -->
+    <string name="cert_try_again">Try again</string>
+    <!-- Heading over the choices for trusting a server's certificate the device doesn't recognise -->
+    <string name="cert_review_title">Is this your server?</string>
+    <!-- Advice before trusting a certificate: compare its fingerprint with the one shown on the server -->
+    <string name="cert_review_hint">Compare the fingerprint above with the one on your server. A fake server shows a certificate like this too.</string>
+    <!-- Choice: trust the certificate authority that issued the server's certificate. %1$s is the authority's name -->
+    <string name="cert_trust_authority">Trust %1$s</string>
+    <!-- Explains trusting an authority: the server can renew its certificate without asking again -->
+    <string name="cert_trust_authority_hint">Keeps working when the server renews its certificate.</string>
+    <!-- Choice: trust exactly this server certificate and nothing else -->
+    <string name="cert_trust_exact">Trust only this certificate</string>
+    <!-- Explains trusting one certificate: the app asks again when the server's certificate changes -->
+    <string name="cert_trust_exact_hint">You'll be asked again when it changes.</string>
+    <!-- Button: trust the chosen certificate and connect to the server -->
+    <string name="cert_trust_and_connect">Trust and connect</string>
+    <!-- Button: pick a certificate file to trust for this server -->
+    <string name="cert_use_file">Use a certificate file…</string>
+    <!-- Button: remove the certificate the user trusted for this server -->
+    <string name="cert_stop_trusting">Stop trusting</string>
+    <!-- Certificate status: trusted because the user added its certificate in this app -->
+    <string name="cert_status_added">Trusted because you added its certificate in this app</string>
+    <!-- Certificate status: trusted because the user added a certificate in this app. %1$s is that certificate's name -->
+    <string name="cert_status_added_named">Trusted because you added %1$s in this app</string>
+    <!-- Error after picking a file that holds no certificate -->
+    <string name="cert_file_unreadable">That file doesn't contain a certificate.</string>
+    <!-- Button under a certificate error: open the certificate to decide whether to trust it -->
+    <string name="cert_review_action">Review certificate</string>
+    <!-- Certificate status: a different certificate authority vouches for the server than on the last good connection -->
+    <string name="cert_status_authority_changed">A different certificate authority vouches for it now</string>
+    <!-- Certificate status: the server no longer presents the certificate the user trusted for it -->
+    <string name="cert_status_identity_changed">Not the certificate you trusted for this server</string>
+    <!-- Under a changed certificate: the authority that vouched for the server on its last good connection. %1$s is its name -->
+    <string name="cert_previous_authority">Last good connection: %1$s</string>
+    <!-- Button: accept a server's new certificate authority as expected and connect -->
+    <string name="cert_accept_authority">This is expected, continue</string>
+    <!-- Button: the user changed the server's certificate themselves; accept the new one and connect -->
+    <string name="cert_accept_identity">I changed it, continue</string>
+    <!-- Switch: refuse this server instead of warning when its certificate authority changes -->
+    <string name="cert_block_change">Block instead of warn</string>
+    <!-- Explains the block switch -->
+    <string name="cert_block_change_hint">Refuse this server if its certificate authority changes</string>
 </resources>

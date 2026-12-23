@@ -26,6 +26,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.ReleaseNotesViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ReportProblemViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.RoleMemoriesAdminViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.RoleSkillsAdminViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.ServerCertificatesViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ServerHeadersViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.SharedLinksViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.UpdateCheckViewModel
@@ -81,6 +82,7 @@ val settingsModule = module {
         )
     }
     viewModelOf(::ApiKeysViewModel)
+    viewModelOf(::ServerCertificatesViewModel)
     viewModelOf(::AppearanceSettingsViewModel)
     viewModelOf(::NotificationSettingsViewModel)
     viewModelOf(::ChatLayoutSettingsViewModel)

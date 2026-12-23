@@ -192,6 +192,10 @@
     <string name="server_url_error_unreachable">No se pudo acceder al servidor. Comprueba la URL y tu conexión.</string>
     <string name="server_url_error_timeout">Se agotó el tiempo de conexión. Comprueba la URL e inténtalo de nuevo.</string>
     <string name="server_url_error_tls">Se rechazó el certificado de seguridad de este servidor: este dispositivo no confía en él, ha caducado o se emitió para otra dirección. Si el servidor usa una autoridad de certificación privada, instala el certificado de esa autoridad en este dispositivo.</string>
+    <string name="server_url_error_tls_untrusted">El certificado de seguridad de este servidor lo emitió una autoridad en la que este dispositivo no confía. Si es tu servidor, revisa su certificado para confiar en él en esta app.</string>
+    <string name="server_url_error_tls_expired">El certificado de seguridad de este servidor ha caducado. Su propietario debe renovarlo para que puedas conectarte.</string>
+    <string name="server_url_error_tls_not_yet_valid">El certificado de seguridad de este servidor aún no es válido. Comprueba que la fecha y la hora de este dispositivo sean correctas.</string>
+    <string name="server_url_error_tls_wrong_host">El certificado de seguridad de este servidor se emitió para otra dirección. Comprueba la dirección que introdujiste.</string>
     <string name="server_url_error_cleartext">iOS requiere https:// para esta dirección. Usa https, o la IP local o el nombre .local del servidor.</string>
     <string name="server_url_error_access_gateway">La puerta de acceso de tu servidor rechazó esta solicitud. Revisa los encabezados de la puerta de acceso en Avanzado.</string>
     <string name="server_url_error_not_librechat">No parece ser un servidor de LibreChat</string>
@@ -199,4 +203,7 @@
     <string name="server_url_error_redirect_loop">Esta dirección redirige demasiadas veces.</string>
     <string name="server_url_error_add_account_failed">No se pudo empezar a añadir una cuenta. Inténtalo de nuevo.</string>
     <string name="server_url_error_generic">No se pudo conectar con el servidor</string>
+    <string name="server_url_connect_instead">Conectar a %1$s en su lugar</string>
+    <string name="server_url_error_tls_authority_changed">Ahora otra autoridad de certificación respalda este servidor. Las redes de trabajo y las apps de seguridad lo hacen para inspeccionar el tráfico. Si no lo esperas aquí, no te conectes.</string>
+    <string name="server_url_error_tls_identity_changed">El certificado de este servidor no es el que confiaste. Si no lo cambiaste tú, alguien podría estar interceptando esta conexión: no inicies sesión.</string>
 </resources>

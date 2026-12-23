@@ -72,6 +72,7 @@ private fun AdvancedSettingsHost(section: AdvancedSection?) {
         onSttOnDeviceChange = {},
         onAdvancedSearchChange = {},
         onOpenServerConnection = {},
+        onOpenServerCertificates = {},
         onOpenPresets = {},
         onOpenApiKeys = {},
         onOpenCodeEnvironments = {},

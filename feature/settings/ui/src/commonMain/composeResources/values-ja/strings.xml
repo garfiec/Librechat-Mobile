@@ -1136,4 +1136,9 @@
     <string name="notifications_system_settings_description">サウンドやロック画面などはデバイスの設定で</string>
     <string name="notifications_scheduled">スケジュールされたチャット</string>
     <string name="notifications_scheduled_description">スケジュールされたチャットの実行時、またはサーバーが一時停止したとき</string>
+    <string name="server_certificates">サーバー証明書</string>
+    <string name="server_certificates_subtitle">保存した各サーバーのセキュリティ証明書の信頼状況</string>
+    <string name="server_certificates_cleartext">暗号化されていない接続 (http)、証明書なし</string>
+    <string name="server_certificates_change_warning">サーバーの認証局が変わったら警告</string>
+    <string name="server_certificates_change_warning_hint">職場のネットワークやアプリによる検査を検知します</string>
 </resources>

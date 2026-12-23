@@ -1136,4 +1136,9 @@
     <string name="notifications_system_settings_description">소리, 잠금 화면 등은 기기 설정에서</string>
     <string name="notifications_scheduled">예약 채팅</string>
     <string name="notifications_scheduled_description">예약 채팅이 실행되거나 서버가 일시 중지할 때</string>
+    <string name="server_certificates">서버 인증서</string>
+    <string name="server_certificates_subtitle">저장된 각 서버의 보안 인증서를 신뢰하는 방식</string>
+    <string name="server_certificates_cleartext">암호화되지 않은 연결(http), 인증서 없음</string>
+    <string name="server_certificates_change_warning">서버의 인증 기관이 바뀌면 경고</string>
+    <string name="server_certificates_change_warning_hint">회사 네트워크나 앱의 트래픽 검사를 감지합니다</string>
 </resources>

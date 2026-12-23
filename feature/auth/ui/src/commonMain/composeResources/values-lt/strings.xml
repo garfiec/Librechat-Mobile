@@ -171,6 +171,10 @@
     <string name="server_url_error_unreachable">Nepavyko pasiekti serverio. Patikrinkite URL ir ryšį.</string>
     <string name="server_url_error_timeout">Baigėsi prisijungimui skirtas laikas. Patikrinkite URL ir bandykite dar kartą.</string>
     <string name="server_url_error_tls">Serverio saugos sertifikatas atmestas: įrenginys juo nepasitiki, jis nebegalioja arba išduotas kitam adresui. Jei serveris naudoja privačią sertifikavimo instituciją, įdiekite jos sertifikatą šiame įrenginyje.</string>
+    <string name="server_url_error_tls_untrusted">Šio serverio saugos sertifikatą išdavė institucija, kuria šis įrenginys nepasitiki. Jei tai jūsų serveris, peržiūrėkite jo sertifikatą ir pasitikėkite juo šioje programėlėje.</string>
+    <string name="server_url_error_tls_expired">Šio serverio saugos sertifikato galiojimas baigėsi. Kad galėtumėte prisijungti, serverio savininkas turi jį atnaujinti.</string>
+    <string name="server_url_error_tls_not_yet_valid">Šio serverio saugos sertifikatas dar negalioja. Patikrinkite, ar šio įrenginio data ir laikas teisingi.</string>
+    <string name="server_url_error_tls_wrong_host">Šio serverio saugos sertifikatas išduotas kitam adresui. Patikrinkite įvestą adresą.</string>
     <string name="server_url_error_cleartext">Šiam adresui „iOS“ reikalauja https://. Naudokite HTTPS, vietinį serverio IP adresą arba vardą su .local.</string>
     <string name="server_url_error_access_gateway">Serverio prieigos šliuzas atmetė užklausą. Patikrinkite šliuzo antraštes išplėstiniuose nustatymuose.</string>
     <string name="server_url_error_not_librechat">Panašu, kad tai ne „LibreChat“ serveris</string>
@@ -178,4 +182,7 @@
     <string name="server_url_error_redirect_loop">Šis adresas nukreipia per daug kartų.</string>
     <string name="server_url_error_add_account_failed">Nepavyko pradėti pridėti paskyros. Bandykite dar kartą.</string>
     <string name="server_url_error_generic">Nepavyko prisijungti prie serverio</string>
+    <string name="server_url_connect_instead">Vietoj to prisijungti prie %1$s</string>
+    <string name="server_url_error_tls_authority_changed">Dabar šį serverį patvirtina kita sertifikavimo institucija. Darbo tinklai ir saugos programos tai daro, kad tikrintų srautą. Jei čia to nesitikite, nesijunkite.</string>
+    <string name="server_url_error_tls_identity_changed">Šio serverio sertifikatas nėra tas, kuriuo pasitikėjote. Jei jo nekeitėte, kas nors gali perimti šį ryšį: neprisijunkite.</string>
 </resources>

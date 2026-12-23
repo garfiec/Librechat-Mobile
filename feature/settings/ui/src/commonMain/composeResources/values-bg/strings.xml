@@ -1069,4 +1069,9 @@
     <string name="notifications_system_settings_description">Звук, заключен екран и други в настройките на устройството ви</string>
     <string name="notifications_scheduled">Планирани чатове</string>
     <string name="notifications_scheduled_description">Когато планиран чат се изпълни или сървърът ви постави някой на пауза</string>
+    <string name="server_certificates">Сертификати на сървърите</string>
+    <string name="server_certificates_subtitle">Как се доверява сертификатът за сигурност на всеки запазен сървър</string>
+    <string name="server_certificates_cleartext">Нешифрована връзка (http), без сертификат</string>
+    <string name="server_certificates_change_warning">Предупреждение при смяна на сертифициращия орган на сървър</string>
+    <string name="server_certificates_change_warning_hint">Улавя проверка от служебна мрежа или приложение</string>
 </resources>

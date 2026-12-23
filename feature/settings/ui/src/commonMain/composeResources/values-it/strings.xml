@@ -1085,4 +1085,9 @@
     <string name="notifications_system_settings_description">Suono, schermata di blocco e altro, nelle impostazioni del dispositivo</string>
     <string name="notifications_scheduled">Chat pianificate</string>
     <string name="notifications_scheduled_description">Quando viene eseguita una chat pianificata o il server ne sospende una</string>
+    <string name="server_certificates">Certificati dei server</string>
+    <string name="server_certificates_subtitle">Come viene considerato attendibile il certificato di sicurezza di ogni server salvato</string>
+    <string name="server_certificates_cleartext">Connessione non crittografata (http), nessun certificato</string>
+    <string name="server_certificates_change_warning">Avvisa se l'autorità di un server cambia</string>
+    <string name="server_certificates_change_warning_hint">Rileva l'ispezione da parte di una rete aziendale o di un'app</string>
 </resources>

@@ -2,6 +2,8 @@ package com.garfiec.librechat.feature.auth.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import com.garfiec.librechat.core.common.result.AccessGatewayException
+import com.garfiec.librechat.core.common.result.CertificateProblem
+import com.garfiec.librechat.core.common.result.CertificateRejectedException
 import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AccountEntry
@@ -17,8 +19,10 @@ import com.garfiec.librechat.core.data.repository.ServerProbeFailure
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerResolution
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.server.CertificateSummary
 import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
+import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 import com.garfiec.librechat.feature.auth.screen.GatePageSession
 import com.google.common.truth.Truth.assertThat
@@ -107,7 +111,10 @@ class ServerUrlViewModelTest {
         addAccount = addAccount,
         cleartextBlockedForDomainNames = cleartextBlockedForDomainNames,
         gateAccess = gateAccess,
+        certificateTrust = certificateTrust,
     )
+
+    private val certificateTrust = CertificateTrustRegistry()
 
     @Test
     fun `a typed address and header rows survive process death over the stored server's prefill`() =
@@ -290,7 +297,7 @@ class ServerUrlViewModelTest {
             val expected = mapOf(
                 ServerProbeFailure.Unreachable to ServerUrlError.Unreachable,
                 ServerProbeFailure.Timeout to ServerUrlError.Timeout,
-                ServerProbeFailure.Tls to ServerUrlError.Tls,
+                ServerProbeFailure.Tls to ServerUrlError.Tls(problem = null),
                 ServerProbeFailure.Cleartext to ServerUrlError.Cleartext,
                 ServerProbeFailure.AccessGateway to ServerUrlError.AccessGateway,
                 ServerProbeFailure.NotLibreChat to ServerUrlError.NotLibreChat,
@@ -311,6 +318,60 @@ class ServerUrlViewModelTest {
                 assertWithMessage(reason.name).that(viewModel.uiState.value.error).isEqualTo(error)
             }
         }
+
+    @Test
+    fun `a rejected certificate reaches the screen with its cause`() = runTest(testDispatcher) {
+        coEvery { configRepository.resolveServer(any(), any()) } returns ServerResolution.Failed(
+            Result.Error(CertificateRejectedException(CertificateProblem.Expired), "An English sentence"),
+            ServerProbeFailure.Tls,
+        )
+        val viewModel = createViewModel(addAccount = false)
+        advanceUntilIdle()
+
+        viewModel.onUrlChanged(pendingUrl)
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(ServerUrlError.Tls(CertificateProblem.Expired))
+    }
+
+    @Test
+    fun `a certificate for another address shows its details and offers that address`() = runTest(testDispatcher) {
+        coEvery { configRepository.resolveServer(any(), any()) } answers {
+            certificateTrust.failed("chat.example.com", 8443, CertificateProblem.WrongHost, listOf(leafNaming("nas.home.lan")))
+            ServerResolution.Failed(Result.Error(CertificateRejectedException(CertificateProblem.WrongHost)), ServerProbeFailure.Tls)
+        }
+        val viewModel = createViewModel(addAccount = false)
+        advanceUntilIdle()
+
+        viewModel.onUrlChanged("https://chat.example.com:8443/librechat")
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        val error = viewModel.uiState.value.error as ServerUrlError.Tls
+        assertThat(error.certificate?.leaf?.names).containsExactly("nas.home.lan")
+        assertThat(error.connectInstead)
+            .isEqualTo(AlternateAddress("nas.home.lan", "https://nas.home.lan:8443/librechat"))
+    }
+
+    @Test
+    fun `only one plain name other than the host tried is offered instead`() {
+        val url = "https://chat.example.com/librechat"
+        assertThat(alternateAddress(url, listOf("*.home.lan", "nas.home.lan"))?.url).isEqualTo("https://nas.home.lan/librechat")
+        assertThat(alternateAddress(url, listOf("a.home.lan", "b.home.lan"))).isNull()
+        assertThat(alternateAddress(url, listOf("CHAT.example.com"))).isNull()
+        assertThat(alternateAddress("https://[fd00::1]:8443", listOf("fd00::2"))?.url).isEqualTo("https://[fd00::2]:8443")
+    }
+
+    private fun leafNaming(name: String) = CertificateSummary(
+        subject = name,
+        names = listOf(name),
+        issuer = "Home Lab Root",
+        notBeforeMillis = 0,
+        notAfterMillis = 1,
+        sha256 = "AB",
+        isAuthority = false,
+    )
 
     @Test
     fun `another HTTP status keeps its own text`() = runTest(testDispatcher) {

@@ -26,11 +26,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import com.garfiec.librechat.core.network.client.AppTls
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
 actual fun VideoContent(
@@ -38,10 +43,13 @@ actual fun VideoContent(
     modifier: Modifier,
 ) {
     val context = LocalContext.current
+    val tls = koinInject<AppTls>()
     var isPlaying by remember { mutableStateOf(false) }
 
     val exoPlayer = remember(url) {
-        ExoPlayer.Builder(context).build().apply {
+        // Over the app's OkHttp TLS, so a server trusted in the app plays its videos too.
+        val dataSources = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(tls.okHttpClient))
+        ExoPlayer.Builder(context).setMediaSourceFactory(DefaultMediaSourceFactory(dataSources)).build().apply {
             setMediaItem(MediaItem.fromUri(Uri.parse(url)))
             prepare()
         }

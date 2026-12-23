@@ -169,6 +169,10 @@
     <string name="server_url_error_unreachable">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ ตรวจสอบ URL และการเชื่อมต่อของคุณ</string>
     <string name="server_url_error_timeout">การเชื่อมต่อหมดเวลา ตรวจสอบ URL แล้วลองอีกครั้ง</string>
     <string name="server_url_error_tls">อุปกรณ์นี้ปฏิเสธใบรับรองความปลอดภัยของเซิร์ฟเวอร์ เนื่องจากไม่ใช่ใบรับรองที่เชื่อถือ หมดอายุแล้ว หรือออกให้กับที่อยู่อื่น หากเซิร์ฟเวอร์ใช้ผู้ออกใบรับรองส่วนตัว ให้ติดตั้งใบรับรองของผู้ออกใบรับรองนั้นในอุปกรณ์นี้</string>
+    <string name="server_url_error_tls_untrusted">ใบรับรองความปลอดภัยของเซิร์ฟเวอร์นี้ออกโดยหน่วยงานที่อุปกรณ์นี้ไม่เชื่อถือ หากเป็นเซิร์ฟเวอร์ของคุณ ให้ตรวจสอบใบรับรองเพื่อเชื่อถือในแอปนี้</string>
+    <string name="server_url_error_tls_expired">ใบรับรองความปลอดภัยของเซิร์ฟเวอร์นี้หมดอายุแล้ว เจ้าของเซิร์ฟเวอร์ต้องต่ออายุก่อนจึงจะเชื่อมต่อได้</string>
+    <string name="server_url_error_tls_not_yet_valid">ใบรับรองความปลอดภัยของเซิร์ฟเวอร์นี้ยังไม่มีผล ตรวจสอบว่าวันที่และเวลาของอุปกรณ์นี้ถูกต้อง</string>
+    <string name="server_url_error_tls_wrong_host">ใบรับรองความปลอดภัยของเซิร์ฟเวอร์นี้ออกให้กับที่อยู่อื่น ตรวจสอบที่อยู่ที่คุณป้อน</string>
     <string name="server_url_error_cleartext">iOS กำหนดให้ใช้ https:// สำหรับที่อยู่นี้ โปรดใช้ https หรือ IP ภายในของเซิร์ฟเวอร์ หรือชื่อ .local</string>
     <string name="server_url_error_access_gateway">เกตเวย์การเข้าถึงของเซิร์ฟเวอร์ปฏิเสธคำขอนี้ ตรวจสอบ header ของเกตเวย์ในส่วนขั้นสูง</string>
     <string name="server_url_error_not_librechat">ดูเหมือนว่านี่ไม่ใช่เซิร์ฟเวอร์ LibreChat</string>
@@ -176,4 +180,7 @@
     <string name="server_url_error_redirect_loop">ที่อยู่นี้เปลี่ยนเส้นทางหลายครั้งเกินไป</string>
     <string name="server_url_error_add_account_failed">ไม่สามารถเริ่มเพิ่มบัญชีได้ โปรดลองอีกครั้ง</string>
     <string name="server_url_error_generic">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้</string>
+    <string name="server_url_connect_instead">เชื่อมต่อกับ %1$s แทน</string>
+    <string name="server_url_error_tls_authority_changed">ตอนนี้หน่วยงานออกใบรับรองอื่นเป็นผู้รับรองเซิร์ฟเวอร์นี้ เครือข่ายที่ทำงานและแอปความปลอดภัยทำเช่นนี้เพื่อตรวจสอบการรับส่งข้อมูล หากคุณไม่ได้คาดไว้ อย่าเชื่อมต่อ</string>
+    <string name="server_url_error_tls_identity_changed">ใบรับรองของเซิร์ฟเวอร์นี้ไม่ใช่ใบที่คุณเชื่อถือ หากคุณไม่ได้เปลี่ยนเอง อาจมีคนดักฟังการเชื่อมต่อนี้ อย่าลงชื่อเข้าใช้</string>
 </resources>

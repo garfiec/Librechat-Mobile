@@ -172,6 +172,10 @@
     <string name="server_url_error_unreachable">Не вдалося зв'язатися із сервером. Перевірте адресу та з'єднання.</string>
     <string name="server_url_error_timeout">Час очікування з'єднання минув. Перевірте адресу та спробуйте ще раз.</string>
     <string name="server_url_error_tls">Сертифікат безпеки цього сервера відхилено: цей пристрій йому не довіряє, термін його дії минув або його видано для іншої адреси. Якщо сервер використовує приватний центр сертифікації, встановіть сертифікат цього центру на пристрій.</string>
+    <string name="server_url_error_tls_untrusted">Сертифікат безпеки цього сервера видав центр, якому цей пристрій не довіряє. Якщо це ваш сервер, перегляньте його сертифікат, щоб довіряти йому в цьому застосунку.</string>
+    <string name="server_url_error_tls_expired">Термін дії сертифіката безпеки цього сервера минув. Власник сервера має поновити його, перш ніж ви зможете під'єднатися.</string>
+    <string name="server_url_error_tls_not_yet_valid">Сертифікат безпеки цього сервера ще не дійсний. Перевірте, чи правильно встановлено дату й час на пристрої.</string>
+    <string name="server_url_error_tls_wrong_host">Сертифікат безпеки цього сервера видано для іншої адреси. Перевірте введену адресу.</string>
     <string name="server_url_error_cleartext">iOS вимагає https:// для цієї адреси. Використовуйте https або локальну IP-адресу чи ім'я .local сервера.</string>
     <string name="server_url_error_access_gateway">Шлюз доступу вашого сервера відхилив цей запит. Перевірте заголовки шлюзу в розділі «Додатково».</string>
     <string name="server_url_error_not_librechat">Схоже, це не сервер LibreChat</string>
@@ -179,4 +183,7 @@
     <string name="server_url_error_redirect_loop">Ця адреса переспрямовує забагато разів.</string>
     <string name="server_url_error_add_account_failed">Не вдалося почати додавання акаунта. Спробуйте ще раз.</string>
     <string name="server_url_error_generic">Не вдалося підключитися до сервера</string>
+    <string name="server_url_connect_instead">Підключитися до %1$s</string>
+    <string name="server_url_error_tls_authority_changed">Тепер за цей сервер ручається інший центр сертифікації. Так роблять робочі мережі та застосунки безпеки, щоб перевіряти трафік. Якщо ви цього тут не очікуєте, не підключайтеся.</string>
+    <string name="server_url_error_tls_identity_changed">Сертифікат цього сервера не той, якому ви довіряли. Якщо ви його не змінювали, хтось може перехоплювати це з'єднання: не входьте.</string>
 </resources>

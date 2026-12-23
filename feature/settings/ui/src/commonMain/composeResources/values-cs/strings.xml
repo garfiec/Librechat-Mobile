@@ -1101,4 +1101,9 @@
     <string name="notifications_system_settings_description">Zvuk, zamykací obrazovka a další v nastavení zařízení</string>
     <string name="notifications_scheduled">Naplánované chaty</string>
     <string name="notifications_scheduled_description">Když se spustí naplánovaný chat nebo když ho váš server pozastaví</string>
+    <string name="server_certificates">Certifikáty serverů</string>
+    <string name="server_certificates_subtitle">Jak se důvěřuje bezpečnostnímu certifikátu každého uloženého serveru</string>
+    <string name="server_certificates_cleartext">Nešifrované připojení (http), bez certifikátu</string>
+    <string name="server_certificates_change_warning">Varovat při změně autority serveru</string>
+    <string name="server_certificates_change_warning_hint">Odhalí kontrolu provozu firemní sítí nebo aplikací</string>
 </resources>

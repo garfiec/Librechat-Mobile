@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
 import androidx.compose.ui.window.DialogProperties
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.network.client.ServerTrustStore
+import com.garfiec.librechat.core.network.client.accepts
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.platform.currentTopmostViewController
 import com.garfiec.librechat.core.ui.theme.chatColors
@@ -74,17 +76,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import platform.AVFAudio.AVAudioPlayer
+import platform.AVFoundation.AVAssetResourceLoader
+import platform.AVFoundation.AVAssetResourceLoaderDelegateProtocol
 import platform.AVFoundation.AVLayerVideoGravityResizeAspect
 import platform.AVFoundation.AVPlayer
+import platform.AVFoundation.AVPlayerItem
 import platform.AVFoundation.AVPlayerLayer
+import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.resourceLoader
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLAuthenticationChallenge
+import platform.Foundation.NSURLAuthenticationMethodServerTrust
+import platform.Foundation.NSURLCredential
 import platform.Foundation.create
+import platform.Foundation.credentialForTrust
+import platform.Foundation.serverTrust
+import platform.Security.SecTrustEvaluateWithError
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
@@ -96,6 +110,7 @@ import platform.WebKit.WKUserContentController
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.darwin.NSObject
+import platform.darwin.dispatch_get_main_queue
 
 // MultipleEmitters: early returns, so exactly one branch emits
 // TooGenericExceptionCaught: a player that fails to initialise degrades to no playback
@@ -237,8 +252,15 @@ actual fun VideoContent(
     modifier: Modifier,
 ) {
     val nsUrl = remember(url) { NSURL.URLWithString(url) }
+    val trustStore = koinInject<ServerTrustStore>()
+    // The resource loader's delegate is weak: the remembered one keeps it alive with the player.
+    val trustDelegate = remember(trustStore) { AppTrustResourceLoaderDelegate(trustStore) }
     val player = remember(url) {
-        nsUrl?.let { AVPlayer(uRL = it) }
+        nsUrl?.let { address ->
+            val asset = AVURLAsset(uRL = address, options = null)
+            asset.resourceLoader.setDelegate(trustDelegate, queue = dispatch_get_main_queue())
+            AVPlayer(playerItem = AVPlayerItem(asset = asset))
+        }
     }
     var isPlaying by remember { mutableStateOf(false) }
 
@@ -705,3 +727,25 @@ private fun formatDurationIos(seconds: Int): String {
 /** [prefix] as the body of a single-quoted JavaScript string inside an inline script. */
 private fun jsStringBody(prefix: String): String =
     prefix.replace("\\", "\\\\").replace("'", "\\'").replace("<", "\\u003c")
+
+/**
+ * Lets a video from a server the user trusted a certificate for in the app play like the rest of
+ * its content ([ServerTrustStore.accepts]). Every other challenge gets the default handling.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private class AppTrustResourceLoaderDelegate(
+    private val trustStore: ServerTrustStore,
+) : NSObject(), AVAssetResourceLoaderDelegateProtocol {
+    override fun resourceLoader(
+        resourceLoader: AVAssetResourceLoader,
+        shouldWaitForResponseToAuthenticationChallenge: NSURLAuthenticationChallenge,
+    ): Boolean {
+        val challenge = shouldWaitForResponseToAuthenticationChallenge
+        val space = challenge.protectionSpace
+        val trust = space.serverTrust ?: return false
+        if (space.authenticationMethod != NSURLAuthenticationMethodServerTrust) return false
+        if (SecTrustEvaluateWithError(trust, null) || !trustStore.accepts(space.host, space.port.toInt(), trust)) return false
+        challenge.sender?.useCredential(NSURLCredential.credentialForTrust(trust), forAuthenticationChallenge = challenge)
+        return true
+    }
+}

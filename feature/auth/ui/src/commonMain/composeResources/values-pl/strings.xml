@@ -172,6 +172,10 @@
     <string name="server_url_error_unreachable">Nie udało się połączyć z serwerem. Sprawdź adres i połączenie.</string>
     <string name="server_url_error_timeout">Upłynął limit czasu połączenia. Sprawdź adres i spróbuj ponownie.</string>
     <string name="server_url_error_tls">Certyfikat bezpieczeństwa tego serwera został odrzucony: to urządzenie mu nie ufa, certyfikat wygasł lub został wystawiony dla innego adresu. Jeśli serwer używa prywatnego urzędu certyfikacji, zainstaluj certyfikat tego urzędu na tym urządzeniu.</string>
+    <string name="server_url_error_tls_untrusted">Certyfikat bezpieczeństwa tego serwera wydał urząd, któremu to urządzenie nie ufa. Jeśli to Twój serwer, sprawdź jego certyfikat, aby zaufać mu w tej aplikacji.</string>
+    <string name="server_url_error_tls_expired">Certyfikat bezpieczeństwa tego serwera wygasł. Właściciel serwera musi go odnowić, zanim będzie można się połączyć.</string>
+    <string name="server_url_error_tls_not_yet_valid">Certyfikat bezpieczeństwa tego serwera nie jest jeszcze ważny. Sprawdź, czy data i godzina na tym urządzeniu są prawidłowe.</string>
+    <string name="server_url_error_tls_wrong_host">Certyfikat bezpieczeństwa tego serwera wydano dla innego adresu. Sprawdź wpisany adres.</string>
     <string name="server_url_error_cleartext">iOS wymaga https:// dla tego adresu. Użyj https albo lokalnego adresu IP serwera lub nazwy .local.</string>
     <string name="server_url_error_access_gateway">Brama dostępu twojego serwera odrzuciła to żądanie. Sprawdź nagłówki bramy w sekcji Zaawansowane.</string>
     <string name="server_url_error_not_librechat">To nie wygląda na serwer LibreChat</string>
@@ -179,4 +183,7 @@
     <string name="server_url_error_redirect_loop">Ten adres przekierowuje zbyt wiele razy.</string>
     <string name="server_url_error_add_account_failed">Nie udało się rozpocząć dodawania konta. Spróbuj ponownie.</string>
     <string name="server_url_error_generic">Nie udało się połączyć z serwerem</string>
+    <string name="server_url_connect_instead">Połącz zamiast tego z %1$s</string>
+    <string name="server_url_error_tls_authority_changed">Teraz za ten serwer poręcza inny urząd certyfikacji. Sieci firmowe i aplikacje zabezpieczające robią tak, by sprawdzać ruch. Jeśli się tego tu nie spodziewasz, nie łącz się.</string>
+    <string name="server_url_error_tls_identity_changed">Certyfikat tego serwera to nie ten, któremu zaufano. Jeśli go nie zmieniłeś(-aś), ktoś może przechwytywać to połączenie: nie loguj się.</string>
 </resources>

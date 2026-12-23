@@ -20,6 +20,7 @@ import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.RoleCacheDataStore
 import com.garfiec.librechat.core.data.datastore.ScheduleWatchList
+import com.garfiec.librechat.core.data.datastore.ServerCertificateStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.datastore.SideChatCleanupStore
@@ -346,6 +347,16 @@ val dataModule = module {
             configRepository = get(),
             serverDataStore = get(),
             themeDataStore = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
+    // Eager: it seeds the certificate registry before anything shows a server's certificate.
+    single(createdAtStart = true) {
+        ServerCertificateStore(
+            preferences = get(),
+            registry = get(),
+            trustStore = get(),
+            roster = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }

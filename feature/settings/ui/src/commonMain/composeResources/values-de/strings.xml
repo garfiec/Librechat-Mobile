@@ -1152,4 +1152,9 @@
     <string name="notifications_system_settings_description">Ton, Sperrbildschirm und mehr in den Geräteeinstellungen</string>
     <string name="notifications_scheduled">Geplante Chats</string>
     <string name="notifications_scheduled_description">Wenn ein geplanter Chat läuft oder dein Server einen pausiert</string>
+    <string name="server_certificates">Serverzertifikate</string>
+    <string name="server_certificates_subtitle">Wie dem Sicherheitszertifikat jedes gespeicherten Servers vertraut wird</string>
+    <string name="server_certificates_cleartext">Unverschlüsselte Verbindung (http), kein Zertifikat</string>
+    <string name="server_certificates_change_warning">Warnen, wenn sich die Zertifizierungsstelle eines Servers ändert</string>
+    <string name="server_certificates_change_warning_hint">Erkennt Prüfung durch ein Firmennetzwerk oder eine App</string>
 </resources>

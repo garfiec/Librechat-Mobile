@@ -172,6 +172,10 @@
     <string name="server_url_error_unreachable">Nepodařilo se spojit se serverem. Zkontrolujte adresu a připojení.</string>
     <string name="server_url_error_timeout">Časový limit připojení vypršel. Zkontrolujte adresu a zkuste to znovu.</string>
     <string name="server_url_error_tls">Bezpečnostní certifikát tohoto serveru byl odmítnut: zařízení mu nedůvěřuje, vypršela jeho platnost nebo byl vydán pro jinou adresu. Pokud server používá soukromou certifikační autoritu, nainstalujte do tohoto zařízení její certifikát.</string>
+    <string name="server_url_error_tls_untrusted">Bezpečnostní certifikát tohoto serveru vydala autorita, které toto zařízení nedůvěřuje. Pokud je to váš server, zkontrolujte jeho certifikát a důvěřujte mu v této aplikaci.</string>
+    <string name="server_url_error_tls_expired">Platnost bezpečnostního certifikátu tohoto serveru vypršela. Než se budete moci připojit, musí ho vlastník serveru obnovit.</string>
+    <string name="server_url_error_tls_not_yet_valid">Bezpečnostní certifikát tohoto serveru zatím není platný. Zkontrolujte, zda má zařízení správné datum a čas.</string>
+    <string name="server_url_error_tls_wrong_host">Bezpečnostní certifikát tohoto serveru byl vydán pro jinou adresu. Zkontrolujte zadanou adresu.</string>
     <string name="server_url_error_cleartext">iOS pro tuto adresu vyžaduje https://. Použijte https nebo místní IP adresu serveru či název .local.</string>
     <string name="server_url_error_access_gateway">Přístupová brána vašeho serveru tento požadavek odmítla. Zkontrolujte hlavičky brány v části „Pokročilé“.</string>
     <string name="server_url_error_not_librechat">Toto zřejmě není server LibreChat</string>
@@ -179,4 +183,7 @@
     <string name="server_url_error_redirect_loop">Tato adresa obsahuje příliš mnoho přesměrování.</string>
     <string name="server_url_error_add_account_failed">Nepodařilo se zahájit přidání účtu. Zkuste to znovu.</string>
     <string name="server_url_error_generic">Nepodařilo se připojit k serveru</string>
+    <string name="server_url_connect_instead">Připojit se místo toho k %1$s</string>
+    <string name="server_url_error_tls_authority_changed">Za tento server nyní ručí jiná certifikační autorita. Firemní sítě a bezpečnostní aplikace to dělají, aby kontrolovaly provoz. Pokud to tu nečekáte, nepřipojujte se.</string>
+    <string name="server_url_error_tls_identity_changed">Certifikát tohoto serveru není ten, kterému jste důvěřovali. Pokud jste ho nezměnili, někdo může toto připojení odposlouchávat: nepřihlašujte se.</string>
 </resources>

@@ -6,6 +6,8 @@ import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.network.RequestActivityTracker
 import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.FailureKind
+import com.garfiec.librechat.core.common.result.certificateFailureMessage
+import com.garfiec.librechat.core.common.result.certificateProblem
 import com.garfiec.librechat.core.common.result.failureKind
 import com.garfiec.librechat.core.common.result.message
 import com.garfiec.librechat.core.logging.Diag
@@ -226,7 +228,7 @@ class SseClient(
                         attrs = mapOf("attempt" to attempt.toString()),
                     ) { "SSE TLS failure" }
                     // Terminal — the same certificate fails every remaining attempt.
-                    emit(StreamEvent.Error(message = FailureKind.Tls.message()))
+                    emit(StreamEvent.Error(message = certificateFailureMessage(e.certificateProblem())))
                     done = true
                 } else if (ioError != null) {
                     Diag.w(

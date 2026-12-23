@@ -1216,4 +1216,9 @@
     <string name="notifications_system_settings_description">الصوت وشاشة القفل والمزيد في إعدادات الجهاز</string>
     <string name="notifications_scheduled">المحادثات المجدولة</string>
     <string name="notifications_scheduled_description">عند تشغيل محادثة مجدولة، أو عندما يوقف الخادم إحداها مؤقتًا</string>
+    <string name="server_certificates">شهادات الخوادم</string>
+    <string name="server_certificates_subtitle">كيف يُوثَق بشهادة الأمان لكل خادم محفوظ</string>
+    <string name="server_certificates_cleartext">اتصال غير مشفّر (http)، بلا شهادة</string>
+    <string name="server_certificates_change_warning">التحذير إذا تغيّرت جهة إصدار شهادة الخادم</string>
+    <string name="server_certificates_change_warning_hint">يكشف فحص حركة البيانات من شبكة عمل أو تطبيق</string>
 </resources>

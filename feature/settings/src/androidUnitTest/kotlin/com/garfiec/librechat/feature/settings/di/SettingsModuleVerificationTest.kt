@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.DateTimePrefsStore
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
@@ -46,6 +47,7 @@ import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.logging.DiagnosticLogRepository
 import com.garfiec.librechat.core.logging.PlatformInfo
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.notifications.NotificationPermission
 import com.garfiec.librechat.feature.settings.util.ContentReader
 import com.garfiec.librechat.feature.settings.util.PlatformCacheCleaner
@@ -78,6 +80,8 @@ class SettingsModuleVerificationTest {
                 AgentRepository::class,
                 ConfigRepository::class,
                 CertificateTrustRegistry::class,
+                AccountRoster::class,
+                ServerTrustStore::class,
                 ConversationRepository::class,
                 FileRepository::class,
                 FavoritesRepository::class,

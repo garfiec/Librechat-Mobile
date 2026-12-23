@@ -1,18 +1,25 @@
 package com.garfiec.librechat.core.network.client
 
+import com.garfiec.librechat.core.common.result.CertificateProblem
 import io.ktor.client.engine.darwin.DarwinHttpRequestException
+import platform.Foundation.NSError
+import platform.Foundation.NSURL
 import platform.Foundation.NSURLErrorAppTransportSecurityRequiresSecureConnection
+import platform.Foundation.NSURLErrorCancelled
 import platform.Foundation.NSURLErrorCannotConnectToHost
 import platform.Foundation.NSURLErrorCannotFindHost
 import platform.Foundation.NSURLErrorDNSLookupFailed
 import platform.Foundation.NSURLErrorDataNotAllowed
 import platform.Foundation.NSURLErrorDomain
+import platform.Foundation.NSURLErrorFailingURLErrorKey
 import platform.Foundation.NSURLErrorInternationalRoamingOff
 import platform.Foundation.NSURLErrorNetworkConnectionLost
 import platform.Foundation.NSURLErrorNotConnectedToInternet
 import platform.Foundation.NSURLErrorRequestBodyStreamExhausted
 import platform.Foundation.NSURLErrorServerCertificateHasBadDate
+import platform.Foundation.NSURLErrorServerCertificateHasUnknownRoot
 import platform.Foundation.NSURLErrorServerCertificateNotYetValid
+import platform.Foundation.NSURLErrorServerCertificateUntrusted
 
 internal actual val platformTransportVerdict: ((Throwable) -> TransportVerdict?)? = ::darwinTransportVerdict
 
@@ -35,8 +42,25 @@ internal fun darwinTransportVerdict(cause: Throwable): TransportVerdict? {
         NSURLErrorInternationalRoamingOff,
         NSURLErrorDataNotAllowed,
         -> TransportVerdict.Network
-        in NSURLErrorServerCertificateNotYetValid..NSURLErrorServerCertificateHasBadDate -> TransportVerdict.Tls
+        NSURLErrorServerCertificateHasBadDate -> TransportVerdict.Tls(CertificateProblem.Expired)
+        NSURLErrorServerCertificateHasUnknownRoot -> TransportVerdict.Tls(CertificateProblem.Untrusted)
+        NSURLErrorServerCertificateNotYetValid -> TransportVerdict.Tls(CertificateProblem.NotYetValid)
+        // Also reported for a name mismatch, so it names no cause.
+        NSURLErrorServerCertificateUntrusted -> TransportVerdict.Tls(problem = null)
         NSURLErrorAppTransportSecurityRequiresSecureConnection -> TransportVerdict.CleartextBlocked
+        // The trust handler cancels a challenge it refuses itself, and notes why.
+        NSURLErrorCancelled -> failingEndpoint(error)?.let(CertificateWatchTrips::take)?.let { TransportVerdict.Tls(it) }
         else -> null
     }
 }
+
+/** `host:port` of the URL [error] failed on, as [CertificateTrustRegistry] keys it. */
+private fun failingEndpoint(error: NSError): String? {
+    val url = error.userInfo[NSURLErrorFailingURLErrorKey] as? NSURL ?: return null
+    val host = url.host ?: return null
+    val port = url.port?.intValue ?: if (url.scheme == "http") HTTP_PORT else HTTPS_PORT
+    return CertificateTrustRegistry.endpointKey(host, port)
+}
+
+private const val HTTP_PORT = 80
+private const val HTTPS_PORT = 443

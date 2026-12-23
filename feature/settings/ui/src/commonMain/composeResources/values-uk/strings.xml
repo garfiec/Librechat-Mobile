@@ -1101,4 +1101,9 @@
     <string name="notifications_system_settings_description">Звук, екран блокування та інше в налаштуваннях пристрою</string>
     <string name="notifications_scheduled">Заплановані чати</string>
     <string name="notifications_scheduled_description">Коли запланований чат запускається або сервер його призупиняє</string>
+    <string name="server_certificates">Сертифікати серверів</string>
+    <string name="server_certificates_subtitle">Як пристрій довіряє сертифікату безпеки кожного збереженого сервера</string>
+    <string name="server_certificates_cleartext">Незашифроване підключення (http), без сертифіката</string>
+    <string name="server_certificates_change_warning">Попереджати про зміну центру сертифікації сервера</string>
+    <string name="server_certificates_change_warning_hint">Помічає перевірку трафіку робочою мережею або застосунком</string>
 </resources>

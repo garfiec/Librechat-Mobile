@@ -54,6 +54,7 @@ import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.RefreshCookieCredentials
 import com.garfiec.librechat.core.network.client.ServerHeadersPlugin
 import com.garfiec.librechat.core.network.client.ServerHeadersProvider
+import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.core.network.client.ServerUrlReadyPlugin
 import com.garfiec.librechat.core.network.client.SwitchBarrierPlugin
@@ -97,6 +98,7 @@ val networkModule = module {
     single { librechatJson }
 
     single { CertificateTrustRegistry() }
+    single { ServerTrustStore() }
 
     single { PermissionDeniedSignal() }
 
@@ -126,6 +128,7 @@ val networkModule = module {
             requestActivityTracker = get(),
             gateCredentialProvider = get(),
             permissionDeniedSignal = get(),
+            certificateTrust = get(),
         )
     }
 

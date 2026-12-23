@@ -170,6 +170,10 @@
     <string name="server_url_error_unreachable">Sunucuya ulaşılamadı. Adresi ve bağlantınızı kontrol edin.</string>
     <string name="server_url_error_timeout">Bağlantı zaman aşımına uğradı. Adresi kontrol edip tekrar deneyin.</string>
     <string name="server_url_error_tls">Bu sunucunun güvenlik sertifikası reddedildi: bu cihaz ona güvenmiyor, süresi dolmuş ya da farklı bir adres için verilmiş. Sunucu özel bir sertifika yetkilisi kullanıyorsa, o yetkilinin sertifikasını bu cihaza yükleyin.</string>
+    <string name="server_url_error_tls_untrusted">Bu sunucunun güvenlik sertifikası, bu cihazın güvenmediği bir kuruluş tarafından verilmiş. Sizin sunucunuzsa, bu uygulamada güvenmek için sertifikasını inceleyin.</string>
+    <string name="server_url_error_tls_expired">Bu sunucunun güvenlik sertifikasının süresi dolmuş. Bağlanabilmeniz için sunucu sahibinin sertifikayı yenilemesi gerekiyor.</string>
+    <string name="server_url_error_tls_not_yet_valid">Bu sunucunun güvenlik sertifikası henüz geçerli değil. Bu cihazın tarih ve saatinin doğru olduğunu kontrol edin.</string>
+    <string name="server_url_error_tls_wrong_host">Bu sunucunun güvenlik sertifikası farklı bir adres için verilmiş. Girdiğiniz adresi kontrol edin.</string>
     <string name="server_url_error_cleartext">iOS bu adres için https:// gerektirir. https ya da sunucunun yerel IP adresini veya .local adını kullanın.</string>
     <string name="server_url_error_access_gateway">Sunucunuzun erişim ağ geçidi bu isteği reddetti. Gelişmiş bölümündeki ağ geçidi başlıklarını kontrol edin.</string>
     <string name="server_url_error_not_librechat">Bu bir LibreChat sunucusu gibi görünmüyor</string>
@@ -177,4 +181,7 @@
     <string name="server_url_error_redirect_loop">Bu adres çok fazla yönlendirme yapıyor.</string>
     <string name="server_url_error_add_account_failed">Hesap ekleme başlatılamadı. Tekrar deneyin.</string>
     <string name="server_url_error_generic">Sunucuya bağlanılamadı</string>
+    <string name="server_url_connect_instead">Bunun yerine %1$s adresine bağlan</string>
+    <string name="server_url_error_tls_authority_changed">Artık bu sunucuya farklı bir sertifika yetkilisi kefil oluyor. İş ağları ve güvenlik uygulamaları trafiği incelemek için bunu yapar. Burada bunu beklemiyorsanız bağlanmayın.</string>
+    <string name="server_url_error_tls_identity_changed">Bu sunucunun sertifikası güvendiğiniz sertifika değil. Siz değiştirmediyseniz biri bu bağlantıyı dinliyor olabilir: oturum açmayın.</string>
 </resources>

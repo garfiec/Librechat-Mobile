@@ -1069,4 +1069,9 @@
     <string name="notifications_system_settings_description">صدا، صفحه قفل و موارد دیگر، در تنظیمات دستگاه شما</string>
     <string name="notifications_scheduled">چت‌های زمان‌بندی‌شده</string>
     <string name="notifications_scheduled_description">وقتی یک چت زمان‌بندی‌شده اجرا می‌شود یا سرور شما آن را متوقف می‌کند</string>
+    <string name="server_certificates">گواهی‌های سرور</string>
+    <string name="server_certificates_subtitle">نحوهٔ اعتماد به گواهی امنیتی هر سرور ذخیره‌شده</string>
+    <string name="server_certificates_cleartext">اتصال رمزنگاری‌نشده (http)، بدون گواهی</string>
+    <string name="server_certificates_change_warning">هشدار هنگام تغییر مرجع صدور گواهی سرور</string>
+    <string name="server_certificates_change_warning_hint">بازرسی توسط شبکه محل کار یا یک برنامه را تشخیص می‌دهد</string>
 </resources>

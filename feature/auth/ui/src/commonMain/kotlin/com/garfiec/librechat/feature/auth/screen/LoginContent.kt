@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,14 +38,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.IosTextContentType
 import com.garfiec.librechat.core.ui.components.SecretRevealButton
 import com.garfiec.librechat.core.ui.components.withIosTextContentType
+import com.garfiec.librechat.core.ui.resources.cert_details_action
+import com.garfiec.librechat.core.ui.resources.cert_status_added
 import com.garfiec.librechat.feature.auth.resources.*
 import com.garfiec.librechat.feature.auth.resources.Res
 import com.garfiec.librechat.feature.auth.viewmodel.AuthRefusal
@@ -52,6 +57,7 @@ import com.garfiec.librechat.feature.auth.viewmodel.LoginInputError
 import com.garfiec.librechat.feature.auth.viewmodel.LoginUiState
 import com.garfiec.librechat.feature.auth.viewmodel.MAX_PASSWORD_LENGTH
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as UiRes
 
 @Composable
 fun LoginContent(
@@ -118,15 +124,22 @@ fun LoginContent(
                     )
                 }
 
-                if (uiState.trustedViaUserCa) {
+                if (uiState.trustedViaUserCa || uiState.trustedInApp) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = stringResource(Res.string.user_ca_notice),
+                        text = stringResource(if (uiState.trustedInApp) UiRes.string.cert_status_added else Res.string.user_ca_notice),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.testTag("login_user_ca_notice"),
                     )
+                    uiState.serverCertificate?.let { certificate ->
+                        var showCertificate by rememberSaveable { mutableStateOf(false) }
+                        AdaptiveTextButton(onClick = { showCertificate = true }, modifier = Modifier.testTag("login_certificate_details")) {
+                            Text(stringResource(UiRes.string.cert_details_action))
+                        }
+                        if (showCertificate) CertificateDetailsSheet(certificate, onDismiss = { showCertificate = false })
+                    }
                 }
 
                 uiState.twoFactorSetupAccounts?.let { accounts ->

@@ -18,3 +18,12 @@
 
 # Koin - keep ViewModel constructors for reflection-based instantiation
 -keep class * extends androidx.lifecycle.ViewModel { <init>(...); }
+
+# Server certificate trust (core/network). X509TrustManagerExtensions finds this method by
+# reflection; without it OkHttp's chain cleaner can't see the anchors trusted in the app.
+-keepclassmembers class com.garfiec.librechat.core.network.client.AppTrustManager {
+    public java.util.List checkServerTrusted(java.security.cert.X509Certificate[], java.lang.String, java.lang.String);
+}
+# certificateProblem() and classifyFailure() read these by class name.
+-keepnames class com.garfiec.librechat.core.network.client.CertificateChangeException
+-keepnames class * extends com.garfiec.librechat.core.network.client.CertificateChangeException

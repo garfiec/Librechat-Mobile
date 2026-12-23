@@ -1053,4 +1053,9 @@
     <string name="notifications_system_settings_description">音效、鎖定畫面等，在裝置設定中調整</string>
     <string name="notifications_scheduled">排程對話</string>
     <string name="notifications_scheduled_description">排程對話執行，或伺服器將其暫停時</string>
+    <string name="server_certificates">伺服器憑證</string>
+    <string name="server_certificates_subtitle">每個已儲存伺服器的安全性憑證如何受信任</string>
+    <string name="server_certificates_cleartext">未加密連線 (http)，沒有憑證</string>
+    <string name="server_certificates_change_warning">伺服器的憑證機構變更時發出警告</string>
+    <string name="server_certificates_change_warning_hint">可察覺公司網路或 App 檢查流量</string>
 </resources>
