@@ -27,19 +27,19 @@ class DarwinTransportVerdictTest {
     }
 
     @Test
-    fun serverCertificateErrorsReadAsTlsButClientCertificateAndFailedSecureConnectionDoNot() {
+    fun certificateErrorsReadAsTlsButFailedSecureConnectionDoesNot() {
         val causes = mapOf(
             -1201L to CertificateProblem.Expired,
             -1202L to null,
             -1203L to CertificateProblem.Untrusted,
             -1204L to CertificateProblem.NotYetValid,
+            -1205L to CertificateProblem.ClientCertificateRejected,
+            -1206L to CertificateProblem.ClientCertificateRequired,
         )
         for ((code, problem) in causes) {
             assertEquals(TransportVerdict.Tls(problem), darwinTransportVerdict(darwin(code)), "code $code")
         }
-        for (code in listOf(-1206L, -1205L, -1200L)) {
-            assertNull(darwinTransportVerdict(darwin(code)), "code $code")
-        }
+        assertNull(darwinTransportVerdict(darwin(-1200L)), "code -1200")
     }
 
     @Test

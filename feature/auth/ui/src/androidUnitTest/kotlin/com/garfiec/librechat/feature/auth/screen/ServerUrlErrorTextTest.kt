@@ -35,6 +35,10 @@ class ServerUrlErrorTextTest {
             "that here, don't connect.",
         ServerUrlError.Tls(CertificateProblem.IdentityChanged) to "This server's certificate isn't the one you " +
             "trusted. If you didn't change it, someone may be intercepting this connection: don't sign in.",
+        ServerUrlError.Tls(CertificateProblem.ClientCertificateRequired) to "This server requires a client " +
+            "certificate to connect. Import a .p12 or .pfx certificate, or choose one installed on this device.",
+        ServerUrlError.Tls(CertificateProblem.ClientCertificateRejected) to "This server rejected your client " +
+            "certificate. Check that it's valid and issued by an authority the server trusts, or replace it.",
         ServerUrlError.Tls() to "This server's security certificate was rejected: it isn't trusted by this " +
             "device, has expired, or was issued for a different address. If the server uses a " +
             "private certificate authority, install that authority's certificate on this device.",

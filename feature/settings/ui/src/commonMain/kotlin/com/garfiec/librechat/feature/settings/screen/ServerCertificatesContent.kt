@@ -17,9 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.server.ClientCertificateImportError
 import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
 import com.garfiec.librechat.core.ui.certificates.CertificateStatus
 import com.garfiec.librechat.core.ui.certificates.CertificateTrustActions
+import com.garfiec.librechat.core.ui.certificates.ClientCertificateActions
 import com.garfiec.librechat.core.ui.certificates.rememberCertificateFilePicker
 import com.garfiec.librechat.core.ui.certificates.statusLabel
 import com.garfiec.librechat.core.ui.components.adaptiveSection
@@ -27,14 +29,15 @@ import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.resources.server_certificates_change_warning
 import com.garfiec.librechat.feature.settings.resources.server_certificates_change_warning_hint
 import com.garfiec.librechat.feature.settings.resources.server_certificates_cleartext
+import com.garfiec.librechat.feature.settings.resources.server_certificates_with_client_cert
 import com.garfiec.librechat.feature.settings.viewmodel.ServerCertificatesUiState
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Every saved server and how its certificate is trusted; a row opens the certificate's details,
  * where a certificate file can be trusted for it ([onUseFile]), trust added in the app taken away,
- * or any change of its authority blocked ([onBlockChange]). Above them, the switch that warns when a
- * server's authority changes.
+ * any change of its authority blocked ([onBlockChange]), or an mTLS client certificate configured.
+ * Above them, the switch that warns when a server's authority changes.
  */
 @Composable
 fun ServerCertificatesContent(
@@ -45,6 +48,13 @@ fun ServerCertificatesContent(
     onStopTrusting: (endpoint: String) -> Unit = {},
     onBlockChange: (endpoint: String, block: Boolean) -> Unit = { _, _ -> },
     onWarnOnAuthorityChange: (Boolean) -> Unit = {},
+    onImportClientCertificate:
+    suspend (endpoint: String, bytes: ByteArray, password: String) -> ClientCertificateImportError? =
+        { _, _, _ -> null },
+    onSelectSystemClientCertificate:
+    suspend (endpoint: String, alias: String) -> ClientCertificateImportError? =
+        { _, _ -> null },
+    onRemoveClientCertificate: (endpoint: String) -> Unit = {},
 ) {
     var openLabel by rememberSaveable { mutableStateOf<String?>(null) }
     val open = uiState.servers.firstOrNull { it.label == openLabel }?.details
@@ -70,13 +80,17 @@ fun ServerCertificatesContent(
             uiState.servers.forEach { server ->
                 row(key = server.label) {
                     val details = server.details
+                    val summary = when {
+                        details == null -> stringResource(Res.string.server_certificates_cleartext)
+                        details.clientCertificate != null -> stringResource(
+                            Res.string.server_certificates_with_client_cert,
+                            stringResource(details.status.statusLabel()),
+                        )
+                        else -> stringResource(details.status.statusLabel())
+                    }
                     SettingsRow(
                         title = server.label,
-                        summary = if (details == null) {
-                            stringResource(Res.string.server_certificates_cleartext)
-                        } else {
-                            stringResource(details.status.statusLabel())
-                        },
+                        summary = summary,
                         icon = when {
                             details == null -> Icons.Outlined.LockOpen
                             details.status is CertificateStatus.Rejected -> Icons.Outlined.WarningAmber
@@ -98,6 +112,11 @@ fun ServerCertificatesContent(
                 onStopTrusting = { onStopTrusting(details.endpoint) },
                 onBlockChange = { block -> onBlockChange(details.endpoint, block) },
                 fileUnreadable = uiState.unreadableFileFor == details.endpoint,
+                clientCertificate = ClientCertificateActions(
+                    onImportPkcs12 = { bytes, password -> onImportClientCertificate(details.endpoint, bytes, password) },
+                    onSelectSystemAlias = { alias -> onSelectSystemClientCertificate(details.endpoint, alias) },
+                    onRemove = { onRemoveClientCertificate(details.endpoint) },
+                ),
             ),
         )
     }

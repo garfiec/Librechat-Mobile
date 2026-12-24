@@ -22,6 +22,9 @@ fun ServerTrustStore.accepts(host: String, port: Int, trust: SecTrustRef): Boole
 }
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-internal fun ByteArray.toNSData(): NSData = usePinned { pinned ->
-    NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
+internal fun ByteArray.toNSData(): NSData {
+    if (isEmpty()) return NSData()
+    return usePinned { pinned ->
+        NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
+    }
 }

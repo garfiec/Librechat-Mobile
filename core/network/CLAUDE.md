@@ -42,6 +42,13 @@ implemented in `:core:data`.
   name `certificateProblem()` reads; iOS cancels the challenge and notes the reason in
   `CertificateWatchTrips` for `darwinTransportVerdict`. The iOS SSE transport, SSO web view and video
   loader don't watch.
+- **`ClientCertificateStore` holds per-`host:port` mTLS client identities** (PKCS#12 bytes/password
+  in encrypted storage or Android system `KeyChain` alias). Identities are presented only to their
+  exact `host:port`, never to redirects or unrelated hosts, and private key material must never enter
+  logs, `AppPreferences`, or Room. Every TLS path honors it: Android `AppTls` (`AppKeyManager` +
+  `ClientCertErrorInterceptor` for TLS 1.2/1.3 client-cert alerts, SSO/gate WebViews, Media3) and
+  iOS Darwin challenge handler, SSO/gate `WKWebView`, video loader, and SSE `NWConnection`. Changing
+  or removing an identity fires `onChanged` to drop pooled connections and resumable TLS sessions.
 
 ## URLs: the deployment root
 

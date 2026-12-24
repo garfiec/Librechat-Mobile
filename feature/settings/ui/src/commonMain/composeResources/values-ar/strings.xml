@@ -1216,8 +1216,8 @@
     <string name="notifications_system_settings_description">الصوت وشاشة القفل والمزيد في إعدادات الجهاز</string>
     <string name="notifications_scheduled">المحادثات المجدولة</string>
     <string name="notifications_scheduled_description">عند تشغيل محادثة مجدولة، أو عندما يوقف الخادم إحداها مؤقتًا</string>
-    <string name="server_certificates">شهادات الخوادم</string>
-    <string name="server_certificates_subtitle">كيف يُوثَق بشهادة الأمان لكل خادم محفوظ</string>
+    <string name="server_certificates">الشهادات</string>
+    <string name="server_certificates_subtitle">ثقة الخادم وشهادات العميل لكل خادم محفوظ</string>
     <string name="server_certificates_cleartext">اتصال غير مشفّر (http)، بلا شهادة</string>
     <string name="server_certificates_change_warning">التحذير إذا تغيّرت جهة إصدار شهادة الخادم</string>
     <string name="server_certificates_change_warning_hint">يكشف فحص حركة البيانات من شبكة عمل أو تطبيق</string>
@@ -1277,4 +1277,5 @@
     <string name="code_environment_connect_bun">إذا كنت تستخدم Bun بدل npm، فثبّت بهذا الأمر: %1$s</string>
     <string name="code_environment_use_pairing_code">استخدام رمز اقتران بدلًا من ذلك</string>
     <string name="code_setup_only_plane">سيُضاف هذا الجهاز ضمن %1$s.</string>
+    <string name="server_certificates_with_client_cert">%1$s · شهادة العميل</string>
 </resources>

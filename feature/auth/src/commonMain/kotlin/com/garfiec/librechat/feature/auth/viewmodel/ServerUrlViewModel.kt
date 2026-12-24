@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.auth.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.di.ioDispatcher
 import com.garfiec.librechat.core.common.extensions.serverHostLabel
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.identity.serverOrigin
@@ -24,7 +25,9 @@ import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ServerResolution
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.server.ClientCertificateImportError
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.CustomHeaderRules
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.ui.certificates.TrustChoice
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -83,6 +87,7 @@ class ServerUrlViewModel(
     private val gateAccess: GateAccess? = null,
     private val certificateTrust: CertificateTrustRegistry = CertificateTrustRegistry(),
     private val trustStore: ServerTrustStore = ServerTrustStore(),
+    private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ServerUrlUiState())
@@ -107,6 +112,15 @@ class ServerUrlViewModel(
                 _uiState.value = _uiState.value.copy(knownServers = knownServersOf(entries))
             }
         }
+        viewModelScope.launch {
+            clientCertStore.configured.collect { configured ->
+                val endpoint = resolveClientCertEndpoint(_uiState.value.url)
+                _uiState.value = _uiState.value.copy(
+                    clientCertEndpoint = endpoint,
+                    clientCertificate = endpoint?.let(configured::get),
+                )
+            }
+        }
         prefill = viewModelScope.launch {
             if (addAccount) return@launch
             // awaitBaseUrl (not getBaseUrl) so a cold-start relaunch doesn't read "" before
@@ -119,16 +133,19 @@ class ServerUrlViewModel(
             // already be typing — applying the prefill then overwrites a URL or a freshly rotated
             // token with the stale persisted set, and can collapse the section back shut.
             if (userEdited) return@launch
+            val endpoint = resolveClientCertEndpoint(existingUrl)
+            val savedClientCert = endpoint?.let { clientCertStore.configured.value[it] }
             _uiState.value = _uiState.value.copy(
                 url = existingUrl,
                 customHeaders = savedHeaders.orEmpty().map { (name, value) -> CustomHeaderRow(name, value) },
-                // Auto-expand when headers already exist, so a saved credential is never invisible —
-                // and equally when they could not be read, so the warning is not hidden behind a
-                // collapsed section.
-                showAdvanced = savedHeaders == null || savedHeaders.isNotEmpty(),
+                // Auto-expand when headers or a client certificate already exist, so a saved
+                // credential is never invisible — and equally when headers could not be read.
+                showAdvanced = savedHeaders == null || savedHeaders.isNotEmpty() || savedClientCert != null,
                 // Null is "could not read", not "none configured": an unlabelled empty editor would
                 // read as the credential having been lost.
                 headersLoadFailed = savedHeaders == null,
+                clientCertEndpoint = endpoint,
+                clientCertificate = savedClientCert,
             )
         }
     }
@@ -141,6 +158,7 @@ class ServerUrlViewModel(
         userEdited = true
         headersEdited = false
         GatePageSession.drop()
+        val endpoint = resolveClientCertEndpoint(url)
         _uiState.value = _uiState.value.copy(
             url = url,
             error = null,
@@ -150,6 +168,8 @@ class ServerUrlViewModel(
             headersLoadFailed = false,
             headersSaveFailure = null,
             gate = null,
+            clientCertEndpoint = endpoint,
+            clientCertificate = endpoint?.let { clientCertStore.configured.value[it] },
         )
         saveDraft()
         validateAndConnect()
@@ -160,7 +180,14 @@ class ServerUrlViewModel(
         // throws on partial input. The header set is committed against the final URL on Connect.
         userEdited = true
         GatePageSession.drop()
-        _uiState.value = _uiState.value.copy(url = url, error = null, gate = null)
+        val endpoint = resolveClientCertEndpoint(url)
+        _uiState.value = _uiState.value.copy(
+            url = url,
+            error = null,
+            gate = null,
+            clientCertEndpoint = endpoint,
+            clientCertificate = endpoint?.let { clientCertStore.configured.value[it] },
+        )
         saveDraft()
     }
 
@@ -179,11 +206,15 @@ class ServerUrlViewModel(
         val draft = runCatching { Json.decodeFromString(ServerUrlDraft.serializer(), raw) }.getOrNull() ?: return
         userEdited = true
         headersEdited = draft.headersEdited
+        val endpoint = resolveClientCertEndpoint(draft.url)
+        val savedClientCert = endpoint?.let { clientCertStore.configured.value[it] }
         _uiState.value = _uiState.value.copy(
             url = draft.url,
             customHeaders = draft.headers.map { CustomHeaderRow(it.name, it.value) },
             // Open after a removal too: Connect will clear the stored headers, which must stay visible.
-            showAdvanced = draft.headersEdited || draft.headers.isNotEmpty(),
+            showAdvanced = draft.headersEdited || draft.headers.isNotEmpty() || savedClientCert != null,
+            clientCertEndpoint = endpoint,
+            clientCertificate = savedClientCert,
         )
     }
 
@@ -271,6 +302,21 @@ class ServerUrlViewModel(
         } else {
             _uiState.value = _uiState.value.copy(error = tls.copy(fileUnreadable = trust is CertificateTrust.File))
         }
+    }
+
+    suspend fun importClientCertificate(bytes: ByteArray, password: String): ClientCertificateImportError? {
+        val endpoint = resolveClientCertEndpoint(_uiState.value.url) ?: return ClientCertificateImportError.InvalidFile
+        return withContext(ioDispatcher) { clientCertStore.importPkcs12(endpoint, bytes, password) }
+    }
+
+    suspend fun selectSystemClientCertificate(alias: String): ClientCertificateImportError? {
+        val endpoint = resolveClientCertEndpoint(_uiState.value.url) ?: return ClientCertificateImportError.KeyChainUnavailable
+        return withContext(ioDispatcher) { clientCertStore.selectSystemAlias(endpoint, alias) }
+    }
+
+    fun removeClientCertificate() {
+        val endpoint = resolveClientCertEndpoint(_uiState.value.url) ?: return
+        clientCertStore.remove(endpoint)
     }
 
     fun validateAndConnect() {
@@ -390,7 +436,8 @@ class ServerUrlViewModel(
                 // abandoned attempt is dropped so no staged state outlives it.
                 if (addAccount) accountSwitcher.cancelAdd()
                 val gateBlock = resolution.error.exception as? AccessGatewayException
-                val serverUrlError = resolution.reason.toServerUrlError(resolution.error).withCertificate(url, certificateTrust, trustStore)
+                val serverUrlError = resolution.reason.toServerUrlError(resolution.error)
+                    .withCertificate(url, certificateTrust, trustStore, clientCertStore)
                 when {
                     gateBlock == null || gateAccess == null -> showError(serverUrlError)
                     // Cloudflare Access refusing the user's own Access credential (a service token)
@@ -592,17 +639,37 @@ sealed interface CertificateTrust {
     data object AcceptChange : CertificateTrust
 }
 
-/** Adds what [certificateTrust] saw of [url]'s certificate, and what [trustStore] holds for it, to a certificate error. */
+/** Resolves `host:port` for a typed URL (assuming `https://` when omitted), or null for plain `http://` / blank. */
+internal fun resolveClientCertEndpoint(rawUrl: String): String? {
+    val cleaned = cleanServerUrl(rawUrl)
+    if (cleaned.isBlank()) return null
+    val hasScheme = "://" in cleaned
+    if (hasScheme && !cleaned.startsWith("https://", ignoreCase = true)) return null
+    val withScheme = if (hasScheme) cleaned else "https://$cleaned"
+    return CertificateTrustRegistry.httpsEndpointKey(withScheme)
+}
+
+/** Adds what [certificateTrust] saw of [url]'s certificate, and what [trustStore]/[clientCertStore] hold for it, to a certificate error. */
 internal fun ServerUrlError.withCertificate(
     url: String,
     certificateTrust: CertificateTrustRegistry,
     trustStore: ServerTrustStore,
+    clientCertStore: ClientCertificateStore = ClientCertificateStore(),
 ): ServerUrlError {
     if (this !is ServerUrlError.Tls) return this
     val endpoint = CertificateTrustRegistry.httpsEndpointKey(url) ?: return this
-    val seen = certificateTrust.endpoints.value[endpoint] ?: return this
-    val details =
-        certificateDetails(endpoint, seen, trustStore.trusted.value[endpoint].orEmpty(), trustStore.watched.value[endpoint])
+    val seen = certificateTrust.endpoints.value[endpoint]
+    val clientCert = clientCertStore.configured.value[endpoint]
+    val isClientCertProblem = problem == CertificateProblem.ClientCertificateRequired ||
+        problem == CertificateProblem.ClientCertificateRejected
+    if (seen == null && !isClientCertProblem) return this
+    val details = certificateDetails(
+        endpoint = endpoint,
+        certificates = seen,
+        trusted = trustStore.trusted.value[endpoint].orEmpty(),
+        watched = trustStore.watched.value[endpoint],
+        clientCertificate = clientCert,
+    )
     val instead = if (problem == CertificateProblem.WrongHost) alternateAddress(url, details.leaf?.names.orEmpty()) else null
     return copy(certificate = details, connectInstead = instead)
 }

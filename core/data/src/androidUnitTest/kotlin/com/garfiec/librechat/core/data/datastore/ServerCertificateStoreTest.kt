@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.server.CertificateSummary
 import com.garfiec.librechat.core.model.server.ServerCertificate
 import com.garfiec.librechat.core.model.server.TrustKind
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -125,6 +126,65 @@ class ServerCertificateStoreTest {
         assertThat(kept.getValue("chat.example.com:443").blockOnChange).isTrue()
     }
 
+    @Test
+    fun `client certificate metadata and secrets survive restart and clear when the server leaves the roster`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val roster = roster()
+            val preferences = preferences()
+            val secure = MemorySecure()
+            val first = ClientCertificateStore(now = { 9L })
+            ServerCertificateStore(
+                preferences,
+                CertificateTrustRegistry(),
+                ServerTrustStore(),
+                roster,
+                backgroundScope,
+                clientCertStore = first,
+                secure = secure,
+                ioDispatcher = UnconfinedTestDispatcher(),
+            )
+            advanceUntilIdle()
+
+            assertThat(first.importPkcs12("mtls.example.com:443", Base64.decode(CLIENT_P12), "secret")).isNull()
+            advanceUntilIdle()
+            assertThat(secure.values.keys).containsExactly("mtls:mtls.example.com:443")
+
+            val second = ClientCertificateStore()
+            ServerCertificateStore(
+                preferences,
+                CertificateTrustRegistry(),
+                ServerTrustStore(),
+                roster,
+                backgroundScope,
+                clientCertStore = second,
+                secure = secure,
+                ioDispatcher = UnconfinedTestDispatcher(),
+            )
+            advanceUntilIdle()
+            assertThat(second.forEndpoint("mtls.example.com", 443)?.summary?.subject).isEqualTo("alice@example.com")
+            assertThat(second.materialFor("mtls.example.com", 443)).isNotNull()
+
+            roster.upsertAndActivate(AccountEntry("s:a", "https://mtls.example.com", "Alice", lastActiveAt = 1))
+            advanceUntilIdle()
+            roster.removeAndDeactivate("s:a")
+            advanceUntilIdle()
+
+            assertThat(second.forEndpoint("mtls.example.com", 443)).isNull()
+            assertThat(secure.values).isEmpty()
+            assertThat(preferences.observe(AppPreferences.ClientCertificates).first()).isEmpty()
+        }
+
+    private class MemorySecure : SecureValueStore {
+        val values = mutableMapOf<String, String>()
+        override fun readSecure(key: String): String? = values[key]
+        override fun writeSecure(key: String, value: String) {
+            values[key] = value
+        }
+        override fun removeSecure(key: String) {
+            values.remove(key)
+        }
+    }
+
     private fun cert(sha: String) = CertificateSummary(
         subject = "chat.example.com",
         names = listOf("chat.example.com"),
@@ -144,5 +204,29 @@ class ServerCertificateStoreTest {
             "D+nKZGCKo2wwajAdBgNVHQ4EFgQUJJiM4RWHlreOz00/krISW9SuAUMwHwYDVR0jBBgwFoAUJJiM4RWHlreOz00/krISW9Su" +
             "AUMwDwYDVR0TAQH/BAUwAwEB/zAXBgNVHREEEDAOggxuYXMuaG9tZS5sYW4wCgYIKoZIzj0EAwIDRwAwRAIgFOJEkwhX5SJQ" +
             "cslw4i4y0nLBbuaFHK/NJMvUAAeKY+kCIEiz7E72EyIJglOsv+UniiOTlx0NhuqGNsQ65JcLoLQA"
+
+        // Test EC PKCS#12 for alice@example.com, password "secret", valid until 2126.
+        const val CLIENT_P12 =
+            "MIIF3AIBAzCCBZIGCSqGSIb3DQEHAaCCBYMEggV/MIIFezCCBDIGCSqGSIb3DQEHBqCCBCMwggQfAgEAMIIEGAYJKoZIhvcNAQcB" +
+            "MFcGCSqGSIb3DQEFDTBKMCkGCSqGSIb3DQEFDDAcBAiHsLSSrGKOkQICCAAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEPOY" +
+            "2+UUqKQjo+b0bpF19g+AggOwan2IdY9PSkhoyz5A/YYiZAILutKRbIzjWbT6r0gDLHiNse0NmN3YOe18e7JfHczBRP3nj1bO2Ffo" +
+            "1JIlCbgfTBw9JapF5exQpUG/wVOB5ewVcFz7FFBH4NQc3JQ07Fsq9qZYv8EAT7rsMzpNskxJM5NnRM7x5UAfXmjAVgezuzjPnjsF" +
+            "ccsHRE8XZ0nyKLxzY+pGsi2+yXx3NFDOi40qJzRc7foJMtWoMsKcEPGyikfpKUpZhFDd4XQ1n2ctvrTlRkp+MJ1naI9+IZR8wOJT" +
+            "r+RHkjCAUPi9BFdfVPihxBTpUIzt/Gd02oPs3dnuUBIFGww/dmbQFglpKA6nBkAz/y/1vtcGqOKQE30t+0QbZYvkgNnTO1a+c9OX" +
+            "dUHrecT10sUHWuFdZpSnuYjI6NxZJDEjbOS4kn37xLFthKrmoGOAZ0lNm76WGgSMFH07D8hycGfcxYTsNBwua+idTy4nQfxfoJgI" +
+            "vw4iPNzqHElx4THJkNHS5euBRYUoWODIfRC9hawX6E9itWuoFnkDWrshHyPx9kBTxleJiTS09lz/HexyNrXkE+ZN7ry2cLIpiHcd" +
+            "h9MXj3bxp9QVCOSCrwgKtTJJEaTLDzV1mD/DhEi4lRHBqxN53h6lOoCgAXUXpjG8z+WEeTB7P8rcw5s8xl2bogQHJB+iLRz5bM8h" +
+            "yirK6hna4n0i+nt09T4aC8tFSRqLrj4/7lgeEUdnGbh1VtYhxfj7TyGBfZ5WTyZNetpjM6iO8XJ7W7yv4E3sGNarULtjjB8Zo/Zl" +
+            "OdXCm5vJOOuHM8OdFzY8T9aLYLz0q2CqcSW8UNBhwR6pQ6R5nsw4xJ0JnvxEw+jMqx2EredNiCWocx17sP/E69KLu0KHLgcbiw+k" +
+            "i6WsRsYG63SHGq2aWt0v9l2CVHGNiD8ynXvEtbn1ytlIsHxUMZNwBUfaPTl1pcb/vURQRnECzk8WV4gx7KUOjb//XtH784l6FsTM" +
+            "7MRQzDoeNOd/Ipg+dQaf7mng+nqMbBhEE1cLcx8GSZxFY6eSBD7bBb3EDjLoVdB5qordnOyyrnqPyN7869XzyS82Eca1IIdPv7DA" +
+            "f33yhgUddj3v/KU7xIfFNJXXZejWUqISiuR1x97y89HuGkWES42iHOPGNCjxZZTB83XZ3NTIXjudc3gbjeKAenG/Sie73bsBHyHB" +
+            "jyTCbC/g9CPYT+ECJZFKOr4p4NlraeXxosegue2ijY1/nc3sGb4850VB3GY6S5GjH2jSpEcJqzn6ywAvlgswggFBBgkqhkiG9w0B" +
+            "BwGgggEyBIIBLjCCASowggEmBgsqhkiG9w0BDAoBAqCB7zCB7DBXBgkqhkiG9w0BBQ0wSjApBgkqhkiG9w0BBQwwHAQIxRNyqUik" +
+            "3lICAggAMAwGCCqGSIb3DQIJBQAwHQYJYIZIAWUDBAEqBBB/3vbM8NtVAji8wvM8qK0iBIGQFgf0lekgTpyuEKFc+NUDzU8Csg1D" +
+            "2xEnvdSJSFqWByfSBWHzvMTA9IXagsjDO2sptyWqcncM4H8z1+yo0nbler9tEyVLjOa2c9fjxjsWgtInhneXOWb4u6E5I5ZJCj5g" +
+            "hqIl/ZWEvrNmqhfjfKNIo2Wm0Cr/KTkBDTO1WUA0NpnmP4iRC7o+rtW1QaDRi+jsMSUwIwYJKoZIhvcNAQkVMRYEFFrERIoHBnAN" +
+            "N3z94z363W8LJHweMEEwMTANBglghkgBZQMEAgEFAAQgGXi/D3DsgIUStb1BXJjP5FLTTwJgbpwgYN+Zxe0sWNAECI+JB1C7/t99" +
+            "AgIIAA=="
     }
 }

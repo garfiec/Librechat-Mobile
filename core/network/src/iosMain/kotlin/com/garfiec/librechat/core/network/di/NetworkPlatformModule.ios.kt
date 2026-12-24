@@ -7,8 +7,8 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual val networkPlatformModule: Module = module {
-    single<HttpClientEngineFactory<*>> { CertificateTrustDarwin(get(), get()) }
-    // iOS SSE transport: NWConnection-based, takes (TokenManager, SwitchGate) — the
-    // NSURLSession-bypass path. Android's actual takes the Ktor streaming HttpClient instead.
-    single { SseHttpTransport(get(), get(), get(), get()) }
+    single<HttpClientEngineFactory<*>> { CertificateTrustDarwin(get(), get(), get()) }
+    // iOS SSE transport: NWConnection-based, takes (TokenManager, SwitchGate, GateCredentialProvider,
+    // ServerTrustStore, ClientCertificateStore) — the NSURLSession-bypass path.
+    single { SseHttpTransport(get(), get(), get(), get(), get()) }
 }

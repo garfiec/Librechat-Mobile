@@ -1053,8 +1053,8 @@
     <string name="notifications_system_settings_description">Âm thanh, màn hình khóa và các tùy chọn khác trong cài đặt của thiết bị</string>
     <string name="notifications_scheduled">Trò chuyện theo lịch</string>
     <string name="notifications_scheduled_description">Khi một cuộc trò chuyện theo lịch chạy, hoặc khi máy chủ tạm dừng nó</string>
-    <string name="server_certificates">Chứng chỉ máy chủ</string>
-    <string name="server_certificates_subtitle">Cách chứng chỉ bảo mật của từng máy chủ đã lưu được tin cậy</string>
+    <string name="server_certificates">Chứng chỉ</string>
+    <string name="server_certificates_subtitle">Độ tin cậy máy chủ và chứng chỉ máy khách cho từng máy chủ đã lưu</string>
     <string name="server_certificates_cleartext">Kết nối không mã hóa (http), không có chứng chỉ</string>
     <string name="server_certificates_change_warning">Cảnh báo nếu tổ chức cấp chứng chỉ của máy chủ thay đổi</string>
     <string name="server_certificates_change_warning_hint">Phát hiện việc kiểm tra lưu lượng của mạng nơi làm việc hoặc ứng dụng</string>
@@ -1109,4 +1109,5 @@
     <string name="code_environment_connect_bun">Nếu dùng Bun thay cho npm, hãy cài bằng: %1$s</string>
     <string name="code_environment_use_pairing_code">Dùng mã ghép nối</string>
     <string name="code_setup_only_plane">Máy tính này sẽ được thêm vào %1$s.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Chứng chỉ máy khách</string>
 </resources>

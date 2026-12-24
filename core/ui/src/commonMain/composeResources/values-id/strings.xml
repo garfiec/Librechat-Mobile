@@ -605,4 +605,23 @@
     <string name="trash_files_one_chat">Pindahkan juga filenya ke Sampah</string>
     <string name="trash_files_all_chats">Pindahkan juga file-file chat tersebut ke Sampah</string>
     <string name="trash_files_info">Hanya file milik Anda sendiri yang tidak dipakai hal lain. Anda dapat memulihkannya dari Sampah.</string>
+    <string name="cert_status_client_required">Memerlukan sertifikat klien</string>
+    <string name="cert_status_client_rejected">Sertifikat klien Anda ditolak</string>
+    <string name="client_cert_section_title">Sertifikat klien</string>
+    <string name="client_cert_section_hint">Sertakan sertifikat klien (mTLS) saat terhubung ke server ini.</string>
+    <string name="client_cert_import_file">Impor file .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">Pilih dari perangkat…</string>
+    <string name="client_cert_remove">Hapus</string>
+    <string name="client_cert_source_file">Diimpor dari file</string>
+    <string name="client_cert_source_keychain">Penyimpanan sertifikat perangkat</string>
+    <string name="client_cert_password_title">Kata sandi sertifikat klien</string>
+    <string name="client_cert_password_hint">Masukkan frasa sandi yang melindungi file PKCS#12 ini. Biarkan kosong jika tidak ada.</string>
+    <string name="client_cert_password_label">Frasa sandi</string>
+    <string name="client_cert_import_confirm">Impor</string>
+    <string name="client_cert_error_wrong_password">Frasa sandi tersebut tidak dapat membuka file ini.</string>
+    <string name="client_cert_error_invalid_file">File tersebut bukan sertifikat PKCS#12 (.p12 atau .pfx) yang valid.</string>
+    <string name="client_cert_error_no_identity">Sertifikat tersebut tidak menyertakan kunci privat yang dapat digunakan.</string>
+    <string name="client_cert_error_too_large">File tersebut terlalu besar untuk menjadi sertifikat klien.</string>
+    <string name="client_cert_error_keychain">Tidak dapat membaca sertifikat tersebut dari perangkat ini.</string>
+    <string name="client_cert_need_https_url">Masukkan alamat server https:// terlebih dahulu.</string>
 </resources>

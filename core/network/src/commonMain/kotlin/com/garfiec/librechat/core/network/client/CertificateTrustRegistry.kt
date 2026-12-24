@@ -127,7 +127,11 @@ class CertificateTrustRegistry(private val now: () -> Long = { Clock.System.now(
     companion object {
         private const val KEPT_ENCODINGS = 16
 
-        fun endpointKey(host: String, port: Int) = "${host.lowercase()}:$port"
+        fun endpointKey(host: String, port: Int): String {
+            val bare = host.removePrefix("[").removeSuffix("]").lowercase()
+            val formatted = if (':' in bare) "[$bare]" else bare
+            return "$formatted:$port"
+        }
 
         /** `host:port` for an `https://` [serverUrl], else null. */
         fun httpsEndpointKey(serverUrl: String): String? {
