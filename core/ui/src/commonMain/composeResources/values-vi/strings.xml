@@ -609,6 +609,7 @@
     <string name="client_cert_import_confirm">Nhập</string>
     <string name="client_cert_error_wrong_password">Mật khẩu đó không mở khóa được tệp này.</string>
     <string name="client_cert_error_invalid_file">Tệp đó không phải là chứng chỉ PKCS#12 (.p12 hoặc .pfx) hợp lệ.</string>
+    <string name="client_cert_error_unsupported_encryption">Thiết bị này không đọc được kiểu mã hóa của tệp. Hãy xuất lại chứng chỉ bằng mã hóa cũ (3DES).</string>
     <string name="client_cert_error_no_identity">Chứng chỉ đó không chứa khóa riêng hợp lệ.</string>
     <string name="client_cert_error_too_large">Tệp đó quá lớn để làm chứng chỉ máy khách.</string>
     <string name="client_cert_error_keychain">Không thể đọc chứng chỉ đó từ thiết bị này.</string>

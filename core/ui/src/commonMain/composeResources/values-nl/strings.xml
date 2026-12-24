@@ -619,6 +619,7 @@
     <string name="client_cert_import_confirm">Importeren</string>
     <string name="client_cert_error_wrong_password">Met dit wachtwoord kon het bestand niet worden ontgrendeld.</string>
     <string name="client_cert_error_invalid_file">Dit bestand is geen geldig PKCS#12-certificaat (.p12 of .pfx).</string>
+    <string name="client_cert_error_unsupported_encryption">Dit apparaat kan de versleuteling van dit bestand niet lezen. Exporteer het certificaat opnieuw met oudere (3DES) versleuteling.</string>
     <string name="client_cert_error_no_identity">Dit certificaat bevat geen bruikbare privésleutel.</string>
     <string name="client_cert_error_too_large">Dit bestand is te groot voor een clientcertificaat.</string>
     <string name="client_cert_error_keychain">Kan dit certificaat niet van het apparaat lezen.</string>

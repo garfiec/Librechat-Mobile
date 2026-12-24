@@ -616,6 +616,7 @@
     <string name="client_cert_import_confirm">导入</string>
     <string name="client_cert_error_wrong_password">此密码无法解锁该文件。</string>
     <string name="client_cert_error_invalid_file">该文件不是有效的 PKCS#12（.p12 或 .pfx）证书。</string>
+    <string name="client_cert_error_unsupported_encryption">此设备无法读取该文件的加密方式。请使用旧版（3DES）加密重新导出证书。</string>
     <string name="client_cert_error_no_identity">该证书不包含可用的私钥。</string>
     <string name="client_cert_error_too_large">该文件过大，无法作为客户端证书。</string>
     <string name="client_cert_error_keychain">无法从此设备读取该证书。</string>

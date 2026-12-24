@@ -609,6 +609,7 @@
     <string name="client_cert_import_confirm">匯入</string>
     <string name="client_cert_error_wrong_password">此密碼無法解鎖該檔案。</string>
     <string name="client_cert_error_invalid_file">該檔案不是有效的 PKCS#12（.p12 或 .pfx）憑證。</string>
+    <string name="client_cert_error_unsupported_encryption">此裝置無法讀取該檔案的加密方式。請改用舊版（3DES）加密重新匯出憑證。</string>
     <string name="client_cert_error_no_identity">該憑證不包含可用的私鑰。</string>
     <string name="client_cert_error_too_large">該檔案過大，無法作為用戶端憑證。</string>
     <string name="client_cert_error_keychain">無法從此裝置讀取該憑證。</string>

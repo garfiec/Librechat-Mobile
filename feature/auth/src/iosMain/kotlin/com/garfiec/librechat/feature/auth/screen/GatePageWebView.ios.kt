@@ -9,8 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
-import com.garfiec.librechat.core.network.client.accepts
-import com.garfiec.librechat.core.network.client.credentialFor
+import com.garfiec.librechat.core.network.client.answerWebViewChallenge
 import com.garfiec.librechat.core.ui.web.safariApplicationName
 import com.garfiec.librechat.feature.auth.oauth.cookieAppliesTo
 import com.garfiec.librechat.feature.auth.oauth.cookiePathAppliesTo
@@ -26,17 +25,10 @@ import platform.Foundation.NSError
 import platform.Foundation.NSHTTPCookie
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLAuthenticationChallenge
-import platform.Foundation.NSURLAuthenticationMethodClientCertificate
-import platform.Foundation.NSURLAuthenticationMethodServerTrust
 import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLRequest
 import platform.Foundation.NSURLSessionAuthChallengeDisposition
-import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
-import platform.Foundation.NSURLSessionAuthChallengeUseCredential
-import platform.Foundation.credentialForTrust
-import platform.Foundation.serverTrust
 import platform.Foundation.timeIntervalSinceNow
-import platform.Security.SecTrustEvaluateWithError
 import platform.UIKit.UIDevice
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
@@ -45,15 +37,10 @@ import platform.WebKit.WKNavigationDelegateProtocol
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
-import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.NSObject
-import platform.darwin.dispatch_async
-import platform.darwin.dispatch_get_global_queue
-import platform.darwin.dispatch_get_main_queue
 
 private const val NSURL_ERROR_CANCELLED = -999L
 private const val COOKIE_READ_TIMEOUT_MS = 2_000L
-private const val DEFAULT_HTTPS_PORT = 443
 
 private class GatePageCallbacks(val onSignedIn: (String) -> Unit, val onFailed: () -> Unit)
 
@@ -98,34 +85,7 @@ private class GatePageDelegate(
         didReceiveAuthenticationChallenge: NSURLAuthenticationChallenge,
         completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit,
     ) {
-        val space = didReceiveAuthenticationChallenge.protectionSpace
-        val host = space.host
-        val port = space.port.toInt().takeIf { it > 0 } ?: DEFAULT_HTTPS_PORT
-        if (space.authenticationMethod == NSURLAuthenticationMethodClientCertificate) {
-            if (didReceiveAuthenticationChallenge.previousFailureCount > 0L) {
-                completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-                return
-            }
-            dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
-                val credential = clientCertStore.credentialFor(host, port)
-                dispatch_async(dispatch_get_main_queue()) {
-                    if (credential != null) {
-                        completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
-                    } else {
-                        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-                    }
-                }
-            }
-            return
-        }
-        val trust = space.serverTrust
-        val acceptedByApp = space.authenticationMethod == NSURLAuthenticationMethodServerTrust && trust != null &&
-            !SecTrustEvaluateWithError(trust, null) && trustStore.accepts(host, port, trust)
-        if (acceptedByApp) {
-            completionHandler(NSURLSessionAuthChallengeUseCredential, NSURLCredential.credentialForTrust(trust))
-        } else {
-            completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-        }
+        answerWebViewChallenge(didReceiveAuthenticationChallenge, trustStore, clientCertStore, completionHandler)
     }
 
     @ObjCSignatureOverride

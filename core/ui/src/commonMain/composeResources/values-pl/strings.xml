@@ -639,6 +639,7 @@
     <string name="client_cert_import_confirm">Importuj</string>
     <string name="client_cert_error_wrong_password">To hasło nie odblokowało pliku.</string>
     <string name="client_cert_error_invalid_file">Ten plik nie jest prawidłowym certyfikatem PKCS#12 (.p12 ani .pfx).</string>
+    <string name="client_cert_error_unsupported_encryption">To urządzenie nie obsługuje szyfrowania tego pliku. Wyeksportuj certyfikat ponownie ze starszym szyfrowaniem (3DES).</string>
     <string name="client_cert_error_no_identity">Ten certyfikat nie zawiera użytecznego klucza prywatnego.</string>
     <string name="client_cert_error_too_large">Ten plik jest zbyt duży jak na certyfikat klienta.</string>
     <string name="client_cert_error_keychain">Nie udało się odczytać tego certyfikatu z urządzenia.</string>

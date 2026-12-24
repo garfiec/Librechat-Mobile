@@ -609,6 +609,7 @@
     <string name="client_cert_import_confirm">Impor</string>
     <string name="client_cert_error_wrong_password">Frasa sandi tersebut tidak dapat membuka file ini.</string>
     <string name="client_cert_error_invalid_file">File tersebut bukan sertifikat PKCS#12 (.p12 atau .pfx) yang valid.</string>
+    <string name="client_cert_error_unsupported_encryption">Perangkat ini tidak dapat membaca enkripsi file tersebut. Ekspor ulang sertifikat dengan enkripsi lama (3DES).</string>
     <string name="client_cert_error_no_identity">Sertifikat tersebut tidak menyertakan kunci privat yang dapat digunakan.</string>
     <string name="client_cert_error_too_large">File tersebut terlalu besar untuk menjadi sertifikat klien.</string>
     <string name="client_cert_error_keychain">Tidak dapat membaca sertifikat tersebut dari perangkat ini.</string>

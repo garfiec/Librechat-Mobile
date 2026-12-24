@@ -619,6 +619,7 @@
     <string name="client_cert_import_confirm">Импортиране</string>
     <string name="client_cert_error_wrong_password">Тази парола не отключи файла.</string>
     <string name="client_cert_error_invalid_file">Този файл не е валиден PKCS#12 (.p12 или .pfx) сертификат.</string>
+    <string name="client_cert_error_unsupported_encryption">Това устройство не може да прочете шифроването на файла. Експортирайте сертификата отново с по-старо (3DES) шифроване.</string>
     <string name="client_cert_error_no_identity">Този сертификат не съдържа използваем частен ключ.</string>
     <string name="client_cert_error_too_large">Този файл е твърде голям за клиентски сертификат.</string>
     <string name="client_cert_error_keychain">Неуспешно четене на сертификата от устройството.</string>

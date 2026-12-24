@@ -626,6 +626,7 @@
     <string name="client_cert_import_confirm">Importieren</string>
     <string name="client_cert_error_wrong_password">Diese Passphrase konnte die Datei nicht entsperren.</string>
     <string name="client_cert_error_invalid_file">Diese Datei ist kein gültiges PKCS#12-Zertifikat (.p12 oder .pfx).</string>
+    <string name="client_cert_error_unsupported_encryption">Dieses Gerät kann die Verschlüsselung dieser Datei nicht lesen. Exportiere das Zertifikat erneut mit älterer Verschlüsselung (3DES).</string>
     <string name="client_cert_error_no_identity">Dieses Zertifikat enthält keinen verwendbaren privaten Schlüssel.</string>
     <string name="client_cert_error_too_large">Diese Datei ist zu groß für ein Client-Zertifikat.</string>
     <string name="client_cert_error_keychain">Dieses Zertifikat konnte nicht vom Gerät gelesen werden.</string>

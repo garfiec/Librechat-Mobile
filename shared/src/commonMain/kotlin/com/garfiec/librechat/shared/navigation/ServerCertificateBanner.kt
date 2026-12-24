@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.garfiec.librechat.core.common.di.ioDispatcher
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.server.ClientCertificateImportError
@@ -60,6 +59,7 @@ import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.cert_banner_message
 import com.garfiec.librechat.core.ui.resources.cert_details_action
 import com.garfiec.librechat.core.ui.resources.cert_try_again
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -80,6 +80,7 @@ class ServerCertificateBannerViewModel(
     private val configRepository: ConfigRepository,
     private val trustStore: ServerTrustStore,
     private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
+    private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val retrying = MutableStateFlow(false)

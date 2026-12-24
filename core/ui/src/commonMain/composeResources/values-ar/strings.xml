@@ -666,6 +666,7 @@
     <string name="client_cert_import_confirm">استيراد</string>
     <string name="client_cert_error_wrong_password">لم تفتح عبارة المرور هذه الملف.</string>
     <string name="client_cert_error_invalid_file">هذا الملف ليس شهادة PKCS#12 (.p12 أو .pfx) صالحة.</string>
+    <string name="client_cert_error_unsupported_encryption">لا يستطيع هذا الجهاز قراءة تشفير هذا الملف. صدّر الشهادة مرة أخرى باستخدام التشفير القديم (3DES).</string>
     <string name="client_cert_error_no_identity">لا تتضمن هذه الشهادة مفتاحاً خاصاً قابلاً للاستخدام.</string>
     <string name="client_cert_error_too_large">حجم هذا الملف كبير جداً ليكون شهادة عميل.</string>
     <string name="client_cert_error_keychain">تعذرت قراءة هذه الشهادة من هذا الجهاز.</string>

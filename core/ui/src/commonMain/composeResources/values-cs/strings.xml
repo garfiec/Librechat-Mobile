@@ -639,6 +639,7 @@
     <string name="client_cert_import_confirm">Importovat</string>
     <string name="client_cert_error_wrong_password">Toto heslo soubor neodemklo.</string>
     <string name="client_cert_error_invalid_file">Tento soubor není platný certifikát PKCS#12 (.p12 nebo .pfx).</string>
+    <string name="client_cert_error_unsupported_encryption">Toto zařízení neumí přečíst šifrování tohoto souboru. Exportujte certifikát znovu se starším šifrováním (3DES).</string>
     <string name="client_cert_error_no_identity">Tento certifikát neobsahuje použitelný soukromý klíč.</string>
     <string name="client_cert_error_too_large">Tento soubor je na klientský certifikát příliš velký.</string>
     <string name="client_cert_error_keychain">Nepodařilo se načíst tento certifikát ze zařízení.</string>

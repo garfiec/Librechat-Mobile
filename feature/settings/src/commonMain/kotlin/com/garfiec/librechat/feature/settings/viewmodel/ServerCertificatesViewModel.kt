@@ -2,7 +2,6 @@ package com.garfiec.librechat.feature.settings.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.garfiec.librechat.core.common.di.ioDispatcher
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
@@ -11,6 +10,7 @@ import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
 import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.ui.certificates.certificateDetails
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +25,7 @@ class ServerCertificatesViewModel(
     private val trustStore: ServerTrustStore,
     private val preferences: PreferenceStore,
     private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
+    private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val unreadableFileFor = MutableStateFlow<String?>(null)

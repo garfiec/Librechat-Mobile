@@ -619,6 +619,7 @@
     <string name="client_cert_import_confirm">İçe aktar</string>
     <string name="client_cert_error_wrong_password">Bu parola dosyanın kilidini açmadı.</string>
     <string name="client_cert_error_invalid_file">Bu dosya geçerli bir PKCS#12 (.p12 veya .pfx) sertifikası değil.</string>
+    <string name="client_cert_error_unsupported_encryption">Bu cihaz, bu dosyanın şifrelemesini okuyamıyor. Sertifikayı eski (3DES) şifrelemeyle yeniden dışa aktarın.</string>
     <string name="client_cert_error_no_identity">Bu sertifika kullanılabilir bir özel anahtar içermiyor.</string>
     <string name="client_cert_error_too_large">Bu dosya bir istemci sertifikası için çok büyük.</string>
     <string name="client_cert_error_keychain">Bu sertifika cihazdan okunamadı.</string>

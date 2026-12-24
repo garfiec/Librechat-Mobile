@@ -159,7 +159,9 @@ class ClientCertificateStore(
 
     /**
      * Restores persisted records and their secret material at startup without overwriting changes
-     * already made in this process. Always signals readiness, even when nothing was stored.
+     * already made in this process. Always signals readiness, even when nothing was stored. A record
+     * whose secret can't be read stays in [configured], without material: dropping it would erase a
+     * certificate the next launch may be able to read.
      */
     fun seed(records: List<ClientCertificate>, materialLoader: (ClientCertificate) -> ClientIdentityMaterial?) {
         var addedAny = false
@@ -169,9 +171,11 @@ class ClientCertificateStore(
                 ClientCertificateSource.SystemKeyChain ->
                     record.alias?.let(ClientIdentityMaterial::SystemKeyChain)
                 ClientCertificateSource.Pkcs12 -> materialLoader(record)
-            } ?: continue
-            materials.update { current ->
-                if (record.endpoint in current) current else current + (record.endpoint to material)
+            }
+            if (material != null) {
+                materials.update { current ->
+                    if (record.endpoint in current) current else current + (record.endpoint to material)
+                }
             }
             state.update { current ->
                 if (record.endpoint in current) current else current + (record.endpoint to record)

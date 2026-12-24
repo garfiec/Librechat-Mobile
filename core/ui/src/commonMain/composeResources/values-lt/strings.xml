@@ -629,6 +629,7 @@
     <string name="client_cert_import_confirm">Importuoti</string>
     <string name="client_cert_error_wrong_password">Ši slaptafrazė neatrakino failo.</string>
     <string name="client_cert_error_invalid_file">Šis failas nėra tinkamas PKCS#12 (.p12 arba .pfx) sertifikatas.</string>
+    <string name="client_cert_error_unsupported_encryption">Šis įrenginys negali perskaityti šio failo šifravimo. Eksportuokite sertifikatą dar kartą naudodami senesnį (3DES) šifravimą.</string>
     <string name="client_cert_error_no_identity">Šiame sertifikate nėra tinkamo privataus rakto.</string>
     <string name="client_cert_error_too_large">Šis failas per didelis kliento sertifikatui.</string>
     <string name="client_cert_error_keychain">Nepavyko nuskaityti šio sertifikato iš įrenginio.</string>

@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.ui.resources.client_cert_error_invalid_file
 import com.garfiec.librechat.core.ui.resources.client_cert_error_keychain
 import com.garfiec.librechat.core.ui.resources.client_cert_error_no_identity
 import com.garfiec.librechat.core.ui.resources.client_cert_error_too_large
+import com.garfiec.librechat.core.ui.resources.client_cert_error_unsupported_encryption
 import com.garfiec.librechat.core.ui.resources.client_cert_error_wrong_password
 import com.garfiec.librechat.core.ui.resources.client_cert_import_confirm
 import com.garfiec.librechat.core.ui.resources.client_cert_import_file
@@ -388,7 +389,7 @@ private fun ClientCertificateCard(
 }
 
 @Composable
-private fun Pkcs12PasswordDialog(
+internal fun Pkcs12PasswordDialog(
     error: ClientCertificateImportError?,
     busy: Boolean,
     onSubmit: (password: String) -> Unit,
@@ -460,6 +461,7 @@ private fun Pkcs12PasswordDialog(
 fun clientCertificateErrorRes(error: ClientCertificateImportError): StringResource = when (error) {
     ClientCertificateImportError.WrongPassword -> Res.string.client_cert_error_wrong_password
     ClientCertificateImportError.InvalidFile -> Res.string.client_cert_error_invalid_file
+    ClientCertificateImportError.UnsupportedEncryption -> Res.string.client_cert_error_unsupported_encryption
     ClientCertificateImportError.NoIdentity -> Res.string.client_cert_error_no_identity
     ClientCertificateImportError.FileTooLarge -> Res.string.client_cert_error_too_large
     ClientCertificateImportError.KeyChainUnavailable -> Res.string.client_cert_error_keychain

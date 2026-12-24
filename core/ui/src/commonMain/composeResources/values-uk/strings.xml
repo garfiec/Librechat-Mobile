@@ -639,6 +639,7 @@
     <string name="client_cert_import_confirm">Імпортувати</string>
     <string name="client_cert_error_wrong_password">Цей пароль не розблокував файл.</string>
     <string name="client_cert_error_invalid_file">Цей файл не є дійсним сертифікатом PKCS#12 (.p12 або .pfx).</string>
+    <string name="client_cert_error_unsupported_encryption">Цей пристрій не підтримує шифрування цього файлу. Експортуйте сертифікат ще раз із застарілим шифруванням (3DES).</string>
     <string name="client_cert_error_no_identity">Цей сертифікат не містить придатного закритого ключа.</string>
     <string name="client_cert_error_too_large">Цей файл занадто великий для клієнтського сертифіката.</string>
     <string name="client_cert_error_keychain">Не вдалося прочитати сертифікат із цього пристрою.</string>

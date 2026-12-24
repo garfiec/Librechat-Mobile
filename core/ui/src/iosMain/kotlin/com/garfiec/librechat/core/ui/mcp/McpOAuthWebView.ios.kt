@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
+import com.garfiec.librechat.core.ui.web.LocalWebViewTls
+import com.garfiec.librechat.core.ui.web.WebViewTls
 import com.garfiec.librechat.core.ui.web.safariApplicationName
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
@@ -21,7 +23,11 @@ import platform.Foundation.NSError
 import platform.Foundation.NSHTTPCookie
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLAuthenticationChallenge
+import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLRequest
+import platform.Foundation.NSURLSessionAuthChallengeDisposition
+import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
 import platform.UIKit.UIDevice
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
@@ -48,6 +54,7 @@ private class McpOAuthNavigationDelegate(
     private val serverHosts: Set<String>,
     private val onOutcome: State<(McpOAuthOutcome) -> Unit>,
     private val onLocationChange: State<(McpOAuthPageLocation) -> Unit>,
+    private val tls: WebViewTls?,
 ) : NSObject(), WKNavigationDelegateProtocol {
 
     private var finished = false
@@ -79,6 +86,19 @@ private class McpOAuthNavigationDelegate(
         if (!decidePolicyForNavigationResponse.forMainFrame) return
         val host = response.URL?.host?.lowercase() ?: return
         if (response.statusCode >= 400 && host in serverHosts) finish(webView, McpOAuthOutcome.Error(null))
+    }
+
+    // The provider's redirect lands on the LibreChat server, which may need the app's TLS settings.
+    override fun webView(
+        webView: WKWebView,
+        didReceiveAuthenticationChallenge: NSURLAuthenticationChallenge,
+        completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit,
+    ) {
+        if (tls != null) {
+            tls.answer(didReceiveAuthenticationChallenge, completionHandler)
+        } else {
+            completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
+        }
     }
 
     @ObjCSignatureOverride
@@ -125,12 +145,14 @@ internal actual fun McpOAuthWebView(
     val currentOnLocationChange = rememberUpdatedState(onLocationChange)
     val scope: CoroutineScope = rememberCoroutineScope()
     val origins = remember(launch) { mcpOAuthCookieOrigins(launch.serverUrl, launch.authorizationUrl) }
-    val delegate = remember(launch) {
+    val tls = LocalWebViewTls.current
+    val delegate = remember(launch, tls) {
         McpOAuthNavigationDelegate(
             gate = McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl),
             serverHosts = origins.mapNotNull { NSURL.URLWithString(it)?.host?.lowercase() }.toSet(),
             onOutcome = currentOnOutcome,
             onLocationChange = currentOnLocationChange,
+            tls = tls,
         )
     }
 

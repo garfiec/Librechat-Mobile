@@ -112,6 +112,7 @@ class ServerUrlViewModelTest {
         cleartextBlockedForDomainNames = cleartextBlockedForDomainNames,
         gateAccess = gateAccess,
         certificateTrust = certificateTrust,
+        ioDispatcher = testDispatcher,
     )
 
     private val certificateTrust = CertificateTrustRegistry()

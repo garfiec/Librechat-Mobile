@@ -616,6 +616,7 @@
     <string name="client_cert_import_confirm">가져오기</string>
     <string name="client_cert_error_wrong_password">해당 암호로 이 파일을 잠금 해제할 수 없습니다.</string>
     <string name="client_cert_error_invalid_file">올바른 PKCS#12(.p12 또는 .pfx) 인증서 파일이 아닙니다.</string>
+    <string name="client_cert_error_unsupported_encryption">이 기기에서 지원하지 않는 방식으로 암호화된 파일입니다. 이전 방식(3DES) 암호화로 인증서를 다시 내보내세요.</string>
     <string name="client_cert_error_no_identity">이 인증서에 사용할 수 있는 개인 키가 포함되어 있지 않습니다.</string>
     <string name="client_cert_error_too_large">클라이언트 인증서로 사용하기에는 파일이 너무 큽니다.</string>
     <string name="client_cert_error_keychain">이 기기에서 인증서를 읽을 수 없습니다.</string>

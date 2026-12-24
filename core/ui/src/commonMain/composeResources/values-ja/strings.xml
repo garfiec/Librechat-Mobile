@@ -616,6 +616,7 @@
     <string name="client_cert_import_confirm">インポート</string>
     <string name="client_cert_error_wrong_password">このパスフレーズではファイルを開けませんでした。</string>
     <string name="client_cert_error_invalid_file">有効な PKCS#12（.p12 または .pfx）証明書ではありません。</string>
+    <string name="client_cert_error_unsupported_encryption">このデバイスはこのファイルの暗号化方式に対応していません。従来の暗号化（3DES）で証明書を再度エクスポートしてください。</string>
     <string name="client_cert_error_no_identity">この証明書には利用可能な秘密鍵が含まれていません。</string>
     <string name="client_cert_error_too_large">クライアント証明書としてファイルが大きすぎます。</string>
     <string name="client_cert_error_keychain">この端末から証明書を読み取れませんでした。</string>

@@ -636,6 +636,7 @@
     <string name="client_cert_import_confirm">Importar</string>
     <string name="client_cert_error_wrong_password">Esa frase de paso no desbloqueó el archivo.</string>
     <string name="client_cert_error_invalid_file">Ese archivo no es un certificado PKCS#12 (.p12 o .pfx) válido.</string>
+    <string name="client_cert_error_unsupported_encryption">Este dispositivo no puede leer el cifrado de este archivo. Vuelve a exportar el certificado con cifrado heredado (3DES).</string>
     <string name="client_cert_error_no_identity">Ese certificado no incluye una clave privada utilizable.</string>
     <string name="client_cert_error_too_large">Ese archivo es demasiado grande para ser un certificado de cliente.</string>
     <string name="client_cert_error_keychain">No se pudo leer ese certificado desde este dispositivo.</string>

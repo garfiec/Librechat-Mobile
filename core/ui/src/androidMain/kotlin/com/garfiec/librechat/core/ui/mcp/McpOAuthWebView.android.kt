@@ -3,8 +3,11 @@ package com.garfiec.librechat.core.ui.mcp
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
+import android.net.http.SslError
 import android.view.ViewGroup
+import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -18,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
+import com.garfiec.librechat.core.ui.web.LocalWebViewTls
 import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -30,6 +34,7 @@ internal actual fun McpOAuthWebView(
 ) {
     val currentOnOutcome by rememberUpdatedState(onOutcome)
     val currentOnLocationChange by rememberUpdatedState(onLocationChange)
+    val tls = LocalWebViewTls.current
     val gate = remember(launch) { McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl) }
     val origins = remember(launch) { mcpOAuthCookieOrigins(launch.serverUrl, launch.authorizationUrl) }
     val serverHosts = remember(origins) { origins.mapNotNull { Uri.parse(it).host?.lowercase() }.toSet() }
@@ -88,6 +93,15 @@ internal actual fun McpOAuthWebView(
                             return
                         }
                         mcpOAuthPageLocation(url)?.let { currentOnLocationChange(it) }
+                    }
+
+                    // The provider's redirect lands on the LibreChat server, which may need either.
+                    override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                        if (tls?.accepts(error) == true) handler.proceed() else handler.cancel()
+                    }
+
+                    override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+                        tls?.answer(request) ?: super.onReceivedClientCertRequest(view, request)
                     }
 
                     // A main-frame load that never arrives would otherwise leave a dead error page.

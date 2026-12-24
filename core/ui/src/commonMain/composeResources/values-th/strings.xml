@@ -609,6 +609,7 @@
     <string name="client_cert_import_confirm">นำเข้า</string>
     <string name="client_cert_error_wrong_password">รหัสผ่านดังกล่าวไม่สามารถปลดล็อกไฟล์นี้ได้</string>
     <string name="client_cert_error_invalid_file">ไฟล์นี้ไม่ใช่ใบรับรอง PKCS#12 (.p12 หรือ .pfx) ที่ถูกต้อง</string>
+    <string name="client_cert_error_unsupported_encryption">อุปกรณ์นี้อ่านการเข้ารหัสของไฟล์นี้ไม่ได้ โปรดส่งออกใบรับรองอีกครั้งด้วยการเข้ารหัสแบบเดิม (3DES)</string>
     <string name="client_cert_error_no_identity">ใบรับรองนี้ไม่มีคีย์ส่วนตัวที่ใช้งานได้</string>
     <string name="client_cert_error_too_large">ไฟล์นี้ใหญ่เกินกว่าจะเป็นใบรับรองไคลเอนต์</string>
     <string name="client_cert_error_keychain">ไม่สามารถอ่านใบรับรองนี้จากอุปกรณ์ได้</string>

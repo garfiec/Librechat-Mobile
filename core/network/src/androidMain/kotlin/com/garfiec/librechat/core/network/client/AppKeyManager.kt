@@ -62,7 +62,9 @@ class AppKeyManager internal constructor(
 ) : X509ExtendedKeyManager() {
 
     internal val challenges = ClientCertChallengeTracker()
-    private val cache = ConcurrentHashMap<String, ClientIdentity>()
+
+    // An entry counts only for the material it was loaded from: a load can finish after its certificate was replaced.
+    private val cache = ConcurrentHashMap<String, Pair<ClientIdentityMaterial, ClientIdentity>>()
 
     init {
         store.onChanged {
@@ -73,15 +75,15 @@ class AppKeyManager internal constructor(
 
     /** Loads or returns the cached [ClientIdentity] for [endpoint] (`host:port`), or null if none is set. */
     fun identityForEndpoint(endpoint: String): ClientIdentity? {
-        cache[endpoint]?.let { return it }
         val material = store.materialForEndpoint(endpoint) ?: return null
+        cache[endpoint]?.let { (source, identity) -> if (source === material) return identity }
         val loaded = when (material) {
             is ClientIdentityMaterial.Pkcs12 ->
                 (loadPkcs12Identity(material.bytes, material.password) as? Pkcs12LoadResult.Loaded)?.identity
             is ClientIdentityMaterial.SystemKeyChain -> systemIdentityLoader(material.alias)
         }
         if (loaded != null) {
-            cache[endpoint] = loaded
+            cache[endpoint] = material to loaded
         } else {
             Diag.w("TLS") { "Configured client certificate could not be loaded for handshake" }
         }

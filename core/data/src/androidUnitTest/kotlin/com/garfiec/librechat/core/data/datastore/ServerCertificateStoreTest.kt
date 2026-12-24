@@ -127,7 +127,7 @@ class ServerCertificateStoreTest {
     }
 
     @Test
-    fun `client certificate metadata and secrets survive restart and clear when the server leaves the roster`() =
+    fun `client certificate metadata and secrets survive a restart and signing out until removed`() =
         runTest(UnconfinedTestDispatcher()) {
             val roster = roster()
             val preferences = preferences()
@@ -169,14 +169,54 @@ class ServerCertificateStoreTest {
             roster.removeAndDeactivate("s:a")
             advanceUntilIdle()
 
+            assertThat(second.materialFor("mtls.example.com", 443)).isNotNull()
+            assertThat(secure.values).isNotEmpty()
+
+            second.remove("mtls.example.com:443")
+            advanceUntilIdle()
+
             assertThat(second.forEndpoint("mtls.example.com", 443)).isNull()
             assertThat(secure.values).isEmpty()
             assertThat(preferences.observe(AppPreferences.ClientCertificates).first()).isEmpty()
         }
 
+    @Test
+    fun `a client certificate whose secret can't be read is kept for the next launch`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val roster = roster()
+            val preferences = preferences()
+            val secure = MemorySecure()
+            fun launchApp() = ClientCertificateStore().also {
+                ServerCertificateStore(
+                    preferences,
+                    CertificateTrustRegistry(),
+                    ServerTrustStore(),
+                    roster,
+                    backgroundScope,
+                    clientCertStore = it,
+                    secure = secure,
+                    ioDispatcher = UnconfinedTestDispatcher(),
+                )
+            }
+            launchApp().importPkcs12("mtls.example.com:443", Base64.decode(CLIENT_P12), "secret")
+            advanceUntilIdle()
+
+            secure.unreadable = true
+            val locked = launchApp()
+            advanceUntilIdle()
+            assertThat(locked.forEndpoint("mtls.example.com", 443)).isNotNull()
+            assertThat(locked.materialFor("mtls.example.com", 443)).isNull()
+
+            secure.unreadable = false
+            val healed = launchApp()
+            advanceUntilIdle()
+            assertThat(healed.materialFor("mtls.example.com", 443)).isNotNull()
+        }
+
     private class MemorySecure : SecureValueStore {
         val values = mutableMapOf<String, String>()
-        override fun readSecure(key: String): String? = values[key]
+        var unreadable = false
+        override fun readSecure(key: String): String? = values[key].takeUnless { unreadable }
         override fun writeSecure(key: String, value: String) {
             values[key] = value
         }

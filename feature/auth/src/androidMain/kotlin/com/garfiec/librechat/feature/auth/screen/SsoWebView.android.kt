@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.model.auth.AuthCookies
 import com.garfiec.librechat.core.network.client.AppKeyManager
@@ -34,6 +35,7 @@ import com.garfiec.librechat.feature.auth.oauth.SsoNavigationGate
 import com.garfiec.librechat.feature.auth.oauth.extractAuthCookies
 import com.garfiec.librechat.feature.auth.oauth.extractRefreshTokenFromCookies
 import com.garfiec.librechat.feature.auth.oauth.ssoFailureCode
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -64,6 +66,7 @@ actual fun SsoWebView(
     val scope = rememberCoroutineScope()
     val trustStore = koinInject<ServerTrustStore>()
     val keyManager = koinInject<AppKeyManager>()
+    val ioDispatcher = koinInject<CoroutineDispatcher>(KoinQualifiers.IO)
     val currentOnTokenCapture by rememberUpdatedState(onTokenCapture)
     val currentOnOAuthError by rememberUpdatedState(onOAuthError)
     val currentOnCaptureFail by rememberUpdatedState(onCaptureFail)
@@ -194,7 +197,7 @@ actual fun SsoWebView(
                     }
 
                     override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
-                        keyManager.handleWebViewClientCertRequest(request, scope)
+                        keyManager.handleWebViewClientCertRequest(request, scope, ioDispatcher)
                     }
 
                     // Restricted to the server's own host, unlike onReceivedError. A status code

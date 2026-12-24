@@ -86,7 +86,7 @@ val settingsModule = module {
     }
     viewModelOf(::McpPublishViewModel)
     viewModelOf(::ApiKeysViewModel)
-    viewModelOf(::ServerCertificatesViewModel)
+    viewModel { ServerCertificatesViewModel(get(), get(), get(), get(), get(), get(KoinQualifiers.IO)) }
     viewModelOf(::AppearanceSettingsViewModel)
     viewModelOf(::NotificationSettingsViewModel)
     viewModelOf(::ChatLayoutSettingsViewModel)

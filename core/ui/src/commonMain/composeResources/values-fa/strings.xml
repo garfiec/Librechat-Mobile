@@ -619,6 +619,7 @@
     <string name="client_cert_import_confirm">وارد کردن</string>
     <string name="client_cert_error_wrong_password">این عبارت عبور فایل را باز نکرد.</string>
     <string name="client_cert_error_invalid_file">این فایل یک گواهی معتبر PKCS#12 (.p12 یا .pfx) نیست.</string>
+    <string name="client_cert_error_unsupported_encryption">این دستگاه نمی‌تواند رمزگذاری این فایل را بخواند. گواهی را دوباره با رمزگذاری قدیمی (3DES) صادر کنید.</string>
     <string name="client_cert_error_no_identity">این گواهی شامل کلید خصوصی قابل استفاده نیست.</string>
     <string name="client_cert_error_too_large">این فایل برای گواهی کلاینت بیش از حد بزرگ است.</string>
     <string name="client_cert_error_keychain">خواندن این گواهی از دستگاه ممکن نشد.</string>

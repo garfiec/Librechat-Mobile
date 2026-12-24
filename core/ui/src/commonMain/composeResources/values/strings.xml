@@ -720,6 +720,7 @@
     <string name="client_cert_import_confirm">Import</string>
     <string name="client_cert_error_wrong_password">That passphrase didn't unlock this file.</string>
     <string name="client_cert_error_invalid_file">That file isn't a valid PKCS#12 (.p12 or .pfx) certificate.</string>
+    <string name="client_cert_error_unsupported_encryption">This device can't read this file's encryption. Export the certificate again with legacy (3DES) encryption.</string>
     <string name="client_cert_error_no_identity">That certificate doesn't include a usable private key.</string>
     <string name="client_cert_error_too_large">That file is too large to be a client certificate.</string>
     <string name="client_cert_error_keychain">Couldn't read that certificate from this device.</string>

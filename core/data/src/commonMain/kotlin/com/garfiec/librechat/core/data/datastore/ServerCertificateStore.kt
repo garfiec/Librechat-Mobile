@@ -26,8 +26,9 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * Persists, for servers on the roster, [CertificateTrustRegistry]'s last good chain and the
  * authority [ServerTrustStore] remembers, every server certificate the user trusted in the app, and
  * every per-server mTLS client certificate ([ClientCertificateStore]). Each is seeded before
- * anything is written back. Trust and client certificates are kept from before sign-in, so they are
- * dropped only when a server leaves the roster (its last account removed).
+ * anything is written back. Trust is kept from before sign-in, so it is dropped only when a server
+ * leaves the roster (its last account removed). Client certificates outlive even that, until the user
+ * removes them: signing out takes the last account off the roster, and signing back in needs them.
  *
  * Client certificate metadata lives in [AppPreferences.ClientCertificates]; PKCS#12 private key
  * bytes and passphrases live only in [SecureValueStore] under `mtls:<endpoint>`.
@@ -74,11 +75,7 @@ class ServerCertificateStore(
                     .map { entries -> entries.mapNotNullTo(HashSet()) { CertificateTrustRegistry.httpsEndpointKey(it.serverUrl) } }
                     .distinctUntilChanged()
                     .collect { endpoints ->
-                        val removed = saved?.minus(endpoints).orEmpty()
-                        removed.forEach { endpoint ->
-                            trustStore.remove(endpoint)
-                            clientCertStore.remove(endpoint)
-                        }
+                        saved?.minus(endpoints)?.forEach(trustStore::remove)
                         saved = endpoints
                     }
             }
