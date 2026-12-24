@@ -145,6 +145,7 @@ import com.garfiec.librechat.core.network.api.TracesApi
 import com.garfiec.librechat.core.network.api.UserApi
 import com.garfiec.librechat.core.network.client.AccountReadyGate
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.GateCredentialProvider
 import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.ServerTrustStore
@@ -217,6 +218,7 @@ class KoinGraphVerificationTest {
             SwitchGate::class,
             CertificateTrustRegistry::class,
             ServerTrustStore::class,
+            ClientCertificateStore::class,
             SseClient::class,
             AgentToolsApi::class,
             AgentsApi::class,

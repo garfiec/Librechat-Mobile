@@ -6,6 +6,8 @@ import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.model.auth.OpenIdMarkers
 import com.garfiec.librechat.core.network.client.AccessGatewaySignal
 import com.garfiec.librechat.core.network.client.BearerResult
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
+import com.garfiec.librechat.core.network.client.ClientIdentityMaterial
 import com.garfiec.librechat.core.network.client.GateCredential
 import com.garfiec.librechat.core.network.client.GateCredentialProvider
 import com.garfiec.librechat.core.network.client.LibreChatHttpClient
@@ -19,6 +21,7 @@ import com.garfiec.librechat.core.network.client.toNSData
 import com.garfiec.librechat.core.network.sse.nwparams.librechat_make_default_tcp_parameters
 import com.garfiec.librechat.core.network.sse.nwparams.librechat_make_default_tls_tcp_parameters
 import com.garfiec.librechat.core.network.sse.nwparams.librechat_make_tls_tcp_parameters_with_anchors
+import com.garfiec.librechat.core.network.sse.nwparams.librechat_make_tls_tcp_parameters_with_client_cert
 import com.garfiec.librechat.core.network.sse.nwparams.librechat_nw_connection_receive
 import io.ktor.http.Url
 import kotlinx.cinterop.BetaInteropApi
@@ -110,6 +113,7 @@ actual class SseHttpTransport(
     private val switchGate: SwitchGate,
     private val gateCredentials: GateCredentialProvider,
     private val trustStore: ServerTrustStore,
+    private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
 ) {
 
     actual fun stream(streamPath: String, resume: Boolean): Flow<ByteArray> = flow {
@@ -241,10 +245,20 @@ actual class SseHttpTransport(
         // `src/iosMain/cinterop/nwparams_defaults.def` and exposes
         // `librechat_make_default_tls_tcp_parameters` and `librechat_make_default_tcp_parameters`.
         val trusted = if (secure) trustStore.forEndpoint(host, port.toInt()).map { it.encoded().toNSData() } else emptyList()
+        val clientIdentity = if (secure) {
+            clientCertStore.materialFor(host, port.toInt()) as? ClientIdentityMaterial.Pkcs12
+        } else {
+            null
+        }
         val parameters: nw_parameters_t =
             (
                 when {
                     !secure -> librechat_make_default_tcp_parameters()
+                    clientIdentity != null -> librechat_make_tls_tcp_parameters_with_client_cert(
+                        trusted.ifEmpty { null },
+                        clientIdentity.bytes.toNSData(),
+                        clientIdentity.password,
+                    )
                     trusted.isNotEmpty() -> librechat_make_tls_tcp_parameters_with_anchors(trusted)
                     else -> librechat_make_default_tls_tcp_parameters()
                 }

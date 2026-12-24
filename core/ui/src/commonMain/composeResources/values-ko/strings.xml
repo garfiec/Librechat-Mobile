@@ -601,4 +601,23 @@
     <string name="marketplace_cap_executable">실행 파일 포함</string>
     <string name="marketplace_cap_model">모델이 스스로 호출 가능</string>
     <string name="marketplace_cap_instructions">서버 지침 추가</string>
+    <string name="cert_status_client_required">클라이언트 인증서가 필요합니다</string>
+    <string name="cert_status_client_rejected">클라이언트 인증서가 거부되었습니다</string>
+    <string name="client_cert_section_title">클라이언트 인증서</string>
+    <string name="client_cert_section_hint">이 서버에 연결할 때 클라이언트 인증서(mTLS)를 제시합니다.</string>
+    <string name="client_cert_import_file">.p12 / .pfx 파일 가져오기…</string>
+    <string name="client_cert_choose_device">기기에서 선택…</string>
+    <string name="client_cert_remove">제거</string>
+    <string name="client_cert_source_file">파일에서 가져옴</string>
+    <string name="client_cert_source_keychain">기기 인증서 저장소</string>
+    <string name="client_cert_password_title">클라이언트 인증서 비밀번호</string>
+    <string name="client_cert_password_hint">이 PKCS#12 파일을 보호하는 암호를 입력하세요. 설정되지 않은 경우 비워 두세요.</string>
+    <string name="client_cert_password_label">암호</string>
+    <string name="client_cert_import_confirm">가져오기</string>
+    <string name="client_cert_error_wrong_password">해당 암호로 이 파일을 잠금 해제할 수 없습니다.</string>
+    <string name="client_cert_error_invalid_file">올바른 PKCS#12(.p12 또는 .pfx) 인증서 파일이 아닙니다.</string>
+    <string name="client_cert_error_no_identity">이 인증서에 사용할 수 있는 개인 키가 포함되어 있지 않습니다.</string>
+    <string name="client_cert_error_too_large">클라이언트 인증서로 사용하기에는 파일이 너무 큽니다.</string>
+    <string name="client_cert_error_keychain">이 기기에서 인증서를 읽을 수 없습니다.</string>
+    <string name="client_cert_need_https_url">먼저 https:// 서버 주소를 입력하세요.</string>
 </resources>

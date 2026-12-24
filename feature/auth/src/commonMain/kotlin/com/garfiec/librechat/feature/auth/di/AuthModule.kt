@@ -33,6 +33,7 @@ val authModule = module {
             gateAccess = get(),
             certificateTrust = get(),
             trustStore = get(),
+            clientCertStore = get(),
         )
     }
     viewModelOf(::LoginViewModel)

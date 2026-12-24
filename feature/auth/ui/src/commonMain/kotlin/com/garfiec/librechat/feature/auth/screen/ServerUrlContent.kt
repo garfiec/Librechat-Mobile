@@ -49,7 +49,11 @@ import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
 import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
 import com.garfiec.librechat.core.ui.certificates.CertificateTrustActions
+import com.garfiec.librechat.core.ui.certificates.ClientCertificateSection
+import com.garfiec.librechat.core.ui.certificates.clientCertificateErrorRes
 import com.garfiec.librechat.core.ui.certificates.rememberCertificateFilePicker
+import com.garfiec.librechat.core.ui.certificates.rememberClientCertificateFlow
+import com.garfiec.librechat.core.ui.certificates.splitEndpointHostPort
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
@@ -68,6 +72,8 @@ import com.garfiec.librechat.core.ui.resources.cert_details_action
 import com.garfiec.librechat.core.ui.resources.cert_file_unreadable
 import com.garfiec.librechat.core.ui.resources.cert_review_action
 import com.garfiec.librechat.core.ui.resources.cert_use_file
+import com.garfiec.librechat.core.ui.resources.client_cert_choose_device
+import com.garfiec.librechat.core.ui.resources.client_cert_import_file
 import com.garfiec.librechat.core.ui.resources.server_headers_load_error
 import com.garfiec.librechat.core.ui.resources.server_headers_no_server
 import com.garfiec.librechat.core.ui.resources.server_headers_save_error
@@ -191,6 +197,21 @@ fun ServerUrlContent(
                 onRemove = actions.onRemoveHeader,
             )
 
+            if (uiState.showAdvanced && actions.clientCertificate != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                AdaptiveDivider()
+                Spacer(modifier = Modifier.height(12.dp))
+                val (host, port) = uiState.clientCertEndpoint?.let(::splitEndpointHostPort) ?: (null to DEFAULT_HTTPS_PORT)
+                ClientCertificateSection(
+                    certificate = uiState.clientCertificate,
+                    endpointHost = host,
+                    endpointPort = port,
+                    actions = actions.clientCertificate,
+                    enabled = !uiState.isLoading,
+                    showFingerprint = false,
+                )
+            }
+
             if (gate != null && uiState.showAdvanced) {
                 Spacer(modifier = Modifier.height(8.dp))
                 GateClientIdField(
@@ -227,7 +248,7 @@ fun ServerUrlContent(
 
             val tls = uiState.error as? ServerUrlError.Tls
             if (tls != null && !uiState.isLoading) {
-                CertificateActions(tls, actions)
+                CertificateActions(tls, uiState.clientCertEndpoint, actions)
             }
 
             if (uiState.error != null && !uiState.isLoading) {
@@ -258,14 +279,33 @@ fun ServerUrlContent(
 /**
  * Under a rejected certificate: the address it names when that's another one; for an issuer this
  * device doesn't know, or a changed one, a review that can trust or accept it (and a certificate
- * file to trust instead); else its details.
+ * file to trust instead); for a required or rejected client certificate, import/pick actions that
+ * immediately reconnect; else its details.
  */
 @Composable
-private fun CertificateActions(error: ServerUrlError.Tls, actions: ServerUrlActions) {
+private fun CertificateActions(
+    error: ServerUrlError.Tls,
+    clientCertEndpoint: String?,
+    actions: ServerUrlActions,
+) {
     var showDetails by rememberSaveable { mutableStateOf(false) }
     val pickFile = rememberCertificateFilePicker(onPick = actions.onCertificateFile)
     val certificate = error.certificate
     val reviewable = certificate != null && (certificate.trustChoices.isNotEmpty() || certificate.canAcceptChange)
+    val isClientCertError = error.problem == CertificateProblem.ClientCertificateRequired ||
+        error.problem == CertificateProblem.ClientCertificateRejected
+    val clientActions = actions.clientCertificate
+    val clientFlow = if (isClientCertError && clientActions != null) {
+        val (host, port) = clientCertEndpoint?.let(::splitEndpointHostPort) ?: (null to DEFAULT_HTTPS_PORT)
+        rememberClientCertificateFlow(
+            host = host,
+            port = port,
+            actions = clientActions,
+            onImportComplete = actions.onConnect,
+        )
+    } else {
+        null
+    }
     Column(Modifier.fillMaxWidth()) {
         error.connectInstead?.let { instead ->
             Spacer(modifier = Modifier.height(8.dp))
@@ -276,6 +316,37 @@ private fun CertificateActions(error: ServerUrlError.Tls, actions: ServerUrlActi
                 Text(stringResource(Res.string.server_url_connect_instead, instead.host))
             }
         }
+        if (clientFlow != null) {
+            clientFlow.onPickFile?.let { pickClientFile ->
+                Spacer(modifier = Modifier.height(8.dp))
+                AdaptiveOutlinedButton(
+                    onClick = pickClientFile,
+                    enabled = !clientFlow.busy,
+                    modifier = Modifier.fillMaxWidth().testTag("server_url_client_cert_file"),
+                ) {
+                    Text(stringResource(UiRes.string.client_cert_import_file))
+                }
+            }
+            clientFlow.onPickSystem?.let { pickSystemCert ->
+                Spacer(modifier = Modifier.height(8.dp))
+                AdaptiveOutlinedButton(
+                    onClick = pickSystemCert,
+                    enabled = !clientFlow.busy,
+                    modifier = Modifier.fillMaxWidth().testTag("server_url_client_cert_device"),
+                ) {
+                    Text(stringResource(UiRes.string.client_cert_choose_device))
+                }
+            }
+            clientFlow.error?.let { err ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    stringResource(clientCertificateErrorRes(err)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("server_url_client_cert_error"),
+                )
+            }
+        }
         if (reviewable) {
             Spacer(modifier = Modifier.height(8.dp))
             AdaptiveOutlinedButton(
@@ -284,7 +355,7 @@ private fun CertificateActions(error: ServerUrlError.Tls, actions: ServerUrlActi
             ) {
                 Text(stringResource(UiRes.string.cert_review_action))
             }
-        } else if (certificate != null) {
+        } else if (certificate != null && !isClientCertError) {
             AdaptiveTextButton(onClick = { showDetails = true }, modifier = Modifier.testTag("server_url_certificate_details")) {
                 Text(stringResource(UiRes.string.cert_details_action))
             }
@@ -321,6 +392,11 @@ private fun CertificateActions(error: ServerUrlError.Tls, actions: ServerUrlActi
                         showDetails = false
                         actions.onAcceptCertificateChange()
                     },
+                    clientCertificate = actions.clientCertificate,
+                    onClientCertificateChanged = {
+                        showDetails = false
+                        actions.onConnect()
+                    },
                 ),
             )
         }
@@ -351,6 +427,7 @@ internal fun KnownServersSection(
 }
 
 private const val DisabledAlpha = 0.38f
+private const val DEFAULT_HTTPS_PORT = 443
 
 @Composable
 private fun KnownServerRow(server: KnownServer, enabled: Boolean, onClick: () -> Unit) {
@@ -471,6 +548,8 @@ internal fun serverUrlErrorText(error: ServerUrlError): String = when (error) {
             CertificateProblem.WrongHost -> Res.string.server_url_error_tls_wrong_host
             CertificateProblem.AuthorityChanged -> Res.string.server_url_error_tls_authority_changed
             CertificateProblem.IdentityChanged -> Res.string.server_url_error_tls_identity_changed
+            CertificateProblem.ClientCertificateRequired -> Res.string.server_url_error_tls_client_required
+            CertificateProblem.ClientCertificateRejected -> Res.string.server_url_error_tls_client_rejected
             null -> Res.string.server_url_error_tls
         },
     )

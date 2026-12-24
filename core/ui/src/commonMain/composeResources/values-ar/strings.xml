@@ -651,4 +651,23 @@
     <string name="marketplace_cap_executable">يتضمن ملفات قابلة للتنفيذ</string>
     <string name="marketplace_cap_model">يسمح للنموذج باستدعائه من تلقاء نفسه</string>
     <string name="marketplace_cap_instructions">يضيف تعليمات الخادم</string>
+    <string name="cert_status_client_required">يتطلب شهادة عميل</string>
+    <string name="cert_status_client_rejected">تم رفض شهادة العميل الخاصة بك</string>
+    <string name="client_cert_section_title">شهادة العميل</string>
+    <string name="client_cert_section_hint">تقديم شهادة عميل (mTLS) عند الاتصال بهذا الخادم.</string>
+    <string name="client_cert_import_file">استيراد ملف .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">الاختيار من الجهاز…</string>
+    <string name="client_cert_remove">إزالة</string>
+    <string name="client_cert_source_file">مستوردة من ملف</string>
+    <string name="client_cert_source_keychain">مخزن شهادات الجهاز</string>
+    <string name="client_cert_password_title">كلمة مرور شهادة العميل</string>
+    <string name="client_cert_password_hint">أدخل عبارة المرور التي تحمي ملف PKCS#12 هذا. اتركه فارغاً إذا لم تكن هناك كلمة مرور.</string>
+    <string name="client_cert_password_label">عبارة المرور</string>
+    <string name="client_cert_import_confirm">استيراد</string>
+    <string name="client_cert_error_wrong_password">لم تفتح عبارة المرور هذه الملف.</string>
+    <string name="client_cert_error_invalid_file">هذا الملف ليس شهادة PKCS#12 (.p12 أو .pfx) صالحة.</string>
+    <string name="client_cert_error_no_identity">لا تتضمن هذه الشهادة مفتاحاً خاصاً قابلاً للاستخدام.</string>
+    <string name="client_cert_error_too_large">حجم هذا الملف كبير جداً ليكون شهادة عميل.</string>
+    <string name="client_cert_error_keychain">تعذرت قراءة هذه الشهادة من هذا الجهاز.</string>
+    <string name="client_cert_need_https_url">أدخل عنوان خادم https:// أولاً.</string>
 </resources>

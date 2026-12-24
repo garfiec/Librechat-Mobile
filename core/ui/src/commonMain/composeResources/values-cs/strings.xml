@@ -624,4 +624,23 @@
     <string name="marketplace_cap_executable">Obsahuje spustitelné soubory</string>
     <string name="marketplace_cap_model">Model ho může vyvolat sám</string>
     <string name="marketplace_cap_instructions">Přidává instrukce serveru</string>
+    <string name="cert_status_client_required">Vyžaduje klientský certifikát</string>
+    <string name="cert_status_client_rejected">Váš klientský certifikát byl odmítnut</string>
+    <string name="client_cert_section_title">Klientský certifikát</string>
+    <string name="client_cert_section_hint">Předložit klientský certifikát (mTLS) při připojení k tomuto serveru.</string>
+    <string name="client_cert_import_file">Importovat soubor .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">Vybrat ze zařízení…</string>
+    <string name="client_cert_remove">Odebrat</string>
+    <string name="client_cert_source_file">Importováno ze souboru</string>
+    <string name="client_cert_source_keychain">Úložiště certifikátů zařízení</string>
+    <string name="client_cert_password_title">Heslo klientského certifikátu</string>
+    <string name="client_cert_password_hint">Zadejte heslo chránící tento soubor PKCS#12. Pokud není nastaveno, ponechte prázdné.</string>
+    <string name="client_cert_password_label">Heslo</string>
+    <string name="client_cert_import_confirm">Importovat</string>
+    <string name="client_cert_error_wrong_password">Toto heslo soubor neodemklo.</string>
+    <string name="client_cert_error_invalid_file">Tento soubor není platný certifikát PKCS#12 (.p12 nebo .pfx).</string>
+    <string name="client_cert_error_no_identity">Tento certifikát neobsahuje použitelný soukromý klíč.</string>
+    <string name="client_cert_error_too_large">Tento soubor je na klientský certifikát příliš velký.</string>
+    <string name="client_cert_error_keychain">Nepodařilo se načíst tento certifikát ze zařízení.</string>
+    <string name="client_cert_need_https_url">Nejprve zadejte adresu serveru s https://.</string>
 </resources>

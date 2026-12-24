@@ -183,4 +183,6 @@
     <string name="server_url_connect_instead">Hubungkan ke %1$s saja</string>
     <string name="server_url_error_tls_authority_changed">Kini otoritas sertifikat lain yang menjamin server ini. Jaringan kantor dan aplikasi keamanan melakukan ini untuk memeriksa lalu lintas. Jika Anda tidak mengharapkannya di sini, jangan terhubung.</string>
     <string name="server_url_error_tls_identity_changed">Sertifikat server ini bukan yang Anda percayai. Jika Anda tidak mengubahnya, mungkin ada yang menyadap koneksi ini: jangan masuk.</string>
+    <string name="server_url_error_tls_client_required">Server ini memerlukan sertifikat klien untuk terhubung. Impor sertifikat .p12 atau .pfx, atau pilih yang terpasang di perangkat ini.</string>
+    <string name="server_url_error_tls_client_rejected">Server ini menolak sertifikat klien Anda. Pastikan sertifikat masih berlaku dan diterbitkan oleh otoritas yang dipercaya server, atau ganti sertifikat.</string>
 </resources>

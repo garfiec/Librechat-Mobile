@@ -206,4 +206,6 @@
     <string name="server_url_connect_instead">Stattdessen mit %1$s verbinden</string>
     <string name="server_url_error_tls_authority_changed">Jetzt bürgt eine andere Zertifizierungsstelle für diesen Server. Firmennetzwerke und Sicherheits-Apps tun das, um den Datenverkehr zu prüfen. Wenn du das hier nicht erwartest, verbinde dich nicht.</string>
     <string name="server_url_error_tls_identity_changed">Das Zertifikat dieses Servers ist nicht das, dem du vertraut hast. Wenn du es nicht geändert hast, fängt vielleicht jemand diese Verbindung ab: Melde dich nicht an.</string>
+    <string name="server_url_error_tls_client_required">Dieser Server erfordert ein Client-Zertifikat. Importieren Sie eine .p12- oder .pfx-Datei oder wählen Sie ein auf diesem Gerät installiertes Zertifikat.</string>
+    <string name="server_url_error_tls_client_rejected">Dieser Server hat Ihr Client-Zertifikat abgelehnt. Prüfen Sie, ob es gültig ist und von einer vertrauenswürdigen Stelle ausgestellt wurde, oder ersetzen Sie es.</string>
 </resources>

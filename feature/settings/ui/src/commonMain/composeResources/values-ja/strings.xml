@@ -1136,8 +1136,8 @@
     <string name="notifications_system_settings_description">サウンドやロック画面などはデバイスの設定で</string>
     <string name="notifications_scheduled">スケジュールされたチャット</string>
     <string name="notifications_scheduled_description">スケジュールされたチャットの実行時、またはサーバーが一時停止したとき</string>
-    <string name="server_certificates">サーバー証明書</string>
-    <string name="server_certificates_subtitle">保存した各サーバーのセキュリティ証明書の信頼状況</string>
+    <string name="server_certificates">証明書</string>
+    <string name="server_certificates_subtitle">保存された各サーバーの信頼設定とクライアント証明書</string>
     <string name="server_certificates_cleartext">暗号化されていない接続 (http)、証明書なし</string>
     <string name="server_certificates_change_warning">サーバーの認証局が変わったら警告</string>
     <string name="server_certificates_change_warning_hint">職場のネットワークやアプリによる検査を検知します</string>
@@ -1179,4 +1179,5 @@
     <string name="import_error_update">インポートを更新できませんでした。もう一度お試しください。</string>
     <string name="import_error_read">選択したファイルを読み込めませんでした。</string>
     <string name="import_error_previews">このエクスポートには短縮されたツール出力が含まれており、不完全な状態でインポートされます。ウェブからチャットを再度エクスポートしてください。</string>
+    <string name="server_certificates_with_client_cert">%1$s · クライアント証明書</string>
 </resources>

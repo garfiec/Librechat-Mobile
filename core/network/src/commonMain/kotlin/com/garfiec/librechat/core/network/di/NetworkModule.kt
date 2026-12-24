@@ -48,6 +48,7 @@ import com.garfiec.librechat.core.network.api.TracesApi
 import com.garfiec.librechat.core.network.api.UserApi
 import com.garfiec.librechat.core.network.client.AuthInterceptorPlugin
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ClientLimitsHolder
 import com.garfiec.librechat.core.network.client.GateCredentialProvider
 import com.garfiec.librechat.core.network.client.GatewayDetectionPlugin
@@ -102,6 +103,7 @@ val networkModule = module {
 
     single { CertificateTrustRegistry() }
     single { ServerTrustStore() }
+    single { ClientCertificateStore(getOrNull()) }
 
     single { PermissionDeniedSignal() }
 

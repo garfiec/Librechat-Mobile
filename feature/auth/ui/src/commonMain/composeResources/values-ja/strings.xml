@@ -205,4 +205,6 @@
     <string name="server_url_connect_instead">代わりに %1$s に接続</string>
     <string name="server_url_error_tls_authority_changed">現在、別の認証局がこのサーバーを保証しています。職場のネットワークやセキュリティアプリは通信を検査するためにこれを行います。ここで想定していない場合は接続しないでください。</string>
     <string name="server_url_error_tls_identity_changed">このサーバーの証明書は、信頼したものではありません。自分で変更していない場合、この接続が傍受されている可能性があります。サインインしないでください。</string>
+    <string name="server_url_error_tls_client_required">このサーバーへの接続にはクライアント証明書が必要です。.p12 または .pfx 証明書をインポートするか、端末にインストール済みの証明書を選択してください。</string>
+    <string name="server_url_error_tls_client_rejected">このサーバーはクライアント証明書を拒否しました。有効でありサーバーが信頼する認証局から発行されているか確認するか、証明書を差し替えてください。</string>
 </resources>

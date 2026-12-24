@@ -604,4 +604,23 @@
     <string name="marketplace_cap_executable">Съдържа изпълними файлове</string>
     <string name="marketplace_cap_model">Моделът може да го извиква сам</string>
     <string name="marketplace_cap_instructions">Добавя инструкции на сървъра</string>
+    <string name="cert_status_client_required">Изисква клиентски сертификат</string>
+    <string name="cert_status_client_rejected">Клиентският ви сертификат бе отхвърлен</string>
+    <string name="client_cert_section_title">Клиентски сертификат</string>
+    <string name="client_cert_section_hint">Представяне на клиентски сертификат (mTLS) при свързване с този сървър.</string>
+    <string name="client_cert_import_file">Импортиране на .p12 / .pfx файл…</string>
+    <string name="client_cert_choose_device">Избор от устройството…</string>
+    <string name="client_cert_remove">Премахване</string>
+    <string name="client_cert_source_file">Импортиран от файл</string>
+    <string name="client_cert_source_keychain">Хранилище за сертификати на устройството</string>
+    <string name="client_cert_password_title">Парола на клиентския сертификат</string>
+    <string name="client_cert_password_hint">Въведете паролата за този PKCS#12 файл. Оставете празно, ако няма зададена.</string>
+    <string name="client_cert_password_label">Парола</string>
+    <string name="client_cert_import_confirm">Импортиране</string>
+    <string name="client_cert_error_wrong_password">Тази парола не отключи файла.</string>
+    <string name="client_cert_error_invalid_file">Този файл не е валиден PKCS#12 (.p12 или .pfx) сертификат.</string>
+    <string name="client_cert_error_no_identity">Този сертификат не съдържа използваем частен ключ.</string>
+    <string name="client_cert_error_too_large">Този файл е твърде голям за клиентски сертификат.</string>
+    <string name="client_cert_error_keychain">Неуспешно четене на сертификата от устройството.</string>
+    <string name="client_cert_need_https_url">Първо въведете https:// адрес на сървъра.</string>
 </resources>

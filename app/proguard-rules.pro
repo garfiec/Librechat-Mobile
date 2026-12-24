@@ -25,5 +25,6 @@
     public java.util.List checkServerTrusted(java.security.cert.X509Certificate[], java.lang.String, java.lang.String);
 }
 # certificateProblem() and classifyFailure() read these by class name.
+-keepnames class com.garfiec.librechat.core.common.result.CertificateRejectedException
 -keepnames class com.garfiec.librechat.core.network.client.CertificateChangeException
 -keepnames class * extends com.garfiec.librechat.core.network.client.CertificateChangeException

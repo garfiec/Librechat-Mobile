@@ -1101,8 +1101,8 @@
     <string name="notifications_system_settings_description">Dźwięk, ekran blokady i więcej w ustawieniach urządzenia</string>
     <string name="notifications_scheduled">Zaplanowane czaty</string>
     <string name="notifications_scheduled_description">Gdy zaplanowany czat zostanie uruchomiony lub serwer go wstrzyma</string>
-    <string name="server_certificates">Certyfikaty serwerów</string>
-    <string name="server_certificates_subtitle">Jak ufane są certyfikaty bezpieczeństwa zapisanych serwerów</string>
+    <string name="server_certificates">Certyfikaty</string>
+    <string name="server_certificates_subtitle">Zaufanie serwera i certyfikaty klienta dla każdego zapisanego serwera</string>
     <string name="server_certificates_cleartext">Połączenie nieszyfrowane (http), bez certyfikatu</string>
     <string name="server_certificates_change_warning">Ostrzegaj, gdy zmieni się urząd serwera</string>
     <string name="server_certificates_change_warning_hint">Wykrywa kontrolę ruchu przez sieć firmową lub aplikację</string>
@@ -1147,4 +1147,5 @@
     <string name="import_error_update">Nie udało się zaktualizować importu. Spróbuj ponownie.</string>
     <string name="import_error_read">Nie udało się odczytać wybranego pliku.</string>
     <string name="import_error_previews">Ten eksport zawiera skrócone wyniki narzędzi, które zaimportowałyby się niekompletnie. Wyeksportuj czaty ponownie w wersji webowej.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certyfikat klienta</string>
 </resources>

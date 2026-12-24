@@ -91,6 +91,8 @@ internal object FailureMessages {
         "server. Workplace networks and security apps do this to inspect traffic."
     const val TLS_IDENTITY_CHANGED = "Not connected: this server's certificate isn't the one you trusted. If you " +
         "didn't change it, someone may be intercepting this connection."
+    const val TLS_CLIENT_CERT_REQUIRED = "A secure connection couldn't be made: this server requires a client certificate."
+    const val TLS_CLIENT_CERT_REJECTED = "A secure connection couldn't be made: this server rejected your client certificate."
     const val GATEWAY = "Your server's access gateway rejected this request. " +
         "Check Server connection in Settings."
     const val CLEARTEXT_BLOCKED = "iOS requires https:// for this address. " +

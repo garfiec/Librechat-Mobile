@@ -1153,8 +1153,8 @@
     <string name="notifications_system_settings_description">Som, tela de bloqueio e mais, nas configurações do dispositivo</string>
     <string name="notifications_scheduled">Conversas agendadas</string>
     <string name="notifications_scheduled_description">Quando uma conversa agendada é executada ou o seu servidor pausa uma</string>
-    <string name="server_certificates">Certificados dos servidores</string>
-    <string name="server_certificates_subtitle">Como o certificado de segurança de cada servidor salvo é considerado confiável</string>
+    <string name="server_certificates">Certificados</string>
+    <string name="server_certificates_subtitle">Confiança do servidor e certificados de cliente para cada servidor salvo</string>
     <string name="server_certificates_cleartext">Conexão não criptografada (http), sem certificado</string>
     <string name="server_certificates_change_warning">Avisar se a autoridade de um servidor mudar</string>
     <string name="server_certificates_change_warning_hint">Detecta inspeção por uma rede de trabalho ou um app</string>
@@ -1198,4 +1198,5 @@
     <string name="import_error_update">Não foi possível atualizar a importação. Tente novamente.</string>
     <string name="import_error_read">Não foi possível ler o arquivo escolhido.</string>
     <string name="import_error_previews">Esta exportação contém saídas de ferramentas encurtadas, que seriam importadas incompletas. Exporte as conversas novamente pela web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certificado de cliente</string>
 </resources>

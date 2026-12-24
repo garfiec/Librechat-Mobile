@@ -1069,8 +1069,8 @@
     <string name="notifications_system_settings_description">Звук, заключен екран и други в настройките на устройството ви</string>
     <string name="notifications_scheduled">Планирани чатове</string>
     <string name="notifications_scheduled_description">Когато планиран чат се изпълни или сървърът ви постави някой на пауза</string>
-    <string name="server_certificates">Сертификати на сървърите</string>
-    <string name="server_certificates_subtitle">Как се доверява сертификатът за сигурност на всеки запазен сървър</string>
+    <string name="server_certificates">Сертификати</string>
+    <string name="server_certificates_subtitle">Доверие на сървъра и клиентски сертификати за всеки запазен сървър</string>
     <string name="server_certificates_cleartext">Нешифрована връзка (http), без сертификат</string>
     <string name="server_certificates_change_warning">Предупреждение при смяна на сертифициращия орган на сървър</string>
     <string name="server_certificates_change_warning_hint">Улавя проверка от служебна мрежа или приложение</string>
@@ -1113,4 +1113,5 @@
     <string name="import_error_update">Импортирането не можа да бъде актуализирано. Опитайте отново.</string>
     <string name="import_error_read">Избраният файл не може да бъде прочетен.</string>
     <string name="import_error_previews">Този експорт съдържа съкратен изход от инструменти, който би се импортирал непълен. Експортирайте чатовете отново от уеб версията.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Клиентски сертификат</string>
 </resources>

@@ -1069,8 +1069,8 @@
     <string name="notifications_system_settings_description">Ses, kilit ekranı ve daha fazlası; cihazınızın ayarlarında</string>
     <string name="notifications_scheduled">Zamanlanmış sohbetler</string>
     <string name="notifications_scheduled_description">Zamanlanmış bir sohbet çalıştığında ya da sunucunuz birini duraklattığında</string>
-    <string name="server_certificates">Sunucu sertifikaları</string>
-    <string name="server_certificates_subtitle">Kayıtlı her sunucunun güvenlik sertifikasına nasıl güvenildiği</string>
+    <string name="server_certificates">Sertifikalar</string>
+    <string name="server_certificates_subtitle">Kayıtlı her sunucu için sunucu güveni ve istemci sertifikaları</string>
     <string name="server_certificates_cleartext">Şifrelenmemiş bağlantı (http), sertifika yok</string>
     <string name="server_certificates_change_warning">Bir sunucunun yetkilisi değişirse uyar</string>
     <string name="server_certificates_change_warning_hint">Bir iş ağının veya uygulamanın trafiği incelemesini fark eder</string>
@@ -1113,4 +1113,5 @@
     <string name="import_error_update">İçe aktarma güncellenemedi. Tekrar deneyin.</string>
     <string name="import_error_read">Seçilen dosya okunamadı.</string>
     <string name="import_error_previews">Bu dışa aktarım kısaltılmış araç çıktısı içeriyor ve eksik içe aktarılır. Sohbetleri web'den yeniden dışa aktarın.</string>
+    <string name="server_certificates_with_client_cert">%1$s · İstemci sertifikası</string>
 </resources>

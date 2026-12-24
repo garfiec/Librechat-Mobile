@@ -184,4 +184,6 @@
     <string name="server_url_connect_instead">In plaats daarvan verbinden met %1$s</string>
     <string name="server_url_error_tls_authority_changed">Een andere certificeringsinstantie staat nu in voor deze server. Werknetwerken en beveiligingsapps doen dit om verkeer te inspecteren. Verwacht je dat hier niet, maak dan geen verbinding.</string>
     <string name="server_url_error_tls_identity_changed">Het certificaat van deze server is niet het certificaat dat je vertrouwde. Heb je het niet zelf gewijzigd, dan onderschept iemand mogelijk deze verbinding: log niet in.</string>
+    <string name="server_url_error_tls_client_required">Deze server vereist een clientcertificaat om verbinding te maken. Importeer een .p12- of .pfx-certificaat of kies er een op dit apparaat.</string>
+    <string name="server_url_error_tls_client_rejected">Deze server heeft je clientcertificaat geweigerd. Controleer of het geldig is en is uitgegeven door een vertrouwde instantie, of vervang het.</string>
 </resources>

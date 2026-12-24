@@ -21,6 +21,7 @@ class TokenDataStore(
 
     override fun readSecure(key: String): String? = readValue(key)
     override fun writeSecure(key: String, value: String) = writeValue(key, value)
+    override fun removeSecure(key: String) = removeValue(key)
 
     private val appContext: Context = context.applicationContext
 

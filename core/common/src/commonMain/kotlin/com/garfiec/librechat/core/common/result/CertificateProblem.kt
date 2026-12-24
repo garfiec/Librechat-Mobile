@@ -26,6 +26,12 @@ enum class CertificateProblem {
      * trusted in the app, or its authority changed while they chose to block any change.
      */
     IdentityChanged,
+
+    /** The server requires a client certificate (mTLS) and none was presented. */
+    ClientCertificateRequired,
+
+    /** The server rejected the client certificate presented for mTLS. */
+    ClientCertificateRejected,
 }
 
 /**
@@ -78,6 +84,8 @@ fun certificateFailureMessage(problem: CertificateProblem?): String = when (prob
     CertificateProblem.WrongHost -> FailureMessages.TLS_WRONG_HOST
     CertificateProblem.AuthorityChanged -> FailureMessages.TLS_AUTHORITY_CHANGED
     CertificateProblem.IdentityChanged -> FailureMessages.TLS_IDENTITY_CHANGED
+    CertificateProblem.ClientCertificateRequired -> FailureMessages.TLS_CLIENT_CERT_REQUIRED
+    CertificateProblem.ClientCertificateRejected -> FailureMessages.TLS_CLIENT_CERT_REJECTED
     null -> FailureMessages.TLS
 }
 

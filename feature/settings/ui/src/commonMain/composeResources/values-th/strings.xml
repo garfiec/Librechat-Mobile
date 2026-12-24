@@ -1053,8 +1053,8 @@
     <string name="notifications_system_settings_description">เสียง หน้าจอล็อก และอื่น ๆ ในการตั้งค่าของอุปกรณ์</string>
     <string name="notifications_scheduled">แชทตั้งเวลา</string>
     <string name="notifications_scheduled_description">เมื่อมีการเรียกใช้แชทตั้งเวลา หรือเมื่อเซิร์ฟเวอร์หยุดแชทนั้นชั่วคราว</string>
-    <string name="server_certificates">ใบรับรองของเซิร์ฟเวอร์</string>
-    <string name="server_certificates_subtitle">วิธีที่เชื่อถือใบรับรองความปลอดภัยของแต่ละเซิร์ฟเวอร์ที่บันทึกไว้</string>
+    <string name="server_certificates">ใบรับรอง</string>
+    <string name="server_certificates_subtitle">ความเชื่อถือของเซิร์ฟเวอร์และใบรับรองไคลเอนต์สำหรับแต่ละเซิร์ฟเวอร์ที่บันทึกไว้</string>
     <string name="server_certificates_cleartext">การเชื่อมต่อที่ไม่เข้ารหัส (http) ไม่มีใบรับรอง</string>
     <string name="server_certificates_change_warning">เตือนเมื่อหน่วยงานรับรองของเซิร์ฟเวอร์เปลี่ยน</string>
     <string name="server_certificates_change_warning_hint">ตรวจจับการตรวจสอบข้อมูลโดยเครือข่ายที่ทำงานหรือแอป</string>
@@ -1096,4 +1096,5 @@
     <string name="import_error_update">อัปเดตการนำเข้าไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="import_error_read">อ่านไฟล์ที่เลือกไม่ได้</string>
     <string name="import_error_previews">ไฟล์ส่งออกนี้มีเอาต์พุตของเครื่องมือแบบย่อ ซึ่งจะนำเข้าได้ไม่ครบ โปรดส่งออกแชทอีกครั้งจากเว็บ</string>
+    <string name="server_certificates_with_client_cert">%1$s · ใบรับรองไคลเอนต์</string>
 </resources>

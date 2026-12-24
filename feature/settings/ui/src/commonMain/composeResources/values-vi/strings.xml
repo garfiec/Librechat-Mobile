@@ -1053,8 +1053,8 @@
     <string name="notifications_system_settings_description">Âm thanh, màn hình khóa và các tùy chọn khác trong cài đặt của thiết bị</string>
     <string name="notifications_scheduled">Trò chuyện theo lịch</string>
     <string name="notifications_scheduled_description">Khi một cuộc trò chuyện theo lịch chạy, hoặc khi máy chủ tạm dừng nó</string>
-    <string name="server_certificates">Chứng chỉ máy chủ</string>
-    <string name="server_certificates_subtitle">Cách chứng chỉ bảo mật của từng máy chủ đã lưu được tin cậy</string>
+    <string name="server_certificates">Chứng chỉ</string>
+    <string name="server_certificates_subtitle">Độ tin cậy máy chủ và chứng chỉ máy khách cho từng máy chủ đã lưu</string>
     <string name="server_certificates_cleartext">Kết nối không mã hóa (http), không có chứng chỉ</string>
     <string name="server_certificates_change_warning">Cảnh báo nếu tổ chức cấp chứng chỉ của máy chủ thay đổi</string>
     <string name="server_certificates_change_warning_hint">Phát hiện việc kiểm tra lưu lượng của mạng nơi làm việc hoặc ứng dụng</string>
@@ -1096,4 +1096,5 @@
     <string name="import_error_update">Không thể cập nhật lượt nhập. Hãy thử lại.</string>
     <string name="import_error_read">Không thể đọc tệp đã chọn.</string>
     <string name="import_error_previews">Bản xuất này chứa kết quả công cụ đã bị rút gọn, nên sẽ nhập không đầy đủ. Hãy xuất lại các cuộc trò chuyện từ web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Chứng chỉ máy khách</string>
 </resources>

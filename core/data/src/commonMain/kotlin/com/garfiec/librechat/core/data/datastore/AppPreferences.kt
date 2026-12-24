@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.datastore
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
+import com.garfiec.librechat.core.model.server.ClientCertificate
 import com.garfiec.librechat.core.model.server.ServerCertificate
 import com.garfiec.librechat.core.model.server.TrustedCertificate
 import com.garfiec.librechat.core.model.server.WatchedServer
@@ -108,6 +109,17 @@ object AppPreferences {
     )
 
     /**
+     * Metadata for client certificates configured per server (`ClientCertificateStore`), as JSON.
+     * Private keys and passphrases are never stored here; they live in `SecureValueStore` or the OS KeyChain.
+     */
+    val ClientCertificates = stringPreference(
+        "client_certificates",
+        default = always(emptyList()),
+        decode = { stored -> runCatching { certificateJson.decodeFromString<List<ClientCertificate>>(stored) }.getOrNull() },
+        encode = { certificateJson.encodeToString(it) },
+    )
+
+    /**
      * The root authority remembered for each saved server, and whether a change is blocked
      * (`ServerTrustStore.watched`), as JSON. Read and written only by [ServerCertificateStore].
      */
@@ -185,6 +197,7 @@ object AppPreferences {
             ArtifactLibraryAnswers,
             ServerCertificates,
             TrustedCertificates,
+            ClientCertificates,
             WatchedServers,
             CertificateChangeWarning,
             CollapseLongUserMessages,

@@ -206,4 +206,6 @@
     <string name="server_url_connect_instead">Conectar a %1$s em vez disso</string>
     <string name="server_url_error_tls_authority_changed">Agora outra autoridade de certificação garante este servidor. Redes de trabalho e apps de segurança fazem isso para inspecionar o tráfego. Se você não espera isso aqui, não se conecte.</string>
     <string name="server_url_error_tls_identity_changed">O certificado deste servidor não é aquele em que você confiou. Se você não o mudou, alguém pode estar interceptando esta conexão: não entre.</string>
+    <string name="server_url_error_tls_client_required">Este servidor exige um certificado de cliente para conectar. Importe um certificado .p12 ou .pfx ou escolha um instalado neste dispositivo.</string>
+    <string name="server_url_error_tls_client_rejected">Este servidor rejeitou seu certificado de cliente. Verifique se ele é válido e emitido por uma autoridade confiável para o servidor, ou substitua-o.</string>
 </resources>

@@ -8,6 +8,8 @@ import platform.Foundation.NSURLErrorAppTransportSecurityRequiresSecureConnectio
 import platform.Foundation.NSURLErrorCancelled
 import platform.Foundation.NSURLErrorCannotConnectToHost
 import platform.Foundation.NSURLErrorCannotFindHost
+import platform.Foundation.NSURLErrorClientCertificateRejected
+import platform.Foundation.NSURLErrorClientCertificateRequired
 import platform.Foundation.NSURLErrorDNSLookupFailed
 import platform.Foundation.NSURLErrorDataNotAllowed
 import platform.Foundation.NSURLErrorDomain
@@ -26,9 +28,8 @@ internal actual val platformTransportVerdict: ((Throwable) -> TransportVerdict?)
 /**
  * A POST on a connection the server already closed fails with connection-lost, or with
  * body-stream-exhausted when NSURLSession would resend it but can't rewind Ktor's body stream;
- * either way the request wasn't processed. Tls is the server's certificate only: -1200 (secure
- * connection failed) also reports a reset mid-handshake, worth retrying, and the client-certificate
- * codes would get a message blaming the server's certificate.
+ * either way the request wasn't processed. Tls names the certificate failure: -1200 (secure
+ * connection failed) also reports a reset mid-handshake and stays retryable.
  */
 internal fun darwinTransportVerdict(cause: Throwable): TransportVerdict? {
     val error = (cause as? DarwinHttpRequestException)?.origin ?: return null
@@ -47,6 +48,8 @@ internal fun darwinTransportVerdict(cause: Throwable): TransportVerdict? {
         NSURLErrorServerCertificateNotYetValid -> TransportVerdict.Tls(CertificateProblem.NotYetValid)
         // Also reported for a name mismatch, so it names no cause.
         NSURLErrorServerCertificateUntrusted -> TransportVerdict.Tls(problem = null)
+        NSURLErrorClientCertificateRequired -> TransportVerdict.Tls(CertificateProblem.ClientCertificateRequired)
+        NSURLErrorClientCertificateRejected -> TransportVerdict.Tls(CertificateProblem.ClientCertificateRejected)
         NSURLErrorAppTransportSecurityRequiresSecureConnection -> TransportVerdict.CleartextBlocked
         // The trust handler cancels a challenge it refuses itself, and notes why.
         NSURLErrorCancelled -> failingEndpoint(error)?.let(CertificateWatchTrips::take)?.let { TransportVerdict.Tls(it) }

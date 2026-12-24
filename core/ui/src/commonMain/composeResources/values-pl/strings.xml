@@ -624,4 +624,23 @@
     <string name="marketplace_cap_executable">Zawiera pliki wykonywalne</string>
     <string name="marketplace_cap_model">Model może wywołać to samodzielnie</string>
     <string name="marketplace_cap_instructions">Dodaje instrukcje serwera</string>
+    <string name="cert_status_client_required">Wymaga certyfikatu klienta</string>
+    <string name="cert_status_client_rejected">Twój certyfikat klienta został odrzucony</string>
+    <string name="client_cert_section_title">Certyfikat klienta</string>
+    <string name="client_cert_section_hint">Przedstawiaj certyfikat klienta (mTLS) podczas łączenia z tym serwerem.</string>
+    <string name="client_cert_import_file">Importuj plik .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">Wybierz z urządzenia…</string>
+    <string name="client_cert_remove">Usuń</string>
+    <string name="client_cert_source_file">Zaimportowano z pliku</string>
+    <string name="client_cert_source_keychain">Magazyn certyfikatów urządzenia</string>
+    <string name="client_cert_password_title">Hasło certyfikatu klienta</string>
+    <string name="client_cert_password_hint">Wpisz hasło chroniące ten plik PKCS#12. Pozostaw puste, jeśli nie ustawiono.</string>
+    <string name="client_cert_password_label">Hasło</string>
+    <string name="client_cert_import_confirm">Importuj</string>
+    <string name="client_cert_error_wrong_password">To hasło nie odblokowało pliku.</string>
+    <string name="client_cert_error_invalid_file">Ten plik nie jest prawidłowym certyfikatem PKCS#12 (.p12 ani .pfx).</string>
+    <string name="client_cert_error_no_identity">Ten certyfikat nie zawiera użytecznego klucza prywatnego.</string>
+    <string name="client_cert_error_too_large">Ten plik jest zbyt duży jak na certyfikat klienta.</string>
+    <string name="client_cert_error_keychain">Nie udało się odczytać tego certyfikatu z urządzenia.</string>
+    <string name="client_cert_need_https_url">Najpierw wpisz adres serwera https://.</string>
 </resources>

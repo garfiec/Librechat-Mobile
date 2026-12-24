@@ -601,4 +601,23 @@
     <string name="marketplace_cap_executable">実行可能ファイルを含む</string>
     <string name="marketplace_cap_model">モデルが自らの判断で呼び出せる</string>
     <string name="marketplace_cap_instructions">サーバーの指示を追加</string>
+    <string name="cert_status_client_required">クライアント証明書が必要です</string>
+    <string name="cert_status_client_rejected">クライアント証明書が拒否されました</string>
+    <string name="client_cert_section_title">クライアント証明書</string>
+    <string name="client_cert_section_hint">このサーバーへの接続時にクライアント証明書（mTLS）を提示します。</string>
+    <string name="client_cert_import_file">.p12 / .pfx ファイルをインポート…</string>
+    <string name="client_cert_choose_device">端末から選択…</string>
+    <string name="client_cert_remove">削除</string>
+    <string name="client_cert_source_file">ファイルからインポート</string>
+    <string name="client_cert_source_keychain">端末の証明書ストア</string>
+    <string name="client_cert_password_title">クライアント証明書のパスワード</string>
+    <string name="client_cert_password_hint">この PKCS#12 ファイルを保護するパスフレーズを入力してください。未設定の場合は空欄のままにしてください。</string>
+    <string name="client_cert_password_label">パスフレーズ</string>
+    <string name="client_cert_import_confirm">インポート</string>
+    <string name="client_cert_error_wrong_password">このパスフレーズではファイルを開けませんでした。</string>
+    <string name="client_cert_error_invalid_file">有効な PKCS#12（.p12 または .pfx）証明書ではありません。</string>
+    <string name="client_cert_error_no_identity">この証明書には利用可能な秘密鍵が含まれていません。</string>
+    <string name="client_cert_error_too_large">クライアント証明書としてファイルが大きすぎます。</string>
+    <string name="client_cert_error_keychain">この端末から証明書を読み取れませんでした。</string>
+    <string name="client_cert_need_https_url">先に https:// のサーバーアドレスを入力してください。</string>
 </resources>

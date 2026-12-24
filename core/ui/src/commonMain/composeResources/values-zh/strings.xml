@@ -601,4 +601,23 @@
     <string name="marketplace_cap_executable">包含可执行文件</string>
     <string name="marketplace_cap_model">允许模型自行调用</string>
     <string name="marketplace_cap_instructions">添加服务器指令</string>
+    <string name="cert_status_client_required">需要客户端证书</string>
+    <string name="cert_status_client_rejected">您的客户端证书已被拒绝</string>
+    <string name="client_cert_section_title">客户端证书</string>
+    <string name="client_cert_section_hint">连接到此服务器时提供客户端证书（mTLS）。</string>
+    <string name="client_cert_import_file">导入 .p12 / .pfx 文件…</string>
+    <string name="client_cert_choose_device">从设备选择…</string>
+    <string name="client_cert_remove">移除</string>
+    <string name="client_cert_source_file">从文件导入</string>
+    <string name="client_cert_source_keychain">设备证书存储</string>
+    <string name="client_cert_password_title">客户端证书密码</string>
+    <string name="client_cert_password_hint">请输入保护此 PKCS#12 文件的密码。如果未设置密码，请留空。</string>
+    <string name="client_cert_password_label">密码</string>
+    <string name="client_cert_import_confirm">导入</string>
+    <string name="client_cert_error_wrong_password">此密码无法解锁该文件。</string>
+    <string name="client_cert_error_invalid_file">该文件不是有效的 PKCS#12（.p12 或 .pfx）证书。</string>
+    <string name="client_cert_error_no_identity">该证书不包含可用的私钥。</string>
+    <string name="client_cert_error_too_large">该文件过大，无法作为客户端证书。</string>
+    <string name="client_cert_error_keychain">无法从此设备读取该证书。</string>
+    <string name="client_cert_need_https_url">请先输入 https:// 服务器地址。</string>
 </resources>

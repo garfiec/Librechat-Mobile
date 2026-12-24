@@ -38,6 +38,7 @@ import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.model.server.CertificateSummary
 import com.garfiec.librechat.core.model.server.TrustKind
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
+import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
@@ -67,6 +68,8 @@ import com.garfiec.librechat.core.ui.resources.cert_review_title
 import com.garfiec.librechat.core.ui.resources.cert_status_added
 import com.garfiec.librechat.core.ui.resources.cert_status_added_named
 import com.garfiec.librechat.core.ui.resources.cert_status_authority_changed
+import com.garfiec.librechat.core.ui.resources.cert_status_client_rejected
+import com.garfiec.librechat.core.ui.resources.cert_status_client_required
 import com.garfiec.librechat.core.ui.resources.cert_status_expired
 import com.garfiec.librechat.core.ui.resources.cert_status_identity_changed
 import com.garfiec.librechat.core.ui.resources.cert_status_not_yet_valid
@@ -94,7 +97,8 @@ import kotlin.time.Instant
  * What the user can do about a server's certificate from the sheet. Each action shows only when
  * given: [onTrust] while the sheet offers [CertificateDetails.trustChoices], [onStopTrusting] while
  * the user trusted a certificate for the server in the app, [onAcceptChange] while
- * [CertificateDetails.canAcceptChange], [onBlockChange] wherever it is given (the settings page).
+ * [CertificateDetails.canAcceptChange], [onBlockChange] wherever it is given (the settings page),
+ * and [clientCertificate] to configure or remove an mTLS client certificate for this server.
  */
 @Immutable
 class CertificateTrustActions(
@@ -105,6 +109,10 @@ class CertificateTrustActions(
     val onBlockChange: ((Boolean) -> Unit)? = null,
     /** The file picked through [onUseFile] held no certificate. */
     val fileUnreadable: Boolean = false,
+    /** mTLS client certificate actions for this endpoint; null hides the section. */
+    val clientCertificate: ClientCertificateActions? = null,
+    /** Optional callback fired after a client certificate is imported or chosen from the sheet. */
+    val onClientCertificateChanged: () -> Unit = {},
 )
 
 /** What the app knows of one server's certificate: trust status, the certificate, and its chain. */
@@ -193,6 +201,17 @@ fun CertificateDetailsSheet(
                 }
             }
             actions.onBlockChange?.let { onBlockChange -> BlockChangeRow(details.blockOnChange, onBlockChange) }
+            actions.clientCertificate?.let { clientActions ->
+                val (host, port) = splitEndpointHostPort(details.endpoint)
+                AdaptiveDivider()
+                ClientCertificateSection(
+                    certificate = details.clientCertificate,
+                    endpointHost = host,
+                    endpointPort = port,
+                    actions = clientActions,
+                    onImportComplete = actions.onClientCertificateChanged,
+                )
+            }
             if (details.chain.size > 1) Chain(details.chain)
         }
     }
@@ -296,6 +315,8 @@ fun CertificateStatus.statusLabel(): StringResource = when (this) {
         CertificateProblem.WrongHost -> Res.string.cert_status_wrong_host
         CertificateProblem.AuthorityChanged -> Res.string.cert_status_authority_changed
         CertificateProblem.IdentityChanged -> Res.string.cert_status_identity_changed
+        CertificateProblem.ClientCertificateRequired -> Res.string.cert_status_client_required
+        CertificateProblem.ClientCertificateRejected -> Res.string.cert_status_client_rejected
         null -> Res.string.cert_status_rejected
     }
     is CertificateStatus.TrustedInApp -> Res.string.cert_status_added
