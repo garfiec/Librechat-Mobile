@@ -32,8 +32,8 @@ implemented in `:core:data`.
 - **`ServerTrustStore` is the app's own trust, per `host:port`, and only adds to the platform's.** It
   is consulted only after the platform refuses a chain; dates and names are always checked, never
   overridden. Every TLS path in the app must go through it: Android `AppTls` (Ktor engine, Media3,
-  and the SSO WebView's `acceptsWebViewError`); iOS `ServerTrustStore.accepts` in the Darwin
-  challenge handler, the SSO `WKWebView` and the video resource loader, and anchors on the SSE
+  and the SSO, gate and MCP sign-in WebViews' `acceptsWebViewError`); iOS `ServerTrustStore.accepts` in the Darwin
+  challenge handler, those `WKWebView`s (`answerWebViewChallenge`) and the video resource loader, and anchors on the SSE
   `NWConnection`. Removing trust must drop pooled connections and resumable TLS sessions
   (`onTrustRemoved`); its listeners run on the caller's thread, which may be main.
 - **The change watch (`ServerTrustStore.checkRoot`) runs after a chain is accepted**, in
@@ -46,8 +46,8 @@ implemented in `:core:data`.
   in encrypted storage or Android system `KeyChain` alias). Identities are presented only to their
   exact `host:port`, never to redirects or unrelated hosts, and private key material must never enter
   logs, `AppPreferences`, or Room. Every TLS path honors it: Android `AppTls` (`AppKeyManager` +
-  `ClientCertErrorInterceptor` for TLS 1.2/1.3 client-cert alerts, SSO/gate WebViews, Media3) and
-  iOS Darwin challenge handler, SSO/gate `WKWebView`, video loader, and SSE `NWConnection`. Changing
+  `ClientCertErrorInterceptor` for TLS 1.2/1.3 client-cert alerts, SSO/gate/MCP sign-in WebViews, Media3) and
+  iOS Darwin challenge handler, the same `WKWebView`s, video loader, and SSE `NWConnection`. Changing
   or removing an identity fires `onChanged` to drop pooled connections and resumable TLS sessions.
 
 ## URLs: the deployment root

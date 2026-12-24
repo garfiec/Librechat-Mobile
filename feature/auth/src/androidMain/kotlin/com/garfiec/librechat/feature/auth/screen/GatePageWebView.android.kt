@@ -16,11 +16,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.core.network.client.AppKeyManager
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.acceptsWebViewError
 import com.garfiec.librechat.core.network.client.handleWebViewClientCertRequest
 import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
+import kotlinx.coroutines.CoroutineDispatcher
 import org.koin.compose.koinInject
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -36,6 +38,7 @@ internal actual fun GatePageWebView(
     val scope = rememberCoroutineScope()
     val trustStore = koinInject<ServerTrustStore>()
     val keyManager = koinInject<AppKeyManager>()
+    val ioDispatcher = koinInject<CoroutineDispatcher>(KoinQualifiers.IO)
     val currentOnSignedIn by rememberUpdatedState(onSignInComplete)
     val currentOnFailed by rememberUpdatedState(onFail)
 
@@ -90,7 +93,7 @@ internal actual fun GatePageWebView(
                     }
 
                     override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
-                        keyManager.handleWebViewClientCertRequest(request, scope)
+                        keyManager.handleWebViewClientCertRequest(request, scope, ioDispatcher)
                     }
 
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

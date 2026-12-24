@@ -3,7 +3,6 @@ package com.garfiec.librechat.feature.auth.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.garfiec.librechat.core.common.di.ioDispatcher
 import com.garfiec.librechat.core.common.extensions.serverHostLabel
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.identity.serverOrigin
@@ -35,6 +34,7 @@ import com.garfiec.librechat.core.ui.certificates.certificateDetails
 import com.garfiec.librechat.core.ui.components.CustomHeaderRow
 import com.garfiec.librechat.core.ui.components.toPairs
 import com.garfiec.librechat.feature.auth.screen.GatePageSession
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,6 +88,7 @@ class ServerUrlViewModel(
     private val certificateTrust: CertificateTrustRegistry = CertificateTrustRegistry(),
     private val trustStore: ServerTrustStore = ServerTrustStore(),
     private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
+    private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ServerUrlUiState())

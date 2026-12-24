@@ -36,6 +36,9 @@ enum class ClientCertificateImportError {
     /** Passphrase didn't unlock the PKCS#12 file. */
     WrongPassword,
 
+    /** This OS version has no cipher for how the PKCS#12 file is encrypted. */
+    UnsupportedEncryption,
+
     /** File opened, or alias selected, without a usable private key and X.509 certificate. */
     NoIdentity,
 

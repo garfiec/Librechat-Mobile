@@ -9,6 +9,7 @@ import okhttp3.Request
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.InetAddress
 import java.security.KeyStore
@@ -50,6 +51,47 @@ class AppKeyManagerTest {
         assertThat(store.importPkcs12("open.example.com:443", CLIENT_NO_PASS_P12, "")).isNull()
         assertThat(store.forEndpoint("open.example.com", 443)?.summary?.subject).isEqualTo("alice@example.com")
     }
+
+    @Test
+    fun `a file this Android version can't decrypt isn't called a wrong password or an invalid file`() {
+        // The text of the IOExceptions Android 11's PKCS12 key store throws.
+        assertThat(
+            classifyPkcs12Error(
+                IOException(
+                    "exception decrypting data - java.security.NoSuchAlgorithmException: " +
+                        "1.2.840.113549.1.5.12 SecretKeyFactory not available",
+                ),
+            ),
+        ).isEqualTo(ClientCertificateImportError.UnsupportedEncryption)
+        assertThat(
+            classifyPkcs12Error(IOException("PKCS12 key store mac invalid - wrong password or corrupted file.")),
+        ).isEqualTo(ClientCertificateImportError.WrongPassword)
+    }
+
+    @Test
+    fun `an identity whose certificate was replaced while it loaded is not reused`() {
+        val endpoint = "chat.example.com:443"
+        val store = ClientCertificateStore()
+        val summary = summarizeCertificate(CLIENT_CA_DER)!!
+        val old = identity(CLIENT_P12, "secret")
+        val new = identity(OTHER_CLIENT_P12, "other")
+        val keyManager = AppKeyManager(store) { alias ->
+            if (alias == "old") {
+                store.bindSystemAlias(endpoint, "new", summary)
+                old
+            } else {
+                new
+            }
+        }
+        store.bindSystemAlias(endpoint, "old", summary)
+
+        keyManager.identityForEndpoint(endpoint)
+
+        assertThat(keyManager.identityForEndpoint(endpoint)).isSameInstanceAs(new)
+    }
+
+    private fun identity(p12: ByteArray, password: String) =
+        (loadPkcs12Identity(p12, password) as Pkcs12LoadResult.Loaded).identity
 
     @Test
     fun `live mTLS handshake enforces per-endpoint client cert, rejection, and removal eviction`() {

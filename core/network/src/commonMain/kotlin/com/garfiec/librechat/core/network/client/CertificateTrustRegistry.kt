@@ -56,17 +56,21 @@ class CertificateTrustRegistry(private val now: () -> Long = { Clock.System.now(
     /** The DER encoding of a certificate [summarize]d in this process, by its SHA-256. */
     fun encoded(sha256: String): ByteArray? = encodings.value[sha256]
 
-    /** A connection to the endpoint succeeded with this chain (leaf first). */
+    /**
+     * A handshake with the endpoint succeeded with this chain (leaf first). In TLS 1.3 the server
+     * refuses a client certificate only after that, so such a failure stands until [confirmed].
+     */
     fun connected(host: String, port: Int, chain: List<CertificateSummary>, authority: CertificateAuthority?) {
         val key = endpointKey(host, port)
         pending.update { it - key }
         state.update { all ->
             val previous = all[key]
             val good = ServerCertificate(key, chain.ifEmpty { previous?.lastGood?.chain.orEmpty() }, authority, now())
-            if (previous?.failure == null && previous?.lastGood?.sameAs(good) == true) {
+            val failure = previous?.failure?.takeIf { it.problem in CLIENT_CERTIFICATE_PROBLEMS }
+            if (previous?.failure == failure && previous?.lastGood?.sameAs(good) == true) {
                 all
             } else {
-                all + (key to EndpointCertificates(key, good, failure = null))
+                all + (key to EndpointCertificates(key, good, failure))
             }
         }
     }
@@ -84,7 +88,8 @@ class CertificateTrustRegistry(private val now: () -> Long = { Clock.System.now(
             // A chain trusted in the app is reported through [connected] itself, so this one wasn't.
             val previous = state.value[key]?.lastGood?.authority?.takeIf { it != CertificateAuthority.AddedInApp }
             connected(host, port, shown.chain, authority = previous)
-        } else if (state.value[key]?.failure != null) {
+        }
+        if (state.value[key]?.failure != null) {
             state.update { all -> all[key]?.let { all + (key to it.copy(failure = null)) } ?: all }
         }
     }
@@ -126,6 +131,8 @@ class CertificateTrustRegistry(private val now: () -> Long = { Clock.System.now(
 
     companion object {
         private const val KEPT_ENCODINGS = 16
+        private val CLIENT_CERTIFICATE_PROBLEMS =
+            setOf(CertificateProblem.ClientCertificateRequired, CertificateProblem.ClientCertificateRejected)
 
         fun endpointKey(host: String, port: Int): String {
             val bare = host.removePrefix("[").removeSuffix("]").lowercase()

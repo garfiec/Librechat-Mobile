@@ -6,8 +6,8 @@ import android.net.http.SslError
 import android.os.Build
 import android.webkit.ClientCertRequest
 import com.garfiec.librechat.core.model.server.TrustKind
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
@@ -20,6 +20,7 @@ import java.security.cert.X509Certificate
 fun AppKeyManager.handleWebViewClientCertRequest(
     request: ClientCertRequest,
     scope: CoroutineScope,
+    ioDispatcher: CoroutineDispatcher,
 ) {
     val host = request.host
     val port = if (request.port > 0) request.port else HTTPS_PORT
@@ -28,7 +29,7 @@ fun AppKeyManager.handleWebViewClientCertRequest(
         return
     }
     val endpoint = CertificateTrustRegistry.endpointKey(host, port)
-    scope.launch(Dispatchers.IO) {
+    scope.launch(ioDispatcher) {
         val identity = identityForEndpoint(endpoint)
         if (identity != null) {
             request.proceed(identity.privateKey, identity.chain)

@@ -11,8 +11,7 @@ import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.model.auth.AuthCookies
 import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
-import com.garfiec.librechat.core.network.client.accepts
-import com.garfiec.librechat.core.network.client.credentialFor
+import com.garfiec.librechat.core.network.client.answerWebViewChallenge
 import com.garfiec.librechat.core.network.client.isAccessGatewayRefusal
 import com.garfiec.librechat.core.ui.web.safariApplicationName
 import com.garfiec.librechat.feature.auth.oauth.SsoNavigationDecision
@@ -37,17 +36,10 @@ import platform.Foundation.NSHTTPCookie
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLAuthenticationChallenge
-import platform.Foundation.NSURLAuthenticationMethodClientCertificate
-import platform.Foundation.NSURLAuthenticationMethodServerTrust
 import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLRequest
 import platform.Foundation.NSURLSessionAuthChallengeDisposition
-import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
-import platform.Foundation.NSURLSessionAuthChallengeUseCredential
-import platform.Foundation.credentialForTrust
-import platform.Foundation.serverTrust
 import platform.Foundation.timeIntervalSinceNow
-import platform.Security.SecTrustEvaluateWithError
 import platform.UIKit.UIDevice
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
@@ -58,11 +50,7 @@ import platform.WebKit.WKNavigationResponsePolicy
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
-import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.NSObject
-import platform.darwin.dispatch_async
-import platform.darwin.dispatch_get_global_queue
-import platform.darwin.dispatch_get_main_queue
 
 /**
  * WKHTTPCookieStore reads cross-process and can lag a Set-Cookie the navigation has already
@@ -81,7 +69,6 @@ private const val COOKIE_READ_TIMEOUT_MS = 2_000L
  * 102) and needs no code of its own: that path latches `finished` before WebKit reports anything.
  */
 private const val NSURL_ERROR_CANCELLED = -999L
-private const val DEFAULT_HTTPS_PORT = 443
 
 private class SsoCallbacks(
     val onTokenCapture: (AuthCookies) -> Unit,
@@ -143,34 +130,7 @@ private class SsoNavigationDelegate(
         didReceiveAuthenticationChallenge: NSURLAuthenticationChallenge,
         completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit,
     ) {
-        val space = didReceiveAuthenticationChallenge.protectionSpace
-        val host = space.host
-        val port = space.port.toInt().takeIf { it > 0 } ?: DEFAULT_HTTPS_PORT
-        if (space.authenticationMethod == NSURLAuthenticationMethodClientCertificate) {
-            if (didReceiveAuthenticationChallenge.previousFailureCount > 0L) {
-                completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-                return
-            }
-            dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
-                val credential = clientCertStore.credentialFor(host, port)
-                dispatch_async(dispatch_get_main_queue()) {
-                    if (credential != null) {
-                        completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
-                    } else {
-                        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-                    }
-                }
-            }
-            return
-        }
-        val trust = space.serverTrust
-        val acceptedByApp = space.authenticationMethod == NSURLAuthenticationMethodServerTrust && trust != null &&
-            !SecTrustEvaluateWithError(trust, null) && trustStore.accepts(host, port, trust)
-        if (acceptedByApp) {
-            completionHandler(NSURLSessionAuthChallengeUseCredential, NSURLCredential.credentialForTrust(trust))
-        } else {
-            completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-        }
+        answerWebViewChallenge(didReceiveAuthenticationChallenge, trustStore, clientCertStore, completionHandler)
     }
 
     // Only the server host's Access refusal ends the flow here; an identity provider's 4xx can be a

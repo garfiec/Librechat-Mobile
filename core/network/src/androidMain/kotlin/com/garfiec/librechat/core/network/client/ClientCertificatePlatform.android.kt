@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.server.ClientCertificateImportError
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.NoSuchAlgorithmException
 import java.security.PrivateKey
 import java.security.UnrecoverableKeyException
 import java.security.cert.X509Certificate
@@ -83,6 +84,10 @@ internal fun classifyPkcs12Error(error: Throwable): ClientCertificateImportError
             return ClientCertificateImportError.WrongPassword
         }
         val msg = cause.message.orEmpty().lowercase()
+        // Android 11 names the missing cipher only in the message of a causeless IOException.
+        if (cause is NoSuchAlgorithmException || "nosuchalgorithm" in msg) {
+            return ClientCertificateImportError.UnsupportedEncryption
+        }
         if (WRONG_PASSWORD_HINTS.any { it in msg }) {
             return ClientCertificateImportError.WrongPassword
         }
@@ -93,7 +98,7 @@ internal fun classifyPkcs12Error(error: Throwable): ClientCertificateImportError
 
 private val WRONG_PASSWORD_HINTS = listOf(
     "password",
-    "mac",
+    "mac invalid",
     "wrong key",
     "bad decrypt",
     "bad padding",
