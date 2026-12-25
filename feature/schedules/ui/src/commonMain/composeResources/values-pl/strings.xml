@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Sprawdź to uruchomienie</string>
     <string name="fixed_run_open_chat">Otwórz czat</string>
     <string name="fixed_run_retry">Spróbuj ponownie</string>
+    <string name="fixed_run_live_following">Zaplanowane uruchomienie trwa dalej…</string>
+    <string name="fixed_run_live_finished">Strumień zaplanowanego uruchomienia zakończył się.</string>
+    <string name="fixed_run_live_reconcile">To uruchomienie się zmieniło. Sprawdź, czy jest nowe sprawdzenie, lub zobacz wynik w zakładce Aktywność.</string>
+    <string name="fixed_run_live_interrupted">Prywatny strumień zakończył się przedwcześnie. Sprawdź to uruchomienie, zanim zrobisz coś innego.</string>
+    <string name="fixed_run_live_reconnect">Połącz ponownie z tym uruchomieniem</string>
 </resources>

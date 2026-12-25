@@ -160,4 +160,9 @@
     <string name="fixed_run_check">بررسی این اجرا</string>
     <string name="fixed_run_open_chat">باز کردن چت</string>
     <string name="fixed_run_retry">تلاش دوباره</string>
+    <string name="fixed_run_live_following">اجرای زمان‌بندی‌شده ادامه دارد…</string>
+    <string name="fixed_run_live_finished">پخش اجرای زمان‌بندی‌شده پایان یافت.</string>
+    <string name="fixed_run_live_reconcile">این اجرا تغییر کرد. دنبال بررسی جدید باشید یا نتیجه آن را در «فعالیت» ببینید.</string>
+    <string name="fixed_run_live_interrupted">پخش خصوصی زودتر پایان یافت. پیش از انجام کار دیگری این اجرا را بررسی کنید.</string>
+    <string name="fixed_run_live_reconnect">اتصال دوباره به این اجرا</string>
 </resources>

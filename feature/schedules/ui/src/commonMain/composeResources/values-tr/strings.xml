@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Bu çalıştırmayı kontrol et</string>
     <string name="fixed_run_open_chat">Sohbeti aç</string>
     <string name="fixed_run_retry">Tekrar dene</string>
+    <string name="fixed_run_live_following">Zamanlanmış çalıştırma devam ediyor…</string>
+    <string name="fixed_run_live_finished">Zamanlanmış çalıştırmanın akışı sona erdi.</string>
+    <string name="fixed_run_live_reconcile">Bu çalıştırma değişti. Yeni bir inceleme olup olmadığına bakın veya sonucunu Etkinlik'te görün.</string>
+    <string name="fixed_run_live_interrupted">Özel akış erken sona erdi. Başka bir işlem yapmadan önce bu çalıştırmayı kontrol edin.</string>
+    <string name="fixed_run_live_reconnect">Bu çalıştırmaya yeniden bağlan</string>
 </resources>

@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Перевірити цей запуск</string>
     <string name="fixed_run_open_chat">Відкрити чат</string>
     <string name="fixed_run_retry">Повторити</string>
+    <string name="fixed_run_live_following">Запланований запуск триває…</string>
+    <string name="fixed_run_live_finished">Потік запланованого запуску завершився.</string>
+    <string name="fixed_run_live_reconcile">Цей запуск змінився. Перевірте, чи немає нового перегляду, або подивіться результат в «Активності».</string>
+    <string name="fixed_run_live_interrupted">Приватний потік завершився передчасно. Перевірте цей запуск, перш ніж робити щось іще.</string>
+    <string name="fixed_run_live_reconnect">Повторно підключитися до цього запуску</string>
 </resources>

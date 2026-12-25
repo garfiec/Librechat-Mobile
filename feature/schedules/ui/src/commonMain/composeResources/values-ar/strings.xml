@@ -163,4 +163,9 @@
     <string name="fixed_run_check">التحقق من هذا التشغيل</string>
     <string name="fixed_run_open_chat">فتح المحادثة</string>
     <string name="fixed_run_retry">إعادة المحاولة</string>
+    <string name="fixed_run_live_following">التشغيل المجدول مستمر…</string>
+    <string name="fixed_run_live_finished">انتهى بث التشغيل المجدول.</string>
+    <string name="fixed_run_live_reconcile">تغيّر هذا التشغيل. تحقّق من وجود مراجعة جديدة أو اطّلع على نتيجته في النشاط.</string>
+    <string name="fixed_run_live_interrupted">انتهى البث الخاص مبكرًا. تحقّق من هذا التشغيل قبل اتخاذ إجراء آخر.</string>
+    <string name="fixed_run_live_reconnect">إعادة الاتصال بهذا التشغيل</string>
 </resources>

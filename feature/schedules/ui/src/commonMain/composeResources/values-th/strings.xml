@@ -160,4 +160,9 @@
     <string name="fixed_run_check">ตรวจสอบการเรียกใช้นี้</string>
     <string name="fixed_run_open_chat">เปิดแชท</string>
     <string name="fixed_run_retry">ลองอีกครั้ง</string>
+    <string name="fixed_run_live_following">การเรียกใช้ตามกำหนดเวลากำลังดำเนินต่อ…</string>
+    <string name="fixed_run_live_finished">สตรีมของการเรียกใช้ตามกำหนดเวลาสิ้นสุดแล้ว</string>
+    <string name="fixed_run_live_reconcile">การเรียกใช้นี้เปลี่ยนไปแล้ว ตรวจหาคำขอตรวจสอบใหม่ หรือดูผลลัพธ์ในกิจกรรม</string>
+    <string name="fixed_run_live_interrupted">สตรีมส่วนตัวสิ้นสุดก่อนกำหนด ตรวจสอบการเรียกใช้นี้ก่อนดำเนินการอื่น</string>
+    <string name="fixed_run_live_reconnect">เชื่อมต่อการเรียกใช้นี้ใหม่</string>
 </resources>

@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Periksa proses ini</string>
     <string name="fixed_run_open_chat">Buka chat</string>
     <string name="fixed_run_retry">Coba lagi</string>
+    <string name="fixed_run_live_following">Proses terjadwal masih berlanjut…</string>
+    <string name="fixed_run_live_finished">Stream proses terjadwal telah berakhir.</string>
+    <string name="fixed_run_live_reconcile">Proses ini berubah. Periksa apakah ada tinjauan baru atau lihat hasilnya di Aktivitas.</string>
+    <string name="fixed_run_live_interrupted">Stream pribadi berakhir lebih awal. Periksa proses ini sebelum mengambil tindakan lain.</string>
+    <string name="fixed_run_live_reconnect">Hubungkan ulang ke proses ini</string>
 </resources>

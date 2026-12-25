@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Deze uitvoering controleren</string>
     <string name="fixed_run_open_chat">Chat openen</string>
     <string name="fixed_run_retry">Opnieuw proberen</string>
+    <string name="fixed_run_live_following">De geplande uitvoering gaat verder…</string>
+    <string name="fixed_run_live_finished">De stream van de geplande uitvoering is beëindigd.</string>
+    <string name="fixed_run_live_reconcile">Deze uitvoering is gewijzigd. Kijk of er een nieuwe beoordeling is of bekijk het resultaat in Activiteit.</string>
+    <string name="fixed_run_live_interrupted">De privéstream is te vroeg gestopt. Controleer deze uitvoering voordat je iets anders doet.</string>
+    <string name="fixed_run_live_reconnect">Opnieuw verbinden met deze uitvoering</string>
 </resources>

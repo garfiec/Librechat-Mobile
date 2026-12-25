@@ -163,4 +163,9 @@
     <string name="fixed_run_check">Verificar esta execução</string>
     <string name="fixed_run_open_chat">Abrir conversa</string>
     <string name="fixed_run_retry">Tentar novamente</string>
+    <string name="fixed_run_live_following">A execução agendada continua…</string>
+    <string name="fixed_run_live_finished">O fluxo da execução agendada terminou.</string>
+    <string name="fixed_run_live_reconcile">Esta execução mudou. Veja se há uma nova revisão ou confira o resultado em Atividade.</string>
+    <string name="fixed_run_live_interrupted">O fluxo privado terminou antes da hora. Verifique esta execução antes de fazer outra ação.</string>
+    <string name="fixed_run_live_reconnect">Reconectar a esta execução</string>
 </resources>

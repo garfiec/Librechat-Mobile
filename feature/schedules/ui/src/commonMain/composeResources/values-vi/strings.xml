@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Kiểm tra lần chạy này</string>
     <string name="fixed_run_open_chat">Mở cuộc trò chuyện</string>
     <string name="fixed_run_retry">Thử lại</string>
+    <string name="fixed_run_live_following">Lần chạy theo lịch đang tiếp tục…</string>
+    <string name="fixed_run_live_finished">Luồng của lần chạy theo lịch đã kết thúc.</string>
+    <string name="fixed_run_live_reconcile">Lần chạy này đã thay đổi. Hãy kiểm tra mục xem xét mới hoặc xem kết quả trong Hoạt động.</string>
+    <string name="fixed_run_live_interrupted">Luồng riêng tư đã kết thúc sớm. Hãy kiểm tra lần chạy này trước khi thực hiện thao tác khác.</string>
+    <string name="fixed_run_live_reconnect">Kết nối lại với lần chạy này</string>
 </resources>

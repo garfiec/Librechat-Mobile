@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Zkontrolovat spuštění</string>
     <string name="fixed_run_open_chat">Otevřít chat</string>
     <string name="fixed_run_retry">Zkusit znovu</string>
+    <string name="fixed_run_live_following">Naplánované spuštění pokračuje…</string>
+    <string name="fixed_run_live_finished">Stream naplánovaného spuštění skončil.</string>
+    <string name="fixed_run_live_reconcile">Toto spuštění se změnilo. Zkontrolujte, zda nečeká nová kontrola, nebo se podívejte na výsledek v Aktivitě.</string>
+    <string name="fixed_run_live_interrupted">Soukromý stream skončil předčasně. Než uděláte cokoli dalšího, zkontrolujte toto spuštění.</string>
+    <string name="fixed_run_live_reconnect">Znovu se připojit k tomuto spuštění</string>
 </resources>

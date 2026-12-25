@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Patikrinti šį vykdymą</string>
     <string name="fixed_run_open_chat">Atidaryti pokalbį</string>
     <string name="fixed_run_retry">Bandyti dar kartą</string>
+    <string name="fixed_run_live_following">Suplanuotas vykdymas tęsiasi…</string>
+    <string name="fixed_run_live_finished">Suplanuoto vykdymo srautas baigėsi.</string>
+    <string name="fixed_run_live_reconcile">Šis vykdymas pasikeitė. Patikrinkite, ar nėra naujos peržiūros, arba žr. jo rezultatą skiltyje „Veikla“.</string>
+    <string name="fixed_run_live_interrupted">Privatus srautas baigėsi anksčiau laiko. Prieš atlikdami kitą veiksmą, patikrinkite šį vykdymą.</string>
+    <string name="fixed_run_live_reconnect">Vėl prisijungti prie šio vykdymo</string>
 </resources>

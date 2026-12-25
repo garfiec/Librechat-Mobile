@@ -160,4 +160,9 @@
     <string name="fixed_run_check">Controlla questa esecuzione</string>
     <string name="fixed_run_open_chat">Apri chat</string>
     <string name="fixed_run_retry">Riprova</string>
+    <string name="fixed_run_live_following">L'esecuzione pianificata prosegue…</string>
+    <string name="fixed_run_live_finished">Lo stream dell'esecuzione pianificata è terminato.</string>
+    <string name="fixed_run_live_reconcile">Questa esecuzione è cambiata. Controlla se c'è una nuova revisione o guarda il risultato in Attività.</string>
+    <string name="fixed_run_live_interrupted">Lo stream privato è terminato in anticipo. Controlla questa esecuzione prima di fare altro.</string>
+    <string name="fixed_run_live_reconnect">Riconnetti a questa esecuzione</string>
 </resources>

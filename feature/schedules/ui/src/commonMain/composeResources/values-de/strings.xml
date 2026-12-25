@@ -163,4 +163,9 @@
     <string name="fixed_run_check">Diesen Lauf prüfen</string>
     <string name="fixed_run_open_chat">Chat öffnen</string>
     <string name="fixed_run_retry">Erneut versuchen</string>
+    <string name="fixed_run_live_following">Der geplante Lauf wird fortgesetzt…</string>
+    <string name="fixed_run_live_finished">Der Stream des geplanten Laufs ist beendet.</string>
+    <string name="fixed_run_live_reconcile">Dieser Lauf hat sich geändert. Sieh nach, ob eine neue Prüfung ansteht, oder sieh dir sein Ergebnis unter Aktivität an.</string>
+    <string name="fixed_run_live_interrupted">Der private Stream wurde vorzeitig beendet. Prüfe diesen Lauf, bevor du etwas anderes unternimmst.</string>
+    <string name="fixed_run_live_reconnect">Erneut mit diesem Lauf verbinden</string>
 </resources>

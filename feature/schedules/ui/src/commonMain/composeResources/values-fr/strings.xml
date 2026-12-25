@@ -163,4 +163,9 @@
     <string name="fixed_run_check">Vérifier cette exécution</string>
     <string name="fixed_run_open_chat">Ouvrir la discussion</string>
     <string name="fixed_run_retry">Réessayer</string>
+    <string name="fixed_run_live_following">L’exécution planifiée se poursuit…</string>
+    <string name="fixed_run_live_finished">Le flux de l’exécution planifiée est terminé.</string>
+    <string name="fixed_run_live_reconcile">Cette exécution a changé. Vérifiez s’il y a un nouvel examen ou consultez son résultat dans Activité.</string>
+    <string name="fixed_run_live_interrupted">Le flux privé s’est arrêté prématurément. Vérifiez cette exécution avant toute autre action.</string>
+    <string name="fixed_run_live_reconnect">Se reconnecter à cette exécution</string>
 </resources>

@@ -160,4 +160,9 @@
     <string name="fixed_run_check">檢查此執行</string>
     <string name="fixed_run_open_chat">開啟對話</string>
     <string name="fixed_run_retry">重試</string>
+    <string name="fixed_run_live_following">排程執行持續進行中…</string>
+    <string name="fixed_run_live_finished">排程執行的串流已結束。</string>
+    <string name="fixed_run_live_reconcile">此執行已變更。請確認是否有新的審查，或在「活動」中查看結果。</string>
+    <string name="fixed_run_live_interrupted">私人串流提前結束。請先檢查此執行，再進行其他動作。</string>
+    <string name="fixed_run_live_reconnect">重新連線至此執行</string>
 </resources>

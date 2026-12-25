@@ -163,4 +163,9 @@
     <string name="fixed_run_check">この実行を確認</string>
     <string name="fixed_run_open_chat">チャットを開く</string>
     <string name="fixed_run_retry">再試行</string>
+    <string name="fixed_run_live_following">スケジュール実行を継続中…</string>
+    <string name="fixed_run_live_finished">スケジュール実行のストリームが終了しました。</string>
+    <string name="fixed_run_live_reconcile">この実行は変更されました。新しい確認がないか確かめるか、アクティビティで結果を確認してください。</string>
+    <string name="fixed_run_live_interrupted">非公開ストリームが途中で終了しました。次の操作を行う前に、この実行を確認してください。</string>
+    <string name="fixed_run_live_reconnect">この実行に再接続</string>
 </resources>

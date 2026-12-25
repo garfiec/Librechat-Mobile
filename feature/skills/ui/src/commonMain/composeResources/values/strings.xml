@@ -179,7 +179,7 @@
     <!-- Install a skill from GitHub -->
     <string name="skill_github">Install from GitHub</string>
     <string name="skill_github_source">Public repository or skills command</string>
-    <string name="skill_github_example">npx skills add vercel-labs/agent-skills</string>
+    <string name="skill_github_example" translatable="false">npx skills add vercel-labs/agent-skills</string>
     <string name="skill_github_trust">Only install skills from sources you trust.</string>
     <string name="skill_github_choose">Choose a skill</string>
     <string name="skill_github_install">Install</string>
