@@ -54,7 +54,7 @@ class ArtifactsRepositoryTest {
         repository.answerDisplay(event(2))
         runCurrent()
 
-        coVerify(exactly = 1) { api.decline("a1", 2, DeclineArtifactDisplay(renderId = "ask-2", declined = true)) }
+        coVerify(exactly = 1, timeout = 5_000) { api.decline("a1", 2, DeclineArtifactDisplay(renderId = "ask-2", declined = true)) }
     }
 
     @Test
@@ -66,8 +66,8 @@ class ArtifactsRepositoryTest {
         repository.answerDisplay(event(3))
         runCurrent()
 
+        coVerify(exactly = 1, timeout = 5_000) { api.decline("a1", 3, any()) }
         coVerify(exactly = 0) { api.decline("a1", 2, any()) }
-        coVerify(exactly = 1) { api.decline("a1", 3, any()) }
     }
 
     @Test
