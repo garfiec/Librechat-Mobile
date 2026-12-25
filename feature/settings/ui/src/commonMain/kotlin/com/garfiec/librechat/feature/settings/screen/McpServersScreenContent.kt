@@ -247,7 +247,11 @@ fun McpServersContent(
     }
 
     (uiState.oauthLaunch as? McpOAuthLaunch.InApp)?.let { launch ->
-        McpOAuthSignInDialog(launch = launch, onOutcome = actions.onOAuthOutcome)
+        McpOAuthSignInDialog(
+            launch = launch,
+            onOutcome = actions.onOAuthOutcome,
+            displayName = uiState.rows.firstOrNull { it.name == launch.serverName }?.title,
+        )
     }
 
     uiState.selectedRow?.let { row ->

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Timeline
 import com.garfiec.librechat.core.model.pullrequest.PullRequestIcon
 import com.garfiec.librechat.core.ui.components.pullrequest.PullRequestGlyphs
@@ -81,6 +82,7 @@ object BarIcons {
     val Info = BarIcon(Icons.Outlined.Info, "info.circle")
     val Compact = BarIcon(Icons.Outlined.Compress, "arrow.down.right.and.arrow.up.left")
     val Share = BarIcon(Icons.Outlined.Share, "square.and.arrow.up")
+    val Publish = BarIcon(Icons.Outlined.Storefront, "storefront")
     val Edit = BarIcon(Icons.Outlined.Edit, "pencil")
     val Duplicate = BarIcon(Icons.Outlined.ContentCopy, "doc.on.doc")
     val Handoff = BarIcon(Icons.Outlined.ForkRight, "arrow.triangle.branch")
@@ -143,6 +145,6 @@ object BarIcons {
         EditFilled, DuplicateFilled, DeleteFilled, ShareFilled, History, Sort, NewFolder, Tools, Import,
         SelectAll, GridView, ListView, Filter, Source, Rendered, Link, Star, StarFilled, OpenInBrowser,
         Bookmark, BookmarkFilled, Confirm, Attach, ClearAll, PullRequest, PullRequestMerged,
-        PullRequestDraft, PullRequestClosed, NewChat, BackgroundTasks, Info, Schedule,
+        PullRequestDraft, PullRequestClosed, NewChat, BackgroundTasks, Info, Schedule, Publish,
     )
 }

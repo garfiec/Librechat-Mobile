@@ -7,6 +7,8 @@ import com.garfiec.librechat.core.data.acl.AclController
 import com.garfiec.librechat.core.data.acl.AclPolicy
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepository
+import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.model.PermissionBits
@@ -19,6 +21,7 @@ import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.canCreateSharedLinks
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
+import com.garfiec.librechat.core.model.share.ArtifactsOption
 import com.garfiec.librechat.core.model.share.FilesOption
 import com.garfiec.librechat.core.model.share.ShareAudience
 import com.garfiec.librechat.core.model.share.ShareSheetBusy
@@ -33,6 +36,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ShareLinkControllerFactory(
@@ -40,9 +44,18 @@ class ShareLinkControllerFactory(
     private val configRepository: ConfigRepository,
     private val roleRepository: RoleRepository,
     private val permissionsRepository: PermissionsRepository,
+    /** Without both, the sheet has no "Share with project" part. */
+    private val projectChatShareRepository: ProjectChatShareRepository? = null,
+    private val projectRepository: ProjectRepository? = null,
 ) {
-    fun create(scope: CoroutineScope): ShareLinkController =
-        ShareLinkController(shareRepository, configRepository, roleRepository, permissionsRepository, scope)
+    fun create(scope: CoroutineScope): ShareLinkController {
+        val projectChat = if (projectChatShareRepository != null && projectRepository != null) {
+            ProjectChatShareController(projectChatShareRepository, projectRepository, configRepository, roleRepository, scope)
+        } else {
+            null
+        }
+        return ShareLinkController(shareRepository, configRepository, roleRepository, permissionsRepository, scope, projectChat)
+    }
 }
 
 /**
@@ -70,8 +83,13 @@ class ShareLinkController internal constructor(
     private val roleRepository: RoleRepository,
     private val permissionsRepository: PermissionsRepository,
     private val scope: CoroutineScope,
+    /** The sheet's "Share with project" part, opened and closed with it. */
+    val projectChat: ProjectChatShareController? = null,
 ) {
     private val phase = MutableStateFlow<Phase>(Phase.Closed)
+
+    /** The chat's library artifacts and the "Share artifacts" choice; null when it shows none. */
+    private val artifacts = MutableStateFlow<ArtifactsChoice?>(null)
 
     /** The SHARE bit on the open link's ACL, once read; null until then. */
     private val linkShareBit = MutableStateFlow<LinkShareBit?>(null)
@@ -84,13 +102,13 @@ class ShareLinkController internal constructor(
     private var session: Session? = null
 
     val state: StateFlow<ShareSheetState> = combine(
-        phase,
+        combine(phase, artifacts, ::Pair),
         configRepository.startupConfig,
         roleRepository.userPermissions,
         configRepository.detectedBackendVersion,
         linkShareBit,
-    ) { phase, config, role, version, shareBit ->
-        render(phase, gates(config, role, version), shareBit)
+    ) { (phase, artifacts), config, role, version, shareBit ->
+        render(phase, gates(config, role, version), shareBit).withArtifacts(artifacts)
     }.stateIn(scope, SharingStarted.Eagerly, ShareSheetState.Closed)
 
     init {
@@ -134,9 +152,28 @@ class ShareLinkController internal constructor(
         access.close()
         val next = Session(conversationId, target, focusShareId)
         session = next
+        projectChat?.open(conversationId, target)
         val gen = ++generation
         phase.value = Phase.Loading
+        artifacts.value = null
         scope.launch { load(gen, next) }
+        if (configRepository.startupConfig.value?.exhibitsEnabled == true) scope.launch { loadArtifacts(gen, next) }
+    }
+
+    /** Nothing is sent until Create or Update. */
+    fun setIncludeArtifacts(include: Boolean) {
+        if ((phase.value as? Phase.Linked)?.reduced == true) return
+        artifacts.update { it?.copy(include = include) }
+    }
+
+    /** True when the user chose to share them and may share any; null when the chat shows none. */
+    private fun includeArtifacts(): Boolean? = artifacts.value?.takeIf { it.shown > 0 }?.let { it.include && it.allowed > 0 }
+
+    private suspend fun loadArtifacts(gen: Long, active: Session) {
+        val targetId = active.target?.let { suspendRunCatching { it.resolve() }.getOrNull() as? ShareTarget.Saved }?.messageId
+        val counts = (shareRepository.chatArtifacts(active.conversationId, targetId) as? Result.Success)?.data ?: return
+        if (gen != generation || counts.shown == 0) return
+        artifacts.update { ArtifactsChoice(shown = counts.shown, allowed = counts.allowed, include = it?.include ?: false) }
     }
 
     fun retry() {
@@ -149,6 +186,7 @@ class ShareLinkController internal constructor(
 
     fun close() {
         access.close()
+        projectChat?.close()
         generation++
         session = null
         phase.value = Phase.Closed
@@ -184,7 +222,7 @@ class ShareLinkController internal constructor(
         scope.launch {
             val includeFiles = current.includeFiles
             val outcome = publish(active.target) { targetId ->
-                shareRepository.createShareLink(active.conversationId, targetId, includeFiles)
+                shareRepository.createShareLink(active.conversationId, targetId, includeFiles, includeArtifacts())
             }
             if (gen != generation) return@launch
             when (outcome) {
@@ -205,7 +243,7 @@ class ShareLinkController internal constructor(
         phase.value = current.copy(busy = ShareSheetBusy.UPDATING, error = null)
         scope.launch {
             val outcome = publish(active.target) { targetId ->
-                shareRepository.updateShareLink(current.shareId, targetId, current.includeFiles)
+                shareRepository.updateShareLink(current.shareId, targetId, current.includeFiles, includeArtifacts())
                     .map { it.shareId ?: current.shareId }
             }
             if (gen != generation) return@launch
@@ -258,12 +296,16 @@ class ShareLinkController internal constructor(
     }
 
     private suspend fun load(gen: Long, active: Session) {
-        val next = when (val result = shareRepository.lookupShareLink(active.conversationId)) {
+        val result = shareRepository.lookupShareLink(active.conversationId)
+        val next = when (result) {
             is Result.Success -> phaseFor(result.data, active.focusShareId)
             is Result.Error -> Phase.Failed(result.toShareFailure().toSheetError())
             is Result.Loading -> return
         }
-        if (gen == generation) phase.value = next
+        if (gen != generation) return
+        phase.value = next
+        val stored = (result as? Result.Success)?.data?.includeArtifacts == true
+        artifacts.update { it?.copy(include = stored) ?: ArtifactsChoice(shown = 0, allowed = 0, include = stored) }
     }
 
     /**
@@ -387,6 +429,17 @@ class ShareLinkController internal constructor(
     )
 
     private data class LinkShareBit(val resourceId: String, val granted: Boolean)
+
+    private data class ArtifactsChoice(val shown: Int, val allowed: Int, val include: Boolean)
+
+    private fun ShareSheetState.withArtifacts(choice: ArtifactsChoice?): ShareSheetState {
+        val option = choice?.takeIf { it.shown > 0 }?.let { ArtifactsOption(it.include && it.allowed > 0, it.allowed, it.shown) }
+        return when (this) {
+            is ShareSheetState.NoLink -> copy(artifactsOption = option)
+            is ShareSheetState.Linked -> copy(artifactsOption = option?.takeIf { canUpdate })
+            else -> this
+        }
+    }
 
     /** SHARED_LINKS SHARE, fail-closed as the server's `checkShareAccess` is. */
     private fun UserRolePermissions?.canShareLinks(): Boolean =

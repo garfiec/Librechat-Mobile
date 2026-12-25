@@ -46,6 +46,7 @@ class TagRepositoryCreateTest {
             activeAccountProvider = InMemoryActiveAccountProvider(AccountState.Resolved(account)),
             changes = TagChangeSignal(),
             applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            detectedBackend = { null },
         )
     }
 

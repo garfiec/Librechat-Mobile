@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.ui.components.share
 
+import com.garfiec.librechat.core.model.share.ArtifactsOption
 import com.garfiec.librechat.core.model.share.FilesOption
 import com.garfiec.librechat.core.model.share.ShareAudience
 import com.garfiec.librechat.core.model.share.ShareSheetBusy
@@ -27,6 +28,8 @@ internal data class ShareSheetControls(
     val files: FilesOption? = null,
     /** The switch's caption says it takes effect on Update (a live link). */
     val filesAppliesOnUpdate: Boolean = false,
+    /** The Share artifacts switch; null hides it. */
+    val artifacts: ArtifactsOption? = null,
     val update: Boolean = false,
     val preview: Boolean = false,
     val manageAccess: Boolean = false,
@@ -53,6 +56,7 @@ internal data class ShareSheetControls(
                 cannotCreateReason = !state.canCreate,
                 // The choice only matters for a link the user can create.
                 files = state.filesOption.takeIf { state.canCreate },
+                artifacts = state.artifactsOption.takeIf { state.canCreate },
                 busy = state.busy,
                 error = state.error,
             )
@@ -71,6 +75,7 @@ internal data class ShareSheetControls(
                 // The switch applies only on Update, so without Update it would do nothing.
                 files = state.filesOption.takeIf { canUpdate },
                 filesAppliesOnUpdate = true,
+                artifacts = state.artifactsOption.takeIf { canUpdate },
                 update = canUpdate,
                 preview = state.canPreview,
                 manageAccess = state.canManageAccess && !state.reduced,

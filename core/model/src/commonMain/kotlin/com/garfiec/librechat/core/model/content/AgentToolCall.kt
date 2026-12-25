@@ -45,6 +45,8 @@ data class AgentToolCall(
      * name could match a different one of the reader's. Public share links leave it out.
      */
     val skillId: String? = null,
+    /** The tool that ran when [name] is the dispatcher (`call_tool`); read through [displayed]. */
+    val dispatched: DispatchedToolCall? = null,
     /**
      * Terminal lifecycle status of the run step that produced this call (v0.8.8-rc2), stamped by
      * the server from `on_run_step_closed`. Absent on parts saved before the event existed and on

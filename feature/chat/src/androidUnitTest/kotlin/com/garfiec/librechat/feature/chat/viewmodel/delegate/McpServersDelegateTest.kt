@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.model.mcp.McpServerDiscovery
 import com.garfiec.librechat.core.model.mcp.McpServerStatus
 import com.garfiec.librechat.core.model.mcp.McpToolCatalog
 import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.feature.chat.model.mcpServerTitles
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
@@ -44,7 +45,7 @@ class McpServersDelegateTest : McpServersDelegateTestBase() {
             "jira", McpDisplayStatus.NEEDS_SETUP,
             "notes", McpDisplayStatus.ON_DEMAND,
             "fresh", McpDisplayStatus.UNKNOWN,
-        ).inOrder()
+        )
         assertThat(handle.state.mcpServers.first { it.name == "github" }.title).isEqualTo("GitHub")
     }
 
@@ -387,6 +388,18 @@ class McpServersDelegateTest : McpServersDelegateTestBase() {
     }
 
     @Test
+    fun serversAreListedByTheNameShownIgnoringCase() = runTest {
+        coEvery { mcpRepository.listServers() } returns Result.Success(servers + McpServer(name = "zeta", title = "alpha"))
+        coEvery { mcpRepository.getConnectionStatus() } returns Result.Success(needsSignIn)
+        val (handle, delegate) = newDelegate()
+        delegate.load()
+        advanceUntilIdle()
+        assertThat(handle.state.mcpServers.map { it.name })
+            .containsExactly("zeta", "fresh", "github", "jira", "linear", "notes", "sentry").inOrder()
+        assertThat(handle.state.mcpServers.mcpServerTitles()).containsExactly("zeta", "alpha", "github", "GitHub")
+    }
+
+    @Test
     fun aReturnLeavesTheReloadToAChipReconnectStillOut() = runTest {
         coEvery { mcpRepository.listServers() } returns Result.Success(servers)
         coEvery { mcpRepository.getConnectionStatus() } returns Result.Success(needsSignIn)
@@ -636,7 +649,7 @@ class McpServersDelegateTest : McpServersDelegateTestBase() {
 
         assertThat(handle.state.settingChipInputs.mcpServers.map { it.name }).containsExactly("github")
         assertThat(handle.state.offeredMcpServers.map { it.name }).containsExactly("github")
-        assertThat(handle.state.mcpServers.map { it.name }).containsExactly("github", "docs").inOrder()
+        assertThat(handle.state.mcpServers.map { it.name }).containsExactly("docs", "github").inOrder()
     }
 
     @Test
@@ -674,7 +687,7 @@ class McpServersDelegateTest : McpServersDelegateTestBase() {
             )
         }
 
-        assertThat(handle.state.offeredMcpServers.map { it.name }).containsExactly("github", "docs").inOrder()
+        assertThat(handle.state.offeredMcpServers.map { it.name }).containsExactly("docs", "github").inOrder()
         assertThat(handle.state.lockedMcpServers).containsExactly("docs")
     }
 

@@ -30,6 +30,8 @@ import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.components.artifact.ProvideAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.artifact.rememberAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
+import com.garfiec.librechat.feature.chat.library.ArtifactLibraryScreen
+import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptsLibraryScreen
 import com.garfiec.librechat.feature.chat.screen.ArtifactFullscreenScreen
@@ -120,8 +122,15 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
 /**
  * The in-app viewer for one of the ACTIVE account's shared links, by [shareId]. A link on another
  * signed-in account's server is pushed only after the switch to that account has reset the stack.
+ * With [projectId], [shareId] is a chat shared read-only with that project.
  */
-@Serializable data class SharedChat(val shareId: String) : ChatRoute
+/** The artifact library (0.8.10-rc1 exhibits). */
+@Serializable data object ArtifactLibrary : ChatRoute
+
+/** One library artifact at [version], or its newest when null. */
+@Serializable data class LibraryArtifactViewer(val artifactId: String, val version: Int? = null) : ChatRoute
+
+@Serializable data class SharedChat(val shareId: String, val projectId: String? = null) : ChatRoute
 
 @Suppress("LongParameterList") // one callback per host navigation action
 fun EntryProviderScope<NavKey>.chatEntries(
@@ -233,6 +242,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
             }
         }
     }
+    artifactLibraryEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
     entry<PromptsLibrary> {
         // The chat entry is off-composition while the library is up, so the text is staged here and
         // collected when the chat screen re-enters on pop.
@@ -256,6 +266,19 @@ fun EntryProviderScope<NavKey>.chatEntries(
     }
 }
 
+private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
+    onNavigate: (NavKey) -> Unit,
+    onBack: () -> Unit,
+    onRemove: (NavKey) -> Unit,
+) {
+    entry<ArtifactLibrary> {
+        ArtifactLibraryScreen(onBack = onBack, onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) })
+    }
+    entry<LibraryArtifactViewer> { key ->
+        LibraryArtifactViewerScreen(artifactId = key.artifactId, version = key.version, onBack = { onRemove(key) })
+    }
+}
+
 /**
  * The shared-chat viewer. Continue's copy takes its place, so Back from the copy returns to where the
  * link was opened.
@@ -269,6 +292,7 @@ private fun EntryProviderScope<NavKey>.sharedChatEntry(
         ProvideOpenArtifact(onNavigate) {
             SharedChatScreen(
                 shareId = key.shareId,
+                projectId = key.projectId,
                 onNavigateBack = onBack,
                 onOpenConversation = { conversationId ->
                     onRemove(key)
@@ -391,5 +415,7 @@ val chatSerializersModule = SerializersModule {
         subclass(ConversationMedia::class, ConversationMedia.serializer())
         subclass(ArtifactFullscreen::class, ArtifactFullscreen.serializer())
         subclass(SharedChat::class, SharedChat.serializer())
+        subclass(ArtifactLibrary::class, ArtifactLibrary.serializer())
+        subclass(LibraryArtifactViewer::class, LibraryArtifactViewer.serializer())
     }
 }

@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Приостановлено: недостаточно средств на балансе для запуска.</string>
     <string name="schedule_disabled_project">Приостановлено: проект, в который сохранялись запуски, был удалён.</string>
     <string name="schedule_disabled_project_required">Приостановлено: теперь сервер требует проект, а у этого расписания его нет.</string>
+    <string name="schedule_disabled_sign_in_required">Приостановлено: это расписание действует от вашего имени и требует фонового входа. Войдите в веб-версии: Настройки, Интеграции, Фоновый вход.</string>
+    <string name="schedule_sign_in_required">Это расписание действует от вашего имени, поэтому требует фонового входа. Войдите в веб-версии: Настройки, Интеграции, а затем запустите его.</string>
     <string name="schedule_disabled_unknown">Приостановлено сервером.</string>
     <string name="schedule_weekday_sun">Вс</string>
     <string name="schedule_weekday_mon">Пн</string>
@@ -161,4 +163,9 @@
     <string name="fixed_run_check">Проверить этот запуск</string>
     <string name="fixed_run_open_chat">Открыть чат</string>
     <string name="fixed_run_retry">Повторить</string>
+    <string name="fixed_run_live_following">Запланированный запуск продолжается…</string>
+    <string name="fixed_run_live_finished">Поток запланированного запуска завершён.</string>
+    <string name="fixed_run_live_reconcile">Этот запуск изменился. Проверьте, нет ли новой проверки, или посмотрите результат в разделе «Активность».</string>
+    <string name="fixed_run_live_interrupted">Приватный поток завершился раньше времени. Проверьте этот запуск, прежде чем делать что-то ещё.</string>
+    <string name="fixed_run_live_reconnect">Переподключиться к этому запуску</string>
 </resources>

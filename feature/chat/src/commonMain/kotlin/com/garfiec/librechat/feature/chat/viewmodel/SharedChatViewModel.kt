@@ -43,6 +43,9 @@ import kotlinx.coroutines.launch
  * Every load hands out fresh anonymized ids, so branch choices are dropped with each one; the fork
  * addresses the branch by its tip's index in the snapshot instead (scripts/mirrors.json
  * `share-fork-index-revision`, `share-viewer-active-tail`).
+ *
+ * With [projectId], [shareId] is a chat shared with that project (v0.8.10-rc1): it is read, its
+ * files fetched and Continue answered through the project's routes, which answer as a link does.
  */
 class SharedChatViewModel(
     private val shareId: String,
@@ -51,10 +54,15 @@ class SharedChatViewModel(
     private val activeAccountProvider: ActiveAccountProvider,
     private val serverUrlProvider: ServerUrlProvider,
     private val configRepository: ConfigRepository,
+    private val projectId: String? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        SharedChatUiState(baseUrl = serverUrlProvider.getBaseUrl(), shareUrl = shareRepository.shareUrl(shareId)),
+        SharedChatUiState(
+            baseUrl = serverUrlProvider.getBaseUrl(),
+            shareUrl = projectId?.let { "${serverUrlProvider.getBaseUrl().trimEnd('/')}/workspace/projects/$it/chats/$shareId" }
+                ?: shareRepository.shareUrl(shareId),
+        ),
     )
     val uiState: StateFlow<SharedChatUiState> = _uiState.asStateFlow()
 
@@ -98,7 +106,7 @@ class SharedChatViewModel(
 
     /** Fetches the link for load [generation]; true when it loaded and is on screen. */
     private suspend fun fetch(generation: Long): Boolean {
-        val result = shareRepository.getSharedSnapshot(shareId)
+        val result = shareRepository.getSharedSnapshot(shareId, projectId)
         if (generation != loadGeneration) return false
         when (result) {
             is Result.Success -> show(result.data)
@@ -187,7 +195,7 @@ class SharedChatViewModel(
         val account = activeAccountProvider.currentAccountId()
         _uiState.update { it.copy(isContinuing = true) }
         viewModelScope.launch {
-            when (val result = shareRepository.forkSharedConversation(shareId, targetIndex, snapshot.updatedAt)) {
+            when (val result = shareRepository.forkSharedConversation(shareId, targetIndex, snapshot.updatedAt, projectId)) {
                 is Result.Success -> {
                     val conversation = result.data.conversation
                     val id = conversation.conversationId
@@ -271,14 +279,14 @@ class SharedChatViewModel(
      */
     suspend fun downloadAttachment(attachment: Attachment): ByteArray? {
         val fileId = attachment.fileId ?: return null
-        return (shareRepository.downloadSharedFile(shareId, fileId) as? Result.Success)?.data
+        return (shareRepository.downloadSharedFile(shareId, fileId, projectId) as? Result.Success)?.data
     }
 
     fun openTextFile(fileId: String, filename: String) {
         textFileJob?.cancel()
         _uiState.update { it.copy(textFile = SharedTextFile(filename)) }
         textFileJob = viewModelScope.launch {
-            val result = shareRepository.downloadSharedFile(shareId, fileId)
+            val result = shareRepository.downloadSharedFile(shareId, fileId, projectId)
             _uiState.update { state ->
                 if (state.textFile?.filename != filename) return@update state
                 state.copy(

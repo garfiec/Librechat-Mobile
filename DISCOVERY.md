@@ -2288,7 +2288,7 @@ version gate: the code path is the same either way.
 - Write guard: only `POST /api/messages/:c` refuses marker-bearing content (400 "Tool call previews
   cannot be saved as message content"); mobile never calls it. **`POST /api/convos/import` has no
   guard**: a file with previews would be stored shortened for good, so the importer and
-  `ConversationRepository.importConversation` refuse such a file client-side
+  `ConversationRepository.importConversations`/`startImportJob` refuse such a JSON file client-side
   (`ToolCallPreviewImportException`).
 
 ### v0.8.9 sync (tag v0.8.9, commit d4e85d22, 2026-11-17) — endpoint index
@@ -2635,6 +2635,178 @@ GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides C
                                   an attached picture). librechat.yaml model entries may be {name,
                                   vision} and endpoints take vision, but /api/models still serves names
                                   and /api/endpoints serves no vision (decode tolerates both anyway)
+```
+
+### v0.8.9 +dev partial sync (untagged dev commit 64f26ef0, 2026-12-22) — endpoint index
+
+Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The next line is assumed to be
+0.8.10-rc1. Entries marked "no change" needed none on mobile. Gated paths and config opt-ins have
+their rows in VERSION_GATES.md; everything else is announced by the response itself.
+
+**Removed endpoints**
+```
+none (route files only gained middleware: limiters, checkBan, configMiddleware)
+```
+
+**New endpoints**
+```
+/api/artifacts/*                                artifact library: list/create/get/patch/delete, copy,
+                                                archive, versions, view, link; versions/:n/report
+                                                answers on_artifact_version (BUILT, gated on config
+                                                exhibitsEnabled + ARTIFACTS USE: drawer Workspace ›
+                                                Artifacts with Mine/Shared tabs and search; viewer
+                                                frames the signed view address in a host page at
+                                                the server origin with the exhibit/hello channel,
+                                                reports findings (not_in_artifact explained), asks
+                                                before opening a link; rename, delete, versions
+                                                with restore, public link on/off and copy with
+                                                SHARE + exhibitsPublicLinks. Not built: archive and
+                                                the Archived tab, copy and create, editing, ACL
+                                                sharing, draft previews, the 8 s silence timeout
+                                                report, and live auto-open of a version a run saves)
+/api/share/artifact/:linkId, /share/artifact    public artifact links (BUILT: the viewer makes,
+                                                keeps and withdraws the link and copies
+                                                <server>/share/artifact/<linkId>; opening one in
+                                                the app is not built)
+GET /api/share/link/:conversationId/artifacts   artifacts a chat showed (BUILT: share sheet's
+                                                "Include artifacts (n)" switch, off by default,
+                                                sends includeArtifacts on create and update; an
+                                                update that omits it stops sharing them. Shared
+                                                chats' artifacts are not openable in the app)
+/api/marketplace/*                              Marketplace v2 for prompts, skills, MCP, agents
+                                                (BUILT, gated on config marketplaceV2 + MARKETPLACE
+                                                USE: the Agents drawer entry opens browse (kind
+                                                chips, search, Popular, Mine, promoted rail) with
+                                                the agents list one tap away; listing page with
+                                                install/update/uninstall (idempotency key kept on a
+                                                timeout or 5xx, pending installs polled 2 s for
+                                                60 s), owner unlist/relist; Publish to Marketplace
+                                                on agent, skill, prompt and MCP server pages
+                                                (MARKETPLACE PUBLISH + SHARE on the source): dry-run
+                                                review with warnings to acknowledge, a source
+                                                already listed publishes a new version, "All users"
+                                                is a listing ACL write after publish. Not built:
+                                                the moderator queue, a "Selected people" audience,
+                                                and connecting an installed MCP server that needs
+                                                sign-in from the listing page)
+GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId/files/:fileId[/preview|
+/download], GET /api/projects/conversations/:id/share, GET /api/projects/:id/files/:fileId
+                                                shared projects (BUILT: Projects › Shared with
+                                                you; project page owner line, Share (project ACL,
+                                                viewer/editor, PROJECTS SHARE scopes), Shared chats
+                                                opened read-only with Continue, stop; share sheet ›
+                                                Share with project (SHARE_CHATS); files show who
+                                                added them; owner-only actions hidden by
+                                                permissions bits. Chat routes gated supportsFeature
+                                                0.8.10-rc1 / 2026-12-20. A chat in no project is
+                                                not offered a project to share into)
+/api/skills/:id/revisions*, /api/skills/suggestions*
+                                                adaptive skills (BUILT: skill page › Self-improve,
+                                                Suggestions, History for the author; skill
+                                                approvals read "Improve skill …" with a diff;
+                                                gated featureSupport 0.8.10-rc1 / 2026-12-18,
+                                                probed once per page on an unplaced server)
+POST /api/skills/import/github                  install a skill from GitHub (BUILT: skills list ›
+                                                More › Install from GitHub; gated supportsFeature
+                                                0.8.10-rc1 / 2026-12-22 and
+                                                interface.skills.githubImport != false)
+GET|POST /api/convos/import/jobs[/:id]          background import jobs (BUILT: Settings › Privacy &
+                                                data › Import conversations, preview then confirm,
+                                                polled; gated supportsFeature 0.8.10-rc1 /
+                                                2026-12-21); older servers use the legacy import,
+                                                which now answers {imported, failed}
+GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (BUILT: the
+                                                fixed-run review follows a generating run read-only;
+                                                404 = the run ended or changed; gated
+                                                supportsFeature 0.8.10-rc1 / 2026-12-11)
+/api/integrations/*                             GitHub accounts in Settings (BUILT: list, add for
+                                                pulls, default, reconnect, disconnect; the connect
+                                                response's oauth_csrf cookie seeds the in-app sign-in;
+                                                events are set up on the web). Logout can 500 after
+                                                clearing cookies (verified: local teardown still runs)
+GET|POST|DELETE /api/background-sign-in         stored OpenID sign-in for background runs; POST and
+                                                DELETE are requireSameOrigin, so mobile can't store it
+                                                (BUILT: the schedule's repair label only)
+GET /api/insights/usage/:view                   usageStats (not used by mobile)
+```
+
+**Revised response shapes and behaviour**
+```
+PUT|DELETE /api/tags/:tag         :tag decoded once (958762a3, 2026-12-18); a double escape 404s
+                                  (BUILT, gated: escaped twice only on a proven-older server and only
+                                  for a name with '%')
+POST /api/auth/login              banned account: 403 {message: "auth_banned"} (BUILT: shown as a ban);
+                                  email login off: 403 + code EMAIL_LOGIN_DISABLED (BUILT, keyed on the
+                                  code, status fallback kept)
+POST /api/auth/resetPassword      invalid/expired token: 400 code INVALID_RESET_TOKEN (BUILT: expired
+                                  link state with a new-link action)
+POST /api/agents/chat/resume      a denial is 429/403 JSON {message: <stringified violation or text>},
+                                  no longer SSE refusal frames (BUILT); empty balance: 429
+                                  {code: token_balance} (BUILT: balance notice, approval kept)
+GET  /api/agents/chat/status/:id  + codeApprovalMode (BUILT: approval mode narrowed to the run's)
+pendingAction                     + resumeAgentId (BUILT: sent as the resume's agent_id when it differs)
+tool calls                        + dispatched {name, args} for call_tool dispatcher calls (BUILT: card
+                                  shows the real tool); sign_in_mcp_<server> calls raise the MCP OAuth
+                                  prompt as its own `oauth:<call id>` step, projected into
+                                  pendingOAuthPrompts like any other (no change: mobile already ties an
+                                  `oauth:` prompt to the call its id names)
+on_token_usage                    + context_input_tokens, preferred for the prompt count (no change:
+                                  mobile never reconciles the live gauge to on_token_usage; the saved
+                                  and resumed snapshots are reconciled server-side with it, and
+                                  aggregate input stays the billing figure)
+on_artifact_version               new step event (BUILT: the chat repository declines it at once
+                                  unless the library viewer shows that version, whose report answers
+                                  it; artifact tool calls draw cards, refusals count as failed)
+sync frame pendingEvents          replay earlier attachments (BUILT: duplicates dropped); an initial GET
+                                  may carry created + sync inline (verified)
+message                           finish_reason content_filter (BUILT: notice, no Continue);
+                                  metadata.promptCacheReset (BUILT: notice); contextUpdates never user
+                                  text
+error types                       + tool_call_truncated, document_page_limit {pages, limit},
+                                  code_interpreter_spreadsheet_unavailable, session_run_budget_exhausted,
+                                  session_run_budget_unavailable (BUILT: worded)
+approval description codes        + tool_approval_hook_failed (BUILT: worded); overwrite args shown
+ephemeral agent ids               + `__v2__` percent-escaped form (BUILT: parsed on Compare reopen)
+schedules                         disabledReason sign_in_required (BUILT: repair label)
+GET /api/config                   + backgroundSignIn, autoSubmitFromUrlOptIn (autoSubmitFromUrl now
+                                  defaults false; mobile has no URL prompt), usageStats; exhibitsEnabled,
+                                  exhibitsPublicLinks, marketplaceV2 (BUILT); exhibitsFileSizeLimit
+                                  (decoded; mobile uploads no artifact files), interface.projects.share, interface.skills.githubImport,
+                                  interface.mcpServers.contacts
+role permissions                  + SHARE_GROUPS (group/role grants; absent inherits SHARE) (BUILT);
+                                  PROJECTS SHARE/SHARE_GROUPS/SHARE_PUBLIC/SHARE_CHATS (BUILT)
+PATCH /api/projects/:id           204 with no body for a member without VIEW (BUILT: the project is
+                                  read back); responses carry permissions, owner, sharedWith,
+                                  instructionsEditor; the list's first page carries shared[] and
+                                  moreShared (BUILT)
+skills                            source "marketplace" is user-editable (BUILT); + marketplace
+                                  {listingId, disabled} on installed copies (decoded)
+POST /api/files                   + warning when fallback text extraction fails (BUILT: a chat notice);
+                                  takes execute_code="true" for a spreadsheet in an ephemeral
+                                  chat with Run Code on (BUILT); non-string or repeated multipart
+                                  fields are refused (mobile complies)
+/images/*                         Azure blob URL credentials stripped, private Azure images rewritten
+                                  to /images/...; /images also takes a Bearer token (BUILT: docs)
+presets                           a cleared field must be sent as null to $unset it (no change: mobile
+                                  never updates a preset's fields; Save always creates a new preset)
+message search                    protected search may return sparse hits (no model/sender/createdAt,
+                                  nextCursor null) or 503 (verified: a sparse hit decodes and merges;
+                                  a 503 leaves the local hits with the server half marked failed)
+composer reasoning                agent chats on custom endpoints (web read endpointType first; no
+                                  change: mobile resolves an agent through its provider's config)
+citations                         unfinished trailing marker and withoutCitations (ChatPanel package;
+                                  no change: mobile already holds back a partial tail and strips copy)
+context breakdown                 last response cost beside the running total (no change: the "Both"
+                                  cost scope already puts the last turn's cost in its header)
+markdown                          single tilde no longer strikes through (no change: mobile's GFM
+                                  parser strikes only ~~double~~); bare <br> lines break (BUILT)
+mcp                               OAuth buttons named by server title, lists sorted by name (BUILT);
+                                  connection reason credentials_rejected (BUILT: says so; a failed or
+                                  disconnected server with user variables offers Configure);
+                                  support_contact / owner_contact under interface.mcpServers.contacts
+                                  (BUILT: contact line; an edit resends support_contact)
+KnownEndpoints                    + scaleway (BUILT)
+/api/agents/v1/*                  upstream-flagged breaking changes; mobile does not call these
 ```
 
 ### Other

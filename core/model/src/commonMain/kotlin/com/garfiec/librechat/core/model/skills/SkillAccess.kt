@@ -7,6 +7,9 @@ import com.garfiec.librechat.core.model.User
 object SkillSource {
     const val INLINE = "inline"
     const val DEPLOYMENT = "deployment"
+
+    /** A copy installed from a Marketplace listing: the user's own, editable like an inline skill. */
+    const val MARKETPLACE = "marketplace"
 }
 
 /**

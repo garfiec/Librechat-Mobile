@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">Suspendue : solde insuffisant pour l'exécution.</string>
     <string name="schedule_disabled_project">Suspendue : le projet dans lequel elle classait ses exécutions a été supprimé.</string>
     <string name="schedule_disabled_project_required">Suspendue : ce serveur exige désormais un projet, et cette planification n'en a aucun.</string>
+    <string name="schedule_disabled_sign_in_required">Suspendue : cette planification agit en votre nom et a besoin d'une connexion en arrière-plan. Connectez-vous sur le web dans Paramètres, Intégrations, Connexion en arrière-plan.</string>
+    <string name="schedule_sign_in_required">Cette planification agit en votre nom et a donc besoin d'une connexion en arrière-plan. Connectez-vous sur le web dans Paramètres, Intégrations, puis lancez-la.</string>
     <string name="schedule_disabled_unknown">Suspendue par le serveur.</string>
     <string name="schedule_weekday_sun">Dim</string>
     <string name="schedule_weekday_mon">Lun</string>
@@ -161,4 +163,9 @@
     <string name="fixed_run_check">Vérifier cette exécution</string>
     <string name="fixed_run_open_chat">Ouvrir la discussion</string>
     <string name="fixed_run_retry">Réessayer</string>
+    <string name="fixed_run_live_following">L’exécution planifiée se poursuit…</string>
+    <string name="fixed_run_live_finished">Le flux de l’exécution planifiée est terminé.</string>
+    <string name="fixed_run_live_reconcile">Cette exécution a changé. Vérifiez s’il y a un nouvel examen ou consultez son résultat dans Activité.</string>
+    <string name="fixed_run_live_interrupted">Le flux privé s’est arrêté prématurément. Vérifiez cette exécution avant toute autre action.</string>
+    <string name="fixed_run_live_reconnect">Se reconnecter à cette exécution</string>
 </resources>

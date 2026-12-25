@@ -109,6 +109,10 @@ data class DrawerUiState(
     val agentsEnabled: Boolean = true,
     /** MARKETPLACE.USE: browsing agents. Upstream's USER role is denied it by default. */
     val marketplaceEnabled: Boolean = true,
+    /** Marketplace v2 lists prompts, skills and MCP servers too, so it needs no AGENTS.USE. */
+    val marketplaceV2: Boolean = false,
+    /** The server's artifact library (`exhibitsEnabled`) and the role's ARTIFACTS.USE. */
+    val artifactsEnabled: Boolean = false,
     /**
      * Bookmarks and the favorite star (BOOKMARKS USE and `interface.bookmarks`): the stars,
      * Favorites, the menu's Favorite and "Bookmarks…".
@@ -155,11 +159,12 @@ data class DrawerUiState(
             groupedConversations.isEmpty() && pinnedConversations.isEmpty() && favoriteConversations.isEmpty()
 
     /**
-     * The Agents entry (phone drawer and tablet sidebar): AGENTS.USE and MARKETPLACE.USE, as the web
-     * app hides its marketplace. It is also the app's only way to the agent editor, so a role without
-     * MARKETPLACE.USE can't create or edit agents here; that was decided, not overlooked.
+     * The Agents entry (phone drawer and tablet sidebar): MARKETPLACE.USE, and AGENTS.USE unless the
+     * server runs Marketplace v2, as the web app gates its marketplace. It is also the app's only way
+     * to the agent editor, so a role without MARKETPLACE.USE can't create or edit agents here; that
+     * was decided, not overlooked.
      */
-    val agentsEntryVisible: Boolean get() = agentsEnabled && marketplaceEnabled
+    val agentsEntryVisible: Boolean get() = marketplaceEnabled && (agentsEnabled || marketplaceV2)
 
     /** The Workspace tray's destinations this role and server allow, in tray order. */
     val visibleWorkspace: List<WorkspaceDestination> get() = WorkspaceDestination.entries.filter { destination ->
@@ -171,6 +176,7 @@ data class DrawerUiState(
             WorkspaceDestination.SCHEDULES -> schedulesEnabled
             WorkspaceDestination.MEMORIES -> memoriesEnabled
             WorkspaceDestination.BOOKMARKS -> bookmarksEnabled
+            WorkspaceDestination.ARTIFACTS -> artifactsEnabled
             WorkspaceDestination.FILES, WorkspaceDestination.SHARED_LINKS, WorkspaceDestination.ARCHIVED -> true
         }
     }

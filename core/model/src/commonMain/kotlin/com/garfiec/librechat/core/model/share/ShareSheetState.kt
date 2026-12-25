@@ -25,6 +25,7 @@ sealed interface ShareSheetState {
         val audience: ShareAudience,
         val busy: ShareSheetBusy? = null,
         val error: ShareSheetError? = null,
+        val artifactsOption: ArtifactsOption? = null,
     ) : ShareSheetState
 
     /**
@@ -57,6 +58,8 @@ sealed interface ShareSheetState {
         val showQrCode: Boolean = true,
         val busy: ShareSheetBusy? = null,
         val error: ShareSheetError? = null,
+        /** Like [filesOption], it takes effect only on Update. */
+        val artifactsOption: ArtifactsOption? = null,
     ) : ShareSheetState
 
     data class Failed(val error: ShareSheetError) : ShareSheetState
@@ -69,6 +72,12 @@ data class FilesOption(val includeFiles: Boolean) {
         val NEW_LINK = FilesOption(includeFiles = true)
     }
 }
+
+/**
+ * The "Share artifacts" switch, present only for a chat that shows library artifacts. [allowed] of
+ * the [shown] are ones the user may share; with none allowed the switch is off and disabled.
+ */
+data class ArtifactsOption(val include: Boolean, val allowed: Int, val shown: Int)
 
 /**
  * Who can open a link, as this server's policy, not a per-link setting: the list carries no

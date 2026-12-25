@@ -19,8 +19,10 @@ import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
+import com.garfiec.librechat.core.model.permissions.ShareScopes
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
+import com.garfiec.librechat.core.model.permissions.shareScopes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -49,6 +51,14 @@ class AclPolicy(
     val defaultRoleId: String?,
 ) {
     companion object {
+        /** A Chat Project (v0.8.10-rc1): its owner shares it as viewer or editor. */
+        val Project = AclPolicy(
+            resourceType = ResourceType.PROJECT,
+            permissionType = PermissionType.PROJECTS,
+            ownerRoleId = "${ResourceType.PROJECT}_owner",
+            defaultRoleId = "${ResourceType.PROJECT}_viewer",
+        )
+
         /** A shared link: viewers only; the owner can't be changed (upstream rejects it with a 400). */
         val SharedLink = AclPolicy(
             resourceType = ResourceType.SHARED_LINK,
@@ -248,6 +258,7 @@ class AclController(
         canSearch = role.hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, Permission.VIEW_USERS) ||
             role.hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, Permission.VIEW_GROUPS) ||
             role.hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, Permission.VIEW_ROLES),
+        scopes = role.shareScopes(policy.permissionType),
     )
 
     private fun render(phase: Phase, search: AclSearch, gates: Gates): AclState = when (phase) {
@@ -266,7 +277,7 @@ class AclController(
                 roles = phase.roles,
                 grantRoleId = phase.grantRoleId,
                 search = if (gates.canSearch) {
-                    search.copy(results = search.results.filterNot { it.key in granted })
+                    search.copy(results = search.results.filter { it.key !in granted && gates.scopes.allows(it.type) })
                 } else {
                     AclSearch()
                 },
@@ -276,7 +287,8 @@ class AclController(
         }
     }
 
-    private data class Gates(val canSharePublic: Boolean, val canSearch: Boolean)
+    /** [scopes] drops the people a role may not grant this type to (SHARE, SHARE_GROUPS). */
+    private data class Gates(val canSharePublic: Boolean, val canSearch: Boolean, val scopes: ShareScopes)
 
     private sealed interface Phase {
         data object Closed : Phase

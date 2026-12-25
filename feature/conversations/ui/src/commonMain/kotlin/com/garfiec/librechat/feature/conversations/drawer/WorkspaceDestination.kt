@@ -20,6 +20,7 @@ enum class WorkspaceDestination(val storageId: String, val group: WorkspaceGroup
     MEMORIES("memories", WorkspaceGroup.DATA),
     BOOKMARKS("bookmarks", WorkspaceGroup.DATA),
     FILES("files", WorkspaceGroup.DATA),
+    ARTIFACTS("artifacts", WorkspaceGroup.DATA),
     SHARED_LINKS("shared_links", WorkspaceGroup.DATA),
     ARCHIVED("archived", WorkspaceGroup.DATA),
     ;

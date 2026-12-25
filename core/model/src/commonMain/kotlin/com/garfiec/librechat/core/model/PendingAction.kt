@@ -21,6 +21,8 @@ import kotlinx.serialization.json.JsonElement
 data class PendingAction(
     val actionId: String? = null,
     val streamId: String? = null,
+    /** The agent that owns this pause (a handoff or steered agent can differ from the turn's). */
+    val resumeAgentId: String? = null,
     val conversationId: String? = null,
     val runId: String? = null,
     val responseMessageId: String? = null,
@@ -132,7 +134,7 @@ data class ToolApprovalRequest(
     val name: String = "",
     val arguments: JsonElement? = null,
     @SerialName("tool_call_id") val toolCallId: String = "",
-    /** Prose, or a code the card words itself: [SCHEDULE_OWNER_APPROVAL], [SUBSCRIPTION_OWNER_APPROVAL]. */
+    /** Prose, or a code the card words itself: [SCHEDULE_OWNER_APPROVAL], [SUBSCRIPTION_OWNER_APPROVAL], [HOOK_FAILED]. */
     val description: String? = null,
     /**
      * Server-authored provenance (v0.8.9-rc1): [SOURCE_LIBRECHAT_CODE] for the server's own code
@@ -150,6 +152,9 @@ data class ToolApprovalRequest(
         const val SOURCE_LIBRECHAT_CODE = "librechat_code"
         const val SCHEDULE_OWNER_APPROVAL = "schedule_owner_approval"
         const val SUBSCRIPTION_OWNER_APPROVAL = "subscription_owner_approval"
+
+        /** The approval policy hook failed, so the call falls back to asking (`HOOK_FAILURE_APPROVAL_REASON`). */
+        const val HOOK_FAILED = "tool_approval_hook_failed"
     }
 }
 

@@ -27,6 +27,14 @@ class AgentDisplayMappersTest {
     }
 
     @Test
+    fun `the page keeps the database id the permissions and marketplace routes take`() {
+        val page = Agent(id = "agent_abc", mongoId = "65f0c0ffee").toDetailDisplayData(BASE)
+
+        assertThat(page.id).isEqualTo("agent_abc")
+        assertThat(page.dbId).isEqualTo("65f0c0ffee")
+    }
+
+    @Test
     fun `a support contact with only an email shows the email on the card`() {
         val agent = Agent(
             id = "a",

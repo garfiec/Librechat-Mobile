@@ -144,7 +144,7 @@ object ReasoningSettingResolver {
         fun find(key: String) = settings.firstOrNull { it.key == key }
         if (endpoint == GOOGLE) {
             if (EndpointParameterRegistry.hasGoogleThinkingBudget(model)) return find(ReasoningOverrideKeys.THINKING_BUDGET)
-            if (GEMINI_THINKING_LEVEL.containsMatchIn(model)) return find(ReasoningOverrideKeys.THINKING_LEVEL)
+            if (supportsGoogleThinkingLevel(model)) return find(ReasoningOverrideKeys.THINKING_LEVEL)
             return null
         }
         val isAnthropic = endpoint == ANTHROPIC ||
@@ -176,19 +176,20 @@ object ReasoningSettingResolver {
     ): List<ReasoningSetting> {
         val grok = EndpointParameterRegistry.grok47Efforts(model)
         val cyber = grok == null && EndpointParameterRegistry.isGpt6Cyber(defaultParamsEndpoint, model)
-        val xhighGemini = defaultParamsEndpoint == GOOGLE && EndpointParameterRegistry.supportsGeminiXHighThinking(model)
-        val xhighLevels = xhighGemini && thinkingLevelXhighSupported
-        val sol62 = firstPartyEndpoint && EndpointParameterRegistry.isGpt62Sol(model)
+        val levelsOnly = defaultParamsEndpoint == GOOGLE && EndpointParameterRegistry.geminiLevelsOnly(model)
+        val geminiLevels = EndpointParameterRegistry.geminiThinkingLevels(model, thinkingLevelXhighSupported)
+            ?.takeIf { levelsOnly }
+        val reasoningOnly = firstPartyEndpoint && EndpointParameterRegistry.alwaysReasons(model)
         val family = settings.mapNotNull { setting ->
             when {
-                xhighGemini && setting.key == ReasoningOverrideKeys.THINKING_BUDGET -> null
-                xhighLevels && setting.key == ReasoningOverrideKeys.THINKING_LEVEL ->
-                    setting.copy(options = EndpointParameterRegistry.GEMINI_XHIGH_THINKING_LEVELS)
+                levelsOnly && setting.key == ReasoningOverrideKeys.THINKING_BUDGET -> null
+                geminiLevels != null && setting.key == ReasoningOverrideKeys.THINKING_LEVEL ->
+                    setting.copy(options = geminiLevels)
                 setting.key != ReasoningOverrideKeys.REASONING_EFFORT -> setting
                 grok != null -> setting.copy(options = grok)
                 cyber -> null
-                EndpointParameterRegistry.isGpt6NoMinimalTier(model) ->
-                    setting.copy(options = setting.options?.filterNot { it == "minimal" || (sol62 && it == "none") })
+                EndpointParameterRegistry.isGpt6NoMinimalTier(model) || reasoningOnly ->
+                    setting.copy(options = setting.options?.filterNot { it == "minimal" || (reasoningOnly && it == "none") })
                 else -> setting
             }
         }
@@ -340,7 +341,7 @@ object ReasoningSettingResolver {
     )
 
     // MIRRORED from upstream `isKnownOpenAIReasoningModel`, `isManualClaudeThinkingModel` and the
-    // Gemini 3+/Gemma 4+ test in `resolveReasoningSetting`.
+    // Gemini 3+/Gemma 4+ test in `supportsGoogleThinkingLevel`.
     private val KNOWN_OPENAI_REASONING_MODEL = Regex(
         """(?:^|[/._-])(?:o[134](?:[-.]|$)|gpt[-.]?(?:[5-9]|\d{2,})(?:[-.]|$)|gpt[-.]?oss(?:[-.]|$))""",
         RegexOption.IGNORE_CASE,
@@ -349,6 +350,9 @@ object ReasoningSettingResolver {
         """claude-3[-.]7|claude-(?:sonnet|opus|haiku)-[4-9]|claude-[4-9](?:[-.][0-9]+)?-(?:sonnet|opus|haiku)""",
         RegexOption.IGNORE_CASE,
     )
+    private fun supportsGoogleThinkingLevel(model: String): Boolean =
+        EndpointParameterRegistry.isGeminiHelium(model) || GEMINI_THINKING_LEVEL.containsMatchIn(model)
+
     private val GEMINI_THINKING_LEVEL =
         Regex("""gemini-(?:[3-9]|\d{2,})|gemma-(?:[4-9]|\d{2,})""", RegexOption.IGNORE_CASE)
 }

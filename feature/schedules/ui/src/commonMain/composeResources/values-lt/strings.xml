@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Pristabdyta: vykdymui nepakanka lėšų.</string>
     <string name="schedule_disabled_project">Pristabdyta: projektas, kuriame buvo išsaugomi pokalbiai, ištrintas.</string>
     <string name="schedule_disabled_project_required">Pristabdyta: serveris dabar reikalauja projekto, bet šiam tvarkaraščiui jis nepriskirtas.</string>
+    <string name="schedule_disabled_sign_in_required">Pristabdyta: šis tvarkaraštis veikia jūsų vardu ir jam reikia prisijungimo fone. Prisijunkite žiniatinklyje: Nustatymai, Integracijos, Prisijungimas fone.</string>
+    <string name="schedule_sign_in_required">Šis tvarkaraštis veikia jūsų vardu, todėl jam reikia prisijungimo fone. Prisijunkite žiniatinklyje: Nustatymai, Integracijos, tada jį paleiskite.</string>
     <string name="schedule_disabled_unknown">Pristabdė serveris.</string>
     <string name="schedule_weekday_sun">Sk</string>
     <string name="schedule_weekday_mon">Pr</string>
@@ -158,4 +160,9 @@
     <string name="fixed_run_check">Patikrinti šį vykdymą</string>
     <string name="fixed_run_open_chat">Atidaryti pokalbį</string>
     <string name="fixed_run_retry">Bandyti dar kartą</string>
+    <string name="fixed_run_live_following">Suplanuotas vykdymas tęsiasi…</string>
+    <string name="fixed_run_live_finished">Suplanuoto vykdymo srautas baigėsi.</string>
+    <string name="fixed_run_live_reconcile">Šis vykdymas pasikeitė. Patikrinkite, ar nėra naujos peržiūros, arba žr. jo rezultatą skiltyje „Veikla“.</string>
+    <string name="fixed_run_live_interrupted">Privatus srautas baigėsi anksčiau laiko. Prieš atlikdami kitą veiksmą, patikrinkite šį vykdymą.</string>
+    <string name="fixed_run_live_reconnect">Vėl prisijungti prie šio vykdymo</string>
 </resources>

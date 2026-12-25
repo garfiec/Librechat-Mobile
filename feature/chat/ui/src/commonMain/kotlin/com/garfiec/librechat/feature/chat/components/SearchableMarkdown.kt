@@ -85,13 +85,13 @@ private fun runContentNode(node: ASTNode): ASTNode? = when (node.type) {
 private fun displayedText(markdown: String, contentNode: ASTNode): String =
     buildAnnotatedString { buildMarkdownAnnotatedString(markdown, contentNode, CountingSettings) }.text
 
-// Styles don't change the text built; only the annotator could, and the renderer's is a no-op while
+// Styles don't change the text built; only the annotator could, and the renderer's is this one while
 // find is open (the streaming cursor's never meets a query).
 private val CountingSettings = DefaultAnnotatorSettings(
     linkTextSpanStyle = TextLinkStyles(),
     codeSpanStyle = SpanStyle(),
     highlightSpanStyle = SpanStyle(),
-    annotator = NoOpMarkdownAnnotator,
+    annotator = ProseMarkdownAnnotator,
 )
 
 private val ATX_HEADINGS = setOf(

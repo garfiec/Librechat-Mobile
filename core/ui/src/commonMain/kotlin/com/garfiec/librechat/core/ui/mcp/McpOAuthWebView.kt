@@ -59,6 +59,8 @@ import org.jetbrains.compose.resources.stringResource
 fun McpOAuthSignInDialog(
     launch: McpOAuthLaunch.InApp,
     onOutcome: (McpOAuthOutcome) -> Unit,
+    /** The server's title, shown in place of its key when set. */
+    displayName: String? = null,
 ) {
     val currentOnOutcome by rememberUpdatedState(onOutcome)
     var reported by remember(launch) { mutableStateOf(false) }
@@ -75,6 +77,7 @@ fun McpOAuthSignInDialog(
         onDismissRequest = { report(McpOAuthOutcome.Abandoned) },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        val serverLabel = displayName?.takeIf { it.isNotBlank() } ?: launch.serverName
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 AdaptiveTopBar(
@@ -83,7 +86,7 @@ fun McpOAuthSignInDialog(
                             BarIcons.Close,
                             stringResource(Res.string.mcp_oauth_sign_in_close),
                         ) { report(McpOAuthOutcome.Abandoned) },
-                        title = BarTitle(stringResource(Res.string.mcp_oauth_sign_in_title, launch.serverName)),
+                        title = BarTitle(stringResource(Res.string.mcp_oauth_sign_in_title, serverLabel)),
                     ),
                     belowBar = location?.let { current -> { PageLocationRow(current) } },
                 )

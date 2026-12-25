@@ -48,9 +48,12 @@ class TagsApiTest {
 
     private fun json(text: String): JsonElement = Json.parseToJsonElement(text)
 
-    /** What upstream does to the segment: Express decodes the param, then the route decodes it again. */
+    /** What upstream does to the segment: Express decodes the param once. */
     private fun serverDecode(encodedPath: String): String =
-        encodedPath.removePrefix("/api/tags/").decodeURLPart().decodeURLPart()
+        encodedPath.removePrefix("/api/tags/").decodeURLPart()
+
+    /** Servers before 0.8.10-rc1: the route decodes Express's already-decoded param again. */
+    private fun legacyServerDecode(encodedPath: String): String = serverDecode(encodedPath).decodeURLPart()
 
     @Test
     fun `createTag posts the bare body without an arg wrapper and omits unset fields`() = runTest {
@@ -98,12 +101,12 @@ class TagsApiTest {
     }
 
     @Test
-    fun `a tag name is escaped twice to survive the server's double decode`() = runTest {
+    fun `a tag name is escaped once, as one segment`() = runTest {
         api().updateTag("50% off", position = 1)
-        assertThat(requests.last().url.encodedPath).isEqualTo("/api/tags/50%2525%2520off")
+        assertThat(requests.last().url.encodedPath).isEqualTo("/api/tags/50%25%20off")
 
         api().deleteTag("a/b")
-        assertThat(requests.last().url.encodedPath).isEqualTo("/api/tags/a%252Fb")
+        assertThat(requests.last().url.encodedPath).isEqualTo("/api/tags/a%2Fb")
     }
 
     @Test
@@ -123,6 +126,10 @@ class TagsApiTest {
             assertThat(put.removePrefix("/api/tags/")).doesNotContain("/")
             assertThat(serverDecode(put)).isEqualTo(name)
             assertThat(delete).isEqualTo(put)
+
+            // A server that decodes twice gets the name back from the pre-escaped form.
+            api().deleteTag(TagsApi.forDoubleDecodingServer(name))
+            assertThat(legacyServerDecode(requests.last().url.encodedPath)).isEqualTo(name)
         }
     }
 

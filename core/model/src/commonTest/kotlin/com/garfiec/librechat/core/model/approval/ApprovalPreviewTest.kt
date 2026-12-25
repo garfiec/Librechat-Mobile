@@ -100,6 +100,13 @@ class ApprovalPreviewTest {
     }
 
     @Test
+    fun anOverwritingCreateShowsItsArgumentsNotJustTheContents() {
+        val args = buildJsonObject { put("path", "a.txt"); put("content", "x"); put("overwrite", true) }
+        val preview = buildApprovalPreview(request("create_file", args))
+        assertEquals("{\n  \"path\": \"a.txt\",\n  \"content\": \"x\",\n  \"overwrite\": true\n}", preview.body)
+    }
+
+    @Test
     fun createFileFallsBackToFilePathAndToTheWholeArguments() {
         val args = buildJsonObject { put("file_path", "a.txt") }
         val preview = buildApprovalPreview(request("create_file", args))
@@ -271,5 +278,48 @@ class ApprovalPreviewTest {
         assertEquals("", previews[5].toolName)
         assertTrue(previews.all { it.truncated })
         assertEquals(MAX_BATCH_PREVIEW_CHARS, previews.sumOf { it.body.length + it.toolName.length })
+    }
+
+    // --- skill changes ---
+
+    @Test
+    fun anEditToASkillFileReadsAsADiffOfThatSkill() {
+        val args = buildJsonObject {
+            put("path", "skills/pdf-tools/SKILL.md")
+            put("old_text", "Use pdftk.\n")
+            put("new_text", "Use qpdf.\n")
+        }
+        val preview = buildApprovalPreview(request("edit_file", args, description = "Edit a file"))
+        assertEquals("pdf-tools", preview.skill)
+        assertEquals("@@\n-Use pdftk.\n+Use qpdf.", preview.body)
+        // The first changed line names an edit the agent gave no title.
+        assertEquals("Use qpdf.", preview.description)
+    }
+
+    @Test
+    fun anOverwriteOrAReplaceAllKeepsTheArgumentPreview() {
+        val overwrite = buildJsonObject {
+            put("path", "skills/pdf-tools/SKILL.md")
+            put("content", "new")
+            put("overwrite", true)
+        }
+        assertNull(buildApprovalPreview(request("create_file", overwrite)).skill)
+        val replaceAll = buildJsonObject {
+            put("path", "skills/pdf-tools/SKILL.md")
+            put("old_text", "a")
+            put("new_text", "b")
+            put("replace_all", true)
+        }
+        assertNull(buildApprovalPreview(request("edit_file", replaceAll)).skill)
+    }
+
+    @Test
+    fun aFileOutsideSkillsIsNoSkillChange() {
+        val args = buildJsonObject {
+            put("path", "src/main.kt")
+            put("old_text", "a")
+            put("new_text", "b")
+        }
+        assertNull(buildApprovalPreview(request("edit_file", args)).skill)
     }
 }

@@ -134,7 +134,10 @@ class ProviderIconsTest {
 
     @Test
     fun assetUrlIsNullWithoutAServedFileOrAServer() {
-        listOf(ProviderId.ANTHROPIC, ProviderId.AZURE, ProviderId.BEDROCK, ProviderId.XAI, ProviderId.MOONSHOT, ProviderId.VERCEL)
+        listOf(
+            ProviderId.ANTHROPIC, ProviderId.AZURE, ProviderId.BEDROCK, ProviderId.XAI, ProviderId.MOONSHOT,
+            ProviderId.VERCEL, ProviderId.SCALEWAY,
+        )
             .forEach { assertNull(providerAssetUrl(it, "https://host"), it.id) }
         assertNull(providerAssetUrl(ProviderId.GROQ, null))
         assertNull(providerAssetUrl(ProviderId.GROQ, ""))
@@ -155,6 +158,8 @@ class ProviderIconsTest {
     fun labelsAndMonograms() {
         assertEquals("Together AI", ProviderId.TOGETHER.label)
         assertEquals("Hugging Face", ProviderId.HUGGINGFACE.label)
+        assertEquals("Scaleway", ProviderId.SCALEWAY.label)
+        assertEquals(ProviderId.SCALEWAY, resolveProviderId("Scaleway"))
         assertEquals("xA", ProviderId.XAI.monogram)
         assertEquals("An", ProviderId.ANTHROPIC.monogram)
         assertEquals("Az", ProviderId.AZURE.monogram)

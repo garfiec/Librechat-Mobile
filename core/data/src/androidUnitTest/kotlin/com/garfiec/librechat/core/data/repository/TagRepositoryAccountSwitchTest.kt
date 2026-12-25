@@ -54,6 +54,7 @@ class TagRepositoryAccountSwitchTest {
             activeAccountProvider = accounts,
             changes = TagChangeSignal(),
             applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            detectedBackend = { null },
         )
     }
 

@@ -72,7 +72,10 @@ class ProjectsViewModel(
             return@CursorPager when (
                 val result = projectRepository.listAllProjectsInCustomOrder(search = requestedQuery.ifBlank { null })
             ) {
-                is Result.Success -> Result.Success(CursorPage(result.data.projects, nextCursor = null))
+                is Result.Success -> {
+                    showShared(result.data.shared, result.data.moreShared)
+                    Result.Success(CursorPage(result.data.projects, nextCursor = null))
+                }
                 is Result.Error -> result
                 is Result.Loading -> result
             }
@@ -86,10 +89,18 @@ class ProjectsViewModel(
                 limit = limit,
             )
         ) {
-            is Result.Success -> Result.Success(CursorPage(result.data.projects, result.data.nextCursor))
+            is Result.Success -> {
+                // Only the first page carries the projects others share.
+                if (cursor == null) showShared(result.data.shared, result.data.moreShared)
+                Result.Success(CursorPage(result.data.projects, result.data.nextCursor))
+            }
             is Result.Error -> result
             is Result.Loading -> result
         }
+    }
+
+    private fun showShared(shared: List<ChatProject>, more: Boolean) {
+        _uiState.update { it.copy(sharedProjects = shared, moreShared = more) }
     }
 
     init {

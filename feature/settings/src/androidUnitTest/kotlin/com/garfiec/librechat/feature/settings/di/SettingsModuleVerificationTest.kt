@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.datastore.ThemeDataStore
+import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.prefetch.AttachmentWarmer
 import com.garfiec.librechat.core.data.prefetch.PrefetchController
 import com.garfiec.librechat.core.data.prefetch.PrefetchStatusReporter
@@ -26,6 +27,7 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -62,6 +64,8 @@ class SettingsModuleVerificationTest {
     fun verifySettingsModule() {
         settingsModule.verify(
             extraTypes = listOf(
+                MarketplacePublishControllerFactory::class,
+                IntegrationsRepository::class,
                 Context::class,
                 Application::class,
                 // Supplied by a ViewModel's CreationExtras at resolution time, never declared.

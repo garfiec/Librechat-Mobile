@@ -10,9 +10,12 @@ import com.garfiec.librechat.feature.settings.viewmodel.ChatSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.CodeExecutionViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.CodeSetupViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ContextUsageSettingsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.ConversationImportViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.DataSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.FavoritesViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.GeneralSettingsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.McpPublishViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerEditorViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.MemoriesViewModel
@@ -81,6 +84,7 @@ val settingsModule = module {
             roleRepository = get(),
         )
     }
+    viewModelOf(::McpPublishViewModel)
     viewModelOf(::ApiKeysViewModel)
     viewModelOf(::ServerCertificatesViewModel)
     viewModelOf(::AppearanceSettingsViewModel)
@@ -95,6 +99,8 @@ val settingsModule = module {
     viewModel { params -> McpServerEditorViewModel(get(), get(), params.getOrNull()) }
     viewModelOf(::PasskeysViewModel)
     viewModelOf(::PullRequestAccountViewModel)
+    viewModelOf(::IntegrationAccountsViewModel)
+    viewModelOf(::ConversationImportViewModel)
     viewModel { CodeExecutionViewModel(get(), get(), get(), get()) }
     // viewModelOf can't read parametersOf: the page takes the attempt it approves.
     viewModel { params -> CodeSetupViewModel(params.get(), get(), get()) }

@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">Duraklatıldı: çalıştırmak için yeterli bakiye yok.</string>
     <string name="schedule_disabled_project">Duraklatıldı: çalıştırmaları kaydettiği proje silindi.</string>
     <string name="schedule_disabled_project_required">Duraklatıldı: bu sunucu artık bir proje gerektiriyor ve bu zamanlamanın projesi yok.</string>
+    <string name="schedule_disabled_sign_in_required">Duraklatıldı: bu zamanlama sizin adınıza çalışır ve arka planda oturum açma gerektirir. Web'de Ayarlar, Entegrasyonlar, Arka planda oturum açma bölümünden oturum açın.</string>
+    <string name="schedule_sign_in_required">Bu zamanlama sizin adınıza çalışır, bu yüzden arka planda oturum açma gerektirir. Web'de Ayarlar, Entegrasyonlar bölümünden oturum açın, sonra çalıştırın.</string>
     <string name="schedule_disabled_unknown">Sunucu tarafından duraklatıldı.</string>
     <string name="schedule_weekday_sun">Paz</string>
     <string name="schedule_weekday_mon">Pzt</string>
@@ -158,4 +160,9 @@
     <string name="fixed_run_check">Bu çalıştırmayı kontrol et</string>
     <string name="fixed_run_open_chat">Sohbeti aç</string>
     <string name="fixed_run_retry">Tekrar dene</string>
+    <string name="fixed_run_live_following">Zamanlanmış çalıştırma devam ediyor…</string>
+    <string name="fixed_run_live_finished">Zamanlanmış çalıştırmanın akışı sona erdi.</string>
+    <string name="fixed_run_live_reconcile">Bu çalıştırma değişti. Yeni bir inceleme olup olmadığına bakın veya sonucunu Etkinlik'te görün.</string>
+    <string name="fixed_run_live_interrupted">Özel akış erken sona erdi. Başka bir işlem yapmadan önce bu çalıştırmayı kontrol edin.</string>
+    <string name="fixed_run_live_reconnect">Bu çalıştırmaya yeniden bağlan</string>
 </resources>

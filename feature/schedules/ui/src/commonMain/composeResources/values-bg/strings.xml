@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">На пауза: недостатъчен баланс за изпълнение.</string>
     <string name="schedule_disabled_project">На пауза: проектът, в който се записваха изпълненията, е изтрит.</string>
     <string name="schedule_disabled_project_required">На пауза: този сървър вече изисква проект, а този график няма такъв.</string>
+    <string name="schedule_disabled_sign_in_required">На пауза: този график действа от ваше име и изисква вход във фонов режим. Влезте в уеб версията от Настройки, Интеграции, Вход във фонов режим.</string>
+    <string name="schedule_sign_in_required">Този график действа от ваше име, затова изисква вход във фонов режим. Влезте в уеб версията от Настройки, Интеграции и после го стартирайте.</string>
     <string name="schedule_disabled_unknown">Поставено на пауза от сървъра.</string>
     <string name="schedule_weekday_sun">Нд</string>
     <string name="schedule_weekday_mon">Пн</string>
@@ -158,4 +160,9 @@
     <string name="fixed_run_check">Проверка на това изпълнение</string>
     <string name="fixed_run_open_chat">Отваряне на чата</string>
     <string name="fixed_run_retry">Повторен опит</string>
+    <string name="fixed_run_live_following">Планираното изпълнение продължава…</string>
+    <string name="fixed_run_live_finished">Потокът на планираното изпълнение приключи.</string>
+    <string name="fixed_run_live_reconcile">Това изпълнение се промени. Проверете за нов преглед или вижте резултата му в „Активност“.</string>
+    <string name="fixed_run_live_interrupted">Личният поток приключи по-рано. Проверете това изпълнение, преди да предприемете друго действие.</string>
+    <string name="fixed_run_live_reconnect">Повторно свързване с това изпълнение</string>
 </resources>

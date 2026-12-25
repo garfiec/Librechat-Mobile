@@ -16,7 +16,11 @@ data class McpSignIn(
     /** Whether it opened: false while another sign-in is binding or on screen. */
     val signIn: (serverName: String, authorizationUrl: String) -> Boolean,
     val signInAction: (actionId: String, authorizationUrl: String) -> Boolean,
-)
+    /** Each MCP server's title by its key; a sign-in names a server by its title where it has one. */
+    val serverTitles: Map<String, String> = emptyMap(),
+) {
+    fun titleOf(serverName: String): String = serverTitles[serverName] ?: serverName
+}
 
 /**
  * Provided by [ChatRootContent] from `rememberMcpSignIn`. Null where nothing can sign in (the shared-chat

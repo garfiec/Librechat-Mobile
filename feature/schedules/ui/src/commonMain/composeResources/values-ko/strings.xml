@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">일시정지됨: 실행할 잔액이 부족합니다.</string>
     <string name="schedule_disabled_project">일시정지됨: 실행 결과를 저장하던 프로젝트가 삭제되었습니다.</string>
     <string name="schedule_disabled_project_required">일시정지됨: 이제 이 서버에는 프로젝트가 필요하지만 이 예약에는 프로젝트가 없습니다.</string>
+    <string name="schedule_disabled_sign_in_required">일시정지됨: 이 예약은 사용자 본인으로 실행되므로 백그라운드 로그인이 필요합니다. 웹의 설정 &gt; 통합 &gt; 백그라운드 로그인에서 로그인하세요.</string>
+    <string name="schedule_sign_in_required">이 예약은 사용자 본인으로 실행되므로 백그라운드 로그인이 필요합니다. 웹의 설정 &gt; 통합에서 로그인한 뒤 실행하세요.</string>
     <string name="schedule_disabled_unknown">서버에서 일시정지했습니다.</string>
     <string name="schedule_weekday_sun">일</string>
     <string name="schedule_weekday_mon">월</string>
@@ -161,4 +163,9 @@
     <string name="fixed_run_check">이 실행 확인</string>
     <string name="fixed_run_open_chat">채팅 열기</string>
     <string name="fixed_run_retry">다시 시도</string>
+    <string name="fixed_run_live_following">예약 실행이 계속되는 중…</string>
+    <string name="fixed_run_live_finished">예약 실행의 스트림이 종료되었습니다.</string>
+    <string name="fixed_run_live_reconcile">이 실행이 변경되었습니다. 새 검토가 있는지 확인하거나 활동에서 결과를 확인하세요.</string>
+    <string name="fixed_run_live_interrupted">비공개 스트림이 일찍 종료되었습니다. 다른 작업을 하기 전에 이 실행을 확인하세요.</string>
+    <string name="fixed_run_live_reconnect">이 실행에 다시 연결</string>
 </resources>

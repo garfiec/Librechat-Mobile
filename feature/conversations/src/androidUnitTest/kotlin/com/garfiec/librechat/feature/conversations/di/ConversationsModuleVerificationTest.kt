@@ -18,6 +18,8 @@ import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
+import com.garfiec.librechat.core.data.repository.PermissionsRepository
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -48,6 +50,8 @@ class ConversationsModuleVerificationTest {
                 SearchRepository::class,
                 ConfigRepository::class,
                 ProjectRepository::class,
+                ProjectChatShareRepository::class,
+                PermissionsRepository::class,
                 FileRepository::class,
                 RoleRepository::class,
                 ServerDataStore::class,

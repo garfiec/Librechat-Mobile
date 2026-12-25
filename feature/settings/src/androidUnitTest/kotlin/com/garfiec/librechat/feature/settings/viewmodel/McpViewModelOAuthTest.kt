@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.settings.viewmodel
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
@@ -47,6 +48,7 @@ class McpViewModelOAuthTest {
         mockk<ServerDataStore> { every { currentUrlFlow } returns flowOf("https://chat") },
         launcher,
         noLocationAnswers(),
+        mockk<ConfigRepository> { every { startupConfig } returns MutableStateFlow(null) },
     ).also { it.reinitializeServer("github") }
 
     @Before

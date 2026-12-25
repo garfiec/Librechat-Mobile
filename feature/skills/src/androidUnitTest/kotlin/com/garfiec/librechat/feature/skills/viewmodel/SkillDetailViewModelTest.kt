@@ -67,7 +67,7 @@ class SkillDetailViewModelTest {
 
     private val createAndShare = UserRolePermissions(
         name = "USER",
-        permissions = mapOf("SKILLS" to mapOf("USE" to true, "CREATE" to true, "SHARE" to true)),
+        permissions = mapOf("SKILLS" to mapOf("USE" to true, "CREATE" to true, "SHARE" to true), PICK_USERS),
     )
 
     private val startupConfig = MutableStateFlow<StartupConfig?>(null)
@@ -577,7 +577,7 @@ class SkillDetailViewModelTest {
     @Test
     fun `an owner whose role lost CREATE keeps files but loses edit and delete`() = runTest(testDispatcher) {
         every { roleRepository.userPermissions } returns MutableStateFlow(
-            UserRolePermissions(name = "USER", permissions = mapOf("SKILLS" to mapOf("USE" to true, "SHARE" to true))),
+            UserRolePermissions(name = "USER", permissions = mapOf("SKILLS" to mapOf("USE" to true, "SHARE" to true), PICK_USERS)),
         )
         assertThat(loaded().uiState.value.access).isEqualTo(
             SkillAccess(canEdit = false, canDelete = false, canEditFiles = true, canShare = true),
@@ -801,3 +801,5 @@ class SkillDetailViewModelTest {
         assertThat(viewModel.uiState.value.canEdit).isTrue()
     }
 }
+
+private val PICK_USERS = "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true)

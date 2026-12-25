@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">En pausa: no hay saldo suficiente para ejecutarla.</string>
     <string name="schedule_disabled_project">En pausa: se eliminó el proyecto donde se guardaban sus ejecuciones.</string>
     <string name="schedule_disabled_project_required">En pausa: este servidor ahora requiere un proyecto y esta programación no tiene ninguno.</string>
+    <string name="schedule_disabled_sign_in_required">En pausa: esta programación actúa en tu nombre y necesita un inicio de sesión en segundo plano. Inicia sesión en la web en Configuración, Integraciones, Inicio de sesión en segundo plano.</string>
+    <string name="schedule_sign_in_required">Esta programación actúa en tu nombre, así que necesita un inicio de sesión en segundo plano. Inicia sesión en la web en Configuración, Integraciones y luego ejecútala.</string>
     <string name="schedule_disabled_unknown">Pausada por el servidor.</string>
     <string name="schedule_weekday_sun">Dom</string>
     <string name="schedule_weekday_mon">Lun</string>
@@ -161,4 +163,9 @@
     <string name="fixed_run_check">Revisar esta ejecución</string>
     <string name="fixed_run_open_chat">Abrir chat</string>
     <string name="fixed_run_retry">Reintentar</string>
+    <string name="fixed_run_live_following">La ejecución programada continúa…</string>
+    <string name="fixed_run_live_finished">El flujo de la ejecución programada terminó.</string>
+    <string name="fixed_run_live_reconcile">Esta ejecución cambió. Comprueba si hay una nueva revisión o mira su resultado en Actividad.</string>
+    <string name="fixed_run_live_interrupted">El flujo privado terminó antes de tiempo. Revisa esta ejecución antes de hacer otra cosa.</string>
+    <string name="fixed_run_live_reconnect">Volver a conectar a esta ejecución</string>
 </resources>

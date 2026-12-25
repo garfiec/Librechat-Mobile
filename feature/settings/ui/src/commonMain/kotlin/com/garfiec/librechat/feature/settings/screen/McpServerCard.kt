@@ -49,16 +49,25 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The one action that fixes a server's state, if there is one; everything else lives in the server's sheet. */
-internal enum class McpCardAction(val label: StringResource) {
+internal enum class McpCardAction(val label: StringResource, val opensVariables: Boolean = false) {
     SIGN_IN(Res.string.mcp_action_sign_in),
     RETRY(Res.string.action_retry),
     CONNECT(Res.string.mcp_action_connect),
-    SET_UP(Res.string.mcp_action_set_up),
+    SET_UP(Res.string.mcp_action_set_up, opensVariables = true),
+    CONFIGURE(Res.string.mcp_action_configure, opensVariables = true),
 }
 
-/** As [McpDisplayStatus.cardAction], plus "Set up" for a server owed variables the app can take. */
-internal fun McpServerRow.cardAction(): McpCardAction? =
-    if (status == McpDisplayStatus.NEEDS_SETUP && userVars.isNotEmpty()) McpCardAction.SET_UP else status.cardAction()
+/**
+ * As [McpDisplayStatus.cardAction], plus "Set up" for a server owed variables the app can take, and
+ * "Configure" in place of Retry/Connect for a server with variables: a plain retry would resend a
+ * value the server may have rejected. MIRRORED from upstream `getMCPServerAction`.
+ */
+internal fun McpServerRow.cardAction(): McpCardAction? = when {
+    userVars.isEmpty() -> status.cardAction()
+    status == McpDisplayStatus.NEEDS_SETUP -> McpCardAction.SET_UP
+    status == McpDisplayStatus.FAILED || status == McpDisplayStatus.DISCONNECTED -> McpCardAction.CONFIGURE
+    else -> status.cardAction()
+}
 
 internal fun McpDisplayStatus.cardAction(): McpCardAction? = when (this) {
     McpDisplayStatus.NEEDS_SIGN_IN -> McpCardAction.SIGN_IN
@@ -153,7 +162,7 @@ internal fun McpServerCard(
                 // Capped so a long translation ("Erneut versuchen") wraps inside the button instead of
                 // squeezing the title beside it to a sliver on a narrow screen.
                 AdaptiveFilledTonalButton(
-                    onClick = if (action == McpCardAction.SET_UP) onSetUp else onReconnect,
+                    onClick = if (action.opensVariables) onSetUp else onReconnect,
                     modifier = Modifier.align(Alignment.CenterVertically).widthIn(max = ACTION_MAX_WIDTH),
                 ) {
                     Text(stringResource(action.label), maxLines = 2, textAlign = TextAlign.Center)

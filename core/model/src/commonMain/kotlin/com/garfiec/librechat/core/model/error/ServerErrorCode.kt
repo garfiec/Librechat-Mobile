@@ -200,6 +200,9 @@ object ServerErrorCode {
      */
     const val TWO_FACTOR_FEDERATED_LOGIN_BLOCKED = "TWO_FACTOR_FEDERATED_LOGIN_BLOCKED"
 
+    /** 403 from login when the server has email login turned off. Older servers send it uncoded. */
+    const val EMAIL_LOGIN_DISABLED = "EMAIL_LOGIN_DISABLED"
+
     /**
      * 503 from `/api/auth/refresh` when the server couldn't look the session up (its store is briefly
      * unreachable). The session is still valid; only the check failed.
@@ -212,6 +215,9 @@ object ServerErrorCode {
      * session is handed back. The user signs in again with the new credential.
      */
     const val CREDENTIAL_RETIREMENT_INCOMPLETE = "CREDENTIAL_RETIREMENT_INCOMPLETE"
+
+    /** 400 from a password reset: the link's token is invalid, used or expired; a new link is needed. */
+    const val INVALID_RESET_TOKEN = "INVALID_RESET_TOKEN"
 
     /**
      * 403 from a write while `interface.termsOfService.modalAcceptance` is on and the user has not

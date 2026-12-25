@@ -28,10 +28,15 @@ fun rememberMcpSignIn(
     viewModel: McpSignInViewModel,
     snackbarHostState: SnackbarHostState,
     onSignInEnd: () -> Unit = {},
+    serverTitles: Map<String, String> = emptyMap(),
 ): McpSignIn {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     when (val launch = state.launch) {
-        is McpOAuthLaunch.InApp -> McpOAuthSignInDialog(launch = launch, onOutcome = viewModel::onOutcome)
+        is McpOAuthLaunch.InApp -> McpOAuthSignInDialog(
+            launch = launch,
+            onOutcome = viewModel::onOutcome,
+            displayName = serverTitles[launch.serverName],
+        )
         is McpOAuthLaunch.External -> {
             val uriHandler = LocalUriHandler.current
             LaunchedEffect(launch) {
@@ -55,7 +60,7 @@ fun rememberMcpSignIn(
         viewModel.consumeEnded()
         currentOnSignInEnd()
     }
-    return remember(viewModel, state.preparingServer) {
-        McpSignIn(state.preparingServer, viewModel::signIn, viewModel::signInAction)
+    return remember(viewModel, state.preparingServer, serverTitles) {
+        McpSignIn(state.preparingServer, viewModel::signIn, viewModel::signInAction, serverTitles)
     }
 }

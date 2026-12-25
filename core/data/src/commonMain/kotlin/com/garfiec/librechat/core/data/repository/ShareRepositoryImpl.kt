@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.result.apiCallCatching
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.common.result.toSafeError
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
@@ -57,16 +58,18 @@ class ShareRepositoryImpl(
         conversationId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean?,
     ): Result<String> =
-        safeApiCall { createOrAdopt(conversationId, targetMessageId, snapshotFiles) }.bumpOnSuccess()
+        safeApiCall { createOrAdopt(conversationId, targetMessageId, snapshotFiles, includeArtifacts) }.bumpOnSuccess()
 
     private suspend fun createOrAdopt(
         conversationId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean?,
     ): String =
         try {
-            shareApi.createShareLink(conversationId, targetMessageId, snapshotFiles).shareId
+            shareApi.createShareLink(conversationId, targetMessageId, snapshotFiles, includeArtifacts).shareId
                 ?: throw IllegalStateException("Server returned no shareId")
         } catch (e: ApiException) {
             if (e.statusCode != HTTP_CONFLICT) throw e
@@ -74,6 +77,9 @@ class ShareRepositoryImpl(
         }
 
     private fun ShareLinkLookup.liveShareId(): String? = shareId?.takeIf { success }
+
+    override suspend fun chatArtifacts(conversationId: String, targetMessageId: String?): Result<ChatArtifacts> =
+        safeApiCall { shareApi.getChatArtifacts(conversationId, targetMessageId) }
 
     override suspend fun getSharedLinksPaginated(
         cursor: String?,
@@ -96,11 +102,12 @@ class ShareRepositoryImpl(
         shareId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean?,
     ): Result<SharedLink> =
         apiCallCatching<Result<SharedLink>>(
             {
                 Result.Success(
-                    shareApi.updateShareLink(shareId, UpdateShareRequest(targetMessageId, snapshotFiles)),
+                    shareApi.updateShareLink(shareId, UpdateShareRequest(targetMessageId, snapshotFiles, includeArtifacts)),
                 )
             },
         ) { e ->
@@ -121,21 +128,22 @@ class ShareRepositoryImpl(
             if ((e as? ApiException)?.statusCode == HTTP_NOT_FOUND) Result.Success(Unit) else e.toSafeError()
         }.bumpOnSuccess()
 
-    override suspend fun getSharedSnapshot(shareId: String): Result<SharedConversationSnapshot> =
-        safeApiCall { shareApi.getSharedSnapshot(shareId) }
+    override suspend fun getSharedSnapshot(shareId: String, projectId: String?): Result<SharedConversationSnapshot> =
+        safeApiCall { shareApi.getSharedSnapshot(shareId, projectId) }
 
-    override suspend fun downloadSharedFile(shareId: String, fileId: String): Result<ByteArray> =
-        safeApiCall { shareApi.downloadSharedFile(shareId, fileId) }
+    override suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String?): Result<ByteArray> =
+        safeApiCall { shareApi.downloadSharedFile(shareId, fileId, projectId) }
 
     override suspend fun forkSharedConversation(
         shareId: String,
         targetMessageIndex: Int?,
         shareRevision: String?,
+        projectId: String?,
     ): Result<ForkConversationResponse> {
         // Not gated here: the viewer hides Continue on a server confirmed older than the route
         // (0.8.8-rc1) and reads a 404 from an unplaced one (SharedChatViewModel.canContinue).
         return safeApiCall {
-            shareApi.forkSharedConversation(shareId, targetMessageIndex, shareRevision)
+            shareApi.forkSharedConversation(shareId, targetMessageIndex, shareRevision, projectId)
         }
     }
 

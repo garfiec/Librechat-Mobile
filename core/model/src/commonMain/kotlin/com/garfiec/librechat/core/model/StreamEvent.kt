@@ -271,6 +271,22 @@ sealed interface StreamEvent {
     ) : StreamEvent
 
     /**
+     * A call of the run saved a version of a library artifact and waits up to `displayWaitMs` to
+     * learn how it displays (0.8.10-rc1 `on_artifact_version`). A client that does not show that
+     * version answers at once with a decline naming [ask]. [inspect]: the version is not new.
+     */
+    data class ArtifactVersion(
+        val artifactId: String,
+        val version: Int,
+        val kind: String,
+        val title: String,
+        val ask: String,
+        val toolCallId: String? = null,
+        val messageId: String? = null,
+        val inspect: Boolean = false,
+    ) : StreamEvent
+
+    /**
      * A queued steer reached a tool-batch boundary and went into the run (v0.8.8
      * `on_steer_applied`). The steer is now a `steer` content part of the reply being produced,
      * so the client's own pending chip for [steerId] has served its purpose and should go.

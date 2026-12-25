@@ -89,6 +89,13 @@ enum class ChatNotice(val wire: String) {
 
     /** Args: the filename, then the server's size limit, already formatted. */
     UPLOAD_TOO_LARGE("upload_too_large"),
+
+    /** Arg: the filename. The upload's `warning` keys: no fallback text for a turn without a reading tool. */
+    UPLOAD_EXTRACTION_EMPTY("upload_extraction_empty"),
+    UPLOAD_EXTRACTION_FAILED("upload_extraction_failed"),
+    UPLOAD_EXTRACTION_PARSER_LIMIT("upload_extraction_parser_limit"),
+    UPLOAD_EXTRACTION_POLICY("upload_extraction_policy"),
+    UPLOAD_EXTRACTION_STORAGE_LIMIT("upload_extraction_storage_limit"),
     SPEECH_PERMISSION_DENIED("speech_permission_denied"),
     SPEECH_UNAVAILABLE("speech_unavailable"),
 
@@ -202,6 +209,19 @@ enum class ChatNotice(val wire: String) {
         /** [UPLOAD_FAILED] with [reason], or [UPLOAD_FAILED_UNKNOWN] when there is none. */
         fun uploadFailed(filename: String, reason: String?): String =
             if (reason.isNullOrBlank()) UPLOAD_FAILED_UNKNOWN.marker(filename) else UPLOAD_FAILED.marker(filename, reason)
+
+        /** The notice for an upload's `warning`: a known key worded with [filename], any other text as is. */
+        fun uploadWarning(filename: String, warning: String): String =
+            UPLOAD_WARNINGS[warning]?.marker(filename) ?: warning
+
+        /** Upstream `UPLOAD_WARNING_KEYS` (`useFileHandling.ts`). */
+        private val UPLOAD_WARNINGS = mapOf(
+            "com_ui_files_extraction_empty" to UPLOAD_EXTRACTION_EMPTY,
+            "com_ui_files_extraction_failed" to UPLOAD_EXTRACTION_FAILED,
+            "com_ui_files_extraction_parser_limit" to UPLOAD_EXTRACTION_PARSER_LIMIT,
+            "com_ui_files_extraction_policy" to UPLOAD_EXTRACTION_POLICY,
+            "com_ui_files_extraction_storage_limit" to UPLOAD_EXTRACTION_STORAGE_LIMIT,
+        )
     }
 }
 

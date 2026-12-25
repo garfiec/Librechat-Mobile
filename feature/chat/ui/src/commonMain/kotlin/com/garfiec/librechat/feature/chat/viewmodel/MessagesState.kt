@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.RunStepStatus
+import com.garfiec.librechat.core.model.content.displayedToolCall
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.usage.ContextUsage
 import com.garfiec.librechat.core.model.usage.ContextUsageTotals
@@ -324,6 +325,12 @@ data class ActiveToolCall(
      */
     val isPreparing: Boolean
         get() = preparationStarted && !dispatched && !isComplete && closedStatus == null && output.isNullOrEmpty()
+}
+
+/** This call as its card shows it: a dispatcher (`call_tool`) call as the tool it ran ([displayedToolCall]). */
+fun ActiveToolCall.displayed(): ActiveToolCall {
+    val (shownName, shownInput) = displayedToolCall(name, input)
+    return if (shownName == name) this else copy(name = shownName, input = shownInput)
 }
 
 /**

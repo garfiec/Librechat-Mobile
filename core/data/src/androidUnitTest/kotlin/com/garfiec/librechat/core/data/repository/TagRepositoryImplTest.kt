@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.data.repository
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
@@ -53,6 +55,7 @@ class TagRepositoryImplTest {
     private val account = AccountId("srv:user-1")
     private val activeAccountProvider = InMemoryActiveAccountProvider(AccountState.Resolved(account))
     private val changes = TagChangeSignal()
+    private var backend: DetectedBackend? = null
 
     private lateinit var repository: TagRepositoryImpl
 
@@ -72,6 +75,7 @@ class TagRepositoryImplTest {
             activeAccountProvider = activeAccountProvider,
             changes = changes,
             applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            detectedBackend = { backend },
         )
         // Every name these tests attach already exists, unless a test says otherwise.
         coEvery { tagDao.getTagsForAccount(account.value) } returns
@@ -603,6 +607,18 @@ class TagRepositoryImplTest {
         coVerify(exactly = 0) { conversationDao.replaceTags("b", any(), any()) }
         coVerify(exactly = 1) { tagsApi.getTags() }
         assertThat(repository.revision.value).isEqualTo(1L)
+    }
+
+    @Test
+    fun `a name with a percent is escaped once more only for a server known to decode it twice`() = runTest {
+        repository.deleteTag("50% off")
+        coVerify(exactly = 1) { tagsApi.deleteTag("50% off") }
+
+        backend = DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL)
+        repository.deleteTag("50% off")
+        repository.deleteTag("plain")
+        coVerify(exactly = 1) { tagsApi.deleteTag("50%25%20off") }
+        coVerify(exactly = 1) { tagsApi.deleteTag("plain") }
     }
 
     @Test

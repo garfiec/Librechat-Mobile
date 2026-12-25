@@ -10,6 +10,15 @@ import com.garfiec.librechat.core.model.response.DeleteSkillResponse
 import com.garfiec.librechat.core.model.response.SkillFileContentResponse
 import com.garfiec.librechat.core.model.response.SkillFileListResponse
 import com.garfiec.librechat.core.model.response.SkillListResponse
+import com.garfiec.librechat.core.model.skills.GitHubSkillChoice
+import com.garfiec.librechat.core.model.skills.GitHubSkillChoices
+import com.garfiec.librechat.core.model.skills.GitHubSkillImport
+import com.garfiec.librechat.core.model.skills.RestoreSkillRevisionRequest
+import com.garfiec.librechat.core.model.skills.SkillRevision
+import com.garfiec.librechat.core.model.skills.SkillRevisionsResponse
+import com.garfiec.librechat.core.model.skills.SkillSuggestionRecord
+import com.garfiec.librechat.core.model.skills.SkillSuggestionsResponse
+import com.garfiec.librechat.core.network.di.librechatJson
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -22,13 +31,19 @@ import io.ktor.client.request.post
 import io.ktor.client.request.prepareGet
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLBuilder
 import io.ktor.http.appendPathSegments
+import io.ktor.http.contentType
 import io.ktor.http.path
 import io.ktor.utils.io.readRemaining
 import kotlinx.io.readByteArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 
 /**
  * Read-only access to the Skills catalog (`GET /api/skills`). Used by the
@@ -242,6 +257,73 @@ class SkillsApi(
                 ),
             )
         }.body()
+
+    /**
+     * `POST /api/skills/import/github` (0.8.10-rc1): installs a skill from a public repository,
+     * named as `owner/repo`, a GitHub URL or a `npx skills add` command. A source holding several
+     * skills answers with [GitHubSkillChoices]; the repeat names one with [selection].
+     */
+    suspend fun importGitHubSkill(source: String, selection: GitHubSkillChoice?, commit: String?): GitHubSkillImport {
+        val body: JsonObject = client.post {
+            url { path("api/skills/import/github") }
+            contentType(ContentType.Application.Json)
+            setBody(
+                buildJsonObject {
+                    put("source", source)
+                    if (selection != null && commit != null) {
+                        putJsonObject("selection") {
+                            put("commit", commit)
+                            put("path", selection.path)
+                        }
+                    }
+                },
+            )
+        }.body()
+        return if ("choices" in body) {
+            GitHubSkillImport.Choose(librechatJson.decodeFromJsonElement(GitHubSkillChoices.serializer(), body))
+        } else {
+            GitHubSkillImport.Installed(librechatJson.decodeFromJsonElement(Skill.serializer(), body))
+        }
+    }
+
+    // --- Adaptive skills (0.8.10-rc1): the author's revisions and an agent's held suggestions ---
+
+    /** `GET /api/skills/:id/revisions`, newest first, without the content they keep. */
+    suspend fun listRevisions(skillId: String): SkillRevisionsResponse =
+        client.get { url { appendPathSegments("api", "skills", skillId, "revisions") } }.body()
+
+    /** `GET /api/skills/:id/revisions/:revisionId`, with the content it keeps. */
+    suspend fun getRevision(skillId: String, revisionId: String): SkillRevision =
+        client.get { url { appendPathSegments("api", "skills", skillId, "revisions", revisionId) } }.body()
+
+    /** `POST …/revisions/:revisionId/restore`: writes the kept content back if the skill is still at [expectedVersion]. */
+    suspend fun restoreRevision(skillId: String, revisionId: String, expectedVersion: Int): Skill =
+        client.post {
+            url { appendPathSegments("api", "skills", skillId, "revisions", revisionId, "restore") }
+            setBody(RestoreSkillRevisionRequest(expectedVersion))
+        }.body()
+
+    suspend fun deleteRevision(skillId: String, revisionId: String) {
+        client.delete { url { appendPathSegments("api", "skills", skillId, "revisions", revisionId) } }
+    }
+
+    suspend fun listSuggestions(skillId: String): SkillSuggestionsResponse =
+        client.get { url { appendPathSegments("api", "skills", skillId, "suggestions") } }.body()
+
+    suspend fun getSuggestion(skillId: String, suggestionId: String): SkillSuggestionRecord =
+        client.get { url { appendPathSegments("api", "skills", skillId, "suggestions", suggestionId) } }.body()
+
+    /** `POST …/suggestions/:suggestionId/approve`: applies it if the skill is still at the version it was made against. */
+    suspend fun approveSuggestion(skillId: String, suggestionId: String): Skill =
+        client.post {
+            url { appendPathSegments("api", "skills", skillId, "suggestions", suggestionId, "approve") }
+            contentType(ContentType.Application.Json)
+            setBody(JsonObject(emptyMap()))
+        }.body()
+
+    suspend fun dismissSuggestion(skillId: String, suggestionId: String) {
+        client.delete { url { appendPathSegments("api", "skills", skillId, "suggestions", suggestionId) } }
+    }
 
     private companion object {
         /**

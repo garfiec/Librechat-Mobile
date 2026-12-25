@@ -34,6 +34,7 @@ import kotlinx.serialization.json.JsonPrimitive
 private val ATTACHMENT_ERROR_PATTERNS: List<Regex> = listOf(
     """code environment file""",
     """resource_recovery_required""",
+    """code_interpreter_spreadsheet_unavailable""",
     """"(INPUT_LENGTH|final_context_overflow)"""",
     """prompt is too long|input is too long|context_length_exceeded|maximum context length""",
     """request_too_large|request entity too large|payload too large""",

@@ -19,4 +19,5 @@ enum class PermissionType(val serverKey: String) {
     PEOPLE_PICKER("PEOPLE_PICKER"),
     PROJECTS("PROJECTS"),
     AGENT_EVENTS("AGENT_EVENTS"),
+    ARTIFACTS("ARTIFACTS"),
 }

@@ -100,6 +100,8 @@
     <string name="schedule_disabled_balance">หยุดชั่วคราว: ยอดคงเหลือไม่พอสำหรับการเรียกใช้</string>
     <string name="schedule_disabled_project">หยุดชั่วคราว: โปรเจกต์ที่ใช้จัดเก็บการเรียกใช้ถูกลบแล้ว</string>
     <string name="schedule_disabled_project_required">หยุดชั่วคราว: ตอนนี้เซิร์ฟเวอร์นี้กำหนดให้ต้องมีโปรเจกต์ แต่กำหนดเวลานี้ไม่มี</string>
+    <string name="schedule_disabled_sign_in_required">หยุดชั่วคราว: กำหนดเวลานี้ทำงานในนามของคุณและต้องลงชื่อเข้าใช้เบื้องหลัง ลงชื่อเข้าใช้บนเว็บที่ การตั้งค่า, การผสานรวม, การลงชื่อเข้าใช้เบื้องหลัง</string>
+    <string name="schedule_sign_in_required">กำหนดเวลานี้ทำงานในนามของคุณ จึงต้องลงชื่อเข้าใช้เบื้องหลัง ลงชื่อเข้าใช้บนเว็บที่ การตั้งค่า, การผสานรวม แล้วจึงเรียกใช้</string>
     <string name="schedule_disabled_unknown">เซิร์ฟเวอร์หยุดกำหนดเวลานี้ไว้ชั่วคราว</string>
     <string name="schedule_weekday_sun">อา</string>
     <string name="schedule_weekday_mon">จ</string>
@@ -158,4 +160,9 @@
     <string name="fixed_run_check">ตรวจสอบการเรียกใช้นี้</string>
     <string name="fixed_run_open_chat">เปิดแชท</string>
     <string name="fixed_run_retry">ลองอีกครั้ง</string>
+    <string name="fixed_run_live_following">การเรียกใช้ตามกำหนดเวลากำลังดำเนินต่อ…</string>
+    <string name="fixed_run_live_finished">สตรีมของการเรียกใช้ตามกำหนดเวลาสิ้นสุดแล้ว</string>
+    <string name="fixed_run_live_reconcile">การเรียกใช้นี้เปลี่ยนไปแล้ว ตรวจหาคำขอตรวจสอบใหม่ หรือดูผลลัพธ์ในกิจกรรม</string>
+    <string name="fixed_run_live_interrupted">สตรีมส่วนตัวสิ้นสุดก่อนกำหนด ตรวจสอบการเรียกใช้นี้ก่อนดำเนินการอื่น</string>
+    <string name="fixed_run_live_reconnect">เชื่อมต่อการเรียกใช้นี้ใหม่</string>
 </resources>

@@ -6,6 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.marketplace.ListingKind
+import com.garfiec.librechat.core.ui.components.marketplace.MarketplacePublishSheet
+import com.garfiec.librechat.feature.settings.viewmodel.McpPublishViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerEditorViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -20,6 +23,11 @@ fun McpServerEditorScreen(
     viewModel: McpServerEditorViewModel = koinViewModel { parametersOf(serverName) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val publishViewModel: McpPublishViewModel = koinViewModel()
+    val publish = publishViewModel.publish
+    val canPublish by publish.available.collectAsStateWithLifecycle()
+    val publishState by publish.state.collectAsStateWithLifecycle()
+    LaunchedEffect(uiState.dbId) { publish.bind(ListingKind.MCP_SERVER, uiState.dbId) }
     val currentOnSaveComplete by rememberUpdatedState(onSaveComplete)
     val currentOnBack by rememberUpdatedState(onBack)
 
@@ -38,5 +46,12 @@ fun McpServerEditorScreen(
         onDiscardChanges = viewModel::discardChanges,
         onDismissDiscardConfirmation = viewModel::dismissDiscardConfirmation,
         modifier = modifier,
+        onPublish = uiState.dbId?.takeIf { canPublish }?.let { id ->
+            {
+                val draft = uiState.loadedDraft ?: uiState.draft
+                publish.open(ListingKind.MCP_SERVER, id, draft.name, draft.description)
+            }
+        },
     )
+    MarketplacePublishSheet(publishState, publishViewModel.actions)
 }

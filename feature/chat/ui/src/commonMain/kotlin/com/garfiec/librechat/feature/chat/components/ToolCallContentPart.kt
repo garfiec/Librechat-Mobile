@@ -47,6 +47,9 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.displayed
+import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
+import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.attachmentsOwnedByHints
@@ -74,9 +77,15 @@ internal fun ToolCallDispatcher(
     // True while this call renders inside an activity group, which hoists its tool calls' files out.
     hideAttachments: Boolean = false,
 ) {
+    // A dispatcher (`call_tool`) call routes and draws as the tool it ran.
+    val shown = remember(part) {
+        val call = part.toolCall
+        val displayed = call?.displayed()
+        if (displayed == null || displayed == call) part else part.copy(toolCall = displayed)
+    }
     CompositionLocalProvider(LocalToolPreview provides rememberToolPreviewScope(part.toolCall, part.agentId)) {
         ToolCallDispatcherContent(
-            part = part,
+            part = shown,
             baseUrl = baseUrl,
             attachments = attachments,
             showImageDescriptions = showImageDescriptions,
@@ -190,7 +199,7 @@ private fun ToolCallDispatcherContent(
     val intent = remember(toolCall) {
         parseToolIntent(toolCall?.args) ?: parseToolIntent(toolCall?.function?.arguments)
     }
-    val displayName = intent ?: toolName
+    val displayName = intent ?: artifactToolLabel(namedTool)?.let { stringResource(it) } ?: toolName
     // Once it is the card's title, leaving it in the expanded argument dump prints it twice.
     val displayArgs = remember(toolCall, intent) {
         val raw = toolCall?.argsText()
@@ -225,6 +234,13 @@ private fun ToolCallDispatcherContent(
                     modifier = cardModifier,
                     onOpenSkill = if (openSkill != null && skillId != null) ({ openSkill(skillId) }) else null,
                 )
+            }
+            namedTool in ArtifactTools.rows -> {
+                val outcome = remember(namedTool, output) { ArtifactToolResults.outcome(namedTool, output) }
+                val title = remember(toolCall) {
+                    parseArtifactTitle(toolCall?.args) ?: parseArtifactTitle(toolCall?.function?.arguments)
+                }
+                LibraryArtifactCallCard(toolName = namedTool.orEmpty(), outcome = outcome, title = title, modifier = cardModifier)
             }
             toolNameLower.startsWith(ToolConstants.LC_TRANSFER_TO_PREFIX) -> {
                 // Never the id: an agent not in the list reads as "Agent", as on web.

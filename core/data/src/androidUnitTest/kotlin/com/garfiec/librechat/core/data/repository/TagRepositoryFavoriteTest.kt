@@ -50,6 +50,7 @@ class TagRepositoryFavoriteTest {
             activeAccountProvider = InMemoryActiveAccountProvider(AccountState.Resolved(account)),
             changes = TagChangeSignal(),
             applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            detectedBackend = { null },
         )
         coEvery { tagDao.getTagsForAccount(account.value) } returns listOf(
             ConversationTagEntity(

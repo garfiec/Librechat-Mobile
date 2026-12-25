@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.WrapText
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -85,6 +88,7 @@ fun CodeBlock(
     val runHost = LocalCodeRunHost.current.takeIf { run != null }
     val clipboard = rememberClipboardWriter()
     var showCopied by remember { mutableStateOf(false) }
+    var wrapped by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(showCopied) {
         if (showCopied) {
@@ -125,6 +129,15 @@ fun CodeBlock(
             }
             Spacer(modifier = Modifier.weight(1f))
             if (run != null && runHost != null) RunCodeButton(run, runHost)
+            if (!wrap) {
+                IconToggleButton(checked = wrapped, onCheckedChange = { wrapped = it }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.WrapText,
+                        contentDescription = stringResource(Res.string.cd_wrap_lines),
+                        tint = if (wrapped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             // Inside a tool card whose content is still a preview, Copy would copy shortened text:
             // it waits (disabled, keeping its label) until the full part lands.
             val copyEnabled = !toolContentIsPreview()
@@ -158,7 +171,7 @@ fun CodeBlock(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState()))
+                .then(if (wrap || wrapped) Modifier else Modifier.horizontalScroll(rememberScrollState()))
                 .padding(12.dp),
         ) {
             val isDarkTheme = isSurfaceDark()

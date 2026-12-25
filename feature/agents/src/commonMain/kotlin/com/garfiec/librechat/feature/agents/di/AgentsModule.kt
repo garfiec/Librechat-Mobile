@@ -1,6 +1,9 @@
 package com.garfiec.librechat.feature.agents.di
 
 import com.garfiec.librechat.core.common.di.KoinQualifiers
+import com.garfiec.librechat.feature.agents.marketplace.AgentPublishViewModel
+import com.garfiec.librechat.feature.agents.marketplace.ListingDetailViewModel
+import com.garfiec.librechat.feature.agents.marketplace.ListingsViewModel
 import com.garfiec.librechat.feature.agents.viewmodel.AgentAclViewModel
 import com.garfiec.librechat.feature.agents.viewmodel.AgentDetailViewModel
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorViewModel
@@ -22,6 +25,9 @@ val agentsModule = module {
     factoryOf(::AgentToolKeySources)
     viewModelOf(::AgentMarketplaceViewModel)
     viewModelOf(::AgentAclViewModel)
+    viewModelOf(::ListingsViewModel)
+    viewModelOf(::AgentPublishViewModel)
+    viewModel { params -> ListingDetailViewModel(repository = get(), slug = params.get()) }
     // Koin's constructor-DSL (`viewModelOf`) wires every argument via `get()` and cannot read
     // values passed through `parametersOf`. Both VMs below receive `initialAgentId` from the
     // navigation layer via `parametersOf`, so the lambda-form `viewModel { params -> ... }` is

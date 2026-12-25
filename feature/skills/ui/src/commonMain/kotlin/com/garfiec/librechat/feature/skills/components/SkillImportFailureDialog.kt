@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
  * can succeed, and these paths are the only place the user learns which files it lost.
  */
 @Composable
-internal fun SkillImportFailureDialog(
+fun SkillImportFailureDialog(
     failure: SkillImportFailedResponse,
     onDismiss: () -> Unit,
 ) {

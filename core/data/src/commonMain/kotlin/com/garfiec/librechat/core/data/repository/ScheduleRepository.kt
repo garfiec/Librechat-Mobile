@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.FixedSchedulePause
@@ -96,4 +97,11 @@ interface ScheduleRepository {
 
     /** Sends the owner's decisions on [pause]; the run goes on in its own chat. */
     suspend fun resumeFixedRun(pause: FixedSchedulePause, decisions: List<ToolApprovalResolution>): Result<Unit>
+
+    /**
+     * Read-only attachment to a fixed-chat run that is generating (`GET /api/schedules/runs/:runId/stream`,
+     * 0.8.10-rc1): a sync frame, then its deltas and final frame. Ends without an event when the
+     * server answers 404 (the run ended or changed).
+     */
+    fun followFixedRun(runId: String): Flow<StreamEvent>
 }

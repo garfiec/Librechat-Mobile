@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">已暂停：余额不足，无法运行。</string>
     <string name="schedule_disabled_project">已暂停：用于归入运行记录的项目已被删除。</string>
     <string name="schedule_disabled_project_required">已暂停：此服务器现在要求指定项目，而此定时任务没有项目。</string>
+    <string name="schedule_disabled_sign_in_required">已暂停：此计划以你的身份运行，需要后台登录。请在网页版的“设置”&gt;“集成”&gt;“后台登录”中登录。</string>
+    <string name="schedule_sign_in_required">此计划以你的身份运行，因此需要后台登录。请在网页版的“设置”&gt;“集成”中登录，然后再运行。</string>
     <string name="schedule_disabled_unknown">已被服务器暂停。</string>
     <string name="schedule_weekday_sun">周日</string>
     <string name="schedule_weekday_mon">周一</string>
@@ -161,4 +163,9 @@
     <string name="fixed_run_check">检查此运行</string>
     <string name="fixed_run_open_chat">打开聊天</string>
     <string name="fixed_run_retry">重试</string>
+    <string name="fixed_run_live_following">定时运行正在继续…</string>
+    <string name="fixed_run_live_finished">定时运行的流已结束。</string>
+    <string name="fixed_run_live_reconcile">此运行已变化。请检查是否有新的审核，或在“活动”中查看结果。</string>
+    <string name="fixed_run_live_interrupted">私有流提前结束。请先检查此运行，再执行其他操作。</string>
+    <string name="fixed_run_live_reconnect">重新连接到此运行</string>
 </resources>

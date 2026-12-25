@@ -82,6 +82,9 @@ enum class StreamErrorType(
     /** The model spent its whole output budget (on reasoning) before writing any answer text. */
     OUTPUT_BUDGET_EXHAUSTED("output_budget_exhausted"),
 
+    /** The model hit its output token limit before finishing a tool call's arguments. */
+    TOOL_CALL_TRUNCATED("tool_call_truncated"),
+
     /** The model stopped without an answer because it could not form a valid tool call. */
     MODEL_TOOL_CALL_FAILED("model_tool_call_failed"),
 
@@ -103,6 +106,18 @@ enum class StreamErrorType(
 
     /** A manual compaction whose summarizer produced nothing; the history is untouched. */
     COMPACTION_FAILED("compaction_failed"),
+
+    /** The newest message's PDFs hold more pages than one request may carry. */
+    DOCUMENT_PAGE_LIMIT("document_page_limit"),
+
+    /** A spreadsheet went to Code Interpreter with no extracted text while Run Code is off. */
+    CODE_INTERPRETER_SPREADSHEET_UNAVAILABLE("code_interpreter_spreadsheet_unavailable"),
+
+    /** An agent-session recipient run reached its spend ceiling. */
+    SESSION_RUN_BUDGET_EXHAUSTED("session_run_budget_exhausted"),
+
+    /** An agent-session recipient run could not check its spend ceiling, so it did not start. */
+    SESSION_RUN_BUDGET_UNAVAILABLE("session_run_budget_unavailable"),
 
     /** The request tripped the deployment's moderation. */
     MODERATION("moderation"),

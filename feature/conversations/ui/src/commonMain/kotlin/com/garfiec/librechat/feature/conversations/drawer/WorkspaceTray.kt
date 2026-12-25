@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Web
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -107,6 +108,7 @@ import com.garfiec.librechat.feature.conversations.resources.schedules
 import com.garfiec.librechat.feature.conversations.resources.skills
 import com.garfiec.librechat.feature.conversations.resources.workspace
 import com.garfiec.librechat.feature.conversations.resources.workspace_archived
+import com.garfiec.librechat.feature.conversations.resources.workspace_artifacts
 import com.garfiec.librechat.feature.conversations.resources.workspace_collapsed
 import com.garfiec.librechat.feature.conversations.resources.workspace_current
 import com.garfiec.librechat.feature.conversations.resources.workspace_expanded
@@ -114,6 +116,7 @@ import com.garfiec.librechat.feature.conversations.resources.workspace_group_bui
 import com.garfiec.librechat.feature.conversations.resources.workspace_group_data
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_agents
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_archived
+import com.garfiec.librechat.feature.conversations.resources.workspace_hint_artifacts
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_bookmarks
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_files
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_mcp_servers
@@ -147,6 +150,7 @@ internal val WorkspaceDestination.icon: ImageVector
         WorkspaceDestination.MEMORIES -> Icons.Default.AutoStories
         WorkspaceDestination.BOOKMARKS -> Icons.Default.Bookmark
         WorkspaceDestination.FILES -> Icons.Default.Folder
+        WorkspaceDestination.ARTIFACTS -> Icons.Default.Web
         WorkspaceDestination.SHARED_LINKS -> Icons.Default.Link
         WorkspaceDestination.ARCHIVED -> Icons.Default.Archive
     }
@@ -161,6 +165,7 @@ private val WorkspaceDestination.labelRes: StringResource
         WorkspaceDestination.MEMORIES -> Res.string.workspace_memories
         WorkspaceDestination.BOOKMARKS -> CoreRes.string.bookmarks
         WorkspaceDestination.FILES -> Res.string.files
+        WorkspaceDestination.ARTIFACTS -> Res.string.workspace_artifacts
         WorkspaceDestination.SHARED_LINKS -> Res.string.workspace_shared_links
         WorkspaceDestination.ARCHIVED -> Res.string.workspace_archived
     }
@@ -175,6 +180,7 @@ private val WorkspaceDestination.hintRes: StringResource
         WorkspaceDestination.MEMORIES -> Res.string.workspace_hint_memories
         WorkspaceDestination.BOOKMARKS -> Res.string.workspace_hint_bookmarks
         WorkspaceDestination.FILES -> Res.string.workspace_hint_files
+        WorkspaceDestination.ARTIFACTS -> Res.string.workspace_hint_artifacts
         WorkspaceDestination.SHARED_LINKS -> Res.string.workspace_hint_shared_links
         WorkspaceDestination.ARCHIVED -> Res.string.workspace_hint_archived
     }

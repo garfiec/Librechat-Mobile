@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.IosTextContentType
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
@@ -38,6 +39,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.components.withIosTextContentType
 import com.garfiec.librechat.feature.auth.resources.*
 import com.garfiec.librechat.feature.auth.resources.Res
+import com.garfiec.librechat.feature.auth.resources.send_reset_link
 import com.garfiec.librechat.feature.auth.viewmodel.ResetPasswordError
 import com.garfiec.librechat.feature.auth.viewmodel.ResetPasswordUiState
 import org.jetbrains.compose.resources.stringResource
@@ -52,6 +54,8 @@ fun ResetPasswordContent(
     onResetComplete: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the screen that sends a new reset link, offered when this link is invalid; null hides it. */
+    onRequestNewLink: (() -> Unit)? = null,
     /** The diagnostic-log export offered under a connection error; nothing by default. */
     diagnosticLogLink: @Composable () -> Unit = {},
 ) {
@@ -170,6 +174,11 @@ fun ResetPasswordContent(
                             style = MaterialTheme.typography.bodySmall,
                         )
                         if (uiState.offerDiagnosticLog) diagnosticLogLink()
+                        if (uiState.resetError == ResetPasswordError.InvalidLink && onRequestNewLink != null) {
+                            AdaptiveTextButton(onClick = onRequestNewLink) {
+                                Text(stringResource(Res.string.send_reset_link))
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))

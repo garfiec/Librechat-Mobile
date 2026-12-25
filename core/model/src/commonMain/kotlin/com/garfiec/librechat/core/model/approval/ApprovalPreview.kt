@@ -28,6 +28,8 @@ data class ApprovalPreview(
     val truncated: Boolean,
     /** The workspace a code action runs in, named once a chat can hold several. */
     val workspace: String? = null,
+    /** Set when a create or edit writes a file of this skill; [body] is then a diff of the change. */
+    val skill: String? = null,
 ) {
     enum class Kind { COMMAND, CREATE, EDIT, GENERIC }
 }
@@ -35,24 +37,15 @@ data class ApprovalPreview(
 /** Builds the preview for [request] from the exact arguments the interrupt carries. */
 fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVIEW_CHARS): ApprovalPreview {
     val parsed = parseArguments(request.arguments)
-    var kind = ApprovalPreview.Kind.GENERIC
-    var target: String? = null
-    var rawBody = stringifyArguments(request.arguments)
     val isCode = request.source == ToolApprovalRequest.SOURCE_LIBRECHAT_CODE
+    val action = codeAction(request, parsed.takeIf { isCode })
+    val kind = action.kind
+    val target = action.target
+    var rawBody = action.body
 
-    if (isCode && request.name == BASH_TOOL && parsed != null && !parsed.containsKey(ENVIRONMENT_ACTION)) {
-        kind = ApprovalPreview.Kind.COMMAND
-        rawBody = stringField(parsed, "command")
-    } else if (isCode && request.name == CREATE_FILE && parsed != null) {
-        kind = ApprovalPreview.Kind.CREATE
-        target = stringField(parsed, "path", "file_path").ifEmpty { null }
-        rawBody = stringField(parsed, "content").ifEmpty { stringifyArguments(request.arguments) }
-    } else if (isCode && request.name == EDIT_FILE && parsed != null) {
-        kind = ApprovalPreview.Kind.EDIT
-        target = stringField(parsed, "path", "file_path").ifEmpty { null }
-        // `parsed.edits ?? parsed`: a JSON null falls back to the whole object, as `??` does.
-        rawBody = stringifyArguments(parsed["edits"]?.takeIf { it !is JsonNull } ?: parsed)
-    }
+    // A write to a skill's files reads as a change to that skill, in the diff the tool call shows.
+    val diff = skillChange(kind, target, parsed)
+    rawBody = diff?.body ?: rawBody
 
     val totalBudget = maxOf(0, maxChars)
     val workspace = if (isCode && parsed != null) stringField(parsed, "workspace") else ""
@@ -61,7 +54,8 @@ fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVI
     val boundedWorkspace = workspace.takeIf { it.isNotEmpty() }
         ?.let { boundApprovalLabel(it, minOf(MAX_TARGET_CHARS, remaining)) }
     remaining = maxOf(0, remaining - (boundedWorkspace?.label?.length ?: 0))
-    val description = request.description?.let { boundApprovalLabel(it, minOf(MAX_DESCRIPTION_CHARS, remaining)) }
+    val described = diff?.let { it.title } ?: request.description.takeIf { diff == null }
+    val description = described?.let { boundApprovalLabel(it, minOf(MAX_DESCRIPTION_CHARS, remaining)) }
     remaining = maxOf(0, remaining - (description?.label?.length ?: 0))
     val boundedTarget = target?.let { boundApprovalLabel(it, minOf(MAX_TARGET_CHARS, remaining)) }
     remaining = maxOf(0, remaining - (boundedTarget?.label?.length ?: 0))
@@ -75,7 +69,32 @@ fun buildApprovalPreview(request: ToolApprovalRequest, maxChars: Int = MAX_PREVI
         truncated = body.truncated || boundedTarget?.truncated == true || boundedWorkspace?.truncated == true ||
             description?.truncated == true || toolName.truncated,
         workspace = boundedWorkspace?.label?.ifEmpty { null },
+        // From the bounded label, so the name shows with its controls revealed like the path.
+        skill = diff?.let { skillOf(boundedTarget?.label) },
     )
+}
+
+private class CodeAction(val kind: ApprovalPreview.Kind, val target: String?, val body: String)
+
+/** What a server code tool's call does, read from [parsed] (null for any other tool's call). */
+private fun codeAction(request: ToolApprovalRequest, parsed: JsonObject?): CodeAction {
+    val path = parsed?.let { stringField(it, "path", "file_path").ifEmpty { null } }
+    return when {
+        parsed == null -> CodeAction(ApprovalPreview.Kind.GENERIC, null, stringifyArguments(request.arguments))
+        request.name == BASH_TOOL && !parsed.containsKey(ENVIRONMENT_ACTION) ->
+            CodeAction(ApprovalPreview.Kind.COMMAND, null, stringField(parsed, "command"))
+        request.name == CREATE_FILE -> CodeAction(ApprovalPreview.Kind.CREATE, path, createFileBody(parsed, request.arguments))
+        // `parsed.edits ?? parsed`: a JSON null falls back to the whole object, as `??` does.
+        request.name == EDIT_FILE ->
+            CodeAction(ApprovalPreview.Kind.EDIT, path, stringifyArguments(parsed["edits"]?.takeIf { it !is JsonNull } ?: parsed))
+        else -> CodeAction(ApprovalPreview.Kind.GENERIC, null, stringifyArguments(request.arguments))
+    }
+}
+
+/** Contents alone would read as a new file, so an overwrite shows its arguments and flag. */
+private fun createFileBody(parsed: JsonObject, arguments: JsonElement?): String {
+    val overwrite = (parsed["overwrite"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+    return (if (overwrite) "" else stringField(parsed, "content")).ifEmpty { stringifyArguments(arguments) }
 }
 
 /**
@@ -163,7 +182,7 @@ private fun parseObject(text: String): JsonObject? = try {
 }
 
 /** The first of [keys] whose value is a JSON string, even an empty one (upstream `stringField`). */
-private fun stringField(args: JsonObject, vararg keys: String): String {
+internal fun stringField(args: JsonObject, vararg keys: String): String {
     for (key in keys) {
         val value = args[key] as? JsonPrimitive ?: continue
         if (value.isString) return value.content

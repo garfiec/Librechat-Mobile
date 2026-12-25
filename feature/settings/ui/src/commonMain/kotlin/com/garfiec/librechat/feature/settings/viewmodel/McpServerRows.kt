@@ -24,7 +24,25 @@ data class McpServerRow(
     val access: McpServerAccess,
     /** What the user enters before it connects; non-empty offers the variables sheet. */
     val userVars: List<McpUserVar> = emptyList(),
+    /** Who to ask for help; null when the deployment doesn't show contacts or there is none to show. */
+    val contact: McpServerContact? = null,
 )
+
+/**
+ * The contact line: [name] is the support name, else its email, else the owner's name; null name
+ * means a stored server with nobody named ("No contact available"). [email] makes it a mail link.
+ */
+@Immutable
+data class McpServerContact(val name: String?, val email: String?)
+
+/** MIRRORED from upstream `MCPServerContact` (`client/src/components/MCP/MCPServerContact.tsx`). */
+fun mcpServerContact(server: McpServer): McpServerContact? {
+    val supportName = server.supportContact?.name?.trim()?.takeIf { it.isNotEmpty() }
+    val supportEmail = server.supportContact?.email?.trim()?.takeIf { it.isNotEmpty() }
+    val ownerName = server.ownerContactName?.trim()?.takeIf { it.isNotEmpty() }
+    if (server.dbId == null && supportName == null && supportEmail == null && ownerName == null) return null
+    return McpServerContact(name = supportName ?: supportEmail ?: ownerName, email = supportEmail)
+}
 
 /** The list's rows: servers that need the user first, then by title. */
 fun mcpServerRows(
@@ -35,6 +53,7 @@ fun mcpServerRows(
     permissions: Map<String, Int>?,
     baseUrl: String,
     missingUserVars: Set<String> = emptySet(),
+    contactsEnabled: Boolean = false,
 ): List<McpServerRow> = servers
     .map { server ->
         val status = connectionStatus[server.name]
@@ -56,6 +75,7 @@ fun mcpServerRows(
             toolCount = toolCounts[server.name] ?: 0,
             access = mcpServerAccess(server, permissions),
             userVars = server.customUserVars,
+            contact = if (contactsEnabled) mcpServerContact(server) else null,
         )
     }
     .sortedWith(compareBy<McpServerRow> { !it.status.needsAttention }.thenBy { it.title.lowercase() })

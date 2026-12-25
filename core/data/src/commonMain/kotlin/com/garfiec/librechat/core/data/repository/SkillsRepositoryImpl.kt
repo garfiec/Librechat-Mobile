@@ -16,6 +16,8 @@ import com.garfiec.librechat.core.model.response.SkillConflictResponse
 import com.garfiec.librechat.core.model.response.SkillFileContentResponse
 import com.garfiec.librechat.core.model.response.SkillListResponse
 import com.garfiec.librechat.core.model.response.SkillValidationErrorResponse
+import com.garfiec.librechat.core.model.skills.GitHubSkillChoice
+import com.garfiec.librechat.core.model.skills.GitHubSkillImport
 import com.garfiec.librechat.core.network.api.SkillsApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -131,6 +133,12 @@ class SkillsRepositoryImpl(
 
     override suspend fun importSkill(bytes: ByteArray, filename: String, mimeType: String): Result<Skill> =
         apiCallCatching({ Result.Success(skillsApi.importSkill(bytes, filename, mimeType)) }, ::toValidationError)
+
+    override suspend fun importGitHubSkill(
+        source: String,
+        choice: GitHubSkillChoice?,
+        commit: String?,
+    ): Result<GitHubSkillImport> = safeApiCall { skillsApi.importGitHubSkill(source, choice, commit) }
 
     /** The skill is being deleted (409 `SKILL_DELETING`), or null for any other failure. */
     private fun skillDeletingError(e: Exception): Result.Error? =

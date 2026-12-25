@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
@@ -37,11 +38,13 @@ interface ShareRepository {
      * @param targetMessageId the branch tail to share up to, or null for the newest branch.
      * @param snapshotFiles whether the link includes files; null is omitted, which the server
      *   reads as true.
+     * @param includeArtifacts true shares the chat's library artifacts; null shares none.
      */
     suspend fun createShareLink(
         conversationId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean? = null,
     ): Result<String>
 
     /**
@@ -53,12 +56,17 @@ interface ShareRepository {
      *
      * @param snapshotFiles the link's file choice. The server re-derives it from every update and
      *   reads an omitted value as true, so a null here turns files back on: pass the stored choice.
+     * @param includeArtifacts re-derived the same way, but an omitted value stops sharing them.
      */
     suspend fun updateShareLink(
         shareId: String,
         targetMessageId: String?,
         snapshotFiles: Boolean?,
+        includeArtifacts: Boolean? = null,
     ): Result<SharedLink>
+
+    /** How many library artifacts the chat shows, and how many the caller may share with it. */
+    suspend fun chatArtifacts(conversationId: String, targetMessageId: String?): Result<ChatArtifacts>
 
     /** Revokes a link. A link that is already gone (404) counts as deleted. */
     suspend fun deleteShareLink(shareId: String): Result<Unit>
@@ -74,14 +82,18 @@ interface ShareRepository {
         search: String? = null,
     ): Result<SharedLinksResponse>
 
-    /** The shared conversation as a viewer sees it (`GET /api/share/:shareId`). */
-    suspend fun getSharedSnapshot(shareId: String): Result<SharedConversationSnapshot>
+    /**
+     * The shared conversation as a viewer sees it (`GET /api/share/:shareId`). With [projectId],
+     * [shareId] is a chat shared with that project, read through the project's routes; so for the
+     * file and copy calls below.
+     */
+    suspend fun getSharedSnapshot(shareId: String, projectId: String? = null): Result<SharedConversationSnapshot>
 
     /**
      * The bytes of one file in a shared conversation, through the share's own route (a viewer
      * can't use the owner's download route). A `text`-source file comes back as its text.
      */
-    suspend fun downloadSharedFile(shareId: String, fileId: String): Result<ByteArray>
+    suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String? = null): Result<ByteArray>
 
     /**
      * Copies a shared conversation into the caller's account so they can carry it on
@@ -97,5 +109,6 @@ interface ShareRepository {
         shareId: String,
         targetMessageIndex: Int?,
         shareRevision: String?,
+        projectId: String? = null,
     ): Result<ForkConversationResponse>
 }

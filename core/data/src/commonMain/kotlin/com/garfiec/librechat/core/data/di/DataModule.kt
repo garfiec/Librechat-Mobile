@@ -31,6 +31,7 @@ import com.garfiec.librechat.core.data.db.LibreChatDatabase
 import com.garfiec.librechat.core.data.gate.GateAccess
 import com.garfiec.librechat.core.data.gate.GateCredentialStore
 import com.garfiec.librechat.core.data.gate.GateSignIn
+import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.prefetch.PrefetchBackgroundRunner
 import com.garfiec.librechat.core.data.prefetch.PrefetchController
 import com.garfiec.librechat.core.data.prefetch.PrefetchEngine
@@ -50,6 +51,8 @@ import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.ApiKeyRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepository
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepositoryImpl
+import com.garfiec.librechat.core.data.repository.ArtifactsRepository
+import com.garfiec.librechat.core.data.repository.ArtifactsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.AuthRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
@@ -84,8 +87,11 @@ import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
+import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.KeyRepositoryImpl
+import com.garfiec.librechat.core.data.repository.MarketplaceRepository
+import com.garfiec.librechat.core.data.repository.MarketplaceRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
@@ -102,6 +108,8 @@ import com.garfiec.librechat.core.data.repository.PermissionsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.PresetRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ProjectChangeSignal
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepository
+import com.garfiec.librechat.core.data.repository.ProjectChatShareRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepositoryImpl
 import com.garfiec.librechat.core.data.repository.PromptRepository
@@ -132,6 +140,8 @@ import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.ShareRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SideChatRepositoryImpl
+import com.garfiec.librechat.core.data.repository.SkillLearningRepository
+import com.garfiec.librechat.core.data.repository.SkillLearningRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.SpeechRepository
@@ -606,6 +616,17 @@ val dataModule = module {
             json = get(),
             projectChanges = get(),
             activeAccountProvider = get(),
+            artifacts = get(),
+        )
+    }
+
+    single<ArtifactsRepository> {
+        ArtifactsRepositoryImpl(
+            api = get(),
+            serverUrlProvider = get(),
+            configRepository = get(),
+            roleRepository = get(),
+            scope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }
 
@@ -693,6 +714,7 @@ val dataModule = module {
             activeAccountProvider = get(),
             changes = get(),
             applicationScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+            detectedBackend = get<ConfigRepository>().detectedBackend::value,
         )
     }
     singleOf(::BookmarksGate)
@@ -723,13 +745,16 @@ val dataModule = module {
     singleOf(::PresetRepositoryImpl) bind PresetRepository::class
     singleOf(::ProjectChangeSignal)
     singleOf(::ProjectRepositoryImpl) bind ProjectRepository::class
+    singleOf(::ProjectChatShareRepositoryImpl) bind ProjectChatShareRepository::class
     singleOf(::PromptRepositoryImpl) bind PromptRepository::class
     singleOf(::QueuedTurnRepositoryImpl) bind QueuedTurnRepository::class
     singleOf(::ScheduleRepositoryImpl) bind ScheduleRepository::class
     singleOf(::ShareChangeSignal)
     singleOf(::ShareRepositoryImpl) bind ShareRepository::class
-    factoryOf(::ShareLinkControllerFactory)
+    factory { ShareLinkControllerFactory(get(), get(), get(), get(), get(), get()) }
+    factoryOf(::MarketplacePublishControllerFactory)
     singleOf(::SkillsRepositoryImpl) bind SkillsRepository::class
+    singleOf(::SkillLearningRepositoryImpl) bind SkillLearningRepository::class
     singleOf(::SubagentRepositoryImpl) bind SubagentRepository::class
     singleOf(::SessionHandoffRepository)
     singleOf(::BackgroundTaskRepositoryImpl) bind BackgroundTaskRepository::class
@@ -744,6 +769,8 @@ val dataModule = module {
     single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
     single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
+    singleOf(::IntegrationsRepository)
+    singleOf(::MarketplaceRepositoryImpl) bind MarketplaceRepository::class
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(
             favoritesApi = get(),

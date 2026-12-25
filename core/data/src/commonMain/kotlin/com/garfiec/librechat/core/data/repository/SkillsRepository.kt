@@ -9,6 +9,8 @@ import com.garfiec.librechat.core.model.response.DeleteSkillFileResponse
 import com.garfiec.librechat.core.model.response.DeleteSkillResponse
 import com.garfiec.librechat.core.model.response.SkillFileContentResponse
 import com.garfiec.librechat.core.model.response.SkillListResponse
+import com.garfiec.librechat.core.model.skills.GitHubSkillChoice
+import com.garfiec.librechat.core.model.skills.GitHubSkillImport
 
 /** CRUD access to the Skills catalog. */
 interface SkillsRepository {
@@ -86,6 +88,9 @@ interface SkillsRepository {
     /** Imports a skill from a .md/.zip/.skill upload. Surfaces server `issues`
      *  validation messages in [Result.Error.message] like [createSkill]. */
     suspend fun importSkill(bytes: ByteArray, filename: String, mimeType: String): Result<Skill>
+
+    /** Installs a skill from a public GitHub repository; [choice] and [commit] answer a [GitHubSkillImport.Choose]. */
+    suspend fun importGitHubSkill(source: String, choice: GitHubSkillChoice?, commit: String?): Result<GitHubSkillImport>
 }
 
 /** Outcome of a skill PATCH that distinguishes the version-conflict case. */

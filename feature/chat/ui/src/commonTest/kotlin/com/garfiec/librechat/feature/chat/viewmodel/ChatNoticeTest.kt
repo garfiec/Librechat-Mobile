@@ -23,6 +23,15 @@ class ChatNoticeTest {
     }
 
     @Test
+    fun anUploadWarningKeyIsWordedAndAnyOtherTextShownAsIs() {
+        assertEquals(
+            ChatNotice.Parsed(ChatNotice.UPLOAD_EXTRACTION_EMPTY, listOf("scan.pdf")),
+            ChatNotice.parse(ChatNotice.uploadWarning("scan.pdf", "com_ui_files_extraction_empty")),
+        )
+        assertEquals("Could not read it", ChatNotice.uploadWarning("scan.pdf", "Could not read it"))
+    }
+
+    @Test
     fun numericArgsAreCarriedAsText() {
         assertEquals(listOf("12"), ChatNotice.parse(ChatNotice.FAVORITES_LIMIT.marker(12))?.args)
     }

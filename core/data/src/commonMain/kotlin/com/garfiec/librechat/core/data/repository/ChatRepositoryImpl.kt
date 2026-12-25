@@ -53,6 +53,7 @@ class ChatRepositoryImpl(
     private val json: Json,
     private val projectChanges: ProjectChangeSignal,
     private val activeAccountProvider: ActiveAccountProvider,
+    private val artifacts: ArtifactsRepository? = null,
 ) : ChatRepository {
 
     // New chats sent with a chatProjectId whose first reply hasn't finished. The server saves the
@@ -60,7 +61,9 @@ class ChatRepositoryImpl(
     // that started it is gone, so both stream paths check here.
     private val filedChatsPending = MutableStateFlow<Set<String>>(emptySet())
 
+    /** Also answers `on_artifact_version` here: the run waits on it whatever screen follows the stream. */
     private fun Flow<StreamEvent>.announcingFiledChat(conversationId: String): Flow<StreamEvent> = onEach { event ->
+        if (event is StreamEvent.ArtifactVersion) artifacts?.answerDisplay(event)
         if (event is StreamEvent.Final && conversationId in filedChatsPending.value) {
             filedChatsPending.update { it - conversationId }
             projectChanges.bump()

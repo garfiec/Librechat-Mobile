@@ -474,6 +474,7 @@ class SseEventMapper(private val json: Json) {
             "on_pending_action" -> parsePendingAction(data)
             // v0.8.8 steering: a queued steer was injected into the live run.
             "on_steer_applied" -> mapSteerApplied(data)
+            "on_artifact_version" -> mapArtifactVersion(data)
             else -> null // Forward-compat: unknown agent-library events drop silently.
         }
     }
@@ -1035,4 +1036,21 @@ private fun <T> Json.decodeFieldOrNull(serializer: KSerializer<T>, element: Json
         Logger.w("SSE", e) { "Ignoring a malformed frame field" }
         null
     }
+}
+
+/** `on_artifact_version`: a run saved a version and asks how it displays; null without the ask. */
+private fun mapArtifactVersion(data: JsonObject): StreamEvent? {
+    val artifactId = data["artifactId"]?.jsonPrimitive?.contentOrNull ?: return null
+    val version = data["version"]?.jsonPrimitive?.intOrNull ?: return null
+    val ask = data["ask"]?.jsonPrimitive?.contentOrNull ?: return null
+    return StreamEvent.ArtifactVersion(
+        artifactId = artifactId,
+        version = version,
+        kind = data["kind"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        title = data["title"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        ask = ask,
+        toolCallId = data["tool_call_id"]?.jsonPrimitive?.contentOrNull,
+        messageId = data["message_id"]?.jsonPrimitive?.contentOrNull,
+        inspect = data["inspect"]?.jsonPrimitive?.booleanOrNull == true,
+    )
 }

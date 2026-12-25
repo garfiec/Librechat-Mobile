@@ -14,6 +14,7 @@ import com.garfiec.librechat.feature.settings.navigation.AdvancedSection
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.ChatSettingsUiState
+import com.garfiec.librechat.feature.settings.viewmodel.ConversationImportUiState
 import com.garfiec.librechat.feature.settings.viewmodel.DataSettingsUiState
 import com.garfiec.librechat.feature.settings.viewmodel.PrefetchActivityUiState
 import org.jetbrains.compose.resources.stringResource
@@ -33,6 +34,8 @@ fun PrivacySettingsContent(
     onClearCache: () -> Unit,
     onClearAllChats: () -> Unit,
     modifier: Modifier = Modifier,
+    conversationImport: ConversationImportUiState = ConversationImportUiState(),
+    importActions: ConversationImportRowActions? = null,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var confirming by remember { mutableStateOf<PrivacyConfirm?>(null) }
@@ -55,6 +58,9 @@ fun PrivacySettingsContent(
                     summary = stringResource(Res.string.shared_chats_summary),
                     onClick = onNavigateToSharedLinks,
                 )
+            }
+            if (importActions != null) {
+                row(key = "import_conversations") { ConversationImportRow(conversationImport, importActions) }
             }
             if (uiState.archiveAllSupported) {
                 row(key = "archive_all") {

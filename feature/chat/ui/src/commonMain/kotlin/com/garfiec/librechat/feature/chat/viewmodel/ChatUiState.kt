@@ -1203,6 +1203,11 @@ data class ChatUiState(
         }
 }
 
+/** An unrouted upload says `execute_code` when the chat's own code interpreter is on (web's `fileState.executeCode`). */
+val ChatUiState.uploadsToCodeInterpreter: Boolean
+    get() = showEphemeralTools &&
+        effectiveEnabledTools.any { it == ToolConstants.CODE_INTERPRETER || it == ToolConstants.EXECUTE_CODE }
+
 /** The latest reply that hit the agent's tool-call limit, which the chat puts a notice under ([toolCallLimitReplyId]). */
 val ChatUiState.toolCallLimitReplyId: String?
     get() = toolCallLimitReplyId(

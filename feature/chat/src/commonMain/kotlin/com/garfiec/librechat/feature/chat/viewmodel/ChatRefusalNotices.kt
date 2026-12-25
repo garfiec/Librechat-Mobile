@@ -4,6 +4,9 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.network.api.chatRefusalText
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * What the error channel shows for a send the server's middleware refused (`ChatRefusal`), or null
@@ -19,6 +22,35 @@ internal fun refusalErrorMarker(e: Throwable?): String? {
     return StreamErrorType.refusalMarker(text)
         ?: ChatNotice.SEND_REFUSED.marker().takeUnless { api.serverAuthored }
 }
+
+/**
+ * The violation a denied `POST /api/agents/chat/resume` names, or null when [e] is not one. The
+ * resume route's `denyRequest` answers 429 (message limit) or 403 with `{ message }` alone, the
+ * violation's JSON stringified into it or a plain sentence; the route's own refusals carry `code` or
+ * `error` instead. A message limit that says how long to wait is [ChatNotice.MESSAGE_LIMIT_RETRY]; a
+ * recognized code is its marker; any other payload is [ChatNotice.SEND_REFUSED]. A sentence is null
+ * here: the caller's screened message carries it ([isResumeDenial] tells the two apart).
+ */
+internal fun resumeDenialMarker(e: Throwable?): String? {
+    val text = resumeDenialText(e) ?: return null
+    StreamErrorType.messageLimitRetryAfterSeconds(text)?.let { return ChatNotice.MESSAGE_LIMIT_RETRY.marker(it) }
+    return StreamErrorType.refusalMarker(text)
+        ?: ChatNotice.SEND_REFUSED.marker().takeIf { text.trimStart().startsWith("{") }
+}
+
+/** Whether [e] is a denied resume ([resumeDenialMarker]), payload or sentence. */
+internal fun isResumeDenial(e: Throwable?): Boolean = resumeDenialText(e) != null
+
+private fun resumeDenialText(e: Throwable?): String? {
+    val api = e as? ApiException ?: return null
+    if (api.statusCode != HTTP_FORBIDDEN && api.statusCode != HTTP_TOO_MANY_REQUESTS) return null
+    val body = runCatching { Json.parseToJsonElement(api.body.orEmpty()) }.getOrNull() as? JsonObject ?: return null
+    if ("code" in body || "error" in body) return null
+    return (body["message"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+}
+
+private const val HTTP_FORBIDDEN = 403
+private const val HTTP_TOO_MANY_REQUESTS = 429
 
 /**
  * What the error channel shows for a send the server's content filter blocked

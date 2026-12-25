@@ -21,6 +21,8 @@ data class ProjectFileRow(
     val status: ProjectFileStatus,
     val failure: ProjectUploadFailure? = null,
     val isRemoving: Boolean = false,
+    /** The member who added it, when that is not the user. */
+    val addedBy: String? = null,
 ) {
     val isUpload: Boolean get() = key.startsWith(UPLOAD_KEY_PREFIX)
 
@@ -61,6 +63,8 @@ data class ProjectContextUi(
     val files: ProjectFilesUi?,
     val canUploadFiles: Boolean,
     val maxFiles: Int,
+    /** The user may edit the project (PermissionBits EDIT): change instructions, add and remove files. */
+    val canEdit: Boolean = true,
 ) {
     val atFileLimit: Boolean get() = files != null && files.usedCount >= maxFiles
 }

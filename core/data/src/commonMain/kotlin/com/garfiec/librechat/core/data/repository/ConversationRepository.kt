@@ -3,6 +3,8 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.ConversationImportJob
+import com.garfiec.librechat.core.model.ConversationImportSummary
 import com.garfiec.librechat.core.model.ConversationListFilters
 import com.garfiec.librechat.core.model.ConversationPage
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
@@ -94,10 +96,20 @@ interface ConversationRepository {
     suspend fun duplicateConversation(conversationId: String, title: String?): Result<Conversation>
 
     /**
-     * Imports an export file. A file whose tool calls carry preview markers is refused with
-     * [ToolCallPreviewImportException] before anything is sent: the route stores a file as is.
+     * Imports an export file through the legacy route, at once. A JSON file whose tool calls carry
+     * preview markers is refused with [ToolCallPreviewImportException] before anything is sent: the
+     * route stores a file as is.
      */
-    suspend fun importConversation(jsonContent: String): Result<Conversation>
+    suspend fun importConversations(bytes: ByteArray, filename: String, mimeType: String): Result<ConversationImportSummary>
+
+    /** Uploads an export for a background import (0.8.10-rc1); the job previews it first. Same guard. */
+    suspend fun startImportJob(bytes: ByteArray, filename: String, mimeType: String): Result<ConversationImportJob>
+
+    /** The user's background import, or null when there is none. */
+    suspend fun getImportJob(): Result<ConversationImportJob?>
+
+    /** Confirms, cancels or dismisses the import [id] (see `ConversationImportActions`). */
+    suspend fun updateImportJob(id: String, action: String): Result<ConversationImportJob?>
 
     suspend fun deleteAll(): Result<Unit>
 

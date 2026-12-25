@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.MissingRefreshCookieException
 import com.garfiec.librechat.core.model.error.ServerErrorCode
+import com.garfiec.librechat.core.model.error.StreamErrorType
 
 private const val HTTP_FORBIDDEN = 403
 private const val HTTP_NOT_FOUND = 404
@@ -20,6 +21,10 @@ internal fun authRefusalOf(statusCode: Int?, body: String?): AuthRefusal? {
 internal fun Result.Error.isCredentialRetirementIncomplete(): Boolean =
     ServerErrorCode.from((exception as? ApiException)?.body) == ServerErrorCode.CREDENTIAL_RETIREMENT_INCOMPLETE
 
+/** `400 INVALID_RESET_TOKEN`: the reset link is invalid, used or expired. */
+internal fun Result.Error.isInvalidResetToken(): Boolean =
+    ServerErrorCode.from((exception as? ApiException)?.body) == ServerErrorCode.INVALID_RESET_TOKEN
+
 /** The refusal this failure carries, or null. See [authRefusalOf]. */
 internal fun Result.Error.authRefusalOrNull(): AuthRefusal? =
     (exception as? ApiException)?.let { authRefusalOf(it.statusCode, it.body) }
@@ -35,6 +40,9 @@ internal fun Result.Error.loginRefusalOrNull(): AuthRefusal? {
     return when (api.statusCode) {
         HTTP_FORBIDDEN -> authRefusalOf(api.statusCode, api.body) ?: when {
             api.isBanned -> AuthRefusal.Banned
+            // A banned account's credentials: the ban rides in `message`, not `code`.
+            api.serverAuthored && api.message == StreamErrorType.AUTH_BANNED.wire -> AuthRefusal.Banned
+            // Servers before EMAIL_LOGIN_DISABLED send this refusal uncoded.
             api.serverAuthored -> AuthRefusal.EmailLoginDisabled
             else -> null
         }

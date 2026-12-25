@@ -552,7 +552,7 @@
         "file": "core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/ChatRefusal.kt",
         "symbol": "ChatRefusal"
       },
-      "why": "How the server refuses a chat start, resume, steer, steer-cancel or queued-turn enqueue/cancel request from its middleware (message limiters, ban, moderation, foreign conversation; steer cancel and queued-turn cancel sit behind the limiters only; every caller reads it through bodyUnlessRefused): SSE frames written onto the POST itself, HTTP 200 with no Content-Type -- an `event: message` frame with the user message and `created: true`, then sendError -> handleError's `event: error` frame whose turn `text` is the violation JSON or prose. ChatRefusal reads that frame and the error turn's `text ?? message ?? error`, as the web's parseSSEErrorData does. Also watch `shouldSaveMessage`: the server persists the user message and the error turn only when the request named a conversation and a real parent, and StreamingManagerDelegate decides from that whether a refused message stays in the thread or goes back to the composer.",
+      "why": "How the server refuses a chat start, steer, steer-cancel or queued-turn enqueue/cancel request from its middleware (message limiters, ban, moderation, foreign conversation; steer cancel and queued-turn cancel sit behind the limiters only; every caller reads it through bodyUnlessRefused): SSE frames written onto the POST itself, HTTP 200 with no Content-Type -- an `event: message` frame with the user message and `created: true`, then sendError -> handleError's `event: error` frame whose turn `text` is the violation JSON or prose. ChatRefusal reads that frame and the error turn's `text ?? message ?? error`, as the web's parseSSEErrorData does. Also watch `shouldSaveMessage`: the server persists the user message and the error turn only when the request named a conversation and a real parent, and StreamingManagerDelegate decides from that whether a refused message stays in the thread or goes back to the composer. The resume route (`isResumeRequest`) is answered instead with JSON: 429 for `message_limit`, else 403, `{ message }` holding the violation JSON or prose and nothing saved; `resumeDenialMarker` (ChatRefusalNotices.kt) reads it, before the fingerprint 403. Older servers still send the resume the frames.",
       "failure_mode": "Upstream changes the frame order, the event name or where the violation lives, and a refusal is read as an unreadable body: the user is told their server runs an incompatible LibreChat version when it rate-limited or moderated them. If the save gate changes, a refused message is either duplicated (thread and composer) or lost (neither)."
     },
     {
@@ -3051,7 +3051,7 @@
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/skills/SkillActiveState.kt",
         "symbol": "resolveSkillActive / resolveSkillDefaultActive"
       },
-      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it.",
+      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it. The server's first step (an installed Marketplace copy whose listing was taken down, `marketplace.disabled`) is not ported: the skill routes never serve `marketplace`.",
       "failure_mode": "The switch shows a skill on (or off) while the server's runs treat it the other way, and the toggle stores or deletes the wrong override. Nothing errors."
     },
     {
@@ -3925,7 +3925,7 @@
     {
       "id": "citation-clipboard-numbering",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "createCitationProcessor",
         "mode": "block"
       },
@@ -3939,7 +3939,7 @@
     {
       "id": "message-clipboard-part-types",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "getPartText",
         "mode": "block"
       },
@@ -3953,7 +3953,7 @@
     {
       "id": "message-clipboard-parts",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "getMessageParts",
         "mode": "block"
       },
@@ -3967,7 +3967,7 @@
     {
       "id": "message-clipboard-wakeup-source",
       "upstream": {
-        "file": "client/src/hooks/Messages/useCopyToClipboard.ts",
+        "file": "packages/chat/src/core/clipboard.ts",
         "symbol": "getMessageClipboardSource",
         "mode": "block"
       },
@@ -4886,8 +4886,8 @@
         "file": "core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/TagsApi.kt",
         "symbol": "tagPath"
       },
-      "why": "The edit and delete routes run `decodeURIComponent` on a tag param Express has already decoded, so the client escapes the name twice. Check that the extra decode is still there.",
-      "failure_mode": "If upstream drops the extra decode, a name with `%` or an escaped character is edited or deleted under the wrong spelling: a 404, or the wrong bookmark. Plain names keep working, so it goes unnoticed."
+      "why": "From 0.8.10-rc1 the edit and delete routes use the tag param as Express decoded it, so the client escapes the name once. Older servers decoded it a second time, so `TagRepositoryImpl` pre-escapes a name containing `%` (`TagsApi.forDoubleDecodingServer`) only when the detected server is known to predate that. Check that the route still decodes exactly once.",
+      "failure_mode": "If upstream adds a decode back, a name with `%` is edited or deleted under the wrong spelling (a 500 or 404) while plain names keep working, so it goes unnoticed."
     },
     {
       "id": "tag-position-shift",
@@ -6737,7 +6737,7 @@
     {
       "id": "mcp-app-host-style-vars",
       "upstream": {
-        "file": "client/src/hooks/MCP/useAppBridge.ts",
+        "file": "client/src/hooks/MCP/styles.ts",
         "symbol": "HOST_STYLE_VAR_MAP",
         "mode": "block"
       },
@@ -6765,7 +6765,7 @@
     {
       "id": "mcp-ui-marker-plugin",
       "upstream": {
-        "file": "client/src/components/MCPUIResource/plugin.ts",
+        "file": "packages/chat/src/core/markdown/resources.ts",
         "mode": "file"
       },
       "kotlin": {
@@ -7226,7 +7226,7 @@
     {
       "id": "approval-preview-titles",
       "upstream": {
-        "file": "packages/chat/src/components/approval/Review.tsx",
+        "file": "packages/chat/src/components/approval/Card.tsx",
         "symbol": "previewTitle",
         "mode": "block"
       },
@@ -7945,6 +7945,311 @@
       },
       "why": "A side chat's copy is temporary only because its first turn says isTemporary: true, and stays so because a stored conversation's isTemporary wins over a later request's. Side turns still send isTemporary: true, which v0.8.4 to v0.8.9 need (they clear the expiry on any save without it).",
       "failure_mode": "If the request's flag starts to win, or the stored flag stops being read, a side chat copy can turn into a normal chat that appears in the user's history. Nothing errors."
+    },
+    {
+      "id": "ephemeral-agent-id-format",
+      "upstream": {
+        "file": "packages/data-provider/src/parsers.ts",
+        "symbol": "parseEphemeralAgentId",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/ParallelContent.kt",
+        "symbol": "parseEphemeralAgentId"
+      },
+      "why": "A reopened comparison reads lane B's endpoint, model and sender back from the ephemeral agent id the server stamped on its parts (`encodeEphemeralAgentId` in added.ts): `[__v2__]endpoint__model___sender____index`, where a `__v2__` id percent-escapes `%`, `:` and underscore runs in each segment and a legacy one writes `:` as `__`.",
+      "failure_mode": "If the format changes, lane B's id stops parsing (or parses to the wrong model): a reopened comparison falls back to the agents endpoint with the whole id as the model, and the next send targets the wrong thing. Nothing errors."
+    },
+    {
+      "id": "tool-dispatch-display",
+      "upstream": {
+        "file": "packages/data-provider/src/toolDispatch.ts",
+        "symbol": "resolveDisplayToolCall",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/content/ToolDispatch.kt",
+        "symbol": "AgentToolCall.displayed / displayedToolCall"
+      },
+      "why": "A call made through the agents SDK dispatcher (`call_tool`) is stored in the model's form; cards route and draw on the tool it ran: `dispatched` once complete, else the dispatcher's own `{ name, arguments }` once they parse.",
+      "failure_mode": "If the dispatcher's name or argument shape changes, those calls render as a generic `call_tool` card instead of their search, file or skill card. Nothing errors."
+    },
+    {
+      "id": "content-filter-finish-reasons",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/contentFilter.ts",
+        "symbol": "CONTENT_FILTER_FINISH_REASONS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ReplyOutputNotice.kt",
+        "symbol": "CONTENT_FILTER_FINISH_REASONS"
+      },
+      "why": "A reply whose finish_reason names a provider content filter gets the 'stopped by a content filter' line and no Continue chip (a refusal already drawn as its error part gets no second line).",
+      "failure_mode": "A filter reason added upstream leaves such a reply looking merely cut short, offering Continue, which the provider filters again. Nothing errors."
+    },
+    {
+      "id": "upload-warning-keys",
+      "upstream": {
+        "file": "client/src/hooks/Files/useFileHandling.ts",
+        "symbol": "UPLOAD_WARNING_KEYS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/ChatNotice.kt",
+        "symbol": "UPLOAD_WARNINGS"
+      },
+      "why": "Which upload-response warning codes get a worded notice naming the file.",
+      "failure_mode": "A warning code upstream adds shows to the user as its raw string instead of a sentence. No error."
+    },
+    {
+      "id": "skill-edit-title",
+      "upstream": {
+        "file": "packages/data-provider/src/types/skills.ts",
+        "symbol": "skillEditTitle",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/skills/SkillLearning.kt",
+        "symbol": "skillEditTitle / skillChangeTitle"
+      },
+      "why": "How a model-written skill edit title is made safe (control and format characters, the generic 'Suggested edit', the 80-character cut) and the first-changed-line fallback.",
+      "failure_mode": "A revision, suggestion or skill approval shows a title web drops or cuts differently, or bidi overrides reach the screen. No error."
+    },
+    {
+      "id": "skill-learning-hold-reasons",
+      "upstream": {
+        "file": "packages/data-provider/src/types/skills.ts",
+        "symbol": "skillLearningHoldReasons",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/skills/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/skills/components/SkillLearningSection.kt",
+        "symbol": "heldReason"
+      },
+      "why": "The codes a held automatic edit carries, each worded under Recent edits held for your review.",
+      "failure_mode": "A reason upstream adds reads as the generic 'An edit that needed your review'. No error."
+    },
+    {
+      "id": "skill-revision-diff",
+      "upstream": {
+        "file": "client/src/components/Skills/page/diff.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/skills/SkillLearning.kt",
+        "symbol": "diffText / skillDiff"
+      },
+      "why": "What a revision or suggestion is compared on (name, description, always-apply, sorted settings, body) and how the changed span and its context are cut.",
+      "failure_mode": "The phone shows a different change than web for the same restore or approval, so a restore that renames the skill can look like a body edit. No error."
+    },
+    {
+      "id": "project-rights",
+      "upstream": {
+        "file": "client/src/data-provider/Projects/lists.ts",
+        "symbol": "projectRights",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/ChatProject.kt",
+        "symbol": "ChatProject.rights"
+      },
+      "why": "What a project's permissions bits let the user do: a project without permissions or owner is the user's own (lists and older servers leave them out), Share needs SHARE on a project that sent its bits.",
+      "failure_mode": "Edit, delete or Share show on a project the user may not change (the server refuses), or hide on their own. No error."
+    },
+    {
+      "id": "share-scope-types",
+      "upstream": {
+        "file": "packages/data-provider/src/sharing.ts",
+        "symbol": "SHARE_SCOPE_TYPES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/permissions/UserRolePermissions.kt",
+        "symbol": "SHARE_SCOPE_TYPES"
+      },
+      "why": "The resource types whose role permissions carry the SHARE / SHARE_GROUPS / SHARE_PUBLIC scopes; any other type shares with anyone the picker finds.",
+      "failure_mode": "A share dialog offers people or groups the role may not grant to, and the server refuses the grant. No error until then."
+    },
+    {
+      "id": "projects-share-chats-default",
+      "upstream": {
+        "file": "packages/data-provider/src/permissions.ts",
+        "symbol": "hasProjectsPermission",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/permissions/UserRolePermissions.kt",
+        "symbol": "canShareProjectChats / canUseProjects"
+      },
+      "why": "A role without a PROJECTS entry keeps USE and CREATE (projects predate the permission) but not SHARE_CHATS, and every action needs USE.",
+      "failure_mode": "Share with project shows for a role the server refuses, or hides for one it allows. No error."
+    },
+    {
+      "id": "marketplace-listing-kinds",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "LISTING_KINDS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingKind"
+      },
+      "why": "The listing kinds browse filters by and publish sends as the source type.",
+      "failure_mode": "A new kind shows as an unlabelled listing and cannot be filtered or published. No error."
+    },
+    {
+      "id": "marketplace-listing-kind-permission",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "LISTING_KIND_PERMISSION",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingKind.permissionType"
+      },
+      "why": "The permission type whose SHARE_PUBLIC lets a publisher offer \"All users\" for each kind.",
+      "failure_mode": "\"All users\" is offered where the listing ACL write is refused (the listing stays private) or hidden where it is allowed."
+    },
+    {
+      "id": "marketplace-listing-error-codes",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "ListingErrorCodes",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingErrorCode"
+      },
+      "why": "Install and publish branch on these codes: LISTING_ALREADY_LISTED switches to a new version, WARNINGS_UNACKNOWLEDGED and PREVIEW_CHANGED return to review, the rest are worded.",
+      "failure_mode": "A renamed code reads as a generic failure: an already-listed source cannot publish a version, warnings cannot be acknowledged."
+    },
+    {
+      "id": "marketplace-simple-capabilities",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "SIMPLE_CAPABILITIES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/marketplace/MarketplaceCapabilities.kt",
+        "symbol": "capabilityLabel"
+      },
+      "why": "The capability names a listing declares, labelled on the listing page and the publish review.",
+      "failure_mode": "A new capability shows under its raw name. No error."
+    },
+    {
+      "id": "marketplace-prefixed-capabilities",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "PREFIXED_CAPABILITY",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/marketplace/MarketplaceCapabilities.kt",
+        "symbol": "capabilityLabel"
+      },
+      "why": "The name:value capability prefixes (network, oauth, tools, actions, skills, servers) the label map covers.",
+      "failure_mode": "A new prefix shows under its raw name. No error."
+    },
+    {
+      "id": "marketplace-card-limits",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "cardInputSchema",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/MarketplacePublishState.kt",
+        "symbol": "PublishDraft (MAX_TAGS, MAX_TAG) / MarketplacePublishController (MAX_NAME, MAX_SUMMARY)"
+      },
+      "why": "The card limits the publish form checks before sending: name 128, summary 512, 10 tags of 32 characters.",
+      "failure_mode": "A card within the form limits is refused by the server as invalid, or the form blocks one the server accepts."
+    },
+    {
+      "id": "artifact-tool-results",
+      "upstream": {
+        "file": "packages/data-provider/src/exhibits.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/ArtifactToolResults.kt",
+        "symbol": "ArtifactTools / ArtifactToolResults (RESULT, LOCKED_OUTCOME, outcome)"
+      },
+      "why": "The artifact tool names, which calls draw a row (ROW_TOOLS), the RESULT regex read off the start of a possibly shortened output, and the shared/locked prefixes. Ported regex for regex.",
+      "failure_mode": "A renamed tool or a reordered result field makes artifact calls render as generic tool calls with raw JSON, or a published version reads as refused. Nothing fails to decode."
+    },
+    {
+      "id": "artifact-refusal-outcome",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/exhibit.ts",
+        "symbol": "parseRefusal",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/ArtifactToolResults.kt",
+        "symbol": "ArtifactToolResults.isRefusal"
+      },
+      "why": "Which writer outputs count as a call that saved nothing: refused, unknown, or a locked call that failed or is unknown (stopped is not).",
+      "failure_mode": "An activity group's failed count disagrees with the web's: a refused write reads as done, or a stopped one as failed."
+    },
+    {
+      "id": "artifact-refusal-reasons",
+      "upstream": {
+        "file": "packages/chat/src/components/parts/ArtifactCall.tsx",
+        "symbol": "REFUSALS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/LibraryArtifactCallCard.kt",
+        "symbol": "REFUSALS"
+      },
+      "why": "The refusal codes that get their own wording on an artifact call card; any other code reads the generic \"not saved\".",
+      "failure_mode": "A new refusal code upstream words its reason on the web while mobile shows only \"not saved\"."
+    },
+    {
+      "id": "share-include-artifacts",
+      "upstream": {
+        "file": "packages/api/src/exhibit/chat.ts",
+        "symbol": "chosenSchema",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/share/ShareLinkController.kt",
+        "symbol": "includeArtifacts()"
+      },
+      "why": "Share create and update read includeArtifacts as the literal true; an update re-derives it, so a missing value stops sharing the chat's artifacts. The sheet sends true or false while the chat showed any, nothing otherwise.",
+      "failure_mode": "If upstream starts keeping the stored choice on an omitted field, or reads another key, an update silently drops or keeps artifacts against the switch."
+    },
+    {
+      "id": "artifact-findings-explain",
+      "upstream": {
+        "file": "client/src/components/Exhibit/useFindings.ts",
+        "symbol": "explain",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactViewerViewModel.kt",
+        "symbol": "explainFindings"
+      },
+      "why": "Before a report is sent, a failed request for a path the version does not have is marked not_in_artifact, so the agent learns the file is missing rather than that the network failed.",
+      "failure_mode": "The agent reads the same display differently from mobile and from the web, and may retry a fetch instead of adding the file."
+    },
+    {
+      "id": "artifact-viewer-bridge",
+      "upstream": {
+        "file": "client/src/components/Exhibit/bridge.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
+        "symbol": "LibraryArtifactPage (+ openableLink in LibraryArtifactViewerViewModel.kt)"
+      },
+      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report and ui/open-link (https, http, mailto, at most 64k characters).",
+      "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined."
     }
   ]
 }

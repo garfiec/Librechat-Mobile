@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -160,6 +161,9 @@ class McpAppHost(
     private var autoRunsInFlight = 0
     private val jobs = mutableListOf<Job>()
     private var nextRequestId = 1
+    private val viewChecks = ViewChecks(canAsk = { !closed && send != null }) { id ->
+        post(notification(McpAppProtocol.SANDBOX_CHECK_VIEW, buildJsonObject { put("id", id) }))
+    }
 
     fun start() {
         if (serverBinding.isEmpty() || serverName.isEmpty()) {
@@ -276,7 +280,18 @@ class McpAppHost(
         val id = msg["id"]
         val params = msg["params"] as? JsonObject ?: JsonObject(emptyMap())
         when {
-            method == McpAppProtocol.SANDBOX_PROXY_READY -> sendResource()
+            // Only a relay whose App document answers on its own port may host it (upstream useAppBridge).
+            method == McpAppProtocol.SANDBOX_PROXY_READY ->
+                if ((params["documentPort"] as? JsonPrimitive)?.content == "true") sendResource() else close(viewLost = true)
+            // The relay took the App's document away: an overload fails it with Retry, anything else closes it.
+            method == McpAppProtocol.SANDBOX_VIEW_ENDED ->
+                if ((params["reason"] as? JsonPrimitive)?.content == "overloaded") {
+                    close(viewLost = true)
+                } else {
+                    handleNotification(McpAppProtocol.REQUEST_TEARDOWN, params)
+                }
+            method == McpAppProtocol.SANDBOX_VIEW_CHECKED ->
+                (params["id"] as? JsonPrimitive)?.takeIf { it.isString }?.let { viewChecks.answered(it.content) }
             method != null && id != null -> handleRequest(id, method, params)
             method != null -> handleNotification(method, params)
             // A response to our own request (teardown); nothing waits on it.
@@ -420,11 +435,15 @@ class McpAppHost(
         // Snapshot the text shown; over the limit fails closed, never truncated.
         val argumentsText = arguments.toString()
         if (argumentsText.length > policy.maxActionPreviewChars) return TOOL_ERROR
+        if (!viewChecks.viewIsLive()) return TOOL_ERROR
         val autoRun = toolName in _autoRunTools.value && !paused && !closed
         if (autoRun) {
             if (queue.size + autoRunsInFlight >= policy.maxPendingActions) return TOOL_ERROR
             autoRunsInFlight++
-        } else if (!requestApproval(McpAppAction.ToolCall(nextActionId++, serverName, toolName, argumentsText))) {
+        } else if (
+            !requestApproval(McpAppAction.ToolCall(nextActionId++, serverName, toolName, argumentsText)) ||
+            !viewChecks.viewIsLive()
+        ) {
             return TOOL_ERROR
         }
         val answer = try {
@@ -453,7 +472,8 @@ class McpAppHost(
             }
             .joinToString("\n")
         if (text.isBlank() || text.length > policy.maxActionPreviewChars) return false
-        if (!requestApproval(McpAppAction.Message(nextActionId++, serverName, text))) return false
+        if (!viewChecks.viewIsLive()) return false
+        if (!requestApproval(McpAppAction.Message(nextActionId++, serverName, text)) || !viewChecks.viewIsLive()) return false
         return !closed && callbacks.sendMessage(text)
     }
 
@@ -615,3 +635,35 @@ class McpAppHost(
 }
 
 private fun JsonObject.cursor(): String? = (this["cursor"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+/**
+ * Upstream `checkView`: whether the document that asked is still the App's own, proved over its
+ * port by the relay. Asked before and after every approval, so a navigated or replaced document
+ * never gets a decision the user gave the App.
+ */
+private class ViewChecks(private val canAsk: () -> Boolean, private val post: (String) -> Unit) {
+    private val pending = mutableMapOf<String, CompletableDeferred<Unit>>()
+    private var nextId = 0
+
+    suspend fun viewIsLive(): Boolean {
+        if (!canAsk()) return false
+        val id = (++nextId).toString()
+        val answered = CompletableDeferred<Unit>()
+        pending[id] = answered
+        return try {
+            post(id)
+            withTimeoutOrNull(TIMEOUT_MS) { answered.await() } != null && canAsk()
+        } finally {
+            pending.remove(id)
+        }
+    }
+
+    /** The relay's `view-checked` for [id]. */
+    fun answered(id: String) {
+        pending[id]?.complete(Unit)
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 1_200L
+    }
+}

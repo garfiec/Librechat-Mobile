@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.network.api.AgentEventsApi
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
+import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.api.AuthApi
 import com.garfiec.librechat.core.network.api.BalanceApi
 import com.garfiec.librechat.core.network.api.BannerApi
@@ -20,7 +21,9 @@ import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.api.GateOAuthApi
 import com.garfiec.librechat.core.network.api.GitHubReleasesApi
+import com.garfiec.librechat.core.network.api.IntegrationsApi
 import com.garfiec.librechat.core.network.api.KeysApi
+import com.garfiec.librechat.core.network.api.MarketplaceApi
 import com.garfiec.librechat.core.network.api.McpApi
 import com.garfiec.librechat.core.network.api.McpAppsApi
 import com.garfiec.librechat.core.network.api.MemoriesApi
@@ -252,6 +255,9 @@ val networkModule = module {
     singleOf(::ChatApi)
     singleOf(::CodeEnvironmentsApi)
     singleOf(::PullRequestsApi)
+    singleOf(::IntegrationsApi)
+    singleOf(::MarketplaceApi)
+    singleOf(::ArtifactsApi)
     singleOf(::AgentEventsApi)
     singleOf(::ConfigApi)
     singleOf(::ConversationsApi)

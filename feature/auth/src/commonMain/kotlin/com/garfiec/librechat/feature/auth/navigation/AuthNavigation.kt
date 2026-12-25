@@ -229,6 +229,7 @@ fun EntryProviderScope<NavKey>.authEntries(
         ResetPasswordScreen(
             onResetComplete = onBack,
             onBack = onBack,
+            onRequestNewLink = { onReplace(key, ForgotPassword) },
             userId = key.userId,
             token = key.token,
         )

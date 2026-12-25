@@ -12,8 +12,17 @@ enum class Permission(val serverKey: String) {
     UPDATE("UPDATE"),
     READ("READ"),
     SHARE("SHARE"),
+
+    /** Sharing with groups and roles. A role stored without it inherits [SHARE] (see [shareScopes]). */
+    SHARE_GROUPS("SHARE_GROUPS"),
     OPT_OUT("OPT_OUT"),
     SHARE_PUBLIC("SHARE_PUBLIC"),
+
+    /** PROJECTS: may share a chat of one's own with the project it is in. Absent means no. */
+    SHARE_CHATS("SHARE_CHATS"),
+
+    /** MARKETPLACE: may publish a listing (and relist one of one's own). */
+    PUBLISH("PUBLISH"),
 
     /** PEOPLE_PICKER: may search users to grant them access. */
     VIEW_USERS("VIEW_USERS"),

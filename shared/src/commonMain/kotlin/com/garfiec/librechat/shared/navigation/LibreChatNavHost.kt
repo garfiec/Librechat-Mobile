@@ -105,10 +105,13 @@ import com.garfiec.librechat.feature.auth.navigation.signUpEntries
 import com.garfiec.librechat.feature.auth.screen.GatePageSignInOverlay
 import com.garfiec.librechat.feature.auth.screen.GateProblemDialog
 import com.garfiec.librechat.feature.chat.components.LocalChatContentRenderers
+import com.garfiec.librechat.feature.chat.components.LocalOpenLibraryArtifact
 import com.garfiec.librechat.feature.chat.components.LocalOpenSkill
 import com.garfiec.librechat.feature.chat.components.rememberPlatformChatContentRenderers
 import com.garfiec.librechat.feature.chat.navigation.Chat
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactViewer
 import com.garfiec.librechat.feature.chat.navigation.NewChat
+import com.garfiec.librechat.feature.chat.navigation.SharedChat
 import com.garfiec.librechat.feature.chat.navigation.chatEntries
 import com.garfiec.librechat.feature.chat.navigation.handoffKey
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNoticeHandoff
@@ -218,6 +221,7 @@ fun LibreChatNavHost(
     // animation over it — a third of a second of "signed in" before the auth screen, on every
     // logged-out cold start. This reads the same seed the redirect below does, which leaves that
     // redirect a backstop for the deep-link path rather than the thing that picks the screen.
+    @Suppress("StateFlowValueCalledInComposition")
     val backStack = rememberNavBackStack(
         navigationSavedStateConfig,
         if (navHostViewModel.isLoggedIn.value) NewChat() else ServerUrl,
@@ -395,6 +399,9 @@ fun LibreChatNavHost(
     }
     val openSharedChat = remember(navigator) { { shareId: String -> navigator.navigateToSharedChat(shareId) } }
     val openSkill = remember(navigator) { { skillId: String -> navigator.navigate(SkillDetail(skillId = skillId)) } }
+    val openLibraryArtifact = remember(navigator) {
+        { artifactId: String, version: Int -> navigator.navigate(LibraryArtifactViewer(artifactId, version)) }
+    }
     LaunchedEffect(navHostViewModel, platformUriHandler) {
         navHostViewModel.browserLinks.collect { url -> runCatching { platformUriHandler.openUri(url) } }
     }
@@ -410,6 +417,7 @@ fun LibreChatNavHost(
             LocalExternalUriHandler provides platformUriHandler,
             LocalOpenSharedChat provides openSharedChat,
             LocalOpenSkill provides openSkill,
+            LocalOpenLibraryArtifact provides openLibraryArtifact,
             LocalChatContentRenderers provides rememberPlatformChatContentRenderers(),
         ) {
             // Date/time format + the app-wide relative-time ticker. Inside AppLocale, which is where
@@ -971,6 +979,7 @@ fun MainNavDisplay(
                     navigator.navigateToNewChatInProject(projectId, projectName)
                 },
                 onOpenProjectInstructions = { projectId -> navigator.navigate(ProjectInstructions(projectId)) },
+                onOpenProjectChat = { projectId, chatId -> navigator.navigate(SharedChat(chatId, projectId)) },
                 onNavigateToBookmark = { tag -> navigator.navigate(BookmarkChats(tag)) },
                 onBack = { navigator.goBack() },
                 onRemove = { navigator.remove(it) },

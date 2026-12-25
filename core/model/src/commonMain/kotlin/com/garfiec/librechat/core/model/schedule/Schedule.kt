@@ -377,6 +377,9 @@ object ScheduleDisabledReason {
     const val INSUFFICIENT_BALANCE = "insufficient_balance"
     const val PROJECT_DELETED = "project_deleted"
     const val PROJECT_REQUIRED = "project_required"
+
+    /** The schedule acts as the user and needs a stored background sign-in (made on the web only). */
+    const val SIGN_IN_REQUIRED = "sign_in_required"
 }
 
 object ScheduleMcpStatus {

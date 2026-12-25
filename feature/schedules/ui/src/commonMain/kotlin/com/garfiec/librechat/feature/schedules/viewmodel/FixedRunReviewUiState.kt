@@ -21,6 +21,13 @@ enum class FixedRunReviewPhase {
     Failed,
 }
 
+/** How a live follow of a generating run ended, as web's `FixedStreamState`; null while it goes on. */
+enum class FixedRunLiveEnd { Complete, Reconcile, Interrupted }
+
+/** The run's reply as it streams, while the run generates with nothing to decide (web `LiveRun`). */
+@Immutable
+data class FixedRunLive(val output: String = "", val end: FixedRunLiveEnd? = null)
+
 /** Stop's state, as web's `Halt`. */
 enum class FixedRunStop { None, Available, Stopping, Stopped, Failed }
 
@@ -41,6 +48,8 @@ data class FixedRunReviewUiState(
     /** The run is generating rather than waiting: nothing to decide, only Stop. */
     val running: Boolean = false,
     val stop: FixedRunStop = FixedRunStop.None,
+    /** Following the generating run's private stream; null when not attached. */
+    val live: FixedRunLive? = null,
 ) {
     val showsApproval: Boolean
         get() = phase == FixedRunReviewPhase.Ready && pendingAction?.isToolApproval == true && stop != FixedRunStop.Stopped

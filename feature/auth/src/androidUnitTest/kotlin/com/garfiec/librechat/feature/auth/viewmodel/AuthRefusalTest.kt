@@ -91,6 +91,19 @@ class AuthRefusalTest {
     }
 
     @Test
+    fun `a login 403 reads the ban message and the email-login code`() {
+        fun login403(body: String, message: String) =
+            ApiException(403, message, body = body, serverAuthored = true).toSafeError().loginRefusalOrNull()
+
+        assertThat(login403("""{"message":"auth_banned"}""", "auth_banned")).isEqualTo(AuthRefusal.Banned)
+        val coded = """{"code":"EMAIL_LOGIN_DISABLED","message":"Email login is not allowed."}"""
+        assertThat(login403(coded, "Email login is not allowed.")).isEqualTo(AuthRefusal.EmailLoginDisabled)
+        assertThat(authRefusalOf(403, coded)).isEqualTo(AuthRefusal.EmailLoginDisabled)
+        assertThat(login403("""{"message":"Email login is not allowed."}""", "Email login is not allowed."))
+            .isEqualTo(AuthRefusal.EmailLoginDisabled)
+    }
+
+    @Test
     fun `a sign-in kept from its refresh cookie is the cookie refusal`() {
         assertThat(MissingRefreshCookieException().toSafeError().loginRefusalOrNull())
             .isEqualTo(AuthRefusal.SessionCookieMissing)

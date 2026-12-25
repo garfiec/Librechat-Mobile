@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
+import com.garfiec.librechat.core.model.permissions.shareScopes
 import com.garfiec.librechat.core.model.skills.SkillAccess
 import com.garfiec.librechat.core.model.skills.SkillSource
 import com.garfiec.librechat.core.model.skills.SkillViewer
@@ -251,7 +252,7 @@ class SkillDetailViewModel(
                 viewer = viewer,
                 permissionBits = permissionBits[skill.id] ?: 0,
                 canCreate = role.hasAccessStrictOrDenied(PermissionType.SKILLS, Permission.CREATE),
-                canShareRole = role.hasAccessStrictOrDenied(PermissionType.SKILLS, Permission.SHARE),
+                canShareRole = role.shareScopes(PermissionType.SKILLS).canShare,
                 externalReadOnly = syncedFrom != null,
             )
         } else {
@@ -395,5 +396,6 @@ internal fun readOnlySyncSource(source: String?, detected: () -> DetectedBackend
     }
 }
 
-/** Kept in sync from outside (GitHub, Notion…): neither written here nor a deployment skill. */
-private fun isSyncedSource(source: String?): Boolean = (source ?: SkillSource.INLINE) !in setOf(SkillSource.INLINE, SkillSource.DEPLOYMENT)
+/** Kept in sync from outside (GitHub, Notion…): neither the user's own (inline, marketplace) nor a deployment skill. */
+private fun isSyncedSource(source: String?): Boolean =
+    (source ?: SkillSource.INLINE) !in setOf(SkillSource.INLINE, SkillSource.MARKETPLACE, SkillSource.DEPLOYMENT)

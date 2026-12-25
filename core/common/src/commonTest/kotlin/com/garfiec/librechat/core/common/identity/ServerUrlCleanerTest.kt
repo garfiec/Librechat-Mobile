@@ -28,6 +28,21 @@ class ServerUrlCleanerTest {
     }
 
     @Test
+    fun routesWithASegmentAfterTheirIdAreStripped() {
+        assertEquals("https://h.example/lc", cleanServerUrl("https://h.example/lc/share/artifact/k1"))
+        assertEquals("https://h.example/lc", cleanServerUrl("https://h.example/lc/workspace/marketplace/l/my-agent"))
+        assertEquals("https://h.example/lc", cleanServerUrl("https://h.example/lc/workspace/marketplace/v2/l/my-agent"))
+        assertEquals("https://h.example/lc", cleanServerUrl("https://h.example/lc/workspace/marketplace/v2/review"))
+        assertEquals("https://h.example/lc", cleanServerUrl("https://h.example/lc/workspace/marketplace/v2"))
+        assertEquals("https://h.example/lc", cleanServerUrl("https://h.example/lc/workspace/projects/p1/chats/c1"))
+        assertEquals("https://h.example", cleanServerUrl("https://h.example/a/art1"))
+        assertEquals("https://h.example", cleanServerUrl("https://h.example/channels/link/result"))
+        assertEquals("https://h.example", cleanServerUrl("https://h.example/background-sign-in"))
+        assertEquals("https://h.example", cleanServerUrl("https://h.example/settings/connections"))
+        assertEquals("https://h.example", cleanServerUrl("https://h.example/workspace/artifacts"))
+    }
+
+    @Test
     fun queryFragmentAndTrailingSlashesAreDropped() {
         assertEquals("https://h.example", cleanServerUrl("https://h.example/?x=1"))
         assertEquals("https://h.example", cleanServerUrl("https://h.example?x=1"))

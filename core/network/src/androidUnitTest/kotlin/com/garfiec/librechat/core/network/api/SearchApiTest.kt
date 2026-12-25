@@ -68,4 +68,19 @@ class SearchApiTest {
         assertThat(hit.content?.single()?.text).isEqualTo("Use flow.debounce")
         assertThat(response.nextCursor).isNull()
     }
+
+    @Test
+    fun `message search decodes a protected search's sparse hit`() = runTest {
+        val body = """
+            {"messages":[{"messageId":"m1","conversationId":"c1","text":"kotlin flow notes",
+              "title":"Notes","isCreatedByUser":true}],"nextCursor":null}
+        """.trimIndent()
+
+        val hit = MessagesApi(client(body)).searchMessages("kotlin flow").messages.single()
+
+        assertThat(hit.messageId).isEqualTo("m1")
+        assertThat(hit.text).isEqualTo("kotlin flow notes")
+        assertThat(hit.isCreatedByUser).isTrue()
+        assertThat(hit.createdAt).isNull()
+    }
 }

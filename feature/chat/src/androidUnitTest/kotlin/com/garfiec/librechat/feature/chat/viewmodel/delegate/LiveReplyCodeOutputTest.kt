@@ -199,4 +199,23 @@ class LiveReplyCodeOutputTest {
         assertThat(atts.map { it.type }).containsExactly(null, null)
         assertThat(atts.first().expiresAt).isEqualTo(1_760_000_000_000)
     }
+
+    @Test
+    fun `a sync frame's replay of a file already held adds no second copy`() = runTest {
+        val flow = MutableStateFlow(ChatUiState())
+        val live = delegate(flow, backgroundScope)
+        val file = StreamEvent.AttachmentCreated(
+            fileId = "file_1",
+            filename = "plot.png",
+            type = "image/png",
+            filepath = "/images/u/plot.png",
+            toolCallId = "call_1",
+        )
+
+        live.apply(file)
+        live.apply(file)
+        live.apply(file.copy(fileId = "file_2", filename = "plot2.png"))
+
+        assertThat(flow.value.streamingAttachments.map { it.fileId }).containsExactly("file_1", "file_2").inOrder()
+    }
 }

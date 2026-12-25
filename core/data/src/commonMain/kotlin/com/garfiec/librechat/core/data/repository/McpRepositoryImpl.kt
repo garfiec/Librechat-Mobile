@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.mcp.McpApiKeyConfig
 import com.garfiec.librechat.core.model.mcp.McpOAuthConfig
 import com.garfiec.librechat.core.model.mcp.McpOboConfig
@@ -43,8 +44,9 @@ class McpRepositoryImpl(
         oauth: McpOAuthConfig?,
         iconPath: String?,
         obo: McpOboConfig?,
+        supportContact: SupportContact?,
     ): Result<McpServer> =
-        safeApiCall { mcpApi.updateServer(serverName, name, description, url, type, apiKey, oauth, iconPath, obo) }
+        safeApiCall { mcpApi.updateServer(serverName, name, description, url, type, apiKey, oauth, iconPath, obo, supportContact) }
 
     override suspend fun deleteServer(serverName: String): Result<Unit> =
         safeApiCall { mcpApi.deleteServer(serverName) }

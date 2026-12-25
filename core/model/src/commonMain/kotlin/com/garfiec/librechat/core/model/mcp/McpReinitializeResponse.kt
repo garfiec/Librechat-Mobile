@@ -24,7 +24,8 @@ data class McpReinitializeResponse(
     val oauthTimeout: Long? = null,
     /**
      * Why the reinitialize did not connect, as a machine-readable reason:
-     * `unreachable` | `missing_custom_user_vars` | `oauth_required` | `initialization_failed`.
+     * `unreachable` | `missing_custom_user_vars` | `oauth_required` | `credentials_rejected` |
+     * `initialization_failed`.
      * See [McpFailureReasons]. An unknown value must degrade to the generic message.
      */
     val failureReason: String? = null,
@@ -48,6 +49,9 @@ object McpFailureReasons {
     const val UNREACHABLE = "unreachable"
     const val MISSING_CUSTOM_USER_VARS = "missing_custom_user_vars"
     const val OAUTH_REQUIRED = "oauth_required"
+
+    /** The server answered 401 or 403 to a connection made with the user's saved values. */
+    const val CREDENTIALS_REJECTED = "credentials_rejected"
     const val INITIALIZATION_FAILED = "initialization_failed"
 }
 

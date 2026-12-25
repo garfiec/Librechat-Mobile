@@ -11,6 +11,11 @@ import com.garfiec.librechat.core.model.error.unrecognizedDetail
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_empty
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_failed
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_parser_limit
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_policy
+import com.garfiec.librechat.feature.chat.resources.notice_upload_extraction_storage_limit
 import com.garfiec.librechat.feature.chat.screen.userKeyErrorMessage
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import org.jetbrains.compose.resources.pluralStringResource
@@ -55,12 +60,18 @@ fun localizedStreamError(raw: String): String {
         StreamErrorType.AGENT_NOT_FOUND -> stringResource(Res.string.error_agent_not_found)
         StreamErrorType.REFUSAL -> stringResource(Res.string.error_refusal)
         StreamErrorType.OUTPUT_BUDGET_EXHAUSTED -> stringResource(Res.string.error_output_budget_exhausted)
+        StreamErrorType.TOOL_CALL_TRUNCATED -> stringResource(Res.string.error_tool_call_truncated)
         StreamErrorType.MODEL_TOOL_CALL_FAILED -> stringResource(Res.string.error_model_tool_call_failed)
         StreamErrorType.MODEL_NO_ANSWER -> stringResource(Res.string.error_model_no_answer)
         StreamErrorType.INPUT_LENGTH -> stringResource(Res.string.error_input_length)
         StreamErrorType.FINAL_CONTEXT_OVERFLOW -> stringResource(Res.string.error_final_context_overflow)
         StreamErrorType.COMPACTION_SKIPPED -> stringResource(Res.string.error_compaction_skipped)
         StreamErrorType.COMPACTION_FAILED -> stringResource(Res.string.error_compaction_failed)
+        StreamErrorType.DOCUMENT_PAGE_LIMIT -> stringResource(Res.string.error_document_page_limit)
+        StreamErrorType.CODE_INTERPRETER_SPREADSHEET_UNAVAILABLE ->
+            stringResource(Res.string.error_code_interpreter_spreadsheet_unavailable)
+        StreamErrorType.SESSION_RUN_BUDGET_EXHAUSTED -> stringResource(Res.string.error_session_run_budget_exhausted)
+        StreamErrorType.SESSION_RUN_BUDGET_UNAVAILABLE -> stringResource(Res.string.error_session_run_budget_unavailable)
         StreamErrorType.MODERATION -> stringResource(Res.string.error_moderation)
         StreamErrorType.AUTH_RATE_LIMITED -> stringResource(Res.string.error_auth_rate_limited)
         StreamErrorType.AUTH_BANNED -> stringResource(Res.string.error_auth_banned)
@@ -149,6 +160,11 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.UPLOAD_FAILED_UNKNOWN -> Res.string.notice_upload_failed_unknown
         ChatNotice.UPLOAD_UNREADABLE -> Res.string.notice_upload_unreadable
         ChatNotice.UPLOAD_TOO_LARGE -> Res.string.notice_upload_too_large
+        ChatNotice.UPLOAD_EXTRACTION_EMPTY -> Res.string.notice_upload_extraction_empty
+        ChatNotice.UPLOAD_EXTRACTION_FAILED -> Res.string.notice_upload_extraction_failed
+        ChatNotice.UPLOAD_EXTRACTION_PARSER_LIMIT -> Res.string.notice_upload_extraction_parser_limit
+        ChatNotice.UPLOAD_EXTRACTION_POLICY -> Res.string.notice_upload_extraction_policy
+        ChatNotice.UPLOAD_EXTRACTION_STORAGE_LIMIT -> Res.string.notice_upload_extraction_storage_limit
         ChatNotice.SPEECH_PERMISSION_DENIED -> Res.string.notice_speech_permission_denied
         ChatNotice.SPEECH_UNAVAILABLE -> Res.string.notice_speech_unavailable
         ChatNotice.SEND_REFUSED -> Res.string.notice_send_refused

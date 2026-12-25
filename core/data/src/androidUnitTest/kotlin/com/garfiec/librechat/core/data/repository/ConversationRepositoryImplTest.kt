@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.data.db.dao.PrefetchWatermarkDao
 import com.garfiec.librechat.core.data.db.entity.ConversationEntity
 import com.garfiec.librechat.core.data.search.SearchIndexMaintenance
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.ConversationImportSummary
 import com.garfiec.librechat.core.model.SAVED_TAG
 import com.garfiec.librechat.core.model.response.ConversationListResponse
 import com.garfiec.librechat.core.network.api.ConversationsApi
@@ -787,7 +788,7 @@ class ConversationRepositoryImplTest {
         val file = """{"conversation":{"conversationId":"c"},"messages":[{"messageId":"m","content":[
             {"type":"tool_call","tool_call":{"id":"t","output":"head","outputTruncated":true,"outputLength":900}}]}]}"""
 
-        val result = repository.importConversation(file)
+        val result = repository.importConversations(file.encodeToByteArray(), "export.json", "application/json")
 
         assertThat((result as Result.Error).exception).isInstanceOf(ToolCallPreviewImportException::class.java)
         coVerify(exactly = 0) { conversationsApi.importConversations(any(), any(), any()) }
@@ -795,11 +796,11 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `an import without previews goes to the server`() = runTest {
-        coEvery { conversationsApi.importConversations(any(), any(), any()) } returns Conversation(conversationId = "c")
+        coEvery { conversationsApi.importConversations(any(), any(), any()) } returns ConversationImportSummary(imported = 1, failed = 0)
         val file = """{"conversation":{"conversationId":"c"},"messages":[{"messageId":"m","content":[
             {"type":"tool_call","tool_call":{"id":"t","output":"whole"}}]}]}"""
 
-        repository.importConversation(file)
+        repository.importConversations(file.encodeToByteArray(), "export.json", "application/json")
 
         coVerify(exactly = 1) { conversationsApi.importConversations(any(), any(), any()) }
     }

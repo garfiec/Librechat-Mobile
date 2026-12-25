@@ -116,6 +116,7 @@ private val WorkspaceDestination.demoName: String
         WorkspaceDestination.MEMORIES -> "Memories"
         WorkspaceDestination.BOOKMARKS -> "Bookmarks"
         WorkspaceDestination.FILES -> "Files"
+        WorkspaceDestination.ARTIFACTS -> "Artifacts"
         WorkspaceDestination.SHARED_LINKS -> "Shared links"
         WorkspaceDestination.ARCHIVED -> "Archived chats"
     }

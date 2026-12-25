@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.model.PromptGroup
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
+import com.garfiec.librechat.core.model.permissions.shareScopes
 import com.garfiec.librechat.feature.chat.prompts.components.PromptSortOrder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,7 +74,7 @@ class PromptsViewModel(
             roleRepository.userPermissions.collect { role ->
                 _uiState.value = _uiState.value.copy(
                     promptsCreateEnabled = role.hasAccessOrPermissive(PermissionType.PROMPTS, Permission.CREATE),
-                    promptsShareEnabled = role.hasAccessOrPermissive(PermissionType.PROMPTS, Permission.SHARE),
+                    promptsShareEnabled = role == null || role.shareScopes(PermissionType.PROMPTS).canShare,
                 )
             }
         }

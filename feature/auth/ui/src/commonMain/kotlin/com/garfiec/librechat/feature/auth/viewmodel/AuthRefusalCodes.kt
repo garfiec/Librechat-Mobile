@@ -52,6 +52,7 @@ enum class AuthRefusal {
 fun authRefusalOfCode(code: String?): AuthRefusal? = when (code) {
     ServerErrorCode.TWO_FACTOR_FEDERATED_LOGIN_BLOCKED -> AuthRefusal.FederatedBlocked
     ServerErrorCode.TENANT_CONTEXT_REQUIRED -> AuthRefusal.TenantRequired
+    ServerErrorCode.EMAIL_LOGIN_DISABLED -> AuthRefusal.EmailLoginDisabled
     StreamErrorType.AUTH_CROSS_ORIGIN.wire -> AuthRefusal.CrossOrigin
     StreamErrorType.AUTH_BANNED.wire -> AuthRefusal.Banned
     StreamErrorType.AUTH_RATE_LIMITED.wire -> AuthRefusal.RateLimited

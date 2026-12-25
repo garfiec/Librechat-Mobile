@@ -416,6 +416,8 @@ class DrawerViewModel(
             hasMore = refreshState.hasMore,
             agentsEnabled = perms.agentsEnabled,
             marketplaceEnabled = perms.marketplaceEnabled,
+            marketplaceV2 = actionMenu.marketplaceV2,
+            artifactsEnabled = actionMenu.artifactsEnabled,
             bookmarksEnabled = actionMenu.bookmarksEnabled,
             conversationIcons = actionMenu.conversationIcons,
             skillsEnabled = perms.skillsEnabled,
@@ -1022,6 +1024,8 @@ private data class DrawerActionMenuState(
     val maxEndpointFilters: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_FILTERS,
     val maxEndpointNameLength: Int = ConversationListLimits.DEFAULT_MAX_ENDPOINT_NAME_LENGTH,
     val conversationIcons: Boolean = true,
+    val marketplaceV2: Boolean = false,
+    val artifactsEnabled: Boolean = false,
 )
 
 private const val READ_STATE_MIN_VERSION = "0.8.9-rc1"
@@ -1060,6 +1064,9 @@ private fun drawerActionMenuStateOf(
         maxEndpointFilters = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointFilters,
         maxEndpointNameLength = (config?.conversationListLimits ?: ConversationListLimits.DEFAULT).maxEndpointNameLength,
         conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
+        marketplaceV2 = config?.marketplaceV2 == true,
+        artifactsEnabled = config?.exhibitsEnabled == true &&
+            permissions.hasAccessOrPermissive(PermissionType.ARTIFACTS, Permission.USE),
     )
 }
 

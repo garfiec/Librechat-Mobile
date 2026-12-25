@@ -7,6 +7,11 @@ import kotlinx.serialization.Serializable
 data class FileObject(
     @SerialName("file_id") val fileId: String,
     @SerialName("temp_file_id") val tempFileId: String? = null,
+    /**
+     * Upload response only (0.8.10-rc1): why no fallback text could be extracted or stored, as a
+     * `com_ui_files_extraction_*` key or a plain sentence. The file itself uploaded.
+     */
+    val warning: String? = null,
     val filename: String,
     val filepath: String,
     val type: String,

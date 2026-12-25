@@ -12,10 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.marketplace.ListingKind
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
+import com.garfiec.librechat.core.ui.components.marketplace.MarketplacePublishSheet
 import com.garfiec.librechat.feature.skills.SkillErrorKind
 import com.garfiec.librechat.feature.skills.components.SkillFilesActions
+import com.garfiec.librechat.feature.skills.components.SkillLearningActions
 import com.garfiec.librechat.feature.skills.components.SkillShareActions
+import com.garfiec.librechat.feature.skills.components.message
 import com.garfiec.librechat.feature.skills.components.rememberSkillFilePicker
 import com.garfiec.librechat.feature.skills.resources.Res
 import com.garfiec.librechat.feature.skills.resources.skill_delete_failed
@@ -28,6 +32,8 @@ import com.garfiec.librechat.feature.skills.viewmodel.SkillDetailEvent
 import com.garfiec.librechat.feature.skills.viewmodel.SkillDetailViewModel
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesEvent
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesViewModel
+import com.garfiec.librechat.feature.skills.viewmodel.SkillLearningViewModel
+import com.garfiec.librechat.feature.skills.viewmodel.SkillPublishViewModel
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -47,9 +53,14 @@ fun SkillDetailScreen(
     // the content below sees only their state and the …Actions bound to them.
     val aclViewModel: SkillAclViewModel = koinViewModel()
     val filesViewModel: SkillFilesViewModel = koinViewModel { parametersOf(skillId) }
+    val learningViewModel: SkillLearningViewModel = koinViewModel { parametersOf(skillId) }
+    val publishViewModel: SkillPublishViewModel = koinViewModel()
+    val publishState by publishViewModel.publish.state.collectAsStateWithLifecycle()
+    val canPublish by publishViewModel.publish.available.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val aclState by aclViewModel.uiState.collectAsStateWithLifecycle()
     val filesState by filesViewModel.uiState.collectAsStateWithLifecycle()
+    val learningState by learningViewModel.uiState.collectAsStateWithLifecycle()
     val currentOnDelete by rememberUpdatedState(onDelete)
     val currentOnBack by rememberUpdatedState(onBack)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -80,6 +91,17 @@ fun SkillDetailScreen(
     // first resume.
     LaunchedEffect(uiState.access.canEditFiles) {
         filesViewModel.setCanEditFiles(uiState.access.canEditFiles)
+    }
+    LaunchedEffect(uiState.skill, uiState.isOwnedByViewer) {
+        learningViewModel.bind(uiState.skill, uiState.isOwnedByViewer)
+    }
+    LaunchedEffect(skillId) { publishViewModel.publish.bind(ListingKind.SKILL, skillId) }
+    LaunchedEffect(learningViewModel) { learningViewModel.skillChanged.collect { viewModel.load() } }
+    val learningNotice = learningState.notice?.let { stringResource(it.message()) }
+    LaunchedEffect(learningNotice) {
+        val message = learningNotice ?: return@LaunchedEffect
+        learningViewModel.consumeNotice()
+        snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Long)
     }
     LaunchedEffect(uiState.access.canShare) {
         aclViewModel.setCanShare(skillId, uiState.access.canShare)
@@ -158,6 +180,9 @@ fun SkillDetailScreen(
             onDismissRemoveFile = filesViewModel::dismissRemove,
             onConfirmReplaceFile = filesViewModel::confirmReplace,
             onDismissReplaceFile = filesViewModel::dismissReplace,
+            onPublish = uiState.skill?.takeIf { canPublish }?.let { skill ->
+                { publishViewModel.publish.open(ListingKind.SKILL, skill.id, skill.displayTitle ?: skill.name, skill.description) }
+            },
         ),
         filesActions = SkillFilesActions(
             onOpen = { file -> onOpenFile(file.relativePath) },
@@ -179,7 +204,22 @@ fun SkillDetailScreen(
         ),
         snackbarHostState = snackbarHostState,
         modifier = modifier,
+        learningState = learningState,
+        learningActions = SkillLearningActions(
+            onModeChange = learningViewModel::setMode,
+            onToggle = learningViewModel::toggle,
+            onRetryChanges = learningViewModel::retryChanges,
+            onApprove = learningViewModel::approve,
+            onDismiss = learningViewModel::dismiss,
+            onRestore = learningViewModel::restore,
+            onDelete = learningViewModel::requestDelete,
+            onRetry = learningViewModel::refresh,
+            onRetrySuggestions = learningViewModel::retrySuggestions,
+            onConfirmDelete = learningViewModel::confirmDelete,
+            onDismissDelete = learningViewModel::dismissDelete,
+        ),
     )
+    MarketplacePublishSheet(publishState, publishViewModel.actions)
 }
 
 private data class DetailSnackbarLabels(

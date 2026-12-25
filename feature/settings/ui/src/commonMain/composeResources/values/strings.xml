@@ -852,6 +852,12 @@
     <string name="mcp_action_reconnect">Reconnect</string>
     <string name="mcp_action_edit">Edit</string>
     <string name="mcp_view_only">View only</string>
+    <!-- Precedes who to ask for help with an MCP server, e.g. "Contact: Platform Team" -->
+    <string name="mcp_contact_label">Contact:</string>
+    <string name="mcp_no_contact_available">No contact available</string>
+    <!-- Opens the sheet for the values a server needs from the user, on a server that failed or is disconnected -->
+    <string name="mcp_action_configure">Configure</string>
+    <string name="mcp_credentials_rejected">%1$s refused access with your saved credentials. Open Configure to check or replace them. If they are correct, they may not have permission to use this server.</string>
     <string name="mcp_filter_all">All</string>
     <string name="mcp_filter_needs_attention">Needs attention (%1$d)</string>
     <string name="mcp_search_hint">Search servers</string>
@@ -1064,6 +1070,17 @@
     <string name="pr_account_disconnect_error">Couldn't disconnect. Try again.</string>
     <string name="pr_account_connect_error">Couldn't start connecting. Try again.</string>
     <string name="pr_account_not_available">Connecting an account isn't available on this server.</string>
+    <string name="integration_add_github_account">Add GitHub account</string>
+    <string name="integration_account_active">Connected</string>
+    <string name="integration_account_expired">Expired</string>
+    <string name="integration_account_reconnect_needed">Needs reconnect</string>
+    <string name="integration_account_missing_permission">Missing permission</string>
+    <!-- Marks the GitHub account pull request lookups use -->
+    <string name="integration_default_pulls">Pull request default</string>
+    <string name="integration_use_pulls">Use for pull requests</string>
+    <string name="integration_reconnect">Reconnect</string>
+    <string name="integration_default_error">Couldn't change the default account. Try again.</string>
+    <string name="integration_accounts_error">Couldn't load your GitHub accounts</string>
     <string name="speech_error_voice_preview">Couldn't preview the voice. Try again.</string>
     <string name="speech_error_playback">Couldn't play the audio.</string>
     <string name="accent_name_blue">Blue</string>
@@ -1177,4 +1194,30 @@
     <string name="server_certificates_change_warning">Warn if a server's authority changes</string>
     <!-- Explains the switch: it catches traffic inspection by a workplace network or an app -->
     <string name="server_certificates_change_warning_hint">Catches inspection by a workplace network or an app</string>
+    <!-- Conversation import (Settings › Privacy & data) -->
+    <string name="import_conversations">Import conversations</string>
+    <string name="import_conversations_help">ChatGPT, Claude, Grok, LibreChat or Chatbot UI export, as ZIP or JSON</string>
+    <string name="import_choose">Choose file</string>
+    <string name="import_uploading">Uploading…</string>
+    <string name="import_inspecting">Checking export… %1$d found</string>
+    <plurals name="import_ready">
+        <item quantity="one">%1$s · %2$d conversation</item>
+        <item quantity="other">%1$s · %2$d conversations</item>
+    </plurals>
+    <string name="import_progress">Importing %1$d of %2$d</string>
+    <string name="import_cancelling">Finishing the current conversation…</string>
+    <string name="import_cancelled">Cancelled. %1$d imported.</string>
+    <string name="import_success">%1$d imported, %2$d skipped</string>
+    <string name="import_saved">%1$d imported.</string>
+    <string name="import_action">Import</string>
+    <string name="import_dismiss">Dismiss</string>
+    <string name="import_error_invalid">Could not read this export. Choose a valid ZIP or JSON file.</string>
+    <string name="import_error_limit">The export exceeds the import limits.</string>
+    <string name="import_error_blocked">Some content was blocked by your workspace.</string>
+    <string name="import_error_expired">Preview expired. Choose the file again.</string>
+    <string name="import_error_failed">Import failed. Try the export again.</string>
+    <string name="import_error_busy">An import is already active. Try again shortly.</string>
+    <string name="import_error_update">Could not update the import. Try again.</string>
+    <string name="import_error_read">Could not read the chosen file.</string>
+    <string name="import_error_previews">This export holds shortened tool output, which would import incomplete. Export the chats again from the web.</string>
 </resources>

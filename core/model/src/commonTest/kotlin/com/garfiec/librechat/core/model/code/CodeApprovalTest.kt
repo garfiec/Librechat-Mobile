@@ -100,4 +100,13 @@ class CodeApprovalTest {
         assertEquals(CodeApprovalMode.ASK, CodeApproval.submitted(p, CodeApprovalMode.FULL_ACCESS, CodeEnvironmentMode.WITHOUT_ATTACHED))
         assertNull(CodeApproval.submitted(CodeApproval.Picker.NONE, CodeApprovalMode.FULL_ACCESS, null))
     }
+
+    @Test
+    fun aRunningModeNarrowsTheNextTurnNeverWidensIt() {
+        assertEquals(CodeApprovalMode.FULL_ACCESS, CodeApproval.narrow(CodeApprovalMode.FULL_ACCESS, null))
+        assertEquals(CodeApprovalMode.ACCEPT_EDITS, CodeApproval.narrow(CodeApprovalMode.FULL_ACCESS, CodeApprovalMode.ACCEPT_EDITS))
+        assertEquals(CodeApprovalMode.ASK, CodeApproval.narrow(CodeApprovalMode.ASK, CodeApprovalMode.FULL_ACCESS))
+        assertEquals(CodeApprovalMode.ASK, CodeApproval.narrow(null, CodeApprovalMode.FULL_ACCESS))
+        assertNull(CodeApproval.narrow(null, null))
+    }
 }

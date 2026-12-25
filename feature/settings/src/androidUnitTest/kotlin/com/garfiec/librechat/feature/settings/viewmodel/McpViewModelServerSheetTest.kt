@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.settings.viewmodel
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -67,6 +68,7 @@ class McpViewModelServerSheetTest {
         serverDataStore,
         mockk(relaxed = true),
         noLocationAnswers(),
+        mockk<ConfigRepository> { every { startupConfig } returns MutableStateFlow(null) },
     )
 
     @Before
@@ -159,6 +161,20 @@ class McpViewModelServerSheetTest {
 
         assertThat(vm.uiState.value.variablesRow?.name).isEqualTo("github")
         assertThat(vm.uiState.value.successMessage).isNull()
+    }
+
+    @Test
+    fun `a reconnect refused for rejected credentials says so, naming the server`() = runTest {
+        owedVariables()
+        coEvery { mcpRepository.reinitialize("github") } returns Result.Success(
+            McpReinitializeResponse(success = false, message = "Failed", failureReason = McpFailureReasons.CREDENTIALS_REJECTED),
+        )
+        val vm = vm()
+
+        vm.reinitializeServer("github")
+
+        assertThat(vm.uiState.value.successMessage).isEqualTo(McpViewModel.CREDENTIALS_REJECTED_MARKER + "github")
+        assertThat(vm.uiState.value.variablesRow).isNull()
     }
 
     @Test

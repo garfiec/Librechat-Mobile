@@ -62,6 +62,7 @@ import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.project_available_empty
 import com.garfiec.librechat.feature.conversations.resources.project_available_load_failed
 import com.garfiec.librechat.feature.conversations.resources.project_available_search
+import com.garfiec.librechat.feature.conversations.resources.project_file_added_by
 import com.garfiec.librechat.feature.conversations.resources.project_file_attach_failed
 import com.garfiec.librechat.feature.conversations.resources.project_file_dismiss_cd
 import com.garfiec.librechat.feature.conversations.resources.project_file_not_searchable
@@ -104,12 +105,16 @@ import org.jetbrains.compose.resources.stringResource
 
 private val CardModifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
 
-/** The project's saved instructions, three lines at most; the card and its Edit open the editor. */
+/**
+ * The project's saved instructions, three lines at most; the card and its Edit open the editor.
+ * Without [onEdit] (a member who may only view) the card is read-only.
+ */
 @Composable
-fun ProjectInstructionsCard(instructions: String, onEdit: () -> Unit, modifier: Modifier = Modifier) {
+fun ProjectInstructionsCard(instructions: String, onEdit: (() -> Unit)?, modifier: Modifier = Modifier) {
     val editLabel = stringResource(Res.string.project_instructions_edit_cd)
     AdaptiveCard(
-        onClick = onEdit,
+        onClick = onEdit ?: {},
+        enabled = onEdit != null,
         modifier = modifier.then(CardModifier),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -122,13 +127,15 @@ fun ProjectInstructionsCard(instructions: String, onEdit: () -> Unit, modifier: 
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
-                AdaptiveTextButton(
-                    onClick = onEdit,
-                    modifier = Modifier.semantics { contentDescription = editLabel },
-                ) {
-                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(Res.string.project_instructions_edit))
+                if (onEdit != null) {
+                    AdaptiveTextButton(
+                        onClick = onEdit,
+                        modifier = Modifier.semantics { contentDescription = editLabel },
+                    ) {
+                        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(Res.string.project_instructions_edit))
+                    }
                 }
             }
             Text(
@@ -171,6 +178,8 @@ fun ProjectFilesCard(
     atLimit: Boolean,
     actions: ProjectFilesActions,
     modifier: Modifier = Modifier,
+    /** False for a member who may only view: no adding or removing. */
+    canEdit: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     AdaptiveCard(
@@ -183,7 +192,7 @@ fun ProjectFilesCard(
             CollapsedFilesRow(files, onExpand = { expanded = true })
         } else {
             Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 12.dp)) {
-                FilesHeader(files, maxFiles, canUpload, atLimit, actions, onCollapse = { expanded = false })
+                FilesHeader(files, maxFiles, canUpload, atLimit, actions, canEdit, onCollapse = { expanded = false })
                 when {
                     files.loadFailed && files.rows.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -202,7 +211,7 @@ fun ProjectFilesCard(
                     ) {
                         AdaptiveCircularProgressIndicator(modifier = Modifier.size(24.dp))
                     }
-                    else -> files.rows.forEach { row -> ProjectFileRowItem(row, maxFiles, actions) }
+                    else -> files.rows.forEach { row -> ProjectFileRowItem(row, maxFiles, actions, canEdit) }
                 }
                 Text(
                     text = if (atLimit) {
@@ -264,9 +273,9 @@ private fun FilesHeader(
     canUpload: Boolean,
     atLimit: Boolean,
     actions: ProjectFilesActions,
+    canEdit: Boolean,
     onCollapse: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Wraps rather than squeezing at a large font: the count drops under the title.
         FlowRow(
@@ -281,32 +290,8 @@ private fun FilesHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Box {
-            AdaptiveTextButton(onClick = { menuOpen = true }, enabled = !atLimit) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(Res.string.project_files_add))
-            }
-            AdaptiveDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                if (canUpload) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.project_files_upload)) },
-                        leadingIcon = { Icon(Icons.Default.Upload, contentDescription = null) },
-                        onClick = {
-                            menuOpen = false
-                            actions.onUpload()
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.project_files_choose)) },
-                    leadingIcon = { Icon(Icons.Default.Link, contentDescription = null) },
-                    onClick = {
-                        menuOpen = false
-                        actions.onChooseExisting()
-                    },
-                )
-            }
+        if (canEdit) {
+            AddFilesButton(canUpload, atLimit, actions)
         }
         IconButton(onClick = onCollapse) {
             Icon(Icons.Default.ExpandLess, contentDescription = stringResource(Res.string.project_files_hide_cd))
@@ -315,14 +300,47 @@ private fun FilesHeader(
 }
 
 @Composable
-private fun ProjectFileRowItem(row: ProjectFileRow, maxFiles: Int, actions: ProjectFilesActions) {
+private fun AddFilesButton(canUpload: Boolean, atLimit: Boolean, actions: ProjectFilesActions) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        AdaptiveTextButton(onClick = { menuOpen = true }, enabled = !atLimit) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(Res.string.project_files_add))
+        }
+        AdaptiveDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            if (canUpload) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.project_files_upload)) },
+                    leadingIcon = { Icon(Icons.Default.Upload, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        actions.onUpload()
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.project_files_choose)) },
+                leadingIcon = { Icon(Icons.Default.Link, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    actions.onChooseExisting()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProjectFileRowItem(row: ProjectFileRow, maxFiles: Int, actions: ProjectFilesActions, canEdit: Boolean) {
     val name = row.name ?: stringResource(Res.string.project_file_unnamed)
-    val status = when (row.status) {
+    val state = when (row.status) {
         ProjectFileStatus.READY -> stringResource(Res.string.project_file_ready)
         ProjectFileStatus.UNAVAILABLE -> stringResource(Res.string.project_file_unavailable)
         ProjectFileStatus.PROCESSING -> stringResource(Res.string.project_file_processing)
         ProjectFileStatus.FAILED -> failureText(row.failure, maxFiles)
     }
+    val status = row.addedBy?.let { stringResource(Res.string.project_file_added_by, state, it) } ?: state
     val isError = row.status == ProjectFileStatus.UNAVAILABLE || row.status == ProjectFileStatus.FAILED
     val rowDescription = stringResource(Res.string.project_file_row_cd, name, status)
     Row(
@@ -359,7 +377,7 @@ private fun ProjectFileRowItem(row: ProjectFileRow, maxFiles: Int, actions: Proj
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.project_file_dismiss_cd, name))
                 }
             }
-            !row.isUpload && row.fileId != null -> IconButton(
+            canEdit && !row.isUpload && row.fileId != null -> IconButton(
                 onClick = { actions.onRemove(row.fileId) },
                 enabled = !row.isRemoving,
             ) {

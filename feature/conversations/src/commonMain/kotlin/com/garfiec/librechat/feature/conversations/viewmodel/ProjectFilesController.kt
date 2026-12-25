@@ -104,6 +104,7 @@ class ProjectFilesController(
                 name = file.filename,
                 status = if (file.isReady) ProjectFileStatus.READY else ProjectFileStatus.UNAVAILABLE,
                 isRemoving = file.fileId in removingIds,
+                addedBy = file.addedBy?.takeIf { it.isNotBlank() },
             )
         }
         val uploadRows = uploads.value.map { upload ->

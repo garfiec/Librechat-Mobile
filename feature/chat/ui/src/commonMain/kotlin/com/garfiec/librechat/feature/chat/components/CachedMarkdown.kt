@@ -125,7 +125,7 @@ fun CachedMarkdown(
     // the canonical form the annotator claims and these pills resolve.
     val citations = rememberCitationInlineContent(rendered, media.citations, typography.paragraph)
     val baseAnnotator = when {
-        citations.isEmpty() -> if (trailingCursor) StreamingCursorAnnotator else NoOpMarkdownAnnotator
+        citations.isEmpty() -> if (trailingCursor) StreamingCursorAnnotator else ProseMarkdownAnnotator
         trailingCursor -> CursorAndCitationAnnotator
         else -> CitationAnnotator
     }

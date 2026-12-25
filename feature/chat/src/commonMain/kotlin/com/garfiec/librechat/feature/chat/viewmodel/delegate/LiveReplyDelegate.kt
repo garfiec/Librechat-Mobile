@@ -202,7 +202,11 @@ class LiveReplyDelegate(
             }
         } else {
             handle.update {
-                content = content.copy(streamingAttachments = content.streamingAttachments + attachment)
+                // A sync frame's pendingEvents replay the run's earlier attachments; one already held
+                // is that replay, not a second file.
+                if (attachment !in content.streamingAttachments) {
+                    content = content.copy(streamingAttachments = content.streamingAttachments + attachment)
+                }
             }
         }
     }

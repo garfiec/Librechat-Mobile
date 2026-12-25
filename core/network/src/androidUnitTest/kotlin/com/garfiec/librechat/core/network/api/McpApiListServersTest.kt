@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -37,6 +38,23 @@ class McpApiListServersTest {
         assertThat(server.dbId).isEqualTo("6650f1")
         assertThat(server.consumeOnly).isTrue()
         assertThat(server.requestScoped).isTrue()
+    }
+
+    @Test
+    fun `a server carries its support contact and owner name, blanks dropped`() = runTest {
+        val api = McpApi(
+            client(
+                """{"a":{"type":"sse","url":"https://a.example.test","support_contact":{"name":" Team ","email":""},""" +
+                    """"owner_contact":{"name":"Owner"}},"b":{"type":"sse","url":"https://b.example.test","support_contact":{}}}""",
+            ),
+            librechatJson,
+        )
+
+        val servers = api.listServers().associateBy { it.name }
+
+        assertThat(servers.getValue("a").supportContact).isEqualTo(SupportContact(name = "Team"))
+        assertThat(servers.getValue("a").ownerContactName).isEqualTo("Owner")
+        assertThat(servers.getValue("b").supportContact).isNull()
     }
 
     @Test

@@ -51,6 +51,8 @@ interface FileRepository {
         pdfPassword: String? = null,
         conversationId: String? = null,
         isTemporary: Boolean = false,
+        /** A chat upload with no route while the chat's ephemeral code interpreter is on (`execute_code`). */
+        executeCode: Boolean = false,
     ): Result<FileObject>
 
     /**

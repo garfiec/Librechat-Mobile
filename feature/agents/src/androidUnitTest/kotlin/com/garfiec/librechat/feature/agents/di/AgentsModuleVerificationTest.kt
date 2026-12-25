@@ -3,12 +3,14 @@ package com.garfiec.librechat.feature.agents.di
 import android.app.Application
 import android.content.Context
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.AgentToolsRepository
 import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
@@ -27,6 +29,8 @@ class AgentsModuleVerificationTest {
     fun verifyAgentsModule() {
         agentsModule.verify(
             extraTypes = listOf(
+                MarketplacePublishControllerFactory::class,
+                MarketplaceRepository::class,
                 Context::class,
                 Application::class,
                 AgentRepository::class,

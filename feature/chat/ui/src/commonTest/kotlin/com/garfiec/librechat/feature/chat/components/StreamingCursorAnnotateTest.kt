@@ -119,4 +119,22 @@ class StreamingCursorAnnotateTest {
         assertEquals("text$STREAMING_CURSOR_SENTINEL", leaked)
         assertTrue(STREAMING_CURSOR_SENTINEL[0].isDefined())
     }
+
+    @Test
+    fun `a br in prose breaks the line and other inline html stays dropped`() {
+        fun lineBreaks(markdown: String): String = buildAnnotatedString {
+            fun walk(node: ASTNode) {
+                if (node.children.isEmpty()) {
+                    lineBreakAnnotate(markdown, node)
+                    return
+                }
+                node.children.forEach(::walk)
+            }
+            walk(parser.buildMarkdownTreeFromString(markdown))
+        }.text
+
+        assertEquals("\n\n", lineBreaks("one<br>two<BR />three"))
+        assertEquals("", lineBreaks("one<span>two</span>"))
+        assertEquals("", lineBreaks("`a<br>b`"))
+    }
 }

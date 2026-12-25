@@ -20,6 +20,10 @@ class UrlContextSupportTest {
             "gemini-live-2.5-flash" to false,
             "gemini-2.5-flash-native-audio" to false,
             "gemma-3-27b" to false,
+            "gemini-helium" to true,
+            "google/gemini-helium-preview" to true,
+            "gemini-helium-image" to false,
+            "gemini-heliumx" to false,
             "" to false,
         )
         cases.forEach { (model, expected) -> assertEquals(expected, supportsUrlContext(model), model) }

@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.adaptiveSection
+import com.garfiec.librechat.core.ui.components.marketplace.marketplacePublishMenuItem
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
@@ -63,9 +64,12 @@ import com.garfiec.librechat.feature.skills.components.SkillDetailHeader
 import com.garfiec.librechat.feature.skills.components.SkillFileRemoveDialog
 import com.garfiec.librechat.feature.skills.components.SkillFileReplaceDialog
 import com.garfiec.librechat.feature.skills.components.SkillFilesActions
+import com.garfiec.librechat.feature.skills.components.SkillLearningActions
+import com.garfiec.librechat.feature.skills.components.SkillRevisionDeleteDialog
 import com.garfiec.librechat.feature.skills.components.SkillShareActions
 import com.garfiec.librechat.feature.skills.components.SkillShareSheet
 import com.garfiec.librechat.feature.skills.components.skillFilesSection
+import com.garfiec.librechat.feature.skills.components.skillLearningSection
 import com.garfiec.librechat.feature.skills.components.title
 import com.garfiec.librechat.feature.skills.resources.Res
 import com.garfiec.librechat.feature.skills.resources.skill_active_load_failed
@@ -101,6 +105,7 @@ import com.garfiec.librechat.feature.skills.util.parseFrontmatter
 import com.garfiec.librechat.feature.skills.viewmodel.SkillAclUiState
 import com.garfiec.librechat.feature.skills.viewmodel.SkillDetailUiState
 import com.garfiec.librechat.feature.skills.viewmodel.SkillFilesUiState
+import com.garfiec.librechat.feature.skills.viewmodel.SkillLearningUiState
 import com.garfiec.librechat.feature.skills.viewmodel.SkillSyncSource
 import com.mikepenz.markdown.compose.components.MarkdownComponentModel
 import com.mikepenz.markdown.compose.components.MarkdownComponents
@@ -129,6 +134,8 @@ class SkillDetailActions(
     val onDismissRemoveFile: () -> Unit = {},
     val onConfirmReplaceFile: () -> Unit = {},
     val onDismissReplaceFile: () -> Unit = {},
+    /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the skill). */
+    val onPublish: (() -> Unit)? = null,
 )
 
 /** One skill: its header, use-in-chats and sharing rows, body and files, and the dialogs over them. */
@@ -142,6 +149,8 @@ fun SkillDetailScreenContent(
     shareActions: SkillShareActions,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    learningState: SkillLearningUiState = SkillLearningUiState(),
+    learningActions: SkillLearningActions = SkillLearningActions(),
 ) {
     AdaptiveScaffold(
         modifier = modifier,
@@ -158,6 +167,7 @@ fun SkillDetailScreenContent(
                     onToggleSource = actions.onToggleSource,
                     onShare = actions.onOpenSharing,
                     onDelete = actions.onRequestDelete,
+                    onPublish = actions.onPublish,
                 ),
             )
         },
@@ -184,6 +194,8 @@ fun SkillDetailScreenContent(
                     onRetryActive = actions.onRetryActive,
                     onOpenSharing = actions.onOpenSharing,
                     filesActions = filesActions,
+                    learningState = learningState,
+                    learningActions = learningActions,
                     // The deleting overlay blocks touch only; a screen reader would still reach the
                     // rows beneath it, so the body leaves the accessibility tree while it is up.
                     modifier = if (uiState.isDeleting) Modifier.clearAndSetSemantics {} else Modifier,
@@ -193,6 +205,9 @@ fun SkillDetailScreenContent(
         }
     }
 
+    if (learningState.confirmingDelete != null) {
+        SkillRevisionDeleteDialog(onConfirm = learningActions.onConfirmDelete, onDismiss = learningActions.onDismissDelete)
+    }
     filesState.pendingRemoval?.let { file ->
         SkillFileRemoveDialog(file = file, onConfirm = actions.onConfirmRemoveFile, onDismiss = actions.onDismissRemoveFile)
     }
@@ -262,6 +277,7 @@ private fun detailTopBarSpec(
     onToggleSource: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onPublish: (() -> Unit)?,
 ): AdaptiveTopBarSpec {
     val skill = state.skill
     val idle = !state.isHeld
@@ -281,6 +297,7 @@ private fun detailTopBarSpec(
             if (canShare) {
                 add(BarMenuItem("share", stringResource(Res.string.skill_share), BarIcons.Share, onShare, enabled = idle))
             }
+            onPublish?.let { add(marketplacePublishMenuItem(it).copy(enabled = idle)) }
             if (state.canDelete) {
                 add(
                     BarMenuItem(
@@ -333,6 +350,8 @@ private fun SkillDetailBody(
     onRetryActive: () -> Unit,
     onOpenSharing: () -> Unit,
     filesActions: SkillFilesActions,
+    learningState: SkillLearningUiState,
+    learningActions: SkillLearningActions,
     modifier: Modifier = Modifier,
 ) {
     // The sharing sheet's public state is fresher than the skill's once it has loaded.
@@ -383,6 +402,7 @@ private fun SkillDetailBody(
             }
             item(key = "body", contentType = "body") { SkillBody(skill = skill, showSource = state.showSource) }
             skillFilesSection(filesState, filesActions, enabled = interactive)
+            skillLearningSection(learningState, learningActions, enabled = interactive)
             item(key = "version", contentType = "version") {
                 Text(
                     text = stringResource(Res.string.skill_version_label, skill.version),

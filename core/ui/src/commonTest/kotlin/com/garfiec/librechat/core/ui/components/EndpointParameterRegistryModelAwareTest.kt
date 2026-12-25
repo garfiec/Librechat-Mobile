@@ -66,7 +66,7 @@ class EndpointParameterRegistryModelAwareTest {
             }
             assertEquals(listOf("", "low", "medium", "high", "xhigh"), defs.single { it.key == "thinkingLevel" }.options)
             val maxOutput = defs.single { it.key == "maxOutputTokens" }
-            assertEquals(65536.0, maxOutput.max)
+            assertEquals(524288.0, maxOutput.max)
             assertEquals("65536", maxOutput.default)
             assertTrue(keysOf(defs).contains("thinking"), model)
         }
@@ -74,12 +74,32 @@ class EndpointParameterRegistryModelAwareTest {
         val older = google("gemini-4-hydrogen", thinkingLevelXhigh = false)
         assertEquals(listOf("", "minimal", "low", "medium", "high"), older.single { it.key == "thinkingLevel" }.options)
         assertFalse(keysOf(older).contains("thinkingBudget"))
-        // Not a Hydrogen id: the shared Google panel stays.
+        // Argon keeps the shared panel but takes the long-decode output ceiling.
         val argon = google("gemini-4-argon")
         assertTrue(keysOf(argon).contains("temperature"))
         assertEquals(listOf("", "minimal", "low", "medium", "high"), argon.single { it.key == "thinkingLevel" }.options)
+        assertEquals(524288.0, argon.single { it.key == "maxOutputTokens" }.max)
         assertTrue(keysOf(google("gemini-4-hydrogenic")).contains("temperature"))
         assertTrue(keysOf(google("gemini-4-neonic")).contains("temperature"))
+        assertEquals(64000.0, google("gemini-4-flash-image").single { it.key == "maxOutputTokens" }.max)
+    }
+
+    @Test
+    fun geminiHeliumAndCarbonTakeLevelsOnly() {
+        for (model in listOf("gemini-helium", "google/gemini-helium-preview")) {
+            val defs = google(model)
+            assertFalse(keysOf(defs).contains("thinkingBudget"), model)
+            assertFalse(keysOf(defs).contains("temperature"), model)
+            assertEquals(
+                listOf("", "minimal", "low", "medium", "high", "xhigh"),
+                defs.single { it.key == "thinkingLevel" }.options,
+            )
+            assertEquals(65536.0, defs.single { it.key == "maxOutputTokens" }.max)
+        }
+        val carbon = google("gemini-4-carbon-preview")
+        assertFalse(keysOf(carbon).contains("topK"))
+        assertEquals(listOf("", "low", "medium", "high"), carbon.single { it.key == "thinkingLevel" }.options)
+        assertEquals(524288.0, carbon.single { it.key == "maxOutputTokens" }.max)
     }
 
     @Test
@@ -308,6 +328,25 @@ class EndpointParameterRegistryModelAwareTest {
         assertTrue(effortOf("openAI", "gpt-6.2-sol")!!.contains("none"))
         val sol61 = EndpointParameterRegistry.getDefinitions(endpoint = "openAI", model = "gpt-6.1-sol", firstPartyEndpoint = true)
         assertTrue(keysOf(sol61).contains("temperature"))
+    }
+
+    @Test
+    fun gpt6AstraReleasesThatAlwaysReasonFollowSol62AndOnly63DropsProMode() {
+        for (model in listOf("gpt-6.2-astra", "gpt-6.3-astra-2026-12-01")) {
+            val defs = EndpointParameterRegistry.getDefinitions(
+                endpoint = "openAI",
+                model = model,
+                extendedEffortSupported = true,
+                firstPartyEndpoint = true,
+            )
+            assertTrue(defs.none { it.key == "temperature" || it.key == "top_p" }, model)
+            val effort = defs.single { it.key == "reasoning_effort" }.options!!
+            assertFalse(effort.contains("none") || effort.contains("minimal"), model)
+            assertEquals(128_000.0, defs.single { it.key == "max_tokens" }.max)
+            val modes = defs.singleOrNull { it.key == "reasoning_mode" }?.options
+            if (modes != null) assertEquals(model.startsWith("gpt-6.2"), modes.contains("pro"), model)
+        }
+        assertTrue(effortOf("openAI", "gpt-6.2-astra")!!.contains("minimal"))
     }
 
     @Test

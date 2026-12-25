@@ -41,9 +41,11 @@ import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
+import com.garfiec.librechat.core.ui.resources.marketplace_publish
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +55,8 @@ fun PromptEditorContent(
     actions: PromptEditorActions,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the group). */
+    onPublish: (() -> Unit)? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnBack by rememberUpdatedState(onBack)
@@ -103,6 +107,7 @@ fun PromptEditorContent(
                 showVersions = !uiState.isNewPrompt && uiState.prompts.isNotEmpty(),
                 onBack = actions::onBackRequested,
                 onShowVersions = actions::showVersionsSheet,
+                onPublish = onPublish,
             )
         },
         snackbarHost = { AdaptiveSnackbarHost(snackbarHostState) },
@@ -229,24 +234,29 @@ fun PromptEditorTopBar(
     showVersions: Boolean,
     onBack: () -> Unit,
     onShowVersions: () -> Unit,
+    onPublish: (() -> Unit)? = null,
 ) {
+    val publishLabel = stringResource(CoreRes.string.marketplace_publish)
     AdaptiveTopBar(
         spec = AdaptiveTopBarSpec(
             navigation = BarNavigation(BarIcons.Back, stringResource(Res.string.cd_back), onBack),
             title = BarTitle(
                 stringResource(if (isNewPrompt) Res.string.prompt_editor_create_title else Res.string.prompt_editor_edit_title),
             ),
-            actions = if (showVersions) {
-                listOf(
-                    BarAction.Icon(
-                        id = "versions",
-                        icon = BarIcons.History,
-                        label = stringResource(Res.string.cd_version_history),
-                        onClick = onShowVersions,
-                    ),
-                )
-            } else {
-                emptyList()
+            actions = buildList {
+                if (onPublish != null) {
+                    add(BarAction.Icon(id = "publish_marketplace", icon = BarIcons.Publish, label = publishLabel, onClick = onPublish))
+                }
+                if (showVersions) {
+                    add(
+                        BarAction.Icon(
+                            id = "versions",
+                            icon = BarIcons.History,
+                            label = stringResource(Res.string.cd_version_history),
+                            onClick = onShowVersions,
+                        ),
+                    )
+                }
             },
         ),
     )

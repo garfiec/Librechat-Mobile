@@ -11,6 +11,8 @@ import com.garfiec.librechat.core.model.Message
 data class AttachedRun(
     val requestId: String? = null,
     val responseId: String? = null,
+    /** The approval mode `/chat/status` says the run decides its gated code calls under. */
+    val approvalMode: String? = null,
 ) {
     /**
      * A saved copy of the reply this run is streaming: the partial the server wrote when the last

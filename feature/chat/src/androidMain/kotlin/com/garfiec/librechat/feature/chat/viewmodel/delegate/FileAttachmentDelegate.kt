@@ -21,6 +21,7 @@ import com.garfiec.librechat.feature.chat.util.processImageForUpload
 import com.garfiec.librechat.feature.chat.util.resolveFileName
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ErrorOnlyHandle
+import com.garfiec.librechat.feature.chat.viewmodel.uploadsToCodeInterpreter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -257,6 +258,7 @@ class FileAttachmentDelegate(
                     pdfPassword = pdfPassword,
                     conversationId = state.conversationId,
                     isTemporary = state.isTemporaryChat,
+                    executeCode = effectiveRoute.toolResource() == null && state.uploadsToCodeInterpreter,
                 )
 
                 when (result) {
@@ -279,6 +281,9 @@ class FileAttachmentDelegate(
                                     height = fileObject.height,
                                 )
                             }
+                        }
+                        fileObject.warning?.takeIf { it.isNotBlank() }?.let {
+                            handle.setError(ChatNotice.uploadWarning(filename, it))
                         }
                     }
                     is Result.Error -> {

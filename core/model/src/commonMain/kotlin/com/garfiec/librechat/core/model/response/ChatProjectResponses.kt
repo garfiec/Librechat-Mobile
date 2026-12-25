@@ -30,6 +30,8 @@ data class ChatProjectFile(
     val bytes: Long? = null,
     /** `ready` or `unavailable` on the wire. Kept as a string so a new value can't fail the list. */
     val availability: String? = null,
+    /** The name of the member who added it, when that is not the caller. */
+    val addedBy: String? = null,
 ) {
     /** Anything but `ready` (including a value this build doesn't know) reads as unavailable. */
     val isReady: Boolean get() = availability == AVAILABILITY_READY

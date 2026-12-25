@@ -39,6 +39,7 @@ val schedulesFeatureModule = module {
             scheduleRepository = get(),
             messageRepository = get(),
             conversationRepository = get(),
+            configRepository = get(),
             target = params.get(),
         )
     }

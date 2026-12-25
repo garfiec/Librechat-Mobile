@@ -23,6 +23,8 @@ import com.garfiec.librechat.core.data.mapper.toModel
 import com.garfiec.librechat.core.data.mapper.toModels
 import com.garfiec.librechat.core.data.search.SearchIndexMaintenance
 import com.garfiec.librechat.core.model.Conversation
+import com.garfiec.librechat.core.model.ConversationImportJob
+import com.garfiec.librechat.core.model.ConversationImportSummary
 import com.garfiec.librechat.core.model.ConversationListFilters
 import com.garfiec.librechat.core.model.ConversationPage
 import com.garfiec.librechat.core.model.SAVED_TAG
@@ -366,24 +368,35 @@ class ConversationRepositoryImpl(
         }
     }
 
-    override suspend fun importConversation(jsonContent: String): Result<Conversation> {
-        // The import route has no preview guard: a file holding shortened tool output would be
-        // stored shortened for good. A file that isn't JSON at all is the server's to refuse.
-        val previewed = withContext(dispatcher) {
-            suspendRunCatching { json.parseToJsonElement(jsonContent).containsToolCallPreviewMarkers() }
+    override suspend fun importConversations(
+        bytes: ByteArray,
+        filename: String,
+        mimeType: String,
+    ): Result<ConversationImportSummary> {
+        if (holdsToolCallPreviews(bytes, mimeType)) return Result.Error(ToolCallPreviewImportException())
+        return safeApiCall { conversationsApi.importConversations(bytes, filename, mimeType) }
+    }
+
+    override suspend fun startImportJob(bytes: ByteArray, filename: String, mimeType: String): Result<ConversationImportJob> {
+        if (holdsToolCallPreviews(bytes, mimeType)) return Result.Error(ToolCallPreviewImportException())
+        return safeApiCall { conversationsApi.startImportJob(bytes, filename, mimeType) }
+    }
+
+    override suspend fun getImportJob(): Result<ConversationImportJob?> =
+        safeApiCall { conversationsApi.getImportJob().job }
+
+    override suspend fun updateImportJob(id: String, action: String): Result<ConversationImportJob?> =
+        safeApiCall { conversationsApi.updateImportJob(id, action).job }
+
+    /**
+     * The import routes have no preview guard: a file holding shortened tool output would be stored
+     * shortened for good. Only JSON is read; a ZIP or a file that isn't JSON is the server's to refuse.
+     */
+    private suspend fun holdsToolCallPreviews(bytes: ByteArray, mimeType: String): Boolean {
+        if (!mimeType.contains("json", ignoreCase = true)) return false
+        return withContext(dispatcher) {
+            suspendRunCatching { json.parseToJsonElement(bytes.decodeToString()).containsToolCallPreviewMarkers() }
                 .getOrDefault(false)
-        }
-        if (previewed) return Result.Error(ToolCallPreviewImportException())
-        return safeApiCall {
-            val accountId = activeAccountProvider.currentAccountId()?.value
-            val fileBytes = jsonContent.encodeToByteArray()
-            val imported = conversationsApi.importConversations(
-                fileBytes = fileBytes,
-                filename = "conversation.json",
-                contentType = "application/json",
-            )
-            cacheOwned(accountId, imported)
-            imported
         }
     }
 

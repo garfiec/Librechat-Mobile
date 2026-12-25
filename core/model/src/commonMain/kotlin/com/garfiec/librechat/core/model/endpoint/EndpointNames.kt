@@ -22,6 +22,7 @@ private val alternateNames = mapOf(
     "xai" to "xAI",
     "vercel" to "Vercel",
     "helicone" to "Helicone",
+    "scaleway" to "Scaleway",
 )
 
 /**

@@ -223,7 +223,9 @@ object EndpointParameterRegistry {
                 .filterNot { it.key in GPT_6_CYBER_HIDDEN_KEYS }
                 .map { def -> if (def.key == "max_tokens") def.copy(min = 1.0, max = GPT_6_CYBER_MAX_TOKENS, step = 1.0) else def }
         }
-        if (GPT_6_NO_MINIMAL.containsMatchIn(model)) return gpt6TierDefaults(definitions, model, firstPartyEndpoint)
+        if (GPT_6_NO_MINIMAL.containsMatchIn(model) || (firstPartyEndpoint && alwaysReasons(model))) {
+            return gpt6TierDefaults(definitions, model, firstPartyEndpoint)
+        }
         // Opus 5.5+ and the Mythos class run thinking always on with no sampling controls; the
         // server drops these values, so offering the controls lets the user set values that do nothing.
         if (hasAlwaysOnThinking(model)) return definitions.filterNot { it.key in ALWAYS_ON_THINKING_HIDDEN_KEYS }
@@ -239,9 +241,9 @@ object EndpointParameterRegistry {
         if (hasAdaptiveHaikuThinking(model)) return definitions.filterNot { it.key in BETWEEN_TOOLS_HIDDEN_KEYS }
         val adjusted = if (settingsKey == "google") {
             val bounds = googleThinkingBudgetBounds(model)
-            if (supportsGeminiXHighThinking(model)) {
-                definitions.filterNot { it.key in BETWEEN_TOOLS_HIDDEN_KEYS }
-                    .map { it.forGeminiForeground(thinkingLevelXhighSupported) }
+            if (geminiLevelsOnly(model) || isGeminiLongDecodeModel(model)) {
+                definitions.filterNot { geminiLevelsOnly(model) && it.key in BETWEEN_TOOLS_HIDDEN_KEYS }
+                    .map { it.forGeminiModel(model, thinkingLevelXhighSupported) }
             } else if (bounds == null) {
                 definitions
             } else {
@@ -257,9 +259,10 @@ object EndpointParameterRegistry {
     }
 
     /**
-     * gpt-6-sol/terra/luna take no `minimal` effort. GPT-6.2 Sol on OpenAI's or Azure's own endpoint
-     * also runs fixed sampling, takes no `none` effort and caps output at 128k; the server drops what
-     * it can't take. Upstream also renders a server-routed `useResponsesApi` default for these models
+     * gpt-6-sol/terra/luna take no `minimal` effort. GPT-6.2 Sol and Astra and GPT-6.3 Astra
+     * (`alwaysReasons`) on OpenAI's or Azure's own endpoint also take no `minimal`, run fixed sampling,
+     * take no `none` effort and cap output at 128k, and 6.3 Astra has no `pro` mode; the server drops
+     * what it can't take. Upstream also renders a server-routed `useResponsesApi` default for these models
      * from `/api/endpoints` `responsesApiRouting`; that display-only half is not mirrored.
      */
     private fun gpt6TierDefaults(
@@ -267,15 +270,17 @@ object EndpointParameterRegistry {
         model: String,
         firstPartyEndpoint: Boolean,
     ): List<ParameterDefinition> {
-        val sol62 = firstPartyEndpoint && isGpt62Sol(model)
+        val reasoningOnly = firstPartyEndpoint && alwaysReasons(model)
         return definitions
-            .filterNot { sol62 && it.key in GPT_6_2_SOL_HIDDEN_KEYS }
+            .filterNot { reasoningOnly && it.key in GPT_6_2_SOL_HIDDEN_KEYS }
             .map { def ->
                 when {
                     def.key == "reasoning_effort" -> def.copy(
-                        options = def.options?.filterNot { it == "minimal" || (sol62 && it == "none") },
+                        options = def.options?.filterNot { it == "minimal" || (reasoningOnly && it == "none") },
                     )
-                    sol62 && def.key == "max_tokens" -> def.copy(min = 1.0, max = GPT_6_2_SOL_MAX_TOKENS, step = 1.0)
+                    reasoningOnly && def.key == "max_tokens" -> def.copy(min = 1.0, max = GPT_6_2_SOL_MAX_TOKENS, step = 1.0)
+                    reasoningOnly && def.key == "reasoning_mode" && !supportsProMode(model) ->
+                        def.copy(options = def.options?.filterNot { it == "pro" })
                     else -> def
                 }
             }
@@ -362,36 +367,83 @@ object EndpointParameterRegistry {
 
     private data class ThinkingBudgetBounds(val min: Int, val max: Int)
 
-    /** Whether [model] is GPT-6.2 Sol, a snapshot included (upstream `gpt6Release(model) === 'gpt-6.2-sol'`). */
-    internal fun isGpt62Sol(model: String): Boolean =
-        gpt6Release(model).equals("gpt-6.2-sol", ignoreCase = true)
+    /**
+     * MIRRORED from upstream `alwaysReasons` (`packages/data-provider/src/families.ts`): releases that
+     * can't turn reasoning off, a snapshot included.
+     */
+    internal fun alwaysReasons(model: String): Boolean = gpt6Release(model)?.lowercase() in ALWAYS_REASONING
+
+    private val ALWAYS_REASONING = setOf("gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra")
+
+    /** MIRRORED from upstream `supportsProMode`: GPT-6.3 Astra runs in standard mode only. */
+    private fun supportsProMode(model: String): Boolean = !gpt6Release(model).equals("gpt-6.3-astra", ignoreCase = true)
 
     /**
      * MIRRORED from upstream `supportsGeminiXHighThinking` (`packages/data-provider/src/gemini.ts`): Gemini
-     * 4 Hydrogen or Neon, the bare or provider-prefixed id, or a versioned alias. They take `xhigh`, reject
-     * `minimal` and `thinkingBudget`, run fixed sampling and reserve a 64k foreground output segment
-     * (`getGeminiForegroundLimits`, the same two models).
+     * Helium, or Gemini 4 Hydrogen or Neon, the bare or provider-prefixed id, or a versioned alias. They
+     * take `xhigh`, reject `minimal` and `thinkingBudget`, run fixed sampling and reserve a 64k
+     * foreground output segment (`getGeminiForegroundLimits`, the same three models).
      */
     internal fun supportsGeminiXHighThinking(model: String): Boolean {
         val id = model.lowercase().substringAfterLast('/')
         return GEMINI_FOREGROUND_MODELS.any { id == it || id.startsWith("$it-") }
     }
 
-    private fun ParameterDefinition.forGeminiForeground(xhighSupported: Boolean) = when (key) {
-        "maxOutputTokens" -> copy(
-            max = GEMINI_FOREGROUND_OUTPUT_TOKENS.toDouble(),
-            default = GEMINI_FOREGROUND_OUTPUT_TOKENS.toString(),
-            description = "Max tokens in the response (1-$GEMINI_FOREGROUND_OUTPUT_TOKENS).",
-        )
-        "thinkingLevel" -> if (xhighSupported) copy(options = GEMINI_XHIGH_THINKING_LEVELS) else this
+    /** MIRRORED from upstream `isGeminiCarbon`. */
+    private fun isGeminiCarbon(model: String): Boolean {
+        val id = model.lowercase().substringAfterLast('/')
+        return id == "gemini-4-carbon" || id.startsWith("gemini-4-carbon-")
+    }
+
+    /** MIRRORED from upstream `isGeminiLongDecodeModel`: Gemini 4 text models, up to 8 output segments. */
+    private fun isGeminiLongDecodeModel(model: String): Boolean {
+        val id = model.lowercase().substringAfterLast('/')
+        return id.startsWith("gemini-4-") && !GEMINI_NON_TEXT_MODALITY.containsMatchIn(id)
+    }
+
+    /** Gemini models that take `thinkingLevel` only: no budget, no sampling controls. */
+    internal fun geminiLevelsOnly(model: String): Boolean = supportsGeminiXHighThinking(model) || isGeminiCarbon(model)
+
+    /**
+     * The `thinkingLevel` options of a [geminiLevelsOnly] model, or null for Google's shared list. Before
+     * the server's `ThinkingLevel` had `xhigh` an xhigh model keeps the shared list.
+     */
+    internal fun geminiThinkingLevels(model: String, xhighSupported: Boolean): List<String>? {
+        val xhigh = supportsGeminiXHighThinking(model)
+        if (!geminiLevelsOnly(model) || (xhigh && !xhighSupported)) return null
+        return buildList {
+            add("")
+            if (isGeminiHelium(model)) add("minimal")
+            addAll(listOf("low", "medium", "high"))
+            if (xhigh) add("xhigh")
+        }
+    }
+
+    private fun ParameterDefinition.forGeminiModel(model: String, xhighSupported: Boolean) = when (key) {
+        "maxOutputTokens" -> {
+            val foreground = supportsGeminiXHighThinking(model)
+            val max = if (isGeminiLongDecodeModel(model)) GEMINI_LONG_DECODE_MAX_OUTPUT_TOKENS else GEMINI_FOREGROUND_OUTPUT_TOKENS
+            copy(
+                max = max.toDouble(),
+                default = if (foreground) GEMINI_FOREGROUND_OUTPUT_TOKENS.toString() else default,
+                description = "Max tokens in the response (1-$max).",
+            )
+        }
+        "thinkingLevel" -> geminiThinkingLevels(model, xhighSupported)?.let { copy(options = it) } ?: this
         else -> this
     }
 
-    private val GEMINI_FOREGROUND_MODELS = listOf("gemini-4-hydrogen", "gemini-4-neon")
-    private const val GEMINI_FOREGROUND_OUTPUT_TOKENS = 65_536
+    /** MIRRORED from upstream `isGeminiHelium`: the bare or provider-prefixed id, or a versioned alias. */
+    internal fun isGeminiHelium(model: String): Boolean {
+        val id = model.lowercase().substringAfterLast('/')
+        return id == GEMINI_HELIUM || id.startsWith("$GEMINI_HELIUM-")
+    }
 
-    /** Hydrogen's and Neon's `thinkingLevel` options: no `minimal`, plus `xhigh`. */
-    internal val GEMINI_XHIGH_THINKING_LEVELS = listOf("", "low", "medium", "high", "xhigh")
+    private const val GEMINI_HELIUM = "gemini-helium"
+    private val GEMINI_FOREGROUND_MODELS = listOf(GEMINI_HELIUM, "gemini-4-hydrogen", "gemini-4-neon")
+    private const val GEMINI_FOREGROUND_OUTPUT_TOKENS = 65_536
+    private const val GEMINI_LONG_DECODE_MAX_OUTPUT_TOKENS = 8 * GEMINI_FOREGROUND_OUTPUT_TOKENS
+    private val GEMINI_NON_TEXT_MODALITY = Regex("""(?:^|-)(?:image|live|tts|audio)(?:-|$)""")
 
     /**
      * MIRRORED from upstream `supportsAdaptiveThinking` (`packages/data-provider/src/bedrock.ts`): Opus

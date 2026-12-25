@@ -94,6 +94,7 @@ import com.garfiec.librechat.feature.conversations.resources.project_create_conf
 import com.garfiec.librechat.feature.conversations.resources.project_create_failed
 import com.garfiec.librechat.feature.conversations.resources.project_edit
 import com.garfiec.librechat.feature.conversations.resources.project_new
+import com.garfiec.librechat.feature.conversations.resources.project_shared_by
 import com.garfiec.librechat.feature.conversations.resources.project_sort_activity
 import com.garfiec.librechat.feature.conversations.resources.project_sort_created
 import com.garfiec.librechat.feature.conversations.resources.project_sort_custom
@@ -108,6 +109,8 @@ import com.garfiec.librechat.feature.conversations.resources.projects_empty_desc
 import com.garfiec.librechat.feature.conversations.resources.projects_load_failed
 import com.garfiec.librechat.feature.conversations.resources.projects_no_match
 import com.garfiec.librechat.feature.conversations.resources.projects_search
+import com.garfiec.librechat.feature.conversations.resources.projects_shared_cut
+import com.garfiec.librechat.feature.conversations.resources.projects_shared_with_you
 import com.garfiec.librechat.feature.conversations.resources.projects_title
 import com.garfiec.librechat.feature.conversations.resources.save
 import com.garfiec.librechat.feature.conversations.viewmodel.ProjectSort
@@ -170,7 +173,8 @@ fun ProjectsScreenContent(
     val isSearching = uiState.shownQuery.isNotEmpty()
     val isFirstLoad = uiState.isLoading && uiState.projects.isEmpty()
     val loadFailed = uiState.loadFailed && uiState.projects.isEmpty() && !uiState.isLoading
-    val hasNoProjects = uiState.projects.isEmpty() && !uiState.isLoading && !isSearching && !loadFailed
+    val hasNoProjects = uiState.projects.isEmpty() && uiState.sharedProjects.isEmpty() &&
+        !uiState.isLoading && !isSearching && !loadFailed
 
     AdaptiveScaffold(
         modifier = modifier,
@@ -271,13 +275,14 @@ fun ProjectsScreenContent(
                         )
                     }
 
-                    uiState.projects.isEmpty() && !uiState.isLoading -> fullWidthItem(key = "no_match") {
-                        EmptyState(
-                            title = stringResource(Res.string.projects_no_match, uiState.shownQuery),
-                            icon = Icons.Default.Search,
-                            modifier = Modifier.padding(vertical = 48.dp),
-                        )
-                    }
+                    uiState.projects.isEmpty() && uiState.sharedProjects.isEmpty() && !uiState.isLoading ->
+                        fullWidthItem(key = "no_match") {
+                            EmptyState(
+                                title = stringResource(Res.string.projects_no_match, uiState.shownQuery),
+                                icon = Icons.Default.Search,
+                                modifier = Modifier.padding(vertical = 48.dp),
+                            )
+                        }
 
                     else -> items(uiState.projects, key = { it.id }, contentType = { "project" }) { project ->
                         ProjectCard(
@@ -289,6 +294,10 @@ fun ProjectsScreenContent(
                             onDelete = { deleteTarget = project },
                         )
                     }
+                }
+
+                if (!isFirstLoad && !loadFailed && uiState.sharedProjects.isNotEmpty()) {
+                    sharedProjectItems(uiState, showDescription = descriptionLimit > 0, onProjectClick = onProjectClick)
                 }
 
                 if (uiState.isLoading && uiState.projects.isNotEmpty()) {
@@ -338,6 +347,40 @@ fun ProjectsScreenContent(
             },
             onDismiss = { deleteTarget = null },
         )
+    }
+}
+
+/** The projects others share with the user, after the user's own; opened, never edited from here. */
+private fun LazyGridScope.sharedProjectItems(
+    uiState: ProjectsUiState,
+    showDescription: Boolean,
+    onProjectClick: (projectId: String, projectName: String) -> Unit,
+) {
+    fullWidthItem(key = "shared_header") {
+        Text(
+            text = stringResource(Res.string.projects_shared_with_you),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+        )
+    }
+    items(uiState.sharedProjects, key = { "shared_${it.id}" }, contentType = { "project" }) { project ->
+        ProjectCard(
+            project = project,
+            showDescription = showDescription,
+            onClick = { onProjectClick(project.id, project.name) },
+            onEdit = null,
+            onDelete = null,
+        )
+    }
+    if (uiState.moreShared) {
+        fullWidthItem(key = "shared_cut") {
+            Text(
+                text = stringResource(Res.string.projects_shared_cut),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -450,8 +493,9 @@ internal fun ProjectCard(
     /** False when descriptions are off on the server: stored ones are not shown. */
     showDescription: Boolean,
     onClick: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    /** Null for a project somebody else owns: its card has no menu. */
+    onEdit: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onNewChat: (() -> Unit)? = null,
 ) {
@@ -497,7 +541,13 @@ internal fun ProjectCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = pluralStringResource(
+                        text = project.owner?.let { owner ->
+                            if (owner.isEmpty()) {
+                                stringResource(Res.string.projects_shared_with_you)
+                            } else {
+                                stringResource(Res.string.project_shared_by, owner)
+                            }
+                        } ?: pluralStringResource(
                             Res.plurals.project_chat_count,
                             project.conversationCount,
                             project.conversationCount,
@@ -519,7 +569,9 @@ internal fun ProjectCard(
                     }
                 }
             }
-            ProjectMenuButton(onEdit = onEdit, onDelete = onDelete, onNewChat = onNewChat)
+            if (onEdit != null && onDelete != null) {
+                ProjectMenuButton(onEdit = onEdit, onDelete = onDelete, onNewChat = onNewChat)
+            }
         }
     }
 }

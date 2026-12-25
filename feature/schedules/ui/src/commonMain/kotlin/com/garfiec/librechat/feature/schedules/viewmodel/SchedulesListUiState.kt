@@ -56,4 +56,7 @@ data class SchedulesListUiState(
 enum class SchedulesListNotice {
     /** `501 SCHEDULES_NOT_SUPPORTED`. */
     CLUSTERED,
+
+    /** Run now refused `409 { skipped: sign_in_required }`: no stored background sign-in. */
+    SIGN_IN_REQUIRED,
 }

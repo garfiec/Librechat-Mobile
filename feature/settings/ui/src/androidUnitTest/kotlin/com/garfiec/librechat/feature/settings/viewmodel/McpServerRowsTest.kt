@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
+import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.mcp.McpDisplayStatus
 import com.garfiec.librechat.core.model.mcp.McpServer
 import com.garfiec.librechat.core.model.mcp.McpServerStatus
@@ -51,6 +52,28 @@ class McpServerRowsTest {
     @Test
     fun `the attention filter keeps only servers the user can fix`() {
         assertThat(filterMcpServerRows(rows(), "", true).map { it.name }).containsExactly("ha", "linear")
+    }
+
+    @Test
+    fun `a contact shows only when the deployment turns contacts on`() {
+        val withContacts = listOf(
+            McpServer(name = "a", supportContact = SupportContact(name = " Platform ", email = "p@example.test")),
+            McpServer(name = "b", supportContact = SupportContact(email = "b@example.test")),
+            McpServer(name = "c", dbId = "1", ownerContactName = "Owner"),
+            McpServer(name = "d", dbId = "2"),
+            McpServer(name = "e"),
+        )
+        val off = mcpServerRows(withContacts, emptyMap(), emptyMap(), emptySet(), null, BASE)
+        assertThat(off.mapNotNull { it.contact }).isEmpty()
+
+        val on = mcpServerRows(withContacts, emptyMap(), emptyMap(), emptySet(), null, BASE, contactsEnabled = true)
+            .associate { it.name to it.contact }
+        assertThat(on["a"]).isEqualTo(McpServerContact(name = "Platform", email = "p@example.test"))
+        assertThat(on["b"]).isEqualTo(McpServerContact(name = "b@example.test", email = "b@example.test"))
+        assertThat(on["c"]).isEqualTo(McpServerContact(name = "Owner", email = null))
+        // A stored server with nobody named still says so; a YAML one with nothing says nothing.
+        assertThat(on["d"]).isEqualTo(McpServerContact(name = null, email = null))
+        assertThat(on["e"]).isNull()
     }
 
     /** Upstream renders `<img src={iconPath}>` off the web origin, so a stored icon is a relative path. */

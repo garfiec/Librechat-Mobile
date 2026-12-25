@@ -6,12 +6,14 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.McpAppLocationConsentStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.serversMissingUserVars
 import com.garfiec.librechat.core.model.ResourceType
+import com.garfiec.librechat.core.model.config.mcpContactsEnabled
 import com.garfiec.librechat.core.model.mcp.McpFailureReasons
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
@@ -36,6 +38,7 @@ class McpViewModel(
     serverDataStore: ServerDataStore,
     private val oauthLauncher: McpOAuthLauncher,
     private val appLocationConsent: McpAppLocationConsentStore,
+    configRepository: ConfigRepository,
 ) : ViewModel() {
 
     /**
@@ -59,7 +62,12 @@ class McpViewModel(
 
     /** MCP_SERVERS CREATE gates adding a server; permissive while the role is unknown. */
     val uiState: StateFlow<McpUiState> =
-        combine(_uiState, roleRepository.userPermissions, serverDataStore.currentUrlFlow) { state, role, baseUrl ->
+        combine(
+            _uiState,
+            roleRepository.userPermissions,
+            serverDataStore.currentUrlFlow,
+            configRepository.startupConfig,
+        ) { state, role, baseUrl, config ->
             val allRows = mcpServerRows(
                 servers = state.servers,
                 connectionStatus = state.connectionStatus,
@@ -68,6 +76,7 @@ class McpViewModel(
                 permissions = state.permissions,
                 baseUrl = baseUrl,
                 missingUserVars = state.missingUserVars,
+                contactsEnabled = config?.interfaceConfig?.mcpContactsEnabled() == true,
             )
             // The filter outlives the servers needing attention: once none do, show everything.
             val attentionOnly = state.attentionOnly && allRows.any { it.status.needsAttention }
@@ -240,6 +249,8 @@ class McpViewModel(
                     val message = when {
                         oauthUrl != null || needsVariables -> null
                         response.connectionDeferred == true -> DEFERRED_MARKER
+                        response.failureReason == McpFailureReasons.CREDENTIALS_REJECTED ->
+                            CREDENTIALS_REJECTED_MARKER + serverName
                         else -> response.message ?: if (response.success) {
                             "Server initialized successfully"
                         } else {
@@ -431,6 +442,12 @@ class McpViewModel(
 
         /** [McpUiState.successMessage] sentinel: the in-app sign-in reached the server's success page. */
         const val OAUTH_SIGNED_IN_MARKER = "mcp_oauth_signed_in"
+
+        /**
+         * [McpUiState.successMessage] prefix, followed by the server's name: the server refused the
+         * user's saved variables, so the screen points at Configure instead of echoing a generic failure.
+         */
+        const val CREDENTIALS_REJECTED_MARKER = "mcp_credentials_rejected:"
 
         /** [McpUiState.error] sentinel: the sign-in could not be bound, or the server refused its callback. */
         const val OAUTH_FAILED_MARKER = "mcp_oauth_failed"

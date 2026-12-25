@@ -1,0 +1,114 @@
+package com.garfiec.librechat.core.network.api
+
+import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
+import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
+import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
+import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.URLBuilder
+import io.ktor.http.appendPathSegments
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/**
+ * The artifact library (`/api/artifacts`, 0.8.10-rc1, upstream `api/server/routes/exhibits.js`).
+ * Every route answers 404 unless `/api/config` serves `exhibitsEnabled: true`, and needs ARTIFACTS
+ * USE. A refusal carries `{error: {code}}`.
+ */
+class ArtifactsApi(private val client: HttpClient) {
+    suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): LibraryArtifactList =
+        client.get {
+            url { appendPathSegments("api", "artifacts") }
+            parameter("scope", scope)
+            query?.takeIf { it.isNotBlank() }?.let { parameter("query", it) }
+            if (archived) parameter("archived", "true")
+            cursor?.let { parameter("cursor", it) }
+        }.body()
+
+    suspend fun get(artifactId: String): LibraryArtifactView = client.get { url { artifact(artifactId) } }.body()
+
+    suspend fun update(artifactId: String, request: UpdateLibraryArtifactRequest): LibraryArtifact =
+        client.patch {
+            url { artifact(artifactId) }
+            setBody(request)
+        }.body()
+
+    suspend fun delete(artifactId: String) {
+        client.delete { url { artifact(artifactId) } }
+    }
+
+    suspend fun versions(artifactId: String, before: Int?): LibraryArtifactVersionList = client.get {
+        url { artifact(artifactId, "versions") }
+        before?.let { parameter("before", it) }
+    }.body()
+
+    suspend fun restore(artifactId: String, request: RestoreLibraryArtifactRequest): LibraryArtifactDetail =
+        client.post {
+            url { artifact(artifactId, "versions") }
+            setBody(request)
+        }.body()
+
+    /** The signed address that shows [version] (`live` for the newest) to this caller. */
+    suspend fun view(artifactId: String, version: String): LibraryArtifactAddress =
+        client.get { url { artifact(artifactId, "versions", version, "view") } }.body()
+
+    suspend fun report(artifactId: String, version: Int, body: JsonObject) {
+        client.post {
+            url { artifact(artifactId, "versions", version.toString(), "report") }
+            setBody(body)
+        }
+    }
+
+    suspend fun decline(artifactId: String, version: Int, body: DeclineArtifactDisplay) {
+        client.post {
+            url { artifact(artifactId, "versions", version.toString(), "report") }
+            setBody(body)
+        }
+    }
+
+    suspend fun link(artifactId: String): LibraryArtifactLinkState =
+        client.get { url { artifact(artifactId, "link") } }.body()
+
+    suspend fun saveLink(artifactId: String, request: SaveLibraryArtifactLinkRequest): LibraryArtifactLink =
+        client.put {
+            url { artifact(artifactId, "link") }
+            setBody(saveLinkBody(request))
+        }.body()
+
+    suspend fun withdrawLink(artifactId: String) {
+        client.delete { url { artifact(artifactId, "link") } }
+    }
+
+    private fun URLBuilder.artifact(artifactId: String, vararg rest: String) {
+        appendPathSegments("api", "artifacts", artifactId, *rest)
+    }
+}
+
+/** The strict link body: `seen` and `version` stay even when null, which the shared `Json` would drop. */
+internal fun saveLinkBody(request: SaveLibraryArtifactLinkRequest): JsonObject = buildJsonObject {
+    put(
+        "seen",
+        request.seen?.let { buildJsonObject { put("linkId", it.linkId); put("revision", it.revision) } } ?: JsonNull,
+    )
+    put("version", request.version?.let(::JsonPrimitive) ?: JsonNull)
+    request.days?.let { put("days", it) }
+}

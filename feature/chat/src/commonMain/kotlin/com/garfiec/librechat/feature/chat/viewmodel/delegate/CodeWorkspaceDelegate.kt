@@ -113,6 +113,8 @@ class CodeWorkspaceDelegate(
         val isStreaming: Boolean,
         /** The selected spec's preset `codeApprovalMode`. */
         val specApprovalMode: String?,
+        /** The mode the run this chat attached to reports deciding under. */
+        val runningApprovalMode: String?,
     )
 
     private val draft = MutableStateFlow(Draft(chatKey = null))
@@ -210,11 +212,14 @@ class CodeWorkspaceDelegate(
                     streaming = inputs.isStreaming,
                     confirming = confirming,
                 )
-                val requested = requestedApprovalMode(
-                    pick = extras.approvalPick?.takeIf { it.first == inputs.conversationId }?.second,
-                    saved = (savedState as? Saved.Known)?.decision,
-                    specPreset = inputs.specApprovalMode,
-                    remembered = extras.lastApproval,
+                val requested = CodeApproval.narrow(
+                    requestedApprovalMode(
+                        pick = extras.approvalPick?.takeIf { it.first == inputs.conversationId }?.second,
+                        saved = (savedState as? Saved.Known)?.decision,
+                        specPreset = inputs.specApprovalMode,
+                        remembered = extras.lastApproval,
+                    ),
+                    running = inputs.runningApprovalMode,
                 )
                 val picker = approvalPicker(inputs, resolution, d, savedState, requested)
                 latestApproval = picker
@@ -310,6 +315,7 @@ class CodeWorkspaceDelegate(
             specApprovalMode = state.selectedSpec?.let { spec ->
                 state.modelSpecs?.list?.firstOrNull { it.name == spec }?.preset?.codeApprovalMode
             },
+            runningApprovalMode = state.content.attachedRun?.approvalMode,
         )
     }
 

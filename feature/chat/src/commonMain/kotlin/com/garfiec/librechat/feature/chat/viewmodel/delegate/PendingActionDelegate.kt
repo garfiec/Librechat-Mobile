@@ -23,6 +23,7 @@ import com.garfiec.librechat.feature.chat.util.AskAnswerDraft
 import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
 import com.garfiec.librechat.feature.chat.util.askFreeTextBudget
 import com.garfiec.librechat.feature.chat.util.composeAskAnswer
+import com.garfiec.librechat.feature.chat.util.isEphemeralAgentId
 import com.garfiec.librechat.feature.chat.util.nextBlankQuestionIndex
 import com.garfiec.librechat.feature.chat.util.nextUndecidedCallIndex
 import com.garfiec.librechat.feature.chat.util.toResolution
@@ -32,7 +33,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatRequestBuilder
 import com.garfiec.librechat.feature.chat.viewmodel.PendingActionHandle
 import com.garfiec.librechat.feature.chat.viewmodel.PendingActionWrites
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
+import com.garfiec.librechat.feature.chat.viewmodel.isResumeDenial
 import com.garfiec.librechat.feature.chat.viewmodel.refusalErrorMarker
+import com.garfiec.librechat.feature.chat.viewmodel.resumeDenialMarker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -190,7 +193,23 @@ class PendingActionDelegate(
         val promptPrefix: String?,
         val ephemeralAgent: EphemeralAgent?,
         val isTemporary: Boolean,
-    )
+    ) {
+        /**
+         * The turn retargeted at the agent that owns the pause, as web's `resumeSelection`: a saved agent
+         * other than the turn's runs as itself, any other owner rides as `agent_id` on the turn's fields.
+         */
+        fun ownedBy(resumeAgentId: String?): PinnedTurnConfig = when {
+            resumeAgentId == null -> this
+            !isEphemeralAgentId(resumeAgentId) && resumeAgentId != agentId -> copy(
+                endpoint = EndpointConstants.AGENTS,
+                endpointType = null,
+                agentId = resumeAgentId,
+                model = null,
+                spec = null,
+            )
+            else -> copy(agentId = resumeAgentId)
+        }
+    }
 
     /**
      * Pins the config a turn is being sent with, at stream start.
@@ -643,7 +662,7 @@ class PendingActionDelegate(
         // matches for a plain run and cannot match one started with tools, an MCP server or custom
         // instructions — the server 403s those. Logged so a 403 in the field is attributable.
         if (pinned == null) Logger.d { "Resuming with a guessed fingerprint; no pin for $conversationId" }
-        val turn = pinned ?: captureTurnConfig()
+        val turn = (pinned ?: captureTurnConfig()).ownedBy(action.resumeAgentId)
 
         handle.update { isResolvingPendingAction = true }
         inFlightActionId = actionId
@@ -812,6 +831,7 @@ private const val HTTP_NOT_FOUND = 404
 /** The resume route's answer to a request fingerprint that does not match the paused run. */
 private const val HTTP_FORBIDDEN = 403
 private const val HTTP_SERVICE_UNAVAILABLE = 503
+private const val HTTP_TOO_MANY_REQUESTS = 429
 
 /** What a failed resume that keeps the card says. */
 private fun resumeFailureNotice(
@@ -826,12 +846,16 @@ private fun resumeFailureNotice(
     // ownership) check, which no answer from here can pass.
     val decisionNotPermitted = statusCode == HTTP_FORBIDDEN && isDisallowedDecisionBody(exception?.body)
     val code = exception?.let { ServerErrorCode.from(it.body) ?: it.message }
-    // The resume route runs the message limiters and moderation over the answer, and their
-    // refusal arrives as a 200 naming what to do next — wait, or edit.
+    // The resume route runs the message limiters and moderation over the answer. Their refusal
+    // names what to do next (wait, or edit): a 200 with SSE frames on older servers, a 429/403
+    // `{ message }` on newer ones. Neither is the fingerprint check.
     return refusalErrorMarker(result.exception) ?: when {
         decisionNotPermitted -> ChatNotice.TOOL_DECISION_NOT_PERMITTED.marker()
         statusCode == HTTP_SERVICE_UNAVAILABLE && code == ServerErrorCode.RESUME_CONTEXT_UNAVAILABLE ->
             ChatNotice.RESUME_CONTEXT_UNAVAILABLE.marker()
+        statusCode == HTTP_TOO_MANY_REQUESTS && code == StreamErrorType.TOKEN_BALANCE.wire ->
+            StreamErrorType.TOKEN_BALANCE.marker
+        isResumeDenial(result.exception) -> resumeDenialMarker(result.exception) ?: resumeFailureMessage(result.message)
         statusCode == HTTP_FORBIDDEN -> fingerprintRejectedMessage()
         else -> resumeFailureMessage(result.message)
     }

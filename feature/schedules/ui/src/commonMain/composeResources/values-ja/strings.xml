@@ -103,6 +103,8 @@
     <string name="schedule_disabled_balance">一時停止中: 実行に必要な残高が不足しています。</string>
     <string name="schedule_disabled_project">一時停止中: 実行結果の保存先プロジェクトが削除されました。</string>
     <string name="schedule_disabled_project_required">一時停止中: このサーバーではプロジェクトが必須になりましたが、このスケジュールには設定されていません。</string>
+    <string name="schedule_disabled_sign_in_required">一時停止中: このスケジュールはあなたとして実行されるため、バックグラウンドサインインが必要です。Web 版の［設定］&gt;［連携］&gt;［バックグラウンドサインイン］でサインインしてください。</string>
+    <string name="schedule_sign_in_required">このスケジュールはあなたとして実行されるため、バックグラウンドサインインが必要です。Web 版の［設定］&gt;［連携］でサインインしてから実行してください。</string>
     <string name="schedule_disabled_unknown">サーバーにより一時停止されました。</string>
     <string name="schedule_weekday_sun">日</string>
     <string name="schedule_weekday_mon">月</string>
@@ -161,4 +163,9 @@
     <string name="fixed_run_check">この実行を確認</string>
     <string name="fixed_run_open_chat">チャットを開く</string>
     <string name="fixed_run_retry">再試行</string>
+    <string name="fixed_run_live_following">スケジュール実行を継続中…</string>
+    <string name="fixed_run_live_finished">スケジュール実行のストリームが終了しました。</string>
+    <string name="fixed_run_live_reconcile">この実行は変更されました。新しい確認がないか確かめるか、アクティビティで結果を確認してください。</string>
+    <string name="fixed_run_live_interrupted">非公開ストリームが途中で終了しました。次の操作を行う前に、この実行を確認してください。</string>
+    <string name="fixed_run_live_reconnect">この実行に再接続</string>
 </resources>

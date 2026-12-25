@@ -44,7 +44,7 @@ class ShareRepositoryImplTest {
 
     @Test
     fun `a create conflict with no link to show is still an error`() = runTest {
-        coEvery { shareApi.createShareLink("convo", null, true) } throws conflict
+        coEvery { shareApi.createShareLink("convo", null, true, null) } throws conflict
         coEvery { shareApi.getShareLink("convo") } returns noLink
 
         val result = repository.createShareLink("convo", targetMessageId = null, snapshotFiles = true)
@@ -56,7 +56,7 @@ class ShareRepositoryImplTest {
 
     @Test
     fun `other create failures are not retried as lookups`() = runTest {
-        coEvery { shareApi.createShareLink("convo", null, true) } throws
+        coEvery { shareApi.createShareLink("convo", null, true, null) } throws
             ApiException(statusCode = 403, message = "Forbidden")
 
         val result = repository.createShareLink("convo", targetMessageId = null, snapshotFiles = true)
@@ -67,7 +67,7 @@ class ShareRepositoryImplTest {
 
     @Test
     fun `create sends the target and the file choice and bumps the revision`() = runTest {
-        coEvery { shareApi.createShareLink("convo", "tail", false) } returns
+        coEvery { shareApi.createShareLink("convo", "tail", false, null) } returns
             SharedLink(conversationId = "convo", shareId = "fresh")
 
         val result = repository.createShareLink("convo", targetMessageId = "tail", snapshotFiles = false)
@@ -78,7 +78,7 @@ class ShareRepositoryImplTest {
 
     @Test
     fun `a create conflict hands back the live link`() = runTest {
-        coEvery { shareApi.createShareLink("convo", null, true) } throws conflict
+        coEvery { shareApi.createShareLink("convo", null, true, null) } throws conflict
         coEvery { shareApi.getShareLink("convo") } returns liveLink
 
         val result = repository.createShareLink("convo", targetMessageId = null, snapshotFiles = true)

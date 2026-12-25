@@ -116,7 +116,20 @@ class McpAppHostTest {
             callbacks = callbacks,
             hostInfoVersion = "1.0",
             hostContext = JsonObject(mapOf("theme" to JsonPrimitive("light"))),
-        ).also { it.send = { raw -> out += Json.parseToJsonElement(raw).jsonObject } }
+        ).also { it.send = ::receive }
+
+        /** False: the relay never proves the App's document live, as after a navigation. */
+        var viewAnswers = true
+
+        private fun receive(raw: String) {
+            val msg = Json.parseToJsonElement(raw).jsonObject
+            if (msg["method"]?.jsonPrimitive?.content != McpAppProtocol.SANDBOX_CHECK_VIEW) {
+                out += msg
+            } else if (viewAnswers) {
+                val id = msg["params"]!!.jsonObject["id"]!!.jsonPrimitive.content
+                host.onRelayMessage("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-view-checked","params":{"id":"$id"}}""")
+            }
+        }
 
         fun app(json: String) = host.onRelayMessage(json)
         fun reply(id: Int) = out.last { (it["id"] as? JsonPrimitive)?.content == id.toString() }
@@ -127,7 +140,7 @@ class McpAppHostTest {
         val h = Harness(backgroundScope, inlineApp, policy)
         h.host.start()
         runCurrent()
-        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         h.app(
             """{"jsonrpc":"2.0","id":1,"method":"ui/initialize","params":{"protocolVersion":"2026-01-26",""" +
                 """"appInfo":{"name":"a","version":"1"},"appCapabilities":{}}}""",
@@ -159,7 +172,7 @@ class McpAppHostTest {
     @Test
     fun `inline html is validated, delivered once, then input and result follow initialize`() = runTest {
         val h = loaded()
-        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
 
         val resourceReady = h.out.filter { it["method"]?.jsonPrimitive?.content == McpAppProtocol.SANDBOX_RESOURCE_READY }
         assertThat(resourceReady).hasSize(1)
@@ -307,6 +320,43 @@ class McpAppHostTest {
     }
 
     @Test
+    fun `an approved call runs only while the App's own document still answers`() = runTest {
+        val h = loaded()
+        h.app("""{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"refresh_forecast","arguments":{}}}""")
+        runCurrent()
+        h.viewAnswers = false
+        h.host.approve(h.host.pendingAction.value!!)
+        advanceTimeBy(1_300)
+        runCurrent()
+        assertThat(h.repository.toolCalls).isEmpty()
+        assertThat(h.reply(7)["result"]!!.jsonObject["isError"]!!.jsonPrimitive.content).isEqualTo("true")
+
+        // Never asked when the document does not answer first.
+        h.app("""{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"refresh_forecast","arguments":{}}}""")
+        advanceTimeBy(1_300)
+        runCurrent()
+        assertThat(h.host.pendingAction.value).isNull()
+    }
+
+    @Test
+    fun `the relay ending the view closes the App, an overload or an older relay fails it with retry`() = runTest {
+        val ended = loaded()
+        ended.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-view-ended","params":{}}""")
+        assertThat(ended.callbacks.closes).isEqualTo(1)
+
+        val overloaded = loaded()
+        overloaded.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-view-ended","params":{"reason":"overloaded"}}""")
+        assertThat(overloaded.host.state.value).isEqualTo(McpAppViewState.Failed(McpAppLoadFailure.COULD_NOT_LOAD))
+
+        val h = Harness(backgroundScope, inlineApp)
+        h.host.start()
+        runCurrent()
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        assertThat(h.methods()).doesNotContain(McpAppProtocol.SANDBOX_RESOURCE_READY)
+        assertThat(h.host.state.value).isEqualTo(McpAppViewState.Failed(McpAppLoadFailure.COULD_NOT_LOAD))
+    }
+
+    @Test
     fun `a lost web view refuses what waited and fails with retry`() = runTest {
         val h = loaded()
         h.app("""{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"refresh_forecast","arguments":{}}}""")
@@ -397,7 +447,7 @@ class McpAppHostTest {
         runCurrent()
         val page = (h.host.state.value as McpAppViewState.Loading).page
         assertThat(page.shellHtml).contains("connect-src https://read.example")
-        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         assertThat(h.out.single()["params"]!!.jsonObject["html"]!!.jsonPrimitive.content).isEqualTo("<p>read</p>")
     }
 
@@ -430,7 +480,7 @@ class McpAppHostTest {
         h.host.pageAttached()
         h.out.clear()
 
-        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         assertThat(h.methods()).containsExactly(McpAppProtocol.SANDBOX_RESOURCE_READY)
         h.app("""{"jsonrpc":"2.0","id":1,"method":"ui/initialize","params":{"protocolVersion":"2026-01-26"}}""")
         assertThat(h.reply(1)["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content).isEqualTo("2026-01-26")
@@ -467,7 +517,7 @@ class McpAppHostTest {
         h.host.start()
         runCurrent()
         h.host.pageAttached()
-        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         assertThat(h.methods()).containsExactly(McpAppProtocol.SANDBOX_RESOURCE_READY)
     }
 
@@ -615,7 +665,7 @@ class McpAppHostTest {
         h.callbacks.offerLocation = offerLocation
         h.host.start()
         runCurrent()
-        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{}}""")
+        h.app("""{"jsonrpc":"2.0","method":"ui/notifications/sandbox-proxy-ready","params":{"documentPort":true}}""")
         return h
     }
 
