@@ -35,7 +35,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlin.concurrent.Volatile
 
-/** One version of a library artifact. */
 data class ArtifactVersionRef(val artifactId: String, val version: Int)
 
 /**

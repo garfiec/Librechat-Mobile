@@ -2640,9 +2640,8 @@ GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides C
 ### v0.8.9 +dev partial sync (untagged dev commit 64f26ef0, 2026-12-22) — endpoint index
 
 Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The next line is assumed to be
-0.8.10-rc1. Wave 1 is built; entries marked "no change" needed none on mobile. Only one gated code
-path came out of wave 1 (tag route escaping, VERSION_GATES.md); everything else is announced by the
-response itself.
+0.8.10-rc1. Entries marked "no change" needed none on mobile. Gated paths and config opt-ins have
+their rows in VERSION_GATES.md; everything else is announced by the response itself.
 
 **Removed endpoints**
 ```

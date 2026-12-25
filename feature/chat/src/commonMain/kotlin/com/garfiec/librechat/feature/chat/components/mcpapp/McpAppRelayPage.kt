@@ -18,8 +18,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * [McpAppProtocol.SANDBOX_TOKENS], never `allow-same-origin`), so neither the bridge nor the relay's
  * globals reach it. Its View CSP goes in as a `<meta>` ahead of its own markup, with a bootstrap
  * that hands the relay a `MessagePort` under a nonce; the relay forwards a batch only after the
- * document on that port answers a fresh challenge, exactly as `mcp-sandbox.html` does. Nothing is fetched to build the page: it names no
- * script or stylesheet, so there is nothing to vendor.
+ * document on that port answers a fresh challenge, exactly as `mcp-sandbox.html` does. Nothing is
+ * fetched to build the page: it names no script or stylesheet, so there is nothing to vendor.
  */
 @Immutable
 data class McpAppPage(
