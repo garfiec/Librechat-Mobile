@@ -5,6 +5,7 @@ import android.security.KeyChain
 import android.security.KeyChainException
 import com.garfiec.librechat.core.logging.Diag
 import com.garfiec.librechat.core.model.server.ClientCertificateImportError
+import okhttp3.HttpUrl
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
@@ -32,6 +33,10 @@ internal actual class ReadinessLatch {
     }
 }
 
+/** OkHttp's own spelling, since its handshakes and requests are what stored endpoints are looked up from. */
+internal actual fun canonicalHost(host: String): String =
+    runCatching { HttpUrl.Builder().scheme("https").host(host).build().host }.getOrDefault(host.lowercase())
+
 internal actual fun parsePkcs12Identity(bytes: ByteArray, password: String): Pkcs12ParseResult {
     return when (val loaded = loadPkcs12Identity(bytes, password)) {
         is Pkcs12LoadResult.Loaded -> {
@@ -56,6 +61,9 @@ internal fun loadPkcs12Identity(bytes: ByteArray, password: String): Pkcs12LoadR
         return Pkcs12LoadResult.Failed(classifyPkcs12Error(e))
     } catch (e: GeneralSecurityException) {
         return Pkcs12LoadResult.Failed(classifyPkcs12Error(e))
+    } catch (_: RuntimeException) {
+        // Android 8 and 9 throw these for other DER files, such as a .cer.
+        return Pkcs12LoadResult.Failed(ClientCertificateImportError.InvalidFile)
     }
     val aliases = keyStore.aliases()
     while (aliases.hasMoreElements()) {

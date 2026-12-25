@@ -4,6 +4,9 @@ import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.common.result.CertificateRejectedException
 import com.garfiec.librechat.core.model.server.ClientCertificateImportError
 import com.google.common.truth.Truth.assertThat
+import io.mockk.every
+import io.mockk.mockk
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.Assert.assertThrows
@@ -88,6 +91,30 @@ class AppKeyManagerTest {
         keyManager.identityForEndpoint(endpoint)
 
         assertThat(keyManager.identityForEndpoint(endpoint)).isSameInstanceAs(new)
+    }
+
+    @Test
+    fun `a socket with no handshake session yet gets the certificate of the server it was opened for`() {
+        val store = ClientCertificateStore()
+        store.importPkcs12("chat.example.com:8443", CLIENT_P12, "secret")
+        val keyManager = AppKeyManager(store)
+        val socket = mockk<SSLSocket> { every { handshakeSession } returns null }
+        val other = mockk<SSLSocket> { every { handshakeSession } returns null }
+        keyManager.rememberPeer(socket, "chat.example.com", 8443)
+        keyManager.rememberPeer(other, "chat.example.com", 443)
+
+        assertThat(keyManager.chooseClientAlias(arrayOf("EC", "RSA"), null, socket)).isEqualTo("chat.example.com:8443")
+        assertThat(keyManager.chooseClientAlias(arrayOf("EC", "RSA"), null, other)).isNull()
+    }
+
+    @Test
+    fun `a certificate added under a typed address is found from how OkHttp names that host`() {
+        listOf("https://münchen.example", "https://[2001:DB8:0:0:0:0:0:1]:8443", "https://Chat.Example.com").forEach { typed ->
+            val connected = typed.toHttpUrl()
+            assertThat(CertificateTrustRegistry.httpsEndpointKey(typed))
+                .isEqualTo(CertificateTrustRegistry.endpointKey(connected.host, connected.port))
+        }
+        assertThat(CertificateTrustRegistry.httpsEndpointKey("https://münchen.example")).isEqualTo("xn--mnchen-3ya.example:443")
     }
 
     private fun identity(p12: ByteArray, password: String) =

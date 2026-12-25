@@ -437,8 +437,10 @@ class ServerUrlViewModel(
                 // abandoned attempt is dropped so no staged state outlives it.
                 if (addAccount) accountSwitcher.cancelAdd()
                 val gateBlock = resolution.error.exception as? AccessGatewayException
+                val refusedAt = resolution.redirectedTo?.takeIf { resolution.reason == ServerProbeFailure.Tls }
+                if (refusedAt != null) moveTo(refusedAt, probeHeaders)
                 val serverUrlError = resolution.reason.toServerUrlError(resolution.error)
-                    .withCertificate(url, certificateTrust, trustStore, clientCertStore)
+                    .withCertificate(refusedAt ?: url, certificateTrust, trustStore, clientCertStore)
                 when {
                     gateBlock == null || gateAccess == null -> showError(serverUrlError)
                     // Cloudflare Access refusing the user's own Access credential (a service token)
@@ -504,6 +506,23 @@ class ServerUrlViewModel(
                 _uiState.value = _uiState.value.copy(url = winner, isLoading = false, isValidated = true)
             }
         }
+    }
+
+    /**
+     * Puts the address a redirect led to in the field, with the [headers] it was probed with, so what
+     * the user trusts or imports next is filed under the server that asked for it.
+     */
+    private fun moveTo(url: String, headers: Map<String, String>) {
+        userEdited = true
+        headersEdited = headers.isNotEmpty()
+        val endpoint = resolveClientCertEndpoint(url)
+        _uiState.value = _uiState.value.copy(
+            url = url,
+            customHeaders = headers.map { (name, value) -> CustomHeaderRow(name, value) },
+            clientCertEndpoint = endpoint,
+            clientCertificate = endpoint?.let { clientCertStore.configured.value[it] },
+        )
+        saveDraft()
     }
 
     private fun showGate(serverUrl: String, portalUrl: String, shownAt: String = portalUrl, browserSignIn: Boolean? = null) {

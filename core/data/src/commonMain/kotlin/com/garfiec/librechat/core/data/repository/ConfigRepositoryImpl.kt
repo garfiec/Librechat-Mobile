@@ -184,6 +184,7 @@ class ConfigRepositoryImpl(
         headers: Map<String, String>,
     ): ServerResolution {
         var typedFailure: ProbeFailure? = null
+        var typedRedirect: String? = null
         candidates.forEachIndexed { index, candidate ->
             val (address, outcome) = probeFollowingRedirects(candidate, headers)
             val failure = when (outcome) {
@@ -200,8 +201,15 @@ class ConfigRepositoryImpl(
             }
             val tryNext = index < candidates.lastIndex && failure.tryAnotherPath
             probeFailed(failure, candidateLabel(index), fellBack = tryNext)
-            val typed = typedFailure ?: failure.also { typedFailure = it }
-            if (!tryNext) return pickFailure(typed, failure).let { ServerResolution.Failed(it.error, it.failure) }
+            val redirectedTo = address.takeIf { it != candidate }
+            val typed = typedFailure ?: failure.also {
+                typedFailure = it
+                typedRedirect = redirectedTo
+            }
+            if (!tryNext) {
+                val picked = pickFailure(typed, failure)
+                return ServerResolution.Failed(picked.error, picked.failure, if (picked === typed) typedRedirect else redirectedTo)
+            }
         }
         return ServerResolution.Failed(
             Result.Error(message = "Please enter a server URL"),

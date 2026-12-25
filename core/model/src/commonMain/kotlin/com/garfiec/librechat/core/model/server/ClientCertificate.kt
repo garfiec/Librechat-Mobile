@@ -47,4 +47,7 @@ enum class ClientCertificateImportError {
 
     /** The device credential store denied or lost access to the selected alias. */
     KeyChainUnavailable,
+
+    /** The device picker closed without a choice: cancelled, or no certificate is installed. */
+    NoneChosen,
 }

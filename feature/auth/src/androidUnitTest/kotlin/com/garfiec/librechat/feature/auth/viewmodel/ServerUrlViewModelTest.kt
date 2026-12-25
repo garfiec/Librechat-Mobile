@@ -356,6 +356,50 @@ class ServerUrlViewModelTest {
     }
 
     @Test
+    fun `a certificate refused after a redirect moves to that server, headers included`() = runTest(testDispatcher) {
+        coEvery { configRepository.resolveServer(any(), any()) } returns ServerResolution.Failed(
+            Result.Error(CertificateRejectedException(CertificateProblem.ClientCertificateRequired)),
+            ServerProbeFailure.Tls,
+            redirectedTo = "https://chat.example.com:8443",
+        )
+        val viewModel = createViewModel(addAccount = false)
+        advanceUntilIdle()
+        viewModel.onUrlChanged("https://example.com")
+        viewModel.addHeaderRow()
+        viewModel.onHeaderNameChanged(0, "X-Gateway-Key")
+        viewModel.onHeaderValueChanged(0, "secret-1")
+
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.url).isEqualTo("https://chat.example.com:8443")
+        assertThat(state.clientCertEndpoint).isEqualTo("chat.example.com:8443")
+        assertThat((state.error as ServerUrlError.Tls).certificate?.endpoint).isEqualTo("chat.example.com:8443")
+
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+        coVerify { serverRepository.setHeaders("https://chat.example.com:8443", mapOf("X-Gateway-Key" to "secret-1")) }
+    }
+
+    @Test
+    fun `an address that redirects to an unreachable one keeps what was typed`() = runTest(testDispatcher) {
+        coEvery { configRepository.resolveServer(any(), any()) } returns ServerResolution.Failed(
+            Result.Error(message = "nope"),
+            ServerProbeFailure.Unreachable,
+            redirectedTo = "https://chat.example.com",
+        )
+        val viewModel = createViewModel(addAccount = false)
+        advanceUntilIdle()
+        viewModel.onUrlChanged(pendingUrl)
+
+        viewModel.validateAndConnect()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.url).isEqualTo(pendingUrl)
+    }
+
+    @Test
     fun `only one plain name other than the host tried is offered instead`() {
         val url = "https://chat.example.com/librechat"
         assertThat(alternateAddress(url, listOf("*.home.lan", "nas.home.lan"))?.url).isEqualTo("https://nas.home.lan/librechat")

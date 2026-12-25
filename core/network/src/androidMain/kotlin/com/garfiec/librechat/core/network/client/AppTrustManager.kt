@@ -194,7 +194,7 @@ internal class AppTrustSocketFactory(
     override fun getSupportedCipherSuites(): Array<String> = current.supportedCipherSuites
 
     override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket =
-        current.createSocket(s, host, port, autoClose)
+        current.createSocket(s, host, port, autoClose).also { if (host != null) keyManager?.rememberPeer(it, host, port) }
 
     override fun createSocket(): Socket = current.createSocket()
 

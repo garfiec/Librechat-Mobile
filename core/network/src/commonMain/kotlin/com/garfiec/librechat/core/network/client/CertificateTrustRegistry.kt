@@ -135,7 +135,7 @@ class CertificateTrustRegistry(private val now: () -> Long = { Clock.System.now(
             setOf(CertificateProblem.ClientCertificateRequired, CertificateProblem.ClientCertificateRejected)
 
         fun endpointKey(host: String, port: Int): String {
-            val bare = host.removePrefix("[").removeSuffix("]").lowercase()
+            val bare = canonicalHost(host.removePrefix("[").removeSuffix("]"))
             val formatted = if (':' in bare) "[$bare]" else bare
             return "$formatted:$port"
         }
@@ -148,3 +148,6 @@ class CertificateTrustRegistry(private val now: () -> Long = { Clock.System.now(
         }
     }
 }
+
+/** [host] as the platform's HTTP stack names it, so a typed address and a connection to it match. */
+internal expect fun canonicalHost(host: String): String

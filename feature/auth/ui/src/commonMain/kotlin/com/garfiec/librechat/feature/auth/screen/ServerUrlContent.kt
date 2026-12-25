@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.result.CertificateProblem
+import com.garfiec.librechat.core.model.server.ClientCertificate
 import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
 import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
@@ -248,7 +249,7 @@ fun ServerUrlContent(
 
             val tls = uiState.error as? ServerUrlError.Tls
             if (tls != null && !uiState.isLoading) {
-                CertificateActions(tls, uiState.clientCertEndpoint, actions)
+                CertificateActions(tls, uiState.clientCertEndpoint, uiState.clientCertificate, actions)
             }
 
             if (uiState.error != null && !uiState.isLoading) {
@@ -286,11 +287,13 @@ fun ServerUrlContent(
 private fun CertificateActions(
     error: ServerUrlError.Tls,
     clientCertEndpoint: String?,
+    clientCertificate: ClientCertificate?,
     actions: ServerUrlActions,
 ) {
     var showDetails by rememberSaveable { mutableStateOf(false) }
     val pickFile = rememberCertificateFilePicker(onPick = actions.onCertificateFile)
-    val certificate = error.certificate
+    // The error is a snapshot; the client certificate can be removed while it is shown.
+    val certificate = error.certificate?.copy(clientCertificate = clientCertificate)
     val reviewable = certificate != null && (certificate.trustChoices.isNotEmpty() || certificate.canAcceptChange)
     val isClientCertError = error.problem == CertificateProblem.ClientCertificateRequired ||
         error.problem == CertificateProblem.ClientCertificateRejected

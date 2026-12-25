@@ -11,6 +11,8 @@ import java.net.Socket
 import java.security.Principal
 import java.security.PrivateKey
 import java.security.cert.X509Certificate
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLException
@@ -66,6 +68,8 @@ class AppKeyManager internal constructor(
     // An entry counts only for the material it was loaded from: a load can finish after its certificate was replaced.
     private val cache = ConcurrentHashMap<String, Pair<ClientIdentityMaterial, ClientIdentity>>()
 
+    private val peers = Collections.synchronizedMap(WeakHashMap<Socket, Pair<String, Int>>())
+
     init {
         store.onChanged {
             cache.clear()
@@ -90,9 +94,15 @@ class AppKeyManager internal constructor(
         return loaded
     }
 
+    /** Notes the server [socket] was opened for. Android 8.0 has no handshake session yet when it asks for a certificate. */
+    internal fun rememberPeer(socket: Socket, host: String, port: Int) {
+        peers[socket] = host to port
+    }
+
     override fun chooseClientAlias(keyType: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?): String? {
         val session = (socket as? SSLSocket)?.handshakeSession
-        return chooseForPeer(keyType, session?.peerHost, session?.peerPort)
+        val (host, port) = session?.peerHost?.let { it to session.peerPort } ?: socket?.let(peers::get) ?: return null
+        return chooseForPeer(keyType, host, port)
     }
 
     override fun chooseEngineClientAlias(keyType: Array<out String>?, issuers: Array<out Principal>?, engine: SSLEngine?): String? =

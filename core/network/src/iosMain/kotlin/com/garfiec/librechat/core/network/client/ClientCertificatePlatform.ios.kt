@@ -41,6 +41,8 @@ internal actual class ReadinessLatch {
     }
 }
 
+internal actual fun canonicalHost(host: String): String = host.lowercase()
+
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun parsePkcs12Identity(bytes: ByteArray, password: String): Pkcs12ParseResult = memScoped {
     val status = alloc<IntVar>()
@@ -55,6 +57,7 @@ internal actual fun parsePkcs12Identity(bytes: ByteArray, password: String): Pkc
         }
         STATUS_WRONG_PASSWORD -> Pkcs12ParseResult.Invalid(ClientCertificateImportError.WrongPassword)
         STATUS_NO_IDENTITY -> Pkcs12ParseResult.Invalid(ClientCertificateImportError.NoIdentity)
+        STATUS_UNSUPPORTED_ENCRYPTION -> Pkcs12ParseResult.Invalid(ClientCertificateImportError.UnsupportedEncryption)
         else -> Pkcs12ParseResult.Invalid(ClientCertificateImportError.InvalidFile)
     }
 }
@@ -88,4 +91,5 @@ fun ClientCertificateStore.credentialFor(host: String, port: Int): NSURLCredenti
 private const val STATUS_OK = 0
 private const val STATUS_WRONG_PASSWORD = 1
 private const val STATUS_NO_IDENTITY = 2
+private const val STATUS_UNSUPPORTED_ENCRYPTION = 4
 private const val DEFAULT_HTTPS_PORT = 443
