@@ -210,4 +210,6 @@
     <string name="server_url_connect_instead">الاتصال بـ %1$s بدلًا من ذلك</string>
     <string name="server_url_error_tls_authority_changed">جهة إصدار شهادات مختلفة تشهد الآن لهذا الخادم. تفعل شبكات العمل وتطبيقات الأمان ذلك لفحص حركة البيانات. إن لم تكن تتوقع ذلك هنا، فلا تتصل.</string>
     <string name="server_url_error_tls_identity_changed">شهادة هذا الخادم ليست التي وثقت بها. إن لم تغيّرها أنت، فقد يعترض أحدهم هذا الاتصال: لا تسجّل الدخول.</string>
+    <string name="server_url_error_tls_client_required">يتطلب هذا الخادم شهادة عميل للاتصال. استورد شهادة .p12 أو .pfx.</string>
+    <string name="server_url_error_tls_client_rejected">رفض هذا الخادم شهادة العميل الخاصة بك. تحقق من صلاحيتها وأنها صادرة عن جهة يثق بها الخادم، أو استبدلها.</string>
 </resources>

@@ -1185,9 +1185,9 @@
     <string name="notifications_scheduled">Scheduled chats</string>
     <string name="notifications_scheduled_description">When a scheduled chat runs, or your server pauses one</string>
     <!-- Settings › Advanced › Server: the page listing each saved server's security certificate -->
-    <string name="server_certificates">Server certificates</string>
+    <string name="server_certificates">Certificates</string>
     <!-- Summary of the Server certificates row -->
-    <string name="server_certificates_subtitle">How each saved server's security certificate is trusted</string>
+    <string name="server_certificates_subtitle">Server trust and client certificates for each saved server</string>
     <!-- A saved server reached over plain http, which has no certificate -->
     <string name="server_certificates_cleartext">Unencrypted connection (http), no certificate</string>
     <!-- Switch on the Server certificates page: warn when a different, non-built-in certificate authority starts vouching for a server -->
@@ -1220,4 +1220,5 @@
     <string name="import_error_update">Could not update the import. Try again.</string>
     <string name="import_error_read">Could not read the chosen file.</string>
     <string name="import_error_previews">This export holds shortened tool output, which would import incomplete. Export the chats again from the web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Client certificate</string>
 </resources>

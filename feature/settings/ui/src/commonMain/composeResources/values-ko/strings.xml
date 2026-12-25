@@ -1136,8 +1136,8 @@
     <string name="notifications_system_settings_description">소리, 잠금 화면 등은 기기 설정에서</string>
     <string name="notifications_scheduled">예약 채팅</string>
     <string name="notifications_scheduled_description">예약 채팅이 실행되거나 서버가 일시 중지할 때</string>
-    <string name="server_certificates">서버 인증서</string>
-    <string name="server_certificates_subtitle">저장된 각 서버의 보안 인증서를 신뢰하는 방식</string>
+    <string name="server_certificates">인증서</string>
+    <string name="server_certificates_subtitle">저장된 각 서버의 서버 신뢰 및 클라이언트 인증서</string>
     <string name="server_certificates_cleartext">암호화되지 않은 연결(http), 인증서 없음</string>
     <string name="server_certificates_change_warning">서버의 인증 기관이 바뀌면 경고</string>
     <string name="server_certificates_change_warning_hint">회사 네트워크나 앱의 트래픽 검사를 감지합니다</string>
@@ -1179,4 +1179,5 @@
     <string name="import_error_update">가져오기를 업데이트할 수 없습니다. 다시 시도하세요.</string>
     <string name="import_error_read">선택한 파일을 읽을 수 없습니다.</string>
     <string name="import_error_previews">이 내보내기 파일에는 축약된 도구 출력이 있어 불완전하게 가져와집니다. 웹에서 채팅을 다시 내보내세요.</string>
+    <string name="server_certificates_with_client_cert">%1$s · 클라이언트 인증서</string>
 </resources>

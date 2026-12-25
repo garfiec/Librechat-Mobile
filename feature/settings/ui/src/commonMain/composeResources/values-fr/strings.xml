@@ -1153,8 +1153,8 @@
     <string name="notifications_system_settings_description">Son, écran de verrouillage et plus, dans les réglages de l'appareil</string>
     <string name="notifications_scheduled">Discussions planifiées</string>
     <string name="notifications_scheduled_description">Quand une discussion planifiée s’exécute ou que votre serveur en met une en pause</string>
-    <string name="server_certificates">Certificats des serveurs</string>
-    <string name="server_certificates_subtitle">Comment le certificat de sécurité de chaque serveur enregistré est approuvé</string>
+    <string name="server_certificates">Certificats</string>
+    <string name="server_certificates_subtitle">Confiance serveur et certificats client pour chaque serveur enregistré</string>
     <string name="server_certificates_cleartext">Connexion non chiffrée (http), sans certificat</string>
     <string name="server_certificates_change_warning">Avertir si l'autorité d'un serveur change</string>
     <string name="server_certificates_change_warning_hint">Détecte l'inspection par un réseau d'entreprise ou une app</string>
@@ -1198,4 +1198,5 @@
     <string name="import_error_update">Impossible de mettre à jour l’importation. Réessayez.</string>
     <string name="import_error_read">Impossible de lire le fichier choisi.</string>
     <string name="import_error_previews">Cet export contient des sorties d’outils raccourcies, qui seraient importées incomplètes. Exportez à nouveau les discussions depuis le web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certificat client</string>
 </resources>

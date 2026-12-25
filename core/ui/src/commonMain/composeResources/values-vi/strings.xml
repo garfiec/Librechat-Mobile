@@ -594,4 +594,25 @@
     <string name="marketplace_cap_executable">Có tệp thực thi</string>
     <string name="marketplace_cap_model">Cho phép mô hình tự gọi</string>
     <string name="marketplace_cap_instructions">Thêm hướng dẫn của máy chủ</string>
+    <string name="cert_status_client_required">Yêu cầu chứng chỉ máy khách</string>
+    <string name="cert_status_client_rejected">Chứng chỉ máy khách của bạn đã bị từ chối</string>
+    <string name="client_cert_section_title">Chứng chỉ máy khách</string>
+    <string name="client_cert_section_hint">Xuất trình chứng chỉ máy khách (mTLS) khi kết nối với máy chủ này.</string>
+    <string name="client_cert_import_file">Nhập tệp .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">Chọn từ thiết bị…</string>
+    <string name="client_cert_remove">Xóa</string>
+    <string name="client_cert_source_file">Đã nhập từ tệp</string>
+    <string name="client_cert_source_keychain">Kho chứng chỉ thiết bị</string>
+    <string name="client_cert_password_title">Mật khẩu chứng chỉ máy khách</string>
+    <string name="client_cert_password_hint">Nhập mật khẩu bảo vệ tệp PKCS#12 này. Để trống nếu không có mật khẩu.</string>
+    <string name="client_cert_password_label">Mật khẩu</string>
+    <string name="client_cert_import_confirm">Nhập</string>
+    <string name="client_cert_error_wrong_password">Mật khẩu đó không mở khóa được tệp này.</string>
+    <string name="client_cert_error_invalid_file">Tệp đó không phải là chứng chỉ PKCS#12 (.p12 hoặc .pfx) hợp lệ.</string>
+    <string name="client_cert_error_unsupported_encryption">Thiết bị này không đọc được kiểu mã hóa của tệp. Hãy xuất lại chứng chỉ bằng mã hóa cũ (3DES).</string>
+    <string name="client_cert_error_no_identity">Chứng chỉ đó không chứa khóa riêng hợp lệ.</string>
+    <string name="client_cert_error_too_large">Tệp đó quá lớn để làm chứng chỉ máy khách.</string>
+    <string name="client_cert_error_keychain">Không thể đọc chứng chỉ đó từ thiết bị này.</string>
+    <string name="client_cert_error_none_chosen">Chưa chọn chứng chỉ nào. Nếu chưa cài chứng chỉ, hãy thêm trong cài đặt Android hoặc nhập một tệp.</string>
+    <string name="client_cert_need_https_url">Hãy nhập địa chỉ máy chủ https:// trước.</string>
 </resources>

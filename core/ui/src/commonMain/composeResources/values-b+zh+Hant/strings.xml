@@ -594,4 +594,25 @@
     <string name="marketplace_cap_executable">包含可執行檔</string>
     <string name="marketplace_cap_model">允許模型自行呼叫</string>
     <string name="marketplace_cap_instructions">新增伺服器指示</string>
+    <string name="cert_status_client_required">需要用戶端憑證</string>
+    <string name="cert_status_client_rejected">您的用戶端憑證遭到拒絕</string>
+    <string name="client_cert_section_title">用戶端憑證</string>
+    <string name="client_cert_section_hint">連線到此伺服器時提供用戶端憑證（mTLS）。</string>
+    <string name="client_cert_import_file">匯入 .p12 / .pfx 檔案…</string>
+    <string name="client_cert_choose_device">從裝置選擇…</string>
+    <string name="client_cert_remove">移除</string>
+    <string name="client_cert_source_file">從檔案匯入</string>
+    <string name="client_cert_source_keychain">裝置憑證存放區</string>
+    <string name="client_cert_password_title">用戶端憑證密碼</string>
+    <string name="client_cert_password_hint">請輸入保護此 PKCS#12 檔案的密碼。如果未設定密碼，請留空。</string>
+    <string name="client_cert_password_label">密碼</string>
+    <string name="client_cert_import_confirm">匯入</string>
+    <string name="client_cert_error_wrong_password">此密碼無法解鎖該檔案。</string>
+    <string name="client_cert_error_invalid_file">該檔案不是有效的 PKCS#12（.p12 或 .pfx）憑證。</string>
+    <string name="client_cert_error_unsupported_encryption">此裝置無法讀取該檔案的加密方式。請改用舊版（3DES）加密重新匯出憑證。</string>
+    <string name="client_cert_error_no_identity">該憑證不包含可用的私鑰。</string>
+    <string name="client_cert_error_too_large">該檔案過大，無法作為用戶端憑證。</string>
+    <string name="client_cert_error_keychain">無法從此裝置讀取該憑證。</string>
+    <string name="client_cert_error_none_chosen">未選擇憑證。如果尚未安裝任何憑證，請在 Android 設定中新增，或匯入檔案。</string>
+    <string name="client_cert_need_https_url">請先輸入 https:// 伺服器位址。</string>
 </resources>

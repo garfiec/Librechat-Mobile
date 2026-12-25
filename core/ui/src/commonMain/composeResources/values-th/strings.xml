@@ -594,4 +594,25 @@
     <string name="marketplace_cap_executable">มีไฟล์ที่เรียกใช้งานได้</string>
     <string name="marketplace_cap_model">ให้โมเดลเรียกใช้ได้เอง</string>
     <string name="marketplace_cap_instructions">เพิ่มคำสั่งของเซิร์ฟเวอร์</string>
+    <string name="cert_status_client_required">ต้องใช้ใบรับรองไคลเอนต์</string>
+    <string name="cert_status_client_rejected">ใบรับรองไคลเอนต์ของคุณถูกปฏิเสธ</string>
+    <string name="client_cert_section_title">ใบรับรองไคลเอนต์</string>
+    <string name="client_cert_section_hint">แสดงใบรับรองไคลเอนต์ (mTLS) เมื่อเชื่อมต่อกับเซิร์ฟเวอร์นี้</string>
+    <string name="client_cert_import_file">นำเข้าไฟล์ .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">เลือกจากอุปกรณ์…</string>
+    <string name="client_cert_remove">ลบ</string>
+    <string name="client_cert_source_file">นำเข้าจากไฟล์</string>
+    <string name="client_cert_source_keychain">ที่เก็บใบรับรองของอุปกรณ์</string>
+    <string name="client_cert_password_title">รหัสผ่านใบรับรองไคลเอนต์</string>
+    <string name="client_cert_password_hint">ป้อนรหัสผ่านที่ป้องกันไฟล์ PKCS#12 นี้ เว้นว่างไว้หากไม่ได้ตั้งไว้</string>
+    <string name="client_cert_password_label">รหัสผ่าน</string>
+    <string name="client_cert_import_confirm">นำเข้า</string>
+    <string name="client_cert_error_wrong_password">รหัสผ่านดังกล่าวไม่สามารถปลดล็อกไฟล์นี้ได้</string>
+    <string name="client_cert_error_invalid_file">ไฟล์นี้ไม่ใช่ใบรับรอง PKCS#12 (.p12 หรือ .pfx) ที่ถูกต้อง</string>
+    <string name="client_cert_error_unsupported_encryption">อุปกรณ์นี้อ่านการเข้ารหัสของไฟล์นี้ไม่ได้ โปรดส่งออกใบรับรองอีกครั้งด้วยการเข้ารหัสแบบเดิม (3DES)</string>
+    <string name="client_cert_error_no_identity">ใบรับรองนี้ไม่มีคีย์ส่วนตัวที่ใช้งานได้</string>
+    <string name="client_cert_error_too_large">ไฟล์นี้ใหญ่เกินกว่าจะเป็นใบรับรองไคลเอนต์</string>
+    <string name="client_cert_error_keychain">ไม่สามารถอ่านใบรับรองนี้จากอุปกรณ์ได้</string>
+    <string name="client_cert_error_none_chosen">ไม่ได้เลือกใบรับรอง หากยังไม่มีการติดตั้งไว้ ให้เพิ่มในการตั้งค่า Android หรือนำเข้าไฟล์</string>
+    <string name="client_cert_need_https_url">ป้อนที่อยู่เซิร์ฟเวอร์ https:// ก่อน</string>
 </resources>

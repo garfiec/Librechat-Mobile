@@ -1153,8 +1153,8 @@
     <string name="notifications_system_settings_description">Sonido, pantalla de bloqueo y más, en los ajustes del dispositivo</string>
     <string name="notifications_scheduled">Chats programados</string>
     <string name="notifications_scheduled_description">Cuando se ejecuta un chat programado o tu servidor pausa uno</string>
-    <string name="server_certificates">Certificados de servidor</string>
-    <string name="server_certificates_subtitle">Cómo se confía en el certificado de seguridad de cada servidor guardado</string>
+    <string name="server_certificates">Certificados</string>
+    <string name="server_certificates_subtitle">Confianza del servidor y certificados de cliente para cada servidor guardado</string>
     <string name="server_certificates_cleartext">Conexión sin cifrar (http), sin certificado</string>
     <string name="server_certificates_change_warning">Advertir si cambia la autoridad de un servidor</string>
     <string name="server_certificates_change_warning_hint">Detecta la inspección de una red de trabajo o una app</string>
@@ -1198,4 +1198,5 @@
     <string name="import_error_update">No se pudo actualizar la importación. Inténtalo de nuevo.</string>
     <string name="import_error_read">No se pudo leer el archivo elegido.</string>
     <string name="import_error_previews">Esta exportación contiene resultados de herramientas recortados, que se importarían incompletos. Vuelve a exportar los chats desde la web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certificado de cliente</string>
 </resources>

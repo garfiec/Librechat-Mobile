@@ -185,4 +185,6 @@
     <string name="server_url_connect_instead">Connettiti invece a %1$s</string>
     <string name="server_url_error_tls_authority_changed">Ora un'altra autorità di certificazione garantisce questo server. Le reti aziendali e le app di sicurezza lo fanno per ispezionare il traffico. Se qui non te lo aspetti, non connetterti.</string>
     <string name="server_url_error_tls_identity_changed">Il certificato di questo server non è quello che hai considerato attendibile. Se non l'hai cambiato tu, qualcuno potrebbe intercettare questa connessione: non accedere.</string>
+    <string name="server_url_error_tls_client_required">Questo server richiede un certificato client per connettersi. Importa un certificato .p12 o .pfx.</string>
+    <string name="server_url_error_tls_client_rejected">Questo server ha rifiutato il tuo certificato client. Verifica che sia valido e rilasciato da un'autorità attendibile per il server, oppure sostituiscilo.</string>
 </resources>

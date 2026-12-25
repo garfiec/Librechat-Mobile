@@ -42,11 +42,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.model.server.ClientCertificateImportError
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.ui.certificates.CertificateDetails
 import com.garfiec.librechat.core.ui.certificates.CertificateDetailsSheet
 import com.garfiec.librechat.core.ui.certificates.CertificateTrustActions
+import com.garfiec.librechat.core.ui.certificates.ClientCertificateActions
 import com.garfiec.librechat.core.ui.certificates.TrustChoice
 import com.garfiec.librechat.core.ui.certificates.certificateDetails
 import com.garfiec.librechat.core.ui.certificates.rememberCertificateFilePicker
@@ -56,6 +59,7 @@ import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.cert_banner_message
 import com.garfiec.librechat.core.ui.resources.cert_details_action
 import com.garfiec.librechat.core.ui.resources.cert_try_again
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -65,6 +69,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -74,6 +79,8 @@ class ServerCertificateBannerViewModel(
     private val certificateTrust: CertificateTrustRegistry,
     private val configRepository: ConfigRepository,
     private val trustStore: ServerTrustStore,
+    private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
+    private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val retrying = MutableStateFlow(false)
@@ -87,9 +94,20 @@ class ServerCertificateBannerViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val failing: StateFlow<CertificateDetails?> = serverDataStore.currentUrlFlow
         .flatMapLatest { url ->
-            combine(certificateTrust.observe(url), trustStore.trusted, trustStore.watched) { seen, trusted, watched ->
+            combine(
+                certificateTrust.observe(url),
+                trustStore.trusted,
+                trustStore.watched,
+                clientCertStore.configured,
+            ) { seen, trusted, watched, clientCerts ->
                 seen?.takeIf { it.failure != null }?.let {
-                    certificateDetails(it.endpoint, it, trusted[it.endpoint].orEmpty(), watched[it.endpoint])
+                    certificateDetails(
+                        it.endpoint,
+                        it,
+                        trusted[it.endpoint].orEmpty(),
+                        watched[it.endpoint],
+                        clientCerts[it.endpoint],
+                    )
                 }
             }
         }
@@ -111,6 +129,16 @@ class ServerCertificateBannerViewModel(
         val trusted = bytes != null && trustStore.trustFile(endpoint, bytes)
         unreadable.value = !trusted
         if (trusted) retry()
+    }
+
+    suspend fun importClientCertificate(endpoint: String, bytes: ByteArray, password: String): ClientCertificateImportError? =
+        withContext(ioDispatcher) { clientCertStore.importPkcs12(endpoint, bytes, password) }
+
+    suspend fun selectSystemClientCertificate(endpoint: String, alias: String): ClientCertificateImportError? =
+        withContext(ioDispatcher) { clientCertStore.selectSystemAlias(endpoint, alias) }
+
+    fun removeClientCertificate(endpoint: String) {
+        clientCertStore.remove(endpoint)
     }
 
     /** Asks the server again; a request that gets through clears the failure, and the banner with it. */
@@ -166,6 +194,15 @@ internal fun ServerCertificateBanner(
                     viewModel.acceptChange(shown.endpoint)
                 },
                 fileUnreadable = fileUnreadable,
+                clientCertificate = ClientCertificateActions(
+                    onImportPkcs12 = { bytes, password -> viewModel.importClientCertificate(shown.endpoint, bytes, password) },
+                    onSelectSystemAlias = { alias -> viewModel.selectSystemClientCertificate(shown.endpoint, alias) },
+                    onRemove = { viewModel.removeClientCertificate(shown.endpoint) },
+                ),
+                onClientCertificateChanged = {
+                    showDetails = false
+                    viewModel.retry()
+                },
             ),
         )
     }

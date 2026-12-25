@@ -1184,8 +1184,8 @@
     <string name="notifications_system_settings_description">Звук, экран блокировки и другое в настройках устройства</string>
     <string name="notifications_scheduled">Запланированные чаты</string>
     <string name="notifications_scheduled_description">Когда запланированный чат запускается или сервер его приостанавливает</string>
-    <string name="server_certificates">Сертификаты серверов</string>
-    <string name="server_certificates_subtitle">Как устройство доверяет сертификату безопасности каждого сохранённого сервера</string>
+    <string name="server_certificates">Сертификаты</string>
+    <string name="server_certificates_subtitle">Доверие к серверу и клиентские сертификаты для каждого сохранённого сервера</string>
     <string name="server_certificates_cleartext">Незашифрованное подключение (http), без сертификата</string>
     <string name="server_certificates_change_warning">Предупреждать о смене центра сертификации сервера</string>
     <string name="server_certificates_change_warning_hint">Замечает проверку трафика рабочей сетью или приложением</string>
@@ -1230,4 +1230,5 @@
     <string name="import_error_update">Не удалось обновить импорт. Попробуйте ещё раз.</string>
     <string name="import_error_read">Не удалось прочитать выбранный файл.</string>
     <string name="import_error_previews">Этот экспорт содержит сокращённый вывод инструментов, поэтому импорт будет неполным. Экспортируйте чаты заново из веб-версии.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Клиентский сертификат</string>
 </resources>

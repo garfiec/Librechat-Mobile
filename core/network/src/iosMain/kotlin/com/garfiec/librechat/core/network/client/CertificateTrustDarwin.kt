@@ -23,8 +23,10 @@ import platform.CoreFoundation.CFDataGetLength
 import platform.CoreFoundation.CFErrorGetCode
 import platform.CoreFoundation.CFErrorRefVar
 import platform.CoreFoundation.CFRelease
+import platform.Foundation.NSURLAuthenticationMethodClientCertificate
 import platform.Foundation.NSURLAuthenticationMethodServerTrust
 import platform.Foundation.NSURLCredential
+import platform.Foundation.NSURLSession
 import platform.Foundation.NSURLSessionAuthChallengeCancelAuthenticationChallenge
 import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
 import platform.Foundation.NSURLSessionAuthChallengeUseCredential
@@ -43,24 +45,58 @@ import platform.Security.SecTrustRef
  * ([ServerTrustStore.accepts]). An accepted chain whose root changed in a way the user should see
  * ([ServerTrustStore.checkRoot]), or a server trusted in the app that presents something else, is
  * refused by cancelling the challenge, noted in [CertificateWatchTrips] so the failure names why.
- * Every other challenge is handled by default, exactly as without this handler.
+ * Client-certificate challenges are answered with the endpoint's configured credential from
+ * [clientCertStore]. Every other challenge is handled by default, exactly as without this handler.
  */
 internal class CertificateTrustDarwin(
     private val registry: CertificateTrustRegistry,
     private val trustStore: ServerTrustStore,
+    private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
 ) : HttpClientEngineFactory<DarwinClientEngineConfig> {
+    private val sessions = MutableStateFlow<Set<NSURLSession>>(emptySet())
+
+    init {
+        val resetSessions = {
+            sessions.value.forEach { it.resetWithCompletionHandler {} }
+        }
+        clientCertStore.onChanged(includeSeed = false, listener = resetSessions)
+        trustStore.onTrustRemoved(resetSessions)
+    }
+
     @OptIn(ExperimentalForeignApi::class)
     override fun create(block: DarwinClientEngineConfig.() -> Unit): HttpClientEngine = Darwin.create {
         block()
-        handleChallenge { _, _, challenge, completionHandler ->
+        handleChallenge { session, _, challenge, completionHandler ->
+            if (session !in sessions.value) {
+                sessions.update { it + session }
+            }
             val space = challenge.protectionSpace
+            val host = space.host
+            val port = space.port.toInt().takeIf { it > 0 } ?: DEFAULT_HTTPS_PORT
+            if (space.authenticationMethod == NSURLAuthenticationMethodClientCertificate) {
+                val endpoint = CertificateTrustRegistry.endpointKey(host, port)
+                if (challenge.previousFailureCount > 0L) {
+                    if (clientCertStore.forEndpoint(host, port) != null) {
+                        CertificateWatchTrips.record(endpoint, CertificateProblem.ClientCertificateRejected)
+                        completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, null)
+                    } else {
+                        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
+                    }
+                    return@handleChallenge
+                }
+                val credential = clientCertStore.credentialFor(host, port)
+                if (credential != null) {
+                    completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
+                } else {
+                    completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
+                }
+                return@handleChallenge
+            }
             val trust = space.serverTrust.takeIf { space.authenticationMethod == NSURLAuthenticationMethodServerTrust }
             if (trust == null) {
                 completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
                 return@handleChallenge
             }
-            val host = space.host
-            val port = space.port.toInt()
             val endpoint = CertificateTrustRegistry.endpointKey(host, port)
             val verdict = verdictOf(trust)
             val refuse = { problem: CertificateProblem ->
@@ -172,3 +208,4 @@ private const val ERR_NOT_TRUSTED = -67843L
 private const val CSSM_CERT_EXPIRED = -2147409654L
 private const val CSSM_CERT_NOT_VALID_YET = -2147409653L
 private const val CSSM_NOT_TRUSTED = -2147409622L
+private const val DEFAULT_HTTPS_PORT = 443

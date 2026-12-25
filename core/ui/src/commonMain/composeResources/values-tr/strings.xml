@@ -604,4 +604,25 @@
     <string name="marketplace_cap_executable">Çalıştırılabilir dosyalar içerir</string>
     <string name="marketplace_cap_model">Modelin onu kendi başına çağırmasına izin verir</string>
     <string name="marketplace_cap_instructions">Sunucu talimatları ekler</string>
+    <string name="cert_status_client_required">İstemci sertifikası gerekiyor</string>
+    <string name="cert_status_client_rejected">İstemci sertifikanız reddedildi</string>
+    <string name="client_cert_section_title">İstemci sertifikası</string>
+    <string name="client_cert_section_hint">Bu sunucuya bağlanırken bir istemci sertifikası (mTLS) sunun.</string>
+    <string name="client_cert_import_file">.p12 / .pfx dosyası içe aktar…</string>
+    <string name="client_cert_choose_device">Cihazdan seç…</string>
+    <string name="client_cert_remove">Kaldır</string>
+    <string name="client_cert_source_file">Dosyadan içe aktarıldı</string>
+    <string name="client_cert_source_keychain">Cihaz sertifika deposu</string>
+    <string name="client_cert_password_title">İstemci sertifikası parolası</string>
+    <string name="client_cert_password_hint">Bu PKCS#12 dosyasını koruyan parolayı girin. Parola yoksa boş bırakın.</string>
+    <string name="client_cert_password_label">Parola</string>
+    <string name="client_cert_import_confirm">İçe aktar</string>
+    <string name="client_cert_error_wrong_password">Bu parola dosyanın kilidini açmadı.</string>
+    <string name="client_cert_error_invalid_file">Bu dosya geçerli bir PKCS#12 (.p12 veya .pfx) sertifikası değil.</string>
+    <string name="client_cert_error_unsupported_encryption">Bu cihaz, bu dosyanın şifrelemesini okuyamıyor. Sertifikayı eski (3DES) şifrelemeyle yeniden dışa aktarın.</string>
+    <string name="client_cert_error_no_identity">Bu sertifika kullanılabilir bir özel anahtar içermiyor.</string>
+    <string name="client_cert_error_too_large">Bu dosya bir istemci sertifikası için çok büyük.</string>
+    <string name="client_cert_error_keychain">Bu sertifika cihazdan okunamadı.</string>
+    <string name="client_cert_error_none_chosen">Sertifika seçilmedi. Yüklü sertifika yoksa Android ayarlarından ekleyin veya bir dosya içe aktarın.</string>
+    <string name="client_cert_need_https_url">Önce bir https:// sunucu adresi girin.</string>
 </resources>

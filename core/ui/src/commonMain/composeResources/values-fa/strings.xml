@@ -604,4 +604,25 @@
     <string name="marketplace_cap_executable">شامل فایل‌های اجرایی است</string>
     <string name="marketplace_cap_model">به مدل اجازه می‌دهد خودش آن را فراخوانی کند</string>
     <string name="marketplace_cap_instructions">دستورالعمل‌های سرور را اضافه می‌کند</string>
+    <string name="cert_status_client_required">نیازمند گواهی کلاینت است</string>
+    <string name="cert_status_client_rejected">گواهی کلاینت شما رد شد</string>
+    <string name="client_cert_section_title">گواهی کلاینت</string>
+    <string name="client_cert_section_hint">هنگام اتصال به این سرور، گواهی کلاینت (mTLS) ارائه شود.</string>
+    <string name="client_cert_import_file">وارد کردن فایل .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">انتخاب از دستگاه…</string>
+    <string name="client_cert_remove">حذف</string>
+    <string name="client_cert_source_file">وارد شده از فایل</string>
+    <string name="client_cert_source_keychain">مخزن گواهی‌های دستگاه</string>
+    <string name="client_cert_password_title">گذرواژه گواهی کلاینت</string>
+    <string name="client_cert_password_hint">عبارت عبور محافظ این فایل PKCS#12 را وارد کنید. در صورت نبود رمز، خالی بگذارید.</string>
+    <string name="client_cert_password_label">عبارت عبور</string>
+    <string name="client_cert_import_confirm">وارد کردن</string>
+    <string name="client_cert_error_wrong_password">این عبارت عبور فایل را باز نکرد.</string>
+    <string name="client_cert_error_invalid_file">این فایل یک گواهی معتبر PKCS#12 (.p12 یا .pfx) نیست.</string>
+    <string name="client_cert_error_unsupported_encryption">این دستگاه نمی‌تواند رمزگذاری این فایل را بخواند. گواهی را دوباره با رمزگذاری قدیمی (3DES) صادر کنید.</string>
+    <string name="client_cert_error_no_identity">این گواهی شامل کلید خصوصی قابل استفاده نیست.</string>
+    <string name="client_cert_error_too_large">این فایل برای گواهی کلاینت بیش از حد بزرگ است.</string>
+    <string name="client_cert_error_keychain">خواندن این گواهی از دستگاه ممکن نشد.</string>
+    <string name="client_cert_error_none_chosen">هیچ گواهی‌ای انتخاب نشد. اگر گواهی‌ای نصب نیست، از تنظیمات Android اضافه کنید یا یک فایل وارد کنید.</string>
+    <string name="client_cert_need_https_url">ابتدا نشانی سرور https:// را وارد کنید.</string>
 </resources>

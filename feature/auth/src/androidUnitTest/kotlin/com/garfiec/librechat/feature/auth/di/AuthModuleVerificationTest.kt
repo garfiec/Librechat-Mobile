@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.logging.DiagnosticLogRepository
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import kotlinx.coroutines.CoroutineDispatcher
 import org.junit.Test
 import org.koin.test.verify.verify
 
@@ -39,6 +40,8 @@ class AuthModuleVerificationTest {
                 SavedStateHandle::class,
                 // ServerUrlViewModel's addAccount mode flag, injected via parametersOf.
                 Boolean::class,
+                // Core/common injects these via qualifiers.
+                CoroutineDispatcher::class,
             ),
         )
     }

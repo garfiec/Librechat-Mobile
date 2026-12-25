@@ -122,6 +122,14 @@ class SafeErrorMessageTest {
         val identity =
             SSLHandshakeException("handshake", CertificateIdentityChangedException(ChainedCertPathValidatorException(null)))
         assertEquals(CertificateProblem.IdentityChanged, identity.certificateProblem())
+
+        val clientRequired = CertificateRejectedException(CertificateProblem.ClientCertificateRequired)
+        assertEquals(FailureKind.Tls, clientRequired.toSafeError().kind)
+        assertEquals(FailureMessages.TLS_CLIENT_CERT_REQUIRED, clientRequired.toSafeError().message)
+
+        val clientRejected = CertificateRejectedException(CertificateProblem.ClientCertificateRejected)
+        assertEquals(FailureKind.Tls, clientRejected.toSafeError().kind)
+        assertEquals(FailureMessages.TLS_CLIENT_CERT_REJECTED, clientRejected.toSafeError().message)
     }
 
     @Test

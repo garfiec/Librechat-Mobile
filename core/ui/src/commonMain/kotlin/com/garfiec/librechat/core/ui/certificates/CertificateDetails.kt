@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.model.server.CertificateAuthority
 import com.garfiec.librechat.core.model.server.CertificateSummary
+import com.garfiec.librechat.core.model.server.ClientCertificate
 import com.garfiec.librechat.core.model.server.EndpointCertificates
 import com.garfiec.librechat.core.model.server.TrustKind
 import com.garfiec.librechat.core.model.server.TrustedCertificate
@@ -31,6 +32,8 @@ data class CertificateDetails(
     val canAcceptChange: Boolean = false,
     /** The user chose to refuse any change of this server's authority instead of being asked. */
     val blockOnChange: Boolean = false,
+    /** Client certificate configured for mTLS on this endpoint, if any. */
+    val clientCertificate: ClientCertificate? = null,
 ) {
     val leaf: CertificateSummary? get() = chain.firstOrNull()
 }
@@ -66,6 +69,7 @@ fun certificateDetails(
     certificates: EndpointCertificates?,
     trusted: List<TrustedCertificate>? = null,
     watched: WatchedServer? = null,
+    clientCertificate: ClientCertificate? = null,
 ): CertificateDetails {
     val failure = certificates?.failure
     val lastGood = certificates?.lastGood
@@ -95,6 +99,7 @@ fun certificateDetails(
         previousAuthority = watched?.rootName.takeIf { changed },
         canAcceptChange = changed && trustChoices.isEmpty(),
         blockOnChange = watched?.blockOnChange == true,
+        clientCertificate = clientCertificate,
     )
 }
 

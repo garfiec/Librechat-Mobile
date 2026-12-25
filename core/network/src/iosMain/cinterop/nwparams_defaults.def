@@ -96,3 +96,136 @@ static inline nw_parameters_t librechat_make_tls_tcp_parameters_with_anchors(NSA
         NW_PARAMETERS_DEFAULT_CONFIGURATION
     );
 }
+
+// Whether a PKCS#12 bundle uses PBES2 (OpenSSL 3's default), which iOS before 18 can't open and
+// reports as a wrong password.
+static inline bool librechat_pkcs12_encryption_unsupported(NSData * _Nonnull p12) {
+    NSOperatingSystemVersion ios18 = { 18, 0, 0 };
+    if ([[NSProcessInfo processInfo] isOperatingSystemAtLeastVersion:ios18]) return false;
+    static const uint8_t pbes2_oid[] = { 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0d };
+    NSData *oid = [NSData dataWithBytes:pbes2_oid length:sizeof(pbes2_oid)];
+    return [p12 rangeOfData:oid options:0 range:NSMakeRange(0, p12.length)].location != NSNotFound;
+}
+
+// Imports a PKCS#12 bundle in-memory (not persisted to the Keychain) and returns the first leaf
+// certificate's DER encoding. Sets outStatus: 0 = ok, 1 = wrong password, 2 = no identity, 3 = invalid,
+// 4 = encryption this iOS version can't read.
+static inline NSData * _Nullable librechat_parse_pkcs12_cert_der(
+    NSData * _Nonnull p12,
+    NSString * _Nonnull password,
+    int32_t * _Nonnull outStatus
+) {
+    CFArrayRef items = NULL;
+    NSDictionary *options = @{ (__bridge id)kSecImportExportPassphrase: password };
+    OSStatus status = SecPKCS12Import((__bridge CFDataRef)p12, (__bridge CFDictionaryRef)options, &items);
+    if (status != errSecSuccess || items == NULL) {
+        if (items != NULL) CFRelease(items);
+        if (librechat_pkcs12_encryption_unsupported(p12)) {
+            *outStatus = 4;
+        } else {
+            *outStatus = (status == errSecAuthFailed) ? 1 : 3;
+        }
+        return nil;
+    }
+    NSData *der = nil;
+    CFIndex count = CFArrayGetCount(items);
+    for (CFIndex i = 0; i < count; i++) {
+        NSDictionary *dict = (__bridge NSDictionary *)CFArrayGetValueAtIndex(items, i);
+        SecIdentityRef identity = (__bridge SecIdentityRef)dict[(__bridge id)kSecImportItemIdentity];
+        if (identity == NULL) continue;
+        SecCertificateRef cert = NULL;
+        if (SecIdentityCopyCertificate(identity, &cert) == errSecSuccess && cert != NULL) {
+            CFDataRef data = SecCertificateCopyData(cert);
+            CFRelease(cert);
+            if (data != NULL) {
+                der = [(__bridge NSData *)data copy];
+                CFRelease(data);
+                break;
+            }
+        }
+    }
+    CFRelease(items);
+    *outStatus = (der != nil) ? 0 : 2;
+    return der;
+}
+
+// Builds a non-persistent NSURLCredential from a PKCS#12 bundle for URLSession/WKWebView/AVAsset mTLS.
+static inline NSURLCredential * _Nullable librechat_make_client_credential(
+    NSData * _Nonnull p12,
+    NSString * _Nonnull password
+) {
+    CFArrayRef items = NULL;
+    NSDictionary *options = @{ (__bridge id)kSecImportExportPassphrase: password };
+    OSStatus status = SecPKCS12Import((__bridge CFDataRef)p12, (__bridge CFDictionaryRef)options, &items);
+    if (status != errSecSuccess || items == NULL) {
+        if (items != NULL) CFRelease(items);
+        return nil;
+    }
+    NSURLCredential *credential = nil;
+    CFIndex count = CFArrayGetCount(items);
+    for (CFIndex i = 0; i < count; i++) {
+        NSDictionary *dict = (__bridge NSDictionary *)CFArrayGetValueAtIndex(items, i);
+        SecIdentityRef identity = (__bridge SecIdentityRef)dict[(__bridge id)kSecImportItemIdentity];
+        if (identity == NULL) continue;
+        NSArray *chain = dict[(__bridge id)kSecImportItemCertChain];
+        credential = [NSURLCredential credentialWithIdentity:identity
+                                                certificates:chain
+                                                 persistence:NSURLCredentialPersistenceNone];
+        break;
+    }
+    CFRelease(items);
+    return credential;
+}
+
+// TLS+TCP parameters with optional custom trust anchors and optional PKCS#12 client identity for NWConnection SSE.
+static inline nw_parameters_t _Nonnull librechat_make_tls_tcp_parameters_with_client_cert(
+    NSArray<NSData *> * _Nullable ders,
+    NSData * _Nullable p12,
+    NSString * _Nullable password
+) {
+    NSArray<NSData *> *kept = (ders != nil && ders.count > 0) ? [ders copy] : nil;
+    sec_identity_t localIdentity = nil;
+    if (p12 != nil && password != nil) {
+        CFArrayRef items = NULL;
+        NSDictionary *options = @{ (__bridge id)kSecImportExportPassphrase: password };
+        OSStatus status = SecPKCS12Import((__bridge CFDataRef)p12, (__bridge CFDictionaryRef)options, &items);
+        if (status == errSecSuccess && items != NULL) {
+            CFIndex count = CFArrayGetCount(items);
+            for (CFIndex i = 0; i < count; i++) {
+                NSDictionary *dict = (__bridge NSDictionary *)CFArrayGetValueAtIndex(items, i);
+                SecIdentityRef identity = (__bridge SecIdentityRef)dict[(__bridge id)kSecImportItemIdentity];
+                if (identity != NULL) {
+                    NSArray *chain = dict[(__bridge id)kSecImportItemCertChain];
+                    if (chain != nil && chain.count > 0) {
+                        localIdentity = sec_identity_create_with_certificates(identity, (__bridge CFArrayRef)chain);
+                    }
+                    if (localIdentity == nil) {
+                        localIdentity = sec_identity_create(identity);
+                    }
+                    break;
+                }
+            }
+        }
+        if (items != NULL) CFRelease(items);
+    }
+    dispatch_queue_t queue = dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0);
+    return nw_parameters_create_secure_tcp(
+        ^(nw_protocol_options_t tls_options) {
+            sec_protocol_options_t options = nw_tls_copy_sec_protocol_options(tls_options);
+            if (localIdentity != nil) {
+                sec_protocol_options_set_local_identity(options, localIdentity);
+            }
+            if (kept != nil) {
+                sec_protocol_options_set_verify_block(options,
+                    ^(sec_protocol_metadata_t metadata, sec_trust_t trust_ref, sec_protocol_verify_complete_t complete) {
+                        (void)metadata;
+                        SecTrustRef trust = sec_trust_copy_ref(trust_ref);
+                        bool trusted = SecTrustEvaluateWithError(trust, NULL) || librechat_evaluate_with_anchors(trust, kept);
+                        CFRelease(trust);
+                        complete(trusted);
+                    }, queue);
+            }
+        },
+        NW_PARAMETERS_DEFAULT_CONFIGURATION
+    );
+}

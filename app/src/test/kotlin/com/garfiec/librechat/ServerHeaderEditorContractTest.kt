@@ -108,6 +108,7 @@ class ServerHeaderEditorContractTest {
                 accountRoster = mockk<AccountRoster> { every { entriesFlow() } returns flowOf(emptyList()) },
                 savedStateHandle = SavedStateHandle(),
                 addAccount = true,
+                ioDispatcher = testDispatcher,
             )
             advanceUntilIdle()
 

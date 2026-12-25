@@ -621,4 +621,25 @@
     <string name="marketplace_cap_executable">Contient des fichiers exécutables</string>
     <string name="marketplace_cap_model">Le modèle peut l’appeler de lui-même</string>
     <string name="marketplace_cap_instructions">Ajoute des instructions de serveur</string>
+    <string name="cert_status_client_required">Nécessite un certificat client</string>
+    <string name="cert_status_client_rejected">Votre certificat client a été refusé</string>
+    <string name="client_cert_section_title">Certificat client</string>
+    <string name="client_cert_section_hint">Présenter un certificat client (mTLS) lors de la connexion à ce serveur.</string>
+    <string name="client_cert_import_file">Importer un fichier .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">Choisir sur l'appareil…</string>
+    <string name="client_cert_remove">Supprimer</string>
+    <string name="client_cert_source_file">Importé depuis un fichier</string>
+    <string name="client_cert_source_keychain">Magasin de certificats de l'appareil</string>
+    <string name="client_cert_password_title">Mot de passe du certificat client</string>
+    <string name="client_cert_password_hint">Saisissez la phrase secrète protégeant ce fichier PKCS#12. Laissez vide si aucune n'est définie.</string>
+    <string name="client_cert_password_label">Phrase secrète</string>
+    <string name="client_cert_import_confirm">Importer</string>
+    <string name="client_cert_error_wrong_password">Cette phrase secrète n'a pas déverrouillé ce fichier.</string>
+    <string name="client_cert_error_invalid_file">Ce fichier n'est pas un certificat PKCS#12 (.p12 ou .pfx) valide.</string>
+    <string name="client_cert_error_unsupported_encryption">Cet appareil ne peut pas lire le chiffrement de ce fichier. Exportez à nouveau le certificat avec l'ancien chiffrement (3DES).</string>
+    <string name="client_cert_error_no_identity">Ce certificat ne contient pas de clé privée utilisable.</string>
+    <string name="client_cert_error_too_large">Ce fichier est trop volumineux pour un certificat client.</string>
+    <string name="client_cert_error_keychain">Impossible de lire ce certificat depuis cet appareil.</string>
+    <string name="client_cert_error_none_chosen">Aucun certificat n'a été choisi. Si aucun n'est installé, ajoutez-en un dans les paramètres Android ou importez un fichier.</string>
+    <string name="client_cert_need_https_url">Saisissez d'abord une adresse de serveur https://.</string>
 </resources>

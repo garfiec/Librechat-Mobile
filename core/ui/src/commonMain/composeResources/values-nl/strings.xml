@@ -604,4 +604,25 @@
     <string name="marketplace_cap_executable">Bevat uitvoerbare bestanden</string>
     <string name="marketplace_cap_model">Het model mag het zelf aanroepen</string>
     <string name="marketplace_cap_instructions">Voegt serverinstructies toe</string>
+    <string name="cert_status_client_required">Vereist een clientcertificaat</string>
+    <string name="cert_status_client_rejected">Je clientcertificaat is geweigerd</string>
+    <string name="client_cert_section_title">Clientcertificaat</string>
+    <string name="client_cert_section_hint">Presenteer een clientcertificaat (mTLS) bij het verbinden met deze server.</string>
+    <string name="client_cert_import_file">.p12- / .pfx-bestand importeren…</string>
+    <string name="client_cert_choose_device">Kiezen vanaf apparaat…</string>
+    <string name="client_cert_remove">Verwijderen</string>
+    <string name="client_cert_source_file">Geïmporteerd uit bestand</string>
+    <string name="client_cert_source_keychain">Certificaatopslag van apparaat</string>
+    <string name="client_cert_password_title">Wachtwoord voor clientcertificaat</string>
+    <string name="client_cert_password_hint">Voer het wachtwoord in voor dit PKCS#12-bestand. Laat leeg als er geen is ingesteld.</string>
+    <string name="client_cert_password_label">Wachtwoordzin</string>
+    <string name="client_cert_import_confirm">Importeren</string>
+    <string name="client_cert_error_wrong_password">Met dit wachtwoord kon het bestand niet worden ontgrendeld.</string>
+    <string name="client_cert_error_invalid_file">Dit bestand is geen geldig PKCS#12-certificaat (.p12 of .pfx).</string>
+    <string name="client_cert_error_unsupported_encryption">Dit apparaat kan de versleuteling van dit bestand niet lezen. Exporteer het certificaat opnieuw met oudere (3DES) versleuteling.</string>
+    <string name="client_cert_error_no_identity">Dit certificaat bevat geen bruikbare privésleutel.</string>
+    <string name="client_cert_error_too_large">Dit bestand is te groot voor een clientcertificaat.</string>
+    <string name="client_cert_error_keychain">Kan dit certificaat niet van het apparaat lezen.</string>
+    <string name="client_cert_error_none_chosen">Er is geen certificaat gekozen. Als er geen is geïnstalleerd, voeg er dan een toe in de Android-instellingen of importeer een bestand.</string>
+    <string name="client_cert_need_https_url">Voer eerst een https://-serveradres in.</string>
 </resources>

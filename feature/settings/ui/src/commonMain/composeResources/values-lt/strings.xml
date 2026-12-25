@@ -1085,8 +1085,8 @@
     <string name="notifications_system_settings_description">Garsas, užrakto ekranas ir kitos parinktys įrenginio nustatymuose</string>
     <string name="notifications_scheduled">Suplanuoti pokalbiai</string>
     <string name="notifications_scheduled_description">Kai paleidžiamas suplanuotas pokalbis arba serveris jį pristabdo</string>
-    <string name="server_certificates">Serverių sertifikatai</string>
-    <string name="server_certificates_subtitle">Kaip pasitikima kiekvieno išsaugoto serverio saugos sertifikatu</string>
+    <string name="server_certificates">Sertifikatai</string>
+    <string name="server_certificates_subtitle">Serverio patikimumas ir kliento sertifikatai kiekvienam išsaugotam serveriui</string>
     <string name="server_certificates_cleartext">Nešifruotas ryšys (http), be sertifikato</string>
     <string name="server_certificates_change_warning">Įspėti, jei pasikeičia serverio institucija</string>
     <string name="server_certificates_change_warning_hint">Aptinka darbo tinklo ar programos atliekamą tikrinimą</string>
@@ -1130,4 +1130,5 @@
     <string name="import_error_update">Nepavyko atnaujinti importo. Bandykite dar kartą.</string>
     <string name="import_error_read">Nepavyko perskaityti pasirinkto failo.</string>
     <string name="import_error_previews">Šiame eksporte yra sutrumpinta įrankių išvestis, todėl importas būtų neišsamus. Eksportuokite pokalbius iš naujo žiniatinklio versijoje.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Kliento sertifikatas</string>
 </resources>

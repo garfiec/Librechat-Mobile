@@ -621,4 +621,25 @@
     <string name="marketplace_cap_executable">Incluye archivos ejecutables</string>
     <string name="marketplace_cap_model">Permite que el modelo lo invoque por su cuenta</string>
     <string name="marketplace_cap_instructions">Añade instrucciones del servidor</string>
+    <string name="cert_status_client_required">Requiere un certificado de cliente</string>
+    <string name="cert_status_client_rejected">Tu certificado de cliente fue rechazado</string>
+    <string name="client_cert_section_title">Certificado de cliente</string>
+    <string name="client_cert_section_hint">Presentar un certificado de cliente (mTLS) al conectarse a este servidor.</string>
+    <string name="client_cert_import_file">Importar archivo .p12 / .pfx…</string>
+    <string name="client_cert_choose_device">Elegir del dispositivo…</string>
+    <string name="client_cert_remove">Quitar</string>
+    <string name="client_cert_source_file">Importado de archivo</string>
+    <string name="client_cert_source_keychain">Almacén de certificados del dispositivo</string>
+    <string name="client_cert_password_title">Contraseña del certificado de cliente</string>
+    <string name="client_cert_password_hint">Introduce la frase de paso que protege este archivo PKCS#12. Déjalo vacío si no tiene.</string>
+    <string name="client_cert_password_label">Frase de paso</string>
+    <string name="client_cert_import_confirm">Importar</string>
+    <string name="client_cert_error_wrong_password">Esa frase de paso no desbloqueó el archivo.</string>
+    <string name="client_cert_error_invalid_file">Ese archivo no es un certificado PKCS#12 (.p12 o .pfx) válido.</string>
+    <string name="client_cert_error_unsupported_encryption">Este dispositivo no puede leer el cifrado de este archivo. Vuelve a exportar el certificado con cifrado heredado (3DES).</string>
+    <string name="client_cert_error_no_identity">Ese certificado no incluye una clave privada utilizable.</string>
+    <string name="client_cert_error_too_large">Ese archivo es demasiado grande para ser un certificado de cliente.</string>
+    <string name="client_cert_error_keychain">No se pudo leer ese certificado desde este dispositivo.</string>
+    <string name="client_cert_error_none_chosen">No se eligió ningún certificado. Si no hay ninguno instalado, añade uno en los ajustes de Android o importa un archivo.</string>
+    <string name="client_cert_need_https_url">Introduce primero una dirección de servidor https://.</string>
 </resources>

@@ -442,10 +442,12 @@ fun LibreChatNavHost(
                         modifier = modifier.onPreviewKeyEvent { navigator.openSearchOnShortcut(it) },
                         propagateMinConstraints = true,
                     ) {
-                        if (content != null) {
-                            content(navigator, navHostViewModel, Modifier)
-                        } else {
-                            WindowLayout(navigator = navigator)
+                        ProvideWebViewTls {
+                            if (content != null) {
+                                content(navigator, navHostViewModel, Modifier)
+                            } else {
+                                WindowLayout(navigator = navigator)
+                            }
                         }
                         val replySnackbarState = remember { SnackbarHostState() }
                         ReplySnackbars(

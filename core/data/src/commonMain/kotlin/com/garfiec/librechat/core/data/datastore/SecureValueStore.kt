@@ -8,4 +8,5 @@ package com.garfiec.librechat.core.data.datastore
 interface SecureValueStore {
     fun readSecure(key: String): String?
     fun writeSecure(key: String, value: String)
+    fun removeSecure(key: String) = writeSecure(key, "")
 }

@@ -4,9 +4,40 @@ import android.net.Uri
 import android.net.http.SslCertificate
 import android.net.http.SslError
 import android.os.Build
+import android.webkit.ClientCertRequest
 import com.garfiec.librechat.core.model.server.TrustKind
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+
+/**
+ * Answers a WebView's mTLS [request] with the client certificate configured for its exact
+ * `host:port`, loading key material off the UI thread. Calls [ClientCertRequest.ignore] when no
+ * client certificate is configured for that endpoint or loading fails.
+ */
+fun AppKeyManager.handleWebViewClientCertRequest(
+    request: ClientCertRequest,
+    scope: CoroutineScope,
+    ioDispatcher: CoroutineDispatcher,
+) {
+    val host = request.host
+    val port = if (request.port > 0) request.port else HTTPS_PORT
+    if (host.isNullOrBlank()) {
+        request.ignore()
+        return
+    }
+    val endpoint = CertificateTrustRegistry.endpointKey(host, port)
+    scope.launch(ioDispatcher) {
+        val identity = identityForEndpoint(endpoint)
+        if (identity != null) {
+            request.proceed(identity.privateKey, identity.chain)
+        } else {
+            request.ignore()
+        }
+    }
+}
 
 /**
  * Whether a WebView's certificate [error] is only that the platform doesn't know the issuer, for a

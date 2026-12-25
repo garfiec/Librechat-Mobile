@@ -205,4 +205,6 @@
     <string name="server_url_connect_instead">改为连接到 %1$s</string>
     <string name="server_url_error_tls_authority_changed">现在由另一个证书颁发机构为此服务器担保。工作网络和安全应用会这样做来检查流量。如果你预期这里不会如此，请不要连接。</string>
     <string name="server_url_error_tls_identity_changed">此服务器的证书不是你信任的那一个。如果不是你更换的，可能有人正在拦截此连接：请不要登录。</string>
+    <string name="server_url_error_tls_client_required">此服务器需要客户端证书才能连接。请导入 .p12 或 .pfx 证书。</string>
+    <string name="server_url_error_tls_client_rejected">此服务器拒绝了您的客户端证书。请确认其有效且由服务器信任的机构签发，或更换证书。</string>
 </resources>

@@ -360,7 +360,7 @@ val dataModule = module {
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }
-    // Eager: it seeds the certificate registry before anything shows a server's certificate.
+    // Eager: it seeds the certificate registry and client certificates before anything connects.
     single(createdAtStart = true) {
         ServerCertificateStore(
             preferences = get(),
@@ -368,6 +368,9 @@ val dataModule = module {
             trustStore = get(),
             roster = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+            clientCertStore = get(),
+            secure = get(),
+            ioDispatcher = get(KoinQualifiers.IO),
         )
     }
     // Eager for the same reason: the icon must be on the roster and in the image cache before a

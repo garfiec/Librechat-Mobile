@@ -1085,8 +1085,8 @@
     <string name="notifications_system_settings_description">Suono, schermata di blocco e altro, nelle impostazioni del dispositivo</string>
     <string name="notifications_scheduled">Chat pianificate</string>
     <string name="notifications_scheduled_description">Quando viene eseguita una chat pianificata o il server ne sospende una</string>
-    <string name="server_certificates">Certificati dei server</string>
-    <string name="server_certificates_subtitle">Come viene considerato attendibile il certificato di sicurezza di ogni server salvato</string>
+    <string name="server_certificates">Certificati</string>
+    <string name="server_certificates_subtitle">Attendibilità del server e certificati client per ogni server salvato</string>
     <string name="server_certificates_cleartext">Connessione non crittografata (http), nessun certificato</string>
     <string name="server_certificates_change_warning">Avvisa se l'autorità di un server cambia</string>
     <string name="server_certificates_change_warning_hint">Rileva l'ispezione da parte di una rete aziendale o di un'app</string>
@@ -1130,4 +1130,5 @@
     <string name="import_error_update">Impossibile aggiornare l'importazione. Riprova.</string>
     <string name="import_error_read">Impossibile leggere il file scelto.</string>
     <string name="import_error_previews">Questo export contiene output degli strumenti abbreviati, che verrebbero importati incompleti. Esporta di nuovo le chat dal web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certificato client</string>
 </resources>

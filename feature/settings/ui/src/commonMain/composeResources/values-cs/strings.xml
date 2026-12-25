@@ -1101,8 +1101,8 @@
     <string name="notifications_system_settings_description">Zvuk, zamykací obrazovka a další v nastavení zařízení</string>
     <string name="notifications_scheduled">Naplánované chaty</string>
     <string name="notifications_scheduled_description">Když se spustí naplánovaný chat nebo když ho váš server pozastaví</string>
-    <string name="server_certificates">Certifikáty serverů</string>
-    <string name="server_certificates_subtitle">Jak se důvěřuje bezpečnostnímu certifikátu každého uloženého serveru</string>
+    <string name="server_certificates">Certifikáty</string>
+    <string name="server_certificates_subtitle">Důvěryhodnost serveru a klientské certifikáty pro každý uložený server</string>
     <string name="server_certificates_cleartext">Nešifrované připojení (http), bez certifikátu</string>
     <string name="server_certificates_change_warning">Varovat při změně autority serveru</string>
     <string name="server_certificates_change_warning_hint">Odhalí kontrolu provozu firemní sítí nebo aplikací</string>
@@ -1147,4 +1147,5 @@
     <string name="import_error_update">Import se nepodařilo aktualizovat. Zkuste to znovu.</string>
     <string name="import_error_read">Vybraný soubor nelze přečíst.</string>
     <string name="import_error_previews">Tento export obsahuje zkrácený výstup nástrojů, který by se naimportoval neúplně. Exportujte chaty znovu z webu.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Klientský certifikát</string>
 </resources>

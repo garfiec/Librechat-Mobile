@@ -1053,8 +1053,8 @@
     <string name="notifications_system_settings_description">Suara, layar kunci, dan lainnya, di pengaturan perangkat</string>
     <string name="notifications_scheduled">Chat terjadwal</string>
     <string name="notifications_scheduled_description">Saat chat terjadwal berjalan, atau server Anda menjedanya</string>
-    <string name="server_certificates">Sertifikat server</string>
-    <string name="server_certificates_subtitle">Bagaimana sertifikat keamanan tiap server tersimpan dipercaya</string>
+    <string name="server_certificates">Sertifikat</string>
+    <string name="server_certificates_subtitle">Kepercayaan server dan sertifikat klien untuk setiap server tersimpan</string>
     <string name="server_certificates_cleartext">Koneksi tidak terenkripsi (http), tanpa sertifikat</string>
     <string name="server_certificates_change_warning">Peringatkan jika otoritas server berubah</string>
     <string name="server_certificates_change_warning_hint">Mendeteksi pemeriksaan oleh jaringan kantor atau aplikasi</string>
@@ -1096,4 +1096,5 @@
     <string name="import_error_update">Tidak dapat memperbarui impor. Coba lagi.</string>
     <string name="import_error_read">Tidak dapat membaca file yang dipilih.</string>
     <string name="import_error_previews">Ekspor ini berisi output alat yang dipersingkat, sehingga hasil impornya tidak lengkap. Ekspor ulang chat dari web.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Sertifikat klien</string>
 </resources>

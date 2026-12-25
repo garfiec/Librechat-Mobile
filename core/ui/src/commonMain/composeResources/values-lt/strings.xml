@@ -614,4 +614,25 @@
     <string name="marketplace_cap_executable">Yra vykdomųjų failų</string>
     <string name="marketplace_cap_model">Modelis gali jį iškviesti pats</string>
     <string name="marketplace_cap_instructions">Prideda serverio instrukcijas</string>
+    <string name="cert_status_client_required">Reikalingas kliento sertifikatas</string>
+    <string name="cert_status_client_rejected">Jūsų kliento sertifikatas buvo atmestas</string>
+    <string name="client_cert_section_title">Kliento sertifikatas</string>
+    <string name="client_cert_section_hint">Jungiantis prie šio serverio pateikti kliento sertifikatą (mTLS).</string>
+    <string name="client_cert_import_file">Importuoti .p12 / .pfx failą…</string>
+    <string name="client_cert_choose_device">Pasirinkti iš įrenginio…</string>
+    <string name="client_cert_remove">Pašalinti</string>
+    <string name="client_cert_source_file">Importuota iš failo</string>
+    <string name="client_cert_source_keychain">Įrenginio sertifikatų saugykla</string>
+    <string name="client_cert_password_title">Kliento sertifikato slaptažodis</string>
+    <string name="client_cert_password_hint">Įveskite slaptafrazę, saugančią šį PKCS#12 failą. Jei nenustatyta, palikite tuščią.</string>
+    <string name="client_cert_password_label">Slaptafrazė</string>
+    <string name="client_cert_import_confirm">Importuoti</string>
+    <string name="client_cert_error_wrong_password">Ši slaptafrazė neatrakino failo.</string>
+    <string name="client_cert_error_invalid_file">Šis failas nėra tinkamas PKCS#12 (.p12 arba .pfx) sertifikatas.</string>
+    <string name="client_cert_error_unsupported_encryption">Šis įrenginys negali perskaityti šio failo šifravimo. Eksportuokite sertifikatą dar kartą naudodami senesnį (3DES) šifravimą.</string>
+    <string name="client_cert_error_no_identity">Šiame sertifikate nėra tinkamo privataus rakto.</string>
+    <string name="client_cert_error_too_large">Šis failas per didelis kliento sertifikatui.</string>
+    <string name="client_cert_error_keychain">Nepavyko nuskaityti šio sertifikato iš įrenginio.</string>
+    <string name="client_cert_error_none_chosen">Sertifikatas nepasirinktas. Jei nė vienas neįdiegtas, pridėkite jį „Android“ nustatymuose arba importuokite failą.</string>
+    <string name="client_cert_need_https_url">Pirmiausia įveskite https:// serverio adresą.</string>
 </resources>

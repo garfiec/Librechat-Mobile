@@ -186,4 +186,6 @@
     <string name="server_url_connect_instead">Připojit se místo toho k %1$s</string>
     <string name="server_url_error_tls_authority_changed">Za tento server nyní ručí jiná certifikační autorita. Firemní sítě a bezpečnostní aplikace to dělají, aby kontrolovaly provoz. Pokud to tu nečekáte, nepřipojujte se.</string>
     <string name="server_url_error_tls_identity_changed">Certifikát tohoto serveru není ten, kterému jste důvěřovali. Pokud jste ho nezměnili, někdo může toto připojení odposlouchávat: nepřihlašujte se.</string>
+    <string name="server_url_error_tls_client_required">Tento server vyžaduje k připojení klientský certifikát. Importujte certifikát .p12 nebo .pfx.</string>
+    <string name="server_url_error_tls_client_rejected">Tento server odmítl váš klientský certifikát. Zkontrolujte, zda je platný a vydaný důvěryhodnou autoritou, nebo jej nahraďte.</string>
 </resources>

@@ -184,4 +184,6 @@
     <string name="server_url_connect_instead">Свързване с %1$s вместо това</string>
     <string name="server_url_error_tls_authority_changed">Сега за този сървър гарантира друг сертифициращ орган. Служебните мрежи и приложенията за сигурност правят това, за да проверяват трафика. Ако не очаквате това тук, не се свързвайте.</string>
     <string name="server_url_error_tls_identity_changed">Сертификатът на този сървър не е този, на който сте се доверили. Ако не сте го сменили вие, някой може да прихваща връзката: не влизайте.</string>
+    <string name="server_url_error_tls_client_required">Този сървър изисква клиентски сертификат за връзка. Импортирайте .p12 или .pfx сертификат.</string>
+    <string name="server_url_error_tls_client_rejected">Този сървър отхвърли клиентския ви сертификат. Проверете дали е валиден и издаден от доверен орган, или го заменете.</string>
 </resources>

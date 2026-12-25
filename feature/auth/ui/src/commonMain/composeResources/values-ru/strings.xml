@@ -208,4 +208,6 @@
     <string name="server_url_connect_instead">Подключиться к %1$s</string>
     <string name="server_url_error_tls_authority_changed">Теперь за этот сервер ручается другой центр сертификации. Так делают рабочие сети и приложения безопасности, чтобы проверять трафик. Если вы этого здесь не ожидаете, не подключайтесь.</string>
     <string name="server_url_error_tls_identity_changed">Сертификат этого сервера не тот, которому вы доверяли. Если вы его не меняли, кто-то может перехватывать это подключение: не входите.</string>
+    <string name="server_url_error_tls_client_required">Для подключения к этому серверу требуется клиентский сертификат. Импортируйте файл .p12 или .pfx.</string>
+    <string name="server_url_error_tls_client_rejected">Сервер отклонил ваш клиентский сертификат. Проверьте, что он действителен и выдан доверенным центром, или замените его.</string>
 </resources>
