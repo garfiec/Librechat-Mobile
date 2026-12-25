@@ -613,5 +613,6 @@
     <string name="client_cert_error_no_identity">該憑證不包含可用的私鑰。</string>
     <string name="client_cert_error_too_large">該檔案過大，無法作為用戶端憑證。</string>
     <string name="client_cert_error_keychain">無法從此裝置讀取該憑證。</string>
+    <string name="client_cert_error_none_chosen">未選擇憑證。如果尚未安裝任何憑證，請在 Android 設定中新增，或匯入檔案。</string>
     <string name="client_cert_need_https_url">請先輸入 https:// 伺服器位址。</string>
 </resources>

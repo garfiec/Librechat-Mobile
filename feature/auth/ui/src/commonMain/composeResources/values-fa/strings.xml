@@ -184,6 +184,6 @@
     <string name="server_url_connect_instead">به‌جای آن به %1$s وصل شو</string>
     <string name="server_url_error_tls_authority_changed">اکنون مرجع صدور گواهی دیگری این سرور را تأیید می‌کند. شبکه‌های محل کار و برنامه‌های امنیتی برای بررسی ترافیک این کار را می‌کنند. اگر اینجا انتظارش را ندارید، وصل نشوید.</string>
     <string name="server_url_error_tls_identity_changed">گواهی این سرور همانی نیست که به آن اعتماد کردید. اگر خودتان تغییرش نداده‌اید، ممکن است کسی این اتصال را شنود کند: وارد نشوید.</string>
-    <string name="server_url_error_tls_client_required">این سرور برای اتصال به گواهی کلاینت نیاز دارد. یک فایل .p12 یا .pfx وارد کنید یا یکی از گواهی‌های نصب‌شده روی دستگاه را انتخاب کنید.</string>
+    <string name="server_url_error_tls_client_required">این سرور برای اتصال به گواهی کلاینت نیاز دارد. یک فایل .p12 یا .pfx وارد کنید.</string>
     <string name="server_url_error_tls_client_rejected">این سرور گواهی کلاینت شما را رد کرد. بررسی کنید معتبر باشد و توسط مرجع مورد اعتماد سرور صادر شده باشد، یا آن را جایگزین کنید.</string>
 </resources>

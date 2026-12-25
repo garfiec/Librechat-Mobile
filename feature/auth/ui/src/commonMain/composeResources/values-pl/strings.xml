@@ -186,6 +186,6 @@
     <string name="server_url_connect_instead">Połącz zamiast tego z %1$s</string>
     <string name="server_url_error_tls_authority_changed">Teraz za ten serwer poręcza inny urząd certyfikacji. Sieci firmowe i aplikacje zabezpieczające robią tak, by sprawdzać ruch. Jeśli się tego tu nie spodziewasz, nie łącz się.</string>
     <string name="server_url_error_tls_identity_changed">Certyfikat tego serwera to nie ten, któremu zaufano. Jeśli go nie zmieniłeś(-aś), ktoś może przechwytywać to połączenie: nie loguj się.</string>
-    <string name="server_url_error_tls_client_required">Ten serwer wymaga certyfikatu klienta do połączenia. Zaimportuj certyfikat .p12 lub .pfx albo wybierz zainstalowany na tym urządzeniu.</string>
+    <string name="server_url_error_tls_client_required">Ten serwer wymaga certyfikatu klienta do połączenia. Zaimportuj certyfikat .p12 lub .pfx.</string>
     <string name="server_url_error_tls_client_rejected">Ten serwer odrzucił Twój certyfikat klienta. Sprawdź, czy jest ważny i wydany przez zaufany urząd, lub zastąp go innym.</string>
 </resources>

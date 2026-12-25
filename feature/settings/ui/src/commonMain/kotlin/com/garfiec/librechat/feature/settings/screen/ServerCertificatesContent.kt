@@ -56,8 +56,8 @@ fun ServerCertificatesContent(
         { _, _ -> null },
     onRemoveClientCertificate: (endpoint: String) -> Unit = {},
 ) {
-    var openLabel by rememberSaveable { mutableStateOf<String?>(null) }
-    val open = uiState.servers.firstOrNull { it.label == openLabel }?.details
+    var openKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val open = uiState.servers.firstOrNull { it.key == openKey }?.details
     val currentOpen by rememberUpdatedState(open)
     val pickFile = rememberCertificateFilePicker { bytes -> currentOpen?.let { onUseFile(it.endpoint, bytes) } }
     SettingsListPage(contentPadding = contentPadding, modifier = modifier) {
@@ -78,7 +78,7 @@ fun ServerCertificatesContent(
         item(key = "servers_gap") { Spacer(modifier = Modifier.height(16.dp)) }
         adaptiveSection {
             uiState.servers.forEach { server ->
-                row(key = server.label) {
+                row(key = server.key) {
                     val details = server.details
                     val summary = when {
                         details == null -> stringResource(Res.string.server_certificates_cleartext)
@@ -97,7 +97,7 @@ fun ServerCertificatesContent(
                             else -> Icons.Outlined.Lock
                         },
                         tileTint = if (details?.status is CertificateStatus.Rejected) SettingsTileTint.ERROR else SettingsTileTint.NEUTRAL,
-                        onClick = details?.let { { openLabel = server.label } },
+                        onClick = details?.let { { openKey = server.key } },
                     )
                 }
             }
@@ -106,7 +106,7 @@ fun ServerCertificatesContent(
     open?.let { details ->
         CertificateDetailsSheet(
             details,
-            onDismiss = { openLabel = null },
+            onDismiss = { openKey = null },
             actions = CertificateTrustActions(
                 onUseFile = pickFile,
                 onStopTrusting = { onStopTrusting(details.endpoint) },

@@ -185,6 +185,6 @@
     <string name="server_url_connect_instead">Vietoj to prisijungti prie %1$s</string>
     <string name="server_url_error_tls_authority_changed">Dabar šį serverį patvirtina kita sertifikavimo institucija. Darbo tinklai ir saugos programos tai daro, kad tikrintų srautą. Jei čia to nesitikite, nesijunkite.</string>
     <string name="server_url_error_tls_identity_changed">Šio serverio sertifikatas nėra tas, kuriuo pasitikėjote. Jei jo nekeitėte, kas nors gali perimti šį ryšį: neprisijunkite.</string>
-    <string name="server_url_error_tls_client_required">Šiam serveriui prisijungti reikalingas kliento sertifikatas. Importuokite .p12 arba .pfx sertifikatą arba pasirinkite įdiegtą šiame įrenginyje.</string>
+    <string name="server_url_error_tls_client_required">Šiam serveriui prisijungti reikalingas kliento sertifikatas. Importuokite .p12 arba .pfx sertifikatą.</string>
     <string name="server_url_error_tls_client_rejected">Šis serveris atmetė jūsų kliento sertifikatą. Patikrinkite, ar jis galioja ir išduotas serverio patikimos institucijos, arba pakeiskite jį.</string>
 </resources>

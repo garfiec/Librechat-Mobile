@@ -205,6 +205,6 @@
     <string name="server_url_connect_instead">대신 %1$s에 연결</string>
     <string name="server_url_error_tls_authority_changed">이제 다른 인증 기관이 이 서버를 보증합니다. 회사 네트워크와 보안 앱은 트래픽을 검사하려고 이렇게 합니다. 여기서 예상한 일이 아니라면 연결하지 마세요.</string>
     <string name="server_url_error_tls_identity_changed">이 서버의 인증서는 신뢰한 인증서가 아닙니다. 직접 변경하지 않았다면 누군가 이 연결을 가로채고 있을 수 있습니다. 로그인하지 마세요.</string>
-    <string name="server_url_error_tls_client_required">이 서버에 연결하려면 클라이언트 인증서가 필요합니다. .p12 또는 .pfx 인증서를 가져오거나 이 기기에 설치된 인증서를 선택하세요.</string>
+    <string name="server_url_error_tls_client_required">이 서버에 연결하려면 클라이언트 인증서가 필요합니다. .p12 또는 .pfx 인증서를 가져오세요.</string>
     <string name="server_url_error_tls_client_rejected">이 서버가 클라이언트 인증서를 거부했습니다. 유효하며 서버가 신뢰하는 기관에서 발급되었는지 확인하거나 인증서를 교체하세요.</string>
 </resources>

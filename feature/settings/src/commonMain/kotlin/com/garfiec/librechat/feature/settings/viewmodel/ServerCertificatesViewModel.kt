@@ -53,6 +53,7 @@ class ServerCertificatesViewModel(
             // so it must stay visible to inspect or remove.
             val unsaved = (trusted.keys + clientCerts.keys).filterNot { it in savedEndpoints }.sorted().map { endpoint ->
                 ServerCertificateRow(
+                    key = "unsaved:$endpoint",
                     label = endpoint,
                     details = certificateDetails(
                         endpoint,

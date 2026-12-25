@@ -643,5 +643,6 @@
     <string name="client_cert_error_no_identity">Ten certyfikat nie zawiera użytecznego klucza prywatnego.</string>
     <string name="client_cert_error_too_large">Ten plik jest zbyt duży jak na certyfikat klienta.</string>
     <string name="client_cert_error_keychain">Nie udało się odczytać tego certyfikatu z urządzenia.</string>
+    <string name="client_cert_error_none_chosen">Nie wybrano certyfikatu. Jeśli żaden nie jest zainstalowany, dodaj go w ustawieniach Androida lub zaimportuj plik.</string>
     <string name="client_cert_need_https_url">Najpierw wpisz adres serwera https://.</string>
 </resources>

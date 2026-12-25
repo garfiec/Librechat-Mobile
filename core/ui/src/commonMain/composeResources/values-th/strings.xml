@@ -613,5 +613,6 @@
     <string name="client_cert_error_no_identity">ใบรับรองนี้ไม่มีคีย์ส่วนตัวที่ใช้งานได้</string>
     <string name="client_cert_error_too_large">ไฟล์นี้ใหญ่เกินกว่าจะเป็นใบรับรองไคลเอนต์</string>
     <string name="client_cert_error_keychain">ไม่สามารถอ่านใบรับรองนี้จากอุปกรณ์ได้</string>
+    <string name="client_cert_error_none_chosen">ไม่ได้เลือกใบรับรอง หากยังไม่มีการติดตั้งไว้ ให้เพิ่มในการตั้งค่า Android หรือนำเข้าไฟล์</string>
     <string name="client_cert_need_https_url">ป้อนที่อยู่เซิร์ฟเวอร์ https:// ก่อน</string>
 </resources>

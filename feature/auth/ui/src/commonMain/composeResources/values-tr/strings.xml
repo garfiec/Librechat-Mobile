@@ -184,6 +184,6 @@
     <string name="server_url_connect_instead">Bunun yerine %1$s adresine bağlan</string>
     <string name="server_url_error_tls_authority_changed">Artık bu sunucuya farklı bir sertifika yetkilisi kefil oluyor. İş ağları ve güvenlik uygulamaları trafiği incelemek için bunu yapar. Burada bunu beklemiyorsanız bağlanmayın.</string>
     <string name="server_url_error_tls_identity_changed">Bu sunucunun sertifikası güvendiğiniz sertifika değil. Siz değiştirmediyseniz biri bu bağlantıyı dinliyor olabilir: oturum açmayın.</string>
-    <string name="server_url_error_tls_client_required">Bu sunucuya bağlanmak için istemci sertifikası gerekiyor. Bir .p12 veya .pfx sertifikası içe aktarın ya da cihazda yüklü olanı seçin.</string>
+    <string name="server_url_error_tls_client_required">Bu sunucuya bağlanmak için istemci sertifikası gerekiyor. Bir .p12 veya .pfx sertifikası içe aktarın.</string>
     <string name="server_url_error_tls_client_rejected">Bu sunucu istemci sertifikanızı reddetti. Geçerli olduğunu ve sunucunun güvendiği bir otorite tarafından verildiğini kontrol edin veya değiştirin.</string>
 </resources>

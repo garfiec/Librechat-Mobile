@@ -705,7 +705,11 @@ class ConfigRepositoryImplTest {
             "https://www.example.com" to { throw IOException("Connection refused") },
         )
 
-        assertThat(repository().resolve("https://example.com").error().message).contains("Could not reach")
+        val result = repository().resolve("https://example.com")
+
+        assertThat(result.error().message).contains("Could not reach")
+        assertThat((result as ServerResolution.Failed).redirectedTo).isEqualTo("https://www.example.com")
+        assertThat((repository().resolve("https://www.example.com") as ServerResolution.Failed).redirectedTo).isNull()
     }
 
     @Test

@@ -97,8 +97,19 @@ static inline nw_parameters_t librechat_make_tls_tcp_parameters_with_anchors(NSA
     );
 }
 
+// Whether a PKCS#12 bundle uses PBES2 (OpenSSL 3's default), which iOS before 18 can't open and
+// reports as a wrong password.
+static inline bool librechat_pkcs12_encryption_unsupported(NSData * _Nonnull p12) {
+    NSOperatingSystemVersion ios18 = { 18, 0, 0 };
+    if ([[NSProcessInfo processInfo] isOperatingSystemAtLeastVersion:ios18]) return false;
+    static const uint8_t pbes2_oid[] = { 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0d };
+    NSData *oid = [NSData dataWithBytes:pbes2_oid length:sizeof(pbes2_oid)];
+    return [p12 rangeOfData:oid options:0 range:NSMakeRange(0, p12.length)].location != NSNotFound;
+}
+
 // Imports a PKCS#12 bundle in-memory (not persisted to the Keychain) and returns the first leaf
-// certificate's DER encoding. Sets outStatus: 0 = ok, 1 = wrong password, 2 = no identity, 3 = invalid.
+// certificate's DER encoding. Sets outStatus: 0 = ok, 1 = wrong password, 2 = no identity, 3 = invalid,
+// 4 = encryption this iOS version can't read.
 static inline NSData * _Nullable librechat_parse_pkcs12_cert_der(
     NSData * _Nonnull p12,
     NSString * _Nonnull password,
@@ -107,14 +118,13 @@ static inline NSData * _Nullable librechat_parse_pkcs12_cert_der(
     CFArrayRef items = NULL;
     NSDictionary *options = @{ (__bridge id)kSecImportExportPassphrase: password };
     OSStatus status = SecPKCS12Import((__bridge CFDataRef)p12, (__bridge CFDictionaryRef)options, &items);
-    if (status == errSecAuthFailed) {
-        if (items != NULL) CFRelease(items);
-        *outStatus = 1;
-        return nil;
-    }
     if (status != errSecSuccess || items == NULL) {
         if (items != NULL) CFRelease(items);
-        *outStatus = 3;
+        if (librechat_pkcs12_encryption_unsupported(p12)) {
+            *outStatus = 4;
+        } else {
+            *outStatus = (status == errSecAuthFailed) ? 1 : 3;
+        }
         return nil;
     }
     NSData *der = nil;

@@ -620,5 +620,6 @@
     <string name="client_cert_error_no_identity">该证书不包含可用的私钥。</string>
     <string name="client_cert_error_too_large">该文件过大，无法作为客户端证书。</string>
     <string name="client_cert_error_keychain">无法从此设备读取该证书。</string>
+    <string name="client_cert_error_none_chosen">未选择证书。如果尚未安装任何证书，请在 Android 设置中添加，或导入文件。</string>
     <string name="client_cert_need_https_url">请先输入 https:// 服务器地址。</string>
 </resources>

@@ -183,6 +183,6 @@
     <string name="server_url_connect_instead">Kết nối tới %1$s thay thế</string>
     <string name="server_url_error_tls_authority_changed">Giờ đây một tổ chức cấp chứng chỉ khác đang bảo chứng cho máy chủ này. Mạng nơi làm việc và ứng dụng bảo mật làm vậy để kiểm tra lưu lượng. Nếu bạn không mong đợi điều này ở đây, đừng kết nối.</string>
     <string name="server_url_error_tls_identity_changed">Chứng chỉ của máy chủ này không phải chứng chỉ bạn đã tin cậy. Nếu bạn không đổi nó, có thể ai đó đang chặn kết nối này: đừng đăng nhập.</string>
-    <string name="server_url_error_tls_client_required">Máy chủ này yêu cầu chứng chỉ máy khách để kết nối. Hãy nhập chứng chỉ .p12 hoặc .pfx, hoặc chọn chứng chỉ đã cài trên thiết bị này.</string>
+    <string name="server_url_error_tls_client_required">Máy chủ này yêu cầu chứng chỉ máy khách để kết nối. Hãy nhập chứng chỉ .p12 hoặc .pfx.</string>
     <string name="server_url_error_tls_client_rejected">Máy chủ này đã từ chối chứng chỉ máy khách của bạn. Hãy kiểm tra xem chứng chỉ còn hợp lệ và do tổ chức mà máy chủ tin cậy cấp hay không, hoặc thay thế nó.</string>
 </resources>

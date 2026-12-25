@@ -620,5 +620,6 @@
     <string name="client_cert_error_no_identity">この証明書には利用可能な秘密鍵が含まれていません。</string>
     <string name="client_cert_error_too_large">クライアント証明書としてファイルが大きすぎます。</string>
     <string name="client_cert_error_keychain">この端末から証明書を読み取れませんでした。</string>
+    <string name="client_cert_error_none_chosen">証明書が選択されませんでした。インストール済みの証明書がない場合は、Android の設定で追加するか、ファイルをインポートしてください。</string>
     <string name="client_cert_need_https_url">先に https:// のサーバーアドレスを入力してください。</string>
 </resources>

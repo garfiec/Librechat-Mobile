@@ -633,5 +633,6 @@
     <string name="client_cert_error_no_identity">Šiame sertifikate nėra tinkamo privataus rakto.</string>
     <string name="client_cert_error_too_large">Šis failas per didelis kliento sertifikatui.</string>
     <string name="client_cert_error_keychain">Nepavyko nuskaityti šio sertifikato iš įrenginio.</string>
+    <string name="client_cert_error_none_chosen">Sertifikatas nepasirinktas. Jei nė vienas neįdiegtas, pridėkite jį „Android“ nustatymuose arba importuokite failą.</string>
     <string name="client_cert_need_https_url">Pirmiausia įveskite https:// serverio adresą.</string>
 </resources>

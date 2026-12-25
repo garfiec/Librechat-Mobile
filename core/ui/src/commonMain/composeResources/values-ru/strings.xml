@@ -650,5 +650,6 @@
     <string name="client_cert_error_no_identity">В этом сертификате нет пригодного закрытого ключа.</string>
     <string name="client_cert_error_too_large">Этот файл слишком велик для клиентского сертификата.</string>
     <string name="client_cert_error_keychain">Не удалось прочитать сертификат с устройства.</string>
+    <string name="client_cert_error_none_chosen">Сертификат не выбран. Если ни один не установлен, добавьте его в настройках Android или импортируйте файл.</string>
     <string name="client_cert_need_https_url">Сначала введите адрес сервера https://.</string>
 </resources>

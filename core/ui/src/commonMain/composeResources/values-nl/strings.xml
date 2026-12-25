@@ -623,5 +623,6 @@
     <string name="client_cert_error_no_identity">Dit certificaat bevat geen bruikbare privésleutel.</string>
     <string name="client_cert_error_too_large">Dit bestand is te groot voor een clientcertificaat.</string>
     <string name="client_cert_error_keychain">Kan dit certificaat niet van het apparaat lezen.</string>
+    <string name="client_cert_error_none_chosen">Er is geen certificaat gekozen. Als er geen is geïnstalleerd, voeg er dan een toe in de Android-instellingen of importeer een bestand.</string>
     <string name="client_cert_need_https_url">Voer eerst een https://-serveradres in.</string>
 </resources>

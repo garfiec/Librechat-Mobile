@@ -724,5 +724,6 @@
     <string name="client_cert_error_no_identity">That certificate doesn't include a usable private key.</string>
     <string name="client_cert_error_too_large">That file is too large to be a client certificate.</string>
     <string name="client_cert_error_keychain">Couldn't read that certificate from this device.</string>
+    <string name="client_cert_error_none_chosen">No certificate was chosen. If none is installed, add one in Android settings or import a file.</string>
     <string name="client_cert_need_https_url">Enter an https:// server address first.</string>
 </resources>

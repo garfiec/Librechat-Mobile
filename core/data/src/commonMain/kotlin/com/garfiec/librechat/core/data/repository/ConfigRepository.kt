@@ -32,7 +32,12 @@ sealed interface ServerResolution {
      */
     data class Resolved(val url: String, val config: StartupConfig) : ServerResolution
 
-    data class Failed(val error: Result.Error, val reason: ServerProbeFailure) : ServerResolution
+    /** [redirectedTo] is the address that failed when a candidate redirected to it, else null. */
+    data class Failed(
+        val error: Result.Error,
+        val reason: ServerProbeFailure,
+        val redirectedTo: String? = null,
+    ) : ServerResolution
 }
 
 /** Why a server check failed. A screen words it from this: the error's message is English. */

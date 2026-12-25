@@ -58,6 +58,7 @@ import com.garfiec.librechat.core.ui.resources.client_cert_choose_device
 import com.garfiec.librechat.core.ui.resources.client_cert_error_invalid_file
 import com.garfiec.librechat.core.ui.resources.client_cert_error_keychain
 import com.garfiec.librechat.core.ui.resources.client_cert_error_no_identity
+import com.garfiec.librechat.core.ui.resources.client_cert_error_none_chosen
 import com.garfiec.librechat.core.ui.resources.client_cert_error_too_large
 import com.garfiec.librechat.core.ui.resources.client_cert_error_unsupported_encryption
 import com.garfiec.librechat.core.ui.resources.client_cert_error_wrong_password
@@ -138,7 +139,11 @@ fun rememberClientCertificateFlow(
     val pickSystem = currentActions.onSelectSystemAlias?.let { selectAlias ->
         val currentSelect by rememberUpdatedState(selectAlias)
         rememberSystemClientCertPicker(host = host, port = port) { alias ->
-            if (alias == null) return@rememberSystemClientCertPicker
+            if (alias == null) {
+                // Android shows no dialog at all when nothing is installed.
+                inlineError = ClientCertificateImportError.NoneChosen
+                return@rememberSystemClientCertPicker
+            }
             inlineError = null
             scope.launch {
                 busy = true
@@ -465,6 +470,7 @@ fun clientCertificateErrorRes(error: ClientCertificateImportError): StringResour
     ClientCertificateImportError.NoIdentity -> Res.string.client_cert_error_no_identity
     ClientCertificateImportError.FileTooLarge -> Res.string.client_cert_error_too_large
     ClientCertificateImportError.KeyChainUnavailable -> Res.string.client_cert_error_keychain
+    ClientCertificateImportError.NoneChosen -> Res.string.client_cert_error_none_chosen
 }
 
 /** Splits an endpoint `host:port` into its host and port (default 443). */

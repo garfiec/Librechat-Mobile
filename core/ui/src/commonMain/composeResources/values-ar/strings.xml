@@ -670,5 +670,6 @@
     <string name="client_cert_error_no_identity">لا تتضمن هذه الشهادة مفتاحاً خاصاً قابلاً للاستخدام.</string>
     <string name="client_cert_error_too_large">حجم هذا الملف كبير جداً ليكون شهادة عميل.</string>
     <string name="client_cert_error_keychain">تعذرت قراءة هذه الشهادة من هذا الجهاز.</string>
+    <string name="client_cert_error_none_chosen">لم يتم اختيار أي شهادة. إذا لم تكن هناك شهادة مثبتة، فأضف واحدة من إعدادات Android أو استورد ملفًا.</string>
     <string name="client_cert_need_https_url">أدخل عنوان خادم https:// أولاً.</string>
 </resources>

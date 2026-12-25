@@ -612,7 +612,7 @@
     <string name="marketplace_cap_model">Das Modell kann es selbstständig aufrufen</string>
     <string name="marketplace_cap_instructions">Fügt Server-Anweisungen hinzu</string>
     <string name="cert_status_client_required">Erfordert ein Client-Zertifikat</string>
-    <string name="cert_status_client_rejected">Ihr Client-Zertifikat wurde abgelehnt</string>
+    <string name="cert_status_client_rejected">Dein Client-Zertifikat wurde abgelehnt</string>
     <string name="client_cert_section_title">Client-Zertifikat</string>
     <string name="client_cert_section_hint">Beim Verbinden mit diesem Server ein Client-Zertifikat (mTLS) vorweisen.</string>
     <string name="client_cert_import_file">.p12- / .pfx-Datei importieren…</string>
@@ -621,7 +621,7 @@
     <string name="client_cert_source_file">Aus Datei importiert</string>
     <string name="client_cert_source_keychain">Geräte-Zertifikatsspeicher</string>
     <string name="client_cert_password_title">Passwort des Client-Zertifikats</string>
-    <string name="client_cert_password_hint">Geben Sie das Passwort für diese PKCS#12-Datei ein. Leer lassen, falls keines gesetzt ist.</string>
+    <string name="client_cert_password_hint">Gib das Passwort für diese PKCS#12-Datei ein. Lass das Feld leer, falls keines gesetzt ist.</string>
     <string name="client_cert_password_label">Passphrase</string>
     <string name="client_cert_import_confirm">Importieren</string>
     <string name="client_cert_error_wrong_password">Diese Passphrase konnte die Datei nicht entsperren.</string>
@@ -630,5 +630,6 @@
     <string name="client_cert_error_no_identity">Dieses Zertifikat enthält keinen verwendbaren privaten Schlüssel.</string>
     <string name="client_cert_error_too_large">Diese Datei ist zu groß für ein Client-Zertifikat.</string>
     <string name="client_cert_error_keychain">Dieses Zertifikat konnte nicht vom Gerät gelesen werden.</string>
-    <string name="client_cert_need_https_url">Geben Sie zuerst eine https://-Serveradresse ein.</string>
+    <string name="client_cert_error_none_chosen">Es wurde kein Zertifikat ausgewählt. Falls keines installiert ist, füge eines in den Android-Einstellungen hinzu oder importiere eine Datei.</string>
+    <string name="client_cert_need_https_url">Gib zuerst eine https://-Serveradresse ein.</string>
 </resources>

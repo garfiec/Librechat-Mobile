@@ -183,6 +183,6 @@
     <string name="server_url_connect_instead">改為連線至 %1$s</string>
     <string name="server_url_error_tls_authority_changed">現在由另一個憑證機構為此伺服器擔保。公司網路和安全性 App 會這樣做來檢查流量。如果你預期這裡不會這樣，請不要連線。</string>
     <string name="server_url_error_tls_identity_changed">此伺服器的憑證不是你信任的那一個。如果不是你更換的，可能有人正在攔截此連線：請不要登入。</string>
-    <string name="server_url_error_tls_client_required">此伺服器需要用戶端憑證才能連線。請匯入 .p12 或 .pfx 憑證，或選擇此裝置上已安裝的憑證。</string>
+    <string name="server_url_error_tls_client_required">此伺服器需要用戶端憑證才能連線。請匯入 .p12 或 .pfx 憑證。</string>
     <string name="server_url_error_tls_client_rejected">此伺服器拒絕了您的用戶端憑證。請確認它仍然有效且由伺服器信任的機構簽發，或更換憑證。</string>
 </resources>

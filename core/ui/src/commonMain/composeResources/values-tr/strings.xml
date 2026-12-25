@@ -623,5 +623,6 @@
     <string name="client_cert_error_no_identity">Bu sertifika kullanılabilir bir özel anahtar içermiyor.</string>
     <string name="client_cert_error_too_large">Bu dosya bir istemci sertifikası için çok büyük.</string>
     <string name="client_cert_error_keychain">Bu sertifika cihazdan okunamadı.</string>
+    <string name="client_cert_error_none_chosen">Sertifika seçilmedi. Yüklü sertifika yoksa Android ayarlarından ekleyin veya bir dosya içe aktarın.</string>
     <string name="client_cert_need_https_url">Önce bir https:// sunucu adresi girin.</string>
 </resources>

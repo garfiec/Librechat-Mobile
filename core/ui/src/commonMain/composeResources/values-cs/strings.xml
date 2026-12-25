@@ -643,5 +643,6 @@
     <string name="client_cert_error_no_identity">Tento certifikát neobsahuje použitelný soukromý klíč.</string>
     <string name="client_cert_error_too_large">Tento soubor je na klientský certifikát příliš velký.</string>
     <string name="client_cert_error_keychain">Nepodařilo se načíst tento certifikát ze zařízení.</string>
+    <string name="client_cert_error_none_chosen">Nebyl vybrán žádný certifikát. Pokud žádný není nainstalován, přidejte ho v nastavení Androidu nebo importujte soubor.</string>
     <string name="client_cert_need_https_url">Nejprve zadejte adresu serveru s https://.</string>
 </resources>
