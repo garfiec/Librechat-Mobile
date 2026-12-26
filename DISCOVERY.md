@@ -209,13 +209,13 @@ GET  /api/prompts/groups/:id/resolve[?version=N] → a group's live text (v0.8.9
   post-auth, so this is non-breaking.
 - `GET /api/endpoints` entries carry `providerId` (v0.8.8-rc2+) for a custom endpoint: the brand the
   server derives from its `iconURL`, `baseURL` host, `provider` and name (`EndpointConfig.providerId`).
-- `GET /api/endpoints` marks a custom endpoint whose `baseURL` the server's address rules refuse with
-  `addressBlocked: true` (v0.9.0-rc1+) and serves it no models; a send to it fails with
-  `endpoint_address_blocked`. The model sheet lists it greyed with the reason (`PickerRow.Header.blocked`).
   Mobile loads that brand's art at runtime from the server's static `{server}/assets/<file>`
   (`feature/chat/CLAUDE.md` "Brand art"). Since v0.8.9-rc1 web draws every provider as an inline
   mark and no longer references `/assets/`; the files still ship, each watched by a
   `provider-asset-*` mirror.
+- `GET /api/endpoints` marks a custom endpoint whose `baseURL` the server's address rules refuse with
+  `addressBlocked: true` (v0.9.0-rc1+) and serves it no models; a send to it fails with
+  `endpoint_address_blocked`. The model sheet lists it greyed with the reason (`PickerRow.Header.blocked`).
 - Favorites schema: each entry has exactly one of `{ agentId }`, `{ model, endpoint }`,
   or `{ spec }` — three mutually exclusive variants enforced by the server
   (`FavoritesController.js`: "Each favorite must have either agentId, model+endpoint, or spec";
@@ -2874,14 +2874,14 @@ Marketplace publish               + audience (private | tenant), shared once app
                                   `shared` whether it is now shared
 agent, listing, spec descriptions {{user.name}} is filled with the reader's name on the client; without a
                                   name it goes, with its comma (core/common insertUserName)
+stream error types                + endpoint_address_blocked, code_environment_refused, sdk_runtime_*, a2a_*
+custom endpoints                  + addressBlocked: true
+tool cards                        a2a_step, a2a_files; error part a2a_answer_revised is a note
 ```
 
 **Not built yet**
 ```
-error types                       endpoint_address_blocked, code_environment_refused, sdk_runtime_*,
-                                  a2a_*
-custom endpoints                  addressBlocked: true
-agents                            A2A remote runtime and its tool cards, memory_access, caller override
+agents                            A2A remote runtime in the editor, memory_access, caller override
 chat                              quote, ask beside or dictate from selected text; hands-free
 code environments                 personal computer setup (setupInstance)
 /api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds

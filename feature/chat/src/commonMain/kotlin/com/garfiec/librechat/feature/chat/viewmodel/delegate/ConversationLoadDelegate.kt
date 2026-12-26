@@ -152,8 +152,8 @@ class ConversationLoadDelegate(
      *
      * `getMessages` is `safeApiCall`-wrapped: it reports failure by RETURNING [Result.Error] and
      * lets only `CancellationException` propagate, so the result must be consumed — a `try/catch`
-     * around it can never see a network failure. An `Error` also means the cache was empty: the
-     * repository falls back to cached rows and returns those as `Success`.
+     * around it can never see a network failure. Without [endedRun], an `Error` also means the
+     * cache was empty: the repository falls back to cached rows and returns those as `Success`.
      */
     private suspend fun revalidateMessages(conversationId: String, endedRun: EndedRun? = null): Result<List<Message>> {
         val cachedBefore = lastCachedTurn()
