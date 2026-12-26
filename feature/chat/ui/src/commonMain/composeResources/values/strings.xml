@@ -1429,6 +1429,7 @@
     <string name="exhibit_read">Read %1$s</string>
     <string name="exhibit_untitled">artifact</string>
     <string name="exhibit_version">Version %1$d</string>
+    <string name="exhibit_reads">Gets live data with: %1$s</string>
     <string name="exhibit_open">Open artifact</string>
     <string name="exhibit_locked">Not shared with this chat.</string>
     <plurals name="exhibit_problems">

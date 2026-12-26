@@ -63,4 +63,17 @@ class ArtifactToolResultsTest {
         assertNull(ArtifactToolResults.outcome(ArtifactTools.CREATE, null))
         assertNull(ArtifactToolResults.outcome(ArtifactTools.CREATE, ""))
     }
+
+    @Test
+    fun readsTheToolsOfALivePageWithAndWithoutProblems() {
+        val start = """{"artifact_id":"a-1","version":4,"kind":"html","title":"T""""
+        val live = ""","live":[["store","get_\"stock\""],["crm","orders"]],"url":"https://c.example/a/a-1?v=4"}"""
+        val tools = listOf(ArtifactLiveTool("store", "get_\"stock\""), ArtifactLiveTool("crm", "orders"))
+
+        assertEquals(tools, ArtifactToolResults.parse(start + live)?.live)
+        val withProblems = ArtifactToolResults.parse("""$start,"problems":1$live""")
+        assertEquals(tools, withProblems?.live)
+        assertEquals(1, withProblems?.problems)
+        assertEquals(emptyList(), ArtifactToolResults.parse("""$start,"url":"https://c.example"}""")?.live)
+    }
 }

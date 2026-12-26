@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.exhibits.ArtifactCallOutcome
 import com.garfiec.librechat.core.model.exhibits.ArtifactTools
+import com.garfiec.librechat.core.model.exhibits.liveToolLabel
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.exhibit_created
 import com.garfiec.librechat.feature.chat.resources.exhibit_creating
@@ -39,6 +41,7 @@ import com.garfiec.librechat.feature.chat.resources.exhibit_locked
 import com.garfiec.librechat.feature.chat.resources.exhibit_open
 import com.garfiec.librechat.feature.chat.resources.exhibit_problems
 import com.garfiec.librechat.feature.chat.resources.exhibit_read
+import com.garfiec.librechat.feature.chat.resources.exhibit_reads
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_build
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_builder
@@ -98,7 +101,8 @@ private val REFUSALS: Map<String, StringResource> = mapOf(
  * A create, update or read of a library artifact (upstream `ArtifactCall` / `ArtifactLink` /
  * `LockedArtifact`): what was done to which artifact, its version, and Open while [outcome]
  * names one this chat may open. A refusal reads "not saved" with its reason; in a shared chat an
- * artifact not shared with it reads "Not shared with this chat."
+ * artifact not shared with it reads "Not shared with this chat." A page that reads live data names
+ * its tools.
  *
  * [title] is the artifact's title from the call's arguments, for a call that has not answered.
  */
@@ -127,6 +131,9 @@ fun LibraryArtifactCallCard(
             version?.let { stringResource(Res.string.exhibit_version, it) },
             done?.problems?.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.exhibit_problems, it, it) },
         ).joinToString(" · ").ifEmpty { null }
+    }
+    val reads = remember(done?.live) {
+        done?.live?.takeIf { it.isNotEmpty() }?.joinToString { liveToolLabel(server = it.server, tool = it.tool) }
     }
     val failed = outcome is ArtifactCallOutcome.Refused || outcome == ArtifactCallOutcome.Unknown
     val open = LocalOpenLibraryArtifact.current
@@ -172,6 +179,13 @@ fun LibraryArtifactCallCard(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (reads != null) {
+                    Text(
+                        text = stringResource(Res.string.exhibit_reads, reads),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

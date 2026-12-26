@@ -33,7 +33,11 @@ data class ArtifactToolResult(
     val title: String,
     /** Problems found when the version was displayed to the person. */
     val problems: Int? = null,
+    /** The MCP tools the page of this version may call. */
+    val live: List<ArtifactLiveTool> = emptyList(),
 )
+
+data class ArtifactLiveTool(val server: String, val tool: String)
 
 /** How an artifact call ended, read off its output. */
 sealed interface ArtifactCallOutcome {
@@ -58,7 +62,9 @@ object ArtifactToolResults {
     private val RESULT = Regex(
         "^\\{(?:(?:\"shared\":true,)?\"artifact_id\":\"([\\w-]+)\"|\"shared\":false),\"version\":(\\d+)," +
             "(?:\"live_version\":\\d+,)?\"kind\":\"(html|react|document|diagram)\"," +
-            "\"title\":\"((?:[^\"\\\\\\n]|\\\\.)*)(?:\",\"problems\":(\\d+))?",
+            "\"title\":\"((?:[^\"\\\\\\n]|\\\\.)*)" +
+            "(?:\"(?:,\"problems\":(\\d+))?" +
+            "(?:,\"live\":(\\[(?:\\[\"(?:[^\"\\\\]|\\\\.)*\",\"(?:[^\"\\\\]|\\\\.)*\"\\],?)+\\]))?)?",
     )
     private val REFUSED = Regex("^\\{\"saved\":false,")
     private val REFUSED_CODE = Regex("\"error\":\\{\"code\":\"(\\w+)\"")
@@ -77,6 +83,7 @@ object ArtifactToolResults {
             kind = groups[3],
             title = unquote(groups[4]),
             problems = groups[5].toIntOrNull(),
+            live = readTools(groups[6]),
         )
     }
 
@@ -103,6 +110,11 @@ object ArtifactToolResults {
         is ArtifactCallOutcome.Locked -> ArtifactTools.isWriter(toolName) && outcome.ended in LOCKED_FAILURES
         else -> false
     }
+
+    /** [text] is empty or a list of `[server, tool]` pairs; the pattern lets nothing else through. */
+    private fun readTools(text: String): List<ArtifactLiveTool> = runCatching {
+        Json.decodeFromString<List<List<String>>>(text).map { (server, tool) -> ArtifactLiveTool(server, tool) }
+    }.getOrDefault(emptyList())
 
     private fun unquote(text: String): String =
         runCatching { (Json.parseToJsonElement("\"$text\"") as JsonPrimitive).contentOrNull }.getOrNull() ?: text
