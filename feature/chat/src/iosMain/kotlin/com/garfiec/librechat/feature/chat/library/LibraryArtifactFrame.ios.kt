@@ -16,6 +16,8 @@ import platform.WebKit.WKNavigationDelegateProtocol
 import platform.WebKit.WKScriptMessage
 import platform.WebKit.WKScriptMessageHandlerProtocol
 import platform.WebKit.WKUserContentController
+import platform.WebKit.WKUserScript
+import platform.WebKit.WKUserScriptInjectionTime
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.darwin.NSObject
@@ -34,6 +36,13 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
         modifier = modifier,
         factory = {
             val controller = WKUserContentController()
+            controller.addUserScript(
+                WKUserScript(
+                    source = LibraryArtifactPage.NO_PEER_CONNECTIONS,
+                    injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart,
+                    forMainFrameOnly = false,
+                ),
+            )
             controller.addScriptMessageHandler(handler, name = LibraryArtifactPage.BRIDGE_NAME)
             val config = WKWebViewConfiguration().apply {
                 userContentController = controller

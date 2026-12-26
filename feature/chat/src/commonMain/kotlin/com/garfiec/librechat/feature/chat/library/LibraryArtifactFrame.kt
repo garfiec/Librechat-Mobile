@@ -60,6 +60,14 @@ $prelude
     companion object {
         const val BRIDGE_NAME = "sbExhibit"
 
+        /**
+         * Runs first in every frame: the page's policy does not govern peer connections, and a web
+         * view may not know the `Connection-Allowlist` header with which the server closes them.
+         */
+        const val NO_PEER_CONNECTIONS =
+            "['RTCPeerConnection','webkitRTCPeerConnection','mozRTCPeerConnection']" +
+                ".forEach(function (name) { delete window[name]; });"
+
         /** `scheme://host[:port]` of [baseUrl], or null when it can't be read. */
         fun originOf(baseUrl: String): String? = runCatching {
             val parsed = Url(baseUrl)

@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.feature.chat.components.mcpapp.RelayBridge
 import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
@@ -46,6 +48,10 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
                         handler?.cancel()
                         Logger.w { "SSL error in library artifact WebView: ${error?.primaryError}" }
                     }
+                }
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                    // "*": the artifact's own frame has no origin that a rule could name.
+                    WebViewCompat.addDocumentStartJavaScript(this, LibraryArtifactPage.NO_PEER_CONNECTIONS, setOf("*"))
                 }
                 val bridge = RelayBridge.install(this, LibraryArtifactPage.BRIDGE_NAME, page.origin) { forward(it) }
                 tag = bridge
