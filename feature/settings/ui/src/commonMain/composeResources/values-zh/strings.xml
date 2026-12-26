@@ -1179,4 +1179,6 @@
     <string name="import_error_update">无法更新导入，请重试。</string>
     <string name="import_error_read">无法读取所选文件。</string>
     <string name="import_error_previews">此导出文件包含截断的工具输出，导入后内容将不完整。请在网页端重新导出这些对话。</string>
+    <string name="show_drawer_agents">在侧边栏显示已加星标的智能体</string>
+    <string name="show_drawer_agents_desc">在侧边栏的置顶对话上方列出您已加星标的智能体</string>
 </resources>

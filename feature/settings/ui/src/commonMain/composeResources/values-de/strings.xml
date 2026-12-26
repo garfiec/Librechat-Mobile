@@ -1196,4 +1196,6 @@
     <string name="import_error_update">Der Import konnte nicht aktualisiert werden. Versuche es erneut.</string>
     <string name="import_error_read">Die gewählte Datei konnte nicht gelesen werden.</string>
     <string name="import_error_previews">Dieser Export enthält gekürzte Tool-Ausgaben, die unvollständig importiert würden. Exportiere die Chats erneut aus dem Web.</string>
+    <string name="show_drawer_agents">Markierte Agenten in der Seitenleiste anzeigen</string>
+    <string name="show_drawer_agents_desc">Listet Ihre markierten Agenten über angehefteten Chats in der Seitenleiste auf</string>
 </resources>

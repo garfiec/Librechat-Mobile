@@ -1130,4 +1130,6 @@
     <string name="import_error_update">Nepavyko atnaujinti importo. Bandykite dar kartą.</string>
     <string name="import_error_read">Nepavyko perskaityti pasirinkto failo.</string>
     <string name="import_error_previews">Šiame eksporte yra sutrumpinta įrankių išvestis, todėl importas būtų neišsamus. Eksportuokite pokalbius iš naujo žiniatinklio versijoje.</string>
+    <string name="show_drawer_agents">Rodyti pažymėtus agentus šoninėje juostoje</string>
+    <string name="show_drawer_agents_desc">Rodo pažymėtus agentus virš prisegtų pokalbių šoninėje juostoje</string>
 </resources>

@@ -1113,4 +1113,6 @@
     <string name="import_error_update">İçe aktarma güncellenemedi. Tekrar deneyin.</string>
     <string name="import_error_read">Seçilen dosya okunamadı.</string>
     <string name="import_error_previews">Bu dışa aktarım kısaltılmış araç çıktısı içeriyor ve eksik içe aktarılır. Sohbetleri web'den yeniden dışa aktarın.</string>
+    <string name="show_drawer_agents">Yıldızlı ajanları kenar çubuğunda göster</string>
+    <string name="show_drawer_agents_desc">Yıldızlı ajanlarınızı kenar çubuğundaki sabitlenmiş sohbetlerin üstünde listeler</string>
 </resources>

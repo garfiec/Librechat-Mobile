@@ -1113,4 +1113,6 @@
     <string name="import_error_update">به‌روزرسانی وارد کردن ممکن نشد. دوباره امتحان کنید.</string>
     <string name="import_error_read">فایل انتخاب‌شده خوانده نشد.</string>
     <string name="import_error_previews">این خروجی شامل خروجی کوتاه‌شده ابزار است و ناقص وارد می‌شود. چت‌ها را دوباره از نسخه وب خروجی بگیرید.</string>
+    <string name="show_drawer_agents">نمایش عامل‌های ستاره‌دار در نوار کناری</string>
+    <string name="show_drawer_agents_desc">عامل‌های ستاره‌دار شما را بالای گفتگوهای سنجاق‌شده در نوار کناری نشان می‌دهد</string>
 </resources>

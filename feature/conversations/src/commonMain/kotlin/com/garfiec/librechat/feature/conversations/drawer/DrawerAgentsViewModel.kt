@@ -58,8 +58,16 @@ class DrawerAgentsViewModel(
             )
         }
         resolved
-    }.combine(preferenceStore.observe(AppPreferences.DrawerAgentsCollapsed)) { agents, collapsed ->
-        DrawerAgentsUiState(agents = agents, collapsed = collapsed)
+    }.combine(
+        combine(
+            preferenceStore.observe(AppPreferences.DrawerAgentsCollapsed),
+            preferenceStore.observe(AppPreferences.ShowDrawerAgents),
+        ) { collapsed, shown -> collapsed to shown },
+    ) { agents, (collapsed, shown) ->
+        DrawerAgentsUiState(
+            agents = if (shown) agents else emptyList(),
+            collapsed = collapsed,
+        )
     }.combine(activeAgentId) { state, activeId ->
         state.copy(activeAgentId = activeId)
     }.stateIn(

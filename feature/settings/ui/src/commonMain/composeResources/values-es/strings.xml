@@ -1198,4 +1198,6 @@
     <string name="import_error_update">No se pudo actualizar la importación. Inténtalo de nuevo.</string>
     <string name="import_error_read">No se pudo leer el archivo elegido.</string>
     <string name="import_error_previews">Esta exportación contiene resultados de herramientas recortados, que se importarían incompletos. Vuelve a exportar los chats desde la web.</string>
+    <string name="show_drawer_agents">Mostrar agentes destacados en la barra lateral</string>
+    <string name="show_drawer_agents_desc">Muestra tus agentes destacados sobre los chats fijados en la barra lateral</string>
 </resources>

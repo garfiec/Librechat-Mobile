@@ -95,7 +95,20 @@ object ModelShortcuts {
             val allShortcuts = (dynamicShortcuts + extraShareShortcuts).take(maxTotal)
             ShortcutManagerCompat.setDynamicShortcuts(appContext, allShortcuts)
 
-            val keepIds = allShortcuts.mapTo(HashSet()) { it.id }
+            // On Android 11+ (API 30), pushDynamicShortcut stores long-lived shortcuts in
+            // FLAG_MATCH_CACHED and feeds AppPredictionManager so the Share Sheet surfaces them
+            // even when 4 model shortcuts occupy the app-icon long-press menu.
+            val agentShortcutsToPush = (
+                dynamicShortcuts.filter { it.id.startsWith(AgentShortcutRecord.PREFIX) } +
+                    extraShareShortcuts
+                ).take(MAX_SHARE_TARGETS)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                agentShortcutsToPush.forEach { shortcut ->
+                    ShortcutManagerCompat.pushDynamicShortcut(appContext, shortcut)
+                }
+            }
+
+            val keepIds = (allShortcuts.map { it.id } + agentShortcutsToPush.map { it.id }).toHashSet()
             purgeStaleCachedAgentShortcuts(appContext, keepIds = keepIds)
         }.onFailure { Logger.w(it) { "Failed to publish app shortcuts" } }
     }
@@ -119,6 +132,7 @@ object ModelShortcuts {
             .setName(label)
             .setIcon(icon)
             .setKey(AgentShortcutRecord.idFor(accountId, agentId))
+            .setImportant(true)
             .build()
         return ShortcutInfoCompat.Builder(context, AgentShortcutRecord.idFor(accountId, agentId))
             .setShortLabel(label)

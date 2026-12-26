@@ -1096,4 +1096,6 @@
     <string name="import_error_update">อัปเดตการนำเข้าไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="import_error_read">อ่านไฟล์ที่เลือกไม่ได้</string>
     <string name="import_error_previews">ไฟล์ส่งออกนี้มีเอาต์พุตของเครื่องมือแบบย่อ ซึ่งจะนำเข้าได้ไม่ครบ โปรดส่งออกแชทอีกครั้งจากเว็บ</string>
+    <string name="show_drawer_agents">แสดงเอเจนต์ที่ติดดาวในแถบด้านข้าง</string>
+    <string name="show_drawer_agents_desc">แสดงเอเจนต์ที่ติดดาวเหนือแชทที่ปักหมุดในแถบด้านข้าง</string>
 </resources>

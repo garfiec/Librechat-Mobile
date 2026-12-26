@@ -184,6 +184,9 @@ object AppPreferences {
     /** Whether the drawer's collapsible Starred Agents section is collapsed. */
     val DrawerAgentsCollapsed = boolPreference("drawer_agents_collapsed", default = always(false))
 
+    /** Whether the drawer/sidebar shows the Starred Agents section above pinned chats. */
+    val ShowDrawerAgents = boolPreference("show_drawer_agents", default = always(true))
+
     val all: List<PreferenceSpec<*, *>> =
         listOf(
             SiteIcons,
@@ -210,6 +213,7 @@ object AppPreferences {
             ArtifactSplitFraction,
             AgentListSort,
             DrawerAgentsCollapsed,
+            ShowDrawerAgents,
         )
 }
 

@@ -1130,4 +1130,6 @@
     <string name="import_error_update">Impossibile aggiornare l'importazione. Riprova.</string>
     <string name="import_error_read">Impossibile leggere il file scelto.</string>
     <string name="import_error_previews">Questo export contiene output degli strumenti abbreviati, che verrebbero importati incompleti. Esporta di nuovo le chat dal web.</string>
+    <string name="show_drawer_agents">Mostra agenti preferiti nella barra laterale</string>
+    <string name="show_drawer_agents_desc">Elenca i tuoi agenti preferiti sopra le chat fissate nella barra laterale</string>
 </resources>

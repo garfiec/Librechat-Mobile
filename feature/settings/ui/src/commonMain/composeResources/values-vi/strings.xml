@@ -1096,4 +1096,6 @@
     <string name="import_error_update">Không thể cập nhật lượt nhập. Hãy thử lại.</string>
     <string name="import_error_read">Không thể đọc tệp đã chọn.</string>
     <string name="import_error_previews">Bản xuất này chứa kết quả công cụ đã bị rút gọn, nên sẽ nhập không đầy đủ. Hãy xuất lại các cuộc trò chuyện từ web.</string>
+    <string name="show_drawer_agents">Hiển thị tác nhân đã gắn sao ở thanh bên</string>
+    <string name="show_drawer_agents_desc">Liệt kê các tác nhân đã gắn sao phía trên các cuộc trò chuyện đã ghim ở thanh bên</string>
 </resources>

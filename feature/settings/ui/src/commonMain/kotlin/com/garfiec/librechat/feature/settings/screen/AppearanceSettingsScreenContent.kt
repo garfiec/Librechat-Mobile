@@ -82,6 +82,7 @@ class AppearanceSettingsActions(
     val onUseDynamicColor: (Boolean) -> Unit,
     val onAccentColor: (argb: Int) -> Unit,
     val onTabletSidebarGestureEnabled: (Boolean) -> Unit,
+    val onShowDrawerAgents: (Boolean) -> Unit,
 )
 
 @Composable
@@ -173,6 +174,15 @@ fun AppearanceSettingsContent(
                     title = stringResource(Res.string.appearance_chat_appearance),
                     summary = chatLayoutSummary(chatLayout),
                     onClick = onNavigateToChatLayout,
+                )
+            }
+            row(key = "show_drawer_agents_row") {
+                SettingsSwitchRow(
+                    icon = Icons.Default.Forum,
+                    title = stringResource(Res.string.show_drawer_agents),
+                    description = stringResource(Res.string.show_drawer_agents_desc),
+                    checked = general.showDrawerAgents,
+                    onCheckedChange = actions.onShowDrawerAgents,
                 )
             }
         }
