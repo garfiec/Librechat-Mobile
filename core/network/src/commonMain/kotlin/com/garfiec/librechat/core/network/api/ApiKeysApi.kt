@@ -58,12 +58,12 @@ class ApiKeysApi constructor(
         }
     }
 
-    /** The agents a key can be granted MCP access for (0.8.10-rc1). */
+    /** The agents a key can be granted MCP access for (0.9.0-rc1). */
     suspend fun listGrantAgents(): ApiKeyAgentsResponse =
         client.get { url { path("api/api-keys/agents") } }.body()
 
     /**
-     * The run grant of key [keyId] for [agentId] (0.8.10-rc1): the same view as a schedule's consent.
+     * The run grant of key [keyId] for [agentId] (0.9.0-rc1): the same view as a schedule's consent.
      * Errors carry a `code` (`consent_not_found` 404, `consent_invalid` 400, …).
      */
     suspend fun getMcpGrant(keyId: String, agentId: String): ScheduleMcpConsentView =

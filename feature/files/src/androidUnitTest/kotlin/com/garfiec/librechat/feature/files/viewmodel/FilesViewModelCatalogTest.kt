@@ -71,7 +71,7 @@ class FilesViewModelCatalogTest {
 
     @Test
     fun `the picker searches the server catalog where it is offered`() = runTest {
-        detected.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detected.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { fileRepository.getFileCatalog("", FileCatalogView.ALL, null) } returns
             Result.Success(FileListPage(listOf(document)))
         coEvery { fileRepository.getFileCatalog("", FileCatalogView.IMAGES, null) } returns

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Settings › Account's GitHub accounts (0.8.10-rc1, upstream `Integrations/Accounts.tsx`): list,
+ * Settings › Account's GitHub accounts (0.9.0-rc1, upstream `Integrations/Accounts.tsx`): list,
  * add (an in-app sign-in for pull requests), pick the pull request default, reconnect, disconnect.
  * The app offers only the `pulls` feature: event connections are set up on the web. A server
  * without the route lists nothing, so the section stays hidden.

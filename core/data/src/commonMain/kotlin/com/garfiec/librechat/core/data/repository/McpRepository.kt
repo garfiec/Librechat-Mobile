@@ -70,7 +70,7 @@ interface McpRepository {
      */
     suspend fun saveUserVars(serverName: String, values: Map<String, String?>): Result<Unit>
 
-    /** The server clears a single saved variable sent as null (0.8.10-rc1); before, only Remove clears. */
+    /** The server clears a single saved variable sent as null (0.9.0-rc1); before, only Remove clears. */
     fun canClearOneUserVar(): Boolean
 
     /** Deletes this user's variables for [serverName], and its OAuth tokens with them. */

@@ -55,7 +55,7 @@ data class QueueState(
     val serverReply: ServerReply? = null,
 )
 
-/** A queued turn's run as its admitted receipt names it (0.8.10-rc1 `responseMessageId`, `generationCreatedAt`). */
+/** A queued turn's run as its admitted receipt names it (0.9.0-rc1 `responseMessageId`, `generationCreatedAt`). */
 @Immutable
 data class ServerReply(val messageId: String, val generationCreatedAt: Long)
 

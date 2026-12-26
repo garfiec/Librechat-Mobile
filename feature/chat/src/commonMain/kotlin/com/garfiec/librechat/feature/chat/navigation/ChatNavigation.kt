@@ -124,7 +124,7 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
  * signed-in account's server is pushed only after the switch to that account has reset the stack.
  * With [projectId], [shareId] is a chat shared read-only with that project.
  */
-/** The artifact library (0.8.10-rc1 exhibits). */
+/** The artifact library (0.9.0-rc1 exhibits). */
 @Serializable data object ArtifactLibrary : ChatRoute
 
 /** One library artifact at [version], or its newest when null. */

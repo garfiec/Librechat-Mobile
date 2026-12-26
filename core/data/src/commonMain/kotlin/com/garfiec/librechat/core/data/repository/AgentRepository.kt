@@ -100,7 +100,7 @@ interface AgentRepository {
     suspend fun getAgentVersions(id: String): Result<List<JsonElement>>
     suspend fun getAgentCategories(): Result<List<AgentCategory>>
 
-    /** The model specs offered as handoff targets (0.8.10-rc1, `GET /api/agents/handoff-targets`). */
+    /** The model specs offered as handoff targets (0.9.0-rc1, `GET /api/agents/handoff-targets`). */
     suspend fun getHandoffTargets(): Result<List<HandoffTarget>>
 
     // Avatar

@@ -167,7 +167,7 @@ class AttachmentRecoveryTest {
         )
     }
 
-    // --- leaving older files out (0.8.10-rc1) ---
+    // --- leaving older files out (0.9.0-rc1) ---
 
     private val olderPath = listOf(
         user("u1", files = true),

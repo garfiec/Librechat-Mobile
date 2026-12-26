@@ -18,7 +18,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * The File Trash (v0.8.10-rc1). [moveToTrash] takes files off the [listed] files at once (the
+ * The File Trash (v0.9.0-rc1). [moveToTrash] takes files off the [listed] files at once (the
  * server hides a trashed file from `GET /api/files`) and offers them back through [pendingUndo].
  * The Trash page (`GET /api/files/trash`) loads when first shown and again after a change made
  * elsewhere ([markStale]), with restore and permanent delete per row. A row past its purge time is

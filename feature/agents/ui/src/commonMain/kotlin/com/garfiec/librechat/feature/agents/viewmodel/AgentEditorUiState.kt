@@ -184,7 +184,7 @@ data class AgentEditorUiState(
     val isThinkingDisplayUpdatesAvailable: Boolean = false,
     /** Whether Gemini Hydrogen's `thinkingLevel` list (with `xhigh`) may be offered (v0.8.9+); see AgentCapabilitiesDelegate. */
     val isThinkingLevelXhighAvailable: Boolean = false,
-    /** The "Text-only model" switch may be offered (`text_only`, v0.8.10-rc1); see AgentCapabilitiesDelegate. */
+    /** The "Text-only model" switch may be offered (`text_only`, v0.9.0-rc1); see AgentCapabilitiesDelegate. */
     val isTextOnlyAvailable: Boolean = false,
     /** A removal waiting on the user's confirmation; see [agentFileRemovalDeletes]. */
     val pendingFileRemoval: PendingAgentFileRemoval? = null,

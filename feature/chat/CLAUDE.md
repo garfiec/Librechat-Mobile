@@ -325,7 +325,7 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
   that swaps the message in; the last message parses markdown synchronously
   (`LocalImmediateMarkdown`). Reverting any of these brings back the completion flicker.
 
-### Deleting a message (v0.8.10-rc1)
+### Deleting a message (v0.9.0-rc1)
 `MessageDeletionDelegate` takes the row off at once; the DELETE goes out when the Undo snackbar closes,
 the chat is left, or a run is about to start (`SendReadinessDelegate` sends and waits: the run would
 read the message otherwise). **While `MessagesState.pendingDeletions` holds a row, every read of the
@@ -495,7 +495,7 @@ Models write both the private-use character and its literal escape: convert the 
     account switch ends nothing (a reload would use the new account); the same guard runs after the
     status read, so a switch during it neither resumes nor reloads.
   - A job found gone (`ResumeExpired`, and the network-recovery reload) drains the queue only when
-    the status's `terminalOutcome` (0.8.10-rc1) reports the followed run, by its epoch, `complete`;
+    the status's `terminalOutcome` (0.9.0-rc1) reports the followed run, by its epoch, `complete`;
     `aborted`, `error`, another run's outcome or none holds it.
 - **Stop** POSTs `abortChat()` and **must not cancel the stream job**: the server ends the run with a
   `final` frame flagged `aborted` that carries the partial, and `handleFinal` reads `aborted` off the

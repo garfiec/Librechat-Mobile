@@ -143,7 +143,7 @@ class ApiKeysViewModel(
         _uiState.value = _uiState.value.copy(error = null)
     }
 
-    // MCP access (0.8.10-rc1, web `KeyGrant.tsx`). Nothing is toggled locally: every write re-reads
+    // MCP access (0.9.0-rc1, web `KeyGrant.tsx`). Nothing is toggled locally: every write re-reads
     // the grant, and the sheet shows only what the server reports.
 
     /** Opens [key]'s MCP access sheet and reads the agents it could be granted for. */

@@ -117,7 +117,7 @@ class ChatApi constructor(
         }.bodyUnlessRefused()
 
     /**
-     * POST /api/agents/chat/compact (0.8.10-rc1) — queues a compaction into the live run, which
+     * POST /api/agents/chat/compact (0.9.0-rc1) — queues a compaction into the live run, which
      * summarizes at its next safe point. 202 `{queued:true}`; refusals carry a `code`
      * (`NO_ACTIVE_RUN`, `RUN_REPLACED`, `COMPACTION_NOT_AVAILABLE`, `COMPACTION_DISABLED`).
      */

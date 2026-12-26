@@ -37,7 +37,7 @@ class McpRepositoryImplTest {
         coVerify { api.saveUserVars("gh", mapOf("USER" to "ada")) }
         assertThat(repository.canClearOneUserVar()).isFalse()
 
-        backend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        backend.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         repository.saveUserVars("gh", mapOf("TOKEN" to null, "USER" to "ada"))
         coVerify { api.saveUserVars("gh", mapOf("TOKEN" to null, "USER" to "ada")) }
         assertThat(repository.canClearOneUserVar()).isTrue()

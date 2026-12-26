@@ -108,7 +108,7 @@ class MessageEditingDelegateTest {
         val state get() = flow.value
     }
 
-    // ── Compact while a reply streams (0.8.10-rc1) ───────────────────
+    // ── Compact while a reply streams (0.9.0-rc1) ───────────────────
 
     @Test
     fun `compact while streaming queues into the live run once`() = runTest {

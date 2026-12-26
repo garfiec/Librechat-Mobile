@@ -13,7 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 
 /**
  * One page of a child thread's messages (`GET /api/convos/:parent/subagents/:threadId/messages`,
- * v0.8.10-rc1): rows shaped and previewed as a conversation load, oldest first. [earlier] reads the
+ * v0.9.0-rc1): rows shaped and previewed as a conversation load, oldest first. [earlier] reads the
  * page before this one; null when this page holds the thread's first row.
  *
  * A request naming `limit` or `cursor` gets this object; a server that predates paging answers the

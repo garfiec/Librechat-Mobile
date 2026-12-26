@@ -41,7 +41,7 @@ data class AgentToolCall(
      */
     val inputValidationError: Boolean? = null,
     /**
-     * The id of the skill a `skill` call loaded (0.8.10-rc1): names the skill that ran, where its
+     * The id of the skill a `skill` call loaded (0.9.0-rc1): names the skill that ran, where its
      * name could match a different one of the reader's. Public share links leave it out.
      */
     val skillId: String? = null,
@@ -121,7 +121,7 @@ data class AgentToolCall(
      */
     val subagentIdentity: SubagentIdentity? = null,
     /**
-     * The human review this call paused for (0.8.10-rc1 stamps the reviewer's [ToolCallApproval.decision]
+     * The human review this call paused for (0.9.0-rc1 stamps the reviewer's [ToolCallApproval.decision]
      * onto the saved part). A recorded decision resolves the review even when [output] is empty.
      */
     val approval: ToolCallApproval? = null,

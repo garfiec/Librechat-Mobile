@@ -259,7 +259,7 @@ class SkillsApi(
         }.body()
 
     /**
-     * `POST /api/skills/import/github` (0.8.10-rc1): installs a skill from a public repository,
+     * `POST /api/skills/import/github` (0.9.0-rc1): installs a skill from a public repository,
      * named as `owner/repo`, a GitHub URL or a `npx skills add` command. A source holding several
      * skills answers with [GitHubSkillChoices]; the repeat names one with [selection].
      */
@@ -286,7 +286,7 @@ class SkillsApi(
         }
     }
 
-    // --- Adaptive skills (0.8.10-rc1): the author's revisions and an agent's held suggestions ---
+    // --- Adaptive skills (0.9.0-rc1): the author's revisions and an agent's held suggestions ---
 
     /** `GET /api/skills/:id/revisions`, newest first, without the content they keep. */
     suspend fun listRevisions(skillId: String): SkillRevisionsResponse =

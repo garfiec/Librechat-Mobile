@@ -651,7 +651,7 @@ internal fun ChatUiState.serverCanOwn(spec: QueuedMessage): Boolean {
 }
 
 /**
- * A model-only chat queues on servers that freeze the running turn's settings for it (0.8.10-rc1).
+ * A model-only chat queues on servers that freeze the running turn's settings for it (0.9.0-rc1).
  * The server holds the turn only behind this user's own live run, named by
  * `expectedPredecessorCreatedAt`; an Assistants thread never queues.
  */

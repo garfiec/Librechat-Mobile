@@ -70,7 +70,7 @@ fun AgentHandoffsSection(
     onUpdateEdge: (index: Int, edge: HandoffEdge) -> Unit,
     onRemoveEdge: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
-    /** Model specs the server offers as handoff targets (0.8.10-rc1): a target only, never a source. */
+    /** Model specs the server offers as handoff targets (0.9.0-rc1): a target only, never a source. */
     specTargets: List<AgentHandoffDisplayData> = emptyList(),
 ) {
     val targets = remember(availableAgents, specTargets) { availableAgents + specTargets }

@@ -138,7 +138,7 @@ fun MessageList(
     onRetryWithoutFiles: (failedReplyId: String) -> Unit = {},
     onBranchWithoutFiles: (failedReplyId: String) -> Unit = {},
     /**
-     * "Retry without older files" (0.8.10-rc1 file exclusion): [recoveryExclusionSupported] is its
+     * "Retry without older files" (0.9.0-rc1 file exclusion): [recoveryExclusionSupported] is its
      * gate and [recoveryExcluded] what the conversation already leaves out (null until read, which
      * [onLoadFileExclusion] asks for).
      */

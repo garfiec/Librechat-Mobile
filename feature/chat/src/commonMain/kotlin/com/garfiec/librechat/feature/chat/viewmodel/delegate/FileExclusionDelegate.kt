@@ -11,7 +11,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.FileExclusionHandle
 import kotlinx.coroutines.launch
 
 /**
- * The files a chat leaves out of later turns (0.8.10-rc1, `/api/convos/:id/files/exclusion`), as
+ * The files a chat leaves out of later turns (0.9.0-rc1, `/api/convos/:id/files/exclusion`), as
  * the failed-reply recovery card uses them: [load] reads the list once, and [retryWithoutOlderFiles]
  * leaves the earlier turns' files out, then sends the failed turn again with its own ([resend]).
  */

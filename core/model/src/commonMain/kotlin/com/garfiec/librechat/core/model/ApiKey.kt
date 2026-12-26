@@ -19,12 +19,12 @@ data class ApiKeysResponse(
     val keys: List<ApiKey> = emptyList(),
     /**
      * A run started with one of these keys may use an agent's MCP tools only as the owner granted
-     * them per agent (`remoteIntegrations` delegated mode, 0.8.10-rc1); absent otherwise.
+     * them per agent (`remoteIntegrations` delegated mode, 0.9.0-rc1); absent otherwise.
      */
     val grants: Boolean = false,
 )
 
-/** `GET /api/api-keys/agents` (0.8.10-rc1): the agents a key's run may name, sorted by name. */
+/** `GET /api/api-keys/agents` (0.9.0-rc1): the agents a key's run may name, sorted by name. */
 @Serializable
 data class ApiKeyAgentsResponse(val agents: List<ApiKeyAgent> = emptyList())
 

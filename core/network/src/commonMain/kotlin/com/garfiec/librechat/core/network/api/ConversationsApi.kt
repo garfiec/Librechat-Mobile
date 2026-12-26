@@ -124,7 +124,7 @@ class ConversationsApi constructor(
         checkNotNull(fetchConversation(conversationId, ifSaved = false))
 
     /**
-     * [getConversation] with `?missing=empty` (0.8.10-rc1): a chat the server has not saved yet
+     * [getConversation] with `?missing=empty` (0.9.0-rc1): a chat the server has not saved yet
      * (its first run starts before its record is written) answers 204, returned as null, not 404.
      */
     suspend fun getConversationIfSaved(conversationId: String): Conversation? =
@@ -221,7 +221,7 @@ class ConversationsApi constructor(
         }.body()
 
     /**
-     * `POST /api/convos/import/jobs` (0.8.10-rc1) → 202 with the job, which inspects the export in
+     * `POST /api/convos/import/jobs` (0.9.0-rc1) → 202 with the job, which inspects the export in
      * the background. 409 `{error: "busy"}` while another import is active; 413 over the size limit.
      */
     suspend fun startImportJob(fileBytes: ByteArray, filename: String, contentType: String): ConversationImportJob =
@@ -284,7 +284,7 @@ class ConversationsApi constructor(
         }.body()
 
     /**
-     * POST /api/convos/:conversationId/code-approval-mode (0.8.10-rc1): stores the chat's mode, which
+     * POST /api/convos/:conversationId/code-approval-mode (0.9.0-rc1): stores the chat's mode, which
      * a running response reads before its next gated call. `404` while the chat is not saved yet.
      */
     suspend fun setCodeApprovalMode(conversationId: String, mode: String) {
@@ -295,7 +295,7 @@ class ConversationsApi constructor(
     }
 
     /**
-     * The files [conversationId] leaves out of later turns (0.8.10-rc1). Another user's or a missing
+     * The files [conversationId] leaves out of later turns (0.9.0-rc1). Another user's or a missing
      * conversation answers as one that leaves nothing out.
      */
     suspend fun getFileExclusion(conversationId: String): FileExclusionResponse =

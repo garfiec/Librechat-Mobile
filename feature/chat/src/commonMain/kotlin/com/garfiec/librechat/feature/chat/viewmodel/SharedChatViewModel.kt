@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  * addresses the branch by its tip's index in the snapshot instead (scripts/mirrors.json
  * `share-fork-index-revision`, `share-viewer-active-tail`).
  *
- * With [projectId], [shareId] is a chat shared with that project (v0.8.10-rc1): it is read, its
+ * With [projectId], [shareId] is a chat shared with that project (v0.9.0-rc1): it is read, its
  * files fetched and Continue answered through the project's routes, which answer as a link does.
  */
 class SharedChatViewModel(

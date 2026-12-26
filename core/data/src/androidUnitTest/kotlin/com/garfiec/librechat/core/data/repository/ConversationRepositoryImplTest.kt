@@ -267,7 +267,7 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `refreshConversationIfSaved reads an unsaved chat as null on a server that answers 204`() = runTest {
-        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detectedBackend.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { conversationsApi.getConversationIfSaved("convo-1") } returns null
 
         val result = repository.refreshConversationIfSaved("convo-1", originAccount = null)

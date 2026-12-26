@@ -286,7 +286,7 @@ data class AttachmentRecoveryView(
 /**
  * The recovery card for each failed reply on [path], keyed by reply id. [branchSupported] is the
  * rc1 gate: an older server ignores `excludeFiles` and returns an ordinary copy.
- * [exclusionSupported] is the 0.8.10-rc1 file-exclusion gate, and [excluded] what the conversation
+ * [exclusionSupported] is the 0.9.0-rc1 file-exclusion gate, and [excluded] what the conversation
  * already leaves out (null until read): a turn that failed again after its older files went is not
  * offered to drop them again.
  */

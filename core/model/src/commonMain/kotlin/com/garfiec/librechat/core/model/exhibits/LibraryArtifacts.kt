@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Standalone artifacts, the entries of the artifact library (`/api/artifacts`, 0.8.10-rc1). Not
+ * Standalone artifacts, the entries of the artifact library (`/api/artifacts`, 0.9.0-rc1). Not
  * the artifacts written inside a message, which have no server-side record.
  */
 object LibraryArtifactKind {

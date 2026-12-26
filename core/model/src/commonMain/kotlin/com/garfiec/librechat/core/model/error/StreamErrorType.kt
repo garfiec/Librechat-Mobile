@@ -247,7 +247,7 @@ enum class StreamErrorType(
 
     /**
      * The chat start POST was refused 409 because automatic completions added turns this client has
-     * not loaded (0.8.10-rc1). Nothing ran; the chat is reloaded so the next send follows them.
+     * not loaded (0.9.0-rc1). Nothing ran; the chat is reloaded so the next send follows them.
      */
     COMPLETION_BRANCH_CHANGED(ServerErrorCode.COMPLETION_BRANCH_CHANGED, classifiesPayload = false),
 

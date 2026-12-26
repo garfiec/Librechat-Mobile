@@ -83,5 +83,5 @@ class McpRepositoryImpl(
 }
 
 /** First release where a null variable clears that one value (`landingCommit` c9041870f7e6). */
-private const val CLEAR_ONE_MIN_VERSION = "0.8.10-rc1"
+private const val CLEAR_ONE_MIN_VERSION = "0.9.0-rc1"
 private const val CLEAR_ONE_LANDED = "2026-12-08"

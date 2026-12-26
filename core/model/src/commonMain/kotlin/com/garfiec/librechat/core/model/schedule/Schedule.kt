@@ -40,7 +40,7 @@ data class Schedule(
     val chatProjectId: String? = null,
     val enabled: Boolean = true,
     /**
-     * Runs only while every MCP server its agent uses is ready (0.8.10-rc1). Unset, a server that
+     * Runs only while every MCP server its agent uses is ready (0.9.0-rc1). Unset, a server that
      * isn't ready is left out of the run and the rest goes ahead.
      */
     val mcpStrict: Boolean? = null,
@@ -352,10 +352,10 @@ object ScheduleRunStatus {
     const val SKIPPED_OVERLAP = "skipped_overlap"
     const val SKIPPED_BALANCE = "skipped_balance"
 
-    /** An event subscription's delivery its hourly cap left out (0.8.10-rc1). */
+    /** An event subscription's delivery its hourly cap left out (0.9.0-rc1). */
     const val SKIPPED_CAP = "skipped_cap"
 
-    /** An event subscription's delivery refused before its run started (0.8.10-rc1). */
+    /** An event subscription's delivery refused before its run started (0.9.0-rc1). */
     const val REFUSED = "refused"
 
     /** The runs that began, so have a chat worth opening (web `CHAT_RUNS`). */
@@ -449,7 +449,7 @@ data class ScheduleCadence(
 }
 
 /** `mcpStrict` on create and edit (037474763318): `supportsFeature(detected, this, SCHEDULE_MCP_STRICT_LANDED)`. */
-const val SCHEDULE_MCP_STRICT_MIN_VERSION = "0.8.10-rc1"
+const val SCHEDULE_MCP_STRICT_MIN_VERSION = "0.9.0-rc1"
 const val SCHEDULE_MCP_STRICT_LANDED = "2026-11-20"
 
 /** Bound on a stored cron expression; five fields each holding a list run long. */

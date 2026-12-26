@@ -189,7 +189,7 @@ class StreamErrorTypeTest {
         assertNull(StreamErrorType.parse(changed))
     }
 
-    /** `assertForegroundAppendReady` and `requireAssistantProtectionRequest`, 0.8.10-rc1. */
+    /** `assertForegroundAppendReady` and `requireAssistantProtectionRequest`, 0.9.0-rc1. */
     @Test
     fun a_start_post_refused_for_a_moved_branch_or_reply_protection_maps_to_its_marker() {
         val moved = """{"code":"COMPLETION_BRANCH_CHANGED","error":"Refresh the conversation before sending another message."}"""
@@ -214,7 +214,7 @@ class StreamErrorTypeTest {
         assertNull(StreamErrorType.startFailureMarker("""{"error":"Forbidden","message":"Insufficient permissions"}""", 403))
     }
 
-    /** `getRetiredConversationRefusal` and `withRetiredEndpointGuard`, 0.8.10-rc1. */
+    /** `getRetiredConversationRefusal` and `withRetiredEndpointGuard`, 0.9.0-rc1. */
     @Test
     fun a_start_post_refused_for_a_retired_endpoint_maps_to_its_marker() {
         val readOnly = """{"code":"CONVERSATION_ENDPOINT_RETIRED",""" +

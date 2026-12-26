@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Imports a conversation export. From 0.8.10-rc1 the server inspects the
+ * Imports a conversation export. From 0.9.0-rc1 the server inspects the
  * file in the background into a preview the user confirms, and imports it while the app polls; on
  * older servers the legacy route writes it at once and answers with counts. The server owns the
  * job, so the page reads it again when it opens.
@@ -133,7 +133,7 @@ class ConversationImportViewModel(
     }
 
     private companion object {
-        const val JOBS_MIN_VERSION = "0.8.10-rc1"
+        const val JOBS_MIN_VERSION = "0.9.0-rc1"
         const val JOBS_LANDED = "2026-12-21"
         const val RUNNING_POLL_MS = 800L
         const val READY_POLL_MS = 3_000L

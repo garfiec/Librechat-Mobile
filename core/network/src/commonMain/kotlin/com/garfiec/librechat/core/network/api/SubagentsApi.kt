@@ -13,7 +13,7 @@ import io.ktor.http.encodeURLPathPart
 import io.ktor.http.path
 
 /**
- * Read-only views of a conversation's child threads (v0.8.8-rc2), and from v0.8.10-rc1 the child's
+ * Read-only views of a conversation's child threads (v0.8.8-rc2), and from v0.9.0-rc1 the child's
  * own messages a page at a time.
  *
  * The control route (`POST …/:threadId/control`) and the per-task activity SSE stream are
@@ -68,7 +68,7 @@ class SubagentsApi constructor(
         }.body()
 
     /**
-     * One page of the child's own messages (v0.8.10-rc1), newest first unless [cursor] names an
+     * One page of the child's own messages (v0.9.0-rc1), newest first unless [cursor] names an
      * `earlier` a previous page returned. Previewed as a conversation load is: a previewed call's
      * full part is [getThreadToolCallPart]. `limit` is always sent, so the answer is always a page.
      */

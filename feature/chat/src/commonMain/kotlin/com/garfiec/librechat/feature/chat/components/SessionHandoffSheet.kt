@@ -13,7 +13,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Session handoff for [conversationId] (0.8.10-rc1). Its view model is keyed by the chat and lives
+ * Session handoff for [conversationId] (0.9.0-rc1). Its view model is keyed by the chat and lives
  * as long as the chat screen, so a confirmation sent once is never offered again on reopening.
  */
 @Composable

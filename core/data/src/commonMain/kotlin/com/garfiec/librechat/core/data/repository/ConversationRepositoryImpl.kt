@@ -627,10 +627,10 @@ class ConversationRepositoryImpl(
         const val PINNED_FILTER_MIN_VERSION = "0.8.8-rc2"
         const val PINNED_FILTER_LANDED_DATE = "2026-08-16"
 
-        /** `GET /api/convos/:id?missing=empty` answers an unsaved chat 204 (0.8.10-rc1, landed 2026-12-02). */
+        /** `GET /api/convos/:id?missing=empty` answers an unsaved chat 204 (0.9.0-rc1, landed 2026-12-02). */
         fun supportsMissingEmpty(detected: DetectedBackend?): Boolean = BackendVersion.supportsFeature(
             detected,
-            minVersion = "0.8.10-rc1",
+            minVersion = "0.9.0-rc1",
             landedDate = "2026-12-02",
         )
 

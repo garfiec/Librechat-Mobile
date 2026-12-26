@@ -822,13 +822,13 @@ private fun FileSortField.serverSortBy(): FileListSortBy = when (this) {
     FileSortField.DATE, FileSortField.TYPE -> FileListSortBy.UPDATED_AT
 }
 
-private const val PAGED_LIST_MIN_VERSION = "0.8.10-rc1"
+private const val PAGED_LIST_MIN_VERSION = "0.9.0-rc1"
 private const val PAGED_LIST_LANDED = "2026-12-03"
 
-private const val CATALOG_MIN_VERSION = "0.8.10-rc1"
+private const val CATALOG_MIN_VERSION = "0.9.0-rc1"
 private const val CATALOG_LANDED = "2026-11-29"
 
-private const val TRASH_MIN_VERSION = "0.8.10-rc1"
+private const val TRASH_MIN_VERSION = "0.9.0-rc1"
 private const val TRASH_LANDED = "2026-11-29"
 
 private val DefaultSort = SortSpec(FileSortField.DATE, FileSortOrder.DESCENDING)
@@ -842,7 +842,7 @@ private data class TransientState(
     val error: String? = null,
     val isSelectionMode: Boolean = false,
     val isPickerMode: Boolean = false,
-    /** The picker searches the server's catalog (v0.8.10-rc1) instead of filtering the loaded list. */
+    /** The picker searches the server's catalog (v0.9.0-rc1) instead of filtering the loaded list. */
     val usesCatalog: Boolean = false,
     val selectedFileIds: Set<String> = emptySet(),
     val previewFile: FilePreviewDisplayData? = null,

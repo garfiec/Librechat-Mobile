@@ -2,17 +2,17 @@ package com.garfiec.librechat.core.model
 
 /**
  * The key shape upstream's memory validators accept (`packages/data-provider/src/memory.ts`): from
- * 0.8.10-rc1 digits too ([MEMORY_KEY_PATTERN]), before that only [MEMORY_KEY_PATTERN_LETTERS]. Any
+ * 0.9.0-rc1 digits too ([MEMORY_KEY_PATTERN]), before that only [MEMORY_KEY_PATTERN_LETTERS]. Any
  * other key is refused (a bare 500 before rc3, a 400 since). Registered in `scripts/mirrors.json`;
  * upstream labels its own client copy a mirror too.
  */
 val MEMORY_KEY_PATTERN: Regex = Regex("^[a-z0-9_]+\$")
 
-/** The key shape a server before 0.8.10-rc1 accepts: no digits. */
+/** The key shape a server before 0.9.0-rc1 accepts: no digits. */
 val MEMORY_KEY_PATTERN_LETTERS: Regex = Regex("^[a-z_]+\$")
 
 /** First release whose memory keys may hold digits (`landingCommit` 2a421135977b). */
-const val MEMORY_KEY_DIGITS_MIN_VERSION: String = "0.8.10-rc1"
+const val MEMORY_KEY_DIGITS_MIN_VERSION: String = "0.9.0-rc1"
 const val MEMORY_KEY_DIGITS_LANDED: String = "2026-12-05"
 
 /**

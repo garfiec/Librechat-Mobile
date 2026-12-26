@@ -309,7 +309,7 @@ class SseClient(
         .onCompletion { requestActivityTracker?.end() }
 
     /**
-     * `GET /api/convos/:conversationId/title/stream` (0.8.10-rc1): a pending title, then the end
+     * `GET /api/convos/:conversationId/title/stream` (0.9.0-rc1): a pending title, then the end
      * frame. One connection and no retry; every failure (a 404 from a server without the route, a
      * drop) ends as `Ended(settled = false)`, which sends the caller to `/gen_title` as web does.
      */

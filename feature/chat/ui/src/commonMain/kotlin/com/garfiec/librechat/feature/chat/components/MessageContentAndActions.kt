@@ -93,7 +93,7 @@ private const val DISABLED_ALPHA = 0.38f
 internal val LocalFeedbackEnabled = compositionLocalOf { true }
 
 /**
- * Delete for the thread's messages (v0.8.10-rc1), provided by `MessageList` only where it is
+ * Delete for the thread's messages (v0.9.0-rc1), provided by `MessageList` only where it is
  * offered; null in comparison panes, shared links and chats that can't delete. A local rather than
  * a bubble parameter because both platforms' bubbles reach the action row through
  * [MessageContentAndActions].

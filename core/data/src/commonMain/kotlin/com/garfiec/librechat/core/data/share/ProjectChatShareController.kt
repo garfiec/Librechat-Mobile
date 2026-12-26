@@ -28,7 +28,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The share sheet's "Share with project" part (v0.8.10-rc1, web `ShareChat`): shares a chat
+ * The share sheet's "Share with project" part (v0.9.0-rc1, web `ShareChat`): shares a chat
  * read-only with the project it is in, updates the shared copy, or stops sharing it.
  *
  * Shown for a chat in a project when the role has PROJECTS SHARE_CHATS, and for a chat shared
@@ -212,7 +212,7 @@ class ProjectChatShareController(
     }
 
     private companion object {
-        const val MIN_VERSION = "0.8.10-rc1"
+        const val MIN_VERSION = "0.9.0-rc1"
         const val LANDED = "2026-12-20"
         const val HTTP_NOT_FOUND = 404
 

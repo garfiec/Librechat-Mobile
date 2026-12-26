@@ -24,7 +24,7 @@ data class Balance(
      */
     val refillMode: String? = null,
     /**
-     * ISO-8601 timestamp with an explicit offset that refill periods are aligned to (0.8.10-rc1); null
+     * ISO-8601 timestamp with an explicit offset that refill periods are aligned to (0.9.0-rc1); null
      * or absent for periods that run from the last refill.
      */
     val refillAnchor: String? = null,

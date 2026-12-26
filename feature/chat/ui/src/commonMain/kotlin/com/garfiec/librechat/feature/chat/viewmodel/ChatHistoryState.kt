@@ -12,7 +12,7 @@ import com.garfiec.librechat.core.model.usage.UsageAmount
 data class ChatHistoryState(
     /** Non-null while the composer writes a turn into the history instead of sending one. */
     val playgroundInsert: PlaygroundInsert? = null,
-    /** File ids the conversation leaves out of later turns (0.8.10-rc1); null until read. */
+    /** File ids the conversation leaves out of later turns (0.9.0-rc1); null until read. */
     val excludedFiles: Set<String>? = null,
     /** An exclusion change from the recovery card is being saved; its buttons wait. */
     val fileExclusionSaving: Boolean = false,
@@ -101,7 +101,7 @@ val ChatUiState.canInsertInHistory: Boolean
 enum class InsertRole { USER, ASSISTANT }
 
 /**
- * The composer's insert mode (Playground, 0.8.10-rc1): Send writes [role]'s turn below
+ * The composer's insert mode (Playground, 0.9.0-rc1): Send writes [role]'s turn below
  * [anchorMessageId] instead of starting a reply. [ready] once the server said the history can be
  * written; [saving] while the write is out.
  */

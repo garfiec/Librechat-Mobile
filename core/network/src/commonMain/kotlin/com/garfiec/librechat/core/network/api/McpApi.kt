@@ -183,7 +183,7 @@ class McpApi constructor(
     /**
      * Saves this user's variables for [serverName] through web's plugin-auth route
      * (`POST /api/user/plugins`, not `arg`-wrapped). A value replaces the saved one and, from
-     * 0.8.10-rc1, null clears it; an empty one keeps it there, but older servers overwrite it, so
+     * 0.9.0-rc1, null clears it; an empty one keeps it there, but older servers overwrite it, so
      * callers send only what the user typed or cleared. The server drops the user's connection, so a
      * reconnect follows.
      */

@@ -287,7 +287,7 @@ class SendCompletionDelegate(
     }
 
     /**
-     * Records the read stamps a stopped or failed reply's terminal frame carried (0.8.10-rc1), so
+     * Records the read stamps a stopped or failed reply's terminal frame carried (0.9.0-rc1), so
      * the open chat acknowledges that reply as it does a completed one. Only for the open chat, and
      * never for a temporary one.
      */

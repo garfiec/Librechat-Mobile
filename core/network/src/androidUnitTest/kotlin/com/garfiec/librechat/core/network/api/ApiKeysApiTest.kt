@@ -23,7 +23,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-/** Wire shapes of the API keys' per-agent MCP grant routes (0.8.10-rc1). None is `arg`-wrapped. */
+/** Wire shapes of the API keys' per-agent MCP grant routes (0.9.0-rc1). None is `arg`-wrapped. */
 class ApiKeysApiTest {
 
     private val requests = mutableListOf<HttpRequestData>()

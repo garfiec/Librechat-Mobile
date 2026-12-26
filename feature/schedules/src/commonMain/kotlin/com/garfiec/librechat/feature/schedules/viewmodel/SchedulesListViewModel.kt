@@ -342,7 +342,7 @@ class SchedulesListViewModel(
         const val CONSENT_MIN_VERSION = "0.8.9-rc1"
 
         /** Confirm takes the owner's choice of tools (`allow`), and the old body answers 400. */
-        const val RUN_GRANT_MIN_VERSION = "0.8.10-rc1"
+        const val RUN_GRANT_MIN_VERSION = "0.9.0-rc1"
         const val RUN_GRANT_LANDED = "2026-11-19"
     }
 

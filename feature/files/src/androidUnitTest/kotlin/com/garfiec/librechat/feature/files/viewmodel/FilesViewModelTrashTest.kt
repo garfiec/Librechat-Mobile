@@ -69,7 +69,7 @@ class FilesViewModelTrashTest {
 
     @Test
     fun `a delete on a server with a Trash moves the files there and offers them back`() = runTest {
-        detected.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detected.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { fileRepository.moveFilesToTrash(any()) } returns
             Result.Success(FileTrashResult(changed = listOf("file-1", "file-2")))
         val viewModel = viewModel()

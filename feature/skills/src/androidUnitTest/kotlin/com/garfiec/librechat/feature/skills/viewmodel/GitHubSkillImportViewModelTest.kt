@@ -31,7 +31,7 @@ class GitHubSkillImportViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = mockk<SkillsRepository>()
-    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))
     private val config = mockk<ConfigRepository> {
         every { startupConfig } returns MutableStateFlow<StartupConfig?>(null)
         every { detectedBackend } returns detected

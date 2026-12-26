@@ -46,7 +46,7 @@ import com.garfiec.librechat.core.ui.theme.statusColors
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The servers and tools of one run-grant offer as boxes to tick (0.8.10-rc1, web `GrantTools`):
+ * The servers and tools of one run-grant offer as boxes to tick (0.9.0-rc1, web `GrantTools`):
  * the whole agent where the offer allows it, else each MCP tool by server, an "Ask me first" box per
  * allowed tool where a run can pause, and the agents' other tools.
  */

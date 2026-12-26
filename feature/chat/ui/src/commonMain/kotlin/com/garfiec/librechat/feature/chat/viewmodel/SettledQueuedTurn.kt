@@ -34,7 +34,7 @@ data class SettledQueuedTurn(
      */
     val boundaryConsumed: Boolean = false,
     /**
-     * The run the admission started (0.8.10-rc1). With no boundary reported it still proves every
+     * The run the admission started (0.9.0-rc1). With no boundary reported it still proves every
      * run end before it was the predecessor, so it fences those ([consumes]).
      */
     val generationCreatedAt: Long? = null,

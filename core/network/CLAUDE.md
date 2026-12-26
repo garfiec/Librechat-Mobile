@@ -192,7 +192,7 @@ from the `RequestIdentity` snapshot (rendered by `sseCustomHeaderLines`).
 
 ## The image cookie (`/images/*`, upstream 0.8.8-rc2+)
 
-The server's image mount authenticates by cookie, and from 0.8.10-rc1 also by a `Bearer` (an expired
+The server's image mount authenticates by cookie, and from 0.9.0-rc1 also by a `Bearer` (an expired
 one 401s; `SwitchBarrierPlugin`'s proactive renewal keeps it fresh). `ImageCookiePlugin` attaches the
 account's refresh token to exactly that mount, which older servers need; `isSecuredImagePath` decides
 what that is. Server side and the iOS cookie-jar guardrail: `DISCOVERY.md`.

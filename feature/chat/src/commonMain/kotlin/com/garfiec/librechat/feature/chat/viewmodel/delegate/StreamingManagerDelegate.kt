@@ -1264,7 +1264,7 @@ private sealed interface StreamEndReason {
 
     /**
      * The server-side job was gone when this client came back to it. [outcome] and [outcomeEpoch]
-     * are the inactive status's `terminalOutcome` (0.8.10-rc1): how, and which, run ended there.
+     * are the inactive status's `terminalOutcome` (0.9.0-rc1): how, and which, run ended there.
      * Null when no status was read or the server reports none.
      */
     data class ResumeExpired(
@@ -1438,7 +1438,7 @@ private fun PendingActionDelegate.applyStatus(status: ChatStatusResponse) {
 }
 
 /**
- * `/chat/status` for [conversationId]. A finished run's outcome (0.8.10-rc1) proves a run started at
+ * `/chat/status` for [conversationId]. A finished run's outcome (0.9.0-rc1) proves a run started at
  * its epoch, so the admissions it overtook retire as a live run's epoch retires them.
  */
 private suspend fun ChatRepository.runStatus(

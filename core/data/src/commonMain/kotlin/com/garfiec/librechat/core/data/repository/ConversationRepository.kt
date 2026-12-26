@@ -75,7 +75,7 @@ interface ConversationRepository {
 
     /**
      * [refreshConversation] for a chat whose first run may still be ahead of its record. On a server
-     * that takes `?missing=empty` (0.8.10-rc1) an unsaved chat is `Success(null)`; an older one
+     * that takes `?missing=empty` (0.9.0-rc1) an unsaved chat is `Success(null)`; an older one
      * answers it 404, an error, as [refreshConversation] does.
      */
     suspend fun refreshConversationIfSaved(id: String, originAccount: AccountId?): Result<Conversation?> =
@@ -102,7 +102,7 @@ interface ConversationRepository {
      */
     suspend fun importConversations(bytes: ByteArray, filename: String, mimeType: String): Result<ConversationImportSummary>
 
-    /** Uploads an export for a background import (0.8.10-rc1); the job previews it first. Same guard. */
+    /** Uploads an export for a background import (0.9.0-rc1); the job previews it first. Same guard. */
     suspend fun startImportJob(bytes: ByteArray, filename: String, mimeType: String): Result<ConversationImportJob>
 
     /** The user's background import, or null when there is none. */
@@ -158,7 +158,7 @@ interface ConversationRepository {
     suspend fun markUnread(id: String): Result<Unit>
 
     /**
-     * Records the reply stamps a terminal frame carried for a stopped or failed reply (0.8.10-rc1),
+     * Records the reply stamps a terminal frame carried for a stopped or failed reply (0.9.0-rc1),
      * so the open chat can acknowledge it. Cache only; a stamp older than the cached one is ignored.
      */
     suspend fun stampReply(conversation: Conversation, originAccount: AccountId?)

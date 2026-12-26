@@ -379,12 +379,12 @@ class SkillDetailViewModel(
 }
 
 /** Edits to a skill synced from outside (GitHub, Notion…) are refused from here on (`landingCommit` ac2dbbb46534). */
-private const val EXTERNAL_READ_ONLY_MIN_VERSION = "0.8.10-rc1"
+private const val EXTERNAL_READ_ONLY_MIN_VERSION = "0.9.0-rc1"
 private const val EXTERNAL_READ_ONLY_LANDED = "2026-12-09"
 
 /**
  * Where a skill is synced from, when the server refuses edits to it: a skill whose source is neither
- * inline nor deployment, on a server from 0.8.10-rc1. Null for any skill the server lets the viewer edit.
+ * inline nor deployment, on a server from 0.9.0-rc1. Null for any skill the server lets the viewer edit.
  */
 internal fun readOnlySyncSource(source: String?, detected: () -> DetectedBackend?): SkillSyncSource? {
     if (!isSyncedSource(source)) return null

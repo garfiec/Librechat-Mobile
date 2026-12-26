@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * The pull requests the open chat follows (web's `Chat/Watching.tsx`, 0.8.10-rc1). Asked only with
+ * The pull requests the open chat follows (web's `Chat/Watching.tsx`, 0.9.0-rc1). Asked only with
  * `agentEventsEnabled` and AGENT_EVENTS USE, for a saved chat: nothing is requested otherwise. The
  * list is read on open, when a run ends (a turn is what starts or stops a watch) and on return to
  * the app. A deployment that can't run events (`AGENT_EVENTS_NOT_SUPPORTED`) shows nothing.

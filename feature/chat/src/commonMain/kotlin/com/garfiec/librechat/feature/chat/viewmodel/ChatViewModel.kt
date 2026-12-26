@@ -1352,32 +1352,32 @@ class ChatViewModel(
                 )
                 val serverQueueModelOnly = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-12-07",
                 )
                 val serverQueueReasoningRoute = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-11-29",
                 )
                 val titleStream = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-11-30",
                 )
                 val retiredEndpointsReadOnly = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-12-09",
                 )
                 val messageDeletion = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-12-01",
                 )
                 val fileExclusion = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-11-20",
                 )
                 _uiState.update {
@@ -2717,7 +2717,7 @@ class ChatViewModel(
  * the list says this account can edit, on a server with the switch. False when unknown.
  */
 private suspend fun AgentRepository.isSavedTextOnly(agentId: String, detected: DetectedBackend?): Boolean {
-    if (!BackendVersion.supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-11-27")) return false
+    if (!BackendVersion.supportsFeature(detected, "0.9.0-rc1", landedDate = "2026-11-27")) return false
     if (listedEditVerdict(agentId) != true) return false
     return (getAgentForEditing(agentId) as? Result.Success)?.data?.textOnly == true
 }

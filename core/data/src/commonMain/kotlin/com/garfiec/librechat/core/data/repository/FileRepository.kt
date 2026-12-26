@@ -16,10 +16,10 @@ import com.garfiec.librechat.core.model.response.TrashPage
 interface FileRepository {
     suspend fun getFiles(): Result<List<FileObject>>
 
-    /** One page of the user's files, `GET /api/files?paged=true` (v0.8.10-rc1). */
+    /** One page of the user's files, `GET /api/files?paged=true` (v0.9.0-rc1). */
     suspend fun getFilesPage(cursor: String?, sortBy: FileListSortBy, descending: Boolean): Result<FileListPage>
 
-    /** One page of the composer picker's catalog, `GET /api/files/catalog` (v0.8.10-rc1). */
+    /** One page of the composer picker's catalog, `GET /api/files/catalog` (v0.9.0-rc1). */
     suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): Result<FileListPage>
 
     /** Fetches the server's upload config (`GET /api/files/config`), including the
@@ -67,7 +67,7 @@ interface FileRepository {
     ): Result<DeleteFilesResponse>
     suspend fun downloadFile(userId: String, fileId: String): Result<ByteArray>
 
-    /** One page of the Trash (v0.8.10-rc1); a null [cursor] is the first. */
+    /** One page of the Trash (v0.9.0-rc1); a null [cursor] is the first. */
     suspend fun getTrashPage(cursor: String?): Result<TrashPage>
 
     /**

@@ -41,7 +41,7 @@ import kotlin.concurrent.Volatile
 data class ArtifactVersionRef(val artifactId: String, val version: Int)
 
 /**
- * The artifact library (`/api/artifacts`, 0.8.10-rc1): the server's `exhibitsEnabled` and ARTIFACTS
+ * The artifact library (`/api/artifacts`, 0.9.0-rc1): the server's `exhibitsEnabled` and ARTIFACTS
  * USE. Also answers the run's `on_artifact_version` question: a version the library viewer shows
  * is answered by the viewer's own report, any other one is declined at once, so the agent's call
  * never waits for a display nobody sees.

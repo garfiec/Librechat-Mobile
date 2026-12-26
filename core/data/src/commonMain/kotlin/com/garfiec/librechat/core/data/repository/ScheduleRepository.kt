@@ -77,7 +77,7 @@ interface ScheduleRepository {
         lifetimeHours: Int,
     ): Result<ScheduleMcpConsentView>
 
-    /** Records the owner's choice from the offer (0.8.10-rc1); the authorization names the grant it replaces. */
+    /** Records the owner's choice from the offer (0.9.0-rc1); the authorization names the grant it replaces. */
     suspend fun confirmMcpGrant(id: String, authorization: ScheduleAuthorization): Result<ScheduleMcpConsentView>
 
     /** What a schedule of [agentId] could be allowed, before it exists or once it moves to that agent. */
@@ -85,10 +85,10 @@ interface ScheduleRepository {
 
     suspend fun revokeMcpConsent(id: String, expectedRevision: String): Result<Unit>
 
-    /** One page of the caller's runs, newest first (0.8.10-rc1); [before] is the last page's `next`. */
+    /** One page of the caller's runs, newest first (0.9.0-rc1); [before] is the last page's `next`. */
     suspend fun listRunHistory(before: String? = null, limit: Int? = null): Result<ScheduleRunHistory>
 
-    /** A fixed-chat run's pause and the references to decide it (0.8.10-rc1). */
+    /** A fixed-chat run's pause and the references to decide it (0.9.0-rc1). */
     suspend fun getFixedRunPause(runId: String): Result<FixedSchedulePause>
 
     suspend fun getFixedRunStop(runId: String): Result<FixedScheduleStop>
@@ -100,7 +100,7 @@ interface ScheduleRepository {
 
     /**
      * Read-only attachment to a fixed-chat run that is generating (`GET /api/schedules/runs/:runId/stream`,
-     * 0.8.10-rc1): a sync frame, then its deltas and final frame. Ends without an event when the
+     * 0.9.0-rc1): a sync frame, then its deltas and final frame. Ends without an event when the
      * server answers 404 (the run ended or changed).
      */
     fun followFixedRun(runId: String): Flow<StreamEvent>

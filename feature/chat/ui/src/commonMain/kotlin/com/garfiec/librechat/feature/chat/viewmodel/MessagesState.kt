@@ -97,7 +97,7 @@ data class MessagesState(
      * an ordinary turn. Retired by whichever teardown ends the run.
      */
     val isCompacting: Boolean = false,
-    /** A compaction was queued into the live reply (0.8.10-rc1); retired with [isCompacting]. */
+    /** A compaction was queued into the live reply (0.9.0-rc1); retired with [isCompacting]. */
     val compactionQueued: Boolean = false,
     val streamingContent: String = "",
     /**
@@ -232,7 +232,7 @@ data class MessagesState(
     val toolPanelCollapsed: Boolean = false,
     /**
      * Messages deleted on screen whose thread hasn't been read back from the server yet
-     * (v0.8.10-rc1), oldest first: each row is off [messages] and every path built from them. Only
+     * (v0.9.0-rc1), oldest first: each row is off [messages] and every path built from them. Only
      * the newest can still be undone; the rest are committing.
      */
     val pendingDeletions: List<PendingMessageDeletion> = emptyList(),

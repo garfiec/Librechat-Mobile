@@ -29,7 +29,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * A child thread read whole in the screen's panel (v0.8.10-rc1), through the chat's own renderers,
+ * A child thread read whole in the screen's panel (v0.9.0-rc1), through the chat's own renderers,
  * read-only. Its view model is keyed by the thread, so another child opened in its place starts fresh.
  */
 @Composable

@@ -9,7 +9,7 @@ import com.garfiec.librechat.core.model.skills.SkillSuggestion
 import com.garfiec.librechat.core.model.skills.SkillSuggestionRecord
 import com.garfiec.librechat.core.network.api.SkillsApi
 
-/** Adaptive skills (0.8.10-rc1): the author's record of agent edits, and the edits held for them. */
+/** Adaptive skills (0.9.0-rc1): the author's record of agent edits, and the edits held for them. */
 interface SkillLearningRepository {
     suspend fun listRevisions(skillId: String): Result<List<SkillRevisionSummary>>
     suspend fun getRevision(skillId: String, revisionId: String): Result<SkillRevision>

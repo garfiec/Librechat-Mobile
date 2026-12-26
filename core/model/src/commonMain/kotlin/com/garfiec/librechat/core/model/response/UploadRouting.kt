@@ -221,7 +221,7 @@ private val MACRO_EXCEL_MIME_TYPES: Set<String> = setOf(
 )
 
 /** First server version whose document parser extracts [MACRO_EXCEL_MIME_TYPES]. */
-private const val MACRO_EXCEL_MIN_VERSION = "0.8.10-rc1"
+private const val MACRO_EXCEL_MIN_VERSION = "0.9.0-rc1"
 
 /**
  * The day after `.xlsb` (8d1f4c59c) landed, the later of the two parser commits: a same-day dev

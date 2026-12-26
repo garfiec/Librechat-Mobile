@@ -22,7 +22,7 @@ interface MessageRepository {
      */
     suspend fun eventChatSources(conversationIds: Collection<String>): Map<String, EventChatSource>
 
-    /** Whether [conversationId]'s history can be written now (Playground, 0.8.10-rc1). Network-direct. */
+    /** Whether [conversationId]'s history can be written now (Playground, 0.9.0-rc1). Network-direct. */
     suspend fun getPlayground(conversationId: String): Result<PlaygroundState>
 
     /**
@@ -122,7 +122,7 @@ interface MessageRepository {
     suspend fun updateFeedback(conversationId: String, messageId: String, feedback: MinimalFeedback?): Result<Unit>
 
     /**
-     * Deletes one message (v0.8.10-rc1 re-parents its children server-side). Writes nothing to Room:
+     * Deletes one message (v0.9.0-rc1 re-parents its children server-side). Writes nothing to Room:
      * the caller reads the thread back with [refreshMessages] so the tree is the server's. Refused
      * without a request once [originAccount] is no longer the active account.
      */

@@ -197,7 +197,7 @@ class SchedulesListGateTest {
         assertThat(viewModel(element("true")).uiState.value.runHistory).isFalse()
 
         every { configRepository.detectedBackend } returns
-            MutableStateFlow(DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC))
+            MutableStateFlow(DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC))
         val vm = SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
 
         assertThat(vm.uiState.value.runHistory).isTrue()

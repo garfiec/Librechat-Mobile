@@ -167,7 +167,7 @@ class MessagesApi constructor(
         }.body()
 
     /**
-     * `DELETE /api/messages/:conversationId/:messageId`: 204. From v0.8.10-rc1 the server re-parents
+     * `DELETE /api/messages/:conversationId/:messageId`: 204. From v0.9.0-rc1 the server re-parents
      * the message's children onto its parent; 409 `{ error, code }` names why it refused
      * (`agent_history_locked`, `assistants_history_locked`, `compaction_history_locked`,
      * `conversation_busy`).
@@ -179,7 +179,7 @@ class MessagesApi constructor(
     }
 
     /**
-     * `GET /api/messages/playground/:conversationId` (0.8.10-rc1): whether the history can be
+     * `GET /api/messages/playground/:conversationId` (0.9.0-rc1): whether the history can be
      * written now. 404 when `interface.playground` is off or the conversation isn't the caller's.
      */
     suspend fun getPlayground(conversationId: String): PlaygroundState =

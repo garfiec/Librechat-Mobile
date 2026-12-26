@@ -39,7 +39,7 @@ enum class SkillLearningNotice {
 
 /**
  * A skill's adaptive-learning section (web skill page: Self-improve, Suggestions, History), for its
- * author alone, on servers from 0.8.10-rc1.
+ * author alone, on servers from 0.9.0-rc1.
  */
 @Immutable
 data class SkillLearningUiState(

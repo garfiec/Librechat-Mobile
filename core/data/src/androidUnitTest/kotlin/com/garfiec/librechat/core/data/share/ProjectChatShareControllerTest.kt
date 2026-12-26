@@ -34,7 +34,7 @@ class ProjectChatShareControllerTest {
     private val projects = mockk<ProjectRepository>(relaxed = true) {
         coEvery { getProject("p1") } returns Result.Success(ChatProject(id = "p1", name = "Thesis", sharedWith = 2))
     }
-    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))
     private val config = mockk<ConfigRepository>(relaxed = true) { every { detectedBackend } returns detected }
     private val role = MutableStateFlow<UserRolePermissions?>(
         UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "SHARE_CHATS" to true))),

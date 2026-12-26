@@ -217,9 +217,9 @@ class ScheduleEditorLoadFailureTest {
         offer = ScheduleMcpConsentOffer(digest = "d", maxLifetimeHours = 168, everything = true),
     )
 
-    /** A 0.8.10-rc1 server whose deployment asks for consent. */
+    /** A 0.9.0-rc1 server whose deployment asks for consent. */
     private fun consentServer() {
-        every { configRepository.detectedBackend } returns MutableStateFlow(DetectedBackend("0.8.10-rc1"))
+        every { configRepository.detectedBackend } returns MutableStateFlow(DetectedBackend("0.9.0-rc1"))
         coEvery { scheduleRepository.listSchedules() } returns
             Result.Success(ScheduleListResponse(limits = ScheduleLimits(mcpConsent = true)))
         coEvery { scheduleRepository.getMcpOffer(any()) } returns Result.Success(offer)
@@ -314,7 +314,7 @@ class ScheduleEditorLoadFailureTest {
         assertThat(editor(scheduleId = null).uiState.value.offersMcpStrict).isFalse()
 
         every { configRepository.detectedBackend } returns MutableStateFlow(
-            DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC),
+            DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC),
         )
         assertThat(editor(scheduleId = null).uiState.value.offersMcpStrict).isTrue()
     }

@@ -23,7 +23,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * Installs a skill from a public GitHub repository (0.8.10-rc1). A repository holding several
+ * Installs a skill from a public GitHub repository (0.9.0-rc1). A repository holding several
  * skills answers with a list to pick from, and the install repeats with the pick and the commit
  * the list was read at.
  */
@@ -108,7 +108,7 @@ class GitHubSkillImportViewModel(
     }
 
     private companion object {
-        const val MIN_VERSION = "0.8.10-rc1"
+        const val MIN_VERSION = "0.9.0-rc1"
         const val LANDED = "2026-12-22"
         const val HTTP_CONFLICT = 409
         const val HTTP_TOO_MANY = 429

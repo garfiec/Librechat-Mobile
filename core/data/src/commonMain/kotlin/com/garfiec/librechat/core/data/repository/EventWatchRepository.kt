@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
- * The pull requests conversations follow (0.8.10-rc1), shared by the chat's Watching banner and the
+ * The pull requests conversations follow (0.9.0-rc1), shared by the chat's Watching banner and the
  * drawer's row mark. **In memory only**, per account: the server lists them one conversation at a
  * time, so the drawer marks the chats whose list this session has read.
  */

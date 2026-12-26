@@ -90,7 +90,7 @@ class SessionHandoffActions(
 )
 
 /**
- * Session handoff (0.8.10-rc1): draft (agent and input), review (the transcript the server will
+ * Session handoff (0.9.0-rc1): draft (agent and input), review (the transcript the server will
  * copy), then the confirmation's status. The sheet can't be dismissed while a request it can't
  * take back is out.
  */

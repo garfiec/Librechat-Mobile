@@ -422,7 +422,7 @@
     <string name="event_chat_source_linear">Linear event</string>
     <string name="event_chat_source_webhook">Webhook event</string>
     <string name="event_chat_source_other">Event</string>
-    <!-- Shared projects (v0.8.10-rc1) -->
+    <!-- Shared projects (v0.9.0-rc1) -->
     <string name="projects_shared_with_you">Shared with you</string>
     <string name="projects_shared_cut">Not every project shared with you is listed. Search to find the others.</string>
     <string name="project_shared_by">Shared by %1$s</string>

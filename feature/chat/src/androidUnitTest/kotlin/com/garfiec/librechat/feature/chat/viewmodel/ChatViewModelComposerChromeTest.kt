@@ -408,7 +408,7 @@ class ChatViewModelComposerChromeTest {
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
             // Placed after the chat opened, as on a cold start.
             (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
-                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+                DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
             coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns true
             coEvery { fixture.agentRepository.getAgentForEditing("agent_1") } returns
                 Result.Success(Agent(id = "agent_1", textOnly = true))
@@ -428,7 +428,7 @@ class ChatViewModelComposerChromeTest {
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
             // Placed after the chat opened, as on a cold start.
             (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
-                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+                DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
             coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns null
 
             vm.onModelSelected(EndpointConstants.AGENTS, "agent_1")

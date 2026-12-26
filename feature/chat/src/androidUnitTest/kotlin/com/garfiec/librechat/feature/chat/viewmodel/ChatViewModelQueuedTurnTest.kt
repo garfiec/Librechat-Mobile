@@ -1634,11 +1634,11 @@ class ChatViewModelQueuedTurnTest {
         assertThat(vm.uiState.value.messageQueue.single().localId).isEqualTo(row.localId)
     }
 
-    /** From 0.8.10-rc1 the server queues a model-only chat's follow-up behind its live run. */
+    /** From 0.9.0-rc1 the server queues a model-only chat's follow-up behind its live run. */
     @Test
     fun `a model-only chat's follow-up goes to the server on 0_8_10-rc1`() = queuedTurnTest(
         choice = ModelChoice.Raw(MODEL_ENDPOINT, MODEL),
-        arrange = { serveModelOnly("0.8.10-rc1") },
+        arrange = { serveModelOnly("0.9.0-rc1") },
     ) { vm ->
         vm.onInputChanged(TEXT)
         vm.queueMessage()

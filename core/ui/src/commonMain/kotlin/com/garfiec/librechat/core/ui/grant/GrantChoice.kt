@@ -7,7 +7,7 @@ import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
 
 /**
- * The owner's choice from one run-grant offer (0.8.10-rc1, web `useGrantChoice` in
+ * The owner's choice from one run-grant offer (0.9.0-rc1, web `useGrantChoice` in
  * `components/MCP/GrantTools.tsx`): the whole agent, or MCP tools by server and the agents' other
  * tools one by one, and which allowed tools ask before each use. Lists are kept sorted, so a choice
  * ticked back to where it started equals [from].

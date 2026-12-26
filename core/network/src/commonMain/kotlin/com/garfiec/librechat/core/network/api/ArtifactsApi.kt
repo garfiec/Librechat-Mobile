@@ -44,7 +44,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * The artifact library (`/api/artifacts`, 0.8.10-rc1, upstream `api/server/routes/exhibits.js`).
+ * The artifact library (`/api/artifacts`, 0.9.0-rc1, upstream `api/server/routes/exhibits.js`).
  * Every route answers 404 unless `/api/config` serves `exhibitsEnabled: true`, and needs ARTIFACTS
  * USE. A refusal carries `{error: {code}}`.
  */

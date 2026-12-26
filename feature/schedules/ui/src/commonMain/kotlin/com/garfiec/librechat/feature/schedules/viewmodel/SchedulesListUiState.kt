@@ -28,9 +28,9 @@ data class SchedulesListUiState(
     val notice: SchedulesListNotice? = null,
     /** The server has the MCP consent routes (v0.8.9-rc1). Unknown version: false. */
     val consentRoutesAvailable: Boolean = false,
-    /** The consent routes take the owner's choice of tools (0.8.10-rc1). Unknown server: false. */
+    /** The consent routes take the owner's choice of tools (0.9.0-rc1). Unknown server: false. */
     val grantChoices: Boolean = false,
-    /** The server keeps a run history (0.8.10-rc1): the bar offers Activity. Unknown server: false. */
+    /** The server keeps a run history (0.9.0-rc1): the bar offers Activity. Unknown server: false. */
     val runHistory: Boolean = false,
     val consent: RunGrantSheetState? = null,
 ) {

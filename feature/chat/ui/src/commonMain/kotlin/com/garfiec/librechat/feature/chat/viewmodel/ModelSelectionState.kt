@@ -73,7 +73,7 @@ data class ModelSelectionState(
     val selectedAgentReasoning: Map<String, String> = emptyMap(),
     /**
      * The selected agent's upload tools (`file_search`, `execute_code`) from `GET /api/agents/:id`
-     * (0.8.10-rc1). Null while unresolved or from an older server; [agents]' list `tools`, cut to
+     * (0.9.0-rc1). Null while unresolved or from an older server; [agents]' list `tools`, cut to
      * `execute_code`, stands in then.
      */
     val selectedAgentTools: List<String>? = null,

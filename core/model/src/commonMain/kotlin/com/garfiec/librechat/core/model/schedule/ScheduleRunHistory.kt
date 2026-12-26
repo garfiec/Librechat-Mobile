@@ -5,7 +5,7 @@ import com.garfiec.librechat.core.model.PendingActionPayload
 import kotlinx.serialization.Serializable
 
 /**
- * One fired run in `GET /api/schedules/runs` (0.8.10-rc1), across every schedule of the caller.
+ * One fired run in `GET /api/schedules/runs` (0.9.0-rc1), across every schedule of the caller.
  * The run's stored `error` is never sent: [status] is all there is to say about it.
  */
 @Serializable
@@ -78,5 +78,5 @@ data class FixedScheduleStop(
 data class FixedScheduleStopRequest(val conversationId: String)
 
 /** `GET /api/schedules/runs` (921880cce980): `supportsFeature(detected, this, SCHEDULE_RUN_HISTORY_LANDED)`. */
-const val SCHEDULE_RUN_HISTORY_MIN_VERSION = "0.8.10-rc1"
+const val SCHEDULE_RUN_HISTORY_MIN_VERSION = "0.9.0-rc1"
 const val SCHEDULE_RUN_HISTORY_LANDED = "2026-12-01"

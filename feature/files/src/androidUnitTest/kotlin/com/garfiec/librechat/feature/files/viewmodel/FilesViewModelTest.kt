@@ -283,7 +283,7 @@ class FilesViewModelTest {
 
     @Test
     fun `a paging server is read a page at a time, and a failed page stops paging until a refresh`() = runTest {
-        detectedBackendFlow.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detectedBackendFlow.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         // Pages come in updatedAt order, which the date sort keeps.
         val edited = testFiles[1].copy(updatedAt = "2026-02-20T10:00:00.000Z")
         coEvery { fileRepository.getFilesPage(null, FileListSortBy.UPDATED_AT, true) } returns
@@ -314,7 +314,7 @@ class FilesViewModelTest {
 
     @Test
     fun `a sort change on a partly loaded list asks the server again in the new order`() = runTest {
-        detectedBackendFlow.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detectedBackendFlow.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { fileRepository.getFilesPage(null, any(), any()) } returns
             Result.Success(FileListPage(files = testFiles.take(1), nextCursor = "c2"))
         viewModel = createViewModel()

@@ -2,7 +2,7 @@ package com.garfiec.librechat.core.model.request
 
 import kotlinx.serialization.Serializable
 
-/** `POST /api/agents/chat/compact` (0.8.10-rc1): compact at the live run's next safe point. */
+/** `POST /api/agents/chat/compact` (0.9.0-rc1): compact at the live run's next safe point. */
 @Serializable
 data class QueueCompactionRequest(
     val conversationId: String,

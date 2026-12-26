@@ -40,7 +40,7 @@ class ReplyWatcherTest {
     private val notifications = mockk<ReplyNotifications>(relaxed = true)
     private val accounts = InMemoryActiveAccountProvider().apply { set(alice) }
     private val config = mockk<ConfigRepository> {
-        every { detectedBackend } returns MutableStateFlow(DetectedBackend(version = "0.8.10-rc1"))
+        every { detectedBackend } returns MutableStateFlow(DetectedBackend(version = "0.9.0-rc1"))
     }
 
     private fun TestScope.watcher() = ReplyWatcher(

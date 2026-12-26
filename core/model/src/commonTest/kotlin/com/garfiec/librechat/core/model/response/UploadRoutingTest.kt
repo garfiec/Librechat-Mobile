@@ -431,13 +431,13 @@ class UploadRoutingTest {
         for (mime in listOf(xlsm, xlsb, "application/vnd.ms-excel.sheet.macroenabled.12")) {
             assertEquals(UploadRoute.TEXT, route(mime, "anthropic", macroExcelParsed = true), mime)
             // An older parser reads the workbook's bytes as UTF-8, so it stays on the provider.
-            assertEquals(UploadRoute.PROVIDER, route(mime, "anthropic", serverVersion = "0.8.10-rc1"), mime)
+            assertEquals(UploadRoute.PROVIDER, route(mime, "anthropic", serverVersion = "0.9.0-rc1"), mime)
         }
     }
 
     @Test
     fun macroExcelParserIsPlacedByVersionOrDevCommitDate() {
-        assertTrue(parsesMacroExcel(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)))
+        assertTrue(parsesMacroExcel(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)))
         // A dev build past the parser commits still reports the previous release.
         assertTrue(parsesMacroExcel(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-10")))
         // The .xlsb parser landed late on 2026-12-03, so that day's builds may lack it.

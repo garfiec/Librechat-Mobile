@@ -74,7 +74,7 @@ data class EndpointConfig(
     val maxSubagents: Int? = null,
     /** `false`: the endpoint's models can't read images (a model spec's own `vision` outranks it). */
     val vision: Boolean? = null,
-    /** The agents entry's skill settings (0.8.10-rc1): only learning's switch and ceiling. */
+    /** The agents entry's skill settings (0.9.0-rc1): only learning's switch and ceiling. */
     val skills: EndpointSkills? = null,
 ) {
     /**

@@ -743,7 +743,7 @@ class CodeWorkspaceDelegate(
 
 /** `POST /api/convos/:id/code-approval-mode`, which a running response reads before each gated call. */
 internal fun approvalModeRouteSupported(backend: DetectedBackend?): Boolean =
-    BackendVersion.supportsFeature(backend, minVersion = "0.8.10-rc1", landedDate = "2026-12-08")
+    BackendVersion.supportsFeature(backend, minVersion = "0.9.0-rc1", landedDate = "2026-12-08")
 
 /**
  * The mode a chat asks for before policy clamps it (`CodeApproval.resolve`): this chat's pick, else
