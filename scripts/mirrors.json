@@ -127,9 +127,9 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/response/UploadRouting.kt",
-        "symbol": "DOCUMENT_PARSER_MIME_TYPES"
+        "symbol": "DOCUMENT_PARSER_MIME_TYPES / parsesMacroExcel / parsesPptx"
       },
-      "why": "The types the built-in document parser can extract without an OCR service configured. This is the half of the routing rule that says the server can demonstrably read the file; whether OCR is configured is server-side only and not exposed on any config endpoint, which is why the whitelist is the gate.",
+      "why": "The types the built-in document parser can extract without an OCR service configured. This is the half of the routing rule that says the server can demonstrably read the file; whether OCR is configured is server-side only and not exposed on any config endpoint, which is why the whitelist is the gate. A type the parser gained in a later version is gated on it instead of listed ungated (`.xlsm`/`.xlsb` parsesMacroExcel, `.pptx` parsesPptx), because an older server stores the file's raw bytes as text.",
       "failure_mode": "A type upstream added to the parser is never routed to text, so it stays on a provider that cannot read it. A type upstream removed is routed to text and returns a generic 500."
     },
     {
@@ -295,7 +295,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "(whole file -- per-endpoint/provider/variant parameter builders)"
       },
-      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5+ `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.9.0-rc1: Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`. Deliberately different: `useResponsesApi` defaults to unset, not `false`, so an explicit off is sent (upstream's saved `false`) while an untouched switch keeps the server's per-model routing.",
+      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5 `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.9.0-rc1: `gpt-6.2-cyber` under the `gpt-6-cyber` rule (gpt6-cyber), Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`. Deliberately different: `useResponsesApi` defaults to unset, not `false`, so an explicit off is sent (upstream's saved `false`) while an untouched switch keeps the server's per-model routing.",
       "failure_mode": "A parameter is offered with a stale range or default, or a newly supported one is missing. Values outside the server's accepted range are rejected at send time."
     },
     {
@@ -387,7 +387,7 @@
         "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/screen/RolePermissionsEditor.kt",
         "symbol": "revokesAdminUse / RolePermissionToggle.revokesAdminUse / AdminLockoutDialog"
       },
-      "why": "Web's lockout guard on every admin settings dialog with a USE permission (isRevokingAdminUse): only when SystemRoles.ADMIN is selected, the saved USE is true and the form's USE is now false, an inline com_ui_admin_lockout_warning shows under USE and Save opens a dialog whose destructive button stays off until 'ADMIN' is typed exactly; the mutation is sent only after that. The mobile skills and memories editors compute revokesAdminUse on their USE toggle. Watched file-level: the condition is inline in the dialog.",
+      "why": "Web's lockout guard on every admin settings dialog with a USE permission (isRevokingAdminUse): only when SystemRoles.ADMIN is selected, the saved USE is true and the form's USE is now false, an inline com_ui_admin_lockout_warning shows under USE and Save opens a dialog whose destructive button stays off until 'ADMIN' is typed exactly; the mutation is sent only after that. The mobile skills and memories editors compute revokesAdminUse on their USE toggle. Watched file-level: the condition is inline in the dialog. The dialog also sends only the flags that changed, with the stored SHARE_GROUPS beside a changed SHARE (the server moves groups along with a SHARE sent alone); both mobile editors' save() do the same, except that a role storing no SHARE_GROUPS sends none.",
       "failure_mode": "Web changes when the guard applies or what must be typed, and mobile keeps the old rule. Nothing errors; an admin may lock themselves out where web would have asked, or be asked where web no longer does."
     },
     {
@@ -1343,7 +1343,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "hasAlwaysOnThinking / ALWAYS_ON_THINKING_HIDDEN_KEYS"
       },
-      "why": "The predicate over parseOpusVersion and isMythosClassModel that decides which models hide thinking, thinkingBudget, temperature, topP and topK: Opus 5.5 and later, and the Mythos class (the hidden list itself is in parameterSettings.ts, under parameter-settings). Replaced the exact-match isOpus55Model at v0.8.8.",
+      "why": "The predicate over parseOpusVersion, parseSonnetVersion and isMythosClassModel that decides which models hide thinking, thinkingBudget, temperature, topP and topK: Opus 5.5 and later, Sonnet 5.6 and later, and the Mythos class (the hidden list itself is in parameterSettings.ts, under parameter-settings). Replaced the exact-match isOpus55Model at v0.8.8.",
       "failure_mode": "Same as opus-version-parse: the always-on rule applies to the wrong set of models, silently -- a toggle the server rejects with a 400 stays offered, or one it honours disappears."
     },
     {
@@ -1384,7 +1384,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "hasBetweenToolsThinkingFloor / BETWEEN_TOOLS_HIDDEN_KEYS"
       },
-      "why": "Which models keep the thinking toggle but map 'off' to the `between_tools` floor (Sonnet 5.5 and later), so the registry hides thinkingBudget and the sampling controls and rewrites the toggle's description.",
+      "why": "Which models keep the thinking toggle but map 'off' to the `between_tools` floor (Sonnet 5.5; later ones are always-on), so the registry hides thinkingBudget and the sampling controls and rewrites the toggle's description.",
       "failure_mode": "A Sonnet release is offered a thinking budget and sampling values the server discards, or loses controls it still honours. Nothing errors."
     },
     {
@@ -1414,6 +1414,20 @@
       },
       "why": "The GPT-6 tier pattern applyModelAwareDefaults reads through gpt6Tier to withhold `minimal` effort from sol, terra and luna. Point releases (`gpt-6.1-sol`) and snapshots resolve to their family. Lives in families.ts, which parameter-settings does not watch.",
       "failure_mode": "A new point release or tier spelling is offered `minimal` effort, which the provider rejects at send time -- or a tier that accepts it loses the option."
+    },
+    {
+      "id": "gpt6-cyber",
+      "upstream": {
+        "file": "packages/data-provider/src/families.ts",
+        "symbol": "GPT6_CYBER",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
+        "symbol": "GPT_6_CYBER / isGpt6Cyber"
+      },
+      "why": "The exact model ids isGpt6Cyber matches. On the openAI parameter set they take no reasoning keys, cap max_tokens at 128000 and offer no Thinking chip.",
+      "failure_mode": "A new cyber model is offered reasoning settings its endpoint rejects, or a renamed one loses settings it takes. Nothing errors until the send."
     },
     {
       "id": "mcp-server-form-api-key",
@@ -1805,7 +1819,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/ComposerReasoning.kt",
         "symbol": "branchReasoning (takeUnless thinkingOff) / thinkingChip"
       },
-      "why": "The `inherited` rule inside the hook: a branch level counts only when the setting supports it and thinking is not switched off for a THINKING_LEVEL_KEYS key; the chip then shows the staged pick, else the inherited level, else the chat's own value.",
+      "why": "The `inherited` rule inside the hook: a branch level counts only when the setting supports it and thinking is not switched off for a THINKING_LEVEL_KEYS key; the chip then shows the staged pick, else the inherited level, else the chat's own value. The setting itself is null for an agent whose `allow_parameter_overrides` is false (`callerMay`), so neither the chip nor a pick is offered (ChatUiState.reasoningSettingFor).",
       "failure_mode": "Upstream changes the precedence or the thinking-off exception: the chip shows a level the next turn will not run at. Nothing errors."
     },
     {
@@ -2158,9 +2172,9 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/response/FileUploadConfig.kt",
-        "symbol": "BASE_ENTRY_ENDPOINTS"
+        "symbol": "BASE_ENTRY_ENDPOINTS / defaultFileLimitsCoverAll"
       },
-      "why": "agents, assistants, azureAssistants and anthropic carry built-in entries in the base fileConfig (512 MB, full MIME list, enabled), so mergeFileConfig always holds an entry for them and no unset field reads the admin's default. The base config is never served; mobile copies which endpoints have one.",
+      "why": "Which endpoints carry a built-in entry in the base fileConfig, so that no unset field of theirs reads the admin's default. Before v0.9.0-rc1 agents and anthropic had one (512 MB, full MIME list, enabled; assistants and azureAssistants too on servers that still have them); from it only `default` is left, so the admin's default limits cover every endpoint and a custom one ends its chain there. Mobile picks between the two by server version (`defaultFileLimitsCoverAll`). The base config is never served.",
       "failure_mode": "Upstream adds or drops a base entry and the client resolves that endpoint through the admin's default when the server does not (or the reverse): uploads the web accepts are refused, or oversized ones are sent. Nothing fails to decode."
     },
     {
@@ -2442,8 +2456,8 @@
     {
       "id": "agent-category-sentinels",
       "upstream": {
-        "file": "api/server/controllers/agents/v1.js",
-        "symbol": "getAgentCategories",
+        "file": "packages/api/src/agents/categories.ts",
+        "symbol": "listAgentCategories",
         "mode": "block"
       },
       "kotlin": {
@@ -2775,7 +2789,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/request/UpdateRoleSkillsRequest.kt",
         "symbol": "UpdateRoleSkillsRequest"
       },
-      "why": "The four SKILLS permission keys the admin Skills permissions screen writes with PUT /api/roles/:roleName/skills (USE, CREATE, SHARE, SHARE_PUBLIC); RoleSkillsAdminViewModel.save() maps its switches onto them. The route (createPermissionUpdateHandler('skills') in api/server/routes/roles.js) parses the body with skillPermissionsSchema.partial() and merges it onto the stored role; the key set is never served.",
+      "why": "The SKILLS permission keys the admin Skills permissions screen writes with PUT /api/roles/:roleName/skills (USE, CREATE, SHARE, SHARE_PUBLIC, and the stored SHARE_GROUPS, which has no switch); RoleSkillsAdminViewModel.save() maps its switches onto them. The route (createPermissionUpdateHandler('skills') in api/server/routes/roles.js) parses the body with skillPermissionsSchema.partial() and merges it onto the stored role; the key set is never served.",
       "failure_mode": "Upstream renames or adds a key and zod strips what it does not know: the save returns 200 with the role unchanged (or the new permission is never offered), so the admin's switch silently does nothing. Nothing errors."
     },
     {
@@ -2973,8 +2987,8 @@
     {
       "id": "shared-link-owner-protection",
       "upstream": {
-        "file": "api/server/routes/accessPermissions.js",
-        "symbol": "rejectSharedLinkOwnerPermissionChanges",
+        "file": "packages/api/src/acl/owner.ts",
+        "symbol": "SHARED_LINK_OWNER_REFUSAL",
         "mode": "block"
       },
       "kotlin": {
@@ -3090,7 +3104,7 @@
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/skills/SkillActiveState.kt",
         "symbol": "resolveSkillActive / resolveSkillDefaultActive"
       },
-      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it. The server's first step (an installed Marketplace copy whose listing was taken down, `marketplace.disabled`) is not ported: the skill routes never serve `marketplace`.",
+      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then selected by the agent's creator (v0.9.0-rc1, `selectedByAgent`, gated by agentSelectionActivatesSkills), then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it. The server's first step (an installed Marketplace copy whose listing was taken down, `marketplace.disabled`) is not ported: the skill routes never serve `marketplace`.",
       "failure_mode": "The switch shows a skill on (or off) while the server's runs treat it the other way, and the toggle stores or deletes the wrong override. Nothing errors."
     },
     {
@@ -3103,7 +3117,7 @@
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/skills/SkillActiveState.kt",
         "symbol": "resolveSkillDefaultActive / nextSkillStates"
       },
-      "why": "Web's default (deployment or owned on, shared follows defaultActiveOnShare, `source === 'deployment'` on the wire) and its rule that a toggle landing on the default deletes the key instead of storing it. Both live in this hook, so the whole file is watched.",
+      "why": "Web's default (deployment or owned on, shared follows defaultActiveOnShare, `source === 'deployment'` on the wire) and its rule that a toggle landing on the default deletes the key instead of storing it. Both live in this hook, so the whole file is watched. Its isActive takes whether the agent selected the skill, which defaults it on; the skill page's second switch (web Settings.tsx, shown while a skill that is off by default is off) toggles against that default, so off is stored as `false`.",
       "failure_mode": "Redundant overrides pile up until the server's 200-entry cap refuses every toggle, or a deployment skill reads as shared because the wire marker moved."
     },
     {
@@ -3851,7 +3865,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/SkillPicking.kt",
         "symbol": "pickableSkills"
       },
-      "why": "What web's `$` popover lists: active for the user, `userInvocable !== false`, inside a persisted agent's scope (failing closed while the agent is unknown), every page of the catalog. The composer's combined `/` + `$` picker offers skill rows by the same filter. The filter and the agent-scope memo both live in the component, so the whole file is watched.",
+      "why": "What web's `$` popover lists: active for the user (in an agent chat limited to selected skills, active as one the agent selected), `userInvocable !== false`, inside a persisted agent's scope (failing closed while the agent is unknown), every page of the catalog. The composer's combined `/` + `$` picker offers skill rows by the same filter. The filter and the agent-scope memo both live in the component, so the whole file is watched.",
       "failure_mode": "If web narrows or widens the popover, the picker here offers skills the server will not prime, or hides ones it would. Nothing errors."
     },
     {
@@ -4027,7 +4041,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ToolCallParsing.kt",
         "symbol": "searchOutcome / liveWebSearchPhase; WebSearchResultCard.kt WebSearchCard"
       },
-      "why": "When a web search reads as searching, processing, reading or settled, and when it falls back to the failed tool card or draws nothing.",
+      "why": "When a web search reads as searching, processing, reading or settled, and when it falls back to the failed tool card or draws nothing. Also which source rows open: only http(s) links (`safeWebUrl` in SourceList and the citation sheet); the row stays without one.",
       "failure_mode": "The card shows a phase or a settled state the web does not, e.g. a failed search drawn as a sources card."
     },
     {
@@ -7311,9 +7325,9 @@
       },
       "kotlin": {
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/FileToolCalls.kt",
-        "symbol": "fileToolView / FileToolView.outputBelowPreview / hasDiff / buildEditArgsPreview"
+        "symbol": "fileToolView / FileToolView.label / FileToolView.outputBelowPreview / hasDiff / buildEditArgsPreview"
       },
-      "why": "What a create_file/edit_file card shows: when the output counts as a diff (hasDiff), the 'Updated ' overwrite rule, the edits/old_text/new_text arg shapes, which pane supersedes which, and when the raw output is repeated below. The rules are spread across the component, so it is watched file-level.",
+      "why": "What a create_file/edit_file card shows: when the output counts as a diff (hasDiff), the 'Updated ' overwrite rule, the 'Suggested a change to' title of a call stamped `skillLearning.verdict: suggested` (over the model's own label once finished), the edits/old_text/new_text arg shapes, which pane supersedes which, and when the raw output is repeated below. The rules are spread across the component, so it is watched file-level.",
       "failure_mode": "A create that overwrote a file reads as Created, an edit's diff is drawn twice or not at all, or a new arg shape shows an empty card. Nothing errors."
     },
     {
