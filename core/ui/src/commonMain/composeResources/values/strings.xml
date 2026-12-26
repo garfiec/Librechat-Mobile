@@ -682,12 +682,13 @@
     <string name="marketplace_close">Close</string>
     <string name="marketplace_submit_listing">Submit listing</string>
     <string name="marketplace_submit_version">Submit version</string>
-    <string name="marketplace_result_pending">Submitted for review. A moderator will look at it, and you can choose who finds it once it is approved.</string>
+    <string name="marketplace_result_pending">Submitted for review. A moderator will look at it.</string>
     <string name="marketplace_result_published">Published. It is live in the marketplace.</string>
     <string name="marketplace_result_private">Published privately. Only you can find it.</string>
     <string name="marketplace_result_version_pending">New version submitted for review. A moderator will look at it.</string>
     <string name="marketplace_result_version_published">New version published. It is live in the marketplace.</string>
     <string name="marketplace_shared_tenant">All users can find it.</string>
+    <string name="marketplace_tenant_after_approval">All users can find it once a moderator approves it.</string>
     <string name="marketplace_share_failed">It was published, but sharing it with everyone failed. Share it later from the web.</string>
     <string name="marketplace_error_generic">Something went wrong. Try again.</string>
     <string name="marketplace_error_secret">A credential was found in this resource, so it cannot be published. Remove it from the places below and try again.</string>

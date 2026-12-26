@@ -8139,6 +8139,20 @@
       "failure_mode": "A new kind shows as an unlabelled listing and cannot be filtered or published. No error."
     },
     {
+      "id": "marketplace-listing-audiences",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "LISTING_AUDIENCES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingAudience"
+      },
+      "why": "Who a publish may ask its version to be shared with. Sent with the publish; the request schema is strict.",
+      "failure_mode": "A renamed value is refused with a 400 and nothing can be published; a new one is never offered."
+    },
+    {
       "id": "marketplace-listing-kind-permission",
       "upstream": {
         "file": "packages/data-provider/src/marketplace.ts",

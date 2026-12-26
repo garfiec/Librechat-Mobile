@@ -36,6 +36,12 @@ object ListingState {
     const val REMOVED = "removed"
 }
 
+/** Upstream `LISTING_AUDIENCES`: who a version is shared with once it is approved. */
+object ListingAudience {
+    const val PRIVATE = "private"
+    const val TENANT = "tenant"
+}
+
 /** Upstream `INSTALL_STATES`. */
 object InstallState {
     const val PENDING = "pending"
@@ -231,6 +237,8 @@ data class PublishListingRequest(
     val changelog: String? = null,
     val acknowledgeWarnings: Boolean? = null,
     val previewDigest: String? = null,
+    /** A [ListingAudience]. The schema is strict: sent only where a preview carried [PublishPreview.published]. */
+    val audience: String? = null,
     val dryRun: Boolean? = null,
 )
 
@@ -248,6 +256,11 @@ data class PublishPreview(
     val capabilities: List<String> = emptyList(),
     val files: List<ListingPreviewFile> = emptyList(),
     val warnings: List<ListingScanFinding> = emptyList(),
+    /**
+     * Whether the listing already has an approved version; until then the author chooses its
+     * audience. Null on a server that does not take the audience with the publish.
+     */
+    val published: Boolean? = null,
 )
 
 @Serializable
@@ -261,6 +274,8 @@ data class PublishListingResponse(
     val listingState: String = "",
     val capabilities: List<String> = emptyList(),
     val warnings: List<ListingScanFinding> = emptyList(),
+    /** Whether the listing is now shared with all users; set when an approved version asked for that. */
+    val shared: Boolean? = null,
 )
 
 /** The body of a refused marketplace request. */

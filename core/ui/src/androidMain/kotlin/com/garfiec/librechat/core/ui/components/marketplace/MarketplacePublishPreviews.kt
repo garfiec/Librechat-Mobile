@@ -56,6 +56,13 @@ private fun PublishAudienceGlassPreview() = PublishPreview(UiStyle.LIQUID_GLASS,
 @Composable
 private fun PublishDoneGlassPreview() = PublishPreview(UiStyle.LIQUID_GLASS, done)
 
+@PreviewNarrowScreens
+@Composable
+private fun PublishAwaitingApprovalPreview() = PublishPreview(
+    UiStyle.MATERIAL,
+    done.copy(outcome = PublishOutcome.PENDING_REVIEW, sharing = PublishSharing.AFTER_APPROVAL),
+)
+
 @Composable
 private fun PublishPreview(style: UiStyle, state: MarketplacePublishState.Open) {
     LibreChatTheme(darkTheme = style == UiStyle.LIQUID_GLASS, uiStyle = style) {
