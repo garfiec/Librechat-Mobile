@@ -8560,6 +8560,20 @@
       },
       "why": "The address other apps call an agent at over A2A.",
       "failure_mode": "The copied address answers 404."
+    },
+    {
+      "id": "quote-replies-merge",
+      "upstream": {
+        "file": "packages/chat/src/core/turns/replies.ts",
+        "symbol": "mergeReplies",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/steer/QuoteReplies.kt",
+        "symbol": "mergeReplies"
+      },
+      "why": "How replies to quoted passages are written into the message text; the server has no field for them.",
+      "failure_mode": "The same replies read differently from the app, or an open code fence in one swallows the next passage."
     }
   ]
 }
