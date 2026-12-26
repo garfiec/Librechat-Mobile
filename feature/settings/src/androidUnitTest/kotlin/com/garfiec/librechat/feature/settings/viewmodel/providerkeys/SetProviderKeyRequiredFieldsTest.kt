@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.settings.viewmodel.providerkeys
 
 import androidx.lifecycle.SavedStateHandle
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
@@ -40,6 +42,7 @@ class SetProviderKeyRequiredFieldsTest {
     private val keyRepository = mockk<KeyRepository>(relaxed = true)
     private val configRepository = mockk<ConfigRepository>(relaxed = true) {
         every { startupConfig } returns MutableStateFlow(null)
+        every { detectedBackend } returns MutableStateFlow(null)
     }
 
     private val capturedRequests = mutableListOf<UpdateKeyRequest>()
@@ -101,6 +104,32 @@ class SetProviderKeyRequiredFieldsTest {
 
         assertThat(capturedRequests).isEmpty()
         assertThat(vm.uiState.value.missingFields).containsExactly(ProviderKeyField.BASE_URL)
+    }
+
+    @Test
+    fun openai_base_url_only_requires_the_key_from_0_9_0_rc1() = runTest(testDispatcher) {
+        every { configRepository.detectedBackend } returns
+            MutableStateFlow(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))
+        coEvery { configRepository.endpointConfigs } returns
+            configFlow("openAI", userProvide = false, userProvideURL = true)
+
+        val vm = SetProviderKeyViewModel("openAI", keyRepository, configRepository, SavedStateHandle())
+        advanceUntilIdle()
+        assertThat(vm.uiState.value.form.fields)
+            .containsExactly(ProviderKeyField.API_KEY, ProviderKeyField.BASE_URL).inOrder()
+        assertThat(vm.uiState.value.needs).isNull()
+        vm.updateField(ProviderKeyField.BASE_URL, "https://proxy.example.com/v1")
+        vm.save()
+        advanceUntilIdle()
+        assertThat(capturedRequests).isEmpty()
+        assertThat(vm.uiState.value.missingFields).containsExactly(ProviderKeyField.API_KEY)
+
+        vm.updateField(ProviderKeyField.API_KEY, "sk-own")
+        vm.save()
+        advanceUntilIdle()
+        val parsed = Json.parseToJsonElement(capturedRequests.single().value).jsonObject
+        assertThat(parsed["apiKey"]?.jsonPrimitive?.content).isEqualTo("sk-own")
+        assertThat(parsed["baseURL"]?.jsonPrimitive?.content).isEqualTo("https://proxy.example.com/v1")
     }
 
     @Test

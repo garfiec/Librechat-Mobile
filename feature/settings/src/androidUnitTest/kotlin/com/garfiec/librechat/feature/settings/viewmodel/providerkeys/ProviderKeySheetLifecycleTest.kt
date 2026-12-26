@@ -41,6 +41,7 @@ class ProviderKeySheetLifecycleTest {
     private val keyRepository = mockk<KeyRepository>(relaxed = true)
     private val configRepository = mockk<ConfigRepository>(relaxed = true) {
         every { startupConfig } returns MutableStateFlow(null)
+        every { detectedBackend } returns MutableStateFlow(null)
     }
     private val roleRepository = mockk<RoleRepository> {
         every { userPermissions } returns MutableStateFlow<UserRolePermissions?>(null)

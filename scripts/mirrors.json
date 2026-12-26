@@ -4763,22 +4763,8 @@
         "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/state/providerkeys/ProviderKeysUiState.kt",
         "symbol": "resolveFormKind"
       },
-      "why": "Which form each endpoint gets on the key sheet (Google, OpenAI-style, Custom, Bedrock, or the one-field default), and so which wire shape its key is saved in. Mobile mirrors web's mapping, including treating azureAssistants as plain OpenAI. Its sibling formSet (same file) decides which endpoints go through the structured-form submit path; a change to either is a change here.",
+      "why": "Which form each endpoint gets on the key sheet (Google, OpenAI-style, Custom, Bedrock, or the one-field default), and so which wire shape its key is saved in. Mobile mirrors web's mapping, including treating azureAssistants as plain OpenAI. getKeyValue (same file, watched by set-key-dialog-submit) decides the value's shape per endpoint; a change to either is a change here.",
       "failure_mode": "An endpoint gets the wrong form and saves its key in a shape the server does not read: the save succeeds and every chat on that endpoint then fails as if no key were set."
-    },
-    {
-      "id": "set-key-dialog-form-set",
-      "upstream": {
-        "file": "client/src/components/Input/SetKeyDialog/SetKeyDialog.tsx",
-        "symbol": "formSet",
-        "mode": "block"
-      },
-      "kotlin": {
-        "file": "feature/settings/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/viewmodel/providerkeys/SetProviderKeyViewModel.kt",
-        "symbol": "buildPayload (resolveFormKind in :feature:settings:ui state/providerkeys/ProviderKeysUiState.kt)"
-      },
-      "why": "Which endpoints submit through the structured form (an {apiKey, baseURL} JSON value) rather than as a raw string. It differs from endpointComponents: google has its own component but is not in this set. Mobile's form kinds encode the same split (OPENAI/CUSTOM/AZURE/BEDROCK send JSON; GOOGLE its own object; OTHER the raw key).",
-      "failure_mode": "An endpoint moved between the two paths upstream is saved by mobile in the other shape; the save succeeds and chats on it fail as if no key were set."
     },
     {
       "id": "set-key-dialog-expiry-presets",
@@ -4805,8 +4791,8 @@
         "file": "feature/settings/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/viewmodel/providerkeys/SetProviderKeyViewModel.kt",
         "symbol": "buildPayload (apiKeyAndOptionalBaseUrl / buildAzurePayload / buildBedrockPayload)"
       },
-      "why": "submit()'s required-field rules and wire shapes: baseURL optional for OpenAI-base endpoints and required for a custom endpoint with userProvideURL, Azure's quad stringified into apiKey, and Bedrock's rules (only flagged fields count, trimmed; a bearer token alone is complete and sent on its own; otherwise every flagged access-key field is required, the bearer token too when it is the only credential offered) with the credentials stringified into apiKey beside an empty baseURL. Deliberate divergences: a Bedrock endpoint whose config carries none of the per-field flags (a server older than them) keeps the flat {accessKeyId, secretAccessKey, sessionToken?} with the session token optional; and an OpenAI-base endpoint with userProvideURL but not userProvide (base URL only) asks for and requires the base URL alone, sending apiKey as \"\", because packages/api's openai initialize reads the key from the server's environment then and only baseURL from the stored value (web demands a key the server ignores). A custom endpoint still requires the key there: its initialize reads the user's apiKey whenever it reads any user value.",
-      "failure_mode": "A rule or shape change upstream makes mobile refuse a key the server would take, or save one in a shape the server no longer reads, which surfaces later as a chat failing with no_user_key or a credentials error."
+      "why": "The required-field rules and wire shapes of submit()/getKeyValue(), and which endpoints send a structured {apiKey, baseURL} JSON value at all: OpenAI, custom, Azure and Bedrock do, while Google sends its own object and every other endpoint the raw key (OPENAI/CUSTOM/AZURE/BEDROCK, GOOGLE and OTHER in mobile's form kinds). In detail: baseURL optional for OpenAI-base endpoints and required for a custom endpoint with userProvideURL, Azure's quad stringified into apiKey, and Bedrock's rules (only flagged fields count, trimmed; a bearer token alone is complete and sent on its own; otherwise every flagged access-key field is required, the bearer token too when it is the only credential offered) with the credentials stringified into apiKey beside an empty baseURL. Deliberate divergences: a Bedrock endpoint whose config carries none of the per-field flags (a server older than them) keeps the flat {accessKeyId, secretAccessKey, sessionToken?} with the session token optional; and, on a server before 0.9.0-rc1, an OpenAI-base endpoint with userProvideURL but not userProvide (base URL only) asks for and requires the base URL alone, sending apiKey as \"\", because there packages/api's openai initialize reads the key from the server's environment and only baseURL from the stored value. From 0.9.0-rc1 initialize takes the key and the base URL as a pair from the user's record, so the key is required and the base URL optional, as on web. A custom endpoint requires the key on every version.",
+      "failure_mode": "A rule or shape change upstream makes mobile refuse a key the server would take, or save one in a shape the server no longer reads (an endpoint moved between the JSON and raw-key paths included), which surfaces later as a chat failing with no_user_key or a credentials error."
     },
     {
       "id": "google-service-key-schema",
