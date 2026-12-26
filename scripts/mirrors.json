@@ -8407,6 +8407,34 @@
       },
       "why": "Which characters in names an agent wrote are shown as [U+XXXX]. Kotlin can't ask for Default_Ignorable_Code_Point, so its ranges are written out.",
       "failure_mode": "A tool or server name can hide characters or reorder the text around it on mobile while the web shows them."
+    },
+    {
+      "id": "schedule-run-skipped-codes",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Schedules/errors.ts",
+        "symbol": "RUN_SKIPPED_LABELS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/ScheduleErrors.kt",
+        "symbol": "RUN_SKIPPED_NOTICES"
+      },
+      "why": "Which `skipped` codes Run now explains. The server sends the bare code.",
+      "failure_mode": "A new code shows the server's generic message instead of the reason."
+    },
+    {
+      "id": "mcp-variables-save",
+      "upstream": {
+        "file": "client/src/components/MCP/MCPConfigDialog.tsx",
+        "symbol": "submit",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/mcp/McpUserVar.kt",
+        "symbol": "changes"
+      },
+      "why": "Which MCP variables a save sends, clears or still asks for. The server accepts a save that leaves out a required one.",
+      "failure_mode": "Mobile accepts a save the web refuses, or refuses one it accepts."
     }
   ]
 }

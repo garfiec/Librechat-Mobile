@@ -826,9 +826,10 @@ PATCH  /api/schedules/:id             → a bare schedule. Every field optional;
                                             `cadence` is sent whole. A no-op update is a 400.
                                             `chatProjectId: null` CLEARS the scope. (BUILT)
 DELETE /api/schedules/:id             → { id }. 200 erased, **202 still draining a live run**. (BUILT)
-POST   /api/schedules/:id/run         → { scheduleId, conversationId, status:'started' }. 409 when a run is
-                                            already in progress, 429 when the caller's own message limiter
-                                            refuses, 400/503 with a `code` when the unattended MCP preflight
+POST   /api/schedules/:id/run         → { scheduleId, conversationId, status:'started' }. 409
+                                            `{ skipped }` names why nothing started (`overlap`, `balance`,
+                                            `capacity`, a deleted agent or project, …), 429 `rate_limited`
+                                            when the caller's own message limiter refuses, 400/503 with a `code` when the unattended MCP preflight
                                             fails. (BUILT)
 
 Scheduled chats: three things that are easy to get backwards.
@@ -2854,21 +2855,25 @@ artifact types                    + isLive, version.live / embeds, hasEmbeds on 
                                   [server, tool]
 sync frame                        unfinished calls carry their arguments so far, and later argument
                                   deltas name only their step's index
+DELETE /api/convos, /convos/all   + arg.trashFiles: the deleted chats' files that nothing else uses move
+                                  to Trash; the response adds filesPending while some still move (gated,
+                                  VERSION_GATES.md)
+GET  /api/mcp/:server/auth-values + authValues (non-sensitive) and signedIn; fails when the stored values
+                                  can't be read, instead of answering them unset
+customUserVars                    + optional: true: not needed to connect
+schedules run now                 further skipped codes (worded)
+endpointsConfig.agents            + defaultDeferLoading: a newly added MCP tool starts deferred
 ```
 
 **Not built yet**
 ```
-DELETE /api/convos, /convos/all   + arg.trashFiles; the response may add filesPending
-GET  /api/mcp/:server/auth-values + authValues (non-sensitive) and signedIn; customUserVars take
-                                  optional: true
 API keys                          ownChatsOnly at creation
 Marketplace publish               + audience (private | tenant); `shared` and `published` in responses
-schedules run now                 further 409 skipped codes
 error types                       endpoint_address_blocked, code_environment_refused, sdk_runtime_*,
                                   a2a_*
 custom endpoints                  addressBlocked: true
 agents                            A2A remote runtime and its tool cards, memory_access, caller override,
-                                  defaultDeferLoading, {{user.name}} in descriptions
+                                  {{user.name}} in descriptions
 chat                              quote, ask beside or dictate from selected text; hands-free
 code environments                 personal computer setup (setupInstance)
 /api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
