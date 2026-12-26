@@ -1096,4 +1096,6 @@
     <string name="import_error_update">Tidak dapat memperbarui impor. Coba lagi.</string>
     <string name="import_error_read">Tidak dapat membaca file yang dipilih.</string>
     <string name="import_error_previews">Ekspor ini berisi output alat yang dipersingkat, sehingga hasil impornya tidak lengkap. Ekspor ulang chat dari web.</string>
+    <string name="show_drawer_agents">Tampilkan agen berbintang di bilah samping</string>
+    <string name="show_drawer_agents_desc">Menampilkan agen berbintang di atas obrolan yang disematkan di bilah samping</string>
 </resources>

@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Switchboard sohbetine ekle</string>
     <string name="no_connection">İnternet bağlantısı yok</string>
+    <string name="widget_agent_dock_label">Ajan Çubuğu</string>
+    <string name="widget_agent_dock_description">Favori ajanlarınızla tek dokunuşla yeni sohbet başlatın</string>
+    <string name="widget_agent_dock_empty">Buraya sabitlemek için Switchboard’da ajanlara yıldız ekleyin</string>
+    <string name="widget_agent_dock_signed_out">Switchboard’da oturum açın</string>
+    <string name="widget_new_chat_cd">Yeni sohbet</string>
 </resources>

@@ -1179,4 +1179,6 @@
     <string name="import_error_update">インポートを更新できませんでした。もう一度お試しください。</string>
     <string name="import_error_read">選択したファイルを読み込めませんでした。</string>
     <string name="import_error_previews">このエクスポートには短縮されたツール出力が含まれており、不完全な状態でインポートされます。ウェブからチャットを再度エクスポートしてください。</string>
+    <string name="show_drawer_agents">サイドバーにスター付きエージェントを表示</string>
+    <string name="show_drawer_agents_desc">ドロワーとサイドバーのピン留めチャットの上にスター付きエージェントを表示します</string>
 </resources>

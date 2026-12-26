@@ -1198,4 +1198,6 @@
     <string name="import_error_update">Impossible de mettre à jour l’importation. Réessayez.</string>
     <string name="import_error_read">Impossible de lire le fichier choisi.</string>
     <string name="import_error_previews">Cet export contient des sorties d’outils raccourcies, qui seraient importées incomplètes. Exportez à nouveau les discussions depuis le web.</string>
+    <string name="show_drawer_agents">Afficher les agents favoris dans la barre latérale</string>
+    <string name="show_drawer_agents_desc">Liste vos agents favoris au-dessus des discussions épinglées dans la barre latérale</string>
 </resources>

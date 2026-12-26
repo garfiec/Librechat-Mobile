@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">此共享聊天位于 %1$s，你在该服务器上以 %2$s 身份登录。切换到该账号即可在此打开。</string>
     <string name="shared_link_switch_confirm">切换</string>
     <string name="shared_link_open_in_browser">在浏览器中打开</string>
+    <string name="shortcut_switch_message">此快捷方式属于 %1$s (%2$s)。是否切换到该账号以打开？</string>
 </resources>

@@ -3188,4 +3188,83 @@ class ModelSelectionDelegateTest {
     /** `GET /api/agents/:id`'s answer, as the delegate reads it: the provider and the starters. */
     private fun viewed(provider: String?, starters: List<String> = emptyList()): Result<Agent> =
         Result.Success(Agent(id = "agent", provider = provider, conversationStarters = starters))
+
+    @Test
+    fun defaultStartupAgent_winsOverLastUsedOnBareNewChat() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val defaultAgentFlow = MutableStateFlow<String?>("agent_default")
+        val delegate = ModelSelectionDelegate(
+            handle = ModelSelectionHandle(handle),
+            configRepository = configRepository,
+            agentRepository = agentRepository,
+            settingsDataStore = settingsDataStore,
+            permissionGate = permissionGate,
+            connectivityObserver = connectivityObserver,
+            preferLastUsedModel = preferLastUsed,
+            pinnedPreset = pinnedPreset,
+            defaultAgentId = defaultAgentFlow,
+        )
+        rawLastUsed()
+        lastUsedModel.value = "gpt-4.1"
+        agentsReturn("agent_other", "agent_default")
+        startupConfig.value = StartupConfig()
+
+        delegate.seedInitialSelection(isNewConversation = true)
+        delegate.loadAgents(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedEndpoint).isEqualTo(EndpointConstants.AGENTS)
+        assertThat(handle.state.selectedModel).isEqualTo("agent_default")
+    }
+
+    @Test
+    fun defaultStartupAgent_yieldsToExplicitInitialAgentAndFallsThroughWhenMissing() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope)
+        val defaultAgentFlow = MutableStateFlow<String?>("agent_default")
+        val explicitDelegate = ModelSelectionDelegate(
+            handle = ModelSelectionHandle(handle),
+            configRepository = configRepository,
+            agentRepository = agentRepository,
+            settingsDataStore = settingsDataStore,
+            permissionGate = permissionGate,
+            connectivityObserver = connectivityObserver,
+            preferLastUsedModel = preferLastUsed,
+            pinnedPreset = pinnedPreset,
+            defaultAgentId = defaultAgentFlow,
+            initialAgentId = "agent_explicit",
+        )
+        agentsReturn("agent_default", "agent_explicit")
+        startupConfig.value = StartupConfig()
+
+        explicitDelegate.seedInitialSelection(isNewConversation = true)
+        explicitDelegate.loadAgents(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(handle.state.selectedModel).isEqualTo("agent_explicit")
+
+        // When the configured default agent no longer exists, fall through to last-used.
+        val missingHandle = newHandle(scope)
+        val missingDelegate = ModelSelectionDelegate(
+            handle = ModelSelectionHandle(missingHandle),
+            configRepository = configRepository,
+            agentRepository = agentRepository,
+            settingsDataStore = settingsDataStore,
+            permissionGate = permissionGate,
+            connectivityObserver = connectivityObserver,
+            preferLastUsedModel = preferLastUsed,
+            pinnedPreset = pinnedPreset,
+            defaultAgentId = MutableStateFlow("agent_deleted"),
+        )
+        rawLastUsed()
+        lastUsedModel.value = "gpt-4.1"
+
+        missingDelegate.seedInitialSelection(isNewConversation = true)
+        missingDelegate.loadAgents(isNewConversation = true)
+        advanceUntilIdle()
+
+        assertThat(missingHandle.state.selectedEndpoint).isEqualTo("openAI")
+        assertThat(missingHandle.state.selectedModel).isEqualTo("gpt-4.1")
+    }
 }

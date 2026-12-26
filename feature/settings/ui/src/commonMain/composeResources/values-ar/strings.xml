@@ -1264,4 +1264,6 @@
     <string name="import_error_update">تعذّر تحديث الاستيراد. حاول مرة أخرى.</string>
     <string name="import_error_read">تعذّرت قراءة الملف المختار.</string>
     <string name="import_error_previews">يحتوي ملف التصدير هذا على مخرجات أدوات مختصرة، وسيُستورد ناقصًا. صدّر المحادثات مرة أخرى من الويب.</string>
+    <string name="show_drawer_agents">إظهار الوكلاء المميزين بنجمة في الشريط الجانبي</string>
+    <string name="show_drawer_agents_desc">عرض الوكلاء المميزين بنجمة فوق المحادثات المثبتة في الشريط الجانبي</string>
 </resources>

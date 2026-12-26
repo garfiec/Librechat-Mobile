@@ -594,4 +594,19 @@
     <string name="marketplace_cap_executable">Có tệp thực thi</string>
     <string name="marketplace_cap_model">Cho phép mô hình tự gọi</string>
     <string name="marketplace_cap_instructions">Thêm hướng dẫn của máy chủ</string>
+    <string name="agent_add_to_home_screen">Thêm vào màn hình chính</string>
+    <string name="agent_home_screen_dialog_title">Thêm tác nhân vào màn hình chính</string>
+    <string name="agent_home_screen_name_label">Tên lối tắt</string>
+    <string name="agent_home_screen_icon_label">Biểu tượng</string>
+    <string name="agent_home_screen_icon_default">Biểu tượng tác nhân</string>
+    <string name="agent_home_screen_icon_custom">Biểu tượng cảm xúc tùy chỉnh</string>
+    <string name="agent_home_screen_emoji_label">Biểu tượng cảm xúc</string>
+    <string name="agent_home_screen_confirm">Thêm</string>
+    <string name="agent_set_default">Đặt làm tác nhân mặc định</string>
+    <string name="agent_clear_default">Bỏ tác nhân mặc định</string>
+    <string name="agent_view_details">Xem chi tiết</string>
+    <string name="agent_start_new_chat">Bắt đầu cuộc trò chuyện mới</string>
+    <string name="agent_browse_all">Duyệt</string>
+    <string name="agent_all_chip">Tất cả</string>
+    <string name="agents_section_header">Tác nhân</string>
 </resources>

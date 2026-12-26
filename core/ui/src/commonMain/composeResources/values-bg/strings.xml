@@ -604,4 +604,19 @@
     <string name="marketplace_cap_executable">Съдържа изпълними файлове</string>
     <string name="marketplace_cap_model">Моделът може да го извиква сам</string>
     <string name="marketplace_cap_instructions">Добавя инструкции на сървъра</string>
+    <string name="agent_add_to_home_screen">Добавяне на началния екран</string>
+    <string name="agent_home_screen_dialog_title">Добавяне на агент на началния екран</string>
+    <string name="agent_home_screen_name_label">Име на прекия път</string>
+    <string name="agent_home_screen_icon_label">Икона</string>
+    <string name="agent_home_screen_icon_default">Икона на агента</string>
+    <string name="agent_home_screen_icon_custom">Персонализирано емоджи</string>
+    <string name="agent_home_screen_emoji_label">Емоджи</string>
+    <string name="agent_home_screen_confirm">Добавяне</string>
+    <string name="agent_set_default">Задаване като агент по подразбиране</string>
+    <string name="agent_clear_default">Премахване на агента по подразбиране</string>
+    <string name="agent_view_details">Преглед на подробностите</string>
+    <string name="agent_start_new_chat">Нов чат</string>
+    <string name="agent_browse_all">Преглед</string>
+    <string name="agent_all_chip">Всички</string>
+    <string name="agents_section_header">Агенти</string>
 </resources>

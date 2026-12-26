@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">加入 Switchboard 對話</string>
     <string name="no_connection">沒有網際網路連線</string>
+    <string name="widget_agent_dock_label">代理快捷列</string>
+    <string name="widget_agent_dock_description">一鍵與喜愛的代理開始新對話</string>
+    <string name="widget_agent_dock_empty">在 Switchboard 中收藏代理即可釘選到此處</string>
+    <string name="widget_agent_dock_signed_out">登入 Switchboard</string>
+    <string name="widget_new_chat_cd">新對話</string>
 </resources>

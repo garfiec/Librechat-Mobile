@@ -118,4 +118,57 @@ class AgentMarketplaceSortTest : AgentMarketplaceViewModelTestBase() {
         coVerify(exactly = 2) { agentRepository.getAgentsPaginated(any(), null, any(), any(), any(), any(), any(), any()) }
         assertThat(viewModel.uiState.value.loadMoreFailed).isTrue()
     }
+
+    @Test
+    fun `persisted sort order is restored before the first fetch without double fetching`() = runTest(testDispatcher) {
+        versionFlow.value = "0.8.9-rc1"
+        val prefs = io.mockk.mockk<com.garfiec.librechat.core.data.datastore.PreferenceStore>(relaxed = true)
+        io.mockk.every { prefs.initial(com.garfiec.librechat.core.data.datastore.AppPreferences.AgentListSort) } returns "popular"
+        io.mockk.every { prefs.observe(com.garfiec.librechat.core.data.datastore.AppPreferences.AgentListSort) } returns
+            kotlinx.coroutines.flow.flowOf("popular")
+
+        viewModel = createViewModel(preferenceStore = prefs)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.sort).isEqualTo(AgentSort.POPULAR)
+        coVerify(exactly = 1) {
+            agentRepository.getAgentsPaginated(any(), null, any(), any(), any(), any(), sort = "popular", mine = false)
+        }
+        coVerify(exactly = 0) {
+            agentRepository.getAgentsPaginated(any(), null, any(), any(), any(), any(), sort = "newest", mine = any())
+        }
+
+        viewModel.onSortSelected(AgentSort.OLDEST)
+        advanceUntilIdle()
+        coVerify(exactly = 1) {
+            prefs.set(com.garfiec.librechat.core.data.datastore.AppPreferences.AgentListSort, "oldest")
+        }
+    }
+
+    @Test
+    fun `toggleFavorite reflects server favorites and delegates to FavoritesRepository`() = runTest(testDispatcher) {
+        val favFlow = kotlinx.coroutines.flow.MutableStateFlow(
+            listOf(com.garfiec.librechat.core.model.UserFavorite(agentId = "agent-1")),
+        )
+        val favRepo = io.mockk.mockk<com.garfiec.librechat.core.data.repository.FavoritesRepository>(relaxed = true)
+        io.mockk.every { favRepo.favorites } returns favFlow
+        io.mockk.every { favRepo.isLoaded } returns true
+
+        viewModel = createViewModel(favoritesRepository = favRepo)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.favoriteAgentIds).containsExactly("agent-1")
+
+        viewModel.toggleFavorite("agent-2")
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) {
+            favRepo.setFavorites(
+                listOf(
+                    com.garfiec.librechat.core.model.UserFavorite(agentId = "agent-1"),
+                    com.garfiec.librechat.core.model.UserFavorite(agentId = "agent-2"),
+                ),
+            )
+        }
+    }
 }

@@ -24,6 +24,7 @@ fun MarketplaceScreen(
     onCreateAgent: () -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onStartChat: (String) -> Unit = onAgentClick,
     viewModel: ListingsViewModel = koinViewModel(),
 ) {
     val available by viewModel.available.collectAsStateWithLifecycle()
@@ -31,6 +32,7 @@ fun MarketplaceScreen(
         true -> ListingsScreen(onOpenListing, onOpenAgents, onBack, modifier)
         false -> AgentMarketplaceScreen(
             onAgentClick = onAgentClick,
+            onStartChat = onStartChat,
             onCreateAgent = onCreateAgent,
             onBack = onBack,
             modifier = modifier,

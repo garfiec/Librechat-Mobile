@@ -278,6 +278,21 @@ fun TabletLayout(
                             onAddAccount = {
                                 navigator.navigate(AddAccountServerUrl)
                             },
+                            onAgentClick = { agentId ->
+                                navigator.placeDeepLink(
+                                    resolution = DeepLinkResolution.Route(
+                                        com.garfiec.librechat.feature.chat.navigation.NewChat(agentId = agentId),
+                                    ),
+                                    isLoggedIn = true,
+                                    activeAccountId = null,
+                                )
+                            },
+                            onAgentDetailsClick = { agentId ->
+                                navigator.navigate(
+                                    com.garfiec.librechat.feature.agents.navigation.AgentDetail(agentId = agentId),
+                                )
+                            },
+                            activeAgentId = (navigator.currentRoute as? com.garfiec.librechat.feature.chat.navigation.NewChat)?.agentId,
                             modifier = sidebarModifier,
                         )
                     }

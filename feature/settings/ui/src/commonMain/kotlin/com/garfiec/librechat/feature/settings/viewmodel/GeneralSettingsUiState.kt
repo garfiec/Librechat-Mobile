@@ -13,6 +13,7 @@ data class GeneralSettingsUiState(
     val showLanguageDialog: Boolean = false,
     val dateTimePrefs: DateTimeFormatPrefs = DateTimeFormatPrefs(),
     val tabletSidebarGestureEnabled: Boolean = true,
+    val showDrawerAgents: Boolean = true,
     val advancedSearchEnabled: Boolean = false,
     val serverUrl: String = "",
     val serverTrustedViaUserCa: Boolean = false,

@@ -19,6 +19,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 data class SharedContent(
     val text: String? = null,
     val fileUris: List<Uri> = emptyList(),
+    /** Set when the user picked an agent Direct Share target from the Android Share Sheet. */
+    val targetAgentId: String? = null,
+    /** Account scope of the picked Direct Share target, if present. */
+    val targetAccountId: String? = null,
 )
 
 /**
@@ -69,6 +73,11 @@ object ShareIntentConsumer {
         _undelivered.value = data
     }
 
+    /** Drops a staged share that was cancelled (e.g. user declined a cross-account Direct Share switch). */
+    fun clearPending() {
+        _undelivered.value = null
+    }
+
     /**
      * Delivers the staged share to [conversationId] (`null` for the `NewChat` landing). Called by
      * the nav host once it has resolved which chat is on screen. No-op when nothing is staged, so a
@@ -85,6 +94,16 @@ object ShareIntentConsumer {
             // a new chat is the normal case. Held for its first subscriber.
             pending[conversationId] = data
         }
+    }
+
+    /**
+     * Stages the pending share directly for the *next* subscriber to [conversationId], bypassing
+     * any outgoing collector that is about to be replaced on the next composition frame.
+     */
+    fun dispatchToNext(conversationId: String?) {
+        val data = _undelivered.value ?: return
+        _undelivered.value = null
+        pending[conversationId] = data
     }
 
     /**

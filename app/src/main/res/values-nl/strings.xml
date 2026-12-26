@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Toevoegen aan Switchboard-chat</string>
     <string name="no_connection">Geen internetverbinding</string>
+    <string name="widget_agent_dock_label">Agentbalk</string>
+    <string name="widget_agent_dock_description">Start met één tik een nieuwe chat met je favoriete agents</string>
+    <string name="widget_agent_dock_empty">Markeer agents met een ster in Switchboard om ze hier vast te zetten</string>
+    <string name="widget_agent_dock_signed_out">Log in bij Switchboard</string>
+    <string name="widget_new_chat_cd">Nieuwe chat</string>
 </resources>

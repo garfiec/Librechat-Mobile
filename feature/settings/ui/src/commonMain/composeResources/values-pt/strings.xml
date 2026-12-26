@@ -1198,4 +1198,6 @@
     <string name="import_error_update">Não foi possível atualizar a importação. Tente novamente.</string>
     <string name="import_error_read">Não foi possível ler o arquivo escolhido.</string>
     <string name="import_error_previews">Esta exportação contém saídas de ferramentas encurtadas, que seriam importadas incompletas. Exporte as conversas novamente pela web.</string>
+    <string name="show_drawer_agents">Mostrar agentes favoritos na barra lateral</string>
+    <string name="show_drawer_agents_desc">Lista seus agentes favoritos acima das conversas fixadas na barra lateral</string>
 </resources>

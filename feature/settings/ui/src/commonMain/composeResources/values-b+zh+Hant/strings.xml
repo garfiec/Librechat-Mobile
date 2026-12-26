@@ -1096,4 +1096,6 @@
     <string name="import_error_update">無法更新匯入，請再試一次。</string>
     <string name="import_error_read">無法讀取所選的檔案。</string>
     <string name="import_error_previews">此匯出檔包含截短的工具輸出，匯入後內容會不完整。請從網頁版重新匯出這些對話。</string>
+    <string name="show_drawer_agents">在側邊欄顯示已加星號的代理</string>
+    <string name="show_drawer_agents_desc">在側邊欄的置頂對話上方列出您已加星號的代理</string>
 </resources>

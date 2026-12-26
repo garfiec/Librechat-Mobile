@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -36,20 +37,32 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.identity.AccountState
+import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.ShareLinkMatcher
 import com.garfiec.librechat.core.common.locale.deviceLocaleTags
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
+import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.FavoritesRepository
+import com.garfiec.librechat.core.model.AgentQuickAccess
+import com.garfiec.librechat.core.model.AgentShortcutRecord
+import com.garfiec.librechat.core.model.CachedAgentSummary
+import com.garfiec.librechat.core.model.ModelRef
 import com.garfiec.librechat.core.model.SHORTCUT_CANDIDATE_FACTOR
 import com.garfiec.librechat.core.model.config.localeCandidates
 import com.garfiec.librechat.core.model.offeredSpecs
 import com.garfiec.librechat.core.model.reconciledWith
+import com.garfiec.librechat.core.ui.components.AgentPinTarget
+import com.garfiec.librechat.core.ui.components.ProvideAddAgentToHomeScreen
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.chat.ShareIntentConsumer
 import com.garfiec.librechat.feature.chat.SharedContent
@@ -62,8 +75,12 @@ import com.garfiec.librechat.shared.navigation.DeepLinkInbox
 import com.garfiec.librechat.shared.navigation.DeepLinkResolution
 import com.garfiec.librechat.shared.navigation.DeepLinks
 import com.garfiec.librechat.shortcuts.ModelShortcuts
+import com.garfiec.librechat.shortcuts.requestPinAgentShortcut
+import com.garfiec.librechat.shortcuts.syncPinnedAgentShortcuts
+import com.garfiec.librechat.widget.AgentDockWidgetProvider
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -71,12 +88,23 @@ private const val KEY_PENDING_SHARED_LINK = "pending_shared_link"
 
 private enum class IntentOutcome { Handled, ArtifactApp }
 
+private data class ShortcutPublishSnapshot(
+    val accountId: String?,
+    val models: List<ModelRef>,
+    val shareAgents: List<CachedAgentSummary>,
+    val serverUrl: String,
+)
+
 class MainActivity : ComponentActivity() {
 
     private val connectivityObserver: ConnectivityObserver by inject()
     private val settingsDataStore: SettingsDataStore by inject()
     private val configRepository: ConfigRepository by inject()
     private val deepLinkInbox: DeepLinkInbox by inject()
+    private val activeAccountProvider: ActiveAccountProvider by inject()
+    private val agentQuickAccessStore: AgentQuickAccessStore by inject()
+    private val favoritesRepository: FavoritesRepository by inject()
+    private val serverDataStore: ServerDataStore by inject()
 
     /** Shared-in text that is exactly one `/share/` link, waiting for the nav host to route it. */
     private var sharedLinkText by mutableStateOf<String?>(null)
@@ -101,36 +129,30 @@ class MainActivity : ComponentActivity() {
             sharedLinkText = savedInstanceState.getString(KEY_PENDING_SHARED_LINK)
         }
 
-        // Keep home-screen model shortcuts in sync with the account's most-used models. The flow
-        // emits an empty list once the account resolves logged-out, which clears the shortcuts.
-        // Spec entries are checked against the server's current specs, so a removed spec loses its
-        // shortcut and a renamed one its old label; extra candidates refill the dropped slots. Titles
-        // are built outside composition, so the app language is read here, not from the UI.
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(
-                    settingsDataStore.topUsedModels(ModelShortcuts.maxCount * SHORTCUT_CANDIDATE_FACTOR),
-                    configRepository.startupConfig,
-                    configRepository.endpointConfigs,
-                    settingsDataStore.selectedLanguage,
-                ) { models, config, endpoints, language ->
-                    models.reconciledWith(
-                        specs = config.offeredSpecs,
-                        locales = localeCandidates(language, deviceLocaleTags()),
-                        endpointConfigs = endpoints,
-                    ).take(ModelShortcuts.maxCount)
-                }
-                    // The backing flows re-emit on every settings write and config refresh; only republish when
-                    // the list actually changes to avoid redundant main-thread setDynamicShortcuts IPC.
-                    .distinctUntilChanged()
-                    .collect { models ->
-                        ModelShortcuts.publish(this@MainActivity, models)
-                    }
-            }
-        }
+        observeShortcutsAndWidgets()
 
         setContent {
             val isConnected by connectivityObserver.isConnected.collectAsStateWithLifecycle(initialValue = true)
+            val accountState by activeAccountProvider.state.collectAsStateWithLifecycle()
+            val activeAccountId = (accountState as? AccountState.Resolved)?.id?.value
+            val canPinShortcuts = remember { ShortcutManagerCompat.isRequestPinShortcutSupported(this@MainActivity) }
+            val addAgentToHomeScreen: ((AgentPinTarget, String, String?) -> Unit)? =
+                remember(canPinShortcuts, activeAccountId) {
+                    val accountId = activeAccountId?.takeIf { canPinShortcuts } ?: return@remember null
+                    val pinAction: (AgentPinTarget, String, String?) -> Unit = { target, label, emoji ->
+                        lifecycleScope.launch {
+                            requestPinAgentShortcut(
+                                context = this@MainActivity,
+                                accountId = accountId,
+                                target = target,
+                                label = label,
+                                emoji = emoji,
+                                save = agentQuickAccessStore::savePinnedShortcut,
+                            )
+                        }
+                    }
+                    pinAction
+                }
             SwitchboardTheme(window) { appLocale ->
                 Surface(
                     modifier = Modifier
@@ -138,42 +160,164 @@ class MainActivity : ComponentActivity() {
                         .clearFocusOnTap()
                         .semantics { testTagsAsResourceId = true },
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        AnimatedVisibility(
-                            visible = !isConnected,
-                            enter = expandVertically(),
-                            exit = shrinkVertically(),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.errorContainer)
-                                    .windowInsetsPadding(WindowInsets.statusBars)
-                                    .padding(vertical = 6.dp, horizontal = 16.dp),
-                                contentAlignment = Alignment.Center,
+                    ProvideAddAgentToHomeScreen(addAction = addAgentToHomeScreen) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            AnimatedVisibility(
+                                visible = !isConnected,
+                                enter = expandVertically(),
+                                exit = shrinkVertically(),
                             ) {
-                                Text(
-                                    text = stringResource(R.string.no_connection),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.errorContainer)
+                                        .windowInsetsPadding(WindowInsets.statusBars)
+                                        .padding(vertical = 6.dp, horizontal = 16.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.no_connection),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                }
                             }
+                            LibreChatNavHost(
+                                sharedLinkText = sharedLinkText,
+                                onSharedLinkConsume = { sharedLinkText = null },
+                                appLocaleTag = appLocale,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .then(
+                                        if (!isConnected) {
+                                            Modifier.consumeWindowInsets(WindowInsets.statusBars)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                            )
                         }
-                        LibreChatNavHost(
-                            sharedLinkText = sharedLinkText,
-                            onSharedLinkConsume = { sharedLinkText = null },
-                            appLocaleTag = appLocale,
-                            modifier = Modifier
-                                .weight(1f)
-                                .then(
-                                    if (!isConnected) {
-                                        Modifier.consumeWindowInsets(WindowInsets.statusBars)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Keeps dynamic app-icon shortcuts, Direct Share agent targets, pinned agent shortcut metadata,
+     * and the Agent Dock home-screen widget in sync with the active account. Emitting a null
+     * account clears dynamic/cached shortcuts and flips the widget to its signed-out prompt.
+     */
+    private fun observeShortcutsAndWidgets() {
+        val activeAccountIdFlow = activeAccountProvider.state
+            .map { (it as? AccountState.Resolved)?.id?.value }
+            .distinctUntilChanged()
+
+        val agentContextFlow = combine(
+            favoritesRepository.favorites,
+            agentQuickAccessStore.cachedAgents,
+            agentQuickAccessStore.recentAgentIds,
+            serverDataStore.currentUrlFlow.map { it.orEmpty() },
+            activeAccountIdFlow,
+        ) { favorites, cachedAgents, recentAgentIds, serverUrl, accountId ->
+            AgentShortcutContext(
+                accountId = accountId,
+                favorites = favorites,
+                cachedAgents = cachedAgents,
+                recentAgentIds = recentAgentIds,
+                serverUrl = serverUrl,
+            )
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    combine(
+                        settingsDataStore.topUsedModels(ModelShortcuts.maxCount * SHORTCUT_CANDIDATE_FACTOR),
+                        configRepository.startupConfig,
+                        configRepository.endpointConfigs,
+                        settingsDataStore.selectedLanguage,
+                        agentContextFlow,
+                    ) { models, config, endpoints, language, agentCtx ->
+                        val reconciled = models.reconciledWith(
+                            specs = config.offeredSpecs,
+                            locales = localeCandidates(language, deviceLocaleTags()),
+                            endpointConfigs = endpoints,
+                            agents = agentCtx.cachedAgents,
+                        )
+                        val ranked = AgentQuickAccess.rankShortcutsWithFavorites(
+                            topUsed = reconciled,
+                            favorites = agentCtx.favorites,
+                            knownAgents = agentCtx.cachedAgents,
+                            limit = ModelShortcuts.maxCount,
+                        )
+                        val starred = AgentQuickAccess.resolveStarredAgents(
+                            favorites = agentCtx.favorites,
+                            liveAgents = emptyList(),
+                            cachedAgents = agentCtx.cachedAgents,
+                            recentAgentIds = agentCtx.recentAgentIds,
+                        )
+                        val shareAgents = if (starred.isNotEmpty()) {
+                            starred
+                        } else {
+                            agentCtx.cachedAgents.take(ModelShortcuts.maxCount)
+                        }
+                        ShortcutPublishSnapshot(
+                            accountId = agentCtx.accountId,
+                            models = ranked,
+                            shareAgents = shareAgents,
+                            serverUrl = agentCtx.serverUrl,
                         )
                     }
+                        .distinctUntilChanged()
+                        .collect { snapshot ->
+                            ModelShortcuts.publish(
+                                context = this@MainActivity,
+                                accountId = snapshot.accountId,
+                                models = snapshot.models,
+                                shareAgents = snapshot.shareAgents,
+                                serverUrl = snapshot.serverUrl,
+                            )
+                            AgentDockWidgetProvider.requestUpdate(this@MainActivity)
+                        }
+                }
+
+                launch {
+                    combine(
+                        activeAccountIdFlow,
+                        agentQuickAccessStore.cachedAgents,
+                        agentQuickAccessStore.pinnedShortcuts,
+                        serverDataStore.currentUrlFlow.map { it.orEmpty() },
+                    ) { accountId, cached, pinned, serverUrl ->
+                        PinnedSyncInput(accountId, cached, pinned, serverUrl)
+                    }
+                        .distinctUntilChanged()
+                        .collect { input ->
+                            val accountId = input.accountId ?: return@collect
+                            syncPinnedAgentShortcuts(
+                                context = this@MainActivity,
+                                accountId = accountId,
+                                cachedAgents = input.cached,
+                                pinnedRecords = input.pinned,
+                                serverUrl = input.serverUrl,
+                                onRecordUpdated = agentQuickAccessStore::savePinnedShortcut,
+                            )
+                        }
+                }
+
+                observeAgentUsageReporting(this)
+            }
+        }
+    }
+
+    private fun observeAgentUsageReporting(scope: kotlinx.coroutines.CoroutineScope) {
+        scope.launch {
+            agentQuickAccessStore.agentUsedEvents.collect { (accountId, agentId) ->
+                runCatching {
+                    ShortcutManagerCompat.reportShortcutUsed(
+                        this@MainActivity,
+                        AgentShortcutRecord.idFor(accountId, agentId),
+                    )
                 }
             }
         }
@@ -251,25 +395,37 @@ class MainActivity : ComponentActivity() {
         }
 
         val fileUris = if (sharedUri != null) listOf(sharedUri) else emptyList()
+        val directShareTarget = parseDirectShareTarget(intent)
 
         // Text that is exactly one shared-chat link goes to the nav host: only it can tell whether a
         // signed-in account is on that server, and it sends anything it can't open to the composer.
-        if (sharedText != null && fileUris.isEmpty() && ShareLinkMatcher.parse(sharedText) != null) {
+        // Skip this shortcut if the user explicitly picked a Direct Share agent target.
+        if (directShareTarget == null && sharedText != null && fileUris.isEmpty() && ShareLinkMatcher.parse(sharedText) != null) {
             Logger.d { "Share intent received: a shared-chat link" }
             sharedLinkText = sharedText
             return
         }
 
         if (sharedText != null || fileUris.isNotEmpty()) {
-            Logger.d { "Share intent received: text=${sharedText != null}, uris=${fileUris.size}" }
-            // Staged only — the nav host addresses it to whichever chat is on screen.
+            Logger.d {
+                "Share intent received: text=${sharedText != null}, uris=${fileUris.size}, " +
+                    "directAgent=${directShareTarget != null}"
+            }
+            // Staged only — the nav host addresses it to whichever chat is on screen (or the target agent).
             ShareIntentConsumer.setPendingShare(
-                SharedContent(text = sharedText, fileUris = fileUris),
+                SharedContent(
+                    text = sharedText,
+                    fileUris = fileUris,
+                    targetAccountId = directShareTarget?.first,
+                    targetAgentId = directShareTarget?.second,
+                ),
             )
         }
     }
 
     private fun handleShareMultipleIntent(intent: Intent) {
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+
         @Suppress("DEPRECATION")
         val sharedUris = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
@@ -277,11 +433,40 @@ class MainActivity : ComponentActivity() {
             intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
         }
 
-        if (!sharedUris.isNullOrEmpty()) {
-            Logger.d { "Share multiple intent received: uris=${sharedUris.size}" }
+        val directShareTarget = parseDirectShareTarget(intent)
+        if (sharedText != null || !sharedUris.isNullOrEmpty()) {
+            Logger.d {
+                "Share multiple intent received: text=${sharedText != null}, " +
+                    "uris=${sharedUris?.size ?: 0}, directAgent=${directShareTarget != null}"
+            }
             ShareIntentConsumer.setPendingShare(
-                SharedContent(fileUris = sharedUris),
+                SharedContent(
+                    text = sharedText,
+                    fileUris = sharedUris.orEmpty(),
+                    targetAccountId = directShareTarget?.first,
+                    targetAgentId = directShareTarget?.second,
+                ),
             )
         }
     }
+
+    private fun parseDirectShareTarget(intent: Intent): Pair<String, String>? {
+        val shortcutId = intent.getStringExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID) ?: return null
+        return AgentShortcutRecord.parseId(shortcutId)
+    }
 }
+
+private data class AgentShortcutContext(
+    val accountId: String?,
+    val favorites: List<com.garfiec.librechat.core.model.UserFavorite>,
+    val cachedAgents: List<CachedAgentSummary>,
+    val recentAgentIds: List<String>,
+    val serverUrl: String,
+)
+
+private data class PinnedSyncInput(
+    val accountId: String?,
+    val cached: List<CachedAgentSummary>,
+    val pinned: List<AgentShortcutRecord>,
+    val serverUrl: String,
+)

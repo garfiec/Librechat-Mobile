@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -52,6 +53,7 @@ import com.garfiec.librechat.core.ui.components.pullrequest.PullRequestStateIcon
 import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestLabel
 import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestMenuSubtitle
 import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestSummary
+import com.garfiec.librechat.core.ui.resources.agent_add_to_home_screen
 import com.garfiec.librechat.core.ui.resources.bookmarks
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
@@ -179,6 +181,13 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.handoff_action), Icons.Outlined.ForkRight, select, dragTarget)
                     ChatOverflowItem.SCHEDULE_IN_CHAT ->
                         OverflowItem(stringResource(Res.string.schedule_in_chat), Icons.Outlined.Schedule, select, dragTarget)
+                    ChatOverflowItem.ADD_AGENT_TO_HOME_SCREEN ->
+                        OverflowItem(
+                            stringResource(CoreRes.string.agent_add_to_home_screen),
+                            Icons.Outlined.AddToHomeScreen,
+                            select,
+                            dragTarget,
+                        )
                     ChatOverflowItem.ARCHIVE ->
                         OverflowItem(stringResource(Res.string.action_archive), Icons.Outlined.Archive, select, dragTarget)
                     ChatOverflowItem.DELETE -> DropdownMenuItem(

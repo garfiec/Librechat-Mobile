@@ -621,4 +621,19 @@
     <string name="marketplace_cap_executable">Incluye archivos ejecutables</string>
     <string name="marketplace_cap_model">Permite que el modelo lo invoque por su cuenta</string>
     <string name="marketplace_cap_instructions">Añade instrucciones del servidor</string>
+    <string name="agent_add_to_home_screen">Añadir a la pantalla de inicio</string>
+    <string name="agent_home_screen_dialog_title">Añadir agente a la pantalla de inicio</string>
+    <string name="agent_home_screen_name_label">Nombre del acceso directo</string>
+    <string name="agent_home_screen_icon_label">Icono</string>
+    <string name="agent_home_screen_icon_default">Icono del agente</string>
+    <string name="agent_home_screen_icon_custom">Emoji personalizado</string>
+    <string name="agent_home_screen_emoji_label">Emoji</string>
+    <string name="agent_home_screen_confirm">Añadir</string>
+    <string name="agent_set_default">Establecer como agente predeterminado</string>
+    <string name="agent_clear_default">Quitar agente predeterminado</string>
+    <string name="agent_view_details">Ver detalles</string>
+    <string name="agent_start_new_chat">Iniciar nuevo chat</string>
+    <string name="agent_browse_all">Explorar</string>
+    <string name="agent_all_chip">Todos</string>
+    <string name="agents_section_header">Agentes</string>
 </resources>

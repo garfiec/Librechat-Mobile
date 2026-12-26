@@ -93,6 +93,7 @@ import com.garfiec.librechat.core.ui.glass.glassBackdropSource
 import com.garfiec.librechat.core.ui.glass.rememberGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
 import com.garfiec.librechat.core.ui.theme.AppLocale
+import com.garfiec.librechat.feature.agents.navigation.AgentMarketplace
 import com.garfiec.librechat.feature.agents.navigation.agentsEntries
 import com.garfiec.librechat.feature.auth.navigation.AddAccountServerUrl
 import com.garfiec.librechat.feature.auth.navigation.GateReturn
@@ -154,6 +155,9 @@ import com.garfiec.librechat.shared.resources.session_expired_message_named
 import com.garfiec.librechat.shared.resources.session_expired_switched
 import com.garfiec.librechat.shared.resources.session_expired_switched_named
 import com.garfiec.librechat.shared.resources.session_expired_title
+import com.garfiec.librechat.shared.resources.shared_link_switch_confirm
+import com.garfiec.librechat.shared.resources.shared_link_switch_title
+import com.garfiec.librechat.shared.resources.shortcut_switch_message
 import com.garfiec.librechat.shared.resources.version_mismatch_message
 import com.garfiec.librechat.shared.resources.version_mismatch_title
 import kotlinx.coroutines.Dispatchers
@@ -259,6 +263,7 @@ fun LibreChatNavHost(
             resolution = DeepLinks.resolve(link),
             isLoggedIn = navHostViewModel.isLoggedIn.value,
             activeAccountId = (account as? AccountState.Resolved)?.id?.value,
+            onOfferAccountSwitch = navHostViewModel::offerDeepLinkSwitch,
         )
         deepLinkInbox.consume(link)
     }
@@ -364,6 +369,7 @@ fun LibreChatNavHost(
             // A shared link that asked for this switch is taken on every flip, so one that can't
             // open now (the flip landed signed out) can't open over some later, unrelated switch.
             val pendingSharedChat = navHostViewModel.takePendingSharedChat(current)
+            val pendingDeepLinkTarget = navHostViewModel.takePendingDeepLinkTarget(current)
             // Reset the stack only on an account-to-account flip; on account-to-logged-out the
             // initiating flow (or the session-expired signal) owns navigation.
             // A flip that lands with the session already gone (the account switched to expired, and
@@ -372,9 +378,17 @@ fun LibreChatNavHost(
                 // Scoped to the incoming account, or the landing's ViewModel would survive the
                 // flip — see Navigator.navigateToChat.
                 navigator.navigateToChat(accountScope = current)
-                // The shared link opens over the fresh stack. Here and not in a collector of its
+                // The shared link or shortcut opens over the fresh stack. Here and not in a collector of its
                 // own, which would race the reset above.
                 pendingSharedChat?.let(navigator::navigateToSharedChat)
+                pendingDeepLinkTarget?.let { target ->
+                    val scopedTarget = if (target is NewChat) target.copy(accountScope = current) else target
+                    navigator.placeDeepLink(
+                        resolution = DeepLinkResolution.Route(scopedTarget),
+                        isLoggedIn = true,
+                        activeAccountId = current,
+                    )
+                }
             }
         }
         hygieneAccountId = current
@@ -522,6 +536,35 @@ fun LibreChatNavHost(
                         runCatching { platformUriHandler.openUri(offer.url) }
                     },
                     onDismiss = navHostViewModel::dismissSharedLinkOffer,
+                )
+            }
+
+            val deepLinkSwitchOffer by navHostViewModel.deepLinkSwitchOffer.collectAsStateWithLifecycle()
+            deepLinkSwitchOffer?.let { offer ->
+                AdaptiveAlertDialog(
+                    onDismissRequest = navHostViewModel::dismissDeepLinkSwitchOffer,
+                    title = {
+                        Text(
+                            text = stringResource(Res.string.shared_link_switch_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = stringResource(Res.string.shortcut_switch_message, offer.serverHost, offer.accountLabel),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    },
+                    confirmButton = {
+                        AdaptiveTextButton(onClick = navHostViewModel::acceptDeepLinkSwitch) {
+                            Text(stringResource(Res.string.shared_link_switch_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        AdaptiveTextButton(onClick = navHostViewModel::dismissDeepLinkSwitchOffer) {
+                            Text(stringResource(Res.string.dismiss))
+                        }
+                    },
                 )
             }
         }
@@ -729,6 +772,19 @@ fun PhoneLayout(
                             scope.launch { drawerState.close() }
                             navigator.navigate(AddAccountServerUrl)
                         },
+                        onAgentClick = { agentId ->
+                            scope.launch { drawerState.close() }
+                            navigator.placeDeepLink(
+                                resolution = DeepLinkResolution.Route(NewChat(agentId = agentId)),
+                                isLoggedIn = true,
+                                activeAccountId = null,
+                            )
+                        },
+                        onAgentDetailsClick = { agentId ->
+                            scope.launch { drawerState.close() }
+                            navigator.navigate(com.garfiec.librechat.feature.agents.navigation.AgentDetail(agentId = agentId))
+                        },
+                        activeAgentId = (navigator.currentRoute as? NewChat)?.agentId,
                     )
                 }
             }
@@ -969,6 +1025,7 @@ fun MainNavDisplay(
                 },
                 onOpenMemories = { navigator.navigate(Memories) },
                 onOpenWhatsNew = { navigator.navigate(WhatsNew) },
+                onBrowseAgents = { navigator.navigate(AgentMarketplace) },
             )
             conversationsEntries(
                 onConversationClick = { navigator.navigateToChat(it) },

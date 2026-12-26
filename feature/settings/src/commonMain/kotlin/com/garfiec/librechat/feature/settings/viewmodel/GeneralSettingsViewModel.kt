@@ -66,6 +66,7 @@ private data class GeneralPrefs(
     val language: String,
     val dateTime: DateTimeFormatPrefs,
     val tabletGesture: Boolean,
+    val showDrawerAgents: Boolean,
     val advancedSearch: Boolean,
     val homeChats: HomeChatPrefs,
 )
@@ -91,15 +92,19 @@ class GeneralSettingsViewModel(
     private val prefs = combine(
         settingsDataStore.selectedLanguage,
         dateTimePrefsStore.prefs,
-        settingsDataStore.tabletSidebarGestureEnabled,
+        combine(
+            settingsDataStore.tabletSidebarGestureEnabled,
+            preferenceStore.observe(AppPreferences.ShowDrawerAgents),
+        ) { gesture, showAgents -> gesture to showAgents },
         preferenceStore.observe(AppPreferences.AdvancedSearch),
         combine(
             settingsDataStore.thinkingOpenByDefault,
             preferenceStore.observe(AppPreferences.ArtifactDisplay),
             settingsDataStore.autoReadEnabled,
         ) { thinkingOpen, artifacts, autoRead -> HomeChatPrefs(thinkingOpen, artifacts, autoRead) },
-        ::GeneralPrefs,
-    )
+    ) { language, dateTime, (tabletGesture, showDrawerAgents), advancedSearch, homeChats ->
+        GeneralPrefs(language, dateTime, tabletGesture, showDrawerAgents, advancedSearch, homeChats)
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val server = serverDataStore.currentUrlFlow.flatMapLatest { url ->
@@ -126,6 +131,7 @@ class GeneralSettingsViewModel(
             showLanguageDialog = languageDialog,
             dateTimePrefs = prefs.dateTime,
             tabletSidebarGestureEnabled = prefs.tabletGesture,
+            showDrawerAgents = prefs.showDrawerAgents,
             advancedSearchEnabled = prefs.advancedSearch,
             serverUrl = server.url,
             serverTrustedViaUserCa = server.trustedViaUserCa,
@@ -157,6 +163,10 @@ class GeneralSettingsViewModel(
 
     fun setTabletSidebarGestureEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsDataStore.setTabletSidebarGestureEnabled(enabled) }
+    }
+
+    fun setShowDrawerAgents(enabled: Boolean) {
+        viewModelScope.launch { preferenceStore.set(AppPreferences.ShowDrawerAgents, enabled) }
     }
 
     fun setAdvancedSearchEnabled(enabled: Boolean) {

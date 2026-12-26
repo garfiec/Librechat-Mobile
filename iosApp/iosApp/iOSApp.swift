@@ -136,24 +136,43 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// Bridges the KMP most-used-models ranking to iOS Home-Screen quick actions.
+/// Bridges the KMP top models & agents ranking to iOS Home-Screen quick actions.
 enum ModelQuickActions {
 
-    /// Single shortcut type; the concrete model rides in `userInfo` so one handler covers all.
     private static let itemType = "com.garfiec.librechat.model"
+    private static let agentItemType = "com.garfiec.librechat.agent"
 
-    /// Rebuilds `UIApplication.shortcutItems` from the account's most-used models. An empty list
-    /// (logged out / no usage yet) clears them.
+    /// Rebuilds `UIApplication.shortcutItems` from the account's top models and agents. An empty
+    /// list (logged out / no usage or favorites yet) clears them.
     static func refresh() {
         Task {
             guard let models = try? await IosKoinAccessor.shared.currentTopModels(limit: 4) else { return }
-            let items = models.map { ref in
+            let accountId = try? IosKoinAccessor.shared.currentActiveAccountId()
+            let items = models.map { ref -> UIApplicationShortcutItem in
+                if ref.isBareAgent {
+                    var userInfo: [String: NSSecureCoding] = [
+                        "agentId": ref.model as NSString,
+                    ]
+                    if let accountId, !accountId.isEmpty {
+                        userInfo["account"] = accountId as NSString
+                    }
+                    return UIApplicationShortcutItem(
+                        type: agentItemType,
+                        localizedTitle: ref.label ?? ref.model,
+                        localizedSubtitle: nil,
+                        icon: UIApplicationShortcutIcon(systemImageName: "sparkles"),
+                        userInfo: userInfo
+                    )
+                }
                 var userInfo: [String: NSSecureCoding] = [
                     "endpoint": ref.endpoint as NSString,
                     "model": ref.model as NSString,
                 ]
                 if let spec = ref.spec {
                     userInfo["spec"] = spec as NSString
+                }
+                if let accountId, !accountId.isEmpty {
+                    userInfo["account"] = accountId as NSString
                 }
                 return UIApplicationShortcutItem(
                     type: itemType,
@@ -172,13 +191,24 @@ enum ModelQuickActions {
     /// Routes a tapped quick action into the shared navigation host. Returns whether it was ours.
     @discardableResult
     static func handle(_ shortcutItem: UIApplicationShortcutItem) -> Bool {
+        let account = shortcutItem.userInfo?["account"] as? String
+        if shortcutItem.type == agentItemType,
+           let agentId = shortcutItem.userInfo?["agentId"] as? String {
+            try? IosKoinAccessor.shared.requestAgentShortcut(agentId: agentId, accountId: account)
+            return true
+        }
         guard shortcutItem.type == itemType,
               let endpoint = shortcutItem.userInfo?["endpoint"] as? String,
               let model = shortcutItem.userInfo?["model"] as? String else {
             return false
         }
         let spec = shortcutItem.userInfo?["spec"] as? String
-        try? IosKoinAccessor.shared.requestModelShortcut(endpoint: endpoint, model: model, spec: spec)
+        try? IosKoinAccessor.shared.requestModelShortcut(
+            endpoint: endpoint,
+            model: model,
+            spec: spec,
+            accountId: account
+        )
         return true
     }
 }

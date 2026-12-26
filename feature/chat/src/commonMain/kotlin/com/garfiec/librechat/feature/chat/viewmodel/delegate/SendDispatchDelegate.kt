@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
@@ -107,6 +108,7 @@ class SendDispatchDelegate(
     private val sendsWithoutWorkspace: () -> Boolean = { false },
     /** A drained turn the workspace row holds: put it back and pause the queue. */
     private val onDrainHeld: (QueuedMessage) -> Unit = {},
+    private val quickAccessStore: AgentQuickAccessStore? = null,
 ) {
     /**
      * Staged chips a new chat's first send already held back, handed to this chat
@@ -492,6 +494,31 @@ class SendDispatchDelegate(
     }
 
     /**
+     * Count one "used" tick for the picked model or agent — the real usage signal for the
+     * most-used ranking behind home-screen shortcuts. Fires on every dispatched send (live or a
+     * drained queue item, since both land here). A spec's sends count as the spec; a bare agent
+     * carries its resolved display name so launchers never surface an opaque agentId.
+     */
+    private fun recordModelUsage(spec: QueuedMessage) {
+        val usedModel = spec.model
+        val usedSpec = spec.modelSpec
+        if (!usedModel.isNullOrBlank()) {
+            val isBareAgent = usedSpec == null && spec.endpoint == EndpointConstants.AGENTS
+            val label = when {
+                usedSpec != null -> handle.state.modelSpecs?.list?.firstOrNull { it.name == usedSpec }?.label
+                isBareAgent -> handle.state.agents.firstOrNull { it.id == usedModel }?.name?.takeIf { it.isNotBlank() }
+                else -> null
+            }
+            if (!isBareAgent || label != null) {
+                handle.scope.launch { settingsDataStore.incrementModelUsage(spec.endpoint, usedModel, usedSpec, label) }
+            }
+            if (spec.endpoint == EndpointConstants.AGENTS) {
+                handle.scope.launch { quickAccessStore?.recordAgentUsed(usedModel) }
+            }
+        }
+    }
+
+    /**
      * Sends one message from a [QueuedMessage] config snapshot. The config (endpoint/model/
      * tools/webSearch/attachments/dispatch/ephemeralAgent) comes from the spec (a drain re-derives
      * the request fields from it, see [rebuiltForDrain]), but the
@@ -529,17 +556,7 @@ class SendDispatchDelegate(
         }
         if (fromComposer) clearComposer()
 
-        // Count one "used" tick for the picked model — the real usage signal for the most-used
-        // ranking behind home-screen shortcuts. Fires on every dispatched send (live or a drained
-        // queue item, since both land here). A spec's sends count as the spec, so its shortcut
-        // reopens it. Bare agents are excluded: their selection is an opaque agentId, which would
-        // surface as an unreadable shortcut label; an agent spec has the spec's.
-        val usedModel = spec.model
-        val usedSpec = spec.modelSpec
-        if ((usedSpec != null || spec.endpoint != EndpointConstants.AGENTS) && !usedModel.isNullOrBlank()) {
-            val label = usedSpec?.let { name -> handle.state.modelSpecs?.list?.firstOrNull { it.name == name }?.label }
-            handle.scope.launch { settingsDataStore.incrementModelUsage(spec.endpoint, usedModel, usedSpec, label) }
-        }
+        recordModelUsage(spec)
 
         val conversationId = handle.state.conversationId
         val lastMessageId = parentFor(baseSpec)

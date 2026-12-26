@@ -1147,4 +1147,6 @@
     <string name="import_error_update">Не вдалося оновити імпорт. Спробуйте ще раз.</string>
     <string name="import_error_read">Не вдалося прочитати вибраний файл.</string>
     <string name="import_error_previews">Цей експорт містить скорочений вивід інструментів, тож імпорт буде неповним. Експортуйте чати знову з вебверсії.</string>
+    <string name="show_drawer_agents">Показувати обраних агентів на бічній панелі</string>
+    <string name="show_drawer_agents_desc">Показує обраних агентів над закріпленими чатами на бічній панелі</string>
 </resources>

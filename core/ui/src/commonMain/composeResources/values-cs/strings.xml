@@ -624,4 +624,19 @@
     <string name="marketplace_cap_executable">Obsahuje spustitelné soubory</string>
     <string name="marketplace_cap_model">Model ho může vyvolat sám</string>
     <string name="marketplace_cap_instructions">Přidává instrukce serveru</string>
+    <string name="agent_add_to_home_screen">Přidat na domovskou obrazovku</string>
+    <string name="agent_home_screen_dialog_title">Přidat agenta na domovskou obrazovku</string>
+    <string name="agent_home_screen_name_label">Název zástupce</string>
+    <string name="agent_home_screen_icon_label">Ikona</string>
+    <string name="agent_home_screen_icon_default">Ikona agenta</string>
+    <string name="agent_home_screen_icon_custom">Vlastní emotikon</string>
+    <string name="agent_home_screen_emoji_label">Emotikon</string>
+    <string name="agent_home_screen_confirm">Přidat</string>
+    <string name="agent_set_default">Nastavit jako výchozího agenta</string>
+    <string name="agent_clear_default">Zrušit výchozího agenta</string>
+    <string name="agent_view_details">Zobrazit podrobnosti</string>
+    <string name="agent_start_new_chat">Začít nový chat</string>
+    <string name="agent_browse_all">Procházet</string>
+    <string name="agent_all_chip">Vše</string>
+    <string name="agents_section_header">Agenti</string>
 </resources>

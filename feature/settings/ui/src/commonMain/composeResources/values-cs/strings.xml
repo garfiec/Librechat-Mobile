@@ -1147,4 +1147,6 @@
     <string name="import_error_update">Import se nepodařilo aktualizovat. Zkuste to znovu.</string>
     <string name="import_error_read">Vybraný soubor nelze přečíst.</string>
     <string name="import_error_previews">Tento export obsahuje zkrácený výstup nástrojů, který by se naimportoval neúplně. Exportujte chaty znovu z webu.</string>
+    <string name="show_drawer_agents">Zobrazit agenty s hvězdičkou v postranním panelu</string>
+    <string name="show_drawer_agents_desc">Zobrazí oblíbené agenty nad připnutými chaty v postranním panelu</string>
 </resources>

@@ -69,6 +69,9 @@ class AppPreferencesTest {
             "notification_asks_answered" to everyChannel(emptyList<String>()),
             "artifact_display_mode" to everyChannel(ArtifactDisplayMode.AUTOMATIC),
             "artifact_split_fraction" to everyChannel(0.5f),
+            "agent_list_sort" to everyChannel("newest"),
+            "drawer_agents_collapsed" to everyChannel(false),
+            "show_drawer_agents" to everyChannel(true),
         )
         assertEquals(expected, actual)
     }

@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Dodaj do czatu w Switchboard</string>
     <string name="no_connection">Brak połączenia z internetem</string>
+    <string name="widget_agent_dock_label">Pasek agentów</string>
+    <string name="widget_agent_dock_description">Rozpocznij nowy czat z ulubionymi agentami jednym dotknięciem</string>
+    <string name="widget_agent_dock_empty">Oznacz agentów gwiazdką w Switchboard, aby przypiąć ich tutaj</string>
+    <string name="widget_agent_dock_signed_out">Zaloguj się do Switchboard</string>
+    <string name="widget_new_chat_cd">Nowy czat</string>
 </resources>

@@ -689,7 +689,8 @@ class SettingsDataStore(
                 val nextSeq = (current.values.maxOfOrNull { it.seq } ?: 0L) + 1
                 val specName = spec?.takeIf { it.isNotBlank() }
                 val composite = usageCompositeKey(endpoint, model, specName)
-                val specLabel = label?.takeIf { it.isNotBlank() && specName != null }
+                val keepLabel = specName != null || endpoint == com.garfiec.librechat.core.common.EndpointConstants.AGENTS
+                val specLabel = label?.takeIf { it.isNotBlank() && keepLabel }
                 val incremented = current[composite]?.let { it.copy(count = it.count + 1, seq = nextSeq, label = specLabel ?: it.label) }
                     ?: UsageEntry(count = 1, seq = nextSeq, label = specLabel)
                 val merged = current + (composite to incremented)
@@ -964,7 +965,8 @@ private fun rankUsage(raw: String?, limit: Int): List<ModelRef> =
             if (endpoint == null || model == null || parts.size > 3) {
                 null
             } else {
-                ModelRef(endpoint, model, spec, entry.label.takeIf { spec != null })
+                val keepLabel = spec != null || endpoint == com.garfiec.librechat.core.common.EndpointConstants.AGENTS
+                ModelRef(endpoint, model, spec, entry.label.takeIf { keepLabel })
             }
         }
         // A spec counted on two pairs (an admin moved it) reopens the same spec either way: one shortcut.

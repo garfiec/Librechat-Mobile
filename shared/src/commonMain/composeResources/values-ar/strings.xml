@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">هذه المحادثة المشتركة موجودة على %1$s، حيث سجّلت الدخول باسم %2$s. بدّل إلى ذلك الحساب لفتحها هنا.</string>
     <string name="shared_link_switch_confirm">تبديل</string>
     <string name="shared_link_open_in_browser">فتح في المتصفح</string>
+    <string name="shortcut_switch_message">ينتمي هذا الاختصار إلى %1$s (%2$s). هل تريد التبديل إلى هذا الحساب لفتحه؟</string>
 </resources>

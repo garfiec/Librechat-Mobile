@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Přidat do chatu Switchboard</string>
     <string name="no_connection">Bez připojení k internetu</string>
+    <string name="widget_agent_dock_label">Panel agentů</string>
+    <string name="widget_agent_dock_description">Začněte nový chat s oblíbenými agenty jedním klepnutím</string>
+    <string name="widget_agent_dock_empty">Označte agenty hvězdičkou ve Switchboardu pro připnutí sem</string>
+    <string name="widget_agent_dock_signed_out">Přihlaste se do Switchboardu</string>
+    <string name="widget_new_chat_cd">Nový chat</string>
 </resources>

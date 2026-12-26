@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.handoff.HandoffTarget
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
@@ -62,6 +63,8 @@ import com.garfiec.librechat.feature.chat.components.ComposerChrome
 import com.garfiec.librechat.feature.chat.components.ComposerComparison
 import com.garfiec.librechat.feature.chat.components.ComposerComparisonHint
 import com.garfiec.librechat.feature.chat.components.ContextRingDialogs
+import com.garfiec.librechat.feature.chat.components.LandingAgentMentionPopup
+import com.garfiec.librechat.feature.chat.components.LandingQuickAgentRail
 import com.garfiec.librechat.feature.chat.components.LandingStarters
 import com.garfiec.librechat.feature.chat.components.LocalCodeRunHost
 import com.garfiec.librechat.feature.chat.components.LocalCodeWorkspaceComposer
@@ -91,6 +94,7 @@ import com.garfiec.librechat.feature.chat.components.rememberThreadScrollHandle
 import com.garfiec.librechat.feature.chat.components.sendflight.LocalSendFlight
 import com.garfiec.librechat.feature.chat.components.sendflight.SendFlightEffect
 import com.garfiec.librechat.feature.chat.components.sendflight.SendFlightState
+import com.garfiec.librechat.feature.chat.components.starredQuickAgentsOf
 import com.garfiec.librechat.feature.chat.components.veil.COMPOSER_SWELL
 import com.garfiec.librechat.feature.chat.components.veil.LocalComposerFlare
 import com.garfiec.librechat.feature.chat.components.veil.LocalModeVeil
@@ -187,6 +191,8 @@ fun ChatScreenContent(
     onOpenMemories: (() -> Unit)? = null,
     /** The chat's side chat, read by its sheet only; null offers none (no pull, no sheet). */
     sideChatState: StateFlow<SideChatState>? = null,
+    /** Opens the Agents marketplace from the landing quick-agent rail; null hides "+ All". */
+    onBrowseAgents: (() -> Unit)? = null,
 ) {
     // Chrome-rate state; ChatContent collects at full rate. Never read a neutralized field here.
     val chromeFlow = remember(uiStateFlow) {
@@ -741,6 +747,92 @@ fun ChatScreenContent(
                                         .padding(start = 12.dp, end = 12.dp, top = 4.dp),
                                 )
                             }
+                            val canPickRawAgents = uiState.modelPickerShown &&
+                                uiState.modelSelectEnabled &&
+                                uiState.modelSpecs?.enforce != true
+                            val isLandingAgentZone = uiState.isEmptyLanding() &&
+                                !uiState.isConversationReadOnly &&
+                                askPause == null &&
+                                toolPause == null &&
+                                !uiState.showsComparisonPanes(comparisonWide) &&
+                                canPickRawAgents
+                            var previousNonAgentEndpoint by remember { mutableStateOf<String?>(null) }
+                            var previousNonAgentModel by remember { mutableStateOf<String?>(null) }
+                            var previousNonAgentSpecName by remember { mutableStateOf<String?>(null) }
+                            LaunchedEffect(uiState.selectedEndpoint, uiState.selectedModel, uiState.selectedSpec) {
+                                val ep = uiState.selectedEndpoint
+                                val mdl = uiState.selectedModel
+                                if (ep != null && ep != EndpointConstants.AGENTS && mdl != null) {
+                                    previousNonAgentEndpoint = ep
+                                    previousNonAgentModel = mdl
+                                    previousNonAgentSpecName = uiState.selectedSpec
+                                }
+                            }
+                            val starredQuickAgents =
+                                remember(
+                                    uiState.agents,
+                                    uiState.favoriteAgentIds,
+                                    uiState.serverUrl,
+                                    uiState.recentAgentIds,
+                                ) {
+                                    starredQuickAgentsOf(
+                                        agents = uiState.agents,
+                                        favoriteAgentIds = uiState.favoriteAgentIds,
+                                        serverUrl = uiState.serverUrl,
+                                        recentAgentIds = uiState.recentAgentIds,
+                                    )
+                                }
+                            val activeLandingAgentId = uiState.selectedModel.takeIf {
+                                uiState.selectedEndpoint == EndpointConstants.AGENTS
+                            }
+                            LandingAgentMentionPopup(
+                                inputText = uiState.inputText,
+                                agents = uiState.agents,
+                                favoriteAgentIds = uiState.favoriteAgentIds,
+                                serverUrl = uiState.serverUrl,
+                                visible = isLandingAgentZone && uiState.agents.isNotEmpty(),
+                                onSelectAgent = { agentId ->
+                                    actions.onModelSelected(EndpointConstants.AGENTS, agentId)
+                                    actions.onInputChanged("")
+                                },
+                                modifier = Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn),
+                            )
+                            val hasDraftContent = draftFiles.isNotEmpty() ||
+                                uiState.pendingQuotes.isNotEmpty() ||
+                                uiState.pendingManualSkills.isNotEmpty()
+                            LandingQuickAgentRail(
+                                agents = starredQuickAgents,
+                                selectedAgentId = activeLandingAgentId,
+                                visible = isLandingAgentZone && uiState.inputText.isEmpty() && !hasDraftContent,
+                                onSelectAgent = { agentId ->
+                                    actions.onModelSelected(EndpointConstants.AGENTS, agentId)
+                                },
+                                onDeselectAgent = {
+                                    val prevSpec = previousNonAgentSpecName?.let { name ->
+                                        uiState.modelSpecs?.list?.firstOrNull { it.name == name }
+                                    }
+                                    val prevEp = previousNonAgentEndpoint
+                                    val prevModel = previousNonAgentModel
+                                    when {
+                                        prevSpec != null -> actions.onSpecSelected(prevSpec)
+                                        prevEp != null && prevModel != null -> actions.onModelSelected(prevEp, prevModel)
+                                        else -> {
+                                            val fallbackModel = uiState.availableModels.entries
+                                                .firstOrNull { it.key != EndpointConstants.AGENTS && it.value.isNotEmpty() }
+                                            val fallbackSpec = uiState.modelSpecs?.list
+                                                ?.firstOrNull { it.preset?.endpoint != EndpointConstants.AGENTS }
+                                            when {
+                                                fallbackModel != null ->
+                                                    actions.onModelSelected(fallbackModel.key, fallbackModel.value.first())
+                                                fallbackSpec != null -> actions.onSpecSelected(fallbackSpec)
+                                                else -> actions.openModelSheet()
+                                            }
+                                        }
+                                    }
+                                },
+                                onBrowseAgents = onBrowseAgents,
+                                modifier = Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn),
+                            )
                             if (uiState.isConversationReadOnly) {
                                 ReadOnlyConversationNote(
                                     onNewChat = onNewChat,

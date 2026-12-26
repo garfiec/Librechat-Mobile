@@ -1147,4 +1147,6 @@
     <string name="import_error_update">Nie udało się zaktualizować importu. Spróbuj ponownie.</string>
     <string name="import_error_read">Nie udało się odczytać wybranego pliku.</string>
     <string name="import_error_previews">Ten eksport zawiera skrócone wyniki narzędzi, które zaimportowałyby się niekompletnie. Wyeksportuj czaty ponownie w wersji webowej.</string>
+    <string name="show_drawer_agents">Pokaż ulubionych agentów na pasku bocznym</string>
+    <string name="show_drawer_agents_desc">Wyświetla oznaczonych gwiazdką agentów nad przypiętymi czatami na pasku bocznym</string>
 </resources>

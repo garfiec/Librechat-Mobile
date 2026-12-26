@@ -1113,4 +1113,6 @@
     <string name="import_error_update">Импортирането не можа да бъде актуализирано. Опитайте отново.</string>
     <string name="import_error_read">Избраният файл не може да бъде прочетен.</string>
     <string name="import_error_previews">Този експорт съдържа съкратен изход от инструменти, който би се импортирал непълен. Експортирайте чатовете отново от уеб версията.</string>
+    <string name="show_drawer_agents">Показване на отбелязаните агенти в страничната лента</string>
+    <string name="show_drawer_agents_desc">Показва агентите със звезда над закачените чатове в страничната лента</string>
 </resources>

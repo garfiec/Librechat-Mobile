@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Tambahkan ke chat Switchboard</string>
     <string name="no_connection">Tidak ada koneksi internet</string>
+    <string name="widget_agent_dock_label">Dok Agen</string>
+    <string name="widget_agent_dock_description">Mulai obrolan baru dengan agen favorit Anda dalam satu ketukan</string>
+    <string name="widget_agent_dock_empty">Bintangi agen di Switchboard untuk menyematkannya di sini</string>
+    <string name="widget_agent_dock_signed_out">Masuk ke Switchboard</string>
+    <string name="widget_new_chat_cd">Obrolan baru</string>
 </resources>

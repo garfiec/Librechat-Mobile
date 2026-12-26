@@ -15,6 +15,7 @@ import com.garfiec.librechat.core.common.network.NetworkConditionObserver
 import com.garfiec.librechat.core.common.network.RequestActivityTracker
 import com.garfiec.librechat.core.common.power.PowerStateObserver
 import com.garfiec.librechat.core.data.datastore.AccountRoster
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
 import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
@@ -261,6 +262,7 @@ class KoinGraphVerificationTest {
             // core:data provides
             GateCredentialProvider::class,
             GateAccess::class,
+            AgentQuickAccessStore::class,
             ConfigCacheDataStore::class,
             ServerDataStore::class,
             ServerRepository::class,

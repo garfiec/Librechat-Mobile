@@ -44,6 +44,7 @@ fun EntryProviderScope<NavKey>.agentsEntries(
             onOpenListing = { slug -> onNavigate(MarketplaceListing(slug)) },
             onOpenAgents = { onNavigate(AgentDirectory) },
             onAgentClick = { agentId -> onNavigate(AgentDetail(agentId = agentId)) },
+            onStartChat = onStartChat,
             onCreateAgent = { onNavigate(AgentEditorCreate) },
             onBack = onBack,
         )
@@ -51,6 +52,7 @@ fun EntryProviderScope<NavKey>.agentsEntries(
     entry<AgentDirectory> {
         AgentMarketplaceScreen(
             onAgentClick = { agentId -> onNavigate(AgentDetail(agentId = agentId)) },
+            onStartChat = onStartChat,
             onCreateAgent = { onNavigate(AgentEditorCreate) },
             onBack = onBack,
         )

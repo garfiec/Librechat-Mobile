@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Добавяне към чат в Switchboard</string>
     <string name="no_connection">Няма интернет връзка</string>
+    <string name="widget_agent_dock_label">Панел за агенти</string>
+    <string name="widget_agent_dock_description">Започнете нов чат с любимите си агенти с едно докосване</string>
+    <string name="widget_agent_dock_empty">Отбележете агенти със звезда в Switchboard, за да ги закачите тук</string>
+    <string name="widget_agent_dock_signed_out">Влезте в Switchboard</string>
+    <string name="widget_new_chat_cd">Нов чат</string>
 </resources>

@@ -360,4 +360,50 @@ class SendDispatchDelegateTest {
 
             assertThat(flow.value.composer.pendingReasoningOverride).isEqualTo(high)
         }
+
+    @Test
+    fun `a bare agent send records shortcut usage with its resolved display name`() =
+        dispatchTest(streaming = false) { flow, delegate, _ ->
+            flow.value = flow.value.copy(
+                selection = flow.value.selection.copy(
+                    choice = ModelChoice.Raw(EndpointConstants.AGENTS, "agent_writer"),
+                    agents = listOf(com.garfiec.librechat.core.model.Agent(id = "agent_writer", name = "Writing Coach")),
+                ),
+            )
+
+            delegate.sendNow("hello")
+            testScheduler.runCurrent()
+
+            coVerify(exactly = 1) {
+                settingsDataStore.incrementModelUsage(
+                    endpoint = EndpointConstants.AGENTS,
+                    model = "agent_writer",
+                    spec = null,
+                    label = "Writing Coach",
+                )
+            }
+        }
+
+    @Test
+    fun `a bare agent send without a resolved name does not leak an opaque id into shortcuts`() =
+        dispatchTest(streaming = false) { flow, delegate, _ ->
+            flow.value = flow.value.copy(
+                selection = flow.value.selection.copy(
+                    choice = ModelChoice.Raw(EndpointConstants.AGENTS, "agent_opaque_123"),
+                    agents = emptyList(),
+                ),
+            )
+
+            delegate.sendNow("hello")
+            testScheduler.runCurrent()
+
+            coVerify(exactly = 0) {
+                settingsDataStore.incrementModelUsage(
+                    endpoint = EndpointConstants.AGENTS,
+                    model = "agent_opaque_123",
+                    spec = any(),
+                    label = any(),
+                )
+            }
+        }
 }

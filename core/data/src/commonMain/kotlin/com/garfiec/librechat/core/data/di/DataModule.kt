@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.identity.SessionManager
 import com.garfiec.librechat.core.data.datastore.AccountRegistry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AccountScopedPrefsPurger
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
 import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
@@ -407,6 +408,7 @@ val dataModule = module {
     singleOf(::SideChatCleanupStore)
     singleOf(::McpAppLocationConsentStore)
     singleOf(::CodeWorkspacePreferenceStore)
+    singleOf(::AgentQuickAccessStore)
     singleOf(::ComposerToolPinsStore)
     single { ScheduleWatchList(dataStore = get(), accounts = get()) }
     single {

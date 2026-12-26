@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">Este chat compartido está en %1$s, donde has iniciado sesión como %2$s. Cambia a esa cuenta para abrirlo aquí.</string>
     <string name="shared_link_switch_confirm">Cambiar</string>
     <string name="shared_link_open_in_browser">Abrir en el navegador</string>
+    <string name="shortcut_switch_message">Este acceso directo pertenece a %1$s (%2$s). ¿Cambiar a esa cuenta para abrirlo?</string>
 </resources>

@@ -21,6 +21,8 @@ data class AgentDetailUiState(
     val canCreate: Boolean = true,
     /** Pinned to the chat model menu (`/api/user/settings/favorites`). */
     val isPinned: Boolean = false,
+    /** Selected as this account's default startup agent for new chats. */
+    val isDefaultAgent: Boolean = false,
     /** The server's categories, for an admin's own category label. Empty until (unless) they load. */
     val categories: List<AgentCategory> = emptyList(),
     val showDeleteDialog: Boolean = false,

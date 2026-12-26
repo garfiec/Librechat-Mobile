@@ -4,14 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.datastore.AppPreferences
+import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.isCursorOrderingMismatch
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.FavoritesLimits
 import com.garfiec.librechat.core.model.PaginatedAgents
+import com.garfiec.librechat.core.model.UserFavorite
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,14 +48,21 @@ class AgentMarketplaceViewModel(
     private val roleRepository: RoleRepository,
     private val permissionGate: PermissionGate,
     private val configRepository: ConfigRepository,
+    private val favoritesRepository: FavoritesRepository? = null,
+    private val preferenceStore: PreferenceStore? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AgentMarketplaceUiState())
+    private val _uiState = MutableStateFlow(
+        AgentMarketplaceUiState(
+            sort = preferenceStore?.initial(AppPreferences.AgentListSort)?.toAgentSort() ?: AgentSort.NEWEST,
+        ),
+    )
     val uiState: StateFlow<AgentMarketplaceUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
     private var loadMoreJob: Job? = null
     private var searchJob: Job? = null
+    private var userPickedSort = false
 
     /** Bumped by every [startLoad]; an answer stamped with an older one is dropped. */
     private var generation = 0
@@ -94,13 +107,25 @@ class AgentMarketplaceViewModel(
     init {
         observePermissionFlags()
         observeSortGate()
+        observeFavorites()
         loadInitialAgents()
+    }
+
+    private fun observeFavorites() {
+        val repo = favoritesRepository ?: return
+        viewModelScope.launch {
+            repo.favorites.collect { list ->
+                val ids = list.mapNotNullTo(mutableSetOf()) { it.agentId }
+                _uiState.update { it.copy(favoriteAgentIds = ids) }
+            }
+        }
+        viewModelScope.launch { repo.refresh() }
     }
 
     /**
      * Shows the sort row once the server is known to take `sort` and `mine`. A change of answer
      * (version detected after the first read, an account switch) reloads only when it changes
-     * what is asked for: the first detection on an rc1 server adds `sort=newest`, which is a new
+     * what is asked for: the first detection on an rc1 server adds `sort=<saved>`, which is a new
      * order and so a new list.
      */
     private fun observeSortGate() {
@@ -135,24 +160,31 @@ class AgentMarketplaceViewModel(
     }
 
     /**
-     * Reads the first page once the role allows browsing (permissive on timeout) and the categories
-     * are in, so the default chip is known before anything is fetched: no flash of All before Top
-     * picks, and one read, not two.
+     * Reads the first page once the role allows browsing (permissive on timeout), the persisted
+     * sort order is known, and the categories are in, so the default chip and sort are both settled
+     * before anything is fetched: no flash and one read, not two.
      */
     private fun loadInitialAgents() {
         viewModelScope.launch {
             // Categories are ungated server-side, so they load while the role is awaited.
             val categories = async { fetchCategories() }
+            val storedSort = preferenceStore?.let { store ->
+                async { store.observe(AppPreferences.AgentListSort).first().toAgentSort() }
+            }
             val role = permissionGate.awaitRole()
             categories.await()
+            val resolvedSort = storedSort?.await()
             if (!role.allowsBrowsing()) {
                 _uiState.update { it.copy(isLoading = false) }
                 return@launch
             }
             _uiState.update { state ->
                 val default = if (AgentChip.TopPicks in state.chips) AgentChip.TopPicks else AgentChip.All
-                // A chip tapped while this waited is the user's pick, and wins.
-                state.copy(selectedChip = state.selectedChip?.takeIf { it in state.chips } ?: default)
+                // A chip or sort tapped while this waited is the user's pick, and wins.
+                state.copy(
+                    selectedChip = state.selectedChip?.takeIf { it in state.chips } ?: default,
+                    sort = if (userPickedSort || resolvedSort == null) state.sort else resolvedSort,
+                )
             }
             initialLoadStarted = true
             startLoad(LoadMode.REPLACE)
@@ -183,11 +215,29 @@ class AgentMarketplaceViewModel(
         startLoad(LoadMode.REPLACE)
     }
 
-    /** Sets the order and reloads from page one: a cursor read under one order is void under another. */
+    /** Sets the order, persists it across visits, and reloads from page one. */
     fun onSortSelected(sort: AgentSort) {
+        userPickedSort = true
         if (sort == _uiState.value.sort) return
         _uiState.update { it.copy(sort = sort) }
+        viewModelScope.launch { preferenceStore?.set(AppPreferences.AgentListSort, sort.wire) }
         reloadForNewQuery()
+    }
+
+    /** Toggles an agent's server-synced favorite pin directly from the marketplace card. */
+    fun toggleFavorite(agentId: String) {
+        val repo = favoritesRepository ?: return
+        viewModelScope.launch {
+            if (!repo.isLoaded && repo.refresh() !is Result.Success) return@launch
+            val current = repo.favorites.value
+            val next = if (current.any { it.agentId == agentId }) {
+                current.filterNot { it.agentId == agentId }
+            } else {
+                if (current.size >= FavoritesLimits.MAX_FAVORITES) return@launch
+                current + UserFavorite(agentId = agentId)
+            }
+            repo.setFavorites(next)
+        }
     }
 
     /**

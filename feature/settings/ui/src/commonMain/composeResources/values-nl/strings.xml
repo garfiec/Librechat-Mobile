@@ -1113,4 +1113,6 @@
     <string name="import_error_update">Kan de import niet bijwerken. Probeer het opnieuw.</string>
     <string name="import_error_read">Kan het gekozen bestand niet lezen.</string>
     <string name="import_error_previews">Deze export bevat ingekorte tool-uitvoer, die onvolledig zou worden geïmporteerd. Exporteer de chats opnieuw via de web-app.</string>
+    <string name="show_drawer_agents">Favoriete agents in zijbalk tonen</string>
+    <string name="show_drawer_agents_desc">Toont je favoriete agents boven vastgezette chats in de zijbalk</string>
 </resources>

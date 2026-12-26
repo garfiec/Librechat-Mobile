@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Chat bersama ini ada di %1$s, tempat Anda masuk sebagai %2$s. Beralih ke akun tersebut untuk membukanya di sini.</string>
     <string name="shared_link_switch_confirm">Beralih</string>
     <string name="shared_link_open_in_browser">Buka di browser</string>
+    <string name="shortcut_switch_message">Pintasan ini milik %1$s (%2$s). Beralih ke akun tersebut untuk membukanya?</string>
 </resources>

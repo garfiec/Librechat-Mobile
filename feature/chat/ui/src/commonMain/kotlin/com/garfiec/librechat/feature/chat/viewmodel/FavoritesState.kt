@@ -20,4 +20,6 @@ data class FavoritesState(
     val favoriteModelKeys: Set<String> = emptySet(),
     /** User-pinned model spec names, in pin order. A pin outlives its spec leaving the config. */
     val favoriteSpecNames: Set<String> = emptySet(),
+    /** Most-recently-used agent IDs (newest first) for ordering the landing quick-agent rail. */
+    val recentAgentIds: List<String> = emptyList(),
 )

@@ -54,6 +54,7 @@ class GeneralSettingsViewModelTest {
     private val certificateTrust = CertificateTrustRegistry()
     private val preferenceStore = mockk<PreferenceStore>(relaxed = true) {
         every { observe(AppPreferences.AdvancedSearch) } returns MutableStateFlow(false)
+        every { observe(AppPreferences.ShowDrawerAgents) } returns MutableStateFlow(true)
         every { observe(AppPreferences.ArtifactDisplay) } returns artifactDisplayFlow
     }
 

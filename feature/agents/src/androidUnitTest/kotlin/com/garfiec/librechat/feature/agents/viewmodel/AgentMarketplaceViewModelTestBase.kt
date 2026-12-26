@@ -99,11 +99,16 @@ abstract class AgentMarketplaceViewModelTestBase {
     protected fun serverError(text: String): Result.Error =
         ApiException(statusCode = 500, message = text, serverAuthored = true).toSafeError()
 
-    protected fun createViewModel() = AgentMarketplaceViewModel(
+    protected fun createViewModel(
+        favoritesRepository: com.garfiec.librechat.core.data.repository.FavoritesRepository? = null,
+        preferenceStore: com.garfiec.librechat.core.data.datastore.PreferenceStore? = null,
+    ) = AgentMarketplaceViewModel(
         agentRepository = agentRepository,
         serverDataStore = serverDataStore,
         roleRepository = roleRepository,
         permissionGate = permissionGate,
         configRepository = configRepository,
+        favoritesRepository = favoritesRepository,
+        preferenceStore = preferenceStore,
     )
 }

@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">Pridėti prie „Switchboard“ pokalbio</string>
     <string name="no_connection">Nėra interneto ryšio</string>
+    <string name="widget_agent_dock_label">Agentų juosta</string>
+    <string name="widget_agent_dock_description">Pradėkite naują pokalbį su mėgstamais agentais vienu bakstelėjimu</string>
+    <string name="widget_agent_dock_empty">Pažymėkite agentus žvaigždute „Switchboard“, kad jie būtų čia</string>
+    <string name="widget_agent_dock_signed_out">Prisijunkite prie „Switchboard“</string>
+    <string name="widget_new_chat_cd">Naujas pokalbis</string>
 </resources>

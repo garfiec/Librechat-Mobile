@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">Ce chat partagé se trouve sur %1$s, où vous êtes connecté en tant que %2$s. Passez à ce compte pour l’ouvrir ici.</string>
     <string name="shared_link_switch_confirm">Changer</string>
     <string name="shared_link_open_in_browser">Ouvrir dans le navigateur</string>
+    <string name="shortcut_switch_message">Ce raccourci appartient à %1$s (%2$s). Basculer vers ce compte pour l’ouvrir ?</string>
 </resources>

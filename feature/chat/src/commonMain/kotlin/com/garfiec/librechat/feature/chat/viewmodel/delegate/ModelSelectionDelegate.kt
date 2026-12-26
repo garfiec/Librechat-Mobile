@@ -69,6 +69,7 @@ private const val AGENTS_LOAD_ERROR = "Could not load available agents"
  */
 private const val AGENT_PROVIDER_RESOLVE_TIMEOUT_MS = 3_000L
 
+@Suppress("LargeClass", "TooManyFunctions") // debt: unified startup model/spec/agent seeder
 class ModelSelectionDelegate(
     private val handle: ModelSelectionHandle,
     private val configRepository: ConfigRepository,
@@ -80,6 +81,8 @@ class ModelSelectionDelegate(
     private val preferLastUsedModel: Flow<Boolean>,
     /** The preset the user pinned as default, which new chats start from; see [applyPinnedPreset]. */
     private val pinnedPreset: Flow<Preset?>,
+    /** Account-scoped default agent for bare new chats; see [applyDefaultAgent]. */
+    private val defaultAgentId: Flow<String?> = kotlinx.coroutines.flow.flowOf(null),
     initialAgentId: String? = null,
     initialEndpoint: String? = null,
     initialModel: String? = null,
@@ -272,6 +275,9 @@ class ModelSelectionDelegate(
 
     /** The pinned preset this landing last started from; cleared by [rearmModelSpecDefault]. */
     private var appliedPin: Preset? = null
+
+    /** The account-scoped default agent this landing last started from; cleared by [rearmModelSpecDefault]. */
+    private var appliedDefaultAgentId: String? = null
 
     /**
      * Whether the last successful [loadAgents] returned any agents. Set before [agentsLoaded]
@@ -564,7 +570,13 @@ class ModelSelectionDelegate(
                 configRepository.availableModels,
                 configRepository.endpointConfigs,
                 agentsInput(),
-                combine(configRepository.startupConfig, preferLastUsedModel, pinnedPreset, ::SpecConfig).distinctUntilChanged(),
+                combine(
+                    configRepository.startupConfig,
+                    preferLastUsedModel,
+                    pinnedPreset,
+                    defaultAgentId,
+                    ::SpecConfig,
+                ).distinctUntilChanged(),
             ) { lastUsed, rawModels, endpointCfgs, agents, specConfig ->
                 SeedInputs(
                     lastUsed = lastUsed,
@@ -575,10 +587,7 @@ class ModelSelectionDelegate(
                     conversationId = agents.conversationId,
                     serverSpecSeed = resolveDefaultModelSpec(specConfig.modelSpecs, specConfig.modelSelect, lastUsed.spec)
                         .withUngatedDefault(specConfig.modelSpecs),
-                    modelSpecs = specConfig.modelSpecs,
-                    modelSelect = specConfig.modelSelect,
-                    preferLastUsed = specConfig.preferLastUsed,
-                    pinnedPreset = specConfig.pinnedPreset,
+                    specConfig = specConfig,
                 )
             }.collect { input ->
                 val onLanding = isNewConversation && input.conversationId == null
@@ -732,6 +741,9 @@ class ModelSelectionDelegate(
 
         // Tier 0b: the server's prioritized model spec, ahead of last-used.
         if (applyModelSpecDefault(specSeed, input, filtered, lastUsed)) return
+
+        // Tier 0c: the account's default startup agent, ahead of last-used.
+        if (applyDefaultAgent(input, filtered, lastUsed)) return
 
         val lastUsedSelectability = lastUsed?.let {
             selectability(it.endpoint, it.model, filtered, input)
@@ -912,6 +924,51 @@ class ModelSelectionDelegate(
     }
 
     /**
+     * Tier 0c: starts bare new chats on the user's account-scoped default agent ahead of last-used.
+     * Yields once the user picks a different model/chip on this landing ([specYielded]), or when
+     * the server forbids raw agents (`!modelSelect` or `requiresSpec`). If the configured agent is
+     * missing or revoked once agents finish loading, falls through cleanly to lower tiers.
+     */
+    private fun applyDefaultAgent(
+        input: SeedInputs,
+        filtered: Map<String, List<String>>,
+        lastUsed: ModelChoice?,
+    ): Boolean {
+        val agentId = input.defaultAgentId?.takeIf { it.isNotBlank() }
+        if (agentId == null || specYielded || !input.modelSelect || input.modelSpecs.requiresSpec) {
+            if (appliedDefaultAgentId != null && !specYielded) reseedCarried = true
+            appliedDefaultAgentId = null
+            return false
+        }
+        return when (selectability(EndpointConstants.AGENTS, agentId, filtered, input)) {
+            Selectability.VALID -> {
+                if (appliedDefaultAgentId != agentId) {
+                    appliedDefaultAgentId = agentId
+                    lastAppliedLastUsed = lastUsed
+                    reseedCarried = false
+                    applySelection(ModelChoice.Raw(EndpointConstants.AGENTS, agentId), reason = "tier0c-defaultAgent")
+                }
+                true
+            }
+            Selectability.PENDING -> {
+                val agentsNoneFound = input.agentsLoaded && input.agents.isEmpty() && !agentsFetchedNonEmpty
+                if (agentsNoneFound) {
+                    if (appliedDefaultAgentId != null) reseedCarried = true
+                    appliedDefaultAgentId = null
+                    false
+                } else {
+                    true
+                }
+            }
+            Selectability.INVALID -> {
+                if (appliedDefaultAgentId != null) reseedCarried = true
+                appliedDefaultAgentId = null
+                false
+            }
+        }
+    }
+
+    /**
      * Tier 1b, reached only when last-used can't apply: a soft-default model spec, then, under
      * `enforce`, the first spec that can open (`default` first, [fallbackSpecSeeds]). Every send
      * there needs a spec, so one the tiers above couldn't open (no `default` or soft spec without
@@ -1071,6 +1128,7 @@ class ModelSelectionDelegate(
     fun rearmModelSpecDefault() {
         specYielded = false
         appliedPin = null
+        appliedDefaultAgentId = null
         lastAppliedLastUsed = null
         seederChoice = handle.state.selection.choice
         reseedCarried = true
@@ -1253,11 +1311,14 @@ private class SeedInputs(
     val conversationId: String?,
     /** The server's answer, before [demotedForLastUsed]; the tiers read the demoted one. */
     val serverSpecSeed: SpecSeed?,
-    val modelSpecs: ModelSpecs?,
-    val modelSelect: Boolean,
-    val preferLastUsed: Boolean,
-    val pinnedPreset: Preset?,
-)
+    private val specConfig: SpecConfig,
+) {
+    val modelSpecs: ModelSpecs? get() = specConfig.modelSpecs
+    val modelSelect: Boolean get() = specConfig.modelSelect
+    val preferLastUsed: Boolean get() = specConfig.preferLastUsed
+    val pinnedPreset: Preset? get() = specConfig.pinnedPreset
+    val defaultAgentId: String? get() = specConfig.defaultAgentId
+}
 
 // Data classes, unlike the snapshots above: `distinctUntilChanged` and the last-used re-sync
 // compare these by value. Neither holds the agent graph; SpecConfig holds the spec list and the pin.
@@ -1266,13 +1327,15 @@ private data class SpecConfig(
     val modelSelect: Boolean,
     val preferLastUsed: Boolean,
     val pinnedPreset: Preset?,
+    val defaultAgentId: String?,
 ) {
-    constructor(config: StartupConfig?, preferLastUsed: Boolean, pin: Preset?) : this(
+    constructor(config: StartupConfig?, preferLastUsed: Boolean, pin: Preset?, defaultAgentId: String?) : this(
         modelSpecs = config?.modelSpecs,
         modelSelect = config?.interfaceConfig?.modelSelect ?: true,
         preferLastUsed = preferLastUsed,
         // A pin is honoured only where web shows the presets menu it is set from.
         pinnedPreset = pin?.takeIf { config != null && config.interfaceConfig.presetsMenuEnabled() },
+        defaultAgentId = defaultAgentId,
     )
 }
 

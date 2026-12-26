@@ -1230,4 +1230,6 @@
     <string name="import_error_update">Не удалось обновить импорт. Попробуйте ещё раз.</string>
     <string name="import_error_read">Не удалось прочитать выбранный файл.</string>
     <string name="import_error_previews">Этот экспорт содержит сокращённый вывод инструментов, поэтому импорт будет неполным. Экспортируйте чаты заново из веб-версии.</string>
+    <string name="show_drawer_agents">Показывать избранных агентов на боковой панели</string>
+    <string name="show_drawer_agents_desc">Отображает избранных агентов над закреплёнными чатами на боковой панели</string>
 </resources>

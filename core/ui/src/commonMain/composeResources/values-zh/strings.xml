@@ -601,4 +601,19 @@
     <string name="marketplace_cap_executable">包含可执行文件</string>
     <string name="marketplace_cap_model">允许模型自行调用</string>
     <string name="marketplace_cap_instructions">添加服务器指令</string>
+    <string name="agent_add_to_home_screen">添加到主屏幕</string>
+    <string name="agent_home_screen_dialog_title">将智能体添加到主屏幕</string>
+    <string name="agent_home_screen_name_label">快捷方式名称</string>
+    <string name="agent_home_screen_icon_label">图标</string>
+    <string name="agent_home_screen_icon_default">智能体图标</string>
+    <string name="agent_home_screen_icon_custom">自定义表情</string>
+    <string name="agent_home_screen_emoji_label">表情符号</string>
+    <string name="agent_home_screen_confirm">添加</string>
+    <string name="agent_set_default">设为默认智能体</string>
+    <string name="agent_clear_default">取消默认智能体</string>
+    <string name="agent_view_details">查看详情</string>
+    <string name="agent_start_new_chat">开始新对话</string>
+    <string name="agent_browse_all">浏览</string>
+    <string name="agent_all_chip">全部</string>
+    <string name="agents_section_header">智能体</string>
 </resources>

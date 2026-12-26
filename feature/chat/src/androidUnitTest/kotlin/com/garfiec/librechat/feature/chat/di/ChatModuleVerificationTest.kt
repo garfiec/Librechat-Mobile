@@ -5,6 +5,7 @@ import android.content.Context
 import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
 import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
 import com.garfiec.librechat.core.data.datastore.ConversationWebSearchStore
@@ -137,6 +138,7 @@ class ChatModuleVerificationTest {
                 ServerUrlProvider::class,
                 SettingsDataStore::class,
                 PreferenceStore::class,
+                AgentQuickAccessStore::class,
                 AppUpdateRepository::class,
                 // Dispatchers are supplied via Koin qualifiers in explicit blocks; verify()
                 // can't see qualifiers, so whitelist the type as externally provided.

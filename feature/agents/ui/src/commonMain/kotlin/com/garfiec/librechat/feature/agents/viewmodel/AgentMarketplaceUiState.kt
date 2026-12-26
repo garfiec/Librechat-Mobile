@@ -41,10 +41,12 @@ data class AgentMarketplaceUiState(
      * row that sets them is hidden rather than offering controls that do nothing.
      */
     val sortAvailable: Boolean = false,
-    /** The order the next read asks for. Not remembered across visits (web parity). */
+    /** The order the next read asks for; persisted across visits via [AppPreferences.AgentListSort]. */
     val sort: AgentSort = AgentSort.NEWEST,
     /** "My agents": only agents this user authored. Combines with any chip but Top picks. */
     val mineOnly: Boolean = false,
+    /** Server-synced starred agent IDs for inline quick-access toggling on marketplace cards. */
+    val favoriteAgentIds: Set<String> = emptySet(),
     // Role-permission gates — default permissive.
     val agentsEnabled: Boolean = true,
     val agentsCreateEnabled: Boolean = true,

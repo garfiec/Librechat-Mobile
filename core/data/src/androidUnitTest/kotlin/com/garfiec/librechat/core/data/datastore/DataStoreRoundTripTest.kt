@@ -679,4 +679,24 @@ class DataStoreRoundTripTest {
 
         assertThat(store.loadTokenConfig()?.get("openAI")?.get("gpt-4o")?.context).isEqualTo(128_000)
     }
+
+    @Test
+    fun settingsDataStore_topUsedModels_retainsBareAgentLabel() = runTest(testDispatcher) {
+        val store = settingsStore(createDataStore("settings-bare-agent-usage"))
+
+        store.incrementModelUsage(
+            endpoint = com.garfiec.librechat.core.common.EndpointConstants.AGENTS,
+            model = "agent_writer",
+            label = "Writing Coach",
+        )
+
+        val top = store.topUsedModels(limit = 4).first()
+        assertThat(top).containsExactly(
+            ModelRef(
+                endpoint = com.garfiec.librechat.core.common.EndpointConstants.AGENTS,
+                model = "agent_writer",
+                label = "Writing Coach",
+            ),
+        )
+    }
 }

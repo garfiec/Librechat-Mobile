@@ -705,4 +705,19 @@
     <string name="marketplace_cap_executable">Includes executable files</string>
     <string name="marketplace_cap_model">Lets the model invoke it on its own</string>
     <string name="marketplace_cap_instructions">Adds server instructions</string>
+    <string name="agent_add_to_home_screen">Add to Home screen</string>
+    <string name="agent_home_screen_dialog_title">Add agent to Home screen</string>
+    <string name="agent_home_screen_name_label">Shortcut name</string>
+    <string name="agent_home_screen_icon_label">Icon</string>
+    <string name="agent_home_screen_icon_default">Agent icon</string>
+    <string name="agent_home_screen_icon_custom">Custom emoji</string>
+    <string name="agent_home_screen_emoji_label">Emoji</string>
+    <string name="agent_home_screen_confirm">Add</string>
+    <string name="agent_set_default">Set as default agent</string>
+    <string name="agent_clear_default">Clear default agent</string>
+    <string name="agent_view_details">View details</string>
+    <string name="agent_start_new_chat">Start new chat</string>
+    <string name="agent_browse_all">Browse</string>
+    <string name="agent_all_chip">All</string>
+    <string name="agents_section_header">Agents</string>
 </resources>
