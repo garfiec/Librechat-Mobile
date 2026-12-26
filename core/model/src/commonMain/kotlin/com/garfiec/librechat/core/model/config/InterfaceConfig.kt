@@ -28,7 +28,8 @@ data class InterfaceConfig(
     val webSearch: Boolean = true,
     val fileSearch: Boolean = true,
     val fileCitations: Boolean = true,
-    val customWelcome: String? = null,
+    /** Greeting for the new-chat screen, one text or one per language. Decoded only: mobile doesn't show it. */
+    val customWelcome: LocalizedString? = null,
     val remoteAgents: JsonElement? = null,
     // --- v0.8.6 detection (parse-surface only; no gating UI yet) ---
     /** Skills feature toggle. `bool | { use, create, share, public, defaultActiveOnShare }`.
