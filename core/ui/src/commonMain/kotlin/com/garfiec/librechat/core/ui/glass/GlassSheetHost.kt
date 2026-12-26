@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 
 /**
  * Where Liquid Glass overlays are drawn, as a portal. They can't use a window (it can't sample the
@@ -61,6 +62,17 @@ fun GlassSheetHost(modifier: Modifier = Modifier, content: @Composable () -> Uni
             }
         }
     }
+}
+
+/**
+ * Sheets, dialogs and menus opened in [content] are opaque windows in Liquid Glass too. For a screen
+ * that shows a page in a `WebView`: Android's renderer crashes when it draws one again as the backdrop
+ * of a tall sheet, and a page must not tint what the app asks about it.
+ */
+@Composable
+fun OpaqueOverlays(content: @Composable () -> Unit) {
+    val host = LocalGlassSheetHost.current.takeUnless { isLiquidGlass }
+    CompositionLocalProvider(LocalGlassSheetHost provides host, content = content)
 }
 
 /** Draws [overlay] in [host] while this call is composed, under the locals captured here. */

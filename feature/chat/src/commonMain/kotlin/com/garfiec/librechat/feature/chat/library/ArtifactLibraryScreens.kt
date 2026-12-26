@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.LocalServerUrl
 import com.garfiec.librechat.core.ui.components.share.LocalExternalUriHandler
+import com.garfiec.librechat.core.ui.glass.OpaqueOverlays
 import com.garfiec.librechat.core.ui.mcp.McpVariablesSheet
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
@@ -129,29 +130,31 @@ fun LibraryArtifactViewerScreen(
         nested = stringResource(Res.string.library_place_nested),
     )
     val live by viewModel.live.ui.collectAsStateWithLifecycle()
-    LibraryArtifactViewerContent(
-        state = state,
-        actions = actions,
-        modifier = modifier,
-        live = live,
-        liveActions = rememberLiveDataActions(viewModel, onSignInAgain),
-        snackbarHost = { AdaptiveSnackbarHost(snackbar) },
-        frame = { url, frameModifier ->
-            val origin = serverUrl?.let(LibraryArtifactPage::originOf)
-            if (origin != null) {
-                // A new address (another version) or round is a new page in a new web view.
-                key(url, origin, dark, state.round) {
-                    DisposableEffect(Unit) { onDispose { viewModel.live.cancelCalls() } }
-                    LibraryArtifactFrame(
-                        page = remember { LibraryArtifactPage(url, origin, dark, words, live = viewModel.live.isServed) },
-                        onMessage = viewModel::onFrameMessage,
-                        modifier = frameModifier,
-                    )
+    OpaqueOverlays {
+        LibraryArtifactViewerContent(
+            state = state,
+            actions = actions,
+            modifier = modifier,
+            live = live,
+            liveActions = rememberLiveDataActions(viewModel, onSignInAgain),
+            snackbarHost = { AdaptiveSnackbarHost(snackbar) },
+            frame = { url, frameModifier ->
+                val origin = serverUrl?.let(LibraryArtifactPage::originOf)
+                if (origin != null) {
+                    // A new address (another version) or round is a new page in a new web view.
+                    key(url, origin, dark, state.round) {
+                        DisposableEffect(Unit) { onDispose { viewModel.live.cancelCalls() } }
+                        LibraryArtifactFrame(
+                            page = remember { LibraryArtifactPage(url, origin, dark, words, live = viewModel.live.isServed) },
+                            onMessage = viewModel::onFrameMessage,
+                            modifier = frameModifier,
+                        )
+                    }
                 }
-            }
-        },
-    )
-    LiveConnectionHost(viewModel.connector, snackbar)
+            },
+        )
+        LiveConnectionHost(viewModel.connector, snackbar)
+    }
 }
 
 @Composable
