@@ -26,6 +26,11 @@ data class EndpointConfig(
      */
     val modelLabels: Map<String, String>? = null,
     val name: String? = null,
+    /**
+     * A custom endpoint whose address this server does not allow: listed, but every send to it is
+     * refused. Only ever `true`; other endpoints and older servers omit it.
+     */
+    val addressBlocked: Boolean? = null,
     val userProvide: Boolean? = null,
     val userProvideURL: Boolean? = null,
     val capabilities: List<String>? = null,

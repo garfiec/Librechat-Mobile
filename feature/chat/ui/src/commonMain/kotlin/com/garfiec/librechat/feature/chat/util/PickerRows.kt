@@ -36,6 +36,8 @@ sealed interface PickerRow {
         /** Set on an endpoint with no usable key: the header greys and offers "Add key" for [keyEndpoint]. */
         val keyHint: KeyHint? = null,
         val keyEndpoint: String? = null,
+        /** The server refuses this endpoint's address: greyed with the reason, and nothing to open. */
+        val blocked: Boolean = false,
     ) : PickerRow {
         override val contentType: Any get() = "header"
     }
@@ -153,7 +155,8 @@ internal fun specGroupExpandKey(group: String) = "specgroup:$group"
  * The picker's rows, top to bottom: under `enforce` with raw rows listed, one note saying only specs
  * can be sent, so it never sits below a sendable spec; the optional Starred section; specs with no
  * group; My Agents; each endpoint's section (its grouped specs, then its models); then the custom
- * spec groups. A search lists matches flat, without grouped specs or custom groups, and opens every
+ * spec groups. An endpoint whose address the server blocks is a lone greyed header after the endpoint
+ * sections, its grouped specs left out as on web. A search lists matches flat, without grouped specs or custom groups, and opens every
  * section.
  *
  * A section whose endpoint needs the user's key keeps its specs listed but hides its models. A
@@ -171,6 +174,10 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
     private val showsAgents = inputs.modelSpecs.showsRawEndpoint(EndpointConstants.AGENTS, inputs.modelSelect)
     private val models = filterModelsByEndpoint(inputs.availableModels, inputs.endpointConfigs)
         .filterKeys { inputs.modelSpecs.showsRawEndpoint(it, inputs.modelSelect) }
+    private val blockedEndpoints = inputs.endpointConfigs
+        .filter { (endpoint, config) ->
+            config.addressBlocked == true && inputs.modelSpecs.showsRawEndpoint(endpoint, inputs.modelSelect)
+        }.keys
     private val visibleSpecs = inputs.modelSpecs.visibleSpecs(inputs.agents, inputs.agentsLoaded)
     private val sections = sections()
     private val selectedSectionKey = when (val section = sections.sectionOf(inputs.selectedSpec)) {
@@ -199,7 +206,10 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
         ungrouped.forEach { rows += specRow(it, "spec:${it.name}") }
         myAgents()
         models.forEach { (endpoint, models) -> endpointSection(endpoint, models) }
-        if (!isSearching) sections.custom.forEach(::customGroup)
+        if (!isSearching) {
+            blockedEndpoints.forEach(::blockedEndpoint)
+            sections.custom.forEach(::customGroup)
+        }
         if (!rawSelectable && holdsRawRows) rows.add(0, PickerRow.SpecOnlyNote)
         return rows
     }
@@ -209,7 +219,8 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
     // Grouped specs sit in sections named after their group, so the sections come from the
     // unsearched lists. With the Starred section off, starred specs lead each section instead.
     private fun sections(): SpecSections {
-        val shown = models.keys + listOfNotNull(EndpointConstants.AGENTS.takeIf { inputs.agents.isNotEmpty() && showsAgents })
+        val shown = models.keys + blockedEndpoints +
+            listOfNotNull(EndpointConstants.AGENTS.takeIf { inputs.agents.isNotEmpty() && showsAgents })
         val split = specSections(visibleSpecs, shown)
         if (inputs.starredDisplay != StarredModelsDisplay.OFF) return split
         val starSorted = { specs: List<ModelSpec> -> specs.sortedByDescending { it.name in inputs.favoriteSpecNames } }
@@ -341,6 +352,18 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
         if (expanded) {
             shownModels.forEach { rows += modelRow(endpoint, it, "model:$endpoint::$it", "$endpoint::$it" in inputs.favoriteModelKeys) }
         }
+    }
+
+    private fun blockedEndpoint(endpoint: String) {
+        rows += PickerRow.Header(
+            key = "hdr:ep:$endpoint",
+            label = HeaderLabel.Text(endpointDisplayName(endpoint, inputs.endpointConfigs[endpoint])),
+            icon = HeaderIcon.Endpoint(endpoint),
+            count = 0,
+            expanded = false,
+            expandKey = null,
+            blocked = true,
+        )
     }
 
     // A group named after an endpoint the picker doesn't list (under `enforce`, or one with no

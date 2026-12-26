@@ -209,6 +209,9 @@ GET  /api/prompts/groups/:id/resolve[?version=N] → a group's live text (v0.8.9
   post-auth, so this is non-breaking.
 - `GET /api/endpoints` entries carry `providerId` (v0.8.8-rc2+) for a custom endpoint: the brand the
   server derives from its `iconURL`, `baseURL` host, `provider` and name (`EndpointConfig.providerId`).
+- `GET /api/endpoints` marks a custom endpoint whose `baseURL` the server's address rules refuse with
+  `addressBlocked: true` (v0.9.0-rc1+) and serves it no models; a send to it fails with
+  `endpoint_address_blocked`. The model sheet lists it greyed with the reason (`PickerRow.Header.blocked`).
   Mobile loads that brand's art at runtime from the server's static `{server}/assets/<file>`
   (`feature/chat/CLAUDE.md` "Brand art"). Since v0.8.9-rc1 web draws every provider as an inline
   mark and no longer references `/assets/`; the files still ship, each watched by a
