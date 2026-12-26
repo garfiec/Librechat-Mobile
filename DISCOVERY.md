@@ -119,7 +119,8 @@ Build a native mobile app (Switchboard) with full feature parity to the LibreCha
 ### Authentication
 ```
 POST /api/auth/login        → { token, user } or { twoFAPending, tempToken }
-POST /api/auth/register     → { status, message }
+POST /api/auth/register     → { message, code? } (0.9.0-rc1: 503 REGISTRATION_NOT_READY while the first
+                                       account's lock indexes are still building; retryable)
 POST /api/auth/logout       → { status }
 POST /api/auth/refresh      → { token, user } (refresh token in cookies)
 POST /api/auth/requestPasswordReset   (0.8.9: no link at all while /api/config emailEnabled is false)

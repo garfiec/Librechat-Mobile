@@ -216,6 +216,12 @@ object ServerErrorCode {
      */
     const val CREDENTIAL_RETIREMENT_INCOMPLETE = "CREDENTIAL_RETIREMENT_INCOMPLETE"
 
+    /**
+     * 503 from register while the server is still starting up (0.9.0-rc1). No account was made; the
+     * same request works moments later.
+     */
+    const val REGISTRATION_NOT_READY = "REGISTRATION_NOT_READY"
+
     /** 400 from a password reset: the link's token is invalid, used or expired; a new link is needed. */
     const val INVALID_RESET_TOKEN = "INVALID_RESET_TOKEN"
 

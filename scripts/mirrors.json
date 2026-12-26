@@ -5237,6 +5237,20 @@
       "failure_mode": "Upstream renames it and the sign-in screen tells an SSO user that email login is disabled on the server, and hides the form."
     },
     {
+      "id": "registration-not-ready-code",
+      "upstream": {
+        "file": "packages/data-provider/src/config.ts",
+        "symbol": "REGISTRATION_NOT_READY_CODE",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/error/ServerErrorCode.kt",
+        "symbol": "REGISTRATION_NOT_READY"
+      },
+      "why": "The 503 code register answers while a new server is still starting up. The sign-up screen words it as a retry instead of a server failure.",
+      "failure_mode": "Upstream renames it and the first user of a new server is told the server failed, with no hint that a retry works."
+    },
+    {
       "id": "terms-not-accepted-code",
       "upstream": {
         "file": "packages/data-provider/src/config.ts",

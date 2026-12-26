@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BannerRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.LoginOutcome
+import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.feature.auth.diagnostics.offersDiagnosticLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -139,10 +140,15 @@ class RegisterViewModel(
             _uiState.value = _uiState.value.copy(isLoading = false, gateBlocked = true)
             return
         }
+        val code = ServerErrorCode.from((result.exception as? ApiException)?.body)
         _uiState.value = _uiState.value.copy(
             isLoading = false,
             error = result.message,
-            registerError = RegisterError.Failed.takeIf { result.message == null },
+            registerError = when {
+                code == ServerErrorCode.REGISTRATION_NOT_READY -> RegisterError.ServerStarting
+                result.message == null -> RegisterError.Failed
+                else -> null
+            },
             refusal = result.authRefusalOrNull(),
             offerDiagnosticLog = result.offersDiagnosticLog(),
         )
