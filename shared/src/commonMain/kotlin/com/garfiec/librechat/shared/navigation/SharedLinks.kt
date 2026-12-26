@@ -6,6 +6,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.UriHandler
 import com.garfiec.librechat.core.common.extensions.serverHostLabel
+import com.garfiec.librechat.core.common.identity.ArtifactLink
 import com.garfiec.librechat.core.common.identity.ShareLinkAccount
 import com.garfiec.librechat.core.common.identity.ShareLinkMatcher
 import com.garfiec.librechat.core.data.datastore.AccountEntry
@@ -73,15 +74,22 @@ internal fun sharedLinkRoute(
 
 /**
  * The app's [UriHandler]: a tapped `/share/` link goes to [onSharedLink], which opens it in the
- * viewer when it is on a signed-in account's server (or hands it back to [platform]); every other
- * URI goes straight to [platform]. Only the syntax is checked here, so non-share links never wait.
+ * viewer when it is on a signed-in account's server (or hands it back to [platform]); a link that
+ * [artifactLink] reads as one of the active server's artifacts goes to [onArtifact]; every other
+ * URI goes straight to [platform]. Neither check waits.
  */
 internal class SharedLinkUriHandler(
     private val platform: UriHandler,
+    private val artifactLink: (url: String) -> ArtifactLink?,
+    private val onArtifact: (ArtifactLink) -> Unit,
     private val onSharedLink: (url: String) -> Unit,
 ) : UriHandler {
     override fun openUri(uri: String) {
-        if (ShareLinkMatcher.parse(uri) == null) platform.openUri(uri) else onSharedLink(uri)
+        if (ShareLinkMatcher.parse(uri) != null) {
+            onSharedLink(uri)
+        } else {
+            artifactLink(uri)?.let(onArtifact) ?: platform.openUri(uri)
+        }
     }
 }
 

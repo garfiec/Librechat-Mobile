@@ -382,20 +382,26 @@ fun LibreChatNavHost(
 
     // Shared links tapped anywhere in the app (chat messages, the Shared chats page): one on a
     // signed-in account's server opens the in-app viewer; anything else goes to the browser, as
-    // every other link does. The platform handler stays reachable for the viewer's own
-    // "Open in browser", which must not route back into the viewer.
+    // every other link does. An artifact of the active server's library opens in its viewer too.
+    // The platform handler stays reachable for a viewer's own "Open in browser", which must not route
+    // back into the viewer.
     val platformUriHandler = LocalUriHandler.current
     val linkScope = rememberCoroutineScope()
     val sharedLinkUriHandler = remember(platformUriHandler, navigator, navHostViewModel) {
-        SharedLinkUriHandler(platformUriHandler) { url ->
-            linkScope.launch {
-                when (val route = navHostViewModel.routeSharedLink(url)) {
-                    is SharedLinkRoute.Open -> navigator.navigateToSharedChat(route.shareId)
-                    is SharedLinkRoute.OfferSwitch -> navHostViewModel.offerSharedLinkSwitch(route)
-                    SharedLinkRoute.NotOurs -> runCatching { platformUriHandler.openUri(url) }
+        SharedLinkUriHandler(
+            platform = platformUriHandler,
+            artifactLink = navHostViewModel.artifactLink,
+            onArtifact = { navigator.navigate(LibraryArtifactViewer(it.artifactId, it.version)) },
+            onSharedLink = { url ->
+                linkScope.launch {
+                    when (val route = navHostViewModel.routeSharedLink(url)) {
+                        is SharedLinkRoute.Open -> navigator.navigateToSharedChat(route.shareId)
+                        is SharedLinkRoute.OfferSwitch -> navHostViewModel.offerSharedLinkSwitch(route)
+                        SharedLinkRoute.NotOurs -> runCatching { platformUriHandler.openUri(url) }
+                    }
                 }
-            }
-        }
+            },
+        )
     }
     val openSharedChat = remember(navigator) { { shareId: String -> navigator.navigateToSharedChat(shareId) } }
     val openSkill = remember(navigator) { { skillId: String -> navigator.navigate(SkillDetail(skillId = skillId)) } }
