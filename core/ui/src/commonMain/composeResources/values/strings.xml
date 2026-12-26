@@ -444,7 +444,7 @@
     <string name="mcp_vars_signed_in">You're signed in to %1$s.</string>
     <string name="mcp_vars_load_failed">Couldn't load your saved values.</string>
     <string name="mcp_vars_retry">Retry</string>
-    <string name="mcp_vars_keep_hint">Leave a field empty to keep what's saved.</string>
+    <string name="mcp_vars_keep_hint">Saved values that aren't shown stay unless you replace or clear them.</string>
     <string name="mcp_vars_set">Set</string>
     <string name="mcp_vars_not_set">Not set</string>
     <string name="mcp_vars_clear">Clear</string>
