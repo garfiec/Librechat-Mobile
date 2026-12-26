@@ -80,7 +80,12 @@ data class LibraryArtifactLive(val calls: Map<String, LibraryLiveCall> = emptyMa
 
 /** One MCP tool call of a page, without its arguments, which nothing here shows. */
 @Serializable
-data class LibraryLiveCall(val server: String, val tool: String)
+data class LibraryLiveCall(
+    val server: String,
+    val tool: String,
+    /** Seconds after which the page may ask again by itself. */
+    val refresh: Int? = null,
+)
 
 @Serializable
 data class LibraryArtifactVersionList(
@@ -191,7 +196,12 @@ data class DeclineArtifactDisplay(val renderId: String, val declined: Boolean)
 data class ChatArtifacts(val shown: Int = 0, val allowed: Int = 0)
 
 @Serializable
-data class LibraryArtifactError(val code: String = "", val maxDays: Int? = null)
+data class LibraryArtifactError(
+    val code: String = "",
+    val maxDays: Int? = null,
+    /** With `live_changed`: what there is to allow now. */
+    val question: LiveQuestion? = null,
+)
 
 /** The body of a refused artifact request. */
 @Serializable

@@ -11,21 +11,32 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
+import com.garfiec.librechat.core.model.exhibits.LiveCallsRequest
+import com.garfiec.librechat.core.model.exhibits.LiveConsentRequest
+import com.garfiec.librechat.core.model.exhibits.LiveQuestion
+import com.garfiec.librechat.core.model.exhibits.LiveWithdrawal
 import com.garfiec.librechat.core.model.exhibits.OpenArtifactPlaceRequest
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
+import com.garfiec.librechat.core.model.exhibits.WithdrawLiveRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
+import io.ktor.client.request.preparePost
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.URLBuilder
 import io.ktor.http.appendPathSegments
+import io.ktor.utils.io.readUTF8Line
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -106,6 +117,40 @@ class ArtifactsApi(private val client: HttpClient) {
         url { appendPathSegments("api", "artifacts", "embeds") }
         setBody(OpenArtifactPlaceRequest(ticket))
     }.body()
+
+    /** What the page of [version] wants to read as the caller; 403 `live_disabled` while live data is off (0.9.0-rc1). */
+    suspend fun liveQuestion(artifactId: String, version: Int): LiveQuestion =
+        client.get { url { artifact(artifactId, "versions", version.toString(), "consent") } }.body()
+
+    /** 409 `live_changed` carries the question to look at instead. */
+    suspend fun answerLiveQuestion(artifactId: String, version: Int, request: LiveConsentRequest): LiveQuestion =
+        client.post {
+            url { artifact(artifactId, "versions", version.toString(), "consent") }
+            setBody(request)
+        }.body()
+
+    /** Works while live data is off. */
+    suspend fun withdrawLiveConsent(artifactId: String, request: WithdrawLiveRequest): LiveWithdrawal =
+        client.delete {
+            url { artifact(artifactId, "consent") }
+            setBody(request)
+        }.body()
+
+    /** The NDJSON lines of a page's calls, each as it arrives. */
+    fun liveCalls(artifactId: String, version: Int, request: LiveCallsRequest): Flow<String> = flow {
+        client.preparePost {
+            url { artifact(artifactId, "versions", version.toString(), "calls") }
+            // The server ends each call by itself; the client's own limit would cut off the slower ones.
+            timeout { requestTimeoutMillis = Long.MAX_VALUE }
+            setBody(request)
+        }.execute { response ->
+            val body = response.bodyAsChannel()
+            while (true) {
+                val line = body.readUTF8Line() ?: break
+                if (line.isNotEmpty()) emit(line)
+            }
+        }
+    }
 
     suspend fun withdrawLink(artifactId: String) {
         client.delete { url { artifact(artifactId, "link") } }

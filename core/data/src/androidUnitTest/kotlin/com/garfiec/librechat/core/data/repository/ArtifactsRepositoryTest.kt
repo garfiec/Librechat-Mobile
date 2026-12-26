@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
+import com.garfiec.librechat.core.model.exhibits.LiveSettings
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 
 class ArtifactsRepositoryTest {
@@ -105,7 +105,7 @@ class ArtifactsRepositoryTest {
     @Test
     fun `live data is on with the server's key alone`() = runTest {
         assertThat(repository().liveData.first()).isFalse()
-        config.value = StartupConfig(exhibitsEnabled = true, exhibitsLive = JsonObject(emptyMap()))
+        config.value = StartupConfig(exhibitsEnabled = true, exhibitsLive = LiveSettings())
         assertThat(repository().liveData.first()).isTrue()
     }
 }

@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactError
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactErrorBody
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
@@ -52,7 +53,7 @@ interface ArtifactsRepository {
     /** Artifacts may have public links on this server. */
     val publicLinks: Flow<Boolean>
 
-    /** Pages may read live data on this server, on the web. */
+    /** Pages may read live data on this server. */
     val liveData: Flow<Boolean>
 
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
@@ -188,7 +189,9 @@ class ArtifactsRepositoryImpl(
 private val errorJson = Json { ignoreUnknownKeys = true }
 
 /** The `{error: {code}}` of a refused artifact request, or null. */
-fun Result.Error.artifactErrorCode(): String? {
+fun Result.Error.artifactErrorCode(): String? = artifactError()?.code
+
+internal fun Result.Error.artifactError(): LibraryArtifactError? {
     val body = (exception as? ApiException)?.body ?: return null
-    return runCatching { errorJson.decodeFromString(LibraryArtifactErrorBody.serializer(), body).error?.code }.getOrNull()
+    return runCatching { errorJson.decodeFromString(LibraryArtifactErrorBody.serializer(), body).error }.getOrNull()
 }

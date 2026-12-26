@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.config
 
+import com.garfiec.librechat.core.model.exhibits.LiveSettings
 import com.garfiec.librechat.core.model.mcp.McpAppsPolicy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -201,8 +202,8 @@ data class StartupConfig(
     val exhibitsFileSizeLimit: Long? = null,
     /** Artifacts may have public links that open without an account. */
     val exhibitsPublicLinks: Boolean? = null,
-    /** Set while pages may read live data (`exhibits.live`, 0.9.0-rc1); its numbers bound a client that serves them. */
-    val exhibitsLive: JsonObject? = null,
+    /** Set while pages may read live data (`exhibits.live`, 0.9.0-rc1). */
+    val exhibitsLive: LiveSettings? = null,
     /** The batch lookup route's version; the drawer asks in batches only when it is 1. */
     val pullRequestsBatchVersion: Int? = null,
     /** How many lookups the server runs at once (default 4); bounds the batch chunks in flight. */
