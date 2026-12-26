@@ -60,12 +60,13 @@ internal class SubagentArgsTracker(private val json: Json) {
     }
 
     /**
-     * Re-follows the calls still streaming when a resume `sync` frame arrives: the reconnect
-     * reset this tracker and [stepToolCallIds], and their `on_run_step` came before it. Seeds each from
-     * the arguments `aggregatedContent` has gathered so far.
+     * Re-follows the calls still streaming when a resume `sync` frame arrives, whose `on_run_step` may
+     * have come before it. Seeds each from the arguments `aggregatedContent` has gathered so far. These
+     * replace what was followed before: chunks sent during a cut are only in the snapshot.
      */
     fun onSync(resumeState: JsonObject, stepToolCallIds: MutableMap<String, String>) {
         val steps = resumeState["runSteps"] as? JsonArray ?: return
+        clear()
         val gathered = (resumeState["aggregatedContent"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonObject)?.get("tool_call") as? JsonObject }
             .associateBy { (it["id"] as? JsonPrimitive)?.contentOrNull }

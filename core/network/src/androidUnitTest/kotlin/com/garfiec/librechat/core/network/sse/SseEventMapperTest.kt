@@ -1326,6 +1326,37 @@ class SseEventMapperTest {
     }
 
     @Test
+    fun `a snapshot replaces the arguments followed before the cut`() {
+        fun call(tool: String) =
+            """{"id":"s-$tool","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"c-$tool","name":"$tool","args":{}}]}}"""
+        fun delta(tool: String, text: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"s-$tool","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(text)}}]}}}""",
+            ),
+        )
+        listOf("create_artifact", "subagent").forEach { tool ->
+            mapper.map(SseEvent(event = "", data = """{"event":"on_run_step","data":${call(tool)}}"""))
+        }
+        delta("create_artifact", """{"title":"Review for th""")
+        delta("subagent", """{"description":"Sum th""")
+
+        fun part(tool: String, args: String) =
+            """{"type":"tool_call","tool_call":{"id":"c-$tool","name":"$tool","args":${Json.encodeToString(args)}}}"""
+        val parts = part("create_artifact", """{"title":"Review for the board","content":"<p>""") + "," +
+            part("subagent", """{"description":"Sum three num""")
+        mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[${call("create_artifact")},${call("subagent")}],"aggregatedContent":[$parts]}}""",
+            ),
+        )
+
+        assertThat(delta("create_artifact", "Row 9</p>")).isNull()
+        assertThat((delta("subagent", "bers") as StreamEvent.ToolCallArgs).input).isEqualTo("""{"description":"Sum three numbers"}""")
+    }
+
+    @Test
     fun `a subagent call's brief is emitted as it streams and its type once the value closes`() {
         mapper.map(
             SseEvent(
