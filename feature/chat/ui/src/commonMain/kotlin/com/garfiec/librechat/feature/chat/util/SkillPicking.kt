@@ -19,17 +19,20 @@ data class CatalogSkill(
     val title: String,
     val description: String?,
     val isActive: Boolean,
+    /** Whether it is active in a chat with an agent whose creator selected it. */
+    val isActiveWhenSelected: Boolean,
     /** `userInvocable` as the server stores it; only an explicit `false` hides a skill. */
     val userInvocable: Boolean?,
 )
 
-/** [this] summary as a [CatalogSkill], given whether it is [active] for the user. */
-fun SkillSummary.toCatalogSkill(active: Boolean): CatalogSkill = CatalogSkill(
+/** [this] summary as a [CatalogSkill], given whether it is [active] for the user, and [activeWhenSelected]. */
+fun SkillSummary.toCatalogSkill(active: Boolean, activeWhenSelected: Boolean): CatalogSkill = CatalogSkill(
     id = id,
     name = name,
     title = displayTitle?.takeIf { it.isNotBlank() } ?: name,
     description = description?.takeIf { it.isNotBlank() },
     isActive = active,
+    isActiveWhenSelected = activeWhenSelected,
     userInvocable = userInvocable,
 )
 
@@ -68,7 +71,8 @@ private const val SCOPE_NONE = "none"
  *
  * Filtered as web filters its `$` popover (`filterSkillsForPopover`, registered in
  * `scripts/mirrors.json` as `skill-picker-filter`): active for this user, `userInvocable` not
- * `false`, and in a persisted-agent chat only that agent's scope ([agentSkillScope]).
+ * `false`, and in a persisted-agent chat only that agent's scope ([agentSkillScope]), whose allowlist
+ * counts as the creator's selection.
  */
 class SkillPickRules internal constructor(
     /** The persisted agent's allowlist of skill ids, or null for no limit. */
@@ -79,7 +83,7 @@ class SkillPickRules internal constructor(
 
     /** Whether the catalog's [skill] may be picked or sent here. */
     fun allows(skill: CatalogSkill): Boolean =
-        skill.isActive &&
+        (if (agentScope != null) skill.isActiveWhenSelected else skill.isActive) &&
             skill.userInvocable != false &&
             (agentScope == null || skill.id in agentScope) &&
             allowsName(skill.name)

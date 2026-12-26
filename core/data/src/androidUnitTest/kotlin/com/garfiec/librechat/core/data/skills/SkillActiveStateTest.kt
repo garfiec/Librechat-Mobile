@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.data.skills
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -15,7 +17,8 @@ class SkillActiveStateTest {
         states: Map<String, Boolean> = emptyMap(),
         userId: String? = me,
         defaultActiveOnShare: Boolean = false,
-    ) = resolveSkillActive("sk", author, source, states, userId, defaultActiveOnShare)
+        selectedByAgent: Boolean = false,
+    ) = resolveSkillActive("sk", author, source, states, userId, defaultActiveOnShare, selectedByAgent)
 
     @Test
     fun `an override wins over every default`() {
@@ -40,6 +43,21 @@ class SkillActiveStateTest {
     fun `a deployment skill defaults on for everyone`() {
         assertThat(active(source = "deployment")).isTrue()
         assertThat(active(source = "deployment", userId = null)).isTrue()
+    }
+
+    @Test
+    fun `a skill the agent's creator selected defaults on, and an override still turns it off`() {
+        assertThat(active(selectedByAgent = true)).isTrue()
+        assertThat(active(selectedByAgent = true, states = mapOf("sk" to false))).isFalse()
+        assertThat(active(selectedByAgent = true, userId = null)).isFalse()
+    }
+
+    @Test
+    fun `agent selection counts from the version or the day after its commit`() {
+        assertThat(agentSelectionActivatesSkills(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))).isTrue()
+        assertThat(agentSelectionActivatesSkills(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-25"))).isTrue()
+        assertThat(agentSelectionActivatesSkills(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-24"))).isFalse()
+        assertThat(agentSelectionActivatesSkills(null)).isFalse()
     }
 
     @Test

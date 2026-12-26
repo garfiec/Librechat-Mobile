@@ -38,6 +38,11 @@ data class SkillDetailUiState(
      * the viewer the default (and so whether to store or delete the override) is unknown.
      */
     val activeStateLoaded: Boolean = false,
+    /**
+     * Whether agents whose creator selected this skill may use it. Null when that switch isn't shown:
+     * the skill is on for the viewer (or on by default), or the server doesn't run a selection alone.
+     */
+    val isActiveInSelectedAgents: Boolean? = null,
     /** The states map or the viewer failed to load, so the on/off state can't be shown; the row
      *  offers [SkillDetailViewModel.retryActiveState]. False while a fetch is in flight. */
     val activeStateFailed: Boolean = false,
