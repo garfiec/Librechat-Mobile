@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.content.Compaction
+import com.garfiec.librechat.core.model.content.SkillLearningStamp
 import com.garfiec.librechat.core.model.mcp.isMcpOAuthPromptCall
 import com.garfiec.librechat.core.model.usage.ContextUsage
 import com.garfiec.librechat.core.model.usage.TokenUsage
@@ -242,6 +243,7 @@ class LiveReplyDelegate(
                     rejectedByReviewer = tc.rejectedByReviewer,
                     inputValidationError = tc.inputValidationError == true,
                     executor = tc.executor,
+                    suggestedChange = tc.skillLearning?.verdict == SkillLearningStamp.VERDICT_SUGGESTED,
                 )
             }
         // A boot flag survives only on a call the snapshot still shows running: the snapshot
@@ -423,6 +425,7 @@ internal fun ActiveToolCall.completedBy(event: StreamEvent.ToolCallComplete) =
         input = event.input ?: input,
         inputValidationError = event.inputValidationError,
         executor = event.executor ?: executor,
+        suggestedChange = event.suggestedChange,
     )
 
 /** A call's streamed arguments, unless it already completed with its own. Shared with the comparison panes. */

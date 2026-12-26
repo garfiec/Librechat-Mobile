@@ -162,6 +162,20 @@ class SseEventMapperTest {
         assertThat(tc.executor).isEqualTo("attached_workspace")
     }
 
+    @Test
+    fun `a completion whose skill edit was held says it was only suggested`() {
+        fun completed(stamp: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_completed","data":{"result":{"id":"step_1","tool_call":""" +
+                    """{"id":"call_1","name":"edit_file","output":"ok"$stamp}}}}""",
+            ),
+        ) as StreamEvent.ToolCallComplete
+        assertThat(completed(""","skillLearning":{"verdict":"suggested"}""").suggestedChange).isTrue()
+        assertThat(completed(""","skillLearning":{"verdict":"applied"}""").suggestedChange).isFalse()
+        assertThat(completed("").suggestedChange).isFalse()
+    }
+
     // --- on_steer_applied quotes (v0.8.8-rc2) ---
 
     @Test

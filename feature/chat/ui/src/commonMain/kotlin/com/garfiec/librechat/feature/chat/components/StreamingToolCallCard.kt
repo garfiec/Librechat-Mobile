@@ -219,8 +219,8 @@ fun StreamingToolCallCard(
     val fileToolKind = FileToolKind.of(call.name)
     if (fileToolKind != null) {
         val intent = remember(call.input) { parseToolIntent(call.input) }
-        val view = remember(fileToolKind, call.input, call.output, intent) {
-            fileToolView(fileToolKind, call.input, call.output, intent)
+        val view = remember(fileToolKind, call.input, call.output, intent, call.suggestedChange) {
+            fileToolView(fileToolKind, call.input, call.output, intent, call.suggestedChange)
         }
         Column(modifier = modifier.fillMaxWidth()) {
             FileToolCallCard(

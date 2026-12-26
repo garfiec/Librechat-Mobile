@@ -47,6 +47,7 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.SkillLearningStamp
 import com.garfiec.librechat.core.model.content.displayed
 import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
 import com.garfiec.librechat.core.model.exhibits.ArtifactTools
@@ -265,7 +266,13 @@ private fun ToolCallDispatcherContent(
             }
             fileToolKind != null -> {
                 val view = remember(toolCall, fileToolKind, intent) {
-                    fileToolView(fileToolKind, toolCall?.argsText(), output, intent)
+                    fileToolView(
+                        kind = fileToolKind,
+                        args = toolCall?.argsText(),
+                        output = output,
+                        intent = intent,
+                        suggested = toolCall?.skillLearning?.verdict == SkillLearningStamp.VERDICT_SUGGESTED,
+                    )
                 }
                 FileToolCallCard(
                     view = view,

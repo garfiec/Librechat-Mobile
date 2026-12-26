@@ -47,6 +47,8 @@ sealed interface StreamEvent {
          * trailer. Null for every other call.
          */
         val executor: String? = null,
+        /** The skill edit was only suggested (`result.tool_call.skillLearning`), so the file did not change. */
+        val suggestedChange: Boolean = false,
         val attachments: List<Attachment>? = null,
         val agentId: String? = null,
         val groupId: Int? = null,

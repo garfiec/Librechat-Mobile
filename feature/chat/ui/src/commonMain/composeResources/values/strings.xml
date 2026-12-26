@@ -1433,6 +1433,8 @@
     <string name="file_tool_editing">Editing %1$s</string>
     <string name="file_tool_edited">Edited %1$s</string>
     <string name="file_tool_updated">Updated %1$s</string>
+    <!-- An edit to a skill file that waits for the skill's author to approve it -->
+    <string name="file_tool_suggested">Suggested a change to %1$s</string>
     <string name="cd_diff_stats">%1$d lines added, %2$d removed</string>
     <string name="tool_name_code">Code</string>
     <string name="tool_name_web_search">Web Search</string>

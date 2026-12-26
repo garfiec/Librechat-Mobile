@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.model.StreamErrorCodes
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.SubagentPhase
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.SkillLearningStamp
 import com.garfiec.librechat.core.model.mcp.actionOAuthId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthPromptOwnerId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthServerName
@@ -717,6 +718,8 @@ class SseEventMapper(private val json: Json) {
             input = toolCall["args"]?.toStringValue(),
             inputValidationError = (toolCall["inputValidationError"] as? JsonPrimitive)?.booleanOrNull == true,
             executor = (toolCall["executor"] as? JsonPrimitive)?.takeIf { it.isString }?.content,
+            suggestedChange = ((toolCall["skillLearning"] as? JsonObject)?.get("verdict") as? JsonPrimitive)
+                ?.contentOrNull == SkillLearningStamp.VERDICT_SUGGESTED,
             agentId = agentId,
             groupId = groupId,
         )
@@ -746,19 +749,6 @@ class SseEventMapper(private val json: Json) {
             agentId = agentId,
             groupId = groupId,
         )
-    }
-
-    /**
-     * MIRRORED from upstream `getRunStepDurationMs` (`packages/data-provider/src/runSteps.ts`).
-     * Null wherever the value would be a guess: `created_at` is optional, and a negative result
-     * means the two stamps came from clocks that disagree — since a step can be opened in one
-     * process and closed in another after a checkpoint resume, that is not hypothetical. A wrong
-     * duration is worse than an absent one, because an absent one renders nothing.
-     */
-    private fun runStepDurationMs(data: JsonObject): Long? {
-        val createdAt = data["created_at"]?.jsonPrimitive?.longOrNull ?: return null
-        val closedAt = data["closed_at"]?.jsonPrimitive?.longOrNull ?: return null
-        return (closedAt - createdAt).takeIf { it >= 0 }
     }
 
     private fun mapTitleEvent(data: JsonObject): StreamEvent? {
@@ -1020,6 +1010,19 @@ private fun summaryBlocksText(summary: JsonObject): String? {
         if ((part["type"] as? JsonPrimitive)?.contentOrNull != "text") return@joinToString ""
         (part["text"] as? JsonPrimitive)?.contentOrNull.orEmpty()
     }
+}
+
+/**
+ * MIRRORED from upstream `getRunStepDurationMs` (`packages/data-provider/src/runSteps.ts`).
+ * Null wherever the value would be a guess: `created_at` is optional, and a negative result
+ * means the two stamps came from clocks that disagree — since a step can be opened in one
+ * process and closed in another after a checkpoint resume, that is not hypothetical. A wrong
+ * duration is worse than an absent one, because an absent one renders nothing.
+ */
+private fun runStepDurationMs(data: JsonObject): Long? {
+    val createdAt = data["created_at"]?.jsonPrimitive?.longOrNull ?: return null
+    val closedAt = data["closed_at"]?.jsonPrimitive?.longOrNull ?: return null
+    return (closedAt - createdAt).takeIf { it >= 0 }
 }
 
 /** A list of names under [key], or null when the key is absent or not an array. */

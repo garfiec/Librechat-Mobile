@@ -293,6 +293,8 @@ data class ActiveToolCall(
     val rejectedByReviewer: Boolean = false,
     /** `attached_workspace` when the completion says the call ran on the user's machine. */
     val executor: String? = null,
+    /** The completed call only suggested its skill edit: the card says so instead of "Edited". */
+    val suggestedChange: Boolean = false,
     /**
      * The run is waiting on an MCP sign-in (`on_run_step_delta` with `delta.auth`): the provider's
      * authorization URL. The card offers Sign in while the call is not complete.

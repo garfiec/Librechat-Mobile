@@ -92,6 +92,13 @@ class LiveReplyCodeOutputTest {
     }
 
     @Test
+    fun `a completion that only suggested its skill edit marks the call`() {
+        val call = ActiveToolCall(id = "call_1", name = "edit_file")
+        val completed = call.completedBy(StreamEvent.ToolCallComplete("call_1", output = "ok", suggestedChange = true))
+        assertThat(completed.suggestedChange).isTrue()
+    }
+
+    @Test
     fun `a closure without a duration keeps the call's duration unknown`() {
         val closed = ActiveToolCall(id = "call_1", name = "execute_code")
             .closedBy(StreamEvent.ToolCallClosed("call_1", RunStepStatus.CANCELLED))
