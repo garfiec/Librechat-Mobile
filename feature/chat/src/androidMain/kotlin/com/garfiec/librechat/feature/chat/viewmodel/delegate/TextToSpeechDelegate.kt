@@ -35,6 +35,7 @@ class TextToSpeechDelegate(
     private val settingsDataStore: SettingsDataStore,
     private val ioDispatcher: CoroutineDispatcher,
     private val getMessageText: (String) -> String,
+    private val onReadToEnd: (String) -> Unit,
 ) {
 
     private var ttsEngine: TextToSpeech? = null
@@ -71,8 +72,10 @@ class TextToSpeechDelegate(
                 ttsEngine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) = Unit
                     override fun onDone(utteranceId: String?) {
-                        if (utteranceId != finalUtteranceId) return
+                        if (utteranceId == null || utteranceId != finalUtteranceId) return
                         handle.update { voice = voice.copy(currentlyReadingMessageId = null) }
+                        // Called on the engine's thread.
+                        handle.scope.launch { onReadToEnd(utteranceId.substringBeforeLast('#')) }
                     }
 
                     @Deprecated("Deprecated in Java")
@@ -116,7 +119,7 @@ class TextToSpeechDelegate(
         readJob = handle.scope.launch {
             val source = settingsDataStore.ttsSource.first()
             if (source == TTS_SOURCE_SERVER) {
-                readAloudViaServer(text)
+                if (readAloudViaServer(text)) onReadToEnd(readingId)
             } else {
                 val rate = settingsDataStore.ttsSpeechRate.first()
                 val pitch = settingsDataStore.ttsPitch.first()
@@ -166,14 +169,16 @@ class TextToSpeechDelegate(
      * 20,000) characters of a request and drops the rest silently, so a long reply sent whole stops
      * partway. Every segment names one voice: a request without one gets a random voice from the
      * server, so a reply would change voice mid-read. A failed request lets what arrived finish.
+     * Returns whether all of it was read.
      */
-    internal suspend fun readAloudViaServer(text: String) = coroutineScope {
+    internal suspend fun readAloudViaServer(text: String): Boolean = coroutineScope {
         val serverVoice = serverVoiceToUse(settingsDataStore.selectedVoiceId.first(), ::offeredServerVoices)
         val clips = Channel<ByteArray>(capacity = 1)
+        var played = false
         val playback = launch {
             for (clip in clips) {
                 val failure = suspendRunCatching { playServerAudio(clip) }
-                    .fold({ played -> if (played) null else "Server TTS playback failed" }) { e ->
+                    .fold({ completed -> if (completed) null else "Server TTS playback failed" }) { e ->
                         "Server TTS playback failed: ${e.message}"
                     }
                 if (failure != null) {
@@ -183,6 +188,7 @@ class TextToSpeechDelegate(
                 }
             }
             endServerRead(error = null)
+            played = true
         }
         val failure = synthesizeInSegments(
             text,
@@ -198,6 +204,7 @@ class TextToSpeechDelegate(
         clips.close()
         playback.join()
         if (failure != null) endServerRead(failure.message ?: "Server TTS request failed")
+        played && failure == null
     }
 
     private fun endServerRead(error: String?) {

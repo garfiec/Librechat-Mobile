@@ -185,6 +185,7 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.UPLOAD_EXTRACTION_STORAGE_LIMIT -> Res.string.notice_upload_extraction_storage_limit
         ChatNotice.SPEECH_PERMISSION_DENIED -> Res.string.notice_speech_permission_denied
         ChatNotice.SPEECH_UNAVAILABLE -> Res.string.notice_speech_unavailable
+        ChatNotice.HANDS_FREE_HEARD_NOTHING -> Res.string.notice_hands_free_heard_nothing
         ChatNotice.SEND_REFUSED -> Res.string.notice_send_refused
         ChatNotice.CONTENT_BLOCKED -> Res.string.notice_content_blocked
         ChatNotice.SKILLS_NOT_SENT -> Res.string.notice_skills_not_sent

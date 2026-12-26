@@ -39,6 +39,8 @@ data class ChatSettingsUiState(
     val sttOnDevice: Boolean = true,
     /** Mobile-only: stop dictation at end-of-speech (hands-free) vs. run continuously. Default OFF. */
     val sttEndOfSpeech: Boolean = false,
+    /** The microphone opens again once the reply to a spoken message has been read aloud. */
+    val handsFreeConversation: Boolean = false,
     /** Whether the server has external STT (Whisper) configured — gates the External engine option. */
     val serverSttEnabled: Boolean = false,
     /**

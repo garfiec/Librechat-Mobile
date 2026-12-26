@@ -7,6 +7,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ErrorOnlyHandle
 import com.garfiec.librechat.feature.chat.viewmodel.TtsHandle
 import com.garfiec.librechat.feature.chat.viewmodel.VoiceHandle
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 
@@ -42,14 +43,18 @@ class IosDelegateFactory(
     override fun createTts(
         handle: TtsHandle,
         getMessageText: (String) -> String,
+        onReadToEnd: (String) -> Unit,
     ): PlatformTts {
         return IosTts(
             handle = handle,
             speechRepository = speechRepository,
             settingsDataStore = settingsDataStore,
             getMessageText = getMessageText,
+            onReadToEnd = onReadToEnd,
         )
     }
+
+    override fun createAudioGuard(scope: CoroutineScope): PlatformAudioGuard = IosAudioGuard()
 
     override fun createShareConsumer(): PlatformShareConsumer {
         return IosShareConsumer()

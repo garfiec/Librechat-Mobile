@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.speech.TtsVoice
 import com.garfiec.librechat.core.ui.media.AudioClipPlayer
 import com.garfiec.librechat.core.ui.media.deviceUtterance
 import com.garfiec.librechat.core.ui.media.resolveDeviceVoice
+import com.garfiec.librechat.core.ui.media.routePlaybackToSpeaker
 import com.garfiec.librechat.feature.chat.util.serverVoiceToUse
 import com.garfiec.librechat.feature.chat.util.synthesizeInSegments
 import com.garfiec.librechat.feature.chat.viewmodel.TtsHandle
@@ -29,6 +30,7 @@ class IosTts(
     private val speechRepository: SpeechRepository,
     private val settingsDataStore: SettingsDataStore,
     private val getMessageText: (String) -> String,
+    private val onReadToEnd: (String) -> Unit,
 ) : PlatformTts {
 
     private val synthesizer = AVSpeechSynthesizer()
@@ -56,7 +58,9 @@ class IosTts(
         ) {
             if (didFinishSpeechUtterance === finalUtterance) {
                 finalUtterance = null
+                val readingId = handle.state.currentlyReadingMessageId
                 handle.update { voice = voice.copy(currentlyReadingMessageId = null) }
+                if (readingId != null) handle.scope.launch { onReadToEnd(readingId) }
             }
         }
 
@@ -98,7 +102,7 @@ class IosTts(
 
         readJob = handle.scope.launch {
             if (settingsDataStore.ttsSource.first() == TTS_SOURCE_SERVER) {
-                readAloudViaServer(text)
+                if (readAloudViaServer(text)) onReadToEnd(readingId)
             } else {
                 queueUtterance(
                     deviceUtterance(
@@ -114,6 +118,7 @@ class IosTts(
 
     private fun queueUtterance(utterance: AVSpeechUtterance) {
         finalUtterance = utterance
+        routePlaybackToSpeaker()
         synthesizer.speakUtterance(utterance)
     }
 
@@ -121,10 +126,12 @@ class IosTts(
      * Requests [text] from the server in the same capped segments as Android (the server drops
      * whatever is past `speech.tts.maxInputChars` without an error) and plays each segment's audio in
      * order, fetching only the next one while one plays. A failed request lets what arrived finish.
+     * Returns whether all of it was read.
      */
-    private suspend fun readAloudViaServer(text: String) = coroutineScope {
+    private suspend fun readAloudViaServer(text: String): Boolean = coroutineScope {
         val serverVoice = serverVoiceToUse(settingsDataStore.selectedVoiceId.first(), ::offeredServerVoices)
         val clips = Channel<ByteArray>(capacity = 1)
+        var played = false
         val playback = launch {
             for (clip in clips) {
                 if (!serverAudio.play(clip)) {
@@ -134,6 +141,7 @@ class IosTts(
                 }
             }
             endRead(error = null)
+            played = true
         }
         val failure = synthesizeInSegments(
             text,
@@ -149,6 +157,7 @@ class IosTts(
         clips.close()
         playback.join()
         if (failure != null) endRead(error = failure.message ?: "Server TTS request failed")
+        played && failure == null
     }
 
     private fun endRead(error: String?) {

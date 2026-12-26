@@ -10,6 +10,20 @@ import platform.AVFAudio.setActive
 import platform.Foundation.NSError
 import platform.darwin.NSObject
 
+/**
+ * Puts the audio session in playback before a reply is spoken: dictation leaves it in
+ * play-and-record, which plays through the earpiece. Reconfigured only when something switched it
+ * away, not before every clip of a long reply.
+ */
+@OptIn(ExperimentalForeignApi::class)
+fun routePlaybackToSpeaker() {
+    val session = AVAudioSession.sharedInstance()
+    if (session.category != AVAudioSessionCategoryPlayback) {
+        session.setCategory(AVAudioSessionCategoryPlayback, error = null)
+        session.setActive(true, error = null)
+    }
+}
+
 /** Plays encoded audio clips (mp3, aac, wav) one at a time, such as a server's text-to-speech reply. */
 @OptIn(ExperimentalForeignApi::class)
 class AudioClipPlayer {
@@ -30,13 +44,7 @@ class AudioClipPlayer {
     /** Suspends until [audio] has played or [stop] ends it; false when iOS can't play these bytes. */
     suspend fun play(audio: ByteArray): Boolean {
         stop()
-        // Dictation leaves the session in play-and-record (earpiece); spoken replies go to the speaker.
-        // Reconfigured only when something switched it away, not before every clip of a long reply.
-        val session = AVAudioSession.sharedInstance()
-        if (session.category != AVAudioSessionCategoryPlayback) {
-            session.setCategory(AVAudioSessionCategoryPlayback, error = null)
-            session.setActive(true, error = null)
-        }
+        routePlaybackToSpeaker()
         // Typed non-null, but the initializer throws for audio iOS can't decode.
         val clip = runCatching { AVAudioPlayer(data = audio.toNSData(), error = null) }.getOrNull() ?: return false
         val finished = CompletableDeferred<Boolean>()

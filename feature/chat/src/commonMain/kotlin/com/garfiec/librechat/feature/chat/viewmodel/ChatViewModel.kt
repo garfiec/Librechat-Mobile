@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.common.speech.sttEndsOnPause
 import com.garfiec.librechat.core.data.bookmarks.BookmarkPickerController
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
@@ -80,6 +81,7 @@ import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.model.response.defaultFileLimitsCoverAll
 import com.garfiec.librechat.core.model.response.parsesMacroExcel
 import com.garfiec.librechat.core.model.response.parsesPptx
+import com.garfiec.librechat.core.model.speech.SttEngine
 import com.garfiec.librechat.core.model.steer.MAX_QUOTE_COUNT
 import com.garfiec.librechat.core.notifications.LiveReplies
 import com.garfiec.librechat.core.notifications.ReplyWatch
@@ -145,6 +147,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndpointKeyStatusDe
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FavoritesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.HandsFreeDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.InConversationSearchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveProgressDelegate
@@ -311,12 +314,30 @@ class ChatViewModel(
     private val fileDelegate = platformDelegateFactory.createFileHandler(ErrorOnlyHandle(stateHandle))
 
     // Spoken without citation markers: "turn zero search zero" is not part of the reply.
-    private val ttsDelegate = platformDelegateFactory.createTts(TtsHandle(stateHandle)) { stripCitations(getSpeechText(it)) }
+    private val ttsDelegate = platformDelegateFactory.createTts(
+        TtsHandle(stateHandle),
+        getMessageText = { stripCitations(getSpeechText(it)) },
+        onReadToEnd = { handsFreeDelegate.onReadToEnd(it) },
+    )
     private val voiceDelegate =
         platformDelegateFactory.createVoiceInput(VoiceHandle(stateHandle, ::persistComposerDraft)) {
             // Words dictated into a reply wait there until it is added, whatever auto-send says.
-            if (_uiState.value.composer.quoteReply?.dictating != true) sendMessage()
+            if (_uiState.value.composer.quoteReply?.dictating != true && handsFreeDelegate.onTakeCompleted()) sendMessage()
         }
+    private val handsFreeDelegate: HandsFreeDelegate = HandsFreeDelegate(
+        handle = HandsFreeHandle(stateHandle),
+        voice = voiceDelegate,
+        audio = platformDelegateFactory.createAudioGuard(viewModelScope),
+        enabled = combine(
+            preferenceStore.observe(AppPreferences.HandsFreeConversation),
+            settingsDataStore.autoSendAfterStt,
+            settingsDataStore.sttEndOfSpeech,
+            settingsDataStore.autoReadEnabled,
+            settingsDataStore.sttEngine,
+        ) { on, autoSend, stopsAtPause, autoRead, engine ->
+            on && autoSend && stopsAtPause && autoRead && sttEndsOnPause(SttEngine.fromStored(engine) == SttEngine.EXTERNAL)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, false),
+    )
     private val shareConsumer = platformDelegateFactory.createShareConsumer()
 
     // --- Delegates (each gets a narrowed handle that can write only its own slices) ---
@@ -487,6 +508,8 @@ class ChatViewModel(
             skillsToggleDelegate.carryToCreatedConversation(conversationId, isTemporary)
             if (!isTemporary) rememberTools(conversationId)
         },
+        awaitsSpokenReply = handsFreeDelegate::awaitsReply,
+        onReplyEnd = handsFreeDelegate::onReplyEnd,
     )
 
     // Channel-backed one-shot signal: N queued follow-ups were dropped on drain because they were
@@ -977,6 +1000,7 @@ class ChatViewModel(
         activeAccountProvider = activeAccountProvider,
         beginStreaming = { optimisticUserMessageId, turnSpec, drainedSpec ->
             drainedTurn = drainedSpec?.let { optimisticUserMessageId to it }
+            handsFreeDelegate.onTurnStarted(turnSpec.text)
             streamingManager.beginStreaming(
                 isEdit = false,
                 optimisticUserMessageId = optimisticUserMessageId,
@@ -1007,7 +1031,7 @@ class ChatViewModel(
 
     private val quoteReplyDelegate = QuoteReplyDelegate(
         handle = QuoteReplyHandle(stateHandle),
-        cancelDictation = voiceDelegate::cancelRecording,
+        cancelDictation = ::cancelRecording,
     )
 
     private val queueOrchestrationDelegate = QueueOrchestrationDelegate(
@@ -1119,6 +1143,7 @@ class ChatViewModel(
                         if (it.selectedSpec != tools.spec) it else it.copy(selection = it.selection.copy(specTools = tools))
                     }
                 }
+                if (handoff.awaitsSpokenReply) handsFreeDelegate.resumeAwaiting()
                 handoff.skillsToggle?.let { skillsToggleDelegate.seed(conversationId, it) }
                 if (handoff.sentWithoutWorkspaceNotice) {
                     stateHandle.update { copy(error = ChatNotice.CODE_WORKSPACE_SENT_WITHOUT.marker()) }
@@ -1974,6 +1999,12 @@ class ChatViewModel(
         if (liveProgressDelegate.keepStreaming() || streamingManager.onPause()) watchDetachedReply()
     }
 
+    /** Whether this chat is on screen, in an app in the foreground. */
+    fun onVisibilityChanged(visible: Boolean) = handsFreeDelegate.onVisibilityChanged(visible)
+
+    /** Whether a sheet, a dialog or the drawer is over the chat. */
+    fun onCoveredChanged(covered: Boolean) = handsFreeDelegate.onCoveredChanged(covered)
+
     /** [mcpSignInEnding]: an MCP sign-in ends on this return and re-reads the MCP statuses itself. */
     fun onResume(mcpSignInEnding: Boolean = false) {
         uiState.value.conversationId?.let { replyWatchScheduler?.stop(it) }
@@ -2048,6 +2079,7 @@ class ChatViewModel(
     override fun saveEdit() = editingDelegate.saveEdit()
 
     fun onPendingNavigationHandled() {
+        handsFreeDelegate.end()
         streamingManager.reset()
         conversationLoadDelegate.stopObserving()
         // The conversation changes here: nothing learned about the previous one's previews applies.
@@ -2309,6 +2341,7 @@ class ChatViewModel(
         liveProgressDelegate.release()
         messageDeletionDelegate.commitAll()
         voiceDelegate.release()
+        handsFreeDelegate.release()
         ttsDelegate.release()
         attachmentPreviewDelegate.cancelPolls()
         sideChatDelegate.release()
@@ -2354,17 +2387,30 @@ class ChatViewModel(
     fun onForkedConversationHandled() = conversationActionsDelegate.onForkedConversationHandled()
 
     // TTS
-    override fun readAloud(messageId: String) = ttsDelegate.readAloud(messageId)
-    fun stopReading() = ttsDelegate.stopReading()
+    override fun readAloud(messageId: String) {
+        handsFreeDelegate.onManualRead()
+        ttsDelegate.readAloud(messageId)
+    }
+    fun stopReading() {
+        handsFreeDelegate.end()
+        ttsDelegate.stopReading()
+    }
 
     // Voice input
     /** The mic would transcribe a read in progress, so dictation stops it first. */
     fun startRecording() {
         ttsDelegate.stopReading()
+        handsFreeDelegate.onManualTake()
         voiceDelegate.startRecording()
     }
-    override fun stopRecording() = voiceDelegate.stopRecording()
-    fun cancelRecording() = voiceDelegate.cancelRecording()
+    override fun stopRecording() {
+        handsFreeDelegate.onStoppedByHand()
+        voiceDelegate.stopRecording()
+    }
+    fun cancelRecording() {
+        handsFreeDelegate.onStoppedByHand()
+        voiceDelegate.cancelRecording()
+    }
     fun onDeviceSpeechResult(transcribedText: String) = voiceDelegate.onDeviceSpeechResult(transcribedText)
 
     // File attachments

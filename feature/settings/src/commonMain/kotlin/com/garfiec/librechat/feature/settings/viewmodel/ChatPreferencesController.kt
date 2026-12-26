@@ -55,6 +55,7 @@ private data class AdditionalPreferences(
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
     val collapseLongUserMessages: Boolean = true,
     val followResponse: Boolean = true,
+    val handsFreeConversation: Boolean = false,
     val clientImageResize: Boolean = true,
 )
 
@@ -157,6 +158,8 @@ class ChatPreferencesController(
         additional.copy(collapseLongUserMessages = collapse)
     }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { additional, follow ->
         additional.copy(followResponse = follow)
+    }.combine(preferenceStore.observe(AppPreferences.HandsFreeConversation)) { additional, handsFree ->
+        additional.copy(handsFreeConversation = handsFree)
     }.combine(preferenceStore.observe(AppPreferences.ClientImageResize)) { additional, resize ->
         additional.copy(clientImageResize = resize)
     }.stateIn(
@@ -201,6 +204,7 @@ class ChatPreferencesController(
             webSearchFirst = additional.webSearchFirst,
             collapseLongUserMessages = additional.collapseLongUserMessages,
             followResponse = additional.followResponse,
+            handsFreeConversation = additional.handsFreeConversation,
             clientImageResizePreference = additional.clientImageResize,
         )
     }.stateIn(scope, SharingStarted.Eagerly, ChatSettingsUiState())
@@ -293,6 +297,10 @@ class ChatPreferencesController(
 
     fun setSttEndOfSpeech(enabled: Boolean) {
         scope.launch { settingsDataStore.setSttEndOfSpeech(enabled) }
+    }
+
+    fun setHandsFreeConversation(enabled: Boolean) {
+        scope.launch { preferenceStore.set(AppPreferences.HandsFreeConversation, enabled) }
     }
 
     fun setSttLanguage(language: String) {

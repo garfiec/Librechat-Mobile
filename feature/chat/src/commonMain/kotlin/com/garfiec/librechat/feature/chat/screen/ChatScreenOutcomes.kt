@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
+import com.garfiec.librechat.core.ui.components.topbar.LocalNativeOverlayGate
 import com.garfiec.librechat.feature.chat.components.BookmarkPickerSheetHost
 import com.garfiec.librechat.feature.chat.components.ForkOptionsBottomSheet
 import com.garfiec.librechat.feature.chat.components.ShareLinkSheetHost
@@ -42,6 +44,13 @@ internal fun ChatScreenOutcomes(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
     val signInEnding by rememberUpdatedState(mcpSignInEnding)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume(signInEnding()) }
+
+    LifecycleStartEffect(viewModel) {
+        viewModel.onVisibilityChanged(true)
+        onStopOrDispose { viewModel.onVisibilityChanged(false) }
+    }
+    val covered = LocalNativeOverlayGate.current.suppressed
+    LaunchedEffect(viewModel, covered) { viewModel.onCoveredChanged(covered) }
 
     val noticeHandoff = koinInject<ChatNoticeHandoff>()
     LaunchedEffect(uiState.forkedConversationId) {

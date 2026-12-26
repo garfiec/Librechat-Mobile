@@ -74,6 +74,8 @@ class NewChatSelectionHandoff {
         val modelParameters: ModelParameters? = null,
         /** The tools added on top of the spec the first turn was sent on, so the chat keeps them. */
         val specTools: SpecTools? = null,
+        /** The first turn was spoken in a hands-free chat, so the microphone opens after its reply. */
+        val awaitsSpokenReply: Boolean = false,
     )
 
     private var pending: Selection? = null
@@ -88,6 +90,7 @@ class NewChatSelectionHandoff {
         sentWithoutWorkspaceNotice: Boolean = false,
         modelParameters: ModelParameters? = null,
         specTools: SpecTools? = null,
+        awaitsSpokenReply: Boolean = false,
     ) {
         pending = Selection(
             conversationId = conversationId,
@@ -99,6 +102,7 @@ class NewChatSelectionHandoff {
             sentWithoutWorkspaceNotice = sentWithoutWorkspaceNotice,
             modelParameters = modelParameters,
             specTools = specTools,
+            awaitsSpokenReply = awaitsSpokenReply,
         )
     }
 

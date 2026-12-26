@@ -60,6 +60,12 @@ class StreamingHandle(root: ChatStateHandle) : DelegateHandle(root) {
         root.update { StreamingWrites(this).apply(block).applyTo(this) }
 }
 
+// ── HandsFreeDelegate ─────────────────────────────────────────────────────
+/** Reads the live state; writes nothing but the shared notice. */
+class HandsFreeHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
+}
+
 // ── JumpToMessageDelegate ─────────────────────────────────────────────────
 class JumpWrites internal constructor(state: ChatUiState) {
     var content: MessagesState = state.content

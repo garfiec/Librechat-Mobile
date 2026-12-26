@@ -32,6 +32,7 @@ private fun VoiceServerGlassPreview() = VoicePreviewSurface(UiStyle.LIQUID_GLASS
 private val DeviceState = ChatSettingsUiState(
     sttAutoSend = true,
     sttLanguage = "German",
+    handsFreeConversation = true,
     serverTtsEnabled = true,
     ttsSpeechRate = 1.25f,
     availableDeviceVoices = listOf(DeviceVoiceInfo("en-us-x-sfg-local", "en-us-x-sfg-local", "English (United States)")),
@@ -61,6 +62,7 @@ private fun VoiceHost(state: ChatSettingsUiState) {
         actions = VoiceSettingsActions(
             onAutoSend = {},
             onStopWhenPause = {},
+            onHandsFree = {},
             onSpeechLanguage = {},
             onReadAloud = {},
             onSource = {},

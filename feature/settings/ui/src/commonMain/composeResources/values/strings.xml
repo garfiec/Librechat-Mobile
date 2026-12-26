@@ -456,6 +456,9 @@
     <string name="stt_on_device_toggle_desc">Transcribe on this device instead of the cloud. Falls back to the cloud recognizer if unavailable.</string>
     <string name="stt_end_of_speech_toggle">Stop when I pause</string>
     <string name="stt_end_of_speech_toggle_desc">End dictation once you stop talking, instead of waiting for you to tap stop. With Send after I stop speaking on, it's hands-free.</string>
+    <string name="hands_free_conversation">Hands-free conversation</string>
+    <string name="hands_free_conversation_desc">After the reply to something you said has been read aloud, the microphone turns on again. It turns off if you say nothing, leave the chat or tap Stop. Needs Send after I stop speaking, Stop when I pause and Read replies aloud.</string>
+    <string name="hands_free_conversation_missing">To work, this also needs: %1$s</string>
     <string name="stt_auto_detect">Auto-detect</string>
 
     <!-- TTS detail dialog -->

@@ -99,6 +99,9 @@ enum class ChatNotice(val wire: String) {
     SPEECH_PERMISSION_DENIED("speech_permission_denied"),
     SPEECH_UNAVAILABLE("speech_unavailable"),
 
+    /** A hands-free chat listened and heard nothing, so it stopped. */
+    HANDS_FREE_HEARD_NOTHING("hands_free_heard_nothing"),
+
     /** The server's middleware refused a send with a code this build does not recognize. */
     SEND_REFUSED("send_refused"),
 

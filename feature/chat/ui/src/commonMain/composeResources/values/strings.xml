@@ -1048,6 +1048,7 @@
     <string name="notice_upload_too_large">%1$s is larger than the server limit of %2$s.</string>
     <string name="notice_speech_permission_denied">Speech recognition permission denied</string>
     <string name="notice_speech_unavailable">Speech recognition not available. Check Settings &gt; Privacy &gt; Speech Recognition.</string>
+    <string name="notice_hands_free_heard_nothing">No speech was heard, so the microphone turned off. Tap it to go on.</string>
     <string name="notice_send_refused">The server refused this message.</string>
     <string name="notice_fork_failed">There was an error forking the conversation</string>
     <string name="notice_fork_rate_limited">Too many fork requests. Please try again later</string>

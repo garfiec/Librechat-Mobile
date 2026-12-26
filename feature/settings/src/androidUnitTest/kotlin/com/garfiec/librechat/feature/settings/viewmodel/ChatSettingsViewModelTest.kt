@@ -100,6 +100,7 @@ class ChatSettingsViewModelTest {
         coEvery { preferenceStore.set(AppPreferences.WebSearchFirst, any()) } answers { webSearchFirstFlow.value = secondArg() }
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.FollowResponse) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.HandsFreeConversation) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.ClientImageResize) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.ArtifactDisplay) } returns MutableStateFlow(ArtifactDisplayMode.AUTOMATIC)
         every { preferenceStore.initial(AppPreferences.ArtifactDisplay) } returns ArtifactDisplayMode.AUTOMATIC

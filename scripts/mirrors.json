@@ -8574,6 +8574,20 @@
       },
       "why": "How replies to quoted passages are written into the message text; the server has no field for them.",
       "failure_mode": "The same replies read differently from the app, or an open code fence in one swallows the next passage."
+    },
+    {
+      "id": "hands-free-silence",
+      "upstream": {
+        "file": "client/src/hooks/Input/silence.ts",
+        "symbol": "START_SILENCE_MS",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/HandsFreeDelegate.kt",
+        "symbol": "START_SILENCE_MS"
+      },
+      "why": "How long a hands-free chat listens before giving up, and (`END_SILENCE_MS` in VoiceInputDelegate) how long a pause ends a recorded take.",
+      "failure_mode": "The microphone stays open longer, or gives up sooner, than on web."
     }
   ]
 }

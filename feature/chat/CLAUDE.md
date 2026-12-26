@@ -405,6 +405,15 @@ question also carries `unfinished`, so on a reopened chat the chip waits for `/a
 for an error, a compaction summary, a reply with no user turn above, or a comparison reply outside a
 comparison.
 
+## Hands-free conversation
+`HandsFreeDelegate` decides when the app opens the microphone itself, and is the only thing that may.
+- Every ViewModel path that starts, stops or replaces a take or a read tells it first, and a turn is
+  spoken only if `onTurnStarted` gets the text the take left. A read reports `onReadToEnd` only when
+  it played to its last word, never on a stop or an error.
+- With the mode on, a take of any kind ends when the chat leaves the screen, the app stops or
+  `PlatformAudioGuard` loses the audio; its words stay in the composer, unsent.
+- It never listens while a reply is read aloud: there is no echo cancellation.
+
 ## Content Rendering
 - `ContentPartRenderer` dispatches by `ContentPart.type`. Encrypted reasoning is filtered by
   `reasoningDisplay` (`:core:model` `content/OpaqueReasoning.kt`) for display, find, copy and the

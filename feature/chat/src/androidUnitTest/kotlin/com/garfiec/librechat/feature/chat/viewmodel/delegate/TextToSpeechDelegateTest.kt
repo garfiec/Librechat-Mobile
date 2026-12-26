@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import android.content.Context
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
@@ -39,6 +40,7 @@ import org.robolectric.shadows.ShadowTextToSpeech
 class TextToSpeechDelegateTest {
 
     private val speech = SuspendingSpeechRepository()
+    private val readToEnd = mutableListOf<String>()
 
     private fun TestScope.start(
         autoRead: Boolean = false,
@@ -61,6 +63,7 @@ class TextToSpeechDelegateTest {
             settingsDataStore = settings,
             ioDispatcher = StandardTestDispatcher(testScheduler),
             getMessageText = { "Text of $it" },
+            onReadToEnd = { readToEnd += it },
         )
         return flow to delegate
     }
@@ -119,6 +122,37 @@ class TextToSpeechDelegateTest {
         engine.onInitListener.onInit(TextToSpeech.SUCCESS)
 
         assertThat(engine.spokenTextList).containsExactly("Text of m1")
+    }
+
+    @Test
+    fun `a device read reports its end once, and a stopped one never does`() = runTest {
+        val (_, delegate) = start(source = TTS_SOURCE_DEVICE, context = RuntimeEnvironment.getApplication())
+        delegate.readAloud("m1")
+        runCurrent()
+        val engine = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
+        engine.onInitListener.onInit(TextToSpeech.SUCCESS)
+        shadowOf(Looper.getMainLooper()).idle()
+        runCurrent()
+        assertThat(readToEnd).containsExactly("m1")
+
+        delegate.readAloud("m2")
+        runCurrent()
+        delegate.stopReading()
+        shadowOf(Looper.getMainLooper()).idle()
+        runCurrent()
+        assertThat(readToEnd).containsExactly("m1")
+    }
+
+    @Test
+    fun `a server read that fails doesn't report its end`() = runTest {
+        val (_, delegate) = start()
+        delegate.readAloud("m1")
+        runCurrent()
+
+        speech.requests.single().reply.complete(Result.Error(IllegalStateException("down")))
+        runCurrent()
+
+        assertThat(readToEnd).isEmpty()
     }
 
     private class SuspendingSpeechRepository : SpeechRepository {

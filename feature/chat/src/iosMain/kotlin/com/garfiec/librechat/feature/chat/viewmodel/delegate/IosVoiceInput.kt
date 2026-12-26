@@ -74,6 +74,8 @@ class IosVoiceInput(
      */
     private var sessionToken = 0
 
+    override val heardSpeech: Boolean get() = buffer.producedText
+
     /** True once the user tapped stop — distinguishes a user-finished session (auto-sends) from a
      * recognizer-initiated final at a silence pause (commits only, never auto-sends). */
     private var stopRequested = false
@@ -134,6 +136,7 @@ class IosVoiceInput(
         ) {
             return
         }
+        buffer.begin(handle.state.composer.dictationText)
 
         // External (server Whisper) has no iOS transport yet — SFSpeechRecognizer only does on-device/
         // cloud Apple recognition. Rather than dead-ending the mic with an error (which regressed
