@@ -312,13 +312,15 @@ internal fun parseLeadingAgentMention(inputText: String): String? {
     return rest
 }
 
-/** Resolves the starred agents to display in [LandingQuickAgentRail] from the current chat state. */
+/** Resolves the starred agents to display in [LandingQuickAgentRail], ordered MRU-first. */
 internal fun starredQuickAgentsOf(
     agents: List<Agent>,
     favoriteAgentIds: Set<String>,
     serverUrl: String,
+    recentAgentIds: List<String> = emptyList(),
 ): List<QuickAgentChipData> {
     if (favoriteAgentIds.isEmpty()) return emptyList()
+    val mruRank = recentAgentIds.withIndex().associate { (idx, id) -> id to idx }
     return agents.mapNotNull { agent ->
         if (agent.id !in favoriteAgentIds) return@mapNotNull null
         val name = agent.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
@@ -329,5 +331,5 @@ internal fun starredQuickAgentsOf(
             model = agent.model,
             isStarred = true,
         )
-    }
+    }.sortedBy { mruRank[it.id] ?: Int.MAX_VALUE }
 }

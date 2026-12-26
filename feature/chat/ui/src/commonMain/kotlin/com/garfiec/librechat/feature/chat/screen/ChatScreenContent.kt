@@ -769,8 +769,18 @@ fun ChatScreenContent(
                                 }
                             }
                             val starredQuickAgents =
-                                remember(uiState.agents, uiState.favoriteAgentIds, uiState.serverUrl) {
-                                    starredQuickAgentsOf(uiState.agents, uiState.favoriteAgentIds, uiState.serverUrl)
+                                remember(
+                                    uiState.agents,
+                                    uiState.favoriteAgentIds,
+                                    uiState.serverUrl,
+                                    uiState.recentAgentIds,
+                                ) {
+                                    starredQuickAgentsOf(
+                                        agents = uiState.agents,
+                                        favoriteAgentIds = uiState.favoriteAgentIds,
+                                        serverUrl = uiState.serverUrl,
+                                        recentAgentIds = uiState.recentAgentIds,
+                                    )
                                 }
                             val activeLandingAgentId = uiState.selectedModel.takeIf {
                                 uiState.selectedEndpoint == EndpointConstants.AGENTS

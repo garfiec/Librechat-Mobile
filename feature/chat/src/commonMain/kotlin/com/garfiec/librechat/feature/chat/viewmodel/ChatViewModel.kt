@@ -1165,6 +1165,13 @@ class ChatViewModel(
         viewModelScope.launch {
             shareConsumer.sharesFor(handoffKey).collect(::applyShare)
         }
+        agentQuickAccessStore?.let { store ->
+            viewModelScope.launch {
+                store.recentAgentIds.collect { recent ->
+                    _uiState.update { it.copy(favorites = it.favorites.copy(recentAgentIds = recent)) }
+                }
+            }
+        }
 
         // Collect server-file picker results routed to this conversation's own channel
         // (keyed by id; null for the NewChat landing). Consumed here in common code rather
