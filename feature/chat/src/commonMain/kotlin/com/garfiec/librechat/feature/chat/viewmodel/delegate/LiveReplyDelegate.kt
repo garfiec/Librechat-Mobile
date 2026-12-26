@@ -24,6 +24,8 @@ import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.RetryInfo
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentTrace
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * Projects the stream events that only describe the reply in progress — tool calls, attachments,
@@ -231,7 +233,8 @@ class LiveReplyDelegate(
                 ActiveToolCall(
                     id = tc.id.orEmpty(),
                     name = tc.name.orEmpty(),
-                    input = tc.args?.toString(),
+                    // String arguments as their text, which may still be half-written; `toString` would quote them.
+                    input = tc.args?.let { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() },
                     // A rejected call never runs, so it has no output to wait for.
                     isComplete = !tc.output.isNullOrBlank() || tc.rejectedByReviewer,
                     output = tc.output,

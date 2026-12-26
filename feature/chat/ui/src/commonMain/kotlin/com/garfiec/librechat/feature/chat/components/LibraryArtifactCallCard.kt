@@ -74,8 +74,7 @@ internal fun parseArtifactTitle(raw: JsonElement?): String? = when (raw) {
 }
 
 internal fun parseArtifactTitle(raw: String?): String? =
-    raw?.let { runCatching { toolCallJson.parseToJsonElement(it) }.getOrNull() as? JsonObject }
-        ?.stringField(ARTIFACT_TITLE_KEY)?.trim()?.takeIf { it.isNotEmpty() }
+    parseJsonField(raw, ARTIFACT_TITLE_KEY).trim().takeIf { it.isNotEmpty() }
 
 private const val ARTIFACT_TITLE_KEY = "title"
 

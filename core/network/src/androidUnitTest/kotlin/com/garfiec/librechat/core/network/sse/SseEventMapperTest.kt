@@ -1296,6 +1296,36 @@ class SseEventMapperTest {
     }
 
     @Test
+    fun `a resume sync goes on with the titles of two artifacts a snapshot holds half-written`() {
+        mapper.resetState()
+        fun step(id: String) =
+            """{"id":"$id","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call-$id","name":"create_artifact","args":{}}]}}"""
+        fun part(id: String, args: String) =
+            """{"type":"tool_call","tool_call":{"id":"call-$id","name":"create_artifact","args":${Json.encodeToString(args)}}}"""
+        val parts = listOf(part("s0", """{"title":"One \"""), part("s1", """{"title":"Tw""")).joinToString(",")
+        mapper.mapFrame(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[${step("s0")},${step("s1")}],"aggregatedContent":[$parts]}}""",
+            ),
+        )
+        // A later chunk names neither the call nor the tool.
+        fun delta(id: String, args: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"$id","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+            ),
+        )
+
+        assertThat(delta("s1", """o","files":["""))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call-s1", input = """{"title":"Two"}"""))
+        assertThat(delta("s0", """"half\""""" + "\""))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call-s0", input = """{"title":"One \"half\""}"""))
+        // The title is whole, so the files are not followed.
+        assertThat(delta("s1", """{"path":"index.html","content":"x"}]}""")).isNull()
+    }
+
+    @Test
     fun `a subagent call's brief is emitted as it streams and its type once the value closes`() {
         mapper.map(
             SseEvent(

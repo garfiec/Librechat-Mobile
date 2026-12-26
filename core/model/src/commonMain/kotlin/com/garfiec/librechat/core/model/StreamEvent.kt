@@ -143,8 +143,8 @@ sealed interface StreamEvent {
 
     /**
      * A `subagent` call's arguments, whole, assembled from its `on_run_step_delta` chunks before
-     * the call completes. Only subagent calls get one: their card reads the brief and agent from
-     * the arguments while the child runs.
+     * the call completes: their card reads the brief and agent from the arguments while the child
+     * runs. A `create_artifact` call gets one with only its title, as far as that has streamed.
      */
     data class ToolCallArgs(
         val toolCallId: String,
