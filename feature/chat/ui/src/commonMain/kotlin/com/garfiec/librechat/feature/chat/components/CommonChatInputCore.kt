@@ -654,7 +654,7 @@ private fun ComposerTrailing(
         )
         // Mid-stream + typed content + queueing allowed → morph Stop into a during-run send. A failed
         // upload keeps Stop: every during-run send would be held (`UploadIntakeDelegate.withUploadGate`).
-        val duringRunSend = state.canQueue && hasComposerContent && onQueue != null &&
+        val duringRunSend = state.isStreaming && state.canQueue && hasComposerContent && onQueue != null &&
             !state.isEditingQueued
         // The picker only earns its space when both routes are open; with steering
         // unavailable the send button alone says everything there is to say. `canSteer`
