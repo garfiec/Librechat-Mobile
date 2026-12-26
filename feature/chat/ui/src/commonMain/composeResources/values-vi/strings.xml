@@ -327,7 +327,6 @@
     <string name="tool_code">Mã</string>
     <string name="tool_file_search">Tìm kiếm tệp</string>
     <string name="cd_quoted_excerpt">Đoạn trích dẫn</string>
-    <string name="selection_add_to_chat">Thêm vào trò chuyện</string>
     <string name="upload_routing_sheet_title">Gửi các tệp này theo cách nào?</string>
     <string name="upload_routing_sheet_title_single">Gửi tệp này theo cách nào?</string>
     <string name="upload_routing_option_provider">Gửi cho mô hình</string>

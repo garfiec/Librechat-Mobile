@@ -328,7 +328,6 @@
     <string name="tool_code">کد</string>
     <string name="tool_file_search">جستجوی فایل</string>
     <string name="cd_quoted_excerpt">بخش نقل‌قول‌شده</string>
-    <string name="selection_add_to_chat">افزودن به چت</string>
     <string name="upload_routing_sheet_title">این فایل‌ها چگونه فرستاده شوند؟</string>
     <string name="upload_routing_sheet_title_single">این فایل چگونه فرستاده شود؟</string>
     <string name="upload_routing_option_provider">به مدل</string>

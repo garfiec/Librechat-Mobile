@@ -327,7 +327,6 @@
     <string name="tool_code">โค้ด</string>
     <string name="tool_file_search">ค้นหาไฟล์</string>
     <string name="cd_quoted_excerpt">ข้อความที่ยกมา</string>
-    <string name="selection_add_to_chat">เพิ่มลงในแชท</string>
     <string name="upload_routing_sheet_title">ต้องการส่งไฟล์เหล่านี้แบบไหน</string>
     <string name="upload_routing_sheet_title_single">ต้องการส่งไฟล์นี้แบบไหน</string>
     <string name="upload_routing_option_provider">ส่งให้โมเดล</string>

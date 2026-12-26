@@ -80,6 +80,7 @@ import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.model.response.defaultFileLimitsCoverAll
 import com.garfiec.librechat.core.model.response.parsesMacroExcel
 import com.garfiec.librechat.core.model.response.parsesPptx
+import com.garfiec.librechat.core.model.steer.MAX_QUOTE_COUNT
 import com.garfiec.librechat.core.notifications.LiveReplies
 import com.garfiec.librechat.core.notifications.ReplyWatch
 import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
@@ -164,6 +165,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.PresetPromptDelegat
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PullRequestDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.QueueOrchestrationDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.QueuedTurnDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.QuoteReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ReasoningCatalogDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.RememberedTools
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendCompletionDelegate
@@ -311,7 +313,10 @@ class ChatViewModel(
     // Spoken without citation markers: "turn zero search zero" is not part of the reply.
     private val ttsDelegate = platformDelegateFactory.createTts(TtsHandle(stateHandle)) { stripCitations(getSpeechText(it)) }
     private val voiceDelegate =
-        platformDelegateFactory.createVoiceInput(VoiceHandle(stateHandle, ::persistComposerDraft), ::sendMessage)
+        platformDelegateFactory.createVoiceInput(VoiceHandle(stateHandle, ::persistComposerDraft)) {
+            // Words dictated into a reply wait there until it is added, whatever auto-send says.
+            if (_uiState.value.composer.quoteReply?.dictating != true) sendMessage()
+        }
     private val shareConsumer = platformDelegateFactory.createShareConsumer()
 
     // --- Delegates (each gets a narrowed handle that can write only its own slices) ---
@@ -998,6 +1003,11 @@ class ChatViewModel(
         sendDispatchDelegate = sendDispatchDelegate,
     )
 
+    private val quoteReplyDelegate = QuoteReplyDelegate(
+        handle = QuoteReplyHandle(stateHandle),
+        cancelDictation = voiceDelegate::cancelRecording,
+    )
+
     private val queueOrchestrationDelegate = QueueOrchestrationDelegate(
         handle = QueueOrchestrationHandle(stateHandle),
         queueDelegate = queueDelegate,
@@ -1646,10 +1656,10 @@ class ChatViewModel(
             _sendHeldForCompareSetup.trySend(Unit)
             return
         }
-        val text = _uiState.value.inputText.trim()
+        val text = _uiState.value.composer.messageText
         // Read at fire time, not from [text]: the field stays editable while the send waits.
         uploadIntakeDelegate.withUploadGate(text) {
-            sendReadinessDelegate.runWhenSendReady { sendDispatchDelegate.sendNow(_uiState.value.inputText.trim()) }
+            sendReadinessDelegate.runWhenSendReady { sendDispatchDelegate.sendNow(_uiState.value.composer.messageText) }
         }
     }
 
@@ -1674,9 +1684,9 @@ class ChatViewModel(
     override fun queueMessage() {
         if (!_uiState.value.isStreaming || _uiState.value.isInsertingInHistory) return
         if (_uiState.value.conversationId == null) return
-        val text = _uiState.value.inputText.trim()
+        val text = _uiState.value.composer.messageText
         uploadIntakeDelegate.withUploadGate(text) {
-            queueOrchestrationDelegate.enqueueNow(_uiState.value.inputText.trim())
+            queueOrchestrationDelegate.enqueueNow(_uiState.value.composer.messageText)
         }
     }
 
@@ -1712,9 +1722,9 @@ class ChatViewModel(
                 // cleared only if the delegate took the text, so a send it cannot use leaves the
                 // words where the user put them.
                 if (state.renderablePendingAction?.payload?.questions != null) {
-                    if (pendingActionDelegate.answerNextBatchQuestion(answer)) sendDispatchDelegate.clearComposer()
+                    if (pendingActionDelegate.answerNextBatchQuestion(answer)) sendDispatchDelegate.clearComposer(keepReplies = true)
                 } else {
-                    sendDispatchDelegate.clearComposer()
+                    sendDispatchDelegate.clearComposer(keepReplies = true)
                     pendingActionDelegate.submitAnswerFromComposer(answer)
                 }
             }
@@ -1758,7 +1768,7 @@ class ChatViewModel(
         // The staged excerpts ride the spec, taken here rather than left behind: a steer carries
         // quotes from v0.8.8-rc2, and every path out of the delegate — injection, a rejection that
         // re-homes to the queue, a terminal leftover — delivers or restores what the spec holds.
-        val spec = sendDispatchDelegate.buildSendSpec(state.inputText.trim())
+        val spec = sendDispatchDelegate.buildSendSpec(state.composer.messageText)
             ?.let { it.copy(quotes = sendDispatchDelegate.takePendingQuotes(it.endpoint)) }
             ?: return
         sendDispatchDelegate.clearComposer()
@@ -2311,6 +2321,7 @@ class ChatViewModel(
     override fun stopSideChat() = sideChatDelegate.stop()
     override fun newSideChat() = sideChatDelegate.newSideChat()
     override fun selectSideChat(id: Int) = sideChatDelegate.selectSideChat(id)
+    override fun removeSideChatQuote(quote: String) = sideChatDelegate.removeQuote(quote)
 
     // Search
     override fun openSearch() = searchDelegate.openSearch()
@@ -2383,8 +2394,15 @@ class ChatViewModel(
     override fun submitPdfPassword(password: String) = uploadIntakeDelegate.submitPdfPassword(password)
     override fun dismissPdfPassword() = uploadIntakeDelegate.dismissPdfPassword()
 
-    // Quote chips (selection toolbar "Add to chat")
-    override fun addPendingQuote(text: String) = sendDispatchDelegate.addPendingQuote(text)
+    // Quoting a selected passage
+    override fun openQuoteReply(passage: String) = quoteReplyDelegate.open(passage)
+    override fun editQuoteReply(text: String) = quoteReplyDelegate.edit(text)
+    override fun dictateQuoteReply() = quoteReplyDelegate.dictate()
+    override fun submitQuoteReply() = quoteReplyDelegate.submit()
+    override fun closeQuoteReply() = quoteReplyDelegate.close()
+    override fun askBeside(passage: String) {
+        if (!sideChatDelegate.askBeside(passage)) stateHandle.update { copy(error = ChatNotice.QUOTE_LIMIT.marker(MAX_QUOTE_COUNT)) }
+    }
 
     // Pending skill chips (picked from the `/` and `$` list). A pick also turns Skills on here.
     fun addPendingManualSkill(name: String) {

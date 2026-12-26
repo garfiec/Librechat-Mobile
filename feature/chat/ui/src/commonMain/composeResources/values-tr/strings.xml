@@ -328,7 +328,6 @@
     <string name="tool_code">Kod</string>
     <string name="tool_file_search">Dosya araması</string>
     <string name="cd_quoted_excerpt">Alıntılanan bölüm</string>
-    <string name="selection_add_to_chat">Sohbete ekle</string>
     <string name="upload_routing_sheet_title">Bunlar nasıl gönderilsin?</string>
     <string name="upload_routing_sheet_title_single">Bu nasıl gönderilsin?</string>
     <string name="upload_routing_option_provider">Modele</string>

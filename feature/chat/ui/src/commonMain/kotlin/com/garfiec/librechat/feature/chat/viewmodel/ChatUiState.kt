@@ -350,7 +350,8 @@ data class ChatUiState(
         get() = skillsCapable && toolbarShown && !specGovernsSkills
 
     /**
-     * Whether the "Add to chat" quote affordance is offered (v0.8.7, upstream #13868).
+     * Whether a selection can be quoted (v0.8.7): the "Quote", "Ask in side chat" and "Dictate a
+     * reply" actions.
      *
      * Fail-CLOSED on an unknown backend version: a pre-0.8.7 server ignores the request's
      * `quotes` field, so the excerpts would be silently dropped — offering the affordance there
@@ -358,7 +359,7 @@ data class ChatUiState(
      * blockquote merge (web's `quotesSupported` guard).
      */
     val quoteCaptureAvailable: Boolean
-        get() = quotesSupportedOnEndpoint &&
+        get() = !isConversationReadOnly && quotesSupportedOnEndpoint &&
             gates.backendVersion?.let { BackendVersion.isCompatibleOrNewer(it, "0.8.7") } == true
 
     /**

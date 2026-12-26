@@ -16,6 +16,10 @@ data class SideChatState(
     val turns: List<Message> = emptyList(),
     /** The question being answered, shown until its reply settles. */
     val pendingQuestion: String? = null,
+    /** The passages [pendingQuestion] was asked about. */
+    val pendingQuotes: List<String> = emptyList(),
+    /** Passages of the chat the next question goes out with ("Ask in side chat" on a selection). */
+    val quotes: List<String> = emptyList(),
     /** The reply so far while [phase] is [SideChatPhase.ANSWERING]. */
     val streamingText: String = "",
     val runningTools: List<String> = emptyList(),

@@ -993,7 +993,7 @@ class ChatViewModelQueuedTurnTest {
      */
     @Test
     fun `a quote-only edit of a server-owned row claims again with the new quotes`() = queuedTurnTest { vm ->
-        vm.addPendingQuote("old excerpt")
+        vm.quote("old excerpt")
         vm.onInputChanged(TEXT)
         vm.queueMessage()
         runCurrent()
@@ -1016,7 +1016,7 @@ class ChatViewModelQueuedTurnTest {
         assertThat(vm.uiState.value.pendingQuotes).containsExactly("old excerpt")
 
         vm.removeDraftItem(DraftItem.Quote(0, vm.uiState.value.pendingQuotes[0]))
-        vm.addPendingQuote("new excerpt")
+        vm.quote("new excerpt")
         vm.commitQueuedEdit()
         runCurrent()
 
@@ -1032,7 +1032,7 @@ class ChatViewModelQueuedTurnTest {
 
     @Test
     fun `an edit that keeps a server-owned row's quotes touches nothing`() = queuedTurnTest { vm ->
-        vm.addPendingQuote("kept excerpt")
+        vm.quote("kept excerpt")
         vm.onInputChanged(TEXT)
         vm.queueMessage()
         runCurrent()

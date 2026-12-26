@@ -351,7 +351,6 @@
     <string name="tool_code">Code</string>
     <string name="tool_file_search">Recherche de fichiers</string>
     <string name="cd_quoted_excerpt">Extrait cité</string>
-    <string name="selection_add_to_chat">Ajouter à la discussion</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">Comment les envoyer ?</string>

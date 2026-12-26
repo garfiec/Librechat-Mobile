@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.model.steer.QuoteReply
 import com.garfiec.librechat.feature.chat.util.DraftItem
 import com.garfiec.librechat.feature.chat.viewmodel.DraftItemsHandle
 import com.garfiec.librechat.feature.chat.viewmodel.DraftUndo
@@ -36,9 +37,14 @@ class DraftItemsDelegate(
             }
 
             is DraftItem.Quote -> {
-                if (handle.state.pendingQuotes.getOrNull(item.index) != item.text) return
-                sendDispatchDelegate.removePendingQuote(item.index)
-                RemovedDraftItem.Quote(item.text, item.index)
+                if (item.reply == null) {
+                    if (handle.state.pendingQuotes.getOrNull(item.index) != item.text) return
+                    sendDispatchDelegate.removePendingQuote(item.index)
+                } else {
+                    if (handle.state.composer.pendingReplies.getOrNull(item.index)?.quote != item.text) return
+                    sendDispatchDelegate.removePendingReply(item.index)
+                }
+                RemovedDraftItem.Quote(item.text, item.index, item.reply)
             }
         }
         val replaced = handle.state.composer.pendingDraftUndo
@@ -55,7 +61,10 @@ class DraftItemsDelegate(
             is RemovedDraftItem.File -> fileHandler.insertAt(removed.index, removed.file)
             is RemovedDraftItem.Skill ->
                 sendDispatchDelegate.restorePendingManualSkill(removed.index, removed.name, removed.heldBack)
-            is RemovedDraftItem.Quote -> sendDispatchDelegate.restorePendingQuote(removed.index, removed.text)
+            is RemovedDraftItem.Quote -> when (val reply = removed.reply) {
+                null -> sendDispatchDelegate.restorePendingQuote(removed.index, removed.text)
+                else -> sendDispatchDelegate.restorePendingReply(removed.index, QuoteReply(removed.text, reply))
+            }
         }
     }
 

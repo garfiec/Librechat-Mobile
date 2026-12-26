@@ -330,7 +330,6 @@
     <string name="tool_code">Код</string>
     <string name="tool_file_search">Пошук у файлах</string>
     <string name="cd_quoted_excerpt">Цитований фрагмент</string>
-    <string name="selection_add_to_chat">Додати до чату</string>
     <string name="upload_routing_sheet_title">Як надіслати ці файли?</string>
     <string name="upload_routing_sheet_title_single">Як надіслати цей файл?</string>
     <string name="upload_routing_option_provider">Моделі напряму</string>

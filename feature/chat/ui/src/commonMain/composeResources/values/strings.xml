@@ -361,7 +361,16 @@
     <string name="tool_code">Code</string>
     <string name="tool_file_search">File Search</string>
     <string name="cd_quoted_excerpt">Quoted excerpt</string>
-    <string name="selection_add_to_chat">Add to chat</string>
+
+    <!-- On text selected in the chat -->
+    <string name="selection_quote">Quote</string>
+    <string name="selection_ask_beside">Ask in side chat</string>
+    <string name="selection_dictate_reply">Dictate a reply</string>
+    <string name="quote_reply_title">Reply to the quoted passage</string>
+    <string name="quote_reply_placeholder">Write a reply</string>
+    <string name="quote_reply_add">Add to message</string>
+    <string name="cd_reply_to_quote">Reply to: %1$s</string>
+    <string name="cd_edit_quote_reply">Edit the reply to: %1$s</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">How should these be sent?</string>
@@ -1348,6 +1357,9 @@
     <string name="notice_queue_restored_to_composer">Queued messages weren't sent, so they were put back in the message box.</string>
     <string name="notice_compaction_queued">Compaction queued. It runs at the next safe point without interrupting this reply.</string>
     <string name="notice_compaction_queue_failed">Couldn't queue compaction for this reply. Try again after it finishes.</string>
+    <string name="notice_quote_repeated">This passage is already quoted.</string>
+    <string name="notice_quote_limit">A message can hold %1$s quotes. Remove one to add another.</string>
+    <string name="notice_quote_reply_kept">Your reply is kept. Quote the same passage to go on with it.</string>
     <string name="tool_content_loading">Loading the full tool call…</string>
     <string name="tool_content_error">Couldn't load the full tool call.</string>
     <string name="code_branch">Branch</string>

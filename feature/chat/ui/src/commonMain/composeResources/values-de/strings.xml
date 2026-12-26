@@ -350,7 +350,6 @@
     <string name="tool_code">Code</string>
     <string name="tool_file_search">Dateisuche</string>
     <string name="cd_quoted_excerpt">Zitierter Auszug</string>
-    <string name="selection_add_to_chat">Zum Chat hinzufügen</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">Wie sollen diese gesendet werden?</string>

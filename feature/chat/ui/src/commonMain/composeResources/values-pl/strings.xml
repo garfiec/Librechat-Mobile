@@ -330,7 +330,6 @@
     <string name="tool_code">Kod</string>
     <string name="tool_file_search">Wyszukiwanie plików</string>
     <string name="cd_quoted_excerpt">Cytowany fragment</string>
-    <string name="selection_add_to_chat">Dodaj do czatu</string>
     <string name="upload_routing_sheet_title">Jak wysłać te pliki?</string>
     <string name="upload_routing_sheet_title_single">Jak wysłać ten plik?</string>
     <string name="upload_routing_option_provider">Do modelu</string>

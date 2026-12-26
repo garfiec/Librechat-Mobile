@@ -328,7 +328,6 @@
     <string name="tool_code">Код</string>
     <string name="tool_file_search">Търсене във файлове</string>
     <string name="cd_quoted_excerpt">Цитиран откъс</string>
-    <string name="selection_add_to_chat">Добавяне към чата</string>
     <string name="upload_routing_sheet_title">Как да бъдат изпратени файловете?</string>
     <string name="upload_routing_sheet_title_single">Как да бъде изпратен файлът?</string>
     <string name="upload_routing_option_provider">До модела</string>

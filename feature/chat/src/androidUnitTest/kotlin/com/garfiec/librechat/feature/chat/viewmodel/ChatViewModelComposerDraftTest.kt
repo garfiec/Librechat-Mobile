@@ -34,6 +34,7 @@ class ChatViewModelComposerDraftTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val fixture = ChatViewModelTestFixture()
     private val voiceHandle = slot<VoiceHandle>()
+    private val onDictated = slot<() -> Unit>()
 
     @Before
     fun setUp() {
@@ -43,7 +44,7 @@ class ChatViewModelComposerDraftTest {
         coEvery { fixture.permissionGate.awaitRole() } returns UserRolePermissions(name = "USER")
         coEvery { fixture.promptRepository.getAllGroups() } returns
             Result.Success(listOf(group(PIRATE_ID, PIRATE), group(GREETING_ID, GREETING_TEMPLATE)))
-        every { fixture.platformDelegateFactory.createVoiceInput(capture(voiceHandle), any()) } returns
+        every { fixture.platformDelegateFactory.createVoiceInput(capture(voiceHandle), capture(onDictated)) } returns
             mockk(relaxed = true)
     }
 
@@ -90,6 +91,19 @@ class ChatViewModelComposerDraftTest {
         voiceHandle.captured.update { voice = voice.copy(isRecording = true) }
 
         coVerify(exactly = 0) { fixture.draftRepository.saveDraft(any(), any()) }
+    }
+
+    @Test
+    fun `words dictated into a reply go to it and are not sent`() = draftTest { vm ->
+        vm.onInputChanged("typed")
+        vm.openQuoteReply("a passage")
+        vm.dictateQuoteReply()
+
+        voiceHandle.captured.update { composer = composer.withDictation("spoken") }
+        onDictated.captured()
+
+        assertEquals("spoken", vm.uiState.value.composer.quoteReply?.text)
+        assertEquals("typed", vm.uiState.value.inputText)
     }
 
     private fun draftTest(body: suspend TestScope.(ChatViewModel) -> Unit) = runTest(testDispatcher) {

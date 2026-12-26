@@ -8,6 +8,7 @@ import com.garfiec.librechat.feature.chat.components.ComposerChrome
 import com.garfiec.librechat.feature.chat.components.ComposerComparison
 import com.garfiec.librechat.feature.chat.components.ComposerComparisonHint
 import com.garfiec.librechat.feature.chat.components.ContextRingDialogs
+import com.garfiec.librechat.feature.chat.components.SelectionActions
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.PickerSkill
 import com.garfiec.librechat.feature.chat.model.PromptMentionDisplayData
@@ -110,8 +111,8 @@ class ChatScreenSlots(
         focusThreadId: String?,
         onDismiss: () -> Unit,
     ) -> Unit,
-    /** The thread's "Add to chat" text-selection item. */
-    val selectionItem: @Composable (enabled: Boolean, onAddToChat: (String) -> Unit) -> Modifier,
+    /** Adds the actions to the platform's menu on text selected in the thread; null adds nothing. */
+    val selectionMenu: @Composable (SelectionActions?) -> Modifier,
     /** Acknowledges the open chat's reply once it is on screen. */
     val conversationSeenEffect: @Composable (
         conversationId: String?,
@@ -123,4 +124,6 @@ class ChatScreenSlots(
     val topBar: @Composable (ChatTopBarParams) -> Unit,
     /** The low-balance chip above the composer; draws nothing when the balance is fine or untracked. */
     val lowBalanceNotice: @Composable (Modifier) -> Unit = {},
+    /** The platform's selection menu takes no items of the app's, so the screen draws its own bar. */
+    val drawsSelectionBar: Boolean = false,
 )

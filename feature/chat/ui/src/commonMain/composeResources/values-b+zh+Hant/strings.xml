@@ -327,7 +327,6 @@
     <string name="tool_code">程式碼</string>
     <string name="tool_file_search">檔案搜尋</string>
     <string name="cd_quoted_excerpt">引用的摘錄</string>
-    <string name="selection_add_to_chat">加入對話</string>
     <string name="upload_routing_sheet_title">要如何傳送這些檔案？</string>
     <string name="upload_routing_sheet_title_single">要如何傳送這個檔案？</string>
     <string name="upload_routing_option_provider">直接給模型</string>

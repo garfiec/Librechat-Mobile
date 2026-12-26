@@ -351,7 +351,6 @@
     <string name="tool_code">Código</string>
     <string name="tool_file_search">Busca em arquivos</string>
     <string name="cd_quoted_excerpt">Trecho citado</string>
-    <string name="selection_add_to_chat">Adicionar à conversa</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">Como estes devem ser enviados?</string>

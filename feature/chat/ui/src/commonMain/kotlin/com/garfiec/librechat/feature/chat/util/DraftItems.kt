@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.media.resolveFileReferenceUrl
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.steer.QuoteReply
 import com.garfiec.librechat.core.ui.media.MediaItem
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -42,8 +43,14 @@ sealed interface DraftItem {
      * Keyed by its words and [occurrence], never by [index]: removing or restoring a quote shifts the
      * others' indexes, and a key that moved with them would hand one quote's row to another.
      */
-    data class Quote(val index: Int, val text: String, val occurrence: Int = 0) : DraftItem {
-        override val key: String get() = "quote:$occurrence:$text"
+    data class Quote(
+        val index: Int,
+        val text: String,
+        val occurrence: Int = 0,
+        /** What was written to the passage; null for one quoted on its own. [index] counts each kind apart. */
+        val reply: String? = null,
+    ) : DraftItem {
+        override val key: String get() = "${if (reply == null) "quote" else "reply"}:$occurrence:$text"
     }
 }
 
@@ -59,6 +66,9 @@ data class DraftItems(
 ) {
     val isEmpty: Boolean get() = items.isEmpty()
     val hasFailedUploads: Boolean get() = failedCount > 0
+
+    /** A reply to a passage is message text, so it can be sent with nothing typed. */
+    val hasReplies: Boolean get() = items.any { it is DraftItem.Quote && it.reply != null }
 
     /** A picture that goes to the model as an image; one routed as text, to code or to file search doesn't. */
     val hasPictureForModel: Boolean
@@ -93,8 +103,9 @@ fun draftItemsOf(
     skills: List<String>,
     quotes: List<String>,
     serverUrl: String,
+    replies: List<QuoteReply> = emptyList(),
 ): DraftItems {
-    if (files.isEmpty() && skills.isEmpty() && quotes.isEmpty()) return DraftItems.EMPTY
+    if (files.isEmpty() && skills.isEmpty() && quotes.isEmpty() && replies.isEmpty()) return DraftItems.EMPTY
     val seenKeys = mutableMapOf<String, Int>()
     val attachments = files.map { file ->
         // A handler tells two picks of one file apart ([AttachedFile.key]); an entry it didn't mint
@@ -122,6 +133,7 @@ fun draftItemsOf(
             quoteRepeats[text] = occurrence + 1
             add(DraftItem.Quote(index, text, occurrence))
         }
+        replies.forEachIndexed { index, (quote, reply) -> add(DraftItem.Quote(index, quote, reply = reply)) }
     }
     return DraftItems(
         items = items,
@@ -157,6 +169,9 @@ sealed interface DraftItemTap {
     data class OpenPdf(val fileId: String, val filename: String) : DraftItemTap
 
     data class OpenFile(val attachment: Attachment) : DraftItemTap
+
+    /** Opens the reply to a quoted passage. */
+    data class Reply(val quote: String) : DraftItemTap
 }
 
 /** A non-image file is tappable only once uploaded: both file viewers read it from the server. */
@@ -176,6 +191,7 @@ fun DraftItems.taps(): Map<String, DraftItemTap?> {
 }
 
 private fun tapOf(item: DraftItem, images: List<DraftItem.Image>, media: () -> List<MediaItem>): DraftItemTap? {
+    if (item is DraftItem.Quote) return DraftItemTap.Reply(item.text)
     if (item !is DraftItem.Attachment) return null
     if (item.isFailed) return DraftItemTap.Retry(item.file)
     if (item is DraftItem.Image) {

@@ -329,7 +329,6 @@
     <string name="tool_code">Codice</string>
     <string name="tool_file_search">Ricerca file</string>
     <string name="cd_quoted_excerpt">Estratto citato</string>
-    <string name="selection_add_to_chat">Aggiungi alla chat</string>
     <string name="upload_routing_sheet_title">Come vuoi inviarli?</string>
     <string name="upload_routing_sheet_title_single">Come vuoi inviarlo?</string>
     <string name="upload_routing_option_provider">Al modello</string>

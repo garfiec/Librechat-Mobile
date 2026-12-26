@@ -79,10 +79,12 @@ import com.garfiec.librechat.core.ui.theme.themeShapes
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_cancel_upload
 import com.garfiec.librechat.feature.chat.resources.cd_draft_stack
+import com.garfiec.librechat.feature.chat.resources.cd_edit_quote_reply
 import com.garfiec.librechat.feature.chat.resources.cd_open_file
 import com.garfiec.librechat.feature.chat.resources.cd_remove_file
 import com.garfiec.librechat.feature.chat.resources.cd_remove_quote_named
 import com.garfiec.librechat.feature.chat.resources.cd_remove_skill
+import com.garfiec.librechat.feature.chat.resources.cd_reply_to_quote
 import com.garfiec.librechat.feature.chat.resources.cd_retry_upload
 import com.garfiec.librechat.feature.chat.resources.cd_upload_route_code
 import com.garfiec.librechat.feature.chat.resources.cd_upload_route_text
@@ -217,6 +219,10 @@ private fun DraftStripItem(
     val tapLabel = when (tap) {
         null -> null
         is DraftItemTap.Retry -> stringResource(Res.string.cd_retry_upload, tap.file.displayName)
+        is DraftItemTap.Reply -> stringResource(
+            if ((item as? DraftItem.Quote)?.reply == null) Res.string.cd_reply_to_quote else Res.string.cd_edit_quote_reply,
+            tap.quote.take(QUOTE_CD_CHARS),
+        )
         else -> stringResource(Res.string.cd_open_file, item.label())
     }
     // Scrolled into view before the pop: the strip is sorted, so the newest item may land anywhere.
@@ -497,7 +503,7 @@ private fun draftItemSubtitle(item: DraftItem): String = when (item) {
     }
 
     is DraftItem.Skill -> stringResource(Res.string.draft_row_skill)
-    is DraftItem.Quote -> stringResource(Res.string.draft_row_quote)
+    is DraftItem.Quote -> item.reply ?: stringResource(Res.string.draft_row_quote)
 }
 
 @Composable
@@ -525,7 +531,7 @@ private val BADGE = 20.dp
 private val BADGE_OVERHANG = 6.dp
 private const val RING_FRACTION = 0.72f
 private val RING_STROKE = 3.dp
-private const val QUOTE_CD_CHARS = 60
+internal const val QUOTE_CD_CHARS = 60
 private const val POP_SCALE = 1.08f
 private const val FAILED_SCRIM_ALPHA = 0.45f
 

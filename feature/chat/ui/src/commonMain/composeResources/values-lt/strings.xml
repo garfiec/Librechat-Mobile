@@ -329,7 +329,6 @@
     <string name="tool_code">Kodas</string>
     <string name="tool_file_search">Failų paieška</string>
     <string name="cd_quoted_excerpt">Cituojama ištrauka</string>
-    <string name="selection_add_to_chat">Pridėti į pokalbį</string>
     <string name="upload_routing_sheet_title">Kaip siųsti šiuos failus?</string>
     <string name="upload_routing_sheet_title_single">Kaip siųsti šį failą?</string>
     <string name="upload_routing_option_provider">Modeliui</string>

@@ -330,7 +330,6 @@
     <string name="tool_code">Kód</string>
     <string name="tool_file_search">Vyhledávání v souborech</string>
     <string name="cd_quoted_excerpt">Citovaný úryvek</string>
-    <string name="selection_add_to_chat">Přidat do chatu</string>
     <string name="upload_routing_sheet_title">Jak je odeslat?</string>
     <string name="upload_routing_sheet_title_single">Jak to odeslat?</string>
     <string name="upload_routing_option_provider">Přímo modelu</string>

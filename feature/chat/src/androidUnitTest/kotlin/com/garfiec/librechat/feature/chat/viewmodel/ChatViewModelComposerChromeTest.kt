@@ -113,7 +113,7 @@ class ChatViewModelComposerChromeTest {
     private suspend fun TestScope.restageDuringQueuedEdit(vm: ChatViewModel) {
         coEvery { chatRepository.steerChat(any()) } returns
             Result.Success(SteerResponse(status = "queued", steerId = "s1"))
-        vm.addPendingQuote(STEERED_QUOTE)
+        vm.quote(STEERED_QUOTE)
         vm.onInputChanged(TEXT)
         vm.steerMessage()
         runCurrent()
@@ -168,7 +168,7 @@ class ChatViewModelComposerChromeTest {
     private suspend fun TestScope.sendThenEditQueued(vm: ChatViewModel, draftAfterQueue: String = ""): QueuedMessage {
         resumedStream.emit(cleanFinal())
         runCurrent()
-        vm.addPendingQuote(STEERED_QUOTE)
+        vm.quote(STEERED_QUOTE)
         vm.addPendingManualSkill(SKILL)
         vm.onInputChanged(TEXT)
         vm.sendMessage()

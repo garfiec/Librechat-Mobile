@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Forum
@@ -34,6 +37,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
@@ -78,6 +82,7 @@ import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSuggestionChip
@@ -87,8 +92,10 @@ import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
 import com.garfiec.librechat.feature.chat.components.MessageBubble
+import com.garfiec.librechat.feature.chat.components.QUOTE_CD_CHARS
 import com.garfiec.librechat.feature.chat.components.StreamingMessageBubble
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.cd_remove_quote_named
 import com.garfiec.librechat.feature.chat.resources.cd_send_message
 import com.garfiec.librechat.feature.chat.resources.cd_stop_generation
 import com.garfiec.librechat.feature.chat.resources.side_chat_changed
@@ -144,6 +151,7 @@ fun SideChatSheetHost(stateFlow: StateFlow<SideChatState>, look: SideChatLook, a
         onStop = actions::stopSideChat,
         onNewSideChat = actions::newSideChat,
         onSelectSideChat = actions::selectSideChat,
+        onRemoveQuote = actions::removeSideChatQuote,
         onDismiss = actions::closeSideChat,
     )
 }
@@ -163,6 +171,7 @@ fun SideChatSheet(
     onStop: () -> Unit,
     onNewSideChat: () -> Unit,
     onSelectSideChat: (Int) -> Unit,
+    onRemoveQuote: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var draft by rememberSaveable { mutableStateOf("") }
@@ -214,8 +223,10 @@ fun SideChatSheet(
                         draft = ""
                     },
                     onStop = onStop,
+                    quotes = state.quotes,
+                    onRemoveQuote = onRemoveQuote,
                     // Offered before a side chat's first question: a recap is of the chat, not of its side turns.
-                    onRecap = if (state.turns.isEmpty() && !state.busy) {
+                    onRecap = if (state.turns.isEmpty() && !state.busy && state.quotes.isEmpty()) {
                         { onAsk(recapPrompt) }
                     } else {
                         null
@@ -453,7 +464,16 @@ private fun SideChatThread(
         }
         state.turns.forEach { message -> SideChatMessage(message, look) }
         state.pendingQuestion?.let { question ->
-            SideChatMessage(Message(messageId = PENDING_ID, conversationId = "", text = question, isCreatedByUser = true), look)
+            SideChatMessage(
+                Message(
+                    messageId = PENDING_ID,
+                    conversationId = "",
+                    text = question,
+                    isCreatedByUser = true,
+                    quotes = state.pendingQuotes.ifEmpty { null },
+                ),
+                look,
+            )
         }
         when (state.phase) {
             SideChatPhase.PREPARING -> Row(
@@ -531,6 +551,9 @@ private fun SideChatComposer(
     readOnly: Boolean,
     onSend: () -> Unit,
     onStop: () -> Unit,
+    /** Passages of the chat that go with the next question. */
+    quotes: List<String>,
+    onRemoveQuote: (String) -> Unit,
     onRecap: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -542,6 +565,14 @@ private fun SideChatComposer(
                 icon = { Icon(Icons.Outlined.Summarize, contentDescription = null, Modifier.size(SuggestionChipDefaults.IconSize)) },
                 modifier = Modifier.padding(bottom = 4.dp),
             )
+        }
+        if (quotes.isNotEmpty()) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                quotes.forEach { quote -> SideChatQuoteChip(quote, onRemove = { onRemoveQuote(quote) }) }
+            }
         }
         if (readOnly) {
             Text(
@@ -574,6 +605,21 @@ private fun SideChatComposer(
             }
         }
     }
+}
+
+/** A passage the next question is about; a tap takes it off. */
+@Composable
+private fun SideChatQuoteChip(quote: String, onRemove: () -> Unit) {
+    val description = stringResource(Res.string.cd_remove_quote_named, quote.take(QUOTE_CD_CHARS))
+    AdaptiveInputChip(
+        selected = false,
+        onClick = onRemove,
+        label = {
+            Text(text = quote, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
+        },
+        leadingIcon = { Icon(Icons.Default.FormatQuote, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },
+        trailingIcon = { Icon(Icons.Default.Close, contentDescription = description, Modifier.size(InputChipDefaults.IconSize)) },
+    )
 }
 
 /** "5m ago · Ended" under a side chat in the switcher; null for one not yet answered. */

@@ -190,7 +190,7 @@ class IosVoiceInput(
     private fun beginRecording() {
         runCatching {
             // Reset all session-scoped state for the fresh session.
-            buffer.begin(handle.state.inputText)
+            buffer.begin(handle.state.composer.dictationText)
             triedCloudFallback = false
             consecutiveEmptyFinals = 0
             stopRequested = false
@@ -339,7 +339,7 @@ class IosVoiceInput(
                             // End-of-speech mode: the recognizer finished a phrase — commit and end the
                             // session (hands-free) instead of restarting. Auto-send fires here when
                             // enabled (gated inside finalizeSession → maybeAutoSend).
-                            applyComposer(buffer.merge(handle.state.inputText, transcript))
+                            applyComposer(buffer.merge(handle.state.composer.dictationText, transcript))
                             finalizeSession(autoSend = true)
                             return@launch
                         }
@@ -349,15 +349,15 @@ class IosVoiceInput(
                         // finals so silence can't spin forever.
                         // A blank final still commits the last partial, so that segment wasn't empty.
                         val heardSpeech = transcript.isNotBlank() || buffer.hasLiveTranscript
-                        applyComposer(buffer.commit(handle.state.inputText, transcript))
+                        applyComposer(buffer.commit(handle.state.composer.dictationText, transcript))
                         endSegmentAndRestart(heardSpeech)
                         return@launch
                     }
                     // Live partials (~10×/s, often unchanged during a pause) and the user-stop final:
                     // merge and only re-emit the state when the text changed.
-                    val merged = buffer.merge(handle.state.inputText, transcript, utteranceEnded)
-                    if (merged != handle.state.inputText) {
-                        handle.update { composer = composer.copy(inputText = merged) }
+                    val merged = buffer.merge(handle.state.composer.dictationText, transcript, utteranceEnded)
+                    if (merged != handle.state.composer.dictationText) {
+                        handle.update { composer = composer.withDictation(merged) }
                         // In end-of-speech mode, (re)start the silence debounce on each new word so a
                         // pause after speech ends the session even without a recognizer final.
                         if (sttEndOfSpeech.value && buffer.producedText) armSilenceTimer()
@@ -403,7 +403,7 @@ class IosVoiceInput(
                 return
             }
             val heardSpeech = buffer.hasLiveTranscript
-            applyComposer(buffer.commitCurrent(handle.state.inputText))
+            applyComposer(buffer.commitCurrent(handle.state.composer.dictationText))
             endSegmentAndRestart(heardSpeech)
             return
         }
@@ -420,7 +420,7 @@ class IosVoiceInput(
             // latch keeps subsequent continuous restarts on the cloud too. Commit first:
             // the new task's transcript starts empty and would replace the shown words.
             triedCloudFallback = true
-            applyComposer(buffer.commitCurrent(handle.state.inputText))
+            applyComposer(buffer.commitCurrent(handle.state.composer.dictationText))
             restartRecognition(useOnDevice = false)
             return
         }
@@ -456,7 +456,7 @@ class IosVoiceInput(
     }
 
     private fun applyComposer(text: String) {
-        if (text != handle.state.inputText) handle.update { composer = composer.copy(inputText = text) }
+        if (text != handle.state.composer.dictationText) handle.update { composer = composer.withDictation(text) }
     }
 
     override fun stopRecording() {
@@ -512,7 +512,7 @@ class IosVoiceInput(
      */
     private fun maybeAutoSend() {
         if (buffer.shouldAutoSend(
-                handle.state.inputText,
+                handle.state.composer.dictationText,
                 autoSendAfterStt.value,
                 handle.state.isStreaming,
             )
@@ -536,14 +536,14 @@ class IosVoiceInput(
         // edited the field since our last write; if they have, keep their edit (see DictationBuffer).
         handle.update {
             voice = voice.copy(isRecording = false, isTranscribing = false)
-            composer = composer.copy(inputText = buffer.revert(composer.inputText))
+            composer = composer.withDictation(buffer.revert(composer.dictationText))
         }
     }
 
     override fun onDeviceSpeechResult(transcribedText: String) {
         if (transcribedText.isBlank()) return
-        val merged = appendToBase(handle.state.inputText, transcribedText)
-        handle.update { composer = composer.copy(inputText = merged) }
+        val merged = appendToBase(handle.state.composer.dictationText, transcribedText)
+        handle.update { composer = composer.withDictation(merged) }
     }
 
     override fun loadSpeechConfig() {

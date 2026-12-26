@@ -328,7 +328,6 @@
     <string name="tool_code">Code</string>
     <string name="tool_file_search">Bestanden zoeken</string>
     <string name="cd_quoted_excerpt">Geciteerd fragment</string>
-    <string name="selection_add_to_chat">Toevoegen aan chat</string>
     <string name="upload_routing_sheet_title">Hoe moeten deze worden verzonden?</string>
     <string name="upload_routing_sheet_title_single">Hoe moet dit worden verzonden?</string>
     <string name="upload_routing_option_provider">Naar het model</string>

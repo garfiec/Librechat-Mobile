@@ -279,7 +279,8 @@ class SendCompletionDelegate(
         // text can still carry a legacy `:::thinking … :::` block inline.
         val spokenText = LegacyThinking.split(completedResponseText)?.answer ?: completedResponseText
         // A user already typing or dictating the next message isn't read over; the mic would hear it.
-        val composing = handle.state.inputText.isNotBlank() || handle.state.isRecording || handle.state.isTranscribing
+        val composing = handle.state.composer.isBeingWritten || handle.state.isRecording ||
+            handle.state.isTranscribing
         if (shouldAutoRead && spokenText.isNotBlank() && !composing) {
             val readingId = event.resolvedResponseMessage()?.messageId ?: AUTO_READ_ID
             tts.maybeAutoReadResponse(readingId, stripCitations(spokenText))

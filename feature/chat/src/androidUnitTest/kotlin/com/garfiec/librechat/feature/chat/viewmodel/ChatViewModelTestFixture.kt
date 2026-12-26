@@ -365,3 +365,10 @@ internal class ChatViewModelTestFixture {
         clock = clock,
     )
 }
+
+/** Quotes [passage], with [reply] written to it when there is one. */
+internal fun ChatViewModel.quote(passage: String, reply: String = "") {
+    openQuoteReply(passage)
+    if (reply.isNotEmpty()) editQuoteReply(reply)
+    submitQuoteReply()
+}

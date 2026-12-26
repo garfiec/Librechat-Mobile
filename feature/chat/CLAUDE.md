@@ -23,11 +23,12 @@ mapped `settingChips`, plus top-level `error` (shared transient banner) and `med
 The screen is one commonMain composable, `ChatScreenContent` in `:feature:chat:ui`; `ChatScreen`
 here fills its `ChatScreenSlots`. Platform differences go through an `expect` behind a slot, never
 `if (platform)`: `ChatComposer` (`ChatInput`/`IosChatInput`),
-`rememberChatAttachmentActions`, `rememberChatStartRecording`, `Modifier.addToChatSelectionItem`,
+`rememberChatAttachmentActions`, `rememberChatStartRecording`, `Modifier.selectionMenuItems`,
 `McpAppWebView`/`rememberMcpAppViewPool`. A feature added to one composer reaches one platform; add it
 to the screen. Each composer actual takes pasted images itself and hands copies to `onPasteFiles`
 (Android: `imageContentReceiver`). Known iOS gaps: the document picker ignores the endpoint MIME
-allowlist; no "Add to chat" selection item.
+allowlist. iOS's selection menu takes no items of the app's, so the screen draws them as a bar over the
+composer while text is selected (`SelectionActionBar`).
 
 ## Screen States
 `ChatScreenState`: `LANDING` | `LOADING` (spinner only while nothing is cached and the fetch hasn't
@@ -665,6 +666,10 @@ Never show both at once. While paused, `AskUserQuestionPanel` replaces the compo
 - **What goes with the message is one list, `DraftItems`** (pure `draftItemsOf`), drawn as one
   sideways-scrolling row, never a second row. Upload progress stays out of it and out of
   `ComposerChrome`: the rings read `DraftUploadProgress` as they draw, so a tick re-maps nothing.
+- **A quoted passage is on the message once**: in `pendingQuotes`, sent as `quotes`, or with a reply in
+  `pendingReplies`, sent inside the text. Whatever sends, queues or steers the composer reads
+  `ComposerState.messageText`, never `inputText`; dictation writes through `withDictation`, so it
+  reaches the open reply.
 - **Removal, retry and an upload's outcome name one tray entry (`AttachedFile.key`), never the file**:
   the same content `Uri` picked twice is two entries.
 - **One Undo is pending at a time** (`ComposerState.pendingDraftUndo`); every write that replaces the

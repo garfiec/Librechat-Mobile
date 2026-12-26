@@ -946,7 +946,7 @@ class ChatViewModelDuringRunSendTest {
             assertThat(vm.uiState.value.isQueueHeldForRefusal).isFalse()
         }
 
-    // ─── pending quotes (v0.8.7 "Add to chat", SYNC A11) ─────────────
+    // ─── pending quotes (v0.8.7) ─────────────
 
     /** Captures the `quotes` argument of every `startChat` the ViewModel fires. */
     private fun captureStartChatQuotes(): MutableList<List<String>?> {
@@ -973,7 +973,7 @@ class ChatViewModelDuringRunSendTest {
             },
         ) { vm ->
             val captured = captureStartChatQuotes()
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged("about this part")
             vm.sendMessage()
             runCurrent()
@@ -984,10 +984,23 @@ class ChatViewModelDuringRunSendTest {
         }
 
     @Test
+    fun `a queued message carries the staged replies in its text`() =
+        duringRunTest(DuringRunAction.QUEUE) { vm ->
+            vm.quote("the selected excerpt", reply = "Is that so?")
+            vm.queueMessage()
+            runCurrent()
+
+            val queued = vm.uiState.value.messageQueue.single()
+            assertThat(queued.text).isEqualTo("> the selected excerpt\n\nIs that so?")
+            assertThat(queued.quotes).isEmpty()
+            assertThat(vm.uiState.value.composer.pendingReplies).isEmpty()
+        }
+
+    @Test
     fun `a queued message carries the staged quotes through its drain`() =
         duringRunTest(DuringRunAction.QUEUE) { vm ->
             val captured = captureStartChatQuotes()
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1020,7 +1033,7 @@ class ChatViewModelDuringRunSendTest {
             // `POST /chat/steer` carries quotes from v0.8.8-rc2, so they leave the composer with
             // the words — leaving them staged would glue them onto whatever is sent next instead.
             val request = captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = true))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1037,7 +1050,7 @@ class ChatViewModelDuringRunSendTest {
             // and will still inject: re-staging here would deliver them twice, once inside the
             // injected part and once on the next send. The applied event is where the loss is real.
             captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = null))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1051,7 +1064,7 @@ class ChatViewModelDuringRunSendTest {
             // The injected part carries no quotes, so the local record holds the only copy. Both
             // recovery triggers can fire for one steer, so the restore has to be idempotent.
             captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = null))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1070,7 +1083,7 @@ class ChatViewModelDuringRunSendTest {
     fun `an applied event that kept the quotes re-stages nothing`() =
         duringRunTest(DuringRunAction.STEER) { vm ->
             captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = true))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1089,7 +1102,7 @@ class ChatViewModelDuringRunSendTest {
             // excerpts ride the spec rather than going back to the composer.
             coEvery { chatRepository.steerChat(any()) } returns
                 Result.Error(exception = ApiException(statusCode = 409, message = "no active run", body = null))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()

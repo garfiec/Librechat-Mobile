@@ -349,7 +349,6 @@
     <string name="tool_code">コード</string>
     <string name="tool_file_search">ファイル検索</string>
     <string name="cd_quoted_excerpt">引用された抜粋</string>
-    <string name="selection_add_to_chat">チャットに追加</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">これらをどのように送信しますか？</string>

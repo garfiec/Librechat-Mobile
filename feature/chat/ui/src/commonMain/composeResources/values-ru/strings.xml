@@ -352,7 +352,6 @@
     <string name="tool_code">Код</string>
     <string name="tool_file_search">Поиск по файлам</string>
     <string name="cd_quoted_excerpt">Цитируемый фрагмент</string>
-    <string name="selection_add_to_chat">Добавить в чат</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">Как отправить эти файлы?</string>

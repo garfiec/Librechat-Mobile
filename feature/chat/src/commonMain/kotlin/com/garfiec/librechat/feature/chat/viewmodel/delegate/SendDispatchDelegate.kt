@@ -16,6 +16,7 @@ import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.MAX_MANUAL_SKILLS
 import com.garfiec.librechat.core.model.request.manualSkillsSupportedOn
+import com.garfiec.librechat.core.model.steer.QuoteReply
 import com.garfiec.librechat.core.model.steer.mergeRestagedQuotes
 import com.garfiec.librechat.feature.chat.util.NEW_CHAT_DRAFT_KEY
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
@@ -355,18 +356,10 @@ class SendDispatchDelegate(
         return taken
     }
 
-    /** Stages a selected excerpt as a pending quote chip (selection toolbar "Add to chat"). */
-    fun addPendingQuote(text: String) {
-        val excerpt = text.trim()
-        if (excerpt.isEmpty()) return
-        handle.update { pendingQuotes = pendingQuotes + excerpt }
-    }
-
     /**
      * Puts excerpts a steer lost back on the composer's chips, deduped and capped.
      *
-     * Unlike [addPendingQuote] this is a RESTORE, not a new selection, so it goes through
-     * [mergeRestagedQuotes]: the same excerpts can arrive from more than one recovery trigger for
+     * Goes through [mergeRestagedQuotes]: the same excerpts can arrive from more than one recovery trigger for
      * one steer, and appending blindly would multiply the user's chips.
      */
     fun restagePendingQuotes(quotes: List<String>) {
@@ -435,14 +428,31 @@ class SendDispatchDelegate(
         if (text.isNotBlank()) handle.update { inputText = text }
     }
 
-    /** Clears the input, its persisted draft, and any attached files. */
-    fun clearComposer() {
+    /** Removes one staged reply chip (its ×). */
+    fun removePendingReply(index: Int) {
+        handle.update { pendingReplies = pendingReplies.filterIndexed { i, _ -> i != index } }
+    }
+
+    /** A no-op when the passage was quoted again meanwhile. */
+    fun restorePendingReply(index: Int, reply: QuoteReply) {
+        handle.update {
+            if (reply.quote in pendingQuotes || pendingReplies.any { it.quote == reply.quote }) return@update
+            pendingReplies = pendingReplies.insertedAt(index, reply)
+        }
+    }
+
+    /**
+     * Clears the input, its persisted draft, the staged replies and any attached files.
+     * [keepReplies] is for text that answered a paused run: the replies did not go with it.
+     */
+    fun clearComposer(keepReplies: Boolean = false) {
         val draftKey = handle.state.conversationId ?: newChatDraftKey
         // Drop any staged batch too: it belongs to the message just sent, and surviving here would
         // attach it to the next one. A pending Undo goes for the same reason: what it would restore
         // was removed from the message just sent.
         handle.update {
             inputText = ""
+            if (!keepReplies) pendingReplies = emptyList()
             pendingUploadRouting = null
             pendingDraftUndo = null
         }

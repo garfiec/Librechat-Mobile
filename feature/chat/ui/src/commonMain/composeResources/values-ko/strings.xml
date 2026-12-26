@@ -349,7 +349,6 @@
     <string name="tool_code">코드</string>
     <string name="tool_file_search">파일 검색</string>
     <string name="cd_quoted_excerpt">인용된 발췌문</string>
-    <string name="selection_add_to_chat">채팅에 추가</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">이 파일들을 어떻게 보낼까요?</string>

@@ -648,7 +648,7 @@ private fun ComposerTrailing(
         val draft = state.chrome.draftItems
         val hasComposerContent = !blockedBySetup && !blockedByWorkspace && composerCanSend(
             inputText = state.inputText,
-            hasAttachments = draft.hasFiles,
+            hasAttachments = draft.hasFiles || draft.hasReplies,
             arePicksUnsettled = state.arePicksUnsettled,
             hasFailedUploads = draft.hasFailedUploads,
         )
@@ -700,7 +700,7 @@ private fun ComposerTrailing(
                 // In queued-edit mode the button commits the edit instead of send/stop/queue.
                 isEditingQueued = state.isEditingQueued,
                 onUpdate = onCommitEdit,
-                isQueuedEditEmptied = state.inputText.isBlank() && !draft.hasFiles &&
+                isQueuedEditEmptied = state.inputText.isBlank() && !draft.hasFiles && !draft.hasReplies &&
                     !state.arePicksUnsettled,
                 // A send waiting on an in-flight upload: spinner, tap to cancel.
                 isAwaitingUploadSend = state.isAwaitingUploadSend,

@@ -36,6 +36,8 @@ interface ChatActions {
 
     fun selectSideChat(id: Int)
 
+    fun removeSideChatQuote(quote: String)
+
     fun switchBranch(parentMessageId: String, siblingIndex: Int)
 
     fun onInputChanged(text: String)
@@ -249,7 +251,21 @@ interface ChatActions {
 
     fun dismissPdfPassword()
 
-    fun addPendingQuote(text: String)
+    /** Opens the reply to a selected passage, or to one already quoted; false when it can't take another. */
+    fun openQuoteReply(passage: String): Boolean
+
+    fun editQuoteReply(text: String)
+
+    /** What is dictated next goes to the open reply rather than the composer. */
+    fun dictateQuoteReply()
+
+    /** Puts the passage on the next message, with its reply if one was written. */
+    fun submitQuoteReply()
+
+    fun closeQuoteReply()
+
+    /** Opens the side chat with [passage] on its next question. */
+    fun askBeside(passage: String)
 
     fun removeDraftItem(item: DraftItem)
 

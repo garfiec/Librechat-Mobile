@@ -349,7 +349,6 @@
     <string name="tool_code">代码</string>
     <string name="tool_file_search">文件搜索</string>
     <string name="cd_quoted_excerpt">引用的摘录</string>
-    <string name="selection_add_to_chat">添加到对话</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">这些文件要如何发送？</string>

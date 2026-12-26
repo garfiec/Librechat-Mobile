@@ -114,7 +114,7 @@ class VoiceInputDelegate(
                 // Drop the in-progress dictation if the user hasn't edited the field since our last write.
                 handle.update {
                     voice = voice.copy(isRecording = false, isTranscribing = false)
-                    composer = composer.copy(inputText = browserBuffer.revert(composer.inputText))
+                    composer = composer.withDictation(browserBuffer.revert(composer.dictationText))
                 }
             }
             recorder != null -> {
@@ -141,7 +141,7 @@ class VoiceInputDelegate(
     // ── Browser engine: in-process SpeechRecognizer with live partials ──
 
     private fun startBrowserRecording() {
-        browserBuffer.begin(handle.state.inputText)
+        browserBuffer.begin(handle.state.composer.dictationText)
 
         val controller = SpeechRecognizerController(appContext).apply {
             onPartial = { partial -> applyBrowserPartial(partial) }
@@ -164,15 +164,15 @@ class VoiceInputDelegate(
     }
 
     private fun applyBrowserPartial(partial: String) {
-        val text = browserBuffer.merge(handle.state.inputText, partial)
+        val text = browserBuffer.merge(handle.state.composer.dictationText, partial)
         // Partials fire ~10×/s and often re-deliver the same text during a pause; skip the state copy
         // + uiState re-emit when nothing actually changed.
-        if (text != handle.state.inputText) handle.update { composer = composer.copy(inputText = text) }
+        if (text != handle.state.composer.dictationText) handle.update { composer = composer.withDictation(text) }
     }
 
     private fun commitBrowserSegment(segment: String) {
-        val committed = browserBuffer.commit(handle.state.inputText, segment)
-        handle.update { composer = composer.copy(inputText = committed) }
+        val committed = browserBuffer.commit(handle.state.composer.dictationText, segment)
+        handle.update { composer = composer.withDictation(committed) }
     }
 
     private fun onBrowserError(message: String) {
@@ -189,7 +189,7 @@ class VoiceInputDelegate(
         // Auto-send only on user-stop (this callback), never per silence-boundary segment, and only
         // when dictation actually produced text so a pre-typed field isn't sent by an empty session.
         if (browserBuffer.shouldAutoSend(
-                handle.state.inputText,
+                handle.state.composer.dictationText,
                 autoSendAfterStt.value,
                 handle.state.isStreaming,
             )
@@ -285,9 +285,9 @@ class VoiceInputDelegate(
                 when (val result = speechRepository.transcribeAudio(audioData, mimeType, language)) {
                     is Result.Success -> {
                         val transcribedText = result.data.text
-                        val merged = appendToBase(handle.state.inputText, transcribedText)
+                        val merged = appendToBase(handle.state.composer.dictationText, transcribedText)
                         handle.update {
-                            composer = composer.copy(inputText = merged)
+                            composer = composer.withDictation(merged)
                             voice = voice.copy(isTranscribing = false)
                         }
                         // Auto-send via the shared gate so this path can't drift from Browser/iOS.
@@ -333,9 +333,9 @@ class VoiceInputDelegate(
      */
     fun onDeviceSpeechResult(transcribedText: String) {
         if (transcribedText.isBlank()) return
-        val merged = appendToBase(handle.state.inputText, transcribedText)
+        val merged = appendToBase(handle.state.composer.dictationText, transcribedText)
         handle.update {
-            composer = composer.copy(inputText = merged)
+            composer = composer.withDictation(merged)
             error = null
         }
         // Auto-send via the shared gate (transcribedText is non-blank — guarded above).

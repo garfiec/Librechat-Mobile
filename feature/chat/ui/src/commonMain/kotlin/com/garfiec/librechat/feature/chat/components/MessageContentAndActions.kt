@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -298,10 +297,10 @@ private fun ActionOverflowMenu(actions: List<MessageAction>) {
 
 private val ACTION_BUTTON_SIZE = 40.dp
 
-/** [SelectionContainer] when [enabled]; the content alone otherwise. See the call site for why. */
+/** [ThreadSelectionContainer] when [enabled]; the content alone otherwise. See the call site for why. */
 @Composable
 private fun SelectionScope(enabled: Boolean, content: @Composable () -> Unit) {
-    if (enabled) SelectionContainer(content = content) else content()
+    if (enabled) ThreadSelectionContainer(content) else content()
 }
 
 /**
@@ -425,7 +424,7 @@ internal fun MessageContentAndActions(
             SelectionScope(enabled = !editingParts) {
                 Column {
                     // Verbatim excerpts the user referenced on this turn (v0.8.7), above the user's
-                    // text. Created on web and via Android's selection-toolbar "Add to chat".
+                    // text.
                     // Selectable: a quote is conversation text the user pulled forward, not chrome.
                     val quotes = message.quotes
                     if (isUser && !quotes.isNullOrEmpty()) {

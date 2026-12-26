@@ -354,7 +354,6 @@
     <string name="tool_code">الكود</string>
     <string name="tool_file_search">البحث في الملفات</string>
     <string name="cd_quoted_excerpt">مقتطف مقتبس</string>
-    <string name="selection_add_to_chat">إضافة إلى المحادثة</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">كيف تريد إرسال هذه الملفات؟</string>

@@ -209,6 +209,9 @@ private fun localizedNotice(parsed: ChatNotice.Parsed): String {
         ChatNotice.QUEUE_RESTORED_TO_COMPOSER -> Res.string.notice_queue_restored_to_composer
         ChatNotice.COMPACTION_QUEUED -> Res.string.notice_compaction_queued
         ChatNotice.COMPACTION_QUEUE_FAILED -> Res.string.notice_compaction_queue_failed
+        ChatNotice.QUOTE_REPEATED -> Res.string.notice_quote_repeated
+        ChatNotice.QUOTE_LIMIT -> Res.string.notice_quote_limit
+        ChatNotice.QUOTE_REPLY_KEPT -> Res.string.notice_quote_reply_kept
         // Reached only with an unreadable argument; the generic message-limit copy still applies.
         ChatNotice.MESSAGE_LIMIT_RETRY -> Res.string.error_message_limit
     }
