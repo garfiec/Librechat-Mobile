@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.agents.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.BackendBuildClass
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
@@ -191,6 +192,9 @@ class AgentCapabilitiesSkillPagingTest {
             assertThat(editorState(this, memory, rc1).isMemoryOffered).isTrue()
             assertThat(editorState(this, memory, DetectedBackend("0.8.9")).isMemoryOffered).isFalse()
             assertThat(editorState(this, memory).isMemoryOffered).isFalse()
+            val dayBefore = DetectedBackend("0.8.9", BackendBuildClass.DEV, commitDate = "2026-12-23")
+            assertThat(editorState(this, memory, dayBefore).isMemoryOffered).isFalse()
+            assertThat(editorState(this, memory, dayBefore.copy(commitDate = "2026-12-24")).isMemoryOffered).isTrue()
             assertThat(editorState(this, EndpointConfig(capabilities = listOf("tools")), rc1).isMemoryOffered).isFalse()
             assertThat(editorState(this, memory, rc1, role = readOnlyRole).isMemoryOffered).isFalse()
             assertThat(editorState(this, memory, rc1, memoriesEnabled = false).isMemoryOffered).isFalse()

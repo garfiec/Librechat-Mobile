@@ -121,7 +121,7 @@ class AgentCapabilitiesDelegate(
                 roleRepository.userPermissions,
                 memoryRepository.memoriesEnabled,
             ) { detected, configs, role, enabled ->
-                BackendVersion.supportsFeature(detected, "0.9.0-rc1", "2026-12-23") &&
+                BackendVersion.supportsFeature(detected, "0.9.0-rc1", "2026-12-24") &&
                     ToolConstants.MEMORY in configs["agents"]?.capabilities.orEmpty() &&
                     MEMORY_PERMISSIONS.all { role.hasAccessOrPermissive(PermissionType.MEMORIES, it) } &&
                     enabled != false
