@@ -49,7 +49,7 @@ class HandsFreeDelegate(
 
     init {
         handle.scope.launch {
-            handle.stateFlow.map { Mic(it.isRecording, it.isTranscribing, it.isRunning) }
+            handle.stateFlow.map { Mic(it.isRecording, it.isTranscribing, it.isRunning, it.pendingAction?.isAskUserQuestion == true) }
                 .distinctUntilChanged()
                 .collect(::onMicChanged)
         }
@@ -177,6 +177,8 @@ class HandsFreeDelegate(
     }
 
     private fun onMicChanged(mic: Mic) {
+        // The answer is a turn of its own, and not a spoken one.
+        if (mic.answering) end()
         if (mic.recording) {
             if (enabled.value && !audio.acquire(::halt) && unattended) halt()
         } else {
@@ -205,7 +207,7 @@ class HandsFreeDelegate(
 
     private val ChatUiState.isRunning: Boolean get() = isStreaming || pendingAction != null
 
-    private data class Mic(val recording: Boolean, val transcribing: Boolean, val running: Boolean)
+    private data class Mic(val recording: Boolean, val transcribing: Boolean, val running: Boolean, val answering: Boolean)
 
     internal companion object {
         /** Web's `RESUME_DELAY_MS` (`useHandsFree.ts`). */

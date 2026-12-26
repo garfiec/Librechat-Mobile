@@ -1,5 +1,8 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.model.PendingAction
+import com.garfiec.librechat.core.model.PendingActionPayload
+import com.garfiec.librechat.core.model.PendingActionTypes
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
@@ -83,6 +86,23 @@ class HandsFreeDelegateTest {
         speak(delegate)
         delegate.onReadToEnd("another message")
         advanceTimeBy(1_000)
+        assertThat(listening).isFalse()
+    }
+
+    @Test
+    fun `answering a question the run asked ends the conversation`() = runTest {
+        val delegate = start()
+        speak(delegate)
+        delegate.resumeAwaiting()
+        val question = PendingAction(payload = PendingActionPayload(type = PendingActionTypes.ASK_USER_QUESTION))
+        state.update { it.copy(content = it.content.copy(pendingAction = question)) }
+        runCurrent()
+        state.update { it.copy(content = it.content.copy(pendingAction = null)) }
+        runCurrent()
+
+        delegate.onReplyEnd("reply")
+        readReply(delegate)
+
         assertThat(listening).isFalse()
     }
 

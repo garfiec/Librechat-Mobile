@@ -34,7 +34,7 @@ class AndroidAudioGuard(
 
     private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
-            if (configs.any { it.audioAttributes.usage in INTERRUPTING_USAGES }) lose()
+            if (configs.interrupt()) lose()
         }
     }
 
@@ -43,6 +43,8 @@ class AndroidAudioGuard(
         val permitted = ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         if (!permitted || audioManager.mode != AudioManager.MODE_NORMAL) return false
+        // An alarm gives up its focus when asked, but goes on sounding.
+        if (audioManager.activePlaybackConfigurations.interrupt()) return false
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -77,6 +79,8 @@ class AndroidAudioGuard(
                 if (!recognizerTakesFocus()) lose()
         }
     }
+
+    private fun List<AudioPlaybackConfiguration>.interrupt(): Boolean = any { it.audioAttributes.usage in INTERRUPTING_USAGES }
 
     private fun lose() {
         val callback = onLost ?: return

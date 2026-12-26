@@ -2897,8 +2897,6 @@ GET  /api/agents                  rows + runtime: a2a | other, in place of sdk_r
 
 **Not built yet**
 ```
-chat                              hands-free
-code environments                 personal computer setup (setupInstance)
 /api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
                                   places in public artifacts and shared chats (neither opens in the app)
 /api/agents/a2a/v1/*              the A2A server: API-key routes, not for the app
