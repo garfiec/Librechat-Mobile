@@ -164,10 +164,16 @@ class LibraryArtifactViewerViewModel internal constructor(
         }
     }
 
-    /** The page answered its calls `off` itself; what is left is to say where they work. */
+    /**
+     * The page answered its calls `off` itself; what is left is to say where they work. The web
+     * refuses them too in a page that is not live, and while the server has live data off.
+     */
     private fun tellOfWeb() {
-        val shown = address?.takeIf { live.ui.value == null } ?: return
-        _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
+        val shown = address?.takeIf { live.ui.value == null && it.version.live != null } ?: return
+        viewModelScope.launch {
+            if (!repository.liveData.first() || address != shown) return@launch
+            _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
+        }
     }
 
     /** Finds what the user may see in a place of the page, and the address that opens it by itself. */

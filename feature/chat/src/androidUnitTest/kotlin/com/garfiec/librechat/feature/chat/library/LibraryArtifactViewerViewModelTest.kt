@@ -93,6 +93,7 @@ class LibraryArtifactViewerViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { repository.publicLinks } returns flowOf(true)
+        every { repository.liveData } returns flowOf(true)
         coEvery { repository.view("a1", null) } returns Result.Success(address(3))
     }
 
@@ -146,15 +147,34 @@ class LibraryArtifactViewerViewModelTest {
     @Test
     fun `a page that asks for live data says so with its web address until another version is shown`() = runTest(testDispatcher) {
         every { repository.webUrl("a1", 3) } returns "https://chat.example.com/a/a1?v=3"
+        coEvery { repository.view("a1", null) } returns Result.Success(livePage())
         val viewModel = viewModel(null)
         advanceUntilIdle()
 
         viewModel.onFrameMessage("""{"method":"tools/call","params":null}""")
+        advanceUntilIdle()
         assertThat(viewModel.state.value.liveDataWebUrl).isEqualTo("https://chat.example.com/a/a1?v=3")
 
         viewModel.show(null)
         advanceUntilIdle()
         assertThat(viewModel.state.value.liveDataWebUrl).isNull()
+    }
+
+    @Test
+    fun `calls the web refuses too do not send the user there`() = runTest(testDispatcher) {
+        val plain = viewModel(null)
+        advanceUntilIdle()
+        plain.onFrameMessage("""{"method":"tools/call","params":null}""")
+        advanceUntilIdle()
+        assertThat(plain.state.value.liveDataWebUrl).isNull()
+
+        coEvery { repository.view("a1", null) } returns Result.Success(livePage())
+        every { repository.liveData } returns flowOf(false)
+        val switchedOff = viewModel(null)
+        advanceUntilIdle()
+        switchedOff.onFrameMessage("""{"method":"tools/call","params":null}""")
+        advanceUntilIdle()
+        assertThat(switchedOff.state.value.liveDataWebUrl).isNull()
     }
 
     @Test
@@ -367,6 +387,7 @@ class LibraryArtifactViewerViewModelTest {
         advanceUntilIdle()
 
         viewModel.onFrameMessage("""{"method":"tools/call","params":null}""")
+        advanceUntilIdle()
 
         assertThat(viewModel.live.isServed).isFalse()
         assertThat(viewModel.live.ui.value).isNull()
