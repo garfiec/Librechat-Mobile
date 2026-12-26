@@ -2834,6 +2834,45 @@ KnownEndpoints                    + scaleway (BUILT)
 /api/agents/v1/*                  upstream-flagged breaking changes; mobile does not call these
 ```
 
+### v0.9.0-rc1 sync (`94707095c46a`, 2026-12-25) — endpoint index
+
+Range `64f26ef0..94707095`. The artifact routes added here (embeds, consent, calls) are described with
+the artifact library in the section above.
+
+**Built**
+```
+POST /api/auth/register           503 code REGISTRATION_NOT_READY (worded, retryable)
+PUT  /api/keys                    an OpenAI endpoint with a user-provided address needs the user's own
+                                  key with it (gated, VERSION_GATES.md)
+GET  /api/config                  + exhibitsLive; interface.customWelcome may be a map of language tag
+                                  to text (decoded, not shown)
+artifact types                    + isLive, version.live / embeds, hasEmbeds on the link state; codes
+                                  live_*, embeds_*, too_many_*; the tool result's `live` list of
+                                  [server, tool]
+sync frame                        unfinished calls carry their arguments so far, and later argument
+                                  deltas name only their step's index
+```
+
+**Not built yet**
+```
+DELETE /api/convos, /convos/all   + arg.trashFiles; the response may add filesPending
+GET  /api/mcp/:server/auth-values + authValues (non-sensitive) and signedIn; customUserVars take
+                                  optional: true
+API keys                          ownChatsOnly at creation
+Marketplace publish               + audience (private | tenant); `shared` and `published` in responses
+schedules run now                 further 409 skipped codes
+error types                       endpoint_address_blocked, code_environment_refused, sdk_runtime_*,
+                                  a2a_*
+custom endpoints                  addressBlocked: true
+agents                            A2A remote runtime and its tool cards, memory_access, caller override,
+                                  defaultDeferLoading, {{user.name}} in descriptions
+chat                              quote, ask beside or dictate from selected text; hands-free
+code environments                 personal computer setup (setupInstance)
+/api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
+                                  places in public artifacts and shared chats (neither opens in the app)
+/api/agents/a2a/v1/*              the A2A server: API-key routes, not for the app
+```
+
 ### Other
 ```
 GET/POST/DELETE /api/presets

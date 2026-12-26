@@ -497,6 +497,22 @@ from `backendTargetVersion` in the root `version.properties` by core/common's
     routes.
   Wave 2's gates (import jobs, GitHub skill import) and config opt-ins (Marketplace v2, artifact
   library) have their rows in the table above.
+- **v0.9.0-rc1 sync (`94707095c46a`, 2026-12-25, wave 1):** the tag, so
+  `backendTargetVersion=0.9.0-rc1`. Two new gated paths, with rows above, both landed 2026-12-23: the
+  user's own key beside a user-provided OpenAI address (`supportsFeature`, PRESENT only) and live data
+  in library artifacts (`featureSupport`, acting only on ABSENT, beside `exhibitsLive`). Every gate
+  written for 0.8.10-rc1 names 0.9.0-rc1, and every `landedDate` stays, for the reason above.
+  Deliberate non-gates:
+  - **Shape- or code-keyed.** `REGISTRATION_NOT_READY` on sign-up and the artifact refusals (`live_*`,
+    `embeds_*`, `too_many_*`) are answers an older server never sends.
+  - **Self-proving on a received payload.** `isLive`, `version.live`, `hasEmbeds`, a place's embed
+    ticket, the live list in an artifact tool result and unfinished tool arguments in a resumed
+    stream's snapshot.
+  - **Correct on every server.** The per-language `interface.customWelcome` decode, the peer-connection
+    removal in artifact pages and the `/a/<id>` links (opened in the app only when the server has a
+    library).
+  Not built, so no gate yet: the rest of the release, listed under v0.9.0-rc1 in DISCOVERY.md. Each
+  adds its row when built, where a gate applies.
 
 ## Guidelines for adding a new gate
 
