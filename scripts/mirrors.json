@@ -8476,6 +8476,90 @@
       },
       "why": "Which MCP variables a save sends, clears or still asks for. The server accepts a save that leaves out a required one.",
       "failure_mode": "Mobile accepts a save the web refuses, or refuses one it accepts."
+    },
+    {
+      "id": "agent-remote-runtime-payload",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/remote.ts",
+        "symbol": "composeRuntimePayload",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentRuntime.kt",
+        "symbol": "withRuntime"
+      },
+      "why": "What a save sends when an agent runs on a remote A2A agent: which fields a switch clears, and what it is stored under without a model.",
+      "failure_mode": "A switch leaves a setting the server then refuses every run for."
+    },
+    {
+      "id": "agent-remote-refused",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/remote.ts",
+        "symbol": "listRefused",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentRuntime.kt",
+        "symbol": "storedConflicts"
+      },
+      "why": "Which settings a stored remote agent is refused for. The editor keeps them in sight so they can be removed.",
+      "failure_mode": "The editor hides the setting that stops the agent from running."
+    },
+    {
+      "id": "agent-memory-choice",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Tools/items/memory.ts",
+        "symbol": "getMemoryChoice",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentEditorUiState.kt",
+        "symbol": "memoryChoice"
+      },
+      "why": "How memory_access and the memory tool make one choice.",
+      "failure_mode": "The editor shows another choice than the one the server runs."
+    },
+    {
+      "id": "agent-memory-fields",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Tools/items/memory.ts",
+        "symbol": "getMemoryFields",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentRuntime.kt",
+        "symbol": "withMemoryChoice"
+      },
+      "why": "The two fields a memory choice is saved as.",
+      "failure_mode": "A saved choice reads as another one on the web."
+    },
+    {
+      "id": "agent-caller-defaults",
+      "upstream": {
+        "file": "packages/data-provider/src/agents/callers.ts",
+        "symbol": "CALLER_DEFAULTS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/AgentCallersSection.kt",
+        "symbol": "CALLER_DEFAULT"
+      },
+      "why": "What an agent lets its callers change until its owner chooses.",
+      "failure_mode": "An untouched switch shows the opposite of what the server does."
+    },
+    {
+      "id": "agent-a2a-address",
+      "upstream": {
+        "file": "packages/data-provider/src/api-endpoints.ts",
+        "symbol": "a2aAgentCard",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentEditorUiState.kt",
+        "symbol": "a2aAddress"
+      },
+      "why": "The address other apps call an agent at over A2A.",
+      "failure_mode": "The copied address answers 404."
     }
   ]
 }

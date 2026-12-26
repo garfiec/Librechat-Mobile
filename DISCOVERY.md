@@ -2877,11 +2877,21 @@ agent, listing, spec descriptions {{user.name}} is filled with the reader's name
 stream error types                + endpoint_address_blocked, code_environment_refused, sdk_runtime_*, a2a_*
 custom endpoints                  + addressBlocked: true
 tool cards                        a2a_step, a2a_files; error part a2a_answer_revised is a note
+GET  /api/agents/a2a/:id          what a remote A2A agent the role may pick says about itself -> {name,
+                                  description, host}; 404 sdk_runtime_unavailable, 503 a2a_unavailable.
+                                  Needs AGENTS CREATE; read when one is picked in the editor
+endpointsConfig.agents            + a2aAgents: [{id, label}] the role may pick (absent when none),
+                                  a2aServing: true: the editor shows the agent's A2A address
+agent create, update, /expanded   + sdk_runtime: {id, protocolVersion: 1} | null, memory_access: read | none
+                                  | null (writing is the `memory` tool), allow_parameter_overrides,
+                                  allow_caller_instructions: boolean | null (both on until chosen). All sent
+                                  only when changed (gated, VERSION_GATES.md)
+GET  /api/agents                  rows + runtime: a2a | other, in place of sdk_runtime; a handoff takes
+                                  neither, a subagent only a2a. GET /api/agents/:id carries neither field
 ```
 
 **Not built yet**
 ```
-agents                            A2A remote runtime in the editor, memory_access, caller override
 chat                              quote, ask beside or dictate from selected text; hands-free
 code environments                 personal computer setup (setupInstance)
 /api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
