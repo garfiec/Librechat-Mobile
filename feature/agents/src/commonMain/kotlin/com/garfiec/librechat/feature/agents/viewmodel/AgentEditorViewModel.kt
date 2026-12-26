@@ -309,9 +309,7 @@ class AgentEditorViewModel(
 
     /** [key] is an [com.garfiec.librechat.feature.agents.util.mcpToolKey], or a whole server's raw name. */
     fun onMcpToolToggled(key: String) {
-        stateHandle.update {
-            copy(selectedMcpTools = if (key in selectedMcpTools) selectedMcpTools - key else selectedMcpTools + key)
-        }
+        stateHandle.update { withMcpToolToggled(key) }
     }
 
     // --- Tool approval modes (v0.8.9-rc1) ---

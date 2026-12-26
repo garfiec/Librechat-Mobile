@@ -81,6 +81,8 @@ data class EndpointConfig(
     val vision: Boolean? = null,
     /** The agents entry's skill settings (0.9.0-rc1): only learning's switch and ceiling. */
     val skills: EndpointSkills? = null,
+    /** The agents entry: MCP tools added to an agent start with `defer_loading` on. Only ever `true`. */
+    val defaultDeferLoading: Boolean? = null,
 ) {
     /**
      * Whether this endpoint is OpenAI's or Azure's own for [model], as the server routes it: the
