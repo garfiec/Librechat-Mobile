@@ -69,8 +69,9 @@ class AuthApi constructor(
         }.body()
 
     /**
-     * The server deletes the session [refreshToken] names. It reads the token from the cookie only, and
-     * without one it deletes whichever of the user's sessions it finds first — possibly another device's.
+     * The server deletes the session [refreshToken] names, read from the cookie only. Always send one:
+     * without it 0.9.0-rc1 ends no session, and an older server ends whichever of the user's sessions
+     * it finds first, possibly another device's.
      */
     suspend fun logout(refreshToken: String) = logout(AuthCookies(refreshToken))
 
