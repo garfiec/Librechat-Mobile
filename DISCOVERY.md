@@ -2714,7 +2714,8 @@ GET /api/share/link/:conversationId/artifacts   artifacts a chat showed (BUILT: 
                                                 (MARKETPLACE PUBLISH + SHARE on the source): dry-run
                                                 review with warnings to acknowledge, a source
                                                 already listed publishes a new version, "All users"
-                                                is a listing ACL write after publish. Not built:
+                                                is the publish's `audience` (0.9.0-rc1) or, on
+                                                an older server, a listing ACL write after it. Not built:
                                                 the moderator queue, a "Selected people" audience,
                                                 and connecting an installed MCP server that needs
                                                 sign-in from the listing page)
@@ -2863,17 +2864,22 @@ GET  /api/mcp/:server/auth-values + authValues (non-sensitive) and signedIn; fai
 customUserVars                    + optional: true: not needed to connect
 schedules run now                 further skipped codes (worded)
 endpointsConfig.agents            + defaultDeferLoading: a newly added MCP tool starts deferred
+POST /api/api-keys                + ownChatsOnly: true: the key reaches only the chats it received an
+                                  answer in, fixed at creation; the list returns it (gated,
+                                  VERSION_GATES.md)
+Marketplace publish               + audience (private | tenant), shared once approved: the preview's
+                                  `published` says whether the author still chooses it, the response's
+                                  `shared` whether it is now shared
+agent, listing, spec descriptions {{user.name}} is filled with the reader's name on the client; without a
+                                  name it goes, with its comma (core/common insertUserName)
 ```
 
 **Not built yet**
 ```
-API keys                          ownChatsOnly at creation
-Marketplace publish               + audience (private | tenant); `shared` and `published` in responses
 error types                       endpoint_address_blocked, code_environment_refused, sdk_runtime_*,
                                   a2a_*
 custom endpoints                  addressBlocked: true
-agents                            A2A remote runtime and its tool cards, memory_access, caller override,
-                                  {{user.name}} in descriptions
+agents                            A2A remote runtime and its tool cards, memory_access, caller override
 chat                              quote, ask beside or dictate from selected text; hands-free
 code environments                 personal computer setup (setupInstance)
 /api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
