@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentCategory
 import com.garfiec.librechat.core.model.EndpointConfig
@@ -53,6 +54,8 @@ class AgentDetailViewModelTest {
         every { endpointConfigs } returns this@AgentDetailViewModelTest.endpointConfigs
     }
 
+    private val userRepository = mockk<UserRepository>(relaxed = true)
+
     private val agent = Agent(id = "agent-1", name = "Coding Assistant")
 
     @Before
@@ -92,6 +95,7 @@ class AgentDetailViewModelTest {
         favoritesRepository = favoritesRepository,
         roleRepository = roleRepository,
         configRepository = configRepository,
+        userRepository = userRepository,
         initialAgentId = "agent-1",
     )
 

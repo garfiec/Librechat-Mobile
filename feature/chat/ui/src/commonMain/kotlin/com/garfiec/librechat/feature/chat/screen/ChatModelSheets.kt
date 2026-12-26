@@ -75,6 +75,7 @@ internal fun PrimaryModelSelectorSheet(
             actions.dismissModelSheet()
         },
         serverUrl = uiState.serverUrl,
+        profileName = uiState.profileName,
         // Send-block reasons take precedence: when set, the sheet was auto-opened
         // to help the user resolve the block, so surface that context inline.
         errorMessage = sendBlockMessage ?: error,
@@ -138,6 +139,7 @@ internal fun SecondaryModelSelectorSheet(
         },
         onDismiss = onDismiss,
         serverUrl = uiState.serverUrl,
+        profileName = uiState.profileName,
         favoriteAgentIds = uiState.favoriteAgentIds,
         favoriteModelKeys = uiState.favoriteModelKeys,
         favoriteSpecNames = uiState.favoriteSpecNames,

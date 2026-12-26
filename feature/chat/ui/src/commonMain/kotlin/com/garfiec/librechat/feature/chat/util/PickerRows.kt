@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.util
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.common.extensions.insertUserName
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.ModelSpec
@@ -47,6 +48,8 @@ sealed interface PickerRow {
     data class Spec(
         override val key: String,
         val spec: ModelSpec,
+        /** The spec's description as this user reads it; null when it has none. */
+        val description: String? = null,
         val endpoint: String?,
         val keyHint: KeyHint?,
         val isSelected: Boolean,
@@ -144,6 +147,8 @@ data class PickerInputs(
     val endpointKeyStates: Map<String, KeyState> = emptyMap(),
     /** Opens every section whatever [expandedGroups] says: the composer's `/model ` list has no headers to tap. */
     val expandAll: Boolean = false,
+    /** The profile's name, for descriptions that say `{{user.name}}`. */
+    val profileName: String? = null,
 )
 
 internal const val MY_AGENTS_EXPAND_KEY = "agents:mine"
@@ -239,6 +244,7 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
         return PickerRow.Spec(
             key = key,
             spec = spec,
+            description = spec.description?.insertUserName(inputs.profileName)?.takeIf { it.isNotBlank() },
             endpoint = endpoint,
             keyHint = endpoint?.let { inputs.endpointKeyStates[it].keyHint() },
             isSelected = inputs.selectedSpec == spec.name,

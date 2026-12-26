@@ -127,6 +127,8 @@ fun ModelSelectorSheet(
     serverUrl: String = "",
     errorMessage: String? = null,
     onErrorDismiss: () -> Unit = {},
+    /** The profile's name, for descriptions that say `{{user.name}}`. */
+    profileName: String? = null,
     favoriteAgentIds: Set<String> = emptySet(),
     favoriteModelKeys: Set<String> = emptySet(),
     favoriteSpecNames: Set<String> = emptySet(),
@@ -179,6 +181,7 @@ fun ModelSelectorSheet(
             serverUrl = serverUrl,
             errorMessage = errorMessage,
             onErrorDismiss = onErrorDismiss,
+            profileName = profileName,
             favoriteAgentIds = favoriteAgentIds,
             favoriteModelKeys = favoriteModelKeys,
             favoriteSpecNames = favoriteSpecNames,
@@ -238,6 +241,8 @@ fun ModelSelectorSheetContent(
     serverUrl: String = "",
     errorMessage: String? = null,
     onErrorDismiss: () -> Unit = {},
+    /** The profile's name, for descriptions that say `{{user.name}}`. */
+    profileName: String? = null,
     favoriteAgentIds: Set<String> = emptySet(),
     favoriteModelKeys: Set<String> = emptySet(),
     favoriteSpecNames: Set<String> = emptySet(),
@@ -284,6 +289,7 @@ fun ModelSelectorSheetContent(
         starredDisplay = starredDisplay,
         expandedGroups = expandedGroups.toMap(),
         endpointKeyStates = endpointKeyStates,
+        profileName = profileName,
     )
     val rows = remember(inputs) { pickerRows(inputs) }
     val specIcons = remember(modelSpecs, agents, serverUrl, endpointConfigs) {
@@ -363,6 +369,7 @@ fun ModelSelectorSheetContent(
                     )
                     is PickerRow.Spec -> SpecListItem(
                         spec = row.spec,
+                        description = row.description,
                         icon = specIcons[row.spec.name],
                         isSelected = row.isSelected,
                         onClick = { onSpecClick(row.spec, row.endpoint) },
@@ -764,6 +771,8 @@ private fun LazyItemScope.AgentListItem(
 @Composable
 fun LazyItemScope.SpecListItem(
     spec: ModelSpec,
+    /** The spec's description as this user reads it. */
+    description: String?,
     /** Null when the spec hides its icon (`showIconInMenu: false`); the label keeps its column. */
     icon: IconSource?,
     isSelected: Boolean,
@@ -802,7 +811,7 @@ fun LazyItemScope.SpecListItem(
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (keyHint != null) KeyHintLine(keyHint)
-            spec.description?.takeIf { it.isNotBlank() }?.let { description ->
+            if (description != null) {
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,

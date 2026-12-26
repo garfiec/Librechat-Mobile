@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.common.extensions.insertUserName
 import com.garfiec.librechat.core.model.config.displayLabel
 import com.garfiec.librechat.core.model.config.labelFor
 import com.garfiec.librechat.core.model.content.Compaction
@@ -532,7 +533,7 @@ internal data class LandingText(
  * The landing's words, as web's `Landing.tsx`: the selected agent's name, else the spec's label when
  * it has `showOnLanding`, is the title; the description is the agent's, then that spec's, then the
  * spec preset's `greeting` (which applies without `showOnLanding`, as a new chat carries the preset's
- * greeting). A temporary chat keeps its own title and subtitle: both sets are returned whatever the
+ * greeting), with `{{user.name}}` filled in. A temporary chat keeps its own title and subtitle: both sets are returned whatever the
  * flag, because the landing switches each line as temporary chat's band reaches it. [agentName] is the selected agent's,
  * resolved by the caller; for an agent spec it wins over the spec's label, as on web. An agent not
  * (yet) in the list is captioned [agentFallbackLabel], so the landing still opens the picker.
@@ -551,6 +552,8 @@ internal fun ChatUiState.landingText(agentName: String?, agentFallbackLabel: Str
     val branded = spec?.takeIf { it.showOnLanding == true }
     val description = listOf(selectedAgent()?.description, branded?.description, spec?.preset?.greeting)
         .firstOrNull { !it.isNullOrBlank() }
+        ?.insertUserName(profileName)
+        ?.takeIf { it.isNotBlank() }
     // `interface.landingHeading: "greeting"`: the greeting stays the title, as web's empty `name`.
     // Web's header selector still names the agent; mobile has no header selector, so the caption
     // under the greeting names it instead.

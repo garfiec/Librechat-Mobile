@@ -49,6 +49,18 @@ class PickerModelsTest {
     }
 
     @Test
+    fun descriptionsAddressTheUser() {
+        val inputs = open.copy(
+            agents = listOf(Agent(id = "a1", name = "Helper", description = "Hi, {{user.name}}")),
+            modelSpecs = ModelSpecs(list = listOf(spec("General").copy(description = "For {{user.name}}"))),
+            profileName = "Ana",
+        )
+        val byTitle = pickerModelsOf(inputs, serverUrl = "").associateBy { it.title }
+        assertEquals("Hi, Ana", byTitle.getValue("Helper").description)
+        assertEquals("For Ana", byTitle.getValue("General").description)
+    }
+
+    @Test
     fun underEnforceOnlyTheSpecsAreListed() {
         val inputs = open.copy(
             modelSpecs = ModelSpecs(

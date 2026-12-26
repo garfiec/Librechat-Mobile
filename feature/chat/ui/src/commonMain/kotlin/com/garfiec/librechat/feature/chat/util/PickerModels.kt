@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.util
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.common.extensions.insertUserName
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.displayLabel
 import com.garfiec.librechat.core.model.media.IconSource
@@ -84,7 +85,7 @@ fun pickerModelsOf(inputs: PickerInputs, serverUrl: String): List<PickerModel> {
             is PickerRow.Spec -> models += PickerModel(
                 key = row.key,
                 title = row.spec.displayLabel,
-                description = row.spec.description?.takeIf { it.isNotBlank() },
+                description = row.description,
                 group = group,
                 icon = row.spec.menuIconSource(inputs.agents, serverUrl, inputs.endpointConfigs),
                 selected = row.isSelected,
@@ -96,7 +97,7 @@ fun pickerModelsOf(inputs: PickerInputs, serverUrl: String): List<PickerModel> {
                 models += PickerModel(
                     key = row.key,
                     title = row.agent.name ?: row.agent.id,
-                    description = row.agent.description?.takeIf { it.isNotBlank() },
+                    description = row.agent.description?.insertUserName(inputs.profileName)?.takeIf { it.isNotBlank() },
                     group = group,
                     icon = IconSource(EndpointConstants.AGENTS, resolveAvatarUrl(row.agent.avatarUrl, serverUrl)),
                     selected = row.isSelected,

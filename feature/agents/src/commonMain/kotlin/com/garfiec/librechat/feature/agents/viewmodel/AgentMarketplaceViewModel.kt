@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.isCursorOrderingMismatch
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.Agent
@@ -17,6 +18,7 @@ import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.feature.agents.AgentCardDisplayData
+import com.garfiec.librechat.feature.agents.util.ProfileNameReader
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -42,7 +44,10 @@ class AgentMarketplaceViewModel(
     private val roleRepository: RoleRepository,
     private val permissionGate: PermissionGate,
     private val configRepository: ConfigRepository,
+    userRepository: UserRepository,
 ) : ViewModel() {
+
+    private val profileName = ProfileNameReader(userRepository)
 
     private val _uiState = MutableStateFlow(AgentMarketplaceUiState())
     val uiState: StateFlow<AgentMarketplaceUiState> = _uiState.asStateFlow()
@@ -274,12 +279,13 @@ class AgentMarketplaceViewModel(
         _uiState.update { it.copy(isLoadingMore = true) }
         loadMoreJob = viewModelScope.launch {
             val result = readPage(query, cursor)
+            val name = profileNameFor(result)
             if (stamp != generation) return@launch
             when (result) {
                 is Result.Success -> _uiState.update {
                     // The grid keys cards by id: a page boundary that shifts under the cursor
                     // would otherwise repeat an agent and crash the grid.
-                    val appended = (it.agents + result.data.agents.map(::toCard)).distinctBy { card -> card.id }
+                    val appended = (it.agents + result.data.agents.map { agent -> toCard(agent, name) }).distinctBy { card -> card.id }
                     it.copy(
                         agents = appended,
                         isLoadingMore = false,
@@ -353,11 +359,12 @@ class AgentMarketplaceViewModel(
         val target = if (mode == LoadMode.QUIET) _uiState.value.agents.size else 0
         loadJob = viewModelScope.launch {
             val result = readPages(query, target)
+            val name = profileNameFor(result)
             if (stamp != generation) return@launch
             when (result) {
                 is Result.Success -> _uiState.update {
                     it.copy(
-                        agents = result.data.agents.map(::toCard).distinctBy { card -> card.id },
+                        agents = result.data.agents.map { agent -> toCard(agent, name) }.distinctBy { card -> card.id },
                         isLoading = false,
                         isRefreshing = false,
                         loadError = null,
@@ -439,8 +446,11 @@ class AgentMarketplaceViewModel(
         )
     }
 
-    private fun toCard(agent: Agent): AgentCardDisplayData =
-        agent.toCardDisplayData(serverDataStore.getBaseUrl())
+    private fun toCard(agent: Agent, profileName: String?): AgentCardDisplayData =
+        agent.toCardDisplayData(serverDataStore.getBaseUrl(), profileName)
+
+    private suspend fun profileNameFor(page: Result<PaginatedAgents>): String? =
+        (page as? Result.Success)?.let { ok -> profileName.nameFor(ok.data.agents.map { it.description }) }
 
     /** Loads the categories into state; a failure leaves them as they were (they are non-critical). */
     private suspend fun fetchCategories() {

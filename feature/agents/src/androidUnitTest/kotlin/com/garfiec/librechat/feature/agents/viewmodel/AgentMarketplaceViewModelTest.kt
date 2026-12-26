@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.toSafeError
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.PaginatedAgents
+import com.garfiec.librechat.core.model.User
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -595,5 +596,19 @@ class AgentMarketplaceViewModelTest : AgentMarketplaceViewModelTestBase() {
         assertThat(card.categoryValue).isEqualTo("code")
         assertThat(card.isPromoted).isTrue()
         assertThat(card.contactName).isEqualTo("Data Platform team")
+    }
+
+    @Test
+    fun `the profile is read only when a description says the user's name`() = runTest(testDispatcher) {
+        coEvery { userRepository.getUser() } returns Result.Success(User(id = "u1", name = "Ana", email = "ana@example.com"))
+        stubPage(null) returns page(listOf(Agent(id = "a1", description = "Plain")))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        coVerify(exactly = 0) { userRepository.getUser() }
+
+        stubPage(null) returns page(listOf(Agent(id = "a2", description = "Hi, {{user.name}}")))
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.agents.single().description).isEqualTo("Hi, Ana")
     }
 }

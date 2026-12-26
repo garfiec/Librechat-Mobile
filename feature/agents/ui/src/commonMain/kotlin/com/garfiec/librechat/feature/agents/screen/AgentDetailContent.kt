@@ -431,11 +431,12 @@ private fun AboutSection(agent: AgentDetailDisplayData) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (description != null) {
             val linkColor = MaterialTheme.colorScheme.primary
-            val rendered = remember(description, linkColor, agent.linkBaseUrl) {
+            val rendered = remember(description, linkColor, agent.linkBaseUrl, agent.profileName) {
                 htmlDescriptionToAnnotatedString(
                     description,
                     TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
                     baseUrl = agent.linkBaseUrl,
+                    profileName = agent.profileName,
                 )
             }
             Text(text = rendered, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)

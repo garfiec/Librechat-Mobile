@@ -169,8 +169,8 @@ private fun SetApiKeyHeaderHost() {
                     spec = ModelSpec(
                         name = "research",
                         label = "Deep Research Assistant",
-                        description = "Long-form answers with citations from the web.",
                     ),
+                    description = "Long-form answers with citations from the web.",
                     icon = IconSource(endpointName = "anthropic", imageUrl = null),
                     isSelected = false,
                     onClick = {},

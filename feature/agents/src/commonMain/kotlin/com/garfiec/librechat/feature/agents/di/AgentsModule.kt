@@ -27,7 +27,7 @@ val agentsModule = module {
     viewModelOf(::AgentAclViewModel)
     viewModelOf(::ListingsViewModel)
     viewModelOf(::AgentPublishViewModel)
-    viewModel { params -> ListingDetailViewModel(repository = get(), slug = params.get()) }
+    viewModel { params -> ListingDetailViewModel(repository = get(), userRepository = get(), slug = params.get()) }
     // Koin's constructor-DSL (`viewModelOf`) wires every argument via `get()` and cannot read
     // values passed through `parametersOf`. Both VMs below receive `initialAgentId` from the
     // navigation layer via `parametersOf`, so the lambda-form `viewModel { params -> ... }` is
@@ -39,6 +39,7 @@ val agentsModule = module {
             favoritesRepository = get(),
             roleRepository = get(),
             configRepository = get(),
+            userRepository = get(),
             initialAgentId = params.getOrNull(),
         )
     }

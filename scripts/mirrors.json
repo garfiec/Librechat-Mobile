@@ -4683,6 +4683,19 @@
       "failure_mode": "If web changes the precedence or what `showOnLanding` controls, mobile's landing names or describes the chat differently from web's."
     },
     {
+      "id": "user-name-placeholder",
+      "upstream": {
+        "file": "client/src/utils/name.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/extensions/UserNamePlaceholder.kt",
+        "symbol": "insertUserName"
+      },
+      "why": "How `{{user.name}}` in a configured or agent description is filled in: the name as typed, escaped when the text is HTML, or the placeholder dropped with its comma when the account has no name. Applied to agent cards and the agent page, agent listings, spec rows, `/model` rows and the new chat's description.",
+      "failure_mode": "A new placeholder, or different punctuation rules, shows raw braces or a stray comma here where the web reads cleanly. Nothing errors."
+    },
+    {
       "id": "compare-added-convo-params",
       "upstream": {
         "file": "packages/api/src/agents/added.ts",

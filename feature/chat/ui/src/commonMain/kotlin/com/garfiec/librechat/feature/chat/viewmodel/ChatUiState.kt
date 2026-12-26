@@ -426,6 +426,7 @@ data class ChatUiState(
     val serverSttEnabled: Boolean get() = voice.serverSttEnabled
     val currentlyReadingMessageId: String? get() = voice.currentlyReadingMessageId
     val userName: String? get() = account.userName
+    val profileName: String? get() = account.profileName
     val userAvatarUrl: String? get() = account.userAvatarUrl
     val fileUploadConfig: FileUploadConfig? get() = account.fileUploadConfig
     val serverUrl: String get() = prefs.serverUrl

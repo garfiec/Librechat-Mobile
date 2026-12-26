@@ -26,7 +26,10 @@ data class AgentDetailDisplayData(
     val dbId: String? = null,
     /** Null for an unnamed agent; the page says so in the user's language. */
     val name: String?,
-    /** As written: plain text, or HTML the page renders. Null when blank. */
+    /**
+     * As written: plain text, or HTML the page renders. Null when blank. `{{user.name}}` stays in it,
+     * since publishing sends this text; the page fills it from [profileName].
+     */
     val description: String?,
     val avatarUrl: String?,
     val model: String?,
@@ -46,6 +49,8 @@ data class AgentDetailDisplayData(
     val contact: AgentContactDisplayData? = null,
     /** The server URL a relative link in [description] resolves against; null leaves such links as text. */
     val linkBaseUrl: String? = null,
+    /** The reader's own name, for a [description] that says `{{user.name}}`. */
+    val profileName: String? = null,
 )
 
 /**

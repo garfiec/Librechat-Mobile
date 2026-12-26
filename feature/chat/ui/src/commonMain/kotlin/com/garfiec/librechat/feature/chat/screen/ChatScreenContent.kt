@@ -622,6 +622,7 @@ fun ChatScreenContent(
                             favoriteModelKeys = uiState.favoriteModelKeys,
                             favoriteSpecNames = uiState.favoriteSpecNames,
                             endpointKeyStates = uiState.endpointKeyStates,
+                            profileName = uiState.profileName,
                         )
                     } else {
                         null

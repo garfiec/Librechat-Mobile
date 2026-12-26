@@ -35,6 +35,17 @@ class AgentDisplayMappersTest {
     }
 
     @Test
+    fun `a card fills in the reader's name, and the page keeps the text publishing sends`() {
+        val agent = Agent(id = "a", description = "<p>Hi, {{user.name}}!</p>")
+
+        assertThat(agent.toCardDisplayData(BASE, "Ana <3").description).isEqualTo("Hi, Ana <3!")
+        assertThat(agent.toCardDisplayData(BASE).description).isEqualTo("Hi!")
+        val page = agent.toDetailDisplayData(BASE, "Ana")
+        assertThat(page.description).isEqualTo("<p>Hi, {{user.name}}!</p>")
+        assertThat(page.profileName).isEqualTo("Ana")
+    }
+
+    @Test
     fun `a support contact with only an email shows the email on the card`() {
         val agent = Agent(
             id = "a",

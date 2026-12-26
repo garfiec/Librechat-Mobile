@@ -146,6 +146,7 @@ fun ChatOptionsSheetHost(
             errorMessage = error,
             onErrorDismiss = actions::dismissError,
             serverUrl = uiState.serverUrl,
+            profileName = uiState.profileName,
             favoriteAgentIds = uiState.favoriteAgentIds,
             favoriteModelKeys = uiState.favoriteModelKeys,
             favoriteSpecNames = uiState.favoriteSpecNames,

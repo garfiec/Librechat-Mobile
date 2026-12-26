@@ -11,14 +11,17 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/** A list row as the marketplace card shows it. [baseUrl] resolves a relative avatar path. */
-internal fun Agent.toCardDisplayData(baseUrl: String): AgentCardDisplayData {
+/**
+ * A list row as the marketplace card shows it. [baseUrl] resolves a relative avatar path;
+ * [profileName] fills a description's `{{user.name}}`.
+ */
+internal fun Agent.toCardDisplayData(baseUrl: String, profileName: String? = null): AgentCardDisplayData {
     val contact = resolvedContact()
     return AgentCardDisplayData(
         id = id,
         name = name?.trim()?.takeIf { it.isNotEmpty() },
         // Admins write descriptions in the web editor, some as HTML; a card shows two lines of text.
-        description = description?.agentDescriptionPreview(),
+        description = description?.agentDescriptionPreview(profileName),
         avatarUrl = resolveAvatarUrl(avatarUrl, baseUrl),
         categoryValue = category?.trim()?.takeIf { it.isNotEmpty() },
         isPromoted = isPromoted,
@@ -27,7 +30,10 @@ internal fun Agent.toCardDisplayData(baseUrl: String): AgentCardDisplayData {
 }
 
 /** The agent page's copy of [this]. The description is kept as written: the page renders its HTML. */
-internal fun Agent.toDetailDisplayData(baseUrl: String): AgentDetailDisplayData = AgentDetailDisplayData(
+internal fun Agent.toDetailDisplayData(
+    baseUrl: String,
+    profileName: String? = null,
+): AgentDetailDisplayData = AgentDetailDisplayData(
     id = id,
     dbId = mongoId,
     name = name?.trim()?.takeIf { it.isNotEmpty() },
@@ -42,6 +48,7 @@ internal fun Agent.toDetailDisplayData(baseUrl: String): AgentDetailDisplayData 
     conversationStarters = conversationStarters.map { it.trim() }.filter { it.isNotEmpty() },
     contact = resolvedContact(),
     linkBaseUrl = baseUrl.takeIf { it.isNotBlank() },
+    profileName = profileName,
 )
 
 /**

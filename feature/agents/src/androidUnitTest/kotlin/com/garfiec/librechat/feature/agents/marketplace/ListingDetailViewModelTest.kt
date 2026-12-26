@@ -3,7 +3,10 @@ package com.garfiec.librechat.feature.agents.marketplace
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
+import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.marketplace.InstallListingRequest
+import com.garfiec.librechat.core.model.marketplace.ListingCard
 import com.garfiec.librechat.core.model.marketplace.ListingDetail
 import com.garfiec.librechat.core.model.marketplace.ListingInstall
 import com.garfiec.librechat.core.model.marketplace.ListingRequirement
@@ -31,6 +34,7 @@ import org.junit.Test
 class ListingDetailViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
+    private val users = mockk<UserRepository>()
     private val installs = mutableListOf<InstallListingRequest>()
     private var keys = 0
     private val repository = mockk<MarketplaceRepository>(relaxed = true) {
@@ -47,7 +51,7 @@ class ListingDetailViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = ListingDetailViewModel(repository, "haiku", newKey = { "k${++keys}" })
+    private fun viewModel() = ListingDetailViewModel(repository, users, "haiku", newKey = { "k${++keys}" })
 
     private fun failure(status: Int) = Result.Error(ApiException(statusCode = status, message = "failed"))
 
@@ -95,5 +99,23 @@ class ListingDetailViewModelTest {
         advanceUntilIdle()
 
         assertThat(vm.uiState.value.notFound).isTrue()
+    }
+
+    @Test
+    fun `an agent's summary addresses the reader, and no other kind's does`() = runTest(dispatcher) {
+        coEvery { users.getUser() } returns Result.Success(User(id = "u1", name = "Ana", email = "ana@example.com"))
+        fun listing(kind: String) = Result.Success(
+            ListingDetail(ListingSummary(id = "l1", kind = kind, card = ListingCard(summary = "Hi, {{user.name}}"))),
+        )
+
+        coEvery { repository.detail("haiku") } returns listing("agent")
+        val agent = viewModel()
+        advanceUntilIdle()
+        assertThat(agent.uiState.value.summary).isEqualTo("Hi, Ana")
+
+        coEvery { repository.detail("haiku") } returns listing("prompt")
+        val prompt = viewModel()
+        advanceUntilIdle()
+        assertThat(prompt.uiState.value.summary).isEqualTo("Hi, {{user.name}}")
     }
 }

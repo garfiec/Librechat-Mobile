@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentCategory
@@ -99,11 +100,14 @@ abstract class AgentMarketplaceViewModelTestBase {
     protected fun serverError(text: String): Result.Error =
         ApiException(statusCode = 500, message = text, serverAuthored = true).toSafeError()
 
+    protected val userRepository = mockk<UserRepository>(relaxed = true)
+
     protected fun createViewModel() = AgentMarketplaceViewModel(
         agentRepository = agentRepository,
         serverDataStore = serverDataStore,
         roleRepository = roleRepository,
         permissionGate = permissionGate,
         configRepository = configRepository,
+        userRepository = userRepository,
     )
 }
