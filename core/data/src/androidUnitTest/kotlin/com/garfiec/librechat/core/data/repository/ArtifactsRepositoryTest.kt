@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
+import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 
 class ArtifactsRepositoryTest {
@@ -87,5 +89,23 @@ class ArtifactsRepositoryTest {
     fun `an artifact's web addresses open under the deployment root`() = runTest {
         assertThat(repository().webUrl("a1", 3)).isEqualTo("https://chat.example.com/sub/a/a1?v=3")
         assertThat(repository().publicLinkUrl("L1")).isEqualTo("https://chat.example.com/sub/share/artifact/L1")
+    }
+
+    @Test
+    fun `hidden places are asked for the link's version or for the newest`() = runTest {
+        coEvery { api.hiddenPlaces(any(), any()) } returns LibraryHiddenPlaces()
+
+        repository().hiddenPlaces("a1", null)
+        repository().hiddenPlaces("a1", 2)
+
+        coVerify { api.hiddenPlaces("a1", "live") }
+        coVerify { api.hiddenPlaces("a1", "2") }
+    }
+
+    @Test
+    fun `live data is on with the server's key alone`() = runTest {
+        assertThat(repository().liveData.first()).isFalse()
+        config.value = StartupConfig(exhibitsEnabled = true, exhibitsLive = JsonObject(emptyMap()))
+        assertThat(repository().liveData.first()).isTrue()
     }
 }

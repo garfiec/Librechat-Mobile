@@ -55,6 +55,7 @@ import com.garfiec.librechat.feature.chat.resources.library_load_failed
 import com.garfiec.librechat.feature.chat.resources.library_load_more_failed
 import com.garfiec.librechat.feature.chat.resources.library_no_matches
 import com.garfiec.librechat.feature.chat.resources.library_row_meta
+import com.garfiec.librechat.feature.chat.resources.library_row_meta_live
 import com.garfiec.librechat.feature.chat.resources.library_search
 import com.garfiec.librechat.feature.chat.resources.library_tab_mine
 import com.garfiec.librechat.feature.chat.resources.library_tab_shared
@@ -195,7 +196,11 @@ private fun LibraryRow(row: LibraryArtifactRow, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = stringResource(Res.string.library_row_meta, libraryKindLabel(row.kind), row.version),
+            text = stringResource(
+                if (row.live) Res.string.library_row_meta_live else Res.string.library_row_meta,
+                libraryKindLabel(row.kind),
+                row.version,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

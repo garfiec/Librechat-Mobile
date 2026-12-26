@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
@@ -15,6 +16,7 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
+import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.SeenLink
@@ -50,6 +52,9 @@ interface ArtifactsRepository {
     /** Artifacts may have public links on this server. */
     val publicLinks: Flow<Boolean>
 
+    /** Pages may read live data on this server, on the web. */
+    val liveData: Flow<Boolean>
+
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
     suspend fun get(artifactId: String): Result<LibraryArtifactView>
     suspend fun rename(artifact: LibraryArtifact, title: String): Result<LibraryArtifact>
@@ -70,6 +75,12 @@ interface ArtifactsRepository {
     /** Makes the link, or keeps [seen]'s, following the newest version with no end. */
     suspend fun saveLink(artifactId: String, seen: LibraryArtifactLink?): Result<LibraryArtifactLink>
     suspend fun withdrawLink(artifactId: String): Result<Unit>
+
+    /** What visitors of a public link to [version] (the newest when null) would not see in it. */
+    suspend fun hiddenPlaces(artifactId: String, version: Int?): Result<LibraryHiddenPlaces>
+
+    /** What the user may see in the place of a page that holds [ticket]. */
+    suspend fun openPlace(ticket: String): Result<ArtifactPlace>
 
     /** `<server>/share/artifact/<linkId>`, which opens without an account. */
     fun publicLinkUrl(linkId: String): String
@@ -105,6 +116,8 @@ class ArtifactsRepositoryImpl(
         }
 
     override val publicLinks: Flow<Boolean> = configRepository.startupConfig.map { it?.exhibitsPublicLinks == true }
+
+    override val liveData: Flow<Boolean> = configRepository.startupConfig.map { it?.exhibitsLive != null }
 
     override suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?) =
         safeApiCall { api.list(scope, query, archived, cursor) }
@@ -142,6 +155,11 @@ class ArtifactsRepositoryImpl(
     }
 
     override suspend fun withdrawLink(artifactId: String) = safeApiCall { api.withdrawLink(artifactId) }
+
+    override suspend fun hiddenPlaces(artifactId: String, version: Int?) =
+        safeApiCall { api.hiddenPlaces(artifactId, version?.toString() ?: LIVE) }
+
+    override suspend fun openPlace(ticket: String) = safeApiCall { api.openPlace(ticket) }
 
     override fun publicLinkUrl(linkId: String): String =
         "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/share/artifact/$linkId"

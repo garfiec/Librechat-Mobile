@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
+import com.garfiec.librechat.feature.chat.components.mcpapp.McpAppRelayPage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cValue
 import platform.Foundation.NSURL
@@ -28,9 +29,13 @@ function __sb_post(m) { window.webkit.messageHandlers.${LibraryArtifactPage.BRID
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (String) -> Unit, modifier: Modifier) {
+internal actual fun LibraryArtifactFrame(
+    page: LibraryArtifactPage,
+    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    modifier: Modifier,
+) {
     val forward by rememberUpdatedState(onMessage)
-    val handler = remember { FrameMessageHandler { forward(it) } }
+    val handler = remember { FrameMessageHandler { raw, reply -> forward(raw, reply) } }
     val navigation = remember(page) { HostNavigationPolicy(page.origin) }
     UIKitView(
         modifier = modifier,
@@ -64,14 +69,20 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
 }
 
 /** Only the host page's own messages: the artifact's frames see the same handler. */
-private class FrameMessageHandler(private val forward: (String) -> Unit) : NSObject(), WKScriptMessageHandlerProtocol {
+private class FrameMessageHandler(
+    private val forward: (raw: String, reply: (String) -> Unit) -> Unit,
+) : NSObject(), WKScriptMessageHandlerProtocol {
     override fun userContentController(
         userContentController: WKUserContentController,
         didReceiveScriptMessage: WKScriptMessage,
     ) {
         if (!didReceiveScriptMessage.frameInfo.mainFrame) return
         val body = didReceiveScriptMessage.body as? String ?: return
-        forward(body)
+        val webView = didReceiveScriptMessage.webView
+        forward(body) { raw ->
+            // Runs in the main frame, the host page.
+            webView?.evaluateJavaScript("window.__sb_fromHost(${McpAppRelayPage.inlineScriptString(raw)})", completionHandler = null)
+        }
     }
 }
 

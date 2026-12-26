@@ -23,7 +23,11 @@ import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (String) -> Unit, modifier: Modifier) {
+internal actual fun LibraryArtifactFrame(
+    page: LibraryArtifactPage,
+    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    modifier: Modifier,
+) {
     val forward by rememberUpdatedState(onMessage)
     AndroidView(
         modifier = modifier,
@@ -53,7 +57,9 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
                     // "*": the artifact's own frame has no origin that a rule could name.
                     WebViewCompat.addDocumentStartJavaScript(this, LibraryArtifactPage.NO_PEER_CONNECTIONS, setOf("*"))
                 }
-                val bridge = RelayBridge.install(this, LibraryArtifactPage.BRIDGE_NAME, page.origin) { forward(it) }
+                var reply: (String) -> Unit = {}
+                val bridge = RelayBridge.install(this, LibraryArtifactPage.BRIDGE_NAME, page.origin) { raw -> forward(raw, reply) }
+                reply = bridge::send
                 tag = bridge
                 loadDataWithBaseURL("${page.origin}/", page.html(bridge.prelude), "text/html", "UTF-8", null)
             }

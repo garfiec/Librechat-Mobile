@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
@@ -9,6 +10,8 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
+import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
+import com.garfiec.librechat.core.model.exhibits.OpenArtifactPlaceRequest
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
@@ -93,6 +96,16 @@ class ArtifactsApi(private val client: HttpClient) {
             url { artifact(artifactId, "link") }
             setBody(saveLinkBody(request))
         }.body()
+
+    /** What visitors of a public link to [version] (`live` for the newest) would not see in it (0.9.0-rc1). */
+    suspend fun hiddenPlaces(artifactId: String, version: String): LibraryHiddenPlaces =
+        client.get { url { artifact(artifactId, "versions", version, "embeds") } }.body()
+
+    /** What the caller may see in the place of a page that holds [ticket] (0.9.0-rc1). */
+    suspend fun openPlace(ticket: String): ArtifactPlace = client.post {
+        url { appendPathSegments("api", "artifacts", "embeds") }
+        setBody(OpenArtifactPlaceRequest(ticket))
+    }.body()
 
     suspend fun withdrawLink(artifactId: String) {
         client.delete { url { artifact(artifactId, "link") } }

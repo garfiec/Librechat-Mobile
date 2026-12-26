@@ -34,6 +34,8 @@ data class LibraryArtifact(
     val kind: String = LibraryArtifactKind.HTML,
     val author: String? = null,
     val currentVersion: Int = 1,
+    /** The page of the current version reads live data (0.9.0-rc1). */
+    val isLive: Boolean = false,
     /** Sent back as `expectedRevision` with a title or description change. */
     val revision: Int = 0,
     /** Permission bits the caller holds; 0 for someone who only manages artifacts. */
@@ -68,7 +70,17 @@ data class LibraryArtifactVersion(
     val createdAt: String? = null,
     /** Detail only; a list leaves it out. */
     val files: List<LibraryArtifactFile> = emptyList(),
+    /** Detail only: set for a page that makes calls or shows a live artifact (0.9.0-rc1). */
+    val live: LibraryArtifactLive? = null,
 )
+
+/** The calls the page of a version may make, by the name it uses for each. */
+@Serializable
+data class LibraryArtifactLive(val calls: Map<String, LibraryLiveCall> = emptyMap())
+
+/** One MCP tool call of a page, without its arguments, which nothing here shows. */
+@Serializable
+data class LibraryLiveCall(val server: String, val tool: String)
 
 @Serializable
 data class LibraryArtifactVersionList(
@@ -129,7 +141,29 @@ data class LibraryArtifactLink(
 )
 
 @Serializable
-data class LibraryArtifactLinkState(val link: LibraryArtifactLink? = null)
+data class LibraryArtifactLinkState(
+    val link: LibraryArtifactLink? = null,
+    /** The server lets pages show other artifacts, which visitors may not see (0.9.0-rc1). */
+    val hasEmbeds: Boolean = false,
+)
+
+/** `GET /api/artifacts/:id/versions/:version/embeds`: the places visitors of a public link would see empty. */
+@Serializable
+data class LibraryHiddenPlaces(val places: List<LibraryHiddenPlace> = emptyList())
+
+@Serializable
+data class LibraryHiddenPlace(
+    /** What the page calls the place. */
+    val name: String,
+    /** The artifact's title, for a caller who may open it. */
+    val title: String? = null,
+    /** `not_shared`, `no_link` or `other_version`. */
+    val reason: String = "",
+)
+
+/** `POST /api/artifacts/embeds`: exchanges the [ticket] a place holds for what to show in it. */
+@Serializable
+data class OpenArtifactPlaceRequest(val ticket: String)
 
 @Serializable
 data class SeenLink(val linkId: String, val revision: Int)
@@ -162,6 +196,12 @@ data class LibraryArtifactError(val code: String = "", val maxDays: Int? = null)
 /** The body of a refused artifact request. */
 @Serializable
 data class LibraryArtifactErrorBody(val error: LibraryArtifactError? = null)
+
+/**
+ * What a place in a page shows (upstream `TArtifactSlot`), passed on to the page as it came:
+ * `isShown` false, or `title`, `url`, `scope`, `artifactId`, `version` and more.
+ */
+typealias ArtifactPlace = JsonObject
 
 /** What the page around an artifact reported (`exhibit/report`), passed on as it came. */
 typealias ArtifactFindings = JsonObject

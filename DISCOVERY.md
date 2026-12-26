@@ -2663,10 +2663,20 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 SHARE + exhibitsPublicLinks. A live page's
                                                 tools/call is answered {ok:false, code:'off'} and
                                                 the viewer offers the web client instead; its
-                                                exhibit/link-refused shows a notice. Not built: archive and
+                                                exhibit/link-refused shows a notice. isLive marks a
+                                                library row while config exhibitsLive is set, and the
+                                                link sheet lists version.live's tools; <server>/a/<id>
+                                                ?v=N links open in the viewer. Not built: archive and
                                                 the Archived tab, copy and create, editing, ACL
                                                 sharing, draft previews, the 8 s silence timeout
                                                 report, and live auto-open of a version a run saves)
+POST /api/artifacts/embeds {ticket}             artifacts inside artifacts (0.9.0-rc1, BUILT): what a
+                                                place in a page shows, {isShown, title, url, scope,
+                                                isPlain?, links?, artifactId?, version?, live?}; 404
+                                                absent, 429 too_many_embeds
+GET /api/artifacts/:id/versions/:n|live/embeds  places a public link's visitors would see empty,
+                                                {places:[{name, title?, reason}]} (0.9.0-rc1, BUILT:
+                                                link sheet, when the link state has hasEmbeds)
 /api/share/artifact/:linkId, /share/artifact    public artifact links (BUILT: the viewer makes,
                                                 keeps and withdraws the link and copies
                                                 <server>/share/artifact/<linkId>; opening one in

@@ -22,6 +22,7 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
 
     private var load: Job? = null
     private var cursor: String? = null
+    private var liveData = false
 
     init {
         viewModelScope.launch {
@@ -29,6 +30,7 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
         }
         viewModelScope.launch {
             repository.available.first { it == true }
+            liveData = repository.liveData.first()
             reload(debounce = false)
         }
     }
@@ -60,7 +62,7 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
                     cursor = result.data.nextCursor
                     _state.update {
                         it.copy(
-                            rows = result.data.data.map(LibraryArtifact::toRow),
+                            rows = result.data.data.map { artifact -> artifact.toRow(liveData) },
                             loading = false,
                             hasMore = cursor != null,
                         )
@@ -85,7 +87,8 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
                     _state.update { state ->
                         val known = state.rows.mapTo(HashSet()) { it.artifactId }
                         state.copy(
-                            rows = state.rows + result.data.data.filter { it.artifactId !in known }.map(LibraryArtifact::toRow),
+                            rows = state.rows + result.data.data.filter { it.artifactId !in known }
+                                .map { it.toRow(liveData) },
                             loadingMore = false,
                             hasMore = cursor != null,
                         )
@@ -113,9 +116,11 @@ private val LibraryTab.scope: String
         LibraryTab.SHARED -> LibraryScope.SHARED
     }
 
-internal fun LibraryArtifact.toRow() = LibraryArtifactRow(
+/** [liveData]: the server has live data turned on; without it a page that declares some reads none. */
+internal fun LibraryArtifact.toRow(liveData: Boolean) = LibraryArtifactRow(
     artifactId = artifactId,
     title = title.takeIf { it.isNotBlank() },
     kind = kind,
     version = currentVersion,
+    live = isLive && liveData,
 )

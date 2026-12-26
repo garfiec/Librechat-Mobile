@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
@@ -10,6 +11,9 @@ import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
+import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlace
+import com.garfiec.librechat.core.model.exhibits.isolated
+import com.garfiec.librechat.core.model.exhibits.liveToolLabel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,9 +24,15 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -43,8 +53,10 @@ class LibraryArtifactViewerViewModel(
     private var address: LibraryArtifactAddress? = null
     private var artifact: LibraryArtifact? = null
     private var linked: LibraryArtifactLink? = null
+    private var hasEmbeds = false
     private var renderId = Uuid.random().toString()
     private var visible = false
+    private var renewed: TimeMark? = null
 
     init {
         show(version)
@@ -98,8 +110,8 @@ class LibraryArtifactViewerViewModel(
         repository.setShown(shown?.let { ArtifactVersionRef(artifactId, it.version.number) })
     }
 
-    /** A `{method, params}` message the page passed on. */
-    fun onFrameMessage(raw: String) {
+    /** A `{method, params}` message the page passed on; [reply] hands JSON back to it. */
+    fun onFrameMessage(raw: String, reply: (String) -> Unit = {}) {
         val message = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
         val params = message["params"] as? JsonObject
         when (message["method"]?.jsonPrimitive?.contentOrNull) {
@@ -110,10 +122,43 @@ class LibraryArtifactViewerViewModel(
                 _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
             }
             "exhibit/link-refused" -> _state.update { it.copy(actionError = LibraryActionError.LINK_REFUSED) }
+            "exhibit/ticket" -> params?.let { openPlace(it, reply) }
+            "exhibit/lost" -> renew()
             "ui/open-link" -> openableLink((params?.get("url") as? JsonPrimitive)?.contentOrNull)?.let { url ->
-                _state.update { it.copy(pendingLink = url) }
+                // Not another address under the one the user is reading.
+                _state.update { it.copy(pendingLink = it.pendingLink ?: url) }
             }
         }
+    }
+
+    /** Finds what the user may see in a place of the page, and the address that opens it by itself. */
+    private fun openPlace(params: JsonObject, reply: (String) -> Unit) {
+        val id = params["id"] ?: return
+        val ticket = (params["ticket"] as? JsonPrimitive)?.contentOrNull ?: return
+        viewModelScope.launch {
+            val answer = when (val result = repository.openPlace(ticket)) {
+                is Result.Success -> buildJsonObject {
+                    put("id", id)
+                    put("slot", result.data)
+                    val inner = (result.data["artifactId"] as? JsonPrimitive)?.contentOrNull
+                    val version = (result.data["version"] as? JsonPrimitive)?.intOrNull
+                    if (inner != null && version != null) put("own", repository.webUrl(inner, version))
+                }
+                is Result.Error -> buildJsonObject {
+                    put("id", id)
+                    put("status", (result.exception as? ApiException)?.statusCode)
+                }
+                Result.Loading -> return@launch
+            }
+            reply(answer.toString())
+        }
+    }
+
+    /** The page's address has ended. The page can say so by itself, so this happens once a minute. */
+    private fun renew() {
+        if (renewed?.let { it.elapsedNow() < RENEW_INTERVAL } == true) return
+        renewed = TimeSource.Monotonic.markNow()
+        retry()
     }
 
     private fun report(findings: JsonObject) {
@@ -186,13 +231,53 @@ class LibraryArtifactViewerViewModel(
             when (val result = repository.link(artifactId)) {
                 is Result.Success -> {
                     linked = result.data.link
+                    hasEmbeds = result.data.hasEmbeds
                     _state.update { it.copy(link = LibraryLinkUi(linkUrl())) }
+                    loadHidden()
+                    loadReads()
                 }
                 is Result.Error -> _state.update { it.copy(link = null, actionError = LibraryActionError.LINK) }
                 Result.Loading -> Unit
             }
         }
     }
+
+    /** For the version the link shows; one that is made here shows the newest. */
+    private fun loadHidden() {
+        if (!hasEmbeds) return
+        viewModelScope.launch {
+            val result = repository.hiddenPlaces(artifactId, linked?.version)
+            updateLink { link ->
+                when (result) {
+                    is Result.Success -> link.copy(hidden = result.data.places.map(LibraryHiddenPlace::toRow), hiddenFailed = false)
+                    is Result.Error -> link.copy(hidden = emptyList(), hiddenFailed = true)
+                    Result.Loading -> link
+                }
+            }
+        }
+    }
+
+    private fun loadReads() {
+        if (artifact?.isLive != true) return
+        viewModelScope.launch {
+            if (!repository.liveData.first()) return@launch
+            val result = repository.get(artifactId)
+            updateLink { link ->
+                when (result) {
+                    is Result.Success -> {
+                        val calls = result.data.version?.live?.calls.orEmpty().values
+                        link.copy(reads = calls.map { liveToolLabel(server = it.server, tool = it.tool) }.distinct())
+                    }
+                    is Result.Error -> link.copy(readsFailed = true)
+                    Result.Loading -> link
+                }
+            }
+        }
+    }
+
+    /** Nothing once the sheet is closed. */
+    private fun updateLink(change: (LibraryLinkUi) -> LibraryLinkUi) =
+        _state.update { it.copy(link = it.link?.let(change)) }
 
     fun closeSharing() = _state.update { it.copy(link = null) }
 
@@ -214,7 +299,8 @@ class LibraryArtifactViewerViewModel(
                 _state.update { it.copy(link = null, actionError = LibraryActionError.LINK) }
                 return@launch
             }
-            _state.update { it.copy(link = it.link?.let { LibraryLinkUi(linkUrl()) }) }
+            updateLink { it.copy(url = linkUrl(), busy = false) }
+            loadHidden()
         }
     }
 
@@ -251,8 +337,18 @@ class LibraryArtifactViewerViewModel(
     private companion object {
         const val VERSION_CONFLICT = "version_conflict"
         const val LINK_CONFLICT = "link_conflict"
+        val RENEW_INTERVAL = 1.minutes
     }
 }
+
+private fun LibraryHiddenPlace.toRow() = LibraryHiddenRow(
+    name = isolated(title?.takeIf(String::isNotBlank) ?: name),
+    reason = when (reason) {
+        "no_link" -> LibraryHiddenReason.NO_LINK
+        "other_version" -> LibraryHiddenReason.OTHER_VERSION
+        else -> LibraryHiddenReason.NOT_SHARED
+    },
+)
 
 private val OPENABLE_SCHEMES = setOf("https", "http", "mailto")
 private const val MAX_LINK_CHARS = 64 * 1024

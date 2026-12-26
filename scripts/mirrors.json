@@ -8179,7 +8179,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/ArtifactToolResults.kt",
         "symbol": "ArtifactTools / ArtifactToolResults (RESULT, LOCKED_OUTCOME, outcome)"
       },
-      "why": "The artifact tool names, which calls draw a row (ROW_TOOLS), the RESULT regex read off the start of a possibly shortened output, and the shared/locked prefixes. Ported regex for regex.",
+      "why": "The artifact tool names, which calls draw a row (ROW_TOOLS), the RESULT regex (with problems and live) read off the start of a possibly shortened output, and the shared/locked prefixes. Ported regex for regex.",
       "failure_mode": "A renamed tool or a reordered result field makes artifact calls render as generic tool calls with raw JSON, or a published version reads as refused. Nothing fails to decode."
     },
     {
@@ -8250,6 +8250,32 @@
       },
       "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report, exhibit/link-refused and ui/open-link (https, http, mailto, at most 64k characters). A live page's tools/call is answered {id, answer: {ok: false, code: 'off'}}.",
       "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined. An unanswered tools/call leaves a live page waiting for good."
+    },
+    {
+      "id": "artifact-places-bridge",
+      "upstream": {
+        "file": "client/src/components/Exhibit/embed/slots.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
+        "symbol": "PLACES_SCRIPT"
+      },
+      "why": "How places in a page show other artifacts: exhibit/embed with a ticket from a null-origin frame two levels down, the key round trip, exhibit/embedded, exhibit/again, exhibit/hidden, exhibit/lost, the nested words, and the limits (20 tickets, 60 places, 60 s / 5 s before a failed ticket is asked again).",
+      "failure_mode": "Places in a page stay blank or say they could not be loaded, or a frame the artifact made is served without the key. Nothing fails to decode."
+    },
+    {
+      "id": "hidden-characters",
+      "upstream": {
+        "file": "packages/data-provider/src/hidden.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/HiddenCharacters.kt",
+        "symbol": "visible"
+      },
+      "why": "Which characters in names an agent wrote are shown as [U+XXXX]. Kotlin can't ask for Default_Ignorable_Code_Point, so its ranges are written out.",
+      "failure_mode": "A tool or server name can hide characters or reorder the text around it on mobile while the web shows them."
     }
   ]
 }
