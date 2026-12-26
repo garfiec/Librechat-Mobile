@@ -127,12 +127,13 @@ val generateBackendCommitMap = tasks.register("generateBackendCommitMap") {
         val pinnedHead = upstreamVersionFile.takeIf { it.exists() }?.readLines()
             ?.firstOrNull { it.startsWith("commit=") }?.substringAfter("commit=")?.trim()
             ?.takeIf { it.isNotEmpty() } ?: git("rev-parse", "HEAD")
-        // The window reaches devCommitsBeforeTag past the tag= anchor, so a partial sync keeps every
-        // dev build a sync at that tag placed.
+        // The window reaches devCommitsBeforeTag past the last stable release before tag=. Anchoring
+        // on tag= itself would drop the dev builds leading up to it, which landedDate gates still date.
         val anchorTag = upstreamVersionFile.readLines().firstOrNull { it.startsWith("tag=") }
             ?.substringAfter("tag=")?.trim()?.takeIf { it.isNotEmpty() }
             ?: error("UPSTREAM_VERSION has no tag= line")
-        val devCommitCount = devCommitsBeforeTag + git("rev-list", "--count", "$anchorTag..$pinnedHead").toInt()
+        val previousRelease = git("describe", "--tags", "--abbrev=0", "--match=v[0-9]*", "--exclude=*-*", "$anchorTag^")
+        val devCommitCount = devCommitsBeforeTag + git("rev-list", "--count", "$previousRelease..$pinnedHead").toInt()
         val revList = git("rev-list", "-n", devCommitCount.toString(), pinnedHead)
             .lineSequence().filter { it.isNotBlank() }.toList() // newest -> oldest
         if (revList.size < devCommitCount) {
