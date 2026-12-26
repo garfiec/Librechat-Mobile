@@ -23,6 +23,7 @@ import com.garfiec.librechat.core.model.exhibits.WithdrawLiveRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -120,12 +121,16 @@ class ArtifactsApi(private val client: HttpClient) {
 
     /** What the page of [version] wants to read as the caller; 403 `live_disabled` while live data is off (0.9.0-rc1). */
     suspend fun liveQuestion(artifactId: String, version: Int): LiveQuestion =
-        client.get { url { artifact(artifactId, "versions", version.toString(), "consent") } }.body()
+        client.get {
+            url { artifact(artifactId, "versions", version.toString(), "consent") }
+            waitForServers()
+        }.body()
 
     /** 409 `live_changed` carries the question to look at instead. */
     suspend fun answerLiveQuestion(artifactId: String, version: Int, request: LiveConsentRequest): LiveQuestion =
         client.post {
             url { artifact(artifactId, "versions", version.toString(), "consent") }
+            waitForServers()
             setBody(request)
         }.body()
 
@@ -140,8 +145,7 @@ class ArtifactsApi(private val client: HttpClient) {
     fun liveCalls(artifactId: String, version: Int, request: LiveCallsRequest): Flow<String> = flow {
         client.preparePost {
             url { artifact(artifactId, "versions", version.toString(), "calls") }
-            // The server ends each call by itself; the client's own limit would cut off the slower ones.
-            timeout { requestTimeoutMillis = Long.MAX_VALUE }
+            waitForServers()
             setBody(request)
         }.execute { response ->
             val body = response.bodyAsChannel()
@@ -155,6 +159,12 @@ class ArtifactsApi(private val client: HttpClient) {
     suspend fun withdrawLink(artifactId: String) {
         client.delete { url { artifact(artifactId, "link") } }
     }
+
+    /**
+     * For routes that first open the page's MCP servers: LibreChat gives up on a slow one by itself,
+     * and the client's own limit would lose what the others answered.
+     */
+    private fun HttpRequestBuilder.waitForServers() = timeout { requestTimeoutMillis = Long.MAX_VALUE }
 
     private fun URLBuilder.artifact(artifactId: String, vararg rest: String) {
         appendPathSegments("api", "artifacts", artifactId, *rest)

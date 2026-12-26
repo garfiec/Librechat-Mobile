@@ -9,6 +9,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestData
@@ -36,7 +37,7 @@ class ArtifactsApiTest {
         return ArtifactsApi(
             HttpClient(engine) {
                 install(ContentNegotiation) { json(librechatJson) }
-                install(HttpTimeout)
+                install(HttpTimeout) { requestTimeoutMillis = 30_000 }
                 defaultRequest { contentType(ContentType.Application.Json) }
             },
         )
@@ -74,6 +75,17 @@ class ArtifactsApiTest {
         assertThat(requests.single().url.encodedPath).isEqualTo("/api/artifacts/a1/versions/3/calls")
         assertThat((requests.single().body as TextContent).text)
             .isEqualTo("""{"calls":[{"name":"sales","params":{"year":2026}},{"name":"stock","params":{}}]}""")
+    }
+
+    @Test
+    fun `asking and answering what a page may read waits as long as the server does`() = runTest {
+        val api = api("""{"user":"u1","stamp":"s1","isAnswered":false,"offers":[]}""")
+
+        api.liveQuestion("a1", 3)
+        api.answerLiveQuestion("a1", 3, LiveConsentRequest("s1", emptyList()))
+
+        assertThat(requests.map { it.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis })
+            .containsExactly(Long.MAX_VALUE, Long.MAX_VALUE)
     }
 
     @Test
