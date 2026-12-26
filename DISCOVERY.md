@@ -381,7 +381,9 @@ DELETE /api/skills/:id/files/:relPath    → delete file
 POST   /api/skills/import                → import skill (atomic from rc4 — see v0.8.8-rc4 sync)
 GET    /api/user/settings/skills/active  → per-user active-skill states (BUILT: SkillsApi)
 POST   /api/user/settings/skills/active  → set active-skill states (BUILT: SkillsApi)
-PUT    /api/roles/:roleName/skills       → admin skill-permission grant (BUILT; admin, Settings → Account → Skill permissions)
+PUT    /api/roles/:roleName/skills       → admin skill-permission grant (BUILT; admin, Settings → Account → Skill permissions).
+                                            Mobile sends only the changed flags, and the stored SHARE_GROUPS beside a
+                                            changed SHARE: SHARE sent alone moves groups with it. /memories likewise
 
 # Deferred-preview poll for inline office-doc rendering (BUILT: FilesApi — pairs with TFile.status/text)
 GET    /api/files/:file_id/preview       → { file_id, status: pending|ready|failed,

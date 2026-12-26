@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.settings.viewmodel
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.model.request.UpdateRoleSkillsRequest
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -151,6 +152,29 @@ class RoleSkillsAdminUnsavedChangesTest {
         viewModel.save()
 
         coVerify(exactly = 1) { roleRepository.updateRoleSkills("STAFF", any()) }
+    }
+
+    /** The server sets sharing with groups to any SHARE it is sent without it. */
+    @Test
+    fun `a save sends only the changed flags, with the stored groups scope beside SHARE`() = runTest {
+        val stored = mapOf("USE" to true, "CREATE" to false, "SHARE" to true, "SHARE_GROUPS" to false)
+        coEvery { roleRepository.getRole("USER") } returns
+            Result.Success(UserRolePermissions(name = "USER", permissions = mapOf("SKILLS" to stored)))
+        val sent = mutableListOf<UpdateRoleSkillsRequest>()
+        coEvery { roleRepository.updateRoleSkills("USER", capture(sent)) } returns Result.Success(
+            UserRolePermissions(name = "USER", permissions = mapOf("SKILLS" to stored + ("CREATE" to true))),
+        )
+        val viewModel = RoleSkillsAdminViewModel(roleRepository)
+
+        viewModel.setCreate(true)
+        viewModel.save()
+        viewModel.setShare(false)
+        viewModel.save()
+
+        assertThat(sent).containsExactly(
+            UpdateRoleSkillsRequest(create = true),
+            UpdateRoleSkillsRequest(share = false, shareGroups = false),
+        ).inOrder()
     }
 
     /** Nothing differs from the loaded role, so there is nothing to send. */

@@ -64,6 +64,7 @@ class RoleSkillsAdminViewModel(
             share = false,
             sharePublic = false,
             savedFlags = null,
+            savedShareGroups = null,
         )
         loadRole(role)
     }
@@ -131,15 +132,19 @@ class RoleSkillsAdminViewModel(
 
     fun save() {
         val state = _uiState.value
+        val stored = state.savedFlags ?: return
         if (!state.canSave) return
         val generation = loadGeneration
         viewModelScope.launch {
             _uiState.value = state.copy(isSaving = true, error = null, saved = false)
+            val share = state.share.takeIf { it != stored.share }
+            // Only what changed: the server moves sharing with groups along with a SHARE sent alone.
             val request = UpdateRoleSkillsRequest(
-                use = state.use,
-                create = state.create,
-                share = state.share,
-                sharePublic = state.sharePublic,
+                use = state.use.takeIf { it != stored.use },
+                create = state.create.takeIf { it != stored.create },
+                share = share,
+                shareGroups = state.savedShareGroups.takeIf { share != null },
+                sharePublic = state.sharePublic.takeIf { it != stored.sharePublic },
             )
             val result = roleRepository.updateRoleSkills(state.selectedRole, request)
             if (generation != loadGeneration) {
@@ -188,5 +193,6 @@ private fun RoleSkillsAdminUiState.withFlags(perms: UserRolePermissions): RoleSk
         share = flags.share,
         sharePublic = flags.sharePublic,
         savedFlags = flags,
+        savedShareGroups = perms.permissions[PermissionType.SKILLS.serverKey]?.get(Permission.SHARE_GROUPS.serverKey),
     )
 }
