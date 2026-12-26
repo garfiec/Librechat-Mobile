@@ -15,6 +15,7 @@ import com.garfiec.librechat.core.model.mcp.McpServerType
 import com.garfiec.librechat.core.model.mcp.McpTool
 import com.garfiec.librechat.core.model.mcp.McpToolCatalog
 import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.network.api.dto.UpdateUserPluginAuthRequest
 import com.garfiec.librechat.core.network.client.CookieHelper
 import io.ktor.client.HttpClient
@@ -170,14 +171,20 @@ class McpApi constructor(
 
     /**
      * GET /api/mcp/:serverName/auth-values — which of the server's `customUserVars` this user has
-     * saved, by key. The values themselves are never returned.
+     * saved. From 0.9.0-rc1 also the values of those marked `sensitive: false` and whether a sign-in is
+     * stored, and a failed read answers 500 where older servers answered every variable as unset.
      */
-    suspend fun getUserVarFlags(serverName: String): Map<String, Boolean> {
+    suspend fun getUserVarFlags(serverName: String): McpUserVarFlags {
         val response: JsonObject = client.get {
             url { appendPathSegments("api", "mcp", serverName, "auth-values") }
         }.body()
-        val flags = response["authValueFlags"] as? JsonObject ?: return emptyMap()
-        return flags.mapValues { (_, value) -> (value as? JsonPrimitive)?.booleanOrNull == true }
+        return McpUserVarFlags(
+            flags = (response["authValueFlags"] as? JsonObject).orEmpty()
+                .mapValues { (_, value) -> (value as? JsonPrimitive)?.booleanOrNull == true },
+            values = (response["authValues"] as? JsonObject).orEmpty()
+                .mapNotNull { (key, value) -> (value as? JsonPrimitive)?.contentOrNull?.let { key to it } }.toMap(),
+            signedIn = (response["signedIn"] as? JsonPrimitive)?.booleanOrNull,
+        )
     }
 
     /**
@@ -344,6 +351,7 @@ class McpApi constructor(
             title = (obj["title"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } ?: key,
             description = (obj["description"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
             sensitive = (obj["sensitive"] as? JsonPrimitive)?.booleanOrNull ?: true,
+            optional = (obj["optional"] as? JsonPrimitive)?.booleanOrNull ?: false,
         )
     }
 

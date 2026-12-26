@@ -50,7 +50,7 @@ internal class LiveConnector(
 
     suspend fun flags(): McpUserVarFlags? {
         val server = _connection.value?.server ?: return null
-        return (repository.getUserVarFlags(server) as? Result.Success)?.let { McpUserVarFlags(it.data, repository.canClearOneUserVar()) }
+        return (repository.getUserVarFlags(server) as? Result.Success)?.data
     }
 
     /** Saves [values], if there are any, and goes on to connect. */

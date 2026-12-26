@@ -264,10 +264,9 @@ class McpServersDelegate(
         onFailed()
     }
 
-    /** Which of [serverName]'s variables are saved, for the variables sheet; null when the read failed. */
+    /** What is saved of [serverName]'s variables, for the variables sheet; null when the read failed. */
     suspend fun userVarFlags(serverName: String): McpUserVarFlags? =
         (mcpRepository.getUserVarFlags(serverName) as? Result.Success)?.data
-            ?.let { McpUserVarFlags(it, canClearOne = mcpRepository.canClearOneUserVar()) }
 
     /**
      * Saves the variables sheet's [values] (none: the user only connects). False when the server refused;

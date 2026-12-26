@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.model.mcp.McpServerDiscovery
 import com.garfiec.librechat.core.model.mcp.McpServerStatus
 import com.garfiec.librechat.core.model.mcp.McpToolCatalog
 import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.feature.chat.model.mcpServerTitles
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
@@ -603,8 +604,8 @@ class McpServersDelegateTest : McpServersDelegateTestBase() {
         coEvery { mcpRepository.getConnectionStatus() } returns Result.Success(
             mapOf("owed" to McpServerStatus(), "saved" to McpServerStatus()),
         )
-        coEvery { mcpRepository.getUserVarFlags("owed") } returns Result.Success(mapOf("GH_TOKEN" to false))
-        coEvery { mcpRepository.getUserVarFlags("saved") } returns Result.Success(mapOf("GH_TOKEN" to true))
+        coEvery { mcpRepository.getUserVarFlags("owed") } returns Result.Success(McpUserVarFlags(mapOf("GH_TOKEN" to false)))
+        coEvery { mcpRepository.getUserVarFlags("saved") } returns Result.Success(McpUserVarFlags(mapOf("GH_TOKEN" to true)))
         val (handle, delegate) = newDelegate()
 
         delegate.load()
@@ -622,7 +623,7 @@ class McpServersDelegateTest : McpServersDelegateTestBase() {
     fun removingVariablesTurnsTheServerOffAndReloads() = runTest {
         coEvery { mcpRepository.listServers() } returns Result.Success(listOf(owed))
         coEvery { mcpRepository.getConnectionStatus() } returns Result.Success(mapOf("owed" to McpServerStatus()))
-        coEvery { mcpRepository.getUserVarFlags("owed") } returns Result.Success(mapOf("GH_TOKEN" to true))
+        coEvery { mcpRepository.getUserVarFlags("owed") } returns Result.Success(McpUserVarFlags(mapOf("GH_TOKEN" to true)))
         coEvery { mcpRepository.removeUserVars("owed") } returns Result.Success(Unit)
         val (_, delegate) = newDelegate(
             modelChat.copy(selection = modelChat.selection.copy(selectedMcpServerNames = setOf("owed"))),

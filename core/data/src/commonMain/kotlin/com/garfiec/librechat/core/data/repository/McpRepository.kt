@@ -10,6 +10,8 @@ import com.garfiec.librechat.core.model.mcp.McpServer
 import com.garfiec.librechat.core.model.mcp.McpServerStatus
 import com.garfiec.librechat.core.model.mcp.McpServerType
 import com.garfiec.librechat.core.model.mcp.McpToolCatalog
+import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -61,32 +63,30 @@ interface McpRepository {
     suspend fun getTools(): Result<McpToolCatalog>
     suspend fun getConnectionStatus(): Result<Map<String, McpServerStatus>>
 
-    /** Which of [serverName]'s user variables this user has saved, by key (see `McpApi.getUserVarFlags`). */
-    suspend fun getUserVarFlags(serverName: String): Result<Map<String, Boolean>>
+    /** What this user has saved of [serverName]'s variables (see `McpApi.getUserVarFlags`). */
+    suspend fun getUserVarFlags(serverName: String): Result<McpUserVarFlags>
 
     /**
      * Saves [values]: a non-blank value replaces the saved one, null clears it (only where
-     * [canClearOneUserVar]), and a blank one is not sent, so the saved value stays.
+     * [McpUserVarFlags.canClearOne]), and a blank one is not sent, so the saved value stays.
      */
     suspend fun saveUserVars(serverName: String, values: Map<String, String?>): Result<Unit>
-
-    /** The server clears a single saved variable sent as null (0.9.0-rc1); before, only Remove clears. */
-    fun canClearOneUserVar(): Boolean
 
     /** Deletes this user's variables for [serverName], and its OAuth tokens with them. */
     suspend fun removeUserVars(serverName: String): Result<Unit>
 }
 
 /**
- * The servers among [servers] still owed one of their [McpServer.customUserVars], read in parallel.
+ * The servers among [servers] still owed a required one of their [McpServer.customUserVars], read in parallel.
  * A server whose read fails is left out, so it shows its plain connection status.
  */
 suspend fun McpRepository.serversMissingUserVars(servers: List<McpServer>): Set<String> = coroutineScope {
-    servers.filter { it.customUserVars.isNotEmpty() }
-        .map { server ->
+    servers.map { it.name to it.customUserVars.filterNot(McpUserVar::optional) }
+        .filter { (_, required) -> required.isNotEmpty() }
+        .map { (name, required) ->
             async {
-                val flags = (getUserVarFlags(server.name) as? Result.Success)?.data ?: return@async null
-                server.name.takeIf { server.customUserVars.any { flags[it.key] != true } }
+                val flags = (getUserVarFlags(name) as? Result.Success)?.data?.flags ?: return@async null
+                name.takeIf { required.any { flags[it.key] != true } }
             }
         }
         .awaitAll()
