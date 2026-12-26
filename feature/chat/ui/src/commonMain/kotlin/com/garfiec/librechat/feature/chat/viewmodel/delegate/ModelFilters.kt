@@ -11,9 +11,9 @@ import com.garfiec.librechat.core.model.endpoint.isAssistantsEndpoint
  * selector UI so they can't drift apart.
  *
  * Never yields an `agents` entry or a model listed twice: agents come from the agents list, and
- * either would put two rows under one key in the selector's LazyColumn (#541). Never yields an
- * blocked endpoint (`addressBlocked`), whose sends are all refused. Never yields an
- * assistants endpoint either: sends go through the agents route, which can't serve it. The repository
+ * either would put two rows under one key in the selector's LazyColumn (#541). Never yields a
+ * blocked endpoint (`addressBlocked`), whose sends are all refused, or an
+ * assistants endpoint: sends go through the agents route, which can't serve it. The repository
  * already normalizes; this keeps every consumer safe from a map that did not come through it.
  */
 fun filterModelsByEndpoint(
