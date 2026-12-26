@@ -10,12 +10,13 @@ import kotlinx.coroutines.sync.withLock
 internal data class ListedAgentLabels(
     val category: String?,
     val isPromoted: Boolean,
+    val runtime: String?,
 )
 
 /**
  * The per-agent [ListedAgentLabels] last seen on a list row.
  *
- * `GET /api/agents/:id` answers without `category` or `is_promoted` (upstream `getAgentHandler`'s
+ * `GET /api/agents/:id` answers without `category`, `is_promoted` or `runtime` (upstream `getAgentHandler`'s
  * VIEW projection), so a page opened from the list keeps them by id here. Account-keyed like
  * [AgentEditVerdicts]: the key is read under the lock at access time.
  *
@@ -36,7 +37,11 @@ internal class AgentListedLabels(private val activeAccountProvider: ActiveAccoun
             recordedFor = account
         }
         agents.forEach { agent ->
-            labels[agent.id] = ListedAgentLabels(category = agent.category, isPromoted = agent.isPromoted)
+            labels[agent.id] = ListedAgentLabels(
+                category = agent.category,
+                isPromoted = agent.isPromoted,
+                runtime = agent.runtime,
+            )
         }
     }
 

@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.api
 
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.model.A2aAgentSummary
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
@@ -171,6 +172,18 @@ class AgentsApi constructor(
     suspend fun getHandoffTargets(): List<HandoffTarget> =
         client.get {
             url { path("api/agents/handoff-targets") }
+        }.body()
+
+    /**
+     * What the remote A2A agent [id] says about itself (0.9.0-rc1), read by the server when asked.
+     * 404 when it isn't one this role may pick, 503 when the server can't reach it.
+     */
+    suspend fun getA2aAgent(id: String): A2aAgentSummary =
+        client.get {
+            url {
+                path("api/agents/a2a")
+                appendPathSegments(id, encodeSlash = true)
+            }
         }.body()
 
     // --- Agent Actions ---

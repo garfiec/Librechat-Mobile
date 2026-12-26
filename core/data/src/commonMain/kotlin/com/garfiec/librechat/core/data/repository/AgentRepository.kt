@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.A2aAgentSummary
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
@@ -102,6 +103,9 @@ interface AgentRepository {
 
     /** The model specs offered as handoff targets (0.9.0-rc1, `GET /api/agents/handoff-targets`). */
     suspend fun getHandoffTargets(): Result<List<HandoffTarget>>
+
+    /** What a remote A2A agent the user may pick says about itself (0.9.0-rc1, `GET /api/agents/a2a/:id`). */
+    suspend fun getA2aAgent(id: String): Result<A2aAgentSummary>
 
     // Avatar
     suspend fun uploadAgentAvatar(id: String, imageBytes: ByteArray, mimeType: String): Result<Agent>

@@ -83,6 +83,10 @@ data class EndpointConfig(
     val skills: EndpointSkills? = null,
     /** The agents entry: MCP tools added to an agent start with `defer_loading` on. Only ever `true`. */
     val defaultDeferLoading: Boolean? = null,
+    /** The agents entry: the remote A2A agents this user may pick (0.9.0-rc1); absent when there are none. */
+    val a2aAgents: List<A2aAgentOption>? = null,
+    /** The agents entry: other apps can call this server's agents over A2A. Only ever `true`. */
+    val a2aServing: Boolean? = null,
 ) {
     /**
      * Whether this endpoint is OpenAI's or Azure's own for [model], as the server routes it: the

@@ -20,6 +20,8 @@ data class Agent(
     @SerialName("model_parameters") val modelParameters: JsonElement? = null,
     /** False when a chat may not change the agent's parameters for a turn (0.9.0-rc1); absent allows it. */
     @SerialName("allow_parameter_overrides") val allowParameterOverrides: Boolean? = null,
+    /** False when a chat or API request may not add its own instructions (0.9.0-rc1); absent allows it. */
+    @SerialName("allow_caller_instructions") val allowCallerInstructions: Boolean? = null,
     val artifacts: String? = null,
     @SerialName("access_level") val accessLevel: Int? = null,
     @SerialName("recursion_limit") val recursionLimit: Int? = null,
@@ -172,10 +174,18 @@ data class Agent(
     val repositoryInstructions: String? = null,
     /**
      * Memory partition for this agent: `"agent"` isolates memories per (user, agent),
-     * `"user"`/null uses the shared personal pool. Round-tripped only — mobile surfaces
-     * no picker for it.
+     * `"user"`/null uses the shared personal pool.
      */
     @SerialName("memory_scope") val memoryScope: String? = null,
+    /**
+     * `read` or `none` (0.9.0-rc1); null when the owner chose nothing. Writing is the `memory` entry in
+     * [tools], not a value here. A raw String, so a value this client doesn't know can't fail the decode.
+     */
+    @SerialName("memory_access") val memoryAccess: String? = null,
+    /** What the agent runs on when not a model set up here. Only `/expanded` carries it. */
+    @SerialName("sdk_runtime") val sdkRuntime: AgentRuntimeBinding? = null,
+    /** A list row's stand-in for [sdkRuntime]: [RUNTIME_A2A] or `other`; absent for a model set up here. */
+    val runtime: String? = null,
 ) {
     val avatarUrl: String?
         get() = try {
@@ -184,4 +194,12 @@ data class Agent(
                 else -> avatar?.jsonPrimitive?.content?.takeIf { it.startsWith("http") }
             }
         } catch (_: Exception) { null }
+
+    /** The agent runs on a remote A2A server: its own model, instructions and tools are not used. */
+    val isRemote: Boolean
+        get() = runtime == RUNTIME_A2A || (sdkRuntime != null && runtime == null)
+
+    companion object {
+        const val RUNTIME_A2A = "a2a"
+    }
 }

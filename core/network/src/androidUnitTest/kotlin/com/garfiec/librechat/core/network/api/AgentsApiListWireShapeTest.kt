@@ -160,4 +160,11 @@ class AgentsApiListWireShapeTest {
         assertThat(all.data.map { it.id }).containsExactly("agent_1", "agent_2").inOrder()
         assertThat(all.hasMore).isFalse()
     }
+
+    @Test
+    fun `a remote agent's id is one path segment`() = runTest {
+        api().getA2aAgent("travel desk/eu")
+
+        assertThat(lastRequest.url.encodedPath).endsWith("api/agents/a2a/travel%20desk%2Feu")
+    }
 }

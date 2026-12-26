@@ -146,4 +146,13 @@ class AgentSerializationTest {
         assertNull(decoded.searchProvider)
         assertNull(decoded.scraperProvider)
     }
+
+    @Test
+    fun agentRuntimeBindingAlwaysSendsItsProtocolVersion() {
+        val decoded = json.decodeFromString(Agent.serializer(), """{"id":"a","sdk_runtime":{"id":"travel","protocolVersion":1}}""")
+        assertEquals(AgentRuntimeBinding("travel"), decoded.sdkRuntime)
+
+        val sent = Json { encodeDefaults = false }.encodeToString(AgentRuntimeBinding.serializer(), AgentRuntimeBinding("travel"))
+        assertEquals("""{"id":"travel","protocolVersion":1}""", sent)
+    }
 }

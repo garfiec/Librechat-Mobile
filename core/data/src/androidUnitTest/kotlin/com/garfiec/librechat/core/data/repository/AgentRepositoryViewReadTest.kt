@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.core.model.response.AgentListResponse
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.google.common.truth.Truth.assertThat
@@ -96,5 +97,19 @@ class AgentRepositoryViewReadTest {
         provider.set(AccountId("srv:userB"))
 
         assertThat(repository.viewed("a1").category).isNull()
+    }
+
+    @Test
+    fun `both page reads take the runtime from the list row`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returns AgentListResponse(
+            data = listOf(Agent(id = "a1", runtime = "a2a"), Agent(id = "a2", runtime = "other")),
+        )
+        coEvery { agentsApi.getAgent("a1") } returns viewBody("a1")
+        coEvery { agentsApi.getAgentForEditing("a2") } returns Agent(id = "a2", sdkRuntime = AgentRuntimeBinding("desk"))
+        val repository = repository()
+        repository.getAgents()
+
+        assertThat(repository.viewed("a1").isRemote).isTrue()
+        assertThat((repository.getAgentForEditing("a2") as Result.Success).data.isRemote).isFalse()
     }
 }

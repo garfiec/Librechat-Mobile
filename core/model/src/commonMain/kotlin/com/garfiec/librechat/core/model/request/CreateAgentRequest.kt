@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.request
 
 import com.garfiec.librechat.core.model.AgentGitIdentity
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.core.model.AgentSubagentsConfig
 import com.garfiec.librechat.core.model.SupportContact
 import kotlinx.serialization.SerialName
@@ -52,4 +53,10 @@ data class CreateAgentRequest(
     @SerialName("code_environment_ids") val codeEnvironmentIds: List<String>? = null,
     val repositoryInstructions: String? = null,
     @SerialName("skills_scope") val skillsScope: String? = null,
+    @SerialName("skill_authoring_enabled") val skillAuthoringEnabled: Boolean? = null,
+    @SerialName("sdk_runtime") val sdkRuntime: AgentRuntimeBinding? = null,
+    @SerialName("allow_parameter_overrides") val allowParameterOverrides: Boolean? = null,
+    @SerialName("allow_caller_instructions") val allowCallerInstructions: Boolean? = null,
+    @SerialName("memory_access") val memoryAccess: String? = null,
+    @SerialName("memory_scope") val memoryScope: String? = null,
 )
