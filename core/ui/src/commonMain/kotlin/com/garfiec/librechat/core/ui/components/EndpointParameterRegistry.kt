@@ -226,10 +226,10 @@ object EndpointParameterRegistry {
         if (GPT_6_NO_MINIMAL.containsMatchIn(model) || (firstPartyEndpoint && alwaysReasons(model))) {
             return gpt6TierDefaults(definitions, model, firstPartyEndpoint)
         }
-        // Opus 5.5+ and the Mythos class run thinking always on with no sampling controls; the
+        // Opus 5.5+, Sonnet 5.6+ and the Mythos class run thinking always on with no sampling controls; the
         // server drops these values, so offering the controls lets the user set values that do nothing.
         if (hasAlwaysOnThinking(model)) return definitions.filterNot { it.key in ALWAYS_ON_THINKING_HIDDEN_KEYS }
-        // Sonnet 5.5+ keeps the toggle: "off" maps to its `between_tools` floor.
+        // Sonnet 5.5 keeps the toggle: "off" maps to its `between_tools` floor.
         if (hasBetweenToolsThinkingFloor(model)) {
             return definitions
                 .filterNot { it.key in BETWEEN_TOOLS_HIDDEN_KEYS }
@@ -314,15 +314,16 @@ object EndpointParameterRegistry {
 
     /**
      * MIRRORED from upstream `hasAlwaysOnThinking` (`packages/data-provider/src/bedrock.ts`): Opus 5.5
-     * and later, and the Mythos class, reject both `disabled` and `between_tools`.
+     * and later, Sonnet 5.6 and later, and the Mythos class reject both `disabled` and `between_tools`.
      */
     private fun hasAlwaysOnThinking(model: String): Boolean =
         isAtLeast(claudeVersion(model, OPUS_NAME_FIRST, OPUS_NUMBER_FIRST), 5, 5) ||
+            isAtLeast(claudeVersion(model, SONNET_NAME_FIRST, SONNET_NUMBER_FIRST), 5, 6) ||
             MYTHOS_CLASS.containsMatchIn(model)
 
-    /** MIRRORED from upstream `hasBetweenToolsThinkingFloor`: Sonnet 5.5 and later. */
+    /** MIRRORED from upstream `hasBetweenToolsThinkingFloor`: Sonnet 5.5, whose successors never turn thinking off. */
     private fun hasBetweenToolsThinkingFloor(model: String): Boolean =
-        isAtLeast(claudeVersion(model, SONNET_NAME_FIRST, SONNET_NUMBER_FIRST), 5, 5)
+        isAtLeast(claudeVersion(model, SONNET_NAME_FIRST, SONNET_NUMBER_FIRST), 5, 5) && !hasAlwaysOnThinking(model)
 
     /**
      * MIRRORED from upstream `hasAdaptiveHaikuThinking` (v0.8.9-rc1): Haiku 5.5 and later run adaptive
@@ -465,12 +466,15 @@ object EndpointParameterRegistry {
     /** gpt-6-sol / gpt-6-terra / gpt-6-luna, which take no `minimal` effort. */
     internal fun isGpt6NoMinimalTier(model: String): Boolean = GPT_6_NO_MINIMAL.containsMatchIn(model)
 
+    /** MIRRORED from upstream `GPT6_CYBER` (`packages/data-provider/src/families.ts`). */
+    private val GPT_6_CYBER = setOf("gpt-6-cyber", "gpt-6.2-cyber")
+
     /**
-     * `gpt-6-cyber` on the openAI parameter set, which takes no reasoning keys. Exact and
+     * A [GPT_6_CYBER] model on the openAI parameter set, which takes no reasoning keys. Exact and
      * case-sensitive, and only where [settingsKey] (any casing) is `openAI`, as upstream matches it.
      */
     internal fun isGpt6Cyber(settingsKey: String, model: String): Boolean =
-        model == "gpt-6-cyber" && settingsKey.equals("openAI", ignoreCase = true)
+        model in GPT_6_CYBER && settingsKey.equals("openAI", ignoreCase = true)
 
     /**
      * MIRRORED from upstream `getGoogleThinkingBudgetBounds` (`packages/data-provider/src/schemas.ts`).

@@ -172,6 +172,7 @@ class ReasoningSettingResolverTest {
         assertFalse("minimal" in ReasoningSettingResolver.resolve("openAI", "gpt-6-sol")!!.options!!)
         assertFalse("minimal" in ReasoningSettingResolver.resolve("openAI", "gpt-6-terra")!!.options!!)
         assertNull(ReasoningSettingResolver.resolve("openAI", "gpt-6-cyber"))
+        assertNull(ReasoningSettingResolver.resolve("openAI", "gpt-6.2-cyber"))
         assertEquals(
             listOf("", "low", "medium", "high", "xhigh"),
             ReasoningSettingResolver.resolve("custom", "x-ai/grok-4.7", params(reasoningFormat = "reasoningEffort"))?.options,
