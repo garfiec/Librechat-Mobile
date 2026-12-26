@@ -2191,7 +2191,9 @@ on the 0.8.8 line. Gated on config fields and exact capability versions, never o
 ```
 GET    /api/code-environments/:id/status          machine state + registered workspaces (BUILT, CodeEnvironmentsApi.status)
 PATCH  /api/code-environments/conversations/:id/decision   move/attach/detach/recover a saved chat (BUILT)
-GET    /api/code-environments                     the user's machines + pairable control planes (BUILT, Settings)
+GET    /api/code-environments                     the user's machines + pairable control planes (BUILT, Settings);
+                                                  0.9.0-rc1 adds `setupInstance?`, the address `lc-code setup` takes (absent
+                                                  when this user can't approve a computer)
 POST   /api/code-environments/pairings            pair a personal machine; one-time worker command (BUILT, Settings)
 PATCH  /api/code-environments/:id/settings        File changes / Commands and code permissions (BUILT, Settings)
 DELETE /api/code-environments/:id                 revoke and remove a machine (BUILT, Settings)

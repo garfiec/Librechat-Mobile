@@ -63,6 +63,14 @@ class CodeMachinesRepositoryTest {
     private val attemptId = "B".repeat(43)
 
     @Test
+    fun theListCarriesTheSetupAddressOnlyWhereTheServerSendsIt() = runTest {
+        val current = """{"environments":[],"controlPlanes":[{"id":"p","name":"Main"}],"setupInstance":"https://chat.example.com"}"""
+        val older = """{"environments":[],"controlPlanes":[{"id":"p","name":"Main"}]}"""
+        assertThat((repo(HttpStatusCode.OK, current).list() as Result.Success).data.setupInstance).isEqualTo("https://chat.example.com")
+        assertThat((repo(HttpStatusCode.OK, older).list() as Result.Success).data.setupInstance).isNull()
+    }
+
+    @Test
     fun pairingReturnsTheOneTimeCommandInputsAndRefreshesEndpoints() = runTest {
         val outcome = repo(
             HttpStatusCode.Created,

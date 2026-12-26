@@ -114,9 +114,10 @@
   scope is listed disabled.
 - Machines (network-direct): polled every 10 s while resumed; File changes / Commands only with
   permissions and `canEdit`; Delete only with `canDelete`; Connect VM only when `controlPlanes` exist.
+  With `setupInstance` too, Connect a computer leads and the list is re-read every 5 s.
   Every change refreshes `/api/endpoints` so the composer's machine list follows.
 - Setup approval (`CodeSetup(attemptId)`, also `librechat://code-setup/<id>`): polls every 2 s while the
-  attempt can move and the page is resumed; nothing is approved until a control plane is picked and Approve tapped. The routes
+  attempt can move and the page is resumed; nothing is approved until Approve is tapped, with a control plane picked unless there is only one. The routes
   run `requireSameOrigin`, which passes because the app sends no `Origin` or `Sec-Fetch-Site`: don't
   add either.
 

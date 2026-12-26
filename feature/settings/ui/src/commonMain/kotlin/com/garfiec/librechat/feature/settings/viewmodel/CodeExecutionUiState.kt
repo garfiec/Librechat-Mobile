@@ -58,6 +58,8 @@ data class CodeExecutionUiState(
     val machines: List<CodeMachineRow> = emptyList(),
     /** Empty: this server doesn't offer self-service workers, so pairing is not offered. */
     val controlPlanes: List<CodeControlPlaneOption> = emptyList(),
+    /** Installs the worker and starts a setup to approve; null where the server offers only pairing codes. */
+    val setupCommand: String? = null,
     val pairName: String = "",
     val pairPlaneId: String? = null,
     val pairing: Boolean = false,

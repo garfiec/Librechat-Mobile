@@ -7119,10 +7119,10 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/code/CodeEnvironmentManagement.kt",
-        "symbol": "CodeWorkerCommand.setup"
+        "symbol": "CodeWorkerCommand"
       },
-      "why": "The one-time command Settings shows after pairing: the pair and run invocations, their flags and the shell quoting.",
-      "failure_mode": "A user copies a command the current worker no longer understands; pairing fails on their machine with no hint from the app."
+      "why": "The commands Settings shows: installing the worker and starting lc-code setup, and the one-time pair and run invocations, with their flags and shell quoting.",
+      "failure_mode": "A user copies a command the current worker no longer understands; setup or pairing fails on their machine with no hint from the app."
     },
     {
       "id": "stateful-code-scopes",

@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.model.code.CodeEnvironmentPermissionSettings
 import com.garfiec.librechat.core.model.code.CodeEnvironmentStatus
 import com.garfiec.librechat.core.model.code.CodeEnvironmentSummary
 import com.garfiec.librechat.core.model.code.CodeEnvironmentUserSettings
+import com.garfiec.librechat.core.model.code.CodeEnvironmentsResponse
 import com.garfiec.librechat.core.model.code.CodeSetupAttempt
 import com.garfiec.librechat.core.model.code.CodeWorkerCommand
 import com.garfiec.librechat.core.model.code.CodeWorkerPairing
@@ -40,7 +41,8 @@ import kotlin.time.Instant
  * Settings › Code execution, web's `CodeEnvironments.tsx` and `StatefulWorkspaceDefault.tsx`: the
  * default workspace scope new agents get, the user's machines with their status and permissions,
  * pairing a new machine (the one-time worker command), removing one, and opening a worker's setup
- * link. Machine status is re-read every [POLL_MS] while the page is in front, as web polls it.
+ * link. Machine status is re-read every [POLL_MS] while the page is in front, as web polls it, and
+ * where a computer can be approved the list itself every [LIST_POLL_MS], so a finished setup shows up.
  */
 class CodeExecutionViewModel(
     private val machines: CodeMachinesRepository,
@@ -121,16 +123,7 @@ class CodeExecutionViewModel(
             }
             when (val result = machines.list()) {
                 is Result.Success -> {
-                    summaries.value = result.data.environments
-                    val planes = result.data.controlPlanes.map { CodeControlPlaneOption(it.id, it.displayName) }
-                    state.update { current ->
-                        current.copy(
-                            loading = false,
-                            loadFailed = false,
-                            controlPlanes = planes,
-                            pairPlaneId = current.pairPlaneId?.takeIf { id -> planes.any { it.id == id } } ?: planes.firstOrNull()?.id,
-                        )
-                    }
+                    show(result.data)
                     readStatuses()
                 }
                 else -> if (!quiet) state.update { it.copy(loading = false, loadFailed = true) }
@@ -138,10 +131,25 @@ class CodeExecutionViewModel(
         }
     }
 
-    /** Starts the status poll; the page calls it on resume and [stopPolling] on pause. */
+    private fun show(response: CodeEnvironmentsResponse) {
+        summaries.value = response.environments
+        val planes = response.controlPlanes.map { CodeControlPlaneOption(it.id, it.displayName) }
+        state.update { current ->
+            current.copy(
+                loading = false,
+                loadFailed = false,
+                controlPlanes = planes,
+                pairPlaneId = current.pairPlaneId?.takeIf { id -> planes.any { it.id == id } } ?: planes.firstOrNull()?.id,
+                setupCommand = response.setupInstance?.takeIf { planes.isNotEmpty() }?.let(CodeWorkerCommand::computerSetup),
+            )
+        }
+    }
+
+    /** Starts the status and list polls; the page calls it on resume and [stopPolling] on pause. */
     fun startPolling() {
         pollJob?.cancel()
         pollJob = viewModelScope.launch {
+            launch { pollList() }
             while (true) {
                 delay(POLL_MS)
                 readStatuses()
@@ -154,8 +162,19 @@ class CodeExecutionViewModel(
         pollJob = null
     }
 
-    private suspend fun readStatuses() = coroutineScope {
-        summaries.value.map { it.id }.map { id ->
+    private suspend fun pollList() {
+        while (true) {
+            delay(LIST_POLL_MS)
+            if (state.value.setupCommand == null) continue
+            val response = (machines.list() as? Result.Success)?.data ?: continue
+            show(response)
+            // The status route is rate limited: only a machine not read yet is asked here.
+            readStatuses(response.environments.map { it.id }.filterNot { it in statuses.value })
+        }
+    }
+
+    private suspend fun readStatuses(ids: List<String> = summaries.value.map { it.id }) = coroutineScope {
+        ids.map { id ->
             async { id to (environments.status(id) as? Result.Success)?.data }
         }.awaitAll().forEach { (id, status) -> statuses.update { it + (id to status) } }
     }
@@ -306,6 +325,7 @@ class CodeExecutionViewModel(
 
     private companion object {
         const val POLL_MS = 10_000L
+        const val LIST_POLL_MS = 5_000L
         const val PAIR_NAME_MAX = 100
     }
 }

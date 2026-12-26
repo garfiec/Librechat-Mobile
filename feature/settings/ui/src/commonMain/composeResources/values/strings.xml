@@ -977,7 +977,7 @@
     <string name="code_execution_title">Code execution</string>
     <string name="code_execution_summary">Machines, pairing and workspace defaults</string>
     <string name="code_environments">Code environments</string>
-    <string name="code_environments_description">Connect a sandboxed librechat-code worker running on a VM you control. The worker connects outbound and must be configured with its own sandbox and network policy.</string>
+    <string name="code_environments_description">Let agents work in a folder on your own computer or server, inside a sandbox. The computer needs no open port.</string>
     <string name="default_stateful_workspace">Default stateful workspace</string>
     <string name="default_stateful_workspace_description">Applied when you create a new agent. Existing agents keep their current workspace scope.</string>
     <string name="stateful_code_environment_user">User workspace (recommended)</string>
@@ -1004,6 +1004,10 @@
     <string name="code_environment_removed">Code environment removed</string>
     <string name="code_environment_remove_error">Could not revoke the code environment</string>
     <string name="code_environment_remove_in_use">An agent still uses this machine. Change that agent's machine first.</string>
+    <string name="code_environment_connect">Connect a computer</string>
+    <string name="code_environment_connect_description">Run these commands on that computer (macOS, Linux or WSL2). Setup asks which folder agents may use and what they may do there, then opens an approval page in its browser. Approve there, or paste the page's link below to approve here.</string>
+    <string name="code_environment_connect_bun">With Bun instead of npm, install with: %1$s</string>
+    <string name="code_environment_use_pairing_code">Use a pairing code instead</string>
     <string name="code_environment_pair">Connect VM</string>
     <string name="code_environment_name">Name</string>
     <string name="code_environment_name_placeholder">My development VM</string>
@@ -1053,7 +1057,8 @@
     <string name="code_setup_commands">Workspace commands</string>
     <string name="code_setup_enabled">Enabled</string>
     <string name="code_setup_disabled">Disabled</string>
-    <string name="code_setup_plane">Authorized control plane</string>
+    <string name="code_setup_only_plane">This computer will be added under %1$s.</string>
+    <string name="code_setup_plane">Where to add this computer</string>
     <string name="code_setup_plane_unavailable">The selected control plane is no longer available.</string>
     <string name="code_setup_verify">Only approve a setup you started. Compare the verification code and public key fingerprint with those shown on your machine.</string>
     <string name="code_setup_command_warning">Commands can modify files independently of the workspace file-write setting. Disabling file writes does not make commands read-only.</string>
