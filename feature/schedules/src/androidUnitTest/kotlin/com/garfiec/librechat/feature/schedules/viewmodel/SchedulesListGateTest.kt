@@ -175,10 +175,8 @@ class SchedulesListGateTest {
         assertThat(noticeFor(409, "permission_revoked")).isEqualTo(SchedulesListNotice.PERMISSION_REVOKED)
         assertThat(noticeFor(409, "project_deleted")).isEqualTo(SchedulesListNotice.PROJECT_DELETED)
         assertThat(noticeFor(409, "project_required")).isEqualTo(SchedulesListNotice.PROJECT_REQUIRED)
+        assertThat(noticeFor(409, "duplicate")).isEqualTo(SchedulesListNotice.RUN_FAILED)
         assertThat(vm.uiState.value.error).isNull()
-
-        assertThat(noticeFor(409, "duplicate")).isNull()
-        assertThat(vm.uiState.value.error).isEqualTo("Run skipped")
     }
 
     @Test

@@ -18,13 +18,16 @@ internal val Result.Error.isClusteredRefusal: Boolean
             ServerErrorCode.generationCodeOf(api.body) == ScheduleErrorCode.NOT_SUPPORTED
     }
 
-/** Why Run now started nothing, from the refusal's `skipped` code (409, or 429 for `rate_limited`); null for any other. */
+/**
+ * Why Run now started nothing, from the refusal's `skipped` code (409, or 429 for `rate_limited`); null
+ * for any other refusal. A code without words of its own never shows the server's text, which names it raw.
+ */
 internal val Result.Error.runSkippedNotice: SchedulesListNotice?
     get() {
         val body = (exception as? ApiException)?.body ?: return null
         val skipped = runCatching { Json.parseToJsonElement(body).jsonObject["skipped"]?.jsonPrimitive?.contentOrNull }
-            .getOrNull()
-        return RUN_SKIPPED_NOTICES[skipped]
+            .getOrNull() ?: return null
+        return RUN_SKIPPED_NOTICES[skipped] ?: SchedulesListNotice.RUN_FAILED
     }
 
 /** MIRRORED from upstream `RUN_SKIPPED_LABELS` (scripts/mirrors.json). */

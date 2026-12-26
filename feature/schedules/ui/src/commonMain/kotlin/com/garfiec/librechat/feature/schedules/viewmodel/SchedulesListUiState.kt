@@ -66,6 +66,9 @@ enum class SchedulesListNotice {
     RUN_CAPACITY,
     RUN_RATE_LIMITED,
 
+    /** Run now started nothing, for a reason the list has no words for. */
+    RUN_FAILED,
+
     /** Run now started nothing and the server turned the schedule off. */
     AGENT_DELETED,
     PERMISSION_REVOKED,

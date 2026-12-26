@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_agent
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_permission
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_project
 import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_project_required
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_now_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_balance
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_capacity
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_overlap
@@ -93,6 +94,7 @@ private fun SchedulesListNotice.message(): StringResource = when (this) {
     SchedulesListNotice.RUN_BALANCE -> Res.string.schedule_run_skipped_balance
     SchedulesListNotice.RUN_CAPACITY -> Res.string.schedule_run_skipped_capacity
     SchedulesListNotice.RUN_RATE_LIMITED -> Res.string.schedule_run_skipped_rate_limited
+    SchedulesListNotice.RUN_FAILED -> Res.string.schedule_run_now_failed
     SchedulesListNotice.AGENT_DELETED -> Res.string.schedule_disabled_agent
     SchedulesListNotice.PERMISSION_REVOKED -> Res.string.schedule_disabled_permission
     SchedulesListNotice.PROJECT_DELETED -> Res.string.schedule_disabled_project
