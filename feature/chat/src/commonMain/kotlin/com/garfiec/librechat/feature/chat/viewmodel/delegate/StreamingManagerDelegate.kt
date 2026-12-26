@@ -844,7 +844,7 @@ class StreamingManagerDelegate(
                 }
                 comparisonDelegate.endStreaming(clearContent = true)
                 queueDelegate.pause()
-                handle.state.conversationId?.let(host::reloadConversation)
+                host.reloadAfter(reason, handle.state.conversationId, streamOriginAccountId)
             }
             is StreamEndReason.ResumeExpired -> {
                 streamJob?.cancel()
@@ -855,7 +855,7 @@ class StreamingManagerDelegate(
                 // Safe here, unlike the abort paths: "expired" means the job completed and was
                 // cleaned up in the past — the resume gesture arrives at human latency, well
                 // clear of the emit-then-persist window.
-                handle.state.conversationId?.let(host::reloadConversation)
+                host.reloadAfter(reason, handle.state.conversationId, streamOriginAccountId)
             }
         }
     }
@@ -1189,7 +1189,7 @@ class StreamingManagerDelegate(
                         error = null
                         content = content.copy(retryInfo = null)
                     }
-                    host.reloadConversation(conversationId)
+                    host.reloadAfter(status.expiredEnd(), conversationId, streamOriginAccountId)
                     // The network error held the queue; a run the server reports completed releases it.
                     queueDelegate.releaseIfCompleted(status, pendingActionDelegate.generationEpoch)
                 }
@@ -1273,6 +1273,10 @@ private sealed interface StreamEndReason {
         val outcomeUserMessageId: String? = null,
         val outcomeResponseMessageId: String? = null,
     ) : StreamEndReason {
+        /** The server names an ending that saved no finished reply to read back. */
+        val stoppedOrFailed: Boolean
+            get() = outcome == TerminalOutcome.STATUS_ABORTED || outcome == TerminalOutcome.STATUS_ERROR
+
         /** The run that ended at [endedEpoch] completed: a stopped or failed run, or another run's outcome, is not. */
         fun completed(endedEpoch: Long?): Boolean =
             outcome == TerminalOutcome.STATUS_COMPLETE && endedEpoch != null && outcomeEpoch == endedEpoch
@@ -1518,3 +1522,13 @@ private fun MessagesState.withCreatedTurn(messageId: String, created: StreamEven
 
 private fun Result.Error.isRunReplaced(): Boolean =
     ServerErrorCode.generationCodeOf((exception as? ApiException)?.body) == ServerErrorCode.RUN_REPLACED
+
+/** The reload for a run that ended out of sight, retried unless the server says it was stopped or failed. */
+private fun StreamingHost.reloadAfter(reason: StreamEndReason, conversationId: String?, originAccount: AccountId?) {
+    if (conversationId == null) return
+    if (reason is StreamEndReason.ResumeExpired && reason.stoppedOrFailed) {
+        reloadConversation(conversationId)
+    } else {
+        reloadEndedRun(conversationId, originAccount)
+    }
+}

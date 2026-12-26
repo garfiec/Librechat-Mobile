@@ -501,6 +501,19 @@
       "failure_mode": "Upstream rewording the sentence makes every reconciliation read as a stream error again: the saved reply still loads, but under an alarming error banner, and the run is reported as failed when it was not. Nothing fails to decode."
     },
     {
+      "id": "history-reconcile-retry",
+      "upstream": {
+        "file": "packages/chat/src/core/resumable/history.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/ConversationLoadDelegate.kt",
+        "symbol": "HISTORY_RETRIES / HISTORY_RETRY_MS / HISTORY_REFUSALS (retryEndedRun)"
+      },
+      "why": "How often web reads the history again when a run ended out of sight and the first read failed: 2 more tries, 30 s apart, none after a 401, 403 or 404. Web retries only when the run is known to have completed; the client can't tell on a reconcile frame, so it retries there too, and after an expired run unless the server says it was aborted or failed.",
+      "failure_mode": "The client gives up earlier or later than web, and a finished reply stays missing until the chat is reopened."
+    },
+    {
       "id": "a2a-remote-step",
       "upstream": {
         "file": "packages/chat/src/core/parts/steps.ts",

@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
@@ -135,6 +136,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ContextProjectionDe
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationActionsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationLoadDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.DraftItemsDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndedRun
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndpointKeyStatusDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FavoritesDelegate
@@ -885,6 +887,8 @@ class ChatViewModel(
             }
             override fun reloadConversation(conversationId: String) =
                 conversationLoadDelegate.loadConversation(conversationId)
+            override fun reloadEndedRun(conversationId: String, originAccount: AccountId?) =
+                conversationLoadDelegate.loadConversation(conversationId, endedRun = EndedRun(originAccount))
             override fun reloadRestoringUnsaved(conversationId: String, unsent: Message, files: List<AttachedFile>) =
                 conversationLoadDelegate.loadConversation(conversationId, unsavedTurn = unsent, unsavedFiles = files)
             override fun unsendTurn(optimisticId: String?, files: List<AttachedFile>) {

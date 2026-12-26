@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -222,6 +224,87 @@ class ConversationLoadSettleTest {
         runCurrent()
 
         assertThat(flow.value.conversation.endpointRetired).isTrue()
+        scope.cancel()
+    }
+
+    /** What each server read of an ended run's thread answers, in order; the last answer repeats. */
+    private class EndedRunReads(vararg val answers: Result<List<Message>>) {
+        var count = 0
+        fun next() = answers[minOf(count++, answers.lastIndex)]
+    }
+
+    private fun failure(status: Int?) =
+        Result.Error(status?.let { ApiException(statusCode = it, message = "no") } ?: IllegalStateException("offline"))
+
+    private fun endedRunRepository(room: MutableStateFlow<List<Message>>, reads: EndedRunReads) =
+        mockk<MessageRepository>(relaxed = true).also { repository ->
+            every { repository.observeMessages(CONVERSATION_ID) } returns room
+            coEvery { repository.refreshMessages(CONVERSATION_ID, any(), any()) } coAnswers {
+                reads.next().also { if (it is Result.Success) room.value = it.data }
+            }
+        }
+
+    private fun stateWith(messages: List<Message>) = MutableStateFlow(
+        ChatUiState(
+            conversation = ConversationMetaState(conversationId = CONVERSATION_ID),
+            content = MessagesState(messages = messages, displayMessages = buildActiveMessagePath(messages)),
+        ),
+    )
+
+    @Test
+    fun `an ended run whose first read fails shows its reply from a retry`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(dispatcher + Job())
+        val asked = listOf(message("u1", parentId = null, isUser = true))
+        val reads = EndedRunReads(failure(null), Result.Success(asked + message("a1", parentId = "u1")))
+        val flow = stateWith(asked)
+        val delegate =
+            conversationLoadDelegate(ChatStateHandle(flow, scope), endedRunRepository(MutableStateFlow(asked), reads), dispatcher)
+
+        delegate.loadConversation(CONVERSATION_ID, endedRun = EndedRun(null))
+        runCurrent()
+        assertThat(flow.value.displayMessages.map { it.message.messageId }).containsExactly("u1")
+        advanceTimeBy(30_001)
+
+        assertThat(flow.value.displayMessages.map { it.message.messageId }).containsExactly("u1", "a1").inOrder()
+        advanceTimeBy(120_000)
+        assertThat(reads.count).isEqualTo(2)
+        scope.cancel()
+    }
+
+    @Test
+    fun `an ended run is read twice more at most, and once when refused`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        for ((status, expected) in listOf<Pair<Int?, Int>>(null to 3, 503 to 3, 401 to 1, 403 to 1, 404 to 1)) {
+            val scope = CoroutineScope(dispatcher + Job())
+            val reads = EndedRunReads(failure(status))
+            val delegate = conversationLoadDelegate(
+                ChatStateHandle(stateWith(emptyList()), scope),
+                endedRunRepository(MutableStateFlow(emptyList()), reads),
+                dispatcher,
+            )
+            delegate.loadConversation(CONVERSATION_ID, endedRun = EndedRun(null))
+            advanceTimeBy(300_000)
+            assertThat(reads.count).isEqualTo(expected)
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `an ended run's retry leaves the thread alone once another reply streams`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(dispatcher + Job())
+        val reads = EndedRunReads(failure(null))
+        val flow = stateWith(emptyList())
+        val delegate =
+            conversationLoadDelegate(ChatStateHandle(flow, scope), endedRunRepository(MutableStateFlow(emptyList()), reads), dispatcher)
+
+        delegate.loadConversation(CONVERSATION_ID, endedRun = EndedRun(null))
+        runCurrent()
+        flow.value = flow.value.copy(content = flow.value.content.copy(isStreaming = true))
+        advanceTimeBy(120_000)
+
+        assertThat(reads.count).isEqualTo(1)
         scope.cancel()
     }
 

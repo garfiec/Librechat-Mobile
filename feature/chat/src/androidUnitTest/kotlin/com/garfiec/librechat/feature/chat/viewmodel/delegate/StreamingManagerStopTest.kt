@@ -150,7 +150,7 @@ class StreamingManagerStopTest {
             verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
             verify(atLeast = 1) { queueDelegate.pause() }
             // No refetch — the frame is authoritative, so nothing races the server's persistence.
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             events.close()
             advanceUntilIdle()
         }
@@ -241,7 +241,7 @@ class StreamingManagerStopTest {
 
         assertThat(flow.value.isStreaming).isFalse()
         assertThat(flow.value.streamingContent).isEqualTo("half an answer")
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         // The partial panes survive too — same intent as preserving streamingContent.
         verify { comparisonDelegate.endStreaming(clearContent = false) }
         // The hold is re-asserted so a follow-up queued mid-round-trip keeps its affordance.
@@ -279,7 +279,7 @@ class StreamingManagerStopTest {
         verify {
             completionDelegate.onFinal(any(), any(), any(), any(), any(), any(), any(), any(), aborted = false)
         }
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         events.close()
         advanceUntilIdle()
     }
@@ -410,7 +410,7 @@ class StreamingManagerStopTest {
         advanceUntilIdle()
 
         coVerify(exactly = 0) { chatRepository.abortChat(any(), any(), any(), any()) }
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
     }
 
     private companion object {
