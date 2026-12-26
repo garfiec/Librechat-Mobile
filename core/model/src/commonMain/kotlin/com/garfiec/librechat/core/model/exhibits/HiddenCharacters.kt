@@ -28,8 +28,11 @@ fun visible(text: String): String = buildString(text.length) {
 /** `tool (server)` with both names [visible], each kept from reordering what stands around it. */
 fun liveToolLabel(server: String, tool: String): String = "${isolated(tool)} (${isolated(server)})"
 
-/** [name] made [visible] between a first-strong isolate and its end (the web's `<bdi>`). */
-fun isolated(name: String): String = "⁨${visible(name)}⁩"
+/**
+ * [name] made [visible] between a first-strong isolate and its end (the web's `<bdi>`), on one line:
+ * a line break would end the isolate and let the name pass for a line of the app's own.
+ */
+fun isolated(name: String): String = "⁨${visible(name).replace('\n', ' ').replace('\t', ' ')}⁩"
 
 private val HIDDEN_CATEGORIES = setOf(
     CharCategory.CONTROL,

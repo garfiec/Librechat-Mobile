@@ -43,6 +43,11 @@ class HiddenCharactersTest {
     }
 
     @Test
+    fun aNameStaysOnOneLine() {
+        assertEquals("\u2068Sales Made by You\u2069", isolated("Sales\nMade by\tYou"))
+    }
+
+    @Test
     fun aToolsNameCannotLeaveItsIsolate() {
         assertEquals(
             "\u2068read[U+2069][U+202E]x\u2069 (\u2068store\u2069)",
