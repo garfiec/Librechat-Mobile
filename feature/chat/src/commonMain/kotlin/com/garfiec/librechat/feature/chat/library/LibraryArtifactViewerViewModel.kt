@@ -55,7 +55,7 @@ class LibraryArtifactViewerViewModel(
     /** Shows [version], or the newest when null. */
     fun show(version: Int?) {
         viewModelScope.launch {
-            _state.update { it.copy(loading = true, failed = false, frameFailed = false, url = null) }
+            _state.update { it.copy(loading = true, failed = false, frameFailed = false, url = null, liveDataWebUrl = null) }
             when (val result = repository.view(artifactId, version)) {
                 is Result.Success -> applyAddress(result.data)
                 is Result.Error -> _state.update { it.copy(loading = false, failed = true) }
@@ -105,6 +105,11 @@ class LibraryArtifactViewerViewModel(
         when (message["method"]?.jsonPrimitive?.contentOrNull) {
             "exhibit/failed" -> _state.update { it.copy(frameFailed = true) }
             "exhibit/report" -> params?.let(::report)
+            // The page answered it `off` itself; what is left is to say so.
+            "tools/call" -> address?.let { shown ->
+                _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
+            }
+            "exhibit/link-refused" -> _state.update { it.copy(actionError = LibraryActionError.LINK_REFUSED) }
             "ui/open-link" -> openableLink((params?.get("url") as? JsonPrimitive)?.contentOrNull)?.let { url ->
                 _state.update { it.copy(pendingLink = url) }
             }

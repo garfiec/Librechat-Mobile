@@ -2660,7 +2660,10 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 reports findings (not_in_artifact explained), asks
                                                 before opening a link; rename, delete, versions
                                                 with restore, public link on/off and copy with
-                                                SHARE + exhibitsPublicLinks. Not built: archive and
+                                                SHARE + exhibitsPublicLinks. A live page's
+                                                tools/call is answered {ok:false, code:'off'} and
+                                                the viewer offers the web client instead; its
+                                                exhibit/link-refused shows a notice. Not built: archive and
                                                 the Archived tab, copy and create, editing, ACL
                                                 sharing, draft previews, the 8 s silence timeout
                                                 report, and live auto-open of a version a run saves)

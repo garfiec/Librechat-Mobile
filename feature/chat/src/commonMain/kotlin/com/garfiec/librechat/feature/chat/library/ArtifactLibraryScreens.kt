@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.library_error_delete
 import com.garfiec.librechat.feature.chat.resources.library_error_link
+import com.garfiec.librechat.feature.chat.resources.library_error_link_refused
 import com.garfiec.librechat.feature.chat.resources.library_error_outdated
 import com.garfiec.librechat.feature.chat.resources.library_error_rename
 import com.garfiec.librechat.feature.chat.resources.library_error_restore
@@ -71,8 +72,9 @@ fun LibraryArtifactViewerScreen(
     LaunchedEffect(state.deleted) { if (state.deleted) currentOnBack() }
     LaunchedEffect(state.actionError) {
         val error = state.actionError ?: return@LaunchedEffect
-        viewModel.consumeError()
         snackbar.showSnackbar(getString(error.message()))
+        // After the snackbar: consuming restarts this effect, which would take it down.
+        viewModel.consumeError()
     }
 
     val actions = remember(viewModel, onBack) {
@@ -124,5 +126,6 @@ private fun LibraryActionError.message() = when (this) {
     LibraryActionError.RESTORE -> Res.string.library_error_restore
     LibraryActionError.VERSIONS -> Res.string.library_error_versions
     LibraryActionError.LINK -> Res.string.library_error_link
+    LibraryActionError.LINK_REFUSED -> Res.string.library_error_link_refused
     LibraryActionError.OUTDATED -> Res.string.library_error_outdated
 }

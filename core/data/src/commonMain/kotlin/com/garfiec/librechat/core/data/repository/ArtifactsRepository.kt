@@ -74,6 +74,9 @@ interface ArtifactsRepository {
     /** `<server>/share/artifact/<linkId>`, which opens without an account. */
     fun publicLinkUrl(linkId: String): String
 
+    /** `<server>/a/<id>?v=<version>`, the artifact's page in the web client. */
+    fun webUrl(artifactId: String, version: Int): String
+
     /** The version the library viewer shows now, or null. */
     fun setShown(ref: ArtifactVersionRef?)
 
@@ -142,6 +145,9 @@ class ArtifactsRepositoryImpl(
 
     override fun publicLinkUrl(linkId: String): String =
         "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/share/artifact/$linkId"
+
+    override fun webUrl(artifactId: String, version: Int): String =
+        "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/a/$artifactId?v=$version"
 
     override fun setShown(ref: ArtifactVersionRef?) {
         shown = ref

@@ -84,7 +84,8 @@ class ArtifactsRepositoryTest {
     }
 
     @Test
-    fun `a public link opens under the deployment root`() = runTest {
+    fun `an artifact's web addresses open under the deployment root`() = runTest {
+        assertThat(repository().webUrl("a1", 3)).isEqualTo("https://chat.example.com/sub/a/a1?v=3")
         assertThat(repository().publicLinkUrl("L1")).isEqualTo("https://chat.example.com/sub/share/artifact/L1")
     }
 }

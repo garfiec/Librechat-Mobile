@@ -11,7 +11,9 @@ import io.ktor.http.Url
  * origins, so this page loads at [origin], the server's, and frames [url]. It answers the view
  * page's `exhibit/hello` with a channel as the web client's `connectFrame` does, and passes on
  * what comes back (`ui/notifications/initialized`, `exhibit/failed`, `exhibit/report`,
- * `ui/open-link`) as `{method, params}` JSON through the native bridge's `__sb_post`.
+ * `ui/open-link`, `exhibit/link-refused`) as `{method, params}` JSON through the native bridge's
+ * `__sb_post`. Each `tools/call` of a live page is answered `off`, since a page waits for its answer
+ * without a limit; native hears of the first one only.
  */
 internal class LibraryArtifactPage(val url: String, val origin: String, dark: Boolean) {
     private val context = """{"theme":"${if (dark) "dark" else "light"}","styles":{"variables":{}}}"""
@@ -29,7 +31,8 @@ $prelude
   var origin = new URL(${McpAppRelayPage.inlineScriptString(url)}).origin;
   var context = $context;
   var port = null;
-  var passed = ['ui/notifications/initialized', 'exhibit/failed', 'exhibit/report', 'ui/open-link'];
+  var passed = ['ui/notifications/initialized', 'exhibit/failed', 'exhibit/report', 'ui/open-link', 'exhibit/link-refused'];
+  var toldOfCalls = false;
   addEventListener('message', function (event) {
     if (port || event.source !== frame.contentWindow || event.origin !== origin) return;
     if (!event.data || event.data.method !== 'exhibit/hello') return;
@@ -37,6 +40,12 @@ $prelude
     port = channel.port1;
     port.onmessage = function (e) {
       var data = e.data;
+      if (data && data.method === 'tools/call') {
+        if (typeof data.id === 'number') port.postMessage({ id: data.id, answer: { ok: false, code: 'off' } });
+        if (!toldOfCalls) __sb_post({ method: data.method, params: null });
+        toldOfCalls = true;
+        return;
+      }
       if (!data || passed.indexOf(data.method) < 0) return;
       __sb_post({ method: data.method, params: data.params || null });
     };

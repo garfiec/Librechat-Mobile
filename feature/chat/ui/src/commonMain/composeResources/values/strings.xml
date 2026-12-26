@@ -1606,10 +1606,13 @@
     <string name="library_viewer_open_link_title">Open this link?</string>
     <string name="library_viewer_open_link_body">The artifact wants to open %1$s</string>
     <string name="library_viewer_open">Open</string>
+    <string name="library_viewer_live_off">This page uses live data, which this app can’t show.</string>
+    <string name="library_viewer_open_web">Open on the web</string>
     <string name="library_error_rename">Couldn’t rename the artifact</string>
     <string name="library_error_delete">Couldn’t delete the artifact</string>
     <string name="library_error_restore">Couldn’t restore this version</string>
     <string name="library_error_versions">Couldn’t load the versions</string>
     <string name="library_error_link">Couldn’t change the public link</string>
+    <string name="library_error_link_refused">The link wasn’t opened. A page with live data can only open addresses written in its files.</string>
     <string name="library_error_outdated">The artifact was changed elsewhere. Here is the new one; try again.</string>
 </resources>

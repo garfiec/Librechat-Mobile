@@ -109,6 +109,31 @@ class LibraryArtifactViewerViewModelTest {
     }
 
     @Test
+    fun `a page that asks for live data says so with its web address until another version is shown`() = runTest(testDispatcher) {
+        every { repository.webUrl("a1", 3) } returns "https://chat.example.com/a/a1?v=3"
+        val viewModel = LibraryArtifactViewerViewModel(repository, "a1", null)
+        advanceUntilIdle()
+
+        viewModel.onFrameMessage("""{"method":"tools/call","params":null}""")
+        assertThat(viewModel.state.value.liveDataWebUrl).isEqualTo("https://chat.example.com/a/a1?v=3")
+
+        viewModel.show(null)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.liveDataWebUrl).isNull()
+    }
+
+    @Test
+    fun `a link the page may not open is reported and not offered`() = runTest(testDispatcher) {
+        val viewModel = LibraryArtifactViewerViewModel(repository, "a1", null)
+        advanceUntilIdle()
+
+        viewModel.onFrameMessage("""{"method":"exhibit/link-refused","params":{"url":"https://example.com/?d=1"}}""")
+
+        assertThat(viewModel.state.value.pendingLink).isNull()
+        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.LINK_REFUSED)
+    }
+
+    @Test
     fun `restoring an older version builds on the newest and then shows it`() = runTest(testDispatcher) {
         coEvery { repository.view("a1", 1) } returns Result.Success(address(1, current = 3, permissions = PermissionBits.EDIT))
         coEvery { repository.restore("a1", 3, 1) } returns Result.Success(mockk(relaxed = true))

@@ -55,11 +55,13 @@ import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_body
 import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_title
 import com.garfiec.librechat.feature.chat.resources.library_viewer_files
 import com.garfiec.librechat.feature.chat.resources.library_viewer_frame_failed
+import com.garfiec.librechat.feature.chat.resources.library_viewer_live_off
 import com.garfiec.librechat.feature.chat.resources.library_viewer_load_failed
 import com.garfiec.librechat.feature.chat.resources.library_viewer_more
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open_link_body
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open_link_title
+import com.garfiec.librechat.feature.chat.resources.library_viewer_open_web
 import com.garfiec.librechat.feature.chat.resources.library_viewer_outdated
 import com.garfiec.librechat.feature.chat.resources.library_viewer_public_link
 import com.garfiec.librechat.feature.chat.resources.library_viewer_public_link_description
@@ -128,6 +130,7 @@ fun LibraryArtifactViewerContent(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (state.outdated) OutdatedNotice(state, actions)
+            state.liveDataWebUrl?.let { url -> LiveDataNotice(onOpenWeb = { actions.onOpenLink(url) }) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val url = state.url
                 when {
@@ -247,6 +250,23 @@ private fun OutdatedNotice(state: LibraryArtifactViewerUiState, actions: Library
         AdaptiveTextButton(onClick = { actions.onShowVersion(null) }) {
             Text(stringResource(Res.string.library_viewer_show_newest))
         }
+    }
+    AdaptiveDivider()
+}
+
+@Composable
+private fun LiveDataNotice(onOpenWeb: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.library_viewer_live_off),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        AdaptiveTextButton(onClick = onOpenWeb) { Text(stringResource(Res.string.library_viewer_open_web)) }
     }
     AdaptiveDivider()
 }

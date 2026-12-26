@@ -8248,8 +8248,8 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
         "symbol": "LibraryArtifactPage (+ openableLink in LibraryArtifactViewerViewModel.kt)"
       },
-      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report and ui/open-link (https, http, mailto, at most 64k characters).",
-      "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined."
+      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report, exhibit/link-refused and ui/open-link (https, http, mailto, at most 64k characters). A live page's tools/call is answered {id, answer: {ok: false, code: 'off'}}.",
+      "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined. An unanswered tools/call leaves a live page waiting for good."
     }
   ]
 }
