@@ -613,7 +613,7 @@ data class ChatUiState(
     val fileUploadEnabled: Boolean
         get() {
             val config = fileUploadConfig ?: return true
-            return !config.resolveEndpointFileConfig(fileConfigEndpoint).disabled
+            return !config.resolveEndpointFileConfig(fileConfigEndpoint, gates.defaultFileLimitsCoverAll).disabled
         }
 
     /**
@@ -1079,7 +1079,7 @@ data class ChatUiState(
         get() {
             val config = fileUploadConfig ?: return false
             if (!fileUploadEnabled || !isCodeInterpreterAvailable || !runCodeEnabled) return false
-            if (!config.resolveEndpointFileConfig(fileConfigEndpoint).legacyFileUploadUX) return false
+            if (!config.resolveEndpointFileConfig(fileConfigEndpoint, gates.defaultFileLimitsCoverAll).legacyFileUploadUX) return false
             if (selectedEndpoint != EndpointConstants.AGENTS) return true
             return selectedAgentUploadTools()?.contains(ToolConstants.EXECUTE_CODE) == true
         }
@@ -1130,11 +1130,12 @@ data class ChatUiState(
             agentProvider = routingAgentProvider,
             serverVersion = gates.backendVersion,
             macroExcelParsed = gates.macroExcelTextSupported,
+            pptxParsed = gates.pptxTextSupported,
         )
     }
 
     private fun textExtractable(mimeType: String?): Boolean =
-        isTextExtractable(mimeType, gates.backendVersion, gates.macroExcelTextSupported)
+        isTextExtractable(mimeType, gates.backendVersion, gates.macroExcelTextSupported, gates.pptxTextSupported)
 
     /**
      * The agent provider a routing decision may be made against.

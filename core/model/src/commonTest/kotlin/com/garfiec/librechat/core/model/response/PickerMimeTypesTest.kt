@@ -115,6 +115,14 @@ class PickerMimeTypesTest {
     }
 
     @Test
+    fun theTextRouteAdmitsPptxOnlyWhereTheServerParsesIt() {
+        val pptx = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        val narrowed = config("^image/.*$", "^application/pdf$")
+        assertContains(narrowed.pickerMimeTypes(includeTextRoute = true, pptxParsed = true), pptx)
+        assertFalse(pptx in narrowed.pickerMimeTypes(includeTextRoute = true))
+    }
+
+    @Test
     fun anUnrestrictedAllowlistStaysUnrestrictedWithTheTextRoute() {
         // Empty means "no restriction" — appending to it would turn no filter into a narrow one.
         assertEquals(emptyList(), FileUploadConfig().pickerMimeTypes(includeTextRoute = true))

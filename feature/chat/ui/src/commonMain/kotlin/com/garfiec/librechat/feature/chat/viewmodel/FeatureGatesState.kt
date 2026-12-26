@@ -268,6 +268,10 @@ data class FeatureGatesState(
     val backendVersion: String? = null,
     /** Whether the server's parser extracts `.xlsm`/`.xlsb`, so they may route to text (`parsesMacroExcel`). */
     val macroExcelTextSupported: Boolean = false,
+    /** Whether the server's parser extracts `.pptx`, so it may route to text (`parsesPptx`). */
+    val pptxTextSupported: Boolean = false,
+    /** Whether the admin's default file limits also apply to agents, Anthropic and custom endpoints. */
+    val defaultFileLimitsCoverAll: Boolean = false,
 )
 
 /**

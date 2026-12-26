@@ -77,7 +77,9 @@ import com.garfiec.librechat.core.model.pullrequest.pullRequestsAvailable
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnReceiptSource
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.response.defaultFileLimitsCoverAll
 import com.garfiec.librechat.core.model.response.parsesMacroExcel
+import com.garfiec.librechat.core.model.response.parsesPptx
 import com.garfiec.librechat.core.notifications.LiveReplies
 import com.garfiec.librechat.core.notifications.ReplyWatch
 import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
@@ -1410,6 +1412,8 @@ class ChatViewModel(
                             reasoningLastsForConversation = reasoningLastsForConversation,
                             backendVersion = detected?.version,
                             macroExcelTextSupported = parsesMacroExcel(detected),
+                            pptxTextSupported = parsesPptx(detected),
+                            defaultFileLimitsCoverAll = defaultFileLimitsCoverAll(detected),
                         ),
                     )
                 }

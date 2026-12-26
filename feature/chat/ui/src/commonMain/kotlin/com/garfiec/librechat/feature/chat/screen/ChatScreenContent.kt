@@ -375,11 +375,15 @@ fun ChatScreenContent(
         uiState.fileConfigEndpoint,
         uiState.isFileContextAvailable,
         uiState.gates.backendVersion,
+        uiState.gates.pptxTextSupported,
+        uiState.gates.defaultFileLimitsCoverAll,
     ) {
         uiState.fileUploadConfig?.pickerMimeTypes(
             endpoint = uiState.fileConfigEndpoint,
             includeTextRoute = uiState.isFileContextAvailable,
             serverVersion = uiState.gates.backendVersion,
+            pptxParsed = uiState.gates.pptxTextSupported,
+            defaultCoversAll = uiState.gates.defaultFileLimitsCoverAll,
         ).orEmpty()
     }
     val attachmentActions = slots.attachmentActions(filePickerMimeTypes)

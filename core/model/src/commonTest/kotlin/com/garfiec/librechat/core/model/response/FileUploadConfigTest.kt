@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.model.response
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,6 +118,46 @@ class FileUploadConfigTest {
             endpoints = mapOf(default, agents, "OpenRouter" to EndpointFileConfig(fileLimit = 2)),
         )
         assertEquals(10L * MB, ownEntry.effectiveFileSizeLimit("OpenRouter"))
+    }
+
+    @Test
+    fun whereTheDefaultCoversAllEveryEndpointInheritsIt() {
+        val images = listOf("^image/.*$")
+        val default = "default" to EndpointFileConfig(fileSizeLimitMb = 10.0, supportedMimeTypes = images)
+        val config = FileUploadConfig(endpoints = mapOf(default))
+        for (endpoint in listOf("agents", "assistants", "anthropic", "openAI", "OpenRouter")) {
+            assertEquals(10L * MB, config.effectiveFileSizeLimit(endpoint, defaultCoversAll = true), endpoint)
+            assertEquals(images, config.effectiveSupportedMimeTypes(endpoint, defaultCoversAll = true), endpoint)
+        }
+        val off = FileUploadConfig(endpoints = mapOf("default" to EndpointFileConfig(disabled = true)))
+        assertEquals(true, off.resolveEndpointFileConfig("agents", defaultCoversAll = true).disabled)
+        assertEquals(false, off.resolveEndpointFileConfig("agents").disabled)
+    }
+
+    @Test
+    fun whereTheDefaultCoversAllAnEntryFillsItsUnsetFieldsFromIt() {
+        val config = FileUploadConfig(
+            endpoints = mapOf(
+                "default" to EndpointFileConfig(fileSizeLimitMb = 10.0, supportedMimeTypes = listOf("^image/.*$")),
+                "agents" to EndpointFileConfig(fileLimit = 3),
+                "anthropic" to EndpointFileConfig(fileSizeLimitMb = 5.0),
+            ),
+        )
+        assertEquals(10L * MB, config.effectiveFileSizeLimit("agents", defaultCoversAll = true))
+        // A custom endpoint still reads the agents entry before the default.
+        assertEquals(10L * MB, config.effectiveFileSizeLimit("OpenRouter", defaultCoversAll = true))
+        assertEquals(5L * MB, config.effectiveFileSizeLimit("anthropic", defaultCoversAll = true))
+        // A document-capable provider's entry keeps the built-in list, not the default's.
+        assertEquals(emptyList(), config.effectiveSupportedMimeTypes("anthropic", defaultCoversAll = true))
+    }
+
+    @Test
+    fun defaultCoversAllIsPlacedByVersionOrDevCommitDate() {
+        assertEquals(true, defaultFileLimitsCoverAll(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)))
+        assertEquals(true, defaultFileLimitsCoverAll(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-25")))
+        assertEquals(false, defaultFileLimitsCoverAll(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-24")))
+        assertEquals(false, defaultFileLimitsCoverAll(DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL)))
+        assertEquals(false, defaultFileLimitsCoverAll(null))
     }
 
     @Test

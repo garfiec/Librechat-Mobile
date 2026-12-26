@@ -41,7 +41,8 @@ class UploadRoutingTest {
         agentProvider: String? = null,
         serverVersion: String? = null,
         macroExcelParsed: Boolean = false,
-    ) = resolveUploadRoute(mime, endpoint, endpointType, agentProvider, serverVersion, macroExcelParsed)
+        pptxParsed: Boolean = false,
+    ) = resolveUploadRoute(mime, endpoint, endpointType, agentProvider, serverVersion, macroExcelParsed, pptxParsed)
 
     @Test
     fun fileSearchUploadsCarryTheFileSearchToolResource() {
@@ -444,6 +445,25 @@ class UploadRoutingTest {
         assertFalse(parsesMacroExcel(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-03")))
         assertFalse(parsesMacroExcel(DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL)))
         assertFalse(parsesMacroExcel(null))
+    }
+
+    @Test
+    fun pptxExtractsOnlyWhereTheServerParsesIt() {
+        assertEquals(UploadRoute.TEXT, route(pptx, "anthropic", pptxParsed = true))
+        assertTrue(isTextExtractable(pptx, pptxParsed = true))
+        // An older server stores the ZIP's bytes as the text, so it stays on the provider.
+        assertEquals(UploadRoute.PROVIDER, route(pptx, "anthropic", serverVersion = "0.9.0-rc1"))
+        assertFalse(isTextExtractable(pptx))
+    }
+
+    @Test
+    fun pptxParserIsPlacedByVersionOrDevCommitDate() {
+        assertTrue(parsesPptx(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)))
+        assertTrue(parsesPptx(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-23")))
+        // The parser landed late on 2026-12-22, so that day's builds may lack it.
+        assertFalse(parsesPptx(DetectedBackend("0.8.9", BackendBuildClass.DEV, "2026-12-22")))
+        assertFalse(parsesPptx(DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL)))
+        assertFalse(parsesPptx(null))
     }
 
     @Test
