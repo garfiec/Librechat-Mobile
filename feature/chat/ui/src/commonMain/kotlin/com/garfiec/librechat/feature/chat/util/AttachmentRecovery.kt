@@ -1,8 +1,8 @@
 package com.garfiec.librechat.feature.chat.util
 
-import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.isFailure
 import com.garfiec.librechat.core.model.request.NO_PARENT
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -263,7 +263,7 @@ fun findAttachmentRecovery(path: List<Message>, failed: Message): AttachmentReco
 fun failureText(message: Message): String? {
     if (message.isCreatedByUser) return null
     if (message.error && message.content.isNullOrEmpty() && message.text.isNotBlank()) return message.text
-    val part = message.content?.lastOrNull { it.type == ContentType.ERROR } ?: return null
+    val part = message.content?.lastOrNull { it.isFailure() } ?: return null
     return part.error ?: part.text.orEmpty()
 }
 
@@ -296,7 +296,7 @@ fun attachmentRecoveries(
     exclusionSupported: Boolean = false,
     excluded: Set<String>? = null,
 ): Map<String, AttachmentRecoveryView> {
-    if (path.none { !it.isCreatedByUser && (it.error || it.content?.any { p -> p.type == ContentType.ERROR } == true) }) {
+    if (path.none { !it.isCreatedByUser && (it.error || it.content?.any { p -> p.isFailure() } == true) }) {
         return emptyMap()
     }
     return path.mapNotNull { recoveryViewFor(path, it, branchSupported, exclusionSupported, excluded) }

@@ -219,4 +219,10 @@ class AttachmentRecoveryTest {
         )
         assertEquals(listOf("f_u", "att", "img"), messageFileIds(message))
     }
+
+    @Test
+    fun a_note_on_a_good_reply_is_no_failure() {
+        val note = MessageContentPart(type = ContentType.ERROR, error = """{"type":"a2a_answer_revised"}""")
+        assertNull(failureText(Message(messageId = "a1", conversationId = "c1", text = "", content = listOf(note))))
+    }
 }

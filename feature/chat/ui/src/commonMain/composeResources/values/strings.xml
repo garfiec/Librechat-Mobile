@@ -529,6 +529,19 @@
         <item quantity="one">%1$d cancelled</item>
         <item quantity="other">%1$d cancelled</item>
     </plurals>
+    <!-- The group's title when a remote agent never said how some of its steps ended. -->
+    <plurals name="activity_n_actions">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
+    <plurals name="activity_n_unreported">
+        <item quantity="one">%1$d without a result</item>
+        <item quantity="other">%1$d without a result</item>
+    </plurals>
+    <!-- A step a remote agent says it took. %1$s is the remote agent's host. -->
+    <string name="a2a_step_from">from %1$s</string>
+    <string name="a2a_step_no_result">No result reported</string>
+    <string name="a2a_step_shortened">Shortened</string>
     <string name="steer_sent_during_reply">sent while replying</string>
     <string name="state_expanded">Expanded</string>
     <string name="state_collapsed">Collapsed</string>
@@ -787,6 +800,21 @@
     <string name="error_empty_messages">There was nothing left to send after this conversation was trimmed to fit the model's context. Start a new conversation, or switch to a model with a larger window.</string>
     <string name="error_code_workspace_unavailable">The selected code workspace is unavailable. Reconnect its machine or choose an available workspace, then try again.</string>
     <string name="error_stateful_code_environment_not_allowed">This server doesn't allow a persistent code environment. Turn it off in the code interpreter options and try again.</string>
+    <string name="error_endpoint_address_blocked">This endpoint is not available. Contact your administrator.</string>
+    <string name="error_code_environment_refused">This agent's code environment is not available. Contact your administrator.</string>
+    <string name="error_sdk_runtime_invalid">What this agent runs on is not set up correctly. Ask an administrator to check it.</string>
+    <string name="error_sdk_runtime_forbidden">You do not have access to what this agent runs on. Ask an administrator, or use another agent.</string>
+    <string name="error_sdk_runtime_unavailable">What this agent runs on is not available on this server. Ask an administrator, or choose something else in the agent's settings.</string>
+    <string name="error_sdk_runtime_tools_unsupported">This agent runs on a remote agent, which cannot use tools from here. Remove the tools from the agent, then try again.</string>
+    <string name="error_sdk_runtime_composition_unsupported">What this agent runs on cannot work with other agents. Remove its subagents and handoffs, then try again.</string>
+    <string name="error_a2a_unavailable">The remote agent could not be reached or stopped answering. Try again later.</string>
+    <string name="error_a2a_task_failed">The remote agent could not complete the task.</string>
+    <string name="error_a2a_rejected">The remote agent refused the task or canceled it.</string>
+    <string name="error_a2a_too_large">The message or the answer is too large for this remote agent.</string>
+    <string name="error_a2a_files_unsupported">The remote agent does not accept these files. Remove the attachments and resend the message.</string>
+    <string name="error_a2a_question_unsupported">The remote agent asked a question that cannot be answered here, so the task was canceled.</string>
+    <string name="error_a2a_history_unsupported">The remote agent cannot see the earlier messages of this request. Send a single message.</string>
+    <string name="error_a2a_answer_revised">The remote agent changed its answer after it was shown. The text below the line is its final answer.</string>
     <string name="error_auth_rate_limited">Too many sign-in attempts. Wait a moment and try again.</string>
     <string name="error_auth_banned">This account or network is blocked from signing in. Contact an administrator.</string>
     <string name="error_auth_cross_origin">The server rejected the sign-in as coming from another site. Report this — it is an app bug, not a password problem.</string>
@@ -1422,6 +1450,8 @@
     <string name="tool_name_list_artifacts">List Artifacts</string>
     <string name="tool_name_inspect_artifact">Check Artifact</string>
     <string name="tool_name_artifact_guide">Artifact Guide</string>
+    <string name="tool_name_a2a_files">Save Files</string>
+    <string name="tool_name_a2a_step">Agent Step</string>
     <string name="exhibit_created">Created %1$s</string>
     <string name="exhibit_creating">Creating %1$s</string>
     <string name="exhibit_updated">Updated %1$s</string>

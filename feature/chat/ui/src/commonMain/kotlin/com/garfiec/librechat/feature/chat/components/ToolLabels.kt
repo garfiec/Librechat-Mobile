@@ -6,6 +6,8 @@ import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.background_tasks_title
 import com.garfiec.librechat.feature.chat.resources.picker_type_skill
+import com.garfiec.librechat.feature.chat.resources.tool_name_a2a_files
+import com.garfiec.librechat.feature.chat.resources.tool_name_a2a_step
 import com.garfiec.librechat.feature.chat.resources.tool_name_artifact_guide
 import com.garfiec.librechat.feature.chat.resources.tool_name_ask_user_question
 import com.garfiec.librechat.feature.chat.resources.tool_name_code
@@ -47,9 +49,10 @@ internal fun parseToolName(raw: String): ParsedToolName {
     return ParsedToolName(mcpServer = null, toolName = raw, friendlyName = TOOL_FRIENDLY_NAMES[raw])
 }
 
-/** The name web gives an artifact tool's plain card ("Artifact Guide"); null for any other tool. */
-internal fun artifactToolLabel(name: String?): StringResource? =
-    name?.takeIf(ArtifactTools::isArtifactTool)?.let(TOOL_FRIENDLY_NAMES::get)
+/** The name an artifact tool's or a remote agent's plain card is titled with ("Artifact Guide"); null for any other tool. */
+internal fun plainCardLabel(name: String?): StringResource? =
+    name?.takeIf { ArtifactTools.isArtifactTool(it) || it == ToolConstants.A2A_FILES || it == ToolConstants.A2A_STEP }
+        ?.let(TOOL_FRIENDLY_NAMES::get)
 
 internal const val MCP_TOOL_DELIMITER = "_mcp_"
 
@@ -80,4 +83,6 @@ private val TOOL_FRIENDLY_NAMES: Map<String, StringResource> = mapOf(
     ArtifactTools.LIST to Res.string.tool_name_list_artifacts,
     ArtifactTools.INSPECT to Res.string.tool_name_inspect_artifact,
     ArtifactTools.GUIDE to Res.string.tool_name_artifact_guide,
+    ToolConstants.A2A_FILES to Res.string.tool_name_a2a_files,
+    ToolConstants.A2A_STEP to Res.string.tool_name_a2a_step,
 )

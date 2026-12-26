@@ -374,7 +374,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ActivityGroup.kt",
         "symbol": "activityGroupOutcome / toolCallOutcome / isSpanFailed (memory verdict via isFailedMemoryToolCall in ToolCallParsing.kt)"
       },
-      "why": "Web's getToolMeta decides each call's verdict for anything summarizing calls: the run step's terminal status, memory tools' prose failures and error artifacts (isMemoryFailureOutput), generic error output, an attached-workspace bash_tool's exit trailer, a background-task poll's outcome. ToolCallGroup reads the header as failed only when every call failed (isSpanFailed) or the label says failed, and shows a partial label as a warning only when the counts cannot corroborate it (partialMarkerFallback). toolCallOutcome and ActivityOutcome port those rules; the background_task_status attachment arm is not ported.",
+      "why": "Web's getToolMeta decides each call's verdict for anything summarizing calls: the run step's terminal status, memory tools' prose failures and error artifacts (isMemoryFailureOutput), generic error output, an attached-workspace bash_tool's exit trailer, a background-task poll's outcome. ToolCallGroup reads the header as failed only when every call failed (isSpanFailed) or the label says failed, and shows a partial label as a warning only when the counts cannot corroborate it (partialMarkerFallback). toolCallOutcome and ActivityOutcome port those rules, with the count of remote (a2a_step) calls that ended without a result, which turns the unlabelled header into 'N actions'; the background_task_status attachment arm is not ported.",
       "failure_mode": "Web changes which memory calls count as failed in its group header and the mobile card keeps the old rule. The card is still drawn; its error state disagrees with web's."
     },
     {
@@ -499,6 +499,32 @@
       },
       "why": "A generation reconciled away is rewritten to an ordinary `event: error` frame for protocol-v1 clients. `final: true` there is a writeEvent option consumed by telemetry, never a body field, and the genuine-error frame on the same route also carries generationProtocolVersion -- so this literal sentence is the only thing on the wire separating a benign reconciliation (the reply is saved; refetch it) from a real stream failure.",
       "failure_mode": "Upstream rewording the sentence makes every reconciliation read as a stream error again: the saved reply still loads, but under an alarming error banner, and the run is reported as failed when it was not. Nothing fails to decode."
+    },
+    {
+      "id": "a2a-remote-step",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/steps.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/A2aStep.kt",
+        "symbol": "a2aStep / isUnreportedStep"
+      },
+      "why": "How the card of an a2a_step call reads the remote agent's step out of the stored arguments (tool, host, input, cut), and when a step counts as unreported: completed with no output, where an empty output is a result.",
+      "failure_mode": "The card falls back to 'Agent Step' with no input, or a step without a result reads as an ordinary finished one."
+    },
+    {
+      "id": "a2a-parts",
+      "upstream": {
+        "file": "packages/data-provider/src/a2a.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/content/MessageContentPart.kt",
+        "symbol": "MessageContentPart.isFailure (tool name: ToolConstants.A2A_STEP in core/common Constants.kt)"
+      },
+      "why": "The a2a_step tool name and argument shape, and isFailurePart: which error parts are notes on a good reply rather than failures. Only a2a_answer_revised is one.",
+      "failure_mode": "A note on a good reply is drawn, copied and offered recovery as a failure, or remote steps show their raw tool name."
     },
     {
       "id": "stream-error-types",

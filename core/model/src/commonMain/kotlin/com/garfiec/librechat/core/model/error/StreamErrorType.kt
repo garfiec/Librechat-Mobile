@@ -275,6 +275,54 @@ enum class StreamErrorType(
 
     /** Reply protection blocked the reply; only the approved text is kept. */
     ASSISTANT_OUTPUT_BLOCKED("assistant_output_blocked"),
+
+    /** The custom endpoint's address is one this server does not allow. */
+    ENDPOINT_ADDRESS_BLOCKED("endpoint_address_blocked"),
+
+    /** The code environment the agent is set to use refused it or is not available. */
+    CODE_ENVIRONMENT_REFUSED("code_environment_refused"),
+
+    /** The runtime an agent runs on is set up wrong. */
+    SDK_RUNTIME_INVALID("sdk_runtime_invalid"),
+
+    /** The user may not use the runtime the agent runs on. */
+    SDK_RUNTIME_FORBIDDEN("sdk_runtime_forbidden"),
+
+    /** This server does not have the runtime the agent runs on. */
+    SDK_RUNTIME_UNAVAILABLE("sdk_runtime_unavailable"),
+
+    /** The agent runs on a remote agent, which takes no tools from here. */
+    SDK_RUNTIME_TOOLS_UNSUPPORTED("sdk_runtime_tools_unsupported"),
+
+    /** The agent's runtime cannot have subagents or handoffs. */
+    SDK_RUNTIME_COMPOSITION_UNSUPPORTED("sdk_runtime_composition_unsupported"),
+
+    /** The remote (A2A) agent could not be reached or stopped answering. */
+    A2A_UNAVAILABLE("a2a_unavailable"),
+
+    /** The remote agent failed the task. */
+    A2A_TASK_FAILED("a2a_task_failed"),
+
+    /** The remote agent refused the task or canceled it. */
+    A2A_REJECTED("a2a_rejected"),
+
+    /** The message or the answer is over the size limit for a remote agent. */
+    A2A_TOO_LARGE("a2a_too_large"),
+
+    /** The remote agent does not take the attached files. */
+    A2A_FILES_UNSUPPORTED("a2a_files_unsupported"),
+
+    /** The remote agent asked something this run could not put to the user. */
+    A2A_QUESTION_UNSUPPORTED("a2a_question_unsupported"),
+
+    /** The request carried earlier messages, which a remote agent cannot be given. */
+    A2A_HISTORY_UNSUPPORTED("a2a_history_unsupported"),
+
+    /**
+     * The remote agent changed its answer after it was shown. The last part of a GOOD reply: a note,
+     * never a failure (`MessageContentPart.isFailure`).
+     */
+    A2A_ANSWER_REVISED("a2a_answer_revised"),
     ;
 
     companion object {

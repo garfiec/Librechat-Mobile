@@ -199,13 +199,16 @@ private fun ToolCallDispatcherContent(
     val intent = remember(toolCall) {
         parseToolIntent(toolCall?.args) ?: parseToolIntent(toolCall?.function?.arguments)
     }
-    val displayName = intent ?: artifactToolLabel(namedTool)?.let { stringResource(it) } ?: toolName
+    val displayName = intent ?: plainCardLabel(namedTool)?.let { stringResource(it) } ?: toolName
     // Once it is the card's title, leaving it in the expanded argument dump prints it twice.
     val displayArgs = remember(toolCall, intent) {
         val raw = toolCall?.argsText()
         if (intent == null) raw else argsWithoutIntent(raw)
     }
 
+    val remoteStep = remember(toolCall) {
+        a2aStep(namedTool, toolCall?.argsText(), output, toolCall?.effectiveRunStepStatus)
+    }
     val isImageGen = isImageGenToolCall(toolNameLower)
     // Exact, case-sensitive name, as upstream routes these.
     val fileToolKind = FileToolKind.of(namedTool)
@@ -216,6 +219,15 @@ private fun ToolCallDispatcherContent(
     Column(modifier = modifier) {
         val cardModifier = Modifier.fillMaxWidth()
         when {
+            remoteStep != null -> SavedToolCallCard(
+                toolName = remoteStep.title(),
+                args = remoteStep.input,
+                output = output,
+                toolCall = toolCall,
+                modifier = cardModifier,
+                stateKey = cardKey,
+                subtitle = remoteStep.subtitle(),
+            )
             // Exact name, as upstream routes it: `contains` would claim an MCP tool named
             // "find_skill". Ahead of the `contains` branches below for the same reason.
             isSkillToolCall(namedTool) -> {
@@ -445,6 +457,7 @@ private fun SavedToolCallCard(
     toolCall: AgentToolCall?,
     modifier: Modifier = Modifier,
     stateKey: String = "",
+    subtitle: String? = null,
 ) = GenericToolCallCard(
     toolName = toolName,
     args = args,
@@ -453,6 +466,7 @@ private fun SavedToolCallCard(
     stateKey = stateKey,
     closedStatus = toolCall?.effectiveRunStepStatus,
     rejected = toolCall?.rejectedByReviewer == true,
+    subtitle = subtitle,
 )
 
 @Composable
@@ -470,6 +484,8 @@ internal fun GenericToolCallCard(
     closedStatus: RunStepStatus? = null,
     /** The reviewer rejected the call: it reads "Rejected" rather than stopped. */
     rejected: Boolean = false,
+    /** A second line under the name. */
+    subtitle: String? = null,
 ) {
     // Saveable: this card is inside a LazyColumn item, so plain `remember` state is disposed when
     // the message scrolls out of the viewport and an expanded call silently re-collapses.
@@ -502,12 +518,7 @@ internal fun GenericToolCallCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    toolName,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
+                ToolCardTitle(toolName, subtitle, Modifier.weight(1f))
                 when {
                     interrupted -> InterruptedToolStatus()
 
@@ -566,6 +577,21 @@ internal fun GenericToolCallCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/** A plain tool card's name, with an optional quiet line under it. */
+@Composable
+internal fun ToolCardTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        if (subtitle != null) {
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

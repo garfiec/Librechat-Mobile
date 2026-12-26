@@ -199,4 +199,22 @@ class ActivityGroupVerdictTest {
         assertThat(failed(group(tool("c3", "bash_tool", "stdout:\nok\n[exit code: 0]", executor = "attached_workspace"), label())))
             .isFalse()
     }
+
+    @Test
+    fun `a remote step that ended without a result is counted apart from failures`() {
+        val group = group(
+            tool("c1", "a2a_step", null, status = RunStepStatus.COMPLETED),
+            // An empty result is a result.
+            tool("c2", "a2a_step", "", status = RunStepStatus.COMPLETED),
+            tool("c3", "a2a_step", null, status = RunStepStatus.CANCELLED),
+            // Any other tool without output is an ordinary finished call.
+            tool("c4", "fetch", null, status = RunStepStatus.COMPLETED),
+            label(),
+        )
+
+        val outcome = activityGroupOutcome(group, emptyList())
+        assertThat(outcome.unreported).isEqualTo(1)
+        assertThat(outcome.failed).isEqualTo(0)
+        assertThat(outcome.headerFailed).isFalse()
+    }
 }

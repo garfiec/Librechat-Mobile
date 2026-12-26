@@ -355,6 +355,9 @@ private fun GenericStreamingToolCard(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val canExpand = toolCall.isComplete && !toolCall.output.isNullOrBlank()
+    val remoteStep = remember(toolCall) {
+        a2aStep(toolCall.name, toolCall.input, toolCall.output, toolCall.closedStatus)
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Card(
@@ -385,12 +388,12 @@ private fun GenericStreamingToolCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = preparingToolLabel(toolCall)?.let { stringResource(Res.string.tool_preparing, it) }
-                            ?: artifactToolLabel(toolCall.name)?.let { stringResource(it) }
+                    ToolCardTitle(
+                        title = remoteStep?.title()
+                            ?: preparingToolLabel(toolCall)?.let { stringResource(Res.string.tool_preparing, it) }
+                            ?: plainCardLabel(toolCall.name)?.let { stringResource(it) }
                             ?: toolCall.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        subtitle = remoteStep?.subtitle(),
                         modifier = Modifier.weight(1f),
                     )
 
@@ -417,12 +420,15 @@ private fun GenericStreamingToolCard(
                             tint = MaterialTheme.colorScheme.error,
                         )
 
-                        ToolCallVerdict.COMPLETED -> Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = stringResource(Res.string.cd_tool_complete),
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
+                        // No check for a remote step that never reported a result.
+                        ToolCallVerdict.COMPLETED -> if (remoteStep?.unreported != true) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = stringResource(Res.string.cd_tool_complete),
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
 
                         ToolCallVerdict.RUNNING -> AdaptiveCircularProgressIndicator(
                             modifier = Modifier.size(16.dp),

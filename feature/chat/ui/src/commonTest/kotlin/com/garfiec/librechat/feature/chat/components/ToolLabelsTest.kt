@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.components
 
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.tool_name_a2a_files
 import com.garfiec.librechat.feature.chat.resources.tool_name_artifact_guide
 import com.garfiec.librechat.feature.chat.resources.tool_name_code
 import com.garfiec.librechat.feature.chat.resources.tool_name_read_file
@@ -36,9 +37,10 @@ class ToolLabelsTest {
     }
 
     @Test
-    fun only_artifact_tools_take_their_friendly_name_on_a_plain_card() {
-        assertEquals(Res.string.tool_name_artifact_guide, artifactToolLabel("artifact_guide"))
-        assertNull(artifactToolLabel("read_file"))
-        assertNull(artifactToolLabel(null))
+    fun only_artifact_and_remote_agent_tools_take_their_friendly_name_on_a_plain_card() {
+        assertEquals(Res.string.tool_name_artifact_guide, plainCardLabel("artifact_guide"))
+        assertEquals(Res.string.tool_name_a2a_files, plainCardLabel("a2a_files"))
+        assertNull(plainCardLabel("read_file"))
+        assertNull(plainCardLabel(null))
     }
 }

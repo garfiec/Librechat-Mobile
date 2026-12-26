@@ -137,7 +137,12 @@ internal fun ActivityGroup(
             SearchGroupKind.WEB -> stringResource(Res.string.web_searched)
             SearchGroupKind.FILES -> stringResource(Res.string.files_searched)
             SearchGroupKind.WEB_AND_FILES -> stringResource(Res.string.searched_web_and_files)
-            null -> stringResource(Res.string.activity_used_n_tools, group.toolCount)
+            // "Used N tools" claims they all ran; an unreported remote step can't be said to have.
+            null -> if (outcome.unreported > 0) {
+                pluralStringResource(Res.plurals.activity_n_actions, group.toolCount, group.toolCount)
+            } else {
+                stringResource(Res.string.activity_used_n_tools, group.toolCount)
+            }
         }
     }
     // A state description, not a content description: `clickable` makes this Row a merging
@@ -256,6 +261,8 @@ internal data class ActivityOutcome(
     val total: Int,
     val labelFailed: Boolean,
     val labelPartial: Boolean,
+    /** Remote (A2A) steps that ended without a result. Neither failed nor known to have worked. */
+    val unreported: Int = 0,
 ) {
     val headerFailed: Boolean get() = labelFailed || isSpanFailed(failed, total)
     val showsPartialMarker: Boolean
@@ -274,10 +281,12 @@ internal fun isSpanFailed(failed: Int, total: Int): Boolean = failed > 0 && fail
 internal fun activityGroupOutcome(group: ContentGroup.Activity, attachments: List<Attachment>): ActivityOutcome {
     var failed = 0
     var cancelled = 0
+    var unreported = 0
     var total = 0
     group.entries.forEach { entry ->
         val call = entry.part.toolCall ?: return@forEach
         total += 1
+        if (isUnreportedStep(call.name, call.output, call.effectiveRunStepStatus)) unreported += 1
         when (toolCallOutcome(call, attachments)) {
             ToolCallVerdict.FAILED -> failed += 1
             ToolCallVerdict.CANCELLED -> cancelled += 1
@@ -290,6 +299,7 @@ internal fun activityGroupOutcome(group: ContentGroup.Activity, attachments: Lis
         total = total,
         labelFailed = group.labelFailed,
         labelPartial = group.labelPartial,
+        unreported = unreported,
     )
 }
 
@@ -339,7 +349,8 @@ internal fun toolCallOutcome(call: AgentToolCall, attachments: List<Attachment>)
 /**
  * The header's count line: "1/3 failed" and "2 cancelled" (upstream `com_ui_n_of_n_actions_failed`,
  * `com_ui_n_actions_cancelled`), or null when every call finished cleanly. A fully failed group still
- * shows its count beside the red header, as upstream's failure pill does.
+ * shows its count beside the red header, as upstream's failure pill does. "2 without a result" shows
+ * only beside other calls: a lone step's own card says it.
  */
 @Composable
 private fun activityOutcomeDetail(outcome: ActivityOutcome): String? {
@@ -349,6 +360,9 @@ private fun activityOutcomeDetail(outcome: ActivityOutcome): String? {
         }
         if (outcome.cancelled > 0) {
             add(pluralStringResource(Res.plurals.activity_n_cancelled, outcome.cancelled, outcome.cancelled))
+        }
+        if (outcome.unreported > 0 && outcome.total > 1) {
+            add(pluralStringResource(Res.plurals.activity_n_unreported, outcome.unreported, outcome.unreported))
         }
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")

@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.content.CitationClipboard
 import com.garfiec.librechat.core.model.content.CitationIndex
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.isFailure
 import com.garfiec.librechat.feature.chat.components.systemEventFor
 
 /**
@@ -30,7 +31,7 @@ fun serializeMessageForClipboard(message: Message): String {
 }
 
 private fun clipboardTextOf(part: MessageContentPart, citations: CitationClipboard): String? = when (part.type) {
-    ContentType.ERROR -> part.error ?: part.text
+    ContentType.ERROR -> (part.error ?: part.text)?.takeIf { part.isFailure() }
     ContentType.TEXT, ContentType.TEXT_DELTA -> part.text?.takeIf { it.isNotBlank() }?.let(citations::process)
     else -> null
 }

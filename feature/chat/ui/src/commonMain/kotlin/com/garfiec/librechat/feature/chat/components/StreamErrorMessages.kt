@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -119,6 +121,22 @@ fun localizedStreamError(raw: String): String {
         StreamErrorType.ASSISTANT_OUTPUT_WITHHELD -> stringResource(Res.string.reply_output_withheld)
         StreamErrorType.TOOL_OUTPUT_WITHHELD -> stringResource(Res.string.error_tool_output_withheld)
         StreamErrorType.ASSISTANT_OUTPUT_BLOCKED -> stringResource(Res.string.reply_output_blocked)
+        StreamErrorType.ENDPOINT_ADDRESS_BLOCKED -> stringResource(Res.string.error_endpoint_address_blocked)
+        StreamErrorType.CODE_ENVIRONMENT_REFUSED -> stringResource(Res.string.error_code_environment_refused)
+        StreamErrorType.SDK_RUNTIME_INVALID -> stringResource(Res.string.error_sdk_runtime_invalid)
+        StreamErrorType.SDK_RUNTIME_FORBIDDEN -> stringResource(Res.string.error_sdk_runtime_forbidden)
+        StreamErrorType.SDK_RUNTIME_UNAVAILABLE -> stringResource(Res.string.error_sdk_runtime_unavailable)
+        StreamErrorType.SDK_RUNTIME_TOOLS_UNSUPPORTED -> stringResource(Res.string.error_sdk_runtime_tools_unsupported)
+        StreamErrorType.SDK_RUNTIME_COMPOSITION_UNSUPPORTED ->
+            stringResource(Res.string.error_sdk_runtime_composition_unsupported)
+        StreamErrorType.A2A_UNAVAILABLE -> stringResource(Res.string.error_a2a_unavailable)
+        StreamErrorType.A2A_TASK_FAILED -> stringResource(Res.string.error_a2a_task_failed)
+        StreamErrorType.A2A_REJECTED -> stringResource(Res.string.error_a2a_rejected)
+        StreamErrorType.A2A_TOO_LARGE -> stringResource(Res.string.error_a2a_too_large)
+        StreamErrorType.A2A_FILES_UNSUPPORTED -> stringResource(Res.string.error_a2a_files_unsupported)
+        StreamErrorType.A2A_QUESTION_UNSUPPORTED -> stringResource(Res.string.error_a2a_question_unsupported)
+        StreamErrorType.A2A_HISTORY_UNSUPPORTED -> stringResource(Res.string.error_a2a_history_unsupported)
+        StreamErrorType.A2A_ANSWER_REVISED -> stringResource(Res.string.error_a2a_answer_revised)
     }
 }
 
@@ -273,6 +291,10 @@ internal fun StreamErrorPart(raw: String, modifier: Modifier = Modifier, endpoin
         return
     }
     val classified = remember(raw) { StreamErrorType.markerOrText(raw) }
+    if (classified == StreamErrorType.A2A_ANSWER_REVISED.marker) {
+        NoticeLine(Icons.Outlined.Info, Res.string.error_a2a_answer_revised, modifier)
+        return
+    }
     val detail = remember(raw) { StreamErrorType.upstreamModelErrorDetail(raw) }
     val status = detail?.status
     val headline = if (status != null) {

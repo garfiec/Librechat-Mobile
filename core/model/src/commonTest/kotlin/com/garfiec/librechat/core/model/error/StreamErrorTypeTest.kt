@@ -488,4 +488,27 @@ class StreamErrorTypeTest {
         assertEquals(StreamErrorType.TOKEN_BALANCE.marker, StreamErrorType.markerOrText(balance))
         assertEquals(StreamErrorType.AGENT_EXPECTED_MCP_TOOLS_UNAVAILABLE.marker, StreamErrorType.markerOrText(mcp))
     }
+
+    @Test
+    fun the_v090_codes_classify_off_the_typed_payload() {
+        // Wire values copied from upstream `ErrorTypes` (packages/data-provider/src/config.ts).
+        val expected = mapOf(
+            "endpoint_address_blocked" to StreamErrorType.ENDPOINT_ADDRESS_BLOCKED,
+            "code_environment_refused" to StreamErrorType.CODE_ENVIRONMENT_REFUSED,
+            "sdk_runtime_invalid" to StreamErrorType.SDK_RUNTIME_INVALID,
+            "sdk_runtime_forbidden" to StreamErrorType.SDK_RUNTIME_FORBIDDEN,
+            "sdk_runtime_unavailable" to StreamErrorType.SDK_RUNTIME_UNAVAILABLE,
+            "sdk_runtime_tools_unsupported" to StreamErrorType.SDK_RUNTIME_TOOLS_UNSUPPORTED,
+            "sdk_runtime_composition_unsupported" to StreamErrorType.SDK_RUNTIME_COMPOSITION_UNSUPPORTED,
+            "a2a_unavailable" to StreamErrorType.A2A_UNAVAILABLE,
+            "a2a_task_failed" to StreamErrorType.A2A_TASK_FAILED,
+            "a2a_rejected" to StreamErrorType.A2A_REJECTED,
+            "a2a_too_large" to StreamErrorType.A2A_TOO_LARGE,
+            "a2a_files_unsupported" to StreamErrorType.A2A_FILES_UNSUPPORTED,
+            "a2a_question_unsupported" to StreamErrorType.A2A_QUESTION_UNSUPPORTED,
+            "a2a_history_unsupported" to StreamErrorType.A2A_HISTORY_UNSUPPORTED,
+            "a2a_answer_revised" to StreamErrorType.A2A_ANSWER_REVISED,
+        )
+        expected.forEach { (wire, type) -> assertEquals(type, StreamErrorType.parse("""{"type":"$wire"}"""), wire) }
+    }
 }
