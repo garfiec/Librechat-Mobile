@@ -12,12 +12,17 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.url
 import io.ktor.http.HttpStatusCode
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.cancel
+import io.ktor.utils.io.writeStringUtf8
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import org.junit.Test
 
@@ -74,6 +79,41 @@ class SseClientCleanEndTest {
         assertThat(events.filterIsInstance<StreamEvent.Error>()).isEmpty()
         assertThat(events.filterIsInstance<StreamEvent.Retrying>()).hasSize(1)
         assertThat(events.filterIsInstance<StreamEvent.ContentDelta>().single().chunk).isEqualTo("Alpine ")
+        assertThat(events.last()).isInstanceOf(StreamEvent.Final::class.java)
+    }
+
+    /** The connection can fail while the consumer is still busy with the event before it. */
+    @Test
+    fun `a connection that drops while an event is being handled resumes`() = runTest(UnconfinedTestDispatcher()) {
+        val requests = mutableListOf<HttpRequestData>()
+        val body = ByteChannel(autoFlush = true)
+        body.writeStringUtf8(CREATED + DELTA)
+        val engine = MockEngine(
+            MockEngineConfig().apply {
+                dispatcher = Dispatchers.Unconfined
+                addHandler { request ->
+                    requests += request
+                    if (requests.size == 1) respond(body, HttpStatusCode.OK) else respond(FINAL, HttpStatusCode.OK)
+                }
+            },
+        )
+        val client = SseClient(
+            json = Json { ignoreUnknownKeys = true },
+            transport = SseHttpTransport(HttpClient(engine) { defaultRequest { url(SERVER) } }),
+        )
+        val events = mutableListOf<StreamEvent>()
+
+        client.connect(PATH).collect { event ->
+            if (event is StreamEvent.ContentDelta) {
+                body.cancel(IOException("connection reset"))
+                delay(1)
+            }
+            events += event
+        }
+
+        assertThat(events.filterIsInstance<StreamEvent.ContentDelta>()).hasSize(1)
+        assertThat(events.filterIsInstance<StreamEvent.Error>()).isEmpty()
+        assertThat(events.filterIsInstance<StreamEvent.Retrying>()).hasSize(1)
         assertThat(events.last()).isInstanceOf(StreamEvent.Final::class.java)
     }
 
