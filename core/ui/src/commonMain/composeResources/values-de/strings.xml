@@ -383,7 +383,7 @@
     <string name="mcp_status_failed">Keine Verbindung möglich</string>
     <string name="mcp_vars_title">%1$s einrichten</string>
     <string name="mcp_vars_body">%1$s braucht diese Angaben, bevor es sich verbinden kann. Sie werden in deinem Konto auf dem Server gespeichert, nicht auf diesem Telefon.</string>
-    <string name="mcp_vars_keep_hint">Lass ein Feld leer, um den gespeicherten Wert zu behalten.</string>
+    <string name="mcp_vars_keep_hint">Nicht angezeigte gespeicherte Werte bleiben erhalten, solange du sie nicht ersetzt oder löschst.</string>
     <string name="mcp_vars_set">Festgelegt</string>
     <string name="mcp_vars_not_set">Nicht festgelegt</string>
     <string name="mcp_vars_clear">Löschen</string>
@@ -611,4 +611,15 @@
     <string name="marketplace_cap_executable">Enthält ausführbare Dateien</string>
     <string name="marketplace_cap_model">Das Modell kann es selbstständig aufrufen</string>
     <string name="marketplace_cap_instructions">Fügt Server-Anweisungen hinzu</string>
+    <string name="mcp_vars_body_optional">%1$s funktioniert auch ohne diese Angaben. Was du eingibst, wird in deinem Konto auf dem Server gespeichert, nicht auf diesem Telefon.</string>
+    <string name="mcp_vars_optional">%1$s (optional)</string>
+    <string name="mcp_vars_signed_in">Du bist bei %1$s angemeldet.</string>
+    <string name="mcp_vars_load_failed">Deine gespeicherten Werte konnten nicht geladen werden.</string>
+    <string name="mcp_vars_retry">Erneut versuchen</string>
+    <string name="mcp_vars_remove_values_confirm">Deine Werte für %1$s entfernen?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Deine Anmeldung bei %1$s entfernen? Du kannst dich später wieder anmelden.</string>
+    <string name="marketplace_tenant_after_approval">Alle Nutzer können es finden, sobald ein Moderator es freigibt.</string>
+    <string name="trash_files_one_chat">Auch die zugehörigen Dateien in den Papierkorb verschieben</string>
+    <string name="trash_files_all_chats">Auch die zugehörigen Dateien in den Papierkorb verschieben</string>
+    <string name="trash_files_info">Nur deine eigenen Dateien, die sonst nirgends verwendet werden. Du kannst sie aus dem Papierkorb wiederherstellen.</string>
 </resources>

@@ -183,4 +183,5 @@
     <string name="server_url_connect_instead">เชื่อมต่อกับ %1$s แทน</string>
     <string name="server_url_error_tls_authority_changed">ตอนนี้หน่วยงานออกใบรับรองอื่นเป็นผู้รับรองเซิร์ฟเวอร์นี้ เครือข่ายที่ทำงานและแอปความปลอดภัยทำเช่นนี้เพื่อตรวจสอบการรับส่งข้อมูล หากคุณไม่ได้คาดไว้ อย่าเชื่อมต่อ</string>
     <string name="server_url_error_tls_identity_changed">ใบรับรองของเซิร์ฟเวอร์นี้ไม่ใช่ใบที่คุณเชื่อถือ หากคุณไม่ได้เปลี่ยนเอง อาจมีคนดักฟังการเชื่อมต่อนี้ อย่าลงชื่อเข้าใช้</string>
+    <string name="register_error_server_starting">เซิร์ฟเวอร์ยังเริ่มทำงานไม่เสร็จ รอสักครู่แล้วลองอีกครั้ง</string>
 </resources>

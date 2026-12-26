@@ -184,4 +184,5 @@
     <string name="server_url_connect_instead">Свързване с %1$s вместо това</string>
     <string name="server_url_error_tls_authority_changed">Сега за този сървър гарантира друг сертифициращ орган. Служебните мрежи и приложенията за сигурност правят това, за да проверяват трафика. Ако не очаквате това тук, не се свързвайте.</string>
     <string name="server_url_error_tls_identity_changed">Сертификатът на този сървър не е този, на който сте се доверили. Ако не сте го сменили вие, някой може да прихваща връзката: не влизайте.</string>
+    <string name="register_error_server_starting">Сървърът все още се стартира. Изчакайте малко и опитайте отново.</string>
 </resources>

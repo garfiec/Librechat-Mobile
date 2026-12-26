@@ -382,7 +382,7 @@
     <string name="mcp_status_failed">Nepavyksta prisijungti</string>
     <string name="mcp_vars_title">Nustatyti %1$s</string>
     <string name="mcp_vars_body">Kad %1$s galėtų prisijungti, reikia šių reikšmių. Jos saugomos serverio paskyroje, o ne šiame telefone.</string>
-    <string name="mcp_vars_keep_hint">Jei norite palikti išsaugotą reikšmę, lauką palikite tuščią.</string>
+    <string name="mcp_vars_keep_hint">Neparodytos išsaugotos reikšmės lieka, nebent jas pakeisite arba išvalysite.</string>
     <string name="mcp_vars_set">Nustatyta</string>
     <string name="mcp_vars_not_set">Nenustatyta</string>
     <string name="mcp_vars_clear">Išvalyti</string>
@@ -614,4 +614,15 @@
     <string name="marketplace_cap_executable">Yra vykdomųjų failų</string>
     <string name="marketplace_cap_model">Modelis gali jį iškviesti pats</string>
     <string name="marketplace_cap_instructions">Prideda serverio instrukcijas</string>
+    <string name="mcp_vars_body_optional">%1$s veikia ir be šių reikšmių. Tai, ką įvesite, saugoma jūsų paskyroje serveryje, o ne šiame telefone.</string>
+    <string name="mcp_vars_optional">%1$s (neprivaloma)</string>
+    <string name="mcp_vars_signed_in">Esate prisijungę prie %1$s.</string>
+    <string name="mcp_vars_load_failed">Nepavyko įkelti išsaugotų reikšmių.</string>
+    <string name="mcp_vars_retry">Bandyti dar kartą</string>
+    <string name="mcp_vars_remove_values_confirm">Pašalinti jūsų reikšmes, skirtas %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Pašalinti jūsų prisijungimą prie %1$s? Vėliau galėsite prisijungti iš naujo.</string>
+    <string name="marketplace_tenant_after_approval">Visi naudotojai galės tai rasti, kai moderatorius patvirtins.</string>
+    <string name="trash_files_one_chat">Taip pat perkelti jo failus į šiukšlinę</string>
+    <string name="trash_files_all_chats">Taip pat perkelti jų failus į šiukšlinę</string>
+    <string name="trash_files_info">Tik jūsų pačių failai, kurių niekas kitas nenaudoja. Juos galėsite atkurti iš šiukšlinės.</string>
 </resources>

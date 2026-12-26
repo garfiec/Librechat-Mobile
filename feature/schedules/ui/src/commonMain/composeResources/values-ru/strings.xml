@@ -168,4 +168,9 @@
     <string name="fixed_run_live_reconcile">Этот запуск изменился. Проверьте, нет ли новой проверки, или посмотрите результат в разделе «Активность».</string>
     <string name="fixed_run_live_interrupted">Приватный поток завершился раньше времени. Проверьте этот запуск, прежде чем делать что-то ещё.</string>
     <string name="fixed_run_live_reconnect">Переподключиться к этому запуску</string>
+    <string name="schedule_run_skipped_overlap">Запуск уже идёт. Повторите, когда он завершится.</string>
+    <string name="schedule_run_skipped_balance">Запуск пропущен: недостаточно средств на балансе.</string>
+    <string name="schedule_run_skipped_capacity">Сейчас выполняется слишком много запусков. Повторите чуть позже.</string>
+    <string name="schedule_run_skipped_rate_limited">Слишком много сообщений. Повторите чуть позже.</string>
+    <string name="schedule_run_now_failed">Не удалось начать запуск. Повторите попытку.</string>
 </resources>

@@ -849,7 +849,7 @@
     <string name="code_execution_title">การเรียกใช้โค้ด</string>
     <string name="code_execution_summary">เครื่อง การจับคู่ และค่าเริ่มต้นของพื้นที่ทำงาน</string>
     <string name="code_environments">สภาพแวดล้อมโค้ด</string>
-    <string name="code_environments_description">เชื่อมต่อ worker librechat-code ในแซนด์บ็อกซ์ที่ทำงานบน VM ที่คุณควบคุม worker จะเชื่อมต่อออกไปภายนอก และต้องกำหนดค่าแซนด์บ็อกซ์และนโยบายเครือข่ายของตัวเอง</string>
+    <string name="code_environments_description">ให้เอเจนต์ทำงานในโฟลเดอร์บนคอมพิวเตอร์หรือเซิร์ฟเวอร์ของคุณเอง ภายในแซนด์บ็อกซ์ คอมพิวเตอร์ไม่ต้องเปิดพอร์ต</string>
     <string name="default_stateful_workspace">พื้นที่ทำงานแบบเก็บสถานะเริ่มต้น</string>
     <string name="default_stateful_workspace_description">ใช้เมื่อคุณสร้างเอเจนต์ใหม่ เอเจนต์ที่มีอยู่จะใช้ขอบเขตพื้นที่ทำงานเดิม</string>
     <string name="stateful_code_environment_user">พื้นที่ทำงานของผู้ใช้ (แนะนำ)</string>
@@ -925,7 +925,7 @@
     <string name="code_setup_commands">คำสั่งในพื้นที่ทำงาน</string>
     <string name="code_setup_enabled">เปิดใช้</string>
     <string name="code_setup_disabled">ปิดใช้</string>
-    <string name="code_setup_plane">ระนาบควบคุมที่ได้รับอนุญาต</string>
+    <string name="code_setup_plane">ที่ที่จะเพิ่มคอมพิวเตอร์เครื่องนี้</string>
     <string name="code_setup_plane_unavailable">ระนาบควบคุมที่เลือกใช้ไม่ได้แล้ว</string>
     <string name="code_setup_verify">อนุมัติเฉพาะการตั้งค่าที่คุณเริ่มเอง เทียบรหัสยืนยันและลายนิ้วมือคีย์สาธารณะกับที่แสดงบนเครื่องของคุณ</string>
     <string name="code_setup_command_warning">คำสั่งแก้ไขไฟล์ได้โดยไม่ขึ้นกับการตั้งค่าการเขียนไฟล์ในพื้นที่ทำงาน การปิดการเขียนไฟล์ไม่ได้ทำให้คำสั่งเป็นแบบอ่านอย่างเดียว</string>
@@ -1096,4 +1096,17 @@
     <string name="import_error_update">อัปเดตการนำเข้าไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="import_error_read">อ่านไฟล์ที่เลือกไม่ได้</string>
     <string name="import_error_previews">ไฟล์ส่งออกนี้มีเอาต์พุตของเครื่องมือแบบย่อ ซึ่งจะนำเข้าได้ไม่ครบ โปรดส่งออกแชทอีกครั้งจากเว็บ</string>
+    <string name="follow_response">ตามข้อความใหม่ขณะเขียนคำตอบ</string>
+    <string name="follow_response_desc">เมื่อปิด แชทจะอยู่ตรงตำแหน่งที่คุณเลื่อนไว้</string>
+    <string name="hands_free_conversation">สนทนาแบบไม่ใช้มือ</string>
+    <string name="hands_free_conversation_desc">หลังอ่านคำตอบสำหรับสิ่งที่คุณพูดออกเสียงแล้ว ไมโครโฟนจะเปิดอีกครั้ง และจะปิดเมื่อคุณไม่พูด ออกจากแชท หรือแตะหยุด ต้องเปิด “ส่งเมื่อฉันหยุดพูด” “หยุดเมื่อฉันเว้นช่วง” และ“อ่านคำตอบออกเสียง”</string>
+    <string name="hands_free_conversation_missing">ต้องมีสิ่งนี้ด้วยจึงจะทำงาน: %1$s</string>
+    <string name="api_key_own_chats">เฉพาะแชทที่คีย์นี้เคยมีส่วนร่วม</string>
+    <string name="api_key_own_chats_label">เฉพาะแชทของตัวเอง</string>
+    <string name="api_key_own_chats_note">คีย์นี้ต่อแชทจากคำตอบล่าสุดที่ได้รับ และเห็นสิ่งที่อยู่ก่อนคำตอบนั้นได้ แชทอื่นของคุณและสิ่งที่เพิ่มภายหลังจะเข้าถึงไม่ได้ เปลี่ยนไม่ได้หลังสร้างคีย์</string>
+    <string name="code_environment_connect">เชื่อมต่อคอมพิวเตอร์</string>
+    <string name="code_environment_connect_description">เรียกใช้คำสั่งเหล่านี้บนคอมพิวเตอร์เครื่องนั้น (macOS, Linux หรือ WSL2) การตั้งค่าจะถามว่าเอเจนต์ใช้โฟลเดอร์ใดได้และทำอะไรที่นั่นได้บ้าง แล้วเปิดหน้าอนุมัติในเบราว์เซอร์ อนุมัติที่นั่น หรือวางลิงก์ของหน้านั้นด้านล่างเพื่ออนุมัติที่นี่</string>
+    <string name="code_environment_connect_bun">หากใช้ Bun แทน npm ให้ติดตั้งด้วย: %1$s</string>
+    <string name="code_environment_use_pairing_code">ใช้รหัสจับคู่แทน</string>
+    <string name="code_setup_only_plane">คอมพิวเตอร์เครื่องนี้จะถูกเพิ่มไปที่ %1$s</string>
 </resources>

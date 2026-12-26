@@ -370,7 +370,7 @@
     <string name="mcp_status_failed">เชื่อมต่อไม่ได้</string>
     <string name="mcp_vars_title">ตั้งค่า %1$s</string>
     <string name="mcp_vars_body">%1$s ต้องใช้ค่าเหล่านี้ก่อนจึงจะเชื่อมต่อได้ ค่าจะบันทึกไว้ในบัญชีของคุณบนเซิร์ฟเวอร์ ไม่ใช่บนโทรศัพท์เครื่องนี้</string>
-    <string name="mcp_vars_keep_hint">เว้นช่องว่างไว้เพื่อใช้ค่าที่บันทึกไว้เดิม</string>
+    <string name="mcp_vars_keep_hint">ค่าที่บันทึกไว้แต่ไม่แสดงจะยังคงอยู่ เว้นแต่คุณจะแทนที่หรือล้างค่า</string>
     <string name="mcp_vars_set">ตั้งค่าแล้ว</string>
     <string name="mcp_vars_not_set">ยังไม่ได้ตั้งค่า</string>
     <string name="mcp_vars_clear">ล้าง</string>
@@ -594,4 +594,15 @@
     <string name="marketplace_cap_executable">มีไฟล์ที่เรียกใช้งานได้</string>
     <string name="marketplace_cap_model">ให้โมเดลเรียกใช้ได้เอง</string>
     <string name="marketplace_cap_instructions">เพิ่มคำสั่งของเซิร์ฟเวอร์</string>
+    <string name="mcp_vars_body_optional">%1$s ใช้งานได้แม้ไม่มีข้อมูลเหล่านี้ สิ่งที่คุณกรอกจะถูกบันทึกในบัญชีของคุณบนเซิร์ฟเวอร์ ไม่ใช่บนโทรศัพท์เครื่องนี้</string>
+    <string name="mcp_vars_optional">%1$s (ไม่บังคับ)</string>
+    <string name="mcp_vars_signed_in">คุณลงชื่อเข้าใช้ %1$s แล้ว</string>
+    <string name="mcp_vars_load_failed">ไม่สามารถโหลดค่าที่คุณบันทึกไว้ได้</string>
+    <string name="mcp_vars_retry">ลองอีกครั้ง</string>
+    <string name="mcp_vars_remove_values_confirm">ลบค่าของคุณสำหรับ %1$s หรือไม่</string>
+    <string name="mcp_vars_remove_sign_in_confirm">ลบการลงชื่อเข้าใช้ของคุณสำหรับ %1$s หรือไม่ คุณลงชื่อเข้าใช้ใหม่ได้ภายหลัง</string>
+    <string name="marketplace_tenant_after_approval">ผู้ใช้ทุกคนจะค้นหาเจอเมื่อผู้ดูแลอนุมัติแล้ว</string>
+    <string name="trash_files_one_chat">ย้ายไฟล์ของแชทนี้ไปที่ถังขยะด้วย</string>
+    <string name="trash_files_all_chats">ย้ายไฟล์ของแชทเหล่านี้ไปที่ถังขยะด้วย</string>
+    <string name="trash_files_info">เฉพาะไฟล์ของคุณเองที่ไม่มีส่วนอื่นใช้อยู่ คุณกู้คืนได้จากถังขยะ</string>
 </resources>

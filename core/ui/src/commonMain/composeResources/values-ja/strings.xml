@@ -377,7 +377,7 @@
     <string name="mcp_status_failed">接続できません</string>
     <string name="mcp_vars_title">%1$s を設定</string>
     <string name="mcp_vars_body">%1$s に接続するには、次の情報が必要です。この端末ではなく、サーバー上のアカウントに保存されます。</string>
-    <string name="mcp_vars_keep_hint">保存済みの値を残すには、空欄のままにしてください。</string>
+    <string name="mcp_vars_keep_hint">表示されていない保存済みの値は、置き換えるか消去しない限りそのまま残ります。</string>
     <string name="mcp_vars_set">設定済み</string>
     <string name="mcp_vars_not_set">未設定</string>
     <string name="mcp_vars_clear">クリア</string>
@@ -571,7 +571,7 @@
     <string name="marketplace_close">閉じる</string>
     <string name="marketplace_submit_listing">掲載を送信</string>
     <string name="marketplace_submit_version">バージョンを送信</string>
-    <string name="marketplace_result_pending">審査のため送信しました。モデレーターが確認します。</string>
+    <string name="marketplace_result_pending">審査に提出しました。モデレーターが確認します。</string>
     <string name="marketplace_result_published">公開しました。マーケットプレイスに掲載されています。</string>
     <string name="marketplace_result_private">非公開で公開しました。あなただけが見つけられます。</string>
     <string name="marketplace_result_version_pending">新しいバージョンを審査のため送信しました。モデレーターが確認します。</string>
@@ -601,4 +601,15 @@
     <string name="marketplace_cap_executable">実行可能ファイルを含む</string>
     <string name="marketplace_cap_model">モデルが自らの判断で呼び出せる</string>
     <string name="marketplace_cap_instructions">サーバーの指示を追加</string>
+    <string name="mcp_vars_body_optional">これらがなくても %1$s は使えます。入力した内容は、このスマートフォンではなくサーバー上のアカウントに保存されます。</string>
+    <string name="mcp_vars_optional">%1$s（任意）</string>
+    <string name="mcp_vars_signed_in">%1$s にサインイン済みです。</string>
+    <string name="mcp_vars_load_failed">保存した値を読み込めませんでした。</string>
+    <string name="mcp_vars_retry">再試行</string>
+    <string name="mcp_vars_remove_values_confirm">%1$s の保存した値を削除しますか？</string>
+    <string name="mcp_vars_remove_sign_in_confirm">%1$s のサインインを解除しますか？あとでもう一度サインインできます。</string>
+    <string name="marketplace_tenant_after_approval">モデレーターが承認すると、全ユーザーが見つけられるようになります。</string>
+    <string name="trash_files_one_chat">ファイルもゴミ箱に移動する</string>
+    <string name="trash_files_all_chats">それらのファイルもゴミ箱に移動する</string>
+    <string name="trash_files_info">ほかで使われていない自分のファイルのみです。ゴミ箱から復元できます。</string>
 </resources>

@@ -382,7 +382,7 @@
     <string name="mcp_status_failed">Impossibile connettersi</string>
     <string name="mcp_vars_title">Configura %1$s</string>
     <string name="mcp_vars_body">%1$s ha bisogno di questi valori prima di potersi connettere. Vengono salvati nel tuo account sul server, non su questo telefono.</string>
-    <string name="mcp_vars_keep_hint">Lascia vuoto un campo per mantenere il valore salvato.</string>
+    <string name="mcp_vars_keep_hint">I valori salvati che non vengono mostrati restano, a meno che tu non li sostituisca o li cancelli.</string>
     <string name="mcp_vars_set">Impostato</string>
     <string name="mcp_vars_not_set">Non impostato</string>
     <string name="mcp_vars_clear">Cancella</string>
@@ -614,4 +614,15 @@
     <string name="marketplace_cap_executable">Include file eseguibili</string>
     <string name="marketplace_cap_model">Il modello può invocarlo da solo</string>
     <string name="marketplace_cap_instructions">Aggiunge istruzioni del server</string>
+    <string name="mcp_vars_body_optional">%1$s funziona anche senza questi dati. Ciò che inserisci viene salvato nel tuo account sul server, non su questo telefono.</string>
+    <string name="mcp_vars_optional">%1$s (facoltativo)</string>
+    <string name="mcp_vars_signed_in">Hai effettuato l'accesso a %1$s.</string>
+    <string name="mcp_vars_load_failed">Impossibile caricare i valori salvati.</string>
+    <string name="mcp_vars_retry">Riprova</string>
+    <string name="mcp_vars_remove_values_confirm">Rimuovere i tuoi valori per %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Rimuovere il tuo accesso a %1$s? Potrai accedere di nuovo in seguito.</string>
+    <string name="marketplace_tenant_after_approval">Tutti gli utenti potranno trovarlo dopo l'approvazione di un moderatore.</string>
+    <string name="trash_files_one_chat">Sposta nel cestino anche i suoi file</string>
+    <string name="trash_files_all_chats">Sposta nel cestino anche i loro file</string>
+    <string name="trash_files_info">Solo i tuoi file che nient'altro usa. Puoi ripristinarli dal cestino.</string>
 </resources>

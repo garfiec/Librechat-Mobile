@@ -184,4 +184,5 @@
     <string name="server_url_connect_instead">In plaats daarvan verbinden met %1$s</string>
     <string name="server_url_error_tls_authority_changed">Een andere certificeringsinstantie staat nu in voor deze server. Werknetwerken en beveiligingsapps doen dit om verkeer te inspecteren. Verwacht je dat hier niet, maak dan geen verbinding.</string>
     <string name="server_url_error_tls_identity_changed">Het certificaat van deze server is niet het certificaat dat je vertrouwde. Heb je het niet zelf gewijzigd, dan onderschept iemand mogelijk deze verbinding: log niet in.</string>
+    <string name="register_error_server_starting">De server is nog aan het opstarten. Wacht even en probeer het opnieuw.</string>
 </resources>

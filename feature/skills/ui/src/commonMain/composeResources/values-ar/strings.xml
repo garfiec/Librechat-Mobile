@@ -262,4 +262,7 @@
     <string name="skill_revision_name_taken">مهارة أخرى تستخدم بالفعل الاسم الذي كان لهذا الإصدار، لذا لا يمكن استعادته.</string>
     <string name="skill_revision_load_error">تعذّر تحميل هذا الإصدار.</string>
     <string name="skill_revision_unchanged">تطابق التعليمات هذا الإصدار.</string>
+    <string name="skill_use_in_chats_off_info">عند الإيقاف، لا يستطيع استخدام هذه المهارة إلا الوكلاء الذين اختارها منشئوهم.</string>
+    <string name="skill_selected_agents">السماح في الوكلاء الذين اختاروها</string>
+    <string name="skill_selected_agents_info">يمكن لمنشئ الوكيل اختيار هذه المهارة لوكيله. أوقف هذا الخيار لإبقاء المهارة خارج هؤلاء الوكلاء أيضًا.</string>
 </resources>

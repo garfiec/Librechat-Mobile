@@ -389,7 +389,7 @@
     <string name="mcp_status_failed">No se puede conectar</string>
     <string name="mcp_vars_title">Configurar %1$s</string>
     <string name="mcp_vars_body">%1$s necesita estos datos para poder conectarse. Se guardan en tu cuenta del servidor, no en este teléfono.</string>
-    <string name="mcp_vars_keep_hint">Deja un campo vacío para conservar lo guardado.</string>
+    <string name="mcp_vars_keep_hint">Los valores guardados que no se muestran se conservan, salvo que los reemplaces o borres.</string>
     <string name="mcp_vars_set">Configurado</string>
     <string name="mcp_vars_not_set">Sin configurar</string>
     <string name="mcp_vars_clear">Borrar</string>
@@ -621,4 +621,15 @@
     <string name="marketplace_cap_executable">Incluye archivos ejecutables</string>
     <string name="marketplace_cap_model">Permite que el modelo lo invoque por su cuenta</string>
     <string name="marketplace_cap_instructions">Añade instrucciones del servidor</string>
+    <string name="mcp_vars_body_optional">%1$s funciona sin estos datos. Lo que escribas se guarda en tu cuenta del servidor, no en este teléfono.</string>
+    <string name="mcp_vars_optional">%1$s (opcional)</string>
+    <string name="mcp_vars_signed_in">Has iniciado sesión en %1$s.</string>
+    <string name="mcp_vars_load_failed">No se pudieron cargar tus valores guardados.</string>
+    <string name="mcp_vars_retry">Reintentar</string>
+    <string name="mcp_vars_remove_values_confirm">¿Quitar tus valores de %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">¿Quitar tu inicio de sesión en %1$s? Podrás iniciar sesión de nuevo más tarde.</string>
+    <string name="marketplace_tenant_after_approval">Todos los usuarios podrán encontrarlo cuando un moderador lo apruebe.</string>
+    <string name="trash_files_one_chat">Mover también sus archivos a la papelera</string>
+    <string name="trash_files_all_chats">Mover también sus archivos a la papelera</string>
+    <string name="trash_files_info">Solo tus propios archivos que nada más use. Puedes restaurarlos desde la papelera.</string>
 </resources>

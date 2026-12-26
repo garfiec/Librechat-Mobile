@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">Цей запуск змінився. Перевірте, чи немає нового перегляду, або подивіться результат в «Активності».</string>
     <string name="fixed_run_live_interrupted">Приватний потік завершився передчасно. Перевірте цей запуск, перш ніж робити щось іще.</string>
     <string name="fixed_run_live_reconnect">Повторно підключитися до цього запуску</string>
+    <string name="schedule_run_skipped_overlap">Запуск уже триває. Повторіть, коли він завершиться.</string>
+    <string name="schedule_run_skipped_balance">Запуск пропущено: недостатньо коштів на балансі.</string>
+    <string name="schedule_run_skipped_capacity">Зараз виконується забагато запусків. Повторіть трохи пізніше.</string>
+    <string name="schedule_run_skipped_rate_limited">Забагато повідомлень. Повторіть трохи пізніше.</string>
+    <string name="schedule_run_now_failed">Не вдалося почати запуск. Повторіть спробу.</string>
 </resources>

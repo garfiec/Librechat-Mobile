@@ -205,4 +205,5 @@
     <string name="server_url_connect_instead">改为连接到 %1$s</string>
     <string name="server_url_error_tls_authority_changed">现在由另一个证书颁发机构为此服务器担保。工作网络和安全应用会这样做来检查流量。如果你预期这里不会如此，请不要连接。</string>
     <string name="server_url_error_tls_identity_changed">此服务器的证书不是你信任的那一个。如果不是你更换的，可能有人正在拦截此连接：请不要登录。</string>
+    <string name="register_error_server_starting">服务器仍在启动。请稍等片刻后重试。</string>
 </resources>

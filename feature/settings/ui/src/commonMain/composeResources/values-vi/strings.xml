@@ -849,7 +849,7 @@
     <string name="code_execution_title">Thực thi mã</string>
     <string name="code_execution_summary">Máy, ghép nối và mặc định của không gian làm việc</string>
     <string name="code_environments">Môi trường mã</string>
-    <string name="code_environments_description">Kết nối một worker librechat-code chạy trong môi trường cách ly trên máy ảo do bạn quản lý. Worker tự kết nối ra ngoài và phải được cấu hình môi trường cách ly cùng chính sách mạng riêng.</string>
+    <string name="code_environments_description">Cho phép tác nhân làm việc trong một thư mục trên máy tính hoặc máy chủ của riêng bạn, bên trong môi trường cách ly. Máy tính không cần mở cổng nào.</string>
     <string name="default_stateful_workspace">Không gian làm việc mặc định có trạng thái</string>
     <string name="default_stateful_workspace_description">Áp dụng khi bạn tạo tác nhân mới. Các tác nhân hiện có vẫn giữ phạm vi không gian làm việc hiện tại.</string>
     <string name="stateful_code_environment_user">Không gian làm việc của người dùng (khuyên dùng)</string>
@@ -925,7 +925,7 @@
     <string name="code_setup_commands">Lệnh trong không gian làm việc</string>
     <string name="code_setup_enabled">Bật</string>
     <string name="code_setup_disabled">Tắt</string>
-    <string name="code_setup_plane">Control plane được ủy quyền</string>
+    <string name="code_setup_plane">Nơi thêm máy tính này</string>
     <string name="code_setup_plane_unavailable">Control plane đã chọn không còn khả dụng.</string>
     <string name="code_setup_verify">Chỉ phê duyệt thiết lập do bạn bắt đầu. Hãy so sánh mã xác minh và dấu vân tay khóa công khai với thông tin hiện trên máy của bạn.</string>
     <string name="code_setup_command_warning">Lệnh có thể sửa tệp bất kể cài đặt ghi tệp của không gian làm việc. Tắt quyền ghi tệp không khiến lệnh chỉ có quyền đọc.</string>
@@ -1096,4 +1096,17 @@
     <string name="import_error_update">Không thể cập nhật lượt nhập. Hãy thử lại.</string>
     <string name="import_error_read">Không thể đọc tệp đã chọn.</string>
     <string name="import_error_previews">Bản xuất này chứa kết quả công cụ đã bị rút gọn, nên sẽ nhập không đầy đủ. Hãy xuất lại các cuộc trò chuyện từ web.</string>
+    <string name="follow_response">Theo dõi văn bản mới khi câu trả lời đang được viết</string>
+    <string name="follow_response_desc">Khi tắt, cuộc trò chuyện giữ nguyên vị trí bạn cuộn tới</string>
+    <string name="hands_free_conversation">Trò chuyện rảnh tay</string>
+    <string name="hands_free_conversation_desc">Sau khi câu trả lời cho điều bạn nói được đọc to xong, micro bật lại. Micro tắt nếu bạn không nói gì, rời cuộc trò chuyện hoặc chạm Dừng. Cần bật Gửi khi tôi ngừng nói, Dừng khi tôi tạm ngừng và Đọc to câu trả lời.</string>
+    <string name="hands_free_conversation_missing">Để hoạt động, cũng cần: %1$s</string>
+    <string name="api_key_own_chats">Chỉ các cuộc trò chuyện mà khóa này đã tham gia</string>
+    <string name="api_key_own_chats_label">Chỉ trò chuyện của riêng nó</string>
+    <string name="api_key_own_chats_note">Khóa có thể tiếp tục một cuộc trò chuyện từ câu trả lời cuối cùng nó nhận được và xem những gì có trước câu trả lời đó. Các cuộc trò chuyện khác của bạn, và mọi thứ bạn thêm sau này, nằm ngoài tầm với của nó. Bạn không thể thay đổi điều này sau khi tạo khóa.</string>
+    <string name="code_environment_connect">Kết nối một máy tính</string>
+    <string name="code_environment_connect_description">Chạy các lệnh này trên máy tính đó (macOS, Linux hoặc WSL2). Phần thiết lập hỏi tác nhân được dùng thư mục nào và được làm gì ở đó, rồi mở trang phê duyệt trong trình duyệt của nó. Hãy phê duyệt ở đó, hoặc dán liên kết của trang vào bên dưới để phê duyệt tại đây.</string>
+    <string name="code_environment_connect_bun">Nếu dùng Bun thay cho npm, hãy cài bằng: %1$s</string>
+    <string name="code_environment_use_pairing_code">Dùng mã ghép nối</string>
+    <string name="code_setup_only_plane">Máy tính này sẽ được thêm vào %1$s.</string>
 </resources>

@@ -897,7 +897,7 @@
     <string name="code_execution_title">Виконання коду</string>
     <string name="code_execution_summary">Машини, створення пари й робочий простір за замовчуванням</string>
     <string name="code_environments">Середовища коду</string>
-    <string name="code_environments_description">Підключіть ізольований воркер librechat-code, що працює на керованій вами ВМ. Воркер встановлює вихідне з'єднання, і для нього потрібно налаштувати власну пісочницю та мережеву політику.</string>
+    <string name="code_environments_description">Дозвольте агентам працювати в папці на вашому комп'ютері чи сервері всередині пісочниці. Відкритий порт на комп'ютері не потрібен.</string>
     <string name="default_stateful_workspace">Робочий простір зі збереженням стану за замовчуванням</string>
     <string name="default_stateful_workspace_description">Застосовується під час створення нового агента. Наявні агенти зберігають поточну область робочого простору.</string>
     <string name="stateful_code_environment_user">Робочий простір користувача (рекомендовано)</string>
@@ -973,7 +973,7 @@
     <string name="code_setup_commands">Команди робочого простору</string>
     <string name="code_setup_enabled">Увімкнено</string>
     <string name="code_setup_disabled">Вимкнено</string>
-    <string name="code_setup_plane">Авторизована площина керування</string>
+    <string name="code_setup_plane">Куди додати цей комп'ютер</string>
     <string name="code_setup_plane_unavailable">Вибрана площина керування більше недоступна.</string>
     <string name="code_setup_verify">Схвалюйте лише налаштування, яке розпочали самі. Порівняйте код підтвердження та відбиток публічного ключа з показаними на вашій машині.</string>
     <string name="code_setup_command_warning">Команди можуть змінювати файли незалежно від налаштування запису файлів робочого простору. Вимкнення запису файлів не робить команди доступними лише для читання.</string>
@@ -1147,4 +1147,17 @@
     <string name="import_error_update">Не вдалося оновити імпорт. Спробуйте ще раз.</string>
     <string name="import_error_read">Не вдалося прочитати вибраний файл.</string>
     <string name="import_error_previews">Цей експорт містить скорочений вивід інструментів, тож імпорт буде неповним. Експортуйте чати знову з вебверсії.</string>
+    <string name="follow_response">Стежити за новим текстом, поки пишеться відповідь</string>
+    <string name="follow_response_desc">Якщо вимкнено, чат лишається там, де ви його прокрутили</string>
+    <string name="hands_free_conversation">Розмова без рук</string>
+    <string name="hands_free_conversation_desc">Після того як відповідь на вашу репліку буде прочитано вголос, мікрофон увімкнеться знову. Він вимкнеться, якщо ви мовчите, виходите з чату або торкаєтеся «Стоп». Потрібні «Надсилати, коли я замовкну», «Зупиняти на паузі» та «Читати відповіді вголос».</string>
+    <string name="hands_free_conversation_missing">Щоб це працювало, потрібно також: %1$s</string>
+    <string name="api_key_own_chats">Лише чати, в яких брав участь цей ключ</string>
+    <string name="api_key_own_chats_label">Лише власні чати</string>
+    <string name="api_key_own_chats_note">Ключ може продовжити чат з останньої отриманої відповіді та бачити все, що було до неї. Ваші інші чати і все, що ви додасте пізніше, залишаться йому недоступними. Змінити це після створення ключа не можна.</string>
+    <string name="code_environment_connect">Підключити комп'ютер</string>
+    <string name="code_environment_connect_description">Виконайте ці команди на потрібному комп'ютері (macOS, Linux або WSL2). Під час налаштування вас спитають, яку папку можуть використовувати агенти й що їм там дозволено, а потім у браузері відкриється сторінка підтвердження. Підтвердьте там або вставте посилання на цю сторінку нижче, щоб підтвердити тут.</string>
+    <string name="code_environment_connect_bun">Якщо замість npm використовується Bun, установіть так: %1$s</string>
+    <string name="code_environment_use_pairing_code">Використати код сполучення</string>
+    <string name="code_setup_only_plane">Цей комп'ютер буде додано до %1$s.</string>
 </resources>

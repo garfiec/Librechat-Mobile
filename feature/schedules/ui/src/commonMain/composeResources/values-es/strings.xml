@@ -168,4 +168,9 @@
     <string name="fixed_run_live_reconcile">Esta ejecución cambió. Comprueba si hay una nueva revisión o mira su resultado en Actividad.</string>
     <string name="fixed_run_live_interrupted">El flujo privado terminó antes de tiempo. Revisa esta ejecución antes de hacer otra cosa.</string>
     <string name="fixed_run_live_reconnect">Volver a conectar a esta ejecución</string>
+    <string name="schedule_run_skipped_overlap">Ya hay una ejecución en curso. Inténtalo cuando termine.</string>
+    <string name="schedule_run_skipped_balance">Ejecución omitida: saldo insuficiente.</string>
+    <string name="schedule_run_skipped_capacity">Hay demasiadas ejecuciones en curso ahora mismo. Inténtalo en breve.</string>
+    <string name="schedule_run_skipped_rate_limited">Demasiados mensajes. Inténtalo en breve.</string>
+    <string name="schedule_run_now_failed">No se pudo iniciar la ejecución. Inténtalo de nuevo.</string>
 </resources>

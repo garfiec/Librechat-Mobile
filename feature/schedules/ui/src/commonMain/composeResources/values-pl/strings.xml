@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">To uruchomienie się zmieniło. Sprawdź, czy jest nowe sprawdzenie, lub zobacz wynik w zakładce Aktywność.</string>
     <string name="fixed_run_live_interrupted">Prywatny strumień zakończył się przedwcześnie. Sprawdź to uruchomienie, zanim zrobisz coś innego.</string>
     <string name="fixed_run_live_reconnect">Połącz ponownie z tym uruchomieniem</string>
+    <string name="schedule_run_skipped_overlap">Uruchomienie już trwa. Spróbuj ponownie, gdy się skończy.</string>
+    <string name="schedule_run_skipped_balance">Pominięto uruchomienie: za małe saldo.</string>
+    <string name="schedule_run_skipped_capacity">W tej chwili trwa zbyt wiele uruchomień. Spróbuj za chwilę.</string>
+    <string name="schedule_run_skipped_rate_limited">Zbyt wiele wiadomości. Spróbuj za chwilę.</string>
+    <string name="schedule_run_now_failed">Nie udało się rozpocząć uruchomienia. Spróbuj ponownie.</string>
 </resources>

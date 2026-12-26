@@ -849,7 +849,7 @@
     <string name="code_execution_title">Eksekusi kode</string>
     <string name="code_execution_summary">Mesin, penyambungan, dan default ruang kerja</string>
     <string name="code_environments">Lingkungan kode</string>
-    <string name="code_environments_description">Hubungkan worker librechat-code dalam sandbox yang berjalan di VM yang Anda kendalikan. Worker terhubung ke luar dan harus dikonfigurasi dengan sandbox dan kebijakan jaringannya sendiri.</string>
+    <string name="code_environments_description">Biarkan agen bekerja di folder pada komputer atau server Anda sendiri, di dalam sandbox. Komputer tidak memerlukan port terbuka.</string>
     <string name="default_stateful_workspace">Ruang kerja stateful default</string>
     <string name="default_stateful_workspace_description">Diterapkan saat Anda membuat agen baru. Agen yang sudah ada tetap memakai cakupan ruang kerja saat ini.</string>
     <string name="stateful_code_environment_user">Ruang kerja pengguna (disarankan)</string>
@@ -925,7 +925,7 @@
     <string name="code_setup_commands">Perintah ruang kerja</string>
     <string name="code_setup_enabled">Aktif</string>
     <string name="code_setup_disabled">Nonaktif</string>
-    <string name="code_setup_plane">Control plane yang diotorisasi</string>
+    <string name="code_setup_plane">Tempat menambahkan komputer ini</string>
     <string name="code_setup_plane_unavailable">Control plane yang dipilih tidak lagi tersedia.</string>
     <string name="code_setup_verify">Setujui hanya penyiapan yang Anda mulai. Bandingkan kode verifikasi dan sidik jari kunci publik dengan yang ditampilkan di mesin Anda.</string>
     <string name="code_setup_command_warning">Perintah dapat mengubah file terlepas dari pengaturan penulisan file ruang kerja. Menonaktifkan penulisan file tidak membuat perintah menjadi hanya baca.</string>
@@ -1096,4 +1096,17 @@
     <string name="import_error_update">Tidak dapat memperbarui impor. Coba lagi.</string>
     <string name="import_error_read">Tidak dapat membaca file yang dipilih.</string>
     <string name="import_error_previews">Ekspor ini berisi output alat yang dipersingkat, sehingga hasil impornya tidak lengkap. Ekspor ulang chat dari web.</string>
+    <string name="follow_response">Ikuti teks baru saat balasan ditulis</string>
+    <string name="follow_response_desc">Saat nonaktif, chat tetap di posisi yang Anda gulir</string>
+    <string name="hands_free_conversation">Percakapan bebas genggam</string>
+    <string name="hands_free_conversation_desc">Setelah balasan atas ucapan Anda selesai dibacakan, mikrofon menyala lagi. Mikrofon mati jika Anda tidak berkata apa-apa, keluar dari chat, atau mengetuk Hentikan. Memerlukan Kirim setelah saya berhenti bicara, Berhenti saat saya diam, dan Bacakan balasan.</string>
+    <string name="hands_free_conversation_missing">Agar berfungsi, ini juga memerlukan: %1$s</string>
+    <string name="api_key_own_chats">Hanya chat yang pernah diikuti kunci ini</string>
+    <string name="api_key_own_chats_label">Hanya chat sendiri</string>
+    <string name="api_key_own_chats_note">Kunci dapat melanjutkan chat dari jawaban terakhir yang diterimanya dan melihat apa yang ada sebelum jawaban itu. Chat Anda yang lain, dan apa pun yang Anda tambahkan kemudian, tetap di luar jangkauannya. Anda tidak dapat mengubah ini setelah kunci dibuat.</string>
+    <string name="code_environment_connect">Hubungkan komputer</string>
+    <string name="code_environment_connect_description">Jalankan perintah ini di komputer tersebut (macOS, Linux, atau WSL2). Penyiapan menanyakan folder mana yang boleh dipakai agen dan apa yang boleh dilakukan di sana, lalu membuka halaman persetujuan di browsernya. Setujui di sana, atau tempel tautan halaman itu di bawah untuk menyetujui di sini.</string>
+    <string name="code_environment_connect_bun">Dengan Bun sebagai ganti npm, instal dengan: %1$s</string>
+    <string name="code_environment_use_pairing_code">Gunakan kode pemasangan</string>
+    <string name="code_setup_only_plane">Komputer ini akan ditambahkan di bawah %1$s.</string>
 </resources>

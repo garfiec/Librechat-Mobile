@@ -206,4 +206,5 @@
     <string name="server_url_connect_instead">Conectar a %1$s en su lugar</string>
     <string name="server_url_error_tls_authority_changed">Ahora otra autoridad de certificación respalda este servidor. Las redes de trabajo y las apps de seguridad lo hacen para inspeccionar el tráfico. Si no lo esperas aquí, no te conectes.</string>
     <string name="server_url_error_tls_identity_changed">El certificado de este servidor no es el que confiaste. Si no lo cambiaste tú, alguien podría estar interceptando esta conexión: no inicies sesión.</string>
+    <string name="register_error_server_starting">El servidor aún se está iniciando. Espera un momento e inténtalo de nuevo.</string>
 </resources>

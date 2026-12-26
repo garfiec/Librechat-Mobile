@@ -232,4 +232,7 @@
     <string name="skill_revision_name_taken">Kitas įgūdis jau naudoja šios versijos pavadinimą, todėl jos atkurti negalima.</string>
     <string name="skill_revision_load_error">Nepavyko įkelti šios versijos.</string>
     <string name="skill_revision_unchanged">Instrukcijos sutampa su šia versija.</string>
+    <string name="skill_use_in_chats_off_info">Kai išjungta, šį įgūdį gali naudoti tik agentai, kurių kūrėjas jį pasirinko.</string>
+    <string name="skill_selected_agents">Leisti agentuose, kurie jį pasirinko</string>
+    <string name="skill_selected_agents_info">Agento kūrėjas gali pasirinkti šį įgūdį savo agentui. Išjunkite, kad įgūdis nebūtų naudojamas ir tuose agentuose.</string>
 </resources>

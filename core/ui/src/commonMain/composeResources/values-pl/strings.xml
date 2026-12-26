@@ -388,7 +388,7 @@
     <string name="mcp_status_failed">Nie można połączyć</string>
     <string name="mcp_vars_title">Konfiguracja: %1$s</string>
     <string name="mcp_vars_body">%1$s potrzebuje tych danych, zanim się połączy. Są zapisywane na twoim koncie na serwerze, a nie na tym telefonie.</string>
-    <string name="mcp_vars_keep_hint">Zostaw pole puste, aby zachować zapisaną wartość.</string>
+    <string name="mcp_vars_keep_hint">Zapisane wartości, które nie są wyświetlane, zostają, dopóki ich nie zastąpisz lub nie wyczyścisz.</string>
     <string name="mcp_vars_set">Ustawiono</string>
     <string name="mcp_vars_not_set">Nie ustawiono</string>
     <string name="mcp_vars_clear">Wyczyść</string>
@@ -594,7 +594,7 @@
     <string name="marketplace_close">Zamknij</string>
     <string name="marketplace_submit_listing">Prześlij wpis</string>
     <string name="marketplace_submit_version">Prześlij wersję</string>
-    <string name="marketplace_result_pending">Przesłano do sprawdzenia. Moderator to przejrzy.</string>
+    <string name="marketplace_result_pending">Wysłano do sprawdzenia. Zajmie się tym moderator.</string>
     <string name="marketplace_result_published">Opublikowano. Jest już dostępne w katalogu.</string>
     <string name="marketplace_result_private">Opublikowano prywatnie. Tylko ty możesz to znaleźć.</string>
     <string name="marketplace_result_version_pending">Nową wersję przesłano do sprawdzenia. Moderator ją przejrzy.</string>
@@ -624,4 +624,15 @@
     <string name="marketplace_cap_executable">Zawiera pliki wykonywalne</string>
     <string name="marketplace_cap_model">Model może wywołać to samodzielnie</string>
     <string name="marketplace_cap_instructions">Dodaje instrukcje serwera</string>
+    <string name="mcp_vars_body_optional">%1$s działa także bez tych danych. To, co wpiszesz, jest zapisywane na twoim koncie na serwerze, a nie na tym telefonie.</string>
+    <string name="mcp_vars_optional">%1$s (opcjonalnie)</string>
+    <string name="mcp_vars_signed_in">Jesteś zalogowany w %1$s.</string>
+    <string name="mcp_vars_load_failed">Nie udało się wczytać zapisanych wartości.</string>
+    <string name="mcp_vars_retry">Ponów</string>
+    <string name="mcp_vars_remove_values_confirm">Usunąć twoje wartości dla %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Usunąć twoje logowanie do %1$s? Później możesz zalogować się ponownie.</string>
+    <string name="marketplace_tenant_after_approval">Wszyscy użytkownicy będą mogli go znaleźć po zatwierdzeniu przez moderatora.</string>
+    <string name="trash_files_one_chat">Przenieś też jego pliki do kosza</string>
+    <string name="trash_files_all_chats">Przenieś też ich pliki do kosza</string>
+    <string name="trash_files_info">Tylko twoje własne pliki, których nic innego nie używa. Możesz je przywrócić z kosza.</string>
 </resources>

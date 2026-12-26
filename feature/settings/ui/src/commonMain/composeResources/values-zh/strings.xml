@@ -932,7 +932,7 @@
     <string name="code_execution_title">代码执行</string>
     <string name="code_execution_summary">机器、配对和工作区默认设置</string>
     <string name="code_environments">代码环境</string>
-    <string name="code_environments_description">连接在你控制的 VM 上运行的沙盒化 librechat-code 工作器。工作器通过出站方式连接,且必须配置自己的沙盒和网络策略。</string>
+    <string name="code_environments_description">让智能体在你自己的计算机或服务器上的文件夹中工作，并置于沙盒内。计算机无需开放端口。</string>
     <string name="default_stateful_workspace">默认持久工作区</string>
     <string name="default_stateful_workspace_description">在创建新智能体时应用。现有智能体保留其当前的工作区范围。</string>
     <string name="stateful_code_environment_user">用户工作区(推荐)</string>
@@ -1008,7 +1008,7 @@
     <string name="code_setup_commands">工作区命令</string>
     <string name="code_setup_enabled">已启用</string>
     <string name="code_setup_disabled">已停用</string>
-    <string name="code_setup_plane">已授权的控制平面</string>
+    <string name="code_setup_plane">将这台计算机添加到哪里</string>
     <string name="code_setup_plane_unavailable">所选控制平面已不可用。</string>
     <string name="code_setup_verify">只批准你自己发起的设置。请将验证码和公钥指纹与你机器上显示的内容进行比对。</string>
     <string name="code_setup_command_warning">命令可以修改文件,不受工作区文件写入设置的限制。停用文件写入并不会使命令变为只读。</string>
@@ -1179,4 +1179,17 @@
     <string name="import_error_update">无法更新导入，请重试。</string>
     <string name="import_error_read">无法读取所选文件。</string>
     <string name="import_error_previews">此导出文件包含截断的工具输出，导入后内容将不完整。请在网页端重新导出这些对话。</string>
+    <string name="follow_response">回复生成时跟随新文字</string>
+    <string name="follow_response_desc">关闭后，聊天会停留在你滚动到的位置</string>
+    <string name="hands_free_conversation">免提对话</string>
+    <string name="hands_free_conversation_desc">你说的话得到的回复朗读完后，麦克风会再次打开。你不说话、离开聊天或点按“停止”时，它会关闭。需要开启“说完后发送”、“停顿时停止”和“朗读回复”。</string>
+    <string name="hands_free_conversation_missing">要使其生效，还需要：%1$s</string>
+    <string name="api_key_own_chats">仅此密钥参与过的聊天</string>
+    <string name="api_key_own_chats_label">仅限自己的聊天</string>
+    <string name="api_key_own_chats_note">此密钥可以从它收到的最后一个回答继续聊天，并能看到该回答之前的内容。你的其他聊天以及之后新增的内容，它都无法访问。创建密钥后无法更改。</string>
+    <string name="code_environment_connect">连接计算机</string>
+    <string name="code_environment_connect_description">在那台计算机（macOS、Linux 或 WSL2）上运行这些命令。设置过程会询问智能体可使用哪个文件夹以及可在其中做什么，然后在其浏览器中打开审批页面。请在那里批准，或在下方粘贴该页面的链接，在此批准。</string>
+    <string name="code_environment_connect_bun">如果用 Bun 而不是 npm，请这样安装：%1$s</string>
+    <string name="code_environment_use_pairing_code">改用配对码</string>
+    <string name="code_setup_only_plane">这台计算机将添加到 %1$s。</string>
 </resources>

@@ -370,7 +370,7 @@
     <string name="mcp_status_failed">Tidak dapat terhubung</string>
     <string name="mcp_vars_title">Siapkan %1$s</string>
     <string name="mcp_vars_body">%1$s memerlukan nilai berikut sebelum dapat terhubung. Nilai ini disimpan ke akun Anda di server, bukan di ponsel ini.</string>
-    <string name="mcp_vars_keep_hint">Biarkan kolom kosong untuk mempertahankan nilai tersimpan.</string>
+    <string name="mcp_vars_keep_hint">Nilai tersimpan yang tidak ditampilkan tetap ada kecuali Anda menggantinya atau menghapusnya.</string>
     <string name="mcp_vars_set">Diatur</string>
     <string name="mcp_vars_not_set">Belum diatur</string>
     <string name="mcp_vars_clear">Hapus</string>
@@ -594,4 +594,15 @@
     <string name="marketplace_cap_executable">Berisi file yang dapat dieksekusi</string>
     <string name="marketplace_cap_model">Mengizinkan model memanggilnya sendiri</string>
     <string name="marketplace_cap_instructions">Menambahkan instruksi server</string>
+    <string name="mcp_vars_body_optional">%1$s tetap berfungsi tanpa ini. Yang Anda masukkan disimpan di akun Anda di server, bukan di ponsel ini.</string>
+    <string name="mcp_vars_optional">%1$s (opsional)</string>
+    <string name="mcp_vars_signed_in">Anda sudah masuk ke %1$s.</string>
+    <string name="mcp_vars_load_failed">Tidak dapat memuat nilai tersimpan Anda.</string>
+    <string name="mcp_vars_retry">Coba lagi</string>
+    <string name="mcp_vars_remove_values_confirm">Hapus nilai Anda untuk %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Hapus login Anda untuk %1$s? Anda dapat masuk lagi nanti.</string>
+    <string name="marketplace_tenant_after_approval">Semua pengguna dapat menemukannya setelah moderator menyetujuinya.</string>
+    <string name="trash_files_one_chat">Pindahkan juga filenya ke Sampah</string>
+    <string name="trash_files_all_chats">Pindahkan juga file-file chat tersebut ke Sampah</string>
+    <string name="trash_files_info">Hanya file milik Anda sendiri yang tidak dipakai hal lain. Anda dapat memulihkannya dari Sampah.</string>
 </resources>

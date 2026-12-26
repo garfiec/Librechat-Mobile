@@ -407,7 +407,7 @@
     <string name="mcp_status_failed">تعذّر الاتصال</string>
     <string name="mcp_vars_title">إعداد %1$s</string>
     <string name="mcp_vars_body">يحتاج %1$s إلى هذه البيانات قبل أن يتصل. تُحفظ في حسابك على الخادم، وليس على هذا الهاتف.</string>
-    <string name="mcp_vars_keep_hint">اترك الحقل فارغًا للإبقاء على القيمة المحفوظة.</string>
+    <string name="mcp_vars_keep_hint">تبقى القيم المحفوظة غير المعروضة ما لم تستبدلها أو تمسحها.</string>
     <string name="mcp_vars_set">محدّد</string>
     <string name="mcp_vars_not_set">غير محدّد</string>
     <string name="mcp_vars_clear">مسح</string>
@@ -651,4 +651,15 @@
     <string name="marketplace_cap_executable">يتضمن ملفات قابلة للتنفيذ</string>
     <string name="marketplace_cap_model">يسمح للنموذج باستدعائه من تلقاء نفسه</string>
     <string name="marketplace_cap_instructions">يضيف تعليمات الخادم</string>
+    <string name="mcp_vars_body_optional">يعمل %1$s من دون هذه القيم. ما تدخله يُحفظ في حسابك على الخادم، وليس على هذا الهاتف.</string>
+    <string name="mcp_vars_optional">%1$s (اختياري)</string>
+    <string name="mcp_vars_signed_in">أنت مسجّل الدخول إلى %1$s.</string>
+    <string name="mcp_vars_load_failed">تعذّر تحميل قيمك المحفوظة.</string>
+    <string name="mcp_vars_retry">إعادة المحاولة</string>
+    <string name="mcp_vars_remove_values_confirm">هل تريد إزالة قيمك لـ %1$s؟</string>
+    <string name="mcp_vars_remove_sign_in_confirm">هل تريد إزالة تسجيل دخولك إلى %1$s؟ يمكنك تسجيل الدخول مرة أخرى لاحقًا.</string>
+    <string name="marketplace_tenant_after_approval">يمكن لجميع المستخدمين العثور عليه بعد أن يوافق عليه مشرف.</string>
+    <string name="trash_files_one_chat">انقل ملفاتها إلى المهملات أيضًا</string>
+    <string name="trash_files_all_chats">انقل ملفاتها إلى المهملات أيضًا</string>
+    <string name="trash_files_info">ملفاتك أنت فقط التي لا يستخدمها أي شيء آخر. يمكنك استعادتها من المهملات.</string>
 </resources>

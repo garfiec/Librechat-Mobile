@@ -222,4 +222,7 @@
     <string name="skill_revision_name_taken">此版本使用的名稱已被另一個技能使用，因此無法還原。</string>
     <string name="skill_revision_load_error">無法載入此版本。</string>
     <string name="skill_revision_unchanged">指示與此版本相同。</string>
+    <string name="skill_use_in_chats_off_info">關閉後，只有建立者選擇了此技能的代理才能使用它。</string>
+    <string name="skill_selected_agents">允許選擇了它的代理使用</string>
+    <string name="skill_selected_agents_info">代理的建立者可以為該代理選擇此技能。關閉此項可讓這些代理也不能使用該技能。</string>
 </resources>

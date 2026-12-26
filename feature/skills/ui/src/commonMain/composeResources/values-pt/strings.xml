@@ -246,4 +246,7 @@
     <string name="skill_revision_name_taken">Outra habilidade já usa o nome que esta versão tinha, por isso ela não pode ser restaurada.</string>
     <string name="skill_revision_load_error">Não foi possível carregar esta versão.</string>
     <string name="skill_revision_unchanged">As instruções correspondem a esta versão.</string>
+    <string name="skill_use_in_chats_off_info">Quando desativado, apenas agentes cujo criador selecionou esta habilidade podem usá-la.</string>
+    <string name="skill_selected_agents">Permitir em agentes que a selecionaram</string>
+    <string name="skill_selected_agents_info">O criador de um agente pode escolher esta habilidade para ele. Desative isto para mantê-la fora desses agentes também.</string>
 </resources>
