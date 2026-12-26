@@ -1063,7 +1063,7 @@ class StreamingManagerDelegate(
      * status route): asking again would get the same answer.
      */
     fun resumeOnOpen(conversationId: String, onAttached: () -> Unit = {}) =
-        resumeActiveStreamIfNeeded(conversationId, onAttached = onAttached)
+        resumeActiveStreamIfNeeded(conversationId, { host.reloadMissedReply(handle.state, conversationId) }, onAttached)
 
     /**
      * A server-started attach is announced once, so a status check that fails is retried rather
@@ -1414,6 +1414,16 @@ private fun StreamingHandle.clearExpiredRun(
         content = content.copy(isStreaming = false, streamingContent = "", streamingThinking = "")
         if (failed) error = StreamErrorType.UNRECOGNIZED_MARKER
     }
+}
+
+/**
+ * An open reads the messages beside the status check, so a run that ended between the two leaves the
+ * partial that read brought on screen. Not while that read is out: a reload would cancel it.
+ */
+private fun StreamingHost.reloadMissedReply(state: ChatUiState, conversationId: String) {
+    val tail = state.displayMessages.lastOrNull()?.message ?: return
+    val cutShort = tail.unfinished || tail.isCreatedByUser
+    if (cutShort && !state.isRefreshingMessages) reloadConversation(conversationId)
 }
 
 private fun StreamingHandle.settleRunStatus(statusRetry: RunStatusRetry) {
