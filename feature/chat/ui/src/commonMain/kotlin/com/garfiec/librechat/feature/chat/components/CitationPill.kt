@@ -270,7 +270,7 @@ internal class CitationSheetState {
 /** Unprovided (markdown outside a message), nothing resolves, so no pill exists to open it. */
 internal val LocalCitationSheet = staticCompositionLocalOf { CitationSheetState() }
 
-/** The sources a tapped pill cites, as the web's hover card shows them, with each link openable. */
+/** The sources a tapped pill cites, as the web's hover card shows them, with each web link openable. */
 @Composable
 internal fun CitationSourcesSheet(state: CitationSheetState) {
     val sources = state.sources
@@ -289,12 +289,19 @@ internal fun CitationSourcesSheet(state: CitationSheetState) {
 @Composable
 private fun WebSourceRow(source: CitationSource.Web) {
     val uriHandler = LocalUriHandler.current
+    val webUrl = safeWebUrl(source.link)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(Res.string.action_open)) {
-                runCatching { uriHandler.openUri(source.link) }
-            }
+            .then(
+                if (webUrl != null) {
+                    Modifier.clickable(onClickLabel = stringResource(Res.string.action_open)) {
+                        runCatching { uriHandler.openUri(webUrl) }
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
@@ -324,12 +331,14 @@ private fun WebSourceRow(source: CitationSource.Web) {
                 )
             }
         }
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (webUrl != null) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
