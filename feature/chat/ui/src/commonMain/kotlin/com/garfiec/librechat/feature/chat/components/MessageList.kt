@@ -413,6 +413,7 @@ fun MessageList(
     // Whether the list holds its tail until the reader takes over (see [nextTailPin]). Not saveable:
     // a list restored on return from another route keeps the place it was left at.
     var pinnedToTail by remember { mutableStateOf(false) }
+    val followsResponse by rememberUpdatedState(LocalFollowResponse.current)
     // A press anywhere on the list hands it to the reader: a tap that expands a card at the end
     // would otherwise be scrolled out from under their finger as the card grows.
     val unpinTail = remember { { pinnedToTail = false } }
@@ -443,7 +444,7 @@ fun MessageList(
     // waiting marker is appended below the viewport and the user is left looking at a live cursor
     // on a run that will never produce another token.
     LaunchedEffect(pendingAction?.actionId) {
-        if (pendingAction?.actionId != null) {
+        if (pendingAction?.actionId != null && followsResponse) {
             follower.userScrolledUp = false
             val total = listState.layoutInfo.totalItemsCount
             // Flagged like the follower's own scrolls: this one animates from above the tail, so
@@ -467,6 +468,7 @@ fun MessageList(
         state = follower,
         isNearBottom = isNearBottom,
         isStreaming = isStreaming,
+        lastUserMessageId = displayMessages.getOrNull(tailUserIndex)?.message?.messageId,
         // A run paused for human review holds the follower: the marker is brought into view
         // once by its own effect above, and after that the list is the user's.
         holdFollow = pendingAction != null,
@@ -512,6 +514,9 @@ fun MessageList(
     val currentIsStreaming by rememberUpdatedState(isStreaming)
     val currentIsNearBottom by rememberUpdatedState(isNearBottom)
     val currentSyncHold by rememberUpdatedState(syncHold)
+    LaunchedEffect(isStreaming) {
+        if (isStreaming && !followsResponse) pinnedToTail = false
+    }
     LaunchedEffect(Unit) {
         var wasScrolling = false
         snapshotFlow {
@@ -521,7 +526,10 @@ fun MessageList(
                 currentIsNearBottom.value,
             )
         }.collect { (touching, scrolling, nearTail) ->
-            pinnedToTail = nextTailPin(pinnedToTail, touching, scrolling, wasScrolling, nearTail)
+            // Without following, only opening a chat pins: a pin gained by scrolling to the end would
+            // pull the reader down when the reply finishes.
+            pinnedToTail = nextTailPin(pinnedToTail, touching, scrolling, wasScrolling, nearTail) &&
+                (followsResponse || pinnedToTail)
             wasScrolling = scrolling
         }
     }

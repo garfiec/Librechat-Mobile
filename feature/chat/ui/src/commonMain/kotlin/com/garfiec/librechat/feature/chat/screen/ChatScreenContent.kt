@@ -485,6 +485,7 @@ fun ChatScreenContent(
         mcpSignIn = mcpSignIn,
         thinkingOpenByDefault = prefs.thinkingOpenByDefault,
         collapseLongUserMessages = prefs.collapseLongUserMessages,
+        followResponse = prefs.followResponse,
         toolContent = toolContent,
         subagentThreadsSheet = slots.subagentThreadsSheet,
     ) {

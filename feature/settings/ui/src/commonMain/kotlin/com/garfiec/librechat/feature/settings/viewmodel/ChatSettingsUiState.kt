@@ -62,6 +62,8 @@ data class ChatSettingsUiState(
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
     /** Long user messages render collapsed with Show more (web's `collapseLongUserMessages`). */
     val collapseLongUserMessages: Boolean = true,
+    /** The chat scrolls along with a reply being written (web's `followResponse`). */
+    val followResponse: Boolean = true,
     /** Settings › Chat "Resize images before upload", as the user set it. */
     val clientImageResizePreference: Boolean = true,
     /** The admin's `clientImageResize.enabled` when set (the user's choice is then ignored); null otherwise. */

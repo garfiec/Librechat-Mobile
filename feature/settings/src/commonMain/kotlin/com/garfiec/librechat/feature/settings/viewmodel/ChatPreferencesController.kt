@@ -54,6 +54,7 @@ private data class AdditionalPreferences(
     val preferLastUsedModel: Boolean = false,
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
     val collapseLongUserMessages: Boolean = true,
+    val followResponse: Boolean = true,
     val clientImageResize: Boolean = true,
 )
 
@@ -64,7 +65,7 @@ private data class AdditionalPreferences(
  * the matching write setters. The ViewModel keeps only imperative state and
  * forwards preference reads/writes here.
  */
-@Suppress("TooManyFunctions") // debt: 30 functions, one setter per setting
+@Suppress("TooManyFunctions") // debt: one setter per setting, one setter per setting
 class ChatPreferencesController(
     private val settingsDataStore: SettingsDataStore,
     private val preferenceStore: PreferenceStore,
@@ -154,6 +155,8 @@ class ChatPreferencesController(
         additional.copy(webSearchFirst = webSearchFirst)
     }.combine(preferenceStore.observe(AppPreferences.CollapseLongUserMessages)) { additional, collapse ->
         additional.copy(collapseLongUserMessages = collapse)
+    }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { additional, follow ->
+        additional.copy(followResponse = follow)
     }.combine(preferenceStore.observe(AppPreferences.ClientImageResize)) { additional, resize ->
         additional.copy(clientImageResize = resize)
     }.stateIn(
@@ -197,6 +200,7 @@ class ChatPreferencesController(
             preferLastUsedModel = additional.preferLastUsedModel,
             webSearchFirst = additional.webSearchFirst,
             collapseLongUserMessages = additional.collapseLongUserMessages,
+            followResponse = additional.followResponse,
             clientImageResizePreference = additional.clientImageResize,
         )
     }.stateIn(scope, SharingStarted.Eagerly, ChatSettingsUiState())
@@ -233,6 +237,10 @@ class ChatPreferencesController(
 
     fun setCollapseLongUserMessages(collapse: Boolean) {
         scope.launch { preferenceStore.set(AppPreferences.CollapseLongUserMessages, collapse) }
+    }
+
+    fun setFollowResponse(follow: Boolean) {
+        scope.launch { preferenceStore.set(AppPreferences.FollowResponse, follow) }
     }
 
     fun setPreferLastUsedModel(prefer: Boolean) {

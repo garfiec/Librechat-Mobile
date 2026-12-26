@@ -306,6 +306,8 @@
     <string name="thinking_open_by_default_desc">Start a reply's reasoning expanded instead of collapsed</string>
     <string name="collapse_long_user_messages">Collapse long user messages</string>
     <string name="collapse_long_user_messages_desc">Show long messages you sent as a preview with Show more</string>
+    <string name="follow_response">Follow new text while a response is written</string>
+    <string name="follow_response_desc">When off, the chat stays where you scroll it</string>
     <string name="client_image_resize">Resize images before upload</string>
     <string name="client_image_resize_desc">Scale large images down before sending them, for faster uploads that use less data</string>
     <string name="client_image_resize_enforced">Your server’s administrator manages this setting</string>

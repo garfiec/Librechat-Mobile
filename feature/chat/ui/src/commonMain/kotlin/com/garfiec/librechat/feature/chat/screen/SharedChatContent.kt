@@ -98,6 +98,7 @@ data class SharedChatDisplay(
     val siteIcons: SiteIconsState = SiteIconsState.OFF,
     val thinkingOpenByDefault: Boolean = false,
     val collapseLongUserMessages: Boolean = true,
+    val followResponse: Boolean = true,
 )
 
 class SharedChatActions(

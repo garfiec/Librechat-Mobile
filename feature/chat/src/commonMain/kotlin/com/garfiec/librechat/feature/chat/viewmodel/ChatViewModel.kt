@@ -637,6 +637,8 @@ class ChatViewModel(
             collapseLongUserMessages = collapseLong,
             siteIcons = siteIcons,
         )
+    }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { prefs, follow ->
+        prefs.copy(followResponse = follow)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
