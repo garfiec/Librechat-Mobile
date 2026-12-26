@@ -243,7 +243,8 @@ fun ConversationActionDialogs(
     onDismissRename: () -> Unit,
     onConfirmRename: (String) -> Unit,
     onDismissDelete: () -> Unit,
-    onConfirmDelete: () -> Unit,
+    onConfirmDelete: (trashFiles: Boolean) -> Unit,
+    canTrashFiles: Boolean = false,
 ) {
     if (renameTitle != null) {
         RenameDialog(
@@ -256,6 +257,7 @@ fun ConversationActionDialogs(
     if (deleteTitle != null) {
         DeleteConfirmationDialog(
             conversationTitle = deleteTitle,
+            canTrashFiles = canTrashFiles,
             onDismiss = onDismissDelete,
             onConfirm = onConfirmDelete,
         )

@@ -276,7 +276,7 @@ fun DrawerContent(
     onLoadMore: () -> Unit = {},
     onRename: (String, String) -> Unit = { _, _ -> },
     onArchive: (String) -> Unit = {},
-    onDelete: (String) -> Unit = {},
+    onDelete: (id: String, trashFiles: Boolean) -> Unit = { _, _ -> },
     onPin: (String, Boolean) -> Unit = { _, _ -> },
     projects: List<ChatProject> = emptyList(),
     onLoadProjects: () -> Unit = {},
@@ -1015,10 +1015,11 @@ fun DrawerContent(
             renameTarget = null
         },
         onDismissDelete = { deleteTarget = null },
-        onConfirmDelete = {
-            deleteTarget?.let { onDelete(it.conversationId) }
+        onConfirmDelete = { trashFiles ->
+            deleteTarget?.let { onDelete(it.conversationId, trashFiles) }
             deleteTarget = null
         },
+        canTrashFiles = uiState.canTrashFiles,
     )
 
     // Secondary pickers opened from the long-press action menu. Rendered as overlay bottom

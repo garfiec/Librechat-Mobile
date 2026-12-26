@@ -135,7 +135,7 @@ fun ProjectChatsScreenContent(
     onToggleFavorite: (Conversation) -> Unit,
     onRename: (id: String, title: String) -> Unit,
     onArchive: (String) -> Unit,
-    onDelete: (String) -> Unit,
+    onDelete: (id: String, trashFiles: Boolean) -> Unit,
     onOpenBookmarks: (String) -> Unit,
     onShare: (String) -> Unit,
     onDuplicate: (id: String, title: String) -> Unit,
@@ -356,8 +356,9 @@ fun ProjectChatsScreenContent(
                 selectedConversation?.conversationId?.let { onArchive(it) }
                 selectedConversation = null
             },
-            onDelete = {
-                selectedConversation?.conversationId?.let { onDelete(it) }
+            canTrashFiles = uiState.canTrashFiles,
+            onDelete = { trashFiles ->
+                selectedConversation?.conversationId?.let { onDelete(it, trashFiles) }
                 selectedConversation = null
             },
             onBookmarks = {

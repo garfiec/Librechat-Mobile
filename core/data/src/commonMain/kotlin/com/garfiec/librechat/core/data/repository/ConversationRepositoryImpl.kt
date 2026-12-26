@@ -34,7 +34,11 @@ import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.network.api.ConversationsApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -305,10 +309,15 @@ class ConversationRepositoryImpl(
         }
     }
 
-    override suspend fun delete(id: String): Result<Unit> {
+    private val _filesTrashed =
+        MutableSharedFlow<Boolean>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val filesTrashed: SharedFlow<Boolean> = _filesTrashed.asSharedFlow()
+
+    override suspend fun delete(id: String, trashFiles: Boolean): Result<Unit> {
         return safeApiCall {
             val accountId = activeAccountProvider.currentAccountId()?.value
-            conversationsApi.deleteConversation(id)
+            val filesPending = conversationsApi.deleteConversation(id, trashFiles)
+            if (trashFiles) _filesTrashed.tryEmit(filesPending)
             shareChanges.bump()
             // The local delete must be account-scoped, so it can't run while unresolved. The server row
             // is already gone, so the stale local row lingers in the list until a resolved-account wipe;
@@ -400,12 +409,13 @@ class ConversationRepositoryImpl(
         }
     }
 
-    override suspend fun deleteAll(): Result<Unit> {
+    override suspend fun deleteAll(trashFiles: Boolean): Result<Unit> {
         // Scope the local wipe to the active account: an unscoped DELETE would also destroy another
         // account's cached conversations if their rows coexist (e.g. a prior user who never logged out).
         val accountId = activeAccountProvider.currentAccountId()?.value
         return safeApiCall {
-            conversationsApi.deleteAllConversations()
+            val filesPending = conversationsApi.deleteAllConversations(trashFiles)
+            if (trashFiles) _filesTrashed.tryEmit(filesPending)
             shareChanges.bump()
             if (accountId != null) {
                 // The same set AccountDataPurger clears, minus the account-level rows (drafts, tags)

@@ -101,7 +101,7 @@ fun DrawerDemo(
             onToggleFavorite = { row -> update { copy(favorites = favorites.toggle(row.conversationId)) } },
             onRename = { id, title -> update { copy(titles = titles + (id to title)) } },
             onArchive = { id -> update { copy(removed = removed + id) } },
-            onDelete = { id -> update { copy(removed = removed + id) } },
+            onDelete = { id, _ -> update { copy(removed = removed + id) } },
             onPin = { id, pin -> update { copy(pinned = if (pin) pinned + id else pinned - id) } },
             projects = projects,
             onMoveToProject = { id, projectId -> update { copy(projectOf = projectOf + (id to projectId)) } },

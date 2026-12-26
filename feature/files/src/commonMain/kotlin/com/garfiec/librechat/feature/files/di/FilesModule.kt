@@ -14,6 +14,7 @@ val filesModule = module {
         FilesViewModel(
             fileRepository = get(),
             configRepository = get(),
+            conversationRepository = get(),
             fileReader = get(),
             serverDataStore = get(),
             settingsDataStore = get(),

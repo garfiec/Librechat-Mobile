@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.canTrashChatFiles
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.feature.conversations.components.AgentNameLookup
 import com.garfiec.librechat.feature.conversations.toArchivedDisplayData
@@ -50,6 +51,9 @@ class ArchivedConversationsViewModel(
 
     init {
         observeArchivedConversations()
+        viewModelScope.launch {
+            configRepository.canTrashChatFiles().collect { can -> _uiState.update { it.copy(canTrashFiles = can) } }
+        }
         loadArchivedConversations()
     }
 
@@ -171,9 +175,9 @@ class ArchivedConversationsViewModel(
         }
     }
 
-    fun deleteConversation(id: String) {
+    fun deleteConversation(id: String, trashFiles: Boolean) {
         viewModelScope.launch {
-            val result = conversationRepository.delete(id)
+            val result = conversationRepository.delete(id, trashFiles)
             if (result is Result.Error) {
                 Logger.e(result.exception) { "Failed to delete conversation" }
                 _events.emit(ArchivedConversationsEvent.ShowError("Failed to delete conversation"))

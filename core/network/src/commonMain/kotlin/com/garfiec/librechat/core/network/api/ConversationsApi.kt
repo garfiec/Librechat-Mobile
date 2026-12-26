@@ -14,8 +14,11 @@ import com.garfiec.librechat.core.model.files.FileExclusionRequest
 import com.garfiec.librechat.core.model.files.FileExclusionResponse
 import com.garfiec.librechat.core.model.request.ArchiveConversationArg
 import com.garfiec.librechat.core.model.request.ArchiveConversationRequest
+import com.garfiec.librechat.core.model.request.ConvoClearArg
+import com.garfiec.librechat.core.model.request.ConvoClearBody
 import com.garfiec.librechat.core.model.request.ConvoDeleteArg
 import com.garfiec.librechat.core.model.request.ConvoDeleteBody
+import com.garfiec.librechat.core.model.request.ConvoDeleteResponse
 import com.garfiec.librechat.core.model.request.ConvoPinArg
 import com.garfiec.librechat.core.model.request.ConvoPinBody
 import com.garfiec.librechat.core.model.request.ConvoSeenArg
@@ -191,23 +194,29 @@ class ConversationsApi constructor(
             )
         }.body()
 
-    suspend fun deleteConversation(conversationId: String) {
-        client.delete {
+    /** Whether files are still moving to Trash; always false without [trashFiles]. */
+    suspend fun deleteConversation(conversationId: String, trashFiles: Boolean = false): Boolean {
+        val response = client.delete {
             url { path("api/convos") }
             setBody(
                 ConvoDeleteBody(
                     arg = ConvoDeleteArg(
                         conversationId = conversationId,
+                        trashFiles = true.takeIf { trashFiles },
                     ),
                 ),
             )
         }
+        return trashFiles && response.body<ConvoDeleteResponse>().filesPending
     }
 
-    suspend fun deleteAllConversations() {
-        client.delete {
+    /** Same answer as [deleteConversation]. */
+    suspend fun deleteAllConversations(trashFiles: Boolean = false): Boolean {
+        val response = client.delete {
             url { path("api/convos/all") }
+            if (trashFiles) setBody(ConvoClearBody(ConvoClearArg(trashFiles = true)))
         }
+        return trashFiles && response.body<ConvoDeleteResponse>().filesPending
     }
 
     /** The legacy import: written at once, answering how many were imported and how many failed. */

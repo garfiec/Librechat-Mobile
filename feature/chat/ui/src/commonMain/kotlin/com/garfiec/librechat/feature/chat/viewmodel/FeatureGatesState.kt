@@ -217,6 +217,8 @@ data class FeatureGatesState(
     val messageDeletionSupported: Boolean = false,
     /** `GET|POST /api/convos/:id/files/exclusion` (0.9.0-rc1): a chat can leave its files out of later turns. */
     val fileExclusionSupported: Boolean = false,
+    /** The delete dialog offers to move the chat's files to Trash. */
+    val canTrashFiles: Boolean = false,
     /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the

@@ -15,6 +15,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -59,6 +60,7 @@ class FilesViewModelCatalogTest {
     private fun viewModel() = FilesViewModel(
         fileRepository = fileRepository,
         configRepository = configRepository,
+        conversationRepository = mockk { every { filesTrashed } returns MutableSharedFlow() },
         fileReader = mockk(relaxed = true),
         serverDataStore = mockk(relaxed = true),
         settingsDataStore = mockk(relaxed = true) {

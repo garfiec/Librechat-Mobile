@@ -213,7 +213,7 @@ interface ChatActions {
 
     fun dismissDeleteConfirmation()
 
-    fun deleteConversation()
+    fun deleteConversation(trashFiles: Boolean)
 
     fun archiveConversation()
 

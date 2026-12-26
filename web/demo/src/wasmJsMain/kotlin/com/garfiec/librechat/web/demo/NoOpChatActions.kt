@@ -124,7 +124,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun renameConversation(newTitle: String) {}
     override fun showDeleteConfirmation() {}
     override fun dismissDeleteConfirmation() {}
-    override fun deleteConversation() {}
+    override fun deleteConversation(trashFiles: Boolean) {}
     override fun archiveConversation() {}
     override fun duplicateConversation() {}
     override fun shareConversation() {}

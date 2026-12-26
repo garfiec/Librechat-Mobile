@@ -712,4 +712,9 @@
     <string name="marketplace_cap_executable">Includes executable files</string>
     <string name="marketplace_cap_model">Lets the model invoke it on its own</string>
     <string name="marketplace_cap_instructions">Adds server instructions</string>
+
+    <!-- Delete-chat dialogs: moving the chats' files to Trash -->
+    <string name="trash_files_one_chat">Also move its files to Trash</string>
+    <string name="trash_files_all_chats">Also move their files to Trash</string>
+    <string name="trash_files_info">Only your own files that nothing else uses. You can restore them from Trash.</string>
 </resources>

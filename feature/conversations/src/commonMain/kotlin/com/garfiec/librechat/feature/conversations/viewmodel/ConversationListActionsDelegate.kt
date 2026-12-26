@@ -87,9 +87,9 @@ class ConversationListActionsDelegate(
      * the conversation's cached messages, so surfaces that DON'T navigate don't render a stale thread
      * either — the two are complementary, not redundant.
      */
-    fun deleteConversation(id: String, isActive: Boolean = false) {
+    fun deleteConversation(id: String, trashFiles: Boolean, isActive: Boolean = false) {
         scope.launch {
-            when (conversationRepository.delete(id)) {
+            when (conversationRepository.delete(id, trashFiles)) {
                 is Result.Error -> events.emit(ConversationListEvent.ShowError("Failed to delete conversation"))
                 else -> {
                     if (isActive) events.emit(ConversationListEvent.NavigateToNewChat)

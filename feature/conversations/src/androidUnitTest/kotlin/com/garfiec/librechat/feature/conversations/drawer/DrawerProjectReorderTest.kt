@@ -66,6 +66,7 @@ class DrawerProjectReorderTest {
         tagRepository = mockk(relaxed = true),
         projectRepository = projectRepository,
         configRepository = mockk<ConfigRepository>(relaxed = true) {
+            every { detectedBackend } returns MutableStateFlow(null)
             every { detectedBackendVersion } returns MutableStateFlow(version)
             every { endpointConfigs } returns MutableStateFlow(emptyMap())
             every { startupConfig } returns MutableStateFlow(null)

@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.bookmarksEnabled
+import com.garfiec.librechat.core.data.repository.canTrashChatFiles
 import com.garfiec.librechat.core.data.repository.isProjectLimitReached
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
@@ -160,6 +161,7 @@ class DrawerViewModel(
             configRepository.startupConfig,
             configRepository.detectedBackendVersion,
             roleRepository.userPermissions,
+            configRepository.canTrashChatFiles(),
             ::drawerActionMenuStateOf,
         ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DrawerActionMenuState())
 
@@ -428,6 +430,7 @@ class DrawerViewModel(
             schedulesEnabled = perms.schedulesPermitted && actionMenu.schedulesEnabled,
             sharedLinksEnabled = actionMenu.sharedLinksEnabled,
             pinEnabled = actionMenu.pinEnabled,
+            canTrashFiles = actionMenu.canTrashFiles,
             projectsEnabled = actionMenu.projectsEnabled,
             canCreateProjects = actionMenu.canCreateProjects,
             readStateEnabled = actionMenu.readStateEnabled,
@@ -958,11 +961,9 @@ class DrawerViewModel(
         projectActions.delete(projectId)
     }
 
-    fun deleteConversation(id: String) = conversationActions.deleteConversation(
-        id = id,
-        // See the delegate KDoc: isActive drives the navigate-off when the open chat is deleted.
-        isActive = conversationListStateHolder.activeConversationId.value == id,
-    )
+    // See the delegate KDoc: isActive drives the navigate-off when the open chat is deleted.
+    fun deleteConversation(id: String, trashFiles: Boolean) =
+        conversationActions.deleteConversation(id, trashFiles, isActive = conversationListStateHolder.activeConversationId.value == id)
 
     val shareLink: ShareLinkController get() = conversationActions.shareLink
 
@@ -1015,6 +1016,7 @@ private data class DrawerActionMenuState(
     val bookmarksEnabled: Boolean = true,
     val sharedLinksEnabled: Boolean = false,
     val pinEnabled: Boolean = false,
+    val canTrashFiles: Boolean = false,
     val projectsEnabled: Boolean = false,
     val canCreateProjects: Boolean = false,
     val schedulesEnabled: Boolean = false,
@@ -1035,6 +1037,7 @@ private fun drawerActionMenuStateOf(
     config: StartupConfig?,
     version: String?,
     permissions: UserRolePermissions?,
+    canTrashFiles: Boolean,
 ): DrawerActionMenuState {
     // Gate fail-closed on unknown version so older servers don't surface actions
     // they'd 404 on. Thresholds differ: POST /api/convos/pin landed BETWEEN
@@ -1055,6 +1058,7 @@ private fun drawerActionMenuStateOf(
         bookmarksEnabled = bookmarksEnabled(permissions, config?.interfaceConfig),
         sharedLinksEnabled = canShare,
         pinEnabled = pinSupported,
+        canTrashFiles = canTrashFiles,
         projectsEnabled = projectsSupported && permissions.canUseProjects(),
         canCreateProjects = projectsSupported && permissions.canCreateProjects(),
         schedulesEnabled = schedulesEnabled,

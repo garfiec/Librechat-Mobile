@@ -43,6 +43,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
+import com.garfiec.librechat.core.ui.components.TrashFilesOption
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.conversations.resources.*
 import com.garfiec.librechat.feature.conversations.resources.Res
@@ -55,7 +56,7 @@ fun ConversationActions(
     onDismiss: () -> Unit,
     onRename: (String) -> Unit,
     onArchive: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (trashFiles: Boolean) -> Unit,
     // Required: a call site that leaves it out would offer Favorite and Bookmarks… to a gated user.
     bookmarksEnabled: Boolean,
     modifier: Modifier = Modifier,
@@ -67,6 +68,7 @@ fun ConversationActions(
     onFavoriteToggle: () -> Unit = {},
     isFavorite: Boolean = false,
     showShareAction: Boolean = false,
+    canTrashFiles: Boolean = false,
 ) {
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -199,13 +201,14 @@ fun ConversationActions(
     if (showDeleteConfirmation) {
         DeleteConfirmationDialog(
             conversationTitle = conversation.title ?: stringResource(Res.string.this_conversation),
+            canTrashFiles = canTrashFiles,
             onDismiss = {
                 showDeleteConfirmation = false
                 onDismiss()
             },
-            onConfirm = {
+            onConfirm = { trashFiles ->
                 showDeleteConfirmation = false
-                onDelete()
+                onDelete(trashFiles)
                 onDismiss()
             },
         )
@@ -289,20 +292,32 @@ internal fun RenameDialog(
 @Composable
 internal fun DeleteConfirmationDialog(
     conversationTitle: String,
+    canTrashFiles: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
+    onConfirm: (trashFiles: Boolean) -> Unit,
 ) {
+    var trashFiles by remember { mutableStateOf(false) }
+
     AdaptiveAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.delete_conversation)) },
         text = {
-            Text(
-                text = stringResource(Res.string.delete_confirmation_message, conversationTitle),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Column {
+                Text(
+                    text = stringResource(Res.string.delete_confirmation_message, conversationTitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (canTrashFiles) {
+                    TrashFilesOption(
+                        checked = trashFiles,
+                        onCheckedChange = { trashFiles = it },
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
                 Text(
                     text = stringResource(Res.string.delete),
                     color = MaterialTheme.colorScheme.error,

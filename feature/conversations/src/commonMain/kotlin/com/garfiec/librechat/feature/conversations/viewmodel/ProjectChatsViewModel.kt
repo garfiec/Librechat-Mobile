@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.bookmarksEnabled
+import com.garfiec.librechat.core.data.repository.canTrashChatFiles
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.model.ChatProject
@@ -277,6 +278,9 @@ class ProjectChatsViewModel(
 
     private fun observePermissions() {
         viewModelScope.launch {
+            configRepository.canTrashChatFiles().collect { can -> _uiState.update { it.copy(canTrashFiles = can) } }
+        }
+        viewModelScope.launch {
             combine(roleRepository.userPermissions, configRepository.startupConfig) { role, config ->
                 role to config
             }.collect { (role, config) ->
@@ -331,7 +335,7 @@ class ProjectChatsViewModel(
 
     fun archiveConversation(id: String) = actions.archiveConversation(id)
 
-    fun deleteConversation(id: String) = actions.deleteConversation(id)
+    fun deleteConversation(id: String, trashFiles: Boolean) = actions.deleteConversation(id, trashFiles)
 
     val shareLink: ShareLinkController get() = actions.shareLink
 

@@ -51,6 +51,7 @@ import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
+import com.garfiec.librechat.core.data.repository.canTrashChatFiles
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.data.util.PermissionGate
@@ -1415,6 +1416,12 @@ class ChatViewModel(
             }
         }
 
+        viewModelScope.launch {
+            configRepository.canTrashChatFiles().collect { can ->
+                _uiState.update { it.copy(gates = it.gates.copy(canTrashFiles = can)) }
+            }
+        }
+
         // The during-run preference is folded into `prefs` by the `uiState` combine below, but that
         // copy exists only on the EXPOSED state. `sendDuringRun` decides from `_uiState`, which
         // carries `ChatPrefsState()`'s default — so without this collector the send reads that default
@@ -2315,7 +2322,7 @@ class ChatViewModel(
     override fun renameConversation(newTitle: String) = conversationActionsDelegate.renameConversation(newTitle)
     override fun showDeleteConfirmation() = conversationActionsDelegate.showDeleteConfirmation()
     override fun dismissDeleteConfirmation() = conversationActionsDelegate.dismissDeleteConfirmation()
-    override fun deleteConversation() = conversationActionsDelegate.deleteConversation()
+    override fun deleteConversation(trashFiles: Boolean) = conversationActionsDelegate.deleteConversation(trashFiles)
     override fun archiveConversation() = conversationActionsDelegate.archiveConversation()
     override fun duplicateConversation() = conversationActionsDelegate.duplicateConversation()
     fun onDuplicatedConversationHandled() = conversationActionsDelegate.onDuplicatedConversationHandled()
