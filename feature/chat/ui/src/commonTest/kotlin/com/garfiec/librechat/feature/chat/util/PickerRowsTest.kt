@@ -296,6 +296,13 @@ class PickerRowsTest {
     }
 
     @Test
+    fun aSpecOnABlockedEndpointIsNotListed() {
+        val specs = ModelSpecs(list = listOf(spec("Fast", endpoint = "Gateway"), spec("Plain", endpoint = "openAI")))
+        val listed = pickerRows(blocked.copy(modelSpecs = specs)).filterIsInstance<PickerRow.Spec>()
+        assertEquals(listOf("spec:Plain"), listed.map { it.key })
+    }
+
+    @Test
     fun aBlockedEndpointIsNotListedWhereItsRowsWouldNotBe() {
         assertTrue(pickerRows(blocked.copy(modelSelect = false)).none { "Gateway" in it.key })
         assertTrue(pickerRows(blocked.copy(searchQuery = "gate")).none { "Gateway" in it.key })

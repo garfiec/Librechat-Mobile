@@ -183,7 +183,7 @@ private class PickerRowBuilder(private val inputs: PickerInputs) {
         .filter { (endpoint, config) ->
             config.addressBlocked == true && inputs.modelSpecs.showsRawEndpoint(endpoint, inputs.modelSelect)
         }.keys
-    private val visibleSpecs = inputs.modelSpecs.visibleSpecs(inputs.agents, inputs.agentsLoaded)
+    private val visibleSpecs = inputs.modelSpecs.visibleSpecs(inputs.agents, inputs.agentsLoaded, inputs.endpointConfigs)
     private val sections = sections()
     private val selectedSectionKey = when (val section = sections.sectionOf(inputs.selectedSpec)) {
         is SpecSection.Endpoint ->
