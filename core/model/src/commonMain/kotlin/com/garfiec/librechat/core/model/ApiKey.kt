@@ -12,6 +12,8 @@ data class ApiKey(
     val createdAt: String? = null,
     val expiresAt: String? = null,
     val lastUsedAt: String? = null,
+    /** The key reaches only the chats it received an answer in, up to that answer (0.9.0-rc1). */
+    val ownChatsOnly: Boolean = false,
 )
 
 @Serializable

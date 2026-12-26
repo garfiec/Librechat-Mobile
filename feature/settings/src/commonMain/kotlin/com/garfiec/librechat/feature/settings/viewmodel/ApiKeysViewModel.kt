@@ -2,9 +2,11 @@ package com.garfiec.librechat.feature.settings.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ApiKeyRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.ApiKey
 import com.garfiec.librechat.core.model.request.CreateApiKeyRequest
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
@@ -27,6 +29,7 @@ import kotlinx.coroutines.launch
 @Suppress("TooManyFunctions") // one per sheet action
 class ApiKeysViewModel(
     private val apiKeyRepository: ApiKeyRepository,
+    private val configRepository: ConfigRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ApiKeysUiState())
@@ -34,6 +37,20 @@ class ApiKeysViewModel(
 
     init {
         loadKeys()
+        observeOwnChatsGate()
+    }
+
+    /**
+     * Offers "own chats only" where the server is known to apply it. An older server ignores the
+     * field and creates a key that reaches every chat, so an unknown version hides the option.
+     */
+    private fun observeOwnChatsGate() {
+        viewModelScope.launch {
+            configRepository.detectedBackendVersion.collect { version ->
+                val supported = version != null && BackendVersion.isCompatibleOrNewer(version, OWN_CHATS_MIN_VERSION)
+                _uiState.update { it.copy(canLimitToOwnChats = supported) }
+            }
+        }
     }
 
     fun loadKeys() {
@@ -96,10 +113,14 @@ class ApiKeysViewModel(
         )
     }
 
-    fun createKey(name: String) {
+    fun createKey(name: String, ownChatsOnly: Boolean) {
+        val request = CreateApiKeyRequest(
+            name = name,
+            ownChatsOnly = if (ownChatsOnly && _uiState.value.canLimitToOwnChats) true else null,
+        )
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isCreating = true)
-            when (val result = apiKeyRepository.createApiKey(CreateApiKeyRequest(name = name))) {
+            when (val result = apiKeyRepository.createApiKey(request)) {
                 is Result.Success -> {
                     _uiState.value = _uiState.value.copy(
                         isCreating = false,
@@ -296,3 +317,4 @@ class ApiKeysViewModel(
 }
 
 private const val HTTP_NOT_FOUND = 404
+private const val OWN_CHATS_MIN_VERSION = "0.9.0-rc1"

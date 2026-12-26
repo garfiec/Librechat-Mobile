@@ -3,9 +3,11 @@ package com.garfiec.librechat.feature.settings.viewmodel
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ApiKeyRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.ApiKey
 import com.garfiec.librechat.core.model.ApiKeyAgent
 import com.garfiec.librechat.core.model.ApiKeysResponse
+import com.garfiec.librechat.core.model.request.CreateApiKeyRequest
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentOffer
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
@@ -16,10 +18,12 @@ import com.garfiec.librechat.core.ui.grant.ConsentMessage
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -34,6 +38,8 @@ class ApiKeysViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository = mockk<ApiKeyRepository>(relaxed = true)
+    private val version = MutableStateFlow<String?>(null)
+    private val config = mockk<ConfigRepository> { every { detectedBackendVersion } returns version }
 
     @Before
     fun setup() {
@@ -50,7 +56,7 @@ class ApiKeysViewModelTest {
         coEvery { repository.listApiKeys() } returns
             Result.Error(exception = ApiException(statusCode = 404, message = "Not Found"), message = "Not Found")
 
-        val viewModel = ApiKeysViewModel(repository)
+        val viewModel = ApiKeysViewModel(repository, config)
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.loadFailure).isEqualTo(ApiKeysLoadFailure.NotSupported)
@@ -62,7 +68,7 @@ class ApiKeysViewModelTest {
         coEvery { repository.listApiKeys() } returns
             Result.Error(exception = ApiException(statusCode = 500, message = "Server error"), message = "Server error")
 
-        val viewModel = ApiKeysViewModel(repository)
+        val viewModel = ApiKeysViewModel(repository, config)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.loadFailure).isEqualTo(ApiKeysLoadFailure.Failed("Server error"))
 
@@ -78,7 +84,7 @@ class ApiKeysViewModelTest {
         coEvery { repository.listApiKeys() } returns
             Result.Success(ApiKeysResponse(keys = listOf(ApiKey(id = "k1", name = "CI")), grants = true))
 
-        val viewModel = ApiKeysViewModel(repository)
+        val viewModel = ApiKeysViewModel(repository, config)
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.keys.map { it.id }).containsExactly("k1")
@@ -101,7 +107,7 @@ class ApiKeysViewModelTest {
         coEvery { repository.listApiKeys() } returns Result.Success(ApiKeysResponse(keys = listOf(key), grants = true))
         coEvery { repository.listGrantAgents() } returns Result.Success(listOf(ApiKeyAgent("agent_a", "Helper"), ApiKeyAgent("agent_b")))
         coEvery { repository.getMcpGrant("k1", "agent_a") } returns Result.Success(offered)
-        val viewModel = ApiKeysViewModel(repository)
+        val viewModel = ApiKeysViewModel(repository, config)
         advanceUntilIdle()
         viewModel.openGrants(key)
         advanceUntilIdle()
@@ -175,10 +181,33 @@ class ApiKeysViewModelTest {
     @Test
     fun `grants are not offered while the server does not limit key runs`() = runTest {
         coEvery { repository.listApiKeys() } returns Result.Success(ApiKeysResponse(keys = listOf(key)))
-        val viewModel = ApiKeysViewModel(repository)
+        val viewModel = ApiKeysViewModel(repository, config)
         advanceUntilIdle()
 
         viewModel.openGrants(key)
         assertThat(viewModel.uiState.value.grant).isNull()
+    }
+
+    @Test
+    fun `own chats only is offered and sent from the release that applies it`() = runTest {
+        val viewModel = ApiKeysViewModel(repository, config)
+        advanceUntilIdle()
+
+        // Unknown and older servers would drop the field and leave the key unlimited.
+        listOf(null, "0.8.9").forEach {
+            version.value = it
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.canLimitToOwnChats).isFalse()
+            viewModel.createKey("CI", ownChatsOnly = true)
+            advanceUntilIdle()
+        }
+        coVerify(exactly = 2) { repository.createApiKey(CreateApiKeyRequest(name = "CI", ownChatsOnly = null)) }
+
+        version.value = "0.9.0-rc1"
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.canLimitToOwnChats).isTrue()
+        viewModel.createKey("CI", ownChatsOnly = true)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.createApiKey(CreateApiKeyRequest(name = "CI", ownChatsOnly = true)) }
     }
 }

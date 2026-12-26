@@ -604,6 +604,9 @@
     <string name="api_key_name_hint">Give your API key a descriptive name to help identify its purpose.</string>
     <string name="hint_key_name">Key name</string>
     <string name="hint_key_name_placeholder">e.g. My App</string>
+    <string name="api_key_own_chats">Only chats this key has taken part in</string>
+    <string name="api_key_own_chats_label">Own chats only</string>
+    <string name="api_key_own_chats_note">The key can continue a chat from the last answer it received and see what came before that answer. Your other chats, and anything you add later, stay out of its reach. You can't change this after you create the key.</string>
     <string name="dialog_title_api_key_created">API key created</string>
     <string name="api_key_created_warning">Your API key has been created. Copy it now — you won't be able to see it again.</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
