@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
+import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
@@ -32,6 +33,7 @@ import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentCodeSettings
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentCodeSources
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentFilesDelegate
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentLoaderDelegate
+import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentRuntimeDelegate
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentSaveDelegate
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentToolKeySources
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.CodeToolAuthDelegate
@@ -74,6 +76,7 @@ class AgentEditorViewModel(
     codeSources: AgentCodeSources,
     private val contentReader: ContentReader,
     promptRepository: PromptRepository,
+    memoryRepository: MemoryRepository,
     private val ioDispatcher: CoroutineDispatcher,
     initialAgentId: String? = null,
 ) : ViewModel() {
@@ -180,7 +183,21 @@ class AgentEditorViewModel(
         configRepository = configRepository,
         roleRepository = roleRepository,
         skillsRepository = skillsRepository,
+        memoryRepository = memoryRepository,
     )
+
+    private val runtimeDelegate = AgentRuntimeDelegate(stateHandle, agentRepository)
+
+    /** The "Runs on" picker; null when the server offers no remote agent and this one runs on a model. */
+    val runtimeView: StateFlow<AgentRuntimeView?> = _uiState
+        .map { it.agentRuntimeView() }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** [id] null picks a model set up here. */
+    fun onRuntimeSelected(id: String?) = runtimeDelegate.onRuntimeSelected(id)
+
+    fun retryRemoteSummary() = runtimeDelegate.retrySummary()
 
     private val actionsDelegate = AgentActionsDelegate(
         stateHandle = stateHandle,
@@ -219,6 +236,7 @@ class AgentEditorViewModel(
         capabilitiesDelegate.observeAvailability()
         codeSettingsDelegate.start()
         instructionsPromptDelegate.start()
+        runtimeDelegate.start()
         codeAuthDelegate.verifyCodeToolAuth()
         webSearchKeysDelegate.observe()
         if (editAgentId != null) {
@@ -243,7 +261,7 @@ class AgentEditorViewModel(
     }
 
     fun onModelSelected(modelId: String, provider: String) {
-        stateHandle.update { copy(model = modelId, provider = provider) }
+        stateHandle.update { copy(model = modelId, provider = provider, modelMissingError = false) }
     }
 
     fun onCategoryChanged(category: String) {
@@ -252,8 +270,32 @@ class AgentEditorViewModel(
 
     fun onToolToggled(toolId: String) {
         stateHandle.update {
-            copy(selectedTools = if (toolId in selectedTools) selectedTools - toolId else selectedTools + toolId)
+            if (toolId in selectedTools && !(toolId == ToolConstants.MEMORY && memoryChoice == AgentMemoryChoice.NONE)) {
+                copy(selectedTools = selectedTools - toolId)
+            } else {
+                copy(
+                    selectedTools = (selectedTools - toolId) + toolId,
+                    // "Never" would outrank the memory tool that was just added.
+                    memoryAccess = memoryAccess.takeIf { toolId != ToolConstants.MEMORY || it != MEMORY_ACCESS_NONE },
+                )
+            }
         }
+    }
+
+    fun onMemoryChoiceChanged(choice: AgentMemoryChoice) {
+        stateHandle.update { withMemoryChoice(choice) }
+    }
+
+    fun onMemoryScopeChanged(scope: String) {
+        stateHandle.update { copy(memoryScope = scope) }
+    }
+
+    fun onAllowParameterOverridesChanged(allowed: Boolean) {
+        stateHandle.update { copy(allowParameterOverrides = allowed) }
+    }
+
+    fun onAllowCallerInstructionsChanged(allowed: Boolean) {
+        stateHandle.update { copy(allowCallerInstructions = allowed) }
     }
 
     fun onToolRemoved(toolId: String) {

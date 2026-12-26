@@ -350,7 +350,7 @@ internal fun AgentPage(
 
 /**
  * Tile, name, the contact line (support contact, else owner contact; never the author id), and the
- * Top pick and category marks.
+ * Top pick, remote and category marks.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -367,7 +367,7 @@ private fun AgentHeader(agent: AgentDetailDisplayData, categoryLabel: String?) {
                 modifier = Modifier.semantics { heading() },
             )
             agent.contact?.let { ContactLine(name = it.name, email = it.email) }
-            if (agent.isPromoted || categoryLabel != null) {
+            if (agent.isPromoted || agent.isRemote || categoryLabel != null) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -387,6 +387,7 @@ private fun AgentHeader(agent: AgentDetailDisplayData, categoryLabel: String?) {
                             Text(stringResource(Res.string.agents_top_pick), style = style, color = color)
                         }
                     }
+                    if (agent.isRemote) Text(stringResource(Res.string.agent_remote_badge), style = style, color = color)
                     if (categoryLabel != null) Text(categoryLabel, style = style, color = color)
                 }
             }

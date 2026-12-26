@@ -381,7 +381,7 @@ private fun AgentPickerField(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            availableAgents.forEach { agent ->
+            availableAgents.filter { it.canHandOff }.forEach { agent ->
                 DropdownMenuItem(
                     text = { Text(agent.name) },
                     onClick = {

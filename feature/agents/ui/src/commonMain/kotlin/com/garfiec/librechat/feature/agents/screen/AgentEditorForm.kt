@@ -37,8 +37,10 @@ import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ErrorBanner
+import com.garfiec.librechat.feature.agents.components.AgentA2aAddress
 import com.garfiec.librechat.feature.agents.components.AgentActionsPanel
 import com.garfiec.librechat.feature.agents.components.AgentAdvancedPanel
+import com.garfiec.librechat.feature.agents.components.AgentCallersSection
 import com.garfiec.librechat.feature.agents.components.AgentCapabilitiesSection
 import com.garfiec.librechat.feature.agents.components.AgentCategorySelector
 import com.garfiec.librechat.feature.agents.components.AgentChainSection
@@ -49,7 +51,9 @@ import com.garfiec.librechat.feature.agents.components.AgentFileAttachments
 import com.garfiec.librechat.feature.agents.components.AgentFileContextSection
 import com.garfiec.librechat.feature.agents.components.AgentFileSearchSection
 import com.garfiec.librechat.feature.agents.components.AgentHandoffsSection
+import com.garfiec.librechat.feature.agents.components.AgentMemorySection
 import com.garfiec.librechat.feature.agents.components.AgentModelPicker
+import com.garfiec.librechat.feature.agents.components.AgentRuntimeSection
 import com.garfiec.librechat.feature.agents.components.AgentSharingSection
 import com.garfiec.librechat.feature.agents.components.AgentSkillsSection
 import com.garfiec.librechat.feature.agents.components.AgentSubagentsSection
@@ -64,6 +68,7 @@ import com.garfiec.librechat.feature.agents.resources.Res
 import com.garfiec.librechat.feature.agents.viewmodel.AgentCodeSectionView
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
 import com.garfiec.librechat.feature.agents.viewmodel.AgentFileSlot
+import com.garfiec.librechat.feature.agents.viewmodel.AgentRuntimeView
 import com.garfiec.librechat.feature.agents.viewmodel.InstructionsPromptView
 import com.garfiec.librechat.feature.agents.viewmodel.McpToolRowDisplay
 import org.jetbrains.compose.resources.stringResource
@@ -80,12 +85,15 @@ internal fun AgentEditorForm(
     uiState: AgentEditorUiState,
     codeSection: AgentCodeSectionView?,
     instructionsPromptView: InstructionsPromptView?,
+    runtimeView: AgentRuntimeView?,
     mcpRows: List<McpToolRowDisplay>,
     actions: AgentEditorActions,
     avatarPicker: @Composable (avatarUrl: String?, agentName: String) -> Unit,
     aclSection: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isRemote = runtimeView?.picked != null
+    val showsLocalSettings = runtimeView?.showsLocalSettings != false
     uiState.pendingFileRemoval?.let { pending ->
         AdaptiveAlertDialog(
             onDismissRequest = actions.onDismissAgentFileRemoval,
@@ -190,60 +198,273 @@ internal fun AgentEditorForm(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 5. Instructions: inline text (+ Insert-variable menu), or a linked prompt
-        val promptView = instructionsPromptView
-        when {
-            promptView != null -> {
-                InstructionsSourceChoice(
-                    fromPrompt = promptView.fromPrompt,
-                    onSourceChange = actions.onInstructionsSourceChanged,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                if (promptView.fromPrompt) {
-                    InstructionsPromptFields(
-                        view = promptView,
-                        onGroupSelect = actions.onInstructionsPromptGroupSelected,
-                        onVersionSelect = actions.onInstructionsPromptVersionSelected,
-                        onRetryGroups = actions.onRetryPromptGroups,
-                        onRetryVersions = actions.onRetryPromptRevisions,
+        // 5. What the agent runs on. A remote agent brings its own model, instructions and tools.
+        if (runtimeView != null) {
+            AgentRuntimeSection(
+                view = runtimeView,
+                onSelect = actions.onRuntimeSelected,
+                onRetry = actions.onRetryRemoteSummary,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        if (!isRemote) {
+            // 6. Instructions: inline text (+ Insert-variable menu), or a linked prompt
+            val promptView = instructionsPromptView
+            when {
+                promptView != null -> {
+                    InstructionsSourceChoice(
+                        fromPrompt = promptView.fromPrompt,
+                        onSourceChange = actions.onInstructionsSourceChanged,
+                        modifier = Modifier.padding(bottom = 8.dp),
                     )
-                } else {
-                    InstructionsField(
-                        value = uiState.instructions,
-                        onValueChange = actions.onInstructionsChanged,
-                    )
+                    if (promptView.fromPrompt) {
+                        InstructionsPromptFields(
+                            view = promptView,
+                            onGroupSelect = actions.onInstructionsPromptGroupSelected,
+                            onVersionSelect = actions.onInstructionsPromptVersionSelected,
+                            onRetryGroups = actions.onRetryPromptGroups,
+                            onRetryVersions = actions.onRetryPromptRevisions,
+                        )
+                    } else {
+                        InstructionsField(
+                            value = uiState.instructions,
+                            onValueChange = actions.onInstructionsChanged,
+                        )
+                    }
                 }
+                uiState.instructionsLinkedToPrompt ->
+                    LinkedInstructionsNote(sourceDisabled = uiState.isLinkedInstructionsSourceDisabled)
+                else -> InstructionsField(
+                    value = uiState.instructions,
+                    onValueChange = actions.onInstructionsChanged,
+                )
             }
-            uiState.instructionsLinkedToPrompt ->
-                LinkedInstructionsNote(sourceDisabled = uiState.isLinkedInstructionsSourceDisabled)
-            else -> InstructionsField(
-                value = uiState.instructions,
-                onValueChange = actions.onInstructionsChanged,
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 7. Model picker (required)
+            AgentModelPicker(
+                selectedModel = uiState.model,
+                availableModels = uiState.availableModels,
+                onModelSelect = actions.onModelSelected,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (uiState.modelMissingError) {
+                Text(
+                    text = stringResource(Res.string.agent_model_missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (uiState.isTextOnlyAvailable) {
+                Spacer(modifier = Modifier.height(8.dp))
+                CapabilityToggle(
+                    label = stringResource(Res.string.label_text_only_model),
+                    description = stringResource(Res.string.text_only_model_description),
+                    checked = uiState.capabilities.textOnly,
+                    onCheckedChange = { actions.onCapabilitiesChanged(uiState.capabilities.copy(textOnly = it)) },
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        if (showsLocalSettings) {
+            AgentLocalRunSections(uiState = uiState, codeSection = codeSection, mcpRows = mcpRows, actions = actions)
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        // 10. Support Contact
+        AgentSupportContactSection(
+            supportContact = uiState.supportContact,
+            onSupportContactChange = actions.onSupportContactChanged,
+            nameError = uiState.supportContactNameError,
+            emailError = uiState.supportContactEmailError,
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 11. Conversation starters
+        Text(
+            text = stringResource(Res.string.label_conversation_starters),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        uiState.conversationStarters.forEachIndexed { index, starter ->
+            AdaptiveInputChip(
+                selected = false,
+                onClick = {},
+                label = { Text(starter) },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { actions.onConversationStarterRemoved(index) },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(Res.string.remove),
+                        )
+                    }
+                },
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // 6. Model picker (required)
-        AgentModelPicker(
-            selectedModel = uiState.model,
-            availableModels = uiState.availableModels,
-            onModelSelect = actions.onModelSelected,
+        var newStarter by rememberSaveable { mutableStateOf("") }
+        Row(
             modifier = Modifier.fillMaxWidth(),
-        )
-        if (uiState.isTextOnlyAvailable) {
-            Spacer(modifier = Modifier.height(8.dp))
-            CapabilityToggle(
-                label = stringResource(Res.string.label_text_only_model),
-                description = stringResource(Res.string.text_only_model_description),
-                checked = uiState.capabilities.textOnly,
-                onCheckedChange = { actions.onCapabilitiesChanged(uiState.capabilities.copy(textOnly = it)) },
+        ) {
+            AdaptiveOutlinedTextField(
+                value = newStarter,
+                onValueChange = { newStarter = it },
+                placeholder = {
+                    Text(stringResource(Res.string.add_starter_hint), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
             )
+            Spacer(modifier = Modifier.width(8.dp))
+            IconButton(
+                onClick = {
+                    actions.onConversationStarterAdded(newStarter)
+                    newStarter = ""
+                },
+                enabled = newStarter.isNotBlank(),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(Res.string.cd_add_starter),
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 7. Capabilities section (Artifacts, EndAfterTools, HideSeq, RecursionLimit)
+        // Sharing & Permissions:
+        // v0.8.5+ servers expose a granular ACL surface; older servers keep the
+        // legacy Private / Team / Public + Collaborative toggle.
+        // The ACL section is only meaningful for an existing agent (the API
+        // operates on a specific agentId). In create-mode on v0.8.5+ we show
+        // a notice instead of the legacy Private/Team/Public toggle — which
+        // would silently no-op since v0.8.5+ dropped the projects/isCollaborative
+        // model the toggle wrote to.
+        when {
+            uiState.isAclAvailable && uiState.agentId != null -> aclSection()
+            uiState.isAclAvailable && uiState.agentId == null -> {
+                Text(
+                    text = stringResource(Res.string.acl_create_mode_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            else -> {
+                AgentSharingSection(
+                    sharingState = uiState.sharingState,
+                    onSharingChange = actions.onSharingChanged,
+                    showCollaborativeToggle = uiState.showCollaborativeToggle,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (showsLocalSettings) {
+            // A saved chain still runs on every server, whatever its capabilities, so it shows whenever there is one.
+            if (uiState.chainAgentIds.isNotEmpty()) {
+                AgentChainSection(
+                    chainAgentIds = uiState.chainAgentIds,
+                    availableAgents = uiState.allAgents,
+                    onRemoveChain = actions.onRemoveChain,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            // Handoffs graph editor, v0.8.5+ only
+            if (uiState.isHandoffsAvailable) {
+                AgentHandoffsSection(
+                    edges = uiState.handoffEdges,
+                    availableAgents = uiState.allAgents,
+                    currentAgentId = uiState.agentId,
+                    onAddEdge = actions.onAddHandoffEdge,
+                    onUpdateEdge = actions.onUpdateHandoffEdge,
+                    onRemoveEdge = actions.onRemoveHandoffEdge,
+                    specTargets = uiState.handoffSpecTargets,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        if (!isRemote) {
+            // 12. Advanced settings (collapsible)
+            AgentAdvancedPanel(
+                settings = uiState.advancedSettings,
+                onSettingsChange = actions.onAdvancedSettingsChanged,
+                provider = uiState.provider,
+                model = uiState.model,
+                extendedEffortSupported = uiState.isHandoffsAvailable,
+                thinkingDisplayUpdatesSupported = uiState.isThinkingDisplayUpdatesAvailable,
+                thinkingLevelXhighSupported = uiState.isThinkingLevelXhighAvailable,
+                dropParamsMap = uiState.dropParamsMap,
+                parameterProvider = uiState.parameterProvider,
+            )
+        }
+
+        if (showsLocalSettings && uiState.isCallerSettingsSupported) {
+            Spacer(modifier = Modifier.height(16.dp))
+            AgentCallersSection(
+                allowParameterOverrides = uiState.allowParameterOverrides,
+                allowCallerInstructions = uiState.allowCallerInstructions,
+                onAllowParameterOverridesChange = actions.onAllowParameterOverridesChanged,
+                onAllowCallerInstructionsChange = actions.onAllowCallerInstructionsChanged,
+            )
+        }
+
+        uiState.a2aAddress?.let { address ->
+            Spacer(modifier = Modifier.height(16.dp))
+            AgentA2aAddress(address = address, onCopy = { actions.onCopyA2aAddress(address) })
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Save button
+        AdaptiveButton(
+            onClick = { actions.onSave() },
+            enabled = !uiState.isSaving,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            if (uiState.isSaving) {
+                AdaptiveCircularProgressIndicator(
+                    modifier = Modifier
+                        .height(20.dp)
+                        .width(20.dp),
+                    strokeWidth = 2.dp,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                if (uiState.isEditMode) stringResource(Res.string.save_changes) else stringResource(Res.string.create_agent),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+/** What only a run on this server uses: capabilities, tools, memories and delegation. */
+@Composable
+private fun AgentLocalRunSections(
+    uiState: AgentEditorUiState,
+    codeSection: AgentCodeSectionView?,
+    mcpRows: List<McpToolRowDisplay>,
+    actions: AgentEditorActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        // 8. Capabilities section (Artifacts, EndAfterTools, HideSeq, RecursionLimit)
         AgentCapabilitiesSection(
             capabilities = uiState.capabilities,
             onCapabilitiesChange = actions.onCapabilitiesChanged,
@@ -369,7 +590,18 @@ internal fun AgentEditorForm(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 8. Tools & Actions section
+        if (uiState.isMemoryOffered) {
+            AgentMemorySection(
+                choice = uiState.memoryChoice,
+                scope = uiState.memoryScope,
+                onChoiceChange = actions.onMemoryChoiceChanged,
+                onScopeChange = actions.onMemoryScopeChanged,
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        // 9. Tools & Actions section
         Text(
             text = stringResource(Res.string.label_tools_and_actions),
             style = MaterialTheme.typography.titleSmall,
@@ -377,12 +609,12 @@ internal fun AgentEditorForm(
         Spacer(modifier = Modifier.height(8.dp))
 
         // Show selected tools as removable items with icon
-        if (uiState.selectedTools.isNotEmpty()) {
+        if (uiState.listedTools.isNotEmpty()) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                uiState.selectedTools.forEach { toolId ->
+                uiState.listedTools.forEach { toolId ->
                     val toolData = uiState.availableTools.find {
                         (it.toolId ?: it.name) == toolId
                     }
@@ -470,163 +702,5 @@ internal fun AgentEditorForm(
             onSaveAction = actions.onSaveAction,
             onDeleteAction = actions.onDeleteAction,
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 9. Support Contact
-        AgentSupportContactSection(
-            supportContact = uiState.supportContact,
-            onSupportContactChange = actions.onSupportContactChanged,
-            nameError = uiState.supportContactNameError,
-            emailError = uiState.supportContactEmailError,
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 10. Conversation starters
-        Text(
-            text = stringResource(Res.string.label_conversation_starters),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-
-        uiState.conversationStarters.forEachIndexed { index, starter ->
-            AdaptiveInputChip(
-                selected = false,
-                onClick = {},
-                label = { Text(starter) },
-                trailingIcon = {
-                    IconButton(
-                        onClick = { actions.onConversationStarterRemoved(index) },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(Res.string.remove),
-                        )
-                    }
-                },
-            )
-        }
-
-        var newStarter by rememberSaveable { mutableStateOf("") }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            AdaptiveOutlinedTextField(
-                value = newStarter,
-                onValueChange = { newStarter = it },
-                placeholder = {
-                    Text(stringResource(Res.string.add_starter_hint), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            IconButton(
-                onClick = {
-                    actions.onConversationStarterAdded(newStarter)
-                    newStarter = ""
-                },
-                enabled = newStarter.isNotBlank(),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(Res.string.cd_add_starter),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Sharing & Permissions:
-        // v0.8.5+ servers expose a granular ACL surface; older servers keep the
-        // legacy Private / Team / Public + Collaborative toggle.
-        // The ACL section is only meaningful for an existing agent (the API
-        // operates on a specific agentId). In create-mode on v0.8.5+ we show
-        // a notice instead of the legacy Private/Team/Public toggle — which
-        // would silently no-op since v0.8.5+ dropped the projects/isCollaborative
-        // model the toggle wrote to.
-        when {
-            uiState.isAclAvailable && uiState.agentId != null -> aclSection()
-            uiState.isAclAvailable && uiState.agentId == null -> {
-                Text(
-                    text = stringResource(Res.string.acl_create_mode_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            else -> {
-                AgentSharingSection(
-                    sharingState = uiState.sharingState,
-                    onSharingChange = actions.onSharingChanged,
-                    showCollaborativeToggle = uiState.showCollaborativeToggle,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // A saved chain still runs on every server, whatever its capabilities, so it shows whenever there is one.
-        if (uiState.chainAgentIds.isNotEmpty()) {
-            AgentChainSection(
-                chainAgentIds = uiState.chainAgentIds,
-                availableAgents = uiState.allAgents,
-                onRemoveChain = actions.onRemoveChain,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        // Handoffs graph editor, v0.8.5+ only
-        if (uiState.isHandoffsAvailable) {
-            AgentHandoffsSection(
-                edges = uiState.handoffEdges,
-                availableAgents = uiState.allAgents,
-                currentAgentId = uiState.agentId,
-                onAddEdge = actions.onAddHandoffEdge,
-                onUpdateEdge = actions.onUpdateHandoffEdge,
-                onRemoveEdge = actions.onRemoveHandoffEdge,
-                specTargets = uiState.handoffSpecTargets,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 11. Advanced settings (collapsible)
-        AgentAdvancedPanel(
-            settings = uiState.advancedSettings,
-            onSettingsChange = actions.onAdvancedSettingsChanged,
-            provider = uiState.provider,
-            model = uiState.model,
-            extendedEffortSupported = uiState.isHandoffsAvailable,
-            thinkingDisplayUpdatesSupported = uiState.isThinkingDisplayUpdatesAvailable,
-            thinkingLevelXhighSupported = uiState.isThinkingLevelXhighAvailable,
-            dropParamsMap = uiState.dropParamsMap,
-            parameterProvider = uiState.parameterProvider,
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Save button
-        AdaptiveButton(
-            onClick = { actions.onSave() },
-            enabled = !uiState.isSaving,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (uiState.isSaving) {
-                AdaptiveCircularProgressIndicator(
-                    modifier = Modifier
-                        .height(20.dp)
-                        .width(20.dp),
-                    strokeWidth = 2.dp,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            Text(
-                if (uiState.isEditMode) stringResource(Res.string.save_changes) else stringResource(Res.string.create_agent),
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }

@@ -10,6 +10,7 @@ import com.garfiec.librechat.feature.agents.components.model.MarketplaceKind
 import com.garfiec.librechat.feature.agents.util.mcpToolKey
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorStateHandle
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
+import com.garfiec.librechat.feature.agents.viewmodel.AgentMemoryChoice
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -75,10 +76,10 @@ class ToolsMarketplaceDelegate(
     fun toggleItem(item: MarketplaceItem) {
         val state = stateHandle.state
         when (item.kind) {
-            // Builtin-style row, agent.tools mechanics: the ask tool has no capability toggle of
-            // its own on the agent — membership in the tools list IS its enablement.
+            // Builtin-style rows, agent.tools mechanics: these have no capability toggle of
+            // their own on the agent — membership in the tools list IS their enablement.
             MarketplaceKind.BUILTIN ->
-                if (item.id == ToolConstants.ASK_USER_QUESTION) {
+                if (item.id == ToolConstants.ASK_USER_QUESTION || item.id == ToolConstants.MEMORY) {
                     toggleTool(item.id)
                 } else {
                     setCapability(item.id, !state.isBuiltinEnabled(item.id))
@@ -120,6 +121,8 @@ fun AgentEditorUiState.marketplaceCatalog(): List<MarketplaceItem> = buildList {
         add(builtin(ToolConstants.WEB_SEARCH, MarketplaceBuiltinLabel.WEB_SEARCH).copy(needsSetup = webSearchNeedsKeys))
     }
     add(builtin(FILE_CONTEXT, MarketplaceBuiltinLabel.FILE_CONTEXT))
+
+    if (isMemoryOffered) add(builtin(ToolConstants.MEMORY, MarketplaceBuiltinLabel.MEMORY))
 
     // Native tool presented with the builtins (it ships with the app and pauses the run like a
     // first-class feature) while remaining an `agent.tools` entry mechanically. Availability is
@@ -197,6 +200,7 @@ internal fun AgentEditorUiState.isBuiltinEnabled(id: String): Boolean = when (id
     FILE_CONTEXT -> fileContextEnabled
     // Builtin-style presentation over agent.tools membership — see marketplaceCatalog.
     ToolConstants.ASK_USER_QUESTION -> ToolConstants.ASK_USER_QUESTION in selectedTools
+    ToolConstants.MEMORY -> memoryChoice == AgentMemoryChoice.UPDATE
     else -> false
 }
 

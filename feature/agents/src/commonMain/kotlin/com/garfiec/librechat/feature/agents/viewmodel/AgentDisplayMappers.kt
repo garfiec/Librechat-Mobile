@@ -25,6 +25,7 @@ internal fun Agent.toCardDisplayData(baseUrl: String, profileName: String? = nul
         avatarUrl = resolveAvatarUrl(avatarUrl, baseUrl),
         categoryValue = category?.trim()?.takeIf { it.isNotEmpty() },
         isPromoted = isPromoted,
+        isRemote = isRemote,
         contactName = contact?.name ?: contact?.email,
     )
 }
@@ -39,9 +40,10 @@ internal fun Agent.toDetailDisplayData(
     name = name?.trim()?.takeIf { it.isNotEmpty() },
     description = description?.takeIf { it.isNotBlank() },
     avatarUrl = resolveAvatarUrl(avatarUrl, baseUrl),
-    model = model?.trim()?.takeIf { it.isNotEmpty() },
+    model = model?.trim()?.takeIf { it.isNotEmpty() && !isRemote },
     categoryValue = category?.trim()?.takeIf { it.isNotEmpty() },
     isPromoted = isPromoted,
+    isRemote = isRemote,
     isPublic = isPublic == true,
     updatedAt = updatedAt,
     tools = tools.orEmpty().filter { it.isNotBlank() },

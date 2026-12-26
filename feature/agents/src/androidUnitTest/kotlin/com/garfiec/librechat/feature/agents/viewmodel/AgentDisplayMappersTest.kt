@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.feature.agents.AgentContactDisplayData
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.json.JsonPrimitive
@@ -85,5 +86,17 @@ class AgentDisplayMappersTest {
 
     private companion object {
         const val BASE = "https://chat.example.com"
+    }
+
+    @Test
+    fun `a remote agent is marked, and its unused model is not shown`() {
+        val listed = Agent(id = "a", runtime = "a2a")
+        val expanded = Agent(id = "a", model = "gpt-5", sdkRuntime = AgentRuntimeBinding("travel"))
+
+        assertThat(listed.toCardDisplayData(BASE).isRemote).isTrue()
+        assertThat(expanded.toDetailDisplayData(BASE).isRemote).isTrue()
+        assertThat(expanded.toDetailDisplayData(BASE).model).isNull()
+        assertThat(expanded.copy(runtime = "other").toDetailDisplayData(BASE).isRemote).isFalse()
+        assertThat(Agent(id = "a", model = "gpt-5").toDetailDisplayData(BASE).isRemote).isFalse()
     }
 }

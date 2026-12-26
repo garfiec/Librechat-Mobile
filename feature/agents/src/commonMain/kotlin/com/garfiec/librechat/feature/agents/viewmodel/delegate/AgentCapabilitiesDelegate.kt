@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.model.HandoffEdge
@@ -16,6 +17,7 @@ import com.garfiec.librechat.feature.agents.viewmodel.AGENT_MAX_SUBAGENTS
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorStateHandle
 import com.garfiec.librechat.feature.agents.viewmodel.AgentInferenceEndpoint
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
@@ -35,6 +37,7 @@ class AgentCapabilitiesDelegate(
     private val configRepository: ConfigRepository,
     private val roleRepository: RoleRepository,
     private val skillsRepository: SkillsRepository,
+    private val memoryRepository: MemoryRepository,
 ) {
 
     /** Starts every availability observer. Called once from the VM init. */
@@ -48,6 +51,7 @@ class AgentCapabilitiesDelegate(
         observeFileRemovalSemantics()
         observeDropParams()
         observeEndpointConfigs()
+        observeMemoryAvailability()
     }
 
     /**
@@ -67,8 +71,13 @@ class AgentCapabilitiesDelegate(
                 val xhigh = BackendVersion.supportsFeature(detected, "0.8.9", "2026-11-17")
                 // text_only: see VERSION_GATES.md.
                 val textOnly = BackendVersion.supportsFeature(detected, "0.9.0-rc1", "2026-11-27")
+                // sdk_runtime over A2A, and the caller switches: see VERSION_GATES.md.
+                val remoteRuntime = BackendVersion.supportsFeature(detected, "0.9.0-rc1", "2026-12-22")
+                val callerSettings = BackendVersion.supportsFeature(detected, "0.9.0-rc1", "2026-12-23")
                 stateHandle.update {
                     copy(
+                        isRemoteRuntimeSupported = remoteRuntime,
+                        isCallerSettingsSupported = callerSettings,
                         agentFileRemovalDeletes = deletes,
                         isThinkingDisplayUpdatesAvailable = updates,
                         isThinkingLevelXhighAvailable = xhigh,
@@ -83,7 +92,9 @@ class AgentCapabilitiesDelegate(
     private fun observeDropParams() {
         stateHandle.scope.launch {
             configRepository.startupConfig.collect { config ->
-                stateHandle.update { copy(dropParamsMap = config?.endpointsDropParamsMap) }
+                stateHandle.update {
+                    copy(dropParamsMap = config?.endpointsDropParamsMap, serverDomain = config?.serverDomain.orEmpty())
+                }
             }
         }
         stateHandle.scope.launch {
@@ -92,6 +103,30 @@ class AgentCapabilitiesDelegate(
                     AgentInferenceEndpoint(config.customParams?.defaultParamsEndpoint, config.customParams?.declaredKeys.orEmpty())
                 }
                 stateHandle.update { copy(inferenceEndpoints = endpoints) }
+            }
+        }
+    }
+
+    /**
+     * Web's `useShowMemory`: the `memory` capability (no fail-open: the servers this shows on always
+     * list theirs), the role's full write set, since the choice can grant writing, and the user's own
+     * opt-out. Hiding it also keeps the choice out of the save.
+     */
+    private fun observeMemoryAvailability() {
+        stateHandle.scope.launch { memoryRepository.refreshMemoriesPreference() }
+        stateHandle.scope.launch {
+            combine(
+                configRepository.detectedBackend,
+                configRepository.endpointConfigs,
+                roleRepository.userPermissions,
+                memoryRepository.memoriesEnabled,
+            ) { detected, configs, role, enabled ->
+                BackendVersion.supportsFeature(detected, "0.9.0-rc1", "2026-12-23") &&
+                    ToolConstants.MEMORY in configs["agents"]?.capabilities.orEmpty() &&
+                    MEMORY_PERMISSIONS.all { role.hasAccessOrPermissive(PermissionType.MEMORIES, it) } &&
+                    enabled != false
+            }.distinctUntilChanged().collect { offered ->
+                stateHandle.update { copy(isMemoryOffered = offered) }
             }
         }
     }
@@ -429,5 +464,6 @@ class AgentCapabilitiesDelegate(
         const val MAX_SKILL_CATALOG_PAGES = 50
         const val STATEFUL_CODE_SESSIONS = "stateful_code_sessions"
         const val RUN_IN_BACKGROUND = "run_in_background"
+        val MEMORY_PERMISSIONS = listOf(Permission.USE, Permission.CREATE, Permission.UPDATE)
     }
 }

@@ -56,6 +56,7 @@ val agentsModule = module {
             codeSources = get(),
             contentReader = get(),
             promptRepository = get(),
+            memoryRepository = get(),
             ioDispatcher = get(KoinQualifiers.IO),
             initialAgentId = params.getOrNull(),
         )

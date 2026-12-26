@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
+import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.agents.components.AgentAclActions
 import com.garfiec.librechat.feature.agents.components.AgentAclSharingSection
 import com.garfiec.librechat.feature.agents.components.AgentAvatarPicker
@@ -44,6 +45,7 @@ fun AgentEditorScreen(
     val hasUnsavedChanges by viewModel.hasUnsavedChanges.collectAsStateWithLifecycle()
     val codeSection by viewModel.codeSection.collectAsStateWithLifecycle()
     val instructionsPromptView by viewModel.instructionsPromptView.collectAsStateWithLifecycle()
+    val runtimeView by viewModel.runtimeView.collectAsStateWithLifecycle()
     val mcpRows by viewModel.mcpToolRows.collectAsStateWithLifecycle()
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnSaved by rememberUpdatedState(onSave)
@@ -128,7 +130,10 @@ fun AgentEditorScreen(
         emptySet()
     }
 
-    val actions = remember(viewModel, codeFilePicker, knowledgeFilePicker, contextFilePicker) {
+    val clipboard = rememberClipboardWriter()
+    val a2aAddressLabel = stringResource(Res.string.agent_a2a_address)
+    val pickers = Triple(codeFilePicker, knowledgeFilePicker, contextFilePicker)
+    val actions = remember(viewModel, pickers, clipboard, a2aAddressLabel) {
         AgentEditorActions(
             onBackRequested = viewModel::onBackRequested,
             onShowDuplicateConfirmation = viewModel::showDuplicateConfirmation,
@@ -155,6 +160,13 @@ fun AgentEditorScreen(
             onRetryPromptRevisions = viewModel::retryPromptRevisions,
             onInstructionsChanged = viewModel::onInstructionsChanged,
             onModelSelected = viewModel::onModelSelected,
+            onRuntimeSelected = viewModel::onRuntimeSelected,
+            onRetryRemoteSummary = viewModel::retryRemoteSummary,
+            onMemoryChoiceChanged = viewModel::onMemoryChoiceChanged,
+            onMemoryScopeChanged = viewModel::onMemoryScopeChanged,
+            onAllowParameterOverridesChanged = viewModel::onAllowParameterOverridesChanged,
+            onAllowCallerInstructionsChanged = viewModel::onAllowCallerInstructionsChanged,
+            onCopyA2aAddress = { address -> clipboard.copy(address, label = a2aAddressLabel) },
             onCapabilitiesChanged = viewModel::onCapabilitiesChanged,
             onCodeInterpreterToggled = viewModel::onCodeInterpreterToggled,
             onRemoveAgentFile = viewModel::removeAgentFile,
@@ -212,6 +224,7 @@ fun AgentEditorScreen(
         uiState = uiState,
         codeSection = codeSection,
         instructionsPromptView = instructionsPromptView,
+        runtimeView = runtimeView,
         mcpRows = mcpRows,
         toolCatalog = toolCatalog,
         selectedToolKeys = selectedToolKeys,

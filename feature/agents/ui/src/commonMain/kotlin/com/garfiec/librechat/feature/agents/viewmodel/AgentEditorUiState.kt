@@ -1,9 +1,11 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentCategory
 import com.garfiec.librechat.core.model.AgentFile
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.EndpointToolApproval
 import com.garfiec.librechat.core.model.HandoffEdge
@@ -186,6 +188,27 @@ data class AgentEditorUiState(
     val isThinkingLevelXhighAvailable: Boolean = false,
     /** The "Text-only model" switch may be offered (`text_only`, v0.9.0-rc1); see AgentCapabilitiesDelegate. */
     val isTextOnlyAvailable: Boolean = false,
+    /** The server can run an agent on a remote A2A agent (0.9.0-rc1); see AgentCapabilitiesDelegate. */
+    val isRemoteRuntimeSupported: Boolean = false,
+    /** Form: `sdk_runtime`; null for a model set up here. */
+    val runtimeBinding: AgentRuntimeBinding? = null,
+    /** The picked remote agent's own description; null while none is picked. */
+    val remoteSummary: RemoteAgentSummary? = null,
+    /** Save found an agent switched back to a model set up here with no model picked. */
+    val modelMissingError: Boolean = false,
+    /** Startup `serverDomain`, the base of [a2aAddress]. */
+    val serverDomain: String = "",
+    /** The server knows the two caller switches (0.9.0-rc1). */
+    val isCallerSettingsSupported: Boolean = false,
+    /** Form: what people who use the agent may change; null when the owner never touched the switch. */
+    val allowParameterOverrides: Boolean? = null,
+    val allowCallerInstructions: Boolean? = null,
+    /** The memory choice shows: `memory_access` (0.9.0-rc1), the capability, the role and the user's opt-out. */
+    val isMemoryOffered: Boolean = false,
+    /** Form: `memory_access`; the `memory` entry in [selectedTools] is the other half. See [memoryChoice]. */
+    val memoryAccess: String? = null,
+    /** Form: `memory_scope`; null is the shared pool. */
+    val memoryScope: String? = null,
     /** A removal waiting on the user's confirmation; see [agentFileRemovalDeletes]. */
     val pendingFileRemoval: PendingAgentFileRemoval? = null,
     /** `/api/config.endpointsDropParamsMap` (v0.8.8-rc3), unresolved; hides advanced-parameter
@@ -364,6 +387,31 @@ data class AgentEditorUiState(
     val webSearchKeysAction: WebSearchKeysAction?
         get() = webSearchKeys?.takeIf { it.offered }?.let { if (it.authenticated) WebSearchKeysAction.MANAGE else WebSearchKeysAction.ADD }
     val isFileSearchOffered: Boolean get() = isFileSearchAvailable && canUseFileSearch
+
+    /** Null until the owner chose: the server then goes by how the agent is called. */
+    val memoryChoice: AgentMemoryChoice?
+        get() = when {
+            memoryAccess == MEMORY_ACCESS_NONE -> AgentMemoryChoice.NONE
+            ToolConstants.MEMORY in selectedTools -> AgentMemoryChoice.UPDATE
+            memoryAccess == MEMORY_ACCESS_READ -> AgentMemoryChoice.READ
+            else -> null
+        }
+
+    /** [selectedTools] as rows. The memory choice has its own section, so it isn't a row as well. */
+    val listedTools: List<String>
+        get() = if (isMemoryOffered) selectedTools - ToolConstants.MEMORY else selectedTools
+
+    /**
+     * Where other apps call this saved agent over A2A, or null when they can't: the server isn't
+     * serving, or the agent itself runs elsewhere. MIRRORED from upstream `useA2ACard` (scripts/mirrors.json).
+     */
+    val a2aAddress: String?
+        get() {
+            val stored = loadedAgent ?: return null
+            val isServed = endpointConfigs["agents"]?.a2aServing == true && stored.sdkRuntime == null
+            if (!isServed || serverDomain.isBlank() || stored.id.isBlank()) return null
+            return "${serverDomain.trimEnd('/')}/api/agents/a2a/v1/${stored.id}/agent-card.json"
+        }
 
     /**
      * The code interpreter's "Background execution" switch (web `Code/Background.tsx`): whether its

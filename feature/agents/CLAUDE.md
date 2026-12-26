@@ -112,6 +112,16 @@
   read the library through `offeredPromptGroups()`, never `promptGroups` directly. **Save sends `instructionsPrompt` only when the link changed**
   (`instructionsPromptWrite`): absent keeps the stored link, `JsonNull` removes it.
 
+### Runs on, memories, callers (0.9.0-rc1)
+- `sdk_runtime`, `memory_access`, `memory_scope` and the caller switches are sent **only when changed**, so a value
+  this app doesn't know, or a role may not use, survives a save. All of it goes through `AgentRuntime.kt`.
+- A picked remote agent (`AgentRuntimeView.picked`) brings its own model, instructions and tools: a new editor section
+  for a run on this server belongs in `AgentLocalRunSections` or under `showsLocalSettings`, and a new field a remote
+  agent can't run with goes in `withRuntime`'s clears. A Save check on a hidden section must be skipped too.
+- The memory choice is `memory_access` plus the `memory` entry in `selectedTools`: read `memoryChoice`, and draw rows from
+  `listedTools`.
+- Agent pickers filter on `canHandOff` / `canBeSubagent`; names still resolve from the full list.
+
 ### Tools picker
 - `ToolsMarketplaceDialog` is the ONE picker (capabilities, plugin tools, MCP servers, skills). Elsewhere the
   editor shows only what is ALREADY on the agent (rows in "Tools & Actions", skill chips in

@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.Agent
 
 /** One marketplace card. [name] null = the agent has none; the card says so in the user's language. */
 @Immutable
@@ -14,6 +15,8 @@ data class AgentCardDisplayData(
     val categoryValue: String? = null,
     /** The server's `is_promoted`: a Top pick. */
     val isPromoted: Boolean = false,
+    /** Runs on a remote A2A agent. */
+    val isRemote: Boolean = false,
     /** Support contact's name (or email), else the owner's name. Never the raw author id. */
     val contactName: String? = null,
 )
@@ -32,11 +35,14 @@ data class AgentDetailDisplayData(
      */
     val description: String?,
     val avatarUrl: String?,
+    /** Null for a remote agent too: the model stored on it is not what answers. */
     val model: String?,
     /** The agent's category value, labelled at render time. */
     val categoryValue: String?,
     /** The server's `is_promoted`: a Top pick. */
     val isPromoted: Boolean = false,
+    /** Runs on a remote A2A agent. */
+    val isRemote: Boolean = false,
     val isPublic: Boolean = false,
     /** ISO timestamp of the last change. */
     val updatedAt: String? = null,
@@ -69,7 +75,16 @@ data class AgentContactDisplayData(
 data class AgentHandoffDisplayData(
     val id: String,
     val name: String,
-)
+    /** The list row's `runtime`; null for a model set up here. */
+    val runtime: String? = null,
+) {
+    /** The server refuses an agent on a runtime of its own as a handoff. */
+    val canHandOff: Boolean get() = runtime == null
+
+    /** Of those, it takes only a remote A2A agent as a subagent. */
+    val canBeSubagent: Boolean get() = runtime == null || isRemote
+    val isRemote: Boolean get() = runtime == Agent.RUNTIME_A2A
+}
 
 @Immutable
 data class AgentActionDisplayData(
