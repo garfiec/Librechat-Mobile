@@ -161,10 +161,9 @@ class SchedulesListViewModel(
             val result = scheduleRepository.runScheduleNow(schedule.id)
             when (result) {
                 is Result.Success -> onStarted(result.data.conversationId)
-                is Result.Error -> if (result.isSignInRequired) {
-                    _uiState.value = _uiState.value.copy(notice = SchedulesListNotice.SIGN_IN_REQUIRED)
-                } else {
-                    reportWriteFailure(result)
+                is Result.Error -> when (val skipped = result.runSkippedNotice) {
+                    null -> reportWriteFailure(result)
+                    else -> _uiState.value = _uiState.value.copy(notice = skipped)
                 }
                 is Result.Loading -> Unit
             }

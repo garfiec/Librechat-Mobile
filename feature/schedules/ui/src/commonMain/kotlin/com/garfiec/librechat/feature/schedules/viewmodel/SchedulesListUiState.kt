@@ -59,4 +59,16 @@ enum class SchedulesListNotice {
 
     /** Run now refused `409 { skipped: sign_in_required }`: no stored background sign-in. */
     SIGN_IN_REQUIRED,
+
+    /** Run now started nothing: a run is going, no balance, too many runs, or the message limit. */
+    RUN_OVERLAP,
+    RUN_BALANCE,
+    RUN_CAPACITY,
+    RUN_RATE_LIMITED,
+
+    /** Run now started nothing and the server turned the schedule off. */
+    AGENT_DELETED,
+    PERMISSION_REVOKED,
+    PROJECT_DELETED,
+    PROJECT_REQUIRED,
 }
