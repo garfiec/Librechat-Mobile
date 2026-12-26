@@ -584,7 +584,7 @@
     <string name="marketplace_close">Uždaryti</string>
     <string name="marketplace_submit_listing">Pateikti įrašą</string>
     <string name="marketplace_submit_version">Pateikti versiją</string>
-    <string name="marketplace_result_pending">Pateikta peržiūrai. Moderatorius tai peržiūrės, o po patvirtinimo galėsite pasirinkti, kas tai ras.</string>
+    <string name="marketplace_result_pending">Pateikta peržiūrai. Moderatorius tai peržiūrės.</string>
     <string name="marketplace_result_published">Paskelbta. Jau matoma prekyvietėje.</string>
     <string name="marketplace_result_private">Paskelbta privačiai. Rasti galite tik jūs.</string>
     <string name="marketplace_result_version_pending">Nauja versija pateikta peržiūrai. Moderatorius ją peržiūrės.</string>

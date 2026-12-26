@@ -564,7 +564,7 @@
     <string name="marketplace_close">關閉</string>
     <string name="marketplace_submit_listing">提交上架</string>
     <string name="marketplace_submit_version">提交版本</string>
-    <string name="marketplace_result_pending">已提交審查。審核人員會查看，核准後您可以選擇誰能找到它。</string>
+    <string name="marketplace_result_pending">已提交審查。審核人員會查看。</string>
     <string name="marketplace_result_published">已發佈，現已在市集上架。</string>
     <string name="marketplace_result_private">已私人發佈。只有您能找到它。</string>
     <string name="marketplace_result_version_pending">新版本已提交審查。審核人員會查看。</string>

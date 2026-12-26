@@ -581,7 +581,7 @@
     <string name="marketplace_close">Schließen</string>
     <string name="marketplace_submit_listing">Eintrag einreichen</string>
     <string name="marketplace_submit_version">Version einreichen</string>
-    <string name="marketplace_result_pending">Zur Prüfung eingereicht. Ein Moderator sieht es sich an, und nach der Freigabe kannst du wählen, wer es findet.</string>
+    <string name="marketplace_result_pending">Zur Prüfung eingereicht. Ein Moderator sieht es sich an.</string>
     <string name="marketplace_result_published">Veröffentlicht. Es ist jetzt im Marktplatz verfügbar.</string>
     <string name="marketplace_result_private">Privat veröffentlicht. Nur du kannst es finden.</string>
     <string name="marketplace_result_version_pending">Neue Version zur Prüfung eingereicht. Ein Moderator sieht sie sich an.</string>

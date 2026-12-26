@@ -594,7 +594,7 @@
     <string name="marketplace_close">Zavřít</string>
     <string name="marketplace_submit_listing">Odeslat nabídku</string>
     <string name="marketplace_submit_version">Odeslat verzi</string>
-    <string name="marketplace_result_pending">Odesláno ke kontrole. Moderátor se na to podívá a po schválení můžete vybrat, kdo to najde.</string>
+    <string name="marketplace_result_pending">Odesláno ke kontrole. Moderátor se na to podívá.</string>
     <string name="marketplace_result_published">Publikováno. Je to dostupné na tržišti.</string>
     <string name="marketplace_result_private">Publikováno soukromě. Najdete to jen vy.</string>
     <string name="marketplace_result_version_pending">Nová verze odeslána ke kontrole. Moderátor se na ni podívá.</string>

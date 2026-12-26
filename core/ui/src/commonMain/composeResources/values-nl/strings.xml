@@ -574,7 +574,7 @@
     <string name="marketplace_close">Sluiten</string>
     <string name="marketplace_submit_listing">Vermelding indienen</string>
     <string name="marketplace_submit_version">Versie indienen</string>
-    <string name="marketplace_result_pending">Ingediend ter beoordeling. Een moderator bekijkt het, en na goedkeuring kies je wie het kan vinden.</string>
+    <string name="marketplace_result_pending">Ingediend ter beoordeling. Een moderator bekijkt het.</string>
     <string name="marketplace_result_published">Gepubliceerd. Het staat nu op de marktplaats.</string>
     <string name="marketplace_result_private">Privé gepubliceerd. Alleen jij kunt het vinden.</string>
     <string name="marketplace_result_version_pending">Nieuwe versie ingediend ter beoordeling. Een moderator bekijkt hem.</string>

@@ -574,7 +574,7 @@
     <string name="marketplace_close">بستن</string>
     <string name="marketplace_submit_listing">ارسال مورد</string>
     <string name="marketplace_submit_version">ارسال نسخه</string>
-    <string name="marketplace_result_pending">برای بازبینی ارسال شد. یک ناظر آن را بررسی می‌کند و پس از تأیید می‌توانید تعیین کنید چه کسی آن را پیدا کند.</string>
+    <string name="marketplace_result_pending">برای بازبینی ارسال شد. یک ناظر آن را بررسی می‌کند.</string>
     <string name="marketplace_result_published">منتشر شد. اکنون در بازارچه در دسترس است.</string>
     <string name="marketplace_result_private">به‌صورت خصوصی منتشر شد. فقط شما می‌توانید آن را پیدا کنید.</string>
     <string name="marketplace_result_version_pending">نسخه جدید برای بازبینی ارسال شد. یک ناظر آن را بررسی می‌کند.</string>

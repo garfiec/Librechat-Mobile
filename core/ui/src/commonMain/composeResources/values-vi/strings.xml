@@ -564,7 +564,7 @@
     <string name="marketplace_close">Đóng</string>
     <string name="marketplace_submit_listing">Gửi mục</string>
     <string name="marketplace_submit_version">Gửi phiên bản</string>
-    <string name="marketplace_result_pending">Đã gửi để xem xét. Người kiểm duyệt sẽ xem, và bạn có thể chọn ai tìm thấy được sau khi mục được duyệt.</string>
+    <string name="marketplace_result_pending">Đã gửi để xem xét. Người kiểm duyệt sẽ xem.</string>
     <string name="marketplace_result_published">Đã xuất bản. Mục đã có trên Kho chia sẻ.</string>
     <string name="marketplace_result_private">Đã xuất bản riêng tư. Chỉ bạn tìm thấy được.</string>
     <string name="marketplace_result_version_pending">Đã gửi phiên bản mới để xem xét. Người kiểm duyệt sẽ xem.</string>

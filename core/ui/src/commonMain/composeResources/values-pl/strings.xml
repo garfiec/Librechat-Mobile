@@ -594,7 +594,7 @@
     <string name="marketplace_close">Zamknij</string>
     <string name="marketplace_submit_listing">Prześlij wpis</string>
     <string name="marketplace_submit_version">Prześlij wersję</string>
-    <string name="marketplace_result_pending">Przesłano do sprawdzenia. Moderator to przejrzy, a po zatwierdzeniu wybierzesz, kto może to znaleźć.</string>
+    <string name="marketplace_result_pending">Przesłano do sprawdzenia. Moderator to przejrzy.</string>
     <string name="marketplace_result_published">Opublikowano. Jest już dostępne w katalogu.</string>
     <string name="marketplace_result_private">Opublikowano prywatnie. Tylko ty możesz to znaleźć.</string>
     <string name="marketplace_result_version_pending">Nową wersję przesłano do sprawdzenia. Moderator ją przejrzy.</string>

@@ -591,7 +591,7 @@
     <string name="marketplace_close">Fermer</string>
     <string name="marketplace_submit_listing">Soumettre la fiche</string>
     <string name="marketplace_submit_version">Soumettre la version</string>
-    <string name="marketplace_result_pending">Soumis pour examen. Un modérateur va l’examiner, et vous pourrez choisir qui le trouve une fois approuvé.</string>
+    <string name="marketplace_result_pending">Soumis pour examen. Un modérateur va l’examiner.</string>
     <string name="marketplace_result_published">Publié. Il est disponible sur la place de marché.</string>
     <string name="marketplace_result_private">Publié en privé. Vous seul pouvez le trouver.</string>
     <string name="marketplace_result_version_pending">Nouvelle version soumise pour examen. Un modérateur va l’examiner.</string>

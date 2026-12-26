@@ -621,7 +621,7 @@
     <string name="marketplace_close">إغلاق</string>
     <string name="marketplace_submit_listing">إرسال الإدراج</string>
     <string name="marketplace_submit_version">إرسال الإصدار</string>
-    <string name="marketplace_result_pending">أُرسل للمراجعة. سيطّلع عليه مشرف، ويمكنك اختيار من يعثر عليه بعد الموافقة عليه.</string>
+    <string name="marketplace_result_pending">أُرسل للمراجعة. سيطّلع عليه مشرف.</string>
     <string name="marketplace_result_published">تم النشر. أصبح متاحًا في السوق.</string>
     <string name="marketplace_result_private">تم النشر بشكل خاص. أنت وحدك من يمكنه العثور عليه.</string>
     <string name="marketplace_result_version_pending">أُرسل الإصدار الجديد للمراجعة. سيطّلع عليه مشرف.</string>

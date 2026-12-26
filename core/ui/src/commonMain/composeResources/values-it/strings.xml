@@ -584,7 +584,7 @@
     <string name="marketplace_close">Chiudi</string>
     <string name="marketplace_submit_listing">Invia inserzione</string>
     <string name="marketplace_submit_version">Invia versione</string>
-    <string name="marketplace_result_pending">Inviato per la revisione. Un moderatore lo esaminerà e potrai scegliere chi può trovarlo dopo l'approvazione.</string>
+    <string name="marketplace_result_pending">Inviato per la revisione. Un moderatore lo esaminerà.</string>
     <string name="marketplace_result_published">Pubblicato. È ora disponibile nel catalogo.</string>
     <string name="marketplace_result_private">Pubblicato in privato. Solo tu puoi trovarlo.</string>
     <string name="marketplace_result_version_pending">Nuova versione inviata per la revisione. Un moderatore la esaminerà.</string>

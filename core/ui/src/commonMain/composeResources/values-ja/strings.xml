@@ -571,7 +571,7 @@
     <string name="marketplace_close">閉じる</string>
     <string name="marketplace_submit_listing">掲載を送信</string>
     <string name="marketplace_submit_version">バージョンを送信</string>
-    <string name="marketplace_result_pending">審査のため送信しました。モデレーターが確認します。承認後に公開範囲を選べます。</string>
+    <string name="marketplace_result_pending">審査のため送信しました。モデレーターが確認します。</string>
     <string name="marketplace_result_published">公開しました。マーケットプレイスに掲載されています。</string>
     <string name="marketplace_result_private">非公開で公開しました。あなただけが見つけられます。</string>
     <string name="marketplace_result_version_pending">新しいバージョンを審査のため送信しました。モデレーターが確認します。</string>

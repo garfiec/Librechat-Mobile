@@ -574,7 +574,7 @@
     <string name="marketplace_close">Kapat</string>
     <string name="marketplace_submit_listing">İlanı gönder</string>
     <string name="marketplace_submit_version">Sürümü gönder</string>
-    <string name="marketplace_result_pending">İncelemeye gönderildi. Bir moderatör inceleyecek; onaylandığında kimlerin bulabileceğini seçebilirsiniz.</string>
+    <string name="marketplace_result_pending">İncelemeye gönderildi. Bir moderatör inceleyecek.</string>
     <string name="marketplace_result_published">Yayınlandı. Pazar yerinde yayında.</string>
     <string name="marketplace_result_private">Gizli olarak yayınlandı. Yalnızca siz bulabilirsiniz.</string>
     <string name="marketplace_result_version_pending">Yeni sürüm incelemeye gönderildi. Bir moderatör inceleyecek.</string>

@@ -564,7 +564,7 @@
     <string name="marketplace_close">Tutup</string>
     <string name="marketplace_submit_listing">Kirim listing</string>
     <string name="marketplace_submit_version">Kirim versi</string>
-    <string name="marketplace_result_pending">Dikirim untuk ditinjau. Moderator akan memeriksanya, dan Anda dapat memilih siapa yang dapat menemukannya setelah disetujui.</string>
+    <string name="marketplace_result_pending">Dikirim untuk ditinjau. Moderator akan memeriksanya.</string>
     <string name="marketplace_result_published">Diterbitkan. Sudah tayang di Marketplace.</string>
     <string name="marketplace_result_private">Diterbitkan secara pribadi. Hanya Anda yang dapat menemukannya.</string>
     <string name="marketplace_result_version_pending">Versi baru dikirim untuk ditinjau. Moderator akan memeriksanya.</string>

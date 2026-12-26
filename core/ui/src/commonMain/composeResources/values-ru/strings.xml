@@ -601,7 +601,7 @@
     <string name="marketplace_close">Закрыть</string>
     <string name="marketplace_submit_listing">Отправить публикацию</string>
     <string name="marketplace_submit_version">Отправить версию</string>
-    <string name="marketplace_result_pending">Отправлено на проверку. Модератор её рассмотрит, а после одобрения вы сможете выбрать, кто это найдёт.</string>
+    <string name="marketplace_result_pending">Отправлено на проверку. Модератор её рассмотрит.</string>
     <string name="marketplace_result_published">Опубликовано. Уже доступно в маркетплейсе.</string>
     <string name="marketplace_result_private">Опубликовано приватно. Найти можете только вы.</string>
     <string name="marketplace_result_version_pending">Новая версия отправлена на проверку. Модератор её рассмотрит.</string>

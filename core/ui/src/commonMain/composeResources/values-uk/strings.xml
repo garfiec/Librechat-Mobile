@@ -594,7 +594,7 @@
     <string name="marketplace_close">Закрити</string>
     <string name="marketplace_submit_listing">Надіслати публікацію</string>
     <string name="marketplace_submit_version">Надіслати версію</string>
-    <string name="marketplace_result_pending">Надіслано на перевірку. Модератор її розгляне, а після схвалення ви зможете вибрати, хто це знайде.</string>
+    <string name="marketplace_result_pending">Надіслано на перевірку. Модератор її розгляне.</string>
     <string name="marketplace_result_published">Опубліковано. Уже доступно в маркетплейсі.</string>
     <string name="marketplace_result_private">Опубліковано приватно. Знайти можете лише ви.</string>
     <string name="marketplace_result_version_pending">Нову версію надіслано на перевірку. Модератор її розгляне.</string>

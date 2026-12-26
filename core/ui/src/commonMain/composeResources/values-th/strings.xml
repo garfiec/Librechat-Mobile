@@ -564,7 +564,7 @@
     <string name="marketplace_close">ปิด</string>
     <string name="marketplace_submit_listing">ส่งรายการ</string>
     <string name="marketplace_submit_version">ส่งเวอร์ชัน</string>
-    <string name="marketplace_result_pending">ส่งให้ตรวจสอบแล้ว ผู้ดูแลจะตรวจดู และคุณเลือกได้ว่าใครค้นหาได้เมื่อได้รับอนุมัติ</string>
+    <string name="marketplace_result_pending">ส่งให้ตรวจสอบแล้ว ผู้ดูแลจะตรวจดู</string>
     <string name="marketplace_result_published">เผยแพร่แล้ว พร้อมใช้งานในมาร์เก็ตเพลส</string>
     <string name="marketplace_result_private">เผยแพร่แบบส่วนตัวแล้ว มีเพียงคุณที่ค้นหาได้</string>
     <string name="marketplace_result_version_pending">ส่งเวอร์ชันใหม่ให้ตรวจสอบแล้ว ผู้ดูแลจะตรวจดู</string>

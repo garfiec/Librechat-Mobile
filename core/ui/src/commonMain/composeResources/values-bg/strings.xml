@@ -574,7 +574,7 @@
     <string name="marketplace_close">Затваряне</string>
     <string name="marketplace_submit_listing">Изпращане на обявата</string>
     <string name="marketplace_submit_version">Изпращане на версията</string>
-    <string name="marketplace_result_pending">Изпратено за преглед. Модератор ще го разгледа, а след одобрение можете да изберете кой да го намира.</string>
+    <string name="marketplace_result_pending">Изпратено за преглед. Модератор ще го разгледа.</string>
     <string name="marketplace_result_published">Публикувано. Вече е в маркетплейса.</string>
     <string name="marketplace_result_private">Публикувано лично. Само вие можете да го намерите.</string>
     <string name="marketplace_result_version_pending">Новата версия е изпратена за преглед. Модератор ще я разгледа.</string>
