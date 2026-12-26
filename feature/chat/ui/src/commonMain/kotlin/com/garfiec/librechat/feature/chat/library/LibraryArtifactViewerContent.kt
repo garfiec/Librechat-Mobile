@@ -124,6 +124,9 @@ fun LibraryArtifactViewerContent(
     actions: LibraryArtifactViewerActions,
     frame: @Composable (url: String, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    /** Null for a page without live data, or that this device can't serve. */
+    live: LiveDataUi? = null,
+    liveActions: LiveDataActions = LiveDataActions(),
     snackbarHost: @Composable () -> Unit = {},
 ) {
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -164,6 +167,7 @@ fun LibraryArtifactViewerContent(
                     else -> frame(url, Modifier.fillMaxSize())
                 }
             }
+            live?.let { LiveDataBar(it, liveActions) }
         }
     }
     if (renaming) {
@@ -204,6 +208,7 @@ fun LibraryArtifactViewerContent(
             },
         )
     }
+    live?.consent?.takeIf { state.pendingLink == null }?.let { LiveConsentSheet(it, liveActions) }
     state.versions?.let { versions -> VersionsSheet(versions, state.version, actions) }
     state.link?.let { link -> SharingSheet(link, actions) }
 }

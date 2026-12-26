@@ -32,7 +32,7 @@ data class ArtifactLibraryUiState(
 )
 
 /** What went wrong with an action on the viewer, worded by the screen. */
-enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK, LINK_REFUSED, OUTDATED }
+enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK, LINK_REFUSED, OUTDATED, CONNECT }
 
 @Immutable
 data class LibraryVersionRow(val number: Int, val label: String?, val fileCount: Int)
@@ -66,6 +66,8 @@ data class LibraryArtifactViewerUiState(
     val currentVersion: Int? = null,
     /** The signed address the frame loads; null while it is being read. */
     val url: String? = null,
+    /** Raised to load the page at [url] again. */
+    val round: Int = 0,
     val loading: Boolean = true,
     val failed: Boolean = false,
     /** The page could not draw the artifact. */

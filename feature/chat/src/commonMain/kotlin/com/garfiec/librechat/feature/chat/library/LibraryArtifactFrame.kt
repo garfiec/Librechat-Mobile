@@ -24,15 +24,27 @@ internal data class LibraryPlaceWords(
  * page's `exhibit/hello` with a channel as the web client's `connectFrame` does, and passes on
  * what comes back (`ui/notifications/initialized`, `exhibit/failed`, `exhibit/report`,
  * `ui/open-link`, `exhibit/link-refused`) as `{method, params}` JSON through the native bridge's
- * `__sb_post`. Each `tools/call` of a live page is answered `off`, since a page waits for its answer
- * without a limit; native hears of the first one only.
+ * `__sb_post`.
+ *
+ * With [live] it checks that the web view obeys `Connection-Allowlist` (`exhibit/checked` `{isAble}`)
+ * and passes each `tools/call` on as `{id, of, name, arguments, isFresh}`, `of` being
+ * [PAGE_ITSELF] or the `artifactId:version` of a place's artifact; native answers with
+ * `{id, answer, refresh}`, or hears `notifications/cancelled` `{id}`. Else it answers each call
+ * `off` by itself, since a page waits for its answer without a limit, and native hears of the first
+ * one only, with null `params`.
  *
  * It fills the places a page has for other artifacts as the web client's `connectSlots` does:
  * `exhibit/ticket` `{id, ticket}` asks native to exchange a place's ticket, and native calls
  * `__sb_fromHost` with `{id, slot, own}` (`own` is the web address of the artifact in the slot) or
  * `{id, status}`. `exhibit/lost` says that the page's address has ended while the user wants a place.
  */
-internal class LibraryArtifactPage(val url: String, val origin: String, dark: Boolean, private val words: LibraryPlaceWords) {
+internal class LibraryArtifactPage(
+    val url: String,
+    val origin: String,
+    dark: Boolean,
+    private val words: LibraryPlaceWords,
+    private val live: Boolean = false,
+) {
     private val theme = if (dark) "dark" else "light"
 
     fun html(prelude: String): String = """
@@ -57,14 +69,24 @@ $prelude
   var port = null;
   var passed = ['ui/notifications/initialized', 'exhibit/failed', 'exhibit/report'];
   var toldOfCalls = false;
+  var isLive = $live;
 
-  /** What an artifact may ask for wherever it is shown; false for any other message. */
-  function answer(from, data) {
+  /** What an artifact may ask for wherever it is shown; false for any other message. [of] names it for its calls. */
+  function answer(from, data, of) {
     if (!data) return false;
     if (data.method === 'tools/call') {
-      if (typeof data.id === 'number') from.postMessage({ id: data.id, answer: { ok: false, code: 'off' } });
-      if (!toldOfCalls) __sb_post({ method: data.method, params: null });
+      if (typeof data.id !== 'number') return true;
+      if (isLive && of) {
+        call(from, data.id, data.params || {}, of);
+        return true;
+      }
+      from.postMessage({ id: data.id, answer: { ok: false, code: 'off' } });
+      if (!toldOfCalls && !isLive) __sb_post({ method: data.method, params: null });
       toldOfCalls = true;
+      return true;
+    }
+    if (data.method === 'notifications/cancelled') {
+      cancel(from, data.params && data.params.requestId);
       return true;
     }
     if (data.method === 'ui/open-link' || data.method === 'exhibit/link-refused') {
@@ -80,13 +102,14 @@ $prelude
     var channel = new MessageChannel();
     port = channel.port1;
     port.onmessage = function (e) {
-      if (answer(port, e.data) || !e.data || passed.indexOf(e.data.method) < 0) return;
+      if (answer(port, e.data, '$PAGE_ITSELF') || !e.data || passed.indexOf(e.data.method) < 0) return;
       __sb_post({ method: e.data.method, params: e.data.params || null });
     };
     port.postMessage({ method: 'ui/notifications/host-context-changed', params: contextWith() });
     frame.contentWindow.postMessage({ method: 'exhibit/connect' }, origin, [channel.port2]);
   });
 $PLACES_SCRIPT
+$CALLS_SCRIPT
 })();
 </script>
 </body></html>
@@ -94,6 +117,9 @@ $PLACES_SCRIPT
 
     companion object {
         const val BRIDGE_NAME = "sbExhibit"
+
+        /** `of` in a call of the page itself. */
+        const val PAGE_ITSELF = "page"
 
         /**
          * Runs first in every frame: the page's policy does not govern peer connections, and a web
@@ -172,6 +198,7 @@ private const val PLACES_SCRIPT = """
   }
 
   function serve(to, ticket) {
+    var member = null;
     function onAgain(data) {
       if (!data || data.method !== 'exhibit/again') return false;
       var kept = answers.get(ticket);
@@ -189,9 +216,10 @@ private const val PLACES_SCRIPT = """
         return;
       }
       var slot = found.slot, own = found.own;
+      if (slot.live && slot.artifactId && typeof slot.version === 'number') member = slot.artifactId + ':' + slot.version;
       to.onmessage = function (e) {
         var data = e.data;
-        if (onAgain(data) || answer(to, data) || slot.live || !data || data.method !== 'exhibit/report') return;
+        if (onAgain(data) || answer(to, data, member) || slot.live || !data || data.method !== 'exhibit/report') return;
         var violations = data.params && data.params.violations;
         var isStopped = Array.isArray(violations) && violations.some(function (violation) {
           return violation.url === 'inline' &&
@@ -236,6 +264,7 @@ private const val PLACES_SCRIPT = """
     if (!to || typeof params.ticket !== 'string' || params.ticket.length > MAX_CHARS) return;
     places.forEach(function (open, owner) {
       if (owner === source || owner.closed) {
+        cancelAll(open);
         open.close();
         places.delete(owner);
       }
@@ -255,6 +284,95 @@ private const val PLACES_SCRIPT = """
     var show = serve(to, params.ticket);
     exchange(params.ticket).then(function (found) { if (places.get(source) === to) show(found); });
   });
+"""
+
+/**
+ * The calls of a live page, and the check of the web view: ports of upstream
+ * `client/src/components/Exhibit/bridge.ts` (`readCall`) and `live/browser.ts`. The check's two pages
+ * come from the artifact origin, `closed` with the header that is to keep it from reaching LibreChat,
+ * so a web view that ignores the header reaches it from both.
+ */
+private const val CALLS_SCRIPT = """
+  var SILENCE_MS = 10000;
+  /** The calls that are not answered yet, by channel: our number by the page's own. */
+  var calls = new Map();
+
+  function call(from, id, params, of) {
+    var given = params.arguments;
+    if (typeof params.name !== 'string' || typeof given !== 'object' || given === null) {
+      from.postMessage({ id: id, answer: { ok: false, code: 'off' } });
+      return;
+    }
+    var values = {};
+    Object.keys(given).forEach(function (key) {
+      if (['string', 'number', 'boolean'].indexOf(typeof given[key]) >= 0) values[key] = given[key];
+    });
+    var ours = calls.get(from);
+    if (!ours) calls.set(from, ours = new Map());
+    var number = ++lastAsk;
+    ours.set(id, number);
+    waiting.set(number, function (data) {
+      ours.delete(id);
+      from.postMessage({ id: id, answer: data.answer, refresh: data.refresh });
+    });
+    // Fresh only while the user does something in the page. A script alone gets what is in memory.
+    var isActive = !!navigator.userActivation && navigator.userActivation.isActive;
+    __sb_post({
+      method: 'tools/call',
+      params: { id: number, of: of, name: params.name, arguments: values, isFresh: params.isFresh === true && isActive }
+    });
+  }
+
+  function cancel(from, id) {
+    var ours = calls.get(from);
+    var number = ours && ours.get(id);
+    if (!number) return;
+    ours.delete(id);
+    waiting.delete(number);
+    __sb_post({ method: 'notifications/cancelled', params: { id: number } });
+  }
+
+  function cancelAll(from) {
+    var ours = calls.get(from);
+    if (ours) Array.from(ours.keys()).forEach(function (id) { cancel(from, id); });
+    calls.delete(from);
+  }
+
+  /** Whether a hidden page on the artifact origin could reach LibreChat; rejects when it does not say. */
+  function reaches(address) {
+    var probe = document.createElement('iframe');
+    probe.hidden = true;
+    probe.src = address;
+    probe.referrerPolicy = 'no-referrer';
+    return new Promise(function (resolve, reject) {
+      var channel = new MessageChannel();
+      var timer = setTimeout(function () { finish(reject); }, SILENCE_MS);
+      function finish(settle, value) {
+        clearTimeout(timer);
+        removeEventListener('message', greet);
+        channel.port1.close();
+        probe.remove();
+        settle(value);
+      }
+      function greet(event) {
+        var target = probe.contentWindow;
+        if (!target || event.source !== target || event.origin !== origin) return;
+        if (event.data && event.data.method === 'exhibit/hello') {
+          target.postMessage({ method: 'exhibit/check' }, origin, [channel.port2]);
+        }
+      }
+      channel.port1.onmessage = function (e) { finish(resolve, !!e.data && e.data.isReached === true); };
+      addEventListener('message', greet);
+      document.body.append(probe);
+    });
+  }
+
+  if (isLive) {
+    Promise.all([reaches(origin + '/exhibit/check/open'), reaches(origin + '/exhibit/check/closed')]).then(
+      function (reached) { return reached[0] && !reached[1]; },
+      function () { return false; }
+    ).then(function (isAble) { __sb_post({ method: 'exhibit/checked', params: { isAble: isAble } }); });
+  }
 """
 
 /**

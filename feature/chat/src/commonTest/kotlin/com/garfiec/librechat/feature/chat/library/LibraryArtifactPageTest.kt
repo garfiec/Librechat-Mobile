@@ -11,7 +11,8 @@ class LibraryArtifactPageTest {
         .html("function __sb_post(m){}")
 
     @Test
-    fun everyCallOfALivePageIsAnsweredOff() {
+    fun callsAreAnsweredOffWhereNothingIsLive() {
+        assertTrue("var isLive = false;" in html)
         assertTrue("from.postMessage({ id: data.id, answer: { ok: false, code: 'off' } })" in html)
     }
 

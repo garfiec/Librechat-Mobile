@@ -2661,7 +2661,8 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 before opening a link; rename, delete, versions
                                                 with restore, public link on/off and copy with
                                                 SHARE + exhibitsPublicLinks. A live page's
-                                                tools/call is answered {ok:false, code:'off'} and
+                                                tools/call is served on Android (next entry) and
+                                                answered {ok:false, code:'off'} elsewhere, where
                                                 the viewer offers the web client instead; its
                                                 exhibit/link-refused shows a notice. isLive marks a
                                                 library row while config exhibitsLive is set, and the
@@ -2677,6 +2678,16 @@ POST /api/artifacts/embeds {ticket}             artifacts inside artifacts (0.9.
 GET /api/artifacts/:id/versions/:n|live/embeds  places a public link's visitors would see empty,
                                                 {places:[{name, title?, reason}]} (0.9.0-rc1, BUILT:
                                                 link sheet, when the link state has hasEmbeds)
+GET|POST /api/artifacts/:id/versions/:n/consent what a live page may read, and the user's answer
+                                                {allowed, asked, digest} (0.9.0-rc1, BUILT on
+                                                Android 0.9.0-rc1+ with config exhibitsLive: native
+                                                sheet, review and withdraw from the bar)
+DELETE /api/artifacts/:id/consent               withdraws it, for every version (BUILT, as above)
+POST /api/artifacts/:id/versions/:n/calls       runs a live page's tool calls, one NDJSON line per
+                                                answer in any order (BUILT, as above). Served only
+                                                where the browser enforces Connection-Allowlist:
+                                                Chromium 152+ and /exhibit/check/open reached while
+                                                /exhibit/check/closed is not
 /api/share/artifact/:linkId, /share/artifact    public artifact links (BUILT: the viewer makes,
                                                 keeps and withdraws the link and copies
                                                 <server>/share/artifact/<linkId>; opening one in

@@ -2,10 +2,13 @@ package com.garfiec.librechat.feature.chat.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
+import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.artifactErrorCode
 import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
@@ -24,12 +27,14 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -42,10 +47,15 @@ import kotlin.uuid.Uuid
  * for (by the page's report); every other question is declined by the repository.
  */
 @OptIn(ExperimentalUuidApi::class)
-class LibraryArtifactViewerViewModel(
+class LibraryArtifactViewerViewModel internal constructor(
     private val repository: ArtifactsRepository,
+    liveRepository: LiveArtifactsRepository,
+    mcpRepository: McpRepository,
+    support: LivePageSupport,
+    era: LiveEra,
     private val artifactId: String,
     version: Int?,
+    now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryArtifactViewerUiState())
     val state: StateFlow<LibraryArtifactViewerUiState> = _state.asStateFlow()
@@ -57,6 +67,15 @@ class LibraryArtifactViewerViewModel(
     private var renderId = Uuid.random().toString()
     private var visible = false
     private var renewed: TimeMark? = null
+
+    /** The live data of the page on screen, and the connections it asks the user for. */
+    internal val live = LibraryLiveData(liveRepository, support, era, viewModelScope, ::reload, now)
+    internal val connector = LiveConnector(
+        mcpRepository,
+        viewModelScope,
+        onEnd = live::restart,
+        onFailed = { _state.update { it.copy(actionError = LibraryActionError.CONNECT) } },
+    )
 
     init {
         show(version)
@@ -81,6 +100,7 @@ class LibraryArtifactViewerViewModel(
         artifact = next.artifact
         renderId = Uuid.random().toString()
         publishShown()
+        live.show(ArtifactVersionRef(artifactId, next.version.number), next.artifact.title, next.version.live)
         val bits = next.artifact.permissions
         val sharing = PermissionBits.has(bits, PermissionBits.SHARE) && repository.publicLinks.first()
         _state.update {
@@ -97,6 +117,20 @@ class LibraryArtifactViewerViewModel(
                 canShare = sharing,
             )
         }
+    }
+
+    /** Loads the page again, from a new address when the one it has has ended. */
+    private fun reload() {
+        val shown = address ?: return
+        if (_state.value.loading) return
+        val end = shown.expiresAt?.let(::parseIsoInstantOrNull)
+        if (end != null && end <= Clock.System.now()) retry() else _state.update { it.copy(round = it.round + 1) }
+    }
+
+    /** Connects to the server the bar names. */
+    fun connect() {
+        val (reader, server) = live.serverToConnect() ?: return
+        connector.connect(reader, server)
     }
 
     /** The screen is on show (true) or has gone (false). */
@@ -117,18 +151,23 @@ class LibraryArtifactViewerViewModel(
         when (message["method"]?.jsonPrimitive?.contentOrNull) {
             "exhibit/failed" -> _state.update { it.copy(frameFailed = true) }
             "exhibit/report" -> params?.let(::report)
-            // The page answered it `off` itself; what is left is to say so.
-            "tools/call" -> address?.let { shown ->
-                _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
-            }
+            "tools/call" -> if (params != null) live.call(params, reply) else tellOfWeb()
+            "notifications/cancelled" -> params?.let(live::cancelCall)
+            "exhibit/checked" -> live.onChecked((params?.get("isAble") as? JsonPrimitive)?.booleanOrNull == true)
             "exhibit/link-refused" -> _state.update { it.copy(actionError = LibraryActionError.LINK_REFUSED) }
             "exhibit/ticket" -> params?.let { openPlace(it, reply) }
             "exhibit/lost" -> renew()
             "ui/open-link" -> openableLink((params?.get("url") as? JsonPrimitive)?.contentOrNull)?.let { url ->
-                // Not another address under the one the user is reading.
-                _state.update { it.copy(pendingLink = it.pendingLink ?: url) }
+                // Not another address under the one the user is reading, nor a question over the one about their data.
+                if (live.ui.value?.consent == null) _state.update { it.copy(pendingLink = it.pendingLink ?: url) }
             }
         }
+    }
+
+    /** The page answered its calls `off` itself; what is left is to say where they work. */
+    private fun tellOfWeb() {
+        val shown = address?.takeIf { live.ui.value == null } ?: return
+        _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
     }
 
     /** Finds what the user may see in a place of the page, and the address that opens it by itself. */
@@ -138,6 +177,7 @@ class LibraryArtifactViewerViewModel(
         viewModelScope.launch {
             val answer = when (val result = repository.openPlace(ticket)) {
                 is Result.Success -> buildJsonObject {
+                    live.addPlace(result.data)
                     put("id", id)
                     put("slot", result.data)
                     val inner = (result.data["artifactId"] as? JsonPrimitive)?.contentOrNull

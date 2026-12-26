@@ -159,6 +159,8 @@ fun EntryProviderScope<NavKey>.chatEntries(
      * read memories.
      */
     onOpenMemories: () -> Unit,
+    /** Ends the session and signs the same account in again, for data that needs its company sign-in renewed. */
+    onSignInAgain: () -> Unit,
     /** Opens What's new (owned by settings) from the update banner on an empty chat. */
     onOpenWhatsNew: () -> Unit = {},
     /** Opens the schedule editor (owned by schedules) preset to post into a chat; null hides the item. */
@@ -242,7 +244,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
             }
         }
     }
-    artifactLibraryEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
+    artifactLibraryEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove, onSignInAgain = onSignInAgain)
     entry<PromptsLibrary> {
         // The chat entry is off-composition while the library is up, so the text is staged here and
         // collected when the chat screen re-enters on pop.
@@ -270,12 +272,18 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onRemove: (NavKey) -> Unit,
+    onSignInAgain: () -> Unit,
 ) {
     entry<ArtifactLibrary> {
         ArtifactLibraryScreen(onBack = onBack, onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) })
     }
     entry<LibraryArtifactViewer> { key ->
-        LibraryArtifactViewerScreen(artifactId = key.artifactId, version = key.version, onBack = { onRemove(key) })
+        LibraryArtifactViewerScreen(
+            artifactId = key.artifactId,
+            version = key.version,
+            onBack = { onRemove(key) },
+            onSignInAgain = onSignInAgain,
+        )
     }
 }
 

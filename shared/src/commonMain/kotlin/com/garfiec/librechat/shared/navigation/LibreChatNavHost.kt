@@ -974,6 +974,7 @@ fun MainNavDisplay(
                     navigator.navigate(ScheduleEditor(scheduleId = null, inConversationId = conversationId))
                 },
                 onOpenMemories = { navigator.navigate(Memories) },
+                onSignInAgain = navHostViewModel::signInAgain,
                 onOpenWhatsNew = { navigator.navigate(WhatsNew) },
             )
             conversationsEntries(

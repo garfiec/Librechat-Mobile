@@ -8248,7 +8248,7 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
         "symbol": "LibraryArtifactPage (+ openableLink in LibraryArtifactViewerViewModel.kt)"
       },
-      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report, exhibit/link-refused and ui/open-link (https, http, mailto, at most 64k characters). A live page's tools/call is answered {id, answer: {ok: false, code: 'off'}}.",
+      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report, exhibit/link-refused and ui/open-link (https, http, mailto, at most 64k characters). A live page's tools/call goes to LibraryLiveData with primitive arguments only and is answered {id, answer, refresh?}, or {ok: false, code: 'off'} where live data is not served; notifications/cancelled drops one.",
       "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined. An unanswered tools/call leaves a live page waiting for good."
     },
     {
@@ -8263,6 +8263,98 @@
       },
       "why": "How places in a page show other artifacts: exhibit/embed with a ticket from a null-origin frame two levels down, the key round trip, exhibit/embedded, exhibit/again, exhibit/hidden, exhibit/lost, the nested words, and the limits (20 tickets, 60 places, 60 s / 5 s before a failed ticket is asked again).",
       "failure_mode": "Places in a page stay blank or say they could not be loaded, or a frame the artifact made is served without the key. Nothing fails to decode."
+    },
+    {
+      "id": "live-browser-check",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/browser.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
+        "symbol": "CALLS_SCRIPT (probe); MIN_CHROMIUM in feature/chat/src/androidMain/.../library/AndroidLivePageSupport.kt"
+      },
+      "why": "Security gate: live data is served only on Chromium 152+ and only after /exhibit/check/open is reached and /exhibit/check/closed is not, which shows the browser enforces Connection-Allowlist.",
+      "failure_mode": "Upstream tightens the check and the app keeps handing a page tool results it could send away. Nothing fails."
+    },
+    {
+      "id": "live-session",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/session.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveSession.kt",
+        "symbol": "LiveSession (+ LiveCode.FINAL in core/model LiveArtifacts.kt)"
+      },
+      "why": "When a live page's call asks, waits, runs or is refused; which codes are final; what the page may be told (needs_connection, never sign_in).",
+      "failure_mode": "The page learns more than on the web, asks again after a refusal, or never asks. Nothing fails to decode."
+    },
+    {
+      "id": "live-caller",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/caller.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveCaller.kt",
+        "symbol": "LiveCaller"
+      },
+      "why": "Calls are collected for 10 ms, at most 10 to a request, joined when equal, and kept results are reused within the version's maximum age (FRESH_MS 10 s).",
+      "failure_mode": "A server that lowers its batch limit refuses whole requests, or pages spend the user's tool quota on repeats."
+    },
+    {
+      "id": "live-memory",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/memory.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveCaller.kt",
+        "symbol": "LiveMemory"
+      },
+      "why": "Kept results: the key, and the 8 MiB total. Web keeps them app-wide; here per viewer, with LiveEra ending them everywhere.",
+      "failure_mode": "Results are kept after an event that ends them on the web, such as a withdrawn consent."
+    },
+    {
+      "id": "live-request",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/request.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveCaller.kt",
+        "symbol": "LiveCaller.endOf"
+      },
+      "why": "How a refused calls request reads: 403 and 404 off, 429 busy, and a line's end marks.",
+      "failure_mode": "A status upstream gives a meaning reads as a plain failure on mobile."
+    },
+    {
+      "id": "live-bar-lines",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/Live.tsx",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveDataMapping.kt",
+        "symbol": "toLine / mostUrgent (+ MAX_ASKED, NOTE_MS in LibraryLiveData.kt)"
+      },
+      "why": "Which state of a live page the bar tells, which of several comes first, its remedy, and the 3 questions a page may raise by itself.",
+      "failure_mode": "The bar names a different problem from the web, or an artifact can raise more consent questions."
+    },
+    {
+      "id": "live-consent-arm",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/Consent.tsx",
+        "symbol": "ARM_MS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveConsentSheet.kt",
+        "symbol": "ARM_MS"
+      },
+      "why": "How long Allow stays off after the question appears, changes or regains focus, so a tap meant for the page can't allow it.",
+      "failure_mode": "Upstream lengthens the guard and mobile keeps the shorter one."
     },
     {
       "id": "hidden-characters",
