@@ -601,4 +601,19 @@
     <string name="marketplace_cap_executable">실행 파일 포함</string>
     <string name="marketplace_cap_model">모델이 스스로 호출 가능</string>
     <string name="marketplace_cap_instructions">서버 지침 추가</string>
+    <string name="agent_add_to_home_screen">홈 화면에 추가</string>
+    <string name="agent_home_screen_dialog_title">에이전트를 홈 화면에 추가</string>
+    <string name="agent_home_screen_name_label">바로가기 이름</string>
+    <string name="agent_home_screen_icon_label">아이콘</string>
+    <string name="agent_home_screen_icon_default">에이전트 아이콘</string>
+    <string name="agent_home_screen_icon_custom">사용자 지정 이모지</string>
+    <string name="agent_home_screen_emoji_label">이모지</string>
+    <string name="agent_home_screen_confirm">추가</string>
+    <string name="agent_set_default">기본 에이전트로 설정</string>
+    <string name="agent_clear_default">기본 에이전트 해제</string>
+    <string name="agent_view_details">세부 정보 보기</string>
+    <string name="agent_start_new_chat">새 채팅 시작</string>
+    <string name="agent_browse_all">둘러보기</string>
+    <string name="agent_all_chip">전체</string>
+    <string name="agents_section_header">에이전트</string>
 </resources>

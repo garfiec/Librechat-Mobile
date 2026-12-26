@@ -1,8 +1,10 @@
 package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
@@ -23,7 +25,8 @@ import kotlinx.serialization.json.JsonElement
 
 class AgentRepositoryImpl(
     private val agentsApi: AgentsApi,
-    activeAccountProvider: ActiveAccountProvider,
+    private val activeAccountProvider: ActiveAccountProvider,
+    private val quickAccessStore: AgentQuickAccessStore? = null,
 ) : AgentRepository {
 
     // Account-keyed in-memory cache: the only isolation tier for agents (no Room/accountId scoping).
@@ -42,11 +45,12 @@ class AgentRepositoryImpl(
     // --- Agent CRUD ---
 
     override suspend fun getAgents(category: String?): Result<List<Agent>> {
+        val originAccountId = activeAccountProvider.currentAccountId()?.value
         return safeApiCall {
             if (category != null) {
-                return@safeApiCall agentsApi.getAgents(category).data.also { recordListed(it) }
+                return@safeApiCall agentsApi.getAgents(category).data.also { recordListed(it, originAccountId) }
             }
-            cache.getOrFetch { agentsApi.getAgents(null).data }.also { recordListed(it) }
+            cache.getOrFetch { agentsApi.getAgents(null).data }.also { recordListed(it, originAccountId) }
         }
     }
 
@@ -60,6 +64,7 @@ class AgentRepositoryImpl(
         sort: String?,
         mine: Boolean,
     ): Result<PaginatedAgents> {
+        val originAccountId = activeAccountProvider.currentAccountId()?.value
         return safeApiCall {
             val response = agentsApi.getAgentsPaginated(
                 limit = limit,
@@ -71,7 +76,7 @@ class AgentRepositoryImpl(
                 sort = sort,
                 mine = mine,
             )
-            recordListed(response.data)
+            recordListed(response.data, originAccountId)
             PaginatedAgents(
                 agents = response.data,
                 // Like the web client (`getNextPageParam: lastPage.after`), there is a next page
@@ -85,9 +90,10 @@ class AgentRepositoryImpl(
 
     override suspend fun listedEditVerdict(id: String): Boolean? = editVerdicts.get(id)
 
-    private suspend fun recordListed(agents: List<Agent>) {
+    private suspend fun recordListed(agents: List<Agent>, originAccountId: String?) {
         editVerdicts.record(agents)
         listedLabels.record(agents)
+        quickAccessStore?.rememberAgents(agents, expectedAccountId = originAccountId)
     }
 
     override suspend fun getAgent(id: String): Result<Agent> {
@@ -101,8 +107,10 @@ class AgentRepositoryImpl(
     override suspend fun getAgentForViewing(id: String): Result<Agent> {
         // No cache read: the warm one holds list-projection agents, which lack model, provider,
         // isPublic and the contacts' detail.
+        val originAccountId = activeAccountProvider.currentAccountId()?.value
         return safeApiCall {
             val agent = agentsApi.getAgent(id)
+            quickAccessStore?.rememberAgent(agent, expectedAccountId = originAccountId)
             // Decoding the VIEW body fills in "general"/false; those are not the agent's.
             val listed = listedLabels.get(id)
             agent.copy(category = listed?.category, isPromoted = listed?.isPromoted == true)
@@ -137,8 +145,10 @@ class AgentRepositoryImpl(
     }
 
     override suspend fun deleteAgent(id: String): Result<Unit> {
+        val originAccountId = activeAccountProvider.currentAccountId()?.value
         return safeApiCall {
             agentsApi.deleteAgent(id)
+            quickAccessStore?.forgetAgent(id, expectedAccountId = originAccountId)
             invalidateCache()
         }
     }

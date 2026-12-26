@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">이 공유된 채팅은 %1$s에 있으며, 해당 서버에 %2$s(으)로 로그인되어 있습니다. 여기에서 열려면 그 계정으로 전환하세요.</string>
     <string name="shared_link_switch_confirm">전환</string>
     <string name="shared_link_open_in_browser">브라우저에서 열기</string>
+    <string name="shortcut_switch_message">이 바로가기는 %1$s (%2$s) 계정에 속합니다. 해당 계정으로 전환하여 열까요?</string>
 </resources>

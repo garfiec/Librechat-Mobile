@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">Этот общий чат находится на %1$s, где вы вошли как %2$s. Переключитесь на этот аккаунт, чтобы открыть его здесь.</string>
     <string name="shared_link_switch_confirm">Переключить</string>
     <string name="shared_link_open_in_browser">Открыть в браузере</string>
+    <string name="shortcut_switch_message">Этот ярлык относится к %1$s (%2$s). Переключиться на этот аккаунт, чтобы открыть его?</string>
 </resources>

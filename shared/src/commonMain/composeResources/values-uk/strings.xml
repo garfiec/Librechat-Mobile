@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Цей спільний чат розміщено на сервері %1$s, де ви ввійшли як %2$s. Перемкніться на цей акаунт, щоб відкрити чат тут.</string>
     <string name="shared_link_switch_confirm">Перемкнути</string>
     <string name="shared_link_open_in_browser">Відкрити в браузері</string>
+    <string name="shortcut_switch_message">Цей ярлик належить до %1$s (%2$s). Перемкнутися на цей обліковий запис, щоб відкрити його?</string>
 </resources>

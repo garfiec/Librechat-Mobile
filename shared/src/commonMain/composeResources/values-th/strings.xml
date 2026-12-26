@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">แชทที่แชร์นี้อยู่บน %1$s ซึ่งคุณเข้าสู่ระบบเป็น %2$s สลับไปยังบัญชีนั้นเพื่อเปิดแชทที่นี่</string>
     <string name="shared_link_switch_confirm">สลับ</string>
     <string name="shared_link_open_in_browser">เปิดในเบราว์เซอร์</string>
+    <string name="shortcut_switch_message">ทางลัดนี้เป็นของ %1$s (%2$s) สลับไปยังบัญชีนั้นเพื่อเปิดหรือไม่?</string>
 </resources>

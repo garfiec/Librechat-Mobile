@@ -170,6 +170,20 @@ object AppPreferences {
         decode = { it.takeIf { fraction -> fraction in 0f..1f } },
     )
 
+    /**
+     * Remembered sort wire value (`newest`, `oldest`, `popular`, `author`) for the Agents list.
+     * Device-wide so reopening Agents preserves the user's preferred ordering.
+     */
+    val AgentListSort = stringPreference(
+        "agent_list_sort",
+        default = always("newest"),
+        decode = { it.takeIf { wire -> wire in VALID_AGENT_SORTS } },
+        encode = { it },
+    )
+
+    /** Whether the drawer's collapsible Starred Agents section is collapsed. */
+    val DrawerAgentsCollapsed = boolPreference("drawer_agents_collapsed", default = always(false))
+
     val all: List<PreferenceSpec<*, *>> =
         listOf(
             SiteIcons,
@@ -194,7 +208,11 @@ object AppPreferences {
             NotificationAsksAnswered,
             ArtifactDisplay,
             ArtifactSplitFraction,
+            AgentListSort,
+            DrawerAgentsCollapsed,
         )
 }
+
+private val VALID_AGENT_SORTS = setOf("newest", "oldest", "popular", "author")
 
 private val certificateJson = Json { ignoreUnknownKeys = true }

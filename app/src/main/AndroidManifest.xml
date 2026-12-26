@@ -142,6 +142,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
         <!-- intoExisting keys the task on the intent's data URI, so each artifact keeps one task and
              one Recents card. Rotating or folding would otherwise
@@ -153,6 +157,17 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.LibreChat" />
+        <receiver
+            android:name=".widget.AgentDockWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_agent_dock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/agent_dock_widget_info" />
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

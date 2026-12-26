@@ -14,6 +14,7 @@ fun AgentMarketplaceScreen(
     onAgentClick: (String) -> Unit,
     onCreateAgent: () -> Unit,
     modifier: Modifier = Modifier,
+    onStartChat: (String) -> Unit = onAgentClick,
     onBack: (() -> Unit)? = null,
     viewModel: AgentMarketplaceViewModel = koinViewModel(),
 ) {
@@ -27,6 +28,8 @@ fun AgentMarketplaceScreen(
         uiState = uiState,
         actions = AgentMarketplaceActions(
             onAgentClick = onAgentClick,
+            onStartChat = onStartChat,
+            onToggleFavorite = viewModel::toggleFavorite,
             onCreateAgent = onCreateAgent,
             onBack = onBack,
             onSearchQueryChange = viewModel::onSearchQueryChanged,

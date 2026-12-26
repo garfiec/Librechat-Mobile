@@ -322,6 +322,13 @@ fun DrawerContent(
     onMarkUnread: (String) -> Unit = {},
     /** The filter sheet's Apply, a chip's x, or Clear filters: the filters to apply now. */
     onFiltersChange: (DrawerFilters) -> Unit = {},
+    /** Collapsible Starred Agents section above pinned chats; empty hides it (0dp). */
+    starredAgents: DrawerAgentsUiState = DrawerAgentsUiState(),
+    onAgentClick: (String) -> Unit = {},
+    onAgentDetailsClick: (String) -> Unit = {},
+    onToggleAgentsCollapse: () -> Unit = {},
+    onToggleDefaultAgent: (String) -> Unit = {},
+    onUnstarAgent: (String) -> Unit = {},
 ) {
     var showFilterSheet by rememberSaveable { mutableStateOf(false) }
     // Which row's long-press action menu is currently open (null = none). Keyed by the row's
@@ -732,6 +739,20 @@ fun DrawerContent(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                 ) {
+                if (uiState.agentsEnabled && uiState.searchQuery.isEmpty() && !uiState.filtersApplied) {
+                    drawerAgentsSection(
+                        state = starredAgents,
+                        glass = glass,
+                        showBrowse = uiState.agentsEntryVisible,
+                        onAgentClick = onAgentClick,
+                        onAgentDetailsClick = onAgentDetailsClick,
+                        onBrowseAgents = { onWorkspaceClick(WorkspaceDestination.AGENTS) },
+                        onToggleCollapse = onToggleAgentsCollapse,
+                        onToggleDefaultAgent = onToggleDefaultAgent,
+                        onUnstarAgent = onUnstarAgent,
+                    )
+                }
+
                 // Pinned section (v0.8.7) — pinned conversations surfaced above favorites. This is
                 // their canonical home: when shown, they're filtered out of the date-grouped buckets
                 // (see ConversationListStateHolder.withoutPinned) so they don't appear twice. The

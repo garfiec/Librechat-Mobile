@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">این چت اشتراکی روی %1$s است، جایی که با %2$s وارد شده‌اید. برای باز کردن آن در اینجا، به آن حساب بروید.</string>
     <string name="shared_link_switch_confirm">تغییر</string>
     <string name="shared_link_open_in_browser">باز کردن در مرورگر</string>
+    <string name="shortcut_switch_message">این میان‌بر متعلق به %1$s (%2$s) است. برای باز کردن آن به آن حساب جابه‌جا شوید؟</string>
 </resources>

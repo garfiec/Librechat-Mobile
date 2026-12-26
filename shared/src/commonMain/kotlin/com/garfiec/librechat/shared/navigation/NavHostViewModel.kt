@@ -72,6 +72,14 @@ data class SessionExpiredNotice(
     val banned: Boolean = false,
 )
 
+/** A shortcut deep link targeting another signed-in account, waiting for confirmation. */
+data class DeepLinkSwitchOffer(
+    val accountId: String,
+    val serverHost: String,
+    val accountLabel: String,
+    val target: androidx.navigation3.runtime.NavKey,
+)
+
 /** Where a session change sends the app. */
 sealed interface SessionRoute {
     data object SignIn : SessionRoute
@@ -98,7 +106,7 @@ sealed interface SessionRoute {
  * .feature.conversations.drawer.DrawerViewModel] (extracted so `:shared` is nav glue, not a stealth
  * feature module); this VM keeps the account *list* the drawer footer renders, but not the drawer data.
  */
-@Suppress("LongParameterList") // debt: constructor dependencies
+@Suppress("LongParameterList", "TooManyFunctions") // debt: constructor dependencies and shell routing methods
 class NavHostViewModel(
     private val authRepository: AuthRepository,
     bannerRepository: BannerRepository,
@@ -491,6 +499,67 @@ class NavHostViewModel(
 
     /** See [SharedLinkStateHolder.takePendingSharedChat]. Call on every account flip. */
     fun takePendingSharedChat(accountId: String?): String? = sharedLinks.takePendingSharedChat(accountId)
+
+    private var pendingDeepLinkTarget: Pair<String, androidx.navigation3.runtime.NavKey>? = null
+    private val _deepLinkSwitchOffer = MutableStateFlow<DeepLinkSwitchOffer?>(null)
+    private val _deepLinkSwitchInProgress = MutableStateFlow(false)
+
+    /** A shortcut deep link targeting another signed-in account, awaiting user confirmation. */
+    val deepLinkSwitchOffer: StateFlow<DeepLinkSwitchOffer?> = _deepLinkSwitchOffer.asStateFlow()
+
+    /** True while an accepted cross-account deep-link switch is actively switching accounts. */
+    val deepLinkSwitchInProgress: StateFlow<Boolean> = _deepLinkSwitchInProgress.asStateFlow()
+
+    fun offerDeepLinkSwitch(accountId: String, target: androidx.navigation3.runtime.NavKey) {
+        viewModelScope.launch { tryOfferDeepLinkSwitch(accountId, target) }
+    }
+
+    /**
+     * Checks whether [accountId] is a live signed-in account and, if so, posts the switch
+     * confirmation dialog and returns `true`; returns `false` when the account is missing or
+     * signed out so callers can fall back immediately.
+     */
+    suspend fun tryOfferDeepLinkSwitch(accountId: String, target: androidx.navigation3.runtime.NavKey): Boolean {
+        val entry = accountRoster.snapshot().entries.firstOrNull { it.accountId == accountId } ?: return false
+        val live = kotlinx.coroutines.withContext(Dispatchers.IO) { accountSwitcher.hasSession(accountId) }
+        if (!live) return false
+        val accountLabel = entry.displayLabel.takeIf { it.isNotBlank() } ?: entry.serverUrl.serverHostLabel()
+        _deepLinkSwitchOffer.value = DeepLinkSwitchOffer(
+            accountId = accountId,
+            serverHost = entry.serverUrl.serverHostLabel(),
+            accountLabel = accountLabel,
+            target = target,
+        )
+        return true
+    }
+
+    fun dismissDeepLinkSwitchOffer() {
+        _deepLinkSwitchOffer.value = null
+    }
+
+    fun acceptDeepLinkSwitch() {
+        val offer = _deepLinkSwitchOffer.value ?: return
+        _deepLinkSwitchInProgress.value = true
+        _deepLinkSwitchOffer.value = null
+        pendingDeepLinkTarget = offer.accountId to offer.target
+        viewModelScope.launch {
+            try {
+                if (!accountSwitcher.switch(offer.accountId)) {
+                    pendingDeepLinkTarget = null
+                    sessionRevision.update { it + 1 }
+                }
+            } finally {
+                _deepLinkSwitchInProgress.value = false
+            }
+        }
+    }
+
+    /** Returns the deep-link target queued for [accountId] on an account flip, clearing it either way. */
+    fun takePendingDeepLinkTarget(accountId: String?): androidx.navigation3.runtime.NavKey? {
+        val pending = pendingDeepLinkTarget ?: return null
+        pendingDeepLinkTarget = null
+        return pending.second.takeIf { accountId != null && pending.first == accountId }
+    }
 
     /** Switch the active account (no-op for the already-active one). Post-switch refresh and the
      *  back-stack reset ride on the [accountTransitions] collectors, not this call. An account whose

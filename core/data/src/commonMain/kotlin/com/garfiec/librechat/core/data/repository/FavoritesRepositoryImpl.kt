@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -40,7 +41,8 @@ class FavoritesRepositoryImpl(
         // incoming server would otherwise keep rendering the outgoing account's pinned models.
         applicationScope.launch {
             activeAccountProvider.state
-                .mapNotNull { (it as? AccountState.Resolved)?.id }
+                .filterIsInstance<AccountState.Resolved>()
+                .map { it.id }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect {

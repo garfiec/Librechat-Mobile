@@ -57,9 +57,11 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
+import com.garfiec.librechat.core.ui.components.AgentPinTarget
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
+import com.garfiec.librechat.core.ui.components.LocalAddAgentToHomeScreen
 import com.garfiec.librechat.core.ui.components.marketplace.marketplacePublishMenuItem
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
@@ -74,6 +76,9 @@ import com.garfiec.librechat.core.ui.components.topbar.MaterialBarStyle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
+import com.garfiec.librechat.core.ui.resources.agent_add_to_home_screen
+import com.garfiec.librechat.core.ui.resources.agent_clear_default
+import com.garfiec.librechat.core.ui.resources.agent_set_default
 import com.garfiec.librechat.feature.agents.AgentDetailDisplayData
 import com.garfiec.librechat.feature.agents.components.agentCategoryLabel
 import com.garfiec.librechat.feature.agents.components.approvalResetText
@@ -87,6 +92,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
 /** Wide screens keep the page a readable column rather than stretching it edge to edge. */
 private val PageMaxWidth = 600.dp
@@ -101,6 +107,7 @@ class AgentDetailActions(
     val onEdit: (agentId: String) -> Unit = {},
     val onCopyLink: () -> Unit = {},
     val onTogglePin: () -> Unit = {},
+    val onToggleDefaultAgent: (() -> Unit)? = null,
     val onDuplicate: () -> Unit = {},
     val onDelete: () -> Unit = {},
     val onConfirmDelete: () -> Unit = {},
@@ -160,7 +167,7 @@ fun AgentDetailContent(
                     actions = if (agent != null) {
                         agentBarActions(
                             uiState = uiState,
-                            agentId = agent.id,
+                            agent = agent,
                             actions = actions,
                             onCopyLink = {
                                 actions.onCopyLink()
@@ -202,10 +209,13 @@ fun AgentDetailContent(
 @Composable
 private fun agentBarActions(
     uiState: AgentDetailUiState,
-    agentId: String,
+    agent: AgentDetailDisplayData,
     actions: AgentDetailActions,
     onCopyLink: () -> Unit,
 ): List<BarAction> {
+    val agentId = agent.id
+    val addToHomeScreen = LocalAddAgentToHomeScreen.current
+    val fallbackName = stringResource(Res.string.agent_unnamed)
     val pin = BarAction.Toggle(
         id = "pin",
         iconOff = BarIcons.Star,
@@ -219,6 +229,10 @@ private fun agentBarActions(
         return listOf(pin, BarAction.Icon(id = "more", icon = BarIcons.More, label = moreLabel, busy = true, onClick = {}))
     }
     val copyLink = stringResource(Res.string.agent_copy_link)
+    val addHomeLabel = stringResource(CoreRes.string.agent_add_to_home_screen)
+    val defaultLabel = stringResource(
+        if (uiState.isDefaultAgent) CoreRes.string.agent_clear_default else CoreRes.string.agent_set_default,
+    )
     val edit = stringResource(Res.string.edit)
     val duplicate = stringResource(Res.string.duplicate)
     val delete = stringResource(Res.string.delete)
@@ -226,6 +240,34 @@ private fun agentBarActions(
     val publish = actions.onPublish?.let { marketplacePublishMenuItem(it) }
     val items = buildList {
         add(BarMenuItem(id = "copy_link", label = copyLink, icon = BarIcons.Link, onClick = onCopyLink))
+        if (addToHomeScreen != null) {
+            add(
+                BarMenuItem(
+                    id = "add_home_screen",
+                    label = addHomeLabel,
+                    icon = BarIcons.Apps,
+                    onClick = {
+                        addToHomeScreen(
+                            AgentPinTarget(
+                                agentId = agent.id,
+                                name = agent.name?.takeIf { it.isNotBlank() } ?: fallbackName,
+                                avatarUrl = agent.avatarUrl,
+                            ),
+                        )
+                    },
+                ),
+            )
+        }
+        actions.onToggleDefaultAgent?.let { toggleDefault ->
+            add(
+                BarMenuItem(
+                    id = "default_agent",
+                    label = defaultLabel,
+                    icon = BarIcons.Prompts,
+                    onClick = toggleDefault,
+                ),
+            )
+        }
         publish?.let(::add)
         // VIEW access is enough to forget one's own remembered approvals, so not gated on edit.
         if (uiState.canResetApprovals) {

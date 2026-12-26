@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Този споделен чат е на %1$s, където сте влезли като %2$s. Превключете към този профил, за да го отворите тук.</string>
     <string name="shared_link_switch_confirm">Превключване</string>
     <string name="shared_link_open_in_browser">Отваряне в браузъра</string>
+    <string name="shortcut_switch_message">Този пряк път принадлежи на %1$s (%2$s). Да превключите ли към този акаунт, за да го отворите?</string>
 </resources>

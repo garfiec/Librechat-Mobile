@@ -1,7 +1,10 @@
 package com.garfiec.librechat.shared
 
+import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.lifecycle.DeferredWorkWindow
 import com.garfiec.librechat.core.common.locale.deviceLocaleTags
+import com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
@@ -11,7 +14,9 @@ import com.garfiec.librechat.core.data.prefetch.PrefetchController
 import com.garfiec.librechat.core.data.prefetch.PrefetchScheduler
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.model.AgentQuickAccess
 import com.garfiec.librechat.core.model.ModelRef
 import com.garfiec.librechat.core.model.SHORTCUT_CANDIDATE_FACTOR
 import com.garfiec.librechat.core.model.config.localeCandidates
@@ -38,6 +43,7 @@ import kotlin.time.Duration.Companion.seconds
  * as NSError to Swift rather than causing SIGABRT via
  * trapOnUndeclaredException.
  */
+@Suppress("TooManyFunctions") // Swift-callable Koin bridge surface
 object IosKoinAccessor {
 
     internal lateinit var koin: Koin
@@ -57,37 +63,58 @@ object IosKoinAccessor {
     @Throws(Exception::class)
     fun getConfigRepository(): ConfigRepository = koin.get()
 
+    /** Active signed-in account id, or null while warming or logged out. */
+    @Throws(Exception::class)
+    fun currentActiveAccountId(): String? = koin.get<ActiveAccountProvider>().currentAccountId()?.value
+
     /**
-     * Snapshot of the account's most-used models, for the Swift layer to publish as home-screen
-     * quick actions (typically read when the app backgrounds). Suspends until the account resolves
-     * (the flow emits nothing while warming), which is already the case by background time. Spec
-     * entries are checked against the server's current specs, and titles resolved for the app
-     * language and the device's languages, as Android's shortcuts are.
+     * Snapshot of the account's top models and agents, for the Swift layer to publish as
+     * home-screen quick actions (typically read when the app backgrounds). Combines usage ranking
+     * with server-synced favorites boost/backfill and persisted agent display names.
      */
     @Throws(Exception::class)
     suspend fun currentTopModels(limit: Int): List<ModelRef> {
+        currentActiveAccountId() ?: return emptyList()
         val config = koin.get<ConfigRepository>()
         val settings = koin.get<SettingsDataStore>()
-        return settings.topUsedModels(limit * SHORTCUT_CANDIDATE_FACTOR).first().reconciledWith(
+        val favorites = koin.get<FavoritesRepository>().favorites.first()
+        val cachedAgents = koin.get<AgentQuickAccessStore>().cachedAgents.first()
+        val reconciled = settings.topUsedModels(limit * SHORTCUT_CANDIDATE_FACTOR).first().reconciledWith(
             specs = config.startupConfig.value.offeredSpecs,
             locales = localeCandidates(settings.selectedLanguage.first(), deviceLocaleTags()),
             endpointConfigs = config.endpointConfigs.value,
-        ).take(limit)
+            agents = cachedAgents,
+        )
+        return AgentQuickAccess.rankShortcutsWithFavorites(
+            topUsed = reconciled,
+            favorites = favorites,
+            knownAgents = cachedAgents,
+            limit = limit,
+        )
     }
 
     /**
-     * Routes a tapped quick action into the shared navigation host — opens a new chat on the model,
-     * or on [spec] when the quick action was recorded from one. Posted as the `librechat://model`
-     * link Android's shortcuts carry, without building a URL string.
+     * Routes a tapped model quick action into the shared navigation host — opens a new chat on the
+     * model, or on [spec] when the quick action was recorded from one.
      */
     @Throws(Exception::class)
-    fun requestModelShortcut(endpoint: String, model: String, spec: String?) {
+    fun requestModelShortcut(endpoint: String, model: String, spec: String?, accountId: String? = null) {
         val query = buildMap {
             put("endpoint", endpoint)
             put("model", model)
             spec?.let { put("spec", it) }
+            accountId?.takeIf { it.isNotBlank() }?.let { put("account", it) }
         }
         koin.get<DeepLinkInbox>().post(DeepLinkUri(host = "model", pathSegments = emptyList(), query = query))
+    }
+
+    /** Routes a tapped agent quick action into the shared navigation host. */
+    @Throws(Exception::class)
+    fun requestAgentShortcut(agentId: String, accountId: String? = null) {
+        val query = buildMap {
+            accountId?.takeIf { it.isNotBlank() }?.let { put("account", it) }
+        }
+        koin.get<DeepLinkInbox>().post(DeepLinkUri(host = "agent", pathSegments = listOf(agentId), query = query))
     }
 
     /** Routes a `librechat://` URL the scene received into the shared navigation host; anything else is ignored. */

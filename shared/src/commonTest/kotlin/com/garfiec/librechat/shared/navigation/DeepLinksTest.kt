@@ -205,4 +205,29 @@ class DeepLinksTest {
         val parsed = assertNotNull(DeepLinkUri.parse("librechat://schedule-review/sched_1"))
         assertEquals(DeepLinkResolution.None, DeepLinks.resolve(parsed))
     }
+
+    @Test
+    fun agentLink_routesToNewChatWithOptionalAccountAndSwitchOffer() {
+        val plain = assertIs<DeepLinkResolution.Route>(
+            DeepLinks.resolve(uri("agent", "agent_code-1")),
+        )
+        assertEquals(NewChat(agentId = "agent_code-1"), plain.target)
+        assertEquals(null, plain.forAccount)
+        assertEquals(false, plain.offerAccountSwitch)
+
+        val scoped = assertIs<DeepLinkResolution.Route>(
+            DeepLinks.resolve(uri("agent", "agent_code-1", query = mapOf("account" to "srv:alice"))),
+        )
+        assertEquals(NewChat(agentId = "agent_code-1"), scoped.target)
+        assertEquals("srv:alice", scoped.forAccount)
+        assertEquals(true, scoped.offerAccountSwitch)
+    }
+
+    @Test
+    fun agentLinkWithMalformedId_isRefused() {
+        assertEquals(DeepLinkResolution.None, DeepLinks.resolve(uri("agent")))
+        assertEquals(DeepLinkResolution.None, DeepLinks.resolve(uri("agent", "../etc/passwd")))
+        assertEquals(DeepLinkResolution.None, DeepLinks.resolve(uri("agent", "has spaces")))
+        assertEquals(DeepLinkResolution.None, DeepLinks.resolve(uri("agent", "a".repeat(129))))
+    }
 }

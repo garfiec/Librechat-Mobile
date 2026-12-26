@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Cuộc trò chuyện được chia sẻ này nằm trên %1$s, nơi bạn đã đăng nhập bằng %2$s. Hãy chuyển sang tài khoản đó để mở tại đây.</string>
     <string name="shared_link_switch_confirm">Chuyển</string>
     <string name="shared_link_open_in_browser">Mở trong trình duyệt</string>
+    <string name="shortcut_switch_message">Lối tắt này thuộc về %1$s (%2$s). Chuyển sang tài khoản đó để mở?</string>
 </resources>

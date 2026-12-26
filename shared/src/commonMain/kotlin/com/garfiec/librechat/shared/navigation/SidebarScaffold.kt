@@ -38,6 +38,12 @@ fun SidebarScaffold(
     currentWorkspace: WorkspaceDestination? = null,
     // The drawer's Usage row: the account's usage and billing.
     onUsageClick: () -> Unit = onSettingsClick,
+    // Starred agent row tap -> start new chat with agent.
+    onAgentClick: (String) -> Unit = {},
+    // Starred agent long-press -> View details.
+    onAgentDetailsClick: (String) -> Unit = {},
+    // Active landing agent id for highlighting in the drawer.
+    activeAgentId: String? = null,
     viewModel: NavHostViewModel = koinViewModel(),
 ) {
     // Account list + switching stay in the nav shell; the drawer only renders the footer chip/sheet,
@@ -64,6 +70,9 @@ fun SidebarScaffold(
         onRemoveAccount = viewModel::removeAccount,
         isOpen = isOpen,
         onUsageClick = onUsageClick,
+        onAgentClick = onAgentClick,
+        onAgentDetailsClick = onAgentDetailsClick,
+        activeAgentId = activeAgentId,
         modifier = modifier,
     )
 }

@@ -604,4 +604,19 @@
     <string name="marketplace_cap_executable">Çalıştırılabilir dosyalar içerir</string>
     <string name="marketplace_cap_model">Modelin onu kendi başına çağırmasına izin verir</string>
     <string name="marketplace_cap_instructions">Sunucu talimatları ekler</string>
+    <string name="agent_add_to_home_screen">Ana ekrana ekle</string>
+    <string name="agent_home_screen_dialog_title">Ajanı ana ekrana ekle</string>
+    <string name="agent_home_screen_name_label">Kısayol adı</string>
+    <string name="agent_home_screen_icon_label">Simge</string>
+    <string name="agent_home_screen_icon_default">Ajan simgesi</string>
+    <string name="agent_home_screen_icon_custom">Özel emoji</string>
+    <string name="agent_home_screen_emoji_label">Emoji</string>
+    <string name="agent_home_screen_confirm">Ekle</string>
+    <string name="agent_set_default">Varsayılan ajan olarak ayarla</string>
+    <string name="agent_clear_default">Varsayılan ajanı kaldır</string>
+    <string name="agent_view_details">Ayrıntıları görüntüle</string>
+    <string name="agent_start_new_chat">Yeni sohbet başlat</string>
+    <string name="agent_browse_all">Göz at</string>
+    <string name="agent_all_chip">Tümü</string>
+    <string name="agents_section_header">Ajanlar</string>
 </resources>

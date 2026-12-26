@@ -114,4 +114,33 @@ class DeepLinkInboxTest {
         assertEquals<NavKey>(ScheduleRunHistory(), reopened.await())
         assertEquals(listOf<NavKey>(NewChat(), ScheduleRunHistory()), backStack.toList())
     }
+
+    @Test
+    fun agentShortcut_forAnotherAccount_offersAccountSwitchInsteadOfIgnoring() {
+        val (navigator, backStack) = navigatorOn(NewChat())
+        var offered: Pair<String, NavKey>? = null
+
+        navigator.placeDeepLink(
+            resolution = DeepLinks.resolve(link("agent", "agent_1", query = mapOf("account" to "server:bob"))),
+            isLoggedIn = true,
+            activeAccountId = "server:alice",
+            onOfferAccountSwitch = { accountId, target -> offered = accountId to target },
+        )
+
+        assertEquals("server:bob" to NewChat(agentId = "agent_1"), offered)
+        assertEquals(listOf<NavKey>(NewChat()), backStack.toList())
+    }
+
+    @Test
+    fun agentShortcut_alreadyOnTop_reopensFreshEntry() {
+        val (navigator, backStack) = navigatorOn(NewChat(agentId = "agent_1"))
+
+        navigator.placeDeepLink(
+            resolution = DeepLinks.resolve(link("agent", "agent_1")),
+            isLoggedIn = true,
+            activeAccountId = "server:alice",
+        )
+
+        assertEquals(listOf<NavKey>(NewChat(agentId = "agent_1")), backStack.toList())
+    }
 }

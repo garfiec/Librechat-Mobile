@@ -624,4 +624,19 @@
     <string name="marketplace_cap_executable">Містить виконувані файли</string>
     <string name="marketplace_cap_model">Модель може викликати його сама</string>
     <string name="marketplace_cap_instructions">Додає інструкції сервера</string>
+    <string name="agent_add_to_home_screen">Додати на головний екран</string>
+    <string name="agent_home_screen_dialog_title">Додати агента на головний екран</string>
+    <string name="agent_home_screen_name_label">Назва ярлика</string>
+    <string name="agent_home_screen_icon_label">Значок</string>
+    <string name="agent_home_screen_icon_default">Значок агента</string>
+    <string name="agent_home_screen_icon_custom">Власний емодзі</string>
+    <string name="agent_home_screen_emoji_label">Емодзі</string>
+    <string name="agent_home_screen_confirm">Додати</string>
+    <string name="agent_set_default">Зробити агентом за замовчуванням</string>
+    <string name="agent_clear_default">Скинути агента за замовчуванням</string>
+    <string name="agent_view_details">Детальніше</string>
+    <string name="agent_start_new_chat">Почати новий чат</string>
+    <string name="agent_browse_all">Огляд</string>
+    <string name="agent_all_chip">Усі</string>
+    <string name="agents_section_header">Агенти</string>
 </resources>

@@ -37,6 +37,9 @@ enum class ChatOverflowItem {
 
     /** "Schedule in this chat…": a new schedule that posts into this agent chat on every run. */
     SCHEDULE_IN_CHAT,
+
+    /** "Add to Home screen": pins the active agent to the launcher (Android only). */
+    ADD_AGENT_TO_HOME_SCREEN,
     ARCHIVE,
     DELETE,
 }
@@ -77,6 +80,8 @@ data class ChatOverflowGates(
     val scheduleInChatEnabled: Boolean = false,
     /** The chat has a finished reply to ask a side chat about (not in a comparison). */
     val sideChatAvailable: Boolean = false,
+    /** An agent is active and the host platform can pin agent shortcuts to the home screen. */
+    val canAddAgentToHomeScreen: Boolean = false,
 )
 
 fun chatOverflowSections(gates: ChatOverflowGates): List<List<ChatOverflowItem>> = with(gates) {
@@ -120,6 +125,7 @@ private fun ChatOverflowGates.toolItems(): List<ChatOverflowItem> = buildList {
     }
     if (hasPromptsLibrary && promptsEnabled) add(ChatOverflowItem.PROMPTS_LIBRARY)
     if (multiConvoEnabled) add(ChatOverflowItem.COMPARE)
+    if (canAddAgentToHomeScreen) add(ChatOverflowItem.ADD_AGENT_TO_HOME_SCREEN)
     // Availability is a precondition, so reaching this means there is a trace to read.
     if (traceViewerAvailable) add(ChatOverflowItem.TRACE)
     if (contextBarPlacement == ContextBarPlacement.OVERFLOW_MENU &&

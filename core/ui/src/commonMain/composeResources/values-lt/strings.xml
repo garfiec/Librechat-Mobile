@@ -614,4 +614,19 @@
     <string name="marketplace_cap_executable">Yra vykdomųjų failų</string>
     <string name="marketplace_cap_model">Modelis gali jį iškviesti pats</string>
     <string name="marketplace_cap_instructions">Prideda serverio instrukcijas</string>
+    <string name="agent_add_to_home_screen">Pridėti į pagrindinį ekraną</string>
+    <string name="agent_home_screen_dialog_title">Pridėti agentą į pagrindinį ekraną</string>
+    <string name="agent_home_screen_name_label">Nuorodos pavadinimas</string>
+    <string name="agent_home_screen_icon_label">Piktograma</string>
+    <string name="agent_home_screen_icon_default">Agento piktograma</string>
+    <string name="agent_home_screen_icon_custom">Pasirinktinis jaustukas</string>
+    <string name="agent_home_screen_emoji_label">Jaustukas</string>
+    <string name="agent_home_screen_confirm">Pridėti</string>
+    <string name="agent_set_default">Nustatyti kaip numatytąjį agentą</string>
+    <string name="agent_clear_default">Pašalinti numatytąjį agentą</string>
+    <string name="agent_view_details">Peržiūrėti informaciją</string>
+    <string name="agent_start_new_chat">Pradėti naują pokalbį</string>
+    <string name="agent_browse_all">Naršyti</string>
+    <string name="agent_all_chip">Visi</string>
+    <string name="agents_section_header">Agentai</string>
 </resources>

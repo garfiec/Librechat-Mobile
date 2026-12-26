@@ -72,6 +72,8 @@ class ConversationsModuleVerificationTest {
                 ScheduleRepository::class,
                 EventWatchRepository::class,
                 SavedStateHandle::class,
+                com.garfiec.librechat.core.data.repository.FavoritesRepository::class,
+                com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore::class,
             ),
         )
     }

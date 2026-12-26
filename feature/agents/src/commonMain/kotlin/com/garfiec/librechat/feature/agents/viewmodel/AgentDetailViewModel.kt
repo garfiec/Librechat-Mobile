@@ -42,6 +42,7 @@ class AgentDetailViewModel(
     private val roleRepository: RoleRepository,
     private val configRepository: ConfigRepository,
     initialAgentId: String? = null,
+    private val quickAccessStore: com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore? = null,
 ) : ViewModel() {
 
     private val agentId: String = checkNotNull(initialAgentId) { "agentId must be provided" }
@@ -65,12 +66,29 @@ class AgentDetailViewModel(
         loadAgent()
         observeRole()
         observePins()
+        observeDefaultAgent()
         observeApprovalModes()
         viewModelScope.launch { refreshFavorites() }
         // Saving in the editor pops back to this page rather than opening a fresh copy of it.
         viewModelScope.launch {
             agentRepository.revision.drop(1).collect { fetchAgent(isRefresh = true) }
         }
+    }
+
+    private fun observeDefaultAgent() {
+        val store = quickAccessStore ?: return
+        viewModelScope.launch {
+            store.defaultAgentId.collect { defaultId ->
+                _uiState.update { it.copy(isDefaultAgent = defaultId == agentId) }
+            }
+        }
+    }
+
+    /** Sets or clears this agent as the active account's default startup agent for new chats. */
+    fun toggleDefaultAgent() {
+        val store = quickAccessStore ?: return
+        val next = if (_uiState.value.isDefaultAgent) null else agentId
+        viewModelScope.launch { store.setDefaultAgentId(next) }
     }
 
     fun loadAgent() = fetchAgent(isRefresh = false)

@@ -594,4 +594,19 @@
     <string name="marketplace_cap_executable">包含可執行檔</string>
     <string name="marketplace_cap_model">允許模型自行呼叫</string>
     <string name="marketplace_cap_instructions">新增伺服器指示</string>
+    <string name="agent_add_to_home_screen">新增至主畫面</string>
+    <string name="agent_home_screen_dialog_title">將代理新增至主畫面</string>
+    <string name="agent_home_screen_name_label">捷徑名稱</string>
+    <string name="agent_home_screen_icon_label">圖示</string>
+    <string name="agent_home_screen_icon_default">代理圖示</string>
+    <string name="agent_home_screen_icon_custom">自訂表情符號</string>
+    <string name="agent_home_screen_emoji_label">表情符號</string>
+    <string name="agent_home_screen_confirm">新增</string>
+    <string name="agent_set_default">設為預設代理</string>
+    <string name="agent_clear_default">取消預設代理</string>
+    <string name="agent_view_details">檢視詳細資訊</string>
+    <string name="agent_start_new_chat">開始新對話</string>
+    <string name="agent_browse_all">瀏覽</string>
+    <string name="agent_all_chip">全部</string>
+    <string name="agents_section_header">代理</string>
 </resources>

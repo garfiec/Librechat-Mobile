@@ -24,6 +24,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.components.topbar.BarTitleAlignment
 import com.garfiec.librechat.core.ui.components.topbar.BarTitleStyle
 import com.garfiec.librechat.core.ui.components.topbar.LocalSidebarOpen
+import com.garfiec.librechat.core.ui.resources.agent_add_to_home_screen
 import com.garfiec.librechat.core.ui.resources.bookmarks
 import com.garfiec.librechat.feature.chat.components.veil.LocalModeVeil
 import com.garfiec.librechat.feature.chat.components.veil.VeilReaction
@@ -301,6 +302,10 @@ private fun overflowMenuItem(item: ChatOverflowItem, uiState: ChatUiState, openA
         ChatOverflowItem.DUPLICATE -> entry(stringResource(Res.string.action_duplicate), BarIcons.Duplicate)
         ChatOverflowItem.HANDOFF -> entry(stringResource(Res.string.handoff_action), BarIcons.Handoff)
         ChatOverflowItem.SCHEDULE_IN_CHAT -> entry(stringResource(Res.string.schedule_in_chat), BarIcons.Schedule)
+        ChatOverflowItem.ADD_AGENT_TO_HOME_SCREEN -> entry(
+            stringResource(CoreRes.string.agent_add_to_home_screen),
+            BarIcons.Apps,
+        )
         ChatOverflowItem.ARCHIVE -> entry(stringResource(Res.string.action_archive), BarIcons.Archive)
         ChatOverflowItem.DELETE -> entry(stringResource(Res.string.delete), BarIcons.Delete, destructive = true)
     }

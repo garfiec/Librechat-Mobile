@@ -59,9 +59,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.EventChatSource
+import com.garfiec.librechat.core.model.media.resolveAvatarUrl
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AgentPinTarget
+import com.garfiec.librechat.core.ui.components.LocalAddAgentToHomeScreen
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
 import com.garfiec.librechat.core.ui.components.consumeUnhandledTouches
 import com.garfiec.librechat.core.ui.components.menuDragAnchor
@@ -168,6 +171,19 @@ fun ChatFloatingTopBarContent(
     val eventStarted = remember(uiState.messages) {
         uiState.messages.any { message -> message.trigger?.let(EventChatSource::of) != null }
     }
+    val addAgentToHomeScreen = LocalAddAgentToHomeScreen.current
+    val selectedAgentTarget =
+        remember(uiState.selectedEndpoint, uiState.selectedModel, uiState.agents, uiState.serverUrl) {
+            if (uiState.selectedEndpoint != EndpointConstants.AGENTS) return@remember null
+            val agentId = uiState.selectedModel?.takeIf { it.isNotBlank() } ?: return@remember null
+            val agent = uiState.agents.firstOrNull { it.id == agentId }
+            val name = agent?.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@remember null
+            AgentPinTarget(
+                agentId = agentId,
+                name = name,
+                avatarUrl = resolveAvatarUrl(agent.avatarUrl, uiState.serverUrl),
+            )
+        }
     // Equal gates across streamed tokens, so the menu's item lists are rebuilt only when a gate moves.
     val overflowGates = ChatOverflowGates(
         conversationId = conversationId,
@@ -194,6 +210,7 @@ fun ChatFloatingTopBarContent(
             !uiState.isConversationReadOnly && uiState.selectedEndpoint == EndpointConstants.AGENTS &&
             uiState.selectedModel != null && !eventStarted,
         sideChatAvailable = uiState.sideChatTipMessageId != null,
+        canAddAgentToHomeScreen = addAgentToHomeScreen != null && selectedAgentTarget != null,
     )
     val overflowSections = remember(overflowGates) { chatOverflowSections(overflowGates) }
     val onOverflowItem: (ChatOverflowItem) -> Unit = { item ->
@@ -221,6 +238,7 @@ fun ChatFloatingTopBarContent(
             ChatOverflowItem.DUPLICATE -> actions.duplicateConversation()
             ChatOverflowItem.HANDOFF -> showHandoff = true
             ChatOverflowItem.SCHEDULE_IN_CHAT -> conversationId?.let { onScheduleInChat?.invoke(it) }
+            ChatOverflowItem.ADD_AGENT_TO_HOME_SCREEN -> selectedAgentTarget?.let { addAgentToHomeScreen?.invoke(it) }
             ChatOverflowItem.ARCHIVE -> actions.archiveConversation()
             ChatOverflowItem.DELETE -> actions.showDeleteConfirmation()
         }

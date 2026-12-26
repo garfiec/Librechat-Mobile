@@ -44,11 +44,16 @@ data class DeepLinkUri(
  */
 sealed interface DeepLinkResolution {
     /**
-     * Navigate to [target]; logged out, the link lands on login instead. [forAccount] (a
-     * notification's link) is honoured only while that account is active: it can refuse a
-     * navigation, never switch accounts.
+     * Navigate to [target]; logged out, the link lands on login instead. [forAccount] is honoured
+     * only while that account is active; by default it refuses a mismatched account, unless
+     * [offerAccountSwitch] is true to prompt the user to switch accounts.
      */
-    data class Route(val target: NavKey, val forAccount: String? = null) : DeepLinkResolution
+    data class Route(
+        val target: NavKey,
+        val forAccount: String? = null,
+        /** True when a mismatched [forAccount] should prompt to switch accounts instead of dropping silently. */
+        val offerAccountSwitch: Boolean = false,
+    ) : DeepLinkResolution
 
     /**
      * A home-screen-pinned artifact. It opens in its own task outside the nav host, logged in or
@@ -94,6 +99,9 @@ object DeepLinks {
     /** A schedule id is `sched_<uuid>`; matched loosely by charset and length, never interpreted. */
     private val SCHEDULE_ID_PATTERN = Regex("^[A-Za-z0-9_-]{1,80}$")
 
+    /** Agent ids are typically `agent_<nanoid>` or custom slugs; validate charset and length strictly. */
+    private val AGENT_ID_PATTERN = Regex("^[A-Za-z0-9_-]{1,128}$")
+
     fun resolve(uri: DeepLinkUri): DeepLinkResolution = when (uri.host) {
         // `?message=<uuid>` opens the chat at that message. Without `?account=`, it resolves within
         // whichever account is active; a message that isn't there reports "not found".
@@ -111,6 +119,22 @@ object DeepLinks {
             ?.let { DeepLinkResolution.ArtifactApp(it) }
             ?: DeepLinkResolution.None
 
+        // Bare new chat (librechat://new-chat), used by the home-screen Agent Dock widget `+` button.
+        "new-chat" -> DeepLinkResolution.Route(NewChat())
+
+        // Home-screen / launcher / widget agent shortcut (`librechat://agent/<agentId>[?account=<id>]`).
+        "agent" -> uri.pathSegments.firstOrNull()
+            ?.takeIf { AGENT_ID_PATTERN.matches(it) }
+            ?.let { id ->
+                val account = uri.query["account"]?.takeIf { it.isNotBlank() }
+                DeepLinkResolution.Route(
+                    target = NewChat(agentId = id),
+                    forAccount = account,
+                    offerAccountSwitch = account != null,
+                )
+            }
+            ?: DeepLinkResolution.None
+
         // Home-screen model shortcut (librechat://model?endpoint=<endpoint>&model=<model>[&spec=<spec>]): the payload
         // rides on the NewChat route so it replaces a bare landing NewChat (dedup-by-value) and re-seeds
         // even when already on the landing.
@@ -119,7 +143,12 @@ object DeepLinks {
             val model = uri.query["model"]
             if (!endpoint.isNullOrBlank() && !model.isNullOrBlank()) {
                 val spec = uri.query["spec"]?.takeIf { it.isNotBlank() }
-                DeepLinkResolution.Route(NewChat(endpoint = endpoint, model = model, spec = spec))
+                val account = uri.query["account"]?.takeIf { it.isNotBlank() }
+                DeepLinkResolution.Route(
+                    target = NewChat(endpoint = endpoint, model = model, spec = spec),
+                    forAccount = account,
+                    offerAccountSwitch = account != null,
+                )
             } else {
                 DeepLinkResolution.None
             }

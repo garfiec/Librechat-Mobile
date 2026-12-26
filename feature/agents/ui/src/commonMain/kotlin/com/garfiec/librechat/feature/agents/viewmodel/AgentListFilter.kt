@@ -29,7 +29,14 @@ enum class AgentSort(val wire: String) {
     OLDEST("oldest"),
     POPULAR("popular"),
     AUTHOR("author"),
+    ;
+
+    companion object {
+        fun fromWire(wire: String?): AgentSort = entries.firstOrNull { it.wire == wire } ?: NEWEST
+    }
 }
+
+fun String.toAgentSort(): AgentSort = AgentSort.fromWire(this)
 
 /**
  * What one list read asks for: a chip, the trimmed search, and (v0.8.9-rc1 servers only) the order

@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">เพิ่มไปยังแชท Switchboard</string>
     <string name="no_connection">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="widget_agent_dock_label">แถบเอเจนต์</string>
+    <string name="widget_agent_dock_description">เริ่มแชทใหม่กับเอเจนต์โปรดของคุณได้ในแตะเดียว</string>
+    <string name="widget_agent_dock_empty">ติดดาวเอเจนต์ใน Switchboard เพื่อปักหมุดที่นี่</string>
+    <string name="widget_agent_dock_signed_out">ลงชื่อเข้าใช้ Switchboard</string>
+    <string name="widget_new_chat_cd">แชทใหม่</string>
 </resources>

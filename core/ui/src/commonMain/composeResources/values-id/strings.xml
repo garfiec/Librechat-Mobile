@@ -594,4 +594,19 @@
     <string name="marketplace_cap_executable">Berisi file yang dapat dieksekusi</string>
     <string name="marketplace_cap_model">Mengizinkan model memanggilnya sendiri</string>
     <string name="marketplace_cap_instructions">Menambahkan instruksi server</string>
+    <string name="agent_add_to_home_screen">Tambahkan ke layar beranda</string>
+    <string name="agent_home_screen_dialog_title">Tambahkan agen ke layar beranda</string>
+    <string name="agent_home_screen_name_label">Nama pintasan</string>
+    <string name="agent_home_screen_icon_label">Ikon</string>
+    <string name="agent_home_screen_icon_default">Ikon agen</string>
+    <string name="agent_home_screen_icon_custom">Emoji khusus</string>
+    <string name="agent_home_screen_emoji_label">Emoji</string>
+    <string name="agent_home_screen_confirm">Tambahkan</string>
+    <string name="agent_set_default">Jadikan agen default</string>
+    <string name="agent_clear_default">Hapus agen default</string>
+    <string name="agent_view_details">Lihat detail</string>
+    <string name="agent_start_new_chat">Mulai obrolan baru</string>
+    <string name="agent_browse_all">Jelajahi</string>
+    <string name="agent_all_chip">Semua</string>
+    <string name="agents_section_header">Agen</string>
 </resources>

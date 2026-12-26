@@ -26,4 +26,5 @@
     <string name="shared_link_switch_message">この共有チャットは %1$s にあり、%2$s としてサインインしています。ここで開くには、そのアカウントに切り替えてください。</string>
     <string name="shared_link_switch_confirm">切り替える</string>
     <string name="shared_link_open_in_browser">ブラウザで開く</string>
+    <string name="shortcut_switch_message">このショートカットは %1$s (%2$s) のものです。そのアカウントに切り替えて開きますか？</string>
 </resources>

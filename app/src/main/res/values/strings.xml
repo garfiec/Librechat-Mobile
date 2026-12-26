@@ -7,4 +7,11 @@
 
     <!-- Connectivity -->
     <string name="no_connection">No internet connection</string>
+
+    <!-- Agent Dock home-screen widget -->
+    <string name="widget_agent_dock_label">Agent Dock</string>
+    <string name="widget_agent_dock_description">Start a new chat with your favorite agents in one tap</string>
+    <string name="widget_agent_dock_empty">Star agents in Switchboard to pin them here</string>
+    <string name="widget_agent_dock_signed_out">Sign in to Switchboard</string>
+    <string name="widget_new_chat_cd">New chat</string>
 </resources>

@@ -60,6 +60,7 @@ fun AgentDetailScreen(
             onEdit = onEdit,
             onCopyLink = { clipboard.copy(viewModel.chatLink(), linkLabel) },
             onTogglePin = viewModel::togglePin,
+            onToggleDefaultAgent = viewModel::toggleDefaultAgent,
             onDuplicate = viewModel::duplicateAgent,
             onDelete = viewModel::showDeleteConfirmation,
             onConfirmDelete = viewModel::deleteAgent,

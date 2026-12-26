@@ -51,11 +51,19 @@ fun DrawerContent(
     currentWorkspace: WorkspaceDestination? = null,
     // The Usage row was tapped: the account's usage and billing (Settings › Account).
     onUsageClick: () -> Unit = onSettingsClick,
+    // A starred agent row was tapped: start a new chat pre-selected on that agent.
+    onAgentClick: (String) -> Unit = {},
+    // "View details" from a starred agent's long-press menu.
+    onAgentDetailsClick: (String) -> Unit = {},
+    // The currently active landing agent id, highlighted in the drawer's Agents section.
+    activeAgentId: String? = null,
     viewModel: DrawerViewModel = koinViewModel(),
+    agentsViewModel: DrawerAgentsViewModel = koinViewModel(),
     pinsViewModel: WorkspacePinsViewModel = koinViewModel(),
     usageViewModel: DrawerUsageViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.drawerUiState.collectAsStateWithLifecycle()
+    val starredAgents by agentsViewModel.uiState.collectAsStateWithLifecycle()
     // The field reads the query straight from its own state flow: the combined UI state carries it
     // a frame or more later, and a field showing that copy drops keystrokes typed in between.
     val searchFieldText by viewModel.searchQuery.collectAsStateWithLifecycle()
@@ -67,11 +75,18 @@ fun DrawerContent(
     val workspace by viewModel.workspace.collectAsStateWithLifecycle()
     val usage by usageViewModel.usage.collectAsStateWithLifecycle()
 
+    LaunchedEffect(activeAgentId) {
+        agentsViewModel.setActiveAgentId(activeAgentId)
+    }
+
     // Drives the Running group's active-jobs poll and the stale-list reload: on only while this
     // surface is open and started.
     LifecycleStartEffect(viewModel, isOpen) {
         viewModel.setDrawerVisible(isOpen)
-        if (isOpen) usageViewModel.onDrawerShown()
+        if (isOpen) {
+            usageViewModel.onDrawerShown()
+            agentsViewModel.onDrawerShown()
+        }
         onStopOrDispose { viewModel.setDrawerVisible(false) }
     }
 
@@ -158,6 +173,12 @@ fun DrawerContent(
         projectDescriptionLimit = projectLimits.maxDescriptionLength,
         onEditProject = viewModel::editProject,
         onNewChatInProject = onNewChatInProject,
+        starredAgents = starredAgents,
+        onAgentClick = onAgentClick,
+        onAgentDetailsClick = onAgentDetailsClick,
+        onToggleAgentsCollapse = agentsViewModel::toggleCollapsed,
+        onToggleDefaultAgent = agentsViewModel::toggleDefaultAgent,
+        onUnstarAgent = agentsViewModel::unstar,
         onDeleteProject = viewModel::deleteProject,
         onShare = viewModel::shareConversation,
         onDuplicate = { id, title -> viewModel.duplicateConversation(id, title) },

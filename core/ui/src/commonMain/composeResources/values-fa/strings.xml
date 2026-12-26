@@ -604,4 +604,19 @@
     <string name="marketplace_cap_executable">شامل فایل‌های اجرایی است</string>
     <string name="marketplace_cap_model">به مدل اجازه می‌دهد خودش آن را فراخوانی کند</string>
     <string name="marketplace_cap_instructions">دستورالعمل‌های سرور را اضافه می‌کند</string>
+    <string name="agent_add_to_home_screen">افزودن به صفحه اصلی</string>
+    <string name="agent_home_screen_dialog_title">افزودن کارگزار به صفحه اصلی</string>
+    <string name="agent_home_screen_name_label">نام میان‌بر</string>
+    <string name="agent_home_screen_icon_label">نماد</string>
+    <string name="agent_home_screen_icon_default">نماد کارگزار</string>
+    <string name="agent_home_screen_icon_custom">ایموجی سفارشی</string>
+    <string name="agent_home_screen_emoji_label">ایموجی</string>
+    <string name="agent_home_screen_confirm">افزودن</string>
+    <string name="agent_set_default">تنظیم به‌عنوان کارگزار پیش‌فرض</string>
+    <string name="agent_clear_default">حذف کارگزار پیش‌فرض</string>
+    <string name="agent_view_details">مشاهده جزئیات</string>
+    <string name="agent_start_new_chat">شروع گفت‌وگوی جدید</string>
+    <string name="agent_browse_all">مرور</string>
+    <string name="agent_all_chip">همه</string>
+    <string name="agents_section_header">ایجنت‌ها</string>
 </resources>

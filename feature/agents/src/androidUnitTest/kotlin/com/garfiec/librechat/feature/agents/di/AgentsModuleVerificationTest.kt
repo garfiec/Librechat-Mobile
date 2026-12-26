@@ -49,6 +49,8 @@ class AgentsModuleVerificationTest {
                 UserRepository::class,
                 PermissionGate::class,
                 ServerDataStore::class,
+                com.garfiec.librechat.core.data.datastore.PreferenceStore::class,
+                com.garfiec.librechat.core.data.datastore.AgentQuickAccessStore::class,
                 // Provided by core:common CommonModule via KoinQualifiers.IO.
                 CoroutineDispatcher::class,
             ),

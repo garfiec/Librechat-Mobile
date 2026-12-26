@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -86,6 +88,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.components.topbar.MaterialBarStyle
+import com.garfiec.librechat.core.ui.resources.agent_view_details
 import com.garfiec.librechat.core.ui.theme.themeShapes
 import com.garfiec.librechat.feature.agents.AgentCardDisplayData
 import com.garfiec.librechat.feature.agents.components.agentCategoryLabel
@@ -102,6 +105,7 @@ import com.garfiec.librechat.feature.agents.viewmodel.failureText
 import com.garfiec.librechat.feature.agents.viewmodel.listState
 import com.garfiec.librechat.feature.agents.viewmodel.showsNewAgentFab
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
 // One column on phones; two once each would still be this wide (tablets, an unfolded Fold).
 private val AgentCardMinWidth = 300.dp
@@ -119,6 +123,8 @@ private const val STALE_LIST_ALPHA = 0.48f
 /** What [AgentMarketplaceContent] can ask of its owner. */
 class AgentMarketplaceActions(
     val onAgentClick: (String) -> Unit = {},
+    val onStartChat: (String) -> Unit = onAgentClick,
+    val onToggleFavorite: ((String) -> Unit)? = null,
     val onCreateAgent: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onSearchQueryChange: (String) -> Unit = {},
@@ -304,7 +310,10 @@ internal fun AgentGrid(
                 AgentCard(
                     agent = agent,
                     categoryLabel = agentCategoryLabel(agent.categoryValue, categoriesByValue),
-                    onClick = { actions.onAgentClick(agent.id) },
+                    onClick = { actions.onStartChat(agent.id) },
+                    isFavorite = agent.id in uiState.favoriteAgentIds,
+                    onToggleFavorite = actions.onToggleFavorite?.let { toggle -> { toggle(agent.id) } },
+                    onDetailsClick = { actions.onAgentClick(agent.id) },
                     // A new chip or search is loading: the old answer stays readable but steps back.
                     modifier = Modifier.alpha(if (uiState.isLoading) STALE_LIST_ALPHA else 1f),
                 )
@@ -538,13 +547,16 @@ private fun LoadMoreFailedRow(onRetry: () -> Unit) {
     }
 }
 
-/** One agent: tile, name, a two-line description, and a meta row (Top pick, category, contact). */
+/** One agent: tile, name, inline star & details actions, a two-line description, and a meta row. */
 @Composable
 internal fun AgentCard(
     agent: AgentCardDisplayData,
     categoryLabel: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isFavorite: Boolean = false,
+    onToggleFavorite: (() -> Unit)? = null,
+    onDetailsClick: (() -> Unit)? = null,
 ) {
     val name = agent.name ?: stringResource(Res.string.agent_unnamed)
     AdaptiveCard(
@@ -557,13 +569,52 @@ internal fun AgentCard(
             InitialTile(seed = agent.id, label = name, imageUrl = agent.avatarUrl, size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (onToggleFavorite != null) {
+                        IconButton(
+                            onClick = onToggleFavorite,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                                contentDescription = stringResource(
+                                    if (isFavorite) Res.string.agent_unpin else Res.string.agent_pin,
+                                ),
+                                tint = if (isFavorite) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    if (onDetailsClick != null) {
+                        Spacer(Modifier.width(2.dp))
+                        IconButton(
+                            onClick = onDetailsClick,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = stringResource(CoreRes.string.agent_view_details),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
                 // Every slot keeps its height when empty, so cards in a grid row line up.
                 Text(
                     text = agent.description.orEmpty(),

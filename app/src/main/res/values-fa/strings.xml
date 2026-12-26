@@ -3,4 +3,9 @@
     <string name="app_name">Switchboard</string>
     <string name="open_with_add_to_chat">افزودن به چت Switchboard</string>
     <string name="no_connection">اتصال اینترنت برقرار نیست</string>
+    <string name="widget_agent_dock_label">نوار کارگزارها</string>
+    <string name="widget_agent_dock_description">گفت‌وگوی جدید با کارگزارهای محبوب خود را با یک لمس شروع کنید</string>
+    <string name="widget_agent_dock_empty">برای نمایش در اینجا، کارگزارها را در Switchboard ستاره‌دار کنید</string>
+    <string name="widget_agent_dock_signed_out">ورود به Switchboard</string>
+    <string name="widget_new_chat_cd">گفت‌وگوی جدید</string>
 </resources>
