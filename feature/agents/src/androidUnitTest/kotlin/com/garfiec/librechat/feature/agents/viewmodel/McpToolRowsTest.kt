@@ -100,13 +100,14 @@ class McpToolRowsTest {
     }
 
     @Test
-    fun `a tool its whole server already brought is not deferred when picked`() {
-        val state = AgentEditorUiState(
-            mcpTools = catalog,
-            selectedMcpTools = setOf("My GitHub"),
-            endpointConfigs = agentsConfig(true, "deferred_tools"),
-        )
+    fun `a picked tool is not deferred when the server wildcard already granted it, but is under a server pin`() {
+        fun picked(attached: String) = editing(Agent(id = "agent-1", tools = listOf(attached)), policy = null)
+            .copy(endpointConfigs = agentsConfig(true, "deferred_tools"))
+            .withMcpToolToggled(toolId)
+            .toolOptions
 
-        assertThat(state.withMcpToolToggled(toolId).toolOptions).isNull()
+        assertThat(picked("sys__all__sys_mcp_My_GitHub")).isNull()
+        assertThat(picked("sys__server__sys_mcp_My_GitHub"))
+            .isEqualTo(JsonObject(mapOf(toolId to buildJsonObject { put("defer_loading", true) })))
     }
 }

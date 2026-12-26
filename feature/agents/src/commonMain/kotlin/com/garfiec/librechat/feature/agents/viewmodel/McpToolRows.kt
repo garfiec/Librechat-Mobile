@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
 import com.garfiec.librechat.core.common.ToolConstants
+import com.garfiec.librechat.core.model.schedule.MCP_ALL
 import com.garfiec.librechat.feature.agents.util.approvalModeOf
 import com.garfiec.librechat.feature.agents.util.mcpToolKey
 import com.garfiec.librechat.feature.agents.util.toolApprovalConstraint
@@ -41,16 +42,18 @@ internal fun AgentEditorUiState.selectedMcpToolRows(): List<McpToolRowDisplay> {
 /**
  * [key] added to or taken off the agent. An added tool starts deferred when the server says so
  * (`defaultDeferLoading`, without effect unless `deferred_tools` is on), as upstream's
- * `useDeferDefault`; one its whole server already brought is not new, so it keeps its options.
+ * `useDeferDefault`. A tool the server's [MCP_ALL] wildcard already granted is not new, so it keeps
+ * its options; the `sys__server__sys` pin (a bare server name in the selection) grants no tools.
  */
 internal fun AgentEditorUiState.withMcpToolToggled(key: String): AgentEditorUiState {
     if (key in selectedMcpTools) return copy(selectedMcpTools = selectedMcpTools - key)
     val agents = endpointConfigs["agents"]
     val defers = agents?.defaultDeferLoading == true && ToolConstants.DEFERRED_TOOLS in agents.capabilities.orEmpty()
     val server = mcpTools.firstOrNull { mcpToolKey(it.name, it.serverName) == key }?.serverName
+    val isNew = server != null && mcpToolKey(MCP_ALL, server) !in selectedMcpTools
     return copy(
         selectedMcpTools = selectedMcpTools + key,
-        toolOptions = if (defers && server != null && server !in selectedMcpTools) toolOptions.withDeferDefault(key) else toolOptions,
+        toolOptions = if (defers && isNew) toolOptions.withDeferDefault(key) else toolOptions,
     )
 }
 
