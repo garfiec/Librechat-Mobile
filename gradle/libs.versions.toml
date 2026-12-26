@@ -22,7 +22,7 @@ koin = "4.2.2"
 # Network
 ktor = "3.6.2"
 kotlinx-serialization = "1.13.0"
-kotlinx-datetime = "0.8.0"
+kotlinx-datetime = "0.9.1"
 
 # Local Data
 room = "2.8.5"
