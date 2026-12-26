@@ -50,16 +50,15 @@ fun LibreChatNavHost(
         // one sitting in the back stack would often claim it first. Driven off the consumer's own
         // state rather than an activity-held trigger so a recreation mid-warm-up can't strand it.
         val accountState by navHostViewModel.accountState.collectAsStateWithLifecycle()
-        val deepLinkSwitchOffer by navHostViewModel.deepLinkSwitchOffer.collectAsStateWithLifecycle()
-        val deepLinkSwitchInProgress by navHostViewModel.deepLinkSwitchInProgress.collectAsStateWithLifecycle()
+        val deepLinkSwitchCancelled by navHostViewModel.deepLinkSwitchCancelled.collectAsStateWithLifecycle()
         val pendingShare by ShareIntentConsumer.undelivered.collectAsStateWithLifecycle()
         var awaitingDirectShareSwitch by remember { mutableStateOf(false) }
-        LaunchedEffect(deepLinkSwitchOffer, deepLinkSwitchInProgress, accountState) {
-            val activeAccountId = (accountState as? AccountState.Resolved)?.id?.value
-            if (awaitingDirectShareSwitch && deepLinkSwitchOffer == null && !deepLinkSwitchInProgress) {
-                awaitingDirectShareSwitch = false
-                val waiting = ShareIntentConsumer.undelivered.value
-                if (waiting?.targetAccountId != null && waiting.targetAccountId != activeAccountId) {
+        var seenSwitchCancel by remember { mutableStateOf(deepLinkSwitchCancelled) }
+        LaunchedEffect(deepLinkSwitchCancelled) {
+            if (deepLinkSwitchCancelled != seenSwitchCancel) {
+                seenSwitchCancel = deepLinkSwitchCancelled
+                if (awaitingDirectShareSwitch) {
+                    awaitingDirectShareSwitch = false
                     ShareIntentConsumer.clearPending()
                 }
             }
@@ -81,16 +80,23 @@ fun LibreChatNavHost(
                         return@LaunchedEffect
                     }
                     // Target account no longer signed in: fall through to plain new chat.
-                    navigator.navigateToTopLevel(NewChat())
-                    ShareIntentConsumer.dispatchToNext(null)
+                    val fallback = NewChat()
+                    val wasReplaced = navigator.currentRoute !is NewChat ||
+                        !(navigator.currentRoute as NewChat).isPlainLanding
+                    navigator.navigateToTopLevel(fallback)
+                    if (wasReplaced) ShareIntentConsumer.dispatchToNext(null) else ShareIntentConsumer.dispatchTo(null)
                     return@LaunchedEffect
                 }
                 val fromSwitch = awaitingDirectShareSwitch
                 awaitingDirectShareSwitch = false
-                if (!fromSwitch) {
-                    navigator.navigateToTopLevel(NewChat(agentId = targetAgentId, accountScope = activeAccountId))
+                val targetRoute = NewChat(agentId = targetAgentId, accountScope = activeAccountId)
+                val shouldReplace = !fromSwitch && navigator.currentRoute != targetRoute
+                if (shouldReplace) {
+                    navigator.navigateToTopLevel(targetRoute)
+                    ShareIntentConsumer.dispatchToNext(null)
+                } else {
+                    ShareIntentConsumer.dispatchTo(null)
                 }
-                ShareIntentConsumer.dispatchToNext(null)
                 return@LaunchedEffect
             }
             val currentRoute = navigator.currentRoute

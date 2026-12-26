@@ -13,6 +13,9 @@ import com.garfiec.librechat.core.model.CachedAgentSummary
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -119,11 +122,17 @@ class AgentQuickAccessStore(
         }
     }
 
+    private val _agentUsedEvents = MutableSharedFlow<Pair<String, String>>(extraBufferCapacity = 16)
+
+    /** Emits `(accountId, agentId)` whenever the user sends a message to an agent. */
+    val agentUsedEvents: SharedFlow<Pair<String, String>> = _agentUsedEvents.asSharedFlow()
+
     /** Records an agent interaction for MRU ordering in drawer and landing quick-access surfaces. */
     suspend fun recordAgentUsed(agentId: String) {
         if (agentId.isBlank()) return
         val accountId = activeAccountProvider.currentAccountId()?.value ?: return
         val key = accountScopedKey(accountId, KEY_RECENT_AGENTS)
+        _agentUsedEvents.tryEmit(accountId to agentId)
         withContext(NonCancellable) {
             bestEffortCache({ Logger.w(it) { "Failed to record agent usage" } }) {
                 dataStore.edit { prefs ->

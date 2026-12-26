@@ -95,17 +95,24 @@ object ModelShortcuts {
             val allShortcuts = (dynamicShortcuts + extraShareShortcuts).take(maxTotal)
             ShortcutManagerCompat.setDynamicShortcuts(appContext, allShortcuts)
 
-            // On Android 11+ (API 30), pushDynamicShortcut stores long-lived shortcuts in
-            // FLAG_MATCH_CACHED and feeds AppPredictionManager so the Share Sheet surfaces them
-            // even when 4 model shortcuts occupy the app-icon long-press menu.
+            // On Android 11+ (API 30), seed uncached agent Direct Share shortcuts into
+            // FLAG_MATCH_CACHED in reverse order so rank 0 stays highest, without repeatedly
+            // pushing already-cached shortcuts and inverting MRU order on every publish.
             val agentShortcutsToPush = (
                 dynamicShortcuts.filter { it.id.startsWith(AgentShortcutRecord.PREFIX) } +
                     extraShareShortcuts
                 ).take(MAX_SHARE_TARGETS)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                agentShortcutsToPush.forEach { shortcut ->
-                    ShortcutManagerCompat.pushDynamicShortcut(appContext, shortcut)
-                }
+                val cachedIds = ShortcutManagerCompat.getShortcuts(
+                    appContext,
+                    ShortcutManagerCompat.FLAG_MATCH_CACHED,
+                ).mapTo(HashSet()) { it.id }
+                agentShortcutsToPush
+                    .filter { it.id !in cachedIds }
+                    .asReversed()
+                    .forEach { shortcut ->
+                        ShortcutManagerCompat.pushDynamicShortcut(appContext, shortcut)
+                    }
             }
 
             val keepIds = (allShortcuts.map { it.id } + agentShortcutsToPush.map { it.id }).toHashSet()
@@ -134,8 +141,9 @@ object ModelShortcuts {
             .setKey(AgentShortcutRecord.idFor(accountId, agentId))
             .setImportant(true)
             .build()
+        val shortLabel = label.trim().take(MAX_SHORT_LABEL_LEN).ifBlank { label }
         return ShortcutInfoCompat.Builder(context, AgentShortcutRecord.idFor(accountId, agentId))
-            .setShortLabel(label)
+            .setShortLabel(shortLabel)
             .setLongLabel(label)
             .setRank(rank)
             .setIcon(icon)
@@ -184,4 +192,5 @@ object ModelShortcuts {
 
     private const val MAX_SHORTCUTS = 4
     private const val MAX_SHARE_TARGETS = 4
+    private const val MAX_SHORT_LABEL_LEN = 10
 }

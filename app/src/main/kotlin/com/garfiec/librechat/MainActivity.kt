@@ -304,6 +304,21 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                 }
+
+                observeAgentUsageReporting(this)
+            }
+        }
+    }
+
+    private fun observeAgentUsageReporting(scope: kotlinx.coroutines.CoroutineScope) {
+        scope.launch {
+            agentQuickAccessStore.agentUsedEvents.collect { (accountId, agentId) ->
+                runCatching {
+                    ShortcutManagerCompat.reportShortcutUsed(
+                        this@MainActivity,
+                        AgentShortcutRecord.idFor(accountId, agentId),
+                    )
+                }
             }
         }
     }
@@ -409,6 +424,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShareMultipleIntent(intent: Intent) {
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+
         @Suppress("DEPRECATION")
         val sharedUris = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
@@ -417,11 +434,15 @@ class MainActivity : ComponentActivity() {
         }
 
         val directShareTarget = parseDirectShareTarget(intent)
-        if (!sharedUris.isNullOrEmpty()) {
-            Logger.d { "Share multiple intent received: uris=${sharedUris.size}, directAgent=${directShareTarget != null}" }
+        if (sharedText != null || !sharedUris.isNullOrEmpty()) {
+            Logger.d {
+                "Share multiple intent received: text=${sharedText != null}, " +
+                    "uris=${sharedUris?.size ?: 0}, directAgent=${directShareTarget != null}"
+            }
             ShareIntentConsumer.setPendingShare(
                 SharedContent(
-                    fileUris = sharedUris,
+                    text = sharedText,
+                    fileUris = sharedUris.orEmpty(),
                     targetAccountId = directShareTarget?.first,
                     targetAgentId = directShareTarget?.second,
                 ),

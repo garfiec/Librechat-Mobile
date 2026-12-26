@@ -503,12 +503,16 @@ class NavHostViewModel(
     private var pendingDeepLinkTarget: Pair<String, androidx.navigation3.runtime.NavKey>? = null
     private val _deepLinkSwitchOffer = MutableStateFlow<DeepLinkSwitchOffer?>(null)
     private val _deepLinkSwitchInProgress = MutableStateFlow(false)
+    private val _deepLinkSwitchCancelled = MutableStateFlow(0)
 
     /** A shortcut deep link targeting another signed-in account, awaiting user confirmation. */
     val deepLinkSwitchOffer: StateFlow<DeepLinkSwitchOffer?> = _deepLinkSwitchOffer.asStateFlow()
 
     /** True while an accepted cross-account deep-link switch is actively switching accounts. */
     val deepLinkSwitchInProgress: StateFlow<Boolean> = _deepLinkSwitchInProgress.asStateFlow()
+
+    /** Increments when the user explicitly dismisses a deep-link switch offer or the switch fails. */
+    val deepLinkSwitchCancelled: StateFlow<Int> = _deepLinkSwitchCancelled.asStateFlow()
 
     fun offerDeepLinkSwitch(accountId: String, target: androidx.navigation3.runtime.NavKey) {
         viewModelScope.launch { tryOfferDeepLinkSwitch(accountId, target) }
@@ -535,6 +539,7 @@ class NavHostViewModel(
 
     fun dismissDeepLinkSwitchOffer() {
         _deepLinkSwitchOffer.value = null
+        _deepLinkSwitchCancelled.update { it + 1 }
     }
 
     fun acceptDeepLinkSwitch() {
@@ -546,6 +551,7 @@ class NavHostViewModel(
             try {
                 if (!accountSwitcher.switch(offer.accountId)) {
                     pendingDeepLinkTarget = null
+                    _deepLinkSwitchCancelled.update { it + 1 }
                     sessionRevision.update { it + 1 }
                 }
             } finally {
