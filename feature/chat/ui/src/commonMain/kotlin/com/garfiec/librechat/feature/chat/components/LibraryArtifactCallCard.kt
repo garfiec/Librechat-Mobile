@@ -44,8 +44,12 @@ import com.garfiec.librechat.feature.chat.resources.exhibit_refused_build
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_builder
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_conflict
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_edits
+import com.garfiec.librechat.feature.chat.resources.exhibit_refused_embeds
+import com.garfiec.librechat.feature.chat.resources.exhibit_refused_embeds_off
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_forbidden
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_gone
+import com.garfiec.librechat.feature.chat.resources.exhibit_refused_live
+import com.garfiec.librechat.feature.chat.resources.exhibit_refused_live_off
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_size
 import com.garfiec.librechat.feature.chat.resources.exhibit_refused_syntax
 import com.garfiec.librechat.feature.chat.resources.exhibit_untitled
@@ -75,7 +79,7 @@ internal fun parseArtifactTitle(raw: String?): String? =
 
 private const val ARTIFACT_TITLE_KEY = "title"
 
-/** Upstream `REFUSALS` in `ArtifactCall.tsx`: why a writer saved nothing. */
+/** Upstream `REFUSALS` in `ArtifactCall.tsx`, plus the live and embeds codes it leaves generic: why a writer saved nothing. */
 private val REFUSALS: Map<String, StringResource> = mapOf(
     "not_found" to Res.string.exhibit_refused_gone,
     "content_too_large" to Res.string.exhibit_refused_size,
@@ -85,6 +89,10 @@ private val REFUSALS: Map<String, StringResource> = mapOf(
     "build_unavailable" to Res.string.exhibit_refused_builder,
     "version_conflict" to Res.string.exhibit_refused_conflict,
     "forbidden" to Res.string.exhibit_refused_forbidden,
+    "invalid_live" to Res.string.exhibit_refused_live,
+    "live_disabled" to Res.string.exhibit_refused_live_off,
+    "invalid_embeds" to Res.string.exhibit_refused_embeds,
+    "embeds_disabled" to Res.string.exhibit_refused_embeds_off,
 )
 
 /**

@@ -1444,6 +1444,10 @@
     <string name="exhibit_refused_gone">not saved, it is not available</string>
     <string name="exhibit_refused_size">not saved, too much content at once</string>
     <string name="exhibit_refused_syntax">not saved, a file has a syntax error</string>
+    <string name="exhibit_refused_live">not saved, its live data isn’t set up correctly</string>
+    <string name="exhibit_refused_live_off">not saved, live data isn’t available to you here</string>
+    <string name="exhibit_refused_embeds">not saved, an artifact inside it can’t be used</string>
+    <string name="exhibit_refused_embeds_off">not saved, it can’t show other artifacts here</string>
     <string name="tool_name_set_memory">Save Memory</string>
     <string name="tool_name_delete_memory">Delete Memory</string>
     <string name="command_timeout_note">Time limit reached. Output may be incomplete.</string>
