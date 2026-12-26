@@ -18,6 +18,8 @@ data class Agent(
     val provider: String? = null,
     val model: String? = null,
     @SerialName("model_parameters") val modelParameters: JsonElement? = null,
+    /** False when a chat may not change the agent's parameters for a turn (0.9.0-rc1); absent allows it. */
+    @SerialName("allow_parameter_overrides") val allowParameterOverrides: Boolean? = null,
     val artifacts: String? = null,
     @SerialName("access_level") val accessLevel: Int? = null,
     @SerialName("recursion_limit") val recursionLimit: Int? = null,

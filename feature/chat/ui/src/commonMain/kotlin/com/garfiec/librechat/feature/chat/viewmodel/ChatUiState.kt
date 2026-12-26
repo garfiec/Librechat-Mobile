@@ -877,7 +877,7 @@ data class ChatUiState(
     private fun reasoningSettingFor(parametersEnabled: Boolean, comparing: Boolean): ReasoningSetting? =
         composerReasoningSetting(
             backendVersion = gates.backendVersion,
-            parametersEnabled = parametersEnabled,
+            parametersEnabled = parametersEnabled && !selection.agentLocksParameters,
             endpointSupportsIt = quotesSupportedOnEndpoint,
             comparing = comparing,
             target = reasoningTarget(
