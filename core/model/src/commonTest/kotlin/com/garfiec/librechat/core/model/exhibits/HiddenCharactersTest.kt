@@ -45,6 +45,7 @@ class HiddenCharactersTest {
     @Test
     fun aNameStaysOnOneLine() {
         assertEquals("\u2068Sales Made by You\u2069", isolated("Sales\nMade by\tYou"))
+        assertEquals("\u2068Sales Made by You\u2069", isolated("Sales" + " ".repeat(90) + "\n Made by  You"))
     }
 
     @Test

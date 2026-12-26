@@ -29,10 +29,11 @@ fun visible(text: String): String = buildString(text.length) {
 fun liveToolLabel(server: String, tool: String): String = "${isolated(tool)} (${isolated(server)})"
 
 /**
- * [name] made [visible] between a first-strong isolate and its end (the web's `<bdi>`), on one line:
- * a line break would end the isolate and let the name pass for a line of the app's own.
+ * [name] made [visible] between a first-strong isolate and its end (the web's `<bdi>`), with each run
+ * of whitespace as one space, as HTML draws it: a line break or a long run of spaces would let the
+ * name pass for a line of the app's own.
  */
-fun isolated(name: String): String = "⁨${visible(name).replace('\n', ' ').replace('\t', ' ')}⁩"
+fun isolated(name: String): String = "\u2068${visible(name).replace(WHITESPACE_RUN, " ")}\u2069"
 
 private val HIDDEN_CATEGORIES = setOf(
     CharCategory.CONTROL,
@@ -50,14 +51,14 @@ private val HIDDEN_CATEGORIES = setOf(
  * name, and the blank braille pattern.
  */
 private val IGNORABLE = listOf(
-    '͏'..'͏',
-    'ᅟ'..'ᅠ',
-    '឴'..'឵',
-    '᠋'..'᠏',
-    '⠀'..'⠀',
-    'ㅤ'..'ㅤ',
-    '︀'..'️',
-    'ﾠ'..'ﾠ',
+    '\u034F'..'\u034F',
+    '\u115F'..'\u1160',
+    '\u17B4'..'\u17B5',
+    '\u180B'..'\u180F',
+    '\u2800'..'\u2800',
+    '\u3164'..'\u3164',
+    '\uFE00'..'\uFE0F',
+    '\uFFA0'..'\uFFA0',
 )
 
 /**
@@ -78,6 +79,8 @@ private fun isHidden(char: Char): Boolean =
     char != ' ' && char != '\n' && char != '\t' && (char.category in HIDDEN_CATEGORIES || IGNORABLE.any { char in it })
 
 private fun isHiddenSupplementary(code: Int): Boolean = HIDDEN_SUPPLEMENTARY.any { code in it }
+
+private val WHITESPACE_RUN = Regex("[ \\n\\t]+")
 
 private const val SUPPLEMENTARY_START = 0x10000
 private const val HIGH_SURROGATE_START = 0xD800
