@@ -497,7 +497,7 @@ GET    /api/share?cursor&pageSize&sortBy&sortDirection&search   (NO isPublic —
 - `url_context` conversation toggle (Google URL Context) — since BUILT: a parameter-sheet control
   (`EndpointParameterRegistry`), shown where `supportsUrlContext` passes.
 - per-message `quotes[]` round-trip (selected-text quote-reply context) — since BUILT (v0.8.8-rc1 sync);
-  Android-only capture, iOS deferred — see the Quotes block below.
+  see the Quotes block below.
 
 ### v0.8.8-line partial sync (untagged dev commit 6c97a7f4, 2026-07-23) — endpoint / shape changes
 These landed upstream on the post-v0.8.7 `dev` branch (package.json still reports 0.8.7; the
@@ -1341,8 +1341,8 @@ Uploads / files:
 Quotes (v0.8.7 feature, capture newly built):
 - `ChatRequest.quotes: string[]` (5eb1c2c1 #13868, first tag v0.8.7 — NOT in 0.8.7-rc1): the server
   merges the excerpts into the user message as Markdown blockquotes and persists/echoes
-  `message.quotes`. Mobile now CAPTURES quotes too — Android selection-toolbar "Add to chat" →
-  pending chips → drained onto the next fresh send (or composer-origin queue item).
+  `message.quotes`. Mobile captures them from a selection ("Quote") → pending chips → drained onto
+  the next fresh send (or composer-origin queue item).
   Regenerate/edit-assistant replay the parent user message's persisted quotes (web `overrideQuotes`
   parity); continue/edit-user send none; assistants endpoints are skipped. Gated
   `isCompatibleOrNewer(v, "0.8.7")`, fail-closed. (BUILT)
@@ -1395,10 +1395,13 @@ Three parts of the rc2 steer surface are deliberately NOT ported:
   draws them with the same component normal message quotes use. Mobile renders the part's text as a
   user turn and ignores the excerpts — a display gap on a persisted part, separable from the
   send/recovery contract above.
-- iOS capture is DEFERRED (deliberate): the chips display/removal plumbing is commonMain and renders
-  on iOS, but nothing stages a quote there — the capture affordance is the Android text-context-menu
-  provider (`AddToChatSelectionMenu.kt`), and CMP's iOS text-context-menu API surface differs and
-  needs its own investigation. Android-only until then; do not re-flag as a gap.
+- Capture on iOS is the app's own bar over the composer (`SelectionActionBar`, reading foundation's
+  `SelectionState`): Compose Multiplatform keeps `isNewContextMenuEnabled` off there, so menu
+  components never reach the iOS edit menu.
+- Replies to quoted passages (0.9.0-rc1, 4d37c5aec #21296): client-only, no request field. Each goes
+  into the message text as a blockquote with the reply under it, before the typed text
+  (`mergeReplies`, mirrored in `core/model/.../steer/QuoteReplies.kt`). "Ask in side chat" sends the
+  passage as `quotes` on the side question. (BUILT)
 
 Server-side queued turns (v0.8.8-rc2) reverse a mobile invariant, deliberately:
 
@@ -2892,7 +2895,7 @@ GET  /api/agents                  rows + runtime: a2a | other, in place of sdk_r
 
 **Not built yet**
 ```
-chat                              quote, ask beside or dictate from selected text; hands-free
+chat                              hands-free
 code environments                 personal computer setup (setupInstance)
 /api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
                                   places in public artifacts and shared chats (neither opens in the app)
