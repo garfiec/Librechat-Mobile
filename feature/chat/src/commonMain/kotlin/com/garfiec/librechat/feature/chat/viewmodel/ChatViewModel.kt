@@ -2110,6 +2110,7 @@ class ChatViewModel(
                     skillsToggle = false,
                 ),
                 presetPrompts = current.presetPrompts,
+                favorites = current.favorites,
                 voice = VoiceState(serverSttEnabled = current.serverSttEnabled),
                 // Server- and account-derived slices carry over: their sources are StateFlows behind
                 // distinctUntilChanged, so a reset here would never be refilled while this landing
