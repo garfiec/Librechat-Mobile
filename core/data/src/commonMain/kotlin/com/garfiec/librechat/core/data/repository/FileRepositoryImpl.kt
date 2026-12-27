@@ -323,9 +323,10 @@ class FileRepositoryImpl(
 
     /** The presigned-URL leg of [downloadFile]; null means "use the proxy". */
     private suspend fun directDownload(userId: String, fileId: String): Result<ByteArray>? {
+        val gen = generation
         // Not safeApiCall: it would log every one of these expected failures at error level.
         val url = apiCallCatching<String?>({ filesApi.getDownloadUrl(userId, fileId).url }) { e ->
-            if ((e as? ApiException)?.statusCode in DIRECT_DOWNLOAD_UNSUPPORTED_STATUSES) {
+            if (generation == gen && (e as? ApiException)?.statusCode in DIRECT_DOWNLOAD_UNSUPPORTED_STATUSES) {
                 directDownloadUnsupported = true
             }
             null
@@ -342,6 +343,9 @@ class FileRepositoryImpl(
      */
     @Volatile
     private var directDownloadUnsupported = false
+
+    @Volatile
+    private var generation = 0L
 
     override suspend fun downloadAttachment(attachment: Attachment, userId: String?): Result<ByteArray> {
         val filepath = attachment.filepath
@@ -422,6 +426,7 @@ class FileRepositoryImpl(
     override fun supportsUsageHold(): Boolean = !usageHoldRuledOut()
 
     override suspend fun markFilesUsed(fileIds: List<String>): Result<Unit> {
+        val gen = generation
         if (usageHoldRuledOut()) {
             return Result.Success(Unit)
         }
@@ -437,7 +442,7 @@ class FileRepositoryImpl(
             val result = safeApiCall { filesApi.markFilesUsed(chunk) }
             if (result is Result.Error) {
                 if (probing && (result.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND) {
-                    usageHoldProbeVerdict = false
+                    if (generation == gen) usageHoldProbeVerdict = false
                     // Best-effort by contract (see [markFilesUsed]): a missing route is not a
                     // failure to report upward.
                     return Result.Success(Unit)
@@ -445,11 +450,12 @@ class FileRepositoryImpl(
                 return result
             }
         }
-        if (probing) usageHoldProbeVerdict = true
+        if (probing && generation == gen) usageHoldProbeVerdict = true
         return Result.Success(Unit)
     }
 
     override fun clear() {
+        generation++
         usageHoldProbeVerdict = null
         directDownloadUnsupported = false
     }

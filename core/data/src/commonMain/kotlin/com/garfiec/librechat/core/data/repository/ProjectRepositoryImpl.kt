@@ -69,7 +69,12 @@ class ProjectRepositoryImpl(
             var first: ProjectListResponse? = null
             var cursor: String? = null
             var pages = 0
+            var switched = false
             do {
+                if (activeAccountProvider.currentAccountId()?.value != accountId) {
+                    switched = true
+                    break
+                }
                 val page = projectsApi.listProjects(cursor = cursor, limit = PAGE_LIMIT, search = search)
                 if (first == null) first = page
                 all += page.projects
@@ -77,7 +82,7 @@ class ProjectRepositoryImpl(
             } while (cursor != null && ++pages < MAX_PAGES)
             AllProjects(
                 all.distinctBy { it.id },
-                isComplete = cursor == null,
+                isComplete = !switched && cursor == null,
                 shared = first?.shared.orEmpty(),
                 moreShared = first?.moreShared == true,
             )
@@ -91,7 +96,12 @@ class ProjectRepositoryImpl(
             val arranged = ProjectOrdering.arrange(fetched.data.projects, saved.associate { it.projectId to it.position })
             val arrangedIds = arranged.map { it.id }
             // Only a whole, unfiltered list may save: it is what drops the projects it no longer has.
-            if (search == null && fetched.data.isComplete && arrangedIds != saved.map { it.projectId }) {
+            if (
+                search == null &&
+                fetched.data.isComplete &&
+                activeAccountProvider.currentAccountId()?.value == accountId &&
+                arrangedIds != saved.map { it.projectId }
+            ) {
                 projectOrderDao.replaceForAccount(accountId, arrangedIds)
             }
             arranged

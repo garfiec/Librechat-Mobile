@@ -132,6 +132,7 @@ import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
 import com.garfiec.librechat.feature.schedules.navigation.schedulesEntries
 import com.garfiec.librechat.feature.settings.navigation.Memories
+import com.garfiec.librechat.feature.settings.navigation.ProviderKeys
 import com.garfiec.librechat.feature.settings.navigation.SettingsCategory
 import com.garfiec.librechat.feature.settings.navigation.SettingsCategoryKey
 import com.garfiec.librechat.feature.settings.navigation.SettingsTabbed
@@ -1043,7 +1044,7 @@ fun MainNavDisplay(
                 onOpenConversation = { navigator.navigateToChat(it) },
                 onProviderKeyReturn = { message ->
                     chatNoticeHandoff.put(message)
-                    navigator.goBack()
+                    if (navigator.currentRoute is ProviderKeys) navigator.goBack()
                 },
             )
             memoriesEntry(

@@ -46,8 +46,15 @@ fun LibreChatNavHost(
         // one sitting in the back stack would often claim it first. Driven off the consumer's own
         // state rather than an activity-held trigger so a recreation mid-warm-up can't strand it.
         val pendingShare by ShareIntentConsumer.undelivered.collectAsStateWithLifecycle()
-        LaunchedEffect(pendingShare) {
+        val isLoggedIn by navHostViewModel.isLoggedIn.collectAsStateWithLifecycle()
+        val isInAuthFlow = navigator.isInAuthFlow
+        LaunchedEffect(pendingShare, isLoggedIn, isInAuthFlow) {
             if (pendingShare == null) return@LaunchedEffect
+            if (!isLoggedIn) {
+                navigator.navigateToAuth()
+                return@LaunchedEffect
+            }
+            if (isInAuthFlow) return@LaunchedEffect
             val currentRoute = navigator.currentRoute
             val target = when (currentRoute) {
                 is Chat -> currentRoute.conversationId

@@ -507,15 +507,7 @@ class ConversationRepositoryImpl(
         }
     }
 
-    private suspend fun updateConversationTagsLocal(id: String, tags: List<String>) {
-        // Local-only tag write; skip when unresolved rather than running an account-blind by-PK update.
-        // Unlike the server-backed writes there is no remote copy to recover from, so a drop loses the
-        // edit outright — log it. In practice the account is resolved during active use; an unresolved
-        // window here only happens mid warming / soft-expiry re-auth.
-        val accountId = activeAccountProvider.currentAccountId()?.value ?: run {
-            Logger.w { "Dropping local tag update for $id: no resolved account" }
-            return
-        }
+    private suspend fun updateConversationTagsLocal(id: String, tags: List<String>, accountId: String) {
         conversationDao.updateTags(id, encodeTags(tags), Clock.System.now().toEpochMilliseconds(), accountId)
     }
 
@@ -550,7 +542,7 @@ class ConversationRepositoryImpl(
                 } else {
                     val currentTags = existing.toModel().tags
                     if (SAVED_TAG !in currentTags) {
-                        updateConversationTagsLocal(id, currentTags + SAVED_TAG)
+                        updateConversationTagsLocal(id, currentTags + SAVED_TAG, account.value)
                     }
                 }
             }
@@ -558,12 +550,14 @@ class ConversationRepositoryImpl(
         } while (cursor != null)
 
         val localEntities = conversationDao.observeConversationsForAccount(account.value, isArchived = false).first()
+        if (activeAccountProvider.currentAccountId() != account) return@safeApiCall
         for (entity in localEntities) {
             val currentTags = entity.toModel().tags
             if (SAVED_TAG in currentTags && entity.conversationId !in serverFavoriteIds) {
                 updateConversationTagsLocal(
                     entity.conversationId,
                     currentTags.filterNot { it == SAVED_TAG },
+                    account.value,
                 )
             }
         }
