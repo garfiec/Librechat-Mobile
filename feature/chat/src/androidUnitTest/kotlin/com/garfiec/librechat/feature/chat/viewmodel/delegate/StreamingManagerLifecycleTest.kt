@@ -680,6 +680,26 @@ class StreamingManagerLifecycleTest {
             advanceUntilIdle()
         }
 
+    @Test
+    fun `a failed resume check before created un-sends the optimistic turn`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } throws RuntimeException("network blip")
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false, optimisticUserMessageId = "u1")
+        delegate.launchStream(events.receiveAsFlow())
+        runCurrent()
+
+        delegate.onPause()
+        delegate.onResume()
+        advanceUntilIdle()
+
+        assertThat(flow.value.isStreaming).isFalse()
+        verify(exactly = 1) { host.unsendTurn("u1", any()) }
+        verify(exactly = 0) { host.reloadConversation(any()) }
+        events.close()
+        advanceUntilIdle()
+    }
+
     /**
      * resumeActiveStreamIfNeeded (conversation-open sibling of onResume) must defer while a Stop
      * is pending — otherwise it can restart a stream the user just stopped.
