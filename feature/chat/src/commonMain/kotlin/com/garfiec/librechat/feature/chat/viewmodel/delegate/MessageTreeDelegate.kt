@@ -150,6 +150,7 @@ class MessageTreeDelegate(
                 screenState = ChatScreenState.ACTIVE,
                 isStreaming = false,
                 streamingContent = "",
+                streamingSegments = emptyList(),
                 streamingThinking = "",
                 streamingSummary = "",
                 // The stream is over, so no retry can be pending. Matters for a Final that
@@ -232,6 +233,7 @@ class MessageTreeDelegate(
                 displayMessages = buildActiveMessagePath(remaining, content.activeBranches),
                 isStreaming = false,
                 streamingContent = "",
+                streamingSegments = emptyList(),
                 streamingThinking = "",
                 streamingSummary = "",
                 retryInfo = null,

@@ -487,7 +487,10 @@ class SendDispatchDelegate(
      * and while that is still held the turn goes back to the queue ([onDrainHeld]).
      */
     private fun decisionForHeldSpec(spec: QueuedMessage): CodeWorkspaceSubmission? {
-        if (handle.state.conversationId == null) return null
+        if (handle.state.conversationId == null) {
+            onDrainHeld(spec)
+            return null
+        }
         return codeWorkspace().also { if (it == null) onDrainHeld(spec) }
     }
 
@@ -571,6 +574,7 @@ class SendDispatchDelegate(
                 isStreaming = true,
                 attachedRun = null,
                 streamingContent = "",
+                streamingSegments = emptyList(),
                 streamingThinking = "",
                 streamingSummary = "",
                 activeToolCalls = emptyList(),

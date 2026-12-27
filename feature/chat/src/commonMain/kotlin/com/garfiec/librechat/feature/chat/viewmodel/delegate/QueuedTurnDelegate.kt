@@ -202,7 +202,9 @@ class QueuedTurnDelegate(
         // admitted row leaves `messageQueue` the moment the poll sees it, so `knownRequestIds`
         // stops naming it and the list route never mentions it again. One swallowed refusal is a
         // follow-up that runs to completion server-side against an idle screen.
-        val delivered = fresh.isEmpty() || onSuccessorOwed()
+        val shouldAnnounce = fresh.isNotEmpty() || pendingSuccessorAttach
+        val delivered = !shouldAnnounce || onSuccessorOwed()
+        pendingSuccessorAttach = shouldAnnounce && !delivered
         val announced = if (delivered) owed else owed - fresh
         // Only a SNAPSHOT speaks for every live row, so only a snapshot may retire ids from the
         // memory. A single-receipt enqueue/cancel answer that replaced it wholesale would forget
@@ -377,6 +379,7 @@ class QueuedTurnDelegate(
         pollJob?.cancel()
         pollJob = null
         pollConversationId = null
+        pendingSuccessorAttach = false
     }
 
     private fun shouldKeepPolling(): Boolean {
@@ -390,7 +393,8 @@ class QueuedTurnDelegate(
         // `expectsReceipts`: a snapshot taken while an enqueue is still committing comes back
         // empty, and stopping on that answer would leave a fast successor unnoticed until the
         // next foreground.
-        val expectsReceipts = state.pendingQueuedTurnEnqueueIds.isNotEmpty() ||
+        val expectsReceipts = pendingSuccessorAttach ||
+            state.pendingQueuedTurnEnqueueIds.isNotEmpty() ||
             owned.any {
                 it.status == QueuedTurnServerState.Status.Sending ||
                     it.status == QueuedTurnServerState.Status.Queued ||
