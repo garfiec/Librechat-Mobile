@@ -25,7 +25,7 @@ import com.garfiec.librechat.feature.chat.resources.cd_scroll_to_bottom
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** A message list's jump-to-bottom button, shown while the list's last item is off screen. */
+/** A message list's jump-to-bottom button, shown while the end of the list is out of sight. */
 @Composable
 internal fun ScrollToBottomButton(
     listState: LazyListState,
@@ -35,15 +35,14 @@ internal fun ScrollToBottomButton(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val visible by remember(listState) {
+    val nearBottomPx = rememberNearBottomThresholdPx()
+    val visible by remember(listState, follower, extraEndPx, nearBottomPx) {
         derivedStateOf {
-            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            // The LIST's own count, not one computed from the caller's data: that would omit trailing
-            // items (office previews, a human-review pause marker), and with one of those off screen
-            // the button, the only cue that the thread scrolls further, would be suppressed exactly
-            // when it is needed.
-            val rendered = listState.layoutInfo.totalItemsCount
-            rendered > 0 && lastVisibleItem < rendered - 1
+            // Counts the list's own items, trailing ones (office previews, a human-review pause
+            // marker) included: with one of those off screen this button is the only cue for it.
+            val overhang = listState.layoutInfo.tailOverhang(extraEndPx)
+            // The follower is on its way down by itself.
+            overhang == Int.MAX_VALUE || (overhang > nearBottomPx && !follower.programmaticScroll)
         }
     }
 

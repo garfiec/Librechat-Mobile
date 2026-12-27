@@ -13,8 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,5 +99,27 @@ class TailFollowerTest {
         change { streaming = true }
 
         assertThat(listState.firstVisibleItemIndex).isEqualTo(0)
+    }
+
+    @Test
+    fun theJumpButtonShowsInsideALongLastItemUntilItsEndIsNear() {
+        composeRule.setContent {
+            LibreChatTheme {
+                Box(Modifier.height(400.dp)) {
+                    LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                        item { Box(Modifier.height(100.dp)) }
+                        item { Box(Modifier.height(3_000.dp)) }
+                    }
+                    ScrollToBottomButton(listState, rememberTailFollowerState(), extraEndPx = 0f, backdrop = null)
+                }
+            }
+        }
+        val button = composeRule.onNodeWithContentDescription("Scroll to bottom")
+
+        composeRule.runOnIdle { runBlocking { listState.scrollToItem(1, scrollOffset = 200) } }
+        button.assertExists()
+
+        composeRule.runOnIdle { runBlocking { listState.scrollToItem(1, scrollOffset = Int.MAX_VALUE) } }
+        button.assertDoesNotExist()
     }
 }
