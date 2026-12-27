@@ -179,6 +179,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.UploadIntakeDelegat
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.serverCanOwn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -1055,6 +1056,7 @@ class ChatViewModel(
     init {
         val conversationId = initialConversationId
         isNewConversation = conversationId == null
+        val draftRestore: Job
         if (conversationId != null) {
             _uiState.update {
                 it.copy(
@@ -1138,7 +1140,7 @@ class ChatViewModel(
             conversationLoadDelegate.loadConversation(conversationId, cacheFirst = true)
             initialTargetMessageId?.let { jumpDelegate.start(it, initialHighlightQuery, initialTargetInReasoning) }
             conversationLoadDelegate.loadConversationModel(conversationId)
-            conversationLoadDelegate.restoreDraft(conversationId)
+            draftRestore = conversationLoadDelegate.restoreDraft(conversationId)
             // Before the attach below, so follow-ups queued before the chat was left are back in
             // the queue when the run they wait on is found still going.
             localQueueContinuity.start(conversationId)
@@ -1151,7 +1153,7 @@ class ChatViewModel(
             // For new chats, mark conversationModelLoaded so refilterModels
             // doesn't wait for a conversation model that will never arrive.
             modelDelegate.conversationModelLoaded = true
-            conversationLoadDelegate.restoreDraft(newChatDraftKey)
+            draftRestore = conversationLoadDelegate.restoreDraft(newChatDraftKey)
         }
 
         // Content shared in from another app, addressed to this chat by the navigation layer.
@@ -1159,7 +1161,7 @@ class ChatViewModel(
         // on subscribe) and one arriving while this ViewModel is already on screen.
         val handoffKey = chatHandoffKey(initialConversationId, initialChatProjectId)
         viewModelScope.launch {
-            shareConsumer.sharesFor(handoffKey).collect(::applyShare)
+            shareConsumer.sharesFor(handoffKey).collect { applyShare(it, draftRestore) }
         }
 
         // Collect server-file picker results routed to this conversation's own channel
@@ -1580,20 +1582,8 @@ class ChatViewModel(
         }
     }
 
-    private fun applyShare(shareData: ShareData) {
+    private suspend fun applyShare(shareData: ShareData, draftRestore: Job) {
         Logger.d { "applyShare: text=${shareData.text != null}, files=${shareData.fileRefs.size}" }
-
-        if (!shareData.text.isNullOrBlank()) {
-            // Appended, never assigned: the composer may already hold a restored draft or something
-            // half-typed, and a share is one more thing the user wants to send — not a reason to
-            // drop what is already there.
-            _uiState.update {
-                val existing = it.composer.inputText
-                val merged = if (existing.isBlank()) shareData.text else "$existing\n${shareData.text}"
-                it.copy(composer = it.composer.copy(inputText = merged))
-            }
-            persistComposerDraft(_uiState.value.inputText)
-        }
 
         if (shareData.fileRefs.isNotEmpty()) {
             // Always auto-routed, never prompted: this fires on cold start, before the endpoint
@@ -1606,6 +1596,21 @@ class ChatViewModel(
             // drop this feature exists to fix, and a disagreement with the same file picked from
             // the "+" menu a second later.
             uploadIntakeDelegate.intakePickedFiles(shareData.fileRefs, prompt = false)
+        }
+
+        if (!shareData.text.isNullOrBlank()) {
+            // Joined before the merge: the restore drops the saved draft once the composer has text.
+            // The files above don't wait for it.
+            draftRestore.join()
+            // Appended, never assigned: the composer may already hold a restored draft or something
+            // half-typed, and a share is one more thing the user wants to send — not a reason to
+            // drop what is already there.
+            _uiState.update {
+                val existing = it.composer.inputText
+                val merged = if (existing.isBlank()) shareData.text else "$existing\n${shareData.text}"
+                it.copy(composer = it.composer.copy(inputText = merged))
+            }
+            persistComposerDraft(_uiState.value.inputText)
         }
     }
 

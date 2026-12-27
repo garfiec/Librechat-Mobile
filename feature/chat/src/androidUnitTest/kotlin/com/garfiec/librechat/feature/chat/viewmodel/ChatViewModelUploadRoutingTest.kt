@@ -31,6 +31,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -528,6 +529,20 @@ class ChatViewModelUploadRoutingTest {
             runCurrent()
 
             assertThat(captured.captured.map { it.route }).containsExactly(UploadRoute.TEXT)
+        }
+    }
+
+    @Test
+    fun `files shared with text do not wait for the saved draft`() {
+        coEvery { fixture.draftRepository.awaitDraft(any()) } coAnswers { awaitCancellation() }
+        routingTest(endpoint = "anthropic") {
+            val picked = listOf(PickedFile(ref = "report.pdf", name = "report.pdf", mimeType = PDF))
+            every { fileHandler.describe(any()) } returns picked
+
+            shares.emit(ShareData(text = "see attached", fileRefs = picked.map { it.ref }))
+            runCurrent()
+
+            verify(exactly = 1) { fileHandler.onFilesSelected(any()) }
         }
     }
 

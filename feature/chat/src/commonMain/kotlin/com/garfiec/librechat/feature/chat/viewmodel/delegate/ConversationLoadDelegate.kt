@@ -526,7 +526,7 @@ class ConversationLoadDelegate(
     /**
      * Restores a previously saved draft for the given key (conversation ID or the landing's key).
      */
-    fun restoreDraft(draftKey: String) {
+    fun restoreDraft(draftKey: String): Job =
         handle.scope.launch {
             // awaitDraft (not getDraft) so a first launch that opens the chat screen while identity is
             // still warming — e.g. straight after a cold start or the pre-tenancy DB migration — waits
@@ -537,7 +537,6 @@ class ConversationLoadDelegate(
                 handle.update { if (inputText.isBlank()) inputText = draft }
             }
         }
-    }
 
     fun loadConversationModel(conversationId: String) {
         // SECURITY: do not remove — temp-chat data-at-rest guard. getConversation below
