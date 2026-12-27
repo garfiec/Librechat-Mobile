@@ -758,6 +758,30 @@ class ChatViewModelDuringRunSendTest {
         }
     }
 
+    @Test
+    fun `a queued turn whose stop the server refused before it was created goes back to the queue, held`() =
+        duringRunTest(DuringRunAction.QUEUE) { vm ->
+            vm.onInputChanged("the next turn")
+            vm.queueMessage()
+            runCurrent()
+            val queued = vm.uiState.value.messageQueue.single()
+            vm.onInputChanged("still typing")
+            resumedStream.emit(cleanFinal())
+            runCurrent()
+            assertThat(vm.uiState.value.messageQueue).isEmpty()
+
+            coEvery { chatRepository.abortChat(any(), any(), any(), any()) } returns Result.Error(message = "Job not found")
+            coEvery { chatRepository.checkStreamStatus(any(), any()) } returns ChatStatusResponse(active = false)
+            vm.stopGeneration()
+            runCurrent()
+
+            val state = vm.uiState.value
+            assertThat(state.messageQueue).containsExactly(queued)
+            assertThat(state.isQueuePaused).isTrue()
+            assertThat(state.inputText).isEqualTo("still typing")
+            assertThat(state.messages.map { it.text }).doesNotContain("the next turn")
+        }
+
     /**
      * A steer the reply finished before taking (no tool step to inject at) comes back on the
      * Final and is sent as a follow-up, and the user is told. Run on the real queue: the drain starts

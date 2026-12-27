@@ -500,8 +500,9 @@ Models write both the private-use character and its literal escape: convert the 
 - **Stop** POSTs `abortChat()` and **must not cancel the stream job**: the server ends the run with a
   `final` frame flagged `aborted` that carries the partial, and `handleFinal` reads `aborted` off the
   frame. On Stop: no auto-TTS, no title, no queue drain (the hold is re-asserted); `abortRequested`
-  guards double taps. A 15 s watchdog ends locally (`AbortFallback`, partial kept, no reload). Before
-  `created` the server aborts the caller's *oldest* job (known gap with two live streams).
+  guards double taps. A 15 s watchdog ends locally (`AbortFallback`: partial kept, or the
+  turn un-sent if it never reached `created`; no reload). Before `created` the server aborts the
+  caller's *oldest* job (known gap with two live streams).
 - **Aborted finals follow the server's persistence contract** (`applyAbortContract`,
   `util/FinalMessages.kt`). `abortPersistedServerSide()` mirrors the abort route's save gate.
   Persisted → rebuild `text` with the `parseTextParts` port (TEXT + THINK + STEER, the server's
