@@ -823,8 +823,9 @@ class ChatViewModel(
         chatRepository = chatRepository,
         // Snapshots the CURRENT send config. Only used for steers the server reported (a
         // reconnect, another device) — steers this client sent carry the spec they were
-        // composed with, so a model switch mid-run never retro-edits them.
-        buildFollowUp = { text -> sendDispatchDelegate.buildSendSpec(text) },
+        // composed with, so a model switch mid-run never retro-edits them. Files staged in the
+        // composer belong to the unsent message, so the follow-up takes none.
+        buildFollowUp = { text -> sendDispatchDelegate.buildSendSpec(text)?.copy(attachments = emptyList()) },
         // Always the queue, never the live-send path: `runWhenSendReady` is allowed to REFUSE
         // (no model selected, or a readiness timeout), and a degraded steer has nowhere to put
         // the text back — its composer was cleared at send time. `enqueueSpec` self-drains the
