@@ -254,6 +254,7 @@ class IosFileHandler(
 
     override fun clearAttachedFiles() {
         pdfPrompts.clear()
+        uploadJobs.values.forEach(Job::cancel)
         uploadJobs.clear()
         undoable = null
         putAside = emptySet()

@@ -83,6 +83,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSuggestionChip
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LocalSheetTopInsets
+import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
@@ -176,6 +177,7 @@ fun SideChatSheet(
     val recapPrompt = stringResource(Res.string.side_chat_recap_prompt)
     AdaptiveModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = Modifier.clearFocusOnTap(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         // Drawn in the header, where a drag reaches [growth].
         dragHandle = null,

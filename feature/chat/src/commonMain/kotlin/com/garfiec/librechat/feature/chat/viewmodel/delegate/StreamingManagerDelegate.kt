@@ -1167,11 +1167,22 @@ class StreamingManagerDelegate(
         if (state.isStreaming) return
 
         networkRecovery.disarm()
+        val session = streamSession
+        val originAccount = activeAccountProvider.currentAccountId()
         Logger.d { "Network recovered, attempting to resume conversation $conversationId" }
 
         scope.launch {
             suspendRunCatching {
                 val status = chatRepository.runStatus(conversationId, steeringDelegate, queueDelegate)
+                if (
+                    streamSession != session ||
+                    handle.state.isStreaming ||
+                    abortRequested ||
+                    activeAccountProvider.currentAccountId() != originAccount ||
+                    handle.state.conversationId != conversationId
+                ) {
+                    return@launch
+                }
                 if (status.active) {
                     // See resumeActiveStreamIfNeeded: a live server run is the fence's only
                     // evidence that the boundaries before it are closed, and a network drop is
@@ -1195,6 +1206,15 @@ class StreamingManagerDelegate(
                 }
             }.onFailure { e ->
                 Logger.w(e) { "Network recovery: could not check stream status" }
+                if (
+                    streamSession == session &&
+                    !handle.state.isStreaming &&
+                    !abortRequested &&
+                    activeAccountProvider.currentAccountId() == originAccount &&
+                    handle.state.conversationId == conversationId
+                ) {
+                    networkRecovery.arm()
+                }
             }
         }
     }

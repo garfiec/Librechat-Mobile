@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.feature.chat.components.mcpapp.RelayBridge
+import com.garfiec.librechat.feature.chat.components.web.configureLazyListWebView
 import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -54,6 +55,7 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
         },
         onRelease = { webView ->
             (webView.tag as? RelayBridge)?.release()
+            configureLazyListWebView(webView)
             safelyDestroyWebView(webView)
         },
     )

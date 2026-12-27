@@ -432,13 +432,14 @@ private fun buildKatexHtml(
         .replace("\"", "\\\"")
         .replace("<", "\\u003c")
         .replace("\n", "\\n")
+        .replace("\r", "\\r")
     val displayModeJs = if (displayMode) "true" else "false"
     return """
         <!DOCTYPE html>
         <html>
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file: data:; img-src data:;">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file: data:; img-src data:; form-action 'none';">
             <link rel="stylesheet" href="katex/katex.min.css">
             <style>
                 body {
@@ -465,11 +466,16 @@ private fun buildKatexHtml(
                     katex.render("$escapedLatex", document.getElementById('output'), {
                         displayMode: $displayModeJs,
                         throwOnError: false,
-                        trust: true,
+                        trust: false,
                         strict: false
                     });
                 } catch(e) {
-                    document.getElementById('output').innerHTML = '<div class="error">' + e.message + '</div>';
+                    var out = document.getElementById('output');
+                    out.textContent = '';
+                    var errEl = document.createElement('div');
+                    errEl.className = 'error';
+                    errEl.textContent = e.message;
+                    out.appendChild(errEl);
                 }
             </script>
         </body>
@@ -615,6 +621,7 @@ private fun MermaidWKWebView(
             .replace("\"", "\\\"")
             .replace("<", "\\u003c")
             .replace("\n", "\\n")
+            .replace("\r", "\\r")
     }
     val errorPrefix = stringResource(Res.string.diagram_error_prefix)
     val html = remember(escapedCode, theme, errorPrefix) { buildMermaidHtml(escapedCode, theme, errorPrefix) }
@@ -669,7 +676,7 @@ private fun buildMermaidHtml(escapedCode: String, theme: String, errorPrefix: St
         <html>
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:;">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; form-action 'none';">
             <style>
                 body {
                     margin: 0; padding: 8px;
@@ -695,13 +702,23 @@ private fun buildMermaidHtml(escapedCode: String, theme: String, errorPrefix: St
                     mermaid.render('rendered', code).then(function(result) {
                         document.getElementById('diagram').innerHTML = result.svg;
                     }).catch(function(err) {
-                        document.getElementById('diagram').innerHTML = '<div class="error">$prefix ' + err.message + '</div>';
+                        var container = document.getElementById('diagram');
+                        container.textContent = '';
+                        var errEl = document.createElement('div');
+                        errEl.className = 'error';
+                        errEl.textContent = '$prefix ' + err.message;
+                        container.appendChild(errEl);
                     }).then(function() {
                         reportHeight();
                         window.addEventListener('resize', reportHeight);
                     });
                 } catch(e) {
-                    document.getElementById('diagram').innerHTML = '<div class="error">$prefix ' + e.message + '</div>';
+                    var container = document.getElementById('diagram');
+                    container.textContent = '';
+                    var errEl = document.createElement('div');
+                    errEl.className = 'error';
+                    errEl.textContent = '$prefix ' + e.message;
+                    container.appendChild(errEl);
                 }
             </script>
         </body>
@@ -726,7 +743,11 @@ private fun formatDurationIos(seconds: Int): String {
 
 /** [prefix] as the body of a single-quoted JavaScript string inside an inline script. */
 private fun jsStringBody(prefix: String): String =
-    prefix.replace("\\", "\\\\").replace("'", "\\'").replace("<", "\\u003c")
+    prefix.replace("\\", "\\\\")
+        .replace("'", "\\'")
+        .replace("<", "\\u003c")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
 
 /**
  * Lets a video from a server the user trusted a certificate for in the app play like the rest of

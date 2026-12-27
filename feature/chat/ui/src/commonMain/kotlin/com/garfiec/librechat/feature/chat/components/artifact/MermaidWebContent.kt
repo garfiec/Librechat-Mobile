@@ -38,7 +38,7 @@ object MermaidWebContent {
             <html>
             <head>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:;">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; form-action 'none';">
                 <style>
                     html, body { max-width: 100%; overflow-x: hidden; }
                     body {
@@ -149,7 +149,7 @@ object MermaidWebContent {
                     mermaid.initialize({
                         startOnLoad: false,
                         theme: '$theme',
-                        securityLevel: 'loose',
+                        securityLevel: 'strict',
                         flowchart: { htmlLabels: $htmlLabels }
                     });
 

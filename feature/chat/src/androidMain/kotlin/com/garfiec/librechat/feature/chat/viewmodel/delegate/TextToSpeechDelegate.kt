@@ -77,6 +77,7 @@ class TextToSpeechDelegate(
 
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) {
+                        if (utteranceId != finalUtteranceId) return
                         handle.update {
                             voice = voice.copy(currentlyReadingMessageId = null)
                             error = "Text-to-speech playback error"

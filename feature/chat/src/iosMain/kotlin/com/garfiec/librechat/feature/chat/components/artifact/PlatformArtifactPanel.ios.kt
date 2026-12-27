@@ -63,6 +63,9 @@ actual fun ArtifactPreviewSurface(
                 loadedHtml = html
             }
         },
+        onRelease = {
+            it.stopLoading()
+        },
     )
 }
 

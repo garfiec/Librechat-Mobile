@@ -33,6 +33,7 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepository
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.components.web.rememberWebAssetBaseUrl
+import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.artifact_preview_failed
 import kotlinx.coroutines.launch
@@ -195,6 +196,10 @@ internal fun ArtifactWebPage(
                     webView.show(html)
                     loadedHtml = html
                 }
+            },
+            onRelease = { view ->
+                if (webView == view) webView = null
+                safelyDestroyWebView(view)
             },
         )
 

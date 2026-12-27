@@ -354,6 +354,7 @@ class FileAttachmentDelegate(
 
     fun clearAttachedFiles() {
         pdfPrompts.clear()
+        uploadJobs.values.forEach(Job::cancel)
         uploadJobs.clear()
         _attachedFiles.update { emptyList() }
     }

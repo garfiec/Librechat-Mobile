@@ -512,6 +512,7 @@ fun MessageList(
     val currentIsStreaming by rememberUpdatedState(isStreaming)
     val currentIsNearBottom by rememberUpdatedState(isNearBottom)
     val currentSyncHold by rememberUpdatedState(syncHold)
+    val currentExtraEndPx by rememberUpdatedState(extraEndPx)
     LaunchedEffect(Unit) {
         var wasScrolling = false
         snapshotFlow {
@@ -533,7 +534,7 @@ fun MessageList(
                 viewportEnd = info.viewportEndOffset,
                 restLine = info.viewportEndOffset - info.afterContentPadding,
                 nearTail = currentIsNearBottom.value,
-                overhang = info.tailOverhang(extraEndPx),
+                overhang = info.tailOverhang(currentExtraEndPx),
             ) to pinnedToTail
         }.collect { (rest, pinned) ->
             if (!listHasFocus && currentFocusRequest == null && !currentIsStreaming && !currentSyncHold()) {
@@ -544,7 +545,7 @@ fun MessageList(
                     coroutineScope.launch {
                         follower.programmaticScroll = true
                         try {
-                            listState.scrollToTail(itemCount - 1, extraEndPx)
+                            listState.scrollToTail(itemCount - 1, currentExtraEndPx)
                         } finally {
                             follower.programmaticScroll = false
                         }
