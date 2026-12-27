@@ -86,7 +86,9 @@ class SendCompletionDelegate(
         // that VM starts temp-aware and skips its own loadConversation / loadConversationModel
         // upserts — see ChatViewModel.init and Navigator.navigateToChat.
         val isTemporary = handle.state.isTemporaryChat
-        if (isNewConversation) {
+        // The frame comes again when the stream reconnects before this landing is reset; a second
+        // hand-off would replace the first without what only the navigating one carries.
+        if (isNewConversation && handle.state.pendingNavigationConversationId != conversationId) {
             if (!isTemporary) {
                 // NonCancellable here and in the cache warm below: a project landing leaves the back
                 // stack as soon as its chat opens, clearing this ViewModel while these still run.

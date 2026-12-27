@@ -239,6 +239,16 @@ class SendCompletionDelegateTest {
     }
 
     @Test
+    fun `a created frame that comes again keeps what the first one handed over`() = runTest(StandardTestDispatcher()) {
+        spoken = true
+        val (delegate, _) = delegateWith(this)
+
+        repeat(2) { delegate.onConversationCreated("c-new", isNewConversation = true, originAccount = null) }
+
+        assertThat(selectionHandoff.take("c-new")?.awaitsSpokenReply).isTrue()
+    }
+
+    @Test
     fun `a new chat sent without a workspace hands the notice to the chat it opens`() = runTest(StandardTestDispatcher()) {
         val (delegate, _) = delegateWith(
             this,
