@@ -218,4 +218,18 @@ class SseEventMapperMcpAuthTest {
 
         assertThat(start.agentId).isEqualTo("agent_m")
     }
+
+    @Test
+    fun `a sign-in step open at a resume belongs to the agent whose call it names`() {
+        mapper.mapFrame(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[{"id":"step_a","agentId":"agent_m","groupId":1,"stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_a","name":"list_mcp_my_server","args":""}]}},{"id":"step_oauth_login_my_server:oauth:call_a","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"oauth:call_a","name":"oauth_mcp_my_server","type":"tool_call_chunk"}]}}],"aggregatedContent":[]}}""",
+            ),
+        )
+
+        val end = mapper.map(oauthEnd("call_a")) as StreamEvent.ToolCallComplete
+
+        assertThat(end.agentId).isEqualTo("agent_m")
+    }
 }
