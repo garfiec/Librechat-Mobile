@@ -168,7 +168,7 @@ class BookmarkChatsViewModel(
     private fun onPageFailed() {
         if (_uiState.value.conversationCount == 0) {
             _uiState.update { it.copy(loadFailed = true) }
-        } else {
+        } else if (!pager.state.value.loadMoreFailed) {
             _events.tryEmit(ConversationListEvent.ShowErrorRes(Res.string.bookmark_chats_load_error))
         }
     }

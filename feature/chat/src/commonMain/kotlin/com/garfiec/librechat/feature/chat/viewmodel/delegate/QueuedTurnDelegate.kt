@@ -84,6 +84,13 @@ class QueuedTurnDelegate(
     private var announcedOwed: Set<Pair<String, String?>> = emptySet()
 
     /**
+     * Set when an owed successor turn arrived while the client could not attach (e.g. still
+     * streaming) so the poll loop stays alive and retries once streaming ends even if later
+     * snapshots no longer list the admitted row.
+     */
+    private var pendingSuccessorAttach: Boolean = false
+
+    /**
      * Hands [spec] to the server and folds the answer back onto its row.
      *
      * The row is already in the queue, marked `Sending` — server-owned before the POST is even

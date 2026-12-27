@@ -469,6 +469,12 @@ class SteeringDelegate(
         it.isLive && it.turnEpoch == turnEpoch && (it.preempt || it.arming)
     }
 
+    /** Returns the non-blank text held for [steerId] or [clientSteerId], if known locally. */
+    fun textFor(steerId: String, clientSteerId: String? = null): String? {
+        val ids = listOfNotNull(steerId, clientSteerId?.takeIf { it.isNotBlank() && it != steerId })
+        return ids.firstNotNullOfOrNull { id -> records[id]?.text?.takeIf { it.isNotBlank() } }
+    }
+
     /**
      * A steer reached the run and is now part of the reply (`on_steer_applied`).
      *
@@ -476,12 +482,6 @@ class SteeringDelegate(
      * own 202, and the tombstone is what stops that ack from re-minting a chip for a steer
      * already in the content.
      */
-    /** Returns the non-blank text held for [steerId] or [clientSteerId], if known locally. */
-    fun textFor(steerId: String, clientSteerId: String? = null): String? {
-        val ids = listOfNotNull(steerId, clientSteerId?.takeIf { it.isNotBlank() && it != steerId })
-        return ids.firstNotNullOfOrNull { id -> records[id]?.text?.takeIf { it.isNotBlank() } }
-    }
-
     fun onSteerApplied(steerId: String, appliedQuotes: List<String> = emptyList(), clientSteerId: String? = null) {
         if (steerId.isBlank()) return
         // Both ids settle: the event can name either, depending on whether the server had learned

@@ -298,7 +298,10 @@ private fun AudienceStep(everyone: Boolean, actions: MarketplacePublishActions) 
 private fun AudienceOption(selected: Boolean, title: StringResource, description: StringResource, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
         AdaptiveRadioButton(selected = selected, onClick = null)
         Column(modifier = Modifier.padding(start = 8.dp)) {

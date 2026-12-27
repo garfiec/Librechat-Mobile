@@ -55,7 +55,6 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
         },
         onRelease = { webView ->
             (webView.tag as? RelayBridge)?.release()
-            configureLazyListWebView(webView)
             safelyDestroyWebView(webView)
         },
     )

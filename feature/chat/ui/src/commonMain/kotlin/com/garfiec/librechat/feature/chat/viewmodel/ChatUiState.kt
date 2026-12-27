@@ -488,6 +488,7 @@ data class ChatUiState(
     val streamingContent: String get() = content.streamingContent
     val streamingThinking: String get() = content.streamingThinking
     val streamingSummary: String get() = content.streamingSummary
+    val streamingSegments: List<LiveReplySegment> get() = content.streamingSegments
     val activeToolCalls: List<ActiveToolCall> get() = content.activeToolCalls
     val sandboxStartingToolCallIds: Set<String> get() = content.sandboxStartingToolCallIds
     val ptcTraces: Map<String, PtcTrace> get() = content.ptcTraces

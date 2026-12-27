@@ -65,6 +65,8 @@ fun StreamingMessageBubble(
     waiting: Boolean = false,
     /** Leaves out the sender row, as the saved message will ([com.garfiec.librechat.feature.chat.util.MessageNode.authorHidden]). */
     authorHidden: Boolean = false,
+    /** False for the header-only slot rendered above a leading tool call or steer segment. */
+    showWaitingWhenEmpty: Boolean = true,
 ) {
     if (chatLayoutStyle == ChatLayoutConstants.TWO_SIDED) {
         TwoSidedStreamingBubble(
@@ -80,6 +82,7 @@ fun StreamingMessageBubble(
             pendingSkills = pendingSkills,
             waiting = waiting,
             authorHidden = authorHidden,
+            showWaitingWhenEmpty = showWaitingWhenEmpty,
             modifier = modifier,
         )
     } else {
@@ -96,6 +99,7 @@ fun StreamingMessageBubble(
             pendingSkills = pendingSkills,
             waiting = waiting,
             authorHidden = authorHidden,
+            showWaitingWhenEmpty = showWaitingWhenEmpty,
             modifier = modifier,
         )
     }
@@ -115,6 +119,7 @@ private fun ThreadStreamingBubble(
     pendingSkills: List<String>,
     waiting: Boolean,
     authorHidden: Boolean,
+    showWaitingWhenEmpty: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val liveCd = streamingLiveDescription(streamingContent.isNotBlank())
@@ -196,7 +201,7 @@ private fun ThreadStreamingBubble(
                         streaming = true,
                         trailingCursor = true,
                     )
-                } else {
+                } else if (showWaitingWhenEmpty) {
                     StreamingWaitIndicator()
                 }
             }
@@ -218,6 +223,7 @@ private fun TwoSidedStreamingBubble(
     pendingSkills: List<String>,
     waiting: Boolean,
     authorHidden: Boolean,
+    showWaitingWhenEmpty: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val liveCd = streamingLiveDescription(streamingContent.isNotBlank())
@@ -303,7 +309,7 @@ private fun TwoSidedStreamingBubble(
                             streaming = true,
                             trailingCursor = true,
                         )
-                    } else {
+                    } else if (showWaitingWhenEmpty) {
                         StreamingWaitIndicator()
                     }
                 }

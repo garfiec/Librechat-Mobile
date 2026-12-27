@@ -517,7 +517,7 @@ class ChatViewModel(
                     val sent = sendDispatchDelegate.doSendWithSpec(spec, drained = true)
                     if (!sent &&
                         (spec.text.isNotBlank() || spec.attachments.isNotEmpty()) &&
-                        stateHandle.state.value.messageQueue.none { it.localId == spec.localId }
+                        stateHandle.state.messageQueue.none { it.localId == spec.localId }
                     ) {
                         queueOrchestrationDelegate.requeueRefusedDrain(spec)
                     }

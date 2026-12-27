@@ -327,6 +327,7 @@ internal fun MessagesState.resetLiveReply(
     streamingContent = text,
     streamingThinking = thinking,
     streamingSummary = "",
+    streamingSegments = emptyList(),
     activeToolCalls = emptyList(),
     sandboxStartingToolCallIds = emptySet(),
     streamingAttachments = emptyList(),

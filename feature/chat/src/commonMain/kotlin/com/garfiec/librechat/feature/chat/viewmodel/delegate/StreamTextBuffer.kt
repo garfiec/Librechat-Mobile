@@ -35,6 +35,7 @@ internal class StreamTextBuffer(
     val currentThinking: String get() = thinking.toString()
 
     fun appendText(chunk: String) {
+        if (chunk.isEmpty()) return
         text.append(chunk)
         val last = segments.lastOrNull()
         if (last is LiveReplySegment.Text) {
@@ -96,7 +97,7 @@ internal class StreamTextBuffer(
                     }
                 }
                 ContentType.STEER -> part.steerText()?.let { steer ->
-                    segments.add(LiveReplySegment.Steer(key = "stream_steer_${steerIndex++}", text = steer))
+                    segments.add(LiveReplySegment.Steer(key = "stream_steer_sync_${steerIndex++}", text = steer))
                 }
                 else -> Unit
             }

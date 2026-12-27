@@ -55,7 +55,6 @@ internal class CursorPager<T>(
     /** A first page with the loading spinner: on open, and for a new sort or search. */
     fun load() {
         loadMoreDeferred = false
-        _state.update { it.copy(loadMoreFailed = false) }
         loadFirstPage(Kind.LOAD)
     }
 
@@ -63,7 +62,6 @@ internal class CursorPager<T>(
     fun refresh() {
         if (_state.value.isRefreshing) return
         loadMoreDeferred = false
-        _state.update { it.copy(loadMoreFailed = false) }
         loadFirstPage(Kind.REFRESH)
     }
 
@@ -89,6 +87,8 @@ internal class CursorPager<T>(
     }
 
     fun retryLoadMore() {
+        val current = _state.value
+        if (current.nextCursor == null || current.isLoading || current.isRefreshing) return
         _state.update { it.copy(loadMoreFailed = false) }
         loadMore()
     }

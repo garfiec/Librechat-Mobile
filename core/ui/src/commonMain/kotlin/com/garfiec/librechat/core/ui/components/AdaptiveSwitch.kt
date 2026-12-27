@@ -62,7 +62,6 @@ fun AdaptiveSwitch(
     val thumbOffset by animateDpAsState(if (checked) ThumbTravel else 0.dp, label = "switchThumb")
     val toggle = if (onCheckedChange != null) {
         Modifier
-            .minimumInteractiveComponentSize()
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -71,6 +70,7 @@ fun AdaptiveSwitch(
                 indication = null,
                 onValueChange = onCheckedChange,
             )
+            .minimumInteractiveComponentSize()
     } else {
         Modifier
     }

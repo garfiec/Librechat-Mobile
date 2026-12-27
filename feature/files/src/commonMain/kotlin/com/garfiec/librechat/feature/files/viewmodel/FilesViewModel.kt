@@ -242,9 +242,9 @@ class FilesViewModel(
         loadMoreJob?.cancel()
         updateTransient {
             if (refreshing) {
-                copy(isRefreshing = true, isLoadingMore = false)
+                copy(isRefreshing = true, isLoading = false, isLoadingMore = false)
             } else {
-                copy(isLoading = true, isLoadingMore = false, error = null)
+                copy(isLoading = true, isRefreshing = false, isLoadingMore = false, error = null)
             }
         }
         firstPageJob = viewModelScope.launch {

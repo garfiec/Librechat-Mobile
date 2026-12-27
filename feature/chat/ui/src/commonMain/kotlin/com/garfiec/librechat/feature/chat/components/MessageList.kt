@@ -953,7 +953,8 @@ fun MessageList(
                         val toolCallsById = renderedToolCalls.associateBy { it.id }
                         val shownToolCallIds = mutableSetOf<String>()
                         val lastToolCallId = renderedToolCalls.lastOrNull()?.id
-                        val hasLeadingHeader = streamingSegments.firstOrNull() is com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Text
+                        val hasLeadingHeader = streamingSegments.firstOrNull() is
+                            com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Text
 
                         if (!hasLeadingHeader) {
                             item(key = streamingSlotKey) {
@@ -972,6 +973,7 @@ fun MessageList(
                                         streamingSummary = streamingSummary,
                                         pendingSkills = pendingSkills,
                                         waiting = false,
+                                        showWaitingWhenEmpty = false,
                                     )
                                 }
                             }
@@ -979,6 +981,9 @@ fun MessageList(
 
                         streamingSegments.forEachIndexed { index, segment ->
                             val isFirst = hasLeadingHeader && index == 0
+                            val afterSteer = index > 0 &&
+                                streamingSegments[index - 1] is
+                                com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Steer
                             val itemKey = if (isFirst) streamingSlotKey else segment.key
                             when (segment) {
                                 is com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Text -> {
@@ -988,7 +993,7 @@ fun MessageList(
                                                 streamingContent = streamingSegmentText(segment.key),
                                                 senderName = streamingSenderName,
                                                 avatar = streamingAvatar,
-                                                authorHidden = if (isFirst) streamingAuthorHidden else true,
+                                                authorHidden = if (isFirst) streamingAuthorHidden else !afterSteer,
                                                 fontSizeMultiplier = fontSizeMultiplier,
                                                 chatLayoutStyle = chatLayoutStyle,
                                                 showAvatars = showAvatars,
@@ -1010,7 +1015,11 @@ fun MessageList(
                                             CompositionLocalProvider(LocalExpansionScope provides replyScope) {
                                                 StreamingToolCallCard(
                                                     toolCall = toolCall,
-                                                    modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                                                    modifier = Modifier.streamingContentColumnPadding(
+                                                        chatLayoutStyle,
+                                                        showAvatars,
+                                                        showBubbles,
+                                                    ),
                                                     baseUrl = baseUrl,
                                                     streamingAttachments = streamingWorkspace.inline,
                                                     showImageDescriptions = showImageDescriptions,
@@ -1030,7 +1039,11 @@ fun MessageList(
                                             userAvatarUrl = userAvatarUrl,
                                             fontSizeMultiplier = fontSizeMultiplier,
                                             useKatex = useKatex,
-                                            modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                                            modifier = Modifier.streamingContentColumnPadding(
+                                                chatLayoutStyle,
+                                                showAvatars,
+                                                showBubbles,
+                                            ),
                                         )
                                     }
                                 }
