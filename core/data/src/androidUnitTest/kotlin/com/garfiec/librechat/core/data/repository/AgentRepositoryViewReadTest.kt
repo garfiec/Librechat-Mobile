@@ -42,6 +42,25 @@ class AgentRepositoryViewReadTest {
         coVerify(exactly = 1) { agentsApi.getAgent("a1") }
     }
 
+    @Test
+    fun `viewing an agent newer than the cached list has the list read again`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returnsMany listOf(
+            AgentListResponse(data = listOf(Agent(id = "a1"))),
+            AgentListResponse(data = listOf(Agent(id = "a1"), Agent(id = "a2"))),
+        )
+        coEvery { agentsApi.getAgent(any()) } answers { Agent(id = firstArg()) }
+        val repository = repository()
+        repository.getAgents()
+
+        repository.getAgentForViewing("a1")
+        repository.getAgents()
+        coVerify(exactly = 1) { agentsApi.getAgents(null) }
+
+        repository.getAgentForViewing("a2")
+        val listed = (repository.getAgents() as Result.Success).data
+        assertThat(listed.map { it.id }).containsExactly("a1", "a2")
+    }
+
     // What decoding a VIEW body yields: the model's "general" default and not promoted.
     private fun viewBody(id: String) = Agent(id = id, model = "gpt-5")
 

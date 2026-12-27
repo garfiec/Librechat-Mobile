@@ -104,6 +104,8 @@ class AgentRepositoryImpl(
         // isPublic and the contacts' detail.
         return safeApiCall {
             val agent = agentsApi.getAgent(id)
+            // Shared or created since the list was read: a chat started on it looks for it there.
+            if (cache.peek { agents -> agents.none { it.id == id } } == true) cache.invalidate()
             // Decoding the VIEW body fills in "general"/false; those are not the agent's.
             val listed = listedLabels.get(id)
             agent.copy(
