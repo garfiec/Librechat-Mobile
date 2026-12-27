@@ -84,6 +84,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -648,6 +649,14 @@ fun DrawerContent(
                     viewMemory.listIndex = index
                     viewMemory.listOffset = offset
                 }
+        }
+        // A lazy list stays on the row it showed first, so a group added above it (Running, on a send)
+        // would open out of sight. An effect that runs before the layout, not a LaunchedEffect.
+        DisposableEffect(uiState.groupedConversations.firstOrNull()?.first?.key) {
+            if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+                listState.requestScrollToItem(0)
+            }
+            onDispose {}
         }
         val currentOnLoadMore by rememberUpdatedState(onLoadMore)
 
