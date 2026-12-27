@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">Това изпълнение се промени. Проверете за нов преглед или вижте резултата му в „Активност“.</string>
     <string name="fixed_run_live_interrupted">Личният поток приключи по-рано. Проверете това изпълнение, преди да предприемете друго действие.</string>
     <string name="fixed_run_live_reconnect">Повторно свързване с това изпълнение</string>
+    <string name="schedule_run_skipped_overlap">Вече тече изпълнение. Опитайте отново, когато приключи.</string>
+    <string name="schedule_run_skipped_balance">Изпълнението е пропуснато: недостатъчен баланс.</string>
+    <string name="schedule_run_skipped_capacity">В момента тече твърде много изпълнения. Опитайте отново след малко.</string>
+    <string name="schedule_run_skipped_rate_limited">Твърде много съобщения. Опитайте отново след малко.</string>
+    <string name="schedule_run_now_failed">Изпълнението не можа да започне. Опитайте отново.</string>
 </resources>

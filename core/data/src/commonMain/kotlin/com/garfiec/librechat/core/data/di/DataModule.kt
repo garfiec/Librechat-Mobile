@@ -90,6 +90,8 @@ import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.KeyRepositoryImpl
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.MarketplaceRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
@@ -618,6 +620,10 @@ val dataModule = module {
             activeAccountProvider = get(),
             artifacts = get(),
         )
+    }
+
+    single<LiveArtifactsRepository> {
+        LiveArtifactsRepositoryImpl(api = get(), configRepository = get(), activeAccountProvider = get(), json = get())
     }
 
     single<ArtifactsRepository> {

@@ -51,7 +51,7 @@ class AclPolicy(
     val defaultRoleId: String?,
 ) {
     companion object {
-        /** A Chat Project (v0.8.10-rc1): its owner shares it as viewer or editor. */
+        /** A Chat Project (v0.9.0-rc1): its owner shares it as viewer or editor. */
         val Project = AclPolicy(
             resourceType = ResourceType.PROJECT,
             permissionType = PermissionType.PROJECTS,

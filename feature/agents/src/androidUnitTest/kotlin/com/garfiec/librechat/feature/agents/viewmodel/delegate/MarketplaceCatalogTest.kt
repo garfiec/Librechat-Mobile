@@ -304,4 +304,15 @@ class MarketplaceCatalogTest {
         val on = catalog.filter { selected.isMarketplaceItemSelected(it) }.map { it.id }
         assertThat(on).containsExactly(ToolConstants.WEB_SEARCH, "wolfram", "search", "skill-1")
     }
+
+    @Test
+    fun `memory is listed only when offered, and reads as on only while the agent may write`() {
+        assertThat(state().marketplaceCatalog().map { it.id }).doesNotContain(ToolConstants.MEMORY)
+
+        val offered = state().copy(isMemoryOffered = true, selectedTools = listOf(ToolConstants.MEMORY))
+        val memory = offered.marketplaceCatalog().single { it.id == ToolConstants.MEMORY }
+
+        assertThat(offered.isMarketplaceItemSelected(memory)).isTrue()
+        assertThat(offered.copy(memoryAccess = "none").isMarketplaceItemSelected(memory)).isFalse()
+    }
 }

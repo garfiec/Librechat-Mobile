@@ -78,6 +78,8 @@ fun ChatRoot(
     thinkingOpenByDefault: Boolean,
     /** Backs [LocalCollapseLongUserMessages]. Required for the same reason as [thinkingOpenByDefault]. */
     collapseLongUserMessages: Boolean,
+    /** Backs [LocalFollowResponse]. Required for the same reason as [thinkingOpenByDefault]. */
+    followResponse: Boolean,
     /** Backs [LocalToolContent]: fetches previewed tool calls in full. Null where nothing is previewed. */
     toolContent: ToolContentHost? = null,
     content: @Composable () -> Unit,
@@ -111,6 +113,7 @@ fun ChatRoot(
             mcpSignIn = mcpSignIn,
             thinkingOpenByDefault = thinkingOpenByDefault,
             collapseLongUserMessages = collapseLongUserMessages,
+            followResponse = followResponse,
             toolContent = toolContent,
             subagentThreadsSheet = { parentConversationId, focusParentToolCallId, focusThreadId, onDismiss ->
                 SubagentThreadsSheet(

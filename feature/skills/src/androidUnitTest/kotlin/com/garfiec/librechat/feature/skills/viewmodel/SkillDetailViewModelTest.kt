@@ -77,6 +77,7 @@ class SkillDetailViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { roleRepository.userPermissions } returns MutableStateFlow(createAndShare)
         every { configRepository.startupConfig } returns startupConfig
+        every { configRepository.detectedBackend } returns MutableStateFlow(null)
         coEvery { repo.getSkill("sk-1") } returns Result.Success(skill())
         coEvery { repo.getSkillStates() } returns Result.Success(emptyMap())
         coEvery { repo.getSkillEffectivePermissions() } returns Result.Success(emptyMap())

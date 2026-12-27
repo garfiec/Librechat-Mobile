@@ -588,21 +588,21 @@ class ChatViewModelQueuedSkillsTest {
     @Test
     fun `a queued edit shows the item's own quotes and saves what is there`() =
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
-            vm.addPendingQuote("queued excerpt")
+            vm.quote("queued excerpt")
             vm.onInputChanged(TEXT)
             vm.queueMessage()
             runCurrent()
             val queued = vm.uiState.value.messageQueue.single()
             assertThat(queued.quotes).containsExactly("queued excerpt")
             // An excerpt staged for the next new message, before the edit starts.
-            vm.addPendingQuote("draft excerpt")
+            vm.quote("draft excerpt")
 
             vm.editQueued(queued.localId)
             runCurrent()
             assertThat(vm.uiState.value.pendingQuotes).containsExactly("queued excerpt")
 
             vm.removeDraftItem(DraftItem.Quote(0, vm.uiState.value.pendingQuotes[0]))
-            vm.addPendingQuote("edited excerpt")
+            vm.quote("edited excerpt")
             vm.commitQueuedEdit()
             runCurrent()
 
@@ -613,15 +613,15 @@ class ChatViewModelQueuedSkillsTest {
     @Test
     fun `cancelling a queued edit gives the item back its quotes and the draft its own`() =
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
-            vm.addPendingQuote("queued excerpt")
+            vm.quote("queued excerpt")
             vm.onInputChanged(TEXT)
             vm.queueMessage()
             runCurrent()
-            vm.addPendingQuote("draft excerpt")
+            vm.quote("draft excerpt")
 
             vm.editQueued(vm.uiState.value.messageQueue.single().localId)
             runCurrent()
-            vm.addPendingQuote("thrown away")
+            vm.quote("thrown away")
             vm.cancelQueuedEdit()
             runCurrent()
 
@@ -671,7 +671,7 @@ class ChatViewModelQueuedSkillsTest {
 
     @Test
     fun `undo puts a removed quote back where it was`() = queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
-        listOf("one", "two", "three").forEach(vm::addPendingQuote)
+        listOf("one", "two", "three").forEach { vm.quote(it) }
 
         vm.removeDraftItem(DraftItem.Quote(index = 0, text = "one"))
         vm.undoDraftRemoval(checkNotNull(vm.uiState.value.pendingDraftUndo).id)

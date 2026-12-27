@@ -206,6 +206,7 @@ internal fun CompareSetupPicker(
         onSetApiKey = { name -> onNavigateToProviderKeys(name) },
         modifier = modifier,
         serverUrl = uiState.serverUrl,
+        profileName = uiState.profileName,
         favoriteAgentIds = uiState.favoriteAgentIds,
         favoriteModelKeys = uiState.favoriteModelKeys,
         favoriteSpecNames = uiState.favoriteSpecNames,

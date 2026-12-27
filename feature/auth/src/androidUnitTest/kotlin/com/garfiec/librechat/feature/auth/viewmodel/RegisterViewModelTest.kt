@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.AccessGatewayException
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.common.result.toSafeError
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
 import com.garfiec.librechat.core.data.repository.AuthRepository
@@ -173,6 +174,27 @@ class RegisterViewModelTest {
         viewModel.register()
         assertThat(viewModel.uiState.value.refusal).isNull()
         assertThat(viewModel.uiState.value.registerError).isEqualTo(RegisterError.PasswordMismatch)
+    }
+
+    @Test
+    fun `a server still starting up is worded as such, and the form stays for a retry`() = runTest {
+        val body = """{"message":"The server is still starting up and needs a moment.","code":"REGISTRATION_NOT_READY"}"""
+        coEvery { authRepository.register(any(), any(), any(), any()) } returns
+            ApiException(503, "server message", body = body, serverAuthored = true).toSafeError()
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        fillValidFields()
+        viewModel.register()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.registerError).isEqualTo(RegisterError.ServerStarting)
+        assertThat(viewModel.uiState.value.password).isEqualTo("password123")
+
+        coEvery { authRepository.register(any(), any(), any(), any()) } returns Result.Success(Unit)
+        viewModel.register()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.registerError).isNull()
+        assertThat(viewModel.uiState.value.outcome).isNotNull()
     }
 
     @Test

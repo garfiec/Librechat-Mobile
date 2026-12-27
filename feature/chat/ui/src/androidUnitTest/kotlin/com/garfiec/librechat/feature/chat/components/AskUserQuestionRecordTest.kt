@@ -62,6 +62,22 @@ class AskUserQuestionRecordTest {
         assertThat(partialOptions?.options).containsExactly(AskUserQuestionOption("ok", "v"))
     }
 
+    /** The tool makes `value` optional, so a saved call can hold options that are only labels. */
+    @Test
+    fun `an option without a value uses its label`() {
+        val args = """{"question":"Pick","options":[{"label":"Red"},{"label":"Blue","value":"b"}]}"""
+        val parsed = parseAskUserQuestion(args)
+
+        assertThat(parsed?.options)
+            .containsExactly(AskUserQuestionOption("Red", "Red"), AskUserQuestionOption("Blue", "b")).inOrder()
+        assertThat(askAnswerDisplay(parsed, "Red").selectedValues).containsExactly("Red")
+
+        val batch = parseAskUserQuestionBatch(
+            Json.parseToJsonElement("""{"questions":[{"id":"q1","question":"Pick","options":[{"label":"Red"},{"label":"Blue"}]}]}"""),
+        )
+        assertThat(batch.single().question.options.map { it.value }).containsExactly("Red", "Blue").inOrder()
+    }
+
     /** Lenient parsing turns a bare word back into a string; unwrapping must still terminate. */
     @Test
     fun `a self-reparsing primitive terminates`() {

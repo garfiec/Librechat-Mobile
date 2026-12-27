@@ -1,8 +1,10 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.ui.UiStyle
+import com.garfiec.librechat.core.ui.components.rememberListDragSelection
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.feature.chat.util.HeaderLabel
 import com.garfiec.librechat.feature.chat.util.KeyHint
@@ -35,6 +37,28 @@ private fun PickerMixedWithModelsChipMaterialPreview() = SkillsSurface(UiStyle.M
 private fun PickerModelsComparingMaterialPreview() = SkillsSurface(UiStyle.MATERIAL) {
     PickerHost("/model ", modelBlock = ModelPickerBlock.COMPARING)
 }
+
+// The model sheet's header for an endpoint whose address the server blocks, beside an ordinary one.
+@PreviewNarrowScreens
+@Composable
+private fun BlockedEndpointHeaderPreview() = SkillsSurface(UiStyle.MATERIAL) {
+    Column {
+        PreviewEndpointHeader("OpenAI", blocked = false)
+        PreviewEndpointHeader("Our research gateway", blocked = true)
+    }
+}
+
+@Composable
+private fun PreviewEndpointHeader(label: String, blocked: Boolean) = EndpointGroupHeader(
+    endpointName = "openAI",
+    displayLabel = label,
+    modelCount = 4,
+    isExpanded = false,
+    iconUrl = null,
+    onToggle = {},
+    dragSelection = rememberListDragSelection(),
+    blocked = blocked,
+)
 
 private fun previewModel(
     title: String,

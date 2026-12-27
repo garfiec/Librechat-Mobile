@@ -162,6 +162,20 @@ class SseEventMapperTest {
         assertThat(tc.executor).isEqualTo("attached_workspace")
     }
 
+    @Test
+    fun `a completion whose skill edit was held says it was only suggested`() {
+        fun completed(stamp: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_completed","data":{"result":{"id":"step_1","tool_call":""" +
+                    """{"id":"call_1","name":"edit_file","output":"ok"$stamp}}}}""",
+            ),
+        ) as StreamEvent.ToolCallComplete
+        assertThat(completed(""","skillLearning":{"verdict":"suggested"}""").suggestedChange).isTrue()
+        assertThat(completed(""","skillLearning":{"verdict":"applied"}""").suggestedChange).isFalse()
+        assertThat(completed("").suggestedChange).isFalse()
+    }
+
     // --- on_steer_applied quotes (v0.8.8-rc2) ---
 
     @Test
@@ -1355,6 +1369,67 @@ class SseEventMapperTest {
         assertThat(delta("step_r", """ and 4"""))
             .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call_r", input = """{"description":"Sum 3 and 4"}"""))
         assertThat(delta("step_d", """ more""")).isNull()
+    }
+
+    @Test
+    fun `a resume sync goes on with the titles of two artifacts a snapshot holds half-written`() {
+        mapper.resetState()
+        fun step(id: String) =
+            """{"id":"$id","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call-$id","name":"create_artifact","args":{}}]}}"""
+        fun part(id: String, args: String) =
+            """{"type":"tool_call","tool_call":{"id":"call-$id","name":"create_artifact","args":${Json.encodeToString(args)}}}"""
+        val parts = listOf(part("s0", """{"title":"One \"""), part("s1", """{"title":"Tw""")).joinToString(",")
+        mapper.mapFrame(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[${step("s0")},${step("s1")}],"aggregatedContent":[$parts]}}""",
+            ),
+        )
+        // A later chunk names neither the call nor the tool.
+        fun delta(id: String, args: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"$id","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(args)}}]}}}""",
+            ),
+        )
+
+        assertThat(delta("s1", """o","files":["""))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call-s1", input = """{"title":"Two"}"""))
+        assertThat(delta("s0", """"half\""""" + "\""))
+            .isEqualTo(StreamEvent.ToolCallArgs(toolCallId = "call-s0", input = """{"title":"One \"half\""}"""))
+        // The title is whole, so the files are not followed.
+        assertThat(delta("s1", """{"path":"index.html","content":"x"}]}""")).isNull()
+    }
+
+    @Test
+    fun `a snapshot replaces the arguments followed before the cut`() {
+        fun call(tool: String) =
+            """{"id":"s-$tool","stepDetails":{"type":"tool_calls","tool_calls":[{"id":"c-$tool","name":"$tool","args":{}}]}}"""
+        fun delta(tool: String, text: String) = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_delta","data":{"id":"s-$tool","delta":{"type":"tool_calls","tool_calls":[{"index":0,"args":${Json.encodeToString(text)}}]}}}""",
+            ),
+        )
+        listOf("create_artifact", "subagent").forEach { tool ->
+            mapper.map(SseEvent(event = "", data = """{"event":"on_run_step","data":${call(tool)}}"""))
+        }
+        delta("create_artifact", """{"title":"Review for th""")
+        delta("subagent", """{"description":"Sum th""")
+
+        fun part(tool: String, args: String) =
+            """{"type":"tool_call","tool_call":{"id":"c-$tool","name":"$tool","args":${Json.encodeToString(args)}}}"""
+        val parts = part("create_artifact", """{"title":"Review for the board","content":"<p>""") + "," +
+            part("subagent", """{"description":"Sum three num""")
+        mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"sync":true,"resumeState":{"runSteps":[${call("create_artifact")},${call("subagent")}],"aggregatedContent":[$parts]}}""",
+            ),
+        )
+
+        assertThat(delta("create_artifact", "Row 9</p>")).isNull()
+        assertThat((delta("subagent", "bers") as StreamEvent.ToolCallArgs).input).isEqualTo("""{"description":"Sum three numbers"}""")
     }
 
     @Test

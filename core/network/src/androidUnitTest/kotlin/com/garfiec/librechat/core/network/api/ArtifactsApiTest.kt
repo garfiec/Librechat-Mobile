@@ -1,0 +1,100 @@
+package com.garfiec.librechat.core.network.api
+
+import com.garfiec.librechat.core.model.exhibits.LiveCallRequest
+import com.garfiec.librechat.core.model.exhibits.LiveCallsRequest
+import com.garfiec.librechat.core.model.exhibits.LiveConsentRequest
+import com.garfiec.librechat.core.network.di.librechatJson
+import com.google.common.truth.Truth.assertThat
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutCapability
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.HttpRequestData
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.content.TextContent
+import io.ktor.http.contentType
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Test
+
+/** The `/api/artifacts` wire shapes of artifacts inside artifacts and of live data, through the app's JSON settings. */
+class ArtifactsApiTest {
+    private val requests = mutableListOf<HttpRequestData>()
+
+    private fun api(response: String): ArtifactsApi {
+        val engine = MockEngine { request ->
+            requests += request
+            respond(response, headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+        return ArtifactsApi(
+            HttpClient(engine) {
+                install(ContentNegotiation) { json(librechatJson) }
+                install(HttpTimeout) { requestTimeoutMillis = 30_000 }
+                defaultRequest { contentType(ContentType.Application.Json) }
+            },
+        )
+    }
+
+    @Test
+    fun `a place's ticket is posted alone and its slot comes back as it was sent`() = runTest {
+        val slot = """{"isShown":true,"title":"T","url":"https://art/x","scope":"https://art/","isPlain":true}"""
+
+        val opened = api(slot).openPlace("ticket-1")
+
+        assertThat(opened.toString()).isEqualTo(slot)
+        assertThat(requests.single().method).isEqualTo(HttpMethod.Post)
+        assertThat(requests.single().url.encodedPath).isEqualTo("/api/artifacts/embeds")
+        assertThat((requests.single().body as TextContent).text).isEqualTo("""{"ticket":"ticket-1"}""")
+    }
+
+    @Test
+    fun `hidden places are read from the version's embeds`() = runTest {
+        val hidden = api("""{"places":[{"name":"sales","reason":"no_link"}]}""").hiddenPlaces("a1", "live")
+
+        assertThat(requests.single().url.encodedPath).isEqualTo("/api/artifacts/a1/versions/live/embeds")
+        assertThat(hidden.places.single().reason).isEqualTo("no_link")
+    }
+
+    @Test
+    fun `a page's calls are posted together and their lines come back one by one`() = runTest {
+        val lines = api("{\"user\":\"u1\"}\n{\"index\":0,\"ok\":true}\n").liveCalls(
+            "a1",
+            3,
+            LiveCallsRequest(listOf(LiveCallRequest("sales", mapOf("year" to JsonPrimitive(2026))), LiveCallRequest("stock", emptyMap()))),
+        ).toList()
+
+        assertThat(lines).containsExactly("""{"user":"u1"}""", """{"index":0,"ok":true}""").inOrder()
+        assertThat(requests.single().url.encodedPath).isEqualTo("/api/artifacts/a1/versions/3/calls")
+        assertThat((requests.single().body as TextContent).text)
+            .isEqualTo("""{"calls":[{"name":"sales","params":{"year":2026}},{"name":"stock","params":{}}]}""")
+    }
+
+    @Test
+    fun `asking and answering what a page may read waits as long as the server does`() = runTest {
+        val api = api("""{"user":"u1","stamp":"s1","isAnswered":false,"offers":[]}""")
+
+        api.liveQuestion("a1", 3)
+        api.answerLiveQuestion("a1", 3, LiveConsentRequest("s1", emptyList()))
+
+        assertThat(requests.map { it.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis })
+            .containsExactly(Long.MAX_VALUE, Long.MAX_VALUE)
+    }
+
+    @Test
+    fun `an answer that allows nothing still sends its empty list`() = runTest {
+        val question = api("""{"user":"u1","stamp":"s2","isAnswered":true,"offers":[{"name":"sales","server":"crm","tool":"q",""" +
+            """"arguments":{"a":1},"params":{"day":{"type":"date","min":"2026-01-01","max":"2026-12-31"}},"kind":"reads"}]}""")
+            .answerLiveQuestion("a1", 3, LiveConsentRequest("s1", emptyList()))
+
+        assertThat((requests.single().body as TextContent).text).isEqualTo("""{"stamp":"s1","allow":[]}""")
+        assertThat(question.offers.single().params["day"]?.min).isEqualTo(JsonPrimitive("2026-01-01"))
+    }
+}

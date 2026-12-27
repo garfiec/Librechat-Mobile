@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 /**
- * How edits an agent makes to a skill are handled (0.8.10-rc1), least to most autonomous, so an
+ * How edits an agent makes to a skill are handled (0.9.0-rc1), least to most autonomous, so an
  * index comparison ranks two modes. MIRRORED from upstream `skillLearningModes`
  * (`packages/data-provider/src/types/skills.ts`).
  */

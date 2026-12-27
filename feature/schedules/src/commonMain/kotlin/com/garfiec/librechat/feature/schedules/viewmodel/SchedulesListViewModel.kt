@@ -161,10 +161,9 @@ class SchedulesListViewModel(
             val result = scheduleRepository.runScheduleNow(schedule.id)
             when (result) {
                 is Result.Success -> onStarted(result.data.conversationId)
-                is Result.Error -> if (result.isSignInRequired) {
-                    _uiState.value = _uiState.value.copy(notice = SchedulesListNotice.SIGN_IN_REQUIRED)
-                } else {
-                    reportWriteFailure(result)
+                is Result.Error -> when (val skipped = result.runSkippedNotice) {
+                    null -> reportWriteFailure(result)
+                    else -> _uiState.value = _uiState.value.copy(notice = skipped)
                 }
                 is Result.Loading -> Unit
             }
@@ -342,7 +341,7 @@ class SchedulesListViewModel(
         const val CONSENT_MIN_VERSION = "0.8.9-rc1"
 
         /** Confirm takes the owner's choice of tools (`allow`), and the old body answers 400. */
-        const val RUN_GRANT_MIN_VERSION = "0.8.10-rc1"
+        const val RUN_GRANT_MIN_VERSION = "0.9.0-rc1"
         const val RUN_GRANT_LANDED = "2026-11-19"
     }
 

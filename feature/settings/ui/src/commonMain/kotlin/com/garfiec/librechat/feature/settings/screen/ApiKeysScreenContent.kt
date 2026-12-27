@@ -73,7 +73,7 @@ fun ApiKeysContent(
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
     onShowCreateDialog: () -> Unit,
-    onCreateKey: (name: String) -> Unit,
+    onCreateKey: (name: String, ownChatsOnly: Boolean) -> Unit,
     onDismissCreateDialog: () -> Unit,
     onDeleteKey: (id: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -230,6 +230,7 @@ fun ApiKeysContent(
         ApiKeyCreateDialog(
             createdKey = uiState.createdKey,
             isCreating = uiState.isCreating,
+            canLimitToOwnChats = uiState.canLimitToOwnChats,
             onCreateKey = onCreateKey,
             onDismiss = onDismissCreateDialog,
         )
@@ -291,6 +292,13 @@ internal fun ApiKeyCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(Res.string.created_prefix, formatDate(createdAt)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (apiKey.ownChatsOnly) {
+                    Text(
+                        text = stringResource(Res.string.api_key_own_chats_label),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

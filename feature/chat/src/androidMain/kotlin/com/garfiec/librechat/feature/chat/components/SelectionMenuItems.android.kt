@@ -7,60 +7,60 @@ import androidx.compose.foundation.text.contextmenu.data.TextContextMenuSession
 import androidx.compose.foundation.text.contextmenu.modifier.appendTextContextMenuComponents
 import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import com.garfiec.librechat.core.common.result.suspendRunCatching
 import com.garfiec.librechat.feature.chat.resources.Res
-import com.garfiec.librechat.feature.chat.resources.selection_add_to_chat
+import com.garfiec.librechat.feature.chat.resources.selection_ask_beside
+import com.garfiec.librechat.feature.chat.resources.selection_dictate_reply
+import com.garfiec.librechat.feature.chat.resources.selection_quote
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-object AddToChatMenuKey
+/** Keys of the items [selectionMenuItems] adds. */
+enum class SelectionMenuKey { QUOTE, ASK_BESIDE, DICTATE }
+
+internal actual val selectionMenuTakesItems: Boolean = true
 
 /**
- * Adds an "Add to chat" item to the selection toolbar of every text below this modifier (v0.8.7
- * quotes, upstream #13868): tapping it stages the selected excerpt as a pending quote chip.
- *
  * **Must stay a modifier, not a provider wrapper.** Foundation collects a menu's components by
  * walking the toolbar handler's ANCESTORS (`collectTextContextMenuData` → `traverseAncestors`),
  * and every `SelectionContainer` installs the platform toolbar provider *inside itself*
  * (`CommonContextMenuArea` → `ProvideDefaultPlatformTextContextMenuProviders`) — so a
  * `LocalTextContextMenuToolbarProvider` published above the thread is null when read there and
- * shadowed if written, and the item silently never reaches the toolbar.
+ * shadowed if written, and the items silently never reach the toolbar.
  *
- * The item needs the SELECTED TEXT, which foundation exposes nowhere public (the hoisting overload
- * carries anchors, not text). The only conduit is the built-in Copy item's own onClick, so the
- * appended item drives that and lifts the text off the clipboard, restoring the previous clip
- * afterwards. The filter is how Copy is reached — a builder cannot read what has already been
- * collected — and it drops the item from any menu that has no Copy, so a text field's paste-only
- * menu cannot stage a stale clipboard.
- *
- * When [enabled] is false (pre-0.8.7 server, unknown version, assistants endpoint) nothing is
- * added.
+ * An item needs the SELECTED TEXT, and a menu item's own session carries none. The built-in Copy
+ * item's onClick has it, so an added item drives that and lifts the text off the clipboard,
+ * restoring the previous clip afterwards. The filter is how Copy is reached — a builder cannot read
+ * what has already been collected — and it drops the items from any menu that has no Copy, so a text
+ * field's paste-only menu cannot stage a stale clipboard.
  */
 @Composable
-internal actual fun Modifier.addToChatSelectionItem(
-    enabled: Boolean,
-    onAddToChat: (String) -> Unit,
-): Modifier {
-    if (!enabled) return this
+internal actual fun Modifier.selectionMenuItems(actions: SelectionActions?): Modifier {
+    if (actions == null) return this
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val label = stringResource(Res.string.selection_add_to_chat)
-    val currentOnAdd by rememberUpdatedState(onAddToChat)
-    val capture = remember(clipboard, scope) { SelectionQuoteCapture(clipboard, scope) }
+    val quoteLabel = stringResource(Res.string.selection_quote)
+    val askLabel = stringResource(Res.string.selection_ask_beside)
+    val dictateLabel = stringResource(Res.string.selection_dictate_reply)
+    val capture = remember(clipboard, scope) { SelectionCapture(clipboard, scope) }
     return this
         .appendTextContextMenuComponents {
             capture.onMenuRebuilt()
-            item(key = AddToChatMenuKey, label = label) {
-                capture.stageSelection(this) { currentOnAdd(it) }
+            item(key = SelectionMenuKey.QUOTE, label = quoteLabel) {
+                capture.take(this, actions.onQuote)
+            }
+            actions.onAskBeside?.let { ask ->
+                item(key = SelectionMenuKey.ASK_BESIDE, label = askLabel) { capture.take(this, ask) }
+            }
+            actions.onDictate?.let { dictate ->
+                item(key = SelectionMenuKey.DICTATE, label = dictateLabel) { capture.take(this, dictate) }
             }
         }
         .filterTextContextMenuComponents { component ->
@@ -70,14 +70,14 @@ internal actual fun Modifier.addToChatSelectionItem(
                     capture.copyItem = component
                     true
                 }
-                component.key == AddToChatMenuKey -> capture.copyItem != null
+                component.key is SelectionMenuKey -> capture.copyItem != null
                 else -> true
             }
         }
 }
 
 /** Lifts the current selection off the clipboard by driving the menu's own Copy item. */
-private class SelectionQuoteCapture(
+private class SelectionCapture(
     private val clipboard: Clipboard,
     private val scope: CoroutineScope,
 ) {
@@ -88,7 +88,7 @@ private class SelectionQuoteCapture(
         copyItem = null
     }
 
-    fun stageSelection(session: TextContextMenuSession, onAddToChat: (String) -> Unit) {
+    fun take(session: TextContextMenuSession, onTaken: (String) -> Unit) {
         val copyItem = copyItem ?: return
         scope.launch {
             val previous = suspendRunCatching { clipboard.getClipEntry() }.getOrNull()
@@ -115,7 +115,7 @@ private class SelectionQuoteCapture(
             // selection to stage. Staging the stale clip instead would quote text they never
             // selected — say nothing rather than the wrong thing.
             if (captured == null) return@launch
-            onAddToChat(captured)
+            onTaken(captured)
             suspendRunCatching { clipboard.setClipEntry(previous) }
         }
     }

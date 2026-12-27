@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,6 +48,14 @@ class VoiceInputDelegate(
     // hung server upload — otherwise the mic sat unresponsive (the isTranscribing start-guard blocks a
     // retry) with no way to cancel until the network call resolved on its own.
     private var transcribeJob: Job? = null
+
+    /** Watches a server recording for the pause that ends it, when the user asked for that. */
+    private var pauseJob: Job? = null
+
+    /** Whether the last take heard speech: words from the recognizer, or sound in a recording. */
+    var heardSpeech: Boolean = false
+        private set
+        get() = field || browserBuffer.producedText
 
     // Loads + latches the server-STT flag with the shared "unknown vs disabled" retry policy. Until
     // it has resolved once (gate.loaded), serverSttEnabled=false is "unknown", not "disabled" — so
@@ -78,6 +87,8 @@ class VoiceInputDelegate(
         ) {
             return
         }
+        heardSpeech = false
+        browserBuffer.begin(handle.state.composer.dictationText)
         when (SttEngine.fromStored(sttEngine.value)) {
             SttEngine.EXTERNAL -> startExternalRecording()
             SttEngine.BROWSER -> startBrowserRecording()
@@ -114,7 +125,7 @@ class VoiceInputDelegate(
                 // Drop the in-progress dictation if the user hasn't edited the field since our last write.
                 handle.update {
                     voice = voice.copy(isRecording = false, isTranscribing = false)
-                    composer = composer.copy(inputText = browserBuffer.revert(composer.inputText))
+                    composer = composer.withDictation(browserBuffer.revert(composer.dictationText))
                 }
             }
             recorder != null -> {
@@ -141,8 +152,6 @@ class VoiceInputDelegate(
     // ── Browser engine: in-process SpeechRecognizer with live partials ──
 
     private fun startBrowserRecording() {
-        browserBuffer.begin(handle.state.inputText)
-
         val controller = SpeechRecognizerController(appContext).apply {
             onPartial = { partial -> applyBrowserPartial(partial) }
             onSegment = { segment -> commitBrowserSegment(segment) }
@@ -164,15 +173,15 @@ class VoiceInputDelegate(
     }
 
     private fun applyBrowserPartial(partial: String) {
-        val text = browserBuffer.merge(handle.state.inputText, partial)
+        val text = browserBuffer.merge(handle.state.composer.dictationText, partial)
         // Partials fire ~10×/s and often re-deliver the same text during a pause; skip the state copy
         // + uiState re-emit when nothing actually changed.
-        if (text != handle.state.inputText) handle.update { composer = composer.copy(inputText = text) }
+        if (text != handle.state.composer.dictationText) handle.update { composer = composer.withDictation(text) }
     }
 
     private fun commitBrowserSegment(segment: String) {
-        val committed = browserBuffer.commit(handle.state.inputText, segment)
-        handle.update { composer = composer.copy(inputText = committed) }
+        val committed = browserBuffer.commit(handle.state.composer.dictationText, segment)
+        handle.update { composer = composer.withDictation(committed) }
     }
 
     private fun onBrowserError(message: String) {
@@ -189,7 +198,7 @@ class VoiceInputDelegate(
         // Auto-send only on user-stop (this callback), never per silence-boundary segment, and only
         // when dictation actually produced text so a pre-typed field isn't sent by an empty session.
         if (browserBuffer.shouldAutoSend(
-                handle.state.inputText,
+                handle.state.composer.dictationText,
                 autoSendAfterStt.value,
                 handle.state.isStreaming,
             )
@@ -244,6 +253,7 @@ class VoiceInputDelegate(
             voice = voice.copy(isRecording = true)
             error = null
         }
+        if (sttEndOfSpeech.value) stopAtPause(recorder)
         startJob = handle.scope.launch {
             suspendRunCatching {
                 recorder.start()
@@ -255,6 +265,24 @@ class VoiceInputDelegate(
                         error = "Could not start recording: ${e.message}"
                     }
                 }
+            }
+        }
+    }
+
+    /** Stops [recorder] once [END_SILENCE_MS] have passed without sound after some was heard. */
+    private fun stopAtPause(recorder: VoiceRecorder) {
+        pauseJob?.cancel()
+        pauseJob = handle.scope.launch {
+            var quietMs = 0L
+            while (voiceRecorder === recorder) {
+                delay(LEVEL_POLL_MS)
+                if (recorder.peakAmplitude() >= SPEECH_PEAK) {
+                    heardSpeech = true
+                    quietMs = 0L
+                } else {
+                    quietMs += LEVEL_POLL_MS
+                }
+                if (heardSpeech && quietMs >= END_SILENCE_MS && voiceRecorder === recorder) stopExternalRecording(recorder)
             }
         }
     }
@@ -285,9 +313,9 @@ class VoiceInputDelegate(
                 when (val result = speechRepository.transcribeAudio(audioData, mimeType, language)) {
                     is Result.Success -> {
                         val transcribedText = result.data.text
-                        val merged = appendToBase(handle.state.inputText, transcribedText)
+                        val merged = appendToBase(handle.state.composer.dictationText, transcribedText)
                         handle.update {
-                            composer = composer.copy(inputText = merged)
+                            composer = composer.withDictation(merged)
                             voice = voice.copy(isTranscribing = false)
                         }
                         // Auto-send via the shared gate so this path can't drift from Browser/iOS.
@@ -333,9 +361,9 @@ class VoiceInputDelegate(
      */
     fun onDeviceSpeechResult(transcribedText: String) {
         if (transcribedText.isBlank()) return
-        val merged = appendToBase(handle.state.inputText, transcribedText)
+        val merged = appendToBase(handle.state.composer.dictationText, transcribedText)
         handle.update {
-            composer = composer.copy(inputText = merged)
+            composer = composer.withDictation(merged)
             error = null
         }
         // Auto-send via the shared gate (transcribedText is non-blank — guarded above).
@@ -374,5 +402,15 @@ class VoiceInputDelegate(
         // detached IO scope so the blocking MediaRecorder.stop()/release() still happens off the
         // Main thread and is guaranteed to complete (cancel() uses NonCancellable internally).
         CoroutineScope(ioDispatcher).launch { recorder.cancel() }
+    }
+
+    private companion object {
+        const val LEVEL_POLL_MS = 200L
+
+        /** Web's `END_SILENCE_MS` (`silence.ts`). */
+        const val END_SILENCE_MS = 3_000L
+
+        /** Peak sample level read as speech: above a quiet room's noise, below soft speech. */
+        const val SPEECH_PEAK = 1_000
     }
 }

@@ -246,7 +246,7 @@ private fun RequiredNotice(view: ScheduleMcpConsentView, copy: RunGrantCopy) {
 
 /**
  * One server the offer covers: where it is and how it signs in. [showsSelections] lists which
- * agent selected which tools (the offer before 0.8.10-rc1); [content] follows, for a choice.
+ * agent selected which tools (the offer before 0.9.0-rc1); [content] follows, for a choice.
  */
 @Composable
 internal fun ConsentTargetCard(
@@ -331,7 +331,7 @@ data class RunGrantSheetState(
     val subjectName: String,
     /** USE + CREATE for a schedule, as the confirm route requires; inspecting and revoking need neither. */
     val canConfirm: Boolean,
-    /** The server takes the owner's choice of tools (0.8.10-rc1); before, Confirm takes the offer whole. */
+    /** The server takes the owner's choice of tools (0.9.0-rc1); before, Confirm takes the offer whole. */
     val grantChoices: Boolean = false,
     /**
      * Start the lifetime at the longest the operator allows (web `longest`): for a grant whose subject

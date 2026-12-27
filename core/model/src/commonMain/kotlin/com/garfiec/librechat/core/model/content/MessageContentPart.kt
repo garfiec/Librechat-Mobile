@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.content
 
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.model.serializer.FlexibleTextSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -111,6 +112,13 @@ data class MessageContentPart(
     val file: JsonElement? = null,
     val files: JsonElement? = null,
 )
+
+/**
+ * Whether this part records a failure (upstream `isFailurePart`, `packages/data-provider/src/a2a.ts`).
+ * An `error` part can also be a note on a good reply: a remote agent's answer changed after it was shown.
+ */
+fun MessageContentPart.isFailure(): Boolean =
+    type == ContentType.ERROR && error?.let(StreamErrorType::parse) != StreamErrorType.A2A_ANSWER_REVISED
 
 @Serializable
 data class SummaryBoundary(

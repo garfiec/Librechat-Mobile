@@ -31,7 +31,7 @@ class ProjectSharingViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = mockk<ProjectChatShareRepository>(relaxed = true)
-    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))
     private val role = MutableStateFlow<UserRolePermissions?>(
         UserRolePermissions(
             name = "USER",

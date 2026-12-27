@@ -47,7 +47,7 @@ data class McpServerStatus(
      */
     val configurationState: String? = null,
     /**
-     * What [connectionState] was read from (0.8.10-rc1): `transport` | `authorization` |
+     * What [connectionState] was read from (0.9.0-rc1): `transport` | `authorization` |
      * `unobserved` (this replica holds no connection to report) | `unavailable` (the read failed).
      * See [McpConnectionStateSources].
      */

@@ -9,7 +9,7 @@ import com.garfiec.librechat.core.model.ShareProjectChatRequest
 import com.garfiec.librechat.core.network.api.ProjectsApi
 
 /**
- * Chats shared read-only with their project (v0.8.10-rc1). Reading one goes through
+ * Chats shared read-only with their project (v0.9.0-rc1). Reading one goes through
  * [ShareRepository] with its project id, since it answers what a shared link does.
  */
 interface ProjectChatShareRepository {

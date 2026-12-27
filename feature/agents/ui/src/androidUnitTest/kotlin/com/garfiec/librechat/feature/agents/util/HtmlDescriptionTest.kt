@@ -174,4 +174,12 @@ class HtmlDescriptionTest {
     fun `entities in markup are decoded`() {
         assertThat(htmlDescriptionToAnnotatedString("<p>Tom &amp; Jerry&nbsp;&lt;3</p>").text).isEqualTo("Tom & Jerry\u00A0<3")
     }
+
+    @Test
+    fun `the reader's name is text whether or not the description is HTML`() {
+        assertThat(htmlDescriptionToAnnotatedString("<p>Hi {{user.name}}</p>", profileName = "<b>Al</b>").text)
+            .isEqualTo("Hi <b>Al</b>")
+        assertThat(htmlDescriptionToAnnotatedString("{{user.name}}, ask away", profileName = "<b>Al</b>").text)
+            .isEqualTo("<b>Al</b>, ask away")
+    }
 }

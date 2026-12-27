@@ -410,7 +410,7 @@ private fun WebSearchDetails(query: String?, count: String, answerBox: WebSearch
     }
 }
 
-/** Every source, scrolling past [SOURCE_LIST_MAX_HEIGHT]; a row opens its page. */
+/** Every source, scrolling past [SOURCE_LIST_MAX_HEIGHT]; a row opens its page when that is a web link. */
 @Composable
 private fun SourceList(sources: List<WebSearchResult>) {
     val uriHandler = LocalUriHandler.current
@@ -425,15 +425,16 @@ private fun SourceList(sources: List<WebSearchResult>) {
     ) {
         sources.forEachIndexed { index, result ->
             val domain = hostOf(result.url) ?: result.url
+            val webUrl = safeWebUrl(result.url)
             val rowCd = stringResource(Res.string.cd_search_result, result.title)
             val snippet = remember(result.snippet) { plainSnippet(result.snippet) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { runCatching { uriHandler.openUri(result.url) } }
+                    .then(if (webUrl != null) Modifier.clickable { runCatching { uriHandler.openUri(webUrl) } } else Modifier)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .semantics(mergeDescendants = true) {
-                        role = Role.Button
+                        if (webUrl != null) role = Role.Button
                         contentDescription = rowCd
                     },
                 verticalAlignment = if (snippet != null) Alignment.Top else Alignment.CenterVertically,

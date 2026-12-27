@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.AccessRoleIds
 import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.UpdateResourcePermissionsRequest
+import com.garfiec.librechat.core.model.marketplace.ListingAudience
 import com.garfiec.librechat.core.model.marketplace.ListingCard
 import com.garfiec.librechat.core.model.marketplace.ListingCardInput
 import com.garfiec.librechat.core.model.marketplace.ListingErrorCode
@@ -49,8 +50,11 @@ class MarketplacePublishControllerFactory(
  * publish dialog runs it: card details, a dry run (capabilities and scan warnings, which must be
  * acknowledged), then who may find it, then the publish. A source that already has a listing
  * (`LISTING_ALREADY_LISTED`) publishes a new version of it instead, keeping the stored card except
- * for the fields the author changes. Sharing with everyone is a separate ACL write on the listing,
- * made only once it is published.
+ * for the fields the author changes.
+ *
+ * A server whose preview carries `published` takes the audience with the publish, and shares the
+ * listing itself when the version is approved. On an older one sharing with everyone is a separate
+ * ACL write, made only once the listing is published.
  *
  * [available] is whether the entry is offered: Marketplace v2 with MARKETPLACE PUBLISH, and SHARE on
  * the source. Results that land after the sheet closed or moved to another source are dropped.
@@ -185,7 +189,14 @@ class MarketplacePublishController(
                     stored = held
                     draft = draft.copy(category = held.category ?: draft.category, tags = held.tags ?: draft.tags)
                 }
-                edit { copy(preview = preview, previewLoading = false, draft = draft) }
+                edit {
+                    copy(
+                        preview = preview,
+                        previewLoading = false,
+                        draft = draft,
+                        choosesAudience = preview.published?.not() ?: !versionMode,
+                    )
+                }
             }
             is Result.Error -> {
                 val body = result.marketplaceError()
@@ -213,7 +224,7 @@ class MarketplacePublishController(
         val existing = listingId
         _state.value = open.copy(busy = true, error = null)
         scope.launch {
-            val body = request(open, existing).copy(previewDigest = open.preview?.digest)
+            val body = request(open, existing).copy(previewDigest = open.preview?.digest, audience = open.audience())
             val result = repository.publish(existing, body)
             if (gen != generation) return@launch
             when (result) {
@@ -228,18 +239,27 @@ class MarketplacePublishController(
         val open = current() ?: return
         val approved = response.reviewState == REVIEW_APPROVED
         val outcome = when {
-            open.versionMode && approved -> PublishOutcome.VERSION_PUBLISHED
-            open.versionMode -> PublishOutcome.VERSION_PENDING
+            approved && !open.choosesAudience -> PublishOutcome.VERSION_PUBLISHED
+            !approved && open.versionMode -> PublishOutcome.VERSION_PENDING
             !approved -> PublishOutcome.PENDING_REVIEW
             open.everyone -> PublishOutcome.PUBLISHED
             else -> PublishOutcome.PUBLISHED_PRIVATE
         }
-        val share = !open.versionMode && open.everyone && response.listingState == ListingState.PUBLISHED
+        val wantsEveryone = open.choosesAudience && open.everyone
+        val live = response.listingState == ListingState.PUBLISHED
+        val serverShares = open.audience() != null
+        val share = wantsEveryone && live && !serverShares
         _state.value = open.copy(
             step = PublishStep.DONE,
             busy = false,
             outcome = outcome,
-            sharing = if (share) PublishSharing.PENDING else PublishSharing.NONE,
+            sharing = when {
+                share -> PublishSharing.PENDING
+                !serverShares || !wantsEveryone -> PublishSharing.NONE
+                live && response.shared != null -> if (response.shared == true) PublishSharing.APPLIED else PublishSharing.FAILED
+                !approved -> PublishSharing.AFTER_APPROVAL
+                else -> PublishSharing.NONE
+            },
         )
         if (!share) return
         val shared = permissionsRepository.updateResourcePermissions(
@@ -318,6 +338,13 @@ class MarketplacePublishController(
             changelog = draft.changelog.trim().ifEmpty { null },
             acknowledgeWarnings = if (open.acknowledged) true else null,
         )
+    }
+
+    /** What the publish sends as its audience; null once the listing's own sharing decides, or on a server that shares separately. */
+    private fun MarketplacePublishState.Open.audience(): String? = when {
+        preview?.published != false -> null
+        everyone -> ListingAudience.TENANT
+        else -> ListingAudience.PRIVATE
     }
 
     private fun current(): MarketplacePublishState.Open? = _state.value as? MarketplacePublishState.Open

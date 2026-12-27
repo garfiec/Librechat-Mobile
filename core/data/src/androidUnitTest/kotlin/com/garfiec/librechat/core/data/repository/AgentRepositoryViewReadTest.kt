@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.core.model.response.AgentListResponse
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.google.common.truth.Truth.assertThat
@@ -39,6 +40,45 @@ class AgentRepositoryViewReadTest {
         assertThat(viewed.model).isEqualTo("gpt-5")
         assertThat(viewed.isPublic).isTrue()
         coVerify(exactly = 1) { agentsApi.getAgent("a1") }
+    }
+
+    @Test
+    fun `viewing an agent newer than the cached list has the list read again`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returnsMany listOf(
+            AgentListResponse(data = listOf(Agent(id = "a1"))),
+            AgentListResponse(data = listOf(Agent(id = "a1"), Agent(id = "a2"))),
+        )
+        coEvery { agentsApi.getAgent(any()) } answers { Agent(id = firstArg()) }
+        val repository = repository()
+        repository.getAgents()
+
+        repository.getAgentForViewing("a1")
+        repository.getAgents()
+        coVerify(exactly = 1) { agentsApi.getAgents(null) }
+
+        repository.getAgentForViewing("a2")
+        val listed = (repository.getAgents() as Result.Success).data
+        assertThat(listed.map { it.id }).containsExactly("a1", "a2")
+    }
+
+    /** The agent page opens an agent the user may edit through the EDIT read alone. */
+    @Test
+    fun `reading an agent to edit that is newer than the cached list has the list read again`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returnsMany listOf(
+            AgentListResponse(data = listOf(Agent(id = "a1"))),
+            AgentListResponse(data = listOf(Agent(id = "a1"), Agent(id = "a2"))),
+        )
+        coEvery { agentsApi.getAgentForEditing(any()) } answers { Agent(id = firstArg()) }
+        val repository = repository()
+        repository.getAgents()
+
+        repository.getAgentForEditing("a1")
+        repository.getAgents()
+        coVerify(exactly = 1) { agentsApi.getAgents(null) }
+
+        repository.getAgentForEditing("a2")
+        val listed = (repository.getAgents() as Result.Success).data
+        assertThat(listed.map { it.id }).containsExactly("a1", "a2")
     }
 
     // What decoding a VIEW body yields: the model's "general" default and not promoted.
@@ -96,5 +136,19 @@ class AgentRepositoryViewReadTest {
         provider.set(AccountId("srv:userB"))
 
         assertThat(repository.viewed("a1").category).isNull()
+    }
+
+    @Test
+    fun `both page reads take the runtime from the list row`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returns AgentListResponse(
+            data = listOf(Agent(id = "a1", runtime = "a2a"), Agent(id = "a2", runtime = "other")),
+        )
+        coEvery { agentsApi.getAgent("a1") } returns viewBody("a1")
+        coEvery { agentsApi.getAgentForEditing("a2") } returns Agent(id = "a2", sdkRuntime = AgentRuntimeBinding("desk"))
+        val repository = repository()
+        repository.getAgents()
+
+        assertThat(repository.viewed("a1").isRemote).isTrue()
+        assertThat((repository.getAgentForEditing("a2") as Result.Success).data.isRemote).isFalse()
     }
 }

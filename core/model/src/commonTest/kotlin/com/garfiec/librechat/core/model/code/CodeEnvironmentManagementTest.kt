@@ -33,6 +33,19 @@ class CodeEnvironmentManagementTest {
     }
 
     @Test
+    fun computerSetupQuotesTheAddressOnlyWhenAShellNeedsIt() {
+        fun command(address: String) = "npm install -g @librechat/code\nlc-code setup $address"
+        assertEquals(
+            command("https://chat.example.com:8443/team"),
+            CodeWorkerCommand.computerSetup("https://chat.example.com:8443/team"),
+        )
+        assertEquals(
+            command("'https://chat.example.com/a'\\''\$(id)'"),
+            CodeWorkerCommand.computerSetup("https://chat.example.com/a'\$(id)"),
+        )
+    }
+
+    @Test
     fun theSetupIdComesFromALinkOrStandsAlone() {
         val id = "A".repeat(42) + "_"
         assertEquals(id, CodeSetupAttempt.idFrom("https://chat.example.com/code/setup/$id"))

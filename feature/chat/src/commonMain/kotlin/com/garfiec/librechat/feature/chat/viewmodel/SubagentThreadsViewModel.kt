@@ -128,7 +128,7 @@ class SubagentThreadsViewModel(
 
     /**
      * Opens [threadId]: its whole thread in the screen's panel where the server pages a child's
-     * messages (v0.8.10-rc1), else the bounded thread view in this sheet.
+     * messages (v0.9.0-rc1), else the bounded thread view in this sheet.
      */
     fun openThread(parentConversationId: String, threadId: String) {
         if (followsInPanel && subagentRepository.supportsThreadMessages()) {

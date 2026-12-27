@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">此執行已變更。請確認是否有新的審查，或在「活動」中查看結果。</string>
     <string name="fixed_run_live_interrupted">私人串流提前結束。請先檢查此執行，再進行其他動作。</string>
     <string name="fixed_run_live_reconnect">重新連線至此執行</string>
+    <string name="schedule_run_skipped_overlap">已有一次執行正在進行。請在其完成後重試。</string>
+    <string name="schedule_run_skipped_balance">已略過執行：餘額不足。</string>
+    <string name="schedule_run_skipped_capacity">目前執行過多。請稍後重試。</string>
+    <string name="schedule_run_skipped_rate_limited">訊息過多。請稍後重試。</string>
+    <string name="schedule_run_now_failed">無法開始執行。請重試。</string>
 </resources>

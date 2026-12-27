@@ -90,13 +90,13 @@ class ReplyWatcher(
 
     /**
      * A new chat's title can land after its reply (a slow title model). Posted with the fallback
-     * so the alert is not held back, the notification follows the title stream (0.8.10-rc1) for
+     * so the alert is not held back, the notification follows the title stream (0.9.0-rc1) for
      * [TITLE_WAIT] and takes the title when it arrives.
      */
     private suspend fun retitleWhenNamed(notification: ReplyNotification) {
         val supported = BackendVersion.supportsFeature(
             detected = configRepository.detectedBackend.value,
-            minVersion = "0.8.10-rc1",
+            minVersion = "0.9.0-rc1",
             landedDate = "2026-11-30",
         )
         if (!supported) return

@@ -58,6 +58,8 @@ import com.garfiec.librechat.feature.agents.resources.builtin_file_context
 import com.garfiec.librechat.feature.agents.resources.builtin_file_context_desc
 import com.garfiec.librechat.feature.agents.resources.builtin_file_search
 import com.garfiec.librechat.feature.agents.resources.builtin_file_search_desc
+import com.garfiec.librechat.feature.agents.resources.builtin_memory
+import com.garfiec.librechat.feature.agents.resources.builtin_memory_desc
 import com.garfiec.librechat.feature.agents.resources.builtin_web_search
 import com.garfiec.librechat.feature.agents.resources.builtin_web_search_desc
 import com.garfiec.librechat.feature.agents.resources.cd_pin_tool
@@ -359,6 +361,7 @@ private fun MarketplaceBuiltinLabel.titleRes() = when (this) {
     MarketplaceBuiltinLabel.FILE_SEARCH -> Res.string.builtin_file_search
     MarketplaceBuiltinLabel.WEB_SEARCH -> Res.string.builtin_web_search
     MarketplaceBuiltinLabel.FILE_CONTEXT -> Res.string.builtin_file_context
+    MarketplaceBuiltinLabel.MEMORY -> Res.string.builtin_memory
     MarketplaceBuiltinLabel.ASK_USER_QUESTION -> Res.string.builtin_ask_user
 }
 
@@ -367,5 +370,6 @@ private fun MarketplaceBuiltinLabel.descriptionRes() = when (this) {
     MarketplaceBuiltinLabel.FILE_SEARCH -> Res.string.builtin_file_search_desc
     MarketplaceBuiltinLabel.WEB_SEARCH -> Res.string.builtin_web_search_desc
     MarketplaceBuiltinLabel.FILE_CONTEXT -> Res.string.builtin_file_context_desc
+    MarketplaceBuiltinLabel.MEMORY -> Res.string.builtin_memory_desc
     MarketplaceBuiltinLabel.ASK_USER_QUESTION -> Res.string.builtin_ask_user_desc
 }

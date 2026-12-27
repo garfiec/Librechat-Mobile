@@ -246,4 +246,7 @@
     <string name="skill_revision_name_taken">Une autre compétence utilise déjà le nom de cette version, elle ne peut donc pas être restaurée.</string>
     <string name="skill_revision_load_error">Impossible de charger cette version.</string>
     <string name="skill_revision_unchanged">Les instructions correspondent à cette version.</string>
+    <string name="skill_use_in_chats_off_info">Désactivé, seuls les agents dont le créateur a sélectionné cette compétence peuvent l'utiliser.</string>
+    <string name="skill_selected_agents">Autoriser dans les agents qui l'ont sélectionnée</string>
+    <string name="skill_selected_agents_info">Le créateur d'un agent peut choisir cette compétence pour cet agent. Désactivez cette option pour tenir aussi la compétence à l'écart de ces agents.</string>
 </resources>

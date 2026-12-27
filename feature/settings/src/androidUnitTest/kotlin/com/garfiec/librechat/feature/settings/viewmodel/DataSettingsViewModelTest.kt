@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
@@ -65,11 +67,28 @@ class DataSettingsViewModelTest {
         viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.clearAllChats()
+        viewModel.clearAllChats(trashFiles = false)
         advanceUntilIdle()
 
         coVerify { conversationRepository.deleteAll() }
         assertThat(viewModel.uiState.value.isClearing).isFalse()
+    }
+
+    @Test
+    fun `clear all offers to trash files only where the server moves them, and passes the choice on`() = runTest {
+        val backend = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL))
+        every { configRepository.detectedBackend } returns backend
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.canTrashFiles).isFalse()
+
+        backend.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.canTrashFiles).isTrue()
+
+        viewModel.clearAllChats(trashFiles = true)
+        advanceUntilIdle()
+        coVerify { conversationRepository.deleteAll(trashFiles = true) }
     }
 
     @Test
@@ -80,7 +99,7 @@ class DataSettingsViewModelTest {
         viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.clearAllChats()
+        viewModel.clearAllChats(trashFiles = false)
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.error).isEqualTo("Failed to clear")
@@ -92,7 +111,7 @@ class DataSettingsViewModelTest {
 
         viewModel = createViewModel()
         advanceUntilIdle()
-        viewModel.clearAllChats()
+        viewModel.clearAllChats(trashFiles = false)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.error).isNotNull()
 

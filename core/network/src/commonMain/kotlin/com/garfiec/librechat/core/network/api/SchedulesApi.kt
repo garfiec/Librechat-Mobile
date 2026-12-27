@@ -75,7 +75,7 @@ class SchedulesApi constructor(
 
     /**
      * What a schedule of [agentId] could be allowed before it exists, or once an edit moves it to
-     * another agent (0.8.10-rc1). Needs SCHEDULES CREATE.
+     * another agent (0.9.0-rc1). Needs SCHEDULES CREATE.
      */
     suspend fun getMcpOffer(agentId: String): ScheduleMcpConsentView =
         client.post {
@@ -83,7 +83,7 @@ class SchedulesApi constructor(
             setBody(ScheduleMcpOfferRequest(agentId))
         }.body()
 
-    /** [body] from `confirmRunGrantBody` (or `confirmScheduleMcpConsentBody` before 0.8.10-rc1). */
+    /** [body] from `confirmRunGrantBody` (or `confirmScheduleMcpConsentBody` before 0.9.0-rc1). */
     suspend fun confirmMcpConsent(id: String, body: JsonObject): ScheduleMcpConsentView =
         client.post {
             url { path("api/schedules/${id.encodeURLPathPart()}/mcp-consent") }
@@ -99,7 +99,7 @@ class SchedulesApi constructor(
     }
 
     /**
-     * One page of the caller's runs across their schedules, newest first (0.8.10-rc1). [before] is
+     * One page of the caller's runs across their schedules, newest first (0.9.0-rc1). [before] is
      * a page's `next`; a cursor this server did not issue is a 400 `invalid_cursor`.
      */
     suspend fun listRunHistory(before: String?, limit: Int?): ScheduleRunHistory =

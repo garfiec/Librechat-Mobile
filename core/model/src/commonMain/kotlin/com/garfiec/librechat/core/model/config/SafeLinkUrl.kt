@@ -44,7 +44,7 @@ fun absoluteLinkUrl(url: String, deploymentRoot: String): String {
 }
 
 /**
- * Port of upstream's `isSafeImageUrl` (`packages/data-provider/src/config.ts`, 0.8.10-rc1): an image
+ * Port of upstream's `isSafeImageUrl` (`packages/data-provider/src/config.ts`, 0.9.0-rc1): an image
  * the deployment configures (`interface.logo`) is an http(s) URL or a path relative to the app.
  * Blank and scheme-relative (`//host`, `\\host`) values are refused.
  */

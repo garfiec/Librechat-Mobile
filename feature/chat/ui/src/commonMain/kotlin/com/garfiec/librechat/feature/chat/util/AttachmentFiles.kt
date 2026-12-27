@@ -5,7 +5,7 @@ import com.garfiec.librechat.core.model.request.NO_PARENT
 import kotlinx.serialization.json.JsonArray
 
 /*
- * The files a branch carries, for "Retry without older files" (0.8.10-rc1). MIRRORED from upstream
+ * The files a branch carries, for "Retry without older files" (0.9.0-rc1). MIRRORED from upstream
  * beside `AttachmentRecovery.kt`: `isCountLimitError`, `collectOlderFileIds`
  * (`packages/chat/src/core/errors/attachments.ts`) and `messageFileIds`
  * (`packages/data-provider/src/messages.ts`).

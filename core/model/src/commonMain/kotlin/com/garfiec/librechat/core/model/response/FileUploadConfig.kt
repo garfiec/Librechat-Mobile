@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.model.response
 
+import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.model.config.normalizeEndpointName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -74,6 +76,22 @@ data class ResolvedEndpointFileConfig(
     val legacyFileUploadUX: Boolean = false,
 )
 
+/** First server version whose base file config has a `"default"` entry alone. */
+private const val DEFAULT_COVERS_ALL_MIN_VERSION = "0.9.0-rc1"
+
+/**
+ * The day after fb17a562a landed: a same-day build without it still allows more, and reading it as
+ * having the change would refuse files it accepts.
+ */
+private const val DEFAULT_COVERS_ALL_LANDED = "2026-12-25"
+
+/**
+ * Whether [detected] applies the admin's `"default"` file limits to agents, Anthropic and custom
+ * endpoints too, for [resolveEndpointFileConfig]'s `defaultCoversAll`.
+ */
+fun defaultFileLimitsCoverAll(detected: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(detected, DEFAULT_COVERS_ALL_MIN_VERSION, DEFAULT_COVERS_ALL_LANDED)
+
 /**
  * Resolves the config governing [endpoint], mirroring data-provider `getEndpointFileConfig` over a
  * `mergeFileConfig`-merged config. The web client and the server's upload filter both resolve it
@@ -84,19 +102,24 @@ data class ResolvedEndpointFileConfig(
  * upload under its provider (`resolveUploadEndpoint`), and so does the web attach menu.
  *
  * Which entry applies:
- * - **agents, assistants, azureAssistants, anthropic** always have an entry once merged — the base
- *   config ships one for each — so an unset field reads as the built-in value, **never** as the
- *   admin's `"default"`.
+ * - **agents, assistants, azureAssistants, anthropic** on a server without [defaultCoversAll] always
+ *   have an entry once merged — the base config ships one for each — so an unset field reads as the
+ *   built-in value, **never** as the admin's `"default"`. With it they resolve like any other endpoint.
  * - **A custom endpoint** (any name outside upstream's standard set) resolves its own entry, then
- *   `"custom"`, then `"agents"`.
+ *   `"custom"`, then `"agents"`, then (with [defaultCoversAll]) `"default"`.
  * - **Every other endpoint** resolves its own entry, then `"default"`.
  *
  * A matched entry fills its unset fields from `"default"` (`mergeWithDefault`), except a
  * document-capable provider's unset MIME list, which is the built-in full list. The top-level
  * `fileSizeLimit` / `supportedMimeTypes` / `disabled` are never served by the stock backend and
  * stand in for an absent `"default"` only.
+ *
+ * @param defaultCoversAll see [defaultFileLimitsCoverAll].
  */
-fun FileUploadConfig.resolveEndpointFileConfig(endpoint: String?): ResolvedEndpointFileConfig {
+fun FileUploadConfig.resolveEndpointFileConfig(
+    endpoint: String?,
+    defaultCoversAll: Boolean = false,
+): ResolvedEndpointFileConfig {
     val adminDefault = endpoints[DEFAULT_ENDPOINT_KEY]
     val default = ResolvedEndpointFileConfig(
         disabled = adminDefault?.disabled ?: disabled,
@@ -107,9 +130,10 @@ fun FileUploadConfig.resolveEndpointFileConfig(endpoint: String?): ResolvedEndpo
 
     if (endpoint.isNullOrEmpty()) return default
     val name = normalizeEndpointName(endpoint)
+    val baseEntries = if (defaultCoversAll) emptySet() else BASE_ENTRY_ENDPOINTS
 
     fun merge(key: String, entry: EndpointFileConfig?, docKey: String) =
-        mergeWithDefault(key, entry, default, docKey)
+        mergeWithDefault(entry, default, docKey, isBase = key in baseEntries)
 
     if (name !in STANDARD_ENDPOINTS) {
         endpoints[endpoint]?.let { return merge(endpoint, it, endpoint) }
@@ -117,9 +141,10 @@ fun FileUploadConfig.resolveEndpointFileConfig(endpoint: String?): ResolvedEndpo
             .firstOrNull { (key, _) -> key !in STANDARD_ENDPOINTS && normalizeEndpointName(key) == name }
             ?.let { (key, entry) -> return merge(key, entry, key) }
         endpoints[CUSTOM_ENDPOINT_KEY]?.let { return merge(CUSTOM_ENDPOINT_KEY, it, endpoint) }
+        if (defaultCoversAll && AGENTS_ENDPOINT_KEY !in endpoints) return default
         return merge(AGENTS_ENDPOINT_KEY, endpoints[AGENTS_ENDPOINT_KEY], endpoint)
     }
-    if (name in endpoints || name in BASE_ENTRY_ENDPOINTS) return merge(name, endpoints[name], name)
+    if (name in endpoints || name in baseEntries) return merge(name, endpoints[name], name)
     return default
 }
 
@@ -132,8 +157,8 @@ fun FileUploadConfig.resolveEndpointFileConfig(endpoint: String?): ResolvedEndpo
  * endpoint — is returned as-is and not capped; enforcement callers should treat non-positive
  * limits as "no check" since disabled uploads are gated elsewhere.
  */
-fun FileUploadConfig.effectiveFileSizeLimit(endpoint: String?): Long? {
-    val perFile = resolveEndpointFileConfig(endpoint).fileSizeLimitBytes
+fun FileUploadConfig.effectiveFileSizeLimit(endpoint: String?, defaultCoversAll: Boolean = false): Long? {
+    val perFile = resolveEndpointFileConfig(endpoint, defaultCoversAll).fileSizeLimitBytes
     val serverCap = serverFileSizeLimitBytes?.takeIf { it > 0 }
     return when {
         perFile == null -> serverCap
@@ -143,16 +168,15 @@ fun FileUploadConfig.effectiveFileSizeLimit(endpoint: String?): Long? {
 }
 
 /**
- * data-provider `mergeWithDefault` over the merged entry for [key]. A base-entry endpoint's merged
- * entry already defines every field, so nothing it leaves unset is taken from [default].
+ * data-provider `mergeWithDefault` over one merged [entry]. The merged entry of an endpoint with a
+ * base entry ([isBase]) already defines every field, so nothing it leaves unset is taken from [default].
  */
 private fun mergeWithDefault(
-    key: String,
     entry: EndpointFileConfig?,
     default: ResolvedEndpointFileConfig,
     docKey: String,
+    isBase: Boolean,
 ): ResolvedEndpointFileConfig {
-    val isBase = key in BASE_ENTRY_ENDPOINTS
     val ownMimeTypes = entry?.supportedMimeTypes?.ifEmpty { null }
     return ResolvedEndpointFileConfig(
         disabled = entry?.disabled ?: if (isBase) false else default.disabled,
@@ -173,7 +197,10 @@ private fun ResolvedEndpointFileConfig.zeroedIfDisabled() =
 private const val AGENTS_ENDPOINT_KEY = "agents"
 private const val CUSTOM_ENDPOINT_KEY = "custom"
 
-/** data-provider base `fileConfig.endpoints` entries (besides `"default"`), each with every field set. */
+/**
+ * data-provider base `fileConfig.endpoints` entries (besides `"default"`), each with every field set, on
+ * a server without [defaultFileLimitsCoverAll].
+ */
 private val BASE_ENTRY_ENDPOINTS = setOf(AGENTS_ENDPOINT_KEY, "assistants", "azureAssistants", "anthropic")
 
 /** `getEndpointFileConfig`'s `standardEndpoints`: any other name resolves as a custom endpoint. */

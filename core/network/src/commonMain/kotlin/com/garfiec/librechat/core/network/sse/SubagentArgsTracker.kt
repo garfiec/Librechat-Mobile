@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.sse
 
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -22,8 +23,9 @@ private val VALUE_REGEX = Regex("""^\s*:\s*"((?:[^"\\]|\\.)*)(")?""")
 
 /**
  * Assembles a `subagent` call's arguments from its `on_run_step_delta` chunks for [SseEventMapper],
- * so its card has the brief and agent while the child runs. Other tools' argument deltas are not
- * followed. Per-connection state like the mapper's own; reset with it.
+ * so its card has the brief and agent while the child runs, and a `create_artifact` call's as far as
+ * its title, so its row names the artifact while the files arrive. Other tools' argument deltas are
+ * not followed. Per-connection state like the mapper's own; reset with it.
  */
 internal class SubagentArgsTracker(private val json: Json) {
 
@@ -33,29 +35,38 @@ internal class SubagentArgsTracker(private val json: Json) {
     /** Tool_call id -> the partial arguments last emitted for it, so an unchanged read is not re-emitted. */
     private val emittedPartial = mutableMapOf<String, String>()
 
+    /** Tool_call id -> the arguments streamed so far, for artifacts whose title is not whole yet. */
+    private val untitled = mutableMapOf<String, StringBuilder>()
+
     fun clear() {
         streamed.clear()
+        untitled.clear()
         emittedPartial.clear()
     }
 
-    /** Follows a subagent call whose [args] are not yet known: blank, a fragment, or the empty object `{}`. */
+    /** Follows a subagent or `create_artifact` call whose [args] are not yet known: blank, a fragment, or the empty object `{}`. */
     fun onStart(toolCallId: String, toolName: String, args: String) {
-        if (toolName != SUBAGENT_TOOL_NAME) return
+        val followed = when (toolName) {
+            SUBAGENT_TOOL_NAME -> streamed
+            ArtifactTools.CREATE -> if (stringField(args, TITLE_KEY, closed = true) == null) untitled else return
+            else -> return
+        }
         val whole = args.parsedObjectOrNull()
         if (whole == null) {
-            streamed[toolCallId] = StringBuilder(args)
+            followed[toolCallId] = StringBuilder(args)
         } else if (whole.isEmpty()) {
-            streamed[toolCallId] = StringBuilder()
+            followed[toolCallId] = StringBuilder()
         }
     }
 
     /**
-     * Re-follows the subagent calls still streaming when a resume `sync` frame arrives: the reconnect
-     * reset this tracker, and their `on_run_step` came before it. Seeds each from the arguments
-     * `aggregatedContent` has gathered so far.
+     * Re-follows the calls still streaming when a resume `sync` frame arrives, whose `on_run_step` came
+     * before it. Seeds each from the arguments `aggregatedContent` has gathered so far. These replace
+     * what was followed before: chunks sent during a cut are only in the snapshot.
      */
     fun onSync(resumeState: JsonObject) {
         val steps = resumeState["runSteps"] as? JsonArray ?: return
+        clear()
         val gathered = (resumeState["aggregatedContent"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonObject)?.get("tool_call") as? JsonObject }
             .associateBy { (it["id"] as? JsonPrimitive)?.contentOrNull }
@@ -65,8 +76,9 @@ internal class SubagentArgsTracker(private val json: Json) {
             val part = gathered[toolCallId]
             val finished = part?.get("output").let { it != null && it !is JsonNull }
             if (toolCallId == null || finished) return@forEach
-            if ((call["name"] as? JsonPrimitive)?.contentOrNull != SUBAGENT_TOOL_NAME) return@forEach
-            onStart(toolCallId, SUBAGENT_TOOL_NAME, argsText(part?.get("args") ?: call["args"]))
+            val toolName = (call["name"] as? JsonPrimitive)?.contentOrNull
+            if (toolName != SUBAGENT_TOOL_NAME && toolName != ArtifactTools.CREATE) return@forEach
+            onStart(toolCallId, toolName, argsText(part?.get("args") ?: call["args"]))
         }
     }
 
@@ -78,6 +90,7 @@ internal class SubagentArgsTracker(private val json: Json) {
 
     fun onComplete(toolCallId: String) {
         streamed.remove(toolCallId)
+        untitled.remove(toolCallId)
         emittedPartial.remove(toolCallId)
     }
 
@@ -85,23 +98,34 @@ internal class SubagentArgsTracker(private val json: Json) {
      * Appends a delta's argument chunk to a followed call. Once the arguments parse as a whole JSON
      * object, returns them and stops following that call; before that, returns the brief as far as it
      * has streamed (and the type once its value has closed) whenever that read changes, as web does.
+     * An artifact's title comes back the same way, and following it stops once the title has closed.
      * [stepToolCallIds] maps the delta's step to its call.
      */
     fun onDelta(data: JsonObject, stepToolCallIds: Map<String, String>): StreamEvent.ToolCallArgs? {
-        if (streamed.isEmpty()) return null
+        if (streamed.isEmpty() && untitled.isEmpty()) return null
         val deltaCall = ((data["delta"] as? JsonObject)?.get("tool_calls") as? JsonArray)?.firstOrNull() as? JsonObject
             ?: return null
         val toolCallId = (data["id"] as? JsonPrimitive)?.contentOrNull?.let { stepToolCallIds[it] }
             ?: (deltaCall["id"] as? JsonPrimitive)?.contentOrNull
             ?: return null
-        val buffer = streamed[toolCallId] ?: return null
+        val buffer = streamed[toolCallId] ?: untitled[toolCallId] ?: return null
         when (val chunk = deltaCall["args"]) {
             // An object is the whole arguments, not a fragment.
             is JsonObject -> buffer.clear().append(chunk.toString())
             is JsonPrimitive -> buffer.append(chunk.contentOrNull ?: return null)
             else -> return null
         }
-        return argsEvent(toolCallId, buffer.toString())
+        return if (toolCallId in untitled) titleEvent(toolCallId, buffer.toString()) else argsEvent(toolCallId, buffer.toString())
+    }
+
+    private fun titleEvent(toolCallId: String, input: String): StreamEvent.ToolCallArgs? {
+        val title = stringField(input, TITLE_KEY, closed = false)
+        val closed = stringField(input, TITLE_KEY, closed = true) != null
+        if (closed || input.length > MAX_TITLE_ARGS) untitled.remove(toolCallId)
+        if (title.isNullOrBlank()) return null
+        val partial = buildJsonObject { put(TITLE_KEY, title) }.toString()
+        if (emittedPartial.put(toolCallId, partial) == partial) return null
+        return StreamEvent.ToolCallArgs(toolCallId = toolCallId, input = partial)
     }
 
     private fun argsEvent(toolCallId: String, input: String): StreamEvent.ToolCallArgs? {
@@ -154,5 +178,10 @@ internal class SubagentArgsTracker(private val json: Json) {
     private companion object {
         /** The longest escape a cut can leave dangling: `\uXXX`. */
         const val MAX_CUT_ESCAPE = 6
+
+        const val TITLE_KEY = "title"
+
+        /** Every delta re-reads the text, so a call that writes whole files before its title goes without. */
+        const val MAX_TITLE_ARGS = 16 * 1024
     }
 }

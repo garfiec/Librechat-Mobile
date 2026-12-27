@@ -227,4 +227,7 @@
     <string name="skill_revision_name_taken">Друго умение вече използва името на тази версия, затова тя не може да бъде възстановена.</string>
     <string name="skill_revision_load_error">Неуспешно зареждане на тази версия.</string>
     <string name="skill_revision_unchanged">Инструкциите съвпадат с тази версия.</string>
+    <string name="skill_use_in_chats_off_info">Когато е изключено, само агенти, чийто създател е избрал това умение, могат да го използват.</string>
+    <string name="skill_selected_agents">Разрешаване в агенти, които са го избрали</string>
+    <string name="skill_selected_agents_info">Създателят на агент може да избере това умение за своя агент. Изключете, за да не се използва умението и от такива агенти.</string>
 </resources>

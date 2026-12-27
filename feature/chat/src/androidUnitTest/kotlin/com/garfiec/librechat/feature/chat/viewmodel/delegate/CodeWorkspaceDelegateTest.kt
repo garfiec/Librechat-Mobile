@@ -713,7 +713,7 @@ class CodeWorkspaceDelegateTest {
 
     @Test
     fun `a pick in a saved chat is stored where the route exists, and only a non-404 failure is reported`() {
-        val rc = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        val rc = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         val workspaces = listOf(CodeWorkspaceSelection(mbp.id, "switchboard"))
         val saved = Result.Success(SavedCodeDecision(CodeEnvironmentMode.ATTACHED, workspaces))
 

@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.listLabel
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -56,6 +55,7 @@ import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
 import com.garfiec.librechat.feature.conversations.ArchivedConversationDisplayData
+import com.garfiec.librechat.feature.conversations.components.DeleteConfirmationDialog
 import com.garfiec.librechat.feature.conversations.components.endpointDisplayLabel
 import com.garfiec.librechat.feature.conversations.resources.*
 import com.garfiec.librechat.feature.conversations.resources.Res
@@ -75,7 +75,7 @@ fun ArchivedConversationsScreenContent(
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
     onUnarchive: (String) -> Unit,
-    onDelete: (String) -> Unit,
+    onDelete: (id: String, trashFiles: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by rememberUpdatedState(state)
@@ -175,36 +175,14 @@ fun ArchivedConversationsScreenContent(
         }
     }
 
-    if (deleteConfirmation != null) {
-        AdaptiveAlertDialog(
-            onDismissRequest = { deleteConfirmation = null },
-            title = { Text(stringResource(Res.string.delete_conversation)) },
-            text = {
-                Text(
-                    text = stringResource(
-                        Res.string.delete_confirmation_message,
-                        deleteConfirmation?.title ?: stringResource(Res.string.this_conversation),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    deleteConfirmation?.id?.let { id ->
-                        onDelete(id)
-                    }
-                    deleteConfirmation = null
-                }) {
-                    Text(
-                        text = stringResource(Res.string.delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleteConfirmation = null }) {
-                    Text(stringResource(Res.string.cancel))
-                }
+    deleteConfirmation?.let { target ->
+        DeleteConfirmationDialog(
+            conversationTitle = target.title ?: stringResource(Res.string.this_conversation),
+            canTrashFiles = uiState.canTrashFiles,
+            onDismiss = { deleteConfirmation = null },
+            onConfirm = { trashFiles ->
+                onDelete(target.id, trashFiles)
+                deleteConfirmation = null
             },
         )
     }

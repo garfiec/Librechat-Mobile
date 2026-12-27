@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
-/** Session handoff (0.8.10-rc1). Server-only state: nothing is cached. */
+/** Session handoff (0.9.0-rc1). Server-only state: nothing is cached. */
 class SessionHandoffRepository(
     private val api: SessionHandoffApi,
 ) {

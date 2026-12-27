@@ -32,6 +32,7 @@
     <string name="register_error_password_too_short">Password must be at least %1$d characters.</string>
     <string name="register_error_password_mismatch">Passwords don't match.</string>
     <string name="register_error_email_taken">An account with this email already exists. Sign in instead.</string>
+    <string name="register_error_server_starting">The server is still starting up. Wait a moment and try again.</string>
     <string name="register_error_failed">Registration failed.</string>
     <string name="forgot_error_missing_email">Enter your email.</string>
     <string name="forgot_error_failed">Couldn't send the reset email. Check your connection and try again.</string>

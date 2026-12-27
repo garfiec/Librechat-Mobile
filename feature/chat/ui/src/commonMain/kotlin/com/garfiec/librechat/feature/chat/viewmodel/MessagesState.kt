@@ -97,7 +97,7 @@ data class MessagesState(
      * an ordinary turn. Retired by whichever teardown ends the run.
      */
     val isCompacting: Boolean = false,
-    /** A compaction was queued into the live reply (0.8.10-rc1); retired with [isCompacting]. */
+    /** A compaction was queued into the live reply (0.9.0-rc1); retired with [isCompacting]. */
     val compactionQueued: Boolean = false,
     val streamingContent: String = "",
     /**
@@ -232,7 +232,7 @@ data class MessagesState(
     val toolPanelCollapsed: Boolean = false,
     /**
      * Messages deleted on screen whose thread hasn't been read back from the server yet
-     * (v0.8.10-rc1), oldest first: each row is off [messages] and every path built from them. Only
+     * (v0.9.0-rc1), oldest first: each row is off [messages] and every path built from them. Only
      * the newest can still be undone; the rest are committing.
      */
     val pendingDeletions: List<PendingMessageDeletion> = emptyList(),
@@ -293,6 +293,8 @@ data class ActiveToolCall(
     val rejectedByReviewer: Boolean = false,
     /** `attached_workspace` when the completion says the call ran on the user's machine. */
     val executor: String? = null,
+    /** The completed call only suggested its skill edit: the card says so instead of "Edited". */
+    val suggestedChange: Boolean = false,
     /**
      * The run is waiting on an MCP sign-in (`on_run_step_delta` with `delta.auth`): the provider's
      * authorization URL. The card offers Sign in while the call is not complete.

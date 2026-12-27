@@ -91,6 +91,8 @@ fun ChatRootContent(
     thinkingOpenByDefault: Boolean,
     /** Backs [LocalCollapseLongUserMessages]. Required for the same reason as [thinkingOpenByDefault]. */
     collapseLongUserMessages: Boolean,
+    /** Backs [LocalFollowResponse]. Required for the same reason as [thinkingOpenByDefault]. */
+    followResponse: Boolean,
     /** The child-thread viewer, hosted here so the card that opens it can scroll away. */
     subagentThreadsSheet: @Composable (
         parentConversationId: String,
@@ -176,6 +178,7 @@ fun ChatRootContent(
         LocalMcpSignIn provides mcpSignIn,
         LocalThinkingOpenByDefault provides thinkingOpenByDefault,
         LocalCollapseLongUserMessages provides collapseLongUserMessages,
+        LocalFollowResponse provides followResponse,
     ) {
         PdfOverlayHost(onDownload = onDownloadAttachment) {
             // Remembered outside the viewer so the save/share coroutine scope (and the permission

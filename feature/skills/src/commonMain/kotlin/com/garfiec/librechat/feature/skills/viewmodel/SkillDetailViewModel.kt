@@ -10,9 +10,11 @@ import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.SkillStatesUpdateResult
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
+import com.garfiec.librechat.core.data.skills.agentSelectionActivatesSkills
 import com.garfiec.librechat.core.data.skills.nextSkillStates
 import com.garfiec.librechat.core.data.skills.resolveSkillActive
 import com.garfiec.librechat.core.data.skills.resolveSkillDefaultActive
+import com.garfiec.librechat.core.model.Skill
 import com.garfiec.librechat.core.model.config.skillsDefaultActiveOnShare
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
@@ -276,12 +278,35 @@ class SkillDetailViewModel(
         _uiState.value = state.copy(
             access = access,
             isActive = isActive,
+            isActiveInSelectedAgents = when {
+                state.isSavingActive -> state.isActiveInSelectedAgents
+                skill == null || snapshot == null || !activeStateLoaded || isActive -> null
+                else -> activeInSelectedAgents(skill, snapshot)
+            },
             activeStateLoaded = activeStateLoaded,
             activeStateFailed = !activeStateLoaded && (statesFailed || viewerFailed),
             isOwnedByViewer = isSkillOwner(skill?.author, viewer?.userId),
             syncedFrom = syncedFrom,
         )
     }
+
+    /** [SkillDetailUiState.isActiveInSelectedAgents] for a skill that is off for the viewer. */
+    private fun activeInSelectedAgents(skill: Skill, states: Map<String, Boolean>): Boolean? {
+        if (defaultActive(skill)) return null
+        if (!agentSelectionActivatesSkills(configRepository.detectedBackend.value)) return null
+        return resolveSkillActive(
+            skillId = skill.id,
+            author = skill.author,
+            source = skill.source,
+            states = states,
+            userId = viewer?.userId,
+            defaultActiveOnShare = defaultActiveOnShare,
+            selectedByAgent = true,
+        )
+    }
+
+    private fun defaultActive(skill: Skill): Boolean =
+        resolveSkillDefaultActive(skill.author, skill.source, viewer?.userId, defaultActiveOnShare)
 
     /**
      * Optimistically flips this skill's active state and persists the full states map, deleting
@@ -293,15 +318,26 @@ class SkillDetailViewModel(
      */
     fun toggleActive() {
         val state = _uiState.value
-        val snapshot = statesSnapshot ?: return
         val skill = state.skill ?: return
-        if (!state.activeStateLoaded || state.isSavingActive || state.isHeld) return
         val next = !state.isActive
-        val defaultActive = resolveSkillDefaultActive(skill.author, skill.source, viewer?.userId, defaultActiveOnShare)
+        saveActive(skill, next, defaultActive(skill), state.copy(isActive = next))
+    }
+
+    /** Flips whether agents whose creator selected this skill may use it: on by default, so off is stored. */
+    fun toggleActiveInSelectedAgents() {
+        val state = _uiState.value
+        val skill = state.skill ?: return
+        val next = !(state.isActiveInSelectedAgents ?: return)
+        saveActive(skill, next, defaultActive = true, optimistic = state.copy(isActiveInSelectedAgents = next))
+    }
+
+    private fun saveActive(skill: Skill, next: Boolean, defaultActive: Boolean, optimistic: SkillDetailUiState) {
+        val snapshot = statesSnapshot ?: return
+        if (!optimistic.activeStateLoaded || optimistic.isSavingActive || optimistic.isHeld) return
         val body = nextSkillStates(snapshot, skill.id, next, defaultActive)
         // A GET still on its way (a resume, a retry) holds the map from before this POST.
         statesJob?.cancel()
-        _uiState.value = state.copy(isActive = next, isSavingActive = true)
+        _uiState.value = optimistic.copy(isSavingActive = true)
         viewModelScope.launch {
             val result = skillsRepository.updateSkillStates(body)
             if (result is SkillStatesUpdateResult.Success) statesSnapshot = result.states
@@ -379,12 +415,12 @@ class SkillDetailViewModel(
 }
 
 /** Edits to a skill synced from outside (GitHub, Notion…) are refused from here on (`landingCommit` ac2dbbb46534). */
-private const val EXTERNAL_READ_ONLY_MIN_VERSION = "0.8.10-rc1"
+private const val EXTERNAL_READ_ONLY_MIN_VERSION = "0.9.0-rc1"
 private const val EXTERNAL_READ_ONLY_LANDED = "2026-12-09"
 
 /**
  * Where a skill is synced from, when the server refuses edits to it: a skill whose source is neither
- * inline nor deployment, on a server from 0.8.10-rc1. Null for any skill the server lets the viewer edit.
+ * inline nor deployment, on a server from 0.9.0-rc1. Null for any skill the server lets the viewer edit.
  */
 internal fun readOnlySyncSource(source: String?, detected: () -> DetectedBackend?): SkillSyncSource? {
     if (!isSyncedSource(source)) return null

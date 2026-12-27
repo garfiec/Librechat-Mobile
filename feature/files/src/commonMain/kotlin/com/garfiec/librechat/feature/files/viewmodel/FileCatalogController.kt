@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The attachment picker's server-side search (`GET /api/files/catalog`, v0.8.10-rc1). One list per
+ * The attachment picker's server-side search (`GET /api/files/catalog`, v0.9.0-rc1). One list per
  * page of [CATALOG_FILTERS] for the searched term, each loaded the first time its page settles
  * ([show]) and paged at its end ([loadMore]). Typing waits [debounceMs] and then drops every list;
  * an answer for an older term or an earlier load is dropped too.

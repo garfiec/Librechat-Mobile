@@ -39,6 +39,8 @@ data class ChatSettingsUiState(
     val sttOnDevice: Boolean = true,
     /** Mobile-only: stop dictation at end-of-speech (hands-free) vs. run continuously. Default OFF. */
     val sttEndOfSpeech: Boolean = false,
+    /** The microphone opens again once the reply to a spoken message has been read aloud. */
+    val handsFreeConversation: Boolean = false,
     /** Whether the server has external STT (Whisper) configured — gates the External engine option. */
     val serverSttEnabled: Boolean = false,
     /**
@@ -62,6 +64,8 @@ data class ChatSettingsUiState(
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
     /** Long user messages render collapsed with Show more (web's `collapseLongUserMessages`). */
     val collapseLongUserMessages: Boolean = true,
+    /** The chat scrolls along with a reply being written (web's `followResponse`). */
+    val followResponse: Boolean = true,
     /** Settings › Chat "Resize images before upload", as the user set it. */
     val clientImageResizePreference: Boolean = true,
     /** The admin's `clientImageResize.enabled` when set (the user's choice is then ignored); null otherwise. */

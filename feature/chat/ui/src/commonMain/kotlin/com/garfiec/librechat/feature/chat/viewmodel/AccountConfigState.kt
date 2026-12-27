@@ -12,6 +12,8 @@ import com.garfiec.librechat.core.model.response.FileUploadConfig
 @Immutable
 data class AccountConfigState(
     val userName: String? = null,
+    /** The profile's own name, null when it has none: what `{{user.name}}` in a description stands for. */
+    val profileName: String? = null,
     val userAvatarUrl: String? = null,
     /**
      * Server upload config (`GET /api/files/config`).

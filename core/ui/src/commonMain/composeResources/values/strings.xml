@@ -439,7 +439,12 @@
     <!-- The MCP variables sheet: values a server needs from each user (a personal token), from the chat's "+" sheet and the MCP servers page. %1$s is the server's name -->
     <string name="mcp_vars_title">Set up %1$s</string>
     <string name="mcp_vars_body">%1$s needs these before it can connect. They're saved to your account on the server, not on this phone.</string>
-    <string name="mcp_vars_keep_hint">Leave a field empty to keep what's saved.</string>
+    <string name="mcp_vars_body_optional">%1$s works without these. What you enter is saved to your account on the server, not on this phone.</string>
+    <string name="mcp_vars_optional">%1$s (optional)</string>
+    <string name="mcp_vars_signed_in">You're signed in to %1$s.</string>
+    <string name="mcp_vars_load_failed">Couldn't load your saved values.</string>
+    <string name="mcp_vars_retry">Retry</string>
+    <string name="mcp_vars_keep_hint">Saved values that aren't shown stay unless you replace or clear them.</string>
     <string name="mcp_vars_set">Set</string>
     <string name="mcp_vars_not_set">Not set</string>
     <string name="mcp_vars_clear">Clear</string>
@@ -452,6 +457,8 @@
     <string name="mcp_vars_cancel">Cancel</string>
     <string name="mcp_vars_remove">Remove</string>
     <string name="mcp_vars_remove_confirm">Remove your values for %1$s? This also signs you out of it.</string>
+    <string name="mcp_vars_remove_values_confirm">Remove your values for %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Remove your sign-in for %1$s? You can sign in again later.</string>
     <string name="mcp_vars_keep">Keep</string>
     <string name="mcp_vars_save_failed">Couldn't save. Check your connection and try again.</string>
     <string name="mcp_vars_remove_failed">Couldn't remove your values. Try again.</string>
@@ -675,12 +682,13 @@
     <string name="marketplace_close">Close</string>
     <string name="marketplace_submit_listing">Submit listing</string>
     <string name="marketplace_submit_version">Submit version</string>
-    <string name="marketplace_result_pending">Submitted for review. A moderator will look at it, and you can choose who finds it once it is approved.</string>
+    <string name="marketplace_result_pending">Submitted for review. A moderator will look at it.</string>
     <string name="marketplace_result_published">Published. It is live in the marketplace.</string>
     <string name="marketplace_result_private">Published privately. Only you can find it.</string>
     <string name="marketplace_result_version_pending">New version submitted for review. A moderator will look at it.</string>
     <string name="marketplace_result_version_published">New version published. It is live in the marketplace.</string>
     <string name="marketplace_shared_tenant">All users can find it.</string>
+    <string name="marketplace_tenant_after_approval">All users can find it once a moderator approves it.</string>
     <string name="marketplace_share_failed">It was published, but sharing it with everyone failed. Share it later from the web.</string>
     <string name="marketplace_error_generic">Something went wrong. Try again.</string>
     <string name="marketplace_error_secret">A credential was found in this resource, so it cannot be published. Remove it from the places below and try again.</string>
@@ -705,4 +713,9 @@
     <string name="marketplace_cap_executable">Includes executable files</string>
     <string name="marketplace_cap_model">Lets the model invoke it on its own</string>
     <string name="marketplace_cap_instructions">Adds server instructions</string>
+
+    <!-- Delete-chat dialogs: moving the chats' files to Trash -->
+    <string name="trash_files_one_chat">Also move its files to Trash</string>
+    <string name="trash_files_all_chats">Also move their files to Trash</string>
+    <string name="trash_files_info">Only your own files that nothing else uses. You can restore them from Trash.</string>
 </resources>

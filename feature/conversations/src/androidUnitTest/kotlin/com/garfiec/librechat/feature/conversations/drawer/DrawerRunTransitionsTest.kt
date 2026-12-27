@@ -66,6 +66,7 @@ class DrawerRunTransitionsTest {
         tagRepository = mockk(relaxed = true),
         projectRepository = mockk<ProjectRepository>(relaxed = true) { every { revision } returns MutableStateFlow(0L) },
         configRepository = mockk<ConfigRepository>(relaxed = true) {
+            every { detectedBackend } returns MutableStateFlow(null)
             every { detectedBackendVersion } returns MutableStateFlow(null)
             every { startupConfig } returns MutableStateFlow(null)
             every { endpointConfigs } returns MutableStateFlow(emptyMap())

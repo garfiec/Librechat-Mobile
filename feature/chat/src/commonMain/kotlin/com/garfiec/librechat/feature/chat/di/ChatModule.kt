@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryViewModel
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerViewModel
+import com.garfiec.librechat.feature.chat.library.LiveEra
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptPublishViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
@@ -53,10 +54,15 @@ val chatModule = module {
     viewModelOf(::McpSignInViewModel)
     viewModelOf(::McpAppsViewModel)
     viewModelOf(::ArtifactLibraryViewModel)
+    single { LiveEra() }
     // The artifact and the version to show (null for the newest), from the route via parametersOf.
     viewModel { params ->
         LibraryArtifactViewerViewModel(
             repository = get(),
+            liveRepository = get(),
+            mcpRepository = get(),
+            support = get(),
+            era = get(),
             artifactId = params[0],
             version = params.values.getOrNull(1) as? Int,
         )

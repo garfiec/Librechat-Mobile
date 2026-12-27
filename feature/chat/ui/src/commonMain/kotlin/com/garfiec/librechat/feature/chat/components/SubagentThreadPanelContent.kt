@@ -53,7 +53,7 @@ class SubagentThreadPanelActions(
 )
 
 /**
- * A child thread read whole (v0.8.10-rc1), in the panel the screen lays over or beside the chat: the
+ * A child thread read whole (v0.9.0-rc1), in the panel the screen lays over or beside the chat: the
  * same message list the chat draws, read-only, with the pages before the loaded ones on request.
  */
 @Composable

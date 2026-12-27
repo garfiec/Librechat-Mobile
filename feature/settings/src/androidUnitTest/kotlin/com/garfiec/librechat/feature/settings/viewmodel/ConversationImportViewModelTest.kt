@@ -31,7 +31,7 @@ class ConversationImportViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = mockk<ConversationRepository>()
-    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))
     private val config = mockk<ConfigRepository> { every { detectedBackend } returns detected }
     private val export = PickedExport("chats.zip", "application/zip", byteArrayOf(1, 2, 3))
 

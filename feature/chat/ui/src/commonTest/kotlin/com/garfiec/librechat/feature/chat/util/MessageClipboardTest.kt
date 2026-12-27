@@ -126,4 +126,10 @@ class MessageClipboardTest {
         )
         assertEquals("boom", out)
     }
+
+    @Test
+    fun aNoteThatARemoteAnswerChangedIsNotCopied() {
+        val note = MessageContentPart(type = ContentType.ERROR, error = """{"type":"a2a_answer_revised"}""")
+        assertEquals("answer", serializeMessageForClipboard(message(listOf(text("answer"), note))))
+    }
 }

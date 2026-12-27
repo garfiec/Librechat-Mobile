@@ -476,7 +476,7 @@ class ChatViewModelHandoffResumeTest {
 
             // While offline, the server persists the new turn: the user's message under the id the
             // client minted, and the full reply under it.
-            coEvery { fixture.messageRepository.getMessages(CONVERSATION_ID, any()) } coAnswers {
+            coEvery { fixture.messageRepository.refreshMessages(CONVERSATION_ID, any(), any()) } coAnswers {
                 val sent = vm.uiState.value.messages.last { it.isCreatedByUser }
                 // Persisted under the server's own id, not the one the client minted.
                 val persisted = sent.copy(messageId = "server-user-2", conversationId = CONVERSATION_ID)

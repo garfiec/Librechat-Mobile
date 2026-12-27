@@ -128,6 +128,19 @@ object AppPreferences {
     val CollapseLongUserMessages = boolPreference("collapse_long_user_messages", default = always(true))
 
     /**
+     * Whether the chat scrolls along with a reply while it is written (web's `followResponse`, on by
+     * default as on web). Off, only the reader moves the thread.
+     */
+    val FollowResponse = boolPreference("follow_response", default = always(true))
+
+    /**
+     * Whether the microphone opens again once the reply to a spoken message has been read aloud
+     * (web's `handsFreeMode`, off by default as on web). It also needs dictation to stop at a pause
+     * and send itself, and replies to be read aloud.
+     */
+    val HandsFreeConversation = boolPreference("hands_free_conversation", default = always(false))
+
+    /**
      * Whether large images are scaled down before upload (web's `clientImageResize`, on by default as
      * on web). An admin's `fileConfig.clientImageResize.enabled` overrides it either way.
      */
@@ -188,6 +201,8 @@ object AppPreferences {
             WatchedServers,
             CertificateChangeWarning,
             CollapseLongUserMessages,
+            FollowResponse,
+            HandsFreeConversation,
             ClientImageResize,
             ReplyNotifications,
             ScheduledChatNotifications,

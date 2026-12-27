@@ -9,7 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Follows a new chat's pending title over the title stream (0.8.10-rc1) while its first reply
+ * Follows a new chat's pending title over the title stream (0.9.0-rc1) while its first reply
  * streams on screen, so the top bar names the chat before the reply ends. One connection at a time,
  * closed with the run or when the app leaves the front; the Final's title read covers anything later.
  */

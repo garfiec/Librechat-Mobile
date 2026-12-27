@@ -47,6 +47,8 @@ sealed interface StreamEvent {
          * trailer. Null for every other call.
          */
         val executor: String? = null,
+        /** The skill edit was only suggested (`result.tool_call.skillLearning`), so the file did not change. */
+        val suggestedChange: Boolean = false,
         val attachments: List<Attachment>? = null,
         val agentId: String? = null,
         val groupId: Int? = null,
@@ -143,8 +145,8 @@ sealed interface StreamEvent {
 
     /**
      * A `subagent` call's arguments, whole, assembled from its `on_run_step_delta` chunks before
-     * the call completes. Only subagent calls get one: their card reads the brief and agent from
-     * the arguments while the child runs.
+     * the call completes: their card reads the brief and agent from the arguments while the child
+     * runs. A `create_artifact` call gets one with only its title, as far as that has streamed.
      */
     data class ToolCallArgs(
         val toolCallId: String,
@@ -272,7 +274,7 @@ sealed interface StreamEvent {
 
     /**
      * A call of the run saved a version of a library artifact and waits up to `displayWaitMs` to
-     * learn how it displays (0.8.10-rc1 `on_artifact_version`). A client that does not show that
+     * learn how it displays (0.9.0-rc1 `on_artifact_version`). A client that does not show that
      * version answers at once with a decline naming [ask]. [inspect]: the version is not new.
      */
     data class ArtifactVersion(
@@ -333,7 +335,7 @@ sealed interface StreamEvent {
         val code: String? = null,
         val isNetworkError: Boolean = false,
         /**
-         * The read stamps of the failed reply the server saved (0.8.10-rc1): `conversationId`,
+         * The read stamps of the failed reply the server saved (0.9.0-rc1): `conversationId`,
          * `lastResponseAt`, `lastResponseMessageId`. Null on other errors and older servers.
          */
         val conversation: Conversation? = null,
@@ -370,7 +372,7 @@ sealed interface StreamEvent {
          */
         val manualSkills: List<String>? = null,
         val alwaysAppliedSkills: List<String>? = null,
-        /** How the turn relates to what the conversation holds (0.8.10-rc1); null on older servers. */
+        /** How the turn relates to what the conversation holds (0.9.0-rc1); null on older servers. */
         val turn: CreatedTurn? = null,
     ) : StreamEvent
 
@@ -509,7 +511,7 @@ object StreamErrorCodes {
 }
 
 /**
- * The `created` frame's `turn` (0.8.10-rc1): what a client that did not start the turn needs to
+ * The `created` frame's `turn` (0.9.0-rc1): what a client that did not start the turn needs to
  * place its reply. A plain new turn carries only [responseMessageId].
  */
 @Serializable

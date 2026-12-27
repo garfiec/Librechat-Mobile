@@ -184,4 +184,5 @@
     <string name="server_url_connect_instead">Bunun yerine %1$s adresine bağlan</string>
     <string name="server_url_error_tls_authority_changed">Artık bu sunucuya farklı bir sertifika yetkilisi kefil oluyor. İş ağları ve güvenlik uygulamaları trafiği incelemek için bunu yapar. Burada bunu beklemiyorsanız bağlanmayın.</string>
     <string name="server_url_error_tls_identity_changed">Bu sunucunun sertifikası güvendiğiniz sertifika değil. Siz değiştirmediyseniz biri bu bağlantıyı dinliyor olabilir: oturum açmayın.</string>
+    <string name="register_error_server_starting">Sunucu hâlâ başlatılıyor. Biraz bekleyip tekrar deneyin.</string>
 </resources>

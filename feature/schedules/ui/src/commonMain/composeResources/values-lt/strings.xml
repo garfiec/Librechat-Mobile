@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">Šis vykdymas pasikeitė. Patikrinkite, ar nėra naujos peržiūros, arba žr. jo rezultatą skiltyje „Veikla“.</string>
     <string name="fixed_run_live_interrupted">Privatus srautas baigėsi anksčiau laiko. Prieš atlikdami kitą veiksmą, patikrinkite šį vykdymą.</string>
     <string name="fixed_run_live_reconnect">Vėl prisijungti prie šio vykdymo</string>
+    <string name="schedule_run_skipped_overlap">Vykdymas jau vyksta. Bandykite dar kartą, kai baigsis.</string>
+    <string name="schedule_run_skipped_balance">Vykdymas praleistas: nepakanka lėšų.</string>
+    <string name="schedule_run_skipped_capacity">Šiuo metu vyksta per daug vykdymų. Netrukus bandykite dar kartą.</string>
+    <string name="schedule_run_skipped_rate_limited">Per daug žinučių. Netrukus bandykite dar kartą.</string>
+    <string name="schedule_run_now_failed">Nepavyko paleisti vykdymo. Bandykite dar kartą.</string>
 </resources>

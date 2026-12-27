@@ -350,7 +350,8 @@ data class ChatUiState(
         get() = skillsCapable && toolbarShown && !specGovernsSkills
 
     /**
-     * Whether the "Add to chat" quote affordance is offered (v0.8.7, upstream #13868).
+     * Whether a selection can be quoted (v0.8.7): the "Quote", "Ask in side chat" and "Dictate a
+     * reply" actions.
      *
      * Fail-CLOSED on an unknown backend version: a pre-0.8.7 server ignores the request's
      * `quotes` field, so the excerpts would be silently dropped — offering the affordance there
@@ -358,7 +359,7 @@ data class ChatUiState(
      * blockquote merge (web's `quotesSupported` guard).
      */
     val quoteCaptureAvailable: Boolean
-        get() = quotesSupportedOnEndpoint &&
+        get() = !isConversationReadOnly && quotesSupportedOnEndpoint &&
             gates.backendVersion?.let { BackendVersion.isCompatibleOrNewer(it, "0.8.7") } == true
 
     /**
@@ -426,6 +427,7 @@ data class ChatUiState(
     val serverSttEnabled: Boolean get() = voice.serverSttEnabled
     val currentlyReadingMessageId: String? get() = voice.currentlyReadingMessageId
     val userName: String? get() = account.userName
+    val profileName: String? get() = account.profileName
     val userAvatarUrl: String? get() = account.userAvatarUrl
     val fileUploadConfig: FileUploadConfig? get() = account.fileUploadConfig
     val serverUrl: String get() = prefs.serverUrl
@@ -612,7 +614,7 @@ data class ChatUiState(
     val fileUploadEnabled: Boolean
         get() {
             val config = fileUploadConfig ?: return true
-            return !config.resolveEndpointFileConfig(fileConfigEndpoint).disabled
+            return !config.resolveEndpointFileConfig(fileConfigEndpoint, gates.defaultFileLimitsCoverAll).disabled
         }
 
     /**
@@ -876,7 +878,7 @@ data class ChatUiState(
     private fun reasoningSettingFor(parametersEnabled: Boolean, comparing: Boolean): ReasoningSetting? =
         composerReasoningSetting(
             backendVersion = gates.backendVersion,
-            parametersEnabled = parametersEnabled,
+            parametersEnabled = parametersEnabled && !selection.agentLocksParameters,
             endpointSupportsIt = quotesSupportedOnEndpoint,
             comparing = comparing,
             target = reasoningTarget(
@@ -1078,7 +1080,7 @@ data class ChatUiState(
         get() {
             val config = fileUploadConfig ?: return false
             if (!fileUploadEnabled || !isCodeInterpreterAvailable || !runCodeEnabled) return false
-            if (!config.resolveEndpointFileConfig(fileConfigEndpoint).legacyFileUploadUX) return false
+            if (!config.resolveEndpointFileConfig(fileConfigEndpoint, gates.defaultFileLimitsCoverAll).legacyFileUploadUX) return false
             if (selectedEndpoint != EndpointConstants.AGENTS) return true
             return selectedAgentUploadTools()?.contains(ToolConstants.EXECUTE_CODE) == true
         }
@@ -1129,11 +1131,12 @@ data class ChatUiState(
             agentProvider = routingAgentProvider,
             serverVersion = gates.backendVersion,
             macroExcelParsed = gates.macroExcelTextSupported,
+            pptxParsed = gates.pptxTextSupported,
         )
     }
 
     private fun textExtractable(mimeType: String?): Boolean =
-        isTextExtractable(mimeType, gates.backendVersion, gates.macroExcelTextSupported)
+        isTextExtractable(mimeType, gates.backendVersion, gates.macroExcelTextSupported, gates.pptxTextSupported)
 
     /**
      * The agent provider a routing decision may be made against.

@@ -151,6 +151,35 @@ class SchedulesListGateTest {
     }
 
     @Test
+    fun run_now_says_why_nothing_started() = runTest(dispatcher) {
+        val vm = viewModel(element("true"), canCreate = true)
+        fun noticeFor(status: Int, skipped: String): SchedulesListNotice? {
+            coEvery { scheduleRepository.runScheduleNow("s1") } returns Result.Error(
+                exception = ApiException(
+                    statusCode = status,
+                    message = "Conflict",
+                    body = """{"error":"Run skipped","skipped":"$skipped"}""",
+                ),
+                message = "Run skipped",
+            )
+            vm.clearError()
+            vm.runNow(Schedule(id = "s1", cadence = ScheduleCadence.cron("0 9 * * *")), onStarted = {})
+            return vm.uiState.value.notice
+        }
+
+        assertThat(noticeFor(409, "overlap")).isEqualTo(SchedulesListNotice.RUN_OVERLAP)
+        assertThat(noticeFor(409, "balance")).isEqualTo(SchedulesListNotice.RUN_BALANCE)
+        assertThat(noticeFor(409, "capacity")).isEqualTo(SchedulesListNotice.RUN_CAPACITY)
+        assertThat(noticeFor(429, "rate_limited")).isEqualTo(SchedulesListNotice.RUN_RATE_LIMITED)
+        assertThat(noticeFor(409, "agent_deleted")).isEqualTo(SchedulesListNotice.AGENT_DELETED)
+        assertThat(noticeFor(409, "permission_revoked")).isEqualTo(SchedulesListNotice.PERMISSION_REVOKED)
+        assertThat(noticeFor(409, "project_deleted")).isEqualTo(SchedulesListNotice.PROJECT_DELETED)
+        assertThat(noticeFor(409, "project_required")).isEqualTo(SchedulesListNotice.PROJECT_REQUIRED)
+        assertThat(noticeFor(409, "duplicate")).isEqualTo(SchedulesListNotice.RUN_FAILED)
+        assertThat(vm.uiState.value.error).isNull()
+    }
+
+    @Test
     fun a_write_the_editor_saw_refused_as_clustered_makes_the_list_read_only() = runTest(dispatcher) {
         every { scheduleRepository.writesRefused } returns flowOf(true)
 
@@ -197,7 +226,7 @@ class SchedulesListGateTest {
         assertThat(viewModel(element("true")).uiState.value.runHistory).isFalse()
 
         every { configRepository.detectedBackend } returns
-            MutableStateFlow(DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC))
+            MutableStateFlow(DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC))
         val vm = SchedulesListViewModel(scheduleRepository, roleRepository, configRepository)
 
         assertThat(vm.uiState.value.runHistory).isTrue()

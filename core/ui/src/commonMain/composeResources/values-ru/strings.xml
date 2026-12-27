@@ -395,7 +395,7 @@
     <string name="mcp_status_failed">Не удаётся подключиться</string>
     <string name="mcp_vars_title">Настройка: %1$s</string>
     <string name="mcp_vars_body">%1$s нужны эти данные для подключения. Они хранятся в вашей учётной записи на сервере, а не на этом телефоне.</string>
-    <string name="mcp_vars_keep_hint">Оставьте поле пустым, чтобы сохранить текущее значение.</string>
+    <string name="mcp_vars_keep_hint">Сохранённые значения, которые не показаны, останутся, пока вы не замените или не очистите их.</string>
     <string name="mcp_vars_set">Задано</string>
     <string name="mcp_vars_not_set">Не задано</string>
     <string name="mcp_vars_clear">Очистить</string>
@@ -601,7 +601,7 @@
     <string name="marketplace_close">Закрыть</string>
     <string name="marketplace_submit_listing">Отправить публикацию</string>
     <string name="marketplace_submit_version">Отправить версию</string>
-    <string name="marketplace_result_pending">Отправлено на проверку. Модератор её рассмотрит, а после одобрения вы сможете выбрать, кто это найдёт.</string>
+    <string name="marketplace_result_pending">Отправлено на проверку. Его проверит модератор.</string>
     <string name="marketplace_result_published">Опубликовано. Уже доступно в маркетплейсе.</string>
     <string name="marketplace_result_private">Опубликовано приватно. Найти можете только вы.</string>
     <string name="marketplace_result_version_pending">Новая версия отправлена на проверку. Модератор её рассмотрит.</string>
@@ -631,4 +631,15 @@
     <string name="marketplace_cap_executable">Содержит исполняемые файлы</string>
     <string name="marketplace_cap_model">Модель может вызывать его сама</string>
     <string name="marketplace_cap_instructions">Добавляет инструкции сервера</string>
+    <string name="mcp_vars_body_optional">%1$s работает и без этих данных. Введённое сохраняется в вашей учётной записи на сервере, а не на этом телефоне.</string>
+    <string name="mcp_vars_optional">%1$s (необязательно)</string>
+    <string name="mcp_vars_signed_in">Вы вошли в %1$s.</string>
+    <string name="mcp_vars_load_failed">Не удалось загрузить сохранённые значения.</string>
+    <string name="mcp_vars_retry">Повторить</string>
+    <string name="mcp_vars_remove_values_confirm">Удалить ваши значения для %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Удалить ваш вход в %1$s? Позже вы сможете войти снова.</string>
+    <string name="marketplace_tenant_after_approval">Все пользователи смогут найти его после одобрения модератором.</string>
+    <string name="trash_files_one_chat">Также переместить его файлы в корзину</string>
+    <string name="trash_files_all_chats">Также переместить их файлы в корзину</string>
+    <string name="trash_files_info">Только ваши собственные файлы, которые больше нигде не используются. Их можно восстановить из корзины.</string>
 </resources>

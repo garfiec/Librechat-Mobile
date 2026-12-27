@@ -227,4 +227,7 @@
     <string name="skill_revision_name_taken">Een andere vaardigheid gebruikt al de naam die deze versie had, dus deze kan niet worden hersteld.</string>
     <string name="skill_revision_load_error">Kan deze versie niet laden.</string>
     <string name="skill_revision_unchanged">De instructies komen overeen met deze versie.</string>
+    <string name="skill_use_in_chats_off_info">Zolang dit uit staat, kunnen alleen agents waarvan de maker deze vaardigheid heeft geselecteerd haar gebruiken.</string>
+    <string name="skill_selected_agents">Toestaan in agents die haar hebben geselecteerd</string>
+    <string name="skill_selected_agents_info">De maker van een agent kan deze vaardigheid voor die agent kiezen. Zet dit uit om de vaardigheid ook uit die agents te houden.</string>
 </resources>

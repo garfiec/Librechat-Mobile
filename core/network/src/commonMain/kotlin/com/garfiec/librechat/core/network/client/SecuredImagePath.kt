@@ -12,7 +12,7 @@ private const val IMAGES_SEGMENT = "images"
  *
  * - [AuthInterceptorPlugin] keeps these out of the 401 refresh/session-expiry leg. Since upstream
  *   0.8.8-rc2 the mount is guarded by a middleware secured by *default* (`secureImageLinks !== false`)
- *   that authenticates on the cookie; before 0.8.10-rc1 it had no `Authorization` branch, so a 401
+ *   that authenticates on the cookie; before 0.9.0-rc1 it had no `Authorization` branch, so a 401
  *   there is no verdict on the session, and reading it as one would log the user out of a live one.
  * - [ImageCookiePlugin] uses it as the attach gate, so the refresh-token cookie goes to this mount and
  *   nowhere else.

@@ -377,7 +377,7 @@
     <string name="mcp_status_failed">无法连接</string>
     <string name="mcp_vars_title">设置 %1$s</string>
     <string name="mcp_vars_body">%1$s 需要这些信息才能连接。它们保存在你服务器上的账户中，而不是这部手机上。</string>
-    <string name="mcp_vars_keep_hint">留空即可保留已保存的值。</string>
+    <string name="mcp_vars_keep_hint">未显示的已保存值会保留，除非你替换或清除它们。</string>
     <string name="mcp_vars_set">已设置</string>
     <string name="mcp_vars_not_set">未设置</string>
     <string name="mcp_vars_clear">清除</string>
@@ -571,7 +571,7 @@
     <string name="marketplace_close">关闭</string>
     <string name="marketplace_submit_listing">提交上架</string>
     <string name="marketplace_submit_version">提交版本</string>
-    <string name="marketplace_result_pending">已提交审核。审核员会进行查看，批准后你可以选择谁能找到它。</string>
+    <string name="marketplace_result_pending">已提交审核，管理员会查看。</string>
     <string name="marketplace_result_published">已发布，现已在市场上线。</string>
     <string name="marketplace_result_private">已私密发布。只有你能找到它。</string>
     <string name="marketplace_result_version_pending">新版本已提交审核。审核员会进行查看。</string>
@@ -601,4 +601,15 @@
     <string name="marketplace_cap_executable">包含可执行文件</string>
     <string name="marketplace_cap_model">允许模型自行调用</string>
     <string name="marketplace_cap_instructions">添加服务器指令</string>
+    <string name="mcp_vars_body_optional">没有这些信息，%1$s 也能使用。你填写的内容会保存到服务器上的账号中，而不是这部手机上。</string>
+    <string name="mcp_vars_optional">%1$s（可选）</string>
+    <string name="mcp_vars_signed_in">你已登录 %1$s。</string>
+    <string name="mcp_vars_load_failed">无法加载你保存的值。</string>
+    <string name="mcp_vars_retry">重试</string>
+    <string name="mcp_vars_remove_values_confirm">移除你为 %1$s 保存的值？</string>
+    <string name="mcp_vars_remove_sign_in_confirm">移除你在 %1$s 的登录？之后可以重新登录。</string>
+    <string name="marketplace_tenant_after_approval">管理员审核通过后，所有用户都能找到它。</string>
+    <string name="trash_files_one_chat">同时将其文件移到回收站</string>
+    <string name="trash_files_all_chats">同时将它们的文件移到回收站</string>
+    <string name="trash_files_info">仅限没有其他内容使用的你自己的文件。可以从回收站恢复。</string>
 </resources>

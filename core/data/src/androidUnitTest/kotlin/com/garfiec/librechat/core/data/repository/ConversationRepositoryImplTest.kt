@@ -30,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -267,7 +268,7 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `refreshConversationIfSaved reads an unsaved chat as null on a server that answers 204`() = runTest {
-        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detectedBackend.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { conversationsApi.getConversationIfSaved("convo-1") } returns null
 
         val result = repository.refreshConversationIfSaved("convo-1", originAccount = null)
@@ -346,8 +347,8 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `a delete the server took refreshes tag counts and bumps the tag revision`() = runTest {
-        coEvery { conversationsApi.deleteConversation("convo-1") } just Runs
-        coEvery { conversationsApi.deleteAllConversations() } just Runs
+        coEvery { conversationsApi.deleteConversation("convo-1") } returns false
+        coEvery { conversationsApi.deleteAllConversations() } returns false
 
         repository.delete("convo-1")
         coVerify(exactly = 1) { tagRepository.refreshTags() }
@@ -359,8 +360,23 @@ class ConversationRepositoryImplTest {
     }
 
     @Test
+    fun `only a delete that trashes files says so, with whether some are still moving`() = runTest {
+        coEvery { conversationsApi.deleteConversation(any(), any()) } returns true
+        coEvery { conversationsApi.deleteAllConversations(any()) } returns false
+        val seen = mutableListOf<Boolean>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { repository.filesTrashed.collect(seen::add) }
+
+        repository.delete("convo-1")
+        assertThat(seen).isEmpty()
+
+        repository.delete("convo-1", trashFiles = true)
+        repository.deleteAll(trashFiles = true)
+        assertThat(seen).containsExactly(true, false).inOrder()
+    }
+
+    @Test
     fun `a failed tag refresh after a delete doesn't fail the delete`() = runTest {
-        coEvery { conversationsApi.deleteConversation("convo-1") } just Runs
+        coEvery { conversationsApi.deleteConversation("convo-1") } returns false
         coEvery { tagRepository.refreshTags() } returns Result.Error(message = "Access denied")
 
         assertThat(repository.delete("convo-1")).isInstanceOf(Result.Success::class.java)
@@ -378,7 +394,7 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `delete cascades to the conversation's cached messages`() = runTest {
-        coEvery { conversationsApi.deleteConversation("convo-1") } just Runs
+        coEvery { conversationsApi.deleteConversation("convo-1") } returns false
 
         val result = repository.delete("convo-1")
 
@@ -391,7 +407,7 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `delete still succeeds when the message cascade fails`() = runTest {
-        coEvery { conversationsApi.deleteConversation("convo-1") } just Runs
+        coEvery { conversationsApi.deleteConversation("convo-1") } returns false
         // Server row + conversation row are already gone; a Room failure purging the cached
         // messages must not flip delete() to Error (that would suppress the drawer's navigate-off).
         coEvery { messageDao.deleteAllForConversation("convo-1", account.value) } throws RuntimeException("disk I/O")
@@ -404,7 +420,7 @@ class ConversationRepositoryImplTest {
     @Test
     fun `delete keeps local rows when no account is resolved`() = runTest {
         activeAccountProvider.clear() // Resolved(null) — currentAccountId() is null
-        coEvery { conversationsApi.deleteConversation("convo-1") } just Runs
+        coEvery { conversationsApi.deleteConversation("convo-1") } returns false
 
         repository.delete("convo-1")
 
@@ -415,8 +431,8 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `a delete the server took bumps the share revision, since its shared links went with it`() = runTest {
-        coEvery { conversationsApi.deleteConversation("convo-1") } just Runs
-        coEvery { conversationsApi.deleteAllConversations() } just Runs
+        coEvery { conversationsApi.deleteConversation("convo-1") } returns false
+        coEvery { conversationsApi.deleteAllConversations() } returns false
 
         repository.delete("convo-1")
         assertThat(shareChanges.revision.value).isEqualTo(1L)
@@ -438,7 +454,7 @@ class ConversationRepositoryImplTest {
 
     @Test
     fun `deleteAll also clears the account's cached messages and prefetch watermarks`() = runTest {
-        coEvery { conversationsApi.deleteAllConversations() } just Runs
+        coEvery { conversationsApi.deleteAllConversations() } returns false
 
         val result = repository.deleteAll()
 
@@ -452,7 +468,7 @@ class ConversationRepositoryImplTest {
     fun `deleteAll purges messages through the search index when it has one`() = runTest {
         val maintenance = mockk<SearchIndexMaintenance>()
         coEvery { maintenance.purgeAccountMessages(account.value) } returns SearchIndexMaintenance.PurgePath.Rebuild
-        coEvery { conversationsApi.deleteAllConversations() } just Runs
+        coEvery { conversationsApi.deleteAllConversations() } returns false
         val indexed = ConversationRepositoryImpl(
             conversationsApi = conversationsApi,
             conversationDao = conversationDao,
@@ -479,7 +495,7 @@ class ConversationRepositoryImplTest {
     @Test
     fun `deleteAll keeps local rows when no account is resolved`() = runTest {
         activeAccountProvider.clear()
-        coEvery { conversationsApi.deleteAllConversations() } just Runs
+        coEvery { conversationsApi.deleteAllConversations() } returns false
 
         repository.deleteAll()
 

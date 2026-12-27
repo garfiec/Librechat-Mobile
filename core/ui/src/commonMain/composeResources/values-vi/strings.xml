@@ -370,7 +370,7 @@
     <string name="mcp_status_failed">Không thể kết nối</string>
     <string name="mcp_vars_title">Thiết lập %1$s</string>
     <string name="mcp_vars_body">%1$s cần các thông tin này để kết nối. Chúng được lưu vào tài khoản của bạn trên máy chủ, không phải trên điện thoại này.</string>
-    <string name="mcp_vars_keep_hint">Để trống một trường để giữ giá trị đã lưu.</string>
+    <string name="mcp_vars_keep_hint">Các giá trị đã lưu không hiển thị sẽ được giữ lại trừ khi bạn thay thế hoặc xóa chúng.</string>
     <string name="mcp_vars_set">Đã đặt</string>
     <string name="mcp_vars_not_set">Chưa đặt</string>
     <string name="mcp_vars_clear">Xóa</string>
@@ -564,7 +564,7 @@
     <string name="marketplace_close">Đóng</string>
     <string name="marketplace_submit_listing">Gửi mục</string>
     <string name="marketplace_submit_version">Gửi phiên bản</string>
-    <string name="marketplace_result_pending">Đã gửi để xem xét. Người kiểm duyệt sẽ xem, và bạn có thể chọn ai tìm thấy được sau khi mục được duyệt.</string>
+    <string name="marketplace_result_pending">Đã gửi để xem xét. Người kiểm duyệt sẽ xem.</string>
     <string name="marketplace_result_published">Đã xuất bản. Mục đã có trên Kho chia sẻ.</string>
     <string name="marketplace_result_private">Đã xuất bản riêng tư. Chỉ bạn tìm thấy được.</string>
     <string name="marketplace_result_version_pending">Đã gửi phiên bản mới để xem xét. Người kiểm duyệt sẽ xem.</string>
@@ -594,4 +594,15 @@
     <string name="marketplace_cap_executable">Có tệp thực thi</string>
     <string name="marketplace_cap_model">Cho phép mô hình tự gọi</string>
     <string name="marketplace_cap_instructions">Thêm hướng dẫn của máy chủ</string>
+    <string name="mcp_vars_body_optional">%1$s vẫn hoạt động nếu không có các mục này. Nội dung bạn nhập được lưu vào tài khoản của bạn trên máy chủ, không phải trên điện thoại này.</string>
+    <string name="mcp_vars_optional">%1$s (không bắt buộc)</string>
+    <string name="mcp_vars_signed_in">Bạn đã đăng nhập vào %1$s.</string>
+    <string name="mcp_vars_load_failed">Không thể tải các giá trị đã lưu của bạn.</string>
+    <string name="mcp_vars_retry">Thử lại</string>
+    <string name="mcp_vars_remove_values_confirm">Xóa các giá trị của bạn cho %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Xóa thông tin đăng nhập của bạn cho %1$s? Bạn có thể đăng nhập lại sau.</string>
+    <string name="marketplace_tenant_after_approval">Mọi người dùng đều có thể tìm thấy sau khi người kiểm duyệt phê duyệt.</string>
+    <string name="trash_files_one_chat">Chuyển cả tệp của cuộc trò chuyện vào Thùng rác</string>
+    <string name="trash_files_all_chats">Chuyển cả tệp của các cuộc trò chuyện vào Thùng rác</string>
+    <string name="trash_files_info">Chỉ các tệp của riêng bạn mà không nơi nào khác dùng. Bạn có thể khôi phục chúng từ Thùng rác.</string>
 </resources>

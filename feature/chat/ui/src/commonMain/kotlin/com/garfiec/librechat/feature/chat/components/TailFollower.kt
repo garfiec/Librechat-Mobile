@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -51,6 +53,13 @@ internal class TailFollowerState {
      */
     var programmaticScroll by mutableStateOf(false)
 }
+
+/**
+ * Settings › Chats "Follow new text while a response is written" (web's `followResponse`). Off, only
+ * the reader moves a thread, apart from the one trip that brings a message they just sent into view.
+ * Provided by `ChatRoot`; outside it (previews) the list follows, as web's default does.
+ */
+val LocalFollowResponse = compositionLocalOf { true }
 
 @Composable
 internal fun rememberTailFollowerState(): TailFollowerState = remember { TailFollowerState() }
@@ -119,6 +128,9 @@ internal fun LazyListLayoutInfo.restsNearTail(thresholdPx: Float, extraEndPx: Fl
  *    invariants it rests on.
  * 3. POST-STREAMING — When streaming ends, a brief layout-settle, then scroll to show the
  *    complete response unless the user scrolled away.
+ *
+ * With [LocalFollowResponse] off, only rule 1 is left, and only for a run that a new user message
+ * started ([lastUserMessageId]).
  */
 @Composable
 internal fun TailFollowEffects(
@@ -126,6 +138,8 @@ internal fun TailFollowEffects(
     state: TailFollowerState,
     isNearBottom: State<Boolean>,
     isStreaming: Boolean,
+    /** The thread's last user message: one that wasn't there before a run was just sent. */
+    lastUserMessageId: String?,
     holdFollow: Boolean = false,
     /**
      * Whether Compare's scroll sync is holding this list level with the other pane. Unlike
@@ -170,10 +184,17 @@ internal fun TailFollowEffects(
             }
     }
 
+    val follows by rememberUpdatedState(LocalFollowResponse.current)
+    var settledUserMessageId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(isStreaming, lastUserMessageId) {
+        if (!isStreaming) settledUserMessageId = lastUserMessageId
+    }
+
     var wasStreaming by remember { mutableStateOf(false) }
     LaunchedEffect(isStreaming) {
         if (isStreaming) {
             wasStreaming = true
+            if (!follows && lastUserMessageId == settledUserMessageId) return@LaunchedEffect
             // Reset scroll-away flag — user just sent a message, start at bottom
             state.userScrolledUp = false
             // Jump to bottom immediately (user just sent a message)
@@ -181,6 +202,7 @@ internal fun TailFollowEffects(
             if (total > 0) {
                 listState.scrollToTail(total - 1, currentExtraEndPx)
             }
+            if (!follows) return@LaunchedEffect
             // ONE continuous follower for the whole run, driven per frame — not a scroll per text
             // flush, which at the buffer's STREAMING_UI_UPDATE_INTERVAL_MS means ~20 instant
             // scrollToItem jumps a second.
@@ -254,7 +276,7 @@ internal fun TailFollowEffects(
             // and not while Compare's sync holds this pane level with the other: its scrolls never
             // latch scroll-away, so the jump would pull the reader's place to the end.
             wasStreaming = false
-            if (!state.userScrolledUp && !currentSyncHold()) {
+            if (follows && !state.userScrolledUp && !currentSyncHold()) {
                 delay(50)
                 val total = listState.layoutInfo.totalItemsCount
                 if (total > 0) {
@@ -264,6 +286,82 @@ internal fun TailFollowEffects(
         }
     }
 }
+
+/**
+ * With [LocalFollowResponse] off, a run ends the pin an opened chat holds on its tail (see
+ * [nextTailPin]): the rest of the reply is the reader's. A chat opened while its reply is being
+ * written keeps the pin until the text so far has arrived and measured in ([holdUntilSettled]),
+ * or it would open above a reply that fills in below the screen. A message sent since the open is
+ * [TailFollowEffects]' to show.
+ */
+@Composable
+internal fun OpenedTailEffect(
+    listState: LazyListState,
+    state: TailFollowerState,
+    isStreaming: Boolean,
+    isPinned: () -> Boolean,
+    onRelease: () -> Unit,
+    lastUserMessageId: String?,
+    hasReply: () -> Boolean,
+    extraEndPx: Float = 0f,
+) {
+    val follows by rememberUpdatedState(LocalFollowResponse.current)
+    val currentIsPinned by rememberUpdatedState(isPinned)
+    val nearBottomPx = rememberNearBottomThresholdPx()
+    val currentOnRelease by rememberUpdatedState(onRelease)
+    val currentHasReply by rememberUpdatedState(hasReply)
+    val currentExtraEndPx by rememberUpdatedState(extraEndPx)
+    var pinnedUserMessageId by remember { mutableStateOf<String?>(null) }
+    val pinned = isPinned()
+    LaunchedEffect(isStreaming, pinned, lastUserMessageId) {
+        if (!isStreaming && pinned) pinnedUserMessageId = lastUserMessageId
+    }
+    LaunchedEffect(isStreaming) {
+        if (!isStreaming || follows) return@LaunchedEffect
+        val sentSinceOpen = pinnedUserMessageId != null && pinnedUserMessageId != lastUserMessageId
+        if (!sentSinceOpen) {
+            snapshotFlow { currentHasReply() || !currentIsPinned() }.first { it }
+            // Held throughout, not per scroll: the pin reads a scroll that isn't ours as the
+            // reader's, and isScrollInProgress outlasts the call.
+            state.programmaticScroll = true
+            try {
+                holdUntilSettled(listState, { currentIsPinned() }, { currentExtraEndPx }, nearBottomPx)
+            } finally {
+                state.programmaticScroll = false
+            }
+        }
+        currentOnRelease()
+    }
+}
+
+/**
+ * Keeps [listState] on its tail until [OPENED_TAIL_QUIET_MS] pass without a push of [settlePx] or
+ * more. Messages draw blank first and fill in later, which moves the tail far in one step; a reply
+ * being written moves it a line at a time.
+ */
+private suspend fun holdUntilSettled(
+    listState: LazyListState,
+    isPinned: () -> Boolean,
+    extraEndPx: () -> Float,
+    settlePx: Float,
+) {
+    val start = withFrameMillis { it }
+    var lastPush = start
+    while (isPinned()) {
+        val now = withFrameMillis { it }
+        if (now - lastPush >= OPENED_TAIL_QUIET_MS || now - start >= OPENED_TAIL_MAX_MS) return
+        val overhang = listState.layoutInfo.tailOverhang(extraEndPx())
+        if (overhang > settlePx) lastPush = now
+        if (overhang > TAIL_REST_SLOP_PX && isPinned()) {
+            listState.scrollToTail(listState.layoutInfo.totalItemsCount - 1, extraEndPx())
+        }
+    }
+}
+
+private const val OPENED_TAIL_QUIET_MS = 2_000L
+
+/** The longest an opened chat's tail is held, however much its messages still move. */
+private const val OPENED_TAIL_MAX_MS = 10_000L
 
 /**
  * Scrolls to where a list's tail rests: its end, less [extraEndPx] of reading room. That room lets

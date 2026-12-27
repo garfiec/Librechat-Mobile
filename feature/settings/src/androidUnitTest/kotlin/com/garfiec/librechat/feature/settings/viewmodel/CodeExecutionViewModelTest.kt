@@ -159,6 +159,39 @@ class CodeExecutionViewModelTest {
     }
 
     @Test
+    fun `a computer being set up is looked for every five seconds, without re-reading known statuses`() = runTest {
+        val planes = listOf(CodeControlPlane("plane", "Main"))
+        coEvery { machines.list() } returns Result.Success(CodeEnvironmentsResponse(listOf(vm), planes, "https://chat.example.com"))
+        val model = viewModel()
+        assertThat(model.uiState.value.setupCommand)
+            .isEqualTo("npm install -g @librechat/code\nlc-code setup https://chat.example.com")
+
+        model.startPolling()
+        coEvery { machines.list() } returns Result.Success(
+            CodeEnvironmentsResponse(listOf(vm, vm.copy(id = "code-2", name = "Laptop")), planes, "https://chat.example.com"),
+        )
+        advanceTimeBy(5_001)
+        assertThat(model.uiState.value.machines.map { it.name }).containsExactly("Dev VM", "Laptop").inOrder()
+        coVerify(exactly = 1) { environments.status("code-1") }
+        coVerify(exactly = 1) { environments.status("code-2") }
+
+        model.stopPolling()
+        advanceTimeBy(20_000)
+        coVerify(exactly = 2) { machines.list() }
+        model.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `a server without a setup address offers only pairing and its list is not polled`() = runTest {
+        val model = viewModel()
+        assertThat(model.uiState.value.setupCommand).isNull()
+        model.startPolling()
+        advanceTimeBy(20_001)
+        coVerify(exactly = 1) { machines.list() }
+        model.viewModelScope.cancel()
+    }
+
+    @Test
     fun `a return reload never swaps the pairing form for a spinner or an error`() = runTest {
         coEvery { machines.list() } returns Result.Success(
             CodeEnvironmentsResponse(emptyList(), listOf(CodeControlPlane("plane", "Main"))),
@@ -224,7 +257,7 @@ class CodeExecutionViewModelTest {
     }
 
     @Test
-    fun `the setup page offers approve only for a pending attempt with a plane picked`() = runTest {
+    fun `the setup page offers approve only for a pending attempt with one of its planes picked`() = runTest {
         val id = "D".repeat(43)
         coEvery { machines.setupAttempt(id) } returns CodeSetupOutcome.Attempt(
             CodeSetupAttempt(
@@ -232,7 +265,7 @@ class CodeExecutionViewModelTest {
                 status = "pending",
                 expiresAt = "2999-01-01T00:00:00.000Z",
                 machineName = "laptop",
-                controlPlanes = listOf(CodeControlPlane("plane", "Main")),
+                controlPlanes = listOf(CodeControlPlane("plane", "Main"), CodeControlPlane("other", "Other")),
             ),
         )
         coEvery { machines.approveSetup(id, "plane") } returns CodeSetupOutcome.Attempt(
@@ -247,6 +280,42 @@ class CodeExecutionViewModelTest {
         assertThat(setup.uiState.value.status).isEqualTo(CodeSetupStatusText.APPROVED)
         assertThat(setup.uiState.value.decisionOpen).isFalse()
         // The page polls while approved; end it so the poll doesn't outlive the test.
+        setup.viewModelScope.cancel()
+    }
+
+    private fun pendingWith(vararg planes: CodeControlPlane) = CodeSetupOutcome.Attempt(
+        CodeSetupAttempt(
+            attemptId = SETUP_ID,
+            status = "pending",
+            expiresAt = "2999-01-01T00:00:00.000Z",
+            controlPlanes = planes.toList(),
+        ),
+    )
+
+    @Test
+    fun `a single control plane needs no pick to approve`() = runTest {
+        coEvery { machines.setupAttempt(SETUP_ID) } returns pendingWith(CodeControlPlane("plane", "Main"))
+        coEvery { machines.approveSetup(SETUP_ID, "plane") } returns setupAttempt("approved")
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users)
+        assertThat(setup.uiState.value.onlyPlane?.name).isEqualTo("Main")
+        coVerify(exactly = 0) { machines.approveSetup(any(), any()) }
+        setup.approve()
+        coVerify(exactly = 1) { machines.approveSetup(SETUP_ID, "plane") }
+        setup.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `a pick whose plane goes away does not move to the one left`() = runTest {
+        coEvery { machines.setupAttempt(SETUP_ID) } returns
+            pendingWith(CodeControlPlane("plane", "Main"), CodeControlPlane("other", "Other"))
+        val setup = CodeSetupViewModel(SETUP_ID, machines, users)
+        setup.selectPlane("plane")
+        coEvery { machines.setupAttempt(SETUP_ID) } returns pendingWith(CodeControlPlane("other", "Other"))
+        setup.load()
+        assertThat(setup.uiState.value.onlyPlane).isNull()
+        assertThat(setup.uiState.value.canApprove).isFalse()
+        setup.selectPlane("other")
+        assertThat(setup.uiState.value.canApprove).isTrue()
         setup.viewModelScope.cancel()
     }
 

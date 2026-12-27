@@ -1,13 +1,16 @@
 package com.garfiec.librechat.feature.settings.screen
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
+import com.garfiec.librechat.core.ui.components.TrashFilesOption
 import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.platform.formatFileSize
 import com.garfiec.librechat.feature.settings.navigation.AdvancedSection
@@ -32,7 +35,7 @@ fun PrivacySettingsContent(
     onShowSiteIconsChange: (Boolean) -> Unit,
     onArchiveAllChats: () -> Unit,
     onClearCache: () -> Unit,
-    onClearAllChats: () -> Unit,
+    onClearAllChats: (trashFiles: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     conversationImport: ConversationImportUiState = ConversationImportUiState(),
     importActions: ConversationImportRowActions? = null,
@@ -162,14 +165,26 @@ fun PrivacySettingsContent(
             onConfirm = onClearCache,
             onDismiss = { confirming = null },
         )
-        PrivacyConfirm.DELETE_ALL -> ConfirmDialog(
-            title = Res.string.dialog_title_clear_conversations,
-            message = Res.string.dialog_clear_conversations_message,
-            confirmLabel = Res.string.clear_all,
-            destructive = true,
-            onConfirm = onClearAllChats,
-            onDismiss = { confirming = null },
-        )
+        PrivacyConfirm.DELETE_ALL -> {
+            var trashFiles by remember { mutableStateOf(false) }
+            ConfirmDialog(
+                title = Res.string.dialog_title_clear_conversations,
+                message = Res.string.dialog_clear_conversations_message,
+                confirmLabel = Res.string.clear_all,
+                destructive = true,
+                onConfirm = { onClearAllChats(trashFiles && uiState.canTrashFiles) },
+                onDismiss = { confirming = null },
+            ) {
+                if (uiState.canTrashFiles) {
+                    TrashFilesOption(
+                        checked = trashFiles,
+                        onCheckedChange = { trashFiles = it },
+                        modifier = Modifier.padding(top = 8.dp),
+                        allChats = true,
+                    )
+                }
+            }
+        }
         null -> Unit
     }
 }

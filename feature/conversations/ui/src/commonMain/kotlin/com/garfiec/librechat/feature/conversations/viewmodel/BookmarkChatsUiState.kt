@@ -37,6 +37,8 @@ data class BookmarkChatsUiState(
     val editor: BookmarkEditorState? = null,
     /** The bookmark is gone (deleted here or elsewhere): the screen closes itself. */
     val deleted: Boolean = false,
+    /** The delete dialog offers to move the chat's files to Trash. */
+    val canTrashFiles: Boolean = false,
 ) {
     val content: BookmarkChatsContent
         get() = when {

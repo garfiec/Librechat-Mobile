@@ -17,10 +17,14 @@ class ChatUiStateFileConfigTest {
         endpoint: String,
         agentProvider: String? = null,
         providerScoped: Boolean = true,
+        defaultCoversAll: Boolean = false,
     ) = ChatUiState(
         selection = ModelSelectionState(choice = ModelChoice.Raw(endpoint, null), selectedAgentProvider = agentProvider),
         account = AccountConfigState(fileUploadConfig = config),
-        gates = FeatureGatesState(providerScopedUploadsSupported = providerScoped),
+        gates = FeatureGatesState(
+            providerScopedUploadsSupported = providerScoped,
+            defaultFileLimitsCoverAll = defaultCoversAll,
+        ),
     )
 
     private val defaultDisabled = FileUploadConfig(
@@ -54,6 +58,13 @@ class ChatUiStateFileConfigTest {
     fun `default disabled leaves base-entry endpoints enabled`() {
         assertThat(state(defaultDisabled, EndpointConstants.AGENTS).fileUploadEnabled).isTrue()
         assertThat(state(defaultDisabled, "anthropic").fileUploadEnabled).isTrue()
+    }
+
+    @Test
+    fun `default disabled hides attach everywhere once the default covers every endpoint`() {
+        for (endpoint in listOf(EndpointConstants.AGENTS, "anthropic", "groq")) {
+            assertThat(state(defaultDisabled, endpoint, defaultCoversAll = true).fileUploadEnabled).isFalse()
+        }
     }
 
     @Test

@@ -63,6 +63,8 @@ class AppPreferencesTest {
             "watched_servers" to everyChannel(emptyList<Any>()),
             "certificate_change_warning" to everyChannel(true),
             "collapse_long_user_messages" to everyChannel(true),
+            "follow_response" to everyChannel(true),
+            "hands_free_conversation" to everyChannel(false),
             "client_image_resize" to everyChannel(true),
             "reply_notifications" to everyChannel(true),
             "scheduled_chat_notifications" to everyChannel(true),

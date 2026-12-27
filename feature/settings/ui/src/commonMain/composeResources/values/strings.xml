@@ -306,6 +306,8 @@
     <string name="thinking_open_by_default_desc">Start a reply's reasoning expanded instead of collapsed</string>
     <string name="collapse_long_user_messages">Collapse long user messages</string>
     <string name="collapse_long_user_messages_desc">Show long messages you sent as a preview with Show more</string>
+    <string name="follow_response">Follow new text while a response is written</string>
+    <string name="follow_response_desc">When off, the chat stays where you scroll it</string>
     <string name="client_image_resize">Resize images before upload</string>
     <string name="client_image_resize_desc">Scale large images down before sending them, for faster uploads that use less data</string>
     <string name="client_image_resize_enforced">Your server’s administrator manages this setting</string>
@@ -454,6 +456,9 @@
     <string name="stt_on_device_toggle_desc">Transcribe on this device instead of the cloud. Falls back to the cloud recognizer if unavailable.</string>
     <string name="stt_end_of_speech_toggle">Stop when I pause</string>
     <string name="stt_end_of_speech_toggle_desc">End dictation once you stop talking, instead of waiting for you to tap stop. With Send after I stop speaking on, it's hands-free.</string>
+    <string name="hands_free_conversation">Hands-free conversation</string>
+    <string name="hands_free_conversation_desc">After the reply to something you said has been read aloud, the microphone turns on again. It turns off if you say nothing, leave the chat or tap Stop. Needs Send after I stop speaking, Stop when I pause and Read replies aloud.</string>
+    <string name="hands_free_conversation_missing">To work, this also needs: %1$s</string>
     <string name="stt_auto_detect">Auto-detect</string>
 
     <!-- TTS detail dialog -->
@@ -604,6 +609,9 @@
     <string name="api_key_name_hint">Give your API key a descriptive name to help identify its purpose.</string>
     <string name="hint_key_name">Key name</string>
     <string name="hint_key_name_placeholder">e.g. My App</string>
+    <string name="api_key_own_chats">Only chats this key has taken part in</string>
+    <string name="api_key_own_chats_label">Own chats only</string>
+    <string name="api_key_own_chats_note">The key can continue a chat from the last answer it received and see what came before that answer. Your other chats, and anything you add later, stay out of its reach. You can't change this after you create the key.</string>
     <string name="dialog_title_api_key_created">API key created</string>
     <string name="api_key_created_warning">Your API key has been created. Copy it now — you won't be able to see it again.</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
@@ -969,7 +977,7 @@
     <string name="code_execution_title">Code execution</string>
     <string name="code_execution_summary">Machines, pairing and workspace defaults</string>
     <string name="code_environments">Code environments</string>
-    <string name="code_environments_description">Connect a sandboxed librechat-code worker running on a VM you control. The worker connects outbound and must be configured with its own sandbox and network policy.</string>
+    <string name="code_environments_description">Let agents work in a folder on your own computer or server, inside a sandbox. The computer needs no open port.</string>
     <string name="default_stateful_workspace">Default stateful workspace</string>
     <string name="default_stateful_workspace_description">Applied when you create a new agent. Existing agents keep their current workspace scope.</string>
     <string name="stateful_code_environment_user">User workspace (recommended)</string>
@@ -996,6 +1004,10 @@
     <string name="code_environment_removed">Code environment removed</string>
     <string name="code_environment_remove_error">Could not revoke the code environment</string>
     <string name="code_environment_remove_in_use">An agent still uses this machine. Change that agent's machine first.</string>
+    <string name="code_environment_connect">Connect a computer</string>
+    <string name="code_environment_connect_description">Run these commands on that computer (macOS, Linux or WSL2). Setup asks which folder agents may use and what they may do there, then opens an approval page in its browser. Approve there, or paste the page's link below to approve here.</string>
+    <string name="code_environment_connect_bun">With Bun instead of npm, install with: %1$s</string>
+    <string name="code_environment_use_pairing_code">Use a pairing code instead</string>
     <string name="code_environment_pair">Connect VM</string>
     <string name="code_environment_name">Name</string>
     <string name="code_environment_name_placeholder">My development VM</string>
@@ -1045,7 +1057,8 @@
     <string name="code_setup_commands">Workspace commands</string>
     <string name="code_setup_enabled">Enabled</string>
     <string name="code_setup_disabled">Disabled</string>
-    <string name="code_setup_plane">Authorized control plane</string>
+    <string name="code_setup_only_plane">This computer will be added under %1$s.</string>
+    <string name="code_setup_plane">Where to add this computer</string>
     <string name="code_setup_plane_unavailable">The selected control plane is no longer available.</string>
     <string name="code_setup_verify">Only approve a setup you started. Compare the verification code and public key fingerprint with those shown on your machine.</string>
     <string name="code_setup_command_warning">Commands can modify files independently of the workspace file-write setting. Disabling file writes does not make commands read-only.</string>

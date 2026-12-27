@@ -21,7 +21,7 @@ import io.ktor.client.request.setBody
 import io.ktor.http.appendPathSegments
 
 /**
- * Marketplace v2 (`/api/marketplace`, 0.8.10-rc1, upstream `packages/api/src/marketplace`). Every
+ * Marketplace v2 (`/api/marketplace`, 0.9.0-rc1, upstream `packages/api/src/marketplace`). Every
  * route answers 404 unless `/api/config` serves `marketplaceV2: true`, and needs MARKETPLACE USE.
  * Bodies are not `arg`-wrapped. A refusal carries `{code, findings?, listingId?}`.
  */

@@ -3,7 +3,7 @@ package com.garfiec.librechat.core.model.integration
 import kotlinx.serialization.Serializable
 
 /**
- * `GET /api/integrations` (0.8.10-rc1): the providers this user may sign in with, and the accounts
+ * `GET /api/integrations` (0.9.0-rc1): the providers this user may sign in with, and the accounts
  * they connected. MIRRORED from upstream `TIntegrationList` (`packages/data-provider/src/types/integrations.ts`).
  * The route is absent on older servers and without `JWT_SECRET`; callers treat a failure as "none".
  */

@@ -168,4 +168,9 @@
     <string name="fixed_run_live_reconcile">이 실행이 변경되었습니다. 새 검토가 있는지 확인하거나 활동에서 결과를 확인하세요.</string>
     <string name="fixed_run_live_interrupted">비공개 스트림이 일찍 종료되었습니다. 다른 작업을 하기 전에 이 실행을 확인하세요.</string>
     <string name="fixed_run_live_reconnect">이 실행에 다시 연결</string>
+    <string name="schedule_run_skipped_overlap">이미 실행 중입니다. 끝난 후에 다시 시도하세요.</string>
+    <string name="schedule_run_skipped_balance">실행 건너뜀: 잔액이 부족합니다.</string>
+    <string name="schedule_run_skipped_capacity">지금은 실행 중인 작업이 너무 많습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="schedule_run_skipped_rate_limited">메시지가 너무 많습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="schedule_run_now_failed">실행을 시작할 수 없었습니다. 다시 시도하세요.</string>
 </resources>

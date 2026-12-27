@@ -136,6 +136,15 @@ fun AgentSubagentsSection(
                     }
                 }
 
+                availableAgents.filter { it.isRemote && it.id in selectedSubagentIds }.forEach { remote ->
+                    Text(
+                        text = stringResource(Res.string.subagent_remote_note, remote.name),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+
                 val atCap = selectedSubagentIds.size >= maxSubagents
                 if (atCap) {
                     Spacer(modifier = Modifier.padding(top = 4.dp))
@@ -164,7 +173,7 @@ fun AgentSubagentsSection(
         // Exclude already-selected agents (self is excluded by the caller's
         // availableAgents construction / addSubagent guard).
         AddSubagentDialog(
-            availableAgents = availableAgents.filter { it.id !in selectedSubagentIds },
+            availableAgents = availableAgents.filter { it.canBeSubagent && it.id !in selectedSubagentIds },
             onDismiss = { showPicker = false },
             onSelect = { agentId ->
                 onAddSubagent(agentId)

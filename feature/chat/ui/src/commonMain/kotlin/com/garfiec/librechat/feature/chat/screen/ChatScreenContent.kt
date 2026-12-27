@@ -70,12 +70,18 @@ import com.garfiec.librechat.feature.chat.components.LocalOpenPdf
 import com.garfiec.librechat.feature.chat.components.LocalPullRequestComposer
 import com.garfiec.librechat.feature.chat.components.LocalStartNewChat
 import com.garfiec.librechat.feature.chat.components.LocalThreadScrollHandle
+import com.garfiec.librechat.feature.chat.components.LocalThreadSelection
 import com.garfiec.librechat.feature.chat.components.McpSignIn
 import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
 import com.garfiec.librechat.feature.chat.components.PickerScope
 import com.garfiec.librechat.feature.chat.components.PullRequestComposer
+import com.garfiec.librechat.feature.chat.components.QuoteReplyActions
+import com.garfiec.librechat.feature.chat.components.QuoteReplySheet
 import com.garfiec.librechat.feature.chat.components.ReadOnlyConversationNote
+import com.garfiec.librechat.feature.chat.components.SelectionActionBar
+import com.garfiec.librechat.feature.chat.components.SelectionActions
 import com.garfiec.librechat.feature.chat.components.ThinkingSheet
+import com.garfiec.librechat.feature.chat.components.ThreadSelection
 import com.garfiec.librechat.feature.chat.components.ToolApprovalPanel
 import com.garfiec.librechat.feature.chat.components.ToolContentHost
 import com.garfiec.librechat.feature.chat.components.UpdateAvailableBanner
@@ -202,8 +208,10 @@ fun ChatScreenContent(
     }
     val draftUploadProgress = remember { DraftUploadProgress { attachedFiles.value } }
     // Mapped here, not in the uiState combine: the files are their own flow.
-    val draftItems = remember(draftFiles, uiState.pendingManualSkills, uiState.pendingQuotes, uiState.serverUrl) {
-        draftItemsOf(draftFiles, uiState.pendingManualSkills, uiState.pendingQuotes, uiState.serverUrl)
+    val quotes = uiState.pendingQuotes
+    val replies = uiState.composer.pendingReplies
+    val draftItems = remember(draftFiles, uiState.pendingManualSkills, quotes, replies, uiState.serverUrl) {
+        draftItemsOf(draftFiles, uiState.pendingManualSkills, quotes, uiState.serverUrl, replies)
     }
     // Above the strip, which leaves composition while the draft is empty, so the first add pops too.
     val draftAdditions = rememberDraftAdditions(draftItems)
@@ -264,6 +272,30 @@ fun ChatScreenContent(
     )
 
     val onStartRecordingWithPermission = slots.startRecording(sttEngine, sttLanguage, coroutineScope)
+    val currentStartRecording by rememberUpdatedState(onStartRecordingWithPermission)
+    val dictateQuoteReply = remember(actions) {
+        {
+            // First, so the recording's words have the reply to go to.
+            actions.dictateQuoteReply()
+            currentStartRecording()
+        }
+    }
+    val canAskBeside = sideChatState != null && uiState.sideChatTipMessageId != null
+    val canDictate = !uiState.isRecording && !uiState.isTranscribing
+    val canQuote = uiState.quoteCaptureAvailable
+    val selectionActions = remember(actions, dictateQuoteReply, canQuote, canAskBeside, canDictate) {
+        if (!canQuote) return@remember null
+        SelectionActions(
+            onQuote = { passage -> actions.openQuoteReply(passage) },
+            onAskBeside = if (canAskBeside) actions::askBeside else null,
+            onDictate = if (canDictate) {
+                { passage -> if (actions.openQuoteReply(passage)) dictateQuoteReply() }
+            } else {
+                null
+            },
+        )
+    }
+    val threadSelection = remember { if (slots.drawsSelectionBar) ThreadSelection() else null }
 
     // Options sheet ("+" menu, model selector/parameters as pages). Opened from the composer's "+"
     // and the pull-up, hence the controller. Independent of uiState.showModelSheet (the standalone
@@ -375,11 +407,15 @@ fun ChatScreenContent(
         uiState.fileConfigEndpoint,
         uiState.isFileContextAvailable,
         uiState.gates.backendVersion,
+        uiState.gates.pptxTextSupported,
+        uiState.gates.defaultFileLimitsCoverAll,
     ) {
         uiState.fileUploadConfig?.pickerMimeTypes(
             endpoint = uiState.fileConfigEndpoint,
             includeTextRoute = uiState.isFileContextAvailable,
             serverVersion = uiState.gates.backendVersion,
+            pptxParsed = uiState.gates.pptxTextSupported,
+            defaultCoversAll = uiState.gates.defaultFileLimitsCoverAll,
         ).orEmpty()
     }
     val attachmentActions = slots.attachmentActions(filePickerMimeTypes)
@@ -449,6 +485,7 @@ fun ChatScreenContent(
         mcpSignIn = mcpSignIn,
         thinkingOpenByDefault = prefs.thinkingOpenByDefault,
         collapseLongUserMessages = prefs.collapseLongUserMessages,
+        followResponse = prefs.followResponse,
         toolContent = toolContent,
         subagentThreadsSheet = slots.subagentThreadsSheet,
     ) {
@@ -514,42 +551,54 @@ fun ChatScreenContent(
                         .then(rememberModeVeilModifier(modeVeil)),
                 ) {
                     Column(
-                        // "Add to chat" on the selection toolbar (v0.8.7 quotes), contributed from above
-                        // every message's SelectionContainer — which is where foundation collects a
-                        // menu's components from. Gated: a pre-0.8.7 server ignores the request field and
-                        // would silently drop the excerpts.
+                        // The selection menu's items are contributed from above every message's
+                        // SelectionContainer, which is where foundation collects a menu's components from.
                         modifier = Modifier
                             .fillMaxSize()
                             // The thread keeps out of the bar column (iPhone Duo) while the backdrop around
                             // it fills under it; the panes' width gates measure what's left.
                             .windowInsetsPadding(WindowInsets.verticalBarColumn)
                             .onSizeChanged { chatWidthPx = it.width }
-                            .then(slots.selectionItem(uiState.quoteCaptureAvailable, actions::addPendingQuote)),
+                            .then(slots.selectionMenu(selectionActions)),
                     ) {
-                        ChatContent(
-                            sidePull = sidePull,
-                            actions = actions,
-                            uiStateFlow = uiStateFlow,
-                            compareSyncScroll = compareSyncScroll,
-                            conversationSeenEffect = slots.conversationSeenEffect,
-                            agentName = agentName,
-                            fontSizeMultiplier = fontSizeMultiplier,
-                            showImageDescriptions = showImageDescriptions,
-                            chatLayoutStyle = chatLayoutStyle,
-                            showAvatars = showAvatars,
-                            showBubbles = showBubbles,
-                            useKatex = useKatex,
-                            bottomBarHeightPx = { inputBarHeightPx },
-                            topContentPadding = topContentPadding,
-                            onShowSecondaryModelSheet = { showSecondaryModelSheet = true },
-                            onComparisonTabChange = { activeComparisonTab = it },
-                            activeComparisonTab = activeComparisonTab,
-                            projectName = chatProjectName,
-                            comparisonWide = comparisonWide,
-                            compareSetupPick = compareSetupPick,
-                            compareSetupActions = compareSetupActions,
-                            primaryLaneLabel = primaryLaneLabel,
-                            onBrowseAllModels = { showCompareBrowseAll = true },
+                        CompositionLocalProvider(LocalThreadSelection provides threadSelection) {
+                            ChatContent(
+                                sidePull = sidePull,
+                                actions = actions,
+                                uiStateFlow = uiStateFlow,
+                                compareSyncScroll = compareSyncScroll,
+                                conversationSeenEffect = slots.conversationSeenEffect,
+                                agentName = agentName,
+                                fontSizeMultiplier = fontSizeMultiplier,
+                                showImageDescriptions = showImageDescriptions,
+                                chatLayoutStyle = chatLayoutStyle,
+                                showAvatars = showAvatars,
+                                showBubbles = showBubbles,
+                                useKatex = useKatex,
+                                bottomBarHeightPx = { inputBarHeightPx },
+                                topContentPadding = topContentPadding,
+                                onShowSecondaryModelSheet = { showSecondaryModelSheet = true },
+                                onComparisonTabChange = { activeComparisonTab = it },
+                                activeComparisonTab = activeComparisonTab,
+                                projectName = chatProjectName,
+                                comparisonWide = comparisonWide,
+                                compareSetupPick = compareSetupPick,
+                                compareSetupActions = compareSetupActions,
+                                primaryLaneLabel = primaryLaneLabel,
+                                onBrowseAllModels = { showCompareBrowseAll = true },
+                            )
+                        }
+                    }
+
+                    if (threadSelection != null && selectionActions != null) {
+                        SelectionActionBar(
+                            selection = threadSelection,
+                            actions = selectionActions,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .windowInsetsPadding(WindowInsets.verticalBarColumn)
+                                .padding(horizontal = 12.dp)
+                                .padding(bottom = with(LocalDensity.current) { inputBarHeightPx.toDp() } + 8.dp),
                         )
                     }
 
@@ -579,6 +628,7 @@ fun ChatScreenContent(
                                 is DraftItemTap.ViewImage -> actions.openDraftMedia(tap.preview)
                                 is DraftItemTap.OpenPdf -> openPdf(tap.fileId, tap.filename)
                                 is DraftItemTap.OpenFile -> openFileActions(tap.attachment)
+                                is DraftItemTap.Reply -> actions.openQuoteReply(tap.quote)
                             }
                         }
                     }
@@ -622,6 +672,7 @@ fun ChatScreenContent(
                             favoriteModelKeys = uiState.favoriteModelKeys,
                             favoriteSpecNames = uiState.favoriteSpecNames,
                             endpointKeyStates = uiState.endpointKeyStates,
+                            profileName = uiState.profileName,
                         )
                     } else {
                         null
@@ -950,6 +1001,24 @@ ChatTopBarParams(
 )
                     }
                 }
+            }
+
+            uiState.composer.quoteReply?.let { reply ->
+                QuoteReplySheet(
+                    reply = reply,
+                    isRecording = uiState.isRecording,
+                    isTranscribing = uiState.isTranscribing,
+                    snackbarHostState = snackbarHostState,
+                    actions = remember(actions, dictateQuoteReply) {
+                        QuoteReplyActions(
+                            onTextChange = actions::editQuoteReply,
+                            onStartDictation = dictateQuoteReply,
+                            onStopDictation = actions::stopRecording,
+                            onSubmit = actions::submitQuoteReply,
+                            onDismiss = actions::closeQuoteReply,
+                        )
+                    },
+                )
             }
 
             if (sideChatState != null) {

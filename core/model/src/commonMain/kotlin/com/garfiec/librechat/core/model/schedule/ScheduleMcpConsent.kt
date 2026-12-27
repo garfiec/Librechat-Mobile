@@ -28,7 +28,7 @@ data class ScheduleMcpConsentView(
     val targets: List<ScheduledMcpTarget> = emptyList(),
     /** What Confirm would authorize; null when there is nothing this deployment can offer. */
     val offer: ScheduleMcpConsentOffer? = null,
-    /** The tools the stored grant allows, by server (0.8.10-rc1; absent before). */
+    /** The tools the stored grant allows, by server (0.9.0-rc1; absent before). */
     val allowed: Map<String, List<String>> = emptyMap(),
     /** Allowed tools whose definition changed since first use, by server: refused until confirmed again. */
     val changed: Map<String, List<String>> = emptyMap(),
@@ -128,7 +128,7 @@ fun confirmScheduleMcpConsentBody(offerDigest: String, expectedRevision: String?
     )
 
 /**
- * The owner's choice from an offer (0.8.10-rc1, upstream `consentChoice` in `runGrant.ts`): sent as
+ * The owner's choice from an offer (0.9.0-rc1, upstream `consentChoice` in `runGrant.ts`): sent as
  * `authorization` with a create or an edit, or as the body of the consent confirm route through
  * [confirmRunGrantBody]. `allow` is always sent; with [everything] it is empty and [tools] is left
  * out. [ask] left out keeps what the stored grant asks about.
@@ -151,7 +151,7 @@ data class ScheduleAuthorization(
 data class ScheduleMcpOfferRequest(@SerialName("agent_id") val agentId: String)
 
 /**
- * Body of `POST /api/schedules/:id/mcp-consent` on 0.8.10-rc1+: the route's strict schema requires
+ * Body of `POST /api/schedules/:id/mcp-consent` on 0.9.0-rc1+: the route's strict schema requires
  * `expectedRevision`, null for a first grant, which `explicitNulls = false` would drop.
  */
 fun confirmRunGrantBody(authorization: ScheduleAuthorization): JsonObject {

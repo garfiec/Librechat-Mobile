@@ -355,10 +355,9 @@ class McpViewModel(
         _uiState.value = _uiState.value.copy(variablesServerName = null)
     }
 
-    /** The variables sheet's Set / Not set; null when the read failed. */
+    /** What the variables sheet shows as saved; null when the read failed. */
     suspend fun userVarFlags(serverName: String): McpUserVarFlags? =
         (mcpRepository.getUserVarFlags(serverName) as? Result.Success)?.data
-            ?.let { McpUserVarFlags(it, canClearOne = mcpRepository.canClearOneUserVar()) }
 
     /**
      * Saves the sheet's [values] (none: connect only), then reconnects, as saving drops the

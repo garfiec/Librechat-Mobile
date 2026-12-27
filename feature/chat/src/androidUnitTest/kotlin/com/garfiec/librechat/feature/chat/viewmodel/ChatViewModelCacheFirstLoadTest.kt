@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.viewmodel
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -9,6 +10,8 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -103,6 +106,29 @@ class ChatViewModelCacheFirstLoadTest {
         advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.isRefreshingMessages)
+    }
+
+    /** The run ends between the open's messages read and a status check that answers late (a 503 sent again). */
+    @Test
+    fun aRunThatEndedBeforeASlowStatusCheckShowsItsWholeReply() = runTest(testDispatcher) {
+        val partial = cachedMessages.single().copy(messageId = "a-1", isCreatedByUser = false, text = "Ka", unfinished = true)
+        var onServer = cachedMessages + partial
+        val stored = MutableStateFlow(emptyList<Message>())
+        every { messageRepository.observeMessages(any()) } returns stored
+        coEvery { messageRepository.getMessages(any(), any()) } coAnswers {
+            stored.value = onServer
+            Result.Success(onServer)
+        }
+        coEvery { fixture.chatRepository.checkStreamStatus(any(), any()) } coAnswers {
+            delay(1_500)
+            onServer = cachedMessages + partial.copy(text = "Kappa", unfinished = false)
+            ChatStatusResponse(active = false)
+        }
+
+        val viewModel = newViewModel()
+        advanceUntilIdle()
+
+        assertEquals("Kappa", viewModel.uiState.value.displayMessages.last().message.text)
     }
 
     @Test

@@ -117,8 +117,10 @@ private val KNOWN_MIME_TYPES: List<String> = UPSTREAM_MIME_TYPES + MOBILE_EXTRA_
  * Resolves the `supportedMimeTypes` allowlist in effect for [endpoint] via
  * [resolveEndpointFileConfig]; empty means the server's built-in list.
  */
-fun FileUploadConfig.effectiveSupportedMimeTypes(endpoint: String?): List<String> =
-    resolveEndpointFileConfig(endpoint).supportedMimeTypes
+fun FileUploadConfig.effectiveSupportedMimeTypes(
+    endpoint: String?,
+    defaultCoversAll: Boolean = false,
+): List<String> = resolveEndpointFileConfig(endpoint, defaultCoversAll).supportedMimeTypes
 
 /**
  * Translates the server's `supportedMimeTypes` regex allowlist into concrete MIME types a
@@ -135,13 +137,18 @@ fun FileUploadConfig.effectiveSupportedMimeTypes(endpoint: String?): List<String
  *
  * Filtering is a UX convenience, never an enforcement point: an over-permissive picker only costs
  * the user a rejected upload, whereas an over-narrow one makes a legitimate file unpickable.
+ *
+ * @param pptxParsed whether the text route extracts `.pptx` ([parsesPptx]).
+ * @param defaultCoversAll see [defaultFileLimitsCoverAll].
  */
 fun FileUploadConfig.pickerMimeTypes(
     endpoint: String? = null,
     includeTextRoute: Boolean = false,
     serverVersion: String? = null,
+    pptxParsed: Boolean = false,
+    defaultCoversAll: Boolean = false,
 ): List<String> {
-    val patterns = effectiveSupportedMimeTypes(endpoint)
+    val patterns = effectiveSupportedMimeTypes(endpoint, defaultCoversAll)
     if (patterns.isEmpty()) return emptyList()
 
     val matched = LinkedHashSet<String>()
@@ -152,7 +159,7 @@ fun FileUploadConfig.pickerMimeTypes(
         if (hits.isEmpty() || hits.size == KNOWN_MIME_TYPES.size) return emptyList()
         matched += hits
     }
-    if (includeTextRoute) matched += TEXT_ROUTE_MIME_TYPES
+    if (includeTextRoute) matched += if (pptxParsed) TEXT_ROUTE_MIME_TYPES_WITH_PPTX else TEXT_ROUTE_MIME_TYPES
     // .potx joined upstream's accepted list at v0.8.8-rc1; a pre-rc1 (or unknown) server rejects
     // the upload, so don't offer it in the translated filter there. This only narrows the
     // translation — the no-restriction (empty) answer still falls back to */* either way.
@@ -184,3 +191,7 @@ private const val POTX_MIN_VERSION = "0.8.8-rc1"
  * the user cannot select.
  */
 private val TEXT_ROUTE_MIME_TYPES: List<String> = KNOWN_MIME_TYPES.filter { isTextExtractable(it) }
+
+/** [TEXT_ROUTE_MIME_TYPES] on a server that [parsesPptx]. */
+private val TEXT_ROUTE_MIME_TYPES_WITH_PPTX: List<String> =
+    KNOWN_MIME_TYPES.filter { isTextExtractable(it, pptxParsed = true) }

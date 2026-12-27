@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
@@ -337,6 +338,7 @@ class KoinGraphVerificationTest {
             ProjectChatShareRepository::class,
             MarketplacePublishControllerFactory::class,
             ArtifactsRepository::class,
+            LiveArtifactsRepository::class,
             MarketplaceRepository::class,
             PermissionGate::class,
             BookmarksGate::class,

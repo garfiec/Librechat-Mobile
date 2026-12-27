@@ -25,6 +25,13 @@ class InterfaceConfigV089Test {
     }
 
     @Test
+    fun customWelcomeDecodesAsTextOrPerLanguage() {
+        assertEquals(LocalizedString.Plain("Hi"), iface("""{ "customWelcome": "Hi" }""").customWelcome)
+        val config = startup("""{ "interface": { "customWelcome": { "en": "Hi", "fr": "Salut" } } }""")
+        assertEquals(LocalizedString.ByLocale(mapOf("en" to "Hi", "fr" to "Salut")), config.interfaceConfig?.customWelcome)
+    }
+
+    @Test
     fun conversationIconsDefaultOn() {
         assertTrue(iface("{}").conversationIcons)
         assertFalse(iface("""{ "conversationIcons": false }""").conversationIcons)

@@ -2,20 +2,24 @@ package com.garfiec.librechat.feature.chat.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.model.Prompt
 import com.garfiec.librechat.core.model.PromptGroup
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformVoiceInput
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ShareData
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -36,7 +40,9 @@ class ChatViewModelComposerDraftTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private val fixture = ChatViewModelTestFixture()
+    private val voice = mockk<PlatformVoiceInput>(relaxed = true)
     private val voiceHandle = slot<VoiceHandle>()
+    private val onDictated = slot<() -> Unit>()
 
     @Before
     fun setUp() {
@@ -46,8 +52,8 @@ class ChatViewModelComposerDraftTest {
         coEvery { fixture.permissionGate.awaitRole() } returns UserRolePermissions(name = "USER")
         coEvery { fixture.promptRepository.getAllGroups() } returns
             Result.Success(listOf(group(PIRATE_ID, PIRATE), group(GREETING_ID, GREETING_TEMPLATE)))
-        every { fixture.platformDelegateFactory.createVoiceInput(capture(voiceHandle), any()) } returns
-            mockk(relaxed = true)
+        every { fixture.platformDelegateFactory.createVoiceInput(capture(voiceHandle), capture(onDictated)) } returns
+            voice
     }
 
     @After
@@ -93,6 +99,44 @@ class ChatViewModelComposerDraftTest {
         voiceHandle.captured.update { voice = voice.copy(isRecording = true) }
 
         coVerify(exactly = 0) { fixture.draftRepository.saveDraft(any(), any()) }
+    }
+
+    @Test
+    fun `words dictated into a reply go to it and are not sent`() = draftTest { vm ->
+        vm.onInputChanged("typed")
+        vm.openQuoteReply("a passage")
+        vm.dictateQuoteReply()
+
+        voiceHandle.captured.update { composer = composer.withDictation("spoken") }
+        onDictated.captured()
+
+        assertEquals("spoken", vm.uiState.value.composer.quoteReply?.text)
+        assertEquals("typed", vm.uiState.value.inputText)
+    }
+
+    @Test
+    fun `leaving a hands-free chat mid-sentence keeps the words as the draft, unsent`() {
+        every { fixture.preferenceStore.observe(AppPreferences.HandsFreeConversation) } returns MutableStateFlow(true)
+        every { fixture.settingsDataStore.autoSendAfterStt } returns MutableStateFlow(true)
+        every { fixture.settingsDataStore.sttEndOfSpeech } returns MutableStateFlow(true)
+        every { fixture.settingsDataStore.autoReadEnabled } returns MutableStateFlow(true)
+        every { fixture.settingsDataStore.sttEngine } returns MutableStateFlow("external")
+        draftTest { vm ->
+            vm.onVisibilityChanged(true)
+            vm.startRecording()
+            voiceHandle.captured.update { voice = voice.copy(isRecording = true) }
+
+            vm.onVisibilityChanged(false)
+
+            verify(exactly = 1) { voice.stopRecording() }
+            voiceHandle.captured.update {
+                voice = voice.copy(isRecording = false)
+                composer = composer.withDictation("half a sentence")
+            }
+            onDictated.captured()
+            advanceUntilIdle()
+            assertEquals("half a sentence", vm.uiState.value.inputText)
+        }
     }
 
     @Test

@@ -11,7 +11,7 @@ enum class SubagentThreadPanelError {
     FAILED,
 }
 
-/** A child thread read whole, oldest row first, a page at a time (v0.8.10-rc1). Read-only. */
+/** A child thread read whole, oldest row first, a page at a time (v0.9.0-rc1). Read-only. */
 @Immutable
 data class SubagentThreadPanelUiState(
     val displayMessages: List<MessageNode> = emptyList(),

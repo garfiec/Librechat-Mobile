@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.extensions.serverHostLabel
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.AccountTransition
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.identity.ArtifactLink
 import com.garfiec.librechat.core.common.identity.accountTransitions
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
@@ -481,6 +482,13 @@ class NavHostViewModel(
 
     /** See [SharedLinkStateHolder.route]. */
     suspend fun routeSharedLink(url: String): SharedLinkRoute = sharedLinks.route(url)
+
+    /** The link as an artifact of the active server that its library, when it has one, can open. */
+    val artifactLink: (url: String) -> ArtifactLink? = { url ->
+        serverUrl.value
+            ?.takeIf { isLoggedIn.value && configRepository.startupConfig.value?.exhibitsEnabled == true }
+            ?.let { ArtifactLink.parse(url, it) }
+    }
 
     fun offerSharedLinkSwitch(offer: SharedLinkRoute.OfferSwitch) = sharedLinks.offerSwitch(offer)
 

@@ -340,7 +340,7 @@ class FixedRunReviewViewModel(
         if (this != null && expiresAt > clock.now().toEpochMilliseconds()) FixedRunStop.Available else FixedRunStop.None
 
     private companion object {
-        const val LIVE_MIN_VERSION = "0.8.10-rc1"
+        const val LIVE_MIN_VERSION = "0.9.0-rc1"
         const val LIVE_LANDED = "2026-12-11"
         const val PAGE_SIZE = 50
         const val MAX_PAGES_SEARCHED = 4

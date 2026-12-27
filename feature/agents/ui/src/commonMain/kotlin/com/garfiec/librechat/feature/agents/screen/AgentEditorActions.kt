@@ -10,6 +10,7 @@ import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
 import com.garfiec.librechat.feature.agents.util.ToolApprovalMode
 import com.garfiec.librechat.feature.agents.viewmodel.AgentFileSlot
+import com.garfiec.librechat.feature.agents.viewmodel.AgentMemoryChoice
 import com.garfiec.librechat.feature.agents.viewmodel.InstructionsPromptSelection
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentCodeEvent
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.MarketplaceFilter
@@ -40,6 +41,14 @@ class AgentEditorActions(
     val onRetryPromptRevisions: () -> Unit = {},
     val onInstructionsChanged: (instructions: String) -> Unit = {},
     val onModelSelected: (modelId: String, provider: String) -> Unit = { _, _ -> },
+    /** Null picks a model set up here. */
+    val onRuntimeSelected: (remoteId: String?) -> Unit = {},
+    val onRetryRemoteSummary: () -> Unit = {},
+    val onMemoryChoiceChanged: (choice: AgentMemoryChoice) -> Unit = {},
+    val onMemoryScopeChanged: (scope: String) -> Unit = {},
+    val onAllowParameterOverridesChanged: (allowed: Boolean) -> Unit = {},
+    val onAllowCallerInstructionsChanged: (allowed: Boolean) -> Unit = {},
+    val onCopyA2aAddress: (address: String) -> Unit = {},
     val onCapabilitiesChanged: (capabilities: AgentCapabilities) -> Unit = {},
     val onCodeInterpreterToggled: (enabled: Boolean) -> Unit = {},
     val onRemoveAgentFile: (fileId: String, slot: AgentFileSlot) -> Unit = { _, _ -> },

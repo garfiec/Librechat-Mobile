@@ -74,6 +74,7 @@ class ChatConfigDelegate(
                     handle.update {
                         account = account.copy(
                             userName = user.name ?: user.username,
+                            profileName = user.name,
                             userAvatarUrl = user.avatar,
                             // The shared value is this read's answer once published. It differs only
                             // when the repository refused to publish: a Settings toggle overlapped

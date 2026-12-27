@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.pdf.PdfPasswordProtectedException
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.FileObject
@@ -28,10 +29,12 @@ import com.garfiec.librechat.feature.files.FilePreviewDisplayData
 import com.garfiec.librechat.feature.files.platform.FileReader
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -47,6 +50,7 @@ import kotlin.uuid.Uuid
 class FilesViewModel(
     private val fileRepository: FileRepository,
     private val configRepository: ConfigRepository,
+    private val conversationRepository: ConversationRepository,
     private val fileReader: FileReader,
     private val serverDataStore: ServerDataStore,
     private val settingsDataStore: SettingsDataStore,
@@ -212,6 +216,7 @@ class FilesViewModel(
             val mode = FileViewMode.fromString(settingsDataStore.filesViewMode.first())
             _viewMode.update { it ?: mode }
         }
+        viewModelScope.launch { conversationRepository.filesTrashed.reloadWhileMoving(::refresh) }
         viewModelScope.launch {
             // Best-effort: a config that fails to load just leaves the picker unrestricted.
             _fileConfig.value = fileRepository.getFileConfig().getOrNull()
@@ -822,13 +827,13 @@ private fun FileSortField.serverSortBy(): FileListSortBy = when (this) {
     FileSortField.DATE, FileSortField.TYPE -> FileListSortBy.UPDATED_AT
 }
 
-private const val PAGED_LIST_MIN_VERSION = "0.8.10-rc1"
+private const val PAGED_LIST_MIN_VERSION = "0.9.0-rc1"
 private const val PAGED_LIST_LANDED = "2026-12-03"
 
-private const val CATALOG_MIN_VERSION = "0.8.10-rc1"
+private const val CATALOG_MIN_VERSION = "0.9.0-rc1"
 private const val CATALOG_LANDED = "2026-11-29"
 
-private const val TRASH_MIN_VERSION = "0.8.10-rc1"
+private const val TRASH_MIN_VERSION = "0.9.0-rc1"
 private const val TRASH_LANDED = "2026-11-29"
 
 private val DefaultSort = SortSpec(FileSortField.DATE, FileSortOrder.DESCENDING)
@@ -842,7 +847,7 @@ private data class TransientState(
     val error: String? = null,
     val isSelectionMode: Boolean = false,
     val isPickerMode: Boolean = false,
-    /** The picker searches the server's catalog (v0.8.10-rc1) instead of filtering the loaded list. */
+    /** The picker searches the server's catalog (v0.9.0-rc1) instead of filtering the loaded list. */
     val usesCatalog: Boolean = false,
     val selectedFileIds: Set<String> = emptySet(),
     val previewFile: FilePreviewDisplayData? = null,
@@ -856,3 +861,15 @@ private data class TransientState(
 )
 
 private data class TrashView(val available: Boolean, val page: TrashUiState, val undo: TrashUndo?)
+
+/** Waits between reloads while the server still moves deleted chats' files: 10 s, then 60 s, after the delete. */
+private val PENDING_TRASH_REFRESH_MS = listOf(10_000L, 50_000L)
+
+private suspend fun Flow<Boolean>.reloadWhileMoving(reload: () -> Unit) = collectLatest { pending ->
+    reload()
+    if (!pending) return@collectLatest
+    PENDING_TRASH_REFRESH_MS.forEach { wait ->
+        delay(wait)
+        reload()
+    }
+}

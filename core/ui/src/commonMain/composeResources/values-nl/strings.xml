@@ -376,7 +376,7 @@
     <string name="mcp_status_failed">Kan niet verbinden</string>
     <string name="mcp_vars_title">%1$s instellen</string>
     <string name="mcp_vars_body">%1$s heeft deze gegevens nodig om verbinding te maken. Ze worden in je account op de server opgeslagen, niet op deze telefoon.</string>
-    <string name="mcp_vars_keep_hint">Laat een veld leeg om de opgeslagen waarde te behouden.</string>
+    <string name="mcp_vars_keep_hint">Opgeslagen waarden die niet worden getoond blijven bewaard, tenzij je ze vervangt of wist.</string>
     <string name="mcp_vars_set">Ingesteld</string>
     <string name="mcp_vars_not_set">Niet ingesteld</string>
     <string name="mcp_vars_clear">Wissen</string>
@@ -574,7 +574,7 @@
     <string name="marketplace_close">Sluiten</string>
     <string name="marketplace_submit_listing">Vermelding indienen</string>
     <string name="marketplace_submit_version">Versie indienen</string>
-    <string name="marketplace_result_pending">Ingediend ter beoordeling. Een moderator bekijkt het, en na goedkeuring kies je wie het kan vinden.</string>
+    <string name="marketplace_result_pending">Ingediend ter beoordeling. Een moderator bekijkt het.</string>
     <string name="marketplace_result_published">Gepubliceerd. Het staat nu op de marktplaats.</string>
     <string name="marketplace_result_private">Privé gepubliceerd. Alleen jij kunt het vinden.</string>
     <string name="marketplace_result_version_pending">Nieuwe versie ingediend ter beoordeling. Een moderator bekijkt hem.</string>
@@ -604,4 +604,15 @@
     <string name="marketplace_cap_executable">Bevat uitvoerbare bestanden</string>
     <string name="marketplace_cap_model">Het model mag het zelf aanroepen</string>
     <string name="marketplace_cap_instructions">Voegt serverinstructies toe</string>
+    <string name="mcp_vars_body_optional">%1$s werkt ook zonder deze gegevens. Wat je invoert, wordt opgeslagen in je account op de server, niet op deze telefoon.</string>
+    <string name="mcp_vars_optional">%1$s (optioneel)</string>
+    <string name="mcp_vars_signed_in">Je bent ingelogd bij %1$s.</string>
+    <string name="mcp_vars_load_failed">Kan je opgeslagen waarden niet laden.</string>
+    <string name="mcp_vars_retry">Opnieuw proberen</string>
+    <string name="mcp_vars_remove_values_confirm">Je waarden voor %1$s verwijderen?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Je aanmelding bij %1$s verwijderen? Je kunt later opnieuw inloggen.</string>
+    <string name="marketplace_tenant_after_approval">Alle gebruikers kunnen het vinden zodra een moderator het goedkeurt.</string>
+    <string name="trash_files_one_chat">Verplaats ook de bijbehorende bestanden naar de prullenbak</string>
+    <string name="trash_files_all_chats">Verplaats ook de bijbehorende bestanden naar de prullenbak</string>
+    <string name="trash_files_info">Alleen je eigen bestanden die nergens anders worden gebruikt. Je kunt ze herstellen uit de prullenbak.</string>
 </resources>

@@ -376,7 +376,7 @@
     <string name="mcp_status_failed">Bağlanamıyor</string>
     <string name="mcp_vars_title">%1$s kurulumu</string>
     <string name="mcp_vars_body">%1$s bağlanabilmek için bunlara ihtiyaç duyuyor. Bu telefona değil, sunucudaki hesabınıza kaydedilirler.</string>
-    <string name="mcp_vars_keep_hint">Kayıtlı değeri korumak için alanı boş bırakın.</string>
+    <string name="mcp_vars_keep_hint">Gösterilmeyen kayıtlı değerler, değiştirmediğiniz veya temizlemediğiniz sürece korunur.</string>
     <string name="mcp_vars_set">Ayarlandı</string>
     <string name="mcp_vars_not_set">Ayarlanmadı</string>
     <string name="mcp_vars_clear">Temizle</string>
@@ -574,7 +574,7 @@
     <string name="marketplace_close">Kapat</string>
     <string name="marketplace_submit_listing">İlanı gönder</string>
     <string name="marketplace_submit_version">Sürümü gönder</string>
-    <string name="marketplace_result_pending">İncelemeye gönderildi. Bir moderatör inceleyecek; onaylandığında kimlerin bulabileceğini seçebilirsiniz.</string>
+    <string name="marketplace_result_pending">İncelemeye gönderildi. Bir moderatör inceleyecek.</string>
     <string name="marketplace_result_published">Yayınlandı. Pazar yerinde yayında.</string>
     <string name="marketplace_result_private">Gizli olarak yayınlandı. Yalnızca siz bulabilirsiniz.</string>
     <string name="marketplace_result_version_pending">Yeni sürüm incelemeye gönderildi. Bir moderatör inceleyecek.</string>
@@ -604,4 +604,15 @@
     <string name="marketplace_cap_executable">Çalıştırılabilir dosyalar içerir</string>
     <string name="marketplace_cap_model">Modelin onu kendi başına çağırmasına izin verir</string>
     <string name="marketplace_cap_instructions">Sunucu talimatları ekler</string>
+    <string name="mcp_vars_body_optional">%1$s bunlar olmadan da çalışır. Girdiğiniz bilgiler bu telefonda değil, sunucudaki hesabınızda saklanır.</string>
+    <string name="mcp_vars_optional">%1$s (isteğe bağlı)</string>
+    <string name="mcp_vars_signed_in">%1$s hesabında oturum açtınız.</string>
+    <string name="mcp_vars_load_failed">Kayıtlı değerleriniz yüklenemedi.</string>
+    <string name="mcp_vars_retry">Tekrar dene</string>
+    <string name="mcp_vars_remove_values_confirm">%1$s için değerleriniz kaldırılsın mı?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">%1$s oturumunuz kaldırılsın mı? Daha sonra tekrar oturum açabilirsiniz.</string>
+    <string name="marketplace_tenant_after_approval">Bir moderatör onayladığında tüm kullanıcılar bulabilir.</string>
+    <string name="trash_files_one_chat">Dosyalarını da çöp kutusuna taşı</string>
+    <string name="trash_files_all_chats">Dosyalarını da çöp kutusuna taşı</string>
+    <string name="trash_files_info">Yalnızca başka hiçbir yerde kullanılmayan kendi dosyalarınız. Bunları çöp kutusundan geri yükleyebilirsiniz.</string>
 </resources>

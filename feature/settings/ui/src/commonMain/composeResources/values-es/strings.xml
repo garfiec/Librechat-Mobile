@@ -949,7 +949,7 @@
     <string name="code_execution_title">Ejecución de código</string>
     <string name="code_execution_summary">Máquinas, emparejamiento y valores predeterminados del espacio de trabajo</string>
     <string name="code_environments">Entornos de código</string>
-    <string name="code_environments_description">Conecta un worker de librechat-code aislado que se ejecute en una VM que controles. El worker se conecta hacia fuera y debe configurarse con su propio sandbox y política de red.</string>
+    <string name="code_environments_description">Permite que los agentes trabajen en una carpeta de tu propio ordenador o servidor, dentro de un entorno aislado. El ordenador no necesita ningún puerto abierto.</string>
     <string name="default_stateful_workspace">Espacio de trabajo persistente predeterminado</string>
     <string name="default_stateful_workspace_description">Se aplica al crear un agente nuevo. Los agentes existentes mantienen su ámbito de espacio de trabajo actual.</string>
     <string name="stateful_code_environment_user">Espacio de trabajo del usuario (recomendado)</string>
@@ -1025,7 +1025,7 @@
     <string name="code_setup_commands">Comandos en el espacio de trabajo</string>
     <string name="code_setup_enabled">Activado</string>
     <string name="code_setup_disabled">Desactivado</string>
-    <string name="code_setup_plane">Plano de control autorizado</string>
+    <string name="code_setup_plane">Dónde añadir este ordenador</string>
     <string name="code_setup_plane_unavailable">El plano de control seleccionado ya no está disponible.</string>
     <string name="code_setup_verify">Aprueba solo una configuración que hayas iniciado tú. Compara el código de verificación y la huella de la clave pública con los que se muestran en tu máquina.</string>
     <string name="code_setup_command_warning">Los comandos pueden modificar archivos independientemente del ajuste de escritura de archivos del espacio de trabajo. Desactivar la escritura de archivos no hace que los comandos sean de solo lectura.</string>
@@ -1198,4 +1198,17 @@
     <string name="import_error_update">No se pudo actualizar la importación. Inténtalo de nuevo.</string>
     <string name="import_error_read">No se pudo leer el archivo elegido.</string>
     <string name="import_error_previews">Esta exportación contiene resultados de herramientas recortados, que se importarían incompletos. Vuelve a exportar los chats desde la web.</string>
+    <string name="follow_response">Seguir el texto nuevo mientras se escribe una respuesta</string>
+    <string name="follow_response_desc">Si está desactivado, el chat se queda donde lo desplaces</string>
+    <string name="hands_free_conversation">Conversación con manos libres</string>
+    <string name="hands_free_conversation_desc">Cuando se termina de leer en voz alta la respuesta a lo que dijiste, el micrófono se vuelve a activar. Se apaga si no dices nada, sales del chat o tocas Detener. Requiere Enviar cuando deje de hablar, Detener cuando haga una pausa y Leer las respuestas en voz alta.</string>
+    <string name="hands_free_conversation_missing">Para funcionar, también necesita: %1$s</string>
+    <string name="api_key_own_chats">Solo los chats en los que ha participado esta clave</string>
+    <string name="api_key_own_chats_label">Solo chats propios</string>
+    <string name="api_key_own_chats_note">La clave puede continuar un chat desde la última respuesta que recibió y ver lo anterior a esa respuesta. Tus otros chats, y lo que añadas después, quedan fuera de su alcance. No puedes cambiar esto después de crear la clave.</string>
+    <string name="code_environment_connect">Conectar un ordenador</string>
+    <string name="code_environment_connect_description">Ejecuta estos comandos en ese ordenador (macOS, Linux o WSL2). La configuración pregunta qué carpeta pueden usar los agentes y qué pueden hacer en ella, y abre una página de aprobación en su navegador. Aprueba allí, o pega abajo el enlace de la página para aprobar aquí.</string>
+    <string name="code_environment_connect_bun">Con Bun en lugar de npm, instala con: %1$s</string>
+    <string name="code_environment_use_pairing_code">Usar un código de emparejamiento</string>
+    <string name="code_setup_only_plane">Este ordenador se añadirá en %1$s.</string>
 </resources>

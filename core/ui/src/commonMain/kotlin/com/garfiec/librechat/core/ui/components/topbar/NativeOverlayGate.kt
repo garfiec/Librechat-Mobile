@@ -7,12 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.garfiec.librechat.core.model.ui.GlassCapability
-import com.garfiec.librechat.core.ui.theme.LocalGlassLevel
 
 /**
  * Native glass bars draw *above* the whole Compose canvas, so a Compose surface meant to cover them
  * (drawer, sheet or dialog scrim) lands underneath. Such surfaces register here and the bars hide.
+ * Counted on every style, native bars or not: a hands-free chat doesn't listen under one of them.
  */
 @Stable
 class NativeOverlayGate {
@@ -37,7 +36,6 @@ val LocalNativeOverlayGate = staticCompositionLocalOf { NativeOverlayGate() }
  */
 @Composable
 fun CoversNativeBars(active: Boolean = true) {
-    if (LocalGlassLevel.current != GlassCapability.NATIVE) return
     val gate = LocalNativeOverlayGate.current
     DisposableEffect(gate, active) {
         if (active) gate.acquire()

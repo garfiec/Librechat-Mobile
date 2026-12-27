@@ -86,6 +86,8 @@ data class ChatPreferences(
     val thinkingOpenByDefault: Boolean = false,
     /** Settings › Chat "Collapse long user messages" (web's `collapseLongUserMessages`). */
     val collapseLongUserMessages: Boolean = true,
+    /** Settings › Chats "Follow new text while a response is written" (web's `followResponse`). */
+    val followResponse: Boolean = true,
     /**
      * Defaults to [SiteIconsState.OFF], not [SiteIconsState.ASK]: `chatPreferences` starts from
      * this default before DataStore's first emission, and an ASK default would flash the prompt at

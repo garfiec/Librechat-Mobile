@@ -932,7 +932,7 @@
     <string name="code_execution_title">コード実行</string>
     <string name="code_execution_summary">マシン、ペアリング、ワークスペースの既定値</string>
     <string name="code_environments">コード環境</string>
-    <string name="code_environments_description">自分で管理する VM 上で動作する、サンドボックス化された librechat-code ワーカーを接続します。ワーカーは外向きに接続し、独自のサンドボックスとネットワークポリシーを設定する必要があります。</string>
+    <string name="code_environments_description">エージェントが、自分のコンピューターやサーバー上のフォルダーで、サンドボックス内で作業できるようにします。コンピューター側でポートを開く必要はありません。</string>
     <string name="default_stateful_workspace">既定の永続ワークスペース</string>
     <string name="default_stateful_workspace_description">新しいエージェントの作成時に適用されます。既存のエージェントは現在のワークスペース範囲を維持します。</string>
     <string name="stateful_code_environment_user">ユーザーワークスペース(推奨)</string>
@@ -1008,7 +1008,7 @@
     <string name="code_setup_commands">ワークスペースのコマンド</string>
     <string name="code_setup_enabled">有効</string>
     <string name="code_setup_disabled">無効</string>
-    <string name="code_setup_plane">承認済みコントロールプレーン</string>
+    <string name="code_setup_plane">このコンピューターの追加先</string>
     <string name="code_setup_plane_unavailable">選択したコントロールプレーンは利用できなくなりました。</string>
     <string name="code_setup_verify">自分で開始したセットアップのみ承認してください。確認コードと公開鍵のフィンガープリントを、マシンに表示されているものと比較してください。</string>
     <string name="code_setup_command_warning">コマンドは、ワークスペースのファイル書き込み設定とは関係なくファイルを変更できます。ファイル書き込みを無効にしても、コマンドが読み取り専用になるわけではありません。</string>
@@ -1179,4 +1179,17 @@
     <string name="import_error_update">インポートを更新できませんでした。もう一度お試しください。</string>
     <string name="import_error_read">選択したファイルを読み込めませんでした。</string>
     <string name="import_error_previews">このエクスポートには短縮されたツール出力が含まれており、不完全な状態でインポートされます。ウェブからチャットを再度エクスポートしてください。</string>
+    <string name="follow_response">応答の生成中は新しいテキストを追う</string>
+    <string name="follow_response_desc">オフにすると、チャットはスクロールした位置にとどまります</string>
+    <string name="hands_free_conversation">ハンズフリー会話</string>
+    <string name="hands_free_conversation_desc">話した内容への返信が読み上げられたあと、マイクが再びオンになります。何も話さない、チャットを離れる、または「停止」をタップするとオフになります。「話し終えたら送信」、「一時停止したら停止」、「返信を読み上げる」が必要です。</string>
+    <string name="hands_free_conversation_missing">動作させるには、次も必要です：%1$s</string>
+    <string name="api_key_own_chats">このキーが参加したチャットのみ</string>
+    <string name="api_key_own_chats_label">自分のチャットのみ</string>
+    <string name="api_key_own_chats_note">このキーは、最後に受け取った回答からチャットを続け、その回答より前の内容を見られます。ほかのチャットや、あとから追加した内容には届きません。キーの作成後は変更できません。</string>
+    <string name="code_environment_connect">コンピューターを接続</string>
+    <string name="code_environment_connect_description">そのコンピューター（macOS、Linux、WSL2）で次のコマンドを実行します。セットアップでは、エージェントが使えるフォルダーとそこでできることを尋ねられ、そのあとブラウザーで承認ページが開きます。そこで承認するか、そのページのリンクを下に貼り付けて、ここで承認します。</string>
+    <string name="code_environment_connect_bun">npm の代わりに Bun を使う場合は、次でインストールします：%1$s</string>
+    <string name="code_environment_use_pairing_code">代わりにペアリングコードを使う</string>
+    <string name="code_setup_only_plane">このコンピューターは %1$s に追加されます。</string>
 </resources>

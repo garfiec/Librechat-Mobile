@@ -2,6 +2,8 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.EndpointConstants
+import com.garfiec.librechat.core.common.identity.AccountId
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.datastore.SpecChatTools
@@ -38,6 +40,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.isRealTitle
 import com.garfiec.librechat.feature.chat.viewmodel.isServerCopyOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -151,12 +154,17 @@ class ConversationLoadDelegate(
      *
      * `getMessages` is `safeApiCall`-wrapped: it reports failure by RETURNING [Result.Error] and
      * lets only `CancellationException` propagate, so the result must be consumed — a `try/catch`
-     * around it can never see a network failure. An `Error` also means the cache was empty: the
-     * repository falls back to cached rows and returns those as `Success`.
+     * around it can never see a network failure. Without [endedRun], an `Error` also means the
+     * cache was empty: the repository falls back to cached rows and returns those as `Success`.
      */
-    private suspend fun revalidateMessages(conversationId: String) {
+    private suspend fun revalidateMessages(conversationId: String, endedRun: EndedRun? = null): Result<List<Message>> {
         val cachedBefore = lastCachedTurn()
-        val result = messageRepository.getMessages(conversationId, toolPreviews = true)
+        val result = if (endedRun == null) {
+            messageRepository.getMessages(conversationId, toolPreviews = true)
+        } else {
+            // Not `getMessages`: it answers a failed read with the cached rows, which predate the reply.
+            messageRepository.refreshMessages(conversationId, endedRun.originAccount, toolPreviews = true)
+        }
         // A turn finalized while the fetch was out: the server answered before it saved that turn,
         // and the fetch's upsert just overwrote the cached copy (a reply whose stream lost a
         // subscriber comes back as its `unfinished` partial, shown as stopped). The final frame is
@@ -188,6 +196,23 @@ class ConversationLoadDelegate(
                 content = content.copy(messagesLoadFailed = false)
             }
         }
+        return result
+    }
+
+    /**
+     * Reads an ended run's reply again after [failure], as web's `historyReconciler` does
+     * (`packages/chat/src/core/resumable/history.ts`). A refusal is final. A stream or a finished
+     * turn since then owns the thread, and nothing may rewrite its rows under it.
+     */
+    private suspend fun retryEndedRun(conversationId: String, endedRun: EndedRun, failure: Result.Error) {
+        val turnBefore = lastCachedTurn()
+        var last = failure
+        repeat(HISTORY_RETRIES) {
+            if ((last.exception as? ApiException)?.statusCode in HISTORY_REFUSALS) return
+            delay(HISTORY_RETRY_MS)
+            if (handle.state.isStreaming || lastCachedTurn() !== turnBefore) return
+            last = revalidateMessages(conversationId, endedRun) as? Result.Error ?: return
+        }
     }
 
     /**
@@ -209,6 +234,9 @@ class ConversationLoadDelegate(
      * [onSettled] runs once, after the settled read is on screen. A later load that replaces this
      * one first takes it over and runs it when it settles.
      *
+     * [endedRun] marks a run that ended out of sight, whose reply only this read can bring: a failed
+     * read is tried again ([retryEndedRun]) while the load is observed.
+     *
      * A temporary chat reads the server's copy into memory instead ([loadTemporaryChat]).
      */
     fun loadConversation(
@@ -216,6 +244,7 @@ class ConversationLoadDelegate(
         cacheFirst: Boolean = false,
         unsavedTurn: Message? = null,
         unsavedFiles: List<AttachedFile> = emptyList(),
+        endedRun: EndedRun? = null,
         onSettled: (() -> Unit)? = null,
     ) {
         // SECURITY: do not remove — temp-chat data-at-rest guard. Never route a temp conversation
@@ -254,8 +283,9 @@ class ConversationLoadDelegate(
                     revalidated.value = true
                 }
             } else {
-                revalidateMessages(conversationId)
+                val result = revalidateMessages(conversationId, endedRun)
                 revalidated.value = true
+                if (endedRun != null && result is Result.Error) launch { retryEndedRun(conversationId, endedRun, result) }
             }
             // Combining the active-branch selection in means switchBranch only has to mutate
             // activeBranches: the path is rebuilt here, off Main (see emissionFor), not on the
@@ -734,6 +764,14 @@ private data class MessagePathEmission(
     val revalidated: Boolean,
     val appliedUnpin: PendingUnpin?,
 )
+
+/** A run whose reply is only on the server, and the account it ran under. */
+data class EndedRun(val originAccount: AccountId?)
+
+/** Upstream `HISTORY_RETRIES`, `HISTORY_RETRY_MS` and its refusal statuses (`resumable/history.ts`); in `scripts/mirrors.json`. */
+private const val HISTORY_RETRIES = 2
+private const val HISTORY_RETRY_MS = 30_000L
+private val HISTORY_REFUSALS = setOf(401, 403, 404)
 
 /** A conversation's tool switches this device remembered: the web-search switch, and a spec chat's tools. */
 data class RememberedTools(val webSearch: Boolean? = null, val specTools: SpecChatTools? = null)

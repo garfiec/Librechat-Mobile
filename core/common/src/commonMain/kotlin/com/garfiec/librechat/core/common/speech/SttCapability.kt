@@ -19,3 +19,11 @@ expect fun sttSupportsLiveRecognition(): Boolean
  * end-of-speech prefs apply regardless of the selected engine.
  */
 expect fun sttEngineSelectsRecognizer(): Boolean
+
+/**
+ * Whether a dictation can end by itself at a pause, which "Stop when I pause" and hands-free
+ * conversation need: the live recognizer hears the pause itself, and a recording for the server is
+ * watched for one. [usesServerEngine] is the stored engine choice.
+ */
+fun sttEndsOnPause(usesServerEngine: Boolean): Boolean =
+    if (sttEngineSelectsRecognizer() && usesServerEngine) true else sttSupportsLiveRecognition()

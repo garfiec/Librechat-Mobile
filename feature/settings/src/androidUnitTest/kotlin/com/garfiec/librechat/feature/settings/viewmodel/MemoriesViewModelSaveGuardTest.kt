@@ -152,7 +152,7 @@ class MemoriesViewModelSaveGuardTest : MemoriesViewModelTestBase() {
         advanceUntilIdle()
         assertThat(viewModel.state.editor?.keyError).isEqualTo(MemoryKeyProblem.PATTERN)
 
-        detectedBackend.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detectedBackend.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         advanceUntilIdle()
         assertThat(viewModel.state.editor?.keyError).isNull()
         assertThat(viewModel.state.editor?.keyAllowsDigits).isTrue()

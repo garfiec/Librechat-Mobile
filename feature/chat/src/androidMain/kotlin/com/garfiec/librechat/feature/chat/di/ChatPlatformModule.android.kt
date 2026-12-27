@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.chat.di
 
 import com.garfiec.librechat.core.common.di.KoinQualifiers
+import com.garfiec.librechat.feature.chat.library.AndroidLivePageSupport
+import com.garfiec.librechat.feature.chat.library.LivePageSupport
 import com.garfiec.librechat.feature.chat.viewmodel.ChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.AndroidDelegateFactory
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformDelegateFactory
@@ -20,6 +22,8 @@ actual val chatPlatformModule: Module = module {
             ioDispatcher = get(KoinQualifiers.IO),
         )
     }
+
+    single<LivePageSupport> { AndroidLivePageSupport(androidContext()) }
 
     viewModel { params ->
         ChatViewModel(

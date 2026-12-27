@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.BackendBuildClass
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.model.FileObject
 import com.garfiec.librechat.core.model.response.DeleteFilesResponse
@@ -16,6 +17,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -34,6 +36,10 @@ class FilesViewModelTrashTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fileRepository = mockk<FileRepository>(relaxed = true)
     private val detected = MutableStateFlow<DetectedBackend?>(null)
+    private val filesTrashed = MutableSharedFlow<Boolean>()
+    private val conversationRepository = mockk<ConversationRepository>(relaxed = true) {
+        every { filesTrashed } returns this@FilesViewModelTrashTest.filesTrashed
+    }
     private val configRepository = mockk<ConfigRepository>(relaxed = true) {
         every { detectedBackendVersion } returns MutableStateFlow(null)
         every { detectedBackend } returns detected
@@ -57,6 +63,7 @@ class FilesViewModelTrashTest {
     private fun viewModel() = FilesViewModel(
         fileRepository = fileRepository,
         configRepository = configRepository,
+        conversationRepository = conversationRepository,
         fileReader = mockk(relaxed = true),
         serverDataStore = mockk(relaxed = true),
         settingsDataStore = mockk(relaxed = true) {
@@ -69,7 +76,7 @@ class FilesViewModelTrashTest {
 
     @Test
     fun `a delete on a server with a Trash moves the files there and offers them back`() = runTest {
-        detected.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detected.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { fileRepository.moveFilesToTrash(any()) } returns
             Result.Success(FileTrashResult(changed = listOf("file-1", "file-2")))
         val viewModel = viewModel()
@@ -101,5 +108,20 @@ class FilesViewModelTrashTest {
         assertThat(viewModel.uiState.value.filters).doesNotContain(FileTypeFilter.TRASH)
         coVerify(exactly = 0) { fileRepository.moveFilesToTrash(any()) }
         coVerify { fileRepository.deleteFiles(any()) }
+    }
+
+    @Test
+    fun `chat files moving to Trash reload the list, and again while some are still moving`() = runTest {
+        viewModel()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { fileRepository.getFiles() }
+
+        filesTrashed.emit(false)
+        advanceUntilIdle()
+        coVerify(exactly = 2) { fileRepository.getFiles() }
+
+        filesTrashed.emit(true)
+        advanceUntilIdle()
+        coVerify(exactly = 5) { fileRepository.getFiles() }
     }
 }

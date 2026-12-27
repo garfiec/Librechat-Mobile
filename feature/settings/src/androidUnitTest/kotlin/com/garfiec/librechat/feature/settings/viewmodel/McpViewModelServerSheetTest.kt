@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.model.mcp.McpServerStatus
 import com.garfiec.librechat.core.model.mcp.McpTool
 import com.garfiec.librechat.core.model.mcp.McpToolCatalog
 import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -131,7 +132,7 @@ class McpViewModelServerSheetTest {
     private fun owedVariables() {
         servers.value = listOf(McpServer(name = "github", dbId = "1", customUserVars = listOf(token)))
         coEvery { mcpRepository.getConnectionStatus() } returns Result.Success(mapOf("github" to McpServerStatus()))
-        coEvery { mcpRepository.getUserVarFlags("github") } returns Result.Success(mapOf("GH_TOKEN" to false))
+        coEvery { mcpRepository.getUserVarFlags("github") } returns Result.Success(McpUserVarFlags(mapOf("GH_TOKEN" to false)))
     }
 
     @Test

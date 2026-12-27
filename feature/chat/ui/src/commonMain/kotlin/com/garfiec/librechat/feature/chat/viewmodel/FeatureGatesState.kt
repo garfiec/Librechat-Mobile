@@ -100,9 +100,9 @@ data class FeatureGatesState(
      *  gate on its own and nothing stacks a version check on it — a server that does not know the
      *  flag would answer a `compact` send as an ordinary empty turn. */
     val compactionEnabled: Boolean = false,
-    /** `/api/config.queuedCompactionEnabled` (0.8.10-rc1): Compact is offered while a reply streams. */
+    /** `/api/config.queuedCompactionEnabled` (0.9.0-rc1): Compact is offered while a reply streams. */
     val queuedCompactionEnabled: Boolean = false,
-    /** `interface.playground` (0.8.10-rc1): the owner may write turns into the history. */
+    /** `interface.playground` (0.9.0-rc1): the owner may write turns into the history. */
     val playgroundEnabled: Boolean = false,
     /** `agentEventsEnabled` and AGENT_EVENTS USE: the chat lists the pull requests it follows. */
     val eventWatchesEnabled: Boolean = false,
@@ -191,32 +191,34 @@ data class FeatureGatesState(
      */
     val serverQueueEnforcedAgentSpecSupported: Boolean = false,
     /**
-     * Whether the server queues follow-ups and promotes steers in model-only chats too (0.8.10-rc1).
+     * Whether the server queues follow-ups and promotes steers in model-only chats too (0.9.0-rc1).
      * Fail-closed: older servers answer such a turn 501, and the local drain sends it.
      */
     val serverQueueModelOnlySupported: Boolean = false,
     /**
      * Whether `/queued-turns/v3` exists, the route a turn carrying `reasoningOverride` must use
-     * (0.8.10-rc1): a replica that predates the field 404s it there instead of dropping the choice.
+     * (0.9.0-rc1): a replica that predates the field 404s it there instead of dropping the choice.
      */
     val serverQueueReasoningRouteSupported: Boolean = false,
     /**
-     * Whether `GET /api/convos/:id/title/stream` exists (0.8.10-rc1): agent titles no longer ride the
+     * Whether `GET /api/convos/:id/title/stream` exists (0.9.0-rc1): agent titles no longer ride the
      * chat stream, so a new chat follows its title there while the first reply streams.
      */
     val titleStreamSupported: Boolean = false,
     /**
-     * Whether the server has retired the Assistants endpoints (0.8.10-rc1), so a chat on one opens
+     * Whether the server has retired the Assistants endpoints (0.9.0-rc1), so a chat on one opens
      * read-only ([ChatUiState.isConversationReadOnly]).
      */
     val retiredEndpointsReadOnly: Boolean = false,
     /**
-     * Whether a message can be deleted (0.8.10-rc1): the server then re-parents its children, so
+     * Whether a message can be deleted (0.9.0-rc1): the server then re-parents its children, so
      * deleting one keeps the turns after it. Older servers get no Delete.
      */
     val messageDeletionSupported: Boolean = false,
-    /** `GET|POST /api/convos/:id/files/exclusion` (0.8.10-rc1): a chat can leave its files out of later turns. */
+    /** `GET|POST /api/convos/:id/files/exclusion` (0.9.0-rc1): a chat can leave its files out of later turns. */
     val fileExclusionSupported: Boolean = false,
+    /** The delete dialog offers to move the chat's files to Trash. */
+    val canTrashFiles: Boolean = false,
     /**
      * Whether a steer may ask the server to promote itself to a durable queued turn if the run ends
      * without applying it (`promoteLeftover`, v0.8.9). Fail-closed: older servers keep the
@@ -266,6 +268,10 @@ data class FeatureGatesState(
     val backendVersion: String? = null,
     /** Whether the server's parser extracts `.xlsm`/`.xlsb`, so they may route to text (`parsesMacroExcel`). */
     val macroExcelTextSupported: Boolean = false,
+    /** Whether the server's parser extracts `.pptx`, so it may route to text (`parsesPptx`). */
+    val pptxTextSupported: Boolean = false,
+    /** Whether the admin's default file limits also apply to agents, Anthropic and custom endpoints. */
+    val defaultFileLimitsCoverAll: Boolean = false,
 )
 
 /**

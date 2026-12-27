@@ -10,6 +10,26 @@ import org.junit.Test
 
 class ToolApprovalModesTest {
 
+    @Test
+    fun `an added tool is deferred beside its other options, and one that says so keeps its choice`() {
+        val added = null.withDeferDefault("a_mcp_x")
+        assertThat(added).isEqualTo(JsonObject(mapOf("a_mcp_x" to buildJsonObject { put("defer_loading", true) })))
+
+        val opted = JsonObject(
+            mapOf(
+                "a_mcp_x" to buildJsonObject { put("defer_loading", false) },
+                "b_mcp_x" to buildJsonObject { put("run_in_background", true) },
+            ),
+        )
+        assertThat(opted.withDeferDefault("a_mcp_x")).isEqualTo(opted)
+        assertThat(opted.withDeferDefault("b_mcp_x")["b_mcp_x"]).isEqualTo(
+            buildJsonObject {
+                put("run_in_background", true)
+                put("defer_loading", true)
+            },
+        )
+    }
+
     private val tool = "create_issue_mcp_github"
     private val revision = "6f1c1f3e-5a43-4c1e-9b1e-0c3f1b2a9d10"
     private val fresh = "11111111-2222-4333-8444-555555555555"

@@ -83,6 +83,7 @@ class AgentEditorStaleParameterSaveTest {
         codeSources = AgentCodeSources(mockk<CodeEnvironmentRepository>(relaxed = true), mockk<UserRepository>(relaxed = true)),
         contentReader = mockk<ContentReader>(relaxed = true),
         promptRepository = mockk(relaxed = true),
+        memoryRepository = mockk(relaxed = true) { every { memoriesEnabled } returns MutableStateFlow(null) },
         ioDispatcher = dispatcher,
         initialAgentId = agent.id,
     ).also {

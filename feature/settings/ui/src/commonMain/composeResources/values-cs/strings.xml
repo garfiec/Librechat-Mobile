@@ -897,7 +897,7 @@
     <string name="code_execution_title">Spouštění kódu</string>
     <string name="code_execution_summary">Počítače, párování a výchozí pracovní prostory</string>
     <string name="code_environments">Prostředí pro kód</string>
-    <string name="code_environments_description">Připojte izolovaný worker librechat-code běžící na virtuálním počítači, který spravujete. Worker se připojuje směrem ven a musí mít nastavené vlastní izolované prostředí a síťové zásady.</string>
+    <string name="code_environments_description">Nechte agenty pracovat ve složce na vašem vlastním počítači nebo serveru, uvnitř izolovaného prostředí. Počítač nepotřebuje žádný otevřený port.</string>
     <string name="default_stateful_workspace">Výchozí stavový pracovní prostor</string>
     <string name="default_stateful_workspace_description">Použije se při vytvoření nového agenta. Stávající agenti si ponechají svůj současný rozsah pracovního prostoru.</string>
     <string name="stateful_code_environment_user">Pracovní prostor uživatele (doporučeno)</string>
@@ -973,7 +973,7 @@
     <string name="code_setup_commands">Příkazy v pracovním prostoru</string>
     <string name="code_setup_enabled">Zapnuto</string>
     <string name="code_setup_disabled">Vypnuto</string>
-    <string name="code_setup_plane">Autorizovaná řídicí rovina</string>
+    <string name="code_setup_plane">Kam přidat tento počítač</string>
     <string name="code_setup_plane_unavailable">Vybraná řídicí rovina už není dostupná.</string>
     <string name="code_setup_verify">Schvalujte jen nastavení, které jste spustili vy. Porovnejte ověřovací kód a otisk veřejného klíče s údaji zobrazenými na vašem počítači.</string>
     <string name="code_setup_command_warning">Příkazy mohou měnit soubory nezávisle na nastavení zápisu souborů v pracovním prostoru. Vypnutí zápisu souborů neznamená, že příkazy budou jen pro čtení.</string>
@@ -1147,4 +1147,17 @@
     <string name="import_error_update">Import se nepodařilo aktualizovat. Zkuste to znovu.</string>
     <string name="import_error_read">Vybraný soubor nelze přečíst.</string>
     <string name="import_error_previews">Tento export obsahuje zkrácený výstup nástrojů, který by se naimportoval neúplně. Exportujte chaty znovu z webu.</string>
+    <string name="follow_response">Sledovat nový text při psaní odpovědi</string>
+    <string name="follow_response_desc">Když je vypnuto, chat zůstane tam, kam ho posunete</string>
+    <string name="hands_free_conversation">Konverzace bez rukou</string>
+    <string name="hands_free_conversation_desc">Jakmile se odpověď na vaši větu přečte nahlas, mikrofon se znovu zapne. Vypne se, když nic neřeknete, opustíte chat nebo klepnete na Zastavit. Vyžaduje „Odeslat, jakmile přestanu mluvit“, „Zastavit, když se odmlčím“ a „Číst odpovědi nahlas“.</string>
+    <string name="hands_free_conversation_missing">Aby to fungovalo, je potřeba také: %1$s</string>
+    <string name="api_key_own_chats">Jen chaty, kterých se tento klíč účastnil</string>
+    <string name="api_key_own_chats_label">Jen vlastní chaty</string>
+    <string name="api_key_own_chats_note">Klíč může pokračovat v chatu od poslední odpovědi, kterou dostal, a vidí, co jí předcházelo. Vaše ostatní chaty i vše, co přidáte později, zůstanou mimo jeho dosah. Po vytvoření klíče to nelze změnit.</string>
+    <string name="code_environment_connect">Připojit počítač</string>
+    <string name="code_environment_connect_description">Spusťte tyto příkazy na onom počítači (macOS, Linux nebo WSL2). Nastavení se zeptá, kterou složku smějí agenti používat a co v ní smějí dělat, a pak otevře ve svém prohlížeči stránku ke schválení. Schvalte tam, nebo sem níže vložte odkaz na stránku a schvalte tady.</string>
+    <string name="code_environment_connect_bun">S Bunem místo npm nainstalujte takto: %1$s</string>
+    <string name="code_environment_use_pairing_code">Použít místo toho párovací kód</string>
+    <string name="code_setup_only_plane">Tento počítač bude přidán do: %1$s.</string>
 </resources>

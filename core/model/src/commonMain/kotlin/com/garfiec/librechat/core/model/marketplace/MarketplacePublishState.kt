@@ -36,8 +36,8 @@ enum class MarketplacePublishError {
 /** What a finished publish did. */
 enum class PublishOutcome { PENDING_REVIEW, PUBLISHED, PUBLISHED_PRIVATE, VERSION_PUBLISHED, VERSION_PENDING }
 
-/** Sharing a new listing with everyone, which runs after the publish itself. */
-enum class PublishSharing { NONE, PENDING, APPLIED, FAILED }
+/** Sharing a listing with everyone. [AFTER_APPROVAL]: the server does it once a moderator approves. */
+enum class PublishSharing { NONE, PENDING, APPLIED, FAILED, AFTER_APPROVAL }
 
 data class PublishDraft(
     val name: String = "",
@@ -72,6 +72,11 @@ sealed interface MarketplacePublishState {
         val previewError: MarketplacePublishError? = null,
         val findings: List<ListingScanFinding> = emptyList(),
         val acknowledged: Boolean = false,
+        /**
+         * Whether this publish decides who finds the listing, as the last preview said: a first
+         * publish, and on a server that says so any version until one is approved.
+         */
+        val choosesAudience: Boolean = true,
         /** The role may offer a listing of this kind to everyone (the kind's SHARE_PUBLIC). */
         val canShareEveryone: Boolean = false,
         val everyone: Boolean = false,
@@ -91,6 +96,6 @@ sealed interface MarketplacePublishState {
         }
 
         /** The review step publishes when no audience step follows it. */
-        val reviewPublishes: Boolean get() = versionMode || !canShareEveryone
+        val reviewPublishes: Boolean get() = !choosesAudience || !canShareEveryone
     }
 }

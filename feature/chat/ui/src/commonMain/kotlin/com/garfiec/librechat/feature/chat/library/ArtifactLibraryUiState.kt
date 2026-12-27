@@ -13,6 +13,8 @@ data class LibraryArtifactRow(
     /** `html`, `react`, `document` or `diagram`. */
     val kind: String,
     val version: Int,
+    /** Its page reads live data on the web, on a server that has this turned on. */
+    val live: Boolean = false,
 )
 
 @Immutable
@@ -30,14 +32,30 @@ data class ArtifactLibraryUiState(
 )
 
 /** What went wrong with an action on the viewer, worded by the screen. */
-enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK, OUTDATED }
+enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK, LINK_REFUSED, OUTDATED, CONNECT }
 
 @Immutable
 data class LibraryVersionRow(val number: Int, val label: String?, val fileCount: Int)
 
+/** Why visitors of a public link don't see an artifact inside it. */
+enum class LibraryHiddenReason { NO_LINK, NOT_SHARED, OTHER_VERSION }
+
+/** [name] is ready to stand inside a sentence. */
+@Immutable
+data class LibraryHiddenRow(val name: String, val reason: LibraryHiddenReason)
+
 /** The public link: [url] when there is one. */
 @Immutable
-data class LibraryLinkUi(val url: String?, val busy: Boolean = false)
+data class LibraryLinkUi(
+    val url: String?,
+    val busy: Boolean = false,
+    /** Artifacts inside this one that visitors won't see. */
+    val hidden: List<LibraryHiddenRow> = emptyList(),
+    val hiddenFailed: Boolean = false,
+    /** The tools its page reads live data with, ready to show. */
+    val reads: List<String> = emptyList(),
+    val readsFailed: Boolean = false,
+)
 
 @Immutable
 data class LibraryArtifactViewerUiState(
@@ -48,10 +66,14 @@ data class LibraryArtifactViewerUiState(
     val currentVersion: Int? = null,
     /** The signed address the frame loads; null while it is being read. */
     val url: String? = null,
+    /** Raised to load the page at [url] again. */
+    val round: Int = 0,
     val loading: Boolean = true,
     val failed: Boolean = false,
     /** The page could not draw the artifact. */
     val frameFailed: Boolean = false,
+    /** The artifact's address on the web, set once its page asked for live data, which is answered `off` here. */
+    val liveDataWebUrl: String? = null,
     val canRename: Boolean = false,
     val canDelete: Boolean = false,
     val canRestore: Boolean = false,

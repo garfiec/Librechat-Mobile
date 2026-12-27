@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Message delete with Undo (v0.8.10-rc1, where the server re-parents the deleted message's
+ * Message delete with Undo (v0.9.0-rc1, where the server re-parents the deleted message's
  * children). [delete] takes the row off screen at once, as the server will leave the thread; the
  * DELETE goes out only when its Undo lapses or the chat is left ([commit]), and the thread is then
  * read back so the tree is the server's, never re-parented here for good. A refusal puts the row

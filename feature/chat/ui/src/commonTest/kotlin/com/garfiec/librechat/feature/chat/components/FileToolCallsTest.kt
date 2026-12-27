@@ -220,6 +220,15 @@ class FileToolCallsTest {
         assertFalse(hasDiff("Edited f"))
     }
 
+    @Test
+    fun a_suggested_edit_keeps_its_label_only_while_it_runs() {
+        fun view(suggested: Boolean) =
+            fileToolView(FileToolKind.EDIT, """{"path":"SKILL.md"}""", null, intent = "Fixing the steps", suggested = suggested)
+        assertEquals("Fixing the steps", view(suggested = true).label(running = true))
+        assertEquals(null, view(suggested = true).label(running = false))
+        assertEquals("Fixing the steps", view(suggested = false).label(running = false))
+    }
+
     // --- parseJsonField ---
 
     @Test

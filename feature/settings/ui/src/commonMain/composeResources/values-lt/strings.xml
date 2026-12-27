@@ -881,7 +881,7 @@
     <string name="code_execution_title">Kodo vykdymas</string>
     <string name="code_execution_summary">Kompiuteriai, susiejimas ir numatytieji darbo sričių nustatymai</string>
     <string name="code_environments">Kodo vykdymo aplinkos</string>
-    <string name="code_environments_description">Prijunkite izoliuotą „librechat-code“ vykdyklę, veikiančią jūsų valdomoje virtualiojoje mašinoje (VM). Vykdyklė pati inicijuoja ryšį, jai reikia nustatyti atskirą izoliuotą aplinką ir tinklo taisykles.</string>
+    <string name="code_environments_description">Leiskite agentams dirbti aplanke jūsų kompiuteryje ar serveryje, izoliuotoje aplinkoje. Kompiuteriui nereikia atviro prievado.</string>
     <string name="default_stateful_workspace">Numatytoji darbo sritis su išsaugoma būsena</string>
     <string name="default_stateful_workspace_description">Taikoma kuriant naują agentą. Esamų agentų darbo sričių aprėptis nesikeičia.</string>
     <string name="stateful_code_environment_user">Naudotojo darbo sritis (rekomenduojama)</string>
@@ -957,7 +957,7 @@
     <string name="code_setup_commands">Darbo srities komandos</string>
     <string name="code_setup_enabled">Įjungta</string>
     <string name="code_setup_disabled">Išjungta</string>
-    <string name="code_setup_plane">Leidžiamas valdymo sluoksnis</string>
+    <string name="code_setup_plane">Kur pridėti šį kompiuterį</string>
     <string name="code_setup_plane_unavailable">Pasirinktas valdymo sluoksnis nebepasiekiamas.</string>
     <string name="code_setup_verify">Patvirtinkite tik savo pradėtą sąranką. Palyginkite patvirtinimo kodą ir viešojo rakto atspaudą su rodomais jūsų kompiuteryje.</string>
     <string name="code_setup_command_warning">Komandos gali keisti failus nepaisant darbo srities failų įrašymo nustatymo. Išjungus įrašymą, komandomis vis tiek galima keisti failus.</string>
@@ -1130,4 +1130,17 @@
     <string name="import_error_update">Nepavyko atnaujinti importo. Bandykite dar kartą.</string>
     <string name="import_error_read">Nepavyko perskaityti pasirinkto failo.</string>
     <string name="import_error_previews">Šiame eksporte yra sutrumpinta įrankių išvestis, todėl importas būtų neišsamus. Eksportuokite pokalbius iš naujo žiniatinklio versijoje.</string>
+    <string name="follow_response">Sekti naują tekstą, kol rašomas atsakymas</string>
+    <string name="follow_response_desc">Kai išjungta, pokalbis lieka ten, kur jį perstumiate</string>
+    <string name="hands_free_conversation">Pokalbis laisvų rankų režimu</string>
+    <string name="hands_free_conversation_desc">Kai atsakymas į jūsų pasakytą dalyką perskaitomas balsu, mikrofonas vėl įsijungia. Jis išsijungia, jei nieko nesakote, išeinate iš pokalbio arba paliečiate Stabdyti. Reikia parinkčių „Siųsti, kai nustoju kalbėti“, „Stabdyti, kai nutylu“, ir „Skaityti atsakymus balsu“.</string>
+    <string name="hands_free_conversation_missing">Kad veiktų, taip pat reikia: %1$s</string>
+    <string name="api_key_own_chats">Tik pokalbiai, kuriuose dalyvavo šis raktas</string>
+    <string name="api_key_own_chats_label">Tik savo pokalbiai</string>
+    <string name="api_key_own_chats_note">Raktas gali tęsti pokalbį nuo paskutinio gauto atsakymo ir matyti, kas buvo prieš jį. Kiti jūsų pokalbiai ir viskas, ką pridėsite vėliau, lieka jam nepasiekiami. Sukūrę raktą to pakeisti negalėsite.</string>
+    <string name="code_environment_connect">Prijungti kompiuterį</string>
+    <string name="code_environment_connect_description">Paleiskite šias komandas tame kompiuteryje (macOS, Linux arba WSL2). Sąrankos metu paklausiama, kokį aplanką agentai gali naudoti ir ką jame gali daryti, tada jos naršyklėje atidaromas patvirtinimo puslapis. Patvirtinkite ten arba toliau įklijuokite puslapio nuorodą ir patvirtinkite čia.</string>
+    <string name="code_environment_connect_bun">Naudodami Bun vietoj npm, įdiekite taip: %1$s</string>
+    <string name="code_environment_use_pairing_code">Vietoj to naudoti susiejimo kodą</string>
+    <string name="code_setup_only_plane">Šis kompiuteris bus pridėtas prie: %1$s.</string>
 </resources>

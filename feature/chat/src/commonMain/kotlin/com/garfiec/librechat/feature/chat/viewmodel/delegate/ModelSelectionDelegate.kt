@@ -1299,6 +1299,7 @@ private data class AgentViewFacts(
     val conversationStarters: List<String>?,
     val model: String? = null,
     val reasoning: Map<String, String> = emptyMap(),
+    val allowsParameters: Boolean = true,
     val tools: List<String>? = null,
 ) {
     fun applyTo(selection: ModelSelectionState) = selection.copy(
@@ -1306,6 +1307,7 @@ private data class AgentViewFacts(
         selectedAgentStarters = conversationStarters,
         selectedAgentModel = model,
         selectedAgentReasoning = reasoning,
+        selectedAgentAllowsParameters = allowsParameters,
         selectedAgentTools = tools,
     )
 
@@ -1317,6 +1319,7 @@ private data class AgentViewFacts(
             conversationStarters = agent.conversationStarters,
             model = agent.model,
             reasoning = reasoningParameters(agent.modelParameters),
+            allowsParameters = agent.allowParameterOverrides != false,
             tools = agent.tools,
         )
 
@@ -1326,6 +1329,7 @@ private data class AgentViewFacts(
             conversationStarters = selection.selectedAgentStarters,
             model = selection.selectedAgentModel,
             reasoning = selection.selectedAgentReasoning,
+            allowsParameters = selection.selectedAgentAllowsParameters,
             tools = selection.selectedAgentTools,
         )
     }

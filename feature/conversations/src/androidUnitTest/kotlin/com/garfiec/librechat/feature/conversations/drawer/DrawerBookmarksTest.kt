@@ -76,6 +76,7 @@ class DrawerBookmarksTest {
         tagRepository = tagRepository,
         projectRepository = projectRepository,
         configRepository = mockk<ConfigRepository>(relaxed = true) {
+            every { detectedBackend } returns MutableStateFlow(null)
             every { detectedBackendVersion } returns MutableStateFlow(null)
             every { startupConfig } returns this@DrawerBookmarksTest.startupConfig
             every { endpointConfigs } returns MutableStateFlow(emptyMap())

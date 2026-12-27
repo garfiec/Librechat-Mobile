@@ -388,7 +388,7 @@
     <string name="mcp_status_failed">Nelze se připojit</string>
     <string name="mcp_vars_title">Nastavení: %1$s</string>
     <string name="mcp_vars_body">Server %1$s je potřebuje, aby se mohl připojit. Ukládají se do vašeho účtu na serveru, ne do tohoto telefonu.</string>
-    <string name="mcp_vars_keep_hint">Pokud pole necháte prázdné, uložená hodnota se zachová.</string>
+    <string name="mcp_vars_keep_hint">Uložené hodnoty, které nejsou zobrazeny, zůstanou, pokud je nenahradíte nebo nevymažete.</string>
     <string name="mcp_vars_set">Nastaveno</string>
     <string name="mcp_vars_not_set">Nenastaveno</string>
     <string name="mcp_vars_clear">Vymazat</string>
@@ -594,7 +594,7 @@
     <string name="marketplace_close">Zavřít</string>
     <string name="marketplace_submit_listing">Odeslat nabídku</string>
     <string name="marketplace_submit_version">Odeslat verzi</string>
-    <string name="marketplace_result_pending">Odesláno ke kontrole. Moderátor se na to podívá a po schválení můžete vybrat, kdo to najde.</string>
+    <string name="marketplace_result_pending">Odesláno ke kontrole. Moderátor se na to podívá.</string>
     <string name="marketplace_result_published">Publikováno. Je to dostupné na tržišti.</string>
     <string name="marketplace_result_private">Publikováno soukromě. Najdete to jen vy.</string>
     <string name="marketplace_result_version_pending">Nová verze odeslána ke kontrole. Moderátor se na ni podívá.</string>
@@ -624,4 +624,15 @@
     <string name="marketplace_cap_executable">Obsahuje spustitelné soubory</string>
     <string name="marketplace_cap_model">Model ho může vyvolat sám</string>
     <string name="marketplace_cap_instructions">Přidává instrukce serveru</string>
+    <string name="mcp_vars_body_optional">%1$s funguje i bez těchto hodnot. Co zadáte, se uloží do vašeho účtu na serveru, ne do tohoto telefonu.</string>
+    <string name="mcp_vars_optional">%1$s (volitelné)</string>
+    <string name="mcp_vars_signed_in">Jste přihlášeni k serveru %1$s.</string>
+    <string name="mcp_vars_load_failed">Uložené hodnoty se nepodařilo načíst.</string>
+    <string name="mcp_vars_retry">Zkusit znovu</string>
+    <string name="mcp_vars_remove_values_confirm">Odebrat vaše hodnoty pro server %1$s?</string>
+    <string name="mcp_vars_remove_sign_in_confirm">Odebrat vaše přihlášení k serveru %1$s? Později se můžete přihlásit znovu.</string>
+    <string name="marketplace_tenant_after_approval">Až ho moderátor schválí, mohou ho najít všichni uživatelé.</string>
+    <string name="trash_files_one_chat">Přesunout do koše také jeho soubory</string>
+    <string name="trash_files_all_chats">Přesunout do koše také jejich soubory</string>
+    <string name="trash_files_info">Jen vaše vlastní soubory, které nic jiného nepoužívá. Z koše je můžete obnovit.</string>
 </resources>

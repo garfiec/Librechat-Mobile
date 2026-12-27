@@ -7,10 +7,12 @@ import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.ToolConstants
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.common.speech.sttEndsOnPause
 import com.garfiec.librechat.core.data.bookmarks.BookmarkPickerController
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
@@ -50,6 +52,7 @@ import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
+import com.garfiec.librechat.core.data.repository.canTrashChatFiles
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.data.util.PermissionGate
@@ -75,7 +78,11 @@ import com.garfiec.librechat.core.model.pullrequest.pullRequestsAvailable
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnReceiptSource
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.response.defaultFileLimitsCoverAll
 import com.garfiec.librechat.core.model.response.parsesMacroExcel
+import com.garfiec.librechat.core.model.response.parsesPptx
+import com.garfiec.librechat.core.model.speech.SttEngine
+import com.garfiec.librechat.core.model.steer.MAX_QUOTE_COUNT
 import com.garfiec.librechat.core.notifications.LiveReplies
 import com.garfiec.librechat.core.notifications.ReplyWatch
 import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
@@ -135,10 +142,12 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ContextProjectionDe
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationActionsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationLoadDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.DraftItemsDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndedRun
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndpointKeyStatusDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EventWatchesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FavoritesDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.FileExclusionDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.HandsFreeDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.InConversationSearchDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.JumpToMessageDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.LiveProgressDelegate
@@ -159,6 +168,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.PresetPromptDelegat
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PullRequestDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.QueueOrchestrationDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.QueuedTurnDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.QuoteReplyDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ReasoningCatalogDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.RememberedTools
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.SendCompletionDelegate
@@ -305,9 +315,30 @@ class ChatViewModel(
     private val fileDelegate = platformDelegateFactory.createFileHandler(ErrorOnlyHandle(stateHandle))
 
     // Spoken without citation markers: "turn zero search zero" is not part of the reply.
-    private val ttsDelegate = platformDelegateFactory.createTts(TtsHandle(stateHandle)) { stripCitations(getSpeechText(it)) }
+    private val ttsDelegate = platformDelegateFactory.createTts(
+        TtsHandle(stateHandle),
+        getMessageText = { stripCitations(getSpeechText(it)) },
+        onReadToEnd = { handsFreeDelegate.onReadToEnd(it) },
+    )
     private val voiceDelegate =
-        platformDelegateFactory.createVoiceInput(VoiceHandle(stateHandle, ::persistComposerDraft), ::sendMessage)
+        platformDelegateFactory.createVoiceInput(VoiceHandle(stateHandle, ::persistComposerDraft)) {
+            // Words dictated into a reply wait there until it is added, whatever auto-send says.
+            if (_uiState.value.composer.quoteReply?.dictating != true && handsFreeDelegate.onTakeCompleted()) sendMessage()
+        }
+    private val handsFreeDelegate: HandsFreeDelegate = HandsFreeDelegate(
+        handle = HandsFreeHandle(stateHandle),
+        voice = voiceDelegate,
+        audio = platformDelegateFactory.createAudioGuard(viewModelScope),
+        enabled = combine(
+            preferenceStore.observe(AppPreferences.HandsFreeConversation),
+            settingsDataStore.autoSendAfterStt,
+            settingsDataStore.sttEndOfSpeech,
+            settingsDataStore.autoReadEnabled,
+            settingsDataStore.sttEngine,
+        ) { on, autoSend, stopsAtPause, autoRead, engine ->
+            on && autoSend && stopsAtPause && autoRead && sttEndsOnPause(SttEngine.fromStored(engine) == SttEngine.EXTERNAL)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, false),
+    )
     private val shareConsumer = platformDelegateFactory.createShareConsumer()
 
     // --- Delegates (each gets a narrowed handle that can write only its own slices) ---
@@ -478,6 +509,8 @@ class ChatViewModel(
             skillsToggleDelegate.carryToCreatedConversation(conversationId, isTemporary)
             if (!isTemporary) rememberTools(conversationId)
         },
+        awaitsSpokenReply = handsFreeDelegate::awaitsReply,
+        onReplyEnd = handsFreeDelegate::onReplyEnd,
     )
 
     // Channel-backed one-shot signal: N queued follow-ups were dropped on drain because they were
@@ -628,6 +661,8 @@ class ChatViewModel(
             collapseLongUserMessages = collapseLong,
             siteIcons = siteIcons,
         )
+    }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { prefs, follow ->
+        prefs.copy(followResponse = follow)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
@@ -887,6 +922,8 @@ class ChatViewModel(
             }
             override fun reloadConversation(conversationId: String) =
                 conversationLoadDelegate.loadConversation(conversationId)
+            override fun reloadEndedRun(conversationId: String, originAccount: AccountId?) =
+                conversationLoadDelegate.loadConversation(conversationId, endedRun = EndedRun(originAccount))
             override fun reloadRestoringUnsaved(conversationId: String, unsent: Message, files: List<AttachedFile>) =
                 conversationLoadDelegate.loadConversation(conversationId, unsavedTurn = unsent, unsavedFiles = files)
             override fun unsendTurn(optimisticId: String?, files: List<AttachedFile>) {
@@ -965,6 +1002,7 @@ class ChatViewModel(
         activeAccountProvider = activeAccountProvider,
         beginStreaming = { optimisticUserMessageId, turnSpec, drainedSpec ->
             drainedTurn = drainedSpec?.let { optimisticUserMessageId to it }
+            handsFreeDelegate.onTurnStarted(turnSpec.text)
             streamingManager.beginStreaming(
                 isEdit = false,
                 optimisticUserMessageId = optimisticUserMessageId,
@@ -991,6 +1029,11 @@ class ChatViewModel(
         handle = DraftItemsHandle(stateHandle),
         fileHandler = fileDelegate,
         sendDispatchDelegate = sendDispatchDelegate,
+    )
+
+    private val quoteReplyDelegate = QuoteReplyDelegate(
+        handle = QuoteReplyHandle(stateHandle),
+        cancelDictation = ::cancelRecording,
     )
 
     private val queueOrchestrationDelegate = QueueOrchestrationDelegate(
@@ -1103,6 +1146,7 @@ class ChatViewModel(
                         if (it.selectedSpec != tools.spec) it else it.copy(selection = it.selection.copy(specTools = tools))
                     }
                 }
+                if (handoff.awaitsSpokenReply) handsFreeDelegate.resumeAwaiting()
                 handoff.skillsToggle?.let { skillsToggleDelegate.seed(conversationId, it) }
                 if (handoff.sentWithoutWorkspaceNotice) {
                     stateHandle.update { copy(error = ChatNotice.CODE_WORKSPACE_SENT_WITHOUT.marker()) }
@@ -1355,32 +1399,32 @@ class ChatViewModel(
                 )
                 val serverQueueModelOnly = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-12-07",
                 )
                 val serverQueueReasoningRoute = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-11-29",
                 )
                 val titleStream = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-11-30",
                 )
                 val retiredEndpointsReadOnly = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-12-09",
                 )
                 val messageDeletion = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-12-01",
                 )
                 val fileExclusion = BackendVersion.supportsFeature(
                     detected = detected,
-                    minVersion = "0.8.10-rc1",
+                    minVersion = "0.9.0-rc1",
                     landedDate = "2026-11-20",
                 )
                 _uiState.update {
@@ -1408,9 +1452,17 @@ class ChatViewModel(
                             reasoningLastsForConversation = reasoningLastsForConversation,
                             backendVersion = detected?.version,
                             macroExcelTextSupported = parsesMacroExcel(detected),
+                            pptxTextSupported = parsesPptx(detected),
+                            defaultFileLimitsCoverAll = defaultFileLimitsCoverAll(detected),
                         ),
                     )
                 }
+            }
+        }
+
+        viewModelScope.launch {
+            configRepository.canTrashChatFiles().collect { can ->
+                _uiState.update { it.copy(gates = it.gates.copy(canTrashFiles = can)) }
             }
         }
 
@@ -1637,10 +1689,10 @@ class ChatViewModel(
             _sendHeldForCompareSetup.trySend(Unit)
             return
         }
-        val text = _uiState.value.inputText.trim()
+        val text = _uiState.value.composer.messageText
         // Read at fire time, not from [text]: the field stays editable while the send waits.
         uploadIntakeDelegate.withUploadGate(text) {
-            sendReadinessDelegate.runWhenSendReady { sendDispatchDelegate.sendNow(_uiState.value.inputText.trim()) }
+            sendReadinessDelegate.runWhenSendReady { sendDispatchDelegate.sendNow(_uiState.value.composer.messageText) }
         }
     }
 
@@ -1665,9 +1717,9 @@ class ChatViewModel(
     override fun queueMessage() {
         if (!_uiState.value.isStreaming || _uiState.value.isInsertingInHistory) return
         if (_uiState.value.conversationId == null) return
-        val text = _uiState.value.inputText.trim()
+        val text = _uiState.value.composer.messageText
         uploadIntakeDelegate.withUploadGate(text) {
-            queueOrchestrationDelegate.enqueueNow(_uiState.value.inputText.trim())
+            queueOrchestrationDelegate.enqueueNow(_uiState.value.composer.messageText)
         }
     }
 
@@ -1703,9 +1755,9 @@ class ChatViewModel(
                 // cleared only if the delegate took the text, so a send it cannot use leaves the
                 // words where the user put them.
                 if (state.renderablePendingAction?.payload?.questions != null) {
-                    if (pendingActionDelegate.answerNextBatchQuestion(answer)) sendDispatchDelegate.clearComposer()
+                    if (pendingActionDelegate.answerNextBatchQuestion(answer)) sendDispatchDelegate.clearComposer(keepReplies = true)
                 } else {
-                    sendDispatchDelegate.clearComposer()
+                    sendDispatchDelegate.clearComposer(keepReplies = true)
                     pendingActionDelegate.submitAnswerFromComposer(answer)
                 }
             }
@@ -1749,7 +1801,7 @@ class ChatViewModel(
         // The staged excerpts ride the spec, taken here rather than left behind: a steer carries
         // quotes from v0.8.8-rc2, and every path out of the delegate — injection, a rejection that
         // re-homes to the queue, a terminal leftover — delivers or restores what the spec holds.
-        val spec = sendDispatchDelegate.buildSendSpec(state.inputText.trim())
+        val spec = sendDispatchDelegate.buildSendSpec(state.composer.messageText)
             ?.let { it.copy(quotes = sendDispatchDelegate.takePendingQuotes(it.endpoint)) }
             ?: return
         sendDispatchDelegate.clearComposer()
@@ -1953,6 +2005,12 @@ class ChatViewModel(
         if (liveProgressDelegate.keepStreaming() || streamingManager.onPause()) watchDetachedReply()
     }
 
+    /** Whether this chat is on screen, in an app in the foreground. */
+    fun onVisibilityChanged(visible: Boolean) = handsFreeDelegate.onVisibilityChanged(visible)
+
+    /** Whether a sheet, a dialog or the drawer is over the chat. */
+    fun onCoveredChanged(covered: Boolean) = handsFreeDelegate.onCoveredChanged(covered)
+
     /** [mcpSignInEnding]: an MCP sign-in ends on this return and re-reads the MCP statuses itself. */
     fun onResume(mcpSignInEnding: Boolean = false) {
         uiState.value.conversationId?.let { replyWatchScheduler?.stop(it) }
@@ -2024,6 +2082,7 @@ class ChatViewModel(
     override fun saveEdit() = editingDelegate.saveEdit()
 
     fun onPendingNavigationHandled() {
+        handsFreeDelegate.end()
         streamingManager.reset()
         conversationLoadDelegate.stopObserving()
         // The conversation changes here: nothing learned about the previous one's previews applies.
@@ -2054,6 +2113,7 @@ class ChatViewModel(
                     skillsToggle = false,
                 ),
                 presetPrompts = current.presetPrompts,
+                favorites = current.favorites,
                 voice = VoiceState(serverSttEnabled = current.serverSttEnabled),
                 // Server- and account-derived slices carry over: their sources are StateFlows behind
                 // distinctUntilChanged, so a reset here would never be refilled while this landing
@@ -2285,6 +2345,7 @@ class ChatViewModel(
         liveProgressDelegate.release()
         messageDeletionDelegate.commitAll()
         voiceDelegate.release()
+        handsFreeDelegate.release()
         ttsDelegate.release()
         attachmentPreviewDelegate.cancelPolls()
         sideChatDelegate.release()
@@ -2299,6 +2360,7 @@ class ChatViewModel(
     override fun stopSideChat() = sideChatDelegate.stop()
     override fun newSideChat() = sideChatDelegate.newSideChat()
     override fun selectSideChat(id: Int) = sideChatDelegate.selectSideChat(id)
+    override fun removeSideChatQuote(quote: String) = sideChatDelegate.removeQuote(quote)
 
     // Search
     override fun openSearch() = searchDelegate.openSearch()
@@ -2314,7 +2376,7 @@ class ChatViewModel(
     override fun renameConversation(newTitle: String) = conversationActionsDelegate.renameConversation(newTitle)
     override fun showDeleteConfirmation() = conversationActionsDelegate.showDeleteConfirmation()
     override fun dismissDeleteConfirmation() = conversationActionsDelegate.dismissDeleteConfirmation()
-    override fun deleteConversation() = conversationActionsDelegate.deleteConversation()
+    override fun deleteConversation(trashFiles: Boolean) = conversationActionsDelegate.deleteConversation(trashFiles)
     override fun archiveConversation() = conversationActionsDelegate.archiveConversation()
     override fun duplicateConversation() = conversationActionsDelegate.duplicateConversation()
     fun onDuplicatedConversationHandled() = conversationActionsDelegate.onDuplicatedConversationHandled()
@@ -2329,17 +2391,30 @@ class ChatViewModel(
     fun onForkedConversationHandled() = conversationActionsDelegate.onForkedConversationHandled()
 
     // TTS
-    override fun readAloud(messageId: String) = ttsDelegate.readAloud(messageId)
-    fun stopReading() = ttsDelegate.stopReading()
+    override fun readAloud(messageId: String) {
+        handsFreeDelegate.onManualRead()
+        ttsDelegate.readAloud(messageId)
+    }
+    fun stopReading() {
+        handsFreeDelegate.end()
+        ttsDelegate.stopReading()
+    }
 
     // Voice input
     /** The mic would transcribe a read in progress, so dictation stops it first. */
     fun startRecording() {
         ttsDelegate.stopReading()
+        handsFreeDelegate.onManualTake()
         voiceDelegate.startRecording()
     }
-    override fun stopRecording() = voiceDelegate.stopRecording()
-    fun cancelRecording() = voiceDelegate.cancelRecording()
+    override fun stopRecording() {
+        handsFreeDelegate.onStoppedByHand()
+        voiceDelegate.stopRecording()
+    }
+    fun cancelRecording() {
+        handsFreeDelegate.onStoppedByHand()
+        voiceDelegate.cancelRecording()
+    }
     fun onDeviceSpeechResult(transcribedText: String) = voiceDelegate.onDeviceSpeechResult(transcribedText)
 
     // File attachments
@@ -2371,8 +2446,15 @@ class ChatViewModel(
     override fun submitPdfPassword(password: String) = uploadIntakeDelegate.submitPdfPassword(password)
     override fun dismissPdfPassword() = uploadIntakeDelegate.dismissPdfPassword()
 
-    // Quote chips (selection toolbar "Add to chat")
-    override fun addPendingQuote(text: String) = sendDispatchDelegate.addPendingQuote(text)
+    // Quoting a selected passage
+    override fun openQuoteReply(passage: String) = quoteReplyDelegate.open(passage)
+    override fun editQuoteReply(text: String) = quoteReplyDelegate.edit(text)
+    override fun dictateQuoteReply() = quoteReplyDelegate.dictate()
+    override fun submitQuoteReply() = quoteReplyDelegate.submit()
+    override fun closeQuoteReply() = quoteReplyDelegate.close()
+    override fun askBeside(passage: String) {
+        if (!sideChatDelegate.askBeside(passage)) stateHandle.update { copy(error = ChatNotice.QUOTE_LIMIT.marker(MAX_QUOTE_COUNT)) }
+    }
 
     // Pending skill chips (picked from the `/` and `$` list). A pick also turns Skills on here.
     fun addPendingManualSkill(name: String) {
@@ -2720,7 +2802,7 @@ class ChatViewModel(
  * the list says this account can edit, on a server with the switch. False when unknown.
  */
 private suspend fun AgentRepository.isSavedTextOnly(agentId: String, detected: DetectedBackend?): Boolean {
-    if (!BackendVersion.supportsFeature(detected, "0.8.10-rc1", landedDate = "2026-11-27")) return false
+    if (!BackendVersion.supportsFeature(detected, "0.9.0-rc1", landedDate = "2026-11-27")) return false
     if (listedEditVerdict(agentId) != true) return false
     return (getAgentForEditing(agentId) as? Result.Success)?.data?.textOnly == true
 }

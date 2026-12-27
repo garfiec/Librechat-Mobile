@@ -7,7 +7,7 @@ import org.junit.Test
 /** [readOnlySyncSource]: the note that stands where Edit was on a synced skill. */
 class SkillDetailSyncedSourceTest {
 
-    private val gated = DetectedBackend("0.8.10-rc1")
+    private val gated = DetectedBackend("0.9.0-rc1")
 
     @Test
     fun `a synced skill names its source where the server refuses its edits`() {

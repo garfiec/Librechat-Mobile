@@ -69,7 +69,7 @@ data class ScheduleRunsUiState(
     val resultFilter: RunResultFilter = RunResultFilter.ALL,
     /** Some run is loaded, whatever [resultFilter] lets through: the chips have something to narrow. */
     val hasRuns: Boolean = false,
-    /** The server keeps a run history (0.8.10-rc1); false hides every way in. */
+    /** The server keeps a run history (0.9.0-rc1); false hides every way in. */
     val supported: Boolean = false,
     val isLoading: Boolean = false,
     /** A read the user pulled for. */

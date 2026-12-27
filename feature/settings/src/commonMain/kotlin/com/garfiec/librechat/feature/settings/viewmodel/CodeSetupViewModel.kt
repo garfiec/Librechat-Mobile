@@ -22,7 +22,7 @@ import kotlin.time.Instant
  * Approves or denies a machine's setup request, web's `client/src/components/Code/Setup.tsx`. The
  * attempt is re-read every [POLL_MS] while it is pending, provisioning or approved and the page is in
  * front, and a pending one flips to expired at its deadline. Nothing is approved until the user taps
- * Approve with a plane picked.
+ * Approve, with a plane picked where there is more than one.
  */
 class CodeSetupViewModel(
     private val attemptId: String,
@@ -71,7 +71,7 @@ class CodeSetupViewModel(
     fun selectPlane(id: String) = _uiState.update { it.copy(selectedPlaneId = id) }
 
     fun approve() {
-        val plane = _uiState.value.selectedPlaneId ?: return
+        val plane = _uiState.value.approvalPlaneId ?: return
         if (!_uiState.value.canApprove) return
         decide { machines.approveSetup(attemptId, plane) }
     }
@@ -135,8 +135,6 @@ class CodeSetupViewModel(
                 ),
                 decisionOpen = !expired && (status == CodeSetupStatusText.PENDING || status == CodeSetupStatusText.RETRYABLE),
                 planes = planes,
-                // Nothing is pre-selected, as on web: approving names a plane on purpose.
-                selectedPlaneId = current.selectedPlaneId?.takeIf { id -> planes.any { it.id == id } },
             )
         }
         schedule(status, expiresAt)

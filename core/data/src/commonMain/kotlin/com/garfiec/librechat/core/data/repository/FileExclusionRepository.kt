@@ -5,7 +5,7 @@ import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.network.api.ConversationsApi
 
 /**
- * The files a conversation leaves out of its later turns (0.8.10-rc1,
+ * The files a conversation leaves out of its later turns (0.9.0-rc1,
  * `/api/convos/:id/files/exclusion`). Network-direct, never cached: a turn reads the saved list.
  */
 interface FileExclusionRepository {

@@ -12,6 +12,8 @@ import com.garfiec.librechat.core.data.repository.SideChatRepository
 import com.garfiec.librechat.core.data.repository.SideChatTurnSettings
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.steer.MAX_QUOTE_COUNT
+import com.garfiec.librechat.core.model.steer.mergeRestagedQuotes
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatError
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatPhase
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatState
@@ -98,9 +100,12 @@ class SideChatDelegate(
             return
         }
         askedTip = tip
+        val quotes = _state.value.quotes
         _state.update {
             it.copy(
                 pendingQuestion = question,
+                pendingQuotes = quotes,
+                quotes = emptyList(),
                 streamingText = "",
                 runningTools = emptyList(),
                 phase = if (threadTail == null) SideChatPhase.PREPARING else SideChatPhase.ANSWERING,
@@ -120,7 +125,7 @@ class SideChatDelegate(
                     SideChatError.NOT_STARTED
                 },
             )
-            answer(question, target, threadTail ?: target.headMessageId, settings)
+            answer(question, quotes, target, threadTail ?: target.headMessageId, settings)
         }
     }
 
@@ -136,6 +141,28 @@ class SideChatDelegate(
         if (tipMessageId() != null) _state.update { it.copy(open = true) }
     }
 
+    /**
+     * Opens the side chat with [passage] on its next question, in a new one when the shown one is
+     * read-only. False when the question can't hold another passage.
+     */
+    fun askBeside(passage: String): Boolean {
+        val quote = passage.trim()
+        val tip = tipMessageId()
+        if (quote.isEmpty() || tip == null) return true
+        onTipChanged(tip)
+        if (_state.value.readOnly) newSideChat()
+        val quotes = _state.value.quotes
+        if (quote !in quotes) {
+            if (quotes.size >= MAX_QUOTE_COUNT) return false
+            _state.update { it.copy(quotes = it.quotes + quote) }
+        }
+        open()
+        return true
+    }
+
+    /** Takes [quote] off the next question. */
+    fun removeQuote(quote: String) = _state.update { it.copy(quotes = it.quotes - quote) }
+
     /** Hides the sheet; the side chat stays until the chat is left. */
     fun close() {
         _state.update { it.copy(open = false) }
@@ -149,7 +176,7 @@ class SideChatDelegate(
         threadCopy = null
         threadTail = null
         threadBase = null
-        _state.update { SideChatState(open = it.open, currentId = nextId++, others = parkedSummaries()) }
+        _state.update { SideChatState(open = it.open, currentId = nextId++, others = parkedSummaries(), quotes = it.quotes) }
     }
 
     /**
@@ -189,6 +216,7 @@ class SideChatDelegate(
                 readOnly = target.readOnly,
                 lastActivity = target.lastActivity,
                 others = parkedSummaries(),
+                quotes = it.quotes,
             )
         }
     }
@@ -261,7 +289,13 @@ class SideChatDelegate(
         (conversationRepository.getConversation(sourceId, activeAccountProvider.currentAccountId()) as? Result.Success)
             ?.data?.chatProjectId
 
-    private suspend fun answer(question: String, target: SideChatCopy, parent: String, settings: SideChatTurnSettings) {
+    private suspend fun answer(
+        question: String,
+        quotes: List<String>,
+        target: SideChatCopy,
+        parent: String,
+        settings: SideChatTurnSettings,
+    ) {
         _state.update { it.copy(phase = SideChatPhase.ANSWERING) }
         try {
             var end: StreamEvent? = null
@@ -283,6 +317,7 @@ class SideChatDelegate(
                 isTemporary = true,
                 modelParams = settings.modelParams,
                 spec = settings.spec,
+                quotes = quotes.ifEmpty { null },
             )
                 .transformWhile { event ->
                     emit(event)
@@ -312,7 +347,7 @@ class SideChatDelegate(
                         else -> Unit
                     }
                 }
-            settle(question, end)
+            settle(question, quotes, end)
         } catch (e: CancellationException) {
             throw e
         } catch (e: ApiException) {
@@ -326,7 +361,7 @@ class SideChatDelegate(
         }
     }
 
-    private fun settle(question: String, end: StreamEvent?) {
+    private fun settle(question: String, quotes: List<String>, end: StreamEvent?) {
         val reply = (end as? StreamEvent.Final)?.responseMessage
         if (reply == null || (end as StreamEvent.Final).earlyAbort) {
             fail(question, SideChatError.FAILED)
@@ -340,11 +375,13 @@ class SideChatDelegate(
             parentMessageId = null,
             text = question,
             isCreatedByUser = true,
+            quotes = quotes.ifEmpty { null },
         )
         _state.update {
             it.copy(
                 turns = it.turns + asked + reply,
                 pendingQuestion = null,
+                pendingQuotes = emptyList(),
                 streamingText = "",
                 runningTools = emptyList(),
                 phase = SideChatPhase.IDLE,
@@ -359,6 +396,8 @@ class SideChatDelegate(
         _state.update {
             it.copy(
                 pendingQuestion = null,
+                pendingQuotes = emptyList(),
+                quotes = mergeRestagedQuotes(it.quotes, it.pendingQuotes),
                 streamingText = "",
                 runningTools = emptyList(),
                 phase = SideChatPhase.IDLE,

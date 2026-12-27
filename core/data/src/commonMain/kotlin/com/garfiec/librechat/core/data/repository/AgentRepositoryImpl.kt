@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
+import com.garfiec.librechat.core.model.A2aAgentSummary
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentAction
 import com.garfiec.librechat.core.model.AgentCategory
@@ -33,7 +34,7 @@ class AgentRepositoryImpl(
     // [listedEditVerdict]).
     private val editVerdicts = AgentEditVerdicts(activeAccountProvider)
 
-    // The category and Top pick mark the list rows carry and the VIEW read lacks (see [getAgentForViewing]).
+    // The category, Top pick and runtime the list rows carry and the VIEW read lacks (see [getAgentForViewing]).
     private val listedLabels = AgentListedLabels(activeAccountProvider)
 
     private val _revision = MutableStateFlow(0L)
@@ -103,17 +104,34 @@ class AgentRepositoryImpl(
         // isPublic and the contacts' detail.
         return safeApiCall {
             val agent = agentsApi.getAgent(id)
+            dropListWithout(id)
             // Decoding the VIEW body fills in "general"/false; those are not the agent's.
             val listed = listedLabels.get(id)
-            agent.copy(category = listed?.category, isPromoted = listed?.isPromoted == true)
+            agent.copy(
+                category = listed?.category,
+                isPromoted = listed?.isPromoted == true,
+                runtime = listed?.runtime,
+            )
         }
     }
 
     override suspend fun getAgentForEditing(id: String): Result<Agent> {
         // No cache read: list rows and the VIEW route both lack instructions, the full tools and category.
         return safeApiCall {
-            agentsApi.getAgentForEditing(id)
+            val agent = agentsApi.getAgentForEditing(id)
+            dropListWithout(id)
+            // The binding alone doesn't say whether the runtime is a remote A2A agent; the list row does.
+            if (agent.sdkRuntime == null) agent else agent.copy(runtime = listedLabels.get(id)?.runtime)
         }
+    }
+
+    /**
+     * Shared or created since the list was read: a chat started on it looks for it there. Doesn't
+     * bump [revision], whose collectors read agents through here and would never settle on one the
+     * list leaves out.
+     */
+    private suspend fun dropListWithout(id: String) {
+        if (cache.peek { agents -> agents.none { it.id == id } } == true) cache.invalidate()
     }
 
     override suspend fun createAgent(request: CreateAgentRequest): Result<Agent> {
@@ -172,6 +190,9 @@ class AgentRepositoryImpl(
 
     override suspend fun getHandoffTargets(): Result<List<HandoffTarget>> =
         safeApiCall { agentsApi.getHandoffTargets() }
+
+    override suspend fun getA2aAgent(id: String): Result<A2aAgentSummary> =
+        safeApiCall { agentsApi.getA2aAgent(id) }
 
     // --- Avatar ---
 

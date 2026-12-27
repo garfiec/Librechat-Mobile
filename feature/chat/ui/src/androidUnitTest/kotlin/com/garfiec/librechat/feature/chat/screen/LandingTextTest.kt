@@ -66,6 +66,14 @@ class LandingTextTest {
     }
 
     @Test
+    fun theDescriptionAddressesTheUserByProfileName() {
+        val spec = modelSpec.copy(description = "Welcome, {{user.name}}!", showOnLanding = true)
+        val named = state(spec).let { it.copy(account = it.account.copy(profileName = "Ana")) }
+        assertThat(named.landingText(agentName = null).description).isEqualTo("Welcome, Ana!")
+        assertThat(state(spec).landingText(agentName = null).description).isEqualTo("Welcome!")
+    }
+
+    @Test
     fun greetingHeadingKeepsTheGreetingAndCaptionsTheAgent() {
         val base = state(agentSpec)
         val text = base.copy(gates = base.gates.copy(landingGreetingHeading = true))

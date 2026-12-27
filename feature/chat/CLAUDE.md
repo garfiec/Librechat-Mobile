@@ -23,11 +23,12 @@ mapped `settingChips`, plus top-level `error` (shared transient banner) and `med
 The screen is one commonMain composable, `ChatScreenContent` in `:feature:chat:ui`; `ChatScreen`
 here fills its `ChatScreenSlots`. Platform differences go through an `expect` behind a slot, never
 `if (platform)`: `ChatComposer` (`ChatInput`/`IosChatInput`),
-`rememberChatAttachmentActions`, `rememberChatStartRecording`, `Modifier.addToChatSelectionItem`,
+`rememberChatAttachmentActions`, `rememberChatStartRecording`, `Modifier.selectionMenuItems`,
 `McpAppWebView`/`rememberMcpAppViewPool`. A feature added to one composer reaches one platform; add it
 to the screen. Each composer actual takes pasted images itself and hands copies to `onPasteFiles`
 (Android: `imageContentReceiver`). Known iOS gaps: the document picker ignores the endpoint MIME
-allowlist; no "Add to chat" selection item.
+allowlist. iOS's selection menu takes no items of the app's, so the screen draws them as a bar over the
+composer while text is selected (`SelectionActionBar`).
 
 ## Screen States
 `ChatScreenState`: `LANDING` | `LOADING` (spinner only while nothing is cached and the fetch hasn't
@@ -327,7 +328,7 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
   that swaps the message in; the last message parses markdown synchronously
   (`LocalImmediateMarkdown`). Reverting any of these brings back the completion flicker.
 
-### Deleting a message (v0.8.10-rc1)
+### Deleting a message (v0.9.0-rc1)
 `MessageDeletionDelegate` takes the row off at once; the DELETE goes out when the Undo snackbar closes,
 the chat is left, or a run is about to start (`SendReadinessDelegate` sends and waits: the run would
 read the message otherwise). **While `MessagesState.pendingDeletions` holds a row, every read of the
@@ -405,6 +406,15 @@ question also carries `unfinished`, so on a reopened chat the chip waits for `/a
 (`runStatusSettled`) and stays hidden if that fails (retried with backoff and on reconnect). No chip
 for an error, a compaction summary, a reply with no user turn above, or a comparison reply outside a
 comparison.
+
+## Hands-free conversation
+`HandsFreeDelegate` decides when the app opens the microphone itself, and is the only thing that may.
+- Every ViewModel path that starts, stops or replaces a take or a read tells it first, and a turn is
+  spoken only if `onTurnStarted` gets the text the take left. A read reports `onReadToEnd` only when
+  it played to its last word, never on a stop or an error.
+- With the mode on, a take of any kind ends when the chat leaves the screen, the app stops or
+  `PlatformAudioGuard` loses the audio; its words stay in the composer, unsent.
+- It never listens while a reply is read aloud: there is no echo cancellation.
 
 ## Content Rendering
 - `ContentPartRenderer` dispatches by `ContentPart.type`. Encrypted reasoning is filtered by
@@ -497,7 +507,7 @@ Models write both the private-use character and its literal escape: convert the 
     account switch ends nothing (a reload would use the new account); the same guard runs after the
     status read, so a switch during it neither resumes nor reloads.
   - A job found gone (`ResumeExpired`, and the network-recovery reload) drains the queue only when
-    the status's `terminalOutcome` (0.8.10-rc1) reports the followed run, by its epoch, `complete`;
+    the status's `terminalOutcome` (0.9.0-rc1) reports the followed run, by its epoch, `complete`;
     `aborted`, `error`, another run's outcome or none holds it.
 - **Stop** POSTs `abortChat()` and **must not cancel the stream job**: the server ends the run with a
   `final` frame flagged `aborted` that carries the partial, and `handleFinal` reads `aborted` off the
@@ -668,6 +678,10 @@ Never show both at once. While paused, `AskUserQuestionPanel` replaces the compo
 - **What goes with the message is one list, `DraftItems`** (pure `draftItemsOf`), drawn as one
   sideways-scrolling row, never a second row. Upload progress stays out of it and out of
   `ComposerChrome`: the rings read `DraftUploadProgress` as they draw, so a tick re-maps nothing.
+- **A quoted passage is on the message once**: in `pendingQuotes`, sent as `quotes`, or with a reply in
+  `pendingReplies`, sent inside the text. Whatever sends, queues or steers the composer reads
+  `ComposerState.messageText`, never `inputText`; dictation writes through `withDictation`, so it
+  reaches the open reply.
 - **Removal, retry and an upload's outcome name one tray entry (`AttachedFile.key`), never the file**:
   the same content `Uri` picked twice is two entries.
 - **One Undo is pending at a time** (`ComposerState.pendingDraftUndo`); every write that replaces the

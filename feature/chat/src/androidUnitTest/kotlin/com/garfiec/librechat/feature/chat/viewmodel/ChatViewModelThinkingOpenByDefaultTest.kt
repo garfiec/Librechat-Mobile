@@ -86,4 +86,17 @@ class ChatViewModelThinkingOpenByDefaultTest {
         advanceUntilIdle()
         assertThat(viewModel.chatPreferences.value.collapseLongUserMessages).isFalse()
     }
+
+    @Test
+    fun `the chat follows a reply until the setting turns it off`() = runTest(testDispatcher) {
+        val follow = MutableStateFlow(true)
+        every { fixture.preferenceStore.observe(AppPreferences.FollowResponse) } returns follow
+        val viewModel = fixture.build(testDispatcher)
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.followResponse).isTrue()
+
+        follow.value = false
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.followResponse).isFalse()
+    }
 }

@@ -5,16 +5,19 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactError
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactErrorBody
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
+import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.SeenLink
@@ -38,7 +41,7 @@ import kotlin.concurrent.Volatile
 data class ArtifactVersionRef(val artifactId: String, val version: Int)
 
 /**
- * The artifact library (`/api/artifacts`, 0.8.10-rc1): the server's `exhibitsEnabled` and ARTIFACTS
+ * The artifact library (`/api/artifacts`, 0.9.0-rc1): the server's `exhibitsEnabled` and ARTIFACTS
  * USE. Also answers the run's `on_artifact_version` question: a version the library viewer shows
  * is answered by the viewer's own report, any other one is declined at once, so the agent's call
  * never waits for a display nobody sees.
@@ -49,6 +52,9 @@ interface ArtifactsRepository {
 
     /** Artifacts may have public links on this server. */
     val publicLinks: Flow<Boolean>
+
+    /** Pages may read live data on this server. */
+    val liveData: Flow<Boolean>
 
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
     suspend fun get(artifactId: String): Result<LibraryArtifactView>
@@ -71,8 +77,17 @@ interface ArtifactsRepository {
     suspend fun saveLink(artifactId: String, seen: LibraryArtifactLink?): Result<LibraryArtifactLink>
     suspend fun withdrawLink(artifactId: String): Result<Unit>
 
+    /** What visitors of a public link to [version] (the newest when null) would not see in it. */
+    suspend fun hiddenPlaces(artifactId: String, version: Int?): Result<LibraryHiddenPlaces>
+
+    /** What the user may see in the place of a page that holds [ticket]. */
+    suspend fun openPlace(ticket: String): Result<ArtifactPlace>
+
     /** `<server>/share/artifact/<linkId>`, which opens without an account. */
     fun publicLinkUrl(linkId: String): String
+
+    /** `<server>/a/<id>?v=<version>`, the artifact's page in the web client. */
+    fun webUrl(artifactId: String, version: Int): String
 
     /** The version the library viewer shows now, or null. */
     fun setShown(ref: ArtifactVersionRef?)
@@ -102,6 +117,8 @@ class ArtifactsRepositoryImpl(
         }
 
     override val publicLinks: Flow<Boolean> = configRepository.startupConfig.map { it?.exhibitsPublicLinks == true }
+
+    override val liveData: Flow<Boolean> = configRepository.startupConfig.map { it?.exhibitsLive != null }
 
     override suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?) =
         safeApiCall { api.list(scope, query, archived, cursor) }
@@ -140,8 +157,16 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun withdrawLink(artifactId: String) = safeApiCall { api.withdrawLink(artifactId) }
 
+    override suspend fun hiddenPlaces(artifactId: String, version: Int?) =
+        safeApiCall { api.hiddenPlaces(artifactId, version?.toString() ?: LIVE) }
+
+    override suspend fun openPlace(ticket: String) = safeApiCall { api.openPlace(ticket) }
+
     override fun publicLinkUrl(linkId: String): String =
         "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/share/artifact/$linkId"
+
+    override fun webUrl(artifactId: String, version: Int): String =
+        "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/a/$artifactId?v=$version"
 
     override fun setShown(ref: ArtifactVersionRef?) {
         shown = ref
@@ -164,7 +189,9 @@ class ArtifactsRepositoryImpl(
 private val errorJson = Json { ignoreUnknownKeys = true }
 
 /** The `{error: {code}}` of a refused artifact request, or null. */
-fun Result.Error.artifactErrorCode(): String? {
+fun Result.Error.artifactErrorCode(): String? = artifactError()?.code
+
+internal fun Result.Error.artifactError(): LibraryArtifactError? {
     val body = (exception as? ApiException)?.body ?: return null
-    return runCatching { errorJson.decodeFromString(LibraryArtifactErrorBody.serializer(), body).error?.code }.getOrNull()
+    return runCatching { errorJson.decodeFromString(LibraryArtifactErrorBody.serializer(), body).error }.getOrNull()
 }

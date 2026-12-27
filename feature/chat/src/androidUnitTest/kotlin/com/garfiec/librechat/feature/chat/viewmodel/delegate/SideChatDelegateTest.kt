@@ -45,6 +45,7 @@ class SideChatDelegateTest {
 
     /** Every side turn's request, in order: (conversationId, parentMessageId, isTemporary, chatProjectId, webSearch). */
     private val sent = mutableListOf<List<Any?>>()
+    private val sentQuotes = mutableListOf<List<String>?>()
     private var replies = mutableListOf<() -> Flow<StreamEvent>>()
 
     private fun TestScope.delegate(): SideChatDelegate {
@@ -63,6 +64,7 @@ class SideChatDelegateTest {
             )
         } answers {
             sent += listOf(arg<String?>(1), arg<String?>(8), arg<Boolean>(20), arg<String?>(24), arg<Boolean>(16))
+            sentQuotes += arg<List<String>?>(22)
             replies.removeFirstOrNull()?.invoke() ?: reply("r${sent.size}")
         }
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
@@ -250,6 +252,49 @@ class SideChatDelegateTest {
 
         assertThat(side.state.value.turns).hasSize(2)
         assertThat(side.state.value.readOnly).isTrue()
+    }
+
+    @Test
+    fun `a passage asked about opens the side chat and goes with the next question only`() = runTest {
+        val side = delegate()
+
+        assertThat(side.askBeside(" a passage ")).isTrue()
+        side.askBeside("a passage")
+        assertThat(side.state.value.open).isTrue()
+        assertThat(side.state.value.quotes).containsExactly("a passage")
+
+        side.ask("why?")
+        side.ask("and then?")
+
+        assertThat(sentQuotes).containsExactly(listOf("a passage"), null).inOrder()
+        assertThat(side.state.value.quotes).isEmpty()
+    }
+
+    @Test
+    fun `a passage asked about after the chat moved on starts a new side chat`() = runTest {
+        val side = delegate()
+        side.ask("first")
+        tip = "a3"
+
+        side.askBeside("a passage")
+
+        assertThat(side.state.value.readOnly).isFalse()
+        assertThat(side.state.value.turns).isEmpty()
+        assertThat(side.state.value.quotes).containsExactly("a passage")
+        assertThat(side.state.value.others).hasSize(1)
+    }
+
+    @Test
+    fun `a failed question gives its passages back, and a full question takes no more`() = runTest {
+        val side = delegate()
+        coEvery { repository.createCopy(any(), any(), any()) } returns Result.Error(message = "nope")
+        side.askBeside("p1")
+        side.ask("why?")
+        assertThat(side.state.value.quotes).containsExactly("p1")
+
+        (2..10).forEach { assertThat(side.askBeside("p$it")).isTrue() }
+        assertThat(side.askBeside("p11")).isFalse()
+        assertThat(side.state.value.quotes).hasSize(10)
     }
 
     @Test

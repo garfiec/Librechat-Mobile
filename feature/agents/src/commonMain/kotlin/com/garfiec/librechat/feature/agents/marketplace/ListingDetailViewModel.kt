@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.httpStatus
 import com.garfiec.librechat.core.data.repository.marketplaceError
 import com.garfiec.librechat.core.model.marketplace.InstallListingRequest
@@ -16,6 +17,7 @@ import com.garfiec.librechat.core.model.marketplace.ListingState
 import com.garfiec.librechat.core.model.marketplace.RequirementState
 import com.garfiec.librechat.core.model.marketplace.UninstallListingRequest
 import com.garfiec.librechat.core.model.marketplace.UpdateListingInstallRequest
+import com.garfiec.librechat.feature.agents.util.ProfileNameReader
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,9 +41,11 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 class ListingDetailViewModel(
     private val repository: MarketplaceRepository,
+    userRepository: UserRepository,
     private val slug: String,
     private val newKey: () -> String = { Uuid.random().toString() },
 ) : ViewModel() {
+    private val profileName = ProfileNameReader(userRepository)
     private val _uiState = MutableStateFlow(ListingDetailUiState())
     val uiState: StateFlow<ListingDetailUiState> = _uiState.asStateFlow()
 
@@ -111,7 +115,8 @@ class ListingDetailViewModel(
             when (val result = repository.detail(slug)) {
                 is Result.Success -> {
                     detail = result.data
-                    _uiState.update { it.withDetail(result.data).copy(loading = false) }
+                    val name = profileName.nameFor(listOf(result.data.listing.card.summary))
+                    _uiState.update { it.withDetail(result.data, name).copy(loading = false) }
                     val status = repository.install(result.data.listing.id)
                     if (status is Result.Success) {
                         setInstall(status.data, slow = false)
@@ -219,12 +224,12 @@ class ListingDetailViewModel(
     private fun dependencies(): Map<String, String>? =
         install?.requirements.orEmpty().mapNotNull { req -> req.versionId?.let { req.listingId to it } }.toMap().ifEmpty { null }
 
-    private suspend fun ListingDetailUiState.withDetail(detail: ListingDetail): ListingDetailUiState {
+    private suspend fun ListingDetailUiState.withDetail(detail: ListingDetail, profileName: String?): ListingDetailUiState {
         val listing = detail.listing
         val canPublish = repository.canPublish.first()
         return copy(
             name = listing.card.name,
-            summary = listing.card.summary,
+            summary = listing.summaryFor(profileName),
             kind = listing.listingKind,
             author = listing.author?.name,
             installs = listing.installs,

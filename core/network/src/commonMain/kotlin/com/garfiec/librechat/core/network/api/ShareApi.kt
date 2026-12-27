@@ -71,7 +71,7 @@ class ShareApi constructor(
         }.body()
 
     /**
-     * GET /api/share/link/:conversationId/artifacts (0.8.10-rc1): how many library artifacts the
+     * GET /api/share/link/:conversationId/artifacts (0.9.0-rc1): how many library artifacts the
      * chat shows up to [targetMessageId], and how many of them the caller may share with a link.
      */
     suspend fun getChatArtifacts(conversationId: String, targetMessageId: String?): ChatArtifacts =
@@ -159,7 +159,7 @@ class ShareApi constructor(
 
     /**
      * Where a shared chat is read: its link, or, with [projectId], the project it is shared with
-     * (v0.8.10-rc1), whose routes answer the same snapshot, files and copy under the project's ACL.
+     * (v0.9.0-rc1), whose routes answer the same snapshot, files and copy under the project's ACL.
      * A project chat's copy is `continue`, refused with 409 `changing` after an update.
      */
     private fun sharedChatPath(shareId: String, projectId: String?): String =

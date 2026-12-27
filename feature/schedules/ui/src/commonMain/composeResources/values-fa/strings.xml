@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">این اجرا تغییر کرد. دنبال بررسی جدید باشید یا نتیجه آن را در «فعالیت» ببینید.</string>
     <string name="fixed_run_live_interrupted">پخش خصوصی زودتر پایان یافت. پیش از انجام کار دیگری این اجرا را بررسی کنید.</string>
     <string name="fixed_run_live_reconnect">اتصال دوباره به این اجرا</string>
+    <string name="schedule_run_skipped_overlap">یک اجرا از قبل در جریان است. پس از پایان آن دوباره امتحان کنید.</string>
+    <string name="schedule_run_skipped_balance">اجرا نشد: موجودی کافی نیست.</string>
+    <string name="schedule_run_skipped_capacity">اکنون اجراهای زیادی در جریان است. کمی بعد دوباره امتحان کنید.</string>
+    <string name="schedule_run_skipped_rate_limited">پیام‌ها بیش از حد است. کمی بعد دوباره امتحان کنید.</string>
+    <string name="schedule_run_now_failed">اجرا شروع نشد. دوباره امتحان کنید.</string>
 </resources>

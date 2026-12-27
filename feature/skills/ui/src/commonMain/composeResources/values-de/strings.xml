@@ -242,4 +242,7 @@
     <string name="skill_revision_name_taken">Ein anderer Skill verwendet bereits den Namen dieser Version, daher kann sie nicht wiederhergestellt werden.</string>
     <string name="skill_revision_load_error">Diese Version konnte nicht geladen werden.</string>
     <string name="skill_revision_unchanged">Die Anweisungen entsprechen dieser Version.</string>
+    <string name="skill_use_in_chats_off_info">Solange das aus ist, können nur Agenten diesen Skill nutzen, bei denen ihr Ersteller ihn ausgewählt hat.</string>
+    <string name="skill_selected_agents">In Agenten erlauben, die ihn ausgewählt haben</string>
+    <string name="skill_selected_agents_info">Der Ersteller eines Agenten kann diesen Skill für den Agenten auswählen. Schalte das aus, um den Skill auch aus diesen Agenten herauszuhalten.</string>
 </resources>

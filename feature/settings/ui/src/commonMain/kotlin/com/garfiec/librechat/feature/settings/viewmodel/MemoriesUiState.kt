@@ -45,7 +45,7 @@ data class MemoriesUiState(
     val deletingHandles: Set<String> = emptySet(),
     /** The open memory sheet, or null when none is. */
     val editor: MemoryEditorState? = null,
-    /** The server takes digits in a key (0.8.10-rc1). */
+    /** The server takes digits in a key (0.9.0-rc1). */
     val keyAllowsDigits: Boolean = false,
     // Role gates: MEMORIES USE plus the action's own bit, permissive while the role or a key is
     // unknown. Derived in MemoriesViewModel.uiState, never set directly.

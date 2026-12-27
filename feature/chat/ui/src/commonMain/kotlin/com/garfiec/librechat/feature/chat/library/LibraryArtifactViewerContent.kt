@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,15 +57,24 @@ import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_body
 import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_title
 import com.garfiec.librechat.feature.chat.resources.library_viewer_files
 import com.garfiec.librechat.feature.chat.resources.library_viewer_frame_failed
+import com.garfiec.librechat.feature.chat.resources.library_viewer_hidden
+import com.garfiec.librechat.feature.chat.resources.library_viewer_hidden_failed
+import com.garfiec.librechat.feature.chat.resources.library_viewer_hidden_no_link
+import com.garfiec.librechat.feature.chat.resources.library_viewer_hidden_not_shared
+import com.garfiec.librechat.feature.chat.resources.library_viewer_hidden_other_version
+import com.garfiec.librechat.feature.chat.resources.library_viewer_live_off
 import com.garfiec.librechat.feature.chat.resources.library_viewer_load_failed
 import com.garfiec.librechat.feature.chat.resources.library_viewer_more
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open_link_body
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open_link_title
+import com.garfiec.librechat.feature.chat.resources.library_viewer_open_web
 import com.garfiec.librechat.feature.chat.resources.library_viewer_outdated
 import com.garfiec.librechat.feature.chat.resources.library_viewer_public_link
 import com.garfiec.librechat.feature.chat.resources.library_viewer_public_link_description
 import com.garfiec.librechat.feature.chat.resources.library_viewer_public_link_switch
+import com.garfiec.librechat.feature.chat.resources.library_viewer_reads
+import com.garfiec.librechat.feature.chat.resources.library_viewer_reads_failed
 import com.garfiec.librechat.feature.chat.resources.library_viewer_rename
 import com.garfiec.librechat.feature.chat.resources.library_viewer_rename_title
 import com.garfiec.librechat.feature.chat.resources.library_viewer_restore
@@ -84,8 +95,15 @@ class LibraryArtifactViewerActions(
     val onRename: (String) -> Unit,
     val onDelete: () -> Unit,
     val sharing: LibraryLinkActions,
-    val onOpenLink: (String) -> Unit,
-    val onDismissLink: () -> Unit,
+    val links: LibraryPageLinkActions,
+)
+
+/** Links out of the page. */
+class LibraryPageLinkActions(
+    val onOpen: (String) -> Unit,
+    val onDismiss: () -> Unit,
+    /** Opens the artifact's own address in the browser, never in this viewer. */
+    val onOpenWeb: (String) -> Unit,
 )
 
 /** The public link sheet's actions. */
@@ -106,6 +124,9 @@ fun LibraryArtifactViewerContent(
     actions: LibraryArtifactViewerActions,
     frame: @Composable (url: String, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    /** Null for a page without live data, or that this device can't serve. */
+    live: LiveDataUi? = null,
+    liveActions: LiveDataActions = LiveDataActions(),
     snackbarHost: @Composable () -> Unit = {},
 ) {
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -128,6 +149,7 @@ fun LibraryArtifactViewerContent(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (state.outdated) OutdatedNotice(state, actions)
+            state.liveDataWebUrl?.let { url -> LiveDataNotice(onOpenWeb = { actions.links.onOpenWeb(url) }) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val url = state.url
                 when {
@@ -145,6 +167,7 @@ fun LibraryArtifactViewerContent(
                     else -> frame(url, Modifier.fillMaxSize())
                 }
             }
+            live?.let { LiveDataBar(it, liveActions) }
         }
     }
     if (renaming) {
@@ -171,20 +194,21 @@ fun LibraryArtifactViewerContent(
     }
     state.pendingLink?.let { link ->
         AdaptiveAlertDialog(
-            onDismissRequest = actions.onDismissLink,
+            onDismissRequest = actions.links.onDismiss,
             title = { Text(stringResource(Res.string.library_viewer_open_link_title)) },
             text = { Text(stringResource(Res.string.library_viewer_open_link_body, link)) },
             confirmButton = {
                 AdaptiveTextButton(onClick = {
-                    actions.onDismissLink()
-                    actions.onOpenLink(link)
+                    actions.links.onDismiss()
+                    actions.links.onOpen(link)
                 }) { Text(stringResource(Res.string.library_viewer_open)) }
             },
             dismissButton = {
-                AdaptiveTextButton(onClick = actions.onDismissLink) { Text(stringResource(Res.string.cancel)) }
+                AdaptiveTextButton(onClick = actions.links.onDismiss) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
+    live?.consent?.takeIf { state.pendingLink == null }?.let { LiveConsentSheet(it, liveActions) }
     state.versions?.let { versions -> VersionsSheet(versions, state.version, actions) }
     state.link?.let { link -> SharingSheet(link, actions) }
 }
@@ -252,6 +276,23 @@ private fun OutdatedNotice(state: LibraryArtifactViewerUiState, actions: Library
 }
 
 @Composable
+private fun LiveDataNotice(onOpenWeb: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.library_viewer_live_off),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        AdaptiveTextButton(onClick = onOpenWeb) { Text(stringResource(Res.string.library_viewer_open_web)) }
+    }
+    AdaptiveDivider()
+}
+
+@Composable
 private fun RenameDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
     AdaptiveAlertDialog(
@@ -313,7 +354,10 @@ private fun VersionsSheet(versions: List<LibraryVersionRow>, shown: Int?, action
 @Composable
 private fun SharingSheet(link: LibraryLinkUi, actions: LibraryArtifactViewerActions) {
     AdaptiveModalBottomSheet(onDismissRequest = actions.sharing.onClose) {
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(stringResource(Res.string.library_viewer_public_link), style = MaterialTheme.typography.titleMedium)
             Row(
                 Modifier.fillMaxWidth().toggleable(
@@ -345,6 +389,50 @@ private fun SharingSheet(link: LibraryLinkUi, actions: LibraryArtifactViewerActi
                     Text(stringResource(Res.string.library_viewer_copy_link))
                 }
             }
+            HiddenPlaces(link)
+            LiveReads(link)
         }
     }
+}
+
+/** What visitors of the link won't see. */
+@Composable
+private fun HiddenPlaces(link: LibraryLinkUi) {
+    if (link.hiddenFailed) {
+        SheetNote(stringResource(Res.string.library_viewer_hidden_failed))
+    } else if (link.hidden.isNotEmpty()) {
+        NoteList(
+            stringResource(Res.string.library_viewer_hidden),
+            link.hidden.map { stringResource(it.reason.label(), it.name) },
+        )
+    }
+}
+
+/** What the page can read, for the person who gives it to others. */
+@Composable
+private fun LiveReads(link: LibraryLinkUi) {
+    if (link.readsFailed) {
+        SheetNote(stringResource(Res.string.library_viewer_reads_failed))
+    } else if (link.reads.isNotEmpty()) {
+        NoteList(stringResource(Res.string.library_viewer_reads), link.reads)
+    }
+}
+
+@Composable
+private fun NoteList(heading: String, entries: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SheetNote(heading)
+        entries.forEach { SheetNote("•\u00A0$it") }
+    }
+}
+
+@Composable
+private fun SheetNote(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+private fun LibraryHiddenReason.label() = when (this) {
+    LibraryHiddenReason.NO_LINK -> Res.string.library_viewer_hidden_no_link
+    LibraryHiddenReason.NOT_SHARED -> Res.string.library_viewer_hidden_not_shared
+    LibraryHiddenReason.OTHER_VERSION -> Res.string.library_viewer_hidden_other_version
 }

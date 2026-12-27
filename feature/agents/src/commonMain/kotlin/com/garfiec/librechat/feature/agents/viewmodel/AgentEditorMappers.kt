@@ -172,7 +172,14 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
         instructionsFromPrompt = agent.instructionsPrompt.isPromptLink(),
         instructionsLink = agent.instructionsPrompt.toInstructionsPromptLink(),
         instructionsPromptError = false,
-        model = agent.model ?: "",
+        // A remote agent that never had a model is stored with its runtime's id in that field.
+        model = agent.model?.takeIf { it != agent.sdkRuntime?.id } ?: "",
+        modelMissingError = false,
+        runtimeBinding = agent.sdkRuntime,
+        allowParameterOverrides = agent.allowParameterOverrides,
+        allowCallerInstructions = agent.allowCallerInstructions,
+        memoryAccess = agent.memoryAccess,
+        memoryScope = agent.memoryScope,
         provider = agent.provider ?: "",
         category = agent.category ?: "general",
         selectedTools = regularTools,
@@ -436,6 +443,7 @@ internal fun buildToolsList(state: AgentEditorUiState): List<String> {
 internal fun Agent.toHandoffDisplayData() = AgentHandoffDisplayData(
     id = id,
     name = name ?: id,
+    runtime = runtime,
 )
 
 internal fun AgentAction.toDisplayData(): AgentActionDisplayData {

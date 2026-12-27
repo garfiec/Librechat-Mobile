@@ -15,13 +15,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.feature.chat.components.mcpapp.RelayBridge
 import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (String) -> Unit, modifier: Modifier) {
+internal actual fun LibraryArtifactFrame(
+    page: LibraryArtifactPage,
+    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    modifier: Modifier,
+) {
     val forward by rememberUpdatedState(onMessage)
     AndroidView(
         modifier = modifier,
@@ -47,7 +53,13 @@ internal actual fun LibraryArtifactFrame(page: LibraryArtifactPage, onMessage: (
                         Logger.w { "SSL error in library artifact WebView: ${error?.primaryError}" }
                     }
                 }
-                val bridge = RelayBridge.install(this, LibraryArtifactPage.BRIDGE_NAME, page.origin) { forward(it) }
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                    // "*": the artifact's own frame has no origin that a rule could name.
+                    WebViewCompat.addDocumentStartJavaScript(this, LibraryArtifactPage.NO_PEER_CONNECTIONS, setOf("*"))
+                }
+                var reply: (String) -> Unit = {}
+                val bridge = RelayBridge.install(this, LibraryArtifactPage.BRIDGE_NAME, page.origin) { raw -> forward(raw, reply) }
+                reply = bridge::send
                 tag = bridge
                 loadDataWithBaseURL("${page.origin}/", page.html(bridge.prelude), "text/html", "UTF-8", null)
             }

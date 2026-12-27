@@ -168,4 +168,9 @@
     <string name="fixed_run_live_reconcile">Esta execução mudou. Veja se há uma nova revisão ou confira o resultado em Atividade.</string>
     <string name="fixed_run_live_interrupted">O fluxo privado terminou antes da hora. Verifique esta execução antes de fazer outra ação.</string>
     <string name="fixed_run_live_reconnect">Reconectar a esta execução</string>
+    <string name="schedule_run_skipped_overlap">Já há uma execução em andamento. Tente novamente quando ela terminar.</string>
+    <string name="schedule_run_skipped_balance">Execução ignorada: saldo insuficiente.</string>
+    <string name="schedule_run_skipped_capacity">Há execuções demais em andamento agora. Tente novamente em breve.</string>
+    <string name="schedule_run_skipped_rate_limited">Mensagens demais. Tente novamente em breve.</string>
+    <string name="schedule_run_now_failed">Não foi possível iniciar a execução. Tente novamente.</string>
 </resources>

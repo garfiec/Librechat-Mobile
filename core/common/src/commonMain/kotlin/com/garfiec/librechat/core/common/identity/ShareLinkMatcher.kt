@@ -29,25 +29,8 @@ object ShareLinkMatcher {
      * fragment are ignored. Surrounding whitespace is trimmed, but anything else around the link
      * (a second word, a second link) makes it not one.
      */
-    fun parse(url: String): ParsedShareLink? {
-        val trimmed = url.trim()
-        if (trimmed.isEmpty() || trimmed.any { it.isWhitespace() }) return null
-        val schemeSep = trimmed.indexOf("://")
-        if (schemeSep <= 0) return null
-        val scheme = trimmed.substring(0, schemeSep).lowercase()
-        if (scheme != "http" && scheme != "https") return null
-        val rest = trimmed.substring(schemeSep + SCHEME_SEPARATOR_LENGTH).substringBefore('#').substringBefore('?')
-        val pathStart = rest.indexOf('/')
-        if (pathStart <= 0) return null
-        val authority = rest.substring(0, pathStart)
-        val path = rest.substring(pathStart).removeSuffix("/")
-        val marker = path.lastIndexOf(SHARE_SEGMENT)
-        if (marker < 0) return null
-        val shareId = path.substring(marker + SHARE_SEGMENT.length)
-        if (shareId.isEmpty() || !shareId.all(::isShareIdChar)) return null
-        val serverUrl = trimmed.substring(0, schemeSep + SCHEME_SEPARATOR_LENGTH) + authority + path.substring(0, marker)
-        return ParsedShareLink(serverUrl = serverUrl, shareId = shareId)
-    }
+    fun parse(url: String): ParsedShareLink? =
+        parseWebIdLink(url, SHARE_SEGMENT)?.let { ParsedShareLink(serverUrl = it.serverUrl, shareId = it.id) }
 
     /**
      * The first of [accounts] whose server [url] is a shared-chat link on, or null when [url] is
@@ -62,13 +45,5 @@ object ShareLinkMatcher {
         return ShareLinkTarget(shareId = link.shareId, accountId = account.accountId)
     }
 
-    private fun normalizedOrNull(serverUrl: String): String? =
-        runCatching { normalizeServerUrl(serverUrl) }.getOrNull()
-
-    // Share ids are nanoid/uuid strings. Anything else (a `%`, a `.`) is not a link we made.
-    private fun isShareIdChar(c: Char): Boolean =
-        c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '-' || c == '_'
-
     private const val SHARE_SEGMENT = "/share/"
-    private const val SCHEME_SEPARATOR_LENGTH = 3
 }

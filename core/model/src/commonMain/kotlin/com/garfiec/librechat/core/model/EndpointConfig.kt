@@ -26,6 +26,11 @@ data class EndpointConfig(
      */
     val modelLabels: Map<String, String>? = null,
     val name: String? = null,
+    /**
+     * A custom endpoint whose address this server does not allow: listed, but every send to it is
+     * refused. Only ever `true`; other endpoints and older servers omit it.
+     */
+    val addressBlocked: Boolean? = null,
     val userProvide: Boolean? = null,
     val userProvideURL: Boolean? = null,
     val capabilities: List<String>? = null,
@@ -74,8 +79,14 @@ data class EndpointConfig(
     val maxSubagents: Int? = null,
     /** `false`: the endpoint's models can't read images (a model spec's own `vision` outranks it). */
     val vision: Boolean? = null,
-    /** The agents entry's skill settings (0.8.10-rc1): only learning's switch and ceiling. */
+    /** The agents entry's skill settings (0.9.0-rc1): only learning's switch and ceiling. */
     val skills: EndpointSkills? = null,
+    /** The agents entry: MCP tools added to an agent start with `defer_loading` on. Only ever `true`. */
+    val defaultDeferLoading: Boolean? = null,
+    /** The agents entry: the remote A2A agents this user may pick (0.9.0-rc1); absent when there are none. */
+    val a2aAgents: List<A2aAgentOption>? = null,
+    /** The agents entry: other apps can call this server's agents over A2A. Only ever `true`. */
+    val a2aServing: Boolean? = null,
 ) {
     /**
      * Whether this endpoint is OpenAI's or Azure's own for [model], as the server routes it: the

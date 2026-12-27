@@ -209,7 +209,8 @@ class ChatViewModelSendDuringRefreshTest {
     @Test
     fun `a send that fails after the refresh settled gets its files and quotes back`() =
         midRefresh(tray = listOf(FILE)) { vm ->
-            vm.addPendingQuote("Kappa")
+            vm.openQuoteReply("Kappa")
+            vm.submitQuoteReply()
             settle()
             assertThat(vm.uiState.value.pendingQuotes).containsExactly("Kappa")
             sendTyped(vm)

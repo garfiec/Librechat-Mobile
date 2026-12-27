@@ -65,9 +65,9 @@ class ConversationMediaViewModel(
         load()
     }
 
-    /** `/api/convos/:id/files/exclusion` (0.8.10-rc1): the Files tab can leave files out of later turns. */
+    /** `/api/convos/:id/files/exclusion` (0.9.0-rc1): the Files tab can leave files out of later turns. */
     private val exclusionSupported: Boolean
-        get() = BackendVersion.supportsFeature(configRepository.detectedBackend.value, "0.8.10-rc1", landedDate = "2026-11-20")
+        get() = BackendVersion.supportsFeature(configRepository.detectedBackend.value, "0.9.0-rc1", landedDate = "2026-11-20")
 
     private fun load() {
         loadExclusion()

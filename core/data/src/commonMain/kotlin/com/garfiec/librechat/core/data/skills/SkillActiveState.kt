@@ -1,5 +1,7 @@
 package com.garfiec.librechat.core.data.skills
 
+import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.model.skills.SkillSource
 import com.garfiec.librechat.core.model.skills.isSkillOwner
 
@@ -23,9 +25,25 @@ fun resolveSkillDefaultActive(
     else -> defaultActiveOnShare
 }
 
+/** First server version where an agent selecting a skill turns it on for that agent's users. */
+private const val AGENT_SELECTION_MIN_VERSION = "0.9.0-rc1"
+
+/**
+ * The day after b1e9bf54b landed: read as having it, a same-day build without it would drop the skills
+ * the picker offers.
+ */
+private const val AGENT_SELECTION_LANDED = "2026-12-25"
+
+/** Whether [detected] runs a skill its agent's creator selected, for [resolveSkillActive]'s `selectedByAgent`. */
+fun agentSelectionActivatesSkills(detected: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(detected, AGENT_SELECTION_MIN_VERSION, AGENT_SELECTION_LANDED)
+
 /**
  * Whether [skillId] is active for the user: an explicit override in [states] wins, otherwise
  * [resolveSkillDefaultActive]. The same rule the server applies when it builds a run's catalog.
+ *
+ * [selectedByAgent] asks for a chat with an agent whose creator selected the skill, where it defaults
+ * on; pass it only for a server that [agentSelectionActivatesSkills].
  */
 fun resolveSkillActive(
     skillId: String,
@@ -34,7 +52,9 @@ fun resolveSkillActive(
     states: Map<String, Boolean>,
     userId: String?,
     defaultActiveOnShare: Boolean,
-): Boolean = states[skillId] ?: resolveSkillDefaultActive(author, source, userId, defaultActiveOnShare)
+    selectedByAgent: Boolean = false,
+): Boolean = states[skillId]
+    ?: resolveSkillDefaultActive(author, source, userId, defaultActiveOnShare || selectedByAgent)
 
 /**
  * The full states map to POST after setting [skillId] to [active]. A value equal to the default

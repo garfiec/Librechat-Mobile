@@ -4,7 +4,7 @@ Stateless chat UI: components, `ChatUiState` and its slices, pure util, prompts 
 and the other screen contents, previews and every chat string. The general rules (dependencies, wrapper + Content, file names, `Res`) are in the root `CLAUDE.md`, "Feature UI modules".
 
 - The chat screen's Content takes `ChatActions` (implemented by `ChatViewModel`) and `ChatScreenSlots`
-  (composer, top bar, Add to chat, MCP providers, child-thread sheet), all filled by `ChatScreen`.
+  (composer, top bar, selection menu, MCP providers, child-thread sheet), all filled by `ChatScreen`.
 - Platform rendering (WebViews for math, mermaid and artifacts, players, native PDF, MCP Apps) goes
   through `LocalChatContentRenderers`, provided once in shared's `LibreChatNavHost`; a null slot draws
   the source or nothing. Add a slot there, not an `expect`.

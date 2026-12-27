@@ -1360,6 +1360,24 @@ class ModelSelectionDelegateTest {
     }
 
     @Test
+    fun anAgentThatForbidsParameterOverridesIsMarkedUntilTheSelectionMovesOn() = runTest {
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val handle = newHandle(scope, uiState(selectedModel = "agent_1"))
+        val delegate = newDelegate(handle)
+        coEvery { agentRepository.getAgentForViewing("agent_1") } returns
+            Result.Success(Agent(id = "agent_1", provider = "anthropic", allowParameterOverrides = false))
+        coEvery { agentRepository.getAgentForViewing("agent_2") } returns viewed("anthropic")
+
+        delegate.observeSelectedAgentProvider()
+        advanceUntilIdle()
+        assertThat(handle.state.selection.selectedAgentAllowsParameters).isFalse()
+
+        handle.update { copy(selection = selection.copy(choice = ModelChoice.Raw(selection.selectedEndpoint, "agent_2"))) }
+        advanceUntilIdle()
+        assertThat(handle.state.selection.selectedAgentAllowsParameters).isTrue()
+    }
+
+    @Test
     fun switchingAgentsClearsTheOldProviderBeforeTheFetchLands() = runTest {
         val scope = TestScope(StandardTestDispatcher(testScheduler))
         val handle = newHandle(scope, uiState(selectedModel = "agent_1"))

@@ -174,6 +174,10 @@ class ChatSettingsViewModel(
         prefsController.setCollapseLongUserMessages(collapse)
     }
 
+    fun setFollowResponse(follow: Boolean) {
+        prefsController.setFollowResponse(follow)
+    }
+
     fun setPreferLastUsedModel(prefer: Boolean) {
         prefsController.setPreferLastUsedModel(prefer)
     }
@@ -231,6 +235,7 @@ class ChatSettingsViewModel(
     // Voice
     fun setAutoSendAfterStt(enabled: Boolean) = prefsController.setAutoSendAfterStt(enabled)
     fun setSttEndOfSpeech(enabled: Boolean) = prefsController.setSttEndOfSpeech(enabled)
+    fun setHandsFreeConversation(enabled: Boolean) = prefsController.setHandsFreeConversation(enabled)
     fun setSttLanguage(language: String) = prefsController.setSttLanguage(language)
     fun setSttEngine(engine: String) = prefsController.setSttEngine(engine)
     fun setSttOnDevice(enabled: Boolean) = prefsController.setSttOnDevice(enabled)

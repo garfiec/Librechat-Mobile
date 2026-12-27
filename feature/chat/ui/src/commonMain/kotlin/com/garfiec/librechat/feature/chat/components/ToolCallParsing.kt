@@ -838,8 +838,8 @@ internal fun JsonObject.toAskUserQuestion(): AskUserQuestionRequest? {
     val options = (this["options"] as? JsonArray).orEmpty().mapNotNull { element ->
         val option = element as? JsonObject ?: return@mapNotNull null
         val label = option.stringField("label") ?: return@mapNotNull null
-        val value = option.stringField("value") ?: return@mapNotNull null
-        AskUserQuestionOption(label = label, value = value)
+        // The tool lets the model leave `value` out; the option's value is then its label.
+        AskUserQuestionOption(label = label, value = option.stringField("value") ?: label)
     }
     return AskUserQuestionRequest(
         question = question,

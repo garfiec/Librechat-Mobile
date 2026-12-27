@@ -45,6 +45,7 @@ fun VoiceSettingsPage(
         actions = VoiceSettingsActions(
             onAutoSend = viewModel::setAutoSendAfterStt,
             onStopWhenPause = viewModel::setSttEndOfSpeech,
+            onHandsFree = viewModel::setHandsFreeConversation,
             onSpeechLanguage = viewModel::setSttLanguage,
             onReadAloud = viewModel::setAutoReadEnabled,
             onSource = viewModel::setTtsSource,

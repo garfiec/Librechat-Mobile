@@ -993,7 +993,7 @@ class ChatViewModelQueuedTurnTest {
      */
     @Test
     fun `a quote-only edit of a server-owned row claims again with the new quotes`() = queuedTurnTest { vm ->
-        vm.addPendingQuote("old excerpt")
+        vm.quote("old excerpt")
         vm.onInputChanged(TEXT)
         vm.queueMessage()
         runCurrent()
@@ -1016,7 +1016,7 @@ class ChatViewModelQueuedTurnTest {
         assertThat(vm.uiState.value.pendingQuotes).containsExactly("old excerpt")
 
         vm.removeDraftItem(DraftItem.Quote(0, vm.uiState.value.pendingQuotes[0]))
-        vm.addPendingQuote("new excerpt")
+        vm.quote("new excerpt")
         vm.commitQueuedEdit()
         runCurrent()
 
@@ -1032,7 +1032,7 @@ class ChatViewModelQueuedTurnTest {
 
     @Test
     fun `an edit that keeps a server-owned row's quotes touches nothing`() = queuedTurnTest { vm ->
-        vm.addPendingQuote("kept excerpt")
+        vm.quote("kept excerpt")
         vm.onInputChanged(TEXT)
         vm.queueMessage()
         runCurrent()
@@ -1634,11 +1634,11 @@ class ChatViewModelQueuedTurnTest {
         assertThat(vm.uiState.value.messageQueue.single().localId).isEqualTo(row.localId)
     }
 
-    /** From 0.8.10-rc1 the server queues a model-only chat's follow-up behind its live run. */
+    /** From 0.9.0-rc1 the server queues a model-only chat's follow-up behind its live run. */
     @Test
     fun `a model-only chat's follow-up goes to the server on 0_8_10-rc1`() = queuedTurnTest(
         choice = ModelChoice.Raw(MODEL_ENDPOINT, MODEL),
-        arrange = { serveModelOnly("0.8.10-rc1") },
+        arrange = { serveModelOnly("0.9.0-rc1") },
     ) { vm ->
         vm.onInputChanged(TEXT)
         vm.queueMessage()

@@ -90,6 +90,7 @@ class SseClient(
             try {
                 val byteChannel = ByteChannel(autoFlush = true)
                 coroutineScope {
+                    var dropped: Exception? = null
                     val pumpJob = launch {
                         try {
                             transport.stream(streamPath, shouldResume).collect { bytes ->
@@ -100,8 +101,11 @@ class SseClient(
                             byteChannel.cancel(e)
                             throw e
                         } catch (e: Exception) {
+                            // Reported by the channel, not thrown: a failed pump cancels this scope,
+                            // and with it an `emit` in progress, after which a flow can't emit again,
+                            // so the retry would end the stream.
+                            dropped = e
                             byteChannel.cancel(e)
-                            throw e
                         }
                     }
                     try {
@@ -124,6 +128,7 @@ class SseClient(
                                 }
                             }
                         }
+                        dropped?.takeIf { !done }?.let { throw it }
                     } finally {
                         pumpJob.cancel()
                     }
@@ -309,7 +314,7 @@ class SseClient(
         .onCompletion { requestActivityTracker?.end() }
 
     /**
-     * `GET /api/convos/:conversationId/title/stream` (0.8.10-rc1): a pending title, then the end
+     * `GET /api/convos/:conversationId/title/stream` (0.9.0-rc1): a pending title, then the end
      * frame. One connection and no retry; every failure (a 404 from a server without the route, a
      * drop) ends as `Ended(settled = false)`, which sends the caller to `/gen_title` as web does.
      */
@@ -324,9 +329,12 @@ class SseClient(
                         transport.stream("api/convos/$conversationId/title/stream", resume = false)
                             .collect { bytes -> byteChannel.writeFully(bytes) }
                         byteChannel.flushAndClose()
-                    } catch (e: Exception) {
+                    } catch (e: CancellationException) {
                         byteChannel.cancel(e)
                         throw e
+                    } catch (e: Exception) {
+                        // Not thrown, as in [connect]: the end event is still to be emitted.
+                        byteChannel.cancel(e)
                     }
                 }
                 try {

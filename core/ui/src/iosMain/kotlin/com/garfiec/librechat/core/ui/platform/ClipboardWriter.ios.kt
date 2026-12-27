@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import platform.UIKit.UIPasteboard
 
 private object IosClipboardWriter : ClipboardWriter {
-    override fun copy(text: String, label: String) {
+    override fun copy(text: String, label: String, sensitive: Boolean) {
         UIPasteboard.generalPasteboard.string = text
     }
 }

@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps each roster entry's [AccountEntry.serverIconUrl] in step with its server's
- * `interface.logo.iconUrl` (0.8.10-rc1), and pulls the icon into the image cache so a notification
+ * `interface.logo.iconUrl` (0.9.0-rc1), and pulls the icon into the image cache so a notification
  * can draw it without waiting on the network.
  *
  * Only a config tagged with the active server writes, as in [DeploymentThemeSync]: during a switch

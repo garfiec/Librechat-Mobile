@@ -376,7 +376,7 @@
     <string name="mcp_status_failed">اتصال ممکن نیست</string>
     <string name="mcp_vars_title">راه‌اندازی %1$s</string>
     <string name="mcp_vars_body">برای اتصال %1$s این مقادیر لازم است. آن‌ها در حساب شما روی سرور ذخیره می‌شوند، نه روی این دستگاه.</string>
-    <string name="mcp_vars_keep_hint">برای حفظ مقدار ذخیره‌شده، فیلد را خالی بگذارید.</string>
+    <string name="mcp_vars_keep_hint">مقادیر ذخیره‌شده‌ای که نمایش داده نمی‌شوند می‌مانند، مگر اینکه آن‌ها را جایگزین یا پاک کنید.</string>
     <string name="mcp_vars_set">تنظیم‌شده</string>
     <string name="mcp_vars_not_set">تنظیم‌نشده</string>
     <string name="mcp_vars_clear">پاک کردن</string>
@@ -574,7 +574,7 @@
     <string name="marketplace_close">بستن</string>
     <string name="marketplace_submit_listing">ارسال مورد</string>
     <string name="marketplace_submit_version">ارسال نسخه</string>
-    <string name="marketplace_result_pending">برای بازبینی ارسال شد. یک ناظر آن را بررسی می‌کند و پس از تأیید می‌توانید تعیین کنید چه کسی آن را پیدا کند.</string>
+    <string name="marketplace_result_pending">برای بازبینی ارسال شد. یک ناظر آن را بررسی می‌کند.</string>
     <string name="marketplace_result_published">منتشر شد. اکنون در بازارچه در دسترس است.</string>
     <string name="marketplace_result_private">به‌صورت خصوصی منتشر شد. فقط شما می‌توانید آن را پیدا کنید.</string>
     <string name="marketplace_result_version_pending">نسخه جدید برای بازبینی ارسال شد. یک ناظر آن را بررسی می‌کند.</string>
@@ -604,4 +604,15 @@
     <string name="marketplace_cap_executable">شامل فایل‌های اجرایی است</string>
     <string name="marketplace_cap_model">به مدل اجازه می‌دهد خودش آن را فراخوانی کند</string>
     <string name="marketplace_cap_instructions">دستورالعمل‌های سرور را اضافه می‌کند</string>
+    <string name="mcp_vars_body_optional">%1$s بدون این مقادیر هم کار می‌کند. آنچه وارد می‌کنید در حساب شما روی سرور ذخیره می‌شود، نه روی این دستگاه.</string>
+    <string name="mcp_vars_optional">%1$s (اختیاری)</string>
+    <string name="mcp_vars_signed_in">شما به %1$s وارد شده‌اید.</string>
+    <string name="mcp_vars_load_failed">مقادیر ذخیره‌شده شما بارگیری نشد.</string>
+    <string name="mcp_vars_retry">تلاش دوباره</string>
+    <string name="mcp_vars_remove_values_confirm">مقادیر شما برای %1$s حذف شود؟</string>
+    <string name="mcp_vars_remove_sign_in_confirm">ورود شما به %1$s حذف شود؟ بعداً می‌توانید دوباره وارد شوید.</string>
+    <string name="marketplace_tenant_after_approval">پس از تأیید ناظر، همه کاربران می‌توانند آن را پیدا کنند.</string>
+    <string name="trash_files_one_chat">فایل‌های آن را هم به سطل زباله منتقل کن</string>
+    <string name="trash_files_all_chats">فایل‌های آن‌ها را هم به سطل زباله منتقل کن</string>
+    <string name="trash_files_info">فقط فایل‌های خودتان که هیچ چیز دیگری از آن‌ها استفاده نمی‌کند. می‌توانید آن‌ها را از سطل زباله بازیابی کنید.</string>
 </resources>

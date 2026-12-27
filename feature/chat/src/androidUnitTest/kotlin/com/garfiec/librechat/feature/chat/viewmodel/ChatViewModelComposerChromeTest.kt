@@ -113,7 +113,7 @@ class ChatViewModelComposerChromeTest {
     private suspend fun TestScope.restageDuringQueuedEdit(vm: ChatViewModel) {
         coEvery { chatRepository.steerChat(any()) } returns
             Result.Success(SteerResponse(status = "queued", steerId = "s1"))
-        vm.addPendingQuote(STEERED_QUOTE)
+        vm.quote(STEERED_QUOTE)
         vm.onInputChanged(TEXT)
         vm.steerMessage()
         runCurrent()
@@ -168,7 +168,7 @@ class ChatViewModelComposerChromeTest {
     private suspend fun TestScope.sendThenEditQueued(vm: ChatViewModel, draftAfterQueue: String = ""): QueuedMessage {
         resumedStream.emit(cleanFinal())
         runCurrent()
-        vm.addPendingQuote(STEERED_QUOTE)
+        vm.quote(STEERED_QUOTE)
         vm.addPendingManualSkill(SKILL)
         vm.onInputChanged(TEXT)
         vm.sendMessage()
@@ -408,7 +408,7 @@ class ChatViewModelComposerChromeTest {
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
             // Placed after the chat opened, as on a cold start.
             (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
-                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+                DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
             coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns true
             coEvery { fixture.agentRepository.getAgentForEditing("agent_1") } returns
                 Result.Success(Agent(id = "agent_1", textOnly = true))
@@ -428,7 +428,7 @@ class ChatViewModelComposerChromeTest {
         queuedSkillsTest(DuringRunAction.QUEUE) { vm ->
             // Placed after the chat opened, as on a cold start.
             (fixture.configRepository.detectedBackend as MutableStateFlow<DetectedBackend?>).value =
-                DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+                DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
             coEvery { fixture.agentRepository.listedEditVerdict("agent_1") } returns null
 
             vm.onModelSelected(EndpointConstants.AGENTS, "agent_1")

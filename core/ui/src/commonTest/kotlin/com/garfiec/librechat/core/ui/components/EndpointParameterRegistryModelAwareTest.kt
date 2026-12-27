@@ -215,7 +215,7 @@ class EndpointParameterRegistryModelAwareTest {
 
     @Test
     fun sonnet55KeepsTheThinkingToggleAsItsBetweenToolsFloor() {
-        for (model in listOf("claude-sonnet-5-5", "claude-sonnet-5.5", "claude-5-5-sonnet", "claude-sonnet-6")) {
+        for (model in listOf("claude-sonnet-5-5", "claude-sonnet-5.5", "claude-5-5-sonnet")) {
             val defs = anthropic(model)
             val keys = keysOf(defs)
             assertTrue(keys.contains("thinking"), model)
@@ -234,6 +234,16 @@ class EndpointParameterRegistryModelAwareTest {
                 anthropic(model).single { it.key == "thinking" }.descriptionRes(),
                 model,
             )
+        }
+    }
+
+    @Test
+    fun sonnet56AndLaterHideTheThinkingToggle() {
+        for (model in listOf("claude-sonnet-5-6", "claude-sonnet-5.6", "claude-5-6-sonnet", "claude-sonnet-6")) {
+            val keys = keysOf(anthropic(model))
+            listOf("thinking", "thinkingBudget", "temperature", "topP", "topK").forEach {
+                assertFalse(keys.contains(it), "$model still offers $it")
+            }
         }
     }
 
@@ -352,12 +362,14 @@ class EndpointParameterRegistryModelAwareTest {
     @Test
     fun gpt6CyberOnOpenAiTakesNoReasoningKeysAndCapsMaxTokens() {
         val reasoningKeys = setOf("reasoning_effort", "reasoning_summary", "reasoning_mode", "reasoning_context")
-        val cyber = EndpointParameterRegistry.getDefinitions(endpoint = "openAI", model = "gpt-6-cyber", extendedEffortSupported = true)
-        assertTrue(cyber.none { it.key in reasoningKeys })
-        val maxTokens = cyber.single { it.key == "max_tokens" }
-        assertEquals(1.0, maxTokens.min)
-        assertEquals(128_000.0, maxTokens.max)
-        assertEquals(1.0, maxTokens.step)
+        for (model in listOf("gpt-6-cyber", "gpt-6.2-cyber")) {
+            val cyber = EndpointParameterRegistry.getDefinitions(endpoint = "openAI", model = model, extendedEffortSupported = true)
+            assertTrue(cyber.none { it.key in reasoningKeys }, model)
+            val maxTokens = cyber.single { it.key == "max_tokens" }
+            assertEquals(1.0, maxTokens.min, model)
+            assertEquals(128_000.0, maxTokens.max, model)
+            assertEquals(1.0, maxTokens.step, model)
+        }
         // An agent on openAI reads the same rule; another endpoint or spelling keeps its reasoning.
         val agent = EndpointParameterRegistry.getDefinitions(endpoint = "agents", provider = "openAI", model = "gpt-6-cyber")
         assertTrue(agent.none { it.key in reasoningKeys })

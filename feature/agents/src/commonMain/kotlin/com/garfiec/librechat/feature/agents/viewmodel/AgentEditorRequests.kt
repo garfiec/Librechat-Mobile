@@ -43,7 +43,7 @@ internal fun AgentEditorUiState.toUpdateAgentRequest(): UpdateAgentRequest {
     val loadedCode = loadedAgent?.let(AgentCodeSettings::of) ?: AgentCodeSettings()
     val code = code.releaseHiddenIdentity(loadedCode, isCodeGitIdentityShown())
         .updateFields(loadedCode, codeInterpreterEnabled && isCodeInterpreterAvailable)
-    return UpdateAgentRequest(
+    val request = UpdateAgentRequest(
         name = name,
         description = description.ifBlank { null },
         instructions = instructions.ifBlank { null },
@@ -79,14 +79,19 @@ internal fun AgentEditorUiState.toUpdateAgentRequest(): UpdateAgentRequest {
         codeWorkspaceId = code.workspaceId,
         repositoryInstructions = code.repositoryInstructions,
         gitIdentity = code.gitIdentity,
+        allowParameterOverrides = parameterOverridesWrite(),
+        allowCallerInstructions = callerInstructionsWrite(),
+        memoryAccess = memoryAccessWrite(),
+        memoryScope = memoryScopeWrite(),
     )
+    return withRuntime(request)
 }
 
 internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
     val fields = writeFields()
     val codeEnabled = codeInterpreterEnabled && isCodeInterpreterAvailable
     val code = code.createFields(codeEnabled)
-    return CreateAgentRequest(
+    val request = CreateAgentRequest(
         name = name,
         description = description.ifBlank { null },
         instructions = instructions.ifBlank { null },
@@ -120,7 +125,12 @@ internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
         codeWorkspaceId = code.workspaceId,
         repositoryInstructions = code.repositoryInstructions,
         gitIdentity = this.code.releaseHiddenIdentity(AgentCodeSettings(), isCodeGitIdentityShown()).createGitIdentity(),
+        allowParameterOverrides = parameterOverridesWrite(),
+        allowCallerInstructions = callerInstructionsWrite(),
+        memoryAccess = memoryAccess.takeIf { isMemoryOffered },
+        memoryScope = memoryScopeWrite(),
     )
+    return withRuntime(request)
 }
 
 /** The request fields that take more than a straight copy, shared by create and update. */

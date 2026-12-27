@@ -128,6 +128,71 @@ class MarketplacePublishControllerTest {
     }
 
     @Test
+    fun `a server that takes the audience shares the listing itself`() = runTest {
+        recordPreviews { Result.Success(PublishPreview(digest = "d1", published = false)) }
+        coEvery { repository.publish(null, any()) } returnsMany listOf(
+            Result.Success(PublishListingResponse("l1", reviewState = "pending", listingState = "pending")),
+            Result.Success(PublishListingResponse("l1", reviewState = "approved", listingState = "published", shared = true)),
+            Result.Success(PublishListingResponse("l1", reviewState = "approved", listingState = "published", shared = false)),
+        )
+        val outcomes = List(3) {
+            val controller = controller()
+            controller.open(ListingKind.PROMPT, "g1", name = "Haiku")
+            controller.next()
+            runCurrent()
+            controller.next()
+            controller.setEveryone(true)
+            controller.next()
+            runCurrent()
+            open(controller).outcome to open(controller).sharing
+        }
+
+        assertThat(outcomes).containsExactly(
+            PublishOutcome.PENDING_REVIEW to PublishSharing.AFTER_APPROVAL,
+            PublishOutcome.PUBLISHED to PublishSharing.APPLIED,
+            PublishOutcome.PUBLISHED to PublishSharing.FAILED,
+        ).inOrder()
+        assertThat(sent.mapNotNull { it.second.audience }).isEmpty()
+        coVerify(exactly = 3) { repository.publish(null, match { it.audience == "tenant" }) }
+        coVerify(exactly = 0) { permissions.updateResourcePermissions(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a listed source chooses its audience until a version is approved`() = runTest {
+        var published = false
+        recordPreviews { id ->
+            if (id == null) {
+                refused("""{"code":"LISTING_ALREADY_LISTED","listingId":"l9"}""")
+            } else {
+                Result.Success(PublishPreview(digest = "d2", published = published))
+            }
+        }
+        coEvery { repository.publish("l9", any()) } returns Result.Success(
+            PublishListingResponse("l9", reviewState = "approved", listingState = "published"),
+        )
+        val first = controller()
+        first.open(ListingKind.PROMPT, "g1", name = "Haiku")
+        first.next()
+        runCurrent()
+        first.next()
+        assertThat(open(first).step).isEqualTo(PublishStep.AUDIENCE)
+        first.next()
+        runCurrent()
+        assertThat(open(first).outcome).isEqualTo(PublishOutcome.PUBLISHED_PRIVATE)
+
+        published = true
+        val second = controller()
+        second.open(ListingKind.PROMPT, "g1", name = "Haiku")
+        second.next()
+        runCurrent()
+        second.next()
+        runCurrent()
+        assertThat(open(second).outcome).isEqualTo(PublishOutcome.VERSION_PUBLISHED)
+        coVerify(exactly = 1) { repository.publish("l9", match { it.audience == "private" }) }
+        coVerify(exactly = 1) { repository.publish("l9", match { it.audience == null }) }
+    }
+
+    @Test
     fun `an edited field of a version is sent as typed`() = runTest {
         recordPreviews { id ->
             if (id == null) {

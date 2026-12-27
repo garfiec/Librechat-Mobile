@@ -2,7 +2,10 @@ package com.garfiec.librechat.feature.agents.viewmodel.delegate
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.model.A2aAgentOption
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
+import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.code.PublicCodeEnvironment
 import com.garfiec.librechat.core.model.code.StatefulCodeSessionsConfig
 import com.garfiec.librechat.feature.agents.viewmodel.AgentCodeSettings
@@ -58,5 +61,27 @@ class AgentSaveDelegateTest {
         val flow = save(editing.copy(code = editing.code.copy(gitName = "Lia", gitEmail = "dev.@example.com")))
         coVerify(exactly = 0) { repository.updateAgent(any(), any()) }
         assertThat(flow.value.codeGitIdentityError).isTrue()
+    }
+
+    @Test
+    fun `an agent taken off its remote agent is not saved without a model`() = runTest(UnconfinedTestDispatcher()) {
+        val bound = saved.copy(sdkRuntime = AgentRuntimeBinding("travel"))
+        val flow = save(editing.copy(loadedAgent = bound, runtimeBinding = null, model = ""))
+        coVerify(exactly = 0) { repository.updateAgent(any(), any()) }
+        assertThat(flow.value.modelMissingError).isTrue()
+    }
+
+    @Test
+    fun `an identity a remote agent hides does not block Save`() = runTest(UnconfinedTestDispatcher()) {
+        val flow = save(
+            editing.copy(
+                code = editing.code.copy(gitName = "Lia"),
+                isRemoteRuntimeSupported = true,
+                endpointConfigs = mapOf("agents" to EndpointConfig(a2aAgents = listOf(A2aAgentOption("travel", "Travel")))),
+                runtimeBinding = AgentRuntimeBinding("travel"),
+            ),
+        )
+        coVerify { repository.updateAgent(saved.id, match { it.tools?.isEmpty() == true }) }
+        assertThat(flow.value.codeGitIdentityError).isFalse()
     }
 }

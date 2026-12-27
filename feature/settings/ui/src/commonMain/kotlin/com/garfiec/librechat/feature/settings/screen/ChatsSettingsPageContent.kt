@@ -22,6 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 class ChatsSettingsActions(
     val onThinkingOpenByDefault: (Boolean) -> Unit,
     val onCollapseLongUserMessages: (Boolean) -> Unit,
+    val onFollowResponse: (Boolean) -> Unit,
     val onShowImageDescriptions: (Boolean) -> Unit,
     val onDismissKeyboardOnSend: (Boolean) -> Unit,
     val onArtifactDisplayMode: (ArtifactDisplayMode) -> Unit,
@@ -60,6 +61,14 @@ fun ChatsSettingsContent(
                     description = stringResource(Res.string.collapse_long_user_messages_desc),
                     checked = uiState.collapseLongUserMessages,
                     onCheckedChange = actions.onCollapseLongUserMessages,
+                )
+            }
+            row(key = "follow_response") {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.follow_response),
+                    description = stringResource(Res.string.follow_response_desc),
+                    checked = uiState.followResponse,
+                    onCheckedChange = actions.onFollowResponse,
                 )
             }
             row(key = "show_image_descriptions") {

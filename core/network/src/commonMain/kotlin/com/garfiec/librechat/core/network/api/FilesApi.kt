@@ -60,7 +60,7 @@ class FilesApi constructor(
         }.body()
 
     /**
-     * `GET /api/files?paged=true` (v0.8.10-rc1): one page in the server's [sortBy] order, sized by
+     * `GET /api/files?paged=true` (v0.9.0-rc1): one page in the server's [sortBy] order, sized by
      * the server's `fileListLimit`. A server that ignores `paged` answers the bare array, read as a
      * single last page.
      */
@@ -84,7 +84,7 @@ class FilesApi constructor(
     }
 
     /**
-     * `GET /api/files/catalog` (v0.8.10-rc1): the composer picker's newest-first page of files whose
+     * `GET /api/files/catalog` (v0.9.0-rc1): the composer picker's newest-first page of files whose
      * name contains [search] (case-insensitive), narrowed to [view], sized by `fileListLimit`.
      */
     suspend fun getFileCatalog(search: String, view: FileCatalogView, cursor: String?): FileListPage =
@@ -143,7 +143,7 @@ class FilesApi constructor(
                 if (height != null) append("height", height.toString())
                 if (conversationId != null) append("conversationId", conversationId)
                 if (isTemporary) append("isTemporary", "true")
-                // From 0.8.10-rc1 a spreadsheet goes to the code environment; older servers ignore it.
+                // From 0.9.0-rc1 a spreadsheet goes to the code environment; older servers ignore it.
                 if (executeCode) append("execute_code", "true")
                 // Last: the server's upload gate picks the file-type policy from the fields multer
                 // has already parsed when it reaches the file part, so `endpoint` must come first.
@@ -227,7 +227,7 @@ class FilesApi constructor(
     }
 
     /**
-     * `GET /api/files/trash?paged=true` (v0.8.10-rc1): one page of the Trash. `paged` asks for the
+     * `GET /api/files/trash?paged=true` (v0.9.0-rc1): one page of the Trash. `paged` asks for the
      * opaque cursor the server pages with.
      */
     suspend fun getTrashPage(cursor: String?): TrashPage =

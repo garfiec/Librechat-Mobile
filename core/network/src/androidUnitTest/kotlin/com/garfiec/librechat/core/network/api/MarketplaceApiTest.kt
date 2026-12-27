@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.marketplace.InstallListingRequest
+import com.garfiec.librechat.core.model.marketplace.ListingAudience
 import com.garfiec.librechat.core.model.marketplace.ListingCardInput
 import com.garfiec.librechat.core.model.marketplace.ListingSource
 import com.garfiec.librechat.core.model.marketplace.PublishListingRequest
@@ -108,5 +109,30 @@ class MarketplaceApiTest {
         val api = MarketplaceApi(client("""{"listingId":"l1","slug":"writer","versionId":"v1","version":1}"""))
         api.publish(PublishListingRequest(source = ListingSource("skill", "s1"), previewDigest = "d1", dryRun = true))
         assertThat(requests.single().bodyText()).isEqualTo("""{"source":{"type":"skill","id":"s1"},"previewDigest":"d1"}""")
+    }
+
+    @Test
+    fun `publish sends the audience, and reads whether the listing was shared`() = runTest {
+        val answer = """{"listingId":"l1","slug":"writer","versionId":"v1","version":1,"shared":false}"""
+        val api = MarketplaceApi(client(answer))
+        val result = api.publish(
+            PublishListingRequest(
+                source = ListingSource("skill", "s1"),
+                previewDigest = "d1",
+                audience = ListingAudience.TENANT,
+            ),
+        )
+        assertThat(requests.single().bodyText())
+            .isEqualTo("""{"source":{"type":"skill","id":"s1"},"previewDigest":"d1","audience":"tenant"}""")
+        assertThat(result.shared).isFalse()
+    }
+
+    @Test
+    fun `a preview says whether publishing goes live, and an older server leaves it out`() = runTest {
+        val body = PublishListingRequest(source = ListingSource("skill", "s1"))
+        val current = MarketplaceApi(client("""{"dryRun":true,"digest":"d1","published":false,"capabilities":[]}"""))
+        assertThat(current.preview(null, body).published).isFalse()
+        val older = MarketplaceApi(client("""{"dryRun":true,"digest":"d1","capabilities":[]}"""))
+        assertThat(older.preview(null, body).published).isNull()
     }
 }

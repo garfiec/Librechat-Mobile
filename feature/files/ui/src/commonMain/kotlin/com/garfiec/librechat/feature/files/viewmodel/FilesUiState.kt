@@ -177,7 +177,7 @@ data class FilesUiState(
     /** A picked PDF needs its password before it can be uploaded; the screen asks for it. */
     val pdfPasswordPrompt: PdfPasswordPromptUi? = null,
     /**
-     * The server has a Trash (v0.8.10-rc1): a delete moves files there at once, with an Undo, and
+     * The server has a Trash (v0.9.0-rc1): a delete moves files there at once, with an Undo, and
      * the pager gains a Trash page. Without one a delete asks first and is final.
      */
     val trashAvailable: Boolean = false,
@@ -185,7 +185,7 @@ data class FilesUiState(
     val trashUndo: TrashUndo? = null,
     val notice: FilesNotice? = null,
     /**
-     * The picker searches the server (v0.8.10-rc1): the search field's text, and the pages are
+     * The picker searches the server (v0.9.0-rc1): the search field's text, and the pages are
      * [CATALOG_FILTERS]. Null where the picker filters the loaded list itself, and outside the picker.
      */
     val catalogSearch: String? = null,

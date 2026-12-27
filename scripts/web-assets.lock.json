@@ -318,7 +318,7 @@
       "recipe": "6ef7ab1c0dfbaa28c5687540a809cc3c2adda2cd0e9d6706cd62ad19f552e50c",
       "source": {
         "shadcn": {
-          "components_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/8d3da9bbb220a0a96be9330a2e1cbd385fb786d5/packages/data-provider/src/artifacts.ts",
+          "components_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/94707095c46a8b656f3a0e37ea8829fc5dbababe/packages/data-provider/src/artifacts.ts",
           "licenses": [
             {
               "title": "shadcn/ui component sources, as embedded in LibreChat's packages/data-provider/src/artifacts.ts (MIT)",
@@ -326,14 +326,14 @@
             },
             {
               "title": "LibreChat (MIT), which carries those sources",
-              "url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/8d3da9bbb220a0a96be9330a2e1cbd385fb786d5/LICENSE"
+              "url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/94707095c46a8b656f3a0e37ea8829fc5dbababe/LICENSE"
             }
           ],
-          "shared_files_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/8d3da9bbb220a0a96be9330a2e1cbd385fb786d5/client/src/utils/artifacts.ts"
+          "shared_files_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/94707095c46a8b656f3a0e37ea8829fc5dbababe/client/src/utils/artifacts.ts"
         },
         "type": "bundle"
       },
-      "version": "8d3da9bbb220"
+      "version": "94707095c46a"
     },
     "tailwind": {
       "bytes": 408350,
@@ -380,7 +380,7 @@
       "source": {
         "package": "vaul",
         "shadcn": {
-          "components_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/8d3da9bbb220a0a96be9330a2e1cbd385fb786d5/packages/data-provider/src/artifacts.ts",
+          "components_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/94707095c46a8b656f3a0e37ea8829fc5dbababe/packages/data-provider/src/artifacts.ts",
           "licenses": [
             {
               "title": "shadcn/ui component sources, as embedded in LibreChat's packages/data-provider/src/artifacts.ts (MIT)",
@@ -388,10 +388,10 @@
             },
             {
               "title": "LibreChat (MIT), which carries those sources",
-              "url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/8d3da9bbb220a0a96be9330a2e1cbd385fb786d5/LICENSE"
+              "url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/94707095c46a8b656f3a0e37ea8829fc5dbababe/LICENSE"
             }
           ],
-          "shared_files_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/8d3da9bbb220a0a96be9330a2e1cbd385fb786d5/client/src/utils/artifacts.ts"
+          "shared_files_url": "https://raw.githubusercontent.com/LibreChat-AI/LibreChat/94707095c46a8b656f3a0e37ea8829fc5dbababe/client/src/utils/artifacts.ts"
         },
         "type": "bundle"
       },

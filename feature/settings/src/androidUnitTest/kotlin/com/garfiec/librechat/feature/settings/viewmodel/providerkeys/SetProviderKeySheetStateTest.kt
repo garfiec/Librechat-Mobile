@@ -58,6 +58,7 @@ class SetProviderKeySheetStateTest {
     private val keyRepository = mockk<KeyRepository>(relaxed = true)
     private val configRepository = mockk<ConfigRepository>(relaxed = true) {
         every { startupConfig } returns MutableStateFlow(null)
+        every { detectedBackend } returns MutableStateFlow(null)
     }
 
     private val capturedRequests = mutableListOf<UpdateKeyRequest>()

@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
+import com.garfiec.librechat.core.common.speech.sttEndsOnPause
 import com.garfiec.librechat.core.common.speech.sttEngineSelectsRecognizer
 import com.garfiec.librechat.core.common.speech.sttLanguageOptions
 import com.garfiec.librechat.core.common.speech.sttSupportsLiveRecognition
@@ -39,9 +40,11 @@ import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.ChatSettingsUiState
 import org.jetbrains.compose.resources.stringResource
 
+@Suppress("LongParameterList") // one callback per setting
 class VoiceSettingsActions(
     val onAutoSend: (Boolean) -> Unit,
     val onStopWhenPause: (Boolean) -> Unit,
+    val onHandsFree: (Boolean) -> Unit,
     val onSpeechLanguage: (String) -> Unit,
     val onReadAloud: (Boolean) -> Unit,
     val onSource: (String) -> Unit,
@@ -60,6 +63,7 @@ fun VoiceSettingsContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    val endsOnPause = sttEndsOnPause(SttEngine.fromStored(state.sttEngine) == SttEngine.EXTERNAL)
     val deviceSource = state.ttsSource != TTS_SOURCE_SERVER
     SettingsListPage(contentPadding = contentPadding, modifier = modifier) {
         item(key = "listening_header") {
@@ -74,7 +78,7 @@ fun VoiceSettingsContent(
                     onCheckedChange = actions.onAutoSend,
                 )
             }
-            if (liveRecognizerHonorsPrefs(state.sttEngine)) {
+            if (endsOnPause) {
                 row(key = "stt_end_of_speech") {
                     SettingsSwitchRow(
                         title = stringResource(Res.string.stt_end_of_speech_toggle),
@@ -107,6 +111,16 @@ fun VoiceSettingsContent(
                     checked = state.autoReadEnabled,
                     onCheckedChange = actions.onReadAloud,
                 )
+            }
+            if (endsOnPause) {
+                row(key = "hands_free") {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.hands_free_conversation),
+                        description = handsFreeDescription(state),
+                        checked = state.handsFreeConversation,
+                        onCheckedChange = actions.onHandsFree,
+                    )
+                }
             }
             // A stored server source stays offered, so the row never shows a value it can't list.
             if (state.serverTtsEnabled || !deviceSource) {
@@ -158,8 +172,20 @@ fun VoiceSettingsContent(
     }
 }
 
+/** Turned on without everything it needs, the row names what is still off, as nothing will happen. */
+@Composable
+private fun handsFreeDescription(state: ChatSettingsUiState): String {
+    val missing = listOfNotNull(
+        Res.string.auto_send_after_speech.takeIf { !state.sttAutoSend },
+        Res.string.stt_end_of_speech_toggle.takeIf { !state.sttEndOfSpeech },
+        Res.string.auto_read_responses.takeIf { !state.autoReadEnabled },
+    )
+    if (!state.handsFreeConversation || missing.isEmpty()) return stringResource(Res.string.hands_free_conversation_desc)
+    return stringResource(Res.string.hands_free_conversation_missing, missing.map { stringResource(it) }.joinToString(", "))
+}
+
 /**
- * Whether the live recognizer reads the on-device and stop-when-I-pause choices: the platform must
+ * Whether the live recognizer reads the on-device choice: the platform must
  * run one, and where the engine picks the recognizer (Android) the engine must be Built-in.
  */
 internal fun liveRecognizerHonorsPrefs(sttEngine: String): Boolean =

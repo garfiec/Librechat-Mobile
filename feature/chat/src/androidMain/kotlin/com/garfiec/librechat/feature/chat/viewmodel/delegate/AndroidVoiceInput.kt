@@ -6,6 +6,7 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 class AndroidVoiceInput(
     private val delegate: VoiceInputDelegate,
 ) : PlatformVoiceInput {
+    override val heardSpeech: Boolean get() = delegate.heardSpeech
     override fun startRecording() = delegate.startRecording()
     override fun stopRecording() = delegate.stopRecording()
     override fun cancelRecording() = delegate.cancelRecording()

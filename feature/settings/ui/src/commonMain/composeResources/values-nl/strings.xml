@@ -865,7 +865,7 @@
     <string name="code_execution_title">Code-uitvoering</string>
     <string name="code_execution_summary">Machines, koppelen en standaardinstellingen voor werkruimtes</string>
     <string name="code_environments">Code-omgevingen</string>
-    <string name="code_environments_description">Verbind een librechat-code-worker in een sandbox, op een VM die je zelf beheert. De worker maakt een uitgaande verbinding en moet worden geconfigureerd met een eigen sandbox en netwerkbeleid.</string>
+    <string name="code_environments_description">Laat agents werken in een map op je eigen computer of server, binnen een sandbox. De computer heeft geen open poort nodig.</string>
     <string name="default_stateful_workspace">Standaard stateful-werkruimte</string>
     <string name="default_stateful_workspace_description">Toegepast wanneer je een nieuwe agent maakt. Bestaande agents behouden hun huidige werkruimtebereik.</string>
     <string name="stateful_code_environment_user">Gebruikerswerkruimte (aanbevolen)</string>
@@ -941,7 +941,7 @@
     <string name="code_setup_commands">Opdrachten in werkruimte</string>
     <string name="code_setup_enabled">Ingeschakeld</string>
     <string name="code_setup_disabled">Uitgeschakeld</string>
-    <string name="code_setup_plane">Geautoriseerde controlplane</string>
+    <string name="code_setup_plane">Waar deze computer wordt toegevoegd</string>
     <string name="code_setup_plane_unavailable">De gekozen controlplane is niet meer beschikbaar.</string>
     <string name="code_setup_verify">Keur alleen een installatie goed die je zelf hebt gestart. Vergelijk de verificatiecode en de vingerafdruk van de publieke sleutel met die op je machine.</string>
     <string name="code_setup_command_warning">Opdrachten kunnen bestanden wijzigen, los van de instelling voor bestanden schrijven in de werkruimte. Als je bestanden schrijven uitschakelt, worden opdrachten niet alleen-lezen.</string>
@@ -1113,4 +1113,17 @@
     <string name="import_error_update">Kan de import niet bijwerken. Probeer het opnieuw.</string>
     <string name="import_error_read">Kan het gekozen bestand niet lezen.</string>
     <string name="import_error_previews">Deze export bevat ingekorte tool-uitvoer, die onvolledig zou worden geïmporteerd. Exporteer de chats opnieuw via de web-app.</string>
+    <string name="follow_response">Nieuwe tekst volgen terwijl een antwoord wordt geschreven</string>
+    <string name="follow_response_desc">Als dit uit staat, blijft de chat staan waar je hem hebt gescrold</string>
+    <string name="hands_free_conversation">Handsfree gesprek</string>
+    <string name="hands_free_conversation_desc">Nadat het antwoord op wat je zei is voorgelezen, gaat de microfoon weer aan. Hij gaat uit als je niets zegt, de chat verlaat of op Stoppen tikt. Vereist Verzenden als ik stop met praten, Stoppen als ik pauzeer en Antwoorden voorlezen.</string>
+    <string name="hands_free_conversation_missing">Om te werken is ook nodig: %1$s</string>
+    <string name="api_key_own_chats">Alleen chats waaraan deze sleutel heeft deelgenomen</string>
+    <string name="api_key_own_chats_label">Alleen eigen chats</string>
+    <string name="api_key_own_chats_note">De sleutel kan een chat voortzetten vanaf het laatste antwoord dat hij ontving en zien wat daarvoor kwam. Je andere chats en alles wat je later toevoegt blijven buiten bereik. Je kunt dit niet meer wijzigen nadat je de sleutel hebt gemaakt.</string>
+    <string name="code_environment_connect">Een computer koppelen</string>
+    <string name="code_environment_connect_description">Voer deze opdrachten uit op die computer (macOS, Linux of WSL2). De installatie vraagt welke map agents mogen gebruiken en wat ze daar mogen doen, en opent dan een goedkeuringspagina in de browser. Keur daar goed, of plak hieronder de link van de pagina om hier goed te keuren.</string>
+    <string name="code_environment_connect_bun">Met Bun in plaats van npm installeer je zo: %1$s</string>
+    <string name="code_environment_use_pairing_code">Gebruik in plaats daarvan een koppelcode</string>
+    <string name="code_setup_only_plane">Deze computer wordt toegevoegd onder %1$s.</string>
 </resources>

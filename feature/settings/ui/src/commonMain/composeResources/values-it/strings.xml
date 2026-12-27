@@ -881,7 +881,7 @@
     <string name="code_execution_title">Esecuzione del codice</string>
     <string name="code_execution_summary">Macchine, associazione e impostazioni predefinite dell'area di lavoro</string>
     <string name="code_environments">Ambienti di codice</string>
-    <string name="code_environments_description">Collega un worker librechat-code in sandbox in esecuzione su una VM che controlli. Il worker si connette in uscita e deve essere configurato con la propria sandbox e il proprio criterio di rete.</string>
+    <string name="code_environments_description">Lascia che gli agenti lavorino in una cartella sul tuo computer o server, dentro una sandbox. Il computer non richiede porte aperte.</string>
     <string name="default_stateful_workspace">Area di lavoro persistente predefinita</string>
     <string name="default_stateful_workspace_description">Applicata alla creazione di un nuovo agente. Gli agenti esistenti mantengono l'ambito dell'area di lavoro attuale.</string>
     <string name="stateful_code_environment_user">Area di lavoro utente (consigliata)</string>
@@ -957,7 +957,7 @@
     <string name="code_setup_commands">Comandi nell'area di lavoro</string>
     <string name="code_setup_enabled">Sì</string>
     <string name="code_setup_disabled">No</string>
-    <string name="code_setup_plane">Piano di controllo autorizzato</string>
+    <string name="code_setup_plane">Dove aggiungere questo computer</string>
     <string name="code_setup_plane_unavailable">Il piano di controllo selezionato non è più disponibile.</string>
     <string name="code_setup_verify">Approva solo una configurazione che hai avviato tu. Confronta il codice di verifica e l'impronta della chiave pubblica con quelli mostrati sulla tua macchina.</string>
     <string name="code_setup_command_warning">I comandi possono modificare i file indipendentemente dall'impostazione di scrittura dei file dell'area di lavoro. Disattivare la scrittura dei file non rende i comandi di sola lettura.</string>
@@ -1130,4 +1130,17 @@
     <string name="import_error_update">Impossibile aggiornare l'importazione. Riprova.</string>
     <string name="import_error_read">Impossibile leggere il file scelto.</string>
     <string name="import_error_previews">Questo export contiene output degli strumenti abbreviati, che verrebbero importati incompleti. Esporta di nuovo le chat dal web.</string>
+    <string name="follow_response">Segui il nuovo testo mentre si scrive una risposta</string>
+    <string name="follow_response_desc">Se disattivato, la chat resta dove l'hai scorsa</string>
+    <string name="hands_free_conversation">Conversazione a mani libere</string>
+    <string name="hands_free_conversation_desc">Dopo che la risposta a ciò che hai detto è stata letta ad alta voce, il microfono si riattiva. Si spegne se non dici nulla, esci dalla chat o tocchi Stop. Richiede Invia quando smetto di parlare, Interrompi quando faccio una pausa e Leggi le risposte ad alta voce.</string>
+    <string name="hands_free_conversation_missing">Per funzionare serve anche: %1$s</string>
+    <string name="api_key_own_chats">Solo le chat a cui ha partecipato questa chiave</string>
+    <string name="api_key_own_chats_label">Solo chat proprie</string>
+    <string name="api_key_own_chats_note">La chiave può continuare una chat dall'ultima risposta ricevuta e vedere ciò che c'era prima. Le altre tue chat, e tutto ciò che aggiungi in seguito, restano fuori dalla sua portata. Non puoi cambiarlo dopo aver creato la chiave.</string>
+    <string name="code_environment_connect">Collega un computer</string>
+    <string name="code_environment_connect_description">Esegui questi comandi su quel computer (macOS, Linux o WSL2). La configurazione chiede quale cartella gli agenti possono usare e cosa possono farci, poi apre una pagina di approvazione nel suo browser. Approva lì, oppure incolla qui sotto il link della pagina per approvare da qui.</string>
+    <string name="code_environment_connect_bun">Con Bun invece di npm, installa con: %1$s</string>
+    <string name="code_environment_use_pairing_code">Usa invece un codice di abbinamento</string>
+    <string name="code_setup_only_plane">Questo computer verrà aggiunto sotto %1$s.</string>
 </resources>

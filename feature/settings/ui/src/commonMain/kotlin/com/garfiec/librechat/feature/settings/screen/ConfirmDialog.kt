@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,11 +21,17 @@ internal fun ConfirmDialog(
     destructive: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    option: @Composable (() -> Unit)? = null,
 ) {
     AdaptiveAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
-        text = { Text(stringResource(message)) },
+        text = {
+            Column {
+                Text(stringResource(message))
+                option?.invoke()
+            }
+        },
         confirmButton = {
             AdaptiveTextButton(
                 onClick = {

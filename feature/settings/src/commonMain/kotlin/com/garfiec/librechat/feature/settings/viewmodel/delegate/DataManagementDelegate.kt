@@ -23,10 +23,10 @@ class DataManagementDelegate(
     private val diagnosticLogRepository: DiagnosticLogRepository,
 ) {
 
-    fun clearAllChats() {
+    fun clearAllChats(trashFiles: Boolean) {
         stateHandle.scope.launch {
             stateHandle.update { copy(isClearing = true) }
-            when (val result = conversationRepository.deleteAll()) {
+            when (val result = conversationRepository.deleteAll(trashFiles)) {
                 is Result.Success -> {
                     stateHandle.update { copy(isClearing = false) }
                 }

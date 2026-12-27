@@ -97,7 +97,7 @@ class StreamingManagerRetryCeilingTest {
         verify(exactly = 1) { chatRepository.resumeStream("conv-1") }
         assertThat(state.value.isStreaming).isTrue()
         assertThat(state.value.error).isNull()
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         verify(exactly = 0) { connectivityObserver.isConnected }
         delegate.reset()
     }
@@ -110,7 +110,7 @@ class StreamingManagerRetryCeilingTest {
         delegate.launchStream(flowOf(StreamEvent.ContentDelta(chunk = "half an answer"), exhausted))
         advanceUntilIdle()
 
-        verify(exactly = 1) { host.reloadConversation("conv-1") }
+        verify(exactly = 1) { host.reloadEndedRun("conv-1", any()) }
         assertThat(state.value.isStreaming).isFalse()
         assertThat(state.value.error).isNull()
         verify(exactly = 0) { chatRepository.resumeStream(any()) }
@@ -170,7 +170,7 @@ class StreamingManagerRetryCeilingTest {
         switched.complete(Unit)
         runCurrent()
 
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         delegate.reset()
     }
 
@@ -196,7 +196,7 @@ class StreamingManagerRetryCeilingTest {
         verify(exactly = 1) { chatRepository.resumeStream("conv-1") }
         assertThat(state.value.isStreaming).isTrue()
         assertThat(state.value.error).isNull()
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         delegate.reset()
     }
 
@@ -235,7 +235,7 @@ class StreamingManagerRetryCeilingTest {
             runCurrent()
 
             verify(exactly = 0) { chatRepository.resumeStream(any()) }
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             delegate.reset()
         }
 

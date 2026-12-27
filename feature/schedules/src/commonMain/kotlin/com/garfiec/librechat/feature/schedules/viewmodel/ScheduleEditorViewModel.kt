@@ -362,7 +362,7 @@ class ScheduleEditorViewModel(
         const val FIXED_TARGET_IMMUTABLE = "fixed_schedule_target_immutable"
 
         /** Create and edit carry the owner's choice; without it they leave MCP tools refused. */
-        const val RUN_GRANT_MIN_VERSION = "0.8.10-rc1"
+        const val RUN_GRANT_MIN_VERSION = "0.9.0-rc1"
         const val RUN_GRANT_LANDED = "2026-11-19"
     }
 }

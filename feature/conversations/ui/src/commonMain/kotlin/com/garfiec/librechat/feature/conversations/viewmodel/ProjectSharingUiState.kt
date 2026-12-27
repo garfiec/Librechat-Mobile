@@ -14,7 +14,7 @@ data class ProjectSharedChatRow(
     val canStop: Boolean,
 )
 
-/** The project page's "Shared chats" section (v0.8.10-rc1). */
+/** The project page's "Shared chats" section (v0.9.0-rc1). */
 @Immutable
 data class ProjectSharedChatsUi(
     /** False hides the section: an older server, or nothing to show to a project nobody shares. */

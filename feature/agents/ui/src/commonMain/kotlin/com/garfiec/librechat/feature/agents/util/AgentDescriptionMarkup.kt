@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents.util
 
 import com.garfiec.librechat.core.common.extensions.htmlToPlainText
+import com.garfiec.librechat.core.common.extensions.insertUserName
 
 /**
  * The tags an agent description may use as HTML: the web's description allowlist (from
@@ -31,10 +32,13 @@ internal fun String.isAgentDescriptionHtml(): Boolean {
 
 /**
  * A description as a card's two lines: HTML reduced to one run of text (block tags become spaces),
- * plain text as written but with its line breaks and runs of space collapsed. Null when empty.
+ * plain text as written but with its line breaks and runs of space collapsed. [profileName] fills
+ * `{{user.name}}`. Null when empty.
  */
-fun String.agentDescriptionPreview(): String? {
-    val text = if (isAgentDescriptionHtml()) htmlToPlainText() else SPACES.replace(this, " ").trim()
+fun String.agentDescriptionPreview(profileName: String? = null): String? {
+    val html = isAgentDescriptionHtml()
+    val filled = insertUserName(profileName, html)
+    val text = if (html) filled.htmlToPlainText() else SPACES.replace(filled, " ").trim()
     return text.takeIf { it.isNotEmpty() }
 }
 

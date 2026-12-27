@@ -36,7 +36,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * A skill's adaptive learning for its author (0.8.10-rc1): the mode, the edits an agent held for
+ * A skill's adaptive learning for its author (0.9.0-rc1): the mode, the edits an agent held for
  * review, and the history of agent edits and restores. An unplaceable server is asked once per
  * page; a 404 there hides the section for the page's life.
  */
@@ -277,7 +277,7 @@ class SkillLearningViewModel(
     )
 
     private companion object {
-        const val MIN_VERSION = "0.8.10-rc1"
+        const val MIN_VERSION = "0.9.0-rc1"
         const val LANDED = "2026-12-18"
         const val AGENTS = "agents"
         const val ACTOR_AGENT = "agent"

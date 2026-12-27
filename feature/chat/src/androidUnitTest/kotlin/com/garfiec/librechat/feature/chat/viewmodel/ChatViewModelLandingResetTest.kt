@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.UserFavorite
 import com.garfiec.librechat.core.model.endpoint.KeyState
 import io.mockk.coEvery
 import io.mockk.every
@@ -101,6 +102,25 @@ class ChatViewModelLandingResetTest {
             assertTrue(selection.specToolsAreDefaults)
             assertTrue(selection.extendedEffortSupported)
             assertTrue(selection.thinkingDisplayUpdatesSupported)
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `the next new chat keeps the starred models`() = runTest(testDispatcher) {
+        every { fixture.favoritesRepository.favorites } returns
+            MutableStateFlow(listOf(UserFavorite(endpoint = "openAI", model = "gpt-4o")))
+        val vm = fixture.build(defaultDispatcher = testDispatcher)
+        try {
+            advanceUntilIdle()
+            val starred = vm.uiState.value.favoriteModelKeys
+            assertTrue(starred.isNotEmpty())
+
+            vm.onPendingNavigationHandled()
+            advanceUntilIdle()
+
+            assertEquals(starred, vm.uiState.value.favoriteModelKeys)
         } finally {
             vm.viewModelScope.cancel()
         }

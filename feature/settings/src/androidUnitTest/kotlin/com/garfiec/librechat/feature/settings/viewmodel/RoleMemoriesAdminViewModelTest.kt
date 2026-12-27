@@ -133,7 +133,7 @@ class RoleMemoriesAdminViewModelTest {
     }
 
     @Test
-    fun `save sends all five flags for the selected role`() = runTest {
+    fun `save sends only the flags that changed`() = runTest {
         val sent = slot<UpdateRoleMemoriesRequest>()
         coEvery { roleRepository.updateRoleMemories("USER", capture(sent)) } returns Result.Success(role(update = false))
         val viewModel = RoleMemoriesAdminViewModel(roleRepository)
@@ -141,9 +141,7 @@ class RoleMemoriesAdminViewModelTest {
         viewModel.setUpdate(false)
         viewModel.save()
 
-        assertThat(sent.captured).isEqualTo(
-            UpdateRoleMemoriesRequest(use = true, create = false, update = false, read = true, optOut = false),
-        )
+        assertThat(sent.captured).isEqualTo(UpdateRoleMemoriesRequest(update = false))
     }
 
     /** The screen stays open after a save, so what was saved becomes the clean state. */

@@ -29,6 +29,7 @@ import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -83,6 +84,7 @@ class ChatModuleVerificationTest {
             extraTypes = listOf(
                 MarketplacePublishControllerFactory::class,
                 ArtifactsRepository::class,
+                LiveArtifactsRepository::class,
                 Context::class,
                 Application::class,
                 CoroutineScope::class,

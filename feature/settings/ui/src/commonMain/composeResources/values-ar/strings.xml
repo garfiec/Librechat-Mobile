@@ -1012,7 +1012,7 @@
     <string name="code_execution_title">تنفيذ التعليمات البرمجية</string>
     <string name="code_execution_summary">الأجهزة والإقران والإعدادات الافتراضية لمساحة العمل</string>
     <string name="code_environments">بيئات التعليمات البرمجية</string>
-    <string name="code_environments_description">اربط عامل librechat-code معزولًا يعمل على VM تتحكم فيه. يتصل العامل اتصالًا صادرًا، ويجب إعداده بصندوق حماية وسياسة شبكة خاصين به.</string>
+    <string name="code_environments_description">اسمح للوكلاء بالعمل في مجلد على جهازك أو خادمك، داخل بيئة معزولة. لا يحتاج الجهاز إلى منفذ مفتوح.</string>
     <string name="default_stateful_workspace">مساحة العمل الدائمة الافتراضية</string>
     <string name="default_stateful_workspace_description">تُطبَّق عند إنشاء وكيل جديد. يحتفظ الوكلاء الحاليون بنطاق مساحة العمل الحالي.</string>
     <string name="stateful_code_environment_user">مساحة عمل المستخدم (موصى بها)</string>
@@ -1088,7 +1088,7 @@
     <string name="code_setup_commands">الأوامر في مساحة العمل</string>
     <string name="code_setup_enabled">مفعّل</string>
     <string name="code_setup_disabled">معطّل</string>
-    <string name="code_setup_plane">مستوى التحكم المصرّح به</string>
+    <string name="code_setup_plane">أين يُضاف هذا الجهاز</string>
     <string name="code_setup_plane_unavailable">مستوى التحكم المحدد لم يعد متاحًا.</string>
     <string name="code_setup_verify">لا توافق إلا على إعداد بدأته بنفسك. قارن رمز التحقق وبصمة المفتاح العام بما يظهر على جهازك.</string>
     <string name="code_setup_command_warning">يمكن للأوامر تعديل الملفات بشكل مستقل عن إعداد كتابة الملفات في مساحة العمل. تعطيل كتابة الملفات لا يجعل الأوامر للقراءة فقط.</string>
@@ -1264,4 +1264,17 @@
     <string name="import_error_update">تعذّر تحديث الاستيراد. حاول مرة أخرى.</string>
     <string name="import_error_read">تعذّرت قراءة الملف المختار.</string>
     <string name="import_error_previews">يحتوي ملف التصدير هذا على مخرجات أدوات مختصرة، وسيُستورد ناقصًا. صدّر المحادثات مرة أخرى من الويب.</string>
+    <string name="follow_response">تتبّع النص الجديد أثناء كتابة الرد</string>
+    <string name="follow_response_desc">عند الإيقاف، تبقى المحادثة حيث تمرّرها</string>
+    <string name="hands_free_conversation">محادثة بلا استخدام اليدين</string>
+    <string name="hands_free_conversation_desc">بعد قراءة الرد على ما قلته بصوت عالٍ، يعمل الميكروفون من جديد. ويتوقف إذا لم تقل شيئًا أو غادرت المحادثة أو ضغطت على إيقاف. يتطلب «إرسال بعد أن أتوقف عن الكلام» و«التوقف عند التوقف مؤقتًا» و«قراءة الردود بصوت عالٍ».</string>
+    <string name="hands_free_conversation_missing">لكي يعمل، يلزم أيضًا: %1$s</string>
+    <string name="api_key_own_chats">المحادثات التي شارك فيها هذا المفتاح فقط</string>
+    <string name="api_key_own_chats_label">محادثاته فقط</string>
+    <string name="api_key_own_chats_note">يمكن للمفتاح متابعة محادثة من آخر رد تلقّاه ورؤية ما سبق ذلك الرد. أما محادثاتك الأخرى وكل ما تضيفه لاحقًا فتبقى خارج متناوله. لا يمكنك تغيير هذا بعد إنشاء المفتاح.</string>
+    <string name="code_environment_connect">ربط جهاز كمبيوتر</string>
+    <string name="code_environment_connect_description">شغّل هذه الأوامر على ذلك الجهاز (macOS أو Linux أو WSL2). يسأل الإعداد عن المجلد الذي يمكن للوكلاء استخدامه وما يمكنهم فعله فيه، ثم يفتح صفحة موافقة في متصفحه. وافق هناك، أو الصق رابط الصفحة أدناه لتوافق هنا.</string>
+    <string name="code_environment_connect_bun">إذا كنت تستخدم Bun بدل npm، فثبّت بهذا الأمر: %1$s</string>
+    <string name="code_environment_use_pairing_code">استخدام رمز اقتران بدلًا من ذلك</string>
+    <string name="code_setup_only_plane">سيُضاف هذا الجهاز ضمن %1$s.</string>
 </resources>

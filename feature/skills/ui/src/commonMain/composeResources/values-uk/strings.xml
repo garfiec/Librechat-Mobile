@@ -237,4 +237,7 @@
     <string name="skill_revision_name_taken">Назву цієї версії вже використовує інша навичка, тому її не можна відновити.</string>
     <string name="skill_revision_load_error">Не вдалося завантажити цю версію.</string>
     <string name="skill_revision_unchanged">Інструкції збігаються з цією версією.</string>
+    <string name="skill_use_in_chats_off_info">Поки вимкнено, навичку можуть використовувати лише агенти, для яких її вибрав їхній автор.</string>
+    <string name="skill_selected_agents">Дозволити агентам, які її вибрали</string>
+    <string name="skill_selected_agents_info">Автор агента може вибрати цю навичку для свого агента. Вимкніть, щоб навичку не використовували й такі агенти.</string>
 </resources>

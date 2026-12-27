@@ -127,6 +127,8 @@ fun ModelSelectorSheet(
     serverUrl: String = "",
     errorMessage: String? = null,
     onErrorDismiss: () -> Unit = {},
+    /** The profile's name, for descriptions that say `{{user.name}}`. */
+    profileName: String? = null,
     favoriteAgentIds: Set<String> = emptySet(),
     favoriteModelKeys: Set<String> = emptySet(),
     favoriteSpecNames: Set<String> = emptySet(),
@@ -179,6 +181,7 @@ fun ModelSelectorSheet(
             serverUrl = serverUrl,
             errorMessage = errorMessage,
             onErrorDismiss = onErrorDismiss,
+            profileName = profileName,
             favoriteAgentIds = favoriteAgentIds,
             favoriteModelKeys = favoriteModelKeys,
             favoriteSpecNames = favoriteSpecNames,
@@ -238,6 +241,8 @@ fun ModelSelectorSheetContent(
     serverUrl: String = "",
     errorMessage: String? = null,
     onErrorDismiss: () -> Unit = {},
+    /** The profile's name, for descriptions that say `{{user.name}}`. */
+    profileName: String? = null,
     favoriteAgentIds: Set<String> = emptySet(),
     favoriteModelKeys: Set<String> = emptySet(),
     favoriteSpecNames: Set<String> = emptySet(),
@@ -284,6 +289,7 @@ fun ModelSelectorSheetContent(
         starredDisplay = starredDisplay,
         expandedGroups = expandedGroups.toMap(),
         endpointKeyStates = endpointKeyStates,
+        profileName = profileName,
     )
     val rows = remember(inputs) { pickerRows(inputs) }
     val specIcons = remember(modelSpecs, agents, serverUrl, endpointConfigs) {
@@ -363,6 +369,7 @@ fun ModelSelectorSheetContent(
                     )
                     is PickerRow.Spec -> SpecListItem(
                         spec = row.spec,
+                        description = row.description,
                         icon = specIcons[row.spec.name],
                         isSelected = row.isSelected,
                         onClick = { onSpecClick(row.spec, row.endpoint) },
@@ -459,6 +466,7 @@ private fun PickerHeader(
         onSetApiKey = { row.keyEndpoint?.let(onSetApiKey) },
         leadingIcon = leadingIcon,
         provider = provider,
+        blocked = row.blocked,
     )
 }
 
@@ -478,18 +486,21 @@ fun EndpointGroupHeader(
     /** When set, renders this vector instead of an [EndpointIcon] (used by the Starred group). */
     leadingIcon: ImageVector? = null,
     provider: ProviderId? = null,
+    /** The server refuses the endpoint's address: greyed with the reason, nothing to tap. */
+    blocked: Boolean = false,
 ) {
     val needsKey = keyHint != null
+    val disabled = needsKey || blocked
     // Add key drops under the label rather than squeeze it narrower than MinGroupLabelWidth.
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            // Drop the clickable modifier entirely when needsKey — Compose's
+            // Drop the clickable modifier entirely when disabled — Compose's
             // `clickable(enabled = false)` still consumes touch events and
             // announces "disabled" to TalkBack/VoiceOver. Only the inner
             // AddKeyButton remains interactive in that branch.
             .then(
-                if (needsKey) {
+                if (disabled) {
                     Modifier.padding(horizontal = 4.dp)
                 } else {
                     Modifier
@@ -503,7 +514,7 @@ fun EndpointGroupHeader(
     ) {
         // Disabled icon + label use Material's standard 0.38 disabled alpha. The
         // CTA chip below stays full-opacity so the action remains discoverable.
-        val labelAlpha = if (needsKey) 0.38f else 1f
+        val labelAlpha = if (disabled) 0.38f else 1f
         Row(
             modifier = Modifier.weight(1f).widthIn(min = MinGroupLabelWidth),
             verticalAlignment = Alignment.CenterVertically,
@@ -532,16 +543,26 @@ fun EndpointGroupHeader(
             Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
-                    text = "$displayLabel ($modelCount)",
+                    text = if (blocked) displayLabel else "$displayLabel ($modelCount)",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.alpha(labelAlpha),
                 )
                 // Full opacity: the reason the group is greyed is not itself disabled.
-                if (keyHint != null) KeyHintLine(keyHint)
+                if (blocked) {
+                    Text(
+                        text = stringResource(Res.string.error_endpoint_address_blocked),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (keyHint != null) {
+                    KeyHintLine(keyHint)
+                }
             }
         }
-        if (needsKey) {
+        if (blocked) {
+            // Nothing to open and nothing the user can fix here.
+        } else if (needsKey) {
             AddKeyButton(
                 endpointLabel = displayLabel,
                 onClick = onSetApiKey,
@@ -750,6 +771,8 @@ private fun LazyItemScope.AgentListItem(
 @Composable
 fun LazyItemScope.SpecListItem(
     spec: ModelSpec,
+    /** The spec's description as this user reads it. */
+    description: String?,
     /** Null when the spec hides its icon (`showIconInMenu: false`); the label keeps its column. */
     icon: IconSource?,
     isSelected: Boolean,
@@ -788,7 +811,7 @@ fun LazyItemScope.SpecListItem(
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (keyHint != null) KeyHintLine(keyHint)
-            spec.description?.takeIf { it.isNotBlank() }?.let { description ->
+            if (description != null) {
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,

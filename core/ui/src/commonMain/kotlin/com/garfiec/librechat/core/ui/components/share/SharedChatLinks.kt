@@ -14,8 +14,8 @@ val LocalOpenSharedChat = staticCompositionLocalOf<((shareId: String) -> Unit)?>
 /**
  * The platform's own [UriHandler]: always the browser, never the in-app viewer.
  *
- * The app shell routes `LocalUriHandler` taps on a signed-in server's `/share/` links to the viewer.
- * The viewer's own "Open in browser" must not loop back into itself, so it opens through this one.
- * Null outside the shell, where `LocalUriHandler` is the platform's anyway.
+ * The app shell routes `LocalUriHandler` taps on a signed-in server's `/share/` links and the active
+ * server's `/a/` artifact links to their viewers. A viewer's own "Open in browser" must not loop
+ * back into itself, so it opens through this one. Null outside the shell, where `LocalUriHandler` is the platform's anyway.
  */
 val LocalExternalUriHandler = staticCompositionLocalOf<UriHandler?> { null }

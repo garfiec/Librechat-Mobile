@@ -152,12 +152,12 @@ data class Conversation(
     val cachedIsCodeConversation: Boolean? = null,
     /**
      * The server couldn't move this chat off its removed endpoint to its model spec's current one
-     * this time (0.8.10-rc1, `no-store`): the record is the stored one. Never cached, so the next
+     * this time (0.9.0-rc1, `no-store`): the record is the stored one. Never cached, so the next
      * read can resolve it.
      */
     val targetResolutionFailed: Boolean? = null,
     /**
-     * The single-conversation GET's flag (0.8.10-rc1) that the history is held by an agent event
+     * The single-conversation GET's flag (0.9.0-rc1) that the history is held by an agent event
      * actor (a checkpoint, summary or open suspension), so the server refuses message deletes.
      * Not cached: it changes as the actor runs.
      */

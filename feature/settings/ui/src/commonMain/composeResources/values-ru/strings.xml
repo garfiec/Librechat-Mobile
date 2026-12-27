@@ -980,7 +980,7 @@
     <string name="code_execution_title">Выполнение кода</string>
     <string name="code_execution_summary">Машины, сопряжение и рабочее пространство по умолчанию</string>
     <string name="code_environments">Среды кода</string>
-    <string name="code_environments_description">Подключите изолированный воркер librechat-code, работающий на VM под вашим управлением. Воркер устанавливает исходящее соединение и должен быть настроен с собственной песочницей и сетевой политикой.</string>
+    <string name="code_environments_description">Позвольте агентам работать в папке на вашем компьютере или сервере внутри песочницы. Открытый порт на компьютере не нужен.</string>
     <string name="default_stateful_workspace">Постоянное рабочее пространство по умолчанию</string>
     <string name="default_stateful_workspace_description">Применяется при создании нового агента. Существующие агенты сохраняют текущую область рабочего пространства.</string>
     <string name="stateful_code_environment_user">Рабочее пространство пользователя (рекомендуется)</string>
@@ -1056,7 +1056,7 @@
     <string name="code_setup_commands">Команды в рабочем пространстве</string>
     <string name="code_setup_enabled">Включено</string>
     <string name="code_setup_disabled">Отключено</string>
-    <string name="code_setup_plane">Авторизованная плоскость управления</string>
+    <string name="code_setup_plane">Куда добавить этот компьютер</string>
     <string name="code_setup_plane_unavailable">Выбранная плоскость управления больше недоступна.</string>
     <string name="code_setup_verify">Одобряйте только настройку, которую начали вы. Сравните код подтверждения и отпечаток открытого ключа с показанными на вашей машине.</string>
     <string name="code_setup_command_warning">Команды могут изменять файлы независимо от настройки записи файлов в рабочем пространстве. Отключение записи файлов не делает команды доступными только для чтения.</string>
@@ -1230,4 +1230,17 @@
     <string name="import_error_update">Не удалось обновить импорт. Попробуйте ещё раз.</string>
     <string name="import_error_read">Не удалось прочитать выбранный файл.</string>
     <string name="import_error_previews">Этот экспорт содержит сокращённый вывод инструментов, поэтому импорт будет неполным. Экспортируйте чаты заново из веб-версии.</string>
+    <string name="follow_response">Следить за новым текстом, пока пишется ответ</string>
+    <string name="follow_response_desc">Если выключено, чат остаётся там, где вы его прокрутили</string>
+    <string name="hands_free_conversation">Разговор без рук</string>
+    <string name="hands_free_conversation_desc">После того как ответ на вашу реплику будет прочитан вслух, микрофон включится снова. Он выключится, если вы молчите, выходите из чата или нажимаете «Стоп». Требуются «Отправлять, когда я замолчу», «Останавливать при паузе» и «Читать ответы вслух».</string>
+    <string name="hands_free_conversation_missing">Чтобы это работало, нужно также: %1$s</string>
+    <string name="api_key_own_chats">Только чаты, в которых участвовал этот ключ</string>
+    <string name="api_key_own_chats_label">Только свои чаты</string>
+    <string name="api_key_own_chats_note">Ключ может продолжить чат с последнего полученного ответа и видеть всё, что было до него. Ваши остальные чаты и всё, что вы добавите позже, останутся ему недоступны. Изменить это после создания ключа нельзя.</string>
+    <string name="code_environment_connect">Подключить компьютер</string>
+    <string name="code_environment_connect_description">Выполните эти команды на нужном компьютере (macOS, Linux или WSL2). При настройке вас спросят, какую папку могут использовать агенты и что им там разрешено, а затем откроется страница подтверждения в браузере. Подтвердите там или вставьте ссылку на эту страницу ниже, чтобы подтвердить здесь.</string>
+    <string name="code_environment_connect_bun">Если вместо npm используется Bun, установите так: %1$s</string>
+    <string name="code_environment_use_pairing_code">Использовать код сопряжения</string>
+    <string name="code_setup_only_plane">Этот компьютер будет добавлен в %1$s.</string>
 </resources>

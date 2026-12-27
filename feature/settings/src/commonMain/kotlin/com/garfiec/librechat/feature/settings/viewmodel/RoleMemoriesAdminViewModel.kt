@@ -135,16 +135,18 @@ class RoleMemoriesAdminViewModel(
 
     fun save() {
         val state = _uiState.value
+        val stored = state.savedFlags ?: return
         if (!state.canSave) return
         val generation = loadGeneration
         viewModelScope.launch {
             _uiState.value = state.copy(isSaving = true, error = null, saved = false)
+            // Only what changed, so a flag another admin saved meanwhile isn't written back.
             val request = UpdateRoleMemoriesRequest(
-                use = state.flags.use,
-                create = state.flags.create,
-                update = state.flags.update,
-                read = state.flags.read,
-                optOut = state.flags.optOut,
+                use = state.flags.use.takeIf { it != stored.use },
+                create = state.flags.create.takeIf { it != stored.create },
+                update = state.flags.update.takeIf { it != stored.update },
+                read = state.flags.read.takeIf { it != stored.read },
+                optOut = state.flags.optOut.takeIf { it != stored.optOut },
             )
             val result = roleRepository.updateRoleMemories(state.selectedRole, request)
             if (generation != loadGeneration) {

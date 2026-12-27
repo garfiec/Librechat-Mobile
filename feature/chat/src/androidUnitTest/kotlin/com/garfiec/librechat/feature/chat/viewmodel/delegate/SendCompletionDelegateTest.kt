@@ -50,6 +50,8 @@ class SendCompletionDelegateTest {
     private val draftRepository = mockk<DraftRepository>(relaxed = true)
     private val modelDelegate = mockk<ModelSelectionDelegate>(relaxed = true)
     private val tts = mockk<PlatformTts>(relaxed = true)
+    private val replyEnds = mutableListOf<String?>()
+    private var spoken = false
     private val reloadConversation = mockk<(String) -> Unit>(relaxed = true)
     private val selectionHandoff = NewChatSelectionHandoff()
 
@@ -85,6 +87,8 @@ class SendCompletionDelegateTest {
             tts = tts,
             selectionHandoff = selectionHandoff,
             reloadConversation = reloadConversation,
+            awaitsSpokenReply = { spoken },
+            onReplyEnd = { replyEnds += it },
         )
         return delegate to flow
     }
@@ -119,6 +123,30 @@ class SendCompletionDelegateTest {
         )
 
         verify(exactly = 1) { tts.maybeAutoReadResponse(any(), "The answer.") }
+    }
+
+    @Test
+    fun `a whole reply ends under the id it is read with, a cut-short one under none`() = runTest(StandardTestDispatcher()) {
+        val (delegate, _) = delegateWith(this)
+        fun end(reply: Message, aborted: Boolean = false) = delegate.onFinal(
+            event = StreamEvent.Final(responseMessage = reply),
+            conversationId = null,
+            completedResponseText = "The answer.",
+            shouldAutoRead = true,
+            isNewConversation = false,
+            isHandedOffNewChat = false,
+            isComparison = false,
+            originAccount = null,
+            aborted = aborted,
+        )
+        val reply = Message(messageId = "reply-1", conversationId = "c", text = "The answer.")
+
+        end(reply)
+        end(reply, aborted = true)
+        end(reply.copy(unfinished = true))
+        end(reply.copy(error = true))
+
+        assertThat(replyEnds).containsExactly("reply-1", null, null, null).inOrder()
     }
 
     @Test
@@ -198,6 +226,26 @@ class SendCompletionDelegateTest {
         delegate.onConversationCreated("c-new", isNewConversation = true, originAccount = null)
 
         assertThat(selectionHandoff.take("c-new")?.modelParameters).isEqualTo(sent)
+    }
+
+    @Test
+    fun `a new chat started by voice tells the chat it opens`() = runTest(StandardTestDispatcher()) {
+        spoken = true
+        val (delegate, _) = delegateWith(this)
+
+        delegate.onConversationCreated("c-new", isNewConversation = true, originAccount = null)
+
+        assertThat(selectionHandoff.take("c-new")?.awaitsSpokenReply).isTrue()
+    }
+
+    @Test
+    fun `a created frame that comes again keeps what the first one handed over`() = runTest(StandardTestDispatcher()) {
+        spoken = true
+        val (delegate, _) = delegateWith(this)
+
+        repeat(2) { delegate.onConversationCreated("c-new", isNewConversation = true, originAccount = null) }
+
+        assertThat(selectionHandoff.take("c-new")?.awaitsSpokenReply).isTrue()
     }
 
     @Test

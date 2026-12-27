@@ -20,7 +20,7 @@ data class ConversationMediaUiState(
     val artifacts: List<List<Artifact>> = emptyList(),
     val mediaPreview: MediaPreviewState? = null,
     val error: String? = null,
-    /** Which files the chat leaves out of later turns (0.8.10-rc1); null where the server has none to say. */
+    /** Which files the chat leaves out of later turns (0.9.0-rc1); null where the server has none to say. */
     val exclusion: FileExclusionView? = null,
 )
 

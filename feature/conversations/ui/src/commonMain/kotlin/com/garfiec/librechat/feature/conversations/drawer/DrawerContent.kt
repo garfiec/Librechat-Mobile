@@ -84,6 +84,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -276,7 +277,7 @@ fun DrawerContent(
     onLoadMore: () -> Unit = {},
     onRename: (String, String) -> Unit = { _, _ -> },
     onArchive: (String) -> Unit = {},
-    onDelete: (String) -> Unit = {},
+    onDelete: (id: String, trashFiles: Boolean) -> Unit = { _, _ -> },
     onPin: (String, Boolean) -> Unit = { _, _ -> },
     projects: List<ChatProject> = emptyList(),
     onLoadProjects: () -> Unit = {},
@@ -649,6 +650,14 @@ fun DrawerContent(
                     viewMemory.listOffset = offset
                 }
         }
+        // A lazy list stays on the row it showed first, so a group added above it (Running, on a send)
+        // would open out of sight. An effect that runs before the layout, not a LaunchedEffect.
+        DisposableEffect(uiState.groupedConversations.firstOrNull()?.first?.key) {
+            if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+                listState.requestScrollToItem(0)
+            }
+            onDispose {}
+        }
         val currentOnLoadMore by rememberUpdatedState(onLoadMore)
 
         // Single item renderer shared by the favorites section and the date groups so the
@@ -1015,10 +1024,11 @@ fun DrawerContent(
             renameTarget = null
         },
         onDismissDelete = { deleteTarget = null },
-        onConfirmDelete = {
-            deleteTarget?.let { onDelete(it.conversationId) }
+        onConfirmDelete = { trashFiles ->
+            deleteTarget?.let { onDelete(it.conversationId, trashFiles) }
             deleteTarget = null
         },
+        canTrashFiles = uiState.canTrashFiles,
     )
 
     // Secondary pickers opened from the long-press action menu. Rendered as overlay bottom

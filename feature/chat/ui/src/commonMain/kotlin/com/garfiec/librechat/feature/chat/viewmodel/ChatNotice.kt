@@ -99,6 +99,9 @@ enum class ChatNotice(val wire: String) {
     SPEECH_PERMISSION_DENIED("speech_permission_denied"),
     SPEECH_UNAVAILABLE("speech_unavailable"),
 
+    /** A hands-free chat listened and heard nothing, so it stopped. */
+    HANDS_FREE_HEARD_NOTHING("hands_free_heard_nothing"),
+
     /** The server's middleware refused a send with a code this build does not recognize. */
     SEND_REFUSED("send_refused"),
 
@@ -185,6 +188,15 @@ enum class ChatNotice(val wire: String) {
 
     /** The server refused to queue a compaction into the live reply. */
     COMPACTION_QUEUE_FAILED("compaction_queue_failed"),
+
+    /** The passage is on the next message already, as it is. */
+    QUOTE_REPEATED("quote_repeated"),
+
+    /** Arg: how many passages a message can hold. */
+    QUOTE_LIMIT("quote_limit"),
+
+    /** A reply to a passage was closed before it was added; quoting the passage again brings it back. */
+    QUOTE_REPLY_KEPT("quote_reply_kept"),
     ;
 
     fun marker(vararg args: Any): String =

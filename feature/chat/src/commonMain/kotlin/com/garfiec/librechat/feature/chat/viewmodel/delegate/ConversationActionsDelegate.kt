@@ -83,11 +83,11 @@ class ConversationActionsDelegate(
         handle.update { actions = actions.copy(showDeleteConfirmation = false) }
     }
 
-    fun deleteConversation() {
+    fun deleteConversation(trashFiles: Boolean) {
         val conversationId = handle.state.conversationId ?: return
         handle.update { actions = actions.copy(showDeleteConfirmation = false) }
         handle.scope.launch {
-            when (conversationRepository.delete(conversationId)) {
+            when (conversationRepository.delete(conversationId, trashFiles)) {
                 is Result.Success -> {
                     // Signal navigation back by clearing the conversation
                     handle.update { conversation = conversation.copy(conversationId = null) }
