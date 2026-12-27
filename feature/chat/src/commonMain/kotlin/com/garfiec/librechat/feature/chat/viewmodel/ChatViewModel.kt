@@ -1976,11 +1976,8 @@ class ChatViewModel(
      * Submits [feedback] for a message, or clears it when null.
      *
      * Gated on `!isStreaming` like `switchBranch` / `rerunEdit` / `regenerateMessage`, and for
-     * the same reason: the repository caches the result in Room, and the `loadConversation`
-     * observer would re-emit and rebuild `displayMessages` with no `streamingLeafId` — un-truncating
-     * the path so the in-flight reply renders after a stale branch instead of in its place. The
-     * write was unreachable while the body was a bare rating string (the route rejected it), so
-     * correcting the payload is what armed this.
+     * the same reason: the repository caches the result in Room, which nothing writes while a reply
+     * streams (see the streaming anchor in feature/chat/CLAUDE.md).
      *
      * Defence in depth, not the only line: the thumbs are disabled while streaming
      * (`LocalFeedbackEnabled`), so the user never reaches the tag sheet, picks a reason and types a

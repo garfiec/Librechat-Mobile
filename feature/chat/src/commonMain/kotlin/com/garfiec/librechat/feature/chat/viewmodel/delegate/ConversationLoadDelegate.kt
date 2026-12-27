@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.hasParameters
 import com.garfiec.librechat.core.model.isCodeConversation
 import com.garfiec.librechat.core.model.parametersStale
 import com.garfiec.librechat.core.model.request.MAX_MANUAL_SKILLS
+import com.garfiec.librechat.core.model.request.NO_PARENT
 import com.garfiec.librechat.feature.chat.components.AttachedFile
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.NEW_CHAT_DRAFT_KEY
@@ -29,6 +30,7 @@ import com.garfiec.librechat.feature.chat.util.stabilizeMessageInstances
 import com.garfiec.librechat.feature.chat.util.withoutDeletedMessage
 import com.garfiec.librechat.feature.chat.util.withoutLivePartial
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
+import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ComposerSnapshot
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationLoadHandle
 import com.garfiec.librechat.feature.chat.viewmodel.PendingUnpin
@@ -255,21 +257,18 @@ class ConversationLoadDelegate(
                 revalidateMessages(conversationId)
                 revalidated.value = true
             }
-            // buildActiveMessagePath is pure/synchronous CPU work; computing it on the Default
-            // dispatcher keeps the tree walk off Main. Combining the active-branch selection in
-            // (rather than peeking handle.state inside the map) keeps the branch snapshot
-            // consistent with the emission — no torn read — and means switchBranch only has to
-            // mutate activeBranches: the heavy recompute happens here off Main, not on the click
-            // thread. The result feeds a StateFlow (not a Compose snapshot), so it's safe off-Main.
+            // Combining the active-branch selection in means switchBranch only has to mutate
+            // activeBranches: the path is rebuilt here, off Main (see emissionFor), not on the
+            // click thread. flowOn keeps the repository's row mapping off Main too.
             combine(
                 messageRepository.observeMessages(conversationId),
                 handle.stateFlow.map { it.activeBranches }.distinctUntilChanged(),
                 revalidated,
-            ) { messages, branches, settled ->
-                messagePathEmission(messages, branches, settled)
-            }
+                ::ThreadRead,
+            )
                 .flowOn(defaultDispatcher)
-                .collect { emission ->
+                .collect { read ->
+                    val emission = emissionFor(read)
                     val displayMessages = emission.displayMessages
                     val settled = emission.revalidated
                     showEmission(emission)
@@ -334,7 +333,7 @@ class ConversationLoadDelegate(
             val result = messageRepository.fetchMessagesFull(conversationId)
             val read = (result as? Result.Success)?.data?.takeIf { it.isNotEmpty() }
             val emission = read?.let { messages ->
-                withContext(defaultDispatcher) { messagePathEmission(messages, handle.state.activeBranches, settled = true) }
+                emissionFor(ThreadRead(messages, handle.state.activeBranches, settled = true))
             }
             // A stream started, or a Final or send wrote the thread while the read was out: that
             // state is newer than the read.
@@ -396,21 +395,25 @@ class ConversationLoadDelegate(
         }
     }
 
-    /** The Room reconcile's transform: a read of [messages] under [branches] as the path to show. */
-    private fun messagePathEmission(
-        messages: List<Message>,
-        branches: Map<String, Int>,
-        settled: Boolean,
-    ): MessagePathEmission {
+    /**
+     * [read] as the thread to show, built off Main and rebuilt until it was built on the thread still
+     * on screen: a send or un-send in between is newer than the read. The caller must show it without
+     * suspending first.
+     */
+    private suspend fun emissionFor(read: ThreadRead): MessagePathEmission {
+        while (true) {
+            val baseline = handle.state
+            val emission = withContext(defaultDispatcher) { messagePathEmission(read, baseline) }
+            if (handle.state.hasSameThreadAs(baseline)) return emission
+        }
+    }
+
+    /** The Room reconcile's transform: [read] as the path to show, over [baseline], the thread on screen. */
+    private fun messagePathEmission(read: ThreadRead, baseline: ChatUiState): MessagePathEmission {
         // Reuse on-screen Message instances that changed only in volatile fields, so
         // the rebuilt path stays value-equal and the cosmetic Room reconcile conflates
-        // instead of re-rendering the list (see [stabilizeMessageInstances]). The
-        // baseline is read straight from handle.state, not a combine input: the
-        // completion path writes finalized messages into the state *outside* this flow
-        // (finalizeChatDisplay) and happens-before the cacheMessages write that
-        // triggers this emission, so handle.state reflects the true on-screen state.
-        val baseline = handle.state
-        val stabilized = stabilizeMessageInstances(messages, baseline.messages)
+        // instead of re-rendering the list (see [stabilizeMessageInstances]).
+        val stabilized = stabilizeMessageInstances(read.messages, baseline.messages)
         // A handed-off new chat seeds the just-sent user message (pendingResumeUserMessage):
         // the server persists the request only when the reply completes or a client drops its
         // stream, so the Room read can be empty mid-stream and the user's message would otherwise
@@ -427,8 +430,10 @@ class ConversationLoadDelegate(
             stabilized.none { it.messageId == seed.messageId || it.isServerCopyOf(seed) }
         }
         val withSeed = retainedPending?.let { stabilized + it } ?: stabilized
+        val liveTurn = baseline.liveTurnIn(withSeed)
+        val withLiveTurn = liveTurn?.unsaved?.let { withSeed + it } ?: withSeed
         // A deletion waiting on its Undo or read-back stays off every read, as the server will have it.
-        val merged = baseline.content.pendingDeletions.fold(withSeed) { rows, pending ->
+        val merged = baseline.content.pendingDeletions.fold(withLiveTurn) { rows, pending ->
             rows.withoutDeletedMessage(pending.removed)
         }
         // An attached run's reply is in the bubble, and may also be in this read as the
@@ -441,15 +446,19 @@ class ConversationLoadDelegate(
         // an earlier read would show the pre-turn branch.
         val unpin = baseline.content.unpinWhenCached
             ?.takeIf { stale -> merged.any { it.messageId == stale.messageId } }
-        val pathBranches = unpin?.let { branches - it.keys } ?: branches
+        val pathBranches = unpin?.let { read.branches - it.keys } ?: read.branches
+        // A kept message whose parent the read lacks (sent right after one that failed unsaved) would
+        // count as a root and hide the history, so it goes after the rest of the path instead.
+        val orphan = liveTurn?.unsaved?.takeIf { merged.lacksParentOf(it.messageId) }
+        val rows = orphan?.let { row -> merged.filterNot { it.messageId == row.messageId } } ?: merged
+        val path = attachedRun?.displayPath(rows, pathBranches)
+            ?: buildActiveMessagePath(rows, pathBranches, liveTurn?.anchorId)
         return MessagePathEmission(
             messages = merged,
-            displayMessages = (
-                attachedRun?.displayPath(merged, pathBranches)
-                    ?: buildActiveMessagePath(merged, pathBranches)
-                ).withoutLivePartial(liveReplyId),
+            displayMessages = (if (orphan == null) path else path + baseline.displayMessages.last())
+                .withoutLivePartial(liveReplyId),
             retainedPending = retainedPending,
-            revalidated = settled,
+            revalidated = read.settled,
             appliedUnpin = unpin,
         )
     }
@@ -684,6 +693,40 @@ class ConversationLoadDelegate(
  * `accountId:conversationId:updatedAt`. Touched only on the main thread.
  */
 private val conversationBackfillDone = HashSet<String>()
+
+/** One read of a thread's rows, with the branch selection to show it under. */
+private class ThreadRead(val messages: List<Message>, val branches: Map<String, Int>, val settled: Boolean)
+
+/** The streaming turn against a read: the message its reply hangs from, and that message if the read lacks it. */
+private class LiveTurn(val anchorId: String, val unsaved: Message?)
+
+/**
+ * The live turn's message in [rows]. While a turn streams, its path is cut at the message the reply
+ * hangs from, so that is the last one shown; a reply there (a recovered stream) anchors nothing.
+ *
+ * The server's copy has an id of its own. Only a row not already on screen can be that copy: a retry
+ * has the same parent and text as its original.
+ */
+private fun ChatUiState.liveTurnIn(rows: List<Message>): LiveTurn? {
+    if (!isStreaming) return null
+    val tail = displayMessages.lastOrNull()?.message?.takeIf { it.isCreatedByUser } ?: return null
+    if (rows.any { it.messageId == tail.messageId }) return LiveTurn(tail.messageId, unsaved = null)
+    val known = messages.mapTo(HashSet()) { it.messageId }
+    val serverCopy = rows.lastOrNull { it.messageId !in known && it.isServerCopyOf(tail) }
+    return LiveTurn(serverCopy?.messageId ?: tail.messageId, unsaved = tail.takeIf { serverCopy == null })
+}
+
+/** Nothing an emission is built on changed. The live reply's text changes none of these. */
+private fun ChatUiState.hasSameThreadAs(other: ChatUiState): Boolean =
+    messages === other.messages &&
+        displayMessages === other.displayMessages &&
+        isStreaming == other.isStreaming &&
+        content.attachedRun == other.content.attachedRun
+
+private fun List<Message>.lacksParentOf(messageId: String): Boolean {
+    val parentId = firstOrNull { it.messageId == messageId }?.parentMessageId
+    return !parentId.isNullOrBlank() && parentId != NO_PARENT && none { it.messageId == parentId }
+}
 
 private data class MessagePathEmission(
     val messages: List<Message>,

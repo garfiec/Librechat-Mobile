@@ -30,10 +30,10 @@ class MessageTreeDelegate(
     fun switchBranch(parentMessageId: String, siblingIndex: Int) {
         // Ignore branch switches mid-stream: the in-flight reply's path is truncated at
         // its parent (see anchorStreamTo / buildActiveMessagePath's streamingLeafId), and
-        // mutating activeBranches re-triggers loadConversation's combine, which rebuilds
-        // displayMessages WITHOUT the leaf — un-truncating the path and dropping the
-        // streaming reply back to the end. rerunEdit/regenerateMessage are likewise
-        // gated on isStreaming; this closes the same gap for sibling navigation.
+        // the reload that mutating activeBranches triggers keeps that cut: the switch would
+        // not show, and would move the path once the reply ends. A temporary chat's rebuild
+        // below has no leaf and would drop the reply to the end. rerunEdit/regenerateMessage
+        // are likewise gated on isStreaming.
         if (handle.state.isStreaming) return
         // In a saved chat only the branch selection changes; the observeMessages/activeBranches
         // combine in loadConversation recomputes displayMessages off the Main thread in response.
@@ -66,11 +66,9 @@ class MessageTreeDelegate(
      * The full tree stays in `messages` and the DB, so the old branch remains
      * reachable via sibling navigation, and on Final the untruncated path is rebuilt
      * in memory by [finalizeChatDisplay] (normal + temp chats) or by the background
-     * Room reconcile (comparison chats). This truncated displayMessages then simply
-     * persists in state for the duration of the stream: safe because no streaming
-     * entry point writes to Room mid-stream and none mutate activeBranches, so the
-     * Room observer never re-emits to rebuild (and un-truncate) the path before the
-     * stream completes.
+     * Room reconcile (comparison chats). A reload that settles mid-stream takes the last
+     * displayed message as the anchor (ConversationLoadDelegate), so nothing may append to
+     * or re-cut the displayed path while the reply streams.
      */
     fun anchorStreamTo(parentMessageId: String) {
         handle.update {
