@@ -32,10 +32,13 @@ interface MessageRepository {
     suspend fun insertPlayground(conversationId: String, request: PlaygroundInsertRequest): Result<String>
 
     /**
-     * Fetches a conversation's messages and upserts them into the cache. [toolPreviews] asks the
-     * server for bounded previews of settled tool calls (v0.8.9-rc1); previewed rows are cached WITH
-     * their markers, so nothing reads them as complete. Deliberately no default: every caller states
-     * whether shortened tool output is acceptable for what it does with the result.
+     * Fetches a conversation's messages and writes them to the cache. Rows cached before the request
+     * that the server no longer lists are deleted; rows cached while it is out are kept.
+     *
+     * [toolPreviews] asks the server for bounded previews of settled tool calls (v0.8.9-rc1);
+     * previewed rows are cached WITH their markers, so nothing reads them as complete. Deliberately
+     * no default: every caller states whether shortened tool output is acceptable for what it does
+     * with the result.
      */
     suspend fun getMessages(conversationId: String, toolPreviews: Boolean): Result<List<Message>>
 
@@ -103,8 +106,8 @@ interface MessageRepository {
     suspend fun cacheMessages(messages: List<Message>, originAccount: AccountId?)
 
     /**
-     * Re-reads a conversation's messages from the server and **replaces** its cached rows, so
-     * server-side deletions disappear locally where [getMessages]' upsert would leave them behind.
+     * Re-reads a conversation's messages from the server and **replaces** all its cached rows,
+     * including any cached while the request is out, which [getMessages] keeps.
      *
      * [originAccount] carries the same origin-capture contract as [cacheMessages], and here it gates
      * the network leg too: a deferred caller whose origin is no longer the live account is skipped

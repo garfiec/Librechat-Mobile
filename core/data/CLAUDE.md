@@ -13,8 +13,8 @@ storage.
   is always driven from inside a request that already hopped.
 - Entities are internal; feature modules see `:core:model` domain models.
 - DAO reads the UI observes return `Flow`, not suspend functions.
-- Read-through cache: emit Room, fetch, upsert (Room re-emits); on network error the cache stays
-  visible and the error is surfaced separately.
+- Read-through cache: emit Room, fetch, upsert and drop the rows the server no longer has (Room
+  re-emits); on network error the cache stays visible and the error is surfaced separately.
 
 ## Account-keyed token store (`CommonTokenDataStore`)
 

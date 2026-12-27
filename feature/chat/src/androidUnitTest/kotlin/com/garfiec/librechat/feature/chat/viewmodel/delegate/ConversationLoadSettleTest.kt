@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
@@ -19,6 +20,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -130,6 +132,37 @@ class ConversationLoadSettleTest {
     }
 
     @Test
+    fun `a turn finalized while the fetch was out is cached again after it`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(dispatcher + Job())
+        val sent = message("u1", parentId = null, isUser = true)
+        val turn = CachedTurn(listOf(sent, message("a1", parentId = "u1")), AccountId("srv:user-1"))
+        var cached: CachedTurn? = null
+        val messageRepository = mockk<MessageRepository>(relaxed = true)
+        every { messageRepository.observeMessages(CONVERSATION_ID) } returns MutableStateFlow(emptyList<Message>())
+        coEvery { messageRepository.getMessages(CONVERSATION_ID, any()) } coAnswers {
+            cached = turn
+            Result.Success(listOf(sent))
+        }
+        val flow = MutableStateFlow(ChatUiState(conversation = ConversationMetaState(conversationId = CONVERSATION_ID)))
+        val delegate = conversationLoadDelegate(
+            ChatStateHandle(flow, scope),
+            messageRepository,
+            dispatcher,
+            lastCachedTurn = { cached },
+        )
+
+        delegate.loadConversation(CONVERSATION_ID)
+        runCurrent()
+
+        coVerifyOrder {
+            messageRepository.getMessages(CONVERSATION_ID, any())
+            messageRepository.cacheMessages(turn.messages, turn.originAccount)
+        }
+        scope.cancel()
+    }
+
+    @Test
     fun `a temporary chat's load shows the server's thread and writes nothing to Room`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val scope = CoroutineScope(dispatcher + Job())
@@ -230,6 +263,7 @@ class ConversationLoadSettleTest {
         messageRepository: MessageRepository,
         dispatcher: CoroutineDispatcher,
         conversationRepository: ConversationRepository = mockk(relaxed = true),
+        lastCachedTurn: () -> CachedTurn? = { null },
     ) = ConversationLoadDelegate(
         handle = ConversationLoadHandle(root),
         messageRepository = messageRepository,
@@ -242,6 +276,7 @@ class ConversationLoadSettleTest {
         onMessagesSettled = {},
         currentModelSpecs = { null },
         currentAccountId = { "srv:user-1" },
+        lastCachedTurn = lastCachedTurn,
     )
 
     private fun temporaryState(messages: List<Message>, displayed: List<Message> = messages) = ChatUiState(
