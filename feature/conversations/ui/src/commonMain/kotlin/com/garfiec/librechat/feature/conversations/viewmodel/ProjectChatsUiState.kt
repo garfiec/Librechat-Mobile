@@ -21,6 +21,7 @@ data class ProjectChatsUiState(
     val isRefreshing: Boolean = false,
     /** The last first page failed: with no chats held, the error state stands in for the list. */
     val loadFailed: Boolean = false,
+    val loadMoreFailed: Boolean = false,
     val nextCursor: String? = null,
     val hasMore: Boolean = true,
     val sort: ProjectChatsSort = ProjectChatsSort.UPDATED,

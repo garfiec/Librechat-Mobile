@@ -59,5 +59,6 @@ fun ProjectsScreen(
         onEditProject = viewModel::editProject,
         onDeleteProject = viewModel::deleteProject,
         modifier = modifier,
+        onRetryLoadMore = viewModel::retryLoadMore,
     )
 }

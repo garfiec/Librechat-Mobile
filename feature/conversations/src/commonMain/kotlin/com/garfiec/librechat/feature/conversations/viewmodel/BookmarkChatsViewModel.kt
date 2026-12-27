@@ -241,6 +241,7 @@ class BookmarkChatsViewModel(
                     it.copy(
                         isLoading = paging.isLoading || !answered,
                         isRefreshing = paging.isRefreshing,
+                        loadMoreFailed = paging.loadMoreFailed,
                         hasMore = paging.nextCursor != null,
                     )
                 }
@@ -287,6 +288,10 @@ class BookmarkChatsViewModel(
 
     fun loadMore() {
         if (isLive()) pager.loadMore()
+    }
+
+    fun retryLoadMore() {
+        if (isLive()) pager.retryLoadMore()
     }
 
     private fun checkStillExists() {

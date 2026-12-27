@@ -235,8 +235,10 @@ class FilesViewModel(
     }
 
     private var loadMoreJob: Job? = null
+    private var firstPageJob: Job? = null
 
     private fun loadFirstPage(refreshing: Boolean) {
+        firstPageJob?.cancel()
         loadMoreJob?.cancel()
         updateTransient {
             if (refreshing) {
@@ -245,7 +247,7 @@ class FilesViewModel(
                 copy(isLoading = true, isLoadingMore = false, error = null)
             }
         }
-        viewModelScope.launch {
+        firstPageJob = viewModelScope.launch {
             when (val result = fetchFirstPage()) {
                 is Result.Success -> {
                     displayDataCache.clear()
@@ -256,6 +258,7 @@ class FilesViewModel(
                             isRefreshing = false,
                             nextCursor = result.data.nextCursor,
                             loadMoreFailed = false,
+                            error = null,
                         )
                     }
                 }

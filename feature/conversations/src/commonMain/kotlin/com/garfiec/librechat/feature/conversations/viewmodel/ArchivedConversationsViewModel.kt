@@ -92,7 +92,7 @@ class ArchivedConversationsViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val error = loadFirstPage()
-            _uiState.update { it.copy(isLoading = false, error = error ?: it.error) }
+            _uiState.update { it.copy(isLoading = false, error = error) }
         }
     }
 
@@ -101,7 +101,7 @@ class ArchivedConversationsViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isRefreshing = true) }
             val error = loadFirstPage()
-            _uiState.update { it.copy(isRefreshing = false, error = error ?: it.error) }
+            _uiState.update { it.copy(isRefreshing = false, error = error) }
         }
     }
 

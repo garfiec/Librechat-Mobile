@@ -58,6 +58,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
+import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.project_available_empty
 import com.garfiec.librechat.feature.conversations.resources.project_available_load_failed
@@ -415,7 +416,7 @@ fun AvailableProjectFilesSheet(
     onPick: (fileId: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
+    AdaptiveModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.clearFocusOnTap()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Text(
                 text = stringResource(Res.string.project_files_choose),

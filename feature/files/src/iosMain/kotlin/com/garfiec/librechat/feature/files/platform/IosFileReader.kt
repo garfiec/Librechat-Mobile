@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.files.platform
 
+import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.toByteArray
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
@@ -11,8 +12,13 @@ class IosFileReader : FileReader {
 
     override fun readBytes(fileRef: Any): ByteArray? {
         val url = fileRef as? NSURL ?: return null
-        val data = NSData.dataWithContentsOfURL(url) ?: return null
-        return data.toByteArray()
+        return try {
+            val data = NSData.dataWithContentsOfURL(url) ?: return null
+            data.toByteArray()
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Logger.w(e) { "Couldn't read file" }
+            null
+        }
     }
 
     override fun getFileName(fileRef: Any): String? {

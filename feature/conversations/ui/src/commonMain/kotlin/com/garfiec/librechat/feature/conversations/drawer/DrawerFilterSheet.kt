@@ -139,7 +139,7 @@ internal fun DrawerFilterSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 44.dp)
+                            .heightIn(min = 48.dp)
                             .selectable(selected = selected, role = Role.RadioButton) { draft = draft.copy(dateRange = range) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

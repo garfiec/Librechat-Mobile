@@ -146,6 +146,7 @@ fun ProjectChatsScreenContent(
     /** The user may share the project itself: the top bar's Share. */
     canShareProject: Boolean = false,
     sharingActions: ProjectSharingActions? = null,
+    onRetryLoadMore: () -> Unit = {},
 ) {
     val uiState by rememberUpdatedState(state)
     val rights = uiState.rights
@@ -166,7 +167,7 @@ fun ProjectChatsScreenContent(
         derivedStateOf {
             val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val totalItems = listState.layoutInfo.totalItemsCount
-            lastVisibleIndex >= totalItems - 3 && uiState.hasMore && !uiState.isLoading
+            lastVisibleIndex >= totalItems - 3 && uiState.hasMore && !uiState.isLoading && !uiState.loadMoreFailed
         }
     }
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
@@ -316,6 +317,13 @@ fun ProjectChatsScreenContent(
                         ) {
                             AdaptiveCircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
+                    }
+                } else if (uiState.loadMoreFailed && uiState.conversationCount > 0) {
+                    item(key = "load_more_failed", contentType = "load_more_failed") {
+                        ErrorBanner(
+                            message = stringResource(Res.string.project_chats_load_failed),
+                            onRetry = onRetryLoadMore,
+                        )
                     }
                 }
             }

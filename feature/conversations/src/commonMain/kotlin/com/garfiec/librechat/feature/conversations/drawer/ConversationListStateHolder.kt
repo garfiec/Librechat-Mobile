@@ -105,6 +105,10 @@ class ConversationListStateHolder(
     /** When the unfiltered first page last loaded; a failed load leaves it. */
     private var page1LoadedAtMillis: Long? = null
     private var staleReload: Job? = null
+    private var initialLoadJob: Job? = null
+    private var loadMoreJob: Job? = null
+    private var refreshJob: Job? = null
+    private var generation = 0
 
     /** The ids Room held on its last emission, so a row that leaves it leaves the filtered list too. */
     private var roomIds: Set<String> = emptySet()
@@ -175,14 +179,17 @@ class ConversationListStateHolder(
     }
 
     private fun loadInitialConversations() {
-        scope.launch {
-            loadPage(cursor = null)
+        initialLoadJob?.cancel()
+        val gen = generation
+        initialLoadJob = scope.launch {
+            loadPage(cursor = null, gen = gen)
         }
     }
 
-    private suspend fun loadPage(cursor: String?): Boolean {
-        _filters.value?.let { return loadFilteredPage(it, cursor) }
+    private suspend fun loadPage(cursor: String?, gen: Int = generation): Boolean {
+        _filters.value?.let { return loadFilteredPage(it, cursor, gen) }
         val result = conversationRepository.loadNextPage(cursor = cursor)
+        if (gen != generation) return false
         return if (result is Result.Success) {
             nextCursor = result.data
             _hasMore.value = result.data != null
@@ -205,9 +212,13 @@ class ConversationListStateHolder(
      * One page of the filtered list; the first replaces what was paged in. A reply for filters the
      * user has since changed is dropped.
      */
-    private suspend fun loadFilteredPage(filters: ConversationListFilters, cursor: String?): Boolean {
+    private suspend fun loadFilteredPage(
+        filters: ConversationListFilters,
+        cursor: String?,
+        gen: Int = generation,
+    ): Boolean {
         val result = conversationRepository.getConversationsFiltered(filters, cursor = cursor)
-        if (_filters.value != filters) return false
+        if (gen != generation || _filters.value != filters) return false
         return if (result is Result.Success) {
             val page = result.data.conversations
             filteredRows = if (cursor == null) {
@@ -240,6 +251,10 @@ class ConversationListStateHolder(
     fun setFilters(filters: ConversationListFilters?) {
         val next = filters?.takeIf { it.isActive }
         if (next == _filters.value) return
+        val gen = ++generation
+        initialLoadJob?.cancel()
+        loadMoreJob?.cancel()
+        refreshJob?.cancel()
         filterLoadJob?.cancel()
         _filters.value = next
         filteredRows = emptyList()
@@ -249,18 +264,19 @@ class ConversationListStateHolder(
         // Not until the first page says so: a load-more meanwhile would fetch that page twice.
         _hasMore.value = next == null
         _isLoadingMore.value = false
+        _isRefreshing.value = false
         regroup()
         if (next == null) {
             nextCursor = null
-            filterLoadJob = scope.launch { loadPage(cursor = null) }
+            filterLoadJob = scope.launch { loadPage(cursor = null, gen = gen) }
             return
         }
         _isRefreshing.value = true
         filterLoadJob = scope.launch {
             try {
-                loadFilteredPage(next, cursor = null)
+                loadFilteredPage(next, cursor = null, gen = gen)
             } finally {
-                if (_filters.value == next) _isRefreshing.value = false
+                if (gen == generation && _filters.value == next) _isRefreshing.value = false
             }
         }
     }
@@ -286,24 +302,36 @@ class ConversationListStateHolder(
 
     fun loadMoreConversations() {
         if (_isLoadingMore.value || !_hasMore.value) return
+        val gen = generation
         _isLoadingMore.value = true
-        scope.launch {
-            loadPage(cursor = if (_filters.value != null) filteredCursor else nextCursor)
-            _isLoadingMore.value = false
+        loadMoreJob = scope.launch {
+            try {
+                loadPage(cursor = if (_filters.value != null) filteredCursor else nextCursor, gen = gen)
+            } finally {
+                if (gen == generation) _isLoadingMore.value = false
+            }
         }
     }
 
     fun refreshConversations() {
+        initialLoadJob?.cancel()
+        loadMoreJob?.cancel()
+        refreshJob?.cancel()
+        val gen = ++generation
         _isRefreshing.value = true
-        scope.launch {
-            nextCursor = null
-            _hasMore.value = true
-            coroutineScope {
-                launch { loadPage(cursor = null) }
-                launch { conversationRepository.syncFavoritesFromServer() }
-                launch { conversationRepository.syncPinnedFromServer() }
+        _isLoadingMore.value = false
+        refreshJob = scope.launch {
+            try {
+                nextCursor = null
+                _hasMore.value = true
+                coroutineScope {
+                    launch { loadPage(cursor = null, gen = gen) }
+                    launch { conversationRepository.syncFavoritesFromServer() }
+                    launch { conversationRepository.syncPinnedFromServer() }
+                }
+            } finally {
+                if (gen == generation) _isRefreshing.value = false
             }
-            _isRefreshing.value = false
         }
     }
 
@@ -320,8 +348,10 @@ class ConversationListStateHolder(
         if (staleReload?.isActive == true) return
         val age = page1LoadedAtMillis?.let { nowMillis() - it }
         if (age != null && age in 0 until STALE_AFTER.inWholeMilliseconds) return
+        val gen = generation
         staleReload = scope.launch {
             val result = conversationRepository.loadNextPage(cursor = null)
+            if (gen != generation) return@launch
             if (result !is Result.Success) {
                 Logger.w((result as? Result.Error)?.exception) { "Failed to reload conversations page" }
                 return@launch
@@ -390,12 +420,21 @@ class ConversationListStateHolder(
         conversations.filter { TitleMatch.matches(it.title, query) }
 
     fun reset() {
+        ++generation
+        initialLoadJob?.cancel()
+        initialLoadJob = null
+        loadMoreJob?.cancel()
+        loadMoreJob = null
+        refreshJob?.cancel()
+        refreshJob = null
         staleReload?.cancel()
+        staleReload = null
         page1LoadedAtMillis = null
         searchObserverJob?.cancel()
         searchObserverJob = null
         remoteTitleHits = emptyList()
         filterLoadJob?.cancel()
+        filterLoadJob = null
         _filters.value = null
         filteredRows = emptyList()
         filteredCursor = null

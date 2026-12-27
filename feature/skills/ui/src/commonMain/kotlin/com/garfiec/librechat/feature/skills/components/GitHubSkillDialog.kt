@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +21,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
+import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.skills.resources.*
 import com.garfiec.librechat.feature.skills.resources.Res
 import com.garfiec.librechat.feature.skills.viewmodel.GitHubSkillImportError
@@ -39,6 +42,7 @@ class GitHubSkillDialogActions(
 fun GitHubSkillDialog(state: GitHubSkillImportUiState, actions: GitHubSkillDialogActions) {
     AdaptiveAlertDialog(
         onDismissRequest = actions.onDismiss,
+        modifier = Modifier.clearFocusOnTap(),
         title = { Text(stringResource(Res.string.skill_github)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -54,6 +58,9 @@ fun GitHubSkillDialog(state: GitHubSkillImportUiState, actions: GitHubSkillDialo
                         autoCorrectEnabled = false,
                         imeAction = ImeAction.Go,
                     ),
+                    keyboardActions = KeyboardActions(
+                        onGo = { if (state.source.isNotBlank() && !state.installing) actions.onInstall() },
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 state.choices?.let { choices ->
@@ -64,6 +71,7 @@ fun GitHubSkillDialog(state: GitHubSkillImportUiState, actions: GitHubSkillDialo
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
                                     .selectable(
                                         selected = choice.path == state.selectedPath,
                                         enabled = !state.installing,
