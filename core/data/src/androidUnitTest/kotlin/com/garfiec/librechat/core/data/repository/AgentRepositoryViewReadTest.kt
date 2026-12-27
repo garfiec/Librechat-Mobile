@@ -61,6 +61,26 @@ class AgentRepositoryViewReadTest {
         assertThat(listed.map { it.id }).containsExactly("a1", "a2")
     }
 
+    /** The agent page opens an agent the user may edit through the EDIT read alone. */
+    @Test
+    fun `reading an agent to edit that is newer than the cached list has the list read again`() = runTest {
+        coEvery { agentsApi.getAgents(null) } returnsMany listOf(
+            AgentListResponse(data = listOf(Agent(id = "a1"))),
+            AgentListResponse(data = listOf(Agent(id = "a1"), Agent(id = "a2"))),
+        )
+        coEvery { agentsApi.getAgentForEditing(any()) } answers { Agent(id = firstArg()) }
+        val repository = repository()
+        repository.getAgents()
+
+        repository.getAgentForEditing("a1")
+        repository.getAgents()
+        coVerify(exactly = 1) { agentsApi.getAgents(null) }
+
+        repository.getAgentForEditing("a2")
+        val listed = (repository.getAgents() as Result.Success).data
+        assertThat(listed.map { it.id }).containsExactly("a1", "a2")
+    }
+
     // What decoding a VIEW body yields: the model's "general" default and not promoted.
     private fun viewBody(id: String) = Agent(id = id, model = "gpt-5")
 

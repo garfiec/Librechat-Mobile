@@ -104,8 +104,7 @@ class AgentRepositoryImpl(
         // isPublic and the contacts' detail.
         return safeApiCall {
             val agent = agentsApi.getAgent(id)
-            // Shared or created since the list was read: a chat started on it looks for it there.
-            if (cache.peek { agents -> agents.none { it.id == id } } == true) cache.invalidate()
+            dropListWithout(id)
             // Decoding the VIEW body fills in "general"/false; those are not the agent's.
             val listed = listedLabels.get(id)
             agent.copy(
@@ -120,9 +119,19 @@ class AgentRepositoryImpl(
         // No cache read: list rows and the VIEW route both lack instructions, the full tools and category.
         return safeApiCall {
             val agent = agentsApi.getAgentForEditing(id)
+            dropListWithout(id)
             // The binding alone doesn't say whether the runtime is a remote A2A agent; the list row does.
             if (agent.sdkRuntime == null) agent else agent.copy(runtime = listedLabels.get(id)?.runtime)
         }
+    }
+
+    /**
+     * Shared or created since the list was read: a chat started on it looks for it there. Doesn't
+     * bump [revision], whose collectors read agents through here and would never settle on one the
+     * list leaves out.
+     */
+    private suspend fun dropListWithout(id: String) {
+        if (cache.peek { agents -> agents.none { it.id == id } } == true) cache.invalidate()
     }
 
     override suspend fun createAgent(request: CreateAgentRequest): Result<Agent> {
