@@ -21,7 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -60,13 +62,18 @@ fun QuoteReplySheet(
     snackbarHostState: SnackbarHostState,
     actions: QuoteReplyActions,
 ) {
+    // Read through state: dictation starts as the sheet opens, and a glass sheet can miss a change to
+    // what its content captured in the frames before it is up.
+    val currentReply by rememberUpdatedState(reply)
+    val currentRecording by rememberUpdatedState(isRecording)
+    val currentTranscribing by rememberUpdatedState(isTranscribing)
     AdaptiveModalBottomSheet(
         onDismissRequest = actions.onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         dragHandle = { LowProfileDragHandle() },
     ) {
         Box {
-            QuoteReplySheetContent(reply, isRecording, isTranscribing, actions)
+            QuoteReplySheetContent(currentReply, currentRecording, currentTranscribing, actions)
             // The screen's own snackbar is behind the sheet, and dictation reports its failures there.
             AdaptiveSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
