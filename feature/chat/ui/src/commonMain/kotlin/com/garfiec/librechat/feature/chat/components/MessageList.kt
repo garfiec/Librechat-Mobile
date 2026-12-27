@@ -514,9 +514,17 @@ fun MessageList(
     val currentIsStreaming by rememberUpdatedState(isStreaming)
     val currentIsNearBottom by rememberUpdatedState(isNearBottom)
     val currentSyncHold by rememberUpdatedState(syncHold)
-    LaunchedEffect(isStreaming) {
-        if (isStreaming && !followsResponse) pinnedToTail = false
-    }
+    OpenedTailEffect(
+        listState = listState,
+        state = follower,
+        // A chat can compose with its run already attached, before the opening scroll has pinned it.
+        isStreaming = isStreaming && hasScrolledToBottom,
+        isPinned = { pinnedToTail },
+        onRelease = unpinTail,
+        lastUserMessageId = displayMessages.getOrNull(tailUserIndex)?.message?.messageId,
+        hasReply = { replyLength() > 0 || streamingToolCallCount > 0 },
+        extraEndPx = extraEndPx,
+    )
     LaunchedEffect(Unit) {
         var wasScrolling = false
         snapshotFlow {

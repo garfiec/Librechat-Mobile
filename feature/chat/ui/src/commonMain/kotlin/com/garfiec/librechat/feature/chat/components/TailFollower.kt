@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -285,6 +286,82 @@ internal fun TailFollowEffects(
         }
     }
 }
+
+/**
+ * With [LocalFollowResponse] off, a run ends the pin an opened chat holds on its tail (see
+ * [nextTailPin]): the rest of the reply is the reader's. A chat opened while its reply is being
+ * written keeps the pin until the text so far has arrived and measured in ([holdUntilSettled]),
+ * or it would open above a reply that fills in below the screen. A message sent since the open is
+ * [TailFollowEffects]' to show.
+ */
+@Composable
+internal fun OpenedTailEffect(
+    listState: LazyListState,
+    state: TailFollowerState,
+    isStreaming: Boolean,
+    isPinned: () -> Boolean,
+    onRelease: () -> Unit,
+    lastUserMessageId: String?,
+    hasReply: () -> Boolean,
+    extraEndPx: Float = 0f,
+) {
+    val follows by rememberUpdatedState(LocalFollowResponse.current)
+    val currentIsPinned by rememberUpdatedState(isPinned)
+    val nearBottomPx = rememberNearBottomThresholdPx()
+    val currentOnRelease by rememberUpdatedState(onRelease)
+    val currentHasReply by rememberUpdatedState(hasReply)
+    val currentExtraEndPx by rememberUpdatedState(extraEndPx)
+    var pinnedUserMessageId by remember { mutableStateOf<String?>(null) }
+    val pinned = isPinned()
+    LaunchedEffect(isStreaming, pinned, lastUserMessageId) {
+        if (!isStreaming && pinned) pinnedUserMessageId = lastUserMessageId
+    }
+    LaunchedEffect(isStreaming) {
+        if (!isStreaming || follows) return@LaunchedEffect
+        val sentSinceOpen = pinnedUserMessageId != null && pinnedUserMessageId != lastUserMessageId
+        if (!sentSinceOpen) {
+            snapshotFlow { currentHasReply() || !currentIsPinned() }.first { it }
+            // Held throughout, not per scroll: the pin reads a scroll that isn't ours as the
+            // reader's, and isScrollInProgress outlasts the call.
+            state.programmaticScroll = true
+            try {
+                holdUntilSettled(listState, { currentIsPinned() }, { currentExtraEndPx }, nearBottomPx)
+            } finally {
+                state.programmaticScroll = false
+            }
+        }
+        currentOnRelease()
+    }
+}
+
+/**
+ * Keeps [listState] on its tail until [OPENED_TAIL_QUIET_MS] pass without a push of [settlePx] or
+ * more. Messages draw blank first and fill in later, which moves the tail far in one step; a reply
+ * being written moves it a line at a time.
+ */
+private suspend fun holdUntilSettled(
+    listState: LazyListState,
+    isPinned: () -> Boolean,
+    extraEndPx: () -> Float,
+    settlePx: Float,
+) {
+    val start = withFrameMillis { it }
+    var lastPush = start
+    while (isPinned()) {
+        val now = withFrameMillis { it }
+        if (now - lastPush >= OPENED_TAIL_QUIET_MS || now - start >= OPENED_TAIL_MAX_MS) return
+        val overhang = listState.layoutInfo.tailOverhang(extraEndPx())
+        if (overhang > settlePx) lastPush = now
+        if (overhang > TAIL_REST_SLOP_PX && isPinned()) {
+            listState.scrollToTail(listState.layoutInfo.totalItemsCount - 1, extraEndPx())
+        }
+    }
+}
+
+private const val OPENED_TAIL_QUIET_MS = 2_000L
+
+/** The longest an opened chat's tail is held, however much its messages still move. */
+private const val OPENED_TAIL_MAX_MS = 10_000L
 
 /**
  * Scrolls to where a list's tail rests: its end, less [extraEndPx] of reading room. That room lets

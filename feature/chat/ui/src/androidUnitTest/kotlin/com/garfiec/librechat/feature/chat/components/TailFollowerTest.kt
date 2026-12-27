@@ -102,6 +102,43 @@ class TailFollowerTest {
     }
 
     @Test
+    fun withoutFollowingAChatOpenedMidReplyShowsTheTextSoFarThenStaysPut() {
+        var pinned by mutableStateOf(true)
+        var replyHeight by mutableIntStateOf(0)
+        var earlierHeight by mutableIntStateOf(50)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            CompositionLocalProvider(LocalFollowResponse provides false) {
+                OpenedTailEffect(
+                    listState = listState,
+                    state = rememberTailFollowerState(),
+                    isStreaming = streaming,
+                    isPinned = { pinned },
+                    onRelease = { pinned = false },
+                    lastUserMessageId = lastUserMessageId,
+                    hasReply = { replyHeight > 0 },
+                )
+                LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                    items(4) { Box(Modifier.height(earlierHeight.dp)) }
+                    item { Box(Modifier.height(replyHeight.dp)) }
+                }
+            }
+        }
+        advance()
+        change { streaming = true }
+        change { replyHeight = 100 }
+        // Earlier replies draw blank first and fill in late, one after the other.
+        change { earlierHeight = 1_000 }
+        assertThat(atEnd()).isTrue()
+        change { replyHeight = 3_000 }
+        assertThat(atEnd()).isTrue()
+        composeRule.mainClock.advanceTimeBy(2_500)
+
+        change { replyHeight = 4_000 }
+        assertThat(atEnd()).isFalse()
+    }
+
+    @Test
     fun theJumpButtonShowsInsideALongLastItemUntilItsEndIsNear() {
         composeRule.setContent {
             LibreChatTheme {
