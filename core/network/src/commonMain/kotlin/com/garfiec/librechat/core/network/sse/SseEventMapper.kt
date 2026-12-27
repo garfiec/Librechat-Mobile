@@ -15,7 +15,6 @@ import com.garfiec.librechat.core.model.SubagentPhase
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.content.SkillLearningStamp
 import com.garfiec.librechat.core.model.mcp.actionOAuthId
-import com.garfiec.librechat.core.model.mcp.mcpOAuthPromptOwnerId
 import com.garfiec.librechat.core.model.mcp.mcpOAuthServerName
 import com.garfiec.librechat.core.model.queuedturn.PromotedSteer
 import kotlinx.serialization.KSerializer
@@ -76,8 +75,8 @@ class SseEventMapper(private val json: Json) {
 
     // Step id -> tool_call id, for `on_run_step_closed`. That frame names the STEP, while every
     // tool-call event on this side is keyed by the tool_call id, and the closure carries no
-    // tool_call of its own — the announcing `on_run_step` is the only place the two ids appear
-    // together.
+    // tool_call of its own — the two ids appear together only on the announcing `on_run_step` and
+    // in a resume frame's `runSteps`.
     private val stepToolCallIds = mutableMapOf<String, String>()
 
     private val subagentArgs = SubagentArgsTracker(json)
@@ -309,13 +308,15 @@ class SseEventMapper(private val json: Json) {
     private fun mapSyncEvents(root: JsonObject): List<StreamEvent> {
         val resumeState = root["resumeState"]?.jsonObject ?: return emptyList()
 
-        // We intentionally do NOT replay `resumeState.runSteps`. The web client
+        // We intentionally do NOT replay `resumeState.runSteps` as events. The web client
         // replays them as on_run_step events to seed its event-sourced step-index
         // map; our client renders tool calls from a flat list keyed by id, and
         // `aggregatedContent` already carries every tool_call part (in-progress
         // with a null output, completed with its output merged in) in order — so
-        // it is the authoritative snapshot. runSteps would only duplicate it; they are read only
-        // to re-follow a subagent call still streaming its arguments (SubagentArgsTracker.onSync).
+        // it is the authoritative snapshot, and replayed steps would only duplicate it. It does not
+        // say which step a part belongs to, so runSteps restore each step's agent and tool call
+        // (restoreRunSteps) and re-follow a subagent call still streaming its arguments
+        // (SubagentArgsTracker.onSync).
         // The snapshot lacks a pending MCP sign-in, which the server projects for us as
         // `pendingOAuthPrompts` (read below).
         val snapshot = resumeState["aggregatedContent"]?.jsonArray?.let { aggregatedContent ->
@@ -361,7 +362,8 @@ class SseEventMapper(private val json: Json) {
         // skipping it there leaves them live forever, to be re-sent by a later run's end.
         val pendingSteers = StreamEvent.PendingSteersSynced(parsePendingSteers(resumeState["pendingSteers"]))
 
-        subagentArgs.onSync(resumeState, stepToolCallIds)
+        restoreRunSteps(resumeState["runSteps"], stepAgentContext, stepToolCallIds)
+        subagentArgs.onSync(resumeState)
         val oauthPrompts = mapPendingOAuthPrompts(resumeState["pendingOAuthPrompts"], snapshot, stepToolCallIds::set)
         return listOfNotNull(snapshot) + oauthPrompts + listOfNotNull(contextUsage, usageBackfill, pendingAction, pendingSteers)
     }
@@ -423,7 +425,7 @@ class SseEventMapper(private val json: Json) {
             if (eventAgentId != null || eventGroupId != null) {
                 stepAgentContext[stepId] = eventAgentId to eventGroupId
             } else {
-                mcpOAuthPromptAgentContext(data)?.let { stepAgentContext[stepId] = it }
+                mcpOAuthPromptAgentContext(data, stepAgentContext, stepToolCallIds)?.let { stepAgentContext[stepId] = it }
             }
         }
 
@@ -631,18 +633,6 @@ class SseEventMapper(private val json: Json) {
         )
     }
 
-    /**
-     * A synthetic MCP sign-in step carries no agent, and in Compare two lanes can prompt at once:
-     * it belongs to the agent of the call or step its `oauth:` id names, never the latest run step's.
-     */
-    private fun mcpOAuthPromptAgentContext(data: JsonObject): Pair<String?, Int?>? {
-        val call = ((data["stepDetails"] as? JsonObject)?.get("tool_calls") as? JsonArray)?.firstOrNull() as? JsonObject
-        val ownerId = mcpOAuthPromptOwnerId((call?.get("id") as? JsonPrimitive)?.contentOrNull) ?: return null
-        val ownerStepId = ownerId.takeIf { it in stepAgentContext }
-            ?: stepToolCallIds.entries.firstOrNull { it.value == ownerId }?.key
-        return ownerStepId?.let { stepAgentContext[it] }
-    }
-
     private fun mapRunStep(
         data: JsonObject,
         agentId: String?,
@@ -728,8 +718,8 @@ class SseEventMapper(private val json: Json) {
     /**
      * Maps `on_run_step_closed` (v0.8.8-rc2).
      *
-     * Dropped when the step was never announced on this connection — a reconnect can replay from
-     * after the step was created, and `message_creation` steps have no tool call at all. Upstream
+     * Dropped when neither an `on_run_step` nor a resume frame named the step's call on this
+     * connection; `message_creation` steps have no tool call at all. Upstream
      * does the same and states why: a closure for a step this client never saw opened is not an
      * error worth surfacing.
      */

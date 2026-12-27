@@ -60,26 +60,24 @@ internal class SubagentArgsTracker(private val json: Json) {
     }
 
     /**
-     * Re-follows the calls still streaming when a resume `sync` frame arrives, whose `on_run_step` may
-     * have come before it. Seeds each from the arguments `aggregatedContent` has gathered so far. These
-     * replace what was followed before: chunks sent during a cut are only in the snapshot.
+     * Re-follows the calls still streaming when a resume `sync` frame arrives, whose `on_run_step` came
+     * before it. Seeds each from the arguments `aggregatedContent` has gathered so far. These replace
+     * what was followed before: chunks sent during a cut are only in the snapshot.
      */
-    fun onSync(resumeState: JsonObject, stepToolCallIds: MutableMap<String, String>) {
+    fun onSync(resumeState: JsonObject) {
         val steps = resumeState["runSteps"] as? JsonArray ?: return
         clear()
         val gathered = (resumeState["aggregatedContent"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonObject)?.get("tool_call") as? JsonObject }
             .associateBy { (it["id"] as? JsonPrimitive)?.contentOrNull }
         steps.mapNotNull { it as? JsonObject }.forEach { step ->
-            val stepId = (step["id"] as? JsonPrimitive)?.contentOrNull
             val call = ((step["stepDetails"] as? JsonObject)?.get("tool_calls") as? JsonArray)?.firstOrNull() as? JsonObject
             val toolCallId = (call?.get("id") as? JsonPrimitive)?.contentOrNull
             val part = gathered[toolCallId]
             val finished = part?.get("output").let { it != null && it !is JsonNull }
-            if (stepId == null || toolCallId == null || finished) return@forEach
+            if (toolCallId == null || finished) return@forEach
             val toolName = (call["name"] as? JsonPrimitive)?.contentOrNull
             if (toolName != SUBAGENT_TOOL_NAME && toolName != ArtifactTools.CREATE) return@forEach
-            stepToolCallIds[stepId] = toolCallId
             onStart(toolCallId, toolName, argsText(part?.get("args") ?: call["args"]))
         }
     }

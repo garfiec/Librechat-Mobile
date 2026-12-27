@@ -635,9 +635,8 @@ class MessageEditingDelegate(
         val conversationId = state.conversationId ?: return
         val newText = state.editingText.trim()
         if (newText.isBlank() || state.isSavingEdit) return
-        // Gated like `submitFeedback`: this writes Room, which re-emits through the
-        // loadConversation observer and rebuilds displayMessages with no streamingLeafId,
-        // un-truncating the in-place streaming view. The affordance is disabled too.
+        // Gated like `submitFeedback`: this writes Room, which nothing does while a reply
+        // streams (the streaming anchor invariant). The affordance is disabled too.
         if (state.isStreaming) return
         if (!savesInFlight.add(messageId)) return
 
@@ -696,9 +695,9 @@ class MessageEditingDelegate(
             try {
                 for (index in changed) {
                     // Re-checked per part, not just at the tap: each write reaches Room, and a run
-                    // that starts part-way through the sequence would have the rest re-emit through
-                    // the loadConversation observer and un-truncate the streaming anchor. Stopping
-                    // leaves the unwritten parts marked unsaved, which is what the editor shows.
+                    // that starts part-way through the sequence would have the rest written while it
+                    // streams (the streaming anchor invariant). Stopping leaves
+                    // the unwritten parts marked unsaved, which is what the editor shows.
                     if (handle.state.isStreaming) {
                         failure = Result.Error()
                         break

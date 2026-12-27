@@ -88,9 +88,18 @@ class MessageRepositoryImpl(
             // Capture identity before the network suspend so an in-flight account switch can't
             // mis-attribute these rows; skip caching when unresolved rather than stamping a null orphan.
             val accountId = activeAccountProvider.currentAccountId()?.value
+            // Read before the request: a turn cached while it is out may be missing from the reply.
+            val cachedBefore = accountId?.let { messageDao.messageIdsForConversation(conversationId, it) }
             val messages = messagesApi.getMessages(conversationId, toolPreviews)
             if (accountId != null) {
-                messageDao.upsertAllIndexed(messages.entitiesFor(accountId))
+                withContext(NonCancellable) {
+                    messageDao.replaceAllForConversation(
+                        conversationId,
+                        accountId,
+                        messages.entitiesFor(accountId),
+                        deletable = cachedBefore,
+                    )
+                }
             }
             messages
         }

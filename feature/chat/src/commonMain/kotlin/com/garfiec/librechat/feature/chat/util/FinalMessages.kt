@@ -46,8 +46,8 @@ fun parseTextParts(parts: List<MessageContentPart>): String =
  * - a messageId of `"${parentMessageId}_"` is the frame's synthesized fallback for a null
  *   `jobData.responseMessageId` — which also fails the gate, even with content present.
  *
- * Caching a turn the server didn't persist would strand rows a later fetch never returns
- * (`getMessages` upserts and never deletes), so callers drop what this returns false for.
+ * Caching a turn the server didn't persist would show rows that vanish on the next fetch, so
+ * callers drop what this returns false for.
  *
  * MIRRORED SERVER LOGIC — verify against upstream on version bumps (/sync-upstream).
  */

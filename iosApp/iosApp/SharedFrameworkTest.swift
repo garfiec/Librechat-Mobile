@@ -82,7 +82,7 @@ func verifySharedFrameworkImport() {
          .step, .created, .contextSummary, .summaryDelta, .subagentUpdate,
          .titleUpdate, .tokenUsageUpdate, .contextUsageUpdate,
          .pendingActionRequested, .pendingSteersSynced, .steerApplied,
-         .usageBackfill:
+         .usageBackfill, .artifactVersion:
         assertionFailure("Wrong case")
     }
 

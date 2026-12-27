@@ -1,10 +1,14 @@
 package com.garfiec.librechat.core.data.repository
 
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AccountRoster
+import com.garfiec.librechat.core.data.db.LibreChatDatabase
 import com.garfiec.librechat.core.data.db.dao.MessageDao
 import com.garfiec.librechat.core.data.db.entity.MessageEntity
 import com.garfiec.librechat.core.data.mapper.toEntity
@@ -16,15 +20,20 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.IOException
 
 /**
- * `refreshMessages` replaces a conversation's cached rows, so it is the one message path where
- * getting provenance wrong destroys data rather than merely mislabelling it.
+ * `refreshMessages` and `getMessages` delete cached rows the server no longer lists, so getting
+ * provenance wrong here destroys data rather than merely mislabelling it.
  *
  * The origin parameter guards two different things and both are asserted here: the **network** leg
  * (a GET issued once the origin account is no longer live rides the new account's bearer and base
@@ -32,6 +41,8 @@ import org.junit.Test
  * for an account that has since been removed would resurrect rows the logout purge deleted).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class MessageRepositoryRefreshProvenanceTest {
 
     private val messagesApi = mockk<MessagesApi>(relaxed = true)
@@ -101,7 +112,7 @@ class MessageRepositoryRefreshProvenanceTest {
         val result = repository.refreshMessages("conv-1", originAccount = accountA, toolPreviews = true)
 
         coVerify(exactly = 0) { messagesApi.getMessages(any(), any()) }
-        coVerify(exactly = 0) { messageDao.replaceAllForConversation(any(), any(), any()) }
+        coVerify(exactly = 0) { messageDao.replaceAllForConversation(any(), any(), any(), any()) }
         assertThat(result).isInstanceOf(Result.Error::class.java)
     }
 
@@ -133,7 +144,7 @@ class MessageRepositoryRefreshProvenanceTest {
 
         repository.refreshMessages("conv-1", originAccount = accountA, toolPreviews = true)
 
-        coVerify(exactly = 0) { messageDao.replaceAllForConversation(any(), any(), any()) }
+        coVerify(exactly = 0) { messageDao.replaceAllForConversation(any(), any(), any(), any()) }
     }
 
     @Test
@@ -166,5 +177,104 @@ class MessageRepositoryRefreshProvenanceTest {
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
         coVerify(exactly = 1) { messagesApi.deleteMessage("convo-1", "msg-1") }
+    }
+
+    private val m1 = message("m1")
+    private val m2 = message("m2").copy(parentMessageId = "m1", isCreatedByUser = false)
+    private val m3 = message("m3").copy(parentMessageId = "m2")
+
+    @Test
+    fun `open drops a last message deleted elsewhere`() = runTest {
+        withRealRoom { repo ->
+            coEvery { messagesApi.getMessages("conv-1", any()) } returns listOf(m1, m2)
+            repo.getMessages("conv-1", toolPreviews = true)
+            assertThat(repo.shownIds()).containsExactly("m1", "m2")
+
+            coEvery { messagesApi.getMessages("conv-1", any()) } returns listOf(m1)
+            repo.getMessages("conv-1", toolPreviews = true)
+
+            assertThat(repo.shownIds()).containsExactly("m1")
+        }
+    }
+
+    @Test
+    fun `open drops a mid-thread message deleted elsewhere`() = runTest {
+        withRealRoom { repo ->
+            coEvery { messagesApi.getMessages("conv-1", any()) } returns listOf(m1, m2, m3)
+            repo.getMessages("conv-1", toolPreviews = true)
+
+            coEvery { messagesApi.getMessages("conv-1", any()) } returns listOf(m1, m3.copy(parentMessageId = "m1"))
+            repo.getMessages("conv-1", toolPreviews = true)
+
+            val replies = repo.observeMessages("conv-1").first().filter { it.parentMessageId == "m1" }
+            assertThat(replies.map { it.messageId }).containsExactly("m3")
+        }
+    }
+
+    @Test
+    fun `open keeps a turn cached while its fetch was out`() = runTest {
+        withRealRoom { repo ->
+            repo.cacheMessages(listOf(m1), originAccount = null)
+            coEvery { messagesApi.getMessages("conv-1", any()) } coAnswers {
+                repo.cacheMessages(listOf(m2, m3), originAccount = null)
+                listOf(m1)
+            }
+
+            repo.getMessages("conv-1", toolPreviews = true)
+
+            assertThat(repo.shownIds()).containsExactly("m1", "m2", "m3")
+        }
+    }
+
+    @Test
+    fun `a failed open keeps and serves the cached rows`() = runTest {
+        withRealRoom { repo ->
+            repo.cacheMessages(listOf(m1, m2), originAccount = null)
+            coEvery { messagesApi.getMessages("conv-1", any()) } throws IOException("offline")
+
+            val result = repo.getMessages("conv-1", toolPreviews = true)
+
+            assertThat((result as Result.Success).data.map { it.messageId }).containsExactly("m1", "m2")
+            assertThat(repo.shownIds()).containsExactly("m1", "m2")
+        }
+    }
+
+    @Test
+    fun `open leaves another account's rows for the same conversation`() = runTest {
+        withRealRoom { repo ->
+            repo.cacheMessages(listOf(message("b1")), originAccount = accountB)
+            repo.cacheMessages(listOf(m1, m2), originAccount = accountA)
+            coEvery { messagesApi.getMessages("conv-1", any()) } returns listOf(m1)
+
+            repo.getMessages("conv-1", toolPreviews = true)
+
+            assertThat(repo.shownIds()).containsExactly("m1")
+            activeAccountProvider.set(accountB)
+            assertThat(repo.shownIds()).containsExactly("b1")
+        }
+    }
+
+    private suspend fun MessageRepositoryImpl.shownIds() = observeMessages("conv-1").first().map { it.messageId }
+
+    /** The repository over an in-memory database, for what the replace leaves in the cache. */
+    private suspend fun withRealRoom(block: suspend (MessageRepositoryImpl) -> Unit) {
+        val db = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext<Context>(),
+            LibreChatDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        try {
+            block(
+                MessageRepositoryImpl(
+                    messagesApi = messagesApi,
+                    messageDao = db.messageDao(),
+                    toolCallPartDao = db.toolCallPartDao(),
+                    activeAccountProvider = activeAccountProvider,
+                    roster = roster,
+                    dispatcher = UnconfinedTestDispatcher(),
+                ),
+            )
+        } finally {
+            db.close()
+        }
     }
 }

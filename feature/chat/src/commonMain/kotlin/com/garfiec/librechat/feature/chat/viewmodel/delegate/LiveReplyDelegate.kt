@@ -305,8 +305,7 @@ class LiveReplyDelegate(
 
     /**
      * Eager mid-stream title reveal (v0.8.7 `titleTiming: immediate`). Updates the
-     * in-memory title only — writing to Room mid-stream would re-emit the
-     * loadConversation observer and clobber the in-place streaming view (see the
+     * in-memory title only — nothing writes to Room mid-stream (see the
      * streaming-anchor invariant). The post-stream title refetch persists it.
      */
     private fun onTitleUpdate(event: StreamEvent.TitleUpdate) {

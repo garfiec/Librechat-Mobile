@@ -403,6 +403,68 @@ class SseEventMapperTest {
         data = """{"event":"on_message_delta","data":{"id":"$stepId","delta":{"content":[{"type":"text","text":"$text"}]}}}""",
     )
 
+    /** Both Compare lanes writing text in `s1` / `s2`, and the first lane's `call_t` still open in `st`. */
+    private fun laneSync(pendingEvents: String = "[]") = SseEvent(
+        event = "",
+        data = """{"sync":true,"resumeState":{"runSteps":[{"id":"st","index":0,"agentId":"openAI__a","groupId":1,"stepDetails":{"type":"tool_calls","tool_calls":[{"id":"call_t","name":"search","args":""}]}},{"id":"s1","index":1,"agentId":"openAI__a","groupId":1,"stepDetails":{"type":"message_creation"}},{"id":"s2","index":2,"agentId":"openAI__b____1","groupId":1,"stepDetails":{"type":"message_creation"}}],"aggregatedContent":[{"type":"tool_call","tool_call":{"id":"call_t","name":"search","args":""}},{"type":"text","text":"A"},{"type":"text","text":"B"}]},"pendingEvents":$pendingEvents}""",
+    )
+
+    private fun agentOfDelta(stepId: String) =
+        (mapper.map(messageDelta(stepId, "x")) as StreamEvent.ContentDelta).agentId
+
+    @Test
+    fun `a resume sync restores per-step attribution`() {
+        val events = mapper.mapFrame(laneSync())
+
+        assertThat(listOf(agentOfDelta("s1"), agentOfDelta("s2")))
+            .containsExactly("openAI__a", "openAI__b____1").inOrder()
+        val thinking = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_reasoning_delta","data":{"id":"s2","delta":{"content":[{"type":"think","think":"hmm"}]}}}""",
+            ),
+        ) as StreamEvent.ThinkingDelta
+        assertThat(thinking.agentId).isEqualTo("openAI__b____1")
+        assertThat(thinking.groupId).isEqualTo(1)
+        val completed = mapper.map(
+            SseEvent(
+                event = "",
+                data = """{"event":"on_run_step_completed","data":{"result":{"id":"st","tool_call":{"id":"call_t","output":"done"}}}}""",
+            ),
+        ) as StreamEvent.ToolCallComplete
+        assertThat(completed.agentId).isEqualTo("openAI__a")
+        // The snapshot already holds the call; replaying its step would draw a second card.
+        assertThat(events.filterIsInstance<StreamEvent.ToolCallStart>()).isEmpty()
+    }
+
+    @Test
+    fun `a step opened after a resume sync does not take over the open ones`() {
+        mapper.mapFrame(laneSync())
+        mapper.map(runStep(stepId = "s3", agentId = "openAI__b____1", groupId = 1))
+
+        assertThat(agentOfDelta("s1")).isEqualTo("openAI__a")
+    }
+
+    @Test
+    fun `a resume sync's pending events resolve through its run steps`() {
+        val events = mapper.mapFrame(
+            laneSync("""[{"event":"on_message_delta","data":{"id":"s2","delta":{"content":[{"type":"text","text":"x"}]}}}]"""),
+        )
+
+        assertThat(events.filterIsInstance<StreamEvent.ContentDelta>().single().agentId).isEqualTo("openAI__b____1")
+    }
+
+    @Test
+    fun `a call open at a resume sync still closes`() {
+        mapper.mapFrame(laneSync())
+
+        val closed = mapper.map(runStepClosed("st", "completed"))
+
+        assertThat(closed).isNotNull()
+        assertThat((closed as StreamEvent.ToolCallClosed).toolCallId).isEqualTo("call_t")
+        assertThat(closed.agentId).isEqualTo("openAI__a")
+    }
+
     // --- Control Events ---
 
     @Test

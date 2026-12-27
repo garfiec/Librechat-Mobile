@@ -189,6 +189,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.UploadIntakeDelegat
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.serverCanOwn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -858,8 +859,9 @@ class ChatViewModel(
         chatRepository = chatRepository,
         // Snapshots the CURRENT send config. Only used for steers the server reported (a
         // reconnect, another device) — steers this client sent carry the spec they were
-        // composed with, so a model switch mid-run never retro-edits them.
-        buildFollowUp = { text -> sendDispatchDelegate.buildSendSpec(text) },
+        // composed with, so a model switch mid-run never retro-edits them. Files staged in the
+        // composer belong to the unsent message, so the follow-up takes none.
+        buildFollowUp = { text -> sendDispatchDelegate.buildSendSpec(text)?.copy(attachments = emptyList()) },
         // Always the queue, never the live-send path: `runWhenSendReady` is allowed to REFUSE
         // (no model selected, or a readiness timeout), and a degraded steer has nowhere to put
         // the text back — its composer was cleared at send time. `enqueueSpec` self-drains the
@@ -1098,6 +1100,7 @@ class ChatViewModel(
     init {
         val conversationId = initialConversationId
         isNewConversation = conversationId == null
+        val draftRestore: Job
         if (conversationId != null) {
             _uiState.update {
                 it.copy(
@@ -1182,7 +1185,7 @@ class ChatViewModel(
             conversationLoadDelegate.loadConversation(conversationId, cacheFirst = true)
             initialTargetMessageId?.let { jumpDelegate.start(it, initialHighlightQuery, initialTargetInReasoning) }
             conversationLoadDelegate.loadConversationModel(conversationId)
-            conversationLoadDelegate.restoreDraft(conversationId)
+            draftRestore = conversationLoadDelegate.restoreDraft(conversationId)
             // Before the attach below, so follow-ups queued before the chat was left are back in
             // the queue when the run they wait on is found still going.
             localQueueContinuity.start(conversationId)
@@ -1195,7 +1198,7 @@ class ChatViewModel(
             // For new chats, mark conversationModelLoaded so refilterModels
             // doesn't wait for a conversation model that will never arrive.
             modelDelegate.conversationModelLoaded = true
-            conversationLoadDelegate.restoreDraft(newChatDraftKey)
+            draftRestore = conversationLoadDelegate.restoreDraft(newChatDraftKey)
         }
 
         // Content shared in from another app, addressed to this chat by the navigation layer.
@@ -1203,7 +1206,7 @@ class ChatViewModel(
         // on subscribe) and one arriving while this ViewModel is already on screen.
         val handoffKey = chatHandoffKey(initialConversationId, initialChatProjectId)
         viewModelScope.launch {
-            shareConsumer.sharesFor(handoffKey).collect(::applyShare)
+            shareConsumer.sharesFor(handoffKey).collect { applyShare(it, draftRestore) }
         }
 
         // Collect server-file picker results routed to this conversation's own channel
@@ -1632,20 +1635,8 @@ class ChatViewModel(
         }
     }
 
-    private fun applyShare(shareData: ShareData) {
+    private suspend fun applyShare(shareData: ShareData, draftRestore: Job) {
         Logger.d { "applyShare: text=${shareData.text != null}, files=${shareData.fileRefs.size}" }
-
-        if (!shareData.text.isNullOrBlank()) {
-            // Appended, never assigned: the composer may already hold a restored draft or something
-            // half-typed, and a share is one more thing the user wants to send — not a reason to
-            // drop what is already there.
-            _uiState.update {
-                val existing = it.composer.inputText
-                val merged = if (existing.isBlank()) shareData.text else "$existing\n${shareData.text}"
-                it.copy(composer = it.composer.copy(inputText = merged))
-            }
-            persistComposerDraft(_uiState.value.inputText)
-        }
 
         if (shareData.fileRefs.isNotEmpty()) {
             // Always auto-routed, never prompted: this fires on cold start, before the endpoint
@@ -1658,6 +1649,21 @@ class ChatViewModel(
             // drop this feature exists to fix, and a disagreement with the same file picked from
             // the "+" menu a second later.
             uploadIntakeDelegate.intakePickedFiles(shareData.fileRefs, prompt = false)
+        }
+
+        if (!shareData.text.isNullOrBlank()) {
+            // Joined before the merge: the restore drops the saved draft once the composer has text.
+            // The files above don't wait for it.
+            draftRestore.join()
+            // Appended, never assigned: the composer may already hold a restored draft or something
+            // half-typed, and a share is one more thing the user wants to send — not a reason to
+            // drop what is already there.
+            _uiState.update {
+                val existing = it.composer.inputText
+                val merged = if (existing.isBlank()) shareData.text else "$existing\n${shareData.text}"
+                it.copy(composer = it.composer.copy(inputText = merged))
+            }
+            persistComposerDraft(_uiState.value.inputText)
         }
     }
 
@@ -2034,11 +2040,8 @@ class ChatViewModel(
      * Submits [feedback] for a message, or clears it when null.
      *
      * Gated on `!isStreaming` like `switchBranch` / `rerunEdit` / `regenerateMessage`, and for
-     * the same reason: the repository caches the result in Room, and the `loadConversation`
-     * observer would re-emit and rebuild `displayMessages` with no `streamingLeafId` — un-truncating
-     * the path so the in-flight reply renders after a stale branch instead of in its place. The
-     * write was unreachable while the body was a bare rating string (the route rejected it), so
-     * correcting the payload is what armed this.
+     * the same reason: the repository caches the result in Room, which nothing writes while a reply
+     * streams (see the streaming anchor in feature/chat/CLAUDE.md).
      *
      * Defence in depth, not the only line: the thumbs are disabled while streaming
      * (`LocalFeedbackEnabled`), so the user never reaches the tag sheet, picks a reason and types a

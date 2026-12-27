@@ -302,11 +302,13 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
 ### Streaming anchor (in-place edit/regenerate)
 - The live reply is a trailing `StreamingMessageBubble` outside the tree. At stream start each send
   path rebuilds `displayMessages` with `streamingLeafId` = the message the reply attaches to, which
-  truncates the path there. No stored anchor; on Final `finalizeChatDisplay` rebuilds in memory
-  (only comparison chats reload).
-- **Invariant:** while streaming, nothing may write to Room or mutate `activeBranches`, or the
-  `loadConversation` observer re-emits without `streamingLeafId` and un-truncates. `switchBranch`,
-  edits, `regenerateMessage` and `submitFeedback` are gated on `!isStreaming`.
+  truncates the path there. No stored anchor: the last displayed message is it. On Final
+  `finalizeChatDisplay` rebuilds in memory (only comparison chats reload).
+- **A reload may settle mid-stream** (the open's refresh, pull to refresh). `messagePathEmission` keeps
+  the live turn's unsaved user message and the cut, and is rebuilt if the thread changed while it was
+  computed. The unsent-text restores look that message up in `content.messages`.
+- **Invariant:** while streaming, no user action may write to Room or mutate `activeBranches`:
+  `switchBranch`, edits, `regenerateMessage` and `submitFeedback` are gated on `!isStreaming`.
 - **Handed-off new chat:** the server persists the request message only at Final (or when a client
   drops its stream), so `NewChatSelectionHandoff` carries the optimistic message, `ChatViewModel.init`
   seeds it, and `loadConversation` keeps it appended until a server row is its copy: same id **or**
@@ -510,8 +512,9 @@ Models write both the private-use character and its literal escape: convert the 
 - **Stop** POSTs `abortChat()` and **must not cancel the stream job**: the server ends the run with a
   `final` frame flagged `aborted` that carries the partial, and `handleFinal` reads `aborted` off the
   frame. On Stop: no auto-TTS, no title, no queue drain (the hold is re-asserted); `abortRequested`
-  guards double taps. A 15 s watchdog ends locally (`AbortFallback`, partial kept, no reload). Before
-  `created` the server aborts the caller's *oldest* job (known gap with two live streams).
+  guards double taps. A 15 s watchdog ends locally (`AbortFallback`: partial kept, or the
+  turn un-sent if it never reached `created`; no reload). Before `created` the server aborts the
+  caller's *oldest* job (known gap with two live streams).
 - **Aborted finals follow the server's persistence contract** (`applyAbortContract`,
   `util/FinalMessages.kt`). `abortPersistedServerSide()` mirrors the abort route's save gate.
   Persisted → rebuild `text` with the `parseTextParts` port (TEXT + THINK + STEER, the server's

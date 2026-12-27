@@ -814,19 +814,16 @@ class StreamingManagerDelegate(
                 buffer.stopUpdater()
                 if (handle.state.isStreaming) {
                     handle.update {
-                        val stopped = content.resetLiveReply(false, buffer.currentText, buffer.currentThinking)
+                        content = content.resetLiveReply(false, buffer.currentText, buffer.currentThinking)
                             .copy(retryInfo = null)
-                        // Nothing reloads here, so a resumed reply's saved partial, hidden while it
-                        // streamed, comes back now that the bubble is gone.
-                        content = if (stopped.resumedReplyId == null) {
-                            stopped
-                        } else {
-                            stopped.copy(displayMessages = buildActiveMessagePath(stopped.messages, stopped.activeBranches))
-                        }
+                            .withResumedReplyShown()
                     }
                 }
                 // Keep the partial panes too — same intent as preserving streamingContent above.
                 comparisonDelegate.endStreaming(clearContent = false)
+                // After the reset above, which it would skip by clearing isStreaming, and before
+                // pause(), which holds a drained item only once it is back in the queue.
+                host.unsendUnlessSaved(currentTurnOptimisticUserMessageId, currentTurnCreated, turnFiles)
                 queueDelegate.pause()
                 // NO reload — see the reason's KDoc: a refetch here races the server's
                 // post-frame persistence and can lose both halves of the turn.
@@ -1255,10 +1252,10 @@ private sealed interface StreamEndReason {
 
     /**
      * The abort POST failed (offline, 404, legacy backend) or the aborted final never arrived
-     * (watchdog). No frame is coming: stop locally, keep the partial on screen, and do NOT
-     * reload — the server may not have persisted yet (it saves only after emitting the frame),
-     * and the optimistic user message was never written to Room, so a refetch here can lose
-     * both. The next natural open reconciles.
+     * (watchdog). No frame is coming: stop locally, un-send a turn that never reached `created`,
+     * otherwise keep the partial on screen, and do NOT reload — the server may not have persisted
+     * yet (it saves only after emitting the frame), and the optimistic user message was never
+     * written to Room, so a refetch here can lose both. The next natural open reconciles.
      */
     data object AbortFallback : StreamEndReason
 
@@ -1291,7 +1288,7 @@ private sealed interface StreamEndReason {
      * The foreground resume's `checkStreamStatus` threw. Unlike [ResumeExpired], a transient
      * failure is NOT proof the stream ended, so preserve the partial and do NOT reload (a
      * refetch could race the server's still-in-flight persistence and drop it) — same teardown
-     * as [AbortFallback].
+     * as [AbortFallback], including the un-send of a turn that never reached `created`.
      */
     data object ResumeFailed : StreamEndReason
 
@@ -1485,6 +1482,13 @@ private suspend fun Result<ChatAbortResponse>.orUnansweredAbort(
         claimSteers = steering::reclaimAborted,
     )
 }
+
+/**
+ * For an ending that reloads nothing: a resumed reply's saved partial, hidden while it streamed,
+ * comes back now that the bubble is gone.
+ */
+private fun MessagesState.withResumedReplyShown(): MessagesState =
+    if (resumedReplyId == null) this else copy(displayMessages = buildActiveMessagePath(messages, activeBranches))
 
 private val MessagesState.compactionPending: Boolean get() = isCompacting || compactionQueued
 
