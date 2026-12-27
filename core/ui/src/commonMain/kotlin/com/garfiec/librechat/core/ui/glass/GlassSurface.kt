@@ -132,8 +132,10 @@ private fun Modifier.glassFlare(flare: GlassFlare, shape: CornerBasedShape): Mod
 /**
  * Strokes [shape]'s outline inset by half the stroke, as [border] does, so the whole line sits
  * inside the bounds instead of straddling (and, under a clip, losing half of) the edge.
+ * Draws nothing on a node thinner than the stroke, where [inset] throws.
  */
 fun DrawScope.drawInsetOutlineStroke(shape: Shape, color: Color, strokePx: Float) {
+    if (size.minDimension < strokePx) return
     val half = strokePx / 2f
     inset(half) {
         drawOutline(shape.createOutline(size, layoutDirection, this), color, style = Stroke(width = strokePx))
