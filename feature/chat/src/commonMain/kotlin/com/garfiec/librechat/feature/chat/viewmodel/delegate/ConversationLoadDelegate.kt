@@ -456,7 +456,13 @@ class ConversationLoadDelegate(
         val retainedPending = pending?.takeIf { seed ->
             stabilized.none { it.messageId == seed.messageId || it.isServerCopyOf(seed) }
         }
-        val withSeed = retainedPending?.let { stabilized + it } ?: stabilized
+        // A message sent from this screen has no seed, and the server saves it no sooner: while its
+        // reply streams it is the end of the path, and stays there until the server's copy arrives.
+        val sent = baseline.displayMessages.lastOrNull()?.message?.takeIf { tail ->
+            baseline.isStreaming && tail.isCreatedByUser && tail.messageId != retainedPending?.messageId &&
+                stabilized.none { it.messageId == tail.messageId || it.isServerCopyOf(tail) }
+        }
+        val withSeed = stabilized + listOfNotNull(retainedPending, sent)
         // A deletion waiting on its Undo or read-back stays off every read, as the server will have it.
         val merged = baseline.content.pendingDeletions.fold(withSeed) { rows, pending ->
             rows.withoutDeletedMessage(pending.removed)
@@ -476,7 +482,7 @@ class ConversationLoadDelegate(
             messages = merged,
             displayMessages = (
                 attachedRun?.displayPath(merged, pathBranches)
-                    ?: buildActiveMessagePath(merged, pathBranches)
+                    ?: buildActiveMessagePath(merged, pathBranches, sent?.messageId)
                 ).withoutLivePartial(liveReplyId),
             retainedPending = retainedPending,
             revalidated = settled,

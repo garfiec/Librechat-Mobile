@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -202,6 +203,43 @@ class ConversationLoadSettleTest {
 
         assertThat(flow.value.displayMessages.map { it.message.messageId }).containsExactly("u1", "a1").inOrder()
         assertThat(settled).isEqualTo(1)
+        scope.cancel()
+    }
+
+    @Test
+    fun `a sent message stays on screen when Room emits again before the server saved it`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(dispatcher + Job())
+        val saved = listOf(message("u1", parentId = null, isUser = true), message("a1", parentId = "u1"))
+        val sent = message("u2", parentId = "a1", isUser = true)
+        val room = MutableSharedFlow<List<Message>>(replay = 1).apply { tryEmit(saved) }
+        val messageRepository = mockk<MessageRepository>(relaxed = true)
+        every { messageRepository.observeMessages(CONVERSATION_ID) } returns room
+        coEvery { messageRepository.getMessages(CONVERSATION_ID, any()) } returns Result.Success(saved)
+        val flow = stateWith(saved)
+        val delegate = conversationLoadDelegate(ChatStateHandle(flow, scope), messageRepository, dispatcher)
+        delegate.loadConversation(CONVERSATION_ID)
+        runCurrent()
+        fun shown() = flow.value.displayMessages.map { it.message.messageId }
+
+        flow.value = flow.value.copy(
+            content = flow.value.content.copy(
+                messages = saved + sent,
+                displayMessages = buildActiveMessagePath(saved + sent),
+                isStreaming = true,
+            ),
+        )
+        // Another chat's write makes Room emit this chat's rows again.
+        room.emit(saved)
+        runCurrent()
+        room.emit(saved.toList())
+        runCurrent()
+        assertThat(shown()).containsExactly("u1", "a1", "u2").inOrder()
+
+        // The server's copy carries an id of its own and takes the sent one's place.
+        room.emit(saved + sent.copy(messageId = "u2-server"))
+        runCurrent()
+        assertThat(shown()).containsExactly("u1", "a1", "u2-server").inOrder()
         scope.cancel()
     }
 
