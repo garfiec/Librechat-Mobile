@@ -64,7 +64,7 @@ class MessageRepositoryToolPreviewsTest {
     fun `a previewed load is cached with its markers`() = runTest {
         coEvery { messagesApi.getMessages("conv-1", true) } returns listOf(previewed)
         val written = slot<List<MessageEntity>>()
-        coEvery { messageDao.upsertAllIndexed(capture(written)) } returns Unit
+        coEvery { messageDao.replaceAllForConversation(any(), any(), capture(written), any()) } returns Unit
 
         repository.getMessages("conv-1", toolPreviews = true)
 
@@ -88,7 +88,7 @@ class MessageRepositoryToolPreviewsTest {
         assertThat(result).isInstanceOf(Result.Success::class.java)
         coVerify(exactly = 1) { messagesApi.getMessagesOnce("conv-1") }
         coVerify(exactly = 0) { messageDao.upsertAllIndexed(any()) }
-        coVerify(exactly = 0) { messageDao.replaceAllForConversation(any(), any(), any()) }
+        coVerify(exactly = 0) { messageDao.replaceAllForConversation(any(), any(), any(), any()) }
     }
 
     @Test
