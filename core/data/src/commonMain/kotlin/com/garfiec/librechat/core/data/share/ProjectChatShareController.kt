@@ -136,7 +136,7 @@ class ProjectChatShareController(
     }
 
     private fun failShare(gen: Long, current: Phase.Ready, error: ProjectChatShareError) {
-        if (gen == generation) phase.value = current.copy(busy = false, error = error)
+        if (gen == generation) phase.value = current.copy(busy = false, error = error, notice = null)
     }
 
     private suspend fun load(gen: Long, id: String) {

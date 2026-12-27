@@ -103,6 +103,25 @@ class ProjectChatShareControllerTest {
     }
 
     @Test
+    fun `a refused update drops the last share's notice`() = runTest {
+        coEvery { repository.getStatus("c1") } returns Result.Success(
+            unshared.copy(shared = ProjectChat(chatId = "s1", projectId = "p1")),
+        )
+        coEvery { repository.share(any(), any()) } returns Result.Success(ProjectChat(chatId = "s1", projectId = "p1"))
+        val controller = controller()
+        controller.open("c1", target = null)
+        controller.awaitReady()
+        controller.share()
+        controller.state.first { it is ProjectChatShareState.Ready && it.notice == ProjectChatShareNotice.UPDATED }
+
+        coEvery { repository.share(any(), any()) } returns Result.Error(ApiException(429, "x"))
+        controller.share()
+
+        val failed = controller.state.first { it is ProjectChatShareState.Ready && it.error != null } as ProjectChatShareState.Ready
+        assertThat(failed.notice).isNull()
+    }
+
+    @Test
     fun `an older server shows nothing and asks nothing`() = runTest {
         detected.value = DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL)
         val controller = controller()
