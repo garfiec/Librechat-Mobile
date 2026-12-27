@@ -301,11 +301,13 @@ activeBranches, streamingLeafId)` in `MessageNode.kt`. Edits and regenerates cre
 ### Streaming anchor (in-place edit/regenerate)
 - The live reply is a trailing `StreamingMessageBubble` outside the tree. At stream start each send
   path rebuilds `displayMessages` with `streamingLeafId` = the message the reply attaches to, which
-  truncates the path there. No stored anchor; on Final `finalizeChatDisplay` rebuilds in memory
-  (only comparison chats reload).
-- **Invariant:** while streaming, nothing may write to Room or mutate `activeBranches`, or the
-  `loadConversation` observer re-emits without `streamingLeafId` and un-truncates. `switchBranch`,
-  edits, `regenerateMessage` and `submitFeedback` are gated on `!isStreaming`.
+  truncates the path there. No stored anchor: the last displayed message is it. On Final
+  `finalizeChatDisplay` rebuilds in memory (only comparison chats reload).
+- **A reload may settle mid-stream** (the open's refresh, pull to refresh). `messagePathEmission` keeps
+  the live turn's unsaved user message and the cut, and is rebuilt if the thread changed while it was
+  computed. The unsent-text restores look that message up in `content.messages`.
+- **Invariant:** while streaming, no user action may write to Room or mutate `activeBranches`:
+  `switchBranch`, edits, `regenerateMessage` and `submitFeedback` are gated on `!isStreaming`.
 - **Handed-off new chat:** the server persists the request message only at Final (or when a client
   drops its stream), so `NewChatSelectionHandoff` carries the optimistic message, `ChatViewModel.init`
   seeds it, and `loadConversation` keeps it appended until a server row is its copy: same id **or**
