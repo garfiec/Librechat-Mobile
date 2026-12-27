@@ -631,7 +631,7 @@ class ConfigRepositoryImplTest {
     private fun redirectsTo(location: String): () -> StartupConfig = { throw ServerRedirectException(Url(location)) }
 
     @Test
-    fun `an address that redirects resolves to the server that answered, probed with the headers`() = runTest {
+    fun `an address that redirects across hosts resolves to the server that answered without forwarding headers`() = runTest {
         val seen = mutableListOf<Pair<String, Map<String, String>>>()
         coEvery { configApi.probeStartupConfig() } coAnswers {
             val identity = currentCoroutineContext()[PendingRequestIdentity]!!.identity()
@@ -648,7 +648,7 @@ class ConfigRepositoryImplTest {
         assertThat(result).isEqualTo(ServerResolution.Resolved("https://www.example.com", validConfig))
         assertThat(seen).containsExactly(
             "https://example.com" to mapOf("CF-Access-Client-Id" to "id"),
-            "https://www.example.com" to mapOf("CF-Access-Client-Id" to "id"),
+            "https://www.example.com" to emptyMap<String, String>(),
         ).inOrder()
     }
 

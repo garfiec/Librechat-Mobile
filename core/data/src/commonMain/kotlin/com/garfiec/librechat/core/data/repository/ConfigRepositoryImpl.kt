@@ -211,22 +211,36 @@ class ConfigRepositoryImpl(
 
     /**
      * Probes [candidate] and, while it redirects, the address it redirects to, each under its own
-     * pending identity so the gateway headers go with it. Returns the address that answered last.
+     * pending identity. Gateway headers follow only hops sharing [candidate]'s scheme, host, and
+     * effective port. Returns the address that answered last.
      */
     private suspend fun probeFollowingRedirects(
         candidate: String,
         headers: Map<String, String>,
     ): Pair<String, ProbeOutcome> {
         var address = candidate
+        var hopHeaders = headers
         val visited = mutableSetOf<String>()
         while (visited.add(address) && visited.size <= MAX_SERVER_REDIRECTS + 1) {
-            val outcome = withContext(PendingRequestIdentity(address, headers = { headers }, bearer = { null })) {
+            val outcome = withContext(PendingRequestIdentity(address, headers = { hopHeaders }, bearer = { null })) {
                 fetchCandidateConfig()
             }
             if (outcome !is ProbeOutcome.Redirected) return address to outcome
+            if (hopHeaders.isNotEmpty() && !sameAuthority(candidate, outcome.base)) {
+                hopHeaders = emptyMap()
+            }
             address = outcome.base
         }
         return address to tooManyRedirects()
+    }
+
+    private fun sameAuthority(first: String, second: String): Boolean {
+        val a = runCatching { Url(first) }.getOrNull() ?: return false
+        val b = runCatching { Url(second) }.getOrNull() ?: return false
+        if (a.host.isEmpty() || b.host.isEmpty()) return false
+        return a.protocol.name.equals(b.protocol.name, ignoreCase = true) &&
+            a.host.equals(b.host, ignoreCase = true) &&
+            a.port == b.port
     }
 
     private fun tooManyRedirects(): ProbeFailure =

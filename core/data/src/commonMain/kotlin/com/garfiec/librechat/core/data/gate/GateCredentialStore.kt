@@ -229,7 +229,8 @@ class GateCredentialStore(
         const val RENEW_AHEAD_MILLIS = 60_000L
         const val LIFETIME_QUARTERS = 4L
         const val MILLIS_PER_SECOND = 1_000L
-        val CLIENT_ERRORS = 400..499
+        // 408 and 429 are transient and retain the gate tokens for retry.
+        val CLIENT_ERRORS = (400..499).toSet() - setOf(408, 429)
     }
 }
 

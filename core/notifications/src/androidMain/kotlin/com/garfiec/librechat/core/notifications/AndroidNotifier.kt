@@ -235,6 +235,7 @@ class AndroidNotifier(
         manager.activeNotifications
             .filter { posted -> prefixes.any { posted.tag?.startsWith(it) == true } }
             .forEach { manager.cancel(it.tag, it.id) }
+        if (topic == null) manager.cancel(ATTENTION_TAG, NOTIFICATION_ID)
     }
 
     /**
