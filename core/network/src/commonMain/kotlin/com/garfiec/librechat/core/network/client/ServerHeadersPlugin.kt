@@ -31,9 +31,9 @@ val PinnedServerBaseUrlKey = AttributeKey<String>("PinnedServerBaseUrl")
  *    `context.url` is the real target: a relative API call carries the server's authority, an absolute
  *    presigned CDN fetch carries the CDN's.
  * 2. **`HttpSend`** — strip on cross-authority redirect. Ktor's `HttpRedirect` copies every header to
- *    the redirect target and strips only `Authorization`, and it re-executes at the `HttpSend` level
- *    without re-running the request pipeline — so the phase-1 gate cannot see the new host at all. A
- *    server-supplied absolute URL (`FilesApi.downloadFromUrl`) that 302s off-domain would otherwise
+ *    the redirect target except `Authorization`, `Proxy-Authorization` and `Cookie`, and it re-executes
+ *    at the `HttpSend` level without re-running the request pipeline — so the phase-1 gate cannot see
+ *    the new host at all. A server-supplied absolute URL (`FilesApi.downloadFromUrl`) that 302s off-domain would otherwise
  *    hand a long-lived, non-rotating gateway secret to an arbitrary host. `HttpRedirect` is installed
  *    before user plugins and the `HttpSend` chain runs first-registered-outermost, so this interceptor
  *    executes *inside* the redirect loop and sees every hop.
@@ -98,16 +98,14 @@ class ServerHeadersPlugin private constructor(
                     // phase runs once per *call*, not per hop, so a strip that is never undone leaves
                     // the final hop hitting the gateway with no credential — which comes back as a
                     // 200 HTML login page and reads as a corrupt download, not as an auth error.
-                    val applied = request.attributes.contains(AppliedCustomHeadersKey)
-                    when {
-                        !isSameServerAuthority(request.url, baseUrl) && applied -> {
-                            request.headers.stripCustomHeaders(custom)
-                            request.attributes.remove(AppliedCustomHeadersKey)
-                        }
-                        isSameServerAuthority(request.url, baseUrl) && !applied -> {
-                            request.headers.applyCustomHeaders(custom)
-                            request.attributes.put(AppliedCustomHeadersKey, custom)
-                        }
+                    if (isSameServerAuthority(request.url, baseUrl)) {
+                        // Restored even when the key says applied: Ktor drops `Cookie` off-site itself,
+                        // and under `HttpRequestRetry` the key is only ever removed from a copy.
+                        request.headers.restoreCustomHeaders(custom)
+                        request.attributes.put(AppliedCustomHeadersKey, custom)
+                    } else if (request.attributes.contains(AppliedCustomHeadersKey)) {
+                        request.headers.stripCustomHeaders(custom)
+                        request.attributes.remove(AppliedCustomHeadersKey)
                     }
                 }
                 execute(request)
