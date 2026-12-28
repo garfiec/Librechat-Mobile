@@ -46,6 +46,7 @@ class IosTokenDataStore(
 
     override fun readSecure(key: String): String? = keychainGet(key)
     override fun writeSecure(key: String, value: String) = keychainSet(key, value)
+    override fun removeSecure(key: String) = keychainDelete(key)
 
     override fun readValue(key: String): String? = keychainGet(key)
 

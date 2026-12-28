@@ -29,6 +29,9 @@ fun ServerCertificatesScreen(
             onStopTrusting = viewModel::stopTrusting,
             onBlockChange = viewModel::setBlockOnChange,
             onWarnOnAuthorityChange = viewModel::setWarnOnAuthorityChange,
+            onImportClientCertificate = viewModel::importClientCertificate,
+            onSelectSystemClientCertificate = viewModel::selectSystemClientCertificate,
+            onRemoveClientCertificate = viewModel::removeClientCertificate,
         )
     }
 }

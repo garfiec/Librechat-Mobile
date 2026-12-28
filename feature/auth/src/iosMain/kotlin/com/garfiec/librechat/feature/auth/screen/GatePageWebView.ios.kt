@@ -7,6 +7,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
+import com.garfiec.librechat.core.network.client.ServerTrustStore
+import com.garfiec.librechat.core.network.client.answerWebViewChallenge
 import com.garfiec.librechat.core.ui.web.safariApplicationName
 import com.garfiec.librechat.feature.auth.oauth.cookieAppliesTo
 import com.garfiec.librechat.feature.auth.oauth.cookiePathAppliesTo
@@ -17,10 +20,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.compose.koinInject
 import platform.Foundation.NSError
 import platform.Foundation.NSHTTPCookie
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLAuthenticationChallenge
+import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLRequest
+import platform.Foundation.NSURLSessionAuthChallengeDisposition
 import platform.Foundation.timeIntervalSinceNow
 import platform.UIKit.UIDevice
 import platform.WebKit.WKNavigation
@@ -47,6 +54,8 @@ private class GatePageDelegate(
     private val keepProviderSession: Boolean,
     private val scope: CoroutineScope,
     private val callbacks: State<GatePageCallbacks>,
+    private val trustStore: ServerTrustStore,
+    private val clientCertStore: ClientCertificateStore,
 ) : NSObject(), WKNavigationDelegateProtocol {
     private val server = NSURL.URLWithString(serverUrl)
     private val serverPath = server?.path?.takeIf { it.isNotEmpty() } ?: "/"
@@ -69,6 +78,14 @@ private class GatePageDelegate(
         // Back at the server: the gate has set its session. Nothing past this point is ours to load.
         decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyCancel)
         finish(webView)
+    }
+
+    override fun webView(
+        webView: WKWebView,
+        didReceiveAuthenticationChallenge: NSURLAuthenticationChallenge,
+        completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit,
+    ) {
+        answerWebViewChallenge(didReceiveAuthenticationChallenge, trustStore, clientCertStore, completionHandler)
     }
 
     @ObjCSignatureOverride
@@ -126,8 +143,10 @@ internal actual fun GatePageWebView(
 ) {
     val callbacks = rememberUpdatedState(GatePageCallbacks(onSignInComplete, onFail))
     val scope = rememberCoroutineScope()
+    val trustStore = koinInject<ServerTrustStore>()
+    val clientCertStore = koinInject<ClientCertificateStore>()
     val delegate = remember(serverUrl, keepProviderSession) {
-        GatePageDelegate(serverUrl, keepProviderSession, scope, callbacks)
+        GatePageDelegate(serverUrl, keepProviderSession, scope, callbacks, trustStore, clientCertStore)
     }
 
     UIKitView(

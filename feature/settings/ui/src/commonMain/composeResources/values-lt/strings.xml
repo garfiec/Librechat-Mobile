@@ -1085,8 +1085,8 @@
     <string name="notifications_system_settings_description">Garsas, užrakto ekranas ir kitos parinktys įrenginio nustatymuose</string>
     <string name="notifications_scheduled">Suplanuoti pokalbiai</string>
     <string name="notifications_scheduled_description">Kai paleidžiamas suplanuotas pokalbis arba serveris jį pristabdo</string>
-    <string name="server_certificates">Serverių sertifikatai</string>
-    <string name="server_certificates_subtitle">Kaip pasitikima kiekvieno išsaugoto serverio saugos sertifikatu</string>
+    <string name="server_certificates">Sertifikatai</string>
+    <string name="server_certificates_subtitle">Serverio patikimumas ir kliento sertifikatai kiekvienam išsaugotam serveriui</string>
     <string name="server_certificates_cleartext">Nešifruotas ryšys (http), be sertifikato</string>
     <string name="server_certificates_change_warning">Įspėti, jei pasikeičia serverio institucija</string>
     <string name="server_certificates_change_warning_hint">Aptinka darbo tinklo ar programos atliekamą tikrinimą</string>
@@ -1143,4 +1143,5 @@
     <string name="code_environment_connect_bun">Naudodami Bun vietoj npm, įdiekite taip: %1$s</string>
     <string name="code_environment_use_pairing_code">Vietoj to naudoti susiejimo kodą</string>
     <string name="code_setup_only_plane">Šis kompiuteris bus pridėtas prie: %1$s.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Kliento sertifikatas</string>
 </resources>

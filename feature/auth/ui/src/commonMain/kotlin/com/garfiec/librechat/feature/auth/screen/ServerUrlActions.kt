@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.auth.screen
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.ui.certificates.ClientCertificateActions
 import com.garfiec.librechat.core.ui.certificates.TrustChoice
 
 @Immutable
@@ -23,6 +24,8 @@ data class ServerUrlActions(
     val onCertificateFile: (ByteArray?) -> Unit = {},
     /** Accepts the certificate authority that now vouches for this server, then connects. */
     val onAcceptCertificateChange: () -> Unit = {},
+    /** Configures or removes an mTLS client certificate for the typed server. */
+    val clientCertificate: ClientCertificateActions? = null,
     val onGateClientIdChange: (String) -> Unit = {},
     val onSignInToGate: () -> Unit = {},
     val onOpenGatePage: () -> Unit = {},

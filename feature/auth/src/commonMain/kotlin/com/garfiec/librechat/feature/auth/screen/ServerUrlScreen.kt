@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.ui.certificates.ClientCertificateActions
 import com.garfiec.librechat.feature.auth.diagnostics.DiagnosticLogLink
 import com.garfiec.librechat.feature.auth.navigation.GateReturn
 import com.garfiec.librechat.feature.auth.viewmodel.CertificateTrust
@@ -57,6 +58,11 @@ fun ServerUrlScreen(
             onTrustCertificate = { choice -> viewModel.trustAndConnect(CertificateTrust.Presented(choice)) },
             onCertificateFile = { bytes -> viewModel.trustAndConnect(CertificateTrust.File(bytes)) },
             onAcceptCertificateChange = { viewModel.trustAndConnect(CertificateTrust.AcceptChange) },
+            clientCertificate = ClientCertificateActions(
+                onImportPkcs12 = viewModel::importClientCertificate,
+                onSelectSystemAlias = viewModel::selectSystemClientCertificate,
+                onRemove = viewModel::removeClientCertificate,
+            ),
             onGateClientIdChange = viewModel::onGateClientIdChanged,
             onSignInToGate = viewModel::signInToGate,
             onOpenGatePage = viewModel::openGatePage,

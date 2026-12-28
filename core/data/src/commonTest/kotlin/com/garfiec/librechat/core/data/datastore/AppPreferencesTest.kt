@@ -60,6 +60,7 @@ class AppPreferencesTest {
             "artifact_library_answers" to everyChannel(emptyList<String>()),
             "server_certificates" to everyChannel(emptyList<Any>()),
             "trusted_certificates" to everyChannel(emptyList<Any>()),
+            "client_certificates" to everyChannel(emptyList<Any>()),
             "watched_servers" to everyChannel(emptyList<Any>()),
             "certificate_change_warning" to everyChannel(true),
             "collapse_long_user_messages" to everyChannel(true),

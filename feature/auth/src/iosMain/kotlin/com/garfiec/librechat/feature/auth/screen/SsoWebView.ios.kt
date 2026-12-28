@@ -9,8 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.model.auth.AuthCookies
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
-import com.garfiec.librechat.core.network.client.accepts
+import com.garfiec.librechat.core.network.client.answerWebViewChallenge
 import com.garfiec.librechat.core.network.client.isAccessGatewayRefusal
 import com.garfiec.librechat.core.ui.web.safariApplicationName
 import com.garfiec.librechat.feature.auth.oauth.SsoNavigationDecision
@@ -35,16 +36,10 @@ import platform.Foundation.NSHTTPCookie
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLAuthenticationChallenge
-import platform.Foundation.NSURLAuthenticationMethodServerTrust
 import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLRequest
 import platform.Foundation.NSURLSessionAuthChallengeDisposition
-import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
-import platform.Foundation.NSURLSessionAuthChallengeUseCredential
-import platform.Foundation.credentialForTrust
-import platform.Foundation.serverTrust
 import platform.Foundation.timeIntervalSinceNow
-import platform.Security.SecTrustEvaluateWithError
 import platform.UIKit.UIDevice
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
@@ -97,6 +92,7 @@ private class SsoNavigationDelegate(
     private val scope: CoroutineScope,
     private val callbacks: State<SsoCallbacks>,
     private val trustStore: ServerTrustStore,
+    private val clientCertStore: ClientCertificateStore,
 ) : NSObject(), WKNavigationDelegateProtocol {
 
     private val gate = SsoNavigationGate(serverUrl, provider)
@@ -127,22 +123,14 @@ private class SsoNavigationDelegate(
         finish(webView, ssoFailureCode(url))
     }
 
-    // A certificate the user trusted in the app for a host applies to its pages here too; every
-    // other challenge is handled by default.
+    // A certificate the user trusted in the app for a host, and any client certificate configured
+    // for it, apply to its pages here too; every other challenge is handled by default.
     override fun webView(
         webView: WKWebView,
         didReceiveAuthenticationChallenge: NSURLAuthenticationChallenge,
         completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit,
     ) {
-        val space = didReceiveAuthenticationChallenge.protectionSpace
-        val trust = space.serverTrust
-        val acceptedByApp = space.authenticationMethod == NSURLAuthenticationMethodServerTrust && trust != null &&
-            !SecTrustEvaluateWithError(trust, null) && trustStore.accepts(space.host, space.port.toInt(), trust)
-        if (acceptedByApp) {
-            completionHandler(NSURLSessionAuthChallengeUseCredential, NSURLCredential.credentialForTrust(trust))
-        } else {
-            completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-        }
+        answerWebViewChallenge(didReceiveAuthenticationChallenge, trustStore, clientCertStore, completionHandler)
     }
 
     // Only the server host's Access refusal ends the flow here; an identity provider's 4xx can be a
@@ -275,8 +263,9 @@ actual fun SsoWebView(
     )
     val scope = rememberCoroutineScope()
     val trustStore = koinInject<ServerTrustStore>()
+    val clientCertStore = koinInject<ClientCertificateStore>()
     val delegate = remember(serverUrl, provider) {
-        SsoNavigationDelegate(serverUrl, provider, scope, callbacks, trustStore)
+        SsoNavigationDelegate(serverUrl, provider, scope, callbacks, trustStore, clientCertStore)
     }
 
     UIKitView(

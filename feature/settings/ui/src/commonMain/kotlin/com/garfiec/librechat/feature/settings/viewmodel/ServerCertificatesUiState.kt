@@ -19,4 +19,6 @@ data class ServerCertificateRow(
     val label: String,
     /** Null for an `http://` server, which has no certificate. */
     val details: CertificateDetails?,
+    /** Unique in the list: an `http://` server and a certificate for its port share a [label]. */
+    val key: String = label,
 )

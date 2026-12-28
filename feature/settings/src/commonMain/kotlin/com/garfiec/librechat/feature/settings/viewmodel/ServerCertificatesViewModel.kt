@@ -5,21 +5,27 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
+import com.garfiec.librechat.core.model.server.ClientCertificateImportError
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.ui.certificates.certificateDetails
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ServerCertificatesViewModel(
     roster: AccountRoster,
     certificateTrust: CertificateTrustRegistry,
     private val trustStore: ServerTrustStore,
     private val preferences: PreferenceStore,
+    private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
+    private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val unreadableFileFor = MutableStateFlow<String?>(null)
@@ -28,24 +34,34 @@ class ServerCertificatesViewModel(
         combine(
             roster.entriesFlow(),
             certificateTrust.endpoints,
-            combine(trustStore.trusted, trustStore.watched, ::Pair),
+            combine(trustStore.trusted, trustStore.watched, clientCertStore.configured, ::Triple),
             unreadableFileFor,
             preferences.observe(AppPreferences.CertificateChangeWarning),
-        ) { entries, endpoints, (trusted, watched), unreadable, warn ->
+        ) { entries, endpoints, (trusted, watched, clientCerts), unreadable, warn ->
             val saved = entries.map { it.serverUrl }.distinct().map { url ->
                 val endpoint = CertificateTrustRegistry.httpsEndpointKey(url)
                 ServerCertificateRow(
                     // The path stays: two subpath servers on one host are different servers.
                     label = url.substringAfter("://").trimEnd('/'),
-                    details = endpoint?.let { certificateDetails(it, endpoints[it], trusted[it].orEmpty(), watched[it]) },
+                    details = endpoint?.let {
+                        certificateDetails(it, endpoints[it], trusted[it].orEmpty(), watched[it], clientCerts[it])
+                    },
                 )
             }.distinctBy { it.label }
             val savedEndpoints = saved.mapNotNullTo(HashSet()) { it.details?.endpoint }
-            // Trust added for a server never signed in to still applies, so it must stay visible to remove.
-            val unsaved = trusted.keys.filterNot { it in savedEndpoints }.sorted().map { endpoint ->
+            // Trust or a client certificate added for a server never signed in to still applies,
+            // so it must stay visible to inspect or remove.
+            val unsaved = (trusted.keys + clientCerts.keys).filterNot { it in savedEndpoints }.sorted().map { endpoint ->
                 ServerCertificateRow(
+                    key = "unsaved:$endpoint",
                     label = endpoint,
-                    details = certificateDetails(endpoint, endpoints[endpoint], trusted[endpoint], watched[endpoint]),
+                    details = certificateDetails(
+                        endpoint,
+                        endpoints[endpoint],
+                        trusted[endpoint],
+                        watched[endpoint],
+                        clientCerts[endpoint],
+                    ),
                 )
             }
             ServerCertificatesUiState(
@@ -71,6 +87,16 @@ class ServerCertificatesViewModel(
 
     fun setWarnOnAuthorityChange(warn: Boolean) {
         viewModelScope.launch { preferences.set(AppPreferences.CertificateChangeWarning, warn) }
+    }
+
+    suspend fun importClientCertificate(endpoint: String, bytes: ByteArray, password: String): ClientCertificateImportError? =
+        withContext(ioDispatcher) { clientCertStore.importPkcs12(endpoint, bytes, password) }
+
+    suspend fun selectSystemClientCertificate(endpoint: String, alias: String): ClientCertificateImportError? =
+        withContext(ioDispatcher) { clientCertStore.selectSystemAlias(endpoint, alias) }
+
+    fun removeClientCertificate(endpoint: String) {
+        clientCertStore.remove(endpoint)
     }
 
     private companion object {
