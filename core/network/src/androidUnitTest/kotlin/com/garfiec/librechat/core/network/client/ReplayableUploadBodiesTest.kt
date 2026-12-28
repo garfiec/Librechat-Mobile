@@ -95,7 +95,7 @@ class ReplayableUploadBodiesTest {
             }
         }
 
-        private fun serve(connection: Socket) = connection.use {
+        private fun serve(connection: Socket): Unit = connection.use {
             val input = BufferedInputStream(it.getInputStream())
             while (true) {
                 it.soTimeout = idleMs
