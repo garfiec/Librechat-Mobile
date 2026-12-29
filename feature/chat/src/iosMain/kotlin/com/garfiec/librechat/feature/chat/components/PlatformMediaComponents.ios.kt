@@ -199,7 +199,7 @@ actual fun AudioContent(
             Spacer(modifier = Modifier.width(8.dp))
             AdaptiveIconButton(
                 onClick = {
-                    if (player == null) return@IconButton
+                    if (player == null) return@AdaptiveIconButton
                     if (isPlaying) {
                         player.pause()
                         isPlaying = false
