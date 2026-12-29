@@ -2,9 +2,11 @@ package com.garfiec.librechat.core.ui.components
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ui.UiStyle
+import com.garfiec.librechat.core.ui.glass.GlassConfirmationPopover
 import com.garfiec.librechat.core.ui.preview.DialogPreviewHost
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 
@@ -52,5 +54,32 @@ private fun LongTextHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHos
         text = { Text(List(12) { "This sentence repeats so the message runs past the panel." }.joinToString(" ")) },
         confirmButton = { AdaptiveTextButton(onClick = {}) { Text("Confirm the long action") } },
         dismissButton = { AdaptiveTextButton(onClick = {}) { Text("Keep it as it is") } },
+    )
+}
+
+/** With no touch to open from, the alert both styles share. */
+@PreviewNarrowScreens
+@Composable
+private fun ConfirmationWithoutTouchPreview() = DialogPreviewHost(UiStyle.LIQUID_GLASS) {
+    AdaptiveConfirmation(
+        title = "Delete chat",
+        confirmLabel = "Delete",
+        cancelLabel = "Cancel",
+        onConfirm = {},
+        onDismiss = {},
+        text = { Text("This removes the chat for good.") },
+    )
+}
+
+@PreviewNarrowScreens
+@Composable
+private fun ConfirmationPopoverPreview() = DialogPreviewHost(UiStyle.LIQUID_GLASS) {
+    GlassConfirmationPopover(
+        anchor = Offset(80f, 200f),
+        title = "Delete chat",
+        confirmLabel = "Delete",
+        onConfirm = {},
+        onDismiss = {},
+        text = { Text("This removes the chat for good.") },
     )
 }

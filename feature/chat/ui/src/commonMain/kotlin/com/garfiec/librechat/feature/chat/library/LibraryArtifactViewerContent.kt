@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -153,19 +154,16 @@ fun LibraryArtifactViewerContent(
         })
     }
     if (deleting) {
-        AdaptiveAlertDialog(
-            onDismissRequest = { deleting = false },
-            title = { Text(stringResource(Res.string.library_viewer_delete_title)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.library_viewer_delete_title),
+            confirmLabel = stringResource(Res.string.delete),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = {
+                deleting = false
+                actions.onDelete()
+            },
+            onDismiss = { deleting = false },
             text = { Text(stringResource(Res.string.library_viewer_delete_body)) },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    deleting = false
-                    actions.onDelete()
-                }) { Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { deleting = false }) { Text(stringResource(Res.string.cancel)) }
-            },
         )
     }
     state.pendingLink?.let { link ->

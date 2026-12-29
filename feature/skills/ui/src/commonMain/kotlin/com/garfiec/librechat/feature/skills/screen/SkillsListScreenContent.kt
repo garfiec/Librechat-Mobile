@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveExtendedFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -49,8 +48,10 @@ import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.UpToTwoColumns
+import com.garfiec.librechat.core.ui.components.primaryActionClearance
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
@@ -87,7 +88,6 @@ import org.jetbrains.compose.resources.stringResource
 private val SkillCardMinWidth = 300.dp
 
 /** Room under the last card for the extended FAB. */
-private val FabClearance = 96.dp
 private const val PLACEHOLDER_COUNT = 3
 
 /** What the skills list asks of its owner; `SkillsListScreen` binds each to its ViewModel and the import picker. */
@@ -184,17 +184,12 @@ fun SkillsListScreenContent(
                 materialStyle = MaterialBarStyle(translucent = true),
             )
         },
-        floatingActionButton = {
-            // The empty state carries its own New skill button; two would compete.
-            if (uiState.canCreate && (content == ListContent.CARDS || content == ListContent.NO_RESULTS)) {
-                AdaptiveExtendedFloatingActionButton(
-                    text = stringResource(Res.string.skills_new),
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    onClick = actions.onCreateSkill,
-                    expanded = fabExpanded,
-                )
-            }
-        },
+        // The empty state carries its own New skill button; two would compete.
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.skills_new),
+            onClick = actions.onCreateSkill,
+            fabExpanded = fabExpanded,
+        ).takeIf { uiState.canCreate && (content == ListContent.CARDS || content == ListContent.NO_RESULTS) },
     ) { padding ->
         UnderBarsPullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
@@ -209,7 +204,7 @@ fun SkillsListScreenContent(
                 state = gridState,
                 columns = remember(minCardWidth) { UpToTwoColumns(minCardWidth) },
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = padding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = FabClearance),
+                contentPadding = padding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = primaryActionClearance()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

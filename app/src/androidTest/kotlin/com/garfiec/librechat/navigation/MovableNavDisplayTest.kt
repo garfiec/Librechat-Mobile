@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,9 +34,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.garfiec.librechat.core.model.ui.UiStyle
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
-import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.windowUsesSidebarLayout
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
@@ -179,31 +173,11 @@ class MovableNavDisplayTest {
         composeTestRule.onNodeWithText("Bravo").assertExists()
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun Picker(options: List<String>) {
-        var expanded by remember { mutableStateOf(false) }
         var selected by remember { mutableStateOf(options.first()) }
-        AdaptiveExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            AdaptiveOutlinedTextField(
-                value = selected,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Role") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            )
-            AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(option) },
-                        onClick = {
-                            selected = option
-                            expanded = false
-                        },
-                    )
-                }
-            }
+        AdaptiveDropdownField(value = selected, label = "Role") {
+            options.forEach { option -> Option(text = option, onClick = { selected = option }) }
         }
     }
 

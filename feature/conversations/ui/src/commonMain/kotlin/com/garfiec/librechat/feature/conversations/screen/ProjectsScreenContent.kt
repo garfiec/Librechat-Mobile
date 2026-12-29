@@ -63,12 +63,12 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicato
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
-import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.UpToTwoColumns
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
@@ -188,21 +188,12 @@ fun ProjectsScreenContent(
                 materialStyle = MaterialBarStyle(translucent = true),
             )
         },
-        floatingActionButton = {
-            // The empty state carries its own create button; two would compete.
-            if (!hasNoProjects && uiState.canCreate) {
-                AdaptiveFloatingActionButton(onClick = { showCreateDialog = true }) {
-                    Row(
-                        modifier = Modifier.padding(start = 16.dp, end = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(stringResource(Res.string.project_new), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-            }
-        },
+        // The empty state carries its own create button; two would compete.
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.project_new),
+            onClick = { showCreateDialog = true },
+            fabExpanded = true,
+        ).takeIf { !hasNoProjects && uiState.canCreate },
     ) { innerPadding ->
         UnderBarsPullToRefreshBox(
             isRefreshing = uiState.isRefreshing,

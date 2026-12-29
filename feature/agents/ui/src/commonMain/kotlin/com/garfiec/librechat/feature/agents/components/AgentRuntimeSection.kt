@@ -9,26 +9,19 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
-import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
@@ -47,43 +40,19 @@ fun AgentRuntimeSection(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val local = stringResource(Res.string.agent_runs_on_model)
     val unlisted = view.unlistedId?.let { stringResource(Res.string.agent_remote_missing, it) }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AdaptiveExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            AdaptiveOutlinedTextField(
-                value = view.picked?.label ?: unlisted ?: local,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(Res.string.agent_runs_on)) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            )
-            AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                AdaptiveDropdownMenuItem(
-                    text = { Text(local) },
-                    onClick = {
-                        onSelect(null)
-                        expanded = false
-                    },
-                )
-                view.options.forEach { option ->
-                    AdaptiveDropdownMenuItem(
-                        text = { Text(option.label) },
-                        onClick = {
-                            onSelect(option.id)
-                            expanded = false
-                        },
-                    )
-                }
-                if (unlisted != null) {
-                    AdaptiveDropdownMenuItem(text = { Text(unlisted) }, onClick = { expanded = false })
-                }
+        AdaptiveDropdownField(
+            value = view.picked?.label ?: unlisted ?: local,
+            label = stringResource(Res.string.agent_runs_on),
+        ) {
+            Option(text = local, onClick = { onSelect(null) }, selected = view.picked == null && unlisted == null)
+            view.options.forEach { option ->
+                Option(text = option.label, onClick = { onSelect(option.id) }, selected = option.id == view.picked?.id)
             }
+            if (unlisted != null) Option(text = unlisted, onClick = {}, selected = true)
         }
 
         view.picked?.let { picked ->

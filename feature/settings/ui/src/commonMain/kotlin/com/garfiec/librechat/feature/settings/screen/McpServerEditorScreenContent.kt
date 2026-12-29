@@ -17,8 +17,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,9 +38,7 @@ import com.garfiec.librechat.core.model.mcp.McpAuthMode
 import com.garfiec.librechat.core.model.mcp.McpAuthorizationType
 import com.garfiec.librechat.core.model.mcp.McpServerType
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
@@ -442,31 +438,14 @@ private fun ApiKeyAuthTypeSelector(
     enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    AdaptiveExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it && enabled },
+    AdaptiveDropdownField(
+        value = authTypeLabel(selected),
+        label = stringResource(Res.string.mcp_auth_key_type),
+        enabled = enabled,
         modifier = modifier,
     ) {
-        AdaptiveOutlinedTextField(
-            value = authTypeLabel(selected),
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            label = { Text(stringResource(Res.string.mcp_auth_key_type)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            McpAuthorizationType.entries.forEach { type ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(authTypeLabel(type)) },
-                    onClick = {
-                        onSelect(type)
-                        expanded = false
-                    },
-                )
-            }
+        McpAuthorizationType.entries.forEach { type ->
+            Option(text = authTypeLabel(type), onClick = { onSelect(type) }, selected = type == selected)
         }
     }
 }

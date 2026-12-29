@@ -77,6 +77,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
+import com.garfiec.librechat.core.ui.components.LocalBarPrimaryAction
 import com.garfiec.librechat.core.ui.components.LocalInSeparateWindow
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.consumeUnhandledTouches
@@ -114,16 +115,18 @@ fun AdaptiveTopBar(
     belowBar: (@Composable () -> Unit)? = null,
 ) {
     val rail = LocalRailSlot.current
+    val ownWindow = LocalInSeparateWindow.current
+    val fullSpec = spec.withPrimaryAction(LocalBarPrimaryAction.current.takeUnless { ownWindow })
     // The bar's own row keeps out of the bar column; what's below it gets the column's inset here.
     val insetBelowBar = belowBar?.let { content ->
         @Composable { Column(Modifier.windowInsetsPadding(WindowInsets.verticalBarColumn)) { content() } }
     }
     // A dialog or sheet window composed inside a top bar slot has bars of its own, not the screen's.
-    if (rail != null && !rail.superseded && !LocalInSeparateWindow.current) {
-        RailHeading(spec, rail, materialStyle, insetBelowBar, modifier)
+    if (rail != null && !rail.superseded && !ownWindow) {
+        RailHeading(fullSpec, rail, materialStyle, insetBelowBar, modifier)
         return
     }
-    HorizontalTopBar(spec.forHorizontalBar(), materialStyle, insetBelowBar, modifier)
+    HorizontalTopBar(fullSpec.forHorizontalBar(), materialStyle, insetBelowBar, modifier)
 }
 
 @Composable

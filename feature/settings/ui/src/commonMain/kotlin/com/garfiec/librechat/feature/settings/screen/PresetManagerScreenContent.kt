@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,11 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
@@ -73,7 +72,7 @@ fun PresetManagerContent(
             )
         },
     ) { innerPadding ->
-        PullToRefreshBox(
+        AdaptivePullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = onRefresh,
             modifier = Modifier
@@ -112,30 +111,20 @@ fun PresetManagerContent(
     }
 
     if (deleteConfirmation != null) {
-        AdaptiveAlertDialog(
-            onDismissRequest = { deleteConfirmation = null },
-            title = { Text(stringResource(Res.string.dialog_title_delete_preset)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.dialog_title_delete_preset),
+            confirmLabel = stringResource(Res.string.action_delete),
+            cancelLabel = stringResource(Res.string.action_cancel),
+            onConfirm = {
+                deleteConfirmation?.presetId?.let { onDeletePreset(it) }
+                deleteConfirmation = null
+            },
+            onDismiss = { deleteConfirmation = null },
             text = {
                 Text(
                     text = stringResource(Res.string.dialog_delete_preset_message, deleteConfirmation?.title ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-            },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    deleteConfirmation?.presetId?.let { onDeletePreset(it) }
-                    deleteConfirmation = null
-                }) {
-                    Text(
-                        text = stringResource(Res.string.action_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { deleteConfirmation = null }) {
-                    Text(stringResource(Res.string.action_cancel))
-                }
             },
         )
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,22 +60,35 @@ internal fun GlassActivityIndicator(color: Color, modifier: Modifier = Modifier)
         label = "activityStep",
     )
     Canvas(modifier.progressSemantics().size(DefaultSize)) {
-        val radius = size.minDimension / 2
-        val width = size.minDimension * SPOKE_WIDTH
         // Read in the draw phase only, so a step redraws without recomposing.
         val lead = step.value
         for (i in 0 until SPOKES) {
             val age = (lead - i + SPOKES) % SPOKES
-            rotate(degrees = i * 360f / SPOKES) {
-                drawLine(
-                    color = color.copy(alpha = 1f - age * FADE_PER_SPOKE),
-                    start = Offset(center.x, center.y - radius * SPOKE_INNER),
-                    end = Offset(center.x, center.y - radius + width / 2),
-                    strokeWidth = width,
-                    cap = StrokeCap.Round,
-                )
-            }
+            drawSpoke(i, color.copy(alpha = 1f - age * FADE_PER_SPOKE))
         }
+    }
+}
+
+/** The activity indicator before it turns: its spokes appear one by one as [shown] goes from 0 to 1. */
+@Composable
+internal fun GlassPullSpokes(color: Color, shown: () -> Float, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val count = (shown() * SPOKES).toInt().coerceIn(0, SPOKES)
+        for (i in 0 until count) drawSpoke(i, color)
+    }
+}
+
+private fun DrawScope.drawSpoke(index: Int, color: Color) {
+    val radius = size.minDimension / 2
+    val width = size.minDimension * SPOKE_WIDTH
+    rotate(degrees = index * 360f / SPOKES) {
+        drawLine(
+            color = color,
+            start = Offset(center.x, center.y - radius * SPOKE_INNER),
+            end = Offset(center.x, center.y - radius + width / 2),
+            strokeWidth = width,
+            cap = StrokeCap.Round,
+        )
     }
 }
 

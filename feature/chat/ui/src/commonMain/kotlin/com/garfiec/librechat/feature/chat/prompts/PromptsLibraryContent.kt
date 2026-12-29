@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -36,17 +35,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
-import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LibreChatTopBar
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.feature.chat.prompts.components.PromptFilterSheet
@@ -108,20 +107,13 @@ fun PromptsLibraryContent(
         )
 
         if (uiState.pendingDeleteGroupId == selectedGroup.id) {
-            AdaptiveAlertDialog(
-                onDismissRequest = actions::dismissDeleteGroup,
-                title = { Text(stringResource(Res.string.dialog_title_delete_prompt)) },
+            AdaptiveConfirmation(
+                title = stringResource(Res.string.dialog_title_delete_prompt),
+                confirmLabel = stringResource(Res.string.delete),
+                cancelLabel = stringResource(Res.string.cancel),
+                onConfirm = actions::confirmDeleteGroup,
+                onDismiss = actions::dismissDeleteGroup,
                 text = { Text(stringResource(Res.string.dialog_delete_prompt_message, selectedGroup.name)) },
-                confirmButton = {
-                    AdaptiveTextButton(onClick = actions::confirmDeleteGroup) {
-                        Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    AdaptiveTextButton(onClick = actions::dismissDeleteGroup) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                },
             )
         }
 
@@ -180,15 +172,12 @@ fun PromptsLibraryContent(
             )
         },
         snackbarHost = { AdaptiveSnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            if (uiState.promptsCreateEnabled && uiState.error != PromptsError.Forbidden) {
-                AdaptiveFloatingActionButton(onClick = { onNavigateToEditor(null) }) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.cd_create_prompt))
-                }
-            }
-        },
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.cd_create_prompt),
+            onClick = { onNavigateToEditor(null) },
+        ).takeIf { uiState.promptsCreateEnabled && uiState.error != PromptsError.Forbidden },
     ) { innerPadding ->
-        PullToRefreshBox(
+        AdaptivePullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = actions::refresh,
             modifier = Modifier

@@ -7,22 +7,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
@@ -89,38 +82,29 @@ internal fun InstructionsPromptFields(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GroupPicker(label: String, field: PromptGroupField.Picker, onGroupSelect: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    AdaptiveExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        AdaptiveOutlinedTextField(
-            value = field.selected?.name.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(label) },
-            placeholder = { Text(stringResource(Res.string.agent_instructions_prompt_select_placeholder)) },
-            leadingIcon = if (field.selected?.isLangfuse == true) {
-                { LangfuseBadge() }
-            } else {
-                null
-            },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            field.options.forEach { option ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(option.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    trailingIcon = if (option.isLangfuse) {
-                        { LangfuseBadge() }
-                    } else {
-                        null
-                    },
-                    onClick = {
-                        onGroupSelect(option.id)
-                        expanded = false
-                    },
-                )
-            }
+    AdaptiveDropdownField(
+        value = field.selected?.name.orEmpty(),
+        label = label,
+        placeholder = stringResource(Res.string.agent_instructions_prompt_select_placeholder),
+        singleLine = true,
+        leadingIcon = if (field.selected?.isLangfuse == true) {
+            { LangfuseBadge() }
+        } else {
+            null
+        },
+    ) {
+        field.options.forEach { option ->
+            Option(
+                text = option.name,
+                onClick = { onGroupSelect(option.id) },
+                selected = option.id == field.selected?.id,
+                maxLines = 2,
+                trailingIcon = if (option.isLangfuse) {
+                    { LangfuseBadge() }
+                } else {
+                    null
+                },
+            )
         }
     }
 }
@@ -132,27 +116,17 @@ private fun VersionPicker(
     field: PromptVersionField.Picker,
     onVersionSelect: (InstructionsPromptSelection) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    AdaptiveExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        AdaptiveOutlinedTextField(
-            value = field.options.getOrNull(field.selectedIndex)?.label?.let { versionLabelText(it) }.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            field.options.forEach { option ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(versionLabelText(option.label)) },
-                    onClick = {
-                        onVersionSelect(option.selection)
-                        expanded = false
-                    },
-                )
-            }
+    AdaptiveDropdownField(
+        value = field.options.getOrNull(field.selectedIndex)?.label?.let { versionLabelText(it) }.orEmpty(),
+        label = label,
+        singleLine = true,
+    ) {
+        field.options.forEachIndexed { index, option ->
+            Option(
+                text = versionLabelText(option.label),
+                onClick = { onVersionSelect(option.selection) },
+                selected = index == field.selectedIndex,
+            )
         }
     }
 }

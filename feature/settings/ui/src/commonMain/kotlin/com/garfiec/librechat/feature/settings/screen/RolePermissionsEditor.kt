@@ -16,8 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,9 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
@@ -266,34 +262,12 @@ private fun RolePicker(
     enabled: Boolean,
     onSelect: (String) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    AdaptiveExposedDropdownMenuBox(
-        expanded = expanded && enabled,
-        onExpandedChange = { expanded = it && enabled },
-        modifier = Modifier.fillMaxWidth(),
+    AdaptiveDropdownField(
+        value = selected,
+        label = stringResource(Res.string.role_permissions_role_label),
+        enabled = enabled,
     ) {
-        AdaptiveOutlinedTextField(
-            value = selected,
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            label = { Text(stringResource(Res.string.role_permissions_role_label)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-            roles.forEach { role ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(role) },
-                    onClick = {
-                        onSelect(role)
-                        expanded = false
-                    },
-                )
-            }
-        }
+        roles.forEach { role -> Option(text = role, onClick = { onSelect(role) }, selected = role == selected) }
     }
 }
 

@@ -56,12 +56,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.AvatarImage
 import com.garfiec.librechat.core.ui.components.ListDragSelection
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
@@ -393,23 +392,13 @@ fun RemoveAccountDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.remove_account_title)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.remove_account_title),
+        confirmLabel = stringResource(Res.string.remove),
+        cancelLabel = stringResource(Res.string.cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         text = { Text(stringResource(Res.string.remove_account_message, account.displayLabel)) },
-        confirmButton = {
-            AdaptiveTextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(Res.string.remove),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.cancel))
-            }
-        },
     )
 }
 

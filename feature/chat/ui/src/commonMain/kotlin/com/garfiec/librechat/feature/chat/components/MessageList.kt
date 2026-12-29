@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,6 +49,7 @@ import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.media.ConversationFiles
 import com.garfiec.librechat.core.model.media.IconSource
+import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.glassBackdropSource
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
@@ -613,22 +612,13 @@ fun MessageList(
     val wakeups = remember(displayMessages) { wakeupsByMessageId(displayMessages) }
     val conversationFiles = remember(displayMessages) { ConversationFiles(displayMessages.map { it.message }) }
 
-    PullToRefreshBox(
+    AdaptivePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         modifier = modifier.fillMaxSize(),
         state = pullToRefreshState,
-        // The list extends under the floating top bar; offset the refresh indicator by the same
-        // top inset so it appears in clear space below the bar rather than behind its scrim.
-        indicator = {
-            PullToRefreshDefaults.Indicator(
-                state = pullToRefreshState,
-                isRefreshing = isRefreshing,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = topContentPadding),
-            )
-        },
+        // The list extends under the floating top bar, so the spinner drops in below it.
+        indicatorTopPadding = topContentPadding,
     ) {
         val previewOverrides = LocalPreviewOverrides.current
         // A file a subagent's child call saved has no live card of its own (the child calls live

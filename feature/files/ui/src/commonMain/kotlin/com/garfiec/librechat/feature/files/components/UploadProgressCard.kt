@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveLinearProgressIndicator
 import com.garfiec.librechat.feature.files.resources.*
 import com.garfiec.librechat.feature.files.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -75,12 +75,12 @@ fun UploadProgressCard(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     if (progress != null) {
-                        LinearProgressIndicator(
+                        AdaptiveLinearProgressIndicator(
                             progress = { progress },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        LinearProgressIndicator(
+                        AdaptiveLinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }

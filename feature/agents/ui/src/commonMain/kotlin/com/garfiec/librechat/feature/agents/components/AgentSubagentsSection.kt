@@ -15,8 +15,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,13 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
-import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
@@ -190,7 +185,6 @@ private fun AddSubagentDialog(
     onDismiss: () -> Unit,
     onSelect: (String) -> Unit,
 ) {
-    var dropdownExpanded by remember { mutableStateOf(false) }
     var selectedAgent by remember { mutableStateOf<AgentHandoffDisplayData?>(null) }
 
     AdaptiveAlertDialog(
@@ -206,36 +200,9 @@ private fun AddSubagentDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    AdaptiveExposedDropdownMenuBox(
-                        expanded = dropdownExpanded,
-                        onExpandedChange = { dropdownExpanded = it },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        AdaptiveOutlinedTextField(
-                            value = selectedAgent?.name ?: "",
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(stringResource(Res.string.select_agent)) },
-                            trailingIcon = {
-                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                        )
-                        AdaptiveExposedDropdownMenu(
-                            expanded = dropdownExpanded,
-                            onDismissRequest = { dropdownExpanded = false },
-                        ) {
-                            availableAgents.forEach { agent ->
-                                AdaptiveDropdownMenuItem(
-                                    text = { Text(agent.name) },
-                                    onClick = {
-                                        selectedAgent = agent
-                                        dropdownExpanded = false
-                                    },
-                                )
-                            }
+                    AdaptiveDropdownField(value = selectedAgent?.name.orEmpty(), label = stringResource(Res.string.select_agent)) {
+                        availableAgents.forEach { agent ->
+                            Option(text = agent.name, onClick = { selectedAgent = agent }, selected = agent == selectedAgent)
                         }
                     }
                 }

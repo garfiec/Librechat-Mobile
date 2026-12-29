@@ -28,9 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
@@ -95,24 +95,15 @@ internal fun AgentEditorForm(
     val isRemote = runtimeView?.picked != null
     val showsLocalSettings = runtimeView?.showsLocalSettings != false
     uiState.pendingFileRemoval?.let { pending ->
-        AdaptiveAlertDialog(
-            onDismissRequest = actions.onDismissAgentFileRemoval,
-            title = {
-                Text(
-                    pending.filename?.takeIf { it.isNotBlank() }
-                        ?.let { stringResource(Res.string.agent_file_remove_confirm_title, it) }
-                        ?: stringResource(Res.string.agent_file_remove_confirm_title_generic),
-                )
-            },
+        AdaptiveConfirmation(
+            title = pending.filename?.takeIf { it.isNotBlank() }
+                ?.let { stringResource(Res.string.agent_file_remove_confirm_title, it) }
+                ?: stringResource(Res.string.agent_file_remove_confirm_title_generic),
+            confirmLabel = stringResource(Res.string.remove),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = actions.onConfirmAgentFileRemoval,
+            onDismiss = actions.onDismissAgentFileRemoval,
             text = { Text(stringResource(Res.string.agent_file_remove_confirm_message)) },
-            confirmButton = {
-                AdaptiveTextButton(onClick = actions.onConfirmAgentFileRemoval) {
-                    Text(stringResource(Res.string.remove))
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = actions.onDismissAgentFileRemoval) { Text(stringResource(Res.string.cancel)) }
-            },
         )
     }
 

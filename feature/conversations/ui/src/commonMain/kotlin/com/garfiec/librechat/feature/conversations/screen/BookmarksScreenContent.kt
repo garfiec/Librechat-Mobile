@@ -48,15 +48,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.garfiec.librechat.core.model.ConversationTag
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
-import com.garfiec.librechat.core.ui.components.AdaptiveExtendedFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.UpToTwoColumns
 import com.garfiec.librechat.core.ui.components.bookmarks.BookmarkEditorSheet
+import com.garfiec.librechat.core.ui.components.primaryActionClearance
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
@@ -97,7 +98,6 @@ import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
 // One column on phones; two once each would still be this wide (tablets, an unfolded Fold).
 private val BookmarkCardMinWidth = 300.dp
-private val FabClearance = 96.dp
 private const val PLACEHOLDER_COUNT = 3
 
 /** Card keys carry a prefix: a bookmark is named by the user, and could be named like a header item. */
@@ -150,17 +150,12 @@ fun BookmarksScreenContent(
                 materialStyle = MaterialBarStyle(translucent = true),
             )
         },
-        floatingActionButton = {
-            // The empty state carries its own New bookmark button; two would compete.
-            if (content != BookmarksContent.EMPTY) {
-                AdaptiveExtendedFloatingActionButton(
-                    text = stringResource(CoreRes.string.bookmark_new),
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    onClick = onCreate,
-                    expanded = fabExpanded,
-                )
-            }
-        },
+        // The empty state carries its own New bookmark button; two would compete.
+        primaryAction = PrimaryAction(
+            label = stringResource(CoreRes.string.bookmark_new),
+            onClick = onCreate,
+            fabExpanded = fabExpanded,
+        ).takeIf { content != BookmarksContent.EMPTY },
     ) { innerPadding ->
         UnderBarsPullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
@@ -267,7 +262,7 @@ internal fun BookmarksGrid(
                 enabled = canDrag,
             ),
         // Bottom room so the last card scrolls clear of the FAB.
-        contentPadding = contentPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = FabClearance),
+        contentPadding = contentPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = primaryActionClearance()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

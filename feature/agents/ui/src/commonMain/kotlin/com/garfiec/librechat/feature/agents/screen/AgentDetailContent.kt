@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.RemoveModerator
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,12 +50,11 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.TimestampLabel
 import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
@@ -271,22 +269,14 @@ private fun actionErrorText(error: AgentActionError): String = when (error) {
 
 @Composable
 private fun DeleteAgentDialog(name: String?, actions: AgentDetailActions) {
-    AdaptiveAlertDialog(
-        onDismissRequest = actions.onDismissDelete,
-        title = { Text(stringResource(Res.string.delete_agent)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.delete_agent),
+        confirmLabel = stringResource(Res.string.delete),
+        cancelLabel = stringResource(Res.string.cancel),
+        onConfirm = actions.onConfirmDelete,
+        onDismiss = actions.onDismissDelete,
         text = {
             Text(stringResource(Res.string.delete_agent_confirm, name ?: stringResource(Res.string.delete_this_agent)))
-        },
-        confirmButton = {
-            AdaptiveTextButton(
-                onClick = actions.onConfirmDelete,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
-                Text(stringResource(Res.string.delete))
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = actions.onDismissDelete) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

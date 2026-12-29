@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Bookmark
@@ -65,6 +66,7 @@ object BarIcons {
     val Menu = BarIcon(Icons.Default.Menu, "line.3.horizontal")
     val Close = BarIcon(Icons.Default.Close, "xmark")
     val More = BarIcon(Icons.Default.MoreVert, "ellipsis")
+    val Add = BarIcon(Icons.Default.Add, "plus")
     val Search = BarIcon(Icons.Default.Search, "magnifyingglass")
     val NewChat = BarIcon(Icons.Default.AddComment, "plus.bubble")
     val BackgroundTasks = BarIcon(Icons.Default.HourglassTop, "hourglass")
@@ -140,7 +142,7 @@ object BarIcons {
     val ClearAll = BarIcon(Icons.Default.DeleteSweep, "xmark.bin")
 
     val all: List<BarIcon> = listOf(
-        Back, Menu, Close, More, Search, Visible, Hidden, Media, LoadPreset, SavePreset, Prompts,
+        Back, Menu, Close, More, Add, Search, Visible, Hidden, Media, LoadPreset, SavePreset, Prompts,
         Compare, Trace, ContextUsage, Compact, Share, Edit, Duplicate, Archive, Delete,
         EditFilled, DuplicateFilled, DeleteFilled, ShareFilled, History, Sort, NewFolder, Tools, Import,
         SelectAll, GridView, ListView, Filter, Source, Rendered, Link, Star, StarFilled, OpenInBrowser,

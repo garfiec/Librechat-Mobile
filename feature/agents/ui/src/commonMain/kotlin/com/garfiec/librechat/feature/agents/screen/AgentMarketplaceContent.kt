@@ -69,7 +69,6 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExtendedFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -78,8 +77,10 @@ import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.InitialTile
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.UpToTwoColumns
+import com.garfiec.librechat.core.ui.components.primaryActionClearance
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
@@ -111,7 +112,6 @@ private const val PLACEHOLDER_COUNT = 4
 private val MetaIconSize = 16.dp
 
 /** Room under the last card for the extended FAB. */
-private val FAB_CLEARANCE = 96.dp
 
 /** The list under a chip or search that is still loading: visible, but plainly not the answer yet. */
 private const val STALE_LIST_ALPHA = 0.48f
@@ -185,17 +185,12 @@ fun AgentMarketplaceContent(
                 materialStyle = MaterialBarStyle(translucent = true),
             )
         },
-        floatingActionButton = {
-            // The empty server's state carries its own New agent button; two would compete.
-            if (uiState.showsNewAgentFab) {
-                AdaptiveExtendedFloatingActionButton(
-                    text = stringResource(Res.string.agents_new_agent),
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    onClick = actions.onCreateAgent,
-                    expanded = fabExpanded,
-                )
-            }
-        },
+        // The empty server's state carries its own New agent button; two would compete.
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.agents_new_agent),
+            onClick = actions.onCreateAgent,
+            fabExpanded = fabExpanded,
+        ).takeIf { uiState.showsNewAgentFab },
     ) { innerPadding ->
         if (!uiState.canBrowse) {
             // The role denies AGENTS.USE or MARKETPLACE.USE. The drawer hides the entry then, so this
@@ -234,7 +229,7 @@ internal fun AgentGrid(
     LazyVerticalGrid(
         columns = remember(minCardWidth) { UpToTwoColumns(minCardWidth) },
         state = gridState,
-        contentPadding = barPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = FAB_CLEARANCE),
+        contentPadding = barPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = primaryActionClearance()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxSize(),

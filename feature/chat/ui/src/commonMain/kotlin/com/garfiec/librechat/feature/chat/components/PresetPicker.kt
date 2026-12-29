@@ -29,7 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
@@ -131,27 +131,20 @@ fun PresetPicker(
     }
 
     pendingDelete?.let { preset ->
-        AdaptiveAlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(SettingsRes.string.dialog_title_delete_preset)) },
+        AdaptiveConfirmation(
+            title = stringResource(SettingsRes.string.dialog_title_delete_preset),
+            confirmLabel = stringResource(Res.string.delete),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = {
+                onDeletePreset(preset)
+                pendingDelete = null
+            },
+            onDismiss = { pendingDelete = null },
             text = {
                 Text(
                     text = stringResource(SettingsRes.string.dialog_delete_preset_message, preset.title),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-            },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    onDeletePreset(preset)
-                    pendingDelete = null
-                }) {
-                    Text(text = stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(Res.string.cancel))
-                }
             },
         )
     }

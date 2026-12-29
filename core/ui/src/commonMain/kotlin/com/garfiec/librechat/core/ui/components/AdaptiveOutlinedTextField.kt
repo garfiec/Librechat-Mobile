@@ -280,4 +280,4 @@ private fun glassFieldColors(colors: TextFieldColors): TextFieldColors {
     )
 }
 
-private val GlassFieldShape = RoundedCornerShape(10.dp)
+internal val GlassFieldShape = RoundedCornerShape(10.dp)
