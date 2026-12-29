@@ -110,7 +110,7 @@ internal fun localizeOfficePreviewHtml(html: String): String {
             }
         }
     }
-    if (!cspInserted) out.insert(insertionPointWithoutHead(out), CSP_META)
+    if (!cspInserted) out.insert(insertionPointAfterDoctype(out), CSP_META)
     return out.toString()
 }
 
@@ -124,10 +124,28 @@ private fun isRemote(url: String): Boolean {
         u.startsWith("//")
 }
 
-/** Just past a leading doctype, so the policy cannot push the document into quirks mode. */
-private fun insertionPointWithoutHead(doc: CharSequence): Int {
+/** What HTML calls whitespace: far less than `Char.isWhitespace`. */
+private const val HTML_WHITESPACE = "\t\n\u000C\r "
+
+/**
+ * Just past a leading doctype, so a policy put there cannot push the document into quirks mode; 0
+ * without one. SECURITY: only what the HTML parser itself skips is skipped on the way, and of comments
+ * only one whose first `>` ends it. Any other space is body text to the parser, which then ignores the
+ * doctype and a `<head>` after it; any other comment may end, and markup follow, where this doesn't see.
+ */
+internal fun insertionPointAfterDoctype(doc: CharSequence): Int {
     var start = 0
-    while (start < doc.length && doc[start].isWhitespace()) start++
+    while (start < doc.length) {
+        if (doc[start] in HTML_WHITESPACE) {
+            start++
+        } else if (doc.startsWith("<!--", start)) {
+            val gt = doc.indexOf('>', start)
+            if (gt < 0 || !doc.substring(start, gt).endsWith("--")) return 0
+            start = gt + 1
+        } else {
+            break
+        }
+    }
     if (!doc.startsWith("<!doctype", start, ignoreCase = true)) return 0
     val close = doc.indexOf('>', start)
     return if (close < 0) 0 else close + 1

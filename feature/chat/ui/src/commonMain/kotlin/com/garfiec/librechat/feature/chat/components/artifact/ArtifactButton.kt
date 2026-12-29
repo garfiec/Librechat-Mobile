@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
@@ -52,6 +53,8 @@ fun ArtifactButton(
     onAddToHomeScreen: (() -> Unit)? = null,
     /** Replaces the type label under the title. */
     subtitle: String? = null,
+    /** Square where the card heads an inline preview, whose own surface rounds the two as one block. */
+    shape: Shape = RoundedCornerShape(12.dp),
 ) {
     val origin = LocalArtifactOrigin.current
     // A plain reference, not state: bounds are read from it only at the tap and when the viewer closes.
@@ -64,7 +67,7 @@ fun ArtifactButton(
         modifier = modifier
             .fillMaxWidth()
             .then(if (origin != null) Modifier.onPlaced { placed.coordinates = it } else Modifier),
-        shape = RoundedCornerShape(12.dp),
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
         ),

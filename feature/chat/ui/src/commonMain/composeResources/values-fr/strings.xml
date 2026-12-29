@@ -1693,4 +1693,6 @@
     <string name="live_close">Fermer</string>
     <string name="live_allow">Autoriser</string>
     <string name="live_save">Enregistrer</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Bloquer les messages de cette page</string>
 </resources>

@@ -1646,4 +1646,6 @@
     <string name="live_close">Закрити</string>
     <string name="live_allow">Дозволити</string>
     <string name="live_save">Зберегти</string>
+    <string name="artifact_dialog_ok">Добре</string>
+    <string name="artifact_dialog_stop">Вимкнути повідомлення цієї сторінки</string>
 </resources>

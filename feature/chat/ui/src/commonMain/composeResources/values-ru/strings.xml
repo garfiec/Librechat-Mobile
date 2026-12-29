@@ -1738,4 +1738,6 @@
     <string name="live_close">Закрыть</string>
     <string name="live_allow">Разрешить</string>
     <string name="live_save">Сохранить</string>
+    <string name="artifact_dialog_ok">ОК</string>
+    <string name="artifact_dialog_stop">Отключить сообщения этой страницы</string>
 </resources>

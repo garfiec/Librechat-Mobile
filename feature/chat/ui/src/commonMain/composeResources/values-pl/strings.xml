@@ -1646,4 +1646,6 @@
     <string name="live_close">Zamknij</string>
     <string name="live_allow">Zezwól</string>
     <string name="live_save">Zapisz</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Wyłącz komunikaty z tej strony</string>
 </resources>

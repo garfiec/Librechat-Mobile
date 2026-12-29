@@ -1576,4 +1576,6 @@
     <string name="live_close">بستن</string>
     <string name="live_allow">اجازه</string>
     <string name="live_save">ذخیره</string>
+    <string name="artifact_dialog_ok">تأیید</string>
+    <string name="artifact_dialog_stop">توقف پیام‌های این صفحه</string>
 </resources>

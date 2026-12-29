@@ -575,6 +575,10 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">Open artifact</string>
+    <!-- Closes or accepts a message an artifact's own page shows. -->
+    <string name="artifact_dialog_ok">OK</string>
+    <!-- On such a message, once a page has shown several in a row: shows no more from that page. -->
+    <string name="artifact_dialog_stop">Stop messages from this page</string>
     <string name="cd_share_artifact">Share artifact</string>
     <string name="cd_add_artifact_to_home_screen">Add to Home screen</string>
     <string name="add_to_home_screen_dialog_title">Add to Home screen</string>

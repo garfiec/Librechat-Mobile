@@ -1541,4 +1541,6 @@
     <string name="live_close">ปิด</string>
     <string name="live_allow">อนุญาต</string>
     <string name="live_save">บันทึก</string>
+    <string name="artifact_dialog_ok">ตกลง</string>
+    <string name="artifact_dialog_stop">หยุดข้อความจากหน้านี้</string>
 </resources>

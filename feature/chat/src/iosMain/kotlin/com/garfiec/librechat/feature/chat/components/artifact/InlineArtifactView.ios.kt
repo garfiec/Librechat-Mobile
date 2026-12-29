@@ -84,7 +84,7 @@ actual fun InlineArtifactView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(2.dp),
+                .padding(inlinePageInset(hasHeader = header != null)),
         ) {
             UIKitView(
                 modifier = Modifier.fillMaxWidth().height(slotHeight),
@@ -94,7 +94,7 @@ actual fun InlineArtifactView(
                         if (fitContent) installContentHeightReporter(userContentController) { contentHeight = it }
                     }
                     val webView = WKWebView(frame = cValue { }, configuration = config)
-                    webView.setOpaque(false)
+                    webView.showPageBackground(artifact.type)
                     webView.scrollView.setScrollEnabled(false)
                     webView.navigationDelegate = navigationPolicy
                     webView.loadVendoredHtml(html, assetBase)

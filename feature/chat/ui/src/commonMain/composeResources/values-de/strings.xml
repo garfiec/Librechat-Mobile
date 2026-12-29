@@ -1668,4 +1668,6 @@
     <string name="live_close">Schließen</string>
     <string name="live_allow">Erlauben</string>
     <string name="live_save">Speichern</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Meldungen dieser Seite stoppen</string>
 </resources>

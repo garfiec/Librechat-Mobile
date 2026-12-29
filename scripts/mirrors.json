@@ -5233,6 +5233,20 @@
       "failure_mode": "Artifacts style differently on web and mobile: utilities one build has and the other lacks."
     },
     {
+      "id": "artifact-tailwind-order",
+      "upstream": {
+        "file": "client/src/utils/artifacts.ts",
+        "symbol": "TAILWIND_ORDER_SCRIPT",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/artifact/ArtifactWebContent.kt",
+        "symbol": "TAILWIND_ORDER_SCRIPT"
+      },
+      "why": "The script that moves Tailwind's generated styles ahead of an HTML artifact's own, so a page's plain element rules beat Tailwind's resets. It recognises that style by its banner text, so it goes with the vendored Tailwind build.",
+      "failure_mode": "Full-page HTML artifacts lose their own heading, button and list styles on mobile only."
+    },
+    {
       "id": "two-factor-enrollment-required-code",
       "upstream": {
         "file": "packages/data-provider/src/config.ts",

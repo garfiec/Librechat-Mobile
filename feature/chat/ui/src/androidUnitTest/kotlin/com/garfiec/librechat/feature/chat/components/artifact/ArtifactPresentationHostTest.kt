@@ -4,11 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -147,5 +151,40 @@ class ArtifactPresentationHostTest {
             assertThat(bounds.bottom).isWithin(1f).of(hostHeight.toFloat())
             assertThat(bounds.height).isGreaterThan(halfHeight)
         }
+    }
+
+    @Test
+    fun viewer_opensTheTappedVersion() {
+        // Models reuse the identifier and never number a version, so every one is version 1.
+        val versions = listOf("first", "second").map {
+            Artifact(identifier = "a", type = "text/x-code", title = "A", language = null, content = it)
+        }
+        var tapped by mutableStateOf(versions[1])
+
+        composeRule.setContent {
+            LibreChatTheme {
+                ArtifactViewer(artifact = tapped, versions = versions, inSheet = false, onClose = {}, onExpand = null)
+            }
+        }
+
+        composeRule.onNodeWithText("v2/2").assertExists()
+        // Another card tapped while the viewer is open.
+        composeRule.runOnIdle { tapped = versions[0] }
+        composeRule.onNodeWithText("v1/2").assertExists()
+    }
+
+    @Test
+    fun viewer_findsAVersionParsedAgain() {
+        val versions = listOf("first", "second").map {
+            Artifact(identifier = "a", type = "text/x-code", title = "A", language = null, content = it)
+        }
+
+        composeRule.setContent {
+            LibreChatTheme {
+                ArtifactViewer(versions[1].copy(), versions, inSheet = false, onClose = {}, onExpand = null)
+            }
+        }
+
+        composeRule.onNodeWithText("v2/2").assertExists()
     }
 }

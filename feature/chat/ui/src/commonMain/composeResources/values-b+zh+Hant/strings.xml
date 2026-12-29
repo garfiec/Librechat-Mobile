@@ -1541,4 +1541,6 @@
     <string name="live_close">關閉</string>
     <string name="live_allow">允許</string>
     <string name="live_save">儲存</string>
+    <string name="artifact_dialog_ok">確定</string>
+    <string name="artifact_dialog_stop">不再顯示此頁面的訊息</string>
 </resources>

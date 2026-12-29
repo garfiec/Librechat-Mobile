@@ -43,6 +43,7 @@ import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -51,8 +52,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,6 +97,8 @@ import com.garfiec.librechat.core.ui.datetime.resolve
 import com.garfiec.librechat.feature.chat.components.MessageBubble
 import com.garfiec.librechat.feature.chat.components.QUOTE_CD_CHARS
 import com.garfiec.librechat.feature.chat.components.StreamingMessageBubble
+import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactOrigin
+import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_remove_quote_named
 import com.garfiec.librechat.feature.chat.resources.cd_send_message
@@ -143,17 +148,41 @@ data class SideChatLook(
 @Composable
 fun SideChatSheetHost(stateFlow: StateFlow<SideChatState>, look: SideChatLook, actions: ChatActions) {
     val state by stateFlow.collectAsStateWithLifecycle()
+    var draft by rememberSaveable { mutableStateOf("") }
+    // The side chat [draft] was typed for.
+    var draftOf by rememberSaveable { mutableIntStateOf(state.currentId) }
     if (!state.open) return
-    SideChatSheet(
-        state = state,
-        look = look,
-        onAsk = actions::askSideChat,
-        onStop = actions::stopSideChat,
-        onNewSideChat = actions::newSideChat,
-        onSelectSideChat = actions::selectSideChat,
-        onRemoveQuote = actions::removeSideChatQuote,
-        onDismiss = actions::closeSideChat,
-    )
+    // The draft follows a switch made in the sheet, but not to one the sheet opens on: another was
+    // started while it was closed, or the draft was restored after the side chats were lost.
+    LaunchedEffect(Unit) {
+        if (draftOf != state.currentId) draft = ""
+        snapshotFlow { state.currentId }.collect { draftOf = it }
+    }
+    val openArtifact = LocalOpenArtifact.current
+    CompositionLocalProvider(
+        // The viewer opens in the chat's window, under this sheet, so the sheet goes first.
+        LocalOpenArtifact provides openArtifact?.let { open ->
+            { artifact, versions ->
+                actions.closeSideChat()
+                open(artifact, versions)
+            }
+        },
+        // The tapped card goes with the sheet, so there is nothing to grow out of.
+        LocalArtifactOrigin provides null,
+    ) {
+        SideChatSheet(
+            state = state,
+            look = look,
+            draft = draft,
+            onDraftChange = { draft = it },
+            onAsk = actions::askSideChat,
+            onStop = actions::stopSideChat,
+            onNewSideChat = actions::newSideChat,
+            onSelectSideChat = actions::selectSideChat,
+            onRemoveQuote = actions::removeSideChatQuote,
+            onDismiss = actions::closeSideChat,
+        )
+    }
 }
 
 /**
@@ -167,6 +196,8 @@ fun SideChatSheetHost(stateFlow: StateFlow<SideChatState>, look: SideChatLook, a
 fun SideChatSheet(
     state: SideChatState,
     look: SideChatLook,
+    draft: String,
+    onDraftChange: (String) -> Unit,
     onAsk: (String) -> Unit,
     onStop: () -> Unit,
     onNewSideChat: () -> Unit,
@@ -174,11 +205,11 @@ fun SideChatSheet(
     onRemoveQuote: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var draft by rememberSaveable { mutableStateOf("") }
+    val currentOnDraftChange by rememberUpdatedState(onDraftChange)
     // A question that couldn't be answered comes back to the field, unless something new is typed.
     LaunchedEffect(state.failedQuestion) {
         val failed = state.failedQuestion
-        if (failed != null && draft.isBlank()) draft = failed
+        if (failed != null && draft.isBlank()) currentOnDraftChange(failed)
     }
     val scope = rememberCoroutineScope()
     val growth = remember(scope) { SheetGrowth(scope) }
@@ -215,12 +246,12 @@ fun SideChatSheet(
                 )
                 SideChatComposer(
                     draft = draft,
-                    onDraftChange = { draft = it },
+                    onDraftChange = onDraftChange,
                     busy = state.busy,
                     readOnly = state.readOnly,
                     onSend = {
                         onAsk(draft)
-                        draft = ""
+                        onDraftChange("")
                     },
                     onStop = onStop,
                     quotes = state.quotes,

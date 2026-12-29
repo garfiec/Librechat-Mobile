@@ -1633,4 +1633,6 @@
     <string name="live_close">닫기</string>
     <string name="live_allow">허용</string>
     <string name="live_save">저장</string>
+    <string name="artifact_dialog_ok">확인</string>
+    <string name="artifact_dialog_stop">이 페이지의 메시지 중지</string>
 </resources>

@@ -113,8 +113,9 @@ pair	feature/chat/ui/values-th	prompt_command_placeholder
 pair	feature/chat/ui/values-ja	trace_status_ok
 pair	feature/chat/ui/values-ru	trace_status_ok
 
-# 'OK' as the instructions dialog's confirm button, as with the ja dismiss label above.
+# 'OK' as a dialog's confirm button, as with the ja dismiss label above.
 pair	feature/conversations/ui/values-ja	project_instructions_ok
+pair	feature/chat/ui/values-ja	artifact_dialog_ok
 
 # '%1$s URL': after the provider name only the acronym URL remains, which ja/ko/zh keep in
 # the sibling web_search_keys_url_optional ('%1$s URL（任意）') too.

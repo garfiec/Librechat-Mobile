@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
@@ -144,6 +147,16 @@ internal fun TextContentPart(
                                     val inlineView = LocalChatContentRenderers.current.inlineArtifact
                                     val drawsWebGl = inlineView?.drawsWebGl ?: false
                                     val drawable = drawsWebGl || !remember(content) { usesWebGl(content) }
+                                    val artifactCard: @Composable (Shape) -> Unit = { shape ->
+                                        ArtifactButton(
+                                            artifact = segment.artifact,
+                                            onClick = { openArtifact?.invoke(segment.artifact, versions) },
+                                            versionCount = versions.size,
+                                            onAddToHomeScreen = addToHomeScreen?.let { add -> { add(segment.artifact) } },
+                                            shape = shape,
+                                        )
+                                    }
+                                    val previewHeader: @Composable () -> Unit = { artifactCard(RectangleShape) }
                                     if (drawable && shouldRenderInlineArtifact(inlinePrefs, segment.artifact.type, streaming)) {
                                         val type = ArtifactType.from(segment.artifact.type)
                                         val cachedSvg = rememberCachedMermaidSvg(segment.artifact.content, type)
@@ -155,6 +168,8 @@ internal fun TextContentPart(
                                                 onTap = { openArtifact?.invoke(segment.artifact, versions) },
                                                 modifier = Modifier.fillMaxWidth(),
                                                 contentPadding = 4.dp,
+                                                escapedTwice = true,
+                                                header = previewHeader,
                                             )
                                             InlineArtifactStrategy.NativeMarkdown -> InlineMarkdownArtifact(
                                                 artifact = segment.artifact,
@@ -180,26 +195,17 @@ internal fun TextContentPart(
                                                         { openArtifact?.invoke(segment.artifact, versions) },
                                                         previewModifier,
                                                         false,
-                                                        null,
+                                                        // The web view takes its own taps, so the card is what opens it.
+                                                        previewHeader,
                                                         allowed,
                                                     )
                                                 }
                                             } else {
-                                                ArtifactButton(
-                                                    artifact = segment.artifact,
-                                                    onClick = { openArtifact?.invoke(segment.artifact, versions) },
-                                                    versionCount = versions.size,
-                                                    onAddToHomeScreen = addToHomeScreen?.let { add -> { add(segment.artifact) } },
-                                                )
+                                                artifactCard(RoundedCornerShape(12.dp))
                                             }
                                         }
                                     } else {
-                                        ArtifactButton(
-                                            artifact = segment.artifact,
-                                            onClick = { openArtifact?.invoke(segment.artifact, versions) },
-                                            versionCount = versions.size,
-                                            onAddToHomeScreen = addToHomeScreen?.let { add -> { add(segment.artifact) } },
-                                        )
+                                        artifactCard(RoundedCornerShape(12.dp))
                                     }
                                 }
                             }

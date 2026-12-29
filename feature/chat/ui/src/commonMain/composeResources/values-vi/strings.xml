@@ -1541,4 +1541,6 @@
     <string name="live_close">Đóng</string>
     <string name="live_allow">Cho phép</string>
     <string name="live_save">Lưu</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Dừng thông báo từ trang này</string>
 </resources>

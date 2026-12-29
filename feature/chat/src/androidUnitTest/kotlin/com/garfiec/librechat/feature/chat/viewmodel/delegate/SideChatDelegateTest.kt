@@ -436,4 +436,9 @@ class SideChatDelegateTest {
             )
         }
     }
+
+    @Test
+    fun `the first side chats of two visits to a chat are told apart`() = runTest {
+        assertThat(delegate().state.value.currentId).isNotEqualTo(delegate().state.value.currentId)
+    }
 }

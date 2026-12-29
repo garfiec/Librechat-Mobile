@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.components.artifact
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.net.http.SslError
 import android.view.ViewGroup
 import android.webkit.SslErrorHandler
@@ -51,7 +52,11 @@ actual fun InlineArtifactView(
     allowedLibraries: Set<String>,
 ) {
     val isDarkTheme = isSurfaceDark()
-    val bgArgb = MaterialTheme.colorScheme.surface.toArgb()
+    val bgArgb = if (ArtifactWebContent.bringsOwnLook(artifact.type)) {
+        Color.WHITE
+    } else {
+        MaterialTheme.colorScheme.surface.toArgb()
+    }
     val html = remember(artifact, isDarkTheme, allowedLibraries) {
         ArtifactWebContent.buildHtml(
             artifact.content,
@@ -96,7 +101,7 @@ actual fun InlineArtifactView(
     val androidViewBlock: @Composable () -> Unit = {
         AndroidView(
             modifier = Modifier
-                .padding(2.dp)
+                .padding(inlinePageInset(hasHeader = header != null))
                 .fillMaxWidth()
                 .height(slotHeight),
             factory = { context ->

@@ -31,6 +31,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
@@ -62,7 +63,10 @@ class SideChatDelegate(
     private val turnSettings: () -> SideChatTurnSettings,
     private val now: () -> Instant = { Clock.System.now() },
 ) {
-    private val _state = MutableStateFlow(SideChatState())
+    /** Starts anywhere, so a draft saved for a side chat of an earlier visit never matches one of this. */
+    private var nextId = Random.nextInt(ID_START_BOUND)
+
+    private val _state = MutableStateFlow(SideChatState(currentId = nextId++))
     val state: StateFlow<SideChatState> = _state.asStateFlow()
 
     /** The latest copy, which a new side chat brings up to the chat's tip. */
@@ -83,7 +87,6 @@ class SideChatDelegate(
 
     /** The side chats not shown, by id. */
     private val parked = LinkedHashMap<Int, ParkedSideChat>()
-    private var nextId = 1
     private var job: Job? = null
 
     /** The running side turn's id on the server, known once it started; Stop waits for it. */
@@ -426,6 +429,7 @@ class SideChatDelegate(
     private data class RunningTurn(val conversationId: String, val generationCreatedAt: Long?)
 
     private companion object {
+        const val ID_START_BOUND = 1 shl 30
         const val CONCURRENT_VIOLATION = "concurrent"
     }
 }

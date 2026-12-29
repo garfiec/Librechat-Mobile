@@ -1576,4 +1576,6 @@
     <string name="live_close">Sluiten</string>
     <string name="live_allow">Toestaan</string>
     <string name="live_save">Opslaan</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Berichten van deze pagina stoppen</string>
 </resources>
