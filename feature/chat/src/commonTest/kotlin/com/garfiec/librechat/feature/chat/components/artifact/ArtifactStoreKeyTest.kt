@@ -18,7 +18,7 @@ class ArtifactStoreKeyTest {
     }
 
     @Test
-    fun `another artifact, chat or account has another key`() {
+    fun `another artifact or chat or account has another key`() {
         val keys = listOf(
             artifactStoreKey(account, chat, game),
             artifactStoreKey(account, chat, game.copy(identifier = "notes")),
