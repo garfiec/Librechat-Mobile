@@ -105,7 +105,7 @@ internal fun ActivityRow(
             enter = if (reduceMotion) EnterTransition.None else expandVertically(),
             exit = if (reduceMotion) ExitTransition.None else shrinkVertically(),
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(start = LocalStepBodyInset.current, bottom = 12.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(start = LocalStepBodyInset.current, top = 8.dp, bottom = 12.dp)) {
                 CompositionLocalProvider(LocalStepBodyInset provides 0.dp) { body() }
             }
         }

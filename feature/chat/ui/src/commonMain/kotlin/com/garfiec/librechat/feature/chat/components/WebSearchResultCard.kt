@@ -261,7 +261,7 @@ private fun SettledWebSearch(
     ) {
         ToolContentDisclosure(open = isExpanded)
         if (hasDetails) WebSearchDetails(query, count, answerBox)
-        if (hasSources) SourceList(sources)
+        if (hasSources) SourceList(sources, Modifier.padding(top = if (hasDetails) 8.dp else 0.dp))
     }
 }
 
@@ -270,7 +270,6 @@ private fun SettledWebSearch(
 private fun WebSearchDetails(query: String?, count: String, answerBox: WebSearchAnswerBox?) {
     Column(
         modifier = Modifier
-            .padding(top = 4.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -308,11 +307,10 @@ private fun WebSearchDetails(query: String?, count: String, answerBox: WebSearch
 
 /** Every source, scrolling past [SOURCE_LIST_MAX_HEIGHT]; a row opens its page when that is a web link. */
 @Composable
-private fun SourceList(sources: List<WebSearchResult>) {
+private fun SourceList(sources: List<WebSearchResult>, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     Column(
-        modifier = Modifier
-            .padding(top = 6.dp)
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(max = SOURCE_LIST_MAX_HEIGHT)
             .clip(RoundedCornerShape(8.dp))

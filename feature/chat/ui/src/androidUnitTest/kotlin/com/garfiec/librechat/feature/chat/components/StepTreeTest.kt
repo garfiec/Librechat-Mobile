@@ -171,6 +171,15 @@ class StepTreeTest {
         composeRule.onNodeWithText("Body 1").assertLeftPositionInRootIsEqualTo(20.dp)
     }
 
+    @Test
+    fun anOpenedBodyKeepsClearOfItsRowsHighlight() {
+        openStep = 1
+        show(StepLineStyle.CURVED)
+        val header = composeRule.onNodeWithText("Step 1").getUnclippedBoundsInRoot()
+        val body = composeRule.onNodeWithText("Body 1").getUnclippedBoundsInRoot()
+        assertThat(body.top - header.bottom).isEqualTo(8.dp)
+    }
+
     /** A write the paused clock's next frame sees. */
     private fun change(write: () -> Unit) {
         write()
