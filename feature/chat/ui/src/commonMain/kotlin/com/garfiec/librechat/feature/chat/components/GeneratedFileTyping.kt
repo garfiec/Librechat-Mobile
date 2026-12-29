@@ -19,6 +19,15 @@ internal fun fencedCodeBlock(source: String, lang: String): String {
     return "$fence$lang\n${source.removeSuffix("\n")}\n$fence"
 }
 
+/**
+ * What the artifact's preview page is built from: a generated code file's source fenced, so the
+ * Markdown page colours it, and any other artifact's [Artifact.content] as it is.
+ */
+val Artifact.previewContent: String
+    get() = language?.takeIf { source != null && codeLanguageLabel(this) != null }
+        ?.let { fencedCodeBlock(content, it) }
+        ?: content
+
 /** The language a code file's artifact is named by ("Python"), or null for any other artifact. */
 internal fun codeLanguageLabel(artifact: Artifact): String? =
     if (artifact.type == "text/markdown") artifact.language?.let(CODE_LANGUAGES::get) else null

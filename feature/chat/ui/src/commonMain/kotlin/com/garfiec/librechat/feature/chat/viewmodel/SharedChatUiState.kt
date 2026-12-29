@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.viewmodel
 
 import com.garfiec.librechat.core.model.FILE_SOURCE_TEXT
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.util.MessageNode
@@ -59,6 +60,8 @@ data class SharedChatUiState(
     val snapshot: SharedConversationSnapshot? = null,
     /** The active branch through [snapshot], one node per level; see [buildActiveMessagePath]. */
     val displayMessages: List<MessageNode> = emptyList(),
+    /** Previews that finished after the chat was shared, by `previewKey`. Reset with every load. */
+    val previewOverrides: Map<String, FilePreviewResponse> = emptyMap(),
     /** Chosen sibling per tree-parent key; what the user switched. Reset with every load. */
     val activeBranches: Map<String, Int> = emptyMap(),
     /** The first load (or a Retry from an error) is under way: nothing to show yet. */

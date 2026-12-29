@@ -561,6 +561,8 @@ class SharedLinksViewModelTest {
         override suspend fun getSharedSnapshot(shareId: String, projectId: String?): Result<SharedConversationSnapshot> =
             error("unused")
 
+        override suspend fun pollSharedFilePreview(shareId: String, fileId: String, projectId: String?) = error("unused")
+
         override suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String?): Result<ByteArray> =
             error("unused")
 

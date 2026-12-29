@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
+import com.garfiec.librechat.core.model.ArtifactsMode
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -111,11 +112,12 @@ class ConversationWebSearchStore(
 
 /**
  * A model spec chat's tools on top of what [spec] locks: toolbar keys in [tools] and MCP server names
- * in [mcp]. They apply only while the chat is still on [spec].
+ * in [mcp], and [artifactsMode] the style picked instead of the spec's. They apply only while the chat is still on [spec].
  */
 @Serializable
 data class SpecChatTools(
     val spec: String,
     val tools: Set<String> = emptySet(),
     val mcp: Set<String> = emptySet(),
+    val artifactsMode: ArtifactsMode? = null,
 )

@@ -45,6 +45,7 @@ actual fun ArtifactPreviewSurface(
     var loadedHtml by remember { mutableStateOf("") }
 
     val assetBase = rememberWebAssetBaseUrl() ?: return
+    val downloads = LocalArtifactDownloads.current
     val navigationPolicy = remember { LocalOnlyNavigationPolicy() }
     val okLabel = stringResource(Res.string.artifact_dialog_ok)
     val cancelLabel = stringResource(Res.string.cancel)
@@ -56,6 +57,7 @@ actual fun ArtifactPreviewSurface(
         factory = {
             val config = WKWebViewConfiguration().apply {
                 defaultWebpagePreferences.allowsContentJavaScript = true
+                installArtifactDownloads(userContentController, downloads)
             }
             val webView = WKWebView(
                 frame = cValue { },
@@ -76,6 +78,7 @@ actual fun ArtifactPreviewSurface(
                 loadedHtml = html
             }
         },
+        onRelease = { webView -> removeArtifactDownloads(webView.configuration.userContentController) },
     )
 }
 

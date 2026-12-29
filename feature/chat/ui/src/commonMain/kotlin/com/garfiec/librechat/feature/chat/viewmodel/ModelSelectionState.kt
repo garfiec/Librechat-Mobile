@@ -117,7 +117,7 @@ data class ModelSelectionState(
      * conversation maps to. Only sent while `ChatUiState.isSkillsToolAvailable` holds.
      */
     val skillsToggle: Boolean = false,
-    /** The mode the Artifacts toggle sends (Settings, or a long-press on its tile); app-wide. */
+    /** The user's own Artifacts mode (Settings, or a long-press on its tile); app-wide. See [effectiveArtifactsMode]. */
     val artifactsMode: ArtifactsMode = ArtifactsMode.DEFAULT,
     /** The user's pins on the settings line, by tool key (`ComposerToolPinsStore`), for the server in use. */
     val toolPins: Map<String, Boolean> = emptyMap(),
@@ -253,6 +253,16 @@ data class ModelSelectionState(
             return lockedTools + activeSpecTools?.added.orEmpty()
         }
 
+    /**
+     * The mode the Artifacts toggle shows and sends: the user's [artifactsMode], or under a spec that
+     * sets one, the spec's until the user picks another in this chat (upstream `resolveSpecArtifacts`).
+     */
+    val effectiveArtifactsMode: ArtifactsMode
+        get() {
+            val specMode = ArtifactsMode.fromWire(activeSpec?.artifactsMode) ?: return artifactsMode
+            return activeSpecTools?.artifactsMode ?: specMode
+        }
+
     /** The MCP servers in use, by the same rule as [effectiveTools]. */
     val effectiveMcpServerNames: Set<String>
         get() = if (selectedSpec == null) {
@@ -286,6 +296,13 @@ data class ModelSelectionState(
         if (tool in lockedTools) return current
         val added = if (tool in current.added) current.added - tool else current.added + tool
         return current.copy(added = added)
+    }
+
+    fun withArtifactsMode(mode: ArtifactsMode): ModelSelectionState {
+        if (activeSpec?.artifactsMode == null) return copy(artifactsMode = mode)
+        val current = activeSpecTools ?: return this
+        if (ToolConstants.ARTIFACTS in lockedTools) return this
+        return copy(specTools = current.copy(added = current.added + ToolConstants.ARTIFACTS, artifactsMode = mode))
     }
 
     /**

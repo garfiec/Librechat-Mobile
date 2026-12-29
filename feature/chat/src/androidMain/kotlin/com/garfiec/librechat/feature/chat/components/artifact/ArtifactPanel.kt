@@ -83,6 +83,7 @@ internal fun ArtifactWebPage(
     var webView by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
     BackHandler(enabled = backThroughHistory && canGoBack) { webView?.goBack() }
+    val downloads = LocalArtifactDownloads.current
     val assetBase = rememberWebAssetBaseUrl() ?: return
     // Loaded from a string, the page loses its fragment and history state whenever Back returns to
     // an entry, so a page that walks its history is served at a URL beside the vendored assets
@@ -112,11 +113,12 @@ internal fun ArtifactWebPage(
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
-                WebView(context).apply {
+                ActivationReportingWebView(context, downloads::onTap).apply {
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT,
                     )
+                    addJavascriptInterface(ArtifactDownloadJsBridge(downloads), ARTIFACT_DOWNLOAD_ANDROID_BRIDGE)
                     // Prevent touch events from propagating to the bottom sheet
                     setOnTouchListener { v, event ->
                         when (event.action) {

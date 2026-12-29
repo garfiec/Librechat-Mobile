@@ -793,7 +793,7 @@ class ChatViewModel(
                 restoring = true,
             )
             val specTools = remembered.specTools?.takeIf { it.spec == spec }
-                ?.let { SpecTools(it.spec, added = it.tools, addedMcp = it.mcp) }
+                ?.let { SpecTools(it.spec, added = it.tools, addedMcp = it.mcp, artifactsMode = it.artifactsMode) }
             _uiState.update {
                 it.copy(
                     selection = it.selection.copy(
@@ -2675,9 +2675,13 @@ class ChatViewModel(
     override suspend fun removeMcpVariables(serverName: String): Boolean =
         viewModelScope.async { mcpServersDelegate.removeUserVars(serverName) }.await()
 
-    /** Saves the Artifacts mode app-wide and turns Artifacts on, since picking a mode means using it. */
+    /**
+     * Turns Artifacts on in [mode], since picking a mode means using it. Saved app-wide, except under a
+     * spec that sets a mode: there the pick stays with the chat, like its other tools.
+     */
     override fun setArtifactsMode(mode: ArtifactsMode) {
-        _uiState.update { it.copy(selection = it.selection.copy(artifactsMode = mode)) }
+        _uiState.update { it.copy(selection = it.selection.withArtifactsMode(mode)) }
+        if (_uiState.value.selection.activeSpec?.artifactsMode != null) return
         viewModelScope.launch { settingsDataStore.setArtifactsMode(mode) }
         if (ToolConstants.ARTIFACTS !in _uiState.value.selection.effectiveTools) toggleTool(ToolConstants.ARTIFACTS)
     }
@@ -2753,7 +2757,10 @@ class ChatViewModel(
         }
         val tools = state.selection.specTools?.takeIf { it.spec == spec } ?: return
         viewModelScope.launch {
-            conversationWebSearchStore.setSpecTools(conversationId, SpecChatTools(spec, tools.added, tools.addedMcp))
+            conversationWebSearchStore.setSpecTools(
+                conversationId,
+                SpecChatTools(spec, tools.added, tools.addedMcp, tools.artifactsMode),
+            )
         }
     }
 
