@@ -72,7 +72,6 @@ object ArtifactToolResults {
     private val LOCKED_OUTCOME = Regex("^\\{\"shared\":false,\"outcome\":\"(failed|unknown|stopped)\"")
     private const val LOCKED = "{\"shared\":false"
     private const val INCLUDED = "{\"shared\":true"
-    private val LOCKED_FAILURES = setOf("failed", "unknown")
 
     fun parse(output: String?): ArtifactToolResult? {
         val match = output?.let(RESULT::find) ?: return null
@@ -104,12 +103,8 @@ object ArtifactToolResults {
         }
     }
 
-    /** A writer that did not save a version: counted as failed in its group (upstream `parseRefusal`). */
-    fun isRefusal(toolName: String?, output: String?): Boolean = when (val outcome = outcome(toolName, output)) {
-        is ArtifactCallOutcome.Refused, ArtifactCallOutcome.Unknown -> ArtifactTools.isWriter(toolName)
-        is ArtifactCallOutcome.Locked -> ArtifactTools.isWriter(toolName) && outcome.ended in LOCKED_FAILURES
-        else -> false
-    }
+    /** An artifact tool answers a refused read with an error object, not with an error text. */
+    fun isError(output: String?): Boolean = output != null && UNKNOWN.containsMatchIn(output)
 
     /** [text] is empty or a list of `[server, tool]` pairs; the pattern lets nothing else through. */
     private fun readTools(text: String): List<ArtifactLiveTool> = runCatching {

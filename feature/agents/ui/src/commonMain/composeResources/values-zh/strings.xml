@@ -78,6 +78,9 @@
     <string name="duplicate_agent">复制智能体</string>
     <string name="delete_agent_editor_confirm">确定要删除此智能体吗？此操作无法撤销。</string>
     <string name="duplicate_agent_confirm">创建此智能体的副本？</string>
+    <string name="revert_agent_title">还原到版本 %1$d？</string>
+    <string name="revert_agent_message">所有使用此智能体的人都会看到更改。</string>
+    <string name="revert_agent_message_unsaved">所有使用此智能体的人都会看到更改。未保存的更改将会丢失。</string>
     <string name="version_history">版本历史</string>
     <string name="tap_to_change_avatar">点击更换头像</string>
     <string name="remove_avatar">移除头像</string>

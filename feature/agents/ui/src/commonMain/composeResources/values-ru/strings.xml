@@ -78,6 +78,9 @@
     <string name="duplicate_agent">Дублировать агента</string>
     <string name="delete_agent_editor_confirm">Вы уверены, что хотите удалить этого агента? Это действие нельзя отменить.</string>
     <string name="duplicate_agent_confirm">Создать копию этого агента?</string>
+    <string name="revert_agent_title">Откатить до версии %1$d?</string>
+    <string name="revert_agent_message">Агент изменится для всех, кто им пользуется.</string>
+    <string name="revert_agent_message_unsaved">Агент изменится для всех, кто им пользуется. Несохранённые изменения будут потеряны.</string>
     <string name="version_history">История версий</string>
     <string name="tap_to_change_avatar">Нажмите, чтобы изменить аватар</string>
     <string name="remove_avatar">Удалить аватар</string>

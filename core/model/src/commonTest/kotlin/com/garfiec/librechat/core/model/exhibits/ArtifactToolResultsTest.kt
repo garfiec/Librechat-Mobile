@@ -2,7 +2,6 @@ package com.garfiec.librechat.core.model.exhibits
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -32,11 +31,10 @@ class ArtifactToolResultsTest {
     }
 
     @Test
-    fun aRefusedWriterCarriesItsCodeAndCountsAsFailed() {
+    fun aRefusedWriterCarriesItsCode() {
         val output = """{"saved":false,"error":{"code":"blocked_content","message":"no"}}"""
 
         assertEquals(ArtifactCallOutcome.Refused("blocked_content"), ArtifactToolResults.outcome(ArtifactTools.CREATE, output))
-        assertTrue(ArtifactToolResults.isRefusal(ArtifactTools.CREATE, output))
     }
 
     @Test
@@ -45,17 +43,15 @@ class ArtifactToolResultsTest {
 
         assertEquals(ArtifactCallOutcome.Unknown, ArtifactToolResults.outcome(ArtifactTools.CREATE, output))
         assertNull(ArtifactToolResults.outcome(ArtifactTools.READ, output))
-        assertFalse(ArtifactToolResults.isRefusal(ArtifactTools.READ, output))
     }
 
     @Test
-    fun aLockedCallThatStoppedIsNotAFailureButOneThatFailedIs() {
+    fun aLockedCallSaysHowItEnded() {
         val stopped = """{"shared":false,"outcome":"stopped"}"""
         val failed = """{"shared":false,"outcome":"failed"}"""
 
         assertEquals(ArtifactCallOutcome.Locked(null, "stopped"), ArtifactToolResults.outcome(ArtifactTools.UPDATE, stopped))
-        assertFalse(ArtifactToolResults.isRefusal(ArtifactTools.UPDATE, stopped))
-        assertTrue(ArtifactToolResults.isRefusal(ArtifactTools.UPDATE, failed))
+        assertEquals(ArtifactCallOutcome.Locked(null, "failed"), ArtifactToolResults.outcome(ArtifactTools.UPDATE, failed))
     }
 
     @Test

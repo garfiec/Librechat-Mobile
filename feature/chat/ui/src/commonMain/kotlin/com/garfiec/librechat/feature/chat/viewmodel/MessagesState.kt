@@ -309,6 +309,10 @@ data class ActiveToolCall(
         get() = preparationStarted && !dispatched && !isComplete && closedStatus == null && output.isNullOrEmpty()
 }
 
+/** This call once the reviewer turned it down: it never runs, whatever its step reports after. */
+fun ActiveToolCall.rejected(): ActiveToolCall =
+    copy(isComplete = true, closedStatus = RunStepStatus.CANCELLED, rejectedByReviewer = true)
+
 /** This call as its card shows it: a dispatcher (`call_tool`) call as the tool it ran ([displayedToolCall]). */
 fun ActiveToolCall.displayed(): ActiveToolCall {
     val (shownName, shownInput) = displayedToolCall(name, input)

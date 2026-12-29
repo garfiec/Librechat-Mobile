@@ -388,8 +388,9 @@ class ContextProjectionHandle(root: ChatStateHandle) : DelegateHandle(root) {
 }
 
 // ── PendingActionDelegate ─────────────────────────────────────────────────
-// Narrow on purpose: resolving a human-review pause only clears/marks the pause fields, so this
-// delegate may not touch the streaming text, tool calls, or message tree the resumed run writes.
+// Narrow on purpose: resolving a human-review pause only clears/marks the pause fields and marks the
+// calls it rejected, so this delegate may not otherwise touch the streaming text, tool calls, or
+// message tree the resumed run writes.
 class PendingActionWrites internal constructor(state: ChatUiState) {
     var pendingAction: PendingAction? = state.content.pendingAction
     var isResolvingPendingAction: Boolean = state.content.isResolvingPendingAction
@@ -400,6 +401,9 @@ class PendingActionWrites internal constructor(state: ChatUiState) {
     var toolDecisionDrafts: Map<String, ToolDecisionDraft> = state.content.toolDecisionDrafts
     var toolActiveCallId: String? = state.content.toolActiveCallId
     var toolPanelCollapsed: Boolean = state.content.toolPanelCollapsed
+
+    /** Live calls the reviewer just turned down. */
+    var rejectedCallIds: Set<String> = emptySet()
     var error: String? = state.error
     internal fun applyTo(s: ChatUiState) = s.copy(
         content = s.content.copy(
@@ -412,6 +416,11 @@ class PendingActionWrites internal constructor(state: ChatUiState) {
             toolDecisionDrafts = toolDecisionDrafts,
             toolActiveCallId = toolActiveCallId,
             toolPanelCollapsed = toolPanelCollapsed,
+            activeToolCalls = if (rejectedCallIds.isEmpty()) {
+                s.content.activeToolCalls
+            } else {
+                s.content.activeToolCalls.map { if (it.id in rejectedCallIds) it.rejected() else it }
+            },
         ),
         error = error,
     )

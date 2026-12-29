@@ -69,6 +69,9 @@
     <string name="duplicate_agent">Agent dupliceren</string>
     <string name="delete_agent_editor_confirm">Weet je zeker dat je deze agent wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="duplicate_agent_confirm">Een kopie van deze agent maken?</string>
+    <string name="revert_agent_title">Versie %1$d herstellen?</string>
+    <string name="revert_agent_message">De agent verandert voor iedereen die hem gebruikt.</string>
+    <string name="revert_agent_message_unsaved">De agent verandert voor iedereen die hem gebruikt. Je niet-opgeslagen wijzigingen gaan verloren.</string>
     <string name="version_history">Versiegeschiedenis</string>
     <string name="tap_to_change_avatar">Tik om avatar te wijzigen</string>
     <string name="remove_avatar">Avatar verwijderen</string>

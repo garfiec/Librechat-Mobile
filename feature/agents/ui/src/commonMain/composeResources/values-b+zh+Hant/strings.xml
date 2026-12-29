@@ -69,6 +69,9 @@
     <string name="duplicate_agent">建立代理副本</string>
     <string name="delete_agent_editor_confirm">確定要刪除此代理嗎？此動作無法復原。</string>
     <string name="duplicate_agent_confirm">要建立此代理的副本嗎？</string>
+    <string name="revert_agent_title">要還原至版本 %1$d 嗎？</string>
+    <string name="revert_agent_message">所有使用此代理的人都會看到變更。</string>
+    <string name="revert_agent_message_unsaved">所有使用此代理的人都會看到變更。未儲存的變更將會遺失。</string>
     <string name="version_history">版本記錄</string>
     <string name="tap_to_change_avatar">輕觸即可變更大頭貼</string>
     <string name="remove_avatar">移除大頭貼</string>

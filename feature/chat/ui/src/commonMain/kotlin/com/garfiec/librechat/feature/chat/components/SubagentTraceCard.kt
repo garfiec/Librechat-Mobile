@@ -291,6 +291,7 @@ internal fun SubagentTraceCard(
                                 allowSubagentCard = false,
                                 // The caller hoists this subtree's files out — see the KDoc.
                                 hideAttachments = true,
+                                settled = isComplete,
                             )
                         }
                     }

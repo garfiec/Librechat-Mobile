@@ -15,12 +15,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.google.common.truth.Truth.assertThat
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,6 +108,47 @@ class LiveActivityTest {
     }
 
     @Test
+    fun theRowAndTheArtifactCallInItAgreeOnHowItEnded() {
+        val artifact = artifactCall()
+        showReply()
+        step { calls = listOf(run("c1"), artifact) }
+        composeRule.onAllNodesWithText("1 cancelled").assertCountEquals(0)
+        composeRule.onNodeWithText("Create Artifact").performClick()
+        step()
+        composeRule.onNodeWithText("Creating Harbour guide").assertExists()
+
+        step { calls = listOf(run("c1"), artifact.copy(isComplete = true, closedStatus = RunStepStatus.CANCELLED)) }
+        composeRule.onNodeWithText("1 cancelled").assertExists()
+        composeRule.onNodeWithText("Harbour guide").assertExists()
+        composeRule.onNodeWithText("Stopped").assertExists()
+
+        step { saved = savedArtifactReply(output = null) }
+        composeRule.onNodeWithText("1 cancelled").assertExists()
+        composeRule.onNodeWithText("Stopped").assertExists()
+    }
+
+    @Test
+    fun aFoldedArtifactCallSaysHowItEndedInTheRowAlone() {
+        saved = savedArtifactReply(output = """{"saved":false,"error":{"code":"build_failed"}}""")
+        showReply()
+        step()
+
+        composeRule.onNodeWithText("1/2 failed").assertExists()
+        composeRule.onAllNodesWithText("Harbour guide").assertCountEquals(0)
+    }
+
+    @Test
+    fun anArtifactCallShowsHowItEndedWhenActionsAreOpenByDefault() {
+        saved = savedArtifactReply(output = """{"saved":false,"error":{"code":"build_failed"}}""")
+        showReply(actionsOpen = true)
+        step()
+
+        composeRule.onNodeWithText("1/2 failed").assertExists()
+        composeRule.onNodeWithText("Harbour guide").assertExists()
+        composeRule.onNodeWithText("not saved, it does not build").assertExists()
+    }
+
+    @Test
     fun aCallThatWaitsOnTheUserOrIsAResultNeverFolds() {
         assertThat(run("c").foldsWhileLive()).isTrue()
         assertThat(run("c", done = false).copy(authUrl = "https://idp.example.com").foldsWhileLive()).isFalse()
@@ -136,6 +179,21 @@ class LiveActivityTest {
         output = "results",
     )
 
+    private fun artifactCall() =
+        ActiveToolCall(id = "c2", name = "create_artifact", input = """{"title":"Harbour guide"}""")
+
+    private fun savedArtifactReply(output: String?) = savedReply().copy(
+        content = listOf(
+            AgentToolCall(id = "c1", name = "execute_code", output = "1"),
+            AgentToolCall(
+                id = "c2",
+                name = "create_artifact",
+                args = JsonPrimitive("""{"title":"Harbour guide"}"""),
+                output = output,
+            ),
+        ).map { MessageContentPart(type = ContentType.TOOL_CALL, toolCall = it) },
+    )
+
     private fun savedReply(callIds: List<String> = listOf("c1", "c2")) = Message(
         messageId = "m2",
         conversationId = "c",
@@ -152,7 +210,7 @@ class LiveActivityTest {
             } + MessageContentPart(type = ContentType.TEXT, text = ANSWER),
     )
 
-    private fun showReply() {
+    private fun showReply(actionsOpen: Boolean = false) {
         val sent =
             Message(messageId = "m1", conversationId = "c", text = "Hi", isCreatedByUser = true, sender = "User")
         // The server gives a sent message an id of its own, which arrives with the saved reply.
@@ -162,6 +220,7 @@ class LiveActivityTest {
             CompositionLocalProvider(
                 LocalParsedMarkdownCache provides remember { ParsedMarkdownCache() },
                 LocalExpansionStates provides rememberExpansionStates(),
+                LocalActionsOpenByDefault provides actionsOpen,
             ) {
                 LibreChatTheme {
                     MessageList(

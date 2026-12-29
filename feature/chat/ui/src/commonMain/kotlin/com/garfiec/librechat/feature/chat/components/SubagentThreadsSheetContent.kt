@@ -31,6 +31,7 @@ import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.subagent.SubagentOrigin
 import com.garfiec.librechat.core.model.subagent.SubagentSummary
+import com.garfiec.librechat.core.model.subagent.SubagentThreadStatus
 import com.garfiec.librechat.core.model.subagent.SubagentThreadView
 import com.garfiec.librechat.core.model.subagent.hasTruncatedContent
 import com.garfiec.librechat.core.model.subagent.toContentParts
@@ -259,6 +260,7 @@ private fun ThreadBody(
                     allowSubagentCard = false,
                     // The projection carries no attachments of its own, so nothing is hoisted here.
                     hideAttachments = true,
+                    settled = view.status == null || SubagentThreadStatus.isTerminal(view.status),
                 )
             }
         }

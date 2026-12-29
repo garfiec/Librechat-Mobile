@@ -78,6 +78,9 @@
     <string name="duplicate_agent">エージェントを複製</string>
     <string name="delete_agent_editor_confirm">このエージェントを削除してもよろしいですか？この操作は取り消せません。</string>
     <string name="duplicate_agent_confirm">このエージェントのコピーを作成しますか？</string>
+    <string name="revert_agent_title">バージョン %1$d に戻しますか？</string>
+    <string name="revert_agent_message">このエージェントは、使用しているすべての人に対して変更されます。</string>
+    <string name="revert_agent_message_unsaved">このエージェントは、使用しているすべての人に対して変更されます。保存していない変更は失われます。</string>
     <string name="version_history">バージョン履歴</string>
     <string name="tap_to_change_avatar">タップしてアバターを変更</string>
     <string name="remove_avatar">アバターを削除</string>

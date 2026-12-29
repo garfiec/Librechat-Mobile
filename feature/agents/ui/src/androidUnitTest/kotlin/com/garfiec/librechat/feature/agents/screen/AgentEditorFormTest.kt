@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.agents.AgentHandoffDisplayData
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
 import com.garfiec.librechat.feature.agents.viewmodel.AgentRuntimeView
+import com.garfiec.librechat.feature.agents.viewmodel.PendingAgentRevert
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -66,6 +67,36 @@ class AgentEditorFormTest {
         composeRule.onNodeWithText("Add Chain Agent").assertDoesNotExist()
         composeRule.onNodeWithText("Remove chain").performScrollTo().performClick()
         assertThat(removes).isEqualTo(1)
+    }
+
+    private fun revertDialog(losesEdits: Boolean, actions: AgentEditorActions = AgentEditorActions()) = composeRule.setContent {
+        LibreChatTheme {
+            AgentEditorDialogs(
+                uiState = AgentEditorUiState(pendingRevert = PendingAgentRevert(0, displayNumber = 3, losesEdits = losesEdits)),
+                toolCatalog = emptyList(),
+                selectedToolKeys = emptySet(),
+                actions = actions,
+            )
+        }
+    }
+
+    @Test
+    fun `reverting names the version and what it changes`() {
+        val taps = mutableListOf<String>()
+        revertDialog(losesEdits = false, AgentEditorActions(onConfirmRevert = { taps += "revert" }, onDismissRevert = { taps += "cancel" }))
+
+        composeRule.onNodeWithText("Revert to version 3?").assertExists()
+        composeRule.onNodeWithText("The agent changes for everyone who uses it.").assertExists()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithText("Revert").performClick()
+        assertThat(taps).containsExactly("cancel", "revert").inOrder()
+    }
+
+    @Test
+    fun `reverting over unsaved edits says they will be lost`() {
+        revertDialog(losesEdits = true)
+
+        composeRule.onNodeWithText("The agent changes for everyone who uses it. Your unsaved edits will be lost.").assertExists()
     }
 
     @Test

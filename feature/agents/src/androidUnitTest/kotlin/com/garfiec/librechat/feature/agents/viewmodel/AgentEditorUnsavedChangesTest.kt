@@ -14,11 +14,14 @@ import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentFile
 import com.garfiec.librechat.core.model.mcp.McpTool
+import com.garfiec.librechat.core.model.request.RevertAgentRequest
+import com.garfiec.librechat.feature.agents.components.model.AgentVersion
 import com.garfiec.librechat.feature.agents.util.ContentReader
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentCodeSources
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.AgentToolKeySources
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +36,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.After
@@ -241,6 +245,52 @@ class AgentEditorUnsavedChangesTest {
 
         assertThat(state.hasUnsavedChanges()).isFalse()
         assertThat(state.copy(instructions = "Newer.").hasUnsavedChanges()).isTrue()
+    }
+
+    private val older = AgentVersion(
+        versionIndex = 0, displayNumber = 3, updatedAt = null, createdAt = null, isActive = false, name = "Helper v3",
+        description = null, instructions = null, artifacts = null, capabilities = emptyList(), tools = emptyList(),
+        snapshot = JsonObject(emptyMap()),
+    )
+
+    @Test
+    fun `reverting asks first and sends nothing until confirmed`() = runTest(dispatcher) {
+        coEvery { agentRepository.revertAgent(agent.id, any()) } returns Result.Success(agent.copy(name = "Helper v3"))
+        val viewModel = editor()
+        advanceUntilIdle()
+        viewModel.showVersionHistory()
+
+        viewModel.requestRevert(older)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.pendingRevert).isEqualTo(PendingAgentRevert(0, displayNumber = 3, losesEdits = false))
+        coVerify(exactly = 0) { agentRepository.revertAgent(any(), any()) }
+
+        viewModel.confirmRevert()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { agentRepository.revertAgent(agent.id, RevertAgentRequest(0)) }
+        assertThat(viewModel.uiState.value.pendingRevert).isNull()
+        assertThat(viewModel.uiState.value.showVersionHistory).isFalse()
+        assertThat(viewModel.uiState.value.name).isEqualTo("Helper v3")
+    }
+
+    @Test
+    fun `cancelling a revert keeps the edits and the history open`() = runTest(dispatcher) {
+        val viewModel = editor()
+        advanceUntilIdle()
+        viewModel.onNameChanged("Helper 2")
+        viewModel.showVersionHistory()
+
+        viewModel.requestRevert(older)
+        assertThat(viewModel.uiState.value.pendingRevert?.losesEdits).isTrue()
+        viewModel.dismissRevert()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.pendingRevert).isNull()
+        assertThat(viewModel.uiState.value.showVersionHistory).isTrue()
+        assertThat(viewModel.uiState.value.name).isEqualTo("Helper 2")
+        coVerify(exactly = 0) { agentRepository.revertAgent(any(), any()) }
     }
 
     @Test

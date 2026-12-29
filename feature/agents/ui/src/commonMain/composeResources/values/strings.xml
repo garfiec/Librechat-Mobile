@@ -78,6 +78,10 @@
     <string name="duplicate_agent">Duplicate Agent</string>
     <string name="delete_agent_editor_confirm">Are you sure you want to delete this agent? This action cannot be undone.</string>
     <string name="duplicate_agent_confirm">Create a copy of this agent?</string>
+    <string name="revert_agent_title">Revert to version %1$d?</string>
+    <string name="revert_agent_message">The agent changes for everyone who uses it.</string>
+    <!-- The same message when the form has unsaved edits -->
+    <string name="revert_agent_message_unsaved">The agent changes for everyone who uses it. Your unsaved edits will be lost.</string>
     <string name="version_history">Version History</string>
     <string name="tap_to_change_avatar">Tap to change avatar</string>
     <string name="remove_avatar">Remove avatar</string>

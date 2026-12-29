@@ -700,7 +700,9 @@ class PendingActionDelegate(
                     retainedPanel = null
                     pinnedTurn = null
                     resumePinStore.remove(conversationId)
+                    val rejected = request.decisions.orEmpty().filter { it.decision == ToolApprovalDecisions.REJECT }
                     handle.update {
+                        rejectedCallIds = rejected.mapTo(HashSet()) { it.toolCallId }
                         pendingAction = null
                         isResolvingPendingAction = false
                         pendingActionResumeFailed = false

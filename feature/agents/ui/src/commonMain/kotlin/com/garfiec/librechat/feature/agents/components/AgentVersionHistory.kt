@@ -64,7 +64,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AgentVersionHistory(
     versions: List<AgentVersion>,
-    onRevert: (versionIndex: Int) -> Unit,
+    onRevert: (version: AgentVersion) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     /** v0.8.8 fetches history on sheet open, so the list is briefly empty but not absent. */
@@ -109,7 +109,7 @@ fun AgentVersionHistory(
                     items(versions, key = { it.versionIndex }) { version ->
                         VersionCard(
                             version = version,
-                            onRevert = { onRevert(version.versionIndex) },
+                            onRevert = { onRevert(version) },
                         )
                     }
                 }

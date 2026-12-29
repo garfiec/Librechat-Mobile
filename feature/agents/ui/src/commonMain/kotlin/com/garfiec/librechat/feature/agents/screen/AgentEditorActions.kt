@@ -7,6 +7,7 @@ import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettin
 import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
+import com.garfiec.librechat.feature.agents.components.model.AgentVersion
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
 import com.garfiec.librechat.feature.agents.util.ToolApprovalMode
@@ -92,7 +93,9 @@ class AgentEditorActions(
     val onDismissDeleteConfirmation: () -> Unit = {},
     val onDuplicate: () -> Unit = {},
     val onDismissDuplicateConfirmation: () -> Unit = {},
-    val onRevertToVersion: (version: Int) -> Unit = {},
+    val onRequestRevert: (version: AgentVersion) -> Unit = {},
+    val onConfirmRevert: () -> Unit = {},
+    val onDismissRevert: () -> Unit = {},
     val onDismissVersionHistory: () -> Unit = {},
     val onMarketplaceQueryChanged: (query: String) -> Unit = {},
     val onMarketplaceFilterChanged: (filter: MarketplaceFilter) -> Unit = {},

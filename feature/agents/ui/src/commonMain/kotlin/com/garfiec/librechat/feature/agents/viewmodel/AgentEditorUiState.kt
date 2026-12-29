@@ -53,6 +53,14 @@ data class PendingAgentFileRemoval(
     val filename: String?,
 )
 
+/** A revert the user has been asked to confirm. [losesEdits]: the form has unsaved edits it would replace. */
+@Immutable
+data class PendingAgentRevert(
+    val versionIndex: Int,
+    val displayNumber: Int,
+    val losesEdits: Boolean,
+)
+
 @Immutable
 data class AgentEditorUiState(
     val isEditMode: Boolean = false,
@@ -98,6 +106,7 @@ data class AgentEditorUiState(
     val showDuplicateConfirm: Boolean = false,
     val showDiscardConfirm: Boolean = false,
     val showVersionHistory: Boolean = false,
+    val pendingRevert: PendingAgentRevert? = null,
     // Unified tools marketplace (v0.8.8) — the one picker over capabilities, tools, MCP, skills.
     val showToolsMarketplace: Boolean = false,
     val marketplaceQuery: String = "",
