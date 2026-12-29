@@ -1523,7 +1523,6 @@
     <string name="side_chat_ended_placeholder">Этот побочный чат завершён</string>
     <string name="side_chat_changed">Чат изменился с начала этого побочного чата. Начните новый побочный чат, чтобы продолжить.</string>
     <string name="side_chat_placeholder">Спросить в сторону</string>
-    <string name="side_chat_experimental">Побочный чат — экспериментальная функция.</string>
     <string name="side_chat_empty">Спросите что угодно об этом чате. Видит чат до последнего ответа. Ответ останется здесь и не будет добавлен в чат.</string>
     <string name="side_chat_empty_saved">Спросите что угодно об этом чате. Видит чат до последнего ответа. Этот побочный чат сохраняется в списке как отдельный чат.</string>
     <string name="side_chat_open_main">Открыть как основной чат</string>

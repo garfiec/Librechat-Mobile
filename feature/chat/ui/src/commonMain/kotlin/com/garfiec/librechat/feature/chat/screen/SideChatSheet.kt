@@ -75,7 +75,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -112,7 +111,6 @@ import com.garfiec.librechat.feature.chat.resources.side_chat_ended_placeholder
 import com.garfiec.librechat.feature.chat.resources.side_chat_error_busy
 import com.garfiec.librechat.feature.chat.resources.side_chat_error_failed
 import com.garfiec.librechat.feature.chat.resources.side_chat_error_not_started
-import com.garfiec.librechat.feature.chat.resources.side_chat_experimental
 import com.garfiec.librechat.feature.chat.resources.side_chat_new
 import com.garfiec.librechat.feature.chat.resources.side_chat_open_main
 import com.garfiec.librechat.feature.chat.resources.side_chat_placeholder
@@ -493,20 +491,12 @@ private fun SideChatThread(
     ) {
         val empty = state.turns.isEmpty() && state.pendingQuestion == null && state.error == null
         if (empty) {
-            Column(Modifier.padding(horizontal = 24.dp)) {
-                Text(
-                    text = stringResource(Res.string.side_chat_experimental),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(if (state.saved) Res.string.side_chat_empty_saved else Res.string.side_chat_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = stringResource(if (state.saved) Res.string.side_chat_empty_saved else Res.string.side_chat_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
         }
         state.turns.forEach { message -> SideChatMessage(message, look) }
         state.pendingQuestion?.let { question ->

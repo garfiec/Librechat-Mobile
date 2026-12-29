@@ -1431,7 +1431,6 @@
     <string name="side_chat_ended_placeholder">Цей побічний чат завершено</string>
     <string name="side_chat_changed">Чат змінився з початку цього побічного чату. Почніть новий побічний чат, щоб продовжити.</string>
     <string name="side_chat_placeholder">Запитати осторонь</string>
-    <string name="side_chat_experimental">Побічний чат — експериментальна функція.</string>
     <string name="side_chat_empty">Запитайте що завгодно про цей чат. Бачить чат до останньої відповіді. Відповідь залишиться тут і не буде додана до чату.</string>
     <string name="side_chat_empty_saved">Запитайте що завгодно про цей чат. Бачить чат до останньої відповіді. Цей побічний чат зберігається у списку як окремий чат.</string>
     <string name="side_chat_open_main">Відкрити як основний чат</string>

@@ -1338,7 +1338,6 @@
     <string name="side_chat_ended_placeholder">แชทข้างเคียงนี้สิ้นสุดแล้ว</string>
     <string name="side_chat_changed">แชทเปลี่ยนไปตั้งแต่เริ่มแชทข้างเคียงนี้ เริ่มแชทข้างเคียงใหม่เพื่อถามต่อ</string>
     <string name="side_chat_placeholder">ถามแยก</string>
-    <string name="side_chat_experimental">แชทข้างเคียงเป็นฟีเจอร์ทดลอง</string>
     <string name="side_chat_empty">ถามอะไรก็ได้เกี่ยวกับแชทนี้ เห็นแชทจนถึงคำตอบล่าสุด คำตอบจะอยู่ที่นี่และไม่ถูกเพิ่มลงในแชท</string>
     <string name="side_chat_empty_saved">ถามอะไรก็ได้เกี่ยวกับแชทนี้ เห็นแชทจนถึงคำตอบล่าสุด แชทข้างเคียงนี้จะถูกบันทึกในรายการแชทเป็นแชทแยกต่างหาก</string>
     <string name="side_chat_open_main">เปิดเป็นแชทหลัก</string>

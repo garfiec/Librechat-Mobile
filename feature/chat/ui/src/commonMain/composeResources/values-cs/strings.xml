@@ -1431,7 +1431,6 @@
     <string name="side_chat_ended_placeholder">Tento vedlejší chat skončil</string>
     <string name="side_chat_changed">Chat se od začátku tohoto vedlejšího chatu změnil. Pro další dotazy začněte nový vedlejší chat.</string>
     <string name="side_chat_placeholder">Zeptat se stranou</string>
-    <string name="side_chat_experimental">Vedlejší chat je experimentální funkce.</string>
     <string name="side_chat_empty">Zeptejte se na cokoli k tomuto chatu. Vidí chat až po jeho poslední odpověď. Odpověď zůstane tady a do chatu se nepřidá.</string>
     <string name="side_chat_empty_saved">Zeptejte se na cokoli k tomuto chatu. Vidí chat až po jeho poslední odpověď. Tento vedlejší chat se uloží do seznamu jako samostatný chat.</string>
     <string name="side_chat_open_main">Otevřít jako hlavní chat</string>

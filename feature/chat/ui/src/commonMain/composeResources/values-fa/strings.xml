@@ -1369,7 +1369,6 @@
     <string name="side_chat_ended_placeholder">این گفتگوی جانبی به پایان رسیده است</string>
     <string name="side_chat_changed">گفتگو از زمان شروع این گفتگوی جانبی تغییر کرده است. برای ادامه پرسیدن، یک گفتگوی جانبی جدید شروع کنید.</string>
     <string name="side_chat_placeholder">سؤال جانبی</string>
-    <string name="side_chat_experimental">گفتگوی جانبی یک ویژگی آزمایشی است.</string>
     <string name="side_chat_empty">هر چیزی درباره این گفتگو بپرسید. گفتگو را تا آخرین پاسخ آن می‌بیند. پاسخ همین‌جا می‌ماند و به گفتگو اضافه نمی‌شود.</string>
     <string name="side_chat_empty_saved">هر چیزی درباره این گفتگو بپرسید. گفتگو را تا آخرین پاسخ آن می‌بیند. این گفتگوی جانبی به‌صورت گفتگویی جداگانه در فهرست شما ذخیره می‌شود.</string>
     <string name="side_chat_open_main">باز کردن به‌عنوان گفتگوی اصلی</string>

@@ -1369,7 +1369,6 @@
     <string name="side_chat_ended_placeholder">Bu yan sohbet sona erdi</string>
     <string name="side_chat_changed">Bu yan sohbet başladığından beri sohbet değişti. Sormaya devam etmek için yeni bir yan sohbet başlat.</string>
     <string name="side_chat_placeholder">Yandan sor</string>
-    <string name="side_chat_experimental">Yan sohbet deneysel bir özelliktir.</string>
     <string name="side_chat_empty">Bu sohbetle ilgili istediğini sor. Sohbeti son yanıtına kadar görür. Yanıt burada kalır ve sohbete eklenmez.</string>
     <string name="side_chat_empty_saved">Bu sohbetle ilgili istediğini sor. Sohbeti son yanıtına kadar görür. Bu yan sohbet, listene ayrı bir sohbet olarak kaydedilir.</string>
     <string name="side_chat_open_main">Ana sohbet olarak aç</string>

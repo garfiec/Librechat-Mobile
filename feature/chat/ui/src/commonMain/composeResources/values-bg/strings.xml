@@ -1369,7 +1369,6 @@
     <string name="side_chat_ended_placeholder">Този страничен чат приключи</string>
     <string name="side_chat_changed">Чатът се промени, откакто започна този страничен чат. Започнете нов страничен чат, за да продължите да питате.</string>
     <string name="side_chat_placeholder">Попитай настрана</string>
-    <string name="side_chat_experimental">Страничният чат е експериментална функция.</string>
     <string name="side_chat_empty">Попитайте каквото и да е за този чат. Вижда чата до последния му отговор. Отговорът остава тук и не се добавя към чата.</string>
     <string name="side_chat_empty_saved">Попитайте каквото и да е за този чат. Вижда чата до последния му отговор. Този страничен чат се записва в списъка ви като отделен чат.</string>
     <string name="side_chat_open_main">Отваряне като основен чат</string>
