@@ -51,8 +51,8 @@ class SideChatDelegateTest {
     private var replies = mutableListOf<() -> Flow<StreamEvent>>()
 
     private fun TestScope.delegate(): SideChatDelegate {
-        coEvery { conversationRepository.getConversation("main", any()) } returns
-            Result.Success(Conversation(conversationId = "main", chatProjectId = "proj-1"))
+        every { conversationRepository.observeConversation("main") } returns
+            flowOf(Conversation(conversationId = "main", chatProjectId = "proj-1"))
         coEvery { repository.createCopy(any(), any(), any()) } returns Result.Success(firstCopy)
         every {
             chatRepository.startChat(
@@ -562,5 +562,18 @@ class SideChatDelegateTest {
 
         side.ask("first")
         assertThat(sent.last()[0]).isEqualTo("fork-2")
+    }
+
+    @Test
+    fun `a chat with no cached row, as a temporary one, is looked up without caching it`() = runTest {
+        val side = delegate()
+        every { conversationRepository.observeConversation("main") } returns flowOf(null)
+        coEvery { conversationRepository.fetchConversationUncached("main") } returns
+            Result.Success(Conversation(conversationId = "main", chatProjectId = "proj-2"))
+
+        side.ask("first")
+
+        coVerify { repository.createCopy("main", "a2", settings.copy(chatProjectId = "proj-2")) }
+        coVerify(exactly = 0) { conversationRepository.getConversation(any(), any()) }
     }
 }

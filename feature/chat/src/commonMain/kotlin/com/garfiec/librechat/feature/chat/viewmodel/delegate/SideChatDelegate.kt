@@ -26,6 +26,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -371,9 +372,12 @@ class SideChatDelegate(
         }
     }
 
-    private suspend fun projectOf(sourceId: String): String? =
-        (conversationRepository.getConversation(sourceId, activeAccountProvider.currentAccountId()) as? Result.Success)
-            ?.data?.chatProjectId
+    /** Read without caching: a temporary chat has no cached row, and one would put it in the chat list. */
+    private suspend fun projectOf(sourceId: String): String? {
+        val chat = conversationRepository.observeConversation(sourceId).first()
+            ?: (conversationRepository.fetchConversationUncached(sourceId) as? Result.Success)?.data
+        return chat?.chatProjectId
+    }
 
     private suspend fun answer(
         question: String,
