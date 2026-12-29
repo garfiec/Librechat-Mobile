@@ -68,7 +68,10 @@ internal actual fun ChatComposer(
     val receiver = remember(gates.fileUploadEnabled, context, pasteScope, onPasteFiles) {
         if (gates.fileUploadEnabled) Modifier.imageContentReceiver(context, pasteScope, onPasteFiles) else Modifier
     }
-    OfferImageTypesToKeyboard {
+    val formattedPaste = remember { FormattedPaste() }
+    val textReceiver = remember(formattedPaste) { Modifier.formattedTextReceiver(formattedPaste) }
+    RememberCopiedFormatting(formattedPaste)
+    OfferImageTypesToKeyboard(enabled = gates.fileUploadEnabled) {
         ChatInput(
             inputText = inputText,
             isStreaming = isStreaming,
@@ -115,7 +118,8 @@ internal actual fun ChatComposer(
             onCancelPendingSend = onCancelPendingSend,
             fontSizeMultiplier = fontSizeMultiplier,
             canFold = true,
-            modifier = modifier.then(receiver),
+            modifier = modifier.then(receiver).then(textReceiver),
+            formattedPaste = formattedPaste,
         )
     }
 }

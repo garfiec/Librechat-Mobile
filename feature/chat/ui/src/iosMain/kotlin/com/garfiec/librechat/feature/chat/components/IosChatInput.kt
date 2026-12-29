@@ -15,13 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
@@ -92,6 +91,7 @@ fun IosChatInput(
     canPickSkills: Boolean = false,
     onRetrySkills: () -> Unit = {},
     onPickerSelect: (ComposerPickerItem) -> Unit = {},
+    formattedPaste: FormattedPaste = remember { FormattedPaste() },
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -184,15 +184,20 @@ fun IosChatInput(
                 // inputText reaches here a frame or more after each keystroke; the field keeps its own
                 // text and takes only the ViewModel's own writes (STT, prompt insertion, the clear on send).
                 val field = rememberDraftField(inputText)
+                SideEffect { formattedPaste.selected(field.value.text, field.value.selection) }
                 val commandStyle = pickerCommandStyle()
-                val pickerCommandToken = remember(commandStyle, canPickSkills) {
+                val formattingStyles = composerStyles()
+                val draftStyling = remember(commandStyle, canPickSkills, formattingStyles) {
                     VisualTransformation { text ->
-                        val range = pickerCommandRange(text.text, canPickSkills)
-                            ?: return@VisualTransformation TransformedText(text, OffsetMapping.Identity)
-                        val styled = AnnotatedString.Builder(text).apply {
-                            addStyle(commandStyle, range.first, range.last + 1)
-                        }.toAnnotatedString()
-                        TransformedText(styled, OffsetMapping.Identity)
+                        val command = pickerCommandRange(text.text, canPickSkills)
+                        val styled = if (command == null) {
+                            text
+                        } else {
+                            AnnotatedString.Builder(text).apply {
+                                addStyle(commandStyle, command.first, command.last + 1)
+                            }.toAnnotatedString()
+                        }
+                        withFormattingShown(styled, formattingStyles)
                     }
                 }
                 val compactComparison = comparison?.takeIf { it.compact }
@@ -201,7 +206,7 @@ fun IosChatInput(
                 // The composer draws its own field (ChatInputDefaults), glass included; not the adaptive one.
                 OutlinedTextField(
                     value = field.value,
-                    onValueChange = { field.onValueChange(it, onInputChange) },
+                    onValueChange = { field.onValueChange(keepFormatting(field.value, it, formattedPaste), onInputChange) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp, max = 160.dp),
@@ -218,7 +223,7 @@ fun IosChatInput(
                     },
                     suffix = { ComposerAffixAnchor() },
                     textStyle = MaterialTheme.typography.bodyLarge,
-                    visualTransformation = pickerCommandToken,
+                    visualTransformation = draftStyling,
                     colors = ChatInputDefaults.textFieldColors(),
                     keyboardOptions = ChatInputDefaults.keyboardOptions,
                     keyboardActions = KeyboardActions.Default,

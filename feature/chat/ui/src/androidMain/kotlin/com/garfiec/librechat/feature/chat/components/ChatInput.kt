@@ -14,8 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -85,6 +87,7 @@ fun ChatInput(
     canPickSkills: Boolean = false,
     onRetrySkills: () -> Unit = {},
     onPickerSelect: (ComposerPickerItem) -> Unit = {},
+    formattedPaste: FormattedPaste = remember { FormattedPaste() },
     isRecording: Boolean = false,
     isTranscribing: Boolean = false,
     onStartRecording: () -> Unit = {},
@@ -104,11 +107,18 @@ fun ChatInput(
     // takes only the ViewModel's own writes (STT, prompt insertion, the clear on send).
     val field = rememberDraftTextField(inputText, onInputChange)
     val commandStyle = pickerCommandStyle()
-    val pickerCommandToken = remember(commandStyle, canPickSkills) {
+    val keepFormatting = remember(formattedPaste) { KeepFormattingTransformation(formattedPaste) }
+    LaunchedEffect(field, formattedPaste) {
+        snapshotFlow { field.state.text.toString() to field.state.selection }
+            .collect { (text, range) -> formattedPaste.selected(text, range) }
+    }
+    val formattingStyles = composerStyles()
+    val draftStyling = remember(commandStyle, canPickSkills, formattingStyles) {
         OutputTransformation {
             pickerCommandRange(asCharSequence().toString(), canPickSkills)?.let {
                 addStyle(commandStyle, it.first, it.last + 1)
             }
+            showFormatting(formattingStyles)
         }
     }
 
@@ -213,7 +223,8 @@ fun ChatInput(
                     },
                     suffix = { ComposerAffixAnchor() },
                     textStyle = MaterialTheme.typography.bodyLarge,
-                    outputTransformation = pickerCommandToken,
+                    inputTransformation = keepFormatting,
+                    outputTransformation = draftStyling,
                     colors = ChatInputDefaults.textFieldColors(),
                     keyboardOptions = ChatInputDefaults.keyboardOptions,
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 6),
