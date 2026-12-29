@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
 import com.garfiec.librechat.core.model.preferences.TTS_SOURCE_DEVICE
 import com.garfiec.librechat.core.model.preferences.UploadRoutingMode
@@ -53,6 +54,7 @@ private data class AdditionalPreferences(
     val showSiteIcons: Boolean = false,
     val preferLastUsedModel: Boolean = false,
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
+    val sideChatStorage: SideChatStorage = SideChatStorage.TEMPORARY,
     val collapseLongUserMessages: Boolean = true,
     val followResponse: Boolean = true,
     val handsFreeConversation: Boolean = false,
@@ -154,6 +156,8 @@ class ChatPreferencesController(
         additional.copy(preferLastUsedModel = preferLastUsed)
     }.combine(preferenceStore.observe(AppPreferences.WebSearchFirst)) { additional, webSearchFirst ->
         additional.copy(webSearchFirst = webSearchFirst)
+    }.combine(preferenceStore.observe(AppPreferences.SideChats)) { additional, sideChats ->
+        additional.copy(sideChatStorage = sideChats)
     }.combine(preferenceStore.observe(AppPreferences.CollapseLongUserMessages)) { additional, collapse ->
         additional.copy(collapseLongUserMessages = collapse)
     }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { additional, follow ->
@@ -202,6 +206,7 @@ class ChatPreferencesController(
             showSiteIcons = additional.showSiteIcons,
             preferLastUsedModel = additional.preferLastUsedModel,
             webSearchFirst = additional.webSearchFirst,
+            sideChatStorage = additional.sideChatStorage,
             collapseLongUserMessages = additional.collapseLongUserMessages,
             followResponse = additional.followResponse,
             handsFreeConversation = additional.handsFreeConversation,
@@ -249,6 +254,10 @@ class ChatPreferencesController(
 
     fun setPreferLastUsedModel(prefer: Boolean) {
         scope.launch { preferenceStore.set(AppPreferences.PreferLastUsedModel, prefer) }
+    }
+
+    fun setSideChatStorage(storage: SideChatStorage) {
+        scope.launch { preferenceStore.set(AppPreferences.SideChats, storage) }
     }
 
     fun setWebSearchFirst(first: WebSearchPreference) {

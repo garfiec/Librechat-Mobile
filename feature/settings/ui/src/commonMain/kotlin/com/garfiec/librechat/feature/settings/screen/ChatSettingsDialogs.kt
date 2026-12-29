@@ -52,6 +52,7 @@ internal enum class ChatSettingDialog {
     DURING_RUN_ACTION,
     UPLOAD_ROUTING,
     WEB_SEARCH_FIRST,
+    SIDE_CHATS,
     ARTIFACTS_MODE,
     RENDER_INLINE,
     ARTIFACT_LIBRARIES,

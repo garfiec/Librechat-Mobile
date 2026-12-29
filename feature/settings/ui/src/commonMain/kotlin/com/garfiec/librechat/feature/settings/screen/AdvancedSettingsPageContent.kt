@@ -25,6 +25,7 @@ import com.garfiec.librechat.core.model.preferences.ArtifactLibrarySubject
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.UploadRoutingMode
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.speech.SttEngine
@@ -58,6 +59,7 @@ class AdvancedSettingsActions(
     val onDuringRunAction: (DuringRunAction) -> Unit,
     val onUploadRoutingMode: (UploadRoutingMode) -> Unit,
     val onWebSearchFirst: (WebSearchPreference) -> Unit,
+    val onSideChatStorage: (SideChatStorage) -> Unit,
     val onArtifactsMode: (ArtifactsMode) -> Unit,
     val onInlineArtifactMermaid: (Boolean) -> Unit,
     val onInlineArtifactSvg: (Boolean) -> Unit,
@@ -169,6 +171,21 @@ fun AdvancedSettingsPageContent(
             optionLabel = { webSearchFirstLabel(it) },
             optionDescription = { webSearchFirstDescription(it) },
         )
+        ChatSettingDialog.SIDE_CHATS -> RadioSelectionDialog(
+            title = stringResource(Res.string.side_chats_title),
+            description = stringResource(Res.string.side_chats_desc),
+            options = SideChatStorage.entries,
+            selected = chat.sideChatStorage,
+            onSave = saveAndClose(actions.onSideChatStorage),
+            onDismiss = dismissDialog,
+            optionLabel = { sideChatStorageLabel(it) },
+            optionDescription = {
+                when (it) {
+                    SideChatStorage.TEMPORARY -> stringResource(Res.string.side_chats_temporary_desc)
+                    SideChatStorage.SAVED -> stringResource(Res.string.side_chats_saved_desc)
+                }
+            },
+        )
         ChatSettingDialog.ARTIFACTS_MODE -> RadioSelectionDialog(
             title = stringResource(CoreUiRes.string.artifacts_mode_title),
             description = stringResource(CoreUiRes.string.artifacts_mode_intro),
@@ -248,6 +265,12 @@ fun AdvancedSettingsPageContent(
     }
 }
 
+@Composable
+private fun sideChatStorageLabel(storage: SideChatStorage): String = when (storage) {
+    SideChatStorage.TEMPORARY -> stringResource(Res.string.side_chats_temporary)
+    SideChatStorage.SAVED -> stringResource(Res.string.side_chats_saved)
+}
+
 /** One Advanced section's rows; a section without rows is left out. */
 private class AdvancedRows(val section: AdvancedSection, val rows: List<Pair<String, @Composable () -> Unit>>)
 
@@ -316,6 +339,17 @@ internal fun AdvancedSettingsContent(
                         )
                     },
                 )
+                if (gates.savedSideChats) {
+                    add(
+                        "side_chats" to {
+                            SettingsRow(
+                                title = stringResource(Res.string.side_chats_title),
+                                summary = sideChatStorageLabel(chat.sideChatStorage),
+                                onClick = { onOpenDialog(ChatSettingDialog.SIDE_CHATS) },
+                            )
+                        },
+                    )
+                }
                 if (gates.presets) {
                     add(
                         "presets" to {

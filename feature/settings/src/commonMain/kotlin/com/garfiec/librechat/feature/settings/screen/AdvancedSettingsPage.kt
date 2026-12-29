@@ -102,6 +102,7 @@ fun AdvancedSettingsPage(
                 onDuringRunAction = chatViewModel::setDuringRunAction,
                 onUploadRoutingMode = chatViewModel::setUploadRoutingMode,
                 onWebSearchFirst = chatViewModel::setWebSearchFirst,
+                onSideChatStorage = chatViewModel::setSideChatStorage,
                 onArtifactsMode = chatViewModel::setArtifactsMode,
                 onInlineArtifactMermaid = chatViewModel::setInlineArtifactMermaid,
                 onInlineArtifactSvg = chatViewModel::setInlineArtifactSvg,

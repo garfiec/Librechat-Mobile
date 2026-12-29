@@ -269,6 +269,12 @@
     <string name="web_search_first_librechat_desc">La ricerca del tuo server, con le fonti. Usa la ricerca integrata del modello quando il server non ne ha una configurata.</string>
     <string name="web_search_first_built_in">Prima la ricerca integrata</string>
     <string name="web_search_first_built_in_desc">La ricerca propria del provider del modello (OpenAI, Claude, Gemini, OpenRouter). Usa la ricerca di LibreChat per gli altri modelli.</string>
+    <string name="side_chats_title">Chat a parte</string>
+    <string name="side_chats_desc">Una chat a parte risponde a domande su una chat senza aggiungervi nulla. Scegli dove conservare queste domande. Vale per le chat a parte che inizi da ora in poi.</string>
+    <string name="side_chats_temporary">Chat a parte di Switchboard</string>
+    <string name="side_chats_temporary_desc">Consigliato. Funziona in una copia nascosta che viene eliminata quando esci dalla chat, così l'elenco delle chat resta in ordine e non c'è nulla da ripulire. Termina quando la chat va avanti e non si può conservare.</string>
+    <string name="side_chats_saved">Chat a parte di LibreChat</string>
+    <string name="side_chats_saved_desc">Come su LibreChat web. Ogni chat a parte viene salvata nel tuo elenco come chat separata, con lo stesso nome dell'originale e senza un collegamento ad essa. Puoi aprirla come chat principale e continuare lì, ma eliminare quelle che non servono spetta a te.</string>
     <string name="chat_header_content_title_option">Titolo</string>
     <string name="chat_header_content_model">Modello</string>
     <string name="chat_header_content_none">Niente</string>

@@ -274,6 +274,12 @@
     <string name="web_search_first_librechat_desc">サーバーの検索(出典付き)。サーバーに検索が設定されていない場合は、モデルの組み込み検索を使います。</string>
     <string name="web_search_first_built_in">組み込み検索を優先</string>
     <string name="web_search_first_built_in_desc">モデル提供元の検索(OpenAI、Claude、Gemini、OpenRouter)。その他のモデルでは LibreChat 検索を使います。</string>
+    <string name="side_chats_title">サイドチャット</string>
+    <string name="side_chats_desc">サイドチャットは、元のチャットに何も追加せずに、そのチャットに関する質問に答えます。質問の保存先を選んでください。これから開始するサイドチャットに適用されます。</string>
+    <string name="side_chats_temporary">Switchboard のサイドチャット</string>
+    <string name="side_chats_temporary_desc">おすすめ。非表示のコピーを使い、チャットを離れると削除されます。チャット一覧はすっきりしたままで、整理の手間もありません。チャットが先に進むと終了し、残しておくことはできません。</string>
+    <string name="side_chats_saved">LibreChat のサイドチャット</string>
+    <string name="side_chats_saved_desc">LibreChat のウェブ版と同じ方式です。サイドチャットごとに、元と同じ名前の別のチャットとして一覧に保存され、元のチャットへのリンクはありません。メインのチャットとして開いて続けられますが、不要なものは自分で削除する必要があります。</string>
     <string name="chat_header_content_title_option">タイトル</string>
     <string name="chat_header_content_model">モデル</string>
     <string name="chat_header_content_none">なし</string>

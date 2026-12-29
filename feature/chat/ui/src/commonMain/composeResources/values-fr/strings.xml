@@ -1484,6 +1484,8 @@
     <string name="side_chat_placeholder">Demander en aparté</string>
     <string name="side_chat_experimental">Le chat en aparté est une fonctionnalité expérimentale.</string>
     <string name="side_chat_empty">Posez une question sur ce chat. Il voit le chat jusqu'à sa dernière réponse. La réponse reste ici et n'est pas ajoutée au chat.</string>
+    <string name="side_chat_empty_saved">Posez une question sur ce chat. Il voit le chat jusqu'à sa dernière réponse. Ce chat en aparté est enregistré dans votre liste comme un chat distinct.</string>
+    <string name="side_chat_open_main">Ouvrir comme chat principal</string>
     <string name="side_chat_pull">Tirez pour un chat en aparté</string>
     <string name="side_chat_release">Relâchez pour un chat en aparté</string>
     <string name="side_chat_preparing">Préparation du chat…</string>

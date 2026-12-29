@@ -269,6 +269,12 @@
     <string name="web_search_first_librechat_desc">Jūsų serverio paieška su šaltiniais. Jei serveryje paieška nenustatyta, naudojama modelio integruota paieška.</string>
     <string name="web_search_first_built_in">Pirmiausia integruota paieška</string>
     <string name="web_search_first_built_in_desc">Paties modelio teikėjo paieška („OpenAI“, „Claude“, „Gemini“, „OpenRouter“). Kitiems modeliams naudojama „LibreChat“ paieška.</string>
+    <string name="side_chats_title">Šoniniai pokalbiai</string>
+    <string name="side_chats_desc">Šoninis pokalbis atsako į klausimus apie pokalbį, nieko prie jo nepridėdamas. Pasirinkite, kur šie klausimai laikomi. Tai taikoma šoniniams pokalbiams, kuriuos pradėsite nuo šiol.</string>
+    <string name="side_chats_temporary">„Switchboard“ šoniniai pokalbiai</string>
+    <string name="side_chats_temporary_desc">Rekomenduojama. Vyksta paslėptoje kopijoje, kuri ištrinama išėjus iš pokalbio, todėl pokalbių sąrašas lieka tvarkingas ir nereikia nieko valyti. Baigiasi, kai pokalbis tęsiamas, ir jo išsaugoti negalima.</string>
+    <string name="side_chats_saved">„LibreChat“ šoniniai pokalbiai</string>
+    <string name="side_chats_saved_desc">Kaip „LibreChat“ žiniatinklio versijoje. Kiekvienas šoninis pokalbis įrašomas į sąrašą kaip atskiras pokalbis, tuo pačiu pavadinimu kaip pradinis ir be nuorodos į jį. Galite jį atverti kaip pagrindinį pokalbį ir tęsti, tačiau nereikalingus turėsite ištrinti patys.</string>
     <string name="chat_header_content_title_option">Pavadinimas</string>
     <string name="chat_header_content_model">Modelis</string>
     <string name="chat_header_content_none">Nieko</string>
