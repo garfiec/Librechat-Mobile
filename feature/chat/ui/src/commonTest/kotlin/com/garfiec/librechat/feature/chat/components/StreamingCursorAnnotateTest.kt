@@ -1,7 +1,12 @@
 package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import com.mikepenz.markdown.annotator.DefaultAnnotatorSettings
+import com.mikepenz.markdown.annotator.buildMarkdownAnnotatedString
+import com.mikepenz.markdown.model.MarkdownAnnotator
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.parser.MarkdownParser
@@ -136,5 +141,46 @@ class StreamingCursorAnnotateTest {
         assertEquals("\n\n", lineBreaks("one<br>two<BR />three"))
         assertEquals("", lineBreaks("one<span>two</span>"))
         assertEquals("", lineBreaks("`a<br>b`"))
+    }
+
+    private fun displayed(markdown: String, annotator: MarkdownAnnotator = ProseMarkdownAnnotator): String {
+        val settings = DefaultAnnotatorSettings(
+            linkTextSpanStyle = TextLinkStyles(),
+            codeSpanStyle = SpanStyle(),
+            highlightSpanStyle = SpanStyle(),
+            annotator = annotator,
+        )
+        val paragraph = parser.buildMarkdownTreeFromString(markdown).children.first()
+        return buildAnnotatedString { buildMarkdownAnnotatedString(markdown, paragraph, settings) }.text
+    }
+
+    @Test
+    fun `a single newline in prose breaks the line under every annotator`() {
+        val annotators = listOf(
+            ProseMarkdownAnnotator,
+            StreamingCursorAnnotator,
+            CitationAnnotator,
+            CursorAndCitationAnnotator,
+            sandboxLinkAnnotator(ProseMarkdownAnnotator, MarkdownMedia(emptyMap(), "", RemoteImageApprovals())),
+        )
+
+        annotators.forEach { assertEquals("milk\neggs\nbread", displayed("milk\neggs\nbread", it)) }
+        assertEquals("a\nbold\nmove", displayed("a\n**bold\nmove**"))
+    }
+
+    @Test
+    fun `a newline is one break beside an indent or a quote marker or a hard break or a br`() {
+        assertEquals("one\ntwo", displayed("one\n   two"))
+        assertEquals("one\ntwo", displayed("one  \ntwo"))
+        assertEquals("one\ntwo", displayed("one<br>\ntwo"))
+        assertEquals("one\ntwo", displayed("one\n<br/>two"))
+        assertEquals("type <br>\nnext", displayed("type \\<br>\nnext"))
+        assertEquals("x < br >\nnext", displayed("x < br >\nnext"))
+        assertEquals(listOf("one\ntwo"), markdownRuns("> one\n> two").map { it.text })
+    }
+
+    @Test
+    fun `a newline inside a code span stays a space`() {
+        assertFalse('\n' in displayed("`one\ntwo`"))
     }
 }
