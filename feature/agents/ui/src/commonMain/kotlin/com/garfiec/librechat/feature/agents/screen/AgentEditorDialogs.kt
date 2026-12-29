@@ -19,7 +19,7 @@ import com.garfiec.librechat.feature.agents.viewmodel.ToolAuthState
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The editor's modal layer: discard/delete/duplicate confirmations, version history,
+ * The editor's modal layer: discard/delete/duplicate/revert confirmations, version history,
  * tool selection, and the Code Interpreter API-key dialog. Each is gated on its
  * own state flag, so this composable renders nothing when no dialog is active.
  */
@@ -80,9 +80,34 @@ internal fun AgentEditorDialogs(
     if (uiState.showVersionHistory) {
         AgentVersionHistory(
             versions = uiState.versions,
-            onRevert = actions.onRevertToVersion,
+            onRevert = actions.onRequestRevert,
             onDismiss = actions.onDismissVersionHistory,
             isLoading = uiState.isLoadingVersions,
+        )
+    }
+
+    // After the sheet, so it opens over it.
+    uiState.pendingRevert?.let { revert ->
+        AdaptiveAlertDialog(
+            onDismissRequest = actions.onDismissRevert,
+            title = { Text(stringResource(Res.string.revert_agent_title, revert.displayNumber)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (revert.losesEdits) Res.string.revert_agent_message_unsaved else Res.string.revert_agent_message,
+                    ),
+                )
+            },
+            confirmButton = {
+                AdaptiveTextButton(onClick = actions.onConfirmRevert) {
+                    Text(stringResource(Res.string.revert), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                AdaptiveTextButton(onClick = actions.onDismissRevert) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
         )
     }
 

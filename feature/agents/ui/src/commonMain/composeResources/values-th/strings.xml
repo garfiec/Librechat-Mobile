@@ -69,6 +69,9 @@
     <string name="duplicate_agent">ทำสำเนาเอเจนต์</string>
     <string name="delete_agent_editor_confirm">ต้องการลบเอเจนต์นี้ใช่ไหม การดำเนินการนี้ย้อนกลับไม่ได้</string>
     <string name="duplicate_agent_confirm">สร้างสำเนาของเอเจนต์นี้ใช่ไหม</string>
+    <string name="revert_agent_title">คืนค่าเป็นเวอร์ชัน %1$d ใช่ไหม</string>
+    <string name="revert_agent_message">เอเจนต์จะเปลี่ยนไปสำหรับทุกคนที่ใช้งาน</string>
+    <string name="revert_agent_message_unsaved">เอเจนต์จะเปลี่ยนไปสำหรับทุกคนที่ใช้งาน การเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะหายไป</string>
     <string name="version_history">ประวัติเวอร์ชัน</string>
     <string name="tap_to_change_avatar">แตะเพื่อเปลี่ยนรูปโปรไฟล์</string>
     <string name="remove_avatar">นำรูปโปรไฟล์ออก</string>

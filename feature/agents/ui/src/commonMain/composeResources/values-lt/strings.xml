@@ -69,6 +69,9 @@
     <string name="duplicate_agent">Dublikuoti agentą</string>
     <string name="delete_agent_editor_confirm">Ar tikrai norite ištrinti šį agentą? Šio veiksmo atšaukti negalima.</string>
     <string name="duplicate_agent_confirm">Sukurti šio agento kopiją?</string>
+    <string name="revert_agent_title">Grąžinti %1$d versiją?</string>
+    <string name="revert_agent_message">Agentas pasikeis visiems, kurie jį naudoja.</string>
+    <string name="revert_agent_message_unsaved">Agentas pasikeis visiems, kurie jį naudoja. Neišsaugoti pakeitimai bus prarasti.</string>
     <string name="version_history">Versijų istorija</string>
     <string name="tap_to_change_avatar">Palieskite, jei norite pakeisti avatarą</string>
     <string name="remove_avatar">Pašalinti avatarą</string>

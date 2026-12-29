@@ -195,8 +195,8 @@ fun StreamingToolCallCard(
             outcome = outcome,
             title = title,
             modifier = modifier,
+            verdict = artifactCallVerdict(outcome, call.output, call.closedStatus, settled = call.isComplete),
             opens = !hideAttachments,
-            running = toolCallVerdict(toolCall.closedStatus, toolCall.isComplete) == ToolCallVerdict.RUNNING,
         )
         return
     }

@@ -118,6 +118,24 @@ class LiveReplyValidationErrorTest {
     }
 
     @Test
+    fun `a resume snapshot settles a call whose step closed without an output`() = runTest {
+        val flow = MutableStateFlow(ChatUiState())
+        val live = delegate(flow, backgroundScope)
+        fun call(id: String, status: RunStepStatus?) = MessageContentPart(
+            type = ContentType.TOOL_CALL,
+            toolCall = AgentToolCall(id = id, name = "create_artifact", runStepStatus = status),
+        )
+
+        live.apply(StreamEvent.Sync(aggregatedContent = listOf(call("call_1", RunStepStatus.FAILED), call("call_2", null))))
+
+        val (closed, running) = flow.value.activeToolCalls
+        assertThat(closed.isComplete).isTrue()
+        assertThat(closed.closedStatus).isEqualTo(RunStepStatus.FAILED)
+        assertThat(running.isComplete).isFalse()
+        assertThat(running.closedStatus).isNull()
+    }
+
+    @Test
     fun `a resume snapshot keeps half-written arguments as their text`() = runTest {
         val flow = MutableStateFlow(ChatUiState())
         val live = delegate(flow, backgroundScope)

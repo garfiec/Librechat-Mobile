@@ -21,6 +21,7 @@ import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettin
 import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
+import com.garfiec.librechat.feature.agents.components.model.AgentVersion
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
 import com.garfiec.librechat.feature.agents.util.ContentReader
@@ -555,7 +556,21 @@ class AgentEditorViewModel(
 
     fun delete() = saveDelegate.delete()
 
-    fun revertToVersion(version: Int) = saveDelegate.revertToVersion(version)
+    fun requestRevert(version: AgentVersion) {
+        stateHandle.update {
+            copy(pendingRevert = PendingAgentRevert(version.versionIndex, version.displayNumber, losesEdits = hasUnsavedChanges()))
+        }
+    }
+
+    fun confirmRevert() {
+        val revert = stateHandle.state.pendingRevert ?: return
+        dismissRevert()
+        saveDelegate.revertToVersion(revert.versionIndex)
+    }
+
+    fun dismissRevert() {
+        stateHandle.update { copy(pendingRevert = null) }
+    }
 
     // --- Save ---
 

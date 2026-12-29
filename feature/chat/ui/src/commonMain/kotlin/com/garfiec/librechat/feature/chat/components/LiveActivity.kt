@@ -129,7 +129,10 @@ internal fun LiveActivity(
         }
         ActivityGroup(
             group = group,
-            outcome = remember(group, work.attachments) { activityGroupOutcome(group, work.attachments) },
+            outcome = remember(group, work.attachments) {
+                val running = calls.filterNot { it.isComplete }.mapTo(HashSet()) { it.id }
+                activityGroupOutcome(group, work.attachments, running)
+            },
             stateKey = "live",
             live = true,
             initiallyExpanded = reading,

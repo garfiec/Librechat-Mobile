@@ -54,6 +54,8 @@ internal fun ToolCallDispatcher(
     allowSubagentCard: Boolean = true,
     // True while this call renders inside an activity group, which hoists its tool calls' files out.
     hideAttachments: Boolean = false,
+    // False while the run that made this call goes on (a subagent at work), so it may still answer.
+    settled: Boolean = true,
 ) {
     // A dispatcher (`call_tool`) call routes and draws as the tool it ran.
     val shown = remember(part) {
@@ -71,6 +73,7 @@ internal fun ToolCallDispatcher(
             stateKey = stateKey,
             allowSubagentCard = allowSubagentCard,
             hideAttachments = hideAttachments,
+            settled = settled,
         )
     }
 }
@@ -87,6 +90,7 @@ private fun ToolCallDispatcherContent(
     stateKey: String,
     allowSubagentCard: Boolean,
     hideAttachments: Boolean,
+    settled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val toolCall = part.toolCall
@@ -235,6 +239,7 @@ private fun ToolCallDispatcherContent(
                     outcome = outcome,
                     title = title,
                     modifier = cardModifier,
+                    verdict = artifactCallVerdict(outcome, output, toolCall?.effectiveRunStepStatus, settled),
                     // A group draws the card that opens beside itself; a subagent's activity has none.
                     opens = !hideAttachments || !allowSubagentCard,
                 )

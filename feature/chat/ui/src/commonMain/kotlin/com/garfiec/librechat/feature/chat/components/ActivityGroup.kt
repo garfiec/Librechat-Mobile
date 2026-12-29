@@ -48,6 +48,7 @@ import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.content.displayed
 import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
+import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -279,9 +280,13 @@ internal fun isSpanFailed(failed: Int, total: Int): Boolean = failed > 0 && fail
  * A group's [ActivityOutcome], judging each call with [toolCallOutcome].
  *
  * Takes the attachments here, at the render site, rather than in [ContentGroup] (see
- * `groupedToolCallIds`).
+ * `groupedToolCallIds`). [running] holds the ids of a live reply's calls that may still answer.
  */
-internal fun activityGroupOutcome(group: ContentGroup.Activity, attachments: List<Attachment>): ActivityOutcome {
+internal fun activityGroupOutcome(
+    group: ContentGroup.Activity,
+    attachments: List<Attachment>,
+    running: Set<String> = emptySet(),
+): ActivityOutcome {
     var failed = 0
     var cancelled = 0
     var unreported = 0
@@ -290,7 +295,7 @@ internal fun activityGroupOutcome(group: ContentGroup.Activity, attachments: Lis
         val call = entry.part.toolCall ?: return@forEach
         total += 1
         if (isUnreportedStep(call.name, call.output, call.effectiveRunStepStatus)) unreported += 1
-        when (toolCallOutcome(call, attachments)) {
+        when (toolCallOutcome(call, attachments, settled = call.id !in running)) {
             ToolCallVerdict.FAILED -> failed += 1
             ToolCallVerdict.CANCELLED -> cancelled += 1
             else -> Unit
@@ -309,23 +314,26 @@ internal fun activityGroupOutcome(group: ContentGroup.Activity, attachments: Lis
 /**
  * One call's verdict as a summary must read it, so a header never disagrees with the card under
  * it (upstream `outcome.ts` `getToolMeta`): the run step's terminal status, a refused memory write
- * judged by the memory card's own rule, error-shaped output on any other tool, an attached-workspace
- * `bash_tool` whose trailer reports a non-zero exit, and a background-task poll whose task failed or
- * was stopped. With a terminal status, cancellation outranks a failure-shaped result; without one,
- * only output can say it failed (upstream `resolveOutcome`).
+ * judged by the memory card's own rule, an artifact call judged by [artifactCallVerdict], error-shaped
+ * output on any other tool, an attached-workspace `bash_tool` whose trailer reports a non-zero exit,
+ * and a background-task poll whose task failed or was stopped. With a terminal status, cancellation
+ * outranks a failure-shaped result; without one, only output can say it failed (upstream `resolveOutcome`).
  *
  * Not counted, unlike web: a backgrounded call whose `background_task_status` attachment reports
  * an error (that attachment is not parsed here).
  */
-internal fun toolCallOutcome(call: AgentToolCall, attachments: List<Attachment>): ToolCallVerdict {
+internal fun toolCallOutcome(call: AgentToolCall, attachments: List<Attachment>, settled: Boolean = true): ToolCallVerdict {
     val name = call.name ?: call.function?.name
     val output = call.output ?: call.function?.output
+    val shownName = call.displayed().let { it.name ?: it.function?.name }
+    if (shownName in ArtifactTools.rows) {
+        return artifactCallVerdict(ArtifactToolResults.outcome(shownName, output), output, call.effectiveRunStepStatus, settled)
+    }
     val failedOutput = if (isMemoryToolCall(name)) {
         // The dispatcher's own name and output reads, so the header and the card judge one call.
         isFailedMemoryToolCall(toolName = name, output = output, attachments = attachments, toolCallId = call.id)
     } else {
         isToolErrorOutput(output) ||
-            ArtifactToolResults.isRefusal(name, output) ||
             (
                 name == ToolConstants.BASH_TOOL &&
                     call.executor == AgentToolCall.EXECUTOR_ATTACHED_WORKSPACE &&

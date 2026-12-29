@@ -69,6 +69,9 @@
     <string name="duplicate_agent">Nhân bản tác nhân</string>
     <string name="delete_agent_editor_confirm">Bạn có chắc muốn xóa tác nhân này không? Không thể hoàn tác thao tác này.</string>
     <string name="duplicate_agent_confirm">Tạo bản sao của tác nhân này?</string>
+    <string name="revert_agent_title">Khôi phục về phiên bản %1$d?</string>
+    <string name="revert_agent_message">Tác nhân sẽ thay đổi đối với tất cả những người dùng nó.</string>
+    <string name="revert_agent_message_unsaved">Tác nhân sẽ thay đổi đối với tất cả những người dùng nó. Các thay đổi chưa lưu sẽ bị mất.</string>
     <string name="version_history">Lịch sử phiên bản</string>
     <string name="tap_to_change_avatar">Nhấn để đổi ảnh đại diện</string>
     <string name="remove_avatar">Gỡ ảnh đại diện</string>

@@ -52,6 +52,8 @@ fun ContentPartDispatcher(
     allowSubagentCard: Boolean = true,
     // True while rendering inside an activity group, which hoists its tool calls' files out.
     hideAttachments: Boolean = false,
+    // False while the run these parts come from goes on; see [ToolCallDispatcher].
+    settled: Boolean = true,
 ) {
     val mod = modifier.fillMaxWidth()
     when (part.type) {
@@ -90,6 +92,7 @@ fun ContentPartDispatcher(
                 stateKey = stateKey,
                 allowSubagentCard = allowSubagentCard,
                 hideAttachments = hideAttachments,
+                settled = settled,
             )
         }
         ContentType.IMAGE_FILE -> DisableSelection {

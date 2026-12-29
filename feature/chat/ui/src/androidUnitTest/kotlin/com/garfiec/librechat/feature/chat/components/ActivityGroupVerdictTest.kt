@@ -110,6 +110,35 @@ class ActivityGroupVerdictTest {
     }
 
     @Test
+    fun `an artifact call that never answered is counted as cancelled, as its card says`() {
+        val outcome = activityGroupOutcome(
+            group(tool("c1", "web_search", "results"), tool("c2", "update_artifact", null), label()),
+            emptyList(),
+        )
+
+        assertThat(outcome.cancelled).isEqualTo(1)
+        assertThat(outcome.failed).isEqualTo(0)
+    }
+
+    @Test
+    fun `each artifact call is counted the way its row says it ended`() {
+        fun counted(name: String, output: String?, status: RunStepStatus? = null) =
+            activityGroupOutcome(group(tool("c1", "web_search", "results"), tool("c2", name, output, status)), emptyList())
+                .run { failed to cancelled }
+
+        assertThat(counted("create_artifact", artifact("a1", 1), RunStepStatus.CANCELLED)).isEqualTo(0 to 0)
+        assertThat(counted("create_artifact", null, RunStepStatus.CANCELLED)).isEqualTo(0 to 1)
+        assertThat(counted("update_artifact", null, RunStepStatus.FAILED)).isEqualTo(1 to 0)
+        assertThat(counted("update_artifact", """{"saved":false,"error":{"code":"edits_failed"}}""")).isEqualTo(1 to 0)
+        assertThat(counted("update_artifact", """{"error":{"code":"lost"}}""")).isEqualTo(1 to 0)
+        assertThat(counted("update_artifact", """{"shared":false,"outcome":"stopped"}""")).isEqualTo(0 to 1)
+        assertThat(counted("update_artifact", """{"shared":false,"outcome":"stopped"}""", RunStepStatus.FAILED)).isEqualTo(1 to 0)
+        assertThat(counted("read_artifact", """{"shared":false,"outcome":"failed"}""")).isEqualTo(1 to 0)
+        assertThat(counted("read_artifact", """{"error":{"code":"not_found"}}""", RunStepStatus.COMPLETED)).isEqualTo(1 to 0)
+        assertThat(counted("create_artifact", """{"shared":false,"version":1,"kind":"html","title":"Plan"}""")).isEqualTo(0 to 0)
+    }
+
+    @Test
     fun `a refused set_memory beside a successful call is counted, not a failed header`() {
         val group = group(
             tool("c1", "web_search", "results"),

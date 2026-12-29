@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.content.displayed
 import com.garfiec.librechat.core.model.exhibits.ArtifactCallOutcome
@@ -40,6 +41,8 @@ import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
 import com.garfiec.librechat.core.model.exhibits.ArtifactTools
 import com.garfiec.librechat.core.model.exhibits.liveToolLabel
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.cd_tool_cancelled
+import com.garfiec.librechat.feature.chat.resources.cd_tool_failed
 import com.garfiec.librechat.feature.chat.resources.exhibit_created
 import com.garfiec.librechat.feature.chat.resources.exhibit_creating
 import com.garfiec.librechat.feature.chat.resources.exhibit_locked
@@ -106,6 +109,37 @@ private val REFUSALS: Map<String, StringResource> = mapOf(
     "embeds_disabled" to Res.string.exhibit_refused_embeds_off,
 )
 
+/**
+ * How a create, update or read stands, for its row and for the header of the group it is in. A result
+ * outranks every status. In a shared chat the step's own [closedStatus] outranks the word in [outcome],
+ * which the server derives from the output alone. [settled] is false only while the call may still
+ * answer: without a [closedStatus], a settled call that left no output was stopped.
+ */
+internal fun artifactCallVerdict(
+    outcome: ArtifactCallOutcome?,
+    output: String?,
+    closedStatus: RunStepStatus?,
+    settled: Boolean,
+): ToolCallVerdict = when (outcome) {
+    is ArtifactCallOutcome.Done -> ToolCallVerdict.COMPLETED
+    is ArtifactCallOutcome.Refused, ArtifactCallOutcome.Unknown -> ToolCallVerdict.FAILED
+    is ArtifactCallOutcome.Locked -> when {
+        outcome.result != null -> ToolCallVerdict.COMPLETED
+        closedStatus == RunStepStatus.CANCELLED -> ToolCallVerdict.CANCELLED
+        closedStatus == RunStepStatus.FAILED -> ToolCallVerdict.FAILED
+        outcome.ended == null -> ToolCallVerdict.COMPLETED
+        outcome.ended == "stopped" -> ToolCallVerdict.CANCELLED
+        else -> ToolCallVerdict.FAILED
+    }
+    null -> when {
+        isInterruptedToolOutput(output) -> ToolCallVerdict.CANCELLED
+        closedStatus != RunStepStatus.CANCELLED && (isToolErrorOutput(output) || ArtifactToolResults.isError(output)) ->
+            ToolCallVerdict.FAILED
+        closedStatus == null && settled && output.isNullOrEmpty() -> ToolCallVerdict.CANCELLED
+        else -> toolCallVerdict(closedStatus, isComplete = settled)
+    }
+}
+
 /** What an activity group's calls left of one artifact, by the call that shows its newest version. */
 internal data class GroupedArtifact(val toolName: String, val outcome: ArtifactCallOutcome)
 
@@ -152,9 +186,12 @@ internal fun GroupedArtifactCards(parts: List<MessageContentPart>, modifier: Mod
  * data names its tools. In a shared chat the card is the artifact itself, by its title: it opens
  * read-only, or reads "Not shared with this chat".
  *
+ * [verdict] is [artifactCallVerdict]'s: "Creating" is for a running call, and one that ended without
+ * a result or a reason reads "Stopped" or "Failed" under the artifact's name.
+ *
  * [title] is the artifact's title from the call's arguments, for a call that has not answered.
  * [opens] is false for a direct call of an activity group, which has the card that opens beside it:
- * the call is then one more [ActivityRow], with a spinner while it is [running].
+ * the call is then one more [ActivityRow].
  */
 @Composable
 fun LibraryArtifactCallCard(
@@ -162,29 +199,36 @@ fun LibraryArtifactCallCard(
     outcome: ArtifactCallOutcome?,
     title: String?,
     modifier: Modifier = Modifier,
+    verdict: ToolCallVerdict = ToolCallVerdict.COMPLETED,
     opens: Boolean = true,
-    running: Boolean = false,
 ) {
     val done = (outcome as? ArtifactCallOutcome.Done)?.result
     val locked = outcome as? ArtifactCallOutcome.Locked
-    val name = done?.title?.ifEmpty { null } ?: locked?.result?.title ?: title ?: stringResource(Res.string.exhibit_untitled)
+    val running = verdict == ToolCallVerdict.RUNNING
+    val failed = verdict == ToolCallVerdict.FAILED
+    val ended = failed || verdict == ToolCallVerdict.CANCELLED
+    val knownName = done?.title?.ifEmpty { null } ?: locked?.result?.title ?: title
+    val name = knownName ?: stringResource(Res.string.exhibit_untitled)
     val shared = (outcome as? ArtifactCallOutcome.Done)?.shared == true
     val headline = when {
         shared || locked?.result != null -> name
-        toolName == ArtifactTools.CREATE ->
-            stringResource(if (done != null) Res.string.exhibit_created else Res.string.exhibit_creating, name)
-        toolName == ArtifactTools.UPDATE ->
-            stringResource(if (done != null) Res.string.exhibit_updated else Res.string.exhibit_updating, name)
-        else -> stringResource(Res.string.exhibit_read, name)
+        done != null && toolName == ArtifactTools.CREATE -> stringResource(Res.string.exhibit_created, name)
+        done != null && toolName == ArtifactTools.UPDATE -> stringResource(Res.string.exhibit_updated, name)
+        running && toolName == ArtifactTools.CREATE -> stringResource(Res.string.exhibit_creating, name)
+        running && toolName == ArtifactTools.UPDATE -> stringResource(Res.string.exhibit_updating, name)
+        toolName == ArtifactTools.READ && !ended -> stringResource(Res.string.exhibit_read, name)
+        else -> knownName ?: toolDisplayName(toolName)
     }
     val open = LocalOpenLibraryArtifact.current
     val artifactId = done?.artifactId
     val onOpen = if (opens && open != null && artifactId != null) ({ open(artifactId, done.version) }) else null
     val version = done?.version ?: locked?.result?.version
-    val detail = when (outcome) {
-        is ArtifactCallOutcome.Refused -> stringResource(REFUSALS[outcome.code] ?: Res.string.exhibit_refused)
-        ArtifactCallOutcome.Unknown -> stringResource(Res.string.exhibit_refused)
-        is ArtifactCallOutcome.Locked -> stringResource(Res.string.exhibit_locked)
+    val detail = when {
+        outcome is ArtifactCallOutcome.Refused -> stringResource(REFUSALS[outcome.code] ?: Res.string.exhibit_refused)
+        outcome == ArtifactCallOutcome.Unknown -> stringResource(Res.string.exhibit_refused)
+        failed -> stringResource(Res.string.cd_tool_failed)
+        ended -> stringResource(Res.string.cd_tool_cancelled)
+        locked != null -> stringResource(Res.string.exhibit_locked)
         else -> listOfNotNull(
             version?.let { stringResource(Res.string.exhibit_version, it) },
             done?.problems?.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.exhibit_problems, it, it) },
@@ -194,18 +238,13 @@ fun LibraryArtifactCallCard(
     val reads = remember(done?.live) {
         done?.live?.takeIf { it.isNotEmpty() }?.joinToString { liveToolLabel(server = it.server, tool = it.tool) }
     }
-    val failed = outcome is ArtifactCallOutcome.Refused || outcome == ArtifactCallOutcome.Unknown
 
     if (!opens) {
         ActivityRow(
-            icon = if (locked != null) Icons.Default.Lock else Icons.Outlined.Widgets,
+            icon = if (locked != null && !ended) Icons.Default.Lock else Icons.Outlined.Widgets,
             label = headline,
             modifier = modifier,
-            verdict = when {
-                failed -> ToolCallVerdict.FAILED
-                running -> ToolCallVerdict.RUNNING
-                else -> ToolCallVerdict.COMPLETED
-            },
+            verdict = verdict,
             detail = listOfNotNull(detail, reads?.let { stringResource(Res.string.exhibit_reads, it) })
                 .joinToString(" · "),
             describesVerdict = false,
@@ -229,7 +268,7 @@ fun LibraryArtifactCallCard(
             Icon(
                 imageVector = when {
                     failed -> Icons.Default.ErrorOutline
-                    locked != null -> Icons.Default.Lock
+                    locked != null && !ended -> Icons.Default.Lock
                     else -> Icons.Outlined.Widgets
                 },
                 contentDescription = null,

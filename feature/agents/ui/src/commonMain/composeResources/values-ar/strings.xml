@@ -78,6 +78,9 @@
     <string name="duplicate_agent">تكرار الوكيل</string>
     <string name="delete_agent_editor_confirm">هل أنت متأكد أنك تريد حذف هذا الوكيل؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="duplicate_agent_confirm">إنشاء نسخة من هذا الوكيل؟</string>
+    <string name="revert_agent_title">استرجاع الإصدار %1$d؟</string>
+    <string name="revert_agent_message">سيتغير الوكيل لكل من يستخدمه.</string>
+    <string name="revert_agent_message_unsaved">سيتغير الوكيل لكل من يستخدمه. ستفقد تغييراتك غير المحفوظة.</string>
     <string name="version_history">سجل الإصدارات</string>
     <string name="tap_to_change_avatar">انقر لتغيير الصورة الرمزية</string>
     <string name="remove_avatar">إزالة الصورة الرمزية</string>

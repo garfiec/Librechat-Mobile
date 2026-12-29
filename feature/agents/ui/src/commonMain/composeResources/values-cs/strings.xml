@@ -69,6 +69,9 @@
     <string name="duplicate_agent">Duplikovat agenta</string>
     <string name="delete_agent_editor_confirm">Opravdu chcete tohoto agenta smazat? Tuto akci nelze vrátit zpět.</string>
     <string name="duplicate_agent_confirm">Vytvořit kopii tohoto agenta?</string>
+    <string name="revert_agent_title">Obnovit verzi %1$d?</string>
+    <string name="revert_agent_message">Agent se změní pro všechny, kdo ho používají.</string>
+    <string name="revert_agent_message_unsaved">Agent se změní pro všechny, kdo ho používají. Neuložené změny budou ztraceny.</string>
     <string name="version_history">Historie verzí</string>
     <string name="tap_to_change_avatar">Klepnutím změníte avatar</string>
     <string name="remove_avatar">Odebrat avatar</string>

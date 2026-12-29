@@ -69,6 +69,9 @@
     <string name="duplicate_agent">تکثیر ایجنت</string>
     <string name="delete_agent_editor_confirm">آیا از حذف این ایجنت مطمئن هستید؟ این کار قابل بازگشت نیست.</string>
     <string name="duplicate_agent_confirm">از این ایجنت یک کپی ساخته شود؟</string>
+    <string name="revert_agent_title">به نسخه %1$d بازگردانده شود؟</string>
+    <string name="revert_agent_message">ایجنت برای همه کسانی که از آن استفاده می‌کنند تغییر می‌کند.</string>
+    <string name="revert_agent_message_unsaved">ایجنت برای همه کسانی که از آن استفاده می‌کنند تغییر می‌کند. تغییرات ذخیره‌نشده شما از بین می‌رود.</string>
     <string name="version_history">تاریخچه نسخه‌ها</string>
     <string name="tap_to_change_avatar">برای تغییر آواتار ضربه بزنید</string>
     <string name="remove_avatar">حذف آواتار</string>

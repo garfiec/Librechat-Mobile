@@ -78,6 +78,9 @@
     <string name="duplicate_agent">Dupliquer l'agent</string>
     <string name="delete_agent_editor_confirm">Voulez-vous vraiment supprimer cet agent ? Cette action est irréversible.</string>
     <string name="duplicate_agent_confirm">Créer une copie de cet agent ?</string>
+    <string name="revert_agent_title">Rétablir la version %1$d ?</string>
+    <string name="revert_agent_message">L'agent change pour toutes les personnes qui l'utilisent.</string>
+    <string name="revert_agent_message_unsaved">L'agent change pour toutes les personnes qui l'utilisent. Vos modifications non enregistrées seront perdues.</string>
     <string name="version_history">Historique des versions</string>
     <string name="tap_to_change_avatar">Appuyez pour changer l'avatar</string>
     <string name="remove_avatar">Supprimer l'avatar</string>

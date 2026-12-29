@@ -223,23 +223,24 @@ class LiveReplyDelegate(
      * Rebuilding active tool calls from the snapshot's tool_call parts lets an in-progress image
      * gen (or any tool call) started before we resumed still render its live card. The same
      * ActiveToolCall the live path produces, so the existing StreamingToolCallCard / ImageGenCard
-     * render it identically. A part with a non-blank output is already complete.
+     * render it identically. A part with a non-blank output or a closed step is already complete.
      */
     private fun onSync(event: StreamEvent.Sync) {
         val syncedToolCalls = event.aggregatedContent
             .mapNotNull { part -> part.toolCall?.takeIf { !it.id.isNullOrBlank() } }
             // A sign-in prompt that already ended is retired, as its live end would have done.
-            .filterNot { tc -> !tc.output.isNullOrBlank() && isMcpOAuthPromptCall(tc.id, tc.name) }
+            .filterNot { tc -> (!tc.output.isNullOrBlank() || tc.runStepStatus != null) && isMcpOAuthPromptCall(tc.id, tc.name) }
             .map { tc ->
+                // Also cancelled for a rejected call, which never runs and has no output to wait for.
+                val closedStatus = tc.effectiveRunStepStatus
                 ActiveToolCall(
                     id = tc.id.orEmpty(),
                     name = tc.name.orEmpty(),
                     // String arguments as their text, which may still be half-written; `toString` would quote them.
                     input = tc.args?.let { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() },
-                    // A rejected call never runs, so it has no output to wait for.
-                    isComplete = !tc.output.isNullOrBlank() || tc.rejectedByReviewer,
+                    isComplete = !tc.output.isNullOrBlank() || closedStatus != null,
                     output = tc.output,
-                    closedStatus = RunStepStatus.CANCELLED.takeIf { tc.rejectedByReviewer },
+                    closedStatus = closedStatus,
                     rejectedByReviewer = tc.rejectedByReviewer,
                     inputValidationError = tc.inputValidationError == true,
                     executor = tc.executor,
@@ -456,7 +457,12 @@ internal fun ActiveToolCall.authRequiredBy(event: StreamEvent.ToolCallAuthRequir
     )
 
 internal fun ActiveToolCall.closedBy(event: StreamEvent.ToolCallClosed) =
-    copy(isComplete = true, closedStatus = event.status, durationMs = event.durationMs ?: durationMs)
+    copy(
+        isComplete = true,
+        // A rejected call never ran, whatever its step closed as.
+        closedStatus = if (rejectedByReviewer) RunStepStatus.CANCELLED else event.status,
+        durationMs = event.durationMs ?: durationMs,
+    )
 
 private fun StreamEvent.AttachmentCreated.toAttachment() = Attachment(
     fileId = fileId,

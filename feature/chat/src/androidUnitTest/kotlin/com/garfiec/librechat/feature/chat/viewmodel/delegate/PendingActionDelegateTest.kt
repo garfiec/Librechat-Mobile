@@ -10,6 +10,8 @@ import com.garfiec.librechat.core.model.AskUserQuestionRequest
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
+import com.garfiec.librechat.core.model.RunStepStatus
+import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.ToolApprovalDecisions
 import com.garfiec.librechat.core.model.endpoint.EndpointDispatch
 import com.garfiec.librechat.core.model.error.StreamErrorType
@@ -20,6 +22,7 @@ import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.feature.chat.components.ASK_USER_DECLINED_ANSWER
 import com.garfiec.librechat.feature.chat.util.AskAnswerDraft
 import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
+import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ChatRequestBuilder
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
@@ -580,6 +583,32 @@ class PendingActionDelegateTest {
         assertThat(flow.value.pendingAction).isNull()
         assertThat(flow.value.isResolvingPendingAction).isFalse()
     }
+
+    @Test
+    fun `a call the user rejected reads as rejected as soon as the server takes the decision`() =
+        runTest(UnconfinedTestDispatcher()) {
+            coEvery { chatRepository.resumeChat(any()) } returns Result.Success(ChatResumeResponse())
+            val paused = pausedState()
+            val calls = listOf("call-1", "call-2").map { ActiveToolCall(id = it, name = "create_artifact") }
+            val (delegate, state) = delegateWith(this, paused.copy(content = paused.content.copy(activeToolCalls = calls)))
+            delegate.onPendingAction(toolApproval())
+            delegate.submitToolDecisions(
+                listOf(
+                    ToolApprovalResolution(toolCallId = "call-1", decision = ToolApprovalDecisions.REJECT),
+                    ToolApprovalResolution(toolCallId = "call-2", decision = ToolApprovalDecisions.APPROVE),
+                ),
+            )
+
+            // The run then closes both steps cleanly, the rejected one with the refusal as its output.
+            val (rejected, approved) = state.value.activeToolCalls.map { call ->
+                call.completedBy(StreamEvent.ToolCallComplete(toolCallId = call.id, output = "Blocked: Rejected by user"))
+                    .closedBy(StreamEvent.ToolCallClosed(toolCallId = call.id, status = RunStepStatus.COMPLETED))
+            }
+            assertThat(rejected.rejectedByReviewer).isTrue()
+            assertThat(rejected.closedStatus).isEqualTo(RunStepStatus.CANCELLED)
+            assertThat(approved.rejectedByReviewer).isFalse()
+            assertThat(approved.closedStatus).isEqualTo(RunStepStatus.COMPLETED)
+        }
 
     @Test
     fun `a rejected decision keeps the pause so the user can retry`() = runTest(UnconfinedTestDispatcher()) {
