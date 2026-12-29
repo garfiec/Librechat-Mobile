@@ -15,12 +15,9 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +33,10 @@ import com.garfiec.librechat.core.model.files.fileKindOf
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.FileTypeTile
 import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.components.fileTypeSubtitle
@@ -180,11 +180,11 @@ internal fun SkillFileRow(
 private fun SkillFileMenu(name: String, enabled: Boolean, onOpen: () -> Unit, onRemove: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }, enabled = enabled) {
+        AdaptiveIconButton(onClick = { expanded = true }, enabled = enabled) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.skill_file_options, name))
         }
         AdaptiveDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.skill_file_open)) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
                 onClick = {
@@ -192,7 +192,7 @@ private fun SkillFileMenu(name: String, enabled: Boolean, onOpen: () -> Unit, on
                     onOpen()
                 },
             )
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.skill_file_remove), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                 onClick = {
@@ -251,7 +251,7 @@ private fun FilesLoadFailedRow(message: String, onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
         )
-        TextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) {
+        AdaptiveTextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(Res.string.skills_retry))
         }
     }
@@ -265,12 +265,12 @@ internal fun SkillFileRemoveDialog(file: SkillFile, onConfirm: () -> Unit, onDis
         title = { Text(stringResource(Res.string.skill_file_remove_confirm_title)) },
         text = { Text(stringResource(Res.string.skill_file_remove_confirm_message, file.displayPath)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(stringResource(Res.string.skill_file_remove), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
         },
     )
 }
@@ -286,12 +286,12 @@ internal fun SkillFileReplaceDialog(name: String, onConfirm: () -> Unit, onDismi
         title = { Text(stringResource(Res.string.skill_file_replace_confirm_title)) },
         text = { Text(stringResource(Res.string.skill_file_replace_confirm_message, name)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(stringResource(Res.string.skill_file_replace), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
         },
     )
 }

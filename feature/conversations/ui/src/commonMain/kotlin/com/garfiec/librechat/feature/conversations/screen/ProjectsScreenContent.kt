@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -426,7 +426,7 @@ private fun SortRow(uiState: ProjectsUiState, onSortChange: (ProjectSort) -> Uni
                 containerColor = chromeColors().popover,
             ) {
                 ProjectSort.entries.forEach { sort ->
-                    DropdownMenuItem(
+                    AdaptiveDropdownMenuItem(
                         text = { Text(stringResource(sort.label)) },
                         trailingIcon = {
                             if (sort == uiState.sort) Icon(Icons.Default.Check, contentDescription = null)

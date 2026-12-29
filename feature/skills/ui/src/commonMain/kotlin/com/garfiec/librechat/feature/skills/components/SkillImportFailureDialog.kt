@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,6 +16,7 @@ import com.garfiec.librechat.core.model.response.SkillImportFailedFile
 import com.garfiec.librechat.core.model.response.SkillImportFailedResponse
 import com.garfiec.librechat.core.model.response.SkillImportFailureReason
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.skills.resources.*
 import com.garfiec.librechat.feature.skills.resources.Res
@@ -69,7 +69,7 @@ fun SkillImportFailureDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_conflict_dismiss)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_conflict_dismiss)) }
         },
     )
 }

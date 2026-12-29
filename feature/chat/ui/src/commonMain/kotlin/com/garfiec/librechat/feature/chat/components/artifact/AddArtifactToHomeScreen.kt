@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import com.garfiec.librechat.core.common.extensions.firstGrapheme
 import com.garfiec.librechat.core.model.artifactTypeGlyph
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.add_to_home_screen_confirm
@@ -219,13 +219,13 @@ fun AddArtifactToHomeScreenDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 enabled = name.isNotBlank() && !customPending,
                 onClick = { onConfirm(name.trim(), chosenEmoji) },
             ) { Text(stringResource(Res.string.add_to_home_screen_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

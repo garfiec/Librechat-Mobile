@@ -2,7 +2,6 @@ package com.garfiec.librechat.shared.navigation
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.UriHandler
 import com.garfiec.librechat.core.common.extensions.serverHostLabel
@@ -11,6 +10,7 @@ import com.garfiec.librechat.core.common.identity.ShareLinkAccount
 import com.garfiec.librechat.core.common.identity.ShareLinkMatcher
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.shared.resources.Res
 import com.garfiec.librechat.shared.resources.shared_link_open_in_browser
 import com.garfiec.librechat.shared.resources.shared_link_switch_artifact
@@ -127,12 +127,12 @@ internal fun SharedLinkSwitchDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onSwitch) {
+            AdaptiveTextButton(onClick = onSwitch) {
                 Text(stringResource(Res.string.shared_link_switch_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onOpenInBrowser) {
+            AdaptiveTextButton(onClick = onOpenInBrowser) {
                 Text(stringResource(Res.string.shared_link_open_in_browser))
             }
         },

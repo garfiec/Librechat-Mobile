@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ConversationTag
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.conversations.resources.*
 import com.garfiec.librechat.feature.conversations.resources.Res
 import org.jetbrains.compose.resources.pluralStringResource
@@ -51,7 +51,7 @@ fun TagFilterBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 12.dp),
         ) {
-            IconButton(onClick = { expanded = !expanded }) {
+            AdaptiveIconButton(onClick = { expanded = !expanded }) {
                 Icon(
                     imageVector = Icons.Default.BookmarkBorder,
                     contentDescription = if (expanded) stringResource(Res.string.cd_hide_tags) else stringResource(Res.string.cd_show_tags),

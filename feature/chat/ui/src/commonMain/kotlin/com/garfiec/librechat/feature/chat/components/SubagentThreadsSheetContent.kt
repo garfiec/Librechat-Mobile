@@ -16,11 +16,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +34,9 @@ import com.garfiec.librechat.core.model.subagent.SubagentSummary
 import com.garfiec.librechat.core.model.subagent.SubagentThreadView
 import com.garfiec.librechat.core.model.subagent.hasTruncatedContent
 import com.garfiec.librechat.core.model.subagent.toContentParts
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -74,7 +74,7 @@ fun SubagentThreadsSheetContent(
         Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).padding(horizontal = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (uiState.isShowingThread) {
-                    IconButton(onClick = onBack) {
+                    AdaptiveIconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.subagent_threads_back),
@@ -179,7 +179,7 @@ private fun ChildList(
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = { onOpen(child.threadId) }, modifier = Modifier.padding(start = 8.dp)) {
+            AdaptiveTextButton(onClick = { onOpen(child.threadId) }, modifier = Modifier.padding(start = 8.dp)) {
                 Text(stringResource(Res.string.subagent_threads_open))
             }
         }
@@ -236,7 +236,7 @@ private fun ThreadBody(
             }
         } else if (canLoadOlder) {
             item(key = "load-older", contentType = "action") {
-                TextButton(onClick = onLoadOlder, enabled = !isLoadingOlder) {
+                AdaptiveTextButton(onClick = onLoadOlder, enabled = !isLoadingOlder) {
                     Text(stringResource(Res.string.subagent_threads_load_older))
                 }
             }

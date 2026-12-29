@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +61,7 @@ import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
 import com.garfiec.librechat.core.ui.components.consumeUnhandledTouches
 import com.garfiec.librechat.core.ui.components.menuDragAnchor
@@ -768,7 +768,7 @@ private fun HeaderTitleEditor(
             onDismissRequest = keepEditing,
             title = { Text(stringResource(Res.string.title_edit_discard_prompt)) },
             confirmButton = {
-                TextButton(
+                AdaptiveTextButton(
                     onClick = {
                         confirmingDiscard = false
                         cancel()
@@ -776,7 +776,7 @@ private fun HeaderTitleEditor(
                 ) { Text(stringResource(Res.string.title_edit_discard)) }
             },
             dismissButton = {
-                TextButton(onClick = keepEditing) { Text(stringResource(Res.string.title_edit_keep_editing)) }
+                AdaptiveTextButton(onClick = keepEditing) { Text(stringResource(Res.string.title_edit_keep_editing)) }
             },
         )
     }

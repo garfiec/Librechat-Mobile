@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -26,6 +25,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.rememberDraftField
 import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
@@ -145,7 +145,7 @@ fun IosChatInput(
         leadingButtons = {
             // "+" opens the options sheet, not a file picker, as on Android.
             Box {
-                IconButton(
+                AdaptiveIconButton(
                     onClick = onOpenTools,
                     colors = ChatInputDefaults.toolsButtonColors(),
                     modifier = Modifier.size(BoxButtonSize),
@@ -165,7 +165,7 @@ fun IosChatInput(
 
             // Paste image button (shown when clipboard has image content)
             if (hasClipboardImage && onPasteImage != null) {
-                IconButton(
+                AdaptiveIconButton(
                     onClick = onPasteImage,
                     colors = ChatInputDefaults.toolsButtonColors(),
                     modifier = Modifier.size(BoxButtonSize),
@@ -238,7 +238,7 @@ fun IosChatInput(
         // The mic sits in the button row, apart from the field, so it never competes with the
         // field's text-magnifier gesture.
         trailingButtons = {
-            IconButton(
+            AdaptiveIconButton(
                 onClick = { if (isRecording) onStopRecording() else onStartRecording() },
                 modifier = Modifier.size(BoxButtonSize),
                 enabled = !isTranscribing,

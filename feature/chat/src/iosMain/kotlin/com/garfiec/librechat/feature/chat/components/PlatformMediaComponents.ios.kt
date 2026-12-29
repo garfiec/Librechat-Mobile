@@ -30,11 +30,9 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +62,8 @@ import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.accepts
 import com.garfiec.librechat.core.network.client.credentialFor
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.theme.chatColors
 import com.garfiec.librechat.core.ui.theme.themeShapes
 import com.garfiec.librechat.feature.chat.components.web.loadVendoredHtml
@@ -197,7 +197,7 @@ actual fun AudioContent(
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(8.dp))
-            IconButton(
+            AdaptiveIconButton(
                 onClick = {
                     if (player == null) return@IconButton
                     if (isPlaying) {
@@ -300,7 +300,7 @@ actual fun VideoContent(
         }
 
         if (!isPlaying) {
-            IconButton(
+            AdaptiveIconButton(
                 onClick = {
                     player?.play()
                     isPlaying = true
@@ -520,7 +520,7 @@ actual fun MermaidDiagram(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { showCode = !showCode }) {
+                AdaptiveTextButton(onClick = { showCode = !showCode }) {
                     Icon(
                         imageVector = if (showCode) Icons.Default.Image else Icons.Default.Code,
                         contentDescription = stringResource(if (showCode) Res.string.cd_show_diagram else Res.string.cd_view_code),
@@ -532,7 +532,7 @@ actual fun MermaidDiagram(
                         style = MaterialTheme.typography.labelSmall,
                     )
                 }
-                IconButton(onClick = { showFullscreen = true }) {
+                AdaptiveIconButton(onClick = { showFullscreen = true }) {
                     Icon(
                         imageVector = Icons.Default.Fullscreen,
                         contentDescription = stringResource(Res.string.cd_fullscreen),
@@ -587,7 +587,7 @@ actual fun MermaidDiagram(
                     theme = diagram.mermaidTheme,
                     modifier = Modifier.fillMaxSize().padding(16.dp),
                 )
-                IconButton(
+                AdaptiveIconButton(
                     onClick = { showFullscreen = false },
                     modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                 ) {

@@ -19,10 +19,8 @@ import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -38,7 +36,9 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskDelivery
 import com.garfiec.librechat.core.model.background.BackgroundTaskStatus
 import com.garfiec.librechat.core.model.background.BackgroundTaskSummary
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -166,7 +166,7 @@ fun BackgroundTasksContent(
                 modifier = Modifier.weight(1f).width(IntrinsicSize.Max),
             )
             if (state.canStopAll) {
-                TextButton(onClick = onStopAll) { Text(stringResource(Res.string.background_tasks_stop_all)) }
+                AdaptiveTextButton(onClick = onStopAll) { Text(stringResource(Res.string.background_tasks_stop_all)) }
             }
         }
         if (state.incomplete) {
@@ -248,7 +248,7 @@ private fun BackgroundTaskRow(
             }
         }
         if (canStop) {
-            IconButton(onClick = onStop) {
+            AdaptiveIconButton(onClick = onStop) {
                 Icon(Icons.Default.Stop, contentDescription = stringResource(Res.string.background_tasks_stop))
             }
         }

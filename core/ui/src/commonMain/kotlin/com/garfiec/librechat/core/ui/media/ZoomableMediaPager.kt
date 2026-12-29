@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -46,6 +45,7 @@ import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.platform.verticalBarColumn
 import com.github.panpf.zoomimage.CoilZoomAsyncImage
 import com.github.panpf.zoomimage.rememberCoilZoomState
@@ -225,7 +225,7 @@ internal fun ZoomableMediaPager(
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = { transition.dismiss(currentPage()) }) {
+            AdaptiveIconButton(onClick = { transition.dismiss(currentPage()) }) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = closeContentDescription,

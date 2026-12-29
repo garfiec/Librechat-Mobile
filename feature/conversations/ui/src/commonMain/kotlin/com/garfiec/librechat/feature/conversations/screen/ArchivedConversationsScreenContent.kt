@@ -18,11 +18,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +38,10 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.ErrorBanner
@@ -252,7 +252,7 @@ private fun ArchivedConversationItem(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        IconButton(onClick = onUnarchive) {
+        AdaptiveIconButton(onClick = onUnarchive) {
             Icon(
                 imageVector = Icons.Default.Unarchive,
                 contentDescription = stringResource(Res.string.cd_unarchive),
@@ -260,7 +260,7 @@ private fun ArchivedConversationItem(
             )
         }
 
-        IconButton(onClick = onDelete) {
+        AdaptiveIconButton(onClick = onDelete) {
             Icon(
                 imageVector = Icons.Default.Delete,
                 contentDescription = stringResource(Res.string.cd_delete),
@@ -284,7 +284,7 @@ private fun LoadMoreFailedRow(onRetry: () -> Unit, modifier: Modifier = Modifier
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onRetry) {
+        AdaptiveTextButton(onClick = onRetry) {
             Text(stringResource(Res.string.archived_load_more_retry))
         }
     }

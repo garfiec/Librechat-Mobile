@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +25,7 @@ import com.garfiec.librechat.core.model.acl.AclEntry
 import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.acl_artifact_editor_hint
@@ -59,7 +58,7 @@ internal fun RoleMenu(
     val role = entry.principal.accessRoleId?.let { roleLabel(it) }.orEmpty()
     val description = stringResource(Res.string.acl_role_for, name, role)
     Box {
-        TextButton(
+        AdaptiveTextButton(
             onClick = { expanded = true },
             enabled = enabled,
             modifier = Modifier.semantics { contentDescription = description },
@@ -74,7 +73,7 @@ internal fun RoleMenu(
                     onRoleChange(option.accessRoleId)
                 }
             }
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.acl_remove_access), color = MaterialTheme.colorScheme.error) },
                 onClick = {
                     expanded = false
@@ -87,7 +86,7 @@ internal fun RoleMenu(
 
 @Composable
 private fun RoleMenuItem(accessRoleId: String, selected: Boolean?, onClick: () -> Unit) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 Text(roleLabel(accessRoleId))
@@ -116,7 +115,7 @@ internal fun GrantRoleMenu(state: AclState.Ready, enabled: Boolean, onChange: (S
     var expanded by remember { mutableStateOf(false) }
     val role = state.grantRoleId?.let { roleLabel(it) }.orEmpty()
     Box {
-        TextButton(onClick = { expanded = true }, enabled = enabled) {
+        AdaptiveTextButton(onClick = { expanded = true }, enabled = enabled) {
             Text(if (inField) stringResource(Res.string.acl_grant_as, role) else role)
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }

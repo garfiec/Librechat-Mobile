@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.artifactTypeLabel
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -123,7 +123,7 @@ fun ArtifactButton(
                 }
             }
             if (onAddToHomeScreen != null) {
-                IconButton(onClick = onAddToHomeScreen, modifier = Modifier.size(32.dp)) {
+                AdaptiveIconButton(onClick = onAddToHomeScreen, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.AddToHomeScreen,
                         contentDescription = stringResource(Res.string.cd_add_artifact_to_home_screen),

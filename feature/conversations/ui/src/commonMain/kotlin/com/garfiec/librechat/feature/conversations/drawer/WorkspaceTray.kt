@@ -42,9 +42,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Web
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,6 +83,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.DragSelectRowShape
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.UpwardDrag
@@ -354,7 +354,7 @@ private fun WorkspaceRow(
                             dragSelection = drag,
                             onClick = { open(destination) },
                             trailing = {
-                                IconButton(onClick = { onPin(destination) }) {
+                                AdaptiveIconButton(onClick = { onPin(destination) }) {
                                     Icon(
                                         Icons.Outlined.PushPin,
                                         contentDescription = stringResource(Res.string.workspace_pin, destination.label()),
@@ -556,7 +556,7 @@ private fun PinnedTrayRows(
                     Spacer(Modifier.width(8.dp))
                 },
                 trailing = {
-                    IconButton(onClick = { onUnpin(destination) }) {
+                    AdaptiveIconButton(onClick = { onUnpin(destination) }) {
                         Icon(
                             Icons.Default.PushPin,
                             contentDescription = stringResource(Res.string.workspace_unpin, destination.label()),
@@ -580,7 +580,7 @@ private fun TrayRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: @Composable () -> Unit,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {

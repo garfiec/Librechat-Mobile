@@ -19,9 +19,7 @@ import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -65,7 +63,9 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveGroupedPage
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
@@ -252,21 +252,21 @@ private fun PasskeyListRow(
                 }
             }
             Box {
-                IconButton(onClick = { menuOpen = true }) {
+                AdaptiveIconButton(onClick = { menuOpen = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = stringResource(Res.string.passkeys_more_options, passkey.name),
                     )
                 }
                 AdaptiveDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
+                    AdaptiveDropdownMenuItem(
                         text = { Text(stringResource(Res.string.passkeys_action_rename)) },
                         onClick = {
                             menuOpen = false
                             onRename()
                         },
                     )
-                    DropdownMenuItem(
+                    AdaptiveDropdownMenuItem(
                         text = {
                             Text(
                                 stringResource(Res.string.passkeys_action_remove),

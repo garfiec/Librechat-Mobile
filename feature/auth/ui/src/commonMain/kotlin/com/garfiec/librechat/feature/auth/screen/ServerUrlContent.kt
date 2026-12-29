@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -501,7 +500,7 @@ private fun CustomHeadersSection(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        TextButton(
+        AdaptiveTextButton(
             onClick = onToggle,
             modifier = Modifier.align(Alignment.Start).testTag("server_url_advanced_toggle"),
         ) {
@@ -589,7 +588,7 @@ internal fun HttpWarningDialog(
             Text(stringResource(Res.string.insecure_connection_message))
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = onConfirm,
                 modifier = Modifier
                     .testTagsAsResourceIdSubtree()
@@ -602,7 +601,7 @@ internal fun HttpWarningDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

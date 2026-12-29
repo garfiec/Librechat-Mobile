@@ -22,9 +22,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +52,8 @@ import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
 import com.garfiec.librechat.core.model.Memory
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.menuDragAnchor
@@ -277,7 +277,7 @@ internal fun MemoryMenuButton(
             onCancel = { expanded = false },
         ),
     ) {
-        IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(buttonSize)) {
+        AdaptiveIconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(buttonSize)) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.cd_memory_options, memoryLabel))
         }
         AdaptiveDropdownMenu(
@@ -315,7 +315,7 @@ private fun MemoryMenuItem(
     tint: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(label, color = tint) },
         leadingIcon = {
             Icon(

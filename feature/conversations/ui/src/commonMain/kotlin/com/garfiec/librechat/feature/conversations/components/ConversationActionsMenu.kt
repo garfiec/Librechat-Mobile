@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpOffset
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.MenuLift
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
@@ -277,7 +277,7 @@ private fun MenuActionItem(
     tint: Color = MaterialTheme.colorScheme.onSurface,
     iconTint: Color = tint,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(label) },
         onClick = onClick,
         modifier = Modifier.menuDragTarget(dragSelection, onClick),

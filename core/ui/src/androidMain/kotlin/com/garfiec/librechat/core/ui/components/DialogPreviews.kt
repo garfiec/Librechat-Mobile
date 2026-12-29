@@ -1,7 +1,6 @@
 package com.garfiec.librechat.core.ui.components
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,7 +50,7 @@ private fun LongTextHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHos
         onDismissRequest = {},
         title = { Text("A title long enough to take two lines") },
         text = { Text(List(12) { "This sentence repeats so the message runs past the panel." }.joinToString(" ")) },
-        confirmButton = { TextButton(onClick = {}) { Text("Confirm the long action") } },
-        dismissButton = { TextButton(onClick = {}) { Text("Keep it as it is") } },
+        confirmButton = { AdaptiveTextButton(onClick = {}) { Text("Confirm the long action") } },
+        dismissButton = { AdaptiveTextButton(onClick = {}) { Text("Keep it as it is") } },
     )
 }

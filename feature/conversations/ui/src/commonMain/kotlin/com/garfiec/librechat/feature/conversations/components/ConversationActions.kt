@@ -25,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,7 @@ import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.components.TrashFilesOption
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
@@ -274,7 +274,7 @@ internal fun RenameDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = { onConfirm(title) },
                 enabled = title.isNotBlank(),
             ) {
@@ -282,7 +282,7 @@ internal fun RenameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },
@@ -317,7 +317,7 @@ internal fun DeleteConfirmationDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
+            AdaptiveTextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
                 Text(
                     text = stringResource(Res.string.delete),
                     color = MaterialTheme.colorScheme.error,
@@ -325,7 +325,7 @@ internal fun DeleteConfirmationDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

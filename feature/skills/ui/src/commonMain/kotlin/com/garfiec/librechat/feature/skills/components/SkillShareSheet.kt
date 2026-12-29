@@ -22,12 +22,10 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,9 +49,11 @@ import com.garfiec.librechat.core.model.PrincipalType
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.components.acl.permissionUpdateFailureText
@@ -216,7 +216,7 @@ private fun SheetErrorRow(message: String, actionLabel: String, onAction: () -> 
                 modifier = Modifier.weight(1f),
             )
         }
-        TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(actionLabel) }
+        AdaptiveTextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(actionLabel) }
     }
 }
 
@@ -493,7 +493,7 @@ private fun RoleMenuButton(
     var expanded by remember { mutableStateOf(false) }
     val currentLabel = skillRoleLabel(currentRoleId, roles)
     Box(modifier) {
-        TextButton(
+        AdaptiveTextButton(
             onClick = { expanded = true },
             enabled = enabled,
             // Announced as "Role for Ada, Editor": the label names the control, the state its role.
@@ -513,7 +513,7 @@ private fun RoleMenuButton(
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             roles.takeIf { rolesSelectable }.orEmpty().forEach { role ->
                 val selected = role.accessRoleId == currentRoleId
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(skillRoleLabel(role.accessRoleId, roles)) },
                     trailingIcon = if (selected) {
                         { Icon(Icons.Default.Check, contentDescription = null) }
@@ -528,7 +528,7 @@ private fun RoleMenuButton(
             }
             if (onRemove != null) {
                 if (rolesSelectable && roles.isNotEmpty()) AdaptiveDivider()
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(Res.string.skill_acl_revoke), color = MaterialTheme.colorScheme.error) },
                     leadingIcon = { Icon(Icons.Default.PersonRemove, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                     onClick = {

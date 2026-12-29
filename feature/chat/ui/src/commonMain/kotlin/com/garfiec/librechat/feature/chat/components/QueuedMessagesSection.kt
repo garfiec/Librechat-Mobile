@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.garfiec.librechat.core.model.queuedturn.isPromotedSteerRequestId
 import com.garfiec.librechat.core.ui.components.AdaptiveChipDefaults
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_cancel_queued_message
@@ -336,7 +336,7 @@ private fun QueuedMessageRow(
                 }
             }
 
-            IconButton(
+            AdaptiveIconButton(
                 onClick = onCancel,
                 modifier = Modifier.alpha(0.8f),
             ) {

@@ -15,10 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.SaveAlt
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.files.fileKindOf
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.FileTypeTile
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
@@ -170,7 +170,7 @@ fun FileActionsMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
-        IconButton(onClick = { expanded = true }, enabled = enabled && !busy) {
+        AdaptiveIconButton(onClick = { expanded = true }, enabled = enabled && !busy) {
             if (busy) {
                 AdaptiveCircularProgressIndicator(modifier = Modifier.size(20.dp), color = tint, strokeWidth = 2.dp)
             } else {
@@ -183,7 +183,7 @@ fun FileActionsMenu(
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             FILE_ACTIONS.forEach { (action, icon, label) ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(label)) },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     onClick = {

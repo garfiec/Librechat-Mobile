@@ -3,7 +3,6 @@ package com.garfiec.librechat.feature.auth.diagnostics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.platform.TextFileSaver
 import com.garfiec.librechat.feature.auth.resources.Res
 import com.garfiec.librechat.feature.auth.resources.diagnostic_log_export
@@ -65,7 +65,7 @@ fun DiagnosticLogLinkContent(
     )
 
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        TextButton(onClick = onExport, enabled = !state.isExporting) {
+        AdaptiveTextButton(onClick = onExport, enabled = !state.isExporting) {
             Text(stringResource(Res.string.diagnostic_log_export))
         }
         val outcome = when (state.outcome) {

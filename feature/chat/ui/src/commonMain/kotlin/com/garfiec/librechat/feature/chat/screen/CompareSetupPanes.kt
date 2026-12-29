@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.chat.components.CompareSetupPaneEmpty
@@ -246,13 +246,13 @@ private fun QuickPicker(
                     )
                 }
             }
-            TextButton(onClick = onBrowseAll) { Text(stringResource(Res.string.compare_browse_all)) }
+            AdaptiveTextButton(onClick = onBrowseAll) { Text(stringResource(Res.string.compare_browse_all)) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = actions.onCancel) { Text(stringResource(Res.string.cancel)) }
+                AdaptiveTextButton(onClick = actions.onCancel) { Text(stringResource(Res.string.cancel)) }
                 AdaptiveButton(
                     onClick = { pick.start(actions) },
                     enabled = canStart,

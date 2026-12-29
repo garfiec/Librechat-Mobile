@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -58,6 +57,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
 import com.garfiec.librechat.core.ui.components.AdaptiveChipDefaults
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
 import com.garfiec.librechat.core.ui.components.reasoningLevelLabel
@@ -304,7 +304,7 @@ private fun McpSettingChip(
         )
         // Only while the sign-in still reads pending: a status reload that settles it takes the menu down.
         AdaptiveDropdownMenu(expanded = menuOpen && opensMenu, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.mcp_chip_cancel_sign_in)) },
                 leadingIcon = { Icon(Icons.Default.Close, contentDescription = null) },
                 onClick = {
@@ -312,7 +312,7 @@ private fun McpSettingChip(
                     onCancelSignIn()
                 },
             )
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.mcp_chip_start_over)) },
                 leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
                 onClick = {

@@ -30,9 +30,7 @@ import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +59,8 @@ import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -233,7 +233,7 @@ internal fun ActionButtons(
         val shown = if (overflows) actions.take((slots - 1).coerceAtLeast(0)) else actions
         Row(verticalAlignment = Alignment.CenterVertically) {
             shown.forEach { action ->
-                IconButton(
+                AdaptiveIconButton(
                     onClick = action.onClick,
                     enabled = action.enabled,
                     modifier = Modifier.size(ACTION_BUTTON_SIZE),
@@ -269,7 +269,7 @@ private class MessageAction(
 private fun ActionOverflowMenu(actions: List<MessageAction>) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }, modifier = Modifier.size(ACTION_BUTTON_SIZE)) {
+        AdaptiveIconButton(onClick = { expanded = true }, modifier = Modifier.size(ACTION_BUTTON_SIZE)) {
             Icon(
                 imageVector = Icons.Default.MoreHoriz,
                 contentDescription = stringResource(Res.string.cd_more_options),
@@ -279,7 +279,7 @@ private fun ActionOverflowMenu(actions: List<MessageAction>) {
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             actions.forEach { action ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(action.menuLabel) },
                     leadingIcon = { Icon(action.icon, contentDescription = null, tint = action.tint) },
                     enabled = action.enabled,

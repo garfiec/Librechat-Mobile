@@ -20,9 +20,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +46,8 @@ import com.garfiec.librechat.core.model.mcp.McpAppOccurrence
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -113,7 +113,7 @@ fun McpAppSubtitle(
         )
         AdaptiveDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             autoRunTools.forEach { tool ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(Res.string.mcp_app_ask_again, tool)) },
                     onClick = {
                         menuOpen = false
@@ -219,10 +219,10 @@ fun McpAppCardHeader(occurrence: McpAppOccurrence, awaiting: Boolean, onExpand: 
                     .semantics { contentDescription = waitingLabel },
             )
         }
-        IconButton(onClick = onExpand) {
+        AdaptiveIconButton(onClick = onExpand) {
             Icon(Icons.Outlined.OpenInFull, contentDescription = stringResource(Res.string.mcp_app_expand))
         }
-        IconButton(onClick = onClose) {
+        AdaptiveIconButton(onClick = onClose) {
             Icon(
                 Icons.Default.Close,
                 contentDescription = stringResource(Res.string.mcp_app_close_named, toolName, occurrence.ordinal),

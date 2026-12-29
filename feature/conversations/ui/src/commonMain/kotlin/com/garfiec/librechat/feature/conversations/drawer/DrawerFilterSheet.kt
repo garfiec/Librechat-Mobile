@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.EModelEndpoint
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
@@ -283,7 +283,7 @@ private fun FilterSwitchRow(icon: ImageVector, label: String, checked: Boolean, 
 @Composable
 internal fun ChatFilterButton(filtersOn: Boolean, onClick: () -> Unit, tint: Color, modifier: Modifier = Modifier) {
     val filtersOnLabel = stringResource(Res.string.drawer_filters_on)
-    IconButton(
+    AdaptiveIconButton(
         onClick = onClick,
         modifier = modifier
             .size(36.dp)

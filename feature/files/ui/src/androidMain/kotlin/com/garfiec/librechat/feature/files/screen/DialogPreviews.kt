@@ -2,12 +2,12 @@ package com.garfiec.librechat.feature.files.screen
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.preview.DialogPreviewHost
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.feature.files.resources.Res
@@ -39,11 +39,11 @@ private fun DiscardSelectionHost(style: UiStyle, height: Dp = 640.dp) = DialogPr
         title = { Text(stringResource(Res.string.discard_selection_title)) },
         text = { Text(stringResource(Res.string.discard_selection_message), style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
-            TextButton(onClick = {}) {
+            AdaptiveTextButton(onClick = {}) {
                 Text(stringResource(Res.string.discard), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = {}) { Text(stringResource(Res.string.keep_selecting)) } },
+        dismissButton = { AdaptiveTextButton(onClick = {}) { Text(stringResource(Res.string.keep_selecting)) } },
     )
 }
 
@@ -55,10 +55,10 @@ private fun DeleteFileHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewH
         title = { Text(stringResource(Res.string.delete_file_question)) },
         text = { Text(stringResource(Res.string.delete_file_message, fileName), style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
-            TextButton(onClick = {}) {
+            AdaptiveTextButton(onClick = {}) {
                 Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = {}) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { AdaptiveTextButton(onClick = {}) { Text(stringResource(Res.string.cancel)) } },
     )
 }

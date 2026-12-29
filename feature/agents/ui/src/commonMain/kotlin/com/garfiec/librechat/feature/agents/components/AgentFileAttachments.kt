@@ -13,17 +13,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.AgentFile
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.agents.resources.Res
 import com.garfiec.librechat.feature.agents.resources.add_file
 import com.garfiec.librechat.feature.agents.resources.cd_remove_file
@@ -62,7 +62,7 @@ fun AgentFileAttachments(
                     )
                 },
                 trailingIcon = {
-                    IconButton(onClick = { onRemove(file.fileId) }) {
+                    AdaptiveIconButton(onClick = { onRemove(file.fileId) }) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = stringResource(Res.string.cd_remove_file, label),
@@ -72,7 +72,7 @@ fun AgentFileAttachments(
             )
         }
         Row {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = onAddClick,
                 enabled = !isUploading,
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),

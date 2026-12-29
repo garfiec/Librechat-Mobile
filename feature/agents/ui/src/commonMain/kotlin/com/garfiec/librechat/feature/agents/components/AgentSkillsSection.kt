@@ -27,10 +27,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,11 +47,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.SkillSummary
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.components.adaptiveSelectedRowColor
@@ -138,7 +138,7 @@ fun AgentSkillsSection(
                                 onClick = {},
                                 label = { Text(label) },
                                 trailingIcon = {
-                                    IconButton(onClick = { onSkillRemove(id) }) {
+                                    AdaptiveIconButton(onClick = { onSkillRemove(id) }) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
                                             contentDescription = stringResource(Res.string.cd_remove_item, label),
@@ -242,7 +242,7 @@ internal fun SkillPickerSheetContent(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            TextButton(onClick = onDone) {
+            AdaptiveTextButton(onClick = onDone) {
                 Text(stringResource(Res.string.skills_done))
             }
         }

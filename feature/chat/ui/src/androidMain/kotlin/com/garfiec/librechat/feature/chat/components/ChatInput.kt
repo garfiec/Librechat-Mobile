@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.pressBounce
 import com.garfiec.librechat.core.ui.components.rememberDraftTextField
 import com.garfiec.librechat.core.ui.components.rememberPressBounce
@@ -162,7 +162,7 @@ fun ChatInput(
         leadingButtons = {
             val toolsBounce = rememberPressBounce()
             Box(modifier = Modifier.pressBounce(toolsBounce, enabled = !isLiquidGlass)) {
-                IconButton(
+                AdaptiveIconButton(
                     onClick = onOpenTools,
                     colors = ChatInputDefaults.toolsButtonColors(),
                     modifier = Modifier
@@ -230,7 +230,7 @@ fun ChatInput(
         },
         trailingButtons = {
             val micBounce = rememberPressBounce()
-            IconButton(
+            AdaptiveIconButton(
                 onClick = { if (isRecording) onStopRecording() else onStartRecording() },
                 modifier = Modifier
                     .size(BoxButtonSize)

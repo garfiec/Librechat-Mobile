@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.DataUsage
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.usage.percentOf
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveLinearProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -59,7 +59,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ContextGaugeDetails
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Context-usage gauge styled as a top-bar overflow-menu entry: a standard [DropdownMenuItem] (so it
+ * Context-usage gauge styled as a top-bar overflow-menu entry: a standard [AdaptiveDropdownMenuItem] (so it
  * shares the menu's leading-icon column, padding, and row height with the other actions instead of
  * floating as a padded pill) with the label and bar + percentage trailing. Tapping it dismisses the
  * menu (via [onClick]) and the host opens the breakdown [ContextUsageSheet] — the breakdown can't be
@@ -77,7 +77,7 @@ fun ContextUsageMenuItem(
 ) {
     val usage = details.usage
     val percent = percentOf(usage.usedTokens, usage.windowTokens)
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         modifier = modifier,
         text = {
             Row(

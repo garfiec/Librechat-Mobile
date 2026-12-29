@@ -16,7 +16,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,6 +37,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveLinearProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitchPlaceholder
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.theme.StatusColors
 import com.garfiec.librechat.core.ui.theme.statusColors
@@ -163,7 +163,7 @@ internal fun MemoriesSwitchCard(
                         )
                         // Under the text, not in the switch's place beside it: there a long Retry
                         // label at a large font takes the row's width and squeezes the title out.
-                        TextButton(onClick = onRetryLoad, modifier = Modifier.padding(top = 4.dp)) {
+                        AdaptiveTextButton(onClick = onRetryLoad, modifier = Modifier.padding(top = 4.dp)) {
                             Text(stringResource(Res.string.action_retry))
                         }
                     }

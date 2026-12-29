@@ -22,14 +22,11 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -47,11 +44,14 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.UpToTwoColumns
@@ -275,7 +275,7 @@ private fun SharedLinksSearchField(query: String, onQueryChange: (String) -> Uni
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = if (query.isNotEmpty()) {
             {
-                IconButton(onClick = onClear) {
+                AdaptiveIconButton(onClick = onClear) {
                     Icon(Icons.Default.Clear, contentDescription = stringResource(Res.string.shared_chats_clear_search))
                 }
             }
@@ -321,7 +321,7 @@ private fun SharedLinksSortRow(sort: SharedLinksSort, loading: Boolean, onSortCh
                 containerColor = chromeColors().popover,
             ) {
                 SharedLinksSort.entries.forEach { option ->
-                    DropdownMenuItem(
+                    AdaptiveDropdownMenuItem(
                         text = { Text(stringResource(option.label)) },
                         trailingIcon = { if (option == sort) Icon(Icons.Default.Check, contentDescription = null) },
                         onClick = {
@@ -386,7 +386,7 @@ internal fun LoadMoreFailedRow(onRetry: () -> Unit, modifier: Modifier = Modifie
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onRetry) { Text(stringResource(Res.string.action_retry)) }
+        AdaptiveTextButton(onClick = onRetry) { Text(stringResource(Res.string.action_retry)) }
     }
 }
 
@@ -397,12 +397,12 @@ private fun SharedLinkDeleteDialog(title: String, onConfirm: () -> Unit, onDismi
         title = { Text(stringResource(Res.string.dialog_title_delete_shared_link)) },
         text = { Text(stringResource(Res.string.dialog_delete_shared_link_message, title)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
         },
     )
 }

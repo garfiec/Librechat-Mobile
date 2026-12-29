@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +51,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
 import com.garfiec.librechat.core.ui.components.AdaptiveChipDefaults
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
@@ -210,7 +210,7 @@ private fun LineWorkspaceChip(state: CodeWorkspaceUiState, composer: CodeWorkspa
                 }
             }
             if (chip.refreshes) {
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(Res.string.code_workspace_refresh)) },
                     leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
                     onClick = {

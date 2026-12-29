@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -12,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -82,7 +82,7 @@ fun MemoryArtifactCard(
         }
         if (onManage != null) {
             val manageCd = stringResource(Res.string.cd_memory_manage)
-            TextButton(onClick = onManage, modifier = Modifier.semantics { contentDescription = manageCd }) {
+            AdaptiveTextButton(onClick = onManage, modifier = Modifier.semantics { contentDescription = manageCd }) {
                 Text(stringResource(Res.string.memory_manage), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

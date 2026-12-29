@@ -24,7 +24,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +53,7 @@ import com.garfiec.librechat.core.ui.certificates.TrustChoice
 import com.garfiec.librechat.core.ui.certificates.certificateDetails
 import com.garfiec.librechat.core.ui.certificates.rememberCertificateFilePicker
 import com.garfiec.librechat.core.ui.certificates.statusLabel
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.platform.verticalBarColumn
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.cert_banner_message
@@ -262,10 +262,10 @@ internal fun ServerCertificateBannerContent(
                     }
                 }
                 Row {
-                    TextButton(onClick = onDetails) {
+                    AdaptiveTextButton(onClick = onDetails) {
                         Text(stringResource(Res.string.cert_details_action), color = MaterialTheme.colorScheme.onErrorContainer)
                     }
-                    TextButton(onClick = onRetry, enabled = !retrying) {
+                    AdaptiveTextButton(onClick = onRetry, enabled = !retrying) {
                         Text(stringResource(Res.string.cert_try_again), color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }

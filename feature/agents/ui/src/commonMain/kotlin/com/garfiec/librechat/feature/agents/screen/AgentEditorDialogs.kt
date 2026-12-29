@@ -3,9 +3,9 @@ package com.garfiec.librechat.feature.agents.screen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.DiscardChangesDialog
 import com.garfiec.librechat.core.ui.websearch.WebSearchKeysSheet
 import com.garfiec.librechat.feature.agents.components.AgentVersionHistory
@@ -45,12 +45,12 @@ internal fun AgentEditorDialogs(
             title = { Text(stringResource(Res.string.delete_agent)) },
             text = { Text(stringResource(Res.string.delete_agent_editor_confirm)) },
             confirmButton = {
-                TextButton(onClick = actions.onDelete) {
+                AdaptiveTextButton(onClick = actions.onDelete) {
                     Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = actions.onDismissDeleteConfirmation) {
+                AdaptiveTextButton(onClick = actions.onDismissDeleteConfirmation) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -64,12 +64,12 @@ internal fun AgentEditorDialogs(
             title = { Text(stringResource(Res.string.duplicate_agent)) },
             text = { Text(stringResource(Res.string.duplicate_agent_confirm)) },
             confirmButton = {
-                TextButton(onClick = actions.onDuplicate) {
+                AdaptiveTextButton(onClick = actions.onDuplicate) {
                     Text(stringResource(Res.string.duplicate))
                 }
             },
             dismissButton = {
-                TextButton(onClick = actions.onDismissDuplicateConfirmation) {
+                AdaptiveTextButton(onClick = actions.onDismissDuplicateConfirmation) {
                     Text(stringResource(Res.string.cancel))
                 }
             },

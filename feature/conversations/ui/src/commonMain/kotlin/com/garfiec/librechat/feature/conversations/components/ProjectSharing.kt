@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -40,6 +39,7 @@ import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
@@ -156,7 +156,7 @@ private fun SharedChatRow(row: ProjectSharedChatRow, onOpen: () -> Unit, onStop:
             }
         }
         if (row.canStop) {
-            IconButton(onClick = onStop) {
+            AdaptiveIconButton(onClick = onStop) {
                 Icon(
                     Icons.Outlined.StopCircle,
                     contentDescription = stringResource(Res.string.project_chat_stop_name, title),

@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import com.garfiec.librechat.core.model.code.CodeRunLanguages
 import com.garfiec.librechat.core.model.code.CodeRunResult
 import com.garfiec.librechat.core.model.code.codeRunKey
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LocalServerUrl
 import com.garfiec.librechat.feature.chat.resources.*
@@ -258,7 +258,7 @@ internal fun CodeRunOutput(target: CodeRunTarget, host: CodeRunHost) {
 private fun ResultSwitcher(index: Int, count: Int, onPrevious: () -> Unit, onNext: () -> Unit) {
     DisableSelection {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevious, enabled = index > 0, modifier = Modifier.size(32.dp)) {
+            AdaptiveIconButton(onClick = onPrevious, enabled = index > 0, modifier = Modifier.size(32.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(Res.string.cd_run_code_previous),
@@ -269,7 +269,7 @@ private fun ResultSwitcher(index: Int, count: Int, onPrevious: () -> Unit, onNex
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            IconButton(onClick = onNext, enabled = index < count - 1, modifier = Modifier.size(32.dp)) {
+            AdaptiveIconButton(onClick = onNext, enabled = index < count - 1, modifier = Modifier.size(32.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(Res.string.cd_run_code_next),

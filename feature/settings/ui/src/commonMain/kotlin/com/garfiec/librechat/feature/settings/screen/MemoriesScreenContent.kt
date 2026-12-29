@@ -27,13 +27,11 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,9 +55,11 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveExtendedFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.DiscardChangesDialog
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
@@ -219,7 +219,7 @@ fun MemoriesContent(
             title = { Text(stringResource(Res.string.dialog_title_delete_memory)) },
             text = { Text(stringResource(Res.string.dialog_delete_memory_message, memoryDisplayKey(memory))) },
             confirmButton = {
-                TextButton(
+                AdaptiveTextButton(
                     onClick = {
                         pendingDelete = null
                         actions.deleteMemory(memory)
@@ -229,7 +229,7 @@ fun MemoriesContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                AdaptiveTextButton(onClick = { pendingDelete = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
@@ -323,7 +323,7 @@ private fun LazyGridScope.memoriesHeader(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = if (query.value.text.isNotEmpty()) {
                     {
-                        IconButton(onClick = { query.onValueChange(TextFieldValue(), onQueryChange) }) {
+                        AdaptiveIconButton(onClick = { query.onValueChange(TextFieldValue(), onQueryChange) }) {
                             Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.action_clear))
                         }
                     }

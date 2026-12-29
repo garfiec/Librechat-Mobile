@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -225,7 +224,7 @@ private fun PlaceholderFieldsHost() {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = {}) { Icon(Icons.Default.Add, contentDescription = null) }
+                AdaptiveIconButton(onClick = {}) { Icon(Icons.Default.Add, contentDescription = null) }
             }
         }
         listOf("", "Hi").forEach { text ->

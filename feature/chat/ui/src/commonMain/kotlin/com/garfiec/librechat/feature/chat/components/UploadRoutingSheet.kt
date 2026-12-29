@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +21,7 @@ import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.viewmodel.PendingUploadFile
@@ -115,10 +115,10 @@ fun UploadRoutingContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { onApplyToAll(UploadRoute.PROVIDER) }) {
+                    AdaptiveTextButton(onClick = { onApplyToAll(UploadRoute.PROVIDER) }) {
                         Text(stringResource(Res.string.upload_routing_option_provider))
                     }
-                    TextButton(onClick = { onApplyToAll(UploadRoute.TEXT) }) {
+                    AdaptiveTextButton(onClick = { onApplyToAll(UploadRoute.TEXT) }) {
                         Text(stringResource(Res.string.upload_routing_option_text))
                     }
                 }
@@ -129,7 +129,7 @@ fun UploadRoutingContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
             AdaptiveButton(onClick = onConfirm) {

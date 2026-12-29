@@ -28,10 +28,8 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -293,7 +293,7 @@ private fun FilesHeader(
         if (canEdit) {
             AddFilesButton(canUpload, atLimit, actions)
         }
-        IconButton(onClick = onCollapse) {
+        AdaptiveIconButton(onClick = onCollapse) {
             Icon(Icons.Default.ExpandLess, contentDescription = stringResource(Res.string.project_files_hide_cd))
         }
     }
@@ -310,7 +310,7 @@ private fun AddFilesButton(canUpload: Boolean, atLimit: Boolean, actions: Projec
         }
         AdaptiveDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             if (canUpload) {
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(Res.string.project_files_upload)) },
                     leadingIcon = { Icon(Icons.Default.Upload, contentDescription = null) },
                     onClick = {
@@ -319,7 +319,7 @@ private fun AddFilesButton(canUpload: Boolean, atLimit: Boolean, actions: Projec
                     },
                 )
             }
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.project_files_choose)) },
                 leadingIcon = { Icon(Icons.Default.Link, contentDescription = null) },
                 onClick = {
@@ -369,15 +369,15 @@ private fun ProjectFileRowItem(row: ProjectFileRow, maxFiles: Int, actions: Proj
         when {
             row.isUpload && row.status == ProjectFileStatus.FAILED -> {
                 if (row.canRetry) {
-                    IconButton(onClick = { actions.onRetryUpload(row.key) }) {
+                    AdaptiveIconButton(onClick = { actions.onRetryUpload(row.key) }) {
                         Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.project_file_retry))
                     }
                 }
-                IconButton(onClick = { actions.onDismissUpload(row.key) }) {
+                AdaptiveIconButton(onClick = { actions.onDismissUpload(row.key) }) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.project_file_dismiss_cd, name))
                 }
             }
-            canEdit && !row.isUpload && row.fileId != null -> IconButton(
+            canEdit && !row.isUpload && row.fileId != null -> AdaptiveIconButton(
                 onClick = { actions.onRemove(row.fileId) },
                 enabled = !row.isRemoving,
             ) {

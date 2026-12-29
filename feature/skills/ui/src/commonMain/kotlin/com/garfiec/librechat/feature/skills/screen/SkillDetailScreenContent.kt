@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,6 +46,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveGroupedPage
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.components.marketplace.marketplacePublishMenuItem
@@ -531,7 +531,7 @@ private fun UseInChatsFailedRow(onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
         )
-        TextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) {
+        AdaptiveTextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(Res.string.skills_retry))
         }
     }
@@ -677,12 +677,12 @@ private fun SkillDeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: ()
         title = { Text(stringResource(Res.string.skill_delete_confirm_title)) },
         text = { Text(stringResource(Res.string.skill_delete_confirm_message, name)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(stringResource(Res.string.skill_delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
         },
     )
 }

@@ -2,12 +2,12 @@ package com.garfiec.librechat.feature.auth.screen
 
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.preview.DialogPreviewHost
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
@@ -61,7 +61,7 @@ private fun SsoRiskHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHost
         onDismissRequest = {},
         title = { Text(stringResource(Res.string.sso_risk_title)) },
         text = { Text(stringResource(Res.string.sso_risk_body)) },
-        confirmButton = { TextButton(onClick = {}) { Text(stringResource(Res.string.continue_button)) } },
-        dismissButton = { TextButton(onClick = {}) { Text(stringResource(Res.string.cancel)) } },
+        confirmButton = { AdaptiveTextButton(onClick = {}) { Text(stringResource(Res.string.continue_button)) } },
+        dismissButton = { AdaptiveTextButton(onClick = {}) { Text(stringResource(Res.string.cancel)) } },
     )
 }

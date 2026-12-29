@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_change_compared_models
 import org.jetbrains.compose.resources.stringResource
@@ -305,7 +305,7 @@ private fun LaneMenu(comparison: ComposerComparison, expanded: Boolean, onDismis
 
 @Composable
 private fun LaneMenuItem(lane: ComparisonLane, label: String, onClick: () -> Unit) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(text = label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
         leadingIcon = { ComparisonLaneBadge(lane = lane) },
         onClick = onClick,

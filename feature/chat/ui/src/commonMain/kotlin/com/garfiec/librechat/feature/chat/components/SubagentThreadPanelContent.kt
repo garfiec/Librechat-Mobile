@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
@@ -137,7 +137,7 @@ private fun PanelHeader(title: String, controls: ArtifactViewerControls, onClose
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!controls.inSheet) {
-            IconButton(onClick = onClose) {
+            AdaptiveIconButton(onClick = onClose) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cd_close), tint = tint)
             }
         }
@@ -152,15 +152,15 @@ private fun PanelHeader(title: String, controls: ArtifactViewerControls, onClose
         val collapse = controls.onCollapse
         val expand = controls.onExpand
         when {
-            collapse != null -> IconButton(onClick = collapse) {
+            collapse != null -> AdaptiveIconButton(onClick = collapse) {
                 Icon(Icons.Default.FullscreenExit, contentDescription = stringResource(Res.string.cd_exit_fullscreen), tint = tint)
             }
-            expand != null -> IconButton(onClick = expand) {
+            expand != null -> AdaptiveIconButton(onClick = expand) {
                 Icon(Icons.Default.Fullscreen, contentDescription = stringResource(Res.string.cd_fullscreen), tint = tint)
             }
         }
         if (controls.inSheet) {
-            IconButton(onClick = onClose) {
+            AdaptiveIconButton(onClick = onClose) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cd_close), tint = tint)
             }
         }

@@ -35,10 +35,8 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChipDefaults
@@ -88,6 +86,8 @@ import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -383,7 +383,7 @@ private fun SideChatHeader(
             Spacer(Modifier.weight(1f))
             if (state.turns.isNotEmpty() && !state.busy) {
                 if (state.saved) {
-                    IconButton(onClick = onOpenAsMain) {
+                    AdaptiveIconButton(onClick = onOpenAsMain) {
                         Icon(
                             Icons.AutoMirrored.Filled.OpenInNew,
                             contentDescription = stringResource(Res.string.side_chat_open_main),
@@ -432,7 +432,7 @@ private fun SideChatSwitcher(
             val chats = (state.others + shownChat).sortedBy { it.id }
             chats.forEach { chat ->
                 val shown = chat.id == state.currentId
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = {
                         Column(Modifier.widthIn(max = 260.dp)) {
                             Text(text = chat.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -462,7 +462,7 @@ private fun SideChatSwitcher(
             val storage = state.storageChoice
             if (storage != null) {
                 AdaptiveDivider(Modifier.padding(vertical = 4.dp))
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = {
                         Column(Modifier.widthIn(max = 260.dp)) {
                             SideChatStorageName(storage)
@@ -683,11 +683,11 @@ private fun SideChatComposer(
                 modifier = Modifier.weight(1f),
             )
             if (busy) {
-                IconButton(onClick = onStop) {
+                AdaptiveIconButton(onClick = onStop) {
                     Icon(Icons.Default.Stop, contentDescription = stringResource(Res.string.cd_stop_generation))
                 }
             } else {
-                IconButton(onClick = onSend, enabled = !readOnly && draft.isNotBlank()) {
+                AdaptiveIconButton(onClick = onSend, enabled = !readOnly && draft.isNotBlank()) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(Res.string.cd_send_message))
                 }
             }

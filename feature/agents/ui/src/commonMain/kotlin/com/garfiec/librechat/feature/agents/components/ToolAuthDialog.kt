@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.SecretTextField
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.agents.resources.*
@@ -72,7 +72,7 @@ fun ToolAuthDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = { onSubmit(value.trim()) },
                 enabled = value.isNotBlank(),
             ) {
@@ -81,14 +81,14 @@ fun ToolAuthDialog(
         },
         dismissButton = {
             if (isAlreadyAuthenticated && onRevoke != null) {
-                TextButton(onClick = onRevoke) {
+                AdaptiveTextButton(onClick = onRevoke) {
                     Text(
                         stringResource(Res.string.tool_auth_revoke),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
             } else {
-                TextButton(onClick = onDismiss) {
+                AdaptiveTextButton(onClick = onDismiss) {
                     Text(stringResource(Res.string.cancel))
                 }
             }

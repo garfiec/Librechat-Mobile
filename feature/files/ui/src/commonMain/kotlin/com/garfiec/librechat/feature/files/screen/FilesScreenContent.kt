@@ -39,11 +39,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DontMemoize
 import androidx.compose.runtime.LaunchedEffect
@@ -71,11 +69,13 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveTabRow
 import com.garfiec.librechat.core.ui.components.AdaptiveTabRowKind
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.FileTypeTile
@@ -601,7 +601,7 @@ fun FilesScreenContent(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                AdaptiveTextButton(onClick = {
                     actions.onDeleteSelected()
                     showDeleteConfirmation = false
                 }) {
@@ -612,7 +612,7 @@ fun FilesScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) {
+                AdaptiveTextButton(onClick = { showDeleteConfirmation = false }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -631,7 +631,7 @@ fun FilesScreenContent(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                AdaptiveTextButton(onClick = {
                     actions.onExitSelectionMode()
                     showCancelSelectionConfirmation = false
                 }) {
@@ -642,7 +642,7 @@ fun FilesScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCancelSelectionConfirmation = false }) {
+                AdaptiveTextButton(onClick = { showCancelSelectionConfirmation = false }) {
                     Text(stringResource(Res.string.keep_selecting))
                 }
             },
@@ -664,7 +664,7 @@ fun FilesScreenContent(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                AdaptiveTextButton(onClick = {
                     actions.onDeleteFile(pendingDeleteId)
                     singleDeleteFileId = null
                 }) {
@@ -675,7 +675,7 @@ fun FilesScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { singleDeleteFileId = null }) {
+                AdaptiveTextButton(onClick = { singleDeleteFileId = null }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -693,7 +693,7 @@ fun FilesScreenContent(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                AdaptiveTextButton(onClick = {
                     actions.onPurgeTrashed(target.fileId)
                     purgeTarget = null
                 }) {
@@ -704,7 +704,7 @@ fun FilesScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { purgeTarget = null }) {
+                AdaptiveTextButton(onClick = { purgeTarget = null }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -804,7 +804,7 @@ internal fun CatalogSearchField(query: String, onQueryChange: (String) -> Unit, 
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = if (query.isNotEmpty()) {
             {
-                IconButton(onClick = { onQueryChange("") }) {
+                AdaptiveIconButton(onClick = { onQueryChange("") }) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cd_clear_search))
                 }
             }
@@ -868,7 +868,7 @@ private fun FileItem(
                 )
             }
             if (isEditMode && showDelete) {
-                IconButton(onClick = onDelete) {
+                AdaptiveIconButton(onClick = onDelete) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = stringResource(Res.string.cd_delete_file, file.filename),
