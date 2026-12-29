@@ -733,9 +733,9 @@ fun PhoneLayout(
                         onSwitchAccount = { accountId ->
                             navHostViewModel.switchAccount(accountId)
                         },
-                        onAddAccount = {
+                        onAddAccount = { reauthAccountId ->
                             scope.launch { drawerState.close() }
-                            navigator.navigate(AddAccountServerUrl)
+                            navigator.navigate(AddAccountServerUrl(reauthAccountId))
                         },
                     )
                 }

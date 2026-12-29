@@ -72,7 +72,8 @@ internal fun knownServersOf(entries: List<AccountEntry>): List<KnownServer> =
  *   is live. Must never touch the live account's state: the URL goes into a pending add session
  *   ([AccountSwitcher.beginAdd]) instead of the global store, and the config and typed headers ride
  *   on that session instead of being published or stored. The field starts empty; the live
- *   server is the first of [ServerUrlUiState.knownServers].
+ *   server is the first of [ServerUrlUiState.knownServers]. With a [reauthAccountId], the signed-out
+ *   account the user picked, it connects to that account's server on its own.
  */
 @Suppress("TooManyFunctions") // one entry point per user action on the screen, its headers and its gate
 class ServerUrlViewModel(
@@ -83,6 +84,7 @@ class ServerUrlViewModel(
     private val accountRoster: AccountRoster,
     private val savedStateHandle: SavedStateHandle,
     private val addAccount: Boolean = false,
+    private val reauthAccountId: String? = null,
     private val cleartextBlockedForDomainNames: Boolean = platformBlocksCleartextToDomainNames,
     private val gateAccess: GateAccess? = null,
     private val certificateTrust: CertificateTrustRegistry = CertificateTrustRegistry(),
@@ -123,7 +125,16 @@ class ServerUrlViewModel(
             }
         }
         prefill = viewModelScope.launch {
-            if (addAccount) return@launch
+            if (addAccount) {
+                if (reauthAccountId == null) return@launch
+                val account = accountRoster.snapshot().entries.firstOrNull { it.accountId == reauthAccountId }
+                if (account != null && !userEdited) {
+                    // Past the http warning: this address was confirmed when the account was added.
+                    selectServer(account.serverUrl)
+                    doValidateAndConnect(account.serverUrl)
+                }
+                return@launch
+            }
             // awaitBaseUrl (not getBaseUrl) so a cold-start relaunch doesn't read "" before
             // ServerDataStore's async warm-up resolves, which would skip pre-filling the saved URL.
             val existingUrl = serverDataStore.awaitBaseUrl()
@@ -156,6 +167,11 @@ class ServerUrlViewModel(
      * reset first: rows in it belong to another server, and Connect would file them under this one.
      */
     fun connectTo(url: String) {
+        selectServer(url)
+        validateAndConnect()
+    }
+
+    private fun selectServer(url: String) {
         userEdited = true
         headersEdited = false
         GatePageSession.drop()
@@ -173,7 +189,6 @@ class ServerUrlViewModel(
             clientCertificate = endpoint?.let { clientCertStore.configured.value[it] },
         )
         saveDraft()
-        validateAndConnect()
     }
 
     fun onUrlChanged(url: String) {
@@ -640,7 +655,7 @@ class ServerUrlViewModel(
     ): ServerUrlError? {
         // beginAdd requires a resolved active account; the switcher only offers "add" while one is
         // live, but a logout/expiry racing the tap must surface as an error, not a crash.
-        val begun = suspendRunCatching { accountSwitcher.beginAdd(url, headers) }
+        val begun = suspendRunCatching { accountSwitcher.beginAdd(url, headers, reauthAccountId) }
         if (begun.isFailure) {
             return ServerUrlError.AddAccountFailed
         }

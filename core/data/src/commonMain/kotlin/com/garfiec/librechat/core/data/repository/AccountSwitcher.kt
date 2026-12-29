@@ -40,6 +40,8 @@ class PendingAddSession internal constructor(
     internal val requestIdentity: PendingRequestIdentity,
     /** Gateway headers typed for [serverUrl], stored by [AccountSwitcher.completeAdd]; null serves the store's. */
     internal val headers: Map<String, String>? = null,
+    /** The signed-out roster account this flow signs back in to; null for a new account. */
+    internal val reauthAccountId: String? = null,
 ) {
     private val _startupConfig = MutableStateFlow<StartupConfig?>(null)
 
@@ -135,6 +137,18 @@ class AccountSwitcher(
         pendingAdd == null && activeAccountProvider.currentAccountId() != null
 
     /**
+     * The roster account the sign-in screen is signing back in to: the one [beginAdd] was given, while
+     * the flow is still on that account's server, or the still-bound active account. Null for a new one.
+     */
+    suspend fun reauthAccount(): AccountEntry? {
+        val pending = pendingAdd
+        val accountId = if (pending != null) pending.reauthAccountId else activeAccountProvider.currentAccountId()?.value
+        return roster.snapshot().entries.firstOrNull {
+            it.accountId == accountId && (pending == null || it.serverUrl == pending.serverUrl)
+        }
+    }
+
+    /**
      * Enter normal sign-in on [serverUrl], ending any identity left behind by a sign-in route.
      * Clear the old credentials and persisted binding before publishing the new URL, under the same
      * barrier as account switches. Roster entries and account data remain available for re-auth.
@@ -210,10 +224,16 @@ class AccountSwitcher(
      * request, so writing them earlier would replace the headers of a signed-in account on that
      * server. Null sends what the store already holds for [serverUrl].
      *
+     * [reauthAccountId] names the signed-out roster account the user asked to sign back in to.
+     *
      * Callers own the lifecycle: exactly one flow at a time, ended by [completeAdd] (auth success)
      * or [cancelAdd] (user abandons / flow fails). Calling again while one is pending restarts it.
      */
-    suspend fun beginAdd(serverUrl: String, headers: Map<String, String>? = null): PendingAddSession {
+    suspend fun beginAdd(
+        serverUrl: String,
+        headers: Map<String, String>? = null,
+        reauthAccountId: String? = null,
+    ): PendingAddSession {
         val active = checkNotNull(activeAccountProvider.currentAccountId()) {
             "add-account requires a resolved active account; use the plain login flow when logged out"
         }
@@ -243,6 +263,7 @@ class AccountSwitcher(
                 auth = { tokenManager.getStagedRequestAuth() },
             ),
             headers = headers,
+            reauthAccountId = reauthAccountId,
         )
         pendingAdd = session
         return session
@@ -334,6 +355,7 @@ class AccountSwitcher(
                         serverUrl = pending.serverUrl,
                         displayLabel = user.displayLabel(pending.serverUrl),
                         avatarUrl = user.avatar?.takeIf { it.isNotBlank() },
+                        email = user.email.takeIf { it.isNotBlank() },
                         lastActiveAt = Clock.System.now().toEpochMilliseconds(),
                     ),
                 )

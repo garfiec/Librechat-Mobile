@@ -40,7 +40,8 @@ import org.koin.core.parameter.parametersOf
  * flag on [ServerUrl]/[Login], so the NavHost can tell from the back stack alone whether an add
  * flow is still in progress and cancel the pending session once its routes are gone.
  */
-@Serializable data object AddAccountServerUrl : AuthRoute
+/** [reauthAccountId] is the signed-out account to sign back in to; null adds a new one. */
+@Serializable data class AddAccountServerUrl(val reauthAccountId: String? = null) : AuthRoute
 
 @Serializable data object AddAccountLogin : AuthRoute
 
@@ -141,14 +142,14 @@ fun EntryProviderScope<NavKey>.authEntries(
             gateReturn = gateReturn,
         )
     }
-    entry<AddAccountServerUrl> {
+    entry<AddAccountServerUrl> { key ->
         // Unlike the onboarding root, this is pushed on top of the live account's stack, so it
         // gets a back affordance to abandon the add flow (popping it cancels the pending session).
         ServerUrlScreen(
             onServerValidate = { onNavigate(AddAccountLogin) },
             onBack = onBack,
             gateReturn = gateReturn,
-            viewModel = koinViewModel(parameters = { parametersOf(true) }),
+            viewModel = koinViewModel(parameters = { parametersOf(true, key.reauthAccountId) }),
         )
     }
     entry<AddAccountLogin> {

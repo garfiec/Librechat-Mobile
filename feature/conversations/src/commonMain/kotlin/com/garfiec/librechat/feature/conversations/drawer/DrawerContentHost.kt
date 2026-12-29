@@ -28,7 +28,8 @@ fun DrawerContent(
     onOpenProjectsIndex: () -> Unit = {},
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
     onSwitchAccount: (String) -> Unit = {},
-    onAddAccount: () -> Unit = {},
+    // Given the signed-out account to sign back in to, or null to add a new one.
+    onAddAccount: (reauthAccountId: String?) -> Unit = {},
     // Round-robin swipe switch (in place, drawer stays open) + sheet remove — both are nav-shell
     // account operations, hoisted in because DrawerViewModel owns only drawer data now.
     onSwitchAccountInPlace: (String) -> Unit = {},
@@ -181,9 +182,9 @@ fun DrawerContent(
                 onSwitchAccount(accountId)
             },
             onRemoveAccountRequest = { removeAccountTarget = it },
-            onAddAccount = {
+            onAddAccount = { reauthAccountId ->
                 showAccountSheet = false
-                onAddAccount()
+                onAddAccount(reauthAccountId)
             },
             onDismiss = { showAccountSheet = false },
         )

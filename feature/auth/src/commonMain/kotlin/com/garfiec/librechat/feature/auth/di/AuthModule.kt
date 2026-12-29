@@ -20,8 +20,8 @@ import org.koin.dsl.module
 // `platformBlocksCleartextToDomainNames`) are expect/actuals the compiler links. An unimplemented
 // expect is a compile error, so they need no DI binding and no runtime check.
 val authModule = module {
-    // Lambda form (not viewModelOf) for the addAccount mode flag the add-account nav entry passes
-    // via parametersOf — see the note below.
+    // Lambda form (not viewModelOf) for the addAccount mode flag and account id the add-account nav entry
+    // passes via parametersOf — see the note below.
     viewModel { params ->
         ServerUrlViewModel(
             serverDataStore = get(),
@@ -30,7 +30,8 @@ val authModule = module {
             accountSwitcher = get(),
             accountRoster = get(),
             savedStateHandle = get(),
-            addAccount = params.getOrNull() ?: false,
+            addAccount = params.getOrNull<Boolean>() ?: false,
+            reauthAccountId = params.getOrNull<String>(),
             gateAccess = get(),
             certificateTrust = get(),
             trustStore = get(),

@@ -157,11 +157,26 @@ class LoginViewModel(
         if (accountSwitcher.pendingAdd == null && configRepository.startupConfig.value == null) {
             viewModelScope.launch { configRepository.fetchStartupConfig() }
         }
+        prefillEmail(serverDataStore)
         observeCertificateTrust(serverDataStore, certificateTrust, trustStore)
         observeTwoFactorSetupMarkers(serverDataStore)
         viewModelScope.launch {
             val banner = publicBanner(bannerRepository, accountSwitcher)
             _uiState.update { it.copy(banner = banner) }
+        }
+    }
+
+    /**
+     * Fills in the email of the account being signed back in to, unless the user got to the field first.
+     * Not on an LDAP server that signs in by username: the profile doesn't say what was typed there.
+     */
+    private fun prefillEmail(serverDataStore: ServerDataStore) {
+        if (savedStateHandle.get<String>(KEY_EMAIL) != null) return
+        viewModelScope.launch {
+            val email = suspendRunCatching { accountSwitcher.reauthAccount() }.getOrNull()?.email ?: return@launch
+            val (config, _) = authServerConfig(configRepository, accountSwitcher, serverDataStore).first()
+            if (config.ldap?.username == true || savedStateHandle.get<String>(KEY_EMAIL) != null) return@launch
+            _uiState.update { it.copy(email = email) }
         }
     }
 

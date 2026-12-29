@@ -42,7 +42,7 @@ class NavigatorSignInTest {
         fromChat.navigateToSignIn()
         assertEquals(listOf<NavKey>(ServerUrl, Login), chatStack.toList())
 
-        val (fromAdd, addStack) = navigatorOn(NewChat(), AddAccountServerUrl)
+        val (fromAdd, addStack) = navigatorOn(NewChat(), AddAccountServerUrl())
         fromAdd.navigateToSignIn()
         assertEquals(listOf<NavKey>(ServerUrl, Login), addStack.toList())
     }

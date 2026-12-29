@@ -71,6 +71,25 @@ class AccountSwitcherAddTest {
     }
 
     @Test
+    fun `the account being signed back in to is the bound one, or the add flow's on its own server`() =
+        runTest(testDispatcher) {
+            val h = harness()
+            h.switcher.beginAdd(serverB)
+            h.switcher.completeAdd(userB())
+            assertThat(h.switcher.reauthAccount()?.email).isEqualTo("bea@example.com")
+
+            h.switcher.beginAdd(serverB)
+            assertThat(h.switcher.reauthAccount()).isNull()
+
+            h.switcher.beginAdd(serverB, reauthAccountId = accountB.value)
+            assertThat(h.switcher.reauthAccount()?.email).isEqualTo("bea@example.com")
+
+            // The user changed the address on the server screen.
+            h.switcher.beginAdd(serverA, reauthAccountId = accountB.value)
+            assertThat(h.switcher.reauthAccount()).isNull()
+        }
+
+    @Test
     fun `beginAdd purges stale staging and rebinds the active account`() = runTest(testDispatcher) {
         val h = harness()
         h.tokenManager.stagedAccess = "stale-abandoned-login" // an earlier killed sign-in

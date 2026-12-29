@@ -373,7 +373,7 @@ class NavigatorTest {
     fun `navigateToAuth still resets out of an add-account flow`() {
         // The add flow belongs to the session that just ended, and the nav host cancels the pending
         // add by watching these routes leave the stack — so the guard must not apply here.
-        val navigator = createNavigator(NewChat(), SettingsTabbed, AddAccountServerUrl, AddAccountLogin)
+        val navigator = createNavigator(NewChat(), SettingsTabbed, AddAccountServerUrl(), AddAccountLogin)
         navigator.navigateToAuth()
         assertEquals(listOf(ServerUrl), navigator.backStack.toList())
     }
@@ -382,7 +382,7 @@ class NavigatorTest {
     fun `navigateToAuth resets from a shared route stacked above an add-account login`() {
         // Register/2FA/forgot-password are shared routes reached from add-mode login; they sit above
         // an AddAccountLogin entry, so the whole stack has to be checked, not just the top.
-        val navigator = createNavigator(AddAccountServerUrl, AddAccountLogin, Register)
+        val navigator = createNavigator(AddAccountServerUrl(), AddAccountLogin, Register)
         navigator.navigateToAuth()
         assertEquals(listOf(ServerUrl), navigator.backStack.toList())
     }
