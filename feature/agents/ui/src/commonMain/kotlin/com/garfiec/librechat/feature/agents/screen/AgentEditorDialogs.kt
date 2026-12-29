@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.DiscardChangesDialog
 import com.garfiec.librechat.core.ui.websearch.WebSearchKeysSheet
@@ -40,20 +41,13 @@ internal fun AgentEditorDialogs(
 
     // Delete confirmation dialog
     if (uiState.showDeleteConfirm) {
-        AdaptiveAlertDialog(
-            onDismissRequest = actions.onDismissDeleteConfirmation,
-            title = { Text(stringResource(Res.string.delete_agent)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.delete_agent),
+            confirmLabel = stringResource(Res.string.delete),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = actions.onDelete,
+            onDismiss = actions.onDismissDeleteConfirmation,
             text = { Text(stringResource(Res.string.delete_agent_editor_confirm)) },
-            confirmButton = {
-                AdaptiveTextButton(onClick = actions.onDelete) {
-                    Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = actions.onDismissDeleteConfirmation) {
-                    Text(stringResource(Res.string.cancel))
-                }
-            },
         )
     }
 

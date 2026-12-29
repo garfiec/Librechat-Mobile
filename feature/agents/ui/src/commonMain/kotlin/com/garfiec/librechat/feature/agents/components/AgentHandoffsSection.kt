@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,9 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.HandoffEdge
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -360,36 +356,10 @@ private fun AgentPickerField(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val selectedName = availableAgents.find { it.id == selectedId }?.name ?: selectedId
-    AdaptiveExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        AdaptiveOutlinedTextField(
-            value = selectedName,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            availableAgents.filter { it.canHandOff }.forEach { agent ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(agent.name) },
-                    onClick = {
-                        onSelect(agent.id)
-                        expanded = false
-                    },
-                )
-            }
+    AdaptiveDropdownField(value = selectedName, label = label, modifier = modifier) {
+        availableAgents.filter { it.canHandOff }.forEach { agent ->
+            Option(text = agent.name, onClick = { onSelect(agent.id) }, selected = agent.id == selectedId)
         }
     }
 }

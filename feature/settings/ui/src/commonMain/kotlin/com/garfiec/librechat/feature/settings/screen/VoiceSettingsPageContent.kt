@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +32,7 @@ import com.garfiec.librechat.core.model.preferences.TTS_SOURCE_SERVER
 import com.garfiec.librechat.core.model.speech.SttEngine
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
+import com.garfiec.librechat.core.ui.components.AdaptiveSlider
 import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.settings.resources.*
@@ -233,7 +233,7 @@ private fun SpeechSlider(label: String, value: Float, onValueChange: (Float) -> 
     var dragged by remember(value) { mutableFloatStateOf(value) }
     Column(modifier = Modifier.fillMaxWidth().padding(SettingsRowPadding)) {
         Text(text = label, style = MaterialTheme.typography.bodyLarge)
-        Slider(
+        AdaptiveSlider(
             value = dragged,
             onValueChange = { dragged = it },
             onValueChangeFinished = { onValueChange(dragged) },

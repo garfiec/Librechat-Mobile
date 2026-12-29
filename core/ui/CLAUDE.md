@@ -141,10 +141,6 @@ Rules — follow these when writing or reviewing UI:
    chat backdrop plumbing) may branch on `isLiquidGlass`. A branch that shows up a second time belongs
    in a new `Adaptive*` component.
 
-**Known gaps** (stay M3 in glass until wrapped): `Slider`, scrolling tab rows, indeterminate
-`LinearProgressIndicator`. Raw `LinearProgressIndicator` isn't banned yet (existing call sites); prefer
-`AdaptiveLinearProgressIndicator` (determinate).
-
 **Adding a style-aware control:** `AdaptiveX` in `components/` with the M3 signature, a shape from
 rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefaults`, a
 `ForbiddenImport` entry for raw `X`, and list it under Controls below.
@@ -185,8 +181,14 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
   four `Adaptive*Chip`s (`overlayAssistChipColors(tint)` over scrolling content;
   `overlayFilterChipColors()` for a toggle chip there, opaque when off in Material),
   `AdaptiveSnackbarHost`, `AdaptiveCircularProgressIndicator`, `AdaptiveLinearProgressIndicator`
-  (determinate only), `AdaptiveExposedDropdownMenuBox` + `AdaptiveExposedDropdownMenu` (opaque M3
-  popup in glass, not portalled).
+  (both forms), `AdaptiveSlider`, `AdaptiveScrollableTabRow`, `AdaptivePullToRefreshBox`. A field that
+  picks from a list is an `AdaptiveDropdownField`, which owns its menu.
+- **Create button.** A list screen passes its one create or upload action as
+  `AdaptiveScaffold(primaryAction = PrimaryAction(…))`: a FAB in Material, a bar button in glass. The
+  list ends with `primaryActionClearance()`. `floatingActionButton` is only for what floats in both.
+- **Confirming a delete** started from a row, button or menu is an `AdaptiveConfirmation`, composed as
+  soon as it's asked for (glass opens it from that touch). It stays an `AdaptiveAlertDialog` when it
+  waits on the server before closing, or when the user may not have meant it (discarding edits).
 - **Press feedback.** Glass has no press ripple. A plain `clickable` dims flat through
   `LocalIndication`, so never pass `ripple()` yourself. M3 controls ignore `LocalIndication`; their
   wrappers call `GlassPressFade`, and so must a new wrapper of a tappable one. A tappable `Surface` is

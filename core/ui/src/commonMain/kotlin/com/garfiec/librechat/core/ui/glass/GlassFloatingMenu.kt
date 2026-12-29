@@ -65,7 +65,6 @@ import com.garfiec.librechat.core.ui.components.liftScrimAlpha
 import com.garfiec.librechat.core.ui.components.rememberMenuDragEffects
 import com.garfiec.librechat.core.ui.components.scrollFadingEdges
 import com.garfiec.librechat.core.ui.components.topbar.CoversNativeBars
-import com.garfiec.librechat.core.ui.platform.BarSide
 import com.garfiec.librechat.core.ui.platform.LocalWindowFeatures
 import com.garfiec.librechat.core.ui.theme.LocalDarkTheme
 import com.kyant.backdrop.drawBackdrop
@@ -230,14 +229,11 @@ private fun GlassFloatingMenu(
             },
             modifier = Modifier.fillMaxSize(),
         ) { measurables, constraints ->
-            val margin = MenuMargin.roundToPx()
-            val top = safeArea.getTop(this) + margin
-            val bottom = constraints.maxHeight - safeArea.getBottom(this) - margin
-            // Clear of a cutout or the vertical bar column on either side (absolute sides: the column ignores RTL).
-            val column = bars?.columnWidth?.roundToPx() ?: 0
-            val start = maxOf(safeArea.getLeft(this, LayoutDirection.Ltr), if (bars?.side == BarSide.LEFT) column else 0) + margin
-            val end = constraints.maxWidth -
-                maxOf(safeArea.getRight(this, LayoutDirection.Ltr), if (bars?.side == BarSide.RIGHT) column else 0) - margin
+            val room = overlayBounds(constraints, safeArea, bars, MenuMargin.roundToPx())
+            val start = room.left
+            val end = room.right
+            val top = room.top
+            val bottom = room.bottom
             val row = lift?.frame()?.translate(-hostOrigin)
             val rowSpace = if (row != null) row.height.roundToInt() + LiftGap.roundToPx() else 0
             val placeable = measurables.first().measure(
@@ -274,8 +270,7 @@ private fun GlassFloatingMenu(
                 .coerceIn(start, (end - placeable.width).coerceAtLeast(start))
             val below = local.bottom.toInt() + offset.y.roundToPx()
             val above = local.top.toInt() - offset.y.roundToPx() - placeable.height
-            val opensDown = below + placeable.height <= bottom || above < top
-            val y = (if (opensDown) below else above).coerceIn(top, (bottom - placeable.height).coerceAtLeast(top))
+            val (y, opensDown) = placeBesideAnchor(below, above, placeable.height, top, bottom)
             growFrom = TransformOrigin(if (alignEnd) 1f else 0f, if (opensDown) 0f else 1f)
             layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(x, y) }
         }

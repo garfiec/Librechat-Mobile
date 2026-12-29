@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -298,9 +299,12 @@ internal fun DeleteConfirmationDialog(
 ) {
     var trashFiles by remember { mutableStateOf(false) }
 
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.delete_conversation)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.delete_conversation),
+        confirmLabel = stringResource(Res.string.delete),
+        cancelLabel = stringResource(Res.string.cancel),
+        onConfirm = { onConfirm(trashFiles && canTrashFiles) },
+        onDismiss = onDismiss,
         text = {
             Column {
                 Text(
@@ -314,19 +318,6 @@ internal fun DeleteConfirmationDialog(
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
-            }
-        },
-        confirmButton = {
-            AdaptiveTextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
-                Text(
-                    text = stringResource(Res.string.delete),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.cancel))
             }
         },
     )

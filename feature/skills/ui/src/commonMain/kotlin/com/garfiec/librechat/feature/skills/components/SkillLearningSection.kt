@@ -33,8 +33,8 @@ import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.model.skills.SkillDiff
 import com.garfiec.librechat.core.model.skills.SkillDiffLine
 import com.garfiec.librechat.core.model.skills.SkillLearningModes
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -332,18 +332,13 @@ private fun MessageRow(text: String, isError: Boolean = false, onRetry: (() -> U
 /** Confirms deleting a revision: the copy it kept is gone for good. */
 @Composable
 internal fun SkillRevisionDeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.skill_revision_delete_title)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.skill_revision_delete_title),
+        confirmLabel = stringResource(Res.string.skill_revision_delete),
+        cancelLabel = stringResource(Res.string.skill_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         text = { Text(stringResource(Res.string.skill_revision_delete_confirm)) },
-        confirmButton = {
-            AdaptiveTextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.skill_revision_delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
-        },
     )
 }
 

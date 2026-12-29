@@ -1,18 +1,24 @@
 package com.garfiec.librechat.core.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,7 +28,9 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.garfiec.librechat.core.ui.glass.GlassBackdrop
+import com.garfiec.librechat.core.ui.glass.GlassControlColors
 import com.garfiec.librechat.core.ui.glass.LiquidSegmentedControl
 import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 
@@ -179,6 +187,47 @@ private fun MaterialTabRow(
             )
         else -> SecondaryTabRow(selectedTabIndex = selectedIndex, modifier = modifier, containerColor = secondaryContainer, tabs = tabs)
     }
+}
+
+/**
+ * A row of the caller's own [Tab]s that scrolls sideways: the M3 row in Material; in Liquid Glass the
+ * selected tab sits on a capsule instead of over an underline.
+ */
+@Composable
+fun AdaptiveScrollableTabRow(
+    selectedTabIndex: Int,
+    modifier: Modifier = Modifier,
+    containerColor: Color = TabRowDefaults.primaryContainerColor,
+    edgePadding: Dp = TabRowDefaults.ScrollableTabRowEdgeStartPadding,
+    divider: @Composable () -> Unit = { AdaptiveDivider() },
+    tabs: @Composable () -> Unit,
+) {
+    val glass = isLiquidGlass
+    ScrollableTabRow(
+        selectedTabIndex = selectedTabIndex,
+        modifier = modifier,
+        containerColor = containerColor,
+        contentColor = if (glass) MaterialTheme.colorScheme.onSurface else TabRowDefaults.primaryContentColor,
+        edgePadding = edgePadding,
+        indicator = { positions ->
+            val position = positions.getOrNull(selectedTabIndex) ?: return@ScrollableTabRow
+            val offset = Modifier.tabIndicatorOffset(position)
+            if (glass) {
+                Box(
+                    offset
+                        // Under the tabs' labels; M3 places the indicator over them.
+                        .zIndex(-1f)
+                        .fillMaxHeight()
+                        .padding(horizontal = 2.dp, vertical = 6.dp)
+                        .background(GlassControlColors.fill, CircleShape),
+                )
+            } else {
+                TabRowDefaults.SecondaryIndicator(offset)
+            }
+        },
+        divider = if (glass) ({}) else divider,
+        tabs = tabs,
+    )
 }
 
 // M3's Tab pads its text 16dp each side.

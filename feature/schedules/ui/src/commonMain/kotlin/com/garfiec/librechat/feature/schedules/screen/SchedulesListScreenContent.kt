@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.PlayArrow
@@ -45,15 +44,15 @@ import com.garfiec.librechat.core.model.schedule.blockedRun
 import com.garfiec.librechat.core.model.schedule.cadenceToCron
 import com.garfiec.librechat.core.model.schedule.pausedForUnattendedMcpAuth
 import com.garfiec.librechat.core.model.schedule.skippedServers
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
@@ -144,15 +143,12 @@ fun SchedulesListScreenContent(
             )
         },
         snackbarHost = { AdaptiveSnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            // Fail-closed on CREATE, and hidden at the deployment's cap rather than offering a
-            // form whose Save is a guaranteed 400.
-            if (uiState.canWrite && !uiState.isDisabledOnServer && !uiState.isAtLimit) {
-                AdaptiveFloatingActionButton(onClick = actions.onCreate) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.schedules_create))
-                }
-            }
-        },
+        // Fail-closed on CREATE, and hidden at the deployment's cap rather than offering a
+        // form whose Save is a guaranteed 400.
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.schedules_create),
+            onClick = actions.onCreate,
+        ).takeIf { uiState.canWrite && !uiState.isDisabledOnServer && !uiState.isAtLimit },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
@@ -219,21 +215,16 @@ fun SchedulesListScreenContent(
     }
 
     pendingDelete?.let { schedule ->
-        AdaptiveAlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(Res.string.schedule_delete_confirm_title)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.schedule_delete_confirm_title),
+            confirmLabel = stringResource(Res.string.schedule_delete),
+            cancelLabel = stringResource(Res.string.schedule_cancel),
+            onConfirm = {
+                pendingDelete = null
+                actions.onDelete(schedule)
+            },
+            onDismiss = { pendingDelete = null },
             text = { Text(stringResource(Res.string.schedule_delete_confirm_body)) },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    pendingDelete = null
-                    actions.onDelete(schedule)
-                }) { Text(stringResource(Res.string.schedule_delete)) }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(Res.string.schedule_cancel))
-                }
-            },
         )
     }
 }

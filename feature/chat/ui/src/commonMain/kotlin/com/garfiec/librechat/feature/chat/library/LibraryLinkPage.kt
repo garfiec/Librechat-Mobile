@@ -32,12 +32,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.exhibits.LibraryLinkEnd
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.share.ShareUrlField
 import com.garfiec.librechat.core.ui.datetime.rememberAbsoluteDate
 import com.garfiec.librechat.core.ui.media.rememberShareText
@@ -188,19 +187,16 @@ private fun TurnOffRow(link: LibraryLinkUi, actions: LibrarySharingActions) {
         trailing = { if (link.busy) AdaptiveCircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) },
     )
     if (confirming) {
-        AdaptiveAlertDialog(
-            onDismissRequest = { confirming = false },
-            title = { Text(stringResource(Res.string.library_link_turn_off_title)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.library_link_turn_off_title),
+            confirmLabel = stringResource(Res.string.library_link_turn_off_confirm),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = {
+                confirming = false
+                actions.onTurnOffLink()
+            },
+            onDismiss = { confirming = false },
             text = { Text(stringResource(Res.string.library_link_turn_off_body)) },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    confirming = false
-                    actions.onTurnOffLink()
-                }) { Text(stringResource(Res.string.library_link_turn_off_confirm), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { confirming = false }) { Text(stringResource(Res.string.cancel)) }
-            },
         )
     }
 }

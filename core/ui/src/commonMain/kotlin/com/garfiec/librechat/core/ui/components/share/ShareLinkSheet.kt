@@ -83,6 +83,7 @@ import com.garfiec.librechat.core.model.share.ShareSheetState
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
@@ -518,11 +519,11 @@ private fun LinkedBody(
                 },
                 onDismiss = { confirm = null },
             )
-            Confirm.DELETE -> ConfirmDialog(
+            Confirm.DELETE -> AdaptiveConfirmation(
                 title = stringResource(Res.string.share_sheet_confirm_delete_title),
-                message = stringResource(Res.string.share_sheet_confirm_delete_message),
+                text = { Text(stringResource(Res.string.share_sheet_confirm_delete_message)) },
                 confirmLabel = stringResource(Res.string.share_sheet_delete),
-                destructive = true,
+                cancelLabel = stringResource(Res.string.share_sheet_cancel),
                 onConfirm = {
                     confirm = null
                     actions.onDelete()

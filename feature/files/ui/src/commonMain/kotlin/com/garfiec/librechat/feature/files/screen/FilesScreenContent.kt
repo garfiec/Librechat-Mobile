@@ -28,7 +28,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
@@ -67,8 +66,8 @@ import com.garfiec.librechat.core.model.files.fileKindOf
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
-import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -81,7 +80,9 @@ import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.FileTypeTile
 import com.garfiec.librechat.core.ui.components.PdfPasswordDialog
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
+import com.garfiec.librechat.core.ui.components.primaryActionClearance
 import com.garfiec.librechat.core.ui.components.selectedTabIndex
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
@@ -413,18 +414,10 @@ fun FilesScreenContent(
                     },
                 )
             },
-            floatingActionButton = {
-                if (!uiState.isSelectionMode && !pickerMode && !onTrashPage) {
-                    AdaptiveFloatingActionButton(
-                        onClick = actions.onUploadClick,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(Res.string.cd_upload_file),
-                        )
-                    }
-                }
-            },
+            primaryAction = PrimaryAction(
+                label = stringResource(Res.string.cd_upload_file),
+                onClick = actions.onUploadClick,
+            ).takeIf { !uiState.isSelectionMode && !pickerMode && !onTrashPage },
         ) { padding ->
             UnderBarsPullToRefreshBox(
                 isRefreshing = uiState.isRefreshing,
@@ -473,7 +466,7 @@ fun FilesScreenContent(
                         }
                         else -> {
                             // Room for the last row to scroll clear of the upload FAB.
-                            val fabClearance = if (!uiState.isSelectionMode && !pickerMode) FabClearance else 0.dp
+                            val fabClearance = if (!uiState.isSelectionMode && !pickerMode) primaryActionClearance() else 0.dp
                             val pageActive = filter == uiState.selectedFilter
                             when (uiState.viewMode) {
                                 FileViewMode.LIST -> {
@@ -591,30 +584,20 @@ fun FilesScreenContent(
     // Multi-file delete confirmation
     if (showDeleteConfirmation) {
         val count = uiState.selectedFileIds.size
-        AdaptiveAlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text(deleteFilesTitle(count)) },
+        AdaptiveConfirmation(
+            title = deleteFilesTitle(count),
+            confirmLabel = stringResource(Res.string.delete),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = {
+                actions.onDeleteSelected()
+                showDeleteConfirmation = false
+            },
+            onDismiss = { showDeleteConfirmation = false },
             text = {
                 Text(
                     text = stringResource(Res.string.action_cannot_be_undone),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-            },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    actions.onDeleteSelected()
-                    showDeleteConfirmation = false
-                }) {
-                    Text(
-                        text = stringResource(Res.string.delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text(stringResource(Res.string.cancel))
-                }
             },
         )
     }
@@ -654,59 +637,39 @@ fun FilesScreenContent(
     if (pendingDeleteId != null) {
         val fileName = uiState.filesByFilter[FileTypeFilter.ALL].orEmpty()
             .find { it.fileId == pendingDeleteId }?.filename ?: stringResource(Res.string.this_file)
-        AdaptiveAlertDialog(
-            onDismissRequest = { singleDeleteFileId = null },
-            title = { Text(stringResource(Res.string.delete_file_question)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.delete_file_question),
+            confirmLabel = stringResource(Res.string.delete),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = {
+                actions.onDeleteFile(pendingDeleteId)
+                singleDeleteFileId = null
+            },
+            onDismiss = { singleDeleteFileId = null },
             text = {
                 Text(
                     text = stringResource(Res.string.delete_file_message, fileName),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    actions.onDeleteFile(pendingDeleteId)
-                    singleDeleteFileId = null
-                }) {
-                    Text(
-                        text = stringResource(Res.string.delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { singleDeleteFileId = null }) {
-                    Text(stringResource(Res.string.cancel))
-                }
-            },
         )
     }
 
     purgeTarget?.let { target ->
-        AdaptiveAlertDialog(
-            onDismissRequest = { purgeTarget = null },
-            title = { Text(stringResource(Res.string.purge_file_question)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.purge_file_question),
+            confirmLabel = stringResource(Res.string.delete_permanently),
+            cancelLabel = stringResource(Res.string.cancel),
+            onConfirm = {
+                actions.onPurgeTrashed(target.fileId)
+                purgeTarget = null
+            },
+            onDismiss = { purgeTarget = null },
             text = {
                 Text(
                     text = stringResource(Res.string.purge_file_message, target.filename),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-            },
-            confirmButton = {
-                AdaptiveTextButton(onClick = {
-                    actions.onPurgeTrashed(target.fileId)
-                    purgeTarget = null
-                }) {
-                    Text(
-                        text = stringResource(Res.string.delete_permanently),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { purgeTarget = null }) {
-                    Text(stringResource(Res.string.cancel))
-                }
             },
         )
     }
@@ -880,8 +843,6 @@ private fun FileItem(
         AdaptiveDivider()
     }
 }
-
-private val FabClearance = 96.dp
 
 /** The narrowest a grid tile gets: two columns fit a 320dp phone. */
 internal val FileGridCellMinSize = 144.dp

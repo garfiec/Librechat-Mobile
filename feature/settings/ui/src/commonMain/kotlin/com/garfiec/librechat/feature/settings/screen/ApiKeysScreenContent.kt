@@ -17,11 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,15 +40,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ApiKey
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
+import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
@@ -94,18 +92,12 @@ fun ApiKeysContent(
                 ),
             )
         },
-        floatingActionButton = {
-            if (uiState.loadFailure == null || uiState.keys.isNotEmpty()) {
-                AdaptiveFloatingActionButton(onClick = onShowCreateDialog) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(Res.string.cd_create_api_key),
-                    )
-                }
-            }
-        },
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.cd_create_api_key),
+            onClick = onShowCreateDialog,
+        ).takeIf { uiState.loadFailure == null || uiState.keys.isNotEmpty() },
     ) { innerPadding ->
-        PullToRefreshBox(
+        AdaptivePullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = onRefresh,
             modifier = Modifier
@@ -193,32 +185,20 @@ fun ApiKeysContent(
 
     // Delete confirmation dialog
     keyToDelete?.let { key ->
-        AdaptiveAlertDialog(
-            onDismissRequest = { keyToDelete = null },
-            title = { Text(stringResource(Res.string.dialog_title_delete_api_key)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.dialog_title_delete_api_key),
+            confirmLabel = stringResource(Res.string.action_delete),
+            cancelLabel = stringResource(Res.string.action_cancel),
+            onConfirm = {
+                val id = key.id
+                keyToDelete = null
+                if (id != null) {
+                    onDeleteKey(id)
+                }
+            },
+            onDismiss = { keyToDelete = null },
             text = {
                 Text(stringResource(Res.string.dialog_delete_api_key_message, key.name))
-            },
-            confirmButton = {
-                AdaptiveTextButton(
-                    onClick = {
-                        val id = key.id
-                        keyToDelete = null
-                        if (id != null) {
-                            onDeleteKey(id)
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text(stringResource(Res.string.action_delete))
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { keyToDelete = null }) {
-                    Text(stringResource(Res.string.action_cancel))
-                }
             },
         )
     }

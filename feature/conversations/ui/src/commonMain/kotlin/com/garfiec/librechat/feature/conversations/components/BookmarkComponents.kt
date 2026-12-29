@@ -42,13 +42,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ConversationTag
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
@@ -283,21 +282,16 @@ internal fun BookmarkDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.bookmark_delete_title, name)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.bookmark_delete_title, name),
+        confirmLabel = stringResource(Res.string.delete),
+        cancelLabel = stringResource(Res.string.cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         text = if (chatCount > 0) {
             { Text(pluralStringResource(Res.plurals.bookmark_delete_body, chatCount, chatCount)) }
         } else {
             null
-        },
-        confirmButton = {
-            AdaptiveTextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

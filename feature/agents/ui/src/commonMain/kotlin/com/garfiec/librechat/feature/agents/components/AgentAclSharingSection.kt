@@ -22,8 +22,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,9 +44,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -358,33 +354,17 @@ private fun PublicToggle(
             AdaptiveSwitch(checked = isPublic, onCheckedChange = null, enabled = enabled)
         }
         if (isPublic && roles.isNotEmpty()) {
-            var roleMenu by remember { mutableStateOf(false) }
-            AdaptiveExposedDropdownMenuBox(
-                expanded = roleMenu,
-                onExpandedChange = { roleMenu = it && roleEnabled },
-                modifier = Modifier.fillMaxWidth(),
+            AdaptiveDropdownField(
+                value = publicAccessRoleId?.let { accessRoleLabel(ResourceType.AGENT, it, roles) }.orEmpty(),
+                label = stringResource(Res.string.acl_role),
+                enabled = roleEnabled,
             ) {
-                AdaptiveOutlinedTextField(
-                    value = publicAccessRoleId?.let { accessRoleLabel(ResourceType.AGENT, it, roles) }.orEmpty(),
-                    enabled = roleEnabled,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(Res.string.acl_role)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = roleMenu) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                )
-                AdaptiveExposedDropdownMenu(expanded = roleMenu, onDismissRequest = { roleMenu = false }) {
-                    roles.forEach { role ->
-                        AdaptiveDropdownMenuItem(
-                            text = { Text(accessRoleLabel(ResourceType.AGENT, role.accessRoleId, roles)) },
-                            onClick = {
-                                onSetPublic(true, role.accessRoleId)
-                                roleMenu = false
-                            },
-                        )
-                    }
+                roles.forEach { role ->
+                    Option(
+                        text = accessRoleLabel(ResourceType.AGENT, role.accessRoleId, roles),
+                        onClick = { onSetPublic(true, role.accessRoleId) },
+                        selected = role.accessRoleId == publicAccessRoleId,
+                    )
                 }
             }
         }
@@ -410,7 +390,6 @@ internal fun GrantAccessDialog(
 ) {
     // The viewer role, not the list's first: the roles route doesn't sort, so that may be owner.
     var selectedRole by remember(roles) { mutableStateOf(defaultAccessRoleId(ResourceType.AGENT, roles)) }
-    var roleMenu by remember { mutableStateOf(false) }
     // Nothing can be granted without a role; the search waits for the roles, as the skills sheet's does.
     val canGrant = roles.isNotEmpty() && !rolesFailed
 
@@ -442,32 +421,17 @@ internal fun GrantAccessDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    AdaptiveExposedDropdownMenuBox(
-                        expanded = roleMenu,
-                        onExpandedChange = { roleMenu = it && canGrant },
-                        modifier = Modifier.fillMaxWidth(),
+                    AdaptiveDropdownField(
+                        value = selectedRole?.let { accessRoleLabel(ResourceType.AGENT, it, roles) }.orEmpty(),
+                        label = stringResource(Res.string.acl_role),
+                        enabled = canGrant,
                     ) {
-                        AdaptiveOutlinedTextField(
-                            value = selectedRole?.let { accessRoleLabel(ResourceType.AGENT, it, roles) }.orEmpty(),
-                            onValueChange = {},
-                            readOnly = true,
-                            enabled = canGrant,
-                            label = { Text(stringResource(Res.string.acl_role)) },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = roleMenu) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                        )
-                        AdaptiveExposedDropdownMenu(expanded = roleMenu, onDismissRequest = { roleMenu = false }) {
-                            roles.forEach { role ->
-                                AdaptiveDropdownMenuItem(
-                                    text = { Text(accessRoleLabel(ResourceType.AGENT, role.accessRoleId, roles)) },
-                                    onClick = {
-                                        selectedRole = role.accessRoleId
-                                        roleMenu = false
-                                    },
-                                )
-                            }
+                        roles.forEach { role ->
+                            Option(
+                                text = accessRoleLabel(ResourceType.AGENT, role.accessRoleId, roles),
+                                onClick = { selectedRole = role.accessRoleId },
+                                selected = role.accessRoleId == selectedRole,
+                            )
                         }
                     }
 

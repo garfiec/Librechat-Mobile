@@ -80,9 +80,8 @@ style:
         reason: "Use AdaptiveDropdownMenu (core/ui components)."
       - value: "androidx.compose.material3.DropdownMenuItem"
         reason: "Use AdaptiveDropdownMenuItem (core/ui components)."
-      # Its menu is a member of the box's scope and can't be imported, so the box is the entry point.
       - value: "androidx.compose.material3.ExposedDropdownMenuBox"
-        reason: "Use AdaptiveExposedDropdownMenuBox + AdaptiveExposedDropdownMenu (core/ui components)."
+        reason: "Use AdaptiveDropdownField (core/ui components)."
       - value: "androidx.compose.material3.Switch"
         reason: "Use AdaptiveSwitch (core/ui components)."
       - value: "androidx.compose.material3.RadioButton"
@@ -115,6 +114,14 @@ style:
         reason: "Use AdaptiveTabRow (core/ui components)."
       - value: "androidx.compose.material3.SecondaryTabRow"
         reason: "Use AdaptiveTabRow with AdaptiveTabRowKind.SECONDARY (core/ui components)."
+      - value: "androidx.compose.material3.ScrollableTabRow"
+        reason: "Use AdaptiveScrollableTabRow (core/ui components)."
+      - value: "androidx.compose.material3.Slider"
+        reason: "Use AdaptiveSlider (core/ui components)."
+      - value: "androidx.compose.material3.LinearProgressIndicator"
+        reason: "Use AdaptiveLinearProgressIndicator (core/ui components)."
+      - value: "androidx.compose.material3.pulltorefresh.PullToRefreshBox"
+        reason: "Use AdaptivePullToRefreshBox or UnderBarsPullToRefreshBox (core/ui components)."
       - value: "androidx.compose.material3.FilterChip"
         reason: "Use AdaptiveFilterChip (core/ui components)."
       - value: "androidx.compose.material3.AssistChip"
@@ -221,16 +228,16 @@ Compose:
   # the caller's layout; without this the rules treat every sheet or dialog host as a content emitter.
   ModifierMissing:
     active: true
-    contentEmittersDenylist: AdaptiveModalBottomSheet,AdaptiveAlertDialog,AdaptiveDialog
+    contentEmittersDenylist: AdaptiveModalBottomSheet,AdaptiveAlertDialog,AdaptiveConfirmation,AdaptiveDialog
   LambdaParameterEventTrailing:
     active: true
-    contentEmittersDenylist: AdaptiveModalBottomSheet,AdaptiveAlertDialog,AdaptiveDialog
+    contentEmittersDenylist: AdaptiveModalBottomSheet,AdaptiveAlertDialog,AdaptiveConfirmation,AdaptiveDialog
   MultipleEmitters:
     active: true
-    contentEmittersDenylist: AdaptiveModalBottomSheet,AdaptiveAlertDialog,AdaptiveDialog
+    contentEmittersDenylist: AdaptiveModalBottomSheet,AdaptiveAlertDialog,AdaptiveConfirmation,AdaptiveDialog
   CompositionLocalAllowlist:
     active: true
-    allowedCompositionLocals: LocalAddArtifactToHomeScreen,LocalThreadSelection,LocalServerUrl,LocalArtifactFileActions,LocalArtifactDownloads,LocalAttachmentDownloader,LocalFileNotice,LocalOpenFileActions,LocalDarkTheme,LocalThemeTokens,LocalDateTimeFormat,LocalExpansionScope,LocalExpansionStates,LocalGlassBackdrop,LocalGlassLevel,LocalGlassSheetHost,LocalGroupPosition,LocalInSeparateWindow,LocalMediaThumbnails,LocalNativeOverlayGate,LocalChatMediaViewer,LocalFeedbackEnabled,LocalImmediateMarkdown,LocalInlineArtifactPrefs,LocalIosAppLocale,LocalBrowserAppLocale,LocalCitationSheet,LocalMarkdownMedia,LocalMarkdownSource,LocalMermaidRenderCache,LocalOpenArtifact,LocalOpenMemories,LocalOpenSkill,LocalOpenLibraryArtifact,LocalUserKeyErrors,LocalAgentNames,LocalAgentAvatars,LocalOpenSubagentThreadPanel,LocalOpenPdf,LocalParsedMarkdownCache,LocalPreviewOverrides,LocalRelativeTimeReference,LocalResubmitEnabled,LocalSearchFocusNonce,LocalSiteIcons,LocalSubagentProgress,LocalPtcTraces,LocalSubagentThreads,LocalSubagentThreadsAvailable,LocalOpenMessageFile,LocalOpenSharedChat,LocalExternalUriHandler,LocalThinkingOpenByDefault,LocalActionsOpenByDefault,LocalStepLineStyle,LocalStepBodyInset,LocalModeVeil,LocalComposerFlare,LocalDrawerGestureLock,LocalMcpSignIn,LocalOpenSubagentThread,LocalAttachmentRecovery,LocalOwnerTexts,LocalMessageDelete,LocalMessageHistory,LocalCodeWorkspaceComposer,LocalPullRequestComposer,LocalToolContent,LocalToolPreview,LocalMcpApps,LocalLegacyUiResources,LocalBackClaims,LocalCollapseLongUserMessages,LocalFollowResponse,LocalCodeRunHost,LocalCodeRunPart,LocalThreadScrollHandle,LocalSendFlight,LocalSidebarAsideRequests,LocalArtifactOrigin,LocalWindowFeatures,LocalRailSlot,LocalRailParent,LocalSidebarOpen,LocalRailPane,LocalChatContentRenderers,LocalConversationFiles,LocalOpenFileInViewer,LocalBalanceReset,LocalStartNewChat,LocalSheetTopInsets,LocalWebViewTls,LocalSignInPageStorage,LocalArtifactHome
+    allowedCompositionLocals: LocalBarPrimaryAction,LocalAddArtifactToHomeScreen,LocalThreadSelection,LocalServerUrl,LocalArtifactFileActions,LocalArtifactDownloads,LocalAttachmentDownloader,LocalFileNotice,LocalOpenFileActions,LocalDarkTheme,LocalThemeTokens,LocalDateTimeFormat,LocalExpansionScope,LocalExpansionStates,LocalGlassBackdrop,LocalGlassLevel,LocalGlassSheetHost,LocalGroupPosition,LocalInSeparateWindow,LocalMediaThumbnails,LocalNativeOverlayGate,LocalChatMediaViewer,LocalFeedbackEnabled,LocalImmediateMarkdown,LocalInlineArtifactPrefs,LocalIosAppLocale,LocalBrowserAppLocale,LocalCitationSheet,LocalMarkdownMedia,LocalMarkdownSource,LocalMermaidRenderCache,LocalOpenArtifact,LocalOpenMemories,LocalOpenSkill,LocalOpenLibraryArtifact,LocalUserKeyErrors,LocalAgentNames,LocalAgentAvatars,LocalOpenSubagentThreadPanel,LocalOpenPdf,LocalParsedMarkdownCache,LocalPreviewOverrides,LocalRelativeTimeReference,LocalResubmitEnabled,LocalSearchFocusNonce,LocalSiteIcons,LocalSubagentProgress,LocalPtcTraces,LocalSubagentThreads,LocalSubagentThreadsAvailable,LocalOpenMessageFile,LocalOpenSharedChat,LocalExternalUriHandler,LocalThinkingOpenByDefault,LocalActionsOpenByDefault,LocalStepLineStyle,LocalStepBodyInset,LocalModeVeil,LocalComposerFlare,LocalDrawerGestureLock,LocalMcpSignIn,LocalOpenSubagentThread,LocalAttachmentRecovery,LocalOwnerTexts,LocalMessageDelete,LocalMessageHistory,LocalCodeWorkspaceComposer,LocalPullRequestComposer,LocalToolContent,LocalToolPreview,LocalMcpApps,LocalLegacyUiResources,LocalBackClaims,LocalCollapseLongUserMessages,LocalFollowResponse,LocalCodeRunHost,LocalCodeRunPart,LocalThreadScrollHandle,LocalSendFlight,LocalSidebarAsideRequests,LocalArtifactOrigin,LocalWindowFeatures,LocalRailSlot,LocalRailParent,LocalSidebarOpen,LocalRailPane,LocalChatContentRenderers,LocalConversationFiles,LocalOpenFileInViewer,LocalBalanceReset,LocalStartNewChat,LocalSheetTopInsets,LocalWebViewTls,LocalSignInPageStorage,LocalArtifactHome
 
 # detekt-koin rule overrides (defaults ship in plugin jar; buildUponDefaultConfig = true)
 koin-rules:

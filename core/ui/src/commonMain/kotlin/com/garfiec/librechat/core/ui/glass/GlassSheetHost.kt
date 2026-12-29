@@ -15,10 +15,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import com.garfiec.librechat.core.ui.theme.isLiquidGlass
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 /**
  * Where Liquid Glass overlays are drawn, as a portal. They can't use a window (it can't sample the
@@ -35,7 +43,24 @@ internal class GlassSheetHostState {
 
     /** Blurs the app under the overlays by this many pixels, read as it draws; null when nothing does. */
     internal var contentBlur: (() -> Float)? by mutableStateOf(null)
+
+    internal var originInRoot = Offset.Zero
+    private var touch = Offset.Zero
+    private var touchedAt: TimeSource.Monotonic.ValueTimeMark? = null
+
+    internal fun onTouch(position: Offset) {
+        touch = originInRoot + position
+        touchedAt = TimeSource.Monotonic.markNow()
+    }
+
+    /**
+     * Where the touch that led here was, in the root. Null when none just happened: the overlay was
+     * opened by a keyboard, a screen reader, a native bar's button or an answer that took a while.
+     */
+    internal fun recentTouch(): Offset? = touch.takeIf { (touchedAt?.elapsedNow() ?: Duration.INFINITE) < RecentTouch }
 }
+
+private val RecentTouch = 700.milliseconds
 
 @Stable
 internal class GlassOverlayEntry {
@@ -49,7 +74,7 @@ fun GlassSheetHost(modifier: Modifier = Modifier, content: @Composable () -> Uni
     val state = remember { GlassSheetHostState() }
     val backdrop = rememberGlassBackdrop()
     CompositionLocalProvider(LocalGlassSheetHost provides state) {
-        Box(modifier, propagateMinConstraints = true) {
+        Box(modifier.recordTouches(state), propagateMinConstraints = true) {
             GlassBackdropRecorder(
                 backdrop,
                 modifier = state.contentBlur?.let { Modifier.contentBlur(it) } ?: Modifier,
@@ -85,6 +110,17 @@ fun OpaqueOverlays(content: @Composable () -> Unit) {
     val host = LocalGlassSheetHost.current.takeUnless { isLiquidGlass }
     CompositionLocalProvider(LocalGlassSheetHost provides host, content = content)
 }
+
+/** Watches the Initial pass, so it sees a touch that a child consumes, and consumes none itself. */
+private fun Modifier.recordTouches(state: GlassSheetHostState): Modifier =
+    onPlaced { state.originInRoot = it.positionInRoot() }.pointerInput(state) {
+        awaitPointerEventScope {
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.first()
+                if (change.pressed || change.previousPressed) state.onTouch(change.position)
+            }
+        }
+    }
 
 private fun Modifier.contentBlur(radiusPx: () -> Float): Modifier = graphicsLayer {
     val radius = radiusPx()

@@ -51,20 +51,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Memory
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
-import com.garfiec.librechat.core.ui.components.AdaptiveExtendedFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.DiscardChangesDialog
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.UpToTwoColumns
+import com.garfiec.librechat.core.ui.components.primaryActionClearance
 import com.garfiec.librechat.core.ui.components.rememberDraftField
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
@@ -161,17 +161,12 @@ fun MemoriesContent(
                 materialStyle = MaterialBarStyle(translucent = true),
             )
         },
-        floatingActionButton = {
-            // The empty state carries its own Add button; two of them would compete.
-            if (!uiState.listDenied && uiState.canCreate && uiState.memories.isNotEmpty()) {
-                AdaptiveExtendedFloatingActionButton(
-                    text = stringResource(Res.string.add_memory),
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    onClick = actions.openCreate,
-                    expanded = fabExpanded,
-                )
-            }
-        },
+        // The empty state carries its own Add button; two of them would compete.
+        primaryAction = PrimaryAction(
+            label = stringResource(Res.string.add_memory),
+            onClick = actions.openCreate,
+            fabExpanded = fabExpanded,
+        ).takeIf { !uiState.listDenied && uiState.canCreate && uiState.memories.isNotEmpty() },
     ) { innerPadding ->
         UnderBarsPullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
@@ -184,7 +179,7 @@ fun MemoriesContent(
                 state = gridState,
                 columns = remember(minCardWidth) { UpToTwoColumns(minCardWidth) },
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = innerPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = FAB_CLEARANCE),
+                contentPadding = innerPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = primaryActionClearance()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -214,25 +209,16 @@ fun MemoriesContent(
     }
 
     pendingDelete?.takeUnless { uiState.listDenied }?.let { memory ->
-        AdaptiveAlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(Res.string.dialog_title_delete_memory)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.dialog_title_delete_memory),
+            confirmLabel = stringResource(Res.string.action_delete),
+            cancelLabel = stringResource(Res.string.action_cancel),
+            onConfirm = {
+                pendingDelete = null
+                actions.deleteMemory(memory)
+            },
+            onDismiss = { pendingDelete = null },
             text = { Text(stringResource(Res.string.dialog_delete_memory_message, memoryDisplayKey(memory))) },
-            confirmButton = {
-                AdaptiveTextButton(
-                    onClick = {
-                        pendingDelete = null
-                        actions.deleteMemory(memory)
-                    },
-                ) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(Res.string.action_cancel))
-                }
-            },
         )
     }
 
@@ -261,7 +247,6 @@ private val MemoryCardMinWidth = 300.dp
 private const val PLACEHOLDER_COUNT = 3
 
 /** Room under the last card for the extended FAB. */
-private val FAB_CLEARANCE = 96.dp
 
 /**
  * Shows each failure event in a snackbar until [events] completes. A newer event replaces the one

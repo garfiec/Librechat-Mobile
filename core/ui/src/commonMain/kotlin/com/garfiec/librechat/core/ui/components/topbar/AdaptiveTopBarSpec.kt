@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.glass.GlassFlare
 
 /**
@@ -216,7 +217,17 @@ private fun BarAction.compact(): BarAction = if (this is BarAction.Text) {
 /** The spec a horizontal bar draws: [AdaptiveTopBarSpec.bottomActions] join the actions, ahead of a trailing menu. */
 internal fun AdaptiveTopBarSpec.forHorizontalBar(): AdaptiveTopBarSpec {
     if (bottomActions.isEmpty()) return this
-    val menu = actions.lastOrNull() as? BarAction.Menu
-    val merged = if (menu != null) actions.dropLast(1) + bottomActions + menu else actions + bottomActions
-    return copy(actions = merged, bottomActions = emptyList())
+    return copy(actions = actions.withBeforeTrailingMenu(bottomActions), bottomActions = emptyList())
+}
+
+/** Adds an `AdaptiveScaffold`'s primary action, ahead of a trailing menu. */
+internal fun AdaptiveTopBarSpec.withPrimaryAction(action: PrimaryAction?): AdaptiveTopBarSpec {
+    if (action == null) return this
+    val button = BarAction.Icon(id = "primary_action", icon = action.icon, label = action.label, onClick = action.onClick)
+    return copy(actions = actions.withBeforeTrailingMenu(listOf(button)))
+}
+
+private fun List<BarAction>.withBeforeTrailingMenu(added: List<BarAction>): List<BarAction> {
+    val menu = lastOrNull() as? BarAction.Menu ?: return this + added
+    return dropLast(1) + added + menu
 }

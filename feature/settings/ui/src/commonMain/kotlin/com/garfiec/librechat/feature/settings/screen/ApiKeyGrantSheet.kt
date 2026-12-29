@@ -6,26 +6,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
-import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.grant.GrantChoice
 import com.garfiec.librechat.core.ui.grant.RunGrantActions
 import com.garfiec.librechat.core.ui.grant.RunGrantCopy
@@ -116,35 +109,20 @@ private fun AgentDropdown(
     enabled: Boolean,
     onSelect: (String) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    AdaptiveExposedDropdownMenuBox(
-        expanded = expanded && enabled,
-        onExpandedChange = { expanded = it && enabled },
-        modifier = Modifier.fillMaxWidth(),
+    AdaptiveDropdownField(
+        value = agents.firstOrNull { it.id == selectedId }?.label.orEmpty(),
+        label = stringResource(Res.string.api_key_grant_agent),
+        placeholder = stringResource(Res.string.api_key_grant_select_agent),
+        enabled = enabled,
+        singleLine = true,
     ) {
-        AdaptiveOutlinedTextField(
-            value = agents.firstOrNull { it.id == selectedId }?.label.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(stringResource(Res.string.api_key_grant_agent)) },
-            placeholder = { Text(stringResource(Res.string.api_key_grant_select_agent)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-            agents.forEach { agent ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(agent.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    onClick = {
-                        expanded = false
-                        if (agent.id != selectedId) onSelect(agent.id)
-                    },
-                )
-            }
+        agents.forEach { agent ->
+            Option(
+                text = agent.label,
+                onClick = { if (agent.id != selectedId) onSelect(agent.id) },
+                selected = agent.id == selectedId,
+                maxLines = 1,
+            )
         }
     }
 }

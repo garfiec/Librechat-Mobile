@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
 import com.garfiec.librechat.core.model.config.ChatProjectLimits
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
@@ -365,17 +365,12 @@ fun ProjectDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.project_delete)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.project_delete),
+        confirmLabel = stringResource(Res.string.delete),
+        cancelLabel = stringResource(Res.string.cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         text = { Text(stringResource(Res.string.project_delete_confirm, projectName)) },
-        confirmButton = {
-            AdaptiveTextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
-        },
     )
 }

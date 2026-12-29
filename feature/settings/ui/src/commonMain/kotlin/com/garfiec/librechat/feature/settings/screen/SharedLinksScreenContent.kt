@@ -40,9 +40,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.share.SharedLinksSort
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
@@ -392,17 +392,12 @@ internal fun LoadMoreFailedRow(onRetry: () -> Unit, modifier: Modifier = Modifie
 
 @Composable
 private fun SharedLinkDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.dialog_title_delete_shared_link)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.dialog_title_delete_shared_link),
+        confirmLabel = stringResource(Res.string.action_delete),
+        cancelLabel = stringResource(Res.string.action_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         text = { Text(stringResource(Res.string.dialog_delete_shared_link_message, title)) },
-        confirmButton = {
-            AdaptiveTextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
-        },
     )
 }

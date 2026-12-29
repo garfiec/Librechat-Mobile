@@ -23,6 +23,7 @@ import com.garfiec.librechat.core.ui.components.topbar.rememberRailPlacement
 import com.garfiec.librechat.core.ui.glass.GlassBackdropRecorder
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.rememberGlassBackdrop
+import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 
 /**
  * An M3 [Scaffold] whose bar, FAB and snackbar sample the body as their backdrop. To scroll under a
@@ -31,6 +32,9 @@ import com.garfiec.librechat.core.ui.glass.rememberGlassBackdrop
  * While the window has vertical bars and this scaffold reaches the bar side, an `AdaptiveTopBar` in
  * [topBar] draws its controls as an [AdaptiveSideRail] in the bar column, and only its title as a
  * heading. The body already keeps out of the column through [contentWindowInsets]' horizontal sides.
+ *
+ * [primaryAction] takes the FAB's place in Material; in Liquid Glass it needs an `AdaptiveTopBar` in
+ * [topBar] to show it. [floatingActionButton] is for a button that floats in both styles.
  */
 @Composable
 fun AdaptiveScaffold(
@@ -38,6 +42,7 @@ fun AdaptiveScaffold(
     topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
+    primaryAction: PrimaryAction? = null,
     floatingActionButton: @Composable () -> Unit = {},
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     containerColor: Color = MaterialTheme.colorScheme.background,
@@ -50,14 +55,23 @@ fun AdaptiveScaffold(
     val slot = remember(parent) { RailSlot(parent) }
     val placement = rememberRailPlacement()
     val railMode = placement.bars != null
+    val glass = isLiquidGlass
     CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
         // The same tree with and without bars, so a fold or rotation that brings them keeps the screen's state.
         Box(modifier = modifier.then(placement.modifier).then(railTraversalScope(railMode))) {
             Scaffold(
-                topBar = { CompositionLocalProvider(LocalRailSlot provides slot.takeIf { railMode }, content = topBar) },
+                topBar = {
+                    CompositionLocalProvider(
+                        LocalRailSlot provides slot.takeIf { railMode },
+                        LocalBarPrimaryAction provides primaryAction.takeIf { glass },
+                        content = topBar,
+                    )
+                },
                 bottomBar = bottomBar,
                 snackbarHost = snackbarHost,
-                floatingActionButton = floatingActionButton,
+                floatingActionButton = {
+                    if (primaryAction != null && !glass) PrimaryActionButton(primaryAction) else floatingActionButton()
+                },
                 floatingActionButtonPosition = floatingActionButtonPosition,
                 containerColor = containerColor,
                 contentColor = contentColor,

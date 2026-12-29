@@ -32,6 +32,7 @@ import com.garfiec.librechat.core.model.SkillFile
 import com.garfiec.librechat.core.model.files.fileKindOf
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
@@ -262,18 +263,13 @@ private fun FilesLoadFailedRow(message: String, onRetry: () -> Unit) {
 /** Confirms removing [file] from the skill; the server deletes it for everyone. */
 @Composable
 internal fun SkillFileRemoveDialog(file: SkillFile, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.skill_file_remove_confirm_title)) },
+    AdaptiveConfirmation(
+        title = stringResource(Res.string.skill_file_remove_confirm_title),
+        confirmLabel = stringResource(Res.string.skill_file_remove),
+        cancelLabel = stringResource(Res.string.skill_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         text = { Text(stringResource(Res.string.skill_file_remove_confirm_message, file.displayPath)) },
-        confirmButton = {
-            AdaptiveTextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.skill_file_remove), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.skill_cancel)) }
-        },
     )
 }
 

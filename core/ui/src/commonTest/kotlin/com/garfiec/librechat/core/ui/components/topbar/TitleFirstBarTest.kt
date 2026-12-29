@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.ui.components.topbar
 
+import com.garfiec.librechat.core.ui.components.PrimaryAction
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -75,5 +76,25 @@ class TitleFirstBarTest {
         assertEquals(listOf("search", "tasks", "more"), withMenu.actions.map { it.id })
         assertEquals(listOf("search", "tasks"), withoutMenu.actions.map { it.id })
         assertEquals(emptyList(), withMenu.bottomActions)
+    }
+
+    @Test
+    fun aPrimaryActionJoinsTheBarAheadOfItsTrailingMenu() {
+        val tools = BarAction.Icon(id = "tools", icon = BarIcons.Tools, label = "Tools", onClick = {})
+        val create = PrimaryAction(label = "New skill", onClick = save)
+
+        val withMenu = spec(tools, more).withPrimaryAction(create).actions
+        val withoutMenu = spec(tools).withPrimaryAction(create).actions
+
+        assertEquals(listOf("tools", "primary_action", "more"), withMenu.map { it.id })
+        assertEquals(listOf("tools", "primary_action"), withoutMenu.map { it.id })
+        assertEquals("New skill", withMenu[1].label)
+    }
+
+    @Test
+    fun aScreenWithNothingToCreateKeepsItsBar() {
+        val plain = spec(more)
+
+        assertSame(plain, plain.withPrimaryAction(null))
     }
 }

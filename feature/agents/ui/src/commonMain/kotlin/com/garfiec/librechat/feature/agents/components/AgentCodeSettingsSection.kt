@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,9 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.code.StatefulCodeScope
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.VerbatimKeyboardOptions
@@ -307,30 +301,18 @@ private fun CodeDropdownField(
     onSelect: (String) -> Unit,
     help: String,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     Column {
-        AdaptiveExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            AdaptiveOutlinedTextField(
-                value = options.firstOrNull { it.key == selectedKey }?.label ?: selectedKey,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(label) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            )
-            AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { option ->
-                    AdaptiveDropdownMenuItem(
-                        text = { Text(option.label) },
-                        enabled = option.enabled,
-                        onClick = {
-                            expanded = false
-                            onSelect(option.key)
-                        },
-                    )
-                }
+        AdaptiveDropdownField(
+            value = options.firstOrNull { it.key == selectedKey }?.label ?: selectedKey,
+            label = label,
+        ) {
+            options.forEach { option ->
+                Option(
+                    text = option.label,
+                    onClick = { onSelect(option.key) },
+                    selected = option.key == selectedKey,
+                    enabled = option.enabled,
+                )
             }
         }
         HelpText(help)

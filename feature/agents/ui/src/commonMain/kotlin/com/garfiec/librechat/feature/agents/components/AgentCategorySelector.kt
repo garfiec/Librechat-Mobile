@@ -1,21 +1,13 @@
 package com.garfiec.librechat.feature.agents.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.garfiec.librechat.core.model.AgentCategory
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
-import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
-import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownField
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
 import org.jetbrains.compose.resources.StringResource
@@ -76,8 +68,6 @@ fun AgentCategorySelector(
     onCategorySelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
     // Filter out special categories (promoted, all) used only in the marketplace
     val editorCategories = remember(categories) {
         categories.filter { it.value != "promoted" && it.value != "all" }
@@ -87,36 +77,17 @@ fun AgentCategorySelector(
         ?: selectedCategory.takeIf { it.isNotEmpty() }?.let { categoryValueLabel(it) }
         ?: stringResource(Res.string.general)
 
-    AdaptiveExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
+    AdaptiveDropdownField(
+        value = displayValue,
+        label = stringResource(Res.string.label_category),
         modifier = modifier,
     ) {
-        AdaptiveOutlinedTextField(
-            value = displayValue,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(Res.string.label_category)) },
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        AdaptiveExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            editorCategories.forEach { category ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(category.displayLabel()) },
-                    onClick = {
-                        onCategorySelect(category.value)
-                        expanded = false
-                    },
-                )
-            }
+        editorCategories.forEach { category ->
+            Option(
+                text = category.displayLabel(),
+                onClick = { onCategorySelect(category.value) },
+                selected = category.value == selectedCategory,
+            )
         }
     }
 }

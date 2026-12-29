@@ -39,9 +39,9 @@ import com.garfiec.librechat.core.model.code.CodePermissionDecision
 import com.garfiec.librechat.core.model.code.CodeWorkerCommand
 import com.garfiec.librechat.core.model.code.CodeWorkerShell
 import com.garfiec.librechat.core.model.code.StatefulCodeScope
-import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveGroupedPage
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -118,18 +118,13 @@ fun CodeExecutionContent(
     }
 
     if (uiState.pendingRemoval != null) {
-        AdaptiveAlertDialog(
-            onDismissRequest = actions.dismissRemoval,
-            title = { Text(stringResource(Res.string.code_environment_remove_title)) },
+        AdaptiveConfirmation(
+            title = stringResource(Res.string.code_environment_remove_title),
+            confirmLabel = stringResource(Res.string.code_environment_delete),
+            cancelLabel = stringResource(Res.string.code_environment_cancel),
+            onConfirm = actions.confirmRemoval,
+            onDismiss = actions.dismissRemoval,
             text = { Text(stringResource(Res.string.code_environment_remove_description)) },
-            confirmButton = {
-                AdaptiveTextButton(onClick = actions.confirmRemoval) {
-                    Text(stringResource(Res.string.code_environment_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                AdaptiveTextButton(onClick = actions.dismissRemoval) { Text(stringResource(Res.string.code_environment_cancel)) }
-            },
         )
     }
 }
