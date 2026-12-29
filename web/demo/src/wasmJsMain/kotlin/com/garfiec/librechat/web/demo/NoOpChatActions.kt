@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.ModelParameters
@@ -114,6 +115,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun newSideChat() {}
     override fun openSideChatAsMain() {}
     override fun selectSideChat(id: Int) {}
+    override fun setSideChatStorage(storage: SideChatStorage) {}
     override fun openSearch() {}
     override fun closeSearch() {}
     override fun onSearchQueryChanged(query: String) {}

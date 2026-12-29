@@ -1397,6 +1397,7 @@
     <string name="side_chat_new">Naujas šoninis pokalbis</string>
     <string name="side_chat_switch">Perjungti šoninį pokalbį</string>
     <string name="side_chat_ended">Baigtas</string>
+    <string name="side_chat_saved">Įrašytas</string>
     <string name="side_chat_ended_placeholder">Šis šoninis pokalbis baigtas</string>
     <string name="side_chat_changed">Pokalbis pasikeitė nuo šio šoninio pokalbio pradžios. Norėdami toliau klausti, pradėkite naują šoninį pokalbį.</string>
     <string name="side_chat_placeholder">Klausti šalia</string>

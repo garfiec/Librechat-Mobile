@@ -7,7 +7,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
+import com.garfiec.librechat.core.ui.datetime.ProvideDateTimeFormat
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
@@ -113,5 +116,32 @@ class SideChatSheetTest {
         state = MutableStateFlow(SideChatState(open = true, currentId = 8))
         restoration.emulateSavedInstanceStateRestore()
         composeRule.onNodeWithText("half a question").assertDoesNotExist()
+    }
+
+    @Test
+    fun theTypeOfSideChatIsChangedFromTheSwitcher() {
+        val state = MutableStateFlow(SideChatState(open = true, storageChoice = SideChatStorage.TEMPORARY))
+        val actions = mockk<ChatActions>(relaxed = true) {
+            every { setSideChatStorage(any()) } answers { state.value = state.value.copy(storageChoice = firstArg()) }
+        }
+        composeRule.setContent {
+            ProvideDateTimeFormat(DateTimeFormatPrefs()) {
+                LibreChatTheme {
+                    SideChatSheetHost(state, SideChatLook(senderName = "AI", avatar = null, baseUrl = ""), actions)
+                }
+            }
+        }
+        composeRule.onNodeWithText("Side chat").performClick()
+        composeRule.onNodeWithText("Switchboard side chats").performClick()
+        composeRule.onNodeWithText("LibreChat side chats").performClick()
+        composeRule.runOnIdle { assertThat(state.value.storageChoice).isEqualTo(SideChatStorage.TEMPORARY) }
+        composeRule.onNodeWithText("Save").performClick()
+        composeRule.runOnIdle { assertThat(state.value.storageChoice).isEqualTo(SideChatStorage.SAVED) }
+
+        // No choice to make here: an older server, or a temporary chat.
+        composeRule.runOnIdle { state.value = state.value.copy(storageChoice = null) }
+        composeRule.onNodeWithText("Side chat").performClick()
+        composeRule.onNodeWithText("New side chat").assertExists()
+        composeRule.onNodeWithText("Switchboard side chats").assertDoesNotExist()
     }
 }

@@ -1397,6 +1397,7 @@
     <string name="side_chat_new">Nuova chat a parte</string>
     <string name="side_chat_switch">Cambia chat a parte</string>
     <string name="side_chat_ended">Terminata</string>
+    <string name="side_chat_saved">Salvata</string>
     <string name="side_chat_ended_placeholder">Questa chat a parte è terminata</string>
     <string name="side_chat_changed">La chat è cambiata da quando è iniziata questa chat a parte. Avvia una nuova chat a parte per continuare a chiedere.</string>
     <string name="side_chat_placeholder">Chiedi a parte</string>

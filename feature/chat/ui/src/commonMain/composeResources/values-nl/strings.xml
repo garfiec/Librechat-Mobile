@@ -1366,6 +1366,7 @@
     <string name="side_chat_new">Nieuwe zijchat</string>
     <string name="side_chat_switch">Andere zijchat kiezen</string>
     <string name="side_chat_ended">Beëindigd</string>
+    <string name="side_chat_saved">Opgeslagen</string>
     <string name="side_chat_ended_placeholder">Deze zijchat is beëindigd</string>
     <string name="side_chat_changed">De chat is gewijzigd sinds deze zijchat begon. Start een nieuwe zijchat om verder te vragen.</string>
     <string name="side_chat_placeholder">Vraag tussendoor</string>

@@ -258,11 +258,14 @@
     <string name="web_search_first_built_in">優先使用內建搜尋</string>
     <string name="web_search_first_built_in_desc">模型提供者自有的搜尋（OpenAI、Claude、Gemini、OpenRouter）。其他模型則使用 LibreChat 搜尋。</string>
     <string name="side_chats_title">旁聊</string>
-    <string name="side_chats_desc">旁聊會回答關於聊天的問題，但不會加入該聊天。請選擇這些問題的保存位置。此設定適用於之後開始的旁聊。</string>
+    <string name="side_chats_desc">在一旁詢問關於聊天的問題，不會加入該聊天。你的選擇適用於之後開始的旁聊。</string>
+    <string name="side_chats_recommended">建議使用</string>
     <string name="side_chats_temporary">Switchboard 旁聊</string>
-    <string name="side_chats_temporary_desc">建議使用。在隱藏的副本中進行，離開聊天時即刪除，聊天清單保持整潔，無需清理。聊天有新進展時旁聊便會結束，且無法保留。</string>
+    <string name="side_chats_temporary_desc">用來提問的臨時聊天，不會影響主聊天。</string>
+    <string name="side_chats_temporary_summary">臨時聊天，不影響主聊天</string>
     <string name="side_chats_saved">LibreChat 旁聊</string>
-    <string name="side_chats_saved_desc">與 LibreChat 網頁版相同。每個旁聊都會以獨立聊天的形式存入聊天清單，名稱與原聊天相同，且沒有返回原聊天的連結。你可以將它開啟為主聊天並繼續，但不需要的旁聊須自行刪除。</string>
+    <string name="side_chats_saved_desc">與 LibreChat 網頁版相同。每個旁聊都會以獨立聊天的形式存入聊天清單，你可以開啟並繼續。</string>
+    <string name="side_chats_saved_summary">另存為獨立聊天</string>
     <string name="chat_header_content_title_option">標題</string>
     <string name="chat_header_content_model">模型</string>
     <string name="chat_header_content_none">不顯示</string>

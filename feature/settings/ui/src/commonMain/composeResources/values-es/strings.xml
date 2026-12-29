@@ -281,11 +281,14 @@
     <string name="web_search_first_built_in">Primero la búsqueda integrada</string>
     <string name="web_search_first_built_in_desc">La búsqueda propia del proveedor del modelo (OpenAI, Claude, Gemini, OpenRouter). Usa la búsqueda de LibreChat con otros modelos.</string>
     <string name="side_chats_title">Chats aparte</string>
-    <string name="side_chats_desc">Un chat aparte responde preguntas sobre un chat sin añadirle nada. Elige dónde se guardan esas preguntas. Se aplica a los chats aparte que empieces a partir de ahora.</string>
+    <string name="side_chats_desc">Pregunta sobre un chat aparte, sin añadirle nada. Tu elección se aplica a los chats aparte que empieces a partir de ahora.</string>
+    <string name="side_chats_recommended">Recomendado</string>
     <string name="side_chats_temporary">Chats aparte de Switchboard</string>
-    <string name="side_chats_temporary_desc">Recomendado. Funciona en una copia oculta que se elimina al salir del chat, así tu lista de chats queda limpia y no hay nada que ordenar. Termina cuando el chat avanza y no se puede conservar.</string>
+    <string name="side_chats_temporary_desc">Un chat temporal para hacer preguntas sin influir en el chat principal.</string>
+    <string name="side_chats_temporary_summary">Temporal, no afecta al chat principal</string>
     <string name="side_chats_saved">Chats aparte de LibreChat</string>
-    <string name="side_chats_saved_desc">Como en LibreChat web. Cada chat aparte se guarda en tu lista como un chat independiente, con el mismo nombre que el original y sin enlace a él. Puedes abrirlo como chat principal y seguir ahí, pero eliminar los que no necesites es cosa tuya.</string>
+    <string name="side_chats_saved_desc">Como en LibreChat web. Cada chat aparte se guarda en tu lista como un chat independiente que puedes abrir y continuar.</string>
+    <string name="side_chats_saved_summary">Se guardan como chats independientes</string>
     <string name="chat_header_content_title_option">Título</string>
     <string name="chat_header_content_model">Modelo</string>
     <string name="chat_header_content_none">Nada</string>

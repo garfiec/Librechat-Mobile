@@ -1479,6 +1479,7 @@
     <string name="side_chat_new">Nouveau chat en aparté</string>
     <string name="side_chat_switch">Changer de chat en aparté</string>
     <string name="side_chat_ended">Terminé</string>
+    <string name="side_chat_saved">Enregistré</string>
     <string name="side_chat_ended_placeholder">Ce chat en aparté est terminé</string>
     <string name="side_chat_changed">Le chat a changé depuis le début de ce chat en aparté. Lancez un nouveau chat en aparté pour continuer à poser des questions.</string>
     <string name="side_chat_placeholder">Demander en aparté</string>

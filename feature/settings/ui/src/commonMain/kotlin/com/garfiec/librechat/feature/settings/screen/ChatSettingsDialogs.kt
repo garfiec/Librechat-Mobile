@@ -175,6 +175,7 @@ internal fun <T> RadioSelectionDialog(
     modifier: Modifier = Modifier,
     description: String? = null,
     optionDescription: @Composable (T) -> String? = { null },
+    optionTag: @Composable (T) -> String? = { null },
     optionLabel: @Composable (T) -> String,
 ) {
     var current by remember { mutableStateOf(selected) }
@@ -204,6 +205,7 @@ internal fun <T> RadioSelectionDialog(
                     onSelect = { current = it },
                     optionLabel = optionLabel,
                     optionDescription = optionDescription,
+                    optionTag = optionTag,
                 )
             }
         },
@@ -307,12 +309,14 @@ internal fun <T> RadioGroup(
     onSelect: (T) -> Unit,
     optionLabel: @Composable (T) -> String,
     optionDescription: @Composable (T) -> String? = { null },
+    optionTag: @Composable (T) -> String? = { null },
 ) {
     Column(modifier = Modifier.selectableGroup()) {
         options.forEach { option ->
             RadioOptionRow(
                 label = optionLabel(option),
                 description = optionDescription(option),
+                tag = optionTag(option),
                 selected = selected == option,
                 onClick = { onSelect(option) },
             )
@@ -324,6 +328,7 @@ internal fun <T> RadioGroup(
 private fun RadioOptionRow(
     label: String,
     description: String?,
+    tag: String?,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -343,7 +348,7 @@ private fun RadioOptionRow(
         AdaptiveRadioButton(selected = selected, onClick = null)
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, style = MaterialTheme.typography.bodyLarge)
+            TaggedLabel(text = label, tag = tag, style = MaterialTheme.typography.bodyLarge)
             if (description != null) {
                 Text(
                     text = description,

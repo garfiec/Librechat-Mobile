@@ -1427,6 +1427,7 @@
     <string name="side_chat_new">新しいサイドチャット</string>
     <string name="side_chat_switch">サイドチャットを切り替え</string>
     <string name="side_chat_ended">終了</string>
+    <string name="side_chat_saved">保存済み</string>
     <string name="side_chat_ended_placeholder">このサイドチャットは終了しました</string>
     <string name="side_chat_changed">このサイドチャットの開始後にチャットが変更されました。質問を続けるには新しいサイドチャットを開始してください。</string>
     <string name="side_chat_placeholder">横から質問</string>

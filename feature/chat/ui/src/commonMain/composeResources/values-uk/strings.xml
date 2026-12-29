@@ -1428,6 +1428,7 @@
     <string name="side_chat_new">Новий побічний чат</string>
     <string name="side_chat_switch">Змінити побічний чат</string>
     <string name="side_chat_ended">Завершено</string>
+    <string name="side_chat_saved">Збережено</string>
     <string name="side_chat_ended_placeholder">Цей побічний чат завершено</string>
     <string name="side_chat_changed">Чат змінився з початку цього побічного чату. Почніть новий побічний чат, щоб продовжити.</string>
     <string name="side_chat_placeholder">Запитати осторонь</string>

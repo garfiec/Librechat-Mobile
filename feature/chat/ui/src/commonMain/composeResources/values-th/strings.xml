@@ -1335,6 +1335,7 @@
     <string name="side_chat_new">แชทข้างเคียงใหม่</string>
     <string name="side_chat_switch">สลับแชทข้างเคียง</string>
     <string name="side_chat_ended">สิ้นสุดแล้ว</string>
+    <string name="side_chat_saved">บันทึกแล้ว</string>
     <string name="side_chat_ended_placeholder">แชทข้างเคียงนี้สิ้นสุดแล้ว</string>
     <string name="side_chat_changed">แชทเปลี่ยนไปตั้งแต่เริ่มแชทข้างเคียงนี้ เริ่มแชทข้างเคียงใหม่เพื่อถามต่อ</string>
     <string name="side_chat_placeholder">ถามแยก</string>

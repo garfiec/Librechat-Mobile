@@ -1479,6 +1479,7 @@
     <string name="side_chat_new">Novo chat paralelo</string>
     <string name="side_chat_switch">Trocar chat paralelo</string>
     <string name="side_chat_ended">Encerrado</string>
+    <string name="side_chat_saved">Salvo</string>
     <string name="side_chat_ended_placeholder">Este chat paralelo foi encerrado</string>
     <string name="side_chat_changed">O chat mudou desde que este chat paralelo começou. Inicie um novo chat paralelo para continuar perguntando.</string>
     <string name="side_chat_placeholder">Pergunte à parte</string>

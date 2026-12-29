@@ -489,9 +489,9 @@ class ChatViewModel(
                 // The server keeps a fork of a temporary chat temporary, so it can't be a saved one.
                 _uiState.map { it.isTemporaryChat }.distinctUntilChanged(),
             ) { storage, config, backend, temporary ->
-                storage == SideChatStorage.SAVED && !temporary && config.savedSideChatsAvailable(backend)
+                storage.takeIf { !temporary && config.savedSideChatsAvailable(backend) }
             }
-                .collect(sideChatDelegate::setSaved)
+                .collect(sideChatDelegate::setStorage)
         }
     }
 
@@ -2377,6 +2377,9 @@ class ChatViewModel(
     override fun stopSideChat() = sideChatDelegate.stop()
     override fun newSideChat() = sideChatDelegate.newSideChat()
     override fun selectSideChat(id: Int) = sideChatDelegate.selectSideChat(id)
+    override fun setSideChatStorage(storage: SideChatStorage) {
+        viewModelScope.launch { preferenceStore.set(AppPreferences.SideChats, storage) }
+    }
     override fun openSideChatAsMain() {
         val id = sideChatDelegate.openAsMain() ?: return
         _uiState.update { it.copy(actions = it.actions.copy(forkedConversationId = id)) }

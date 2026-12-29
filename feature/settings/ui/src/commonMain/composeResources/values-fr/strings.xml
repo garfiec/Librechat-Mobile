@@ -281,11 +281,14 @@
     <string name="web_search_first_built_in">Recherche intégrée d'abord</string>
     <string name="web_search_first_built_in_desc">La recherche propre au fournisseur du modèle (OpenAI, Claude, Gemini, OpenRouter). Utilise la recherche LibreChat pour les autres modèles.</string>
     <string name="side_chats_title">Chats en aparté</string>
-    <string name="side_chats_desc">Un chat en aparté répond à des questions sur un chat sans rien y ajouter. Choisissez où ces questions sont conservées. Cela s'applique aux chats en aparté que vous commencez désormais.</string>
+    <string name="side_chats_desc">Posez des questions sur un chat en aparté, sans rien y ajouter. Votre choix s'applique aux chats en aparté que vous commencez désormais.</string>
+    <string name="side_chats_recommended">Recommandé</string>
     <string name="side_chats_temporary">Chats en aparté de Switchboard</string>
-    <string name="side_chats_temporary_desc">Recommandé. Utilise une copie masquée, supprimée quand vous quittez le chat : votre liste de chats reste nette et il n'y a rien à ranger. Il se termine quand le chat avance et ne peut pas être conservé.</string>
+    <string name="side_chats_temporary_desc">Un chat temporaire pour poser des questions sans influencer le chat principal.</string>
+    <string name="side_chats_temporary_summary">Temporaire, sans effet sur le chat principal</string>
     <string name="side_chats_saved">Chats en aparté de LibreChat</string>
-    <string name="side_chats_saved_desc">Comme sur LibreChat web. Chaque chat en aparté est enregistré dans votre liste comme un chat distinct, avec le même nom que l'original et sans lien vers lui. Vous pouvez l'ouvrir comme chat principal et y continuer, mais c'est à vous de supprimer ceux qui ne servent plus.</string>
+    <string name="side_chats_saved_desc">Comme sur LibreChat web. Chaque chat en aparté est enregistré dans votre liste comme un chat distinct, que vous pouvez ouvrir et poursuivre.</string>
+    <string name="side_chats_saved_summary">Enregistrés comme chats distincts</string>
     <string name="chat_header_content_title_option">Titre</string>
     <string name="chat_header_content_model">Modèle</string>
     <string name="chat_header_content_none">Rien</string>

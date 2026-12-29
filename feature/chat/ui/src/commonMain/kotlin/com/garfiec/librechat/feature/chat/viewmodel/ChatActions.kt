@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
 import com.garfiec.librechat.core.model.response.UploadRoute
 import com.garfiec.librechat.core.ui.components.ModelParameters
@@ -35,6 +36,8 @@ interface ChatActions {
     fun newSideChat()
 
     fun selectSideChat(id: Int)
+
+    fun setSideChatStorage(storage: SideChatStorage)
 
     fun removeSideChatQuote(quote: String)
 

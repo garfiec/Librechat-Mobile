@@ -1366,6 +1366,7 @@
     <string name="side_chat_new">Нов страничен чат</string>
     <string name="side_chat_switch">Смяна на страничен чат</string>
     <string name="side_chat_ended">Приключен</string>
+    <string name="side_chat_saved">Записан</string>
     <string name="side_chat_ended_placeholder">Този страничен чат приключи</string>
     <string name="side_chat_changed">Чатът се промени, откакто започна този страничен чат. Започнете нов страничен чат, за да продължите да питате.</string>
     <string name="side_chat_placeholder">Попитай настрана</string>

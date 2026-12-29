@@ -1479,6 +1479,7 @@
     <string name="side_chat_new">Nuevo chat aparte</string>
     <string name="side_chat_switch">Cambiar de chat aparte</string>
     <string name="side_chat_ended">Terminado</string>
+    <string name="side_chat_saved">Guardado</string>
     <string name="side_chat_ended_placeholder">Este chat aparte ha terminado</string>
     <string name="side_chat_changed">El chat ha cambiado desde que empezó este chat aparte. Inicia un nuevo chat aparte para seguir preguntando.</string>
     <string name="side_chat_placeholder">Pregunta aparte</string>

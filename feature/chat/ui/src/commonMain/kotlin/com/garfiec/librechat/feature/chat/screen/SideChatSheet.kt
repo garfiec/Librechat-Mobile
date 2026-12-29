@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material3.BottomSheetDefaults
@@ -83,7 +84,9 @@ import com.garfiec.librechat.core.common.ChatLayoutConstants
 import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.media.IconSource
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
@@ -118,6 +121,7 @@ import com.garfiec.librechat.feature.chat.resources.side_chat_preparing
 import com.garfiec.librechat.feature.chat.resources.side_chat_recap
 import com.garfiec.librechat.feature.chat.resources.side_chat_recap_prompt
 import com.garfiec.librechat.feature.chat.resources.side_chat_running_tool
+import com.garfiec.librechat.feature.chat.resources.side_chat_saved
 import com.garfiec.librechat.feature.chat.resources.side_chat_switch
 import com.garfiec.librechat.feature.chat.resources.side_chat_title
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
@@ -125,6 +129,9 @@ import com.garfiec.librechat.feature.chat.viewmodel.SideChatError
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatPhase
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatState
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatSummary
+import com.garfiec.librechat.feature.settings.screen.SideChatStorageDialog
+import com.garfiec.librechat.feature.settings.screen.SideChatStorageName
+import com.garfiec.librechat.feature.settings.screen.sideChatStorageSummary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -181,6 +188,7 @@ fun SideChatSheetHost(stateFlow: StateFlow<SideChatState>, look: SideChatLook, a
             onNewSideChat = actions::newSideChat,
             onOpenAsMain = actions::openSideChatAsMain,
             onSelectSideChat = actions::selectSideChat,
+            onStorageChange = actions::setSideChatStorage,
             onRemoveQuote = actions::removeSideChatQuote,
             onDismiss = actions::closeSideChat,
         )
@@ -205,6 +213,7 @@ fun SideChatSheet(
     onNewSideChat: () -> Unit,
     onOpenAsMain: () -> Unit,
     onSelectSideChat: (Int) -> Unit,
+    onStorageChange: (SideChatStorage) -> Unit,
     onRemoveQuote: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -274,6 +283,7 @@ fun SideChatSheet(
                 onNewSideChat = onNewSideChat,
                 onOpenAsMain = onOpenAsMain,
                 onSelectSideChat = onSelectSideChat,
+                onStorageChange = onStorageChange,
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { headerPx = it.height },
             )
         }
@@ -356,6 +366,7 @@ private fun SideChatHeader(
     onNewSideChat: () -> Unit,
     onOpenAsMain: () -> Unit,
     onSelectSideChat: (Int) -> Unit,
+    onStorageChange: (SideChatStorage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A scroll that keeps nothing, so a drag here reaches the sheet's growth and then the sheet.
@@ -368,7 +379,7 @@ private fun SideChatHeader(
         ) {
             Icon(Icons.Outlined.Forum, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
-            SideChatSwitcher(state = state, onSelectSideChat = onSelectSideChat)
+            SideChatSwitcher(state = state, onSelectSideChat = onSelectSideChat, onStorageChange = onStorageChange)
             Spacer(Modifier.weight(1f))
             if (state.turns.isNotEmpty() && !state.busy) {
                 if (state.saved) {
@@ -385,10 +396,18 @@ private fun SideChatHeader(
     }
 }
 
-/** "Side chat" and a chevron that lists this chat's side chats, the shown one checked. */
+/**
+ * "Side chat" and a chevron that lists this chat's side chats, the shown one checked, then the type
+ * new ones get where the user can change it.
+ */
 @Composable
-private fun SideChatSwitcher(state: SideChatState, onSelectSideChat: (Int) -> Unit) {
+private fun SideChatSwitcher(
+    state: SideChatState,
+    onSelectSideChat: (Int) -> Unit,
+    onStorageChange: (SideChatStorage) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
+    var choosingStorage by rememberSaveable { mutableStateOf(false) }
     val switchLabel = stringResource(Res.string.side_chat_switch)
     Box {
         Row(
@@ -408,6 +427,7 @@ private fun SideChatSwitcher(state: SideChatState, onSelectSideChat: (Int) -> Un
                 title = state.currentTitle ?: newTitle,
                 lastActivity = state.lastActivity,
                 readOnly = state.readOnly,
+                saved = state.saved,
             )
             val chats = (state.others + shownChat).sortedBy { it.id }
             chats.forEach { chat ->
@@ -439,7 +459,39 @@ private fun SideChatSwitcher(state: SideChatState, onSelectSideChat: (Int) -> Un
                     modifier = Modifier.semantics { selected = shown },
                 )
             }
+            val storage = state.storageChoice
+            if (storage != null) {
+                AdaptiveDivider(Modifier.padding(vertical = 4.dp))
+                DropdownMenuItem(
+                    text = {
+                        Column(Modifier.widthIn(max = 260.dp)) {
+                            SideChatStorageName(storage)
+                            Text(
+                                text = sideChatStorageSummary(storage),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        choosingStorage = true
+                    },
+                )
+            }
         }
+    }
+    val storage = state.storageChoice
+    if (choosingStorage && storage != null) {
+        SideChatStorageDialog(
+            selected = storage,
+            onSave = {
+                choosingStorage = false
+                onStorageChange(it)
+            },
+            onDismiss = { choosingStorage = false },
+        )
     }
 }
 
@@ -658,14 +710,16 @@ private fun SideChatQuoteChip(quote: String, onRemove: () -> Unit) {
     )
 }
 
-/** "5m ago · Ended" under a side chat in the switcher; null for one not yet answered. */
+/** "5m ago · Ended" or "5m ago · Saved" under a side chat in the switcher; null for one not yet answered. */
 @Composable
 private fun sideChatDetail(chat: SideChatSummary): String? {
     val format = LocalDateTimeFormat.current
     val reference = LocalRelativeTimeReference.current
     val ago = chat.lastActivity?.let { at -> remember(at, format, reference) { at.listLabel(format, reference) }.resolve() }
     val ended = if (chat.readOnly) stringResource(Res.string.side_chat_ended) else null
-    return listOfNotNull(ago, ended).joinToString(" · ").ifEmpty { null }
+    // An unanswered one may have no chat to its name yet.
+    val saved = if (chat.saved && ago != null) stringResource(Res.string.side_chat_saved) else null
+    return listOfNotNull(ago, ended, saved).joinToString(" · ").ifEmpty { null }
 }
 
 private val KeepDragsInBody = object : NestedScrollConnection {

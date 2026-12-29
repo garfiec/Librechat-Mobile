@@ -258,11 +258,14 @@
     <string name="web_search_first_built_in">Utamakan penelusuran bawaan</string>
     <string name="web_search_first_built_in_desc">Penelusuran milik penyedia model (OpenAI, Claude, Gemini, OpenRouter). Memakai penelusuran LibreChat untuk model lain.</string>
     <string name="side_chats_title">Obrolan samping</string>
-    <string name="side_chats_desc">Obrolan samping menjawab pertanyaan tentang suatu obrolan tanpa menambah isinya. Pilih tempat pertanyaan itu disimpan. Ini berlaku untuk obrolan samping yang Anda mulai dari sekarang.</string>
+    <string name="side_chats_desc">Bertanya tentang suatu obrolan di samping, tanpa menambah isinya. Pilihan Anda berlaku untuk obrolan samping yang Anda mulai dari sekarang.</string>
+    <string name="side_chats_recommended">Disarankan</string>
     <string name="side_chats_temporary">Obrolan samping Switchboard</string>
-    <string name="side_chats_temporary_desc">Disarankan. Berjalan di salinan tersembunyi yang dihapus saat Anda keluar dari obrolan, jadi daftar obrolan tetap rapi dan tidak ada yang perlu dibereskan. Berakhir saat obrolan berlanjut, dan tidak bisa disimpan.</string>
+    <string name="side_chats_temporary_desc">Obrolan sementara untuk bertanya tanpa memengaruhi obrolan utama.</string>
+    <string name="side_chats_temporary_summary">Sementara, tidak memengaruhi obrolan utama</string>
     <string name="side_chats_saved">Obrolan samping LibreChat</string>
-    <string name="side_chats_saved_desc">Seperti di LibreChat web. Setiap obrolan samping disimpan di daftar Anda sebagai obrolan terpisah, dengan nama yang sama seperti aslinya dan tanpa tautan kembali. Anda bisa membukanya sebagai obrolan utama dan melanjutkan di sana, tetapi yang tidak diperlukan harus Anda hapus sendiri.</string>
+    <string name="side_chats_saved_desc">Seperti di LibreChat web. Setiap obrolan samping disimpan di daftar Anda sebagai obrolan terpisah yang bisa Anda buka dan lanjutkan.</string>
+    <string name="side_chats_saved_summary">Disimpan sebagai obrolan terpisah</string>
     <string name="chat_header_content_title_option">Judul</string>
     <string name="chat_header_content_model">Model</string>
     <string name="chat_header_content_none">Tidak ada</string>

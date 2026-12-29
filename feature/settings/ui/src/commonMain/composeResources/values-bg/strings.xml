@@ -264,11 +264,14 @@
     <string name="web_search_first_built_in">Първо вграденото търсене</string>
     <string name="web_search_first_built_in_desc">Собственото търсене на доставчика на модела (OpenAI, Claude, Gemini, OpenRouter). За другите модели се използва търсенето на LibreChat.</string>
     <string name="side_chats_title">Странични чатове</string>
-    <string name="side_chats_desc">Страничният чат отговаря на въпроси за даден чат, без да добавя към него. Изберете къде се пазят тези въпроси. Важи за страничните чатове, които започнете оттук нататък.</string>
+    <string name="side_chats_desc">Питайте за даден чат отстрани, без да добавяте към него. Изборът важи за страничните чатове, които започнете оттук нататък.</string>
+    <string name="side_chats_recommended">Препоръчително</string>
     <string name="side_chats_temporary">Странични чатове на Switchboard</string>
-    <string name="side_chats_temporary_desc">Препоръчително. Работи в скрито копие, което се изтрива, когато напуснете чата, така че списъкът с чатове остава подреден и няма какво да се чисти. Приключва, когато чатът продължи, и не може да се запази.</string>
+    <string name="side_chats_temporary_desc">Временен чат за въпроси, който не влияе на основния чат.</string>
+    <string name="side_chats_temporary_summary">Временен, не влияе на основния чат</string>
     <string name="side_chats_saved">Странични чатове на LibreChat</string>
-    <string name="side_chats_saved_desc">Както в уеб версията на LibreChat. Всеки страничен чат се записва в списъка ви като отделен чат, със същото име като оригинала и без връзка към него. Можете да го отворите като основен чат и да продължите там, но ненужните трябва да изтриете сами.</string>
+    <string name="side_chats_saved_desc">Както в уеб версията на LibreChat. Всеки страничен чат се записва в списъка ви като отделен чат, който можете да отворите и продължите.</string>
+    <string name="side_chats_saved_summary">Записват се като отделни чатове</string>
     <string name="chat_header_content_title_option">Заглавие</string>
     <string name="chat_header_content_model">Модел</string>
     <string name="chat_header_content_none">Нищо</string>
