@@ -193,17 +193,45 @@ internal fun rememberStreamingCursorInlineContent(): MarkdownInlineContent =
     markdownInlineContent(StreamingCursorInlineContent)
 
 /**
- * A `<br>` written in prose breaks the line (web's `breaks.ts`); any other inline HTML stays dropped.
- * Every prose annotator falls back to it, and find counts through [ProseMarkdownAnnotator], so the
- * text drawn and the text searched keep the same characters.
+ * A newline or a `<br>` written in prose breaks the line, as on web (`whitespace-pre-wrap` paragraphs
+ * and `breaks.ts`): the two side by side are one break, and the indent after a newline is dropped.
+ * Any other inline HTML stays dropped. Every prose annotator falls back to it, and find counts
+ * through [ProseMarkdownAnnotator], so the text drawn and the text searched keep the same characters.
  */
 internal val lineBreakAnnotate: AnnotatedString.Builder.(String, ASTNode) -> Boolean = { content, child ->
-    val lineBreak = child.type == MarkdownTokenTypes.HTML_TAG &&
-        !child.isInCode() &&
-        isLineBreakTag(child.getTextInNode(content))
-    if (lineBreak) append('\n')
-    lineBreak
+    when (child.type) {
+        MarkdownTokenTypes.HTML_TAG -> {
+            val lineBreak = !child.isInCode() && isLineBreakTag(child.getTextInNode(content))
+            if (lineBreak) append('\n')
+            lineBreak
+        }
+        MarkdownTokenTypes.EOL -> {
+            val prose = !child.isInCode()
+            if (prose && !touchesLineBreakTag(content, child)) append('\n')
+            prose
+        }
+        MarkdownTokenTypes.WHITE_SPACE ->
+            content.getOrNull(child.startOffset - 1) == '\n' && !child.isInCode()
+        else -> false
+    }
 }
+
+/** Whether a parsed `<br>` (not an escaped one) ends the line before [eol] or starts the line after it. */
+private fun touchesLineBreakTag(content: String, eol: ASTNode): Boolean {
+    var before = eol.startOffset
+    while (before > 0 && content[before - 1].isBlankInLine()) before--
+    var after = eol.endOffset
+    while (after < content.length && content[after].isBlankInLine()) after++
+    // Looking through the siblings costs a pass over the paragraph, so only beside a bracket.
+    if (content.getOrNull(before - 1) != '>' && content.getOrNull(after) != '<') return false
+    return eol.parent?.children.orEmpty().any {
+        it.type == MarkdownTokenTypes.HTML_TAG &&
+            (it.endOffset == before || it.startOffset == after) &&
+            isLineBreakTag(it.getTextInNode(content))
+    }
+}
+
+private fun Char.isBlankInLine() = this == ' ' || this == '\t'
 
 /** The renderer's default, hoisted so the non-cursor path allocates nothing per composition. */
 internal val ProseMarkdownAnnotator: MarkdownAnnotator = markdownAnnotator(annotate = lineBreakAnnotate)
