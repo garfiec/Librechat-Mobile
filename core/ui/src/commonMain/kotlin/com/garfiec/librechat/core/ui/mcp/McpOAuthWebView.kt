@@ -61,6 +61,8 @@ fun McpOAuthSignInDialog(
     onOutcome: (McpOAuthOutcome) -> Unit,
     /** The server's title, shown in place of its key when set. */
     displayName: String? = null,
+    /** The bar's title, when "Sign in to" a server doesn't describe the flow. */
+    title: String? = null,
 ) {
     val currentOnOutcome by rememberUpdatedState(onOutcome)
     var reported by remember(launch) { mutableStateOf(false) }
@@ -86,13 +88,17 @@ fun McpOAuthSignInDialog(
                             BarIcons.Close,
                             stringResource(Res.string.mcp_oauth_sign_in_close),
                         ) { report(McpOAuthOutcome.Abandoned) },
-                        title = BarTitle(stringResource(Res.string.mcp_oauth_sign_in_title, serverLabel)),
+                        title = BarTitle(title ?: stringResource(Res.string.mcp_oauth_sign_in_title, serverLabel)),
                     ),
                     belowBar = location?.let { current -> { PageLocationRow(current) } },
                 )
                 McpOAuthWebView(
                     launch = launch,
-                    onOutcome = report,
+                    // Closing reports from this dialog, so the page abandons only a load that failed.
+                    onOutcome = { outcome ->
+                        val loadFailed = outcome == McpOAuthOutcome.Abandoned && launch.backgroundReturnPath != null
+                        report(if (loadFailed) McpOAuthOutcome.Error(McpOAuthNavigationGate.PAGE_NOT_LOADED) else outcome)
+                    },
                     onLocationChange = { location = it },
                     modifier = Modifier
                         .fillMaxSize()

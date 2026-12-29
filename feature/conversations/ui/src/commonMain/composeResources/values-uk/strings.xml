@@ -189,7 +189,8 @@
     <string name="remove_account">Прибрати акаунт</string>
     <string name="account_signed_out">Ви вийшли · %1$s</string>
     <string name="account_two_factor_setup_required">Увійдіть і налаштуйте 2FA (тепер обов'язково) · %1$s</string>
-    <string name="remove_account_message">Акаунт %1$s і його дані буде видалено з цього пристрою. Акаунт на сервері це не зачепить.</string>
+    <string name="remove_account_message">Акаунт %1$s і його дані буде видалено з цього пристрою. Ви також вийдете з акаунта на сервері, і будь-який фоновий вхід завершиться, тому розклади можуть призупинитися.</string>
+    <string name="remove_account_message_signed_out">Акаунт %1$s і його дані буде видалено з цього пристрою. Акаунт на сервері це не зачепить.</string>
     <string name="remove_account_title">Прибрати акаунт?</string>
     <string name="drawer_running_chats">Виконуються</string>
     <string name="search_visible_only_chip">Лише відповіді</string>

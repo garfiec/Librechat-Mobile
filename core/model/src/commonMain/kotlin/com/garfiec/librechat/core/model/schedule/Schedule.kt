@@ -378,7 +378,7 @@ object ScheduleDisabledReason {
     const val PROJECT_DELETED = "project_deleted"
     const val PROJECT_REQUIRED = "project_required"
 
-    /** The schedule acts as the user and needs a stored background sign-in (made on the web only). */
+    /** The schedule acts as the user and needs a stored background sign-in. */
     const val SIGN_IN_REQUIRED = "sign_in_required"
 }
 

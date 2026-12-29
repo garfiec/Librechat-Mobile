@@ -189,7 +189,8 @@
     <string name="remove_account">Gỡ tài khoản</string>
     <string name="account_signed_out">Đã đăng xuất · %1$s</string>
     <string name="account_two_factor_setup_required">Đăng nhập để thiết lập 2FA (hiện là bắt buộc) · %1$s</string>
-    <string name="remove_account_message">%1$s và dữ liệu của tài khoản này sẽ bị xóa khỏi thiết bị. Tài khoản trên máy chủ không bị ảnh hưởng.</string>
+    <string name="remove_account_message">%1$s và dữ liệu của tài khoản này sẽ bị xóa khỏi thiết bị. Thao tác này cũng đăng xuất bạn trên máy chủ và kết thúc mọi đăng nhập nền, nên các lịch có thể bị tạm dừng.</string>
+    <string name="remove_account_message_signed_out">%1$s và dữ liệu của tài khoản này sẽ bị xóa khỏi thiết bị. Tài khoản trên máy chủ không bị ảnh hưởng.</string>
     <string name="remove_account_title">Gỡ tài khoản?</string>
     <string name="drawer_running_chats">Đang chạy</string>
     <string name="search_visible_only_chip">Chỉ câu trả lời</string>

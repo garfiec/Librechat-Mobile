@@ -189,7 +189,8 @@
     <string name="remove_account">Hapus akun</string>
     <string name="account_signed_out">Sudah keluar · %1$s</string>
     <string name="account_two_factor_setup_required">Masuk untuk menyiapkan 2FA, kini wajib · %1$s</string>
-    <string name="remove_account_message">%1$s dan datanya akan dihapus dari perangkat ini. Akun di server tidak terpengaruh.</string>
+    <string name="remove_account_message">%1$s dan datanya akan dihapus dari perangkat ini. Ini juga mengeluarkan Anda dari server dan mengakhiri login latar belakang apa pun, sehingga jadwal mungkin dijeda.</string>
+    <string name="remove_account_message_signed_out">%1$s dan datanya akan dihapus dari perangkat ini. Akun di server tidak terpengaruh.</string>
     <string name="remove_account_title">Hapus akun?</string>
     <string name="drawer_running_chats">Berjalan</string>
     <string name="search_visible_only_chip">Hanya jawaban</string>

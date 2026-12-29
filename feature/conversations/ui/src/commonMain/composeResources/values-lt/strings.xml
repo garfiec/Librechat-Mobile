@@ -189,7 +189,8 @@
     <string name="remove_account">Pašalinti paskyrą</string>
     <string name="account_signed_out">Atsijungta · %1$s</string>
     <string name="account_two_factor_setup_required">Prisijunkite, kad nustatytumėte privalomą dviejų veiksnių autentifikavimą · %1$s</string>
-    <string name="remove_account_message">Paskyra %1$s ir jos duomenys bus pašalinti iš šio įrenginio. Paskyra serveryje liks nepakeista.</string>
+    <string name="remove_account_message">Paskyra %1$s ir jos duomenys bus pašalinti iš šio įrenginio. Taip pat būsite atjungti serveryje ir baigsis bet koks prisijungimas fone, todėl tvarkaraščiai gali būti pristabdyti.</string>
+    <string name="remove_account_message_signed_out">Paskyra %1$s ir jos duomenys bus pašalinti iš šio įrenginio. Paskyra serveryje liks nepakeista.</string>
     <string name="remove_account_title">Pašalinti paskyrą?</string>
     <string name="drawer_running_chats">Vykdomi</string>
     <string name="search_visible_only_chip">Tik atsakymai</string>

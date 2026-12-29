@@ -189,7 +189,8 @@
     <string name="remove_account">حذف حساب</string>
     <string name="account_signed_out">خارج از حساب · %1$s</string>
     <string name="account_two_factor_setup_required">برای راه‌اندازی 2FA که اکنون الزامی است، وارد شوید · %1$s</string>
-    <string name="remove_account_message">حساب %1$s و داده‌های آن از این دستگاه حذف می‌شوند. حساب روی سرور تغییری نمی‌کند.</string>
+    <string name="remove_account_message">حساب %1$s و داده‌های آن از این دستگاه حذف می‌شوند. این کار شما را از سرور هم خارج می‌کند و هر ورود پس‌زمینه را پایان می‌دهد، بنابراین ممکن است زمان‌بندی‌ها متوقف شوند.</string>
+    <string name="remove_account_message_signed_out">حساب %1$s و داده‌های آن از این دستگاه حذف می‌شوند. حساب روی سرور تغییری نمی‌کند.</string>
     <string name="remove_account_title">حساب حذف شود؟</string>
     <string name="drawer_running_chats">در حال اجرا</string>
     <string name="search_visible_only_chip">فقط پاسخ‌ها</string>

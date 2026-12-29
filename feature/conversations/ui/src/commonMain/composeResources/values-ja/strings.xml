@@ -123,7 +123,8 @@
     <string name="remove_account">アカウントを削除</string>
     <string name="account_signed_out">サインアウト済み · %1$s</string>
     <string name="account_two_factor_setup_required">サインインして 2FA を設定してください（必須になりました） · %1$s</string>
-    <string name="remove_account_message">%1$s とそのデータがこのデバイスから削除されます。サーバー上のアカウントには影響しません。</string>
+    <string name="remove_account_message">%1$s とそのデータがこのデバイスから削除されます。サーバーからもサインアウトされ、バックグラウンドサインインも終了するため、スケジュールが一時停止する場合があります。</string>
+    <string name="remove_account_message_signed_out">%1$s とそのデータがこのデバイスから削除されます。サーバー上のアカウントには影響しません。</string>
     <string name="remove_account_title">アカウントを削除しますか？</string>
     <string name="drawer_running_chats">実行中</string>
     <!-- Message search -->

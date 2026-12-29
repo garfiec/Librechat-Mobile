@@ -21,6 +21,7 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
+import com.garfiec.librechat.core.data.repository.BackgroundSignInRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
 import com.garfiec.librechat.core.data.repository.CodeMachinesRepository
@@ -71,6 +72,7 @@ class SettingsModuleVerificationTest {
                 InsightsRepository::class,
                 ArtifactDraftRepository::class,
                 IntegrationsRepository::class,
+                BackgroundSignInRepository::class,
                 Context::class,
                 Application::class,
                 // Supplied by a ViewModel's CreationExtras at resolution time, never declared.

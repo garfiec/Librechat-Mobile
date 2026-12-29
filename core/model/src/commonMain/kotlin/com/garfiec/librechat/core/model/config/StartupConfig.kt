@@ -224,6 +224,11 @@ data class StartupConfig(
      * chats stay readable and deletable, and every other write answers `501 SCHEDULES_NOT_SUPPORTED`.
      */
     val automationsUnavailable: String? = null,
+    /**
+     * Unattended runs of single sign-on users need a stored sign-in here (0.9.0-rc1, post-login only).
+     * Whether this user may store one is the status route's answer, asked only while this is true.
+     */
+    val backgroundSignIn: Boolean = false,
 ) {
     /** The resolved MCP Apps policy; [McpAppsPolicy.enabled] is the gate for every App row. */
     val mcpAppsPolicy: McpAppsPolicy

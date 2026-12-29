@@ -8741,6 +8741,34 @@
       },
       "why": "Which text files may be edited, and how their line endings and byte order mark are kept.",
       "failure_mode": "A file edited here comes back with other line endings than on the web, so every line of it reads as changed."
+    },
+    {
+      "id": "background-sign-in-return",
+      "upstream": {
+        "file": "packages/data-provider/src/types/channelRuns.ts",
+        "symbol": "BACKGROUND_SIGN_IN_PATH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/repository/BackgroundSignInRepository.kt",
+        "symbol": "PAGE_PATH"
+      },
+      "why": "The web page a background sign-in returns to: the in-app page ends on it, and the browser fallback opens it.",
+      "failure_mode": "The browser fallback opens a page that doesn't exist."
+    },
+    {
+      "id": "background-sign-in-result",
+      "upstream": {
+        "file": "packages/api/src/auth/background/http.ts",
+        "symbol": "BACKGROUND_SIGN_IN_RESULT_PARAM",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/mcp/McpOAuthNavigationGate.kt",
+        "symbol": "backgroundOutcome; the cookie name in BackgroundSignInApi.FLOW_COOKIE"
+      },
+      "why": "The cookie, query parameter and values by which the callback says whether a background sign-in was stored.",
+      "failure_mode": "The in-app page boots the web app after a sign-in instead of closing, or every start fails for want of its cookie."
     }
   ]
 }

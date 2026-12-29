@@ -123,7 +123,8 @@
     <string name="remove_account">Retirer le compte</string>
     <string name="account_signed_out">Déconnecté · %1$s</string>
     <string name="account_two_factor_setup_required">Connectez-vous pour configurer la 2FA, désormais obligatoire · %1$s</string>
-    <string name="remove_account_message">%1$s et ses données seront retirés de cet appareil. Le compte sur le serveur n'est pas affecté.</string>
+    <string name="remove_account_message">%1$s et ses données seront retirés de cet appareil. Cela vous déconnecte aussi du serveur et met fin à toute connexion en arrière-plan ; des planifications peuvent donc être suspendues.</string>
+    <string name="remove_account_message_signed_out">%1$s et ses données seront retirés de cet appareil. Le compte sur le serveur n'est pas affecté.</string>
     <string name="remove_account_title">Retirer le compte ?</string>
     <string name="drawer_running_chats">En cours</string>
     <!-- Message search -->

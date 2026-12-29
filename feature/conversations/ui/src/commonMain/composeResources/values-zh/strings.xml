@@ -123,7 +123,8 @@
     <string name="remove_account">移除账户</string>
     <string name="account_signed_out">已退出登录 · %1$s</string>
     <string name="account_two_factor_setup_required">登录以设置 2FA（现为必需） · %1$s</string>
-    <string name="remove_account_message">%1$s 及其数据将从此设备中移除。服务器上的账户不受影响。</string>
+    <string name="remove_account_message">%1$s 及其数据将从此设备中移除。这也会使你在服务器上退出登录并结束任何后台登录，因此计划可能会暂停。</string>
+    <string name="remove_account_message_signed_out">%1$s 及其数据将从此设备中移除。服务器上的账户不受影响。</string>
     <string name="remove_account_title">移除账户？</string>
     <string name="drawer_running_chats">运行中</string>
     <!-- Message search -->

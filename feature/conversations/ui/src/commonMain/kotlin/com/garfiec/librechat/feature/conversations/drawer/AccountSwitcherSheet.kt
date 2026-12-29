@@ -83,6 +83,7 @@ import com.garfiec.librechat.feature.conversations.resources.cd_active_account
 import com.garfiec.librechat.feature.conversations.resources.remove
 import com.garfiec.librechat.feature.conversations.resources.remove_account
 import com.garfiec.librechat.feature.conversations.resources.remove_account_message
+import com.garfiec.librechat.feature.conversations.resources.remove_account_message_signed_out
 import com.garfiec.librechat.feature.conversations.resources.remove_account_title
 import com.garfiec.librechat.feature.conversations.resources.settings
 import kotlinx.coroutines.Job
@@ -403,7 +404,13 @@ fun RemoveAccountDialog(
         onDismiss = onDismiss,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(Res.string.remove_account_message, account.displayLabel))
+                // A signed-out account has no session left to end on the server.
+                val message = if (account.needsSignIn) {
+                    Res.string.remove_account_message_signed_out
+                } else {
+                    Res.string.remove_account_message
+                }
+                Text(stringResource(message, account.displayLabel))
                 if (account.hasUnpublishedArtifactEdits) Text(stringResource(UiRes.string.artifact_edits_lost))
             }
         },

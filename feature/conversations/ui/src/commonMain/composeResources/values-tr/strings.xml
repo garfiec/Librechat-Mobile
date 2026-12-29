@@ -189,7 +189,8 @@
     <string name="remove_account">Hesabı kaldır</string>
     <string name="account_signed_out">Çıkış yapıldı · %1$s</string>
     <string name="account_two_factor_setup_required">Artık zorunlu olan 2FA'yı kurmak için giriş yapın · %1$s</string>
-    <string name="remove_account_message">%1$s ve verileri bu cihazdan kaldırılacak. Sunucudaki hesap etkilenmez.</string>
+    <string name="remove_account_message">%1$s ve verileri bu cihazdan kaldırılacak. Bu, sunucudaki oturumunuzu da kapatır ve arka planda oturum açmayı sonlandırır; bu yüzden zamanlamalar duraklatılabilir.</string>
+    <string name="remove_account_message_signed_out">%1$s ve verileri bu cihazdan kaldırılacak. Sunucudaki hesap etkilenmez.</string>
     <string name="remove_account_title">Hesap kaldırılsın mı?</string>
     <string name="drawer_running_chats">Çalışıyor</string>
     <string name="search_visible_only_chip">Yalnızca yanıtlar</string>

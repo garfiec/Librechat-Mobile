@@ -16,6 +16,7 @@ import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
 import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.api.AuthApi
+import com.garfiec.librechat.core.network.api.BackgroundSignInApi
 import com.garfiec.librechat.core.network.api.BalanceApi
 import com.garfiec.librechat.core.network.api.BannerApi
 import com.garfiec.librechat.core.network.api.ChatApi
@@ -104,6 +105,7 @@ class DataModuleVerificationTest {
                 EndpointTokenApi::class,
                 ProjectsApi::class,
                 IntegrationsApi::class,
+                BackgroundSignInApi::class,
                 MessagesApi::class,
                 FavoritesApi::class,
                 FilesApi::class,

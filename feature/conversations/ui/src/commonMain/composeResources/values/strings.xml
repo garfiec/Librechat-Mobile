@@ -206,7 +206,8 @@
     <string name="remove_account">Remove account</string>
     <string name="account_signed_out">Signed out · %1$s</string>
     <string name="account_two_factor_setup_required">Sign in to set up 2FA, now required · %1$s</string>
-    <string name="remove_account_message">%1$s and its data will be removed from this device. The account on the server is not affected.</string>
+    <string name="remove_account_message">%1$s and its data will be removed from this device. This also signs you out on the server and ends any background sign-in, so schedules may pause.</string>
+    <string name="remove_account_message_signed_out">%1$s and its data will be removed from this device. The account on the server is not affected.</string>
     <string name="remove_account_title">Remove account?</string>
     <string name="drawer_running_chats">Running</string>
     <string name="search_visible_only_chip">Answers only</string>

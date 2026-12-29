@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.ui.media.AvatarImagePreparer
 import com.garfiec.librechat.feature.settings.viewmodel.AccountSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ApiKeysViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.AppearanceSettingsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ChatLayoutSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.ChatSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.CodeExecutionViewModel
@@ -102,6 +103,7 @@ val settingsModule = module {
     viewModelOf(::PasskeysViewModel)
     viewModelOf(::PullRequestAccountViewModel)
     viewModelOf(::IntegrationAccountsViewModel)
+    viewModelOf(::BackgroundSignInViewModel)
     viewModelOf(::ConversationImportViewModel)
     viewModel { CodeExecutionViewModel(get(), get(), get(), get()) }
     // viewModelOf can't read parametersOf: the page takes the attempt it approves.

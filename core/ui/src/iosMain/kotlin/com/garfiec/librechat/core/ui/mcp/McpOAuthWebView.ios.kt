@@ -51,7 +51,6 @@ private const val COOKIE_SET_TIMEOUT_MS = 2_000L
 @OptIn(ExperimentalForeignApi::class)
 private class McpOAuthNavigationDelegate(
     private val gate: McpOAuthNavigationGate,
-    private val serverHosts: Set<String>,
     private val onOutcome: State<(McpOAuthOutcome) -> Unit>,
     private val onLocationChange: State<(McpOAuthPageLocation) -> Unit>,
     private val tls: WebViewTls?,
@@ -84,8 +83,8 @@ private class McpOAuthNavigationDelegate(
         decisionHandler(WKNavigationResponsePolicy.WKNavigationResponsePolicyAllow)
         val response = decidePolicyForNavigationResponse.response as? NSHTTPURLResponse ?: return
         if (!decidePolicyForNavigationResponse.forMainFrame) return
-        val host = response.URL?.host?.lowercase() ?: return
-        if (response.statusCode >= 400 && host in serverHosts) finish(webView, McpOAuthOutcome.Error(null))
+        val url = response.URL?.absoluteString ?: return
+        if (response.statusCode >= 400 && gate.isServerPage(url)) finish(webView, McpOAuthOutcome.Error(null))
     }
 
     // The provider's redirect lands on the LibreChat server, which may need the app's TLS settings.
@@ -148,8 +147,7 @@ internal actual fun McpOAuthWebView(
     val tls = LocalWebViewTls.current
     val delegate = remember(launch, tls) {
         McpOAuthNavigationDelegate(
-            gate = McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl),
-            serverHosts = origins.mapNotNull { NSURL.URLWithString(it)?.host?.lowercase() }.toSet(),
+            gate = McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl, launch.backgroundReturnPath),
             onOutcome = currentOnOutcome,
             onLocationChange = currentOnLocationChange,
             tls = tls,

@@ -144,6 +144,14 @@
   session.
 - Disconnect failure stays in the dialog; if the re-read shows the grant gone, close as on success.
 
+## Background sign-in (Account › Connected accounts)
+- `BackgroundSignInViewModel` asks for the status only while the config sets `backgroundSignIn`, and shows
+  the row only when the status says `enabled` (it already checks the provider and permissions). A failed
+  read shows as failed with Retry, never as "Not signed in".
+- However the sign-in page ends, the re-read status decides: stored means a later `connectedAt`, since a
+  refused renewal leaves the earlier sign-in connected.
+- Every text about what it does or stops is built from the status's `runs`.
+
 ## Change email
 - Gate `isEmailChangeAvailable`: `provider == "local"` (null is NOT local), `emailEnabled`,
   `allowEmailChange`, and hidden only on a server known to predate the route (`isRuledOut`).

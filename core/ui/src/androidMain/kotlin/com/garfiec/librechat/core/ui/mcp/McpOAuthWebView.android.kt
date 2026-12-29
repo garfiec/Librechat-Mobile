@@ -2,7 +2,6 @@ package com.garfiec.librechat.core.ui.mcp
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
-import android.net.Uri
 import android.net.http.SslError
 import android.view.ViewGroup
 import android.webkit.ClientCertRequest
@@ -40,9 +39,10 @@ internal actual fun McpOAuthWebView(
     val tls = LocalWebViewTls.current
     val storageOf = LocalSignInPageStorage.current
     val scope = rememberCoroutineScope()
-    val gate = remember(launch) { McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl) }
+    val gate = remember(launch) {
+        McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl, launch.backgroundReturnPath)
+    }
     val origins = remember(launch) { mcpOAuthCookieOrigins(launch.serverUrl, launch.authorizationUrl) }
-    val serverHosts = remember(origins) { origins.mapNotNull { Uri.parse(it).host?.lowercase() }.toSet() }
 
     AndroidView(
         modifier = modifier,
@@ -135,7 +135,7 @@ internal actual fun McpOAuthWebView(
                     ) {
                         super.onReceivedHttpError(view, request, errorResponse)
                         if (!request.isForMainFrame) return
-                        if (request.url.host?.lowercase() !in serverHosts) return
+                        if (!gate.isServerPage(request.url.toString())) return
                         finish(view, McpOAuthOutcome.Error(null))
                     }
                 }
