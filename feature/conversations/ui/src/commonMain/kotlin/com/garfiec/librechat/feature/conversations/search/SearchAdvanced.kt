@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +55,7 @@ import com.garfiec.librechat.core.model.search.SearchSource
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
@@ -259,7 +259,7 @@ private fun <T> DropdownChip(label: String, active: Boolean, choices: List<Pair<
         )
         AdaptiveDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { (text, value) ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(text) },
                     onClick = { open = false; onChoose(value) },
                     // The current choice is ticked, as in the filter sheet's selected pill.

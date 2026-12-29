@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.garfiec.librechat.core.ui.glass.GlassControlColors
+import com.garfiec.librechat.core.ui.glass.GlassPressFade
 import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 
 /**
@@ -58,20 +59,22 @@ fun AdaptiveButton(
         }
         return
     }
-    Button(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = active,
-        shape = CircleShape,
-        colors = shownColors,
-        elevation = null,
-        border = null,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-    ) {
-        val row = this
-        ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)) {
-            row.BusyContent(loading, content)
+    GlassPressFade(interactionSource) { source, fade ->
+        Button(
+            onClick = onClick,
+            modifier = modifier.then(fade),
+            enabled = active,
+            shape = CircleShape,
+            colors = shownColors,
+            elevation = null,
+            border = null,
+            contentPadding = contentPadding,
+            interactionSource = source,
+        ) {
+            val row = this
+            ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)) {
+                row.BusyContent(loading, content)
+            }
         }
     }
 }
@@ -135,12 +138,8 @@ fun AdaptiveFilledTonalButton(
 }
 
 /**
- * An M3 [TextButton] in Material. In Liquid Glass it is the iOS plain button: no fill and a capsule
- * press shape, labelled in the accent or in the caller's content colour (red for a destructive
- * action). [shape] only applies in Material.
- *
- * Raw `TextButton` is not in the detekt `ForbiddenImport` list yet: it has close to a hundred call
- * sites, and in Material it renders the same as this wrapper.
+ * An M3 [TextButton] in Material. In Liquid Glass it is the iOS plain button: no fill, labelled in
+ * the accent or in the caller's content colour (red for a destructive action). [shape] only applies in Material.
  */
 @Composable
 fun AdaptiveTextButton(
@@ -155,19 +154,20 @@ fun AdaptiveTextButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    TextButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        // The label colours already match iOS: M3's text button is labelled in the accent.
-        shape = if (isLiquidGlass) CircleShape else shape,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        TextButton(
+            onClick = onClick,
+            modifier = modifier.then(fade),
+            enabled = enabled,
+            shape = if (isLiquidGlass) CircleShape else shape,
+            colors = colors,
+            elevation = elevation,
+            border = border,
+            contentPadding = contentPadding,
+            interactionSource = source,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -183,25 +183,27 @@ private fun GlassBorderedButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val fill = GlassControlColors.fill
-    Button(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled && !loading,
-        shape = CircleShape,
-        colors = ButtonColors(
-            containerColor = fill,
-            // iOS labels a bordered button in the accent. M3's defaults are neutral (outlined) or tonal,
-            // so a caller that kept them gets the accent; one that chose a colour (red) keeps it.
-            contentColor = if (accentLabel) MaterialTheme.colorScheme.primary else colors.contentColor,
-            disabledContainerColor = fill.copy(alpha = fill.alpha * DISABLED_FILL_ALPHA),
-            disabledContentColor = colors.disabledContentColor,
-        ).let { if (loading) it.busy() else it },
-        elevation = null,
-        border = null,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        Button(
+            onClick = onClick,
+            modifier = modifier.then(fade),
+            enabled = enabled && !loading,
+            shape = CircleShape,
+            colors = ButtonColors(
+                containerColor = fill,
+                // iOS labels a bordered button in the accent. M3's defaults are neutral (outlined) or tonal,
+                // so a caller that kept them gets the accent; one that chose a colour (red) keeps it.
+                contentColor = if (accentLabel) MaterialTheme.colorScheme.primary else colors.contentColor,
+                disabledContainerColor = fill.copy(alpha = fill.alpha * DISABLED_FILL_ALPHA),
+                disabledContentColor = colors.disabledContentColor,
+            ).let { if (loading) it.busy() else it },
+            elevation = null,
+            border = null,
+            contentPadding = contentPadding,
+            interactionSource = source,
+            content = content,
+        )
+    }
 }
 
 private fun ButtonColors.busy() = copy(disabledContainerColor = containerColor, disabledContentColor = contentColor)

@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
@@ -115,7 +115,7 @@ internal fun InstructionsField(
                     textAlign = TextAlign.End,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                IconButton(onClick = { menuExpanded = true }) {
+                AdaptiveIconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = stringResource(Res.string.cd_insert_variable),
@@ -126,7 +126,7 @@ internal fun InstructionsField(
                     onDismissRequest = { menuExpanded = false },
                 ) {
                     variables.forEach { (key, label) ->
-                        DropdownMenuItem(
+                        AdaptiveDropdownMenuItem(
                             text = { Text("$label  ($key)") },
                             onClick = {
                                 menuExpanded = false
@@ -194,7 +194,7 @@ internal fun SelectedToolRow(
             }
         }
         trailing?.invoke()
-        IconButton(onClick = onRemove) {
+        AdaptiveIconButton(onClick = onRemove) {
             Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = stringResource(Res.string.cd_remove_item, toolName),

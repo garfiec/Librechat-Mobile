@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -132,7 +131,7 @@ fun PdfPasswordDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = submit,
                 enabled = password.isNotEmpty(),
                 modifier = Modifier.testTag("pdf_password_confirm"),
@@ -141,7 +140,7 @@ fun PdfPasswordDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.pdf_password_cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.pdf_password_cancel)) }
         },
     )
 }

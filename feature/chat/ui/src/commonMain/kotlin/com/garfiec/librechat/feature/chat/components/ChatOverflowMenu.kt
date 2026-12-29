@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ import com.garfiec.librechat.core.model.pullrequest.ConversationPullRequest
 import com.garfiec.librechat.core.model.pullrequest.presentPullRequest
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.menuDragTarget
@@ -181,7 +181,7 @@ fun ChatOverflowMenu(
                         OverflowItem(stringResource(Res.string.schedule_in_chat), Icons.Outlined.Schedule, select, dragTarget)
                     ChatOverflowItem.ARCHIVE ->
                         OverflowItem(stringResource(Res.string.action_archive), Icons.Outlined.Archive, select, dragTarget)
-                    ChatOverflowItem.DELETE -> DropdownMenuItem(
+                    ChatOverflowItem.DELETE -> AdaptiveDropdownMenuItem(
                         text = {
                             Text(
                                 stringResource(Res.string.delete),
@@ -207,7 +207,7 @@ fun ChatOverflowMenu(
 
 @Composable
 private fun OverflowItem(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         modifier = modifier,
         text = { Text(label) },
         onClick = onClick,
@@ -217,7 +217,7 @@ private fun OverflowItem(label: String, icon: ImageVector, onClick: () -> Unit, 
 
 @Composable
 private fun CompareItem(isComparisonEnabled: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         modifier = modifier,
         enabled = enabled,
         text = {
@@ -250,7 +250,7 @@ private fun CompareItem(isComparisonEnabled: Boolean, enabled: Boolean, onClick:
 private fun PullRequestMenuItem(pr: ConversationPullRequest, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val presentation = remember(pr) { presentPullRequest(pr) }
     val summary = pullRequestSummary(pr, presentation)
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         modifier = modifier.semantics { contentDescription = summary },
         text = {
             Column {

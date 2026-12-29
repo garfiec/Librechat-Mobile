@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_tool_cancelled
@@ -82,7 +82,7 @@ fun SkillCallCard(
         onToggle = if (!running && !output.isNullOrBlank()) ({ isExpanded = !isExpanded }) else null,
         trailing = {
             if (onOpenSkill != null) {
-                IconButton(onClick = onOpenSkill, modifier = Modifier.padding(start = 4.dp)) {
+                AdaptiveIconButton(onClick = onOpenSkill, modifier = Modifier.padding(start = 4.dp)) {
                     Icon(
                         Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = stringResource(Res.string.skill_call_open),

@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import com.garfiec.librechat.core.model.endpoint.KeyState
 import com.garfiec.librechat.core.model.media.iconImageUrl
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.LocalServerUrl
 import com.garfiec.librechat.feature.settings.resources.Res
@@ -123,7 +123,7 @@ internal fun ProviderKeyRetryButton(
     modifier: Modifier = Modifier,
 ) {
     val label = stringResource(Res.string.provider_keys_retry_check_cd, endpointLabel)
-    IconButton(
+    AdaptiveIconButton(
         onClick = onRetry,
         enabled = !retrying,
         modifier = modifier.semantics { contentDescription = label },

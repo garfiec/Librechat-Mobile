@@ -14,15 +14,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,12 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.agents.AgentHandoffDisplayData
 import com.garfiec.librechat.feature.agents.resources.*
@@ -124,7 +124,7 @@ fun AgentSubagentsSection(
                                 onClick = {},
                                 label = { Text(label) },
                                 trailingIcon = {
-                                    IconButton(onClick = { onRemoveSubagent(id) }) {
+                                    AdaptiveIconButton(onClick = { onRemoveSubagent(id) }) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
                                             contentDescription = stringResource(Res.string.cd_remove_item, label),
@@ -228,7 +228,7 @@ private fun AddSubagentDialog(
                             onDismissRequest = { dropdownExpanded = false },
                         ) {
                             availableAgents.forEach { agent ->
-                                DropdownMenuItem(
+                                AdaptiveDropdownMenuItem(
                                     text = { Text(agent.name) },
                                     onClick = {
                                         selectedAgent = agent
@@ -242,7 +242,7 @@ private fun AddSubagentDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = { selectedAgent?.let { onSelect(it.id) } },
                 enabled = selectedAgent != null,
             ) {
@@ -250,7 +250,7 @@ private fun AddSubagentDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

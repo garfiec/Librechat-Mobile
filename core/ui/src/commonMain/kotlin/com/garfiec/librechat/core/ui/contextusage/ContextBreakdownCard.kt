@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +54,9 @@ import com.garfiec.librechat.core.model.usage.formatTokens
 import com.garfiec.librechat.core.model.usage.percentOf
 import com.garfiec.librechat.core.model.usage.visibleBreakdown
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
+import com.garfiec.librechat.core.ui.components.adaptiveCaptionTitle
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.context_compact
 import com.garfiec.librechat.core.ui.resources.context_compact_info
@@ -102,7 +103,6 @@ import com.garfiec.librechat.core.ui.resources.context_usage_window
 import com.garfiec.librechat.core.ui.theme.LocalAppLocale
 import com.garfiec.librechat.core.ui.theme.SeriesColors
 import com.garfiec.librechat.core.ui.theme.statusColors
-import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -307,7 +307,7 @@ private fun UsageBlock(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title.uppercaseInAppLocale(),
+                    text = adaptiveCaptionTitle(title),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -376,7 +376,7 @@ private fun PressureAndInsights(visible: VisibleBreakdown, tint: Color?) {
                 Spacer(Modifier.weight(1f))
             }
             if (insights.isNotEmpty()) {
-                IconButton(onClick = { insightsOpen = !insightsOpen }, modifier = Modifier.size(32.dp)) {
+                AdaptiveIconButton(onClick = { insightsOpen = !insightsOpen }, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
                         contentDescription = stringResource(Res.string.context_usage_insights),

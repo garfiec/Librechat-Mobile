@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
@@ -116,7 +116,7 @@ fun QuoteReplySheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val mine = reply.dictating
-            IconButton(
+            AdaptiveIconButton(
                 onClick = if (isRecording) actions.onStopDictation else actions.onStartDictation,
                 // A recording the composer started keeps going there.
                 enabled = !isTranscribing && (mine || !isRecording),

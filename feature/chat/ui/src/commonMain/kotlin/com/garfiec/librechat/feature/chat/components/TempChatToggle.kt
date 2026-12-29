@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_temporary_chat
 import com.garfiec.librechat.feature.chat.resources.temporary_chat_enforced
@@ -47,7 +47,7 @@ fun TempChatToggle(
         },
         animationSpec = tween(TINT_MS),
     )
-    IconButton(
+    AdaptiveIconButton(
         onClick = onToggle,
         modifier = modifier.semantics {
             contentDescription = temporaryChatCd

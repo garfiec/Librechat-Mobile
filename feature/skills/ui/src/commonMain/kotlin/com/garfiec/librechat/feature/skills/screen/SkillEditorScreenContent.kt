@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +50,7 @@ import com.garfiec.librechat.core.model.response.Category
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -347,7 +347,7 @@ private fun CategoryPicker(
 
 @Composable
 private fun CategoryMenuItem(label: String, isSelected: Boolean, onClick: () -> Unit) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingIcon = if (isSelected) {
             { Icon(Icons.Default.Check, contentDescription = null) }

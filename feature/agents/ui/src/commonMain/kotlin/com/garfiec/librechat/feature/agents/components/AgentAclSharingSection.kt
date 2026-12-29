@@ -21,16 +21,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,11 +46,14 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.acl.permissionUpdateFailureText
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.sharing.accessRoleLabel
@@ -308,7 +308,7 @@ private fun PrincipalGrantRow(
                 )
             }
             if (onRevoke != null) {
-                IconButton(onClick = onRevoke, enabled = enabled) {
+                AdaptiveIconButton(onClick = onRevoke, enabled = enabled) {
                     Icon(
                         Icons.Default.Close,
                         contentDescription = stringResource(Res.string.acl_revoke_principal, name),
@@ -377,7 +377,7 @@ private fun PublicToggle(
                 )
                 AdaptiveExposedDropdownMenu(expanded = roleMenu, onDismissRequest = { roleMenu = false }) {
                     roles.forEach { role ->
-                        DropdownMenuItem(
+                        AdaptiveDropdownMenuItem(
                             text = { Text(accessRoleLabel(ResourceType.AGENT, role.accessRoleId, roles)) },
                             onClick = {
                                 onSetPublic(true, role.accessRoleId)
@@ -460,7 +460,7 @@ internal fun GrantAccessDialog(
                         )
                         AdaptiveExposedDropdownMenu(expanded = roleMenu, onDismissRequest = { roleMenu = false }) {
                             roles.forEach { role ->
-                                DropdownMenuItem(
+                                AdaptiveDropdownMenuItem(
                                     text = { Text(accessRoleLabel(ResourceType.AGENT, role.accessRoleId, roles)) },
                                     onClick = {
                                         selectedRole = role.accessRoleId
@@ -529,7 +529,7 @@ private fun DialogErrorRow(message: String, onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) { Text(stringResource(Res.string.acl_retry)) }
+        AdaptiveTextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) { Text(stringResource(Res.string.acl_retry)) }
     }
 }
 

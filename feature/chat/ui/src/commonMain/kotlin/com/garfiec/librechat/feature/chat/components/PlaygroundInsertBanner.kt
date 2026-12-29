@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_playground_cancel
@@ -77,7 +77,7 @@ internal fun PlaygroundInsertBanner(
             if (!insert.ready || insert.saving) {
                 AdaptiveCircularProgressIndicator(modifier = Modifier.padding(horizontal = 8.dp).size(16.dp), strokeWidth = 2.dp)
             }
-            IconButton(onClick = onCancel, enabled = !insert.saving) {
+            AdaptiveIconButton(onClick = onCancel, enabled = !insert.saving) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(Res.string.cd_playground_cancel),

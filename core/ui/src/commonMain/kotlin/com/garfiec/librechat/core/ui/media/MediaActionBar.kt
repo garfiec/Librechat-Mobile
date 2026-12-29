@@ -7,13 +7,13 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 
 /**
  * The standard save/share toolbar for [ZoomableMediaPager], shared by every surface that hosts the
@@ -61,7 +61,7 @@ private fun MediaActionButton(
     action: FileAction,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, enabled = busy == null) {
+    AdaptiveIconButton(onClick = onClick, enabled = busy == null) {
         if (busy == action) {
             AdaptiveCircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
         } else {

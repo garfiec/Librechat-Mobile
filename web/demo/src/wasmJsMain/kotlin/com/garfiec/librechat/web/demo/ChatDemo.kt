@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -35,6 +34,7 @@ import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.components.PAUSE_PANEL_AUTO_ADVANCE_DELAY_MS
 import com.garfiec.librechat.feature.chat.components.PausePanelAutoAdvance
 import com.garfiec.librechat.feature.chat.components.pausePanelActiveIndex
@@ -236,7 +236,7 @@ private fun DemoComposer(params: ChatComposerParams) {
             // "+" opens the app's tools sheet, where the model picker lives.
             val bounce = rememberPressBounce()
             Box(Modifier.pressBounce(bounce, enabled = !isLiquidGlass)) {
-                IconButton(
+                AdaptiveIconButton(
                     onClick = params.onOpenTools,
                     colors = ChatInputDefaults.toolsButtonColors(),
                     modifier = Modifier.size(BoxButtonSize),
@@ -253,7 +253,7 @@ private fun DemoComposer(params: ChatComposerParams) {
         },
         trailingButtons = {
             val bounce = rememberPressBounce()
-            IconButton(
+            AdaptiveIconButton(
                 onClick = if (params.isRecording) params.onStopRecording else params.onStartRecording,
                 enabled = !params.isTranscribing,
                 modifier = Modifier

@@ -13,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,7 +69,7 @@ fun DynamicTagsInput(
                         onClick = {},
                         label = { Text(tag) },
                         trailingIcon = {
-                            IconButton(
+                            AdaptiveIconButton(
                                 onClick = { onTagsChange(tags - tag) },
                                 modifier = Modifier.size(18.dp),
                             ) {

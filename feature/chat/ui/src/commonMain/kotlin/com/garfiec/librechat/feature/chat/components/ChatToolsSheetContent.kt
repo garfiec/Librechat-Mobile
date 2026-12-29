@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,6 +77,7 @@ import com.garfiec.librechat.core.model.preferences.ContextBarPlacement
 import com.garfiec.librechat.core.ui.artifacts.artifactsModeName
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveTile
@@ -734,7 +734,7 @@ private fun ToolTile(
             onLongClickLabel = if (hasMenu) stringResource(Res.string.tool_tile_options) else styleLabel.takeIf { onOpenStyle != null },
         )
         AdaptiveDropdownMenu(expanded = menuOpen && hasMenu, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(pinLabel) },
                 leadingIcon = {
                     Icon(if (pinned) Icons.Outlined.PushPin else Icons.Default.PushPin, contentDescription = null)
@@ -745,7 +745,7 @@ private fun ToolTile(
                 },
             )
             if (onOpenStyle != null) {
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(styleLabel) },
                     leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
                     onClick = {
@@ -869,7 +869,7 @@ private fun McpSectionHeader(
             )
         }
         AdaptiveDropdownMenu(expanded = menuOpen && onPin != null, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(pinLabel) },
                 leadingIcon = { Icon(if (pinned) Icons.Outlined.PushPin else Icons.Default.PushPin, contentDescription = null) },
                 onClick = {

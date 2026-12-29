@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -161,7 +159,7 @@ fun CustomHeadersEditor(
                 }
             }
 
-            TextButton(
+            AdaptiveTextButton(
                 onClick = onAdd,
                 enabled = enabled,
                 modifier = Modifier.align(Alignment.Start).testTag("server_header_add"),
@@ -252,7 +250,7 @@ private fun StackedHeaderRow(
             onToggleReveal = onToggleReveal,
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(
+        AdaptiveTextButton(
             onClick = { onRemove(index) },
             enabled = enabled,
             // Same tag as the icon-button variant: which layout is on screen depends on width, and a
@@ -316,7 +314,7 @@ private fun HeaderValueField(
 
 @Composable
 private fun RemoveHeaderButton(index: Int, enabled: Boolean, onRemove: (Int) -> Unit) {
-    IconButton(
+    AdaptiveIconButton(
         onClick = { onRemove(index) },
         enabled = enabled,
         modifier = Modifier.testTag("server_header_remove_$index"),

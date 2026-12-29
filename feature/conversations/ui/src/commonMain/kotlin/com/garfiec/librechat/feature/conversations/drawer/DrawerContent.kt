@@ -77,7 +77,6 @@ import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -142,7 +141,9 @@ import com.garfiec.librechat.core.model.search.FtsQueryPlan
 import com.garfiec.librechat.core.model.search.MessageSearchHit
 import com.garfiec.librechat.core.model.search.TitleMatch
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
 import com.garfiec.librechat.core.ui.components.DragSelectRowShape
@@ -534,7 +535,7 @@ fun DrawerContent(
 
                 // Search, then close once the field is out: closing turns the slot back into New Chat.
                 Spacer(modifier = Modifier.width(8.dp))
-                Surface(
+                AdaptiveClickableSurface(
                     onClick = { if (searchExpanded) collapseSearch() else searchExpanded = true },
                     modifier = Modifier
                         .fillMaxHeight()
@@ -1174,7 +1175,7 @@ private fun DrawerSearchField(
             ChatFilterButton(filtersOn = filtersOn, onClick = onOpenFilters, tint = hint)
         }
         if (onOpenInSearch != null) {
-            IconButton(onClick = onOpenInSearch, modifier = Modifier.size(36.dp)) {
+            AdaptiveIconButton(onClick = onOpenInSearch, modifier = Modifier.size(36.dp)) {
                 Icon(
                     imageVector = Icons.Default.OpenInFull,
                     contentDescription = stringResource(Res.string.cd_open_search),
@@ -1341,7 +1342,7 @@ private fun DrawerProjectsList(
                     )
                 }
                 if (onCreateProject != null) {
-                    IconButton(onClick = { showCreateDialog = true }) {
+                    AdaptiveIconButton(onClick = { showCreateDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = stringResource(Res.string.project_new),

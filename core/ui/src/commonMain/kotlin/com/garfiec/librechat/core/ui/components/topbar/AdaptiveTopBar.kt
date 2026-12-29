@@ -29,14 +29,11 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -74,7 +71,11 @@ import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
 import com.garfiec.librechat.core.ui.components.LocalInSeparateWindow
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
@@ -216,7 +217,7 @@ private fun MaterialTopBarContent(spec: AdaptiveTopBarSpec, style: MaterialBarSt
     }
     val navigationIcon: @Composable () -> Unit = {
         spec.navigation?.let { nav ->
-            IconButton(onClick = nav.onClick) {
+            AdaptiveIconButton(onClick = nav.onClick) {
                 Icon(imageVector = nav.icon.vector, contentDescription = nav.contentDescription)
             }
         }
@@ -278,7 +279,7 @@ internal class BarActionColors(val default: Color, val accent: Color, val glass:
 @Composable
 internal fun BarActionButton(action: BarAction, colors: BarActionColors) {
     when (action) {
-        is BarAction.Icon -> IconButton(onClick = action.onClick, enabled = action.enabled && !action.busy) {
+        is BarAction.Icon -> AdaptiveIconButton(onClick = action.onClick, enabled = action.enabled && !action.busy) {
             if (action.busy) {
                 AdaptiveCircularProgressIndicator(modifier = Modifier.size(20.dp))
             } else {
@@ -306,7 +307,7 @@ internal fun BarActionButton(action: BarAction, colors: BarActionColors) {
             }
         }
 
-        is BarAction.Text -> TextButton(
+        is BarAction.Text -> AdaptiveTextButton(
             onClick = action.onClick,
             enabled = action.enabled,
             modifier = action.accessibilityLabel?.let { description ->
@@ -343,7 +344,7 @@ internal fun BarActionButton(action: BarAction, colors: BarActionColors) {
             )
         }
 
-        is BarAction.Toggle -> IconButton(
+        is BarAction.Toggle -> AdaptiveIconButton(
             onClick = { action.onCheckedChange(!action.checked) },
             modifier = action.onAnchor?.let { report -> Modifier.onGloballyPositioned { report(it.boundsInRoot()) } }
                 ?: Modifier,
@@ -375,7 +376,7 @@ internal fun BarActionButton(action: BarAction, colors: BarActionColors) {
                     animationSpec = spring(dampingRatio = 0.8f, stiffness = 200f),
                     label = "menuIconRotation",
                 )
-                IconButton(
+                AdaptiveIconButton(
                     onClick = { expanded = true },
                     modifier = if (drag != null) Modifier.menuDragPressEffect(drag) else Modifier,
                 ) {
@@ -411,7 +412,8 @@ private fun BarMenu(
             if (index > 0) {
                 AdaptiveDivider(modifier = if (colors.glass) Modifier.padding(vertical = 4.dp) else Modifier)
             }
-            section.items.forEach { item ->
+            section.items.forEachIndexed { itemIndex, item ->
+                if (item.destructive && itemIndex > 0) AdaptiveMenuGroupDivider()
                 BarDropdownItem(item = item, onSelect = onDismiss, checkTint = colors.accent, drag = drag)
             }
         }
@@ -425,7 +427,7 @@ private fun BarDropdownItem(item: BarMenuItem, onSelect: () -> Unit, checkTint: 
         onSelect()
         item.onClick()
     }
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         modifier = if (item.enabled) Modifier.menuDragTarget(drag, select) else Modifier,
         text = {
             if (item.subtitle == null) {
@@ -518,7 +520,7 @@ private fun SimulatedGlassTopBarContent(spec: AdaptiveTopBarSpec) {
     ) {
         spec.navigation?.let { nav ->
             Box(Modifier.size(ControlSize).glassSurface(style, CircleShape, backdrop), contentAlignment = Alignment.Center) {
-                IconButton(onClick = nav.onClick) {
+                AdaptiveIconButton(onClick = nav.onClick) {
                     Icon(nav.icon.vector, contentDescription = nav.contentDescription)
                 }
             }
@@ -720,7 +722,7 @@ internal fun BarRenameDialog(rename: BarRename, onDismiss: () -> Unit) {
         title = { Text(rename.dialogTitle) },
         text = { AdaptiveOutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true) },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = {
                     val trimmed = value.trim()
                     if (trimmed.isNotEmpty() && trimmed != rename.initial) rename.onCommit(trimmed)
@@ -728,6 +730,6 @@ internal fun BarRenameDialog(rename: BarRename, onDismiss: () -> Unit) {
                 },
             ) { Text(rename.confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(rename.cancelLabel) } },
+        dismissButton = { AdaptiveTextButton(onClick = onDismiss) { Text(rename.cancelLabel) } },
     )
 }

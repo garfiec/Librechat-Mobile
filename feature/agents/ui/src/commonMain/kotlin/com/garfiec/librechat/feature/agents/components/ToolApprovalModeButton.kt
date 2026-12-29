@@ -9,9 +9,7 @@ import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
 import com.garfiec.librechat.feature.agents.util.ToolApprovalConstraint
@@ -56,7 +56,7 @@ internal fun ToolApprovalModeButton(
     val modeLabel = stringResource(approval.mode.label())
     val icon = if (approval.constraint == ToolApprovalConstraint.ASK) Icons.Default.HelpOutline else approval.mode.icon()
     Box(modifier = modifier) {
-        IconButton(onClick = { expanded = true }) {
+        AdaptiveIconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = icon,
                 contentDescription = stringResource(Res.string.tool_approval_mode_cd, modeLabel),
@@ -85,7 +85,7 @@ internal fun ToolApprovalModeButton(
             }
             MODE_ORDER.forEach { mode ->
                 val checked = approval.mode == mode
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(mode.label())) },
                     onClick = {
                         expanded = false
@@ -105,7 +105,7 @@ internal fun ToolApprovalModeButton(
             }
             if (approval.canReset) {
                 AdaptiveDivider()
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(Res.string.tool_approval_reset)) },
                     onClick = {
                         expanded = false

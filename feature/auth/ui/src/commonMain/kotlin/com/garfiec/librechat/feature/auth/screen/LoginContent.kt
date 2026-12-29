@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -220,7 +219,7 @@ fun LoginContent(
                     )
                     if (uiState.offerDiagnosticLog) diagnosticLogLink()
                     if (uiState.refusal == AuthRefusal.EmailNotVerified) {
-                        TextButton(onClick = { onNavigateToVerifyEmail(uiState.email.trim()) }) {
+                        AdaptiveTextButton(onClick = { onNavigateToVerifyEmail(uiState.email.trim()) }) {
                             Text(stringResource(Res.string.resend_verification_email))
                         }
                     }
@@ -240,7 +239,7 @@ fun LoginContent(
                     if (uiState.passwordResetEnabled) {
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        TextButton(onClick = onNavigateToForgotPassword) {
+                        AdaptiveTextButton(onClick = onNavigateToForgotPassword) {
                             Text(stringResource(Res.string.forgot_password))
                         }
                     }
@@ -249,7 +248,7 @@ fun LoginContent(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 if (uiState.registrationEnabled) {
-                    TextButton(onClick = onNavigateToRegister) {
+                    AdaptiveTextButton(onClick = onNavigateToRegister) {
                         Text(stringResource(Res.string.no_account_sign_up))
                     }
                 }
@@ -307,12 +306,12 @@ fun LoginContent(
                 title = { Text(stringResource(Res.string.sso_risk_title)) },
                 text = { Text(stringResource(Res.string.sso_risk_body)) },
                 confirmButton = {
-                    TextButton(onClick = onSsoRiskAccept) {
+                    AdaptiveTextButton(onClick = onSsoRiskAccept) {
                         Text(stringResource(Res.string.continue_button))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = onSsoRiskDismiss) {
+                    AdaptiveTextButton(onClick = onSsoRiskDismiss) {
                         Text(stringResource(Res.string.cancel))
                     }
                 },

@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.glass.GlassBackdrop
+import com.garfiec.librechat.core.ui.glass.GlassPressFade
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.glassSurface
 import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
@@ -57,10 +58,14 @@ fun AdaptiveFloatingActionButton(
     val fabContainer = if (glass == null) containerColor else Color.Transparent
     val fabContent = if (glass == null) contentColor else MaterialTheme.colorScheme.primary
     val fabElevation = if (glass == null) elevation else FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-    if (small) {
-        SmallFloatingActionButton(onClick, fabModifier, shape, fabContainer, fabContent, fabElevation, content = content)
-    } else {
-        FloatingActionButton(onClick, fabModifier, shape, fabContainer, fabContent, fabElevation, content = content)
+    GlassPressFade(interactionSource = null) { source, fade ->
+        // The fade sits inside the glass: the icon dims and the glass stays.
+        val faded = fabModifier.then(fade)
+        if (small) {
+            SmallFloatingActionButton(onClick, faded, shape, fabContainer, fabContent, fabElevation, source, content)
+        } else {
+            FloatingActionButton(onClick, faded, shape, fabContainer, fabContent, fabElevation, source, content)
+        }
     }
 }
 
@@ -93,15 +98,18 @@ fun AdaptiveExtendedFloatingActionButton(
     } else {
         labelled.glassSurface(glass, GlassFabShape, backdrop)
     }
-    ExtendedFloatingActionButton(
-        text = { Text(text) },
-        icon = { Box(Modifier.clearAndSetSemantics {}) { icon() } },
-        onClick = onClick,
-        modifier = fabModifier,
-        expanded = expanded,
-        shape = if (glass == null) FloatingActionButtonDefaults.extendedFabShape else GlassFabShape,
-        containerColor = if (glass == null) containerColor else Color.Transparent,
-        contentColor = if (glass == null) contentColor else MaterialTheme.colorScheme.primary,
-        elevation = if (glass == null) elevation else FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-    )
+    GlassPressFade(interactionSource = null) { source, fade ->
+        ExtendedFloatingActionButton(
+            text = { Text(text) },
+            icon = { Box(Modifier.clearAndSetSemantics {}) { icon() } },
+            onClick = onClick,
+            modifier = fabModifier.then(fade),
+            expanded = expanded,
+            shape = if (glass == null) FloatingActionButtonDefaults.extendedFabShape else GlassFabShape,
+            containerColor = if (glass == null) containerColor else Color.Transparent,
+            contentColor = if (glass == null) contentColor else MaterialTheme.colorScheme.primary,
+            elevation = if (glass == null) elevation else FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            interactionSource = source,
+        )
+    }
 }

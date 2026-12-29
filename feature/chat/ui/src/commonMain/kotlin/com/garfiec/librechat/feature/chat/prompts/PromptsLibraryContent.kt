@@ -25,11 +25,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,8 +39,10 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveFloatingActionButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LibreChatTopBar
@@ -113,12 +113,12 @@ fun PromptsLibraryContent(
                 title = { Text(stringResource(Res.string.dialog_title_delete_prompt)) },
                 text = { Text(stringResource(Res.string.dialog_delete_prompt_message, selectedGroup.name)) },
                 confirmButton = {
-                    TextButton(onClick = actions::confirmDeleteGroup) {
+                    AdaptiveTextButton(onClick = actions::confirmDeleteGroup) {
                         Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = actions::dismissDeleteGroup) {
+                    AdaptiveTextButton(onClick = actions::dismissDeleteGroup) {
                         Text(stringResource(Res.string.cancel))
                     }
                 },
@@ -338,7 +338,7 @@ private fun PromptGroupItem(
                     }
                 }
                 if (showShareButton) {
-                    IconButton(onClick = onShare) {
+                    AdaptiveIconButton(onClick = onShare) {
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = stringResource(Res.string.cd_share),

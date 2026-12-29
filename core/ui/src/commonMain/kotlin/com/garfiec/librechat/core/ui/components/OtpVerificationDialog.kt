@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -145,7 +144,7 @@ fun OtpVerificationDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                TextButton(
+                AdaptiveTextButton(
                     onClick = {
                         edited = true
                         useBackupCode = !useBackupCode
@@ -163,7 +162,7 @@ fun OtpVerificationDialog(
         },
         confirmButton = {
             if (useBackupCode) {
-                TextButton(
+                AdaptiveTextButton(
                     onClick = {
                         edited = false
                         onVerify(null, backupCodeValue.trim())
@@ -173,7 +172,7 @@ fun OtpVerificationDialog(
                     Text(verifyLabel)
                 }
             } else {
-                TextButton(
+                AdaptiveTextButton(
                     onClick = {
                         submitted = true
                         edited = false
@@ -186,7 +185,7 @@ fun OtpVerificationDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isLoading) {
+            AdaptiveTextButton(onClick = onDismiss, enabled = !isLoading) {
                 Text(cancelLabel)
             }
         },

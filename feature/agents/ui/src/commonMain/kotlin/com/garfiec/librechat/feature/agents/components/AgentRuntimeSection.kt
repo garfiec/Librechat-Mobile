@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.agents.resources.*
@@ -64,7 +64,7 @@ fun AgentRuntimeSection(
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             )
             AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(local) },
                     onClick = {
                         onSelect(null)
@@ -72,7 +72,7 @@ fun AgentRuntimeSection(
                     },
                 )
                 view.options.forEach { option ->
-                    DropdownMenuItem(
+                    AdaptiveDropdownMenuItem(
                         text = { Text(option.label) },
                         onClick = {
                             onSelect(option.id)
@@ -81,7 +81,7 @@ fun AgentRuntimeSection(
                     )
                 }
                 if (unlisted != null) {
-                    DropdownMenuItem(text = { Text(unlisted) }, onClick = { expanded = false })
+                    AdaptiveDropdownMenuItem(text = { Text(unlisted) }, onClick = { expanded = false })
                 }
             }
         }
@@ -161,7 +161,7 @@ fun AgentA2aAddress(address: String, onCopy: () -> Unit, modifier: Modifier = Mo
             SelectionContainer(modifier = Modifier.weight(1f)) {
                 Text(text = address, style = MaterialTheme.typography.bodyMedium)
             }
-            IconButton(onClick = onCopy) {
+            AdaptiveIconButton(onClick = onCopy) {
                 Icon(Icons.Default.ContentCopy, contentDescription = stringResource(Res.string.agent_a2a_address_copy))
             }
         }

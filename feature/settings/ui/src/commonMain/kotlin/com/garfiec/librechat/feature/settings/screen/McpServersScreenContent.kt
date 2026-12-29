@@ -25,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
@@ -48,6 +47,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
@@ -204,7 +204,7 @@ fun McpServersContent(
             title = { Text(stringResource(Res.string.dialog_title_delete_server)) },
             text = { Text(stringResource(Res.string.dialog_delete_server_message, row.title)) },
             confirmButton = {
-                TextButton(
+                AdaptiveTextButton(
                     onClick = {
                         pendingDelete = null
                         actions.deleteServer(row.name)
@@ -214,7 +214,7 @@ fun McpServersContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                AdaptiveTextButton(onClick = { pendingDelete = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
@@ -231,7 +231,7 @@ fun McpServersContent(
             title = { Text(stringResource(Res.string.mcp_oauth_title, pendingOAuth.serverName)) },
             text = { Text(stringResource(Res.string.mcp_oauth_message)) },
             confirmButton = {
-                TextButton(
+                AdaptiveTextButton(
                     onClick = actions.continueOAuth,
                     enabled = !uiState.isPreparingOAuth,
                 ) {
@@ -239,7 +239,7 @@ fun McpServersContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = actions.dismissOAuthPrompt) {
+                AdaptiveTextButton(onClick = actions.dismissOAuthPrompt) {
                     Text(stringResource(Res.string.action_cancel))
                 }
             },

@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
@@ -72,6 +71,7 @@ import com.garfiec.librechat.core.model.media.resolveIconSource
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.EndpointIcon
@@ -338,7 +338,7 @@ fun ModelSelectorSheetContent(
             singleLine = true,
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }) {
+                    AdaptiveIconButton(onClick = { searchQuery = "" }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = stringResource(Res.string.cd_clear_search),
@@ -859,7 +859,7 @@ private fun FavoriteStarButton(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(onClick = onToggle, modifier = modifier.size(32.dp)) {
+    AdaptiveIconButton(onClick = onToggle, modifier = modifier.size(32.dp)) {
         Icon(
             imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
             contentDescription = stringResource(

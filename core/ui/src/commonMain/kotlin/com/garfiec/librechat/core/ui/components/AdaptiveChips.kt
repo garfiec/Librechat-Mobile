@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import com.garfiec.librechat.core.ui.glass.GlassControlColors
+import com.garfiec.librechat.core.ui.glass.GlassPressFade
 import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 
 // In Liquid Glass every chip is an iOS pill: a borderless capsule on the secondary fill, and a
@@ -43,20 +44,22 @@ fun AdaptiveFilterChip(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val glass = isLiquidGlass
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = label,
-        modifier = modifier,
-        enabled = enabled,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        shape = if (glass) CircleShape else shape,
-        colors = if (glass) glassSelectableChipColors(colors == FilterChipDefaults.filterChipColors(), colors) else colors,
-        elevation = if (glass) null else elevation,
-        border = if (glass) null else border,
-        interactionSource = interactionSource,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        FilterChip(
+            selected = selected,
+            onClick = onClick,
+            label = label,
+            modifier = modifier.then(fade),
+            enabled = enabled,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            shape = if (glass) CircleShape else shape,
+            colors = if (glass) glassSelectableChipColors(colors == FilterChipDefaults.filterChipColors(), colors) else colors,
+            elevation = if (glass) null else elevation,
+            border = if (glass) null else border,
+            interactionSource = source,
+        )
+    }
 }
 
 @Composable
@@ -76,21 +79,23 @@ fun AdaptiveInputChip(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val glass = isLiquidGlass
-    InputChip(
-        selected = selected,
-        onClick = onClick,
-        label = label,
-        modifier = modifier,
-        enabled = enabled,
-        leadingIcon = leadingIcon,
-        avatar = avatar,
-        trailingIcon = trailingIcon,
-        shape = if (glass) CircleShape else shape,
-        colors = if (glass) glassSelectableChipColors(colors == InputChipDefaults.inputChipColors(), colors) else colors,
-        elevation = if (glass) null else elevation,
-        border = if (glass) null else border,
-        interactionSource = interactionSource,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        InputChip(
+            selected = selected,
+            onClick = onClick,
+            label = label,
+            modifier = modifier.then(fade),
+            enabled = enabled,
+            leadingIcon = leadingIcon,
+            avatar = avatar,
+            trailingIcon = trailingIcon,
+            shape = if (glass) CircleShape else shape,
+            colors = if (glass) glassSelectableChipColors(colors == InputChipDefaults.inputChipColors(), colors) else colors,
+            elevation = if (glass) null else elevation,
+            border = if (glass) null else border,
+            interactionSource = source,
+        )
+    }
 }
 
 @Composable
@@ -108,19 +113,21 @@ fun AdaptiveAssistChip(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val glass = isLiquidGlass
-    AssistChip(
-        onClick = onClick,
-        label = label,
-        modifier = modifier,
-        enabled = enabled,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        shape = if (glass) CircleShape else shape,
-        colors = if (glass) glassChipColors(colors == AssistChipDefaults.assistChipColors(), colors) else colors,
-        elevation = if (glass) null else elevation,
-        border = if (glass) null else border,
-        interactionSource = interactionSource,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        AssistChip(
+            onClick = onClick,
+            label = label,
+            modifier = modifier.then(fade),
+            enabled = enabled,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            shape = if (glass) CircleShape else shape,
+            colors = if (glass) glassChipColors(colors == AssistChipDefaults.assistChipColors(), colors) else colors,
+            elevation = if (glass) null else elevation,
+            border = if (glass) null else border,
+            interactionSource = source,
+        )
+    }
 }
 
 @Composable
@@ -137,18 +144,20 @@ fun AdaptiveSuggestionChip(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val glass = isLiquidGlass
-    SuggestionChip(
-        onClick = onClick,
-        label = label,
-        modifier = modifier,
-        enabled = enabled,
-        icon = icon,
-        shape = if (glass) CircleShape else shape,
-        colors = if (glass) glassChipColors(colors == SuggestionChipDefaults.suggestionChipColors(), colors) else colors,
-        elevation = if (glass) null else elevation,
-        border = if (glass) null else border,
-        interactionSource = interactionSource,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        SuggestionChip(
+            onClick = onClick,
+            label = label,
+            modifier = modifier.then(fade),
+            enabled = enabled,
+            icon = icon,
+            shape = if (glass) CircleShape else shape,
+            colors = if (glass) glassChipColors(colors == SuggestionChipDefaults.suggestionChipColors(), colors) else colors,
+            elevation = if (glass) null else elevation,
+            border = if (glass) null else border,
+            interactionSource = source,
+        )
+    }
 }
 
 /** Fill when resting, accent with its readable content when selected; custom colours keep their content colours. */

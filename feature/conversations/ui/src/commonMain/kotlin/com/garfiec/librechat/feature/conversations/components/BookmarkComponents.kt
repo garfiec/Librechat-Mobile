@@ -19,13 +19,10 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +45,10 @@ import com.garfiec.librechat.core.model.ConversationTag
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
@@ -174,7 +175,7 @@ private fun BookmarkMenuButton(
             onCancel = { expanded = false },
         ),
     ) {
-        IconButton(onClick = { expanded = true }) {
+        AdaptiveIconButton(onClick = { expanded = true }) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.bookmark_options))
         }
         AdaptiveDropdownMenu(
@@ -200,6 +201,7 @@ private fun BookmarkMenuButton(
                     onMoveDown()
                 }
             }
+            AdaptiveMenuGroupDivider()
             BookmarkMenuItem(
                 drag,
                 Icons.Default.Delete,
@@ -221,7 +223,7 @@ private fun BookmarkMenuItem(
     tint: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(label, color = tint) },
         leadingIcon = {
             Icon(
@@ -290,12 +292,12 @@ internal fun BookmarkDeleteDialog(
             null
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }

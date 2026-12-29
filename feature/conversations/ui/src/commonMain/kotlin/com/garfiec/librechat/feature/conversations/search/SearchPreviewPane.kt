@@ -30,7 +30,6 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import com.garfiec.librechat.core.model.search.MessageSearchHit
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
@@ -453,7 +453,7 @@ private fun OpenInChatButton(onClick: () -> Unit) {
 
 @Composable
 private fun StepButton(onClick: () -> Unit, enabled: Boolean, content: @Composable () -> Unit) {
-    IconButton(
+    AdaptiveIconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),

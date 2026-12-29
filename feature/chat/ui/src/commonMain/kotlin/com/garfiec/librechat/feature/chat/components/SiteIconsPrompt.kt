@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.site_icons_prompt_allow
 import com.garfiec.librechat.feature.chat.resources.site_icons_prompt_body
@@ -61,12 +61,12 @@ fun SiteIconsPromptDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onChoice(true) }) {
+            AdaptiveTextButton(onClick = { onChoice(true) }) {
                 Text(stringResource(Res.string.site_icons_prompt_allow))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onChoice(false) }) {
+            AdaptiveTextButton(onClick = { onChoice(false) }) {
                 Text(stringResource(Res.string.site_icons_prompt_deny))
             }
         },

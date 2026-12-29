@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -85,6 +84,7 @@ import com.garfiec.librechat.core.model.search.ScanProgress
 import com.garfiec.librechat.core.model.search.SearchSource
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -439,7 +439,7 @@ private fun RowScope.SearchField(
                 if (field.text.isNotEmpty()) {
                     // Focus goes back to the field: with a hardware keyboard the tap would otherwise
                     // leave it on this button, and the next key wouldn't type.
-                    IconButton(
+                    AdaptiveIconButton(
                         onClick = {
                             onChange(TextFieldValue())
                             runCatching { focus.requestFocus() }
@@ -754,7 +754,7 @@ private fun SearchGroupHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onToggleGroup != null) {
-            IconButton(onClick = onToggleGroup) {
+            AdaptiveIconButton(onClick = onToggleGroup) {
                 Icon(
                     imageVector = if (collapsed) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Default.KeyboardArrowDown,
                     contentDescription = stringResource(if (collapsed) Res.string.cd_expand_group else Res.string.cd_collapse_group),

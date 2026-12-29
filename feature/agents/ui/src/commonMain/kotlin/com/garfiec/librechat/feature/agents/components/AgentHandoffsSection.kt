@@ -20,15 +20,12 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,10 +37,13 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.HandoffEdge
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.VerbatimKeyboardOptions
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.agents.AgentHandoffDisplayData
@@ -219,10 +219,10 @@ private fun HandoffEdgeRow(
                     )
                 }
             }
-            IconButton(onClick = onEdit) {
+            AdaptiveIconButton(onClick = onEdit) {
                 Icon(Icons.Default.Edit, contentDescription = null)
             }
-            IconButton(onClick = onRemove) {
+            AdaptiveIconButton(onClick = onRemove) {
                 Icon(Icons.Default.Close, contentDescription = null)
             }
         }
@@ -323,7 +323,7 @@ private fun HandoffEdgeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = {
                     val nextFrom = if (canEditEndpoints) JsonPrimitive(fromId) else originalFrom
                     val nextTo = if (canEditEndpoints) JsonPrimitive(toId) else originalTo
@@ -344,7 +344,7 @@ private fun HandoffEdgeDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },
@@ -382,7 +382,7 @@ private fun AgentPickerField(
             onDismissRequest = { expanded = false },
         ) {
             availableAgents.filter { it.canHandOff }.forEach { agent ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(agent.name) },
                     onClick = {
                         onSelect(agent.id)

@@ -21,9 +21,7 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.media.FileActionsMenu
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.components.ChatArtifactLibraryGate
@@ -178,7 +178,7 @@ private fun ArtifactViewerBody(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!inSheet) {
-                        IconButton(onClick = onClose) {
+                        AdaptiveIconButton(onClick = onClose) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(Res.string.cd_close),
@@ -268,7 +268,7 @@ private fun RowScope.ArtifactActionButtons(
     // Source/preview toggle for previewable artifacts.
     if (isPreviewable) {
         val toCode = selectedTab == ArtifactTab.PREVIEW
-        IconButton(onClick = { onSelectTab(if (toCode) ArtifactTab.CODE else ArtifactTab.PREVIEW) }) {
+        AdaptiveIconButton(onClick = { onSelectTab(if (toCode) ArtifactTab.CODE else ArtifactTab.PREVIEW) }) {
             Icon(
                 imageVector = if (toCode) Icons.Default.Code else Icons.Default.Visibility,
                 contentDescription = stringResource(
@@ -282,7 +282,7 @@ private fun RowScope.ArtifactActionButtons(
         ArtifactMoreMenu(onShare = onShare, onAddToHomeScreen = onAddToHomeScreen)
     } else {
         if (onAddToHomeScreen != null) {
-            IconButton(onClick = onAddToHomeScreen) {
+            AdaptiveIconButton(onClick = onAddToHomeScreen) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.AddToHomeScreen,
                     contentDescription = stringResource(Res.string.cd_add_artifact_to_home_screen),
@@ -307,7 +307,7 @@ private fun RowScope.ArtifactActionButtons(
                 tint = tint,
             )
         } else if (onShare != null) {
-            IconButton(onClick = onShare) {
+            AdaptiveIconButton(onClick = onShare) {
                 Icon(
                     imageVector = Icons.Default.Share,
                     contentDescription = stringResource(Res.string.cd_share_artifact),
@@ -317,7 +317,7 @@ private fun RowScope.ArtifactActionButtons(
         }
     }
     if (onCollapse != null) {
-        IconButton(onClick = onCollapse) {
+        AdaptiveIconButton(onClick = onCollapse) {
             Icon(
                 imageVector = Icons.Default.FullscreenExit,
                 contentDescription = stringResource(Res.string.cd_exit_fullscreen),
@@ -325,7 +325,7 @@ private fun RowScope.ArtifactActionButtons(
             )
         }
     } else if (canExpand) {
-        IconButton(onClick = onExpand) {
+        AdaptiveIconButton(onClick = onExpand) {
             Icon(
                 imageVector = Icons.Default.Fullscreen,
                 contentDescription = stringResource(Res.string.cd_fullscreen),
@@ -340,7 +340,7 @@ private fun RowScope.ArtifactActionButtons(
 private fun ArtifactMoreMenu(onShare: () -> Unit, onAddToHomeScreen: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        AdaptiveIconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = stringResource(Res.string.cd_more_options),
@@ -348,7 +348,7 @@ private fun ArtifactMoreMenu(onShare: () -> Unit, onAddToHomeScreen: () -> Unit)
             )
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.cd_add_artifact_to_home_screen)) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.AddToHomeScreen, contentDescription = null) },
                 onClick = {
@@ -356,7 +356,7 @@ private fun ArtifactMoreMenu(onShare: () -> Unit, onAddToHomeScreen: () -> Unit)
                     onAddToHomeScreen()
                 },
             )
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.cd_share_artifact)) },
                 leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
                 onClick = {

@@ -44,12 +44,10 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -87,10 +85,12 @@ import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
 import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
@@ -266,7 +266,7 @@ internal fun ManageAccessPage(
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
+            AdaptiveIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.acl_back))
             }
             Spacer(Modifier.width(4.dp))
@@ -556,7 +556,7 @@ fun ShareUrlField(url: String, enabled: Boolean, onCopy: () -> Unit, modifier: M
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
         trailingIcon = {
             // Held mid-change: on servers where Update issues a new URL, the old one is about to stop working.
-            IconButton(
+            AdaptiveIconButton(
                 onClick = {
                     onCopy()
                     copyTaps++
@@ -839,7 +839,7 @@ private fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(
                     text = confirmLabel,
                     color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -847,7 +847,7 @@ private fun ConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.share_sheet_cancel)) }
+            AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.share_sheet_cancel)) }
         },
     )
 }

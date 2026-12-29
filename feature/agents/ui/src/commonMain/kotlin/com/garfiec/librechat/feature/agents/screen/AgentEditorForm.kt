@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveInputChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
@@ -300,7 +300,7 @@ internal fun AgentEditorForm(
                 onClick = {},
                 label = { Text(starter) },
                 trailingIcon = {
-                    IconButton(
+                    AdaptiveIconButton(
                         onClick = { actions.onConversationStarterRemoved(index) },
                     ) {
                         Icon(
@@ -326,7 +326,7 @@ internal fun AgentEditorForm(
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(8.dp))
-            IconButton(
+            AdaptiveIconButton(
                 onClick = {
                     actions.onConversationStarterAdded(newStarter)
                     newStarter = ""

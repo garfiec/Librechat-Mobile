@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,11 +32,13 @@ import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
 import com.garfiec.librechat.core.ui.components.AdaptiveAssistChip
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.DiscardChangesDialog
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
@@ -200,7 +200,7 @@ private fun BlockedNotice(message: StringResource, onReload: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
         )
-        TextButton(onClick = onReload) { Text(stringResource(Res.string.schedule_reload)) }
+        AdaptiveTextButton(onClick = onReload) { Text(stringResource(Res.string.schedule_reload)) }
     }
 }
 
@@ -430,7 +430,7 @@ private fun AuthorizeSection(authorization: EditorAuthorization, enabled: Boolea
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(onClick = actions.onRetry) { Text(stringResource(Res.string.schedule_consent_retry)) }
+                AdaptiveTextButton(onClick = actions.onRetry) { Text(stringResource(Res.string.schedule_consent_retry)) }
             }
             view?.offer != null && choice != null -> {
                 Text(stringResource(Res.string.schedule_authorize_title), style = MaterialTheme.typography.labelLarge)
@@ -477,7 +477,7 @@ private fun LabelledPicker(
             )
             AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 options.forEach { (id, name) ->
-                    DropdownMenuItem(
+                    AdaptiveDropdownMenuItem(
                         text = { Text(name) },
                         onClick = {
                             expanded = false

@@ -17,8 +17,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.glass.GlassControlColors
@@ -75,7 +77,7 @@ internal fun AdaptiveGroupedCell(
 ) {
     val cell = Modifier
         .padding(horizontal = GroupInset)
-        .clip(position.shape)
+        .clip(position.shape(if (isLiquidGlass) GlassGroupRadius else GroupRadius))
         .background(GlassControlColors.cell)
     CompositionLocalProvider(LocalGroupPosition provides position) {
         // A Column, not a Box: a lazy item stacks several root children vertically, and so must its cell.
@@ -102,7 +104,7 @@ fun AdaptiveGroupedPage(
 
 /**
  * The title above an [adaptiveSection], aligned with the cell text: an accent `titleSmall` in
- * Material, the iOS grouped header (small, upper-case, secondary colour) in Liquid Glass.
+ * Material, the iOS grouped header (semibold, in the label colour) in Liquid Glass.
  * [horizontalInset] is the text's start and end inset; outside a grouped list (a sheet whose
  * rows sit at another inset) pass that inset so the header lines up with them.
  */
@@ -134,8 +136,11 @@ private fun GlassSectionHeader(
     modifier: Modifier = Modifier,
 ) {
     BasicText(
-        text = title.uppercaseInAppLocale(),
-        style = MaterialTheme.typography.bodySmall.copy(color = GlassControlColors.secondaryLabel),
+        text = title,
+        style = MaterialTheme.typography.titleSmall.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
+        ),
         modifier = modifier
             .fillMaxWidth()
             .padding(start = horizontalInset, end = horizontalInset, top = 24.dp, bottom = 8.dp)
@@ -143,17 +148,21 @@ private fun GlassSectionHeader(
     )
 }
 
+/** The title over a small block inside a card or panel: capitals in Material, as written in Liquid Glass. */
+@Composable
+fun adaptiveCaptionTitle(title: String): String = if (isLiquidGlass) title else title.uppercaseInAppLocale()
+
+/** The least height of a one-line row in a grouped section. */
+val adaptiveRowMinHeight: Dp
+    @Composable @ReadOnlyComposable
+    get() = if (isLiquidGlass) 52.dp else 48.dp
+
 private val GroupInset = 16.dp
 private val GroupRadius = 12.dp
-private val FirstShape = RoundedCornerShape(topStart = GroupRadius, topEnd = GroupRadius)
-private val LastShape = RoundedCornerShape(bottomStart = GroupRadius, bottomEnd = GroupRadius)
-private val OnlyShape = RoundedCornerShape(GroupRadius)
-private val MiddleShape = RoundedCornerShape(0.dp)
+private val GlassGroupRadius = 24.dp
 
-private val GroupPosition.shape
-    get() = when (this) {
-        GroupPosition.FIRST -> FirstShape
-        GroupPosition.MIDDLE -> MiddleShape
-        GroupPosition.LAST -> LastShape
-        GroupPosition.ONLY -> OnlyShape
-    }
+private fun GroupPosition.shape(radius: Dp): Shape {
+    val top = if (this == GroupPosition.FIRST || this == GroupPosition.ONLY) radius else 0.dp
+    val bottom = if (isLast) radius else 0.dp
+    return RoundedCornerShape(top, top, bottom, bottom)
+}

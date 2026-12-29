@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,13 +23,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
 
 internal val Gutter = 24.dp
 
 @Composable
 internal fun MenuChoice(title: String, selected: Boolean, onClick: () -> Unit, subtitle: String? = null) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = {
             Column(Modifier.padding(vertical = 4.dp)) {
                 Text(title)

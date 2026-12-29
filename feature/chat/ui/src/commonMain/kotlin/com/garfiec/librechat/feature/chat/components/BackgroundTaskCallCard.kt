@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +27,7 @@ import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.PolledTask
 import com.garfiec.librechat.core.model.background.PolledTaskStatus
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -117,7 +117,7 @@ fun BackgroundTaskCallCard(
                 },
             )
         }
-        TextButton(onClick = { showRaw = !showRaw }, modifier = Modifier.padding(top = 4.dp)) {
+        AdaptiveTextButton(onClick = { showRaw = !showRaw }, modifier = Modifier.padding(top = 4.dp)) {
             Text(stringResource(Res.string.background_tasks_raw_details))
         }
         if (showRaw) {
@@ -190,7 +190,7 @@ private fun PolledTaskBlock(task: PolledTask) {
         val threadId = task.threadId.takeIf { task.toolName == SUBAGENT_TOOL }
         if (threadId != null && LocalSubagentThreadsAvailable.current) {
             val openThread = LocalOpenSubagentThread.current
-            TextButton(onClick = { openThread(threadId) }, modifier = Modifier.padding(top = 4.dp)) {
+            AdaptiveTextButton(onClick = { openThread(threadId) }, modifier = Modifier.padding(top = 4.dp)) {
                 Text(stringResource(Res.string.background_tasks_view_activity))
             }
         }

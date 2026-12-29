@@ -13,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,6 +34,7 @@ import com.garfiec.librechat.core.model.normalizeTypedMemoryKey
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.components.rememberDraftField
@@ -230,9 +230,9 @@ internal fun MemoryEditSheetContent(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             if (readOnly) {
-                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_close)) }
+                AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_close)) }
             } else {
-                TextButton(onClick = onDismiss, enabled = !editor.isSaving) {
+                AdaptiveTextButton(onClick = onDismiss, enabled = !editor.isSaving) {
                     Text(stringResource(Res.string.action_cancel))
                 }
                 AdaptiveButton(onClick = onSave, enabled = editor.canSave) {

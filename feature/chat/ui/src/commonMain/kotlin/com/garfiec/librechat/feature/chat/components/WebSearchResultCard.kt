@@ -46,8 +46,8 @@ import coil3.compose.SubcomposeAsyncImage
 import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.model.WebSearchAnswerBox
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.adaptiveCaptionTitle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
-import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_search_result
 import com.garfiec.librechat.feature.chat.resources.web_search_processing
@@ -279,7 +279,7 @@ private fun WebSearchDetails(query: String?, count: String, answerBox: WebSearch
         if (query != null) {
             Column {
                 Text(
-                    text = stringResource(Res.string.web_search_query).uppercaseInAppLocale(),
+                    text = adaptiveCaptionTitle(stringResource(Res.string.web_search_query)),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

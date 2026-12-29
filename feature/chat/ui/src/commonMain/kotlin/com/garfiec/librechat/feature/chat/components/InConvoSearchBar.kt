@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_close_search
 import com.garfiec.librechat.feature.chat.resources.cd_next_match
@@ -167,7 +167,7 @@ fun InConvoSearchBar(
                 )
             }
 
-            IconButton(
+            AdaptiveIconButton(
                 onClick = onPreviousMatch,
                 enabled = totalMatches > 0,
             ) {
@@ -182,7 +182,7 @@ fun InConvoSearchBar(
                 )
             }
 
-            IconButton(
+            AdaptiveIconButton(
                 onClick = onNextMatch,
                 enabled = totalMatches > 0,
             ) {
@@ -197,7 +197,7 @@ fun InConvoSearchBar(
                 )
             }
 
-            IconButton(
+            AdaptiveIconButton(
                 onClick = {
                     // Drop the keyboard now so it doesn't linger through the exit animation.
                     keyboardController?.hide()

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -21,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveExposedDropdownMenuBox
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
@@ -108,7 +108,7 @@ private fun GroupPicker(label: String, field: PromptGroupField.Picker, onGroupSe
         )
         AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             field.options.forEach { option ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(option.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     trailingIcon = if (option.isLangfuse) {
                         { LangfuseBadge() }
@@ -145,7 +145,7 @@ private fun VersionPicker(
         )
         AdaptiveExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             field.options.forEach { option ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(versionLabelText(option.label)) },
                     onClick = {
                         onVersionSelect(option.selection)

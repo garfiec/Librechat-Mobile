@@ -22,10 +22,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,8 +46,10 @@ import com.garfiec.librechat.core.model.trace.TraceSummary
 import com.garfiec.librechat.core.model.trace.TraceTurn
 import com.garfiec.librechat.core.model.trace.durationMillis
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
@@ -116,7 +116,7 @@ fun TraceViewerSheetContent(
             val selected = uiState.selectedRecord
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (selected != null) {
-                    IconButton(onClick = onCloseDetail) {
+                    AdaptiveIconButton(onClick = onCloseDetail) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.trace_back),
@@ -131,7 +131,7 @@ fun TraceViewerSheetContent(
                     modifier = Modifier.weight(1f),
                 )
                 if (selected == null) {
-                    IconButton(onClick = onRefresh, enabled = !uiState.isReading) {
+                    AdaptiveIconButton(onClick = onRefresh, enabled = !uiState.isReading) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = stringResource(Res.string.trace_refresh),
@@ -240,7 +240,7 @@ private fun RecordList(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TextButton(onClick = onLoadOlder, enabled = !isReading) {
+                        AdaptiveTextButton(onClick = onLoadOlder, enabled = !isReading) {
                             Text(stringResource(Res.string.trace_load_older))
                         }
                     }
@@ -557,7 +557,7 @@ private fun TraceError(
             color = MaterialTheme.colorScheme.error,
         )
         if (onRetry != null) {
-            TextButton(onClick = onRetry) { Text(stringResource(Res.string.trace_retry)) }
+            AdaptiveTextButton(onClick = onRetry) { Text(stringResource(Res.string.trace_retry)) }
         }
     }
 }

@@ -17,9 +17,7 @@ import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +49,9 @@ import com.garfiec.librechat.core.model.config.ChatProjectLimits
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -113,6 +114,7 @@ fun ProjectActionsMenu(
             onDismiss()
             onEdit()
         }
+        AdaptiveMenuGroupDivider()
         ProjectMenuItem(
             dragSelection,
             Icons.Default.Delete,
@@ -133,7 +135,7 @@ private fun ProjectMenuItem(
     tint: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(label, color = tint) },
         leadingIcon = {
             Icon(
@@ -174,7 +176,7 @@ fun ProjectMenuButton(
             onCancel = { expanded = false },
         ),
     ) {
-        IconButton(onClick = { expanded = true }, modifier = Modifier.size(buttonSize)) {
+        AdaptiveIconButton(onClick = { expanded = true }, modifier = Modifier.size(buttonSize)) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.project_options))
         }
         ProjectActionsMenu(

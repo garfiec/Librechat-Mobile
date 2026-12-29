@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_cancel_steer
 import com.garfiec.librechat.feature.chat.resources.cd_interrupt_steer_now
@@ -188,7 +188,7 @@ private fun PendingSteerRow(
                         )
                     }
                 } else {
-                    IconButton(
+                    AdaptiveIconButton(
                         onClick = onInterrupt,
                         enabled = canInterrupt,
                         modifier = Modifier.size(40.dp),
@@ -206,7 +206,7 @@ private fun PendingSteerRow(
                 }
             }
 
-            IconButton(onClick = onCancel, modifier = Modifier.alpha(0.8f)) {
+            AdaptiveIconButton(onClick = onCancel, modifier = Modifier.alpha(0.8f)) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(Res.string.cd_cancel_steer, chip.text.take(INTERRUPT_CD_MAX_CHARS)),

@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +36,7 @@ import com.garfiec.librechat.core.model.FeedbackTag
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.chat.resources.*
@@ -175,10 +175,10 @@ fun FeedbackActions(
         horizontalArrangement = Arrangement.End,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(onClick = onCancel) {
+        AdaptiveTextButton(onClick = onCancel) {
             Text(stringResource(Res.string.cancel))
         }
-        TextButton(enabled = submitEnabled, onClick = onSubmit) {
+        AdaptiveTextButton(enabled = submitEnabled, onClick = onSubmit) {
             Text(stringResource(Res.string.action_submit))
         }
     }

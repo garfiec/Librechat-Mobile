@@ -1,8 +1,10 @@
 package com.garfiec.librechat.shared.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -15,6 +17,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.unveilIn
+import androidx.compose.animation.veilOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -32,6 +36,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.navigation3.runtime.NavEntry
@@ -46,6 +51,7 @@ import com.garfiec.librechat.core.ui.theme.LocalDarkTheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 // A port of the system's cross-activity predictive back (AOSP DefaultCrossActivityBackAnimation),
@@ -93,6 +99,40 @@ private const val MIN_SPAN = 1e-3f
 private val GestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
 private val CommitEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
+// Liquid Glass moves pages as a UIKit navigation stack does: the top page covers and uncovers the
+// one below, which drifts PARALLAX of the width behind it.
+private const val SLIDE_MS = 400
+private const val PARALLAX = 0.3f
+private const val SLIDE_DIM = 0.1f
+private val SlideVeil = Color.Black.copy(alpha = SLIDE_DIM)
+private val SlideEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
+
+@OptIn(ExperimentalAnimationApi::class)
+internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.slidePushTransform(): ContentTransform =
+    slideIntoContainer(SlideDirection.Start, tween(SLIDE_MS, easing = SlideEasing)) togetherWith
+        (
+            slideOutOfContainer(SlideDirection.Start, tween(SLIDE_MS, easing = SlideEasing)) { (it * PARALLAX).toInt() } +
+                veilOut(tween(SLIDE_MS, easing = SlideEasing), targetColor = SlideVeil)
+            )
+
+/** Liquid Glass's button / programmatic back. */
+@OptIn(ExperimentalAnimationApi::class)
+internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.slidePopTransform(): ContentTransform =
+    (
+        slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = SlideEasing)) { (it * PARALLAX).toInt() } +
+            unveilIn(tween(SLIDE_MS, easing = SlideEasing), initialColor = SlideVeil)
+        ) togetherWith
+        slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = SlideEasing))
+
+/**
+ * Where a page sits in a sliding back gesture, as a share of its width towards the end edge. [pose]
+ * is the drag's progress and [commit] how far the release has carried it on from there.
+ */
+internal fun slideBackOffset(front: Boolean, pose: Float, commit: Float): Float {
+    val travelled = lerp(pose, 1f, commit)
+    return if (front) travelled else PARALLAX * (travelled - 1f)
+}
+
 /** Button / programmatic back: the commit half of the predictive animation, without the drag. */
 internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.popTransform(): ContentTransform =
     scaleIn(
@@ -117,9 +157,15 @@ internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.predictivePopTra
  * reads as arriving), and held until its transition settles and its own animations finish. Button
  * back and forward navigation pass through untouched, and the transition animation here snaps so
  * it doesn't stretch them.
+ *
+ * With [slide] the pages follow the finger sideways instead ([slideBackOffset]): the iOS edge swipe in
+ * Liquid Glass. Android's system back keeps the card in both styles.
  */
 @Composable
-internal fun <T : NavKey> rememberPredictiveBackCardDecorator(backStack: List<T>): NavEntryDecorator<T> {
+internal fun <T : NavKey> rememberPredictiveBackCardDecorator(
+    backStack: List<T>,
+    slide: Boolean,
+): NavEntryDecorator<T> {
     val finger = remember { FingerTracker() }
     val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     LaunchedEffect(dispatcher) {
@@ -133,9 +179,9 @@ internal fun <T : NavKey> rememberPredictiveBackCardDecorator(backStack: List<T>
     val scrimAlpha = if (LocalDarkTheme.current) SCRIM_ALPHA_DARK else SCRIM_ALPHA_LIGHT
     // Derived once for every entry.
     val stackKeys = remember(backStack) { derivedStateOf { backStack.map(::defaultContentKey) } }
-    return remember(stackKeys, scrimAlpha) {
+    return remember(stackKeys, scrimAlpha, slide) {
         NavEntryDecorator { entry ->
-            PredictiveBackCard(entry.contentKey, stackKeys, finger, scrimAlpha) { entry.Content() }
+            PredictiveBackCard(entry.contentKey, stackKeys, finger, scrimAlpha, slide) { entry.Content() }
         }
     }
 }
@@ -146,12 +192,14 @@ internal fun <T : NavKey> rememberPredictiveBackCardDecorator(backStack: List<T>
  */
 internal fun defaultContentKey(key: Any): Any = NavEntry(key) {}.contentKey
 
+@Suppress("LongParameterList")
 @Composable
 private fun PredictiveBackCard(
     key: Any,
     stackKeys: State<List<Any>>,
     finger: FingerTracker,
     scrimAlpha: Float,
+    slide: Boolean,
     content: @Composable () -> Unit,
 ) {
     val transition = LocalNavAnimatedContentScope.current.transition
@@ -217,6 +265,11 @@ private fun PredictiveBackCard(
             // so the scrim can fade out with the whole commit.
             if (latch.role == Role.Back) {
                 val pose = latch.pose(finger, settle.value, committed)
+                if (slide) {
+                    val left = -slideBackOffset(front = false, pose, SlideEasing.transform(commitProgress(committed, commit))) / PARALLAX
+                    drawRect(Color.Black, alpha = SLIDE_DIM * left)
+                    return@drawWithContent
+                }
                 val reveal = lerp(1f, SCRIM_REVEALED_SHARE, GestureEasing.transform(pose))
                 // Linear across the whole commit: on the commit curve, half of it would go in the first frames.
                 val dim = scrimAlpha * reveal * (1f - commitProgress(committed, commit))
@@ -225,7 +278,25 @@ private fun PredictiveBackCard(
         },
         propagateMinConstraints = true,
     ) {
-        Box(
+        val role = latch.role
+        val motion = if (slide) {
+            // Placed, not translated in a layer: a UIKit bar inside the page follows its placement.
+            Modifier.layout { measurable, constraints ->
+                val page = measurable.measure(constraints)
+                layout(page.width, page.height) {
+                    val share = if (role == Role.None) {
+                        0f
+                    } else {
+                        val pose = latch.pose(finger, settle.value, committed)
+                        val eased = SlideEasing.transform(commitProgress(committed, commit))
+                        // NavDisplay removes the front page when its transition ends; be off screen by then.
+                        val left = if (role == Role.Front) latch.sinceRelease(transitionFraction, committed) else 0f
+                        slideBackOffset(role == Role.Front, pose, max(eased, left))
+                    }
+                    page.placeRelative((page.width * share).roundToInt(), 0)
+                }
+            }
+        } else {
             Modifier.graphicsLayer {
                 val pose = latch.pose(finger, settle.value, committed)
                 val progress = commitProgress(committed, commit)
@@ -234,9 +305,9 @@ private fun PredictiveBackCard(
                     Role.Front -> drawFront(latch, finger, pose, transitionFraction, committed, progress)
                     Role.Back -> drawBack(latch, finger, pose, committed, progress)
                 }
-            },
-            propagateMinConstraints = true,
-        ) { content() }
+            }
+        }
+        Box(motion, propagateMinConstraints = true) { content() }
     }
 }
 

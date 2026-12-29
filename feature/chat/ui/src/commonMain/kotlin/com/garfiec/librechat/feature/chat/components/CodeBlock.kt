@@ -21,8 +21,6 @@ import androidx.compose.material.icons.automirrored.filled.WrapText
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +49,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconToggleButton
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.core.ui.theme.SyntaxColors
 import com.garfiec.librechat.core.ui.theme.chatColors
@@ -130,7 +130,7 @@ fun CodeBlock(
             Spacer(modifier = Modifier.weight(1f))
             if (run != null && runHost != null) RunCodeButton(run, runHost)
             if (!wrap) {
-                IconToggleButton(checked = wrapped, onCheckedChange = { wrapped = it }) {
+                AdaptiveIconToggleButton(checked = wrapped, onCheckedChange = { wrapped = it }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.WrapText,
                         contentDescription = stringResource(Res.string.cd_wrap_lines),
@@ -141,7 +141,7 @@ fun CodeBlock(
             // Inside a tool card whose content is still a preview, Copy would copy shortened text:
             // it waits (disabled, keeping its label) until the full part lands.
             val copyEnabled = !toolContentIsPreview()
-            IconButton(
+            AdaptiveIconButton(
                 onClick = {
                     clipboard.copy(code, "Code")
                     showCopied = true

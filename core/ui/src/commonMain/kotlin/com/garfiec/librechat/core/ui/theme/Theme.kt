@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import com.garfiec.librechat.core.model.ui.GlassCapability
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.components.topbar.LocalNativeOverlayGate
 import com.garfiec.librechat.core.ui.components.topbar.NativeOverlayGate
+import com.garfiec.librechat.core.ui.glass.GlassPressIndication
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 
@@ -76,7 +78,7 @@ fun LibreChatTheme(
             colorScheme = colors.scheme,
             typography = colors.typography,
             shapes = libreChatShapes,
-            content = content,
+            content = { ProvidePressFeedback(content) },
         )
     }
 }
@@ -103,9 +105,16 @@ fun ThemePreview(
             colorScheme = colors.scheme,
             typography = colors.typography,
             shapes = libreChatShapes,
-            content = content,
+            content = { ProvidePressFeedback(content) },
         )
     }
+}
+
+/** Inside [MaterialTheme], which provides its ripple as [LocalIndication] and would win from outside. */
+@Composable
+private fun ProvidePressFeedback(content: @Composable () -> Unit) {
+    val indication = if (isLiquidGlass) GlassPressIndication(MaterialTheme.colorScheme.onSurface) else LocalIndication.current
+    CompositionLocalProvider(LocalIndication provides indication, content = content)
 }
 
 private class ThemeColors(val scheme: ColorScheme, val tokens: ThemeTokens, val typography: Typography = libreChatTypography)

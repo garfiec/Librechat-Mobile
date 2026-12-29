@@ -20,10 +20,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Web
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +36,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.artifactTypeLabel
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -59,7 +58,7 @@ fun ArtifactButton(
     val origin = LocalArtifactOrigin.current
     // A plain reference, not state: bounds are read from it only at the tap and when the viewer closes.
     val placed = remember { PlacedRef() }
-    Card(
+    AdaptiveClickableSurface(
         onClick = {
             origin?.bounds = { placed.coordinates?.takeIf { it.isAttached }?.boundsInWindow() }
             onClick()
@@ -68,9 +67,7 @@ fun ArtifactButton(
             .fillMaxWidth()
             .then(if (origin != null) Modifier.onPlaced { placed.coordinates = it } else Modifier),
         shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ),
+        color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
         Row(
             modifier = Modifier
@@ -123,7 +120,7 @@ fun ArtifactButton(
                 }
             }
             if (onAddToHomeScreen != null) {
-                IconButton(onClick = onAddToHomeScreen, modifier = Modifier.size(32.dp)) {
+                AdaptiveIconButton(onClick = onAddToHomeScreen, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.AddToHomeScreen,
                         contentDescription = stringResource(Res.string.cd_add_artifact_to_home_screen),

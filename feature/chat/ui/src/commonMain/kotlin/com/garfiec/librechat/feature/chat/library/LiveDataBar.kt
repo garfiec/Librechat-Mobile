@@ -12,9 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.theme.statusColors
@@ -105,7 +105,7 @@ fun LiveDataBar(state: LiveDataUi, actions: LiveDataActions, modifier: Modifier 
 private fun RowScope.AccessAndRefresh(state: LiveDataUi, actions: LiveDataActions) {
     AccessButton(state.readers, actions.onReview)
     if (state.canRefresh) {
-        IconButton(onClick = actions.onRefresh) {
+        AdaptiveIconButton(onClick = actions.onRefresh) {
             Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.live_refresh))
         }
     }
@@ -135,7 +135,7 @@ private fun AccessButton(readers: List<LiveReaderRow>, onReview: (String) -> Uni
         }
         AdaptiveDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             readers.forEach { reader ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = { Text(reader.title ?: stringResource(Res.string.exhibit_untitled)) },
                     onClick = {
                         open = false

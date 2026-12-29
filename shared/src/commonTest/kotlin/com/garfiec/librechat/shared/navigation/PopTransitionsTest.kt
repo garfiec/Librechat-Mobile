@@ -15,4 +15,13 @@ class PopTransitionsTest {
 
         assertEquals(provider(key).contentKey, defaultContentKey(key))
     }
+
+    @Test
+    fun slideBackOffset_frontFollowsTheFingerAndBothPagesEndInPlace() {
+        assertEquals(0f, slideBackOffset(front = true, pose = 0f, commit = 0f))
+        assertEquals(0.4f, slideBackOffset(front = true, pose = 0.4f, commit = 0f))
+        assertEquals(1f, slideBackOffset(front = true, pose = 0.4f, commit = 1f))
+        assertEquals(-0.3f, slideBackOffset(front = false, pose = 0f, commit = 0f))
+        assertEquals(0f, slideBackOffset(front = false, pose = 0.4f, commit = 1f))
+    }
 }

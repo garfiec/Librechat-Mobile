@@ -33,11 +33,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,8 +57,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.AvatarImage
 import com.garfiec.librechat.core.ui.components.ListDragSelection
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
@@ -166,7 +166,7 @@ fun AccountChip(
     } else {
         Modifier
     }
-    Surface(
+    AdaptiveClickableSurface(
         onClick = onClick,
         modifier = modifier
             .testTag("account_chip")
@@ -347,7 +347,7 @@ private fun AccountRow(
             Spacer(modifier = Modifier.width(16.dp))
             return@Row
         }
-        IconButton(onClick = onRemoveRequest, modifier = Modifier.dragSelectExclude(dragSelection)) {
+        AdaptiveIconButton(onClick = onRemoveRequest, modifier = Modifier.dragSelectExclude(dragSelection)) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
                 contentDescription = stringResource(Res.string.remove_account),
@@ -398,7 +398,7 @@ fun RemoveAccountDialog(
         title = { Text(stringResource(Res.string.remove_account_title)) },
         text = { Text(stringResource(Res.string.remove_account_message, account.displayLabel)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AdaptiveTextButton(onClick = onConfirm) {
                 Text(
                     text = stringResource(Res.string.remove),
                     color = MaterialTheme.colorScheme.error,
@@ -406,7 +406,7 @@ fun RemoveAccountDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

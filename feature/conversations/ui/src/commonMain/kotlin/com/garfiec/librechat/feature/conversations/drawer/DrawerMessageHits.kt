@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.garfiec.librechat.core.model.search.MessageSearchHit
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
+import com.garfiec.librechat.core.ui.components.adaptiveCaptionTitle
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.search_more_chats
 import com.garfiec.librechat.feature.conversations.resources.search_no_messages
@@ -155,7 +155,7 @@ private fun SearchSectionLabel(title: String, count: Int) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = title.uppercaseInAppLocale(),
+            text = adaptiveCaptionTitle(title),
             style = MaterialTheme.typography.labelSmall,
             letterSpacing = SectionLetterSpacing,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

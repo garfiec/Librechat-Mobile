@@ -23,7 +23,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.platform.verticalBarColumn
 import com.garfiec.librechat.shared.resources.Res
 import com.garfiec.librechat.shared.resources.session_renewal_blocked_message
@@ -96,7 +96,7 @@ internal fun SessionRenewalBlockedBanner(
                         color = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }
-                TextButton(onClick = onSignInAgain) {
+                AdaptiveTextButton(onClick = onSignInAgain) {
                     Text(
                         text = actionLabel ?: stringResource(Res.string.session_renewal_sign_in_again),
                         color = MaterialTheme.colorScheme.onErrorContainer,

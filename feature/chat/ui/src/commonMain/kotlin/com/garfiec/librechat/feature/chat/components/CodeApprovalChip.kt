@@ -9,7 +9,6 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_code_chip
 import com.garfiec.librechat.feature.chat.resources.code_approval_accept_edits
@@ -83,7 +83,7 @@ internal fun ApprovalChip(approval: CodeApprovalChip, onSelect: (CodeApprovalOpt
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             approval.options.forEach { option ->
-                DropdownMenuItem(
+                AdaptiveDropdownMenuItem(
                     text = {
                         Column {
                             Text(stringResource(approvalLabel(option)))
@@ -95,6 +95,7 @@ internal fun ApprovalChip(approval: CodeApprovalChip, onSelect: (CodeApprovalOpt
                         }
                     },
                     leadingIcon = { Icon(approvalIcon(option), contentDescription = null) },
+                    keepIconInGlass = true,
                     trailingIcon = if (option == approval.selected) {
                         { Icon(Icons.Default.Check, contentDescription = null) }
                     } else {

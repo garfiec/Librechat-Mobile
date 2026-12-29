@@ -34,11 +34,9 @@ import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -68,9 +66,11 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.rememberDraftField
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -619,7 +619,7 @@ private fun WideAskLayout(
                 ) {
                     Row(modifier = Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
                         actions.onStop?.let { StopRunButton(onStop = it) }
-                        TextButton(onClick = actions.skipAll, enabled = !state.isResolving) {
+                        AdaptiveTextButton(onClick = actions.skipAll, enabled = !state.isResolving) {
                             Text(
                                 stringResource(
                                     if (isTabbed) Res.string.ask_user_question_skip_all else Res.string.ask_user_question_skip,
@@ -662,7 +662,7 @@ private fun WideAskEndActions(
             AdaptiveCircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
         }
         if (state.activeIndex > 0) {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = { actions.onSelect(state.activeIndex - 1) },
                 enabled = !state.isResolving,
             ) {
@@ -843,7 +843,7 @@ private fun toggledSelection(selected: List<String>, value: String, multiSelect:
  */
 @Composable
 private fun StopRunButton(onStop: () -> Unit) {
-    IconButton(onClick = onStop) {
+    AdaptiveIconButton(onClick = onStop) {
         Icon(
             imageVector = Icons.Default.Stop,
             contentDescription = stringResource(Res.string.cd_stop_generation),

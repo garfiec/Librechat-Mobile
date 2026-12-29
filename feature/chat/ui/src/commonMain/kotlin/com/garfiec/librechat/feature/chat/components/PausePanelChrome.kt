@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
@@ -80,6 +79,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import kotlinx.coroutines.Job
@@ -136,7 +136,7 @@ internal fun PausePanelPager(
     BoxWithConstraints {
         val asLabel = count > MAX_PAGE_DOTS || PAGE_DOT_SLOT_WIDTH * count + PAGER_ARROW_WIDTH * 2 > maxWidth
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onSelect(index - 1) }, enabled = enabled && index > 0) {
+            AdaptiveIconButton(onClick = { onSelect(index - 1) }, enabled = enabled && index > 0) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = previousLabel)
             }
             PausePanelPageDots(
@@ -147,7 +147,7 @@ internal fun PausePanelPager(
                 asLabel = asLabel,
                 onSelect = onSelect,
             )
-            IconButton(onClick = { onSelect(index + 1) }, enabled = enabled && index < count - 1) {
+            AdaptiveIconButton(onClick = { onSelect(index + 1) }, enabled = enabled && index < count - 1) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = nextLabel)
             }
         }
@@ -663,7 +663,7 @@ internal fun PausePanelCollapseToggle(
     minimizeLabel: String,
     restoreLabel: String,
 ) {
-    IconButton(onClick = { onCollapsedChange(!collapsed) }) {
+    AdaptiveIconButton(onClick = { onCollapsedChange(!collapsed) }) {
         Icon(
             imageVector = if (collapsed) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
             contentDescription = if (collapsed) restoreLabel else minimizeLabel,

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.LocalInSeparateWindow
 import com.garfiec.librechat.core.ui.components.consumeUnhandledTouches
 import com.garfiec.librechat.core.ui.glass.GlassBackdrop
@@ -168,7 +168,7 @@ private fun RailNavigation(navigation: BarNavigation, glass: GlassStyle?, backdr
         ),
         contentAlignment = Alignment.Center,
     ) {
-        IconButton(onClick = navigation.onClick) {
+        AdaptiveIconButton(onClick = navigation.onClick) {
             Icon(navigation.icon.vector, contentDescription = navigation.contentDescription)
         }
     }

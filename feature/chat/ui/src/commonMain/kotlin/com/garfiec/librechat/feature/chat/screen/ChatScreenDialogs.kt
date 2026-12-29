@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.TrashFilesOption
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.chat.components.ConversationInfoSheet
@@ -175,7 +175,7 @@ fun ChatRenameDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdaptiveTextButton(
                 onClick = { onConfirm(title) },
                 enabled = title.isNotBlank(),
             ) {
@@ -183,7 +183,7 @@ fun ChatRenameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },
@@ -222,7 +222,7 @@ private fun ChatDeleteConfirmationDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
+            AdaptiveTextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
                 Text(
                     text = stringResource(Res.string.delete),
                     color = MaterialTheme.colorScheme.error,
@@ -230,7 +230,7 @@ private fun ChatDeleteConfirmationDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AdaptiveTextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         },

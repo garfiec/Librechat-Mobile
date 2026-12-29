@@ -7,7 +7,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -37,7 +37,7 @@ fun SiblingNavigator(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        IconButton(
+        AdaptiveIconButton(
             onClick = { onNavigate(siblingIndex - 1) },
             enabled = siblingIndex > 0,
             modifier = Modifier.size(40.dp),
@@ -62,7 +62,7 @@ fun SiblingNavigator(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        IconButton(
+        AdaptiveIconButton(
             onClick = { onNavigate(siblingIndex + 1) },
             enabled = siblingIndex < siblingCount - 1,
             modifier = Modifier.size(40.dp),

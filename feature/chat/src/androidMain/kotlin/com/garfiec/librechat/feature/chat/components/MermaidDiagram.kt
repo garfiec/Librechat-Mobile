@@ -30,10 +30,8 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -54,6 +52,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogProperties
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.theme.DiagramColors
 import com.garfiec.librechat.core.ui.theme.chatColors
 import com.garfiec.librechat.core.ui.theme.themeShapes
@@ -102,7 +102,7 @@ actual fun MermaidDiagram(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(
+                AdaptiveTextButton(
                     onClick = { showCode = !showCode },
                 ) {
                     Icon(
@@ -116,7 +116,7 @@ actual fun MermaidDiagram(
                         style = MaterialTheme.typography.labelSmall,
                     )
                 }
-                IconButton(onClick = { showFullscreen = true }) {
+                AdaptiveIconButton(onClick = { showFullscreen = true }) {
                     Icon(
                         imageVector = Icons.Default.Fullscreen,
                         contentDescription = stringResource(Res.string.cd_fullscreen),
@@ -178,7 +178,7 @@ actual fun MermaidDiagram(
                         .fillMaxSize()
                         .padding(16.dp),
                 )
-                IconButton(
+                AdaptiveIconButton(
                     onClick = { showFullscreen = false },
                     modifier = Modifier
                         .align(Alignment.TopEnd)

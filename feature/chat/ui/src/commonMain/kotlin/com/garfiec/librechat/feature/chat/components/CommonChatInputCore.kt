@@ -50,7 +50,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -87,6 +86,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.pressBounce
 import com.garfiec.librechat.core.ui.components.rememberPressBounce
 import com.garfiec.librechat.core.ui.components.scrollFadingEdges
@@ -848,7 +848,7 @@ fun SendStopButton(
         modifier = modifier.pressBounce(bounce, enabled = bounces),
     ) { buttonMode ->
         when (buttonMode) {
-            SendButtonMode.UPDATE -> IconButton(
+            SendButtonMode.UPDATE -> AdaptiveIconButton(
                 onClick = onUpdate,
                 modifier = Modifier.size(buttonSize),
                 enabled = canSend,
@@ -861,7 +861,7 @@ fun SendStopButton(
                 )
             }
 
-            SendButtonMode.REMOVE_QUEUED -> IconButton(
+            SendButtonMode.REMOVE_QUEUED -> AdaptiveIconButton(
                 onClick = onUpdate,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.sendButtonColors(MaterialTheme.colorScheme.error),
@@ -873,7 +873,7 @@ fun SendStopButton(
                 )
             }
 
-            SendButtonMode.AWAITING -> IconButton(
+            SendButtonMode.AWAITING -> AdaptiveIconButton(
                 onClick = onCancelPendingSend,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.sendButtonColors(),
@@ -894,7 +894,7 @@ fun SendStopButton(
                 }
             }
 
-            SendButtonMode.STOP -> IconButton(
+            SendButtonMode.STOP -> AdaptiveIconButton(
                 onClick = onStop,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.stopButtonColors(),
@@ -907,7 +907,7 @@ fun SendStopButton(
                 )
             }
 
-            SendButtonMode.QUEUE -> IconButton(
+            SendButtonMode.QUEUE -> AdaptiveIconButton(
                 onClick = onQueue,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.sendButtonColors(),
@@ -920,7 +920,7 @@ fun SendStopButton(
                 )
             }
 
-            SendButtonMode.STEER -> IconButton(
+            SendButtonMode.STEER -> AdaptiveIconButton(
                 onClick = onQueue,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.sendButtonColors(),
@@ -933,7 +933,7 @@ fun SendStopButton(
                 )
             }
 
-            SendButtonMode.INTERRUPT -> IconButton(
+            SendButtonMode.INTERRUPT -> AdaptiveIconButton(
                 onClick = onQueue,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.sendButtonColors(),
@@ -949,7 +949,7 @@ fun SendStopButton(
             // Deliberately looks like Send, because that is what it does: the run is parked
             // waiting for this text, so the tap delivers it rather than deferring it. Only the
             // click target differs (onQueue → sendDuringRun → resolve the pause).
-            SendButtonMode.ANSWER -> IconButton(
+            SendButtonMode.ANSWER -> AdaptiveIconButton(
                 onClick = onQueue,
                 modifier = Modifier.size(buttonSize),
                 colors = ChatInputDefaults.sendButtonColors(),
@@ -961,7 +961,7 @@ fun SendStopButton(
                 )
             }
 
-            SendButtonMode.SEND -> IconButton(
+            SendButtonMode.SEND -> AdaptiveIconButton(
                 onClick = onSend,
                 modifier = Modifier.size(buttonSize),
                 enabled = canSend,
@@ -1027,7 +1027,7 @@ private fun EditingQueuedBanner(
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onCancel) {
+        AdaptiveIconButton(onClick = onCancel) {
             Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = stringResource(Res.string.cd_cancel_edit),

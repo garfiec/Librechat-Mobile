@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +51,7 @@ import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
@@ -298,7 +298,7 @@ private fun EntryRow(
                 modifier = Modifier.padding(12.dp).size(20.dp),
             )
             entry.roles.isNotEmpty() -> RoleMenu(entry, name, enabled, onRoleChange, onRevoke)
-            else -> IconButton(onClick = onRevoke, enabled = enabled) {
+            else -> AdaptiveIconButton(onClick = onRevoke, enabled = enabled) {
                 Icon(
                     imageVector = Icons.Outlined.Close,
                     contentDescription = stringResource(Res.string.acl_remove, name),

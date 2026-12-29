@@ -18,9 +18,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +43,9 @@ import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
@@ -161,7 +162,7 @@ private fun SharedLinkMenuButton(
             onCancel = { expanded = false },
         ),
     ) {
-        IconButton(onClick = { expanded = true }, modifier = Modifier.size(MenuButtonSize)) {
+        AdaptiveIconButton(onClick = { expanded = true }, modifier = Modifier.size(MenuButtonSize)) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.shared_chats_options, title))
         }
         AdaptiveDropdownMenu(
@@ -197,6 +198,7 @@ private fun SharedLinkMenuButton(
                 stringResource(Res.string.shared_chats_copy_link),
                 onClick = close(onCopyLink),
             )
+            AdaptiveMenuGroupDivider()
             SharedLinkMenuItem(
                 drag,
                 Icons.Default.Delete,
@@ -216,7 +218,7 @@ private fun SharedLinkMenuItem(
     tint: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = { Text(label, color = tint) },
         leadingIcon = {
             Icon(

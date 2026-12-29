@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.feature.auth.resources.Res
@@ -208,7 +208,7 @@ fun GatePageSignInFrame(
             .testTag("server_url_gate_page_view"),
     ) {
         webView(Modifier.fillMaxSize().padding(top = 48.dp))
-        IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart)) {
+        AdaptiveIconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart)) {
             Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.gate_page_close))
         }
     }

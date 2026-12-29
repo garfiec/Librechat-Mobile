@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -157,7 +156,7 @@ private fun BannerCard(
                 }
             }
             if (dismissId != null) {
-                IconButton(onClick = { onDismiss(dismissId) }) {
+                AdaptiveIconButton(onClick = { onDismiss(dismissId) }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(Res.string.banner_dismiss),

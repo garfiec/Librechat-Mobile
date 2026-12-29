@@ -9,9 +9,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_during_run_default
 import com.garfiec.librechat.feature.chat.resources.cd_during_run_options
@@ -87,7 +87,7 @@ fun DuringRunSendMenu(
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
-        IconButton(onClick = { expanded = true }, modifier = Modifier.size(36.dp)) {
+        AdaptiveIconButton(onClick = { expanded = true }, modifier = Modifier.size(36.dp)) {
             Icon(
                 imageVector = Icons.Default.ExpandLess,
                 contentDescription = stringResource(Res.string.cd_during_run_options),
@@ -167,7 +167,7 @@ fun DuringRunSendDropdown(
         )
         AdaptiveDivider()
         options.alwaysChoices.forEach { action ->
-            DropdownMenuItem(
+            AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(action.alwaysLabel)) },
                 onClick = {
                     onDismiss()
@@ -187,7 +187,7 @@ private fun SendRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    AdaptiveDropdownMenuItem(
         text = {
             Column {
                 Text(stringResource(title))
