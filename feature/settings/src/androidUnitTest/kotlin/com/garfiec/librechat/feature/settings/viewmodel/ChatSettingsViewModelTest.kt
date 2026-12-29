@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
@@ -15,6 +17,7 @@ import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.ArtifactLibraryDecision
 import com.garfiec.librechat.core.model.preferences.FlaggedArtifactLibraries
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.TTS_SOURCE_DEVICE
 import com.garfiec.librechat.core.model.preferences.TTS_SOURCE_SERVER
 import com.garfiec.librechat.core.model.preferences.UploadRoutingMode
@@ -61,9 +64,11 @@ class ChatSettingsViewModelTest {
     private val libraryConsent = mockk<ArtifactLibraryConsentStore>(relaxed = true)
     private val startupConfig = MutableStateFlow<StartupConfig?>(null)
     private val backendVersion = MutableStateFlow<String?>(null)
+    private val sideChatStorageFlow = MutableStateFlow(SideChatStorage.TEMPORARY)
     private val configRepository = mockk<ConfigRepository>(relaxed = true) {
         every { startupConfig } returns this@ChatSettingsViewModelTest.startupConfig
         every { detectedBackendVersion } returns backendVersion
+        every { detectedBackend } returns MutableStateFlow(null)
     }
     private val roleRepository = mockk<RoleRepository>(relaxed = true) {
         every { userPermissions } returns MutableStateFlow(null)
@@ -98,6 +103,8 @@ class ChatSettingsViewModelTest {
         coEvery { preferenceStore.set(AppPreferences.PreferLastUsedModel, any()) } answers { preferLastUsedFlow.value = secondArg() }
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirstFlow
         coEvery { preferenceStore.set(AppPreferences.WebSearchFirst, any()) } answers { webSearchFirstFlow.value = secondArg() }
+        every { preferenceStore.observe(AppPreferences.SideChats) } returns sideChatStorageFlow
+        coEvery { preferenceStore.set(AppPreferences.SideChats, any()) } answers { sideChatStorageFlow.value = secondArg() }
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.FollowResponse) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.HandsFreeConversation) } returns MutableStateFlow(false)
@@ -345,5 +352,24 @@ class ChatSettingsViewModelTest {
         assertThat(chatSettingsGates(null, null, null).apiKeys).isTrue()
         assertThat(chatSettingsGates(null, null, role(use = true)).apiKeys).isTrue()
         assertThat(chatSettingsGates(null, null, role(use = false)).apiKeys).isFalse()
+    }
+
+    @Test
+    fun `the side chat choice is stored, and offered only where the server has side chats`() = runTest {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.sideChatStorage).isEqualTo(SideChatStorage.TEMPORARY)
+
+        viewModel.setSideChatStorage(SideChatStorage.SAVED)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.sideChatStorage).isEqualTo(SideChatStorage.SAVED)
+
+        val rc1 = DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC)
+        val old = DetectedBackend(version = "0.8.9", classification = BackendBuildClass.OFFICIAL)
+        val off = StartupConfig(interfaceConfig = InterfaceConfig(sideChat = false))
+        assertThat(chatSettingsGates(StartupConfig(), null, null, rc1).savedSideChats).isTrue()
+        assertThat(chatSettingsGates(StartupConfig(), null, null, old).savedSideChats).isFalse()
+        assertThat(chatSettingsGates(off, null, null, rc1).savedSideChats).isFalse()
+        assertThat(chatSettingsGates(null, null, null, rc1).savedSideChats).isFalse()
     }
 }

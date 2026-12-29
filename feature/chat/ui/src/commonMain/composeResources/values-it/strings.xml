@@ -1402,6 +1402,8 @@
     <string name="side_chat_placeholder">Chiedi a parte</string>
     <string name="side_chat_experimental">La chat a parte è una funzione sperimentale.</string>
     <string name="side_chat_empty">Chiedi qualsiasi cosa su questa chat. Vede la chat fino all'ultima risposta. La risposta resta qui e non viene aggiunta alla chat.</string>
+    <string name="side_chat_empty_saved">Chiedi qualsiasi cosa su questa chat. Vede la chat fino all'ultima risposta. Questa chat a parte viene salvata nel tuo elenco come chat separata.</string>
+    <string name="side_chat_open_main">Apri come chat principale</string>
     <string name="side_chat_pull">Trascina per la chat a parte</string>
     <string name="side_chat_release">Rilascia per la chat a parte</string>
     <string name="side_chat_preparing">Preparazione della chat…</string>

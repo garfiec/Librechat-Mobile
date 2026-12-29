@@ -61,7 +61,7 @@ data class SideChatTurnSettings(
     val chatProjectId: String? = null,
 )
 
-/** A hidden copy of a chat's path, belonging to [accountId]'s server. */
+/** A copy of a chat's path, hidden unless [saved], belonging to [accountId]'s server. */
 data class SideChatCopy(
     val accountId: AccountId,
     val conversationId: String,
@@ -71,4 +71,6 @@ data class SideChatCopy(
     val sourceHeadMessageId: String,
     /** An archived fork rather than a seeded temporary chat: nothing can be appended to it. */
     val isFork: Boolean,
+    /** An ordinary chat in the user's list (`SideChatStorage.SAVED`): never expired, never discarded. */
+    val saved: Boolean = false,
 )

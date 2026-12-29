@@ -1371,6 +1371,8 @@
     <string name="side_chat_placeholder">Yandan sor</string>
     <string name="side_chat_experimental">Yan sohbet deneysel bir özelliktir.</string>
     <string name="side_chat_empty">Bu sohbetle ilgili istediğini sor. Sohbeti son yanıtına kadar görür. Yanıt burada kalır ve sohbete eklenmez.</string>
+    <string name="side_chat_empty_saved">Bu sohbetle ilgili istediğini sor. Sohbeti son yanıtına kadar görür. Bu yan sohbet, listene ayrı bir sohbet olarak kaydedilir.</string>
+    <string name="side_chat_open_main">Ana sohbet olarak aç</string>
     <string name="side_chat_pull">Yan sohbet için çekin</string>
     <string name="side_chat_release">Yan sohbet için bırakın</string>
     <string name="side_chat_preparing">Sohbet hazırlanıyor…</string>

@@ -16,6 +16,7 @@ import com.garfiec.librechat.core.data.share.ShareFailure
 import com.garfiec.librechat.core.data.share.toShareFailure
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.core.ui.media.MediaItem
@@ -23,8 +24,10 @@ import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.util.MessageNode
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.garfiec.librechat.feature.chat.util.extractBranchMedia
+import com.garfiec.librechat.feature.chat.util.previewKey
 import com.garfiec.librechat.feature.chat.util.withAttachmentSources
 import com.garfiec.librechat.feature.chat.util.withReplyAvatars
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -72,6 +75,7 @@ class SharedChatViewModel(
     /** Counts loads; a load writes back only while it is still the newest. */
     private var loadGeneration = 0L
     private var textFileJob: Job? = null
+    private var previewPolls: Job? = null
 
     /** The fork route answered 404 while the link itself still loads: the server has no fork route. */
     private var forkRouteMissing = false
@@ -117,6 +121,7 @@ class SharedChatViewModel(
     }
 
     private fun show(snapshot: SharedConversationSnapshot) {
+        previewPolls?.cancel()
         if (snapshot.messages.isEmpty()) {
             // Web reads an empty share as not found, and there is nothing to continue.
             _uiState.update {
@@ -137,6 +142,7 @@ class SharedChatViewModel(
                 // Ids are re-anonymized per request: a choice keyed on the last load's ids means nothing.
                 activeBranches = emptyMap(),
                 displayMessages = buildActiveMessagePath(snapshot.messages).withSnapshotAvatars(it.baseUrl),
+                previewOverrides = emptyMap(),
                 textSourceFileIds = textSourceFileIds(snapshot.messages),
                 isLoading = false,
                 isRefreshing = false,
@@ -144,6 +150,27 @@ class SharedChatViewModel(
                 blockedMessage = null,
             )
         }
+        previewPolls = viewModelScope.launch { pollPreviews(snapshot.messages) }
+    }
+
+    /**
+     * Fetches the previews that weren't ready when the chat was shared, whose snapshot says `pending`
+     * for good. One that never gets an answer shows as failed, which offers the file, as in the owner's
+     * chat (`AttachmentPreviewDelegate`).
+     */
+    private fun CoroutineScope.pollPreviews(messages: List<Message>) {
+        messages.flatMap { it.attachments.orEmpty() }
+            .filter { it.status == FilePreviewResponse.STATUS_PENDING && it.fileId != null }
+            .groupBy { it.fileId.orEmpty() }
+            .forEach { (fileId, copies) ->
+                launch {
+                    val polled = shareRepository.pollSharedFilePreview(shareId, fileId, projectId)
+                    val preview = (polled as? Result.Success)?.data?.takeIf { it.isTerminal }
+                        ?: FilePreviewResponse(fileId = fileId, status = FilePreviewResponse.STATUS_FAILED)
+                    val resolved = copies.mapNotNull { it.previewKey() }.associateWith { preview }
+                    _uiState.update { it.copy(previewOverrides = it.previewOverrides + resolved) }
+                }
+            }
     }
 
     private fun fail(failure: ShareFailure) {
@@ -151,6 +178,7 @@ class SharedChatViewModel(
         // A refresh that couldn't get through leaves what is on screen, says so, and the next pull
         // tries again. A link that is gone, closed to this account or now filtered is not shown.
         val keepsContent = _uiState.value.snapshot != null && error in TRANSIENT_ERRORS
+        if (!keepsContent) previewPolls?.cancel()
         _uiState.update {
             if (keepsContent) {
                 it.copy(isRefreshing = false)

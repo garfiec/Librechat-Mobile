@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.components
 
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
+import com.garfiec.librechat.feature.chat.components.artifact.Artifact
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactWebContent
 import com.garfiec.librechat.feature.chat.components.artifact.MarkdownWebContent
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidWebContent
@@ -16,7 +17,7 @@ class GeneratedFileTypingTest {
 
     private fun built(attachment: Attachment): String {
         val artifact = attachmentToArtifact(attachment)!!
-        return ArtifactWebContent.buildHtml(artifact.content, artifact.type, isDarkTheme = false)
+        return ArtifactWebContent.buildHtml(artifact.previewContent, artifact.type, isDarkTheme = false)
     }
 
     // ─── plain text stays text ─────────────────────────────────────
@@ -112,9 +113,20 @@ class GeneratedFileTypingTest {
     @Test
     fun `a fence inside a code file cannot close its block`() {
         val source = "s = \"\"\"\n```\n<img src=x onerror=alert(1)>\n```\n\"\"\""
-        val content = attachmentToArtifact(Attachment(fileId = "p", filename = "doc.py", text = source))!!.content
-        assertThat(content).startsWith("````py\n")
-        assertThat(content).endsWith("\n````")
+        val artifact = attachmentToArtifact(Attachment(fileId = "p", filename = "doc.py", text = source))!!
+        assertThat(artifact.content).isEqualTo(source)
+        assertThat(artifact.previewContent).startsWith("````py\n")
+        assertThat(artifact.previewContent).endsWith("\n````")
+    }
+
+    @Test
+    fun `only a generated code file is fenced for its preview`() {
+        val md = attachmentToArtifact(Attachment(fileId = "m", filename = "notes.md", text = "# hi"))!!
+        assertThat(md.previewContent).isEqualTo("# hi")
+        val html = attachmentToArtifact(Attachment(fileId = "h", filename = "page.html", text = "<p>hi</p>"))!!
+        assertThat(html.previewContent).isEqualTo("<p>hi</p>")
+        val written = Artifact("a", type = "text/markdown", title = "t", language = "python", content = "# hi")
+        assertThat(written.previewContent).isEqualTo("# hi")
     }
 
     // ─── inline-script breakout ────────────────────────────────────

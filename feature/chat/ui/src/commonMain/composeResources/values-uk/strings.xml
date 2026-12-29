@@ -1433,6 +1433,8 @@
     <string name="side_chat_placeholder">Запитати осторонь</string>
     <string name="side_chat_experimental">Побічний чат — експериментальна функція.</string>
     <string name="side_chat_empty">Запитайте що завгодно про цей чат. Бачить чат до останньої відповіді. Відповідь залишиться тут і не буде додана до чату.</string>
+    <string name="side_chat_empty_saved">Запитайте що завгодно про цей чат. Бачить чат до останньої відповіді. Цей побічний чат зберігається у списку як окремий чат.</string>
+    <string name="side_chat_open_main">Відкрити як основний чат</string>
     <string name="side_chat_pull">Потягніть для побічного чату</string>
     <string name="side_chat_release">Відпустіть для побічного чату</string>
     <string name="side_chat_preparing">Підготовка чату…</string>

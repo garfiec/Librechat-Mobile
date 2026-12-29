@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.config
 
 import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -141,6 +142,8 @@ data class InterfaceConfig(
      * without them.
      */
     val playground: Boolean? = null,
+    /** Web's side chat (0.9.0-rc1); on unless `false`. Read it through [savedSideChatsAvailable]. */
+    val sideChat: Boolean? = null,
     /**
      * The deployment's own images (0.9.0-rc1, also from `APP_LOGO_URL` / `APP_LOGO_DARK_URL` /
      * `APP_ICON_URL`), served before sign-in. Read each through [deploymentImageUrl].
@@ -177,6 +180,14 @@ data class ReplyNotificationsConfig(
  * MIRRORED from web's `useReplyNotificationCapabilities` (scripts/mirrors.json).
  */
 val InterfaceConfig?.replyNotificationsAllowed: Boolean get() = this?.replyNotifications?.desktop != false
+
+/**
+ * Whether side chats can be kept as chats the way web keeps them: a 0.9.0-rc1 server (ba44abd947)
+ * whose admin leaves `interface.sideChat` on. False until the config has loaded, as on web.
+ */
+fun StartupConfig?.savedSideChatsAvailable(detected: DetectedBackend?): Boolean =
+    this != null && interfaceConfig?.sideChat != false &&
+        BackendVersion.supportsFeature(detected, minVersion = "0.9.0-rc1", landedDate = "2026-11-18")
 
 /** Whether a reply notification may play a sound; same reading as [replyNotificationsAllowed]. */
 val InterfaceConfig?.replyNotificationSoundAllowed: Boolean get() = this?.replyNotifications?.sound != false

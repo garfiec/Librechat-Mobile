@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.model.preferences.ArtifactLibrarySubject
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
 import com.garfiec.librechat.core.model.preferences.TTS_SOURCE_DEVICE
 import com.garfiec.librechat.core.model.preferences.UploadRoutingMode
@@ -62,6 +63,8 @@ data class ChatSettingsUiState(
     val preferLastUsedModel: Boolean = false,
     // Mobile-only: which web search the chat's one web-search control tries first
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
+    // Mobile-only: whether side chats are deleted with the visit or kept as chats
+    val sideChatStorage: SideChatStorage = SideChatStorage.TEMPORARY,
     /** Long user messages render collapsed with Show more (web's `collapseLongUserMessages`). */
     val collapseLongUserMessages: Boolean = true,
     /** The chat scrolls along with a reply being written (web's `followResponse`). */
@@ -97,6 +100,8 @@ data class ChatSettingsGates(
     val contextUsage: Boolean = false,
     val presets: Boolean = true,
     val apiKeys: Boolean = true,
+    /** The server offers web's side chats, so there is a choice to make. */
+    val savedSideChats: Boolean = false,
 )
 
 /** A flagged artifact library and what applies to it on this device. */

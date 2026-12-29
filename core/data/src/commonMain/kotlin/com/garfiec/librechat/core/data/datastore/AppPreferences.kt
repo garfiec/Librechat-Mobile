@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.data.datastore
 
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
 import com.garfiec.librechat.core.model.server.ClientCertificate
@@ -72,6 +73,14 @@ object AppPreferences {
         "web_search_first",
         default = always(WebSearchPreference.LIBRECHAT_FIRST),
         decode = WebSearchPreference::fromStorage,
+        encode = { it.storageValue },
+    )
+
+    /** Whether side chats are deleted with the visit or kept as chats ([SideChatStorage]). Mobile-only. */
+    val SideChats = stringPreference(
+        "side_chat_storage",
+        default = always(SideChatStorage.TEMPORARY),
+        decode = SideChatStorage::fromStorage,
         encode = { it.storageValue },
     )
 
@@ -206,6 +215,7 @@ object AppPreferences {
             CompareSyncScroll,
             PreferLastUsedModel,
             WebSearchFirst,
+            SideChats,
             DrawerPinned,
             ArtifactLibraryAnswers,
             ServerCertificates,

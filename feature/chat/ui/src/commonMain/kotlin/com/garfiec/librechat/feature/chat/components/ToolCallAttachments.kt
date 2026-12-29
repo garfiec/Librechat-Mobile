@@ -261,8 +261,8 @@ internal fun displayFilename(name: String): String = sandboxDisplayName(name)
 /**
  * Mobile equivalent of upstream `fileToArtifact`: maps a text-bearing attachment to an [Artifact]
  * the existing `ArtifactViewer` can render, or `null` to fall back to a download chip. Content is the
- * server-extracted `attachment.text`; a blank/absent text can't be rendered, so it falls back. Code
- * files are wrapped in a fenced block so the markdown artifact renderer highlights them.
+ * server-extracted `attachment.text`; a blank/absent text can't be rendered, so it falls back. A code
+ * file previews as Markdown, fenced by [previewContent] so its renderer highlights it.
  *
  * Any other text opens as plain text — a `.log`, a `Makefile`, an office document the server did
  * not mark `html` — where upstream shows an inline box this client doesn't have. Plain text renders
@@ -293,7 +293,7 @@ internal fun attachmentToArtifact(attachment: Attachment): Artifact? {
             type = "image/svg+xml"; content = text; language = "svg"
         }
         ext in CODE_LANGUAGES -> {
-            type = "text/markdown"; content = fencedCodeBlock(text, ext); language = ext
+            type = "text/markdown"; content = text; language = ext
         }
         else -> {
             type = "text/plain"; content = text; language = null

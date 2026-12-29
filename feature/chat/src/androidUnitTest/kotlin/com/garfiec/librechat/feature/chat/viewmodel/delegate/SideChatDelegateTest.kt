@@ -12,6 +12,8 @@ import com.garfiec.librechat.core.data.repository.SideChatTurnSettings
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.request.ForkOption
+import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatError
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatPhase
 import com.google.common.truth.Truth.assertThat
@@ -440,5 +442,125 @@ class SideChatDelegateTest {
     @Test
     fun `the first side chats of two visits to a chat are told apart`() = runTest {
         assertThat(delegate().state.value.currentId).isNotEqualTo(delegate().state.value.currentId)
+    }
+
+    private fun stubFork(vararg ids: String) {
+        val left = ids.toMutableList()
+        coEvery { conversationRepository.forkConversation("main", any(), ForkOption.DIRECT_PATH) } answers {
+            val id = left.removeAt(0)
+            Result.Success(
+                ForkConversationResponse(
+                    Conversation(conversationId = id),
+                    listOf(
+                        Message(messageId = "$id-u", conversationId = id, text = "q", isCreatedByUser = true),
+                        Message(messageId = "$id-a", conversationId = id, parentMessageId = "$id-u", text = "a"),
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `a saved side chat is a fork that outlives the chat moving on and being left`() = runTest {
+        val side = delegate()
+        stubFork("fork-1")
+        side.setSaved(true)
+        side.ask("first")
+        tip = "a3"
+        side.onTipChanged("a3")
+        side.ask("second")
+
+        assertThat(sent.map { it.take(3) })
+            .containsExactly(listOf("fork-1", "fork-1-a", false), listOf("fork-1", "r1", false)).inOrder()
+        assertThat(side.state.value.readOnly).isFalse()
+        assertThat(side.openAsMain()).isEqualTo("fork-1")
+
+        side.release()
+        coVerify(exactly = 0) { repository.createCopy(any(), any(), any()) }
+        coVerify(exactly = 0) { repository.discard(any()) }
+    }
+
+    @Test
+    fun `each saved side chat is its own fork, and a failed first question reuses its fork`() = runTest {
+        val side = delegate()
+        stubFork("fork-1", "fork-2")
+        side.setSaved(true)
+        replies += { flowOf(StreamEvent.Error("model refused")) }
+        side.ask("first")
+        assertThat(side.openAsMain()).isNull()
+        side.ask("first again")
+        side.newSideChat()
+        side.ask("other")
+
+        assertThat(sent.map { it[0] }).containsExactly("fork-1", "fork-1", "fork-2").inOrder()
+    }
+
+    @Test
+    fun `a change of storage leaves a started side chat as it is`() = runTest {
+        val side = delegate()
+        stubFork("fork-1")
+        side.ask("first")
+        side.setSaved(true)
+        assertThat(side.state.value.saved).isFalse()
+        assertThat(side.openAsMain()).isNull()
+
+        side.newSideChat()
+        assertThat(side.state.value.saved).isTrue()
+        side.ask("second")
+
+        assertThat(sent.map { it[0] }).containsExactly("copy-1", "fork-1").inOrder()
+        side.release()
+        coVerify(exactly = 1) { repository.discard(firstCopy) }
+    }
+
+    @Test
+    fun `a passage asked about after the chat moved on starts a new saved side chat`() = runTest {
+        val side = delegate()
+        stubFork("fork-1")
+        side.setSaved(true)
+        side.ask("first")
+        tip = "a3"
+
+        side.askBeside("a passage")
+
+        assertThat(side.state.value.turns).isEmpty()
+        assertThat(side.state.value.others.single().readOnly).isFalse()
+    }
+
+    @Test
+    fun `a saved side reply is marked seen only when it ends in an open sheet on screen`() = runTest {
+        val side = delegate()
+        stubFork("fork-1")
+        coEvery { conversationRepository.stampReply(any(), any()) } returns Unit
+        coEvery { conversationRepository.markSeen(any(), any()) } returns Result.Success(true)
+        val stamped = Conversation(conversationId = "fork-1", lastResponseAt = answeredAt)
+        val answer = Message(messageId = "r", conversationId = "fork-1", text = "a")
+        val final = StreamEvent.Final(conversation = stamped, responseMessage = answer)
+        repeat(2) { replies += { flowOf(final) } }
+        side.setSaved(true)
+        side.onVisibilityChanged(true)
+        side.ask("in a closed sheet")
+        coVerify(exactly = 0) { conversationRepository.markSeen(any(), any()) }
+
+        side.open()
+        side.ask("in an open one")
+
+        coVerify(exactly = 2) { conversationRepository.stampReply(stamped, account) }
+        coVerify(exactly = 1) { conversationRepository.markSeen("fork-1", answeredAt) }
+    }
+
+    @Test
+    fun `a saved side chat whose first question is refused as busy leaves no fork behind`() = runTest {
+        val side = delegate()
+        stubFork("fork-1", "fork-2")
+        coEvery { conversationRepository.delete(any()) } returns Result.Success(Unit)
+        replies += { flow { throw ApiException(429, "busy", body = """{"type":"concurrent"}""") } }
+        side.setSaved(true)
+        side.ask("first")
+        assertThat(side.state.value.error).isEqualTo(SideChatError.BUSY)
+        coVerify(exactly = 1) { conversationRepository.delete("fork-1") }
+
+        side.ask("first")
+        assertThat(sent.last()[0]).isEqualTo("fork-2")
     }
 }

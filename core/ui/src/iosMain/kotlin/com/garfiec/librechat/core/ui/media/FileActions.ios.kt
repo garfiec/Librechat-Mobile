@@ -106,9 +106,12 @@ private suspend fun openInPath(path: String) {
 
 /** Exports a copy into Files, wherever the user picks. */
 private suspend fun exportToFiles(bytes: ByteArray, filename: String, mime: String?) {
+    // Before the write too: a file of the same name would replace the one the open picker exports.
+    if (withContext(Dispatchers.Main) { currentTopmostViewController() } is UIDocumentPickerViewController) return
     val path = writeTempFile(bytes, filename, mime) ?: return
     withContext(Dispatchers.Main) {
         val from = currentTopmostViewController() ?: return@withContext
+        if (from is UIDocumentPickerViewController) return@withContext
         val picker = UIDocumentPickerViewController(
             forExportingURLs = listOf(NSURL.fileURLWithPath(path)),
             asCopy = true,

@@ -191,6 +191,7 @@ object ArtifactWebContent {
             <script src="tailwind/tailwind.min.js"></script>
             <script>$TAILWIND_ORDER_SCRIPT</script>
             <script>$MINIMUM_SCALE_SCRIPT</script>
+            <script>$ARTIFACT_DOWNLOAD_SCRIPT</script>
         """.trimIndent()
         val isFullPage = content.contains("<html", ignoreCase = true) ||
             content.contains("<!DOCTYPE", ignoreCase = true)
@@ -308,6 +309,7 @@ object ArtifactWebContent {
             <head>
                 $OWN_LOOK_VIEWPORT
                 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; font-src data: file:; form-action 'none';">
+                <script>$ARTIFACT_DOWNLOAD_SCRIPT</script>
                 <script src="react/react.production.min.js"></script>
                 <script src="react-dom/react-dom.production.min.js"></script>
                 $moduleScripts

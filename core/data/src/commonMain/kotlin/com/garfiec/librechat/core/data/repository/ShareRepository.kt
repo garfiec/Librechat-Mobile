@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactAddress
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
+import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
@@ -97,6 +98,9 @@ interface ShareRepository {
      * can't use the owner's download route). A `text`-source file comes back as its text.
      */
     suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String? = null): Result<ByteArray>
+
+    /** [FileRepository.pollFilePreview] for a file in a shared conversation, through the share's own route. */
+    suspend fun pollSharedFilePreview(shareId: String, fileId: String, projectId: String? = null): Result<FilePreviewResponse>
 
     /** The address of an artifact shared with a chat or by a public link; 404 for every reason it can't be read. */
     suspend fun getSharedArtifact(source: SharedArtifactSource): Result<SharedArtifactAddress>

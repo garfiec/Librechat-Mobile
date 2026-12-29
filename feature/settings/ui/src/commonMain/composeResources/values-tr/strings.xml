@@ -263,6 +263,12 @@
     <string name="web_search_first_librechat_desc">Sunucunuzun araması, kaynaklarıyla birlikte. Sunucuda kurulu bir arama yoksa modelin yerleşik aramasını kullanır.</string>
     <string name="web_search_first_built_in">Önce yerleşik arama</string>
     <string name="web_search_first_built_in_desc">Model sağlayıcısının kendi araması (OpenAI, Claude, Gemini, OpenRouter). Diğer modeller için LibreChat aramasını kullanır.</string>
+    <string name="side_chats_title">Yan sohbetler</string>
+    <string name="side_chats_desc">Yan sohbet, bir sohbete hiçbir şey eklemeden onunla ilgili soruları yanıtlar. Bu soruların nerede tutulacağını seçin. Bundan sonra başlattığınız yan sohbetler için geçerlidir.</string>
+    <string name="side_chats_temporary">Switchboard yan sohbetleri</string>
+    <string name="side_chats_temporary_desc">Önerilen. Sohbetten çıktığınızda silinen gizli bir kopyada çalışır; sohbet listeniz düzenli kalır ve temizlenecek bir şey olmaz. Sohbet ilerlediğinde sona erer ve saklanamaz.</string>
+    <string name="side_chats_saved">LibreChat yan sohbetleri</string>
+    <string name="side_chats_saved_desc">LibreChat web'deki gibi. Her yan sohbet, listenize ayrı bir sohbet olarak kaydedilir; adı aslıyla aynıdır ve ona geri bağlantısı yoktur. Ana sohbet olarak açıp orada devam edebilirsiniz, ancak gerekmeyenleri silmek size kalır.</string>
     <string name="chat_header_content_title_option">Başlık</string>
     <string name="chat_header_content_model">Model</string>
     <string name="chat_header_content_none">Hiçbiri</string>

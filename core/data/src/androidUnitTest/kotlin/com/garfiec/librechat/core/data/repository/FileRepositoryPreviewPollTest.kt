@@ -46,6 +46,14 @@ class FileRepositoryPreviewPollTest {
     }
 
     @Test
+    fun `a file that is gone ends the poll at once`() = runTest {
+        coEvery { filesApi.getFilePreview("f1") } throws ApiException(404, "Not found")
+
+        assertThat(repository.pollFilePreview("f1")).isInstanceOf(Result.Error::class.java)
+        coVerify(exactly = 1) { filesApi.getFilePreview("f1") }
+    }
+
+    @Test
     fun `stops after five consecutive errors`() = runTest {
         coEvery { filesApi.getFilePreview("f1") } throws ApiException(503, "Unavailable")
 

@@ -1371,6 +1371,8 @@
     <string name="side_chat_placeholder">Попитай настрана</string>
     <string name="side_chat_experimental">Страничният чат е експериментална функция.</string>
     <string name="side_chat_empty">Попитайте каквото и да е за този чат. Вижда чата до последния му отговор. Отговорът остава тук и не се добавя към чата.</string>
+    <string name="side_chat_empty_saved">Попитайте каквото и да е за този чат. Вижда чата до последния му отговор. Този страничен чат се записва в списъка ви като отделен чат.</string>
+    <string name="side_chat_open_main">Отваряне като основен чат</string>
     <string name="side_chat_pull">Плъзнете за страничен чат</string>
     <string name="side_chat_release">Пуснете за страничен чат</string>
     <string name="side_chat_preparing">Подготвяне на чата…</string>

@@ -115,7 +115,7 @@ fun SharedChatScreen(
         parsedMarkdownCache = remember { ParsedMarkdownCache() },
         subagentProgress = emptyMap(),
         ptcTraces = emptyMap(),
-        previewOverrides = emptyMap(),
+        previewOverrides = state.previewOverrides,
         // No conversation of the user's to read child threads from, and no live run to trace.
         conversationId = null,
         subagentThreadsSupported = false,

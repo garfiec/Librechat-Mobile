@@ -263,6 +263,12 @@
     <string name="web_search_first_librechat_desc">De zoekfunctie van je server, met bronnen. Gebruikt de ingebouwde zoekfunctie van het model als de server er geen heeft ingesteld.</string>
     <string name="web_search_first_built_in">Eerst ingebouwd zoeken</string>
     <string name="web_search_first_built_in_desc">De eigen zoekfunctie van de modelprovider (OpenAI, Claude, Gemini, OpenRouter). Gebruikt LibreChat-zoeken voor andere modellen.</string>
+    <string name="side_chats_title">Zijchats</string>
+    <string name="side_chats_desc">Een zijchat beantwoordt vragen over een chat zonder er iets aan toe te voegen. Kies waar die vragen worden bewaard. Dit geldt voor zijchats die je vanaf nu begint.</string>
+    <string name="side_chats_temporary">Switchboard-zijchats</string>
+    <string name="side_chats_temporary_desc">Aanbevolen. Werkt in een verborgen kopie die wordt verwijderd als je de chat verlaat, dus je chatlijst blijft overzichtelijk en er valt niets op te ruimen. Stopt zodra de chat verdergaat en kan niet worden bewaard.</string>
+    <string name="side_chats_saved">LibreChat-zijchats</string>
+    <string name="side_chats_saved_desc">Zoals in LibreChat op het web. Elke zijchat wordt als aparte chat in je lijst opgeslagen, met dezelfde naam als het origineel en zonder link ernaar. Je kunt hem als hoofdchat openen en daar verdergaan, maar chats die je niet nodig hebt moet je zelf verwijderen.</string>
     <string name="chat_header_content_title_option">Titel</string>
     <string name="chat_header_content_model">Model</string>
     <string name="chat_header_content_none">Niets</string>

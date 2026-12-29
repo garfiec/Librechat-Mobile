@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.logging.redact.LogRedactor
 import com.garfiec.librechat.core.model.Attachment
@@ -19,13 +20,15 @@ import org.koin.compose.koinInject
  * Provides [LocalAttachmentDownloader] to viewers hosted outside the chat screen's `ChatRoot` —
  * the artifact sheet and the fullscreen artifact route — so the panel can save and share a
  * generated file's original bytes there too. Inside `ChatRoot` the ViewModel's downloader, which
- * caches the user id, takes over.
+ * caches the user id, takes over. With [sharedChat], through that chat's own route: the owner's
+ * refuses a reader.
  */
 @Composable
-internal fun ProvideAttachmentDownloader(content: @Composable () -> Unit) {
+internal fun ProvideAttachmentDownloader(sharedChat: SharedChat? = null, content: @Composable () -> Unit) {
     val fileRepository = koinInject<FileRepository>()
     val userRepository = koinInject<UserRepository>()
-    val download: suspend (Attachment) -> AttachmentDownload = remember(fileRepository, userRepository) {
+    val shareRepository = koinInject<ShareRepository>()
+    val ownDownload: suspend (Attachment) -> Result<ByteArray> = remember(fileRepository, userRepository) {
         { attachment ->
             // A sandbox fallback downloads by its path and needs no user.
             val userId = if (attachment.isCodeDownloadFallback) {
@@ -33,7 +36,17 @@ internal fun ProvideAttachmentDownloader(content: @Composable () -> Unit) {
             } else {
                 (userRepository.getUser() as? Result.Success)?.data?.id
             }
-            val result = fileRepository.downloadAttachment(attachment, userId)
+            fileRepository.downloadAttachment(attachment, userId)
+        }
+    }
+    val download: suspend (Attachment) -> AttachmentDownload = remember(ownDownload, shareRepository, sharedChat) {
+        { attachment ->
+            val result = if (sharedChat == null) {
+                ownDownload(attachment)
+            } else {
+                attachment.fileId?.let { shareRepository.downloadSharedFile(sharedChat.shareId, it, sharedChat.projectId) }
+                    ?: Result.Error(IllegalStateException("Attachment has no file id"))
+            }
             if (result is Result.Error) {
                 Logger.e(result.exception) {
                     "Failed to download ${attachment.filename?.let(LogRedactor::redactFileName)}: ${result.message}"

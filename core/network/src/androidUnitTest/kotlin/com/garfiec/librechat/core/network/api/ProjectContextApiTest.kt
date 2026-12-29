@@ -78,6 +78,17 @@ class ProjectContextApiTest {
     }
 
     @Test
+    fun `a shared file's preview is read through the link or the project`() = runTest {
+        val api = ShareApi(client("""{"file_id":"f1","status":"ready","text":"<p>a</p>","textFormat":"html"}"""))
+        assertThat(api.getSharedFilePreview("s1", "f1").textFormat).isEqualTo("html")
+        api.getSharedFilePreview("c1", "f1", projectId = "p1")
+        assertThat(requests.map { it.url.encodedPath }).containsExactly(
+            "/api/share/s1/files/f1/preview",
+            "/api/projects/p1/chats/c1/files/f1/preview",
+        ).inOrder()
+    }
+
+    @Test
     fun `sharing a chat with its project sends the chat and the files choice`() = runTest {
         val api = ProjectsApi(client("""{"chatId":"s1","projectId":"p1","title":"T","files":true}"""))
         val shared = api.shareProjectChat("p1", ShareProjectChatRequest(conversationId = "c1", files = false))

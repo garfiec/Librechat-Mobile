@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -106,6 +107,7 @@ import com.garfiec.librechat.feature.chat.resources.cd_send_message
 import com.garfiec.librechat.feature.chat.resources.cd_stop_generation
 import com.garfiec.librechat.feature.chat.resources.side_chat_changed
 import com.garfiec.librechat.feature.chat.resources.side_chat_empty
+import com.garfiec.librechat.feature.chat.resources.side_chat_empty_saved
 import com.garfiec.librechat.feature.chat.resources.side_chat_ended
 import com.garfiec.librechat.feature.chat.resources.side_chat_ended_placeholder
 import com.garfiec.librechat.feature.chat.resources.side_chat_error_busy
@@ -113,6 +115,7 @@ import com.garfiec.librechat.feature.chat.resources.side_chat_error_failed
 import com.garfiec.librechat.feature.chat.resources.side_chat_error_not_started
 import com.garfiec.librechat.feature.chat.resources.side_chat_experimental
 import com.garfiec.librechat.feature.chat.resources.side_chat_new
+import com.garfiec.librechat.feature.chat.resources.side_chat_open_main
 import com.garfiec.librechat.feature.chat.resources.side_chat_placeholder
 import com.garfiec.librechat.feature.chat.resources.side_chat_preparing
 import com.garfiec.librechat.feature.chat.resources.side_chat_recap
@@ -179,6 +182,7 @@ fun SideChatSheetHost(stateFlow: StateFlow<SideChatState>, look: SideChatLook, a
             onAsk = actions::askSideChat,
             onStop = actions::stopSideChat,
             onNewSideChat = actions::newSideChat,
+            onOpenAsMain = actions::openSideChatAsMain,
             onSelectSideChat = actions::selectSideChat,
             onRemoveQuote = actions::removeSideChatQuote,
             onDismiss = actions::closeSideChat,
@@ -202,6 +206,7 @@ fun SideChatSheet(
     onAsk: (String) -> Unit,
     onStop: () -> Unit,
     onNewSideChat: () -> Unit,
+    onOpenAsMain: () -> Unit,
     onSelectSideChat: (Int) -> Unit,
     onRemoveQuote: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -271,6 +276,7 @@ fun SideChatSheet(
                 state = state,
                 growth = growth,
                 onNewSideChat = onNewSideChat,
+                onOpenAsMain = onOpenAsMain,
                 onSelectSideChat = onSelectSideChat,
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { headerPx = it.height },
             )
@@ -352,6 +358,7 @@ private fun SideChatHeader(
     state: SideChatState,
     growth: SheetGrowth,
     onNewSideChat: () -> Unit,
+    onOpenAsMain: () -> Unit,
     onSelectSideChat: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -368,6 +375,14 @@ private fun SideChatHeader(
             SideChatSwitcher(state = state, onSelectSideChat = onSelectSideChat)
             Spacer(Modifier.weight(1f))
             if (state.turns.isNotEmpty() && !state.busy) {
+                if (state.saved) {
+                    IconButton(onClick = onOpenAsMain) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.OpenInNew,
+                            contentDescription = stringResource(Res.string.side_chat_open_main),
+                        )
+                    }
+                }
                 AdaptiveTextButton(onClick = onNewSideChat) { Text(stringResource(Res.string.side_chat_new)) }
             }
         }
@@ -489,7 +504,7 @@ private fun SideChatThread(
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = stringResource(Res.string.side_chat_empty),
+                    text = stringResource(if (state.saved) Res.string.side_chat_empty_saved else Res.string.side_chat_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -1611,6 +1611,8 @@
     <string name="side_chat_placeholder">Ask on the side</string>
     <string name="side_chat_experimental">Side chat is an experimental feature.</string>
     <string name="side_chat_empty">Ask anything about this chat. It sees the chat up to its last reply. The answer stays here and isn't added to the chat.</string>
+    <string name="side_chat_empty_saved">Ask anything about this chat. It sees the chat up to its last reply. This side chat is saved in your chat list as a separate chat.</string>
+    <string name="side_chat_open_main">Open as the main chat</string>
     <string name="side_chat_pull">Pull for side chat</string>
     <string name="side_chat_release">Release for side chat</string>
     <string name="side_chat_preparing">Getting the chat ready…</string>

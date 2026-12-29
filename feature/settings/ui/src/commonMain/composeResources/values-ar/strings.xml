@@ -304,6 +304,12 @@
     <string name="web_search_first_librechat_desc">بحث خادمك، مع المصادر. يستخدم البحث المدمج في النموذج عندما لا يكون على الخادم بحث مُعدّ.</string>
     <string name="web_search_first_built_in">البحث المدمج أولًا</string>
     <string name="web_search_first_built_in_desc">بحث مزوّد النموذج نفسه (OpenAI وClaude وGemini وOpenRouter). يستخدم بحث LibreChat للنماذج الأخرى.</string>
+    <string name="side_chats_title">المحادثات الجانبية</string>
+    <string name="side_chats_desc">تجيب المحادثة الجانبية عن أسئلة حول محادثة دون الإضافة إليها. اختر مكان حفظ هذه الأسئلة. ينطبق ذلك على المحادثات الجانبية التي تبدؤها من الآن فصاعدًا.</string>
+    <string name="side_chats_temporary">محادثات Switchboard الجانبية</string>
+    <string name="side_chats_temporary_desc">موصى به. تعمل في نسخة مخفية تُحذف عند مغادرة المحادثة، فتبقى قائمة محادثاتك مرتبة ولا يوجد ما تنظفه. تنتهي عندما تتقدم المحادثة، ولا يمكن الاحتفاظ بها.</string>
+    <string name="side_chats_saved">محادثات LibreChat الجانبية</string>
+    <string name="side_chats_saved_desc">كما في LibreChat على الويب. تُحفظ كل محادثة جانبية في قائمة محادثاتك كمحادثة منفصلة، بالاسم نفسه للمحادثة الأصلية ودون رابط يعود إليها. يمكنك فتحها كمحادثة رئيسية والمتابعة فيها، لكن حذف ما لا تحتاجه متروك لك.</string>
     <string name="chat_header_content_title_option">العنوان</string>
     <string name="chat_header_content_model">النموذج</string>
     <string name="chat_header_content_none">لا شيء</string>

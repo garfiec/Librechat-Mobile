@@ -1433,6 +1433,8 @@
     <string name="side_chat_placeholder">Zapytaj na boku</string>
     <string name="side_chat_experimental">Czat poboczny to funkcja eksperymentalna.</string>
     <string name="side_chat_empty">Zapytaj o cokolwiek w tym czacie. Widzi czat do ostatniej odpowiedzi. Odpowiedź zostaje tutaj i nie jest dodawana do czatu.</string>
+    <string name="side_chat_empty_saved">Zapytaj o cokolwiek w tym czacie. Widzi czat do ostatniej odpowiedzi. Ten czat poboczny jest zapisywany na liście jako osobny czat.</string>
+    <string name="side_chat_open_main">Otwórz jako czat główny</string>
     <string name="side_chat_pull">Pociągnij, aby otworzyć czat poboczny</string>
     <string name="side_chat_release">Puść, aby otworzyć czat poboczny</string>
     <string name="side_chat_preparing">Przygotowywanie czatu…</string>
