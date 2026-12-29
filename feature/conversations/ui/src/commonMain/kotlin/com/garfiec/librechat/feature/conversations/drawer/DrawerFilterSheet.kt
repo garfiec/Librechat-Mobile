@@ -1,8 +1,10 @@
 package com.garfiec.librechat.feature.conversations.drawer
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,10 +42,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,6 +64,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
 import com.garfiec.librechat.feature.conversations.resources.Res
+import com.garfiec.librechat.feature.conversations.resources.cd_filter_chats
 import com.garfiec.librechat.feature.conversations.resources.cd_remove_named_filter
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_any_bookmark
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_any_time
@@ -81,6 +88,7 @@ import com.garfiec.librechat.feature.conversations.resources.drawer_filter_share
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_title
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_today
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_updated
+import com.garfiec.librechat.feature.conversations.resources.drawer_filters_on
 import com.garfiec.librechat.feature.conversations.resources.endpoint_label_agents
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -268,6 +276,35 @@ private fun FilterSwitchRow(icon: ImageVector, label: String, checked: Boolean, 
         Spacer(modifier = Modifier.width(12.dp))
         Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         AdaptiveSwitch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** The funnel that opens the chat filters, in the drawer's search box and Search's field; dotted while any is on. */
+@Composable
+internal fun ChatFilterButton(filtersOn: Boolean, onClick: () -> Unit, tint: Color, modifier: Modifier = Modifier) {
+    val filtersOnLabel = stringResource(Res.string.drawer_filters_on)
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(36.dp)
+            .semantics { if (filtersOn) stateDescription = filtersOnLabel },
+    ) {
+        Box {
+            Icon(
+                imageVector = Icons.Default.FilterList,
+                contentDescription = stringResource(Res.string.cd_filter_chats),
+                tint = if (filtersOn) MaterialTheme.colorScheme.primary else tint,
+                modifier = Modifier.size(20.dp),
+            )
+            if (filtersOn) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(6.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                )
+            }
+        }
     }
 }
 

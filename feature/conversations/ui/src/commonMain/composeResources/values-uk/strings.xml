@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Лише кешовані чати</string>
     <string name="search_footer_server">Лише сервер</string>
     <string name="search_idle_hint">Введіть щонайменше 2 символи, щоб шукати в усіх кешованих чатах на цьому пристрої та на сервері.</string>
+    <string name="search_idle_hint_filtered">Введіть щонайменше 2 символи, щоб шукати в чатах, які відповідають фільтрам.</string>
+    <string name="search_chat_filters_failed">Не вдалося перевірити, які чати відповідають фільтрам.</string>
     <string name="cd_expand_group">Розгорнути</string>
     <string name="cd_collapse_group">Згорнути</string>
     <string name="cd_from_server">З сервера</string>

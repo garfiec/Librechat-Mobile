@@ -126,6 +126,8 @@
     <string name="search_footer_cached">เฉพาะแชทที่แคชไว้</string>
     <string name="search_footer_server">เฉพาะเซิร์ฟเวอร์</string>
     <string name="search_idle_hint">พิมพ์อย่างน้อย 2 อักขระเพื่อค้นหาแชททั้งหมดที่แคชไว้ในอุปกรณ์นี้และบนเซิร์ฟเวอร์</string>
+    <string name="search_idle_hint_filtered">พิมพ์อย่างน้อย 2 อักขระเพื่อค้นหาแชทที่ตรงกับตัวกรองของคุณ</string>
+    <string name="search_chat_filters_failed">ตรวจสอบไม่ได้ว่าแชทใดตรงกับตัวกรองของคุณ</string>
     <string name="cd_expand_group">ขยาย</string>
     <string name="cd_collapse_group">ยุบ</string>
     <string name="cd_from_server">จากเซิร์ฟเวอร์</string>

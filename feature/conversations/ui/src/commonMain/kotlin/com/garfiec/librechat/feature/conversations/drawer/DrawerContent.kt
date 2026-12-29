@@ -66,7 +66,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.OpenInFull
@@ -185,13 +184,11 @@ import com.garfiec.librechat.feature.conversations.resources.cd_close_search
 import com.garfiec.librechat.feature.conversations.resources.cd_collapse_section
 import com.garfiec.librechat.feature.conversations.resources.cd_conversation_actions
 import com.garfiec.librechat.feature.conversations.resources.cd_expand_section
-import com.garfiec.librechat.feature.conversations.resources.cd_filter_chats
 import com.garfiec.librechat.feature.conversations.resources.cd_open_search
 import com.garfiec.librechat.feature.conversations.resources.cd_row_watching
 import com.garfiec.librechat.feature.conversations.resources.cd_search
 import com.garfiec.librechat.feature.conversations.resources.cd_unread_reply
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_messages_note
-import com.garfiec.librechat.feature.conversations.resources.drawer_filters_on
 import com.garfiec.librechat.feature.conversations.resources.drawer_finished_chats
 import com.garfiec.librechat.feature.conversations.resources.drawer_folder_load_failed
 import com.garfiec.librechat.feature.conversations.resources.drawer_projects_load_failed
@@ -1169,30 +1166,7 @@ private fun DrawerSearchField(
                 .onFocusChanged { onFocusChange(it.isFocused) },
         )
         if (onOpenFilters != null) {
-            val filtersOnLabel = stringResource(Res.string.drawer_filters_on)
-            IconButton(
-                onClick = onOpenFilters,
-                modifier = Modifier
-                    .size(36.dp)
-                    .semantics { if (filtersOn) stateDescription = filtersOnLabel },
-            ) {
-                Box {
-                    Icon(
-                        imageVector = Icons.Default.FilterList,
-                        contentDescription = stringResource(Res.string.cd_filter_chats),
-                        tint = if (filtersOn) MaterialTheme.colorScheme.primary else hint,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    if (filtersOn) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .size(6.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                    }
-                }
-            }
+            ChatFilterButton(filtersOn = filtersOn, onClick = onOpenFilters, tint = hint)
         }
         if (onOpenInSearch != null) {
             IconButton(onClick = onOpenInSearch, modifier = Modifier.size(36.dp)) {

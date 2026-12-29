@@ -26,7 +26,11 @@ import com.garfiec.librechat.core.model.search.ScanProgress
 import com.garfiec.librechat.core.model.search.SearchFilterValues
 import com.garfiec.librechat.core.model.search.SearchOptions
 import com.garfiec.librechat.core.model.search.SearchSort
+import com.garfiec.librechat.feature.conversations.drawer.DrawerFilters
 import com.garfiec.librechat.feature.conversations.drawer.DrawerSearchSources
+import com.garfiec.librechat.feature.conversations.drawer.caches
+import com.garfiec.librechat.feature.conversations.drawer.chatFilterStore
+import com.garfiec.librechat.feature.conversations.drawer.lists
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -75,7 +79,13 @@ class SearchViewModelTest {
             remotePageSize: Int,
         ): Flow<MessageSearchResult> {
             searchedWith += options
-            return live ?: flowOf(scanPage?.invoke(scanFrom) ?: nextResult(query))
+            // The cached half keeps to the chat filters' conversations, as the SQL does.
+            val narrowed: (MessageSearchResult) -> MessageSearchResult = { result ->
+                options.conversationIds?.let { ids ->
+                    result.copy(hits = result.hits.filter { it.source == HitSource.Remote || it.conversationId in ids })
+                } ?: result
+            }
+            return live ?: flowOf(narrowed(scanPage?.invoke(scanFrom) ?: nextResult(query)))
         }
 
         override suspend fun filterValues() = SearchFilterValues(models = filterModels)
@@ -101,6 +111,10 @@ class SearchViewModelTest {
         )
         coEvery { getMessages(any(), any()) } returns Result.Error(message = "offline")
     }
+
+    /** The server's version: the list filters need v0.8.9-rc1. */
+    private val backendVersion = MutableStateFlow<String?>(null)
+    private val chatFilters = chatFilterStore(conversationRepository, backendVersion)
 
     private val agentRepository = mockk<AgentRepository> {
         coEvery { getAgent(any()) } returns Result.Error(message = "unknown")
@@ -145,6 +159,7 @@ class SearchViewModelTest {
         conversationRepository = conversationRepository,
         messageRepository = messageRepository,
         agentRepository = agentRepository,
+        chatFilters = chatFilters,
         activeAccountProvider = accounts,
         defaultDispatcher = dispatcher,
         preferenceStore = preferenceStore,
@@ -424,7 +439,8 @@ class SearchViewModelTest {
         accounts.set(accountB)
         advanceUntilIdle()
 
-        assertThat(vm.state.value).isEqualTo(SearchUiState())
+        // The chat filters' sheet options follow the shared store, which the drawer resets.
+        assertThat(vm.state.value).isEqualTo(SearchUiState(chatFilterOptions = vm.state.value.chatFilterOptions))
         assertThat(vm.openable(staleHit)).isNull()
     }
 
@@ -630,6 +646,7 @@ class SearchViewModelTest {
             conversationRepository = conversationRepository,
             messageRepository = messageRepository,
             agentRepository = agentRepository,
+            chatFilters = chatFilters,
             activeAccountProvider = accounts,
             defaultDispatcher = dispatcher,
             preferenceStore = preferenceStore,
@@ -718,6 +735,55 @@ class SearchViewModelTest {
 
         assertThat(vm.state.value.filterValues.models).containsExactly("gpt-5", "agent_pelican")
         assertThat(vm.state.value.agentNames).containsExactly("agent_pelican", "Pelican Pal")
+    }
+
+    // ---- chat filters ----
+
+    @Test
+    fun `chat filters keep the cached search to the chats that pass and drop server hits they can't vouch for`() =
+        runTest(dispatcher) {
+            backendVersion.value = "0.8.9-rc1"
+            conversationRepository.caches(
+                Conversation(conversationId = "c1", title = "Birds", endpoint = "openAI"),
+                Conversation(conversationId = "c2", title = "Fish", endpoint = "anthropic"),
+            )
+            chatFilters.set(DrawerFilters(endpoints = listOf("openAI")))
+            val vm = viewModel()
+            advanceUntilIdle()
+
+            assertThat(searchedWith.last().conversationIds).containsExactly("c1")
+            // c9 isn't cached and the server can't search here, so nothing says it passes.
+            assertThat(vm.state.value.groups.map { it.conversationId }).containsExactly("c1")
+        }
+
+    @Test
+    fun `a failed server answer searches nothing, says so, and Try again asks again`() = runTest(dispatcher) {
+        backendVersion.value = "0.8.9-rc1"
+        conversationRepository.caches(Conversation(conversationId = "c2", title = "Fish"))
+        coEvery { conversationRepository.getConversationsFiltered(any(), any(), any(), any()) } returns Result.Error(message = "offline")
+        chatFilters.set(DrawerFilters(sharedOnly = true))
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertThat(vm.state.value.chatFiltersFailed).isTrue()
+        assertThat(searchedWith).isEmpty()
+
+        conversationRepository.lists("c2")
+        vm.retryChatFilters()
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.chatFiltersFailed).isFalse()
+        assertThat(vm.state.value.groups.map { it.conversationId }).containsExactly("c2")
+    }
+
+    @Test
+    fun `with chat filters on and nothing typed, nothing is searched`() = runTest(dispatcher) {
+        backendVersion.value = "0.8.9-rc1"
+        val vm = viewModel(query = "")
+        vm.onChatFiltersChange(DrawerFilters(endpoints = listOf("openAI")))
+        advanceUntilIdle()
+
+        assertThat(searchedWith).isEmpty()
+        assertThat(vm.state.value.chatFiltersOn).isTrue()
     }
 }
 

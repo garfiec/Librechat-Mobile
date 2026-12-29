@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Hanya chat dalam cache</string>
     <string name="search_footer_server">Hanya server</string>
     <string name="search_idle_hint">Ketik minimal 2 karakter untuk mencari di semua chat dalam cache di perangkat ini, serta di server.</string>
+    <string name="search_idle_hint_filtered">Ketik minimal 2 karakter untuk mencari di chat yang cocok dengan filter Anda.</string>
+    <string name="search_chat_filters_failed">Tidak dapat memeriksa chat mana yang cocok dengan filter Anda.</string>
     <string name="cd_expand_group">Luaskan</string>
     <string name="cd_collapse_group">Ciutkan</string>
     <string name="cd_from_server">Dari server</string>

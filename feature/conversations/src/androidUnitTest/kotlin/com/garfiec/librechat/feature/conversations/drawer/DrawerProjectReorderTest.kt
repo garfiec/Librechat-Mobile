@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PullRequestRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
+import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.model.ChatProject
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.google.common.truth.Truth.assertThat
@@ -58,42 +59,50 @@ class DrawerProjectReorderTest {
     private fun viewModel(
         version: String? = null,
         role: UserRolePermissions? = null,
-    ) = DrawerViewModel(
-        conversationRepository = conversationRepository,
-        roleRepository = mockk<RoleRepository>(relaxed = true) {
+    ): DrawerViewModel {
+        val roles = mockk<RoleRepository>(relaxed = true) {
             every { userPermissions } returns MutableStateFlow(role)
-        },
-        tagRepository = mockk(relaxed = true),
-        projectRepository = projectRepository,
-        configRepository = mockk<ConfigRepository>(relaxed = true) {
+        }
+        val tags = mockk<TagRepository>(relaxed = true)
+        val config = mockk<ConfigRepository>(relaxed = true) {
             every { detectedBackend } returns MutableStateFlow(null)
             every { detectedBackendVersion } returns MutableStateFlow(version)
             every { endpointConfigs } returns MutableStateFlow(emptyMap())
             every { startupConfig } returns MutableStateFlow(null)
             every { serverUrl } returns flowOf("https://srv")
-        },
-        shareLinkControllerFactory = mockk(relaxed = true),
-        conversationExporter = mockk(relaxed = true),
-        activeAccountProvider = accountProvider,
-        preferences = DrawerPreferences(
-            settings = mockk<SettingsDataStore>(relaxed = true) {
-                every { drawerLibraryTab } returns flowOf(null)
+        }
+        return DrawerViewModel(
+            conversationRepository = conversationRepository,
+            roleRepository = roles,
+            tagRepository = tags,
+            projectRepository = projectRepository,
+            configRepository = config,
+            shareLinkControllerFactory = mockk(relaxed = true),
+            conversationExporter = mockk(relaxed = true),
+            activeAccountProvider = accountProvider,
+            preferences = DrawerPreferences(
+                settings = mockk<SettingsDataStore>(relaxed = true) {
+                    every { drawerLibraryTab } returns flowOf(null)
+                },
+                pins = mockk<DrawerPinsStore> { every { pinned } returns MutableStateFlow(emptyList()) },
+            ),
+            chatRepository = mockk(relaxed = true),
+            pullRequestRepository = mockk<PullRequestRepository> {
+                every { entries } returns flowOf(emptyMap())
+                every { revision } returns MutableStateFlow(0L)
             },
-            pins = mockk<DrawerPinsStore> { every { pinned } returns MutableStateFlow(emptyList()) },
-        ),
-        chatRepository = mockk(relaxed = true),
-        pullRequestRepository = mockk<PullRequestRepository> {
-            every { entries } returns flowOf(emptyMap())
-            every { revision } returns MutableStateFlow(0L)
-        },
-        eventWatchRepository = mockk<EventWatchRepository> { every { watches } returns flowOf(emptyMap()) },
-        messageRepository = mockk(relaxed = true),
-        agentRepository = mockk(relaxed = true),
-        search = mockk(relaxed = true),
-        connectivityObserver = mockk<ConnectivityObserver> { every { isConnected } returns flowOf(true) },
-        savedStateHandle = SavedStateHandle(),
-        scheduleRepository = mockk<ScheduleRepository> { every { attentionCount } returns flowOf(0) },
-    )
+            eventWatchRepository = mockk<EventWatchRepository> { every { watches } returns flowOf(emptyMap()) },
+            messageRepository = mockk(relaxed = true),
+            agentRepository = mockk(relaxed = true),
+            search = mockk(relaxed = true),
+            chatFilters = ChatFilterStore(
+                conversationRepository, tags, config, roles,
+                mockk<ConnectivityObserver> { every { isConnected } returns flowOf(true) },
+            ),
+            savedStateHandle = SavedStateHandle(),
+            scheduleRepository = mockk<ScheduleRepository> { every { attentionCount } returns flowOf(0) },
+        )
+    }
 
     @Before
     fun setup() {

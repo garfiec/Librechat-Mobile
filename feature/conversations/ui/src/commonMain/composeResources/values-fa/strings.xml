@@ -126,6 +126,8 @@
     <string name="search_footer_cached">فقط چت‌های حافظه پنهان</string>
     <string name="search_footer_server">فقط سرور</string>
     <string name="search_idle_hint">دست‌کم 2 نویسه تایپ کنید تا همه چت‌های حافظه پنهان این دستگاه، و نیز سرور، جستجو شوند.</string>
+    <string name="search_idle_hint_filtered">دست‌کم 2 نویسه تایپ کنید تا چت‌هایی که با فیلترهای شما می‌خوانند جستجو شوند.</string>
+    <string name="search_chat_filters_failed">بررسی چت‌هایی که با فیلترهای شما می‌خوانند ممکن نشد.</string>
     <string name="cd_expand_group">باز کردن</string>
     <string name="cd_collapse_group">جمع کردن</string>
     <string name="cd_from_server">از سرور</string>

@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Jen chaty v mezipaměti</string>
     <string name="search_footer_server">Jen server</string>
     <string name="search_idle_hint">Zadejte alespoň 2 znaky a prohledají se všechny chaty v mezipaměti tohoto zařízení i server.</string>
+    <string name="search_idle_hint_filtered">Zadejte alespoň 2 znaky a prohledají se chaty, které odpovídají filtrům.</string>
+    <string name="search_chat_filters_failed">Nepodařilo se ověřit, které chaty odpovídají filtrům.</string>
     <string name="cd_expand_group">Rozbalit</string>
     <string name="cd_collapse_group">Sbalit</string>
     <string name="cd_from_server">Ze serveru</string>

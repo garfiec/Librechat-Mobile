@@ -248,6 +248,19 @@ class MessageSearchIndexTest : AccountIsolationTestBase() {
         assertThat(plan).doesNotContain("TEMP B-TREE")
     }
 
+    /** The chat filters' conversation list must not turn the walk into a lookup and a sort. */
+    @Test
+    fun conversationScopedSearchStillWalksTheIndexWithoutASort() {
+        val plan = explain(
+            "SELECT rowid AS rowId, messageId FROM message_search WHERE accountId = 'a' " +
+                "AND +rowid IN (SELECT rowid FROM messages_fts WHERE messages_fts MATCH '\"x\"') " +
+                "AND createdAt >= 0 AND (0 = 1 OR +conversationId IN ('c1', 'c2', 'c3')) " +
+                "ORDER BY createdAt DESC LIMIT 20",
+        )
+        assertThat(plan).contains("index_message_search_accountId_createdAt")
+        assertThat(plan).doesNotContain("TEMP B-TREE")
+    }
+
     @Test
     fun scanPageIsIndexOrderedWithoutASort() {
         val plan = explain(
@@ -297,7 +310,8 @@ class MessageSearchIndexTest : AccountIsolationTestBase() {
             ),
         )
         suspend fun ids(isUser: Boolean? = null, model: String? = null, since: Long = 0L, excludeArchived: Boolean = false) =
-            searchDao.searchFiltered(accountA, "\"heron\"", since, isUser, model, null, excludeArchived, 50).map { it.messageId }
+            searchDao.searchFiltered(accountA, "\"heron\"", since, isUser, model, null, excludeArchived, true, emptyList(), 50)
+                .map { it.messageId }
 
         assertThat(ids()).containsExactly("archived", "user-new", "bot-new", "user-old").inOrder()
         assertThat(ids(isUser = true)).containsExactly("user-new", "user-old").inOrder()
@@ -310,9 +324,24 @@ class MessageSearchIndexTest : AccountIsolationTestBase() {
         messageDao.upsertAllIndexed(listOf(indexed("mA", accountA, text = "heron")))
         messageDao.upsertAllIndexed(listOf(indexed("mB", accountB, text = "heron", conversationId = "convB")))
 
-        val rows = searchDao.searchFiltered(accountA, "\"heron\"", 0L, null, null, null, true, 50)
+        val rows = searchDao.searchFiltered(accountA, "\"heron\"", 0L, null, null, null, true, true, emptyList(), 50)
 
         assertThat(rows.map { it.messageId }).containsExactly("mA")
+    }
+
+    @Test
+    fun filteredSearchKeepsToTheGivenConversations() = runTest {
+        messageDao.upsertAllIndexed(
+            listOf(
+                indexed("in-a", accountA, text = "heron", conversationId = "a", createdAt = 3L),
+                indexed("in-b", accountA, text = "heron", conversationId = "b", createdAt = 2L),
+                indexed("in-c", accountA, text = "heron", conversationId = "c", createdAt = 1L),
+            ),
+        )
+
+        val rows = searchDao.searchFilteredOldest(accountA, "\"heron\"", 0L, null, null, null, true, false, listOf("a", "c"), 50)
+
+        assertThat(rows.map { it.messageId }).containsExactly("in-c", "in-a").inOrder()
     }
 
     // ---- backfill and repair ----
