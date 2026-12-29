@@ -95,6 +95,7 @@ private const val RESPONSES_API_PARAM = "useResponsesApi"
 /** Endpoint types the server sends a preset's `web_search` to (`getOpenAIConfig`, Anthropic, Google); bedrock takes none. */
 private val BUILT_IN_SEARCH_ENDPOINT_TYPES = setOf("openAI", "azureOpenAI", "anthropic", "google", "custom")
 
+@Suppress("LargeClass")
 @Immutable
 data class ChatUiState(
     // ── Extracted sub-state slices. Flat compat accessors below delegate to these so the

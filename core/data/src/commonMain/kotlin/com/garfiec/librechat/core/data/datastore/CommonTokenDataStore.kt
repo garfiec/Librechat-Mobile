@@ -624,7 +624,7 @@ abstract class CommonTokenDataStore(
         _sessionHealth.value = SessionHealth.RenewalBlocked(accountId = slot.ifEmpty { null })
     }
 
-    private suspend fun recordIntermediaryBlockIfCurrent(accountKey: String?, epochAtStart: Long) {
+    private suspend fun recordIntermediaryBlockIfCurrent(accountKey: String?, epochAtStart: Int) {
         stateMutex.withLock {
             if (epochOf(accountKey) == epochAtStart) recordIntermediaryBlock(slotKey(accountKey))
         }

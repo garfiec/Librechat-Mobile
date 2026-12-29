@@ -291,6 +291,22 @@ private fun MermaidWebView(
 
 private const val HEIGHT_TITLE_PREFIX = "height:"
 
+private val MERMAID_STYLE = """
+    html, body { max-width: 100%; }
+    body {
+        margin: 0;
+        padding: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: transparent;
+        overflow: visible;
+    }
+    .mermaid { width: 100%; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .error { color: #f44336; font-family: monospace; font-size: 12px; padding: 8px; }
+""".trimIndent()
+
 /**
  * `internal` rather than private so `VendoredAssetReferenceTest` can assert that every
  * referenced path is one the vendoring script actually ships — a wrong relative path here
@@ -304,29 +320,7 @@ internal fun buildMermaidHtml(escapedCode: String, theme: String, errorPrefix: S
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; form-action 'none';">
-            <style>
-                html, body { max-width: 100%; }
-                body {
-                    margin: 0;
-                    padding: 8px;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    background: transparent;
-                    overflow: visible;
-                }
-                .mermaid { width: 100%; }
-                .mermaid svg {
-                    max-width: 100%;
-                    height: auto;
-                }
-                .error {
-                    color: #f44336;
-                    font-family: monospace;
-                    font-size: 12px;
-                    padding: 8px;
-                }
-            </style>
+            <style>$MERMAID_STYLE</style>
         </head>
         <body>
             <div class="mermaid" id="diagram"></div>
