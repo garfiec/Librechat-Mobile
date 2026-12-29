@@ -25,6 +25,7 @@ class EndpointTokenRepositoryImpl(
     // per-conversation ChatViewModel shares the same fetch instead of hitting the network
     // on each chat open.
     private val tokenConfigMutex = Mutex()
+
     @Volatile
     private var cachedTokenConfig: Map<String, Map<String, ModelTokenomics>>? = null
     private var generation = 0L

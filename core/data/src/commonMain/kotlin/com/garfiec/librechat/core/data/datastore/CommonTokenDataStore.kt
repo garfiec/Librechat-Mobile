@@ -624,6 +624,12 @@ abstract class CommonTokenDataStore(
         _sessionHealth.value = SessionHealth.RenewalBlocked(accountId = slot.ifEmpty { null })
     }
 
+    private suspend fun recordIntermediaryBlockIfCurrent(accountKey: String?, epochAtStart: Long) {
+        stateMutex.withLock {
+            if (epochOf(accountKey) == epochAtStart) recordIntermediaryBlock(slotKey(accountKey))
+        }
+    }
+
     /**
      * Record — or on success clear — [slot]'s rejected-token marker for [sentToken].
      *
@@ -913,9 +919,7 @@ abstract class CommonTokenDataStore(
                         // Stand the slot down before returning, so the reactive waiters behind this
                         // one in the same fan-out do not each spend their own POST on a bouncer that
                         // will answer all of them identically.
-                        stateMutex.withLock {
-                            if (epochOf(accountKey) == epochAtStart) recordIntermediaryBlock(slotKey(accountKey))
-                        }
+                        recordIntermediaryBlockIfCurrent(accountKey, epochAtStart)
                         return RefreshResult.Transient
                     }
                     // Terminal for the slot but never `settle()`: that is the expiry path, and an

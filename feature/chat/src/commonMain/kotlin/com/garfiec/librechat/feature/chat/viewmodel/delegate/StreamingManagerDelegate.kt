@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
  * `ChatViewModel` build a request flow and hand it to [launchStream]; everything downstream lives
  * here.
  */
+@Suppress("LargeClass")
 class StreamingManagerDelegate(
     private val handle: StreamingHandle,
     private val chatRepository: ChatRepository,

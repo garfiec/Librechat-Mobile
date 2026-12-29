@@ -373,28 +373,26 @@ internal fun buildMermaidHtml(escapedCode: String, theme: String, errorPrefix: S
                 function reportHeight() {
                     document.title = '$HEIGHT_TITLE_PREFIX' + Math.ceil(document.body.scrollHeight);
                 }
+                function showError(msg) {
+                    var container = document.getElementById('diagram');
+                    container.textContent = '';
+                    var errEl = document.createElement('div');
+                    errEl.className = 'error';
+                    errEl.textContent = '$prefix ' + msg;
+                    container.appendChild(errEl);
+                }
                 try {
                     var code = "$escapedCode";
                     mermaid.render('rendered', code).then(function(result) {
                         document.getElementById('diagram').innerHTML = result.svg;
                     }).catch(function(err) {
-                        var container = document.getElementById('diagram');
-                        container.textContent = '';
-                        var errEl = document.createElement('div');
-                        errEl.className = 'error';
-                        errEl.textContent = '$prefix ' + err.message;
-                        container.appendChild(errEl);
+                        showError(err.message);
                     }).then(function() {
                         reportHeight();
                         window.addEventListener('resize', reportHeight);
                     });
                 } catch(e) {
-                    var container = document.getElementById('diagram');
-                    container.textContent = '';
-                    var errEl = document.createElement('div');
-                    errEl.className = 'error';
-                    errEl.textContent = '$prefix ' + e.message;
-                    container.appendChild(errEl);
+                    showError(e.message);
                 }
             </script>
         </body>

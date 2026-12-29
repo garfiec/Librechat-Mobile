@@ -36,6 +36,12 @@ internal class StreamTextBuffer(
 
     fun appendText(chunk: String) {
         if (chunk.isEmpty()) return
+        appendTextPart(chunk)
+        dirty = true
+    }
+
+    private fun appendTextPart(chunk: String) {
+        if (chunk.isEmpty()) return
         text.append(chunk)
         val last = segments.lastOrNull()
         if (last is LiveReplySegment.Text) {
@@ -43,7 +49,6 @@ internal class StreamTextBuffer(
         } else {
             segments.add(LiveReplySegment.Text(key = "stream_text_${nextTextSegment++}", text = chunk))
         }
-        dirty = true
     }
 
     fun appendThinking(chunk: String) {
@@ -80,22 +85,8 @@ internal class StreamTextBuffer(
         aggregatedContent.forEach { part ->
             when (part.type) {
                 ContentType.THINK -> part.think?.let(thinking::append) ?: part.text?.let(thinking::append)
-                ContentType.TEXT, ContentType.TEXT_DELTA -> part.text?.let { chunk ->
-                    if (chunk.isNotEmpty()) {
-                        text.append(chunk)
-                        val last = segments.lastOrNull()
-                        if (last is LiveReplySegment.Text) {
-                            segments[segments.lastIndex] = last.copy(text = last.text + chunk)
-                        } else {
-                            segments.add(LiveReplySegment.Text(key = "stream_text_${nextTextSegment++}", text = chunk))
-                        }
-                    }
-                }
-                ContentType.TOOL_CALL -> part.toolCall?.id?.takeIf { it.isNotBlank() }?.let { id ->
-                    if (segments.none { it is LiveReplySegment.ToolCall && it.toolCallId == id }) {
-                        segments.add(LiveReplySegment.ToolCall(key = "tool_call_$id", toolCallId = id))
-                    }
-                }
+                ContentType.TEXT, ContentType.TEXT_DELTA -> part.text?.let(::appendTextPart)
+                ContentType.TOOL_CALL -> appendToolCall(part.toolCall?.id.orEmpty())
                 ContentType.STEER -> part.steerText()?.let { steer ->
                     segments.add(LiveReplySegment.Steer(key = "stream_steer_sync_${steerIndex++}", text = steer))
                 }

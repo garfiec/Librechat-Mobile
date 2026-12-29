@@ -1074,7 +1074,6 @@ fun MessageList(
                     }
 
                     if (!holdsReply) {
-
                         if (streamingWorkspace.changes.isNotEmpty()) {
                             item(key = "streaming_workspace_changes", contentType = "workspace_changes") {
                                 CompositionLocalProvider(LocalExpansionScope provides replyScope) {

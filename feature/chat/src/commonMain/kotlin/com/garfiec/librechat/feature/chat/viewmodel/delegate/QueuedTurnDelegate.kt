@@ -209,9 +209,12 @@ class QueuedTurnDelegate(
         // admitted row leaves `messageQueue` the moment the poll sees it, so `knownRequestIds`
         // stops naming it and the list route never mentions it again. One swallowed refusal is a
         // follow-up that runs to completion server-side against an idle screen.
+        val hasFreshAdmitted = receipts.any {
+            it.status == QueuedTurnStatus.ADMITTED && (it.clientRequestId to it.status) in fresh
+        }
         val shouldAnnounce = fresh.isNotEmpty() || pendingSuccessorAttach
         val delivered = !shouldAnnounce || onSuccessorOwed()
-        pendingSuccessorAttach = shouldAnnounce && !delivered
+        pendingSuccessorAttach = (hasFreshAdmitted || pendingSuccessorAttach) && !delivered
         val announced = if (delivered) owed else owed - fresh
         // Only a SNAPSHOT speaks for every live row, so only a snapshot may retire ids from the
         // memory. A single-receipt enqueue/cancel answer that replaced it wholesale would forget
