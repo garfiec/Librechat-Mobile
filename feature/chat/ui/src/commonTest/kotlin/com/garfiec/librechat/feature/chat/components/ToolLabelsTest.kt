@@ -6,7 +6,9 @@ import com.garfiec.librechat.feature.chat.resources.tool_name_code
 import com.garfiec.librechat.feature.chat.resources.tool_name_read_file
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Upstream `parseToolName` (`client/src/utils/toolLabels.ts`) without a server list. */
 class ToolLabelsTest {
@@ -40,5 +42,23 @@ class ToolLabelsTest {
         assertEquals(Res.string.tool_name_artifact_guide, artifactToolLabel("artifact_guide"))
         assertNull(artifactToolLabel("read_file"))
         assertNull(artifactToolLabel(null))
+    }
+
+    @Test
+    fun code_tools_share_the_code_family() {
+        assertTrue(isCodeToolName("execute_code"))
+        assertTrue(isCodeToolName("bash_tool"))
+        assertFalse(isCodeToolName("read_file"))
+        assertFalse(isCodeToolName(null))
+    }
+
+    @Test
+    fun a_tool_summary_dedupes_and_caps_at_three_labels() {
+        assertEquals("Code", toolNameSummary(listOf("Code", "Code")))
+        assertEquals("Code, Read File, Edit File", toolNameSummary(listOf("Code", "Read File", "Edit File")))
+        assertEquals(
+            "Code, Read File, Edit File, +2",
+            toolNameSummary(listOf("Code", "Read File", "Edit File", "Create File", "Read File", "Web Search")),
+        )
     }
 }

@@ -449,7 +449,9 @@
     <string name="feedback_tag_creative_solution">Creatieve oplossing</string>
     <string name="feedback_tag_clear_well_written">Duidelijk en goed geschreven</string>
     <string name="feedback_tag_attention_to_detail">Oog voor detail</string>
-    <string name="activity_used_n_tools">%1$d tools gebruikt</string>
+    <string name="activity_ran_n_actions">%1$d acties uitgevoerd</string>
+    <string name="activity_failed_subject">Mislukt: %1$s</string>
+    <string name="activity_running_n_actions">%1$d acties worden uitgevoerd</string>
     <string name="tool_preparing">%1$s voorbereiden</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d mislukt</string>
     <plurals name="activity_n_cancelled">

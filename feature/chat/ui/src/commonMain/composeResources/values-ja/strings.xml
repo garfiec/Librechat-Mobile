@@ -498,7 +498,9 @@
     <string name="feedback_tag_creative_solution">創造的な解決策</string>
     <string name="feedback_tag_clear_well_written">明確でわかりやすい</string>
     <string name="feedback_tag_attention_to_detail">細部まで丁寧</string>
-    <string name="activity_used_n_tools">%1$d 個のツールを使用</string>
+    <string name="activity_ran_n_actions">%1$d 個のアクションを実行しました</string>
+    <string name="activity_failed_subject">失敗: %1$s</string>
+    <string name="activity_running_n_actions">%1$d 個のアクションを実行中</string>
     <string name="tool_preparing">%1$s を準備中</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 件失敗</string>
     <plurals name="activity_n_cancelled">

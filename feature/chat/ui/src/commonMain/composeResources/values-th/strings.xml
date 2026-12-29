@@ -444,7 +444,9 @@
     <string name="feedback_tag_creative_solution">วิธีแก้ที่สร้างสรรค์</string>
     <string name="feedback_tag_clear_well_written">ชัดเจนและเขียนได้ดี</string>
     <string name="feedback_tag_attention_to_detail">ใส่ใจในรายละเอียด</string>
-    <string name="activity_used_n_tools">ใช้เครื่องมือ %1$d รายการ</string>
+    <string name="activity_ran_n_actions">เรียกใช้ %1$d การดำเนินการแล้ว</string>
+    <string name="activity_failed_subject">ล้มเหลว: %1$s</string>
+    <string name="activity_running_n_actions">กำลังเรียกใช้ %1$d การดำเนินการ</string>
     <string name="tool_preparing">กำลังเตรียม %1$s</string>
     <string name="activity_n_of_n_failed">ล้มเหลว %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">

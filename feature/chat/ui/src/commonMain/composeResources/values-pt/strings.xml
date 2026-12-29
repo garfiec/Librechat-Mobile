@@ -505,7 +505,9 @@
     <string name="feedback_tag_creative_solution">Solução criativa</string>
     <string name="feedback_tag_clear_well_written">Clara e bem escrita</string>
     <string name="feedback_tag_attention_to_detail">Atenção aos detalhes</string>
-    <string name="activity_used_n_tools">Usou %1$d ferramentas</string>
+    <string name="activity_ran_n_actions">%1$d ações executadas</string>
+    <string name="activity_failed_subject">Falhou: %1$s</string>
+    <string name="activity_running_n_actions">Executando %1$d ações</string>
     <string name="tool_preparing">Preparando %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d falharam</string>
     <plurals name="activity_n_cancelled">

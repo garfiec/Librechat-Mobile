@@ -961,18 +961,29 @@ Retry keeps the turn's quotes, skills and reasoning choice.
 `groupContentParts` (`util/ContentSegments.kt`) is ONE pure transform producing both steer
 segmentation and activity grouping. Don't split it into two passes: they would disagree on a
 boundary and put the user's words inside a tool block.
-- A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. No label →
-  the legacy shape.
+- A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. Without a
+  label, reasoning still folds into its tool run: a group forms for >= 2 calls or one call with
+  reasoning; pure reasoning stays standalone and commentary text splits unlabeled runs.
+- Completed groups collapse by default while "Collapse actions by default" is on (the default;
+  off keeps the groups but starts them expanded). The header is the server's label when present,
+  else `Ran N actions · <distinct tool names>`. A single-call group uses its tool label; the code
+  family uses `Ran Code` / `Running Code` / `Failed: Code` / `Cancelled`. `Open thinking by
+  default` expands the thinking row inside a group, not the group itself.
+- The live reply's reasoning and tool calls share one live group from the first thinking token while
+  streaming (when the setting is on). Its header reads `Thinking`, then the newest running action
+  (`Running <label>`, `Preparing <label>`, its intent, or the last call's finished line), and its
+  body holds the thinking row and tool cards. They render inside the live bubble above the answer
+  text, where the saved message draws its activity groups. The comparison pane keeps its live cards
+  ungrouped in that same slot.
 - The header turns red only when **every** call failed or the label says `failed`
   (`activityGroupOutcome`, each call judged by `toolCallOutcome` as its card judges it); mixed outcomes
   stay neutral. A backgrounded call's `background_task_status` error attachment is not counted.
 - **Group identity is the first TOOL CALL, never `parts[0]`** (a label absorbs the leading THINK).
-- **Auto-collapse latches once per group id and is suppressed on the message that just replaced the
+- **Auto-collapse latches once per group id and waits one frame on the message that just replaced the
   streaming bubble**, named by the VM (`MessagesState.justSettledMessageId`), written by
   `finalizeChatDisplay` in the same atomic update. Don't derive it in the UI. **Never clear it at the
   turn boundary** (an inline queue drain would clear it before Compose sees it); the next finalize
-  overwrites it. `ActivityGroup` latches the suppressed decision too. A live comparison finalizes in
-  memory too, then reloads for the attributed parts.
+  overwrites it. A live comparison finalizes in memory too, then reloads for the attributed parts.
 - "Preparing {tool}" (`on_tool_preparation`) shows on the generic card only; MCP and action tools keep
   their name.
 - **Steers** render as a user turn where they entered. A handoff AT the resume point keeps the

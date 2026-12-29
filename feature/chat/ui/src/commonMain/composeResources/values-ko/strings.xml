@@ -498,7 +498,9 @@
     <string name="feedback_tag_creative_solution">창의적인 해결책</string>
     <string name="feedback_tag_clear_well_written">명확하고 잘 작성됨</string>
     <string name="feedback_tag_attention_to_detail">세부 사항까지 신경 씀</string>
-    <string name="activity_used_n_tools">도구 %1$d개 사용함</string>
+    <string name="activity_ran_n_actions">작업 %1$d개 실행함</string>
+    <string name="activity_failed_subject">실패: %1$s</string>
+    <string name="activity_running_n_actions">작업 %1$d개 실행 중</string>
     <string name="tool_preparing">%1$s 준비 중</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 실패</string>
     <plurals name="activity_n_cancelled">

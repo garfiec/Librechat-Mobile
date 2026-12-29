@@ -152,22 +152,57 @@ class ContentSegmentsTest {
     }
 
     @Test
-    fun aLabelThatNeverArrivesFallsBackToLegacyGrouping() {
-        // Reasoning renders standalone in its original position and only runs of two or more
-        // tools group — exactly what the feature-off path does.
+    fun unlabeledReasoningFoldsIntoItsToolRun() {
         val segment = onlySegment(listOf(think("planning"), tool("t1"), tool("t2")))
 
-        assertEquals(2, segment.groups.size)
-        assertTrue(segment.groups[0] is ContentGroup.Single)
-        val group = segment.groups[1] as ContentGroup.Activity
+        val group = segment.groups.single() as ContentGroup.Activity
         assertEquals("", group.labelText)
-        assertEquals(listOf(1, 2), group.entries.map { it.index })
+        assertEquals(listOf(0, 1, 2), group.entries.map { it.index })
+        assertEquals(2, group.toolCount)
+    }
+
+    @Test
+    fun aLoneToolCallWrappedInReasoningStillGroups() {
+        val segment = onlySegment(listOf(think("planning"), tool("t1"), think("checking")))
+
+        val group = segment.groups.single() as ContentGroup.Activity
+        assertEquals(listOf(0, 1, 2), group.entries.map { it.index })
+        assertEquals(1, group.toolCount)
+    }
+
+    @Test
+    fun pureReasoningStaysStandalone() {
+        val segment = onlySegment(listOf(think("planning"), think("more planning"), text("answer")))
+        assertEquals(3, segment.groups.size)
+        assertTrue(segment.groups.all { it is ContentGroup.Single })
     }
 
     @Test
     fun asingleUnlabeledToolCallDoesNotGroup() {
         val segment = onlySegment(listOf(tool("t1")))
         assertTrue(segment.groups.single() is ContentGroup.Single)
+    }
+
+    @Test
+    fun commentarySplitsUnlabeledRunsButJoinsALabeledBatch() {
+        val commentary = MessageContentPart(type = ContentType.TEXT, text = "Found one so far", phase = "commentary")
+        val unlabeled = onlySegment(listOf(tool("t1"), tool("t2"), commentary, tool("t3"), tool("t4")))
+        assertEquals(3, unlabeled.groups.size)
+        assertTrue(unlabeled.groups[1] is ContentGroup.Single)
+
+        val labeled = onlySegment(listOf(commentary, tool("t1"), label("Looked it up")))
+        val group = labeled.groups.single() as ContentGroup.Activity
+        assertEquals(listOf(0, 1), group.entries.map { it.index })
+    }
+
+    @Test
+    fun aTrailingThoughtAfterALabelJoinsThatGroup() {
+        val segment = onlySegment(
+            listOf(tool("t1"), label("Checked source"), think("Checking the result"), text("done")),
+        )
+        val group = segment.groups[0] as ContentGroup.Activity
+        assertEquals(listOf(0, 2), group.entries.map { it.index })
+        assertTrue(segment.groups[1] is ContentGroup.Single)
     }
 
     @Test
@@ -273,6 +308,10 @@ class ContentSegmentsTest {
         val unlabeled = onlySegment(listOf(tool("t1"), tool("t2")))
             .groups.single() as ContentGroup.Activity
         assertTrue(unlabeled.collapsedByDefault)
+
+        val reasoned = onlySegment(listOf(think("planning"), tool("t1")))
+            .groups.single() as ContentGroup.Activity
+        assertTrue(reasoned.collapsedByDefault)
 
         val unfinished = onlySegment(listOf(tool("t1", output = null), tool("t2", output = null)))
             .groups.single() as ContentGroup.Activity

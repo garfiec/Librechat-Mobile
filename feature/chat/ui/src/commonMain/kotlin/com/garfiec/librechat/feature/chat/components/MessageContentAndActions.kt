@@ -668,6 +668,7 @@ internal fun MessageContentAndActions(
                                                             group = group,
                                                             outcome = groupOutcome,
                                                             stateKey = "${message.messageId}:${group.key}",
+                                                            settled = !message.unfinished,
                                                             autoExpand = group.key == focusedGroupKey || holdsEditedPart,
                                                             autoExpandKey = LocalSearchFocusNonce.current,
                                                             hoistedAttachments = {

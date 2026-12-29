@@ -523,7 +523,9 @@
     <string name="feedback_tag_creative_solution">حل إبداعي</string>
     <string name="feedback_tag_clear_well_written">واضح ومكتوب جيدًا</string>
     <string name="feedback_tag_attention_to_detail">الاهتمام بالتفاصيل</string>
-    <string name="activity_used_n_tools">الأدوات المستخدمة: %1$d</string>
+    <string name="activity_ran_n_actions">تم تنفيذ %1$d إجراءات</string>
+    <string name="activity_failed_subject">فشل: %1$s</string>
+    <string name="activity_running_n_actions">جارٍ تنفيذ %1$d إجراءات</string>
     <string name="tool_preparing">جارٍ تحضير %1$s</string>
     <string name="activity_n_of_n_failed">فشل %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">

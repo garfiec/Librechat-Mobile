@@ -459,7 +459,9 @@
     <string name="feedback_tag_creative_solution">Kreativní řešení</string>
     <string name="feedback_tag_clear_well_written">Jasná a dobře napsaná</string>
     <string name="feedback_tag_attention_to_detail">Smysl pro detail</string>
-    <string name="activity_used_n_tools">Použité nástroje: %1$d</string>
+    <string name="activity_ran_n_actions">Spuštěno akcí: %1$d</string>
+    <string name="activity_failed_subject">Selhalo: %1$s</string>
+    <string name="activity_running_n_actions">Spouští se akcí: %1$d</string>
     <string name="tool_preparing">Příprava: %1$s</string>
     <string name="activity_n_of_n_failed">Selhalo: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">

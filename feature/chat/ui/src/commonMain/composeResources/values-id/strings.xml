@@ -444,7 +444,9 @@
     <string name="feedback_tag_creative_solution">Solusi kreatif</string>
     <string name="feedback_tag_clear_well_written">Jelas dan ditulis dengan baik</string>
     <string name="feedback_tag_attention_to_detail">Teliti dan detail</string>
-    <string name="activity_used_n_tools">Menggunakan %1$d alat</string>
+    <string name="activity_ran_n_actions">%1$d tindakan dijalankan</string>
+    <string name="activity_failed_subject">Gagal: %1$s</string>
+    <string name="activity_running_n_actions">Menjalankan %1$d tindakan</string>
     <string name="tool_preparing">Menyiapkan %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d gagal</string>
     <plurals name="activity_n_cancelled">

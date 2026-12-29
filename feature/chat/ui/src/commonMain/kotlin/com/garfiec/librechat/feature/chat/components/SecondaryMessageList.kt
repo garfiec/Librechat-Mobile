@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -226,27 +228,28 @@ fun SecondaryMessageList(
                                 showAvatars = showAvatars,
                                 showBubbles = showBubbles,
                                 useKatex = useKatex,
+                                toolActivity = {
+                                    if (renderedToolCalls.isNotEmpty()) {
+                                        CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                                            Column {
+                                                renderedToolCalls.forEach { toolCall ->
+                                                    key(toolCall.id) {
+                                                        StreamingToolCallCard(
+                                                            toolCall = toolCall,
+                                                            modifier = Modifier.padding(vertical = 4.dp),
+                                                            baseUrl = baseUrl,
+                                                            streamingAttachments = streamingWorkspace.inline,
+                                                            sandboxStarting = toolCall.id in sandboxStartingToolCallIds,
+                                                            isLatestStep = toolCall.id == renderedToolCalls.lastOrNull()?.id,
+                                                            replyLength = replyLength,
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
                             )
-                        }
-                    }
-
-                    if (renderedToolCalls.isNotEmpty()) {
-                        items(
-                            items = renderedToolCalls,
-                            key = { "secondary_tool_call_${it.id}" },
-                            contentType = { "tool_call" },
-                        ) { toolCall ->
-                            CompositionLocalProvider(LocalExpansionScope provides replyScope) {
-                                StreamingToolCallCard(
-                                    toolCall = toolCall,
-                                    modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
-                                    baseUrl = baseUrl,
-                                    streamingAttachments = streamingWorkspace.inline,
-                                    sandboxStarting = toolCall.id in sandboxStartingToolCallIds,
-                                    isLatestStep = toolCall.id == renderedToolCalls.lastOrNull()?.id,
-                                    replyLength = replyLength,
-                                )
-                            }
                         }
                     }
 

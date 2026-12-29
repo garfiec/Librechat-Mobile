@@ -449,7 +449,9 @@
     <string name="feedback_tag_creative_solution">Креативно решение</string>
     <string name="feedback_tag_clear_well_written">Ясен и добре написан</string>
     <string name="feedback_tag_attention_to_detail">Внимание към детайла</string>
-    <string name="activity_used_n_tools">Използвани инструменти: %1$d</string>
+    <string name="activity_ran_n_actions">Изпълнени действия: %1$d</string>
+    <string name="activity_failed_subject">Неуспешно: %1$s</string>
+    <string name="activity_running_n_actions">Изпълняват се действия: %1$d</string>
     <string name="tool_preparing">Подготовка на %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d неуспешни</string>
     <plurals name="activity_n_cancelled">

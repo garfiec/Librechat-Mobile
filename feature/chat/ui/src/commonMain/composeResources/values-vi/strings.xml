@@ -444,7 +444,9 @@
     <string name="feedback_tag_creative_solution">Giải pháp sáng tạo</string>
     <string name="feedback_tag_clear_well_written">Rõ ràng, mạch lạc</string>
     <string name="feedback_tag_attention_to_detail">Chu đáo đến từng chi tiết</string>
-    <string name="activity_used_n_tools">Đã dùng %1$d công cụ</string>
+    <string name="activity_ran_n_actions">Đã chạy %1$d hành động</string>
+    <string name="activity_failed_subject">Không thành công: %1$s</string>
+    <string name="activity_running_n_actions">Đang chạy %1$d hành động</string>
     <string name="tool_preparing">Đang chuẩn bị %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d thất bại</string>
     <plurals name="activity_n_cancelled">

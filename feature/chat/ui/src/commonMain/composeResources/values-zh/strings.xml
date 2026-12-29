@@ -498,7 +498,9 @@
     <string name="feedback_tag_creative_solution">解决方案有创意</string>
     <string name="feedback_tag_clear_well_written">清晰且文笔流畅</string>
     <string name="feedback_tag_attention_to_detail">注重细节</string>
-    <string name="activity_used_n_tools">使用了 %1$d 个工具</string>
+    <string name="activity_ran_n_actions">已运行 %1$d 个操作</string>
+    <string name="activity_failed_subject">失败：%1$s</string>
+    <string name="activity_running_n_actions">正在运行 %1$d 个操作</string>
     <string name="tool_preparing">正在准备 %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 失败</string>
     <plurals name="activity_n_cancelled">

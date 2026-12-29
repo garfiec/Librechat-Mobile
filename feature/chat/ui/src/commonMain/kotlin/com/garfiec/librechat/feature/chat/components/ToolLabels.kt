@@ -47,6 +47,20 @@ internal fun parseToolName(raw: String): ParsedToolName {
     return ParsedToolName(mcpServer = null, toolName = raw, friendlyName = TOOL_FRIENDLY_NAMES[raw])
 }
 
+/** True when the tool belongs to the generic code-action family (upstream `com_ui_tool_name_code`). */
+internal fun isCodeToolName(name: String?): Boolean =
+    name != null && parseToolName(name).friendlyName == Res.string.tool_name_code
+
+/** Up to three distinct tool labels, then "+N" for the rest (upstream `ToolCallGroup` summary). */
+internal fun toolNameSummary(labels: List<String>): String {
+    val unique = labels.filter { it.isNotBlank() }.distinct()
+    if (unique.size <= MAX_TOOL_SUMMARY_LABELS) return unique.joinToString(", ")
+    val shown = unique.take(MAX_TOOL_SUMMARY_LABELS).joinToString(", ")
+    return "$shown, +${unique.size - MAX_TOOL_SUMMARY_LABELS}"
+}
+
+private const val MAX_TOOL_SUMMARY_LABELS = 3
+
 /** The name web gives an artifact tool's plain card ("Artifact Guide"); null for any other tool. */
 internal fun artifactToolLabel(name: String?): StringResource? =
     name?.takeIf(ArtifactTools::isArtifactTool)?.let(TOOL_FRIENDLY_NAMES::get)

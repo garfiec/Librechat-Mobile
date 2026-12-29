@@ -449,7 +449,9 @@
     <string name="feedback_tag_creative_solution">راه‌حل خلاقانه</string>
     <string name="feedback_tag_clear_well_written">روشن و خوش‌نگارش</string>
     <string name="feedback_tag_attention_to_detail">دقت در جزئیات</string>
-    <string name="activity_used_n_tools">از %1$d ابزار استفاده شد</string>
+    <string name="activity_ran_n_actions">%1$d اقدام اجرا شد</string>
+    <string name="activity_failed_subject">ناموفق: %1$s</string>
+    <string name="activity_running_n_actions">در حال اجرای %1$d اقدام</string>
     <string name="tool_preparing">در حال آماده‌سازی %1$s</string>
     <string name="activity_n_of_n_failed">ناموفق: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">

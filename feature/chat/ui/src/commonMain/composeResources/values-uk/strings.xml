@@ -459,7 +459,9 @@
     <string name="feedback_tag_creative_solution">Креативне рішення</string>
     <string name="feedback_tag_clear_well_written">Чітка й добре написана</string>
     <string name="feedback_tag_attention_to_detail">Увага до деталей</string>
-    <string name="activity_used_n_tools">Використано інструментів: %1$d</string>
+    <string name="activity_ran_n_actions">Виконано дій: %1$d</string>
+    <string name="activity_failed_subject">Помилка: %1$s</string>
+    <string name="activity_running_n_actions">Виконується дій: %1$d</string>
     <string name="tool_preparing">Підготовка: %1$s</string>
     <string name="activity_n_of_n_failed">Не вдалося: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">

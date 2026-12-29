@@ -145,12 +145,11 @@ sealed interface ContentGroup {
         val completed: Boolean,
     ) : ContentGroup {
         /**
-         * A labeled block collapses even at a single call — agent runs are full of one-call
-         * batches and leaving those open defeats the grouping. Unlabeled blocks keep the legacy
-         * two-call threshold.
+         * Every completed group is summarized by its header, so it starts collapsed whether the
+         * server labelled it, it holds a pair of calls, or one call carried reasoning.
          */
         val collapsedByDefault: Boolean
-            get() = completed && (toolCount >= 2 || labelText.isNotEmpty())
+            get() = completed
     }
 }
 
@@ -273,29 +272,39 @@ private fun groupSequentially(
 
     fun flushUnlabeled() {
         var run = mutableListOf<IndexedContentPart>()
-        fun flushRun() {
+        fun emitRun() {
+            val toolCount = run.count { it.part.isGroupableToolCall() }
+            val hasReasoning = run.any { it.part.type == ContentType.THINK }
             when {
-                run.size >= 2 -> result += activityGroup(run.toList(), label = null)
+                toolCount >= 2 || (toolCount >= 1 && hasReasoning) ->
+                    result += activityGroup(run.toList(), label = null)
                 else -> run.forEach { result += ContentGroup.Single(it) }
             }
             run = mutableListOf()
         }
         block.forEach { entry ->
-            if (entry.part.isGroupableToolCall()) {
-                run += entry
-            } else {
-                flushRun()
+            if (entry.part.isCommentaryText()) {
+                emitRun()
                 result += ContentGroup.Single(entry)
+            } else {
+                run += entry
             }
         }
-        flushRun()
+        emitRun()
         block = mutableListOf()
         claimStart = 0
     }
 
     entries.forEach { entry ->
         val part = entry.part
-        if (part.isGroupableToolCall() || part.type == ContentType.THINK) {
+        if (part.type == ContentType.THINK && block.isEmpty()) {
+            val previous = result.lastOrNull()
+            if (previous is ContentGroup.Activity && previous.labelText.isNotEmpty()) {
+                result[result.lastIndex] = previous.copy(entries = previous.entries + entry)
+                return@forEach
+            }
+        }
+        if (part.isGroupableToolCall() || part.type == ContentType.THINK || part.isCommentaryText()) {
             block += entry
             return@forEach
         }
@@ -373,6 +382,10 @@ private fun MessageContentPart.isGroupableToolCall(): Boolean {
     // heading one would say less than the card underneath it.
     return name?.startsWith(ToolConstants.LC_TRANSFER_TO_PREFIX) != true
 }
+
+/** Mid-run assistant prose joins a labeled batch but never an unlabeled, collapsing group. */
+private fun MessageContentPart.isCommentaryText(): Boolean =
+    type == ContentType.TEXT && phase == "commentary"
 
 /** True when this label covers any `transfer_to_*` call, which is never groupable. */
 private fun MessageContentPart.coversTransferCall(allParts: List<MessageContentPart>): Boolean {

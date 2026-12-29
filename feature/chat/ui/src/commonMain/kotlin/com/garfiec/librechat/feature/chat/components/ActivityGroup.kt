@@ -30,9 +30,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,25 +59,26 @@ import com.garfiec.librechat.feature.chat.resources.files_searched
 import com.garfiec.librechat.feature.chat.resources.searched_web_and_files
 import com.garfiec.librechat.feature.chat.resources.web_searched
 import com.garfiec.librechat.feature.chat.util.ContentGroup
+import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
+import com.garfiec.librechat.feature.chat.viewmodel.displayed
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * True for the message whose reply just finished streaming, provided by `MessageList`.
  *
- * Live tool calls render as separate expanded cards outside the message; at Final those vanish and
- * the same calls re-render inside it. Collapsing them in that same frame drops the reply's height
- * by the whole stack at once, which reads as content disappearing rather than as a fold. The
- * groups stay open for this render and collapse on a later load instead.
+ * The live tool group sits inside the streaming bubble; at Final the saved message's groups replace
+ * it. The incoming group holds its expanded first frame so it folds on the next frame instead of
+ * disappearing in the same frame as the live group.
  */
 internal val LocalSuppressGroupAutoCollapse = compositionLocalOf { false }
 
 /**
- * A reasoning + tool-call block under one collapsible header.
+ * A reasoning + tool-call block under one collapsible header, including a live tool run.
  *
- * The header is the model's own one-line summary of the batch when the server generated one, and
- * the generic "Used N tools" otherwise — the generated line only wins once it exists, so a block
- * whose label never filled renders exactly as it did before the feature.
+ * The header is the model's own one-line summary of the batch when the server generated one;
+ * otherwise it reads "Ran N actions" with the tool names beside it ("Ran 2 actions · Code"), or
+ * the single tool's label when the group holds one call with its reasoning.
  *
  * Deliberately not a [CollapsibleDisclosureCard]: this wraps tool cards, which are themselves
  * surfaces, and nesting one card inside another reads as a rendering bug. It reuses that card's
@@ -86,7 +90,13 @@ internal fun ActivityGroup(
     /** How the calls ended: [activityGroupOutcome], joined with attachments at the render site. */
     outcome: ActivityOutcome,
     stateKey: String,
+    /** True when the saved message is done, so the header uses past tense even with empty output. */
+    settled: Boolean,
     modifier: Modifier = Modifier,
+    /** True for the live run's one group, so it can collapse while its calls are still running. */
+    live: Boolean = false,
+    /** The live header: the newest running action, the last finished call, or Thinking. */
+    liveHeader: String? = null,
     // Pops the block open when the in-conversation search focuses a match inside it; without this
     // a collapsed group swallows a match the user just navigated to.
     autoExpand: Boolean = false,
@@ -111,35 +121,77 @@ internal fun ActivityGroup(
     // Saveable and keyed on the group: this is a LazyColumn item, so scrolling the message out of
     // the viewport disposes plain `remember` state and silently re-collapses what the user opened.
     val suppressAutoCollapse = LocalSuppressGroupAutoCollapse.current
+    val collapseActions = LocalCollapseActionsByDefault.current
+    val collapses = group.collapsedByDefault || live
     var isExpanded by rememberSaveable(key = "activity:$stateKey") {
-        mutableStateOf(!group.collapsedByDefault || suppressAutoCollapse)
+        mutableStateOf(!collapses || !collapseActions || suppressAutoCollapse)
     }
     var userOverride by rememberSaveable(key = "activity-override:$stateKey") { mutableStateOf(false) }
     // Latch: the auto-collapse decision is taken at most ONCE per group. Re-deciding would let a
     // block shut under someone reading it the moment its label settles.
     var autoCollapsed by rememberSaveable(key = "activity-latched:$stateKey") { mutableStateOf(false) }
 
-    LaunchedEffect(group.collapsedByDefault, suppressAutoCollapse) {
-        if (!group.collapsedByDefault || userOverride || autoCollapsed) return@LaunchedEffect
-        // Latch the decision including when the answer is "no". A suppressed group left unlatched
-        // would simply fold later: the flag moves on to the next turn's reply, suppression flips
-        // back off underneath a message the user has settled into reading, and the height drop
-        // arrives anyway — just further from the cause that explains it.
+    LaunchedEffect(
+        collapses,
+        collapseActions,
+        suppressAutoCollapse,
+        autoExpand,
+    ) {
+        if (!collapses || autoExpand) return@LaunchedEffect
+        if (!collapseActions) {
+            if (!userOverride) {
+                isExpanded = true
+                autoCollapsed = false
+            }
+            return@LaunchedEffect
+        }
+        if (userOverride || autoCollapsed) return@LaunchedEffect
         autoCollapsed = true
-        if (!suppressAutoCollapse) isExpanded = false
+        if (suppressAutoCollapse) {
+            // Paint the replacement expanded for one frame, then let it fold shut.
+            withFrameNanos { }
+        }
+        isExpanded = false
     }
     LaunchedEffect(autoExpand, autoExpandKey) {
         if (autoExpand) isExpanded = true
     }
 
-    val headerLabel = group.labelText.ifEmpty {
-        when (searchHeader?.kind) {
+    val toolCalls = group.entries.mapNotNull { it.part.toolCall }
+    val singleCall = if (group.toolCount == 1) toolCalls.singleOrNull() else null
+    val singleLabel = singleCall?.let { toolDisplayLabel(it).capitalizeFirst() }
+    val singleIsCode = isCodeToolName(singleCall?.let { it.name ?: it.function?.name })
+    val singleOutput = singleCall?.let { it.output ?: it.function?.output }
+    val groupDone = group.completed || settled
+    val headerLabel = liveHeader ?: when {
+        group.labelText.isNotEmpty() -> group.labelText
+        searchHeader != null -> when (searchHeader.kind) {
             SearchGroupKind.WEB -> stringResource(Res.string.web_searched)
             SearchGroupKind.FILES -> stringResource(Res.string.files_searched)
             SearchGroupKind.WEB_AND_FILES -> stringResource(Res.string.searched_web_and_files)
-            null -> stringResource(Res.string.activity_used_n_tools, group.toolCount)
         }
+        singleLabel != null && singleIsCode -> when {
+            outcome.failed > 0 -> stringResource(Res.string.activity_failed_subject, singleLabel)
+            outcome.cancelled > 0 -> stringResource(Res.string.search_cancelled)
+            !groupDone -> stringResource(Res.string.skill_call_running, singleLabel)
+            !singleOutput.isNullOrEmpty() -> stringResource(Res.string.skill_call_finished, singleLabel)
+            else -> singleLabel
+        }
+        singleLabel != null -> singleLabel
+        group.toolCount > 1 -> stringResource(
+            if (groupDone) Res.string.activity_ran_n_actions else Res.string.activity_running_n_actions,
+            group.toolCount,
+        )
+        else -> stringResource(Res.string.tool_call_fallback)
     }
+    val toolSummary = if (!live && group.toolCount > 1 && searchHeader == null) {
+        toolNameSummary(toolCalls.map { toolDisplayLabel(it) }).takeIf { it.isNotEmpty() }
+    } else {
+        null
+    }
+    val detail = listOfNotNull(toolSummary, activityOutcomeDetail(outcome))
+        .joinToString(" · ")
+        .takeIf { it.isNotEmpty() }
     // A state description, not a content description: `clickable` makes this Row a merging
     // semantics node, so a contentDescription on top of the merged label announces the label and
     // then the label again.
@@ -203,11 +255,11 @@ internal fun ActivityGroup(
                 // phrase found by search has to be copyable too.
                 ActivityHeaderLabel(headerLabel, labelColor, Modifier.weight(1f))
             }
-            activityOutcomeDetail(outcome)?.let { detail ->
+            detail?.let { groupDetail ->
                 Spacer(modifier = Modifier.width(8.dp))
                 DisableSelection {
                     Text(
-                        text = detail,
+                        text = groupDetail,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (outcome.failed > 0) {
                             MaterialTheme.colorScheme.error
@@ -238,6 +290,119 @@ internal fun ActivityGroup(
         // Outside the AnimatedVisibility — see the parameter's KDoc.
         hoistedAttachments()
     }
+}
+
+/**
+ * The live reply's reasoning and tool calls as one activity group (upstream `getLiveActivity`).
+ * Its header starts as Thinking, then names the newest running action. Both live in the streaming
+ * bubble until Final swaps in the saved message's activity groups.
+ */
+@Composable
+internal fun LiveActivityGroup(
+    calls: List<ActiveToolCall>,
+    stateKey: String,
+    modifier: Modifier = Modifier,
+    thinking: String = "",
+    fontSizeMultiplier: Float = 1f,
+    useKatex: Boolean = false,
+    baseUrl: String = "",
+    streamingAttachments: List<Attachment> = emptyList(),
+    showImageDescriptions: Boolean = true,
+    sandboxStartingToolCallIds: Set<String> = emptySet(),
+    replyLength: () -> Int = { 0 },
+) {
+    val outcome = remember(calls) { liveActivityOutcome(calls) }
+    val group = ContentGroup.Activity(
+        key = "live",
+        entries = emptyList(),
+        labelText = "",
+        labelFailed = false,
+        labelPartial = false,
+        toolCount = calls.size,
+        completed = calls.isNotEmpty() && calls.all {
+            toolCallVerdict(it.closedStatus, it.isComplete) != ToolCallVerdict.RUNNING
+        },
+    )
+    ActivityGroup(
+        group = group,
+        outcome = outcome,
+        stateKey = stateKey,
+        settled = false,
+        live = true,
+        liveHeader = liveActivityHeader(calls, thinking),
+        modifier = modifier,
+    ) {
+        if (thinking.isNotBlank()) {
+            ThinkingContentPart(
+                thinkingText = thinking,
+                fontSizeMultiplier = fontSizeMultiplier,
+                useKatex = useKatex,
+                stateKey = "streaming",
+                streaming = true,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+        calls.forEach { call ->
+            key(call.id) {
+                StreamingToolCallCard(
+                    toolCall = call,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    baseUrl = baseUrl,
+                    streamingAttachments = streamingAttachments,
+                    showImageDescriptions = showImageDescriptions,
+                    sandboxStarting = call.id in sandboxStartingToolCallIds,
+                    isLatestStep = call.id == calls.lastOrNull()?.id,
+                    replyLength = replyLength,
+                )
+            }
+        }
+    }
+}
+
+/** The live header's line: the newest running action, the last finished call, or Thinking. */
+@Composable
+internal fun liveActivityHeader(calls: List<ActiveToolCall>, thinking: String = ""): String? {
+    val active = calls.lastOrNull {
+        toolCallVerdict(it.closedStatus, it.isComplete) == ToolCallVerdict.RUNNING
+    } ?: calls.lastOrNull() ?: return if (thinking.isNotBlank()) {
+        stringResource(Res.string.label_thinking)
+    } else {
+        null
+    }
+    val call = active.displayed()
+    val label = toolDisplayLabel(call.name)
+    val intent = parseToolIntent(call.input)
+    val verdict = toolCallVerdict(call.closedStatus, call.isComplete)
+    return when {
+        call.isPreparing -> stringResource(Res.string.tool_preparing, label)
+        verdict == ToolCallVerdict.FAILED -> stringResource(
+            Res.string.activity_failed_subject,
+            intent ?: label,
+        )
+        verdict == ToolCallVerdict.CANCELLED -> stringResource(Res.string.search_cancelled)
+        intent != null -> intent
+        verdict == ToolCallVerdict.COMPLETED -> stringResource(Res.string.skill_call_finished, label)
+        else -> stringResource(Res.string.skill_call_running, label)
+    }
+}
+
+internal fun liveActivityOutcome(calls: List<ActiveToolCall>): ActivityOutcome {
+    var failed = 0
+    var cancelled = 0
+    calls.forEach { call ->
+        when (toolCallVerdict(call.closedStatus, call.isComplete)) {
+            ToolCallVerdict.FAILED -> failed += 1
+            ToolCallVerdict.CANCELLED -> cancelled += 1
+            else -> Unit
+        }
+    }
+    return ActivityOutcome(
+        failed = failed,
+        cancelled = cancelled,
+        total = calls.size,
+        labelFailed = false,
+        labelPartial = false,
+    )
 }
 
 /**
@@ -353,6 +518,22 @@ private fun activityOutcomeDetail(outcome: ActivityOutcome): String? {
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
+
+@Composable
+private fun toolDisplayLabel(call: AgentToolCall): String =
+    toolDisplayLabel(call.name ?: call.function?.name)
+
+@Composable
+private fun toolDisplayLabel(name: String?): String {
+    if (name.isNullOrBlank()) return stringResource(Res.string.tool_call_fallback)
+    val parsed = parseToolName(name)
+    return parsed.friendlyName?.let { stringResource(it) }
+        ?: parsed.mcpServer?.takeIf { it.isNotEmpty() }
+        ?: parsed.toolName
+}
+
+private fun String.capitalizeFirst(): String =
+    if (isEmpty()) this else this[0].uppercaseChar() + substring(1)
 
 @Composable
 private fun ActivityHeaderLabel(text: String, color: Color, modifier: Modifier = Modifier) {

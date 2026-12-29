@@ -459,7 +459,9 @@
     <string name="feedback_tag_creative_solution">Kreatywne rozwiązanie</string>
     <string name="feedback_tag_clear_well_written">Jasna i dobrze napisana</string>
     <string name="feedback_tag_attention_to_detail">Dbałość o szczegóły</string>
-    <string name="activity_used_n_tools">Użyte narzędzia: %1$d</string>
+    <string name="activity_ran_n_actions">Wykonano akcje: %1$d</string>
+    <string name="activity_failed_subject">Niepowodzenie: %1$s</string>
+    <string name="activity_running_n_actions">Wykonywanie akcji: %1$d</string>
     <string name="tool_preparing">Przygotowywanie: %1$s</string>
     <string name="activity_n_of_n_failed">Nieudane: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">

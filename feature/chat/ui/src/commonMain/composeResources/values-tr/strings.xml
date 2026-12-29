@@ -449,7 +449,9 @@
     <string name="feedback_tag_creative_solution">Yaratıcı çözüm</string>
     <string name="feedback_tag_clear_well_written">Açık ve iyi yazılmış</string>
     <string name="feedback_tag_attention_to_detail">Ayrıntılara özen</string>
-    <string name="activity_used_n_tools">%1$d araç kullanıldı</string>
+    <string name="activity_ran_n_actions">%1$d eylem çalıştırıldı</string>
+    <string name="activity_failed_subject">Başarısız: %1$s</string>
+    <string name="activity_running_n_actions">%1$d eylem çalıştırılıyor</string>
     <string name="tool_preparing">Hazırlanıyor: %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d başarısız</string>
     <plurals name="activity_n_cancelled">

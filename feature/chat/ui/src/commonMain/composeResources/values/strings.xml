@@ -522,7 +522,9 @@
     <string name="feedback_tag_attention_to_detail">Attention to detail</string>
 
     <!-- Activity groups and mid-run steering -->
-    <string name="activity_used_n_tools">Used %1$d tools</string>
+    <string name="activity_ran_n_actions">Ran %1$d actions</string>
+    <string name="activity_failed_subject">Failed: %1$s</string>
+    <string name="activity_running_n_actions">Running %1$d actions</string>
     <string name="tool_preparing">Preparing %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d failed</string>
     <plurals name="activity_n_cancelled">
