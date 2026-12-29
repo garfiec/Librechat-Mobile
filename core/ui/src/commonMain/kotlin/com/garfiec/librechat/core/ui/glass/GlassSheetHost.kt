@@ -15,6 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
 import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 
 /**
@@ -29,6 +32,9 @@ internal val LocalGlassSheetHost = staticCompositionLocalOf<GlassSheetHostState?
 @Stable
 internal class GlassSheetHostState {
     internal val overlays = mutableStateListOf<GlassOverlayEntry>()
+
+    /** Blurs the app under the overlays by this many pixels, read as it draws; null when nothing does. */
+    internal var contentBlur: (() -> Float)? by mutableStateOf(null)
 }
 
 @Stable
@@ -44,7 +50,12 @@ fun GlassSheetHost(modifier: Modifier = Modifier, content: @Composable () -> Uni
     val backdrop = rememberGlassBackdrop()
     CompositionLocalProvider(LocalGlassSheetHost provides state) {
         Box(modifier, propagateMinConstraints = true) {
-            GlassBackdropRecorder(backdrop, recording = state.overlays.isNotEmpty(), content = content)
+            GlassBackdropRecorder(
+                backdrop,
+                modifier = state.contentBlur?.let { Modifier.contentBlur(it) } ?: Modifier,
+                recording = state.overlays.isNotEmpty(),
+                content = content,
+            )
             // In opening order, so a menu opened from a sheet stacks above it.
             state.overlays.forEach { entry ->
                 key(entry) {
@@ -73,6 +84,12 @@ fun GlassSheetHost(modifier: Modifier = Modifier, content: @Composable () -> Uni
 fun OpaqueOverlays(content: @Composable () -> Unit) {
     val host = LocalGlassSheetHost.current.takeUnless { isLiquidGlass }
     CompositionLocalProvider(LocalGlassSheetHost provides host, content = content)
+}
+
+private fun Modifier.contentBlur(radiusPx: () -> Float): Modifier = graphicsLayer {
+    val radius = radiusPx()
+    // Clamp, so the screen's edges don't fade to transparent.
+    renderEffect = if (radius > 0f) BlurEffect(radius, radius, TileMode.Clamp) else null
 }
 
 /** Draws [overlay] in [host] while this call is composed, under the locals captured here. */

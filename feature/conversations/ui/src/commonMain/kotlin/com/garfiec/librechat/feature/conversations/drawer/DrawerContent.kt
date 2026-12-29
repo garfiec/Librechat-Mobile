@@ -148,13 +148,16 @@ import com.garfiec.librechat.core.ui.components.CornerStatusDot
 import com.garfiec.librechat.core.ui.components.DragSelectRowShape
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
+import com.garfiec.librechat.core.ui.components.MenuLift
 import com.garfiec.librechat.core.ui.components.adaptiveSelectedRowColor
 import com.garfiec.librechat.core.ui.components.dragSelectRow
 import com.garfiec.librechat.core.ui.components.menuDragAnchor
+import com.garfiec.librechat.core.ui.components.menuLiftSource
 import com.garfiec.librechat.core.ui.components.pressBounce
 import com.garfiec.librechat.core.ui.components.pullrequest.PullRequestStateIcon
 import com.garfiec.librechat.core.ui.components.pullrequest.pullRequestRowSummary
 import com.garfiec.librechat.core.ui.components.rememberMenuDragSelection
+import com.garfiec.librechat.core.ui.components.rememberMenuLift
 import com.garfiec.librechat.core.ui.components.rememberPressBounce
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
@@ -218,7 +221,8 @@ import com.garfiec.librechat.feature.conversations.resources.show_more
 import org.jetbrains.compose.resources.stringResource
 
 // Pre-computed shapes to avoid creating new ones per item per frame
-private val ItemShape = RoundedCornerShape(8.dp)
+private val ItemCorner = 8.dp
+private val ItemShape = RoundedCornerShape(ItemCorner)
 
 /**
  * A sticky header in Material; a plain item in Liquid Glass, where the opaque band a sticky header
@@ -670,13 +674,13 @@ fun DrawerContent(
                 showIcon = uiState.conversationIcons,
                 onLongPress = { menuRowKey = rowKey },
                 onMenuCancel = { menuRowKey = null },
-                menuContent = { menuOffset, menuDrag ->
-                    // Only the open row materializes the menu, so there's one menu in the tree at
-                    // a time (and the dialogs it triggers are hoisted below, outside this row).
-                    if (menuRowKey == rowKey) {
+                menuContent = { menuOffset, menuDrag, menuLift ->
+                    // Only the open row (or one still closing) materializes the menu; the dialogs it
+                    // triggers are hoisted below, outside this row.
+                    if (menuRowKey == rowKey || menuLift.active) {
                         ConversationActionsMenu(
-                            expanded = true,
-                            onDismiss = { menuRowKey = null },
+                            expanded = menuRowKey == rowKey,
+                            onDismiss = { if (menuRowKey == rowKey) menuRowKey = null },
                             title = data.title,
                             offset = menuOffset,
                             isFavorite = data.isFavorite,
@@ -706,6 +710,7 @@ fun DrawerContent(
                             onBookmarks = { onOpenBookmarks(data) },
                             onExport = { exportPickerTarget = data },
                             dragSelection = menuDrag,
+                            lift = menuLift,
                         )
                     }
                 },
@@ -1561,10 +1566,9 @@ private fun DrawerConversationItem(
     onMenuCancel: () -> Unit = {},
     // While searching: the query, so the title's matching words are marked.
     searchQuery: String? = null,
-    menuContent: @Composable (DpOffset, MenuDragSelection) -> Unit = { _, _ -> },
+    menuContent: @Composable (DpOffset, MenuDragSelection, MenuLift) -> Unit = { _, _, _ -> },
 ) {
     val glass = isLiquidGlass
-    val rowShape = if (glass) CircleShape else ItemShape
     val backgroundColor = if (data.isActive) adaptiveSelectedRowColor else Color.Transparent
 
     // Horizontal pixel position of the last press, so the long-press menu can open with its
@@ -1578,6 +1582,7 @@ private fun DrawerConversationItem(
     val longPressLabel = stringResource(Res.string.cd_conversation_actions)
 
     val menuDrag = rememberMenuDragSelection()
+    val menuLift = rememberMenuLift(menuDrag)
     val pullRequestDescription = data.pullRequest?.let { pullRequestRowSummary(it.pullRequest, it.presentation) }
     val watchingDescription = if (data.isWatching) stringResource(Res.string.cd_row_watching) else null
     val rowState = listOfNotNull(pullRequestDescription, watchingDescription).joinToString(", ").ifEmpty { null }
@@ -1603,8 +1608,8 @@ private fun DrawerConversationItem(
                 )
                 .padding(horizontal = 4.dp, vertical = 1.dp)
                 .fillMaxWidth()
-                .background(backgroundColor, rowShape)
-                .clip(rowShape)
+                .menuLiftSource(menuLift, glass = glass, corner = ItemCorner)
+                .background(backgroundColor)
                 .combinedClickable(
                     role = Role.Button,
                     onClick = onClick,
@@ -1774,7 +1779,7 @@ private fun DrawerConversationItem(
         // Open the menu just below the row, with its left edge under the press point. The
         // DropdownMenu position provider flips it above the row near the screen bottom and
         // clamps it within a margin, so it never clips off-screen.
-        menuContent(with(density) { DpOffset(x = pressXpx.toDp(), y = MenuVerticalGap) }, menuDrag)
+        menuContent(with(density) { DpOffset(x = pressXpx.toDp(), y = MenuVerticalGap) }, menuDrag, menuLift)
     }
 }
 

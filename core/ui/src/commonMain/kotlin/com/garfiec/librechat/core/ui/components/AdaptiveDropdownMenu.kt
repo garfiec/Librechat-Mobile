@@ -28,7 +28,8 @@ import com.garfiec.librechat.core.ui.theme.themeShapes
  * ([MaterialMenuPopup]). In Liquid Glass, a glass panel portalled into the app canvas; [properties]
  * apply to the popup only. Outside a host or inside another window it falls back to a rounded opaque
  * popup. [dragSelection] wires the menu to an opener's [menuDragAnchor] for press-drag-release
- * (not in the fallback popups' glass look).
+ * (not in the fallback popups' glass look). [lift] raises the list row the menu belongs to; the
+ * popups ignore it.
  */
 // One branch runs per call; the rule counts the Material overlay, popup and M3 menu as if all did.
 @Suppress("MultipleEmitters")
@@ -43,12 +44,13 @@ fun AdaptiveDropdownMenu(
     shape: Shape? = null,
     containerColor: Color? = null,
     dragSelection: MenuDragSelection? = null,
+    lift: MenuLift? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val glass = isLiquidGlass
     val host = LocalGlassSheetHost.current
     if (glass && host != null && !LocalInSeparateWindow.current) {
-        GlassMenuPortal(host, expanded, onDismissRequest, offset, scrollState, containerColor, dragSelection, modifier, content)
+        GlassMenuPortal(host, expanded, onDismissRequest, offset, scrollState, containerColor, dragSelection, lift, modifier, content)
         return
     }
     if (!glass && host != null && !LocalInSeparateWindow.current) {
@@ -62,6 +64,7 @@ fun AdaptiveDropdownMenu(
             shape = shape ?: themeShapes().menu,
             containerColor = containerColor ?: MenuDefaults.containerColor,
             dragSelection = dragSelection,
+            lift = lift,
             content = content,
         )
         return
