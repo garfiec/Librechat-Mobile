@@ -153,7 +153,7 @@ class ChatRequestBuilderSpecToolsTest {
     }
 
     @Test
-    fun `a spec's artifacts mode wins and locks the toggle on`() {
+    fun `on an older server a spec's artifacts mode wins and locks the toggle on`() {
         val added = SpecTools("shadcn", added = setOf(ToolConstants.ARTIFACTS))
         val state = state(ModelChoice.Spec("shadcn", "openAI", "gpt-4o"), added, artifactsMode = ArtifactsMode.CUSTOM)
 
@@ -193,6 +193,39 @@ class ChatRequestBuilderSpecToolsTest {
         assertEquals("", assertNotNull(ChatRequestBuilder { state }.buildEphemeralAgent()).artifacts)
         val on = state(onShadcn, specToolsAreDefaults = true)
         assertEquals("shadcnui", assertNotNull(ChatRequestBuilder { on }.buildEphemeralAgent()).artifacts)
+    }
+
+    @Test
+    fun `the style picked in a spec chat is shown and sent instead of the spec's`() {
+        val onShadcn = ModelChoice.Spec("shadcn", "openAI", "gpt-4o")
+        val start = state(onShadcn, specToolsAreDefaults = true)
+        assertEquals(ArtifactsMode.SHADCN_UI, start.selection.effectiveArtifactsMode)
+        assertEquals("shadcnui", assertNotNull(ChatRequestBuilder { start }.buildEphemeralAgent()).artifacts)
+
+        val picked = start.copy(selection = start.selection.withArtifactsMode(ArtifactsMode.CUSTOM))
+        assertEquals(ArtifactsMode.CUSTOM, picked.selection.effectiveArtifactsMode)
+        assertEquals("custom", assertNotNull(ChatRequestBuilder { picked }.buildEphemeralAgent()).artifacts)
+        // The user's own style, for chats without one from a spec, stays as it was.
+        assertEquals(ArtifactsMode.DEFAULT, picked.selection.artifactsMode)
+
+        val off = picked.copy(
+            selection = picked.selection.copy(specTools = picked.selection.toggledSpecTool(ToolConstants.ARTIFACTS)),
+        )
+        assertEquals("", assertNotNull(ChatRequestBuilder { off }.buildEphemeralAgent()).artifacts)
+
+        val otherSpec = picked.copy(selection = picked.selection.copy(choice = onLocked))
+        assertEquals("default", assertNotNull(ChatRequestBuilder { otherSpec }.buildEphemeralAgent()).artifacts)
+        assertEquals(ArtifactsMode.DEFAULT, otherSpec.selection.effectiveArtifactsMode)
+    }
+
+    @Test
+    fun `picking a style turns a spec's artifacts back on`() {
+        val off =
+            state(ModelChoice.Spec("shadcn", "openAI", "gpt-4o"), SpecTools("shadcn"), specToolsAreDefaults = true)
+
+        val picked = off.copy(selection = off.selection.withArtifactsMode(ArtifactsMode.CUSTOM))
+
+        assertEquals("custom", assertNotNull(ChatRequestBuilder { picked }.buildEphemeralAgent()).artifacts)
     }
 
     @Test

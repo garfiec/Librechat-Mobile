@@ -89,7 +89,7 @@ fun ChatOptionsSheetHost(
             focus = controller.focus,
             enabledTools = uiState.effectiveEnabledTools,
             onToggleTool = actions::toggleTool,
-            artifactsMode = uiState.selection.artifactsMode,
+            artifactsMode = uiState.selection.effectiveArtifactsMode,
             onSetArtifactsMode = actions::setArtifactsMode,
             pinnedTools = uiState.pinnedToolsOnLine,
             onPinTool = actions::setToolPinned,

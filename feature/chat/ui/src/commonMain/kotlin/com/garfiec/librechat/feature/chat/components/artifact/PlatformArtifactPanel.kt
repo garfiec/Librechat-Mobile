@@ -48,6 +48,7 @@ import com.garfiec.librechat.feature.chat.components.ChatArtifactLibraryGate
 import com.garfiec.librechat.feature.chat.components.CodeBlock
 import com.garfiec.librechat.feature.chat.components.LocalArtifactFileActions
 import com.garfiec.librechat.feature.chat.components.LocalChatContentRenderers
+import com.garfiec.librechat.feature.chat.components.previewContent
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.artifact_view_preview
@@ -216,14 +217,15 @@ private fun ArtifactViewerBody(
             // recreate the WebView and reload it (a full-panel flash). Code layers on top.
             if (isPreviewable) {
                 val preview = LocalChatContentRenderers.current.artifactPreview
+                val previewContent = remember(artifact) { artifact.previewContent }
                 ChatArtifactLibraryGate(
-                    content = artifact.content,
+                    content = previewContent,
                     type = artifact.type,
                     modifier = Modifier.fillMaxSize(),
                     fillHeight = true,
                     blockSheetDrag = inSheet,
                 ) { allowed, previewModifier ->
-                    preview?.invoke(artifact.content, artifact.type, isDarkTheme, previewModifier, allowed)
+                    preview?.invoke(previewContent, artifact.type, isDarkTheme, previewModifier, allowed)
                 }
             }
             if (!isPreviewable || selectedTab == ArtifactTab.CODE) {

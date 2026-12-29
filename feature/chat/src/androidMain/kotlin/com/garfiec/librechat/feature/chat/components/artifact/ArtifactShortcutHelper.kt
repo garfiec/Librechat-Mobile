@@ -18,6 +18,7 @@ import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.model.ArtifactShortcut
 import com.garfiec.librechat.core.model.displayGlyph
 import com.garfiec.librechat.core.model.displayLabel
+import com.garfiec.librechat.feature.chat.components.previewContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -164,7 +165,10 @@ fun retargetPinnedArtifactShortcuts(context: Context) {
     }
 }
 
-/** Snapshots the artifact primitives plus the user-chosen label/emoji into a storable model. */
+/**
+ * Snapshots the artifact primitives plus the user-chosen label/emoji into a storable model. A pin only
+ * ever shows the preview, so it keeps [previewContent].
+ */
 fun buildArtifactShortcut(
     id: String,
     label: String,
@@ -178,7 +182,7 @@ fun buildArtifactShortcut(
     type = artifact.type,
     title = artifact.title,
     language = artifact.language,
-    content = artifact.content,
+    content = artifact.previewContent,
     version = artifact.version,
     createdAt = Clock.System.now().toEpochMilliseconds(),
 )

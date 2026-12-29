@@ -65,10 +65,10 @@ class ChatRequestBuilder(
             state.activeSpecSkills == ModelSpecSkills.On && !state.specGovernsSkills -> false
             else -> null
         }
-        // A spec's mode wins over the user's; `""` turns the spec's off.
+        // `""` turns the spec's off. A spec's own artifacts go out whatever the gate says, as its tools do.
         val artifacts = when {
-            ToolConstants.ARTIFACTS in inUse -> state.activeSpec?.artifactsMode
-                ?: state.selection.artifactsMode.wire.takeIf { state.toolGateOpen(ToolConstants.ARTIFACTS) }
+            ToolConstants.ARTIFACTS in inUse -> state.selection.effectiveArtifactsMode.wire
+                .takeIf { state.activeSpec?.artifactsMode != null || state.toolGateOpen(ToolConstants.ARTIFACTS) }
             ToolConstants.ARTIFACTS in turnedOff -> ""
             else -> null
         }

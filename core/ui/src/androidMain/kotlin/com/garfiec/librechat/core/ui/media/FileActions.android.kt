@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
@@ -21,6 +23,7 @@ import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.file_save_failed
 import com.garfiec.librechat.core.ui.resources.file_saved
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -89,14 +92,15 @@ actual fun rememberSaveFile(): (bytes: ByteArray, filename: String, mime: String
     val launcher = rememberLauncherForActivityResult(CreateDocumentAs) { uri ->
         val staged = stagedPath?.let(::File)
         stagedPath = null
-        scope.launch {
+        // Undispatched, so the copy starts even if this screen closes as the result arrives.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val ok: Boolean? = withContext(Dispatchers.IO + NonCancellable) {
                 try {
                     when {
                         uri == null -> null
                         staged == null || !staged.exists() -> false
                         else -> copyInto(appContext, staged, uri)
-                    }
+                    }.also { if (it == false && uri != null) deleteIfEmpty(appContext, uri) }
                 } finally {
                     staged?.delete()
                 }
@@ -161,6 +165,18 @@ private fun copyInto(context: Context, source: File, target: Uri): Boolean = try
     true
 } catch (_: Exception) {
     false
+}
+
+/**
+ * Removes the document the picker made for a save that failed. Only an empty one: the user may have
+ * picked a file of theirs to replace, and the save may have failed before touching it.
+ */
+private fun deleteIfEmpty(context: Context, document: Uri) {
+    runCatching {
+        val size = context.contentResolver.query(document, arrayOf(OpenableColumns.SIZE), null, null, null)
+            ?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null }
+        if (size == 0L) DocumentsContract.deleteDocument(context.contentResolver, document)
+    }
 }
 
 /** Writes [bytes] under the FileProvider's `shared_files` path, sweeping earlier files first. */

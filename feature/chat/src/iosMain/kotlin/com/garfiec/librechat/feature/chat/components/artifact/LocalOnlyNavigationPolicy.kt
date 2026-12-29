@@ -24,7 +24,9 @@ internal class LocalOnlyNavigationPolicy : NSObject(), WKNavigationDelegateProto
         val scheme = action.request.URL?.scheme?.lowercase()
         val remoteMainFrame = action.targetFrame?.mainFrame == true && scheme !in LOCAL_NAVIGATION_SCHEMES
         decisionHandler(
-            if (remoteMainFrame) {
+            // A download link's file goes through the page's script (ArtifactDownloads); allowed, it would
+            // open in place of the page.
+            if (remoteMainFrame || action.shouldPerformDownload) {
                 WKNavigationActionPolicy.WKNavigationActionPolicyCancel
             } else {
                 WKNavigationActionPolicy.WKNavigationActionPolicyAllow

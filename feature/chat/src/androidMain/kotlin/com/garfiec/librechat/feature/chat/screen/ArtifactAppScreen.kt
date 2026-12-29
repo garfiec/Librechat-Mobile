@@ -34,8 +34,10 @@ import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.components.CodeBlock
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactLibraryGate
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactWebPage
+import com.garfiec.librechat.feature.chat.components.artifact.ProvideArtifactDownloads
 import com.garfiec.librechat.feature.chat.components.artifact.isPreviewableType
 import com.garfiec.librechat.feature.chat.components.artifact.renderIcon
+import com.garfiec.librechat.feature.chat.navigation.ProvideFileNotice
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.artifact_shortcut_back
 import com.garfiec.librechat.feature.chat.resources.artifact_shortcut_unavailable
@@ -80,7 +82,9 @@ fun ArtifactAppScreen(
         val contentModifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
         when (val current = state) {
             ArtifactLoad.Loading -> LoadingIndicator(modifier = contentModifier)
-            is ArtifactLoad.Loaded -> ArtifactAppContent(current.shortcut, contentModifier)
+            is ArtifactLoad.Loaded -> ProvideFileNotice {
+                ProvideArtifactDownloads { ArtifactAppContent(current.shortcut, contentModifier) }
+            }
             ArtifactLoad.NotFound -> Column(
                 modifier = contentModifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

@@ -18,10 +18,13 @@ import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.request.NO_PARENT
+import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.feature.chat.util.MessageNode
+import com.garfiec.librechat.feature.chat.util.effectivePreviewStatus
+import com.garfiec.librechat.feature.chat.util.withPreviews
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -460,6 +463,66 @@ class SharedChatViewModelTest {
 
         assertThat(vm.downloadAttachment(Attachment(fileId = "f9"))?.toList()).containsExactly(1.toByte(), 2.toByte())
         assertThat(vm.downloadAttachment(Attachment(fileId = null))).isNull()
+    }
+
+    private val docx = Attachment(fileId = "d1", messageId = "a2", filename = "plan.docx", status = "pending")
+    private val withPending = snapshot.copy(messages = listOf(u1, a2.copy(attachments = listOf(docx))))
+
+    @Test
+    fun `a preview still pending when the chat was shared shows once it is ready`() = runTest(testDispatcher) {
+        val answer = CompletableDeferred<Result<FilePreviewResponse>>()
+        coEvery { shareRepository.getSharedSnapshot("share-1") } returns Result.Success(withPending)
+        coEvery { shareRepository.pollSharedFilePreview("share-1", "d1") } coAnswers { answer.await() }
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertThat(docx.effectivePreviewStatus(vm.uiState.value.previewOverrides)).isEqualTo("pending")
+
+        val ready = FilePreviewResponse(fileId = "d1", status = "ready", text = "<p>a</p>", textFormat = "html")
+        answer.complete(Result.Success(ready))
+        advanceUntilIdle()
+
+        assertThat(listOf(docx).withPreviews(vm.uiState.value.previewOverrides).single().text).isEqualTo("<p>a</p>")
+    }
+
+    @Test
+    fun `a preview that failed or can't be read ends as failed`() = runTest(testDispatcher) {
+        val failed = FilePreviewResponse(fileId = "d1", status = "failed", previewError = "timeout")
+        coEvery { shareRepository.getSharedSnapshot("share-1") } returns Result.Success(withPending)
+        listOf(Result.Success(failed), apiError(404, null)).forEach { answer ->
+            coEvery { shareRepository.pollSharedFilePreview("share-1", "d1") } returns answer
+            val vm = viewModel()
+            advanceUntilIdle()
+
+            assertThat(docx.effectivePreviewStatus(vm.uiState.value.previewOverrides)).isEqualTo("failed")
+        }
+    }
+
+    @Test
+    fun `a reload asks for the previews again`() = runTest(testDispatcher) {
+        coEvery { shareRepository.getSharedSnapshot("share-1") } returns Result.Success(withPending)
+        coEvery { shareRepository.pollSharedFilePreview("share-1", "d1") } returns apiError(503, null)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        val ready = FilePreviewResponse(fileId = "d1", status = "ready", text = "a")
+        coEvery { shareRepository.pollSharedFilePreview("share-1", "d1") } returns Result.Success(ready)
+        vm.reload()
+        advanceUntilIdle()
+
+        assertThat(docx.effectivePreviewStatus(vm.uiState.value.previewOverrides)).isEqualTo("ready")
+    }
+
+    @Test
+    fun `a project chat's preview is read through the project`() = runTest(testDispatcher) {
+        coEvery { shareRepository.getSharedSnapshot("share-1", "p1") } returns Result.Success(withPending)
+        val ready = FilePreviewResponse(fileId = "d1", status = "ready", text = "a")
+        coEvery { shareRepository.pollSharedFilePreview("share-1", "d1", "p1") } returns Result.Success(ready)
+        val vm = SharedChatViewModel(
+            "share-1", shareRepository, conversationRepository, accounts, serverUrl, configRepository, projectId = "p1",
+        )
+        advanceUntilIdle()
+
+        assertThat(docx.effectivePreviewStatus(vm.uiState.value.previewOverrides)).isEqualTo("ready")
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.request.CreateShareRequest
 import com.garfiec.librechat.core.model.request.ForkSharedConversationRequest
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
+import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
@@ -134,6 +135,15 @@ class ShareApi constructor(
     suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String? = null): ByteArray =
         client.get {
             url { path("${sharedChatPath(shareId, projectId)}/files/$fileId") }
+        }.body()
+
+    /**
+     * GET /api/share/:shareId/files/:fileId/preview: [FilesApi.getFilePreview] for a file of a shared
+     * conversation, read live, as its snapshot keeps the status the file had when it was shared.
+     */
+    suspend fun getSharedFilePreview(shareId: String, fileId: String, projectId: String? = null): FilePreviewResponse =
+        client.get {
+            url { path("${sharedChatPath(shareId, projectId)}/files/$fileId/preview") }
         }.body()
 
     /**

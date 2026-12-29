@@ -134,7 +134,6 @@ private fun readySubtitle(artifact: Artifact, attachment: Attachment): String? {
     val label = codeLanguageLabel(artifact)
         ?: artifactTypeLabel(artifact.type).takeIf { artifact.type == "text/plain" }
         ?: return null
-    // Counted on the file's own text: a code file's [Artifact.content] is fenced.
     val lines = attachment.text.orEmpty().trimEnd('\n').count { it == '\n' } + 1
     return "$label · ${pluralStringResource(Res.plurals.text_n_lines, lines, lines)}"
 }

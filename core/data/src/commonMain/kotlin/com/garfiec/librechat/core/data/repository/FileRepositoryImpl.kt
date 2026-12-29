@@ -36,7 +36,6 @@ import com.garfiec.librechat.core.network.api.FILES_USAGE_MAX_IDS
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -359,35 +358,8 @@ class FileRepositoryImpl(
     override suspend fun getAgentFiles(agentId: String): Result<List<FileObject>> =
         safeApiCall { filesExtApi.getAgentFiles(agentId) }
 
-    /**
-     * Polls the preview endpoint until terminal, until [POLL_MAX_CONSECUTIVE_ERRORS] requests in a
-     * row fail, or until [POLL_MAX_ATTEMPTS] requests are spent. The interval and the error cap are
-     * upstream's (`previewRefetchInterval`); the budget (~75 s) is ours and brackets the server's
-     * 60 s extraction timeout, after which its lazy sweep reports a stuck record as `failed`.
-     *
-     * One failed request does not end the loop: the poll runs after the stream has closed, often
-     * while the app is changing networks. A run of failures returns the last [Result.Error]; a
-     * budget spent while still pending returns that `pending` record. The caller decides how to
-     * show both.
-     */
-    override suspend fun pollFilePreview(fileId: String): Result<FilePreviewResponse> {
-        var consecutiveErrors = 0
-        var last: Result<FilePreviewResponse> = Result.Error(IllegalStateException("No preview poll ran"))
-        repeat(POLL_MAX_ATTEMPTS) { attempt ->
-            if (attempt > 0) delay(POLL_INTERVAL_MS)
-            val result = safeApiCall { filesApi.getFilePreview(fileId) }
-            last = result
-            when (result) {
-                is Result.Success -> {
-                    if (result.data.isTerminal) return result
-                    consecutiveErrors = 0
-                }
-                is Result.Error -> if (++consecutiveErrors >= POLL_MAX_CONSECUTIVE_ERRORS) return result
-                is Result.Loading -> { /* safeApiCall never emits Loading */ }
-            }
-        }
-        return last
-    }
+    override suspend fun pollFilePreview(fileId: String): Result<FilePreviewResponse> =
+        pollPreview { filesApi.getFilePreview(fileId) }
 
     /**
      * What a single 404 from `POST /api/files/usage` taught us, on a server the version gate could
@@ -455,9 +427,6 @@ class FileRepositoryImpl(
     }
 
     private companion object {
-        const val POLL_INTERVAL_MS = 2_500L
-        const val POLL_MAX_ATTEMPTS = 30
-        const val POLL_MAX_CONSECUTIVE_ERRORS = 5
         const val HTTP_NOT_FOUND = 404
         const val HTTP_PAYLOAD_TOO_LARGE = 413
         const val HTTP_SERVICE_UNAVAILABLE = 503

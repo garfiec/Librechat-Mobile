@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.util
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.ToolConstants
+import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.config.ModelSpec
 
 /**
@@ -22,6 +23,8 @@ data class SpecTools(
     val spec: String,
     val added: Set<String> = emptySet(),
     val addedMcp: Set<String> = emptySet(),
+    /** The style picked in this chat; null keeps the spec's ([ModelSpec.artifactsMode]). */
+    val artifactsMode: ArtifactsMode? = null,
 )
 
 /**
@@ -53,9 +56,9 @@ internal val ModelSpec.presetTools: Set<String>
     }
 
 /**
- * The Artifacts toggle while the spec sets an artifacts mode. The request sends the spec's mode
- * ([ModelSpec.artifactsMode]), which a server before v0.8.9 reads only from there; the toggle
- * follows [forcedTools].
+ * The Artifacts toggle while the spec sets an artifacts mode. The request always names the mode
+ * (`ModelSelectionState.effectiveArtifactsMode`), which a server before v0.8.9 reads only from there;
+ * the toggle follows [forcedTools].
  */
 internal val ModelSpec.specArtifacts: Set<String>
     get() = if (artifactsMode != null) setOf(ToolConstants.ARTIFACTS) else emptySet()

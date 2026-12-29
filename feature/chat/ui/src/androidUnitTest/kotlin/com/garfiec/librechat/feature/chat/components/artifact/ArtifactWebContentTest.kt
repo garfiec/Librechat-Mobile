@@ -31,6 +31,16 @@ class ArtifactWebContentTest {
     }
 
     @Test
+    fun `a diagram moves under the fingers in the viewer and stays still inline`() {
+        fun diagram(inline: Boolean) =
+            ArtifactWebContent.buildHtml("graph TD; A-->B", "application/vnd.mermaid", isDarkTheme = false, inline = inline)
+        listOf("touch-action: none", "'pointermove'", "onclick=\"fitDiagram()\"").forEach {
+            assertContains(diagram(inline = false), it)
+            assertFalse(diagram(inline = true).contains(it), "inline has $it")
+        }
+    }
+
+    @Test
     fun `wide content is not cut off`() {
         ownPages().forEach { (name, page) ->
             assertFalse(page.contains("overflow-x: hidden"), "$name clips what is wider than the screen")
@@ -127,5 +137,13 @@ class ArtifactWebContentTest {
     fun `a wide page may not go below its own size, or it grows on rotation`() {
         ownPages().forEach { (name, page) -> assertContains(page, "initial-scale=1.0, minimum-scale=1.0\"", message = name) }
         assertContains(html(fullPage), "', minimum-scale=1.0'")
+    }
+
+    @Test
+    fun `a page that can run its own script hands its downloads to the app, set up ahead of that script`() {
+        val html = ArtifactWebContent.buildHtml("<script>page()</script>", "text/html", isDarkTheme = false)
+        assertTrue(html.indexOf(ARTIFACT_DOWNLOAD_SCRIPT) in 0..<html.indexOf("page()"))
+        val react = ArtifactWebContent.buildHtml("export default () => null", "application/vnd.react", isDarkTheme = false)
+        assertTrue(react.indexOf(ARTIFACT_DOWNLOAD_SCRIPT) in 0..<react.indexOf("babel.min.js"))
     }
 }

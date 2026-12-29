@@ -779,7 +779,8 @@ and never send both** (the server runs both on OpenAI and custom endpoints).
     `hideBadgeRow`, they are locked (`lockedTools`, `lockedMcpServers`), as are spec MCP servers the
     chat doesn't offer. Its preset's `web_search`/`url_context` (`presetTools`) start on too; the user
     can turn those off, except under `enforce`, where the server sends the preset anyway.
-  - User additions are `SpecTools`, keyed by spec name; any change of spec starts clean. They ride
+  - User additions, and an artifact style picked over the spec's, are `SpecTools`, keyed by spec name;
+    any change of spec starts clean. They ride
     the queued-edit swap and the new-chat handoff, and are stored per chat once changed, so a
     reopened spec chat has them back on the same spec (web's `applyModelSpecEphemeralAgent`); with
     none stored it starts from the spec's tools.

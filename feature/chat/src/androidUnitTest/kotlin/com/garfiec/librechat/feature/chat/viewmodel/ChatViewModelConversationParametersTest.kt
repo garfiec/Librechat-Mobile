@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.LastUsedSelection
 import com.garfiec.librechat.core.data.datastore.SpecChatTools
+import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Preset
@@ -30,6 +31,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -318,6 +320,42 @@ class ChatViewModelConversationParametersTest {
         advanceUntilIdle()
 
         coVerify { fixture.conversationWebSearchStore.setSpecTools("cp-spec-tools", SpecChatTools("search")) }
+    }
+
+    @Test
+    fun aReopenedSpecChatKeepsTheArtifactStylePickedInIt() = runTest(testDispatcher) {
+        every { fixture.configRepository.detectedBackend } returns
+            MutableStateFlow(DetectedBackend("0.8.9", BackendBuildClass.OFFICIAL))
+        startupConfig.value = StartupConfig(
+            modelSpecs = ModelSpecs(
+                list = listOf(
+                    ModelSpec(
+                        name = "styled",
+                        preset = Preset(endpoint = "openAI", model = "gpt-4.1"),
+                        artifacts = JsonPrimitive("shadcnui"),
+                    ),
+                ),
+            ),
+        )
+        coEvery { conversationRepository.getConversation("cp-spec-style", any()) } returns
+            Result.Success(listed("cp-spec-style").copy(spec = "styled"))
+        coEvery { fixture.conversationWebSearchStore.specTools("cp-spec-style") } returns
+            SpecChatTools("styled", tools = setOf(ToolConstants.ARTIFACTS), artifactsMode = ArtifactsMode.CUSTOM)
+
+        val vm = open("cp-spec-style")
+        advanceUntilIdle()
+        assertEquals(ArtifactsMode.CUSTOM, vm.uiState.value.selection.effectiveArtifactsMode)
+
+        vm.setArtifactsMode(ArtifactsMode.DEFAULT)
+        advanceUntilIdle()
+
+        coVerify {
+            fixture.conversationWebSearchStore.setSpecTools(
+                "cp-spec-style",
+                SpecChatTools("styled", tools = setOf(ToolConstants.ARTIFACTS), artifactsMode = ArtifactsMode.DEFAULT),
+            )
+        }
+        coVerify(exactly = 0) { fixture.settingsDataStore.setArtifactsMode(any()) }
     }
 
     @Test

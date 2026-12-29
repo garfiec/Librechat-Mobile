@@ -174,13 +174,14 @@ class ToolCallAttachmentsTest {
     // ─── attachmentToArtifact ──────────────────────────────────────
 
     @Test
-    fun `python file maps to fenced markdown artifact`() {
+    fun `python file keeps its source and is fenced for the markdown preview`() {
         val artifact = attachmentToArtifact(
             Attachment(fileId = "py", filename = "make_receipt.py", text = "print('hi')"),
         )
         assertThat(artifact).isNotNull()
         assertThat(artifact!!.type).isEqualTo("text/markdown")
-        assertThat(artifact.content).isEqualTo("```py\nprint('hi')\n```")
+        assertThat(artifact.content).isEqualTo("print('hi')")
+        assertThat(artifact.previewContent).isEqualTo("```py\nprint('hi')\n```")
         assertThat(artifact.title).isEqualTo("make_receipt.py")
     }
 
