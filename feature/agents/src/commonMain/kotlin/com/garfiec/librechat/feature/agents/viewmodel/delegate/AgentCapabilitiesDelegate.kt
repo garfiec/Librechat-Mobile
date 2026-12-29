@@ -267,6 +267,8 @@ class AgentCapabilitiesDelegate(
                     runCode = role.hasAccessOrPermissive(PermissionType.RUN_CODE, Permission.USE),
                     webSearch = role.hasAccessOrPermissive(PermissionType.WEB_SEARCH, Permission.USE),
                     fileSearch = role.hasAccessOrPermissive(PermissionType.FILE_SEARCH, Permission.USE),
+                    artifactLibrary = ToolConstants.ARTIFACT_TOOLS in agentsCapabilities &&
+                        role.hasAccessOrPermissive(PermissionType.ARTIFACTS, Permission.USE),
                 )
             }.collect { access ->
                 stateHandle.update {
@@ -275,6 +277,7 @@ class AgentCapabilitiesDelegate(
                         canUseRunCode = access.runCode,
                         canUseWebSearch = access.webSearch,
                         canUseFileSearch = access.fileSearch,
+                        isArtifactLibraryOffered = access.artifactLibrary,
                     )
                 }
             }
@@ -286,6 +289,7 @@ class AgentCapabilitiesDelegate(
         val runCode: Boolean,
         val webSearch: Boolean,
         val fileSearch: Boolean,
+        val artifactLibrary: Boolean,
     )
 
     /**

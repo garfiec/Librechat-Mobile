@@ -327,4 +327,32 @@ class MessageBubbleTest {
         composeRule.onNodeWithText("Flow").performClick()
         assertThat(opened).isEqualTo("Flow")
     }
+
+    /** A group's own calls have the card that opens beside the group; a subagent's have no other. */
+    @Test
+    fun anArtifactMadeInASubagentsActivityOpensFromItsCard() {
+        val opened = mutableListOf<String>()
+        fun call(id: String, title: String) = MessageContentPart(
+            type = ContentType.TOOL_CALL,
+            toolCall = AgentToolCall(
+                id = id,
+                name = "create_artifact",
+                output = """{"artifact_id":"$id","version":1,"kind":"html","title":"$title"}""",
+            ),
+        )
+        composeRule.setContent {
+            CompositionLocalProvider(LocalOpenLibraryArtifact provides { id, _ -> opened += id }) {
+                LibreChatTheme {
+                    Column {
+                        ContentPartDispatcher(part = call("grouped", "Plan"), hideAttachments = true)
+                        ContentPartDispatcher(part = call("nested", "Map"), hideAttachments = true, allowSubagentCard = false)
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Plan", substring = true).performClick()
+        composeRule.onNodeWithText("Map", substring = true).performClick()
+        assertThat(opened).containsExactly("nested")
+    }
 }

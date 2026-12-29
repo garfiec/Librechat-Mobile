@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.ActionMetadata
 import com.garfiec.librechat.core.model.HandoffEdge
 import com.garfiec.librechat.core.model.request.FunctionTool
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
@@ -288,6 +289,10 @@ class AgentEditorViewModel(
 
     fun onMemoryScopeChanged(scope: String) {
         stateHandle.update { copy(memoryScope = scope) }
+    }
+
+    fun onArtifactsChoiceChanged(choice: AgentArtifactsChoice) {
+        stateHandle.update { withArtifactsChoice(choice) }
     }
 
     fun onAllowParameterOverridesChanged(allowed: Boolean) {

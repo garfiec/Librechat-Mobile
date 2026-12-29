@@ -221,6 +221,28 @@ class LogRedactorTest {
     }
 
     @Test
+    fun share_link_ids_are_hashed_and_route_words_stay() {
+        val artifact = "kT7mQ2xw_9-ZbLrN4vHc8sYpD1fGjUaE"
+        val chat = "V1StGXR8_Z5jdHi6B-myT"
+        val id = "id:[0-9a-f]{8}"
+        val expected = mapOf(
+            "/api/share/artifact/$artifact" to "/api/share/artifact/$id",
+            "/api/share/artifact/$artifact/embeds" to "/api/share/artifact/$id/embeds",
+            "GET https://chat.example.com/share/artifact/$artifact?a=b" to "GET url:[0-9a-f]{8}/share/artifact/$id\\?a=b",
+            "https://chat.example.com/share/$chat" to "url:[0-9a-f]{8}/share/$id",
+            "/api/share/$chat/artifacts/embeds" to "/api/share/$id/artifacts/embeds",
+            "/api/share/link/$chat/artifacts" to "/api/share/link/$id/artifacts",
+            "/api/share/link-$chat" to "/api/share/$id",
+        )
+        for ((input, pattern) in expected) {
+            val out = redactor.redactAttrs(mapOf("path" to input)).getValue("path")
+            assertTrue(Regex(pattern).matches(out), "$input -> $out")
+            assertEquals(out, redactor.redact(out))
+        }
+        for (path in listOf("/api/share", "/api/share/link", "/share/artifact/")) assertEquals(path, redactor.redact(path))
+    }
+
+    @Test
     fun file_name_is_hashed_stably_and_keeps_a_short_extension() {
         val redacted = LogRedactor.redactFileName("Tax return 2025.pdf")
         assertEquals(redacted, LogRedactor.redactFileName("Tax return 2025.pdf"))

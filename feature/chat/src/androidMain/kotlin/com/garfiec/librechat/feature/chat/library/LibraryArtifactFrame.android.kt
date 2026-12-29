@@ -55,7 +55,7 @@ internal actual fun LibraryArtifactFrame(
                 }
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                     // "*": the artifact's own frame has no origin that a rule could name.
-                    WebViewCompat.addDocumentStartJavaScript(this, LibraryArtifactPage.NO_PEER_CONNECTIONS, setOf("*"))
+                    WebViewCompat.addDocumentStartJavaScript(this, LibraryArtifactPage.AT_DOCUMENT_START, setOf("*"))
                 }
                 var reply: (String) -> Unit = {}
                 val bridge = RelayBridge.install(this, LibraryArtifactPage.BRIDGE_NAME, page.origin) { raw -> forward(raw, reply) }

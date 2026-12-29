@@ -1364,7 +1364,7 @@
     <string name="exhibit_untitled">artifact không tên</string>
     <string name="exhibit_version">Phiên bản %1$d</string>
     <string name="exhibit_open">Mở artifact</string>
-    <string name="exhibit_locked">Chưa được chia sẻ với cuộc trò chuyện này.</string>
+    <string name="exhibit_locked">Chưa được chia sẻ với cuộc trò chuyện này</string>
     <plurals name="exhibit_problems">
         <item quantity="other">%1$d vấn đề</item>
     </plurals>
@@ -1410,9 +1410,6 @@
     <string name="library_viewer_restore">Khôi phục</string>
     <string name="library_viewer_show_newest">Xem bản mới nhất</string>
     <string name="library_viewer_public_link">Liên kết công khai</string>
-    <string name="library_viewer_public_link_switch">Ai có liên kết đều xem được</string>
-    <string name="library_viewer_public_link_description">Liên kết luôn hiển thị phiên bản mới nhất và mở được mà không cần tài khoản.</string>
-    <string name="library_viewer_copy_link">Sao chép liên kết</string>
     <string name="library_viewer_link_copied">Đã sao chép liên kết</string>
     <string name="library_viewer_open_link_title">Mở liên kết này?</string>
     <string name="library_viewer_open_link_body">Artifact muốn mở %1$s</string>
@@ -1468,7 +1465,6 @@
     <string name="exhibit_refused_embeds">chưa lưu, không dùng được một artifact bên trong nó</string>
     <string name="exhibit_refused_embeds_off">chưa lưu, nó không thể hiển thị các artifact khác tại đây</string>
     <string name="library_row_meta_live">%1$s · dữ liệu trực tiếp · phiên bản %2$d</string>
-    <string name="library_viewer_hidden">Với liên kết công khai, khách truy cập sẽ không thấy các artifact bên trong sau:</string>
     <string name="library_viewer_hidden_failed">Không thể kiểm tra khách truy cập sẽ không thấy những artifact nào bên trong.</string>
     <string name="library_viewer_hidden_no_link">%1$s: không có liên kết công khai</string>
     <string name="library_viewer_hidden_not_shared">%1$s: bạn không thể đặt công khai</string>
@@ -1541,6 +1537,77 @@
     <string name="live_close">Đóng</string>
     <string name="live_allow">Cho phép</string>
     <string name="live_save">Lưu</string>
+    <string name="exhibit_tap_to_open">Nhấn để mở</string>
+    <string name="library_share_title">Chia sẻ</string>
+    <string name="library_share_people">Người có quyền truy cập</string>
+    <string name="library_share_everyone">Bất kỳ ai đã đăng nhập vào máy chủ này</string>
+    <string name="library_share_everyone_info">Khi bật, bất kỳ ai có tài khoản tại đây đều có thể mở.</string>
+    <string name="library_share_everyone_editor">Bất kỳ ai có tài khoản tại đây đều có thể mở và thay đổi.</string>
+    <string name="library_share_everyone_owner">Bất kỳ ai có tài khoản tại đây đều có thể mở, thay đổi, chia sẻ và xóa.</string>
+    <string name="library_share_you">Bạn</string>
+    <string name="library_share_only_you">Chỉ bạn</string>
+    <string name="library_share_two">%1$s và %2$s</string>
+    <string name="library_share_three">%1$s, %2$s và %3$s</string>
+    <plurals name="library_share_more">
+        <item quantity="other">%1$s, %2$s và %3$d người/nhóm khác</item>
+    </plurals>
+    <string name="library_share_link_off">Đang tắt. Không ai bên ngoài có thể mở.</string>
+    <string name="library_share_link_ended">Đã hết hạn vào %1$s. Không ai bên ngoài có thể mở.</string>
+    <string name="library_share_link_on_version">Đang bật. Hiển thị phiên bản %1$d.</string>
+    <string name="library_share_link_on_version_until">Đang bật. Hiển thị phiên bản %1$d đến %2$s.</string>
+    <string name="library_share_link_on_newest">Đang bật. Luôn hiển thị phiên bản mới nhất.</string>
+    <string name="library_share_link_on_newest_until">Đang bật. Hiển thị phiên bản mới nhất đến %1$s.</string>
+    <string name="library_share_copy">Sao chép liên kết công khai</string>
+    <string name="library_share_copies_note">Mọi người xem được artifact này cũng có thể tạo bản sao riêng của mình.</string>
+    <string name="library_link_audience">Bất kỳ ai có liên kết đều có thể xem artifact này mà không cần tài khoản.</string>
+    <string name="library_link_visitors_files">Khách truy cập có thể xem mọi tệp của phiên bản mà liên kết hiển thị.</string>
+    <string name="library_link_visitors_built">Khách truy cập nhận được trang hoàn chỉnh, không phải mã nguồn của trang.</string>
+    <string name="library_link_shows_title">Nội dung liên kết hiển thị</string>
+    <string name="library_link_version">Phiên bản %1$d</string>
+    <string name="library_link_version_shown">Phiên bản bạn đang xem</string>
+    <string name="library_link_newest">Luôn là bản mới nhất</string>
+    <string name="library_link_newest_info">Mỗi thay đổi sẽ được công khai trong vòng 30 giây, kể cả thay đổi do tác nhân thực hiện.</string>
+    <string name="library_link_ends_label">Liên kết hết hạn</string>
+    <string name="library_link_end_default">Mặc định, thường là sau 30 ngày</string>
+    <plurals name="library_link_end_default_max">
+        <item quantity="other">Mặc định, tối đa %1$d ngày</item>
+    </plurals>
+    <plurals name="library_link_end_days">
+        <item quantity="other">Sau %1$d ngày</item>
+    </plurals>
+    <string name="library_link_no_end">Không hết hạn</string>
+    <string name="library_link_hidden_title">Ẩn với khách truy cập</string>
+    <string name="library_link_create">Tạo liên kết</string>
+    <string name="library_link_share">Chia sẻ liên kết</string>
+    <string name="library_link_shows_version">Hiển thị phiên bản %1$d</string>
+    <string name="library_link_shows_newest">Luôn hiển thị phiên bản mới nhất</string>
+    <string name="library_link_newer">Phiên bản %1$d mới hơn</string>
+    <string name="library_link_ends_on">Hết hạn vào %1$s</string>
+    <string name="library_link_change">Thay đổi</string>
+    <string name="library_link_replace">Thay địa chỉ</string>
+    <string name="library_link_replace_info">Địa chỉ cũ sẽ ngừng hoạt động.</string>
+    <string name="library_link_turn_off">Tắt liên kết</string>
+    <string name="library_link_turn_off_title">Tắt liên kết công khai?</string>
+    <string name="library_link_turn_off_body">Địa chỉ sẽ ngừng hoạt động trong vòng 30 giây, kể cả trên các trang đang mở. Liên kết mới sẽ có địa chỉ khác.</string>
+    <string name="library_link_turn_off_confirm">Tắt</string>
+    <string name="library_link_ended">Liên kết này đã hết hạn vào %1$s. Hiện không ai có thể mở.</string>
+    <string name="library_link_ended_again">Tạo lại liên kết sẽ giữ nguyên địa chỉ.</string>
+    <string name="library_link_ended_new">Liên kết mới có thể có địa chỉ khác.</string>
+    <string name="library_link_no_role">Tài khoản của bạn không thể tạo hoặc thay đổi liên kết công khai. Bạn có thể tắt liên kết này.</string>
+    <string name="library_link_no_role_off">Đang tắt. Tài khoản của bạn không thể tạo liên kết công khai.</string>
+    <string name="library_link_load_failed">Không thể tải liên kết công khai.</string>
+    <string name="library_link_error_conflict">Người khác đã thay đổi liên kết này. Đây là trạng thái hiện tại.</string>
+    <string name="library_link_error_ended">Liên kết này đã hết hạn. Hãy tạo liên kết mới để chia sẻ lại artifact.</string>
+    <string name="library_link_error_too_many">Quá nhiều thay đổi đối với liên kết. Hãy thử lại sau một phút.</string>
+    <plurals name="library_link_error_too_long">
+        <item quantity="other">Trên máy chủ này, liên kết có thời hạn tối đa %1$d ngày.</item>
+    </plurals>
+    <string name="library_link_error_switched_off">Liên kết công khai đã bị tắt trên máy chủ này.</string>
+    <string name="library_link_error_forbidden">Tài khoản của bạn không thể tạo hoặc thay đổi liên kết công khai.</string>
+    <string name="shared_artifact_title">Artifact được chia sẻ</string>
+    <string name="shared_artifact_notice">Do một người dùng của %1$s tạo. Chưa được %1$s kiểm tra.</string>
+    <string name="shared_artifact_gone">Artifact này không còn nữa.</string>
+    <string name="shared_artifact_link_gone">Liên kết này không còn hoạt động.</string>
     <string name="artifact_dialog_ok">OK</string>
     <string name="artifact_dialog_stop">Dừng thông báo từ trang này</string>
 </resources>

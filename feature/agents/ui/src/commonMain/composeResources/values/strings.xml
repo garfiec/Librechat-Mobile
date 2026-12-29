@@ -170,11 +170,16 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artifacts</string>
-    <string name="artifacts_description">Enable artifact generation</string>
+    <string name="artifacts_description">Pages, documents and diagrams the agent makes.</string>
     <string name="artifacts_mode_off">Off</string>
     <string name="artifacts_mode_default">Default</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
     <string name="artifacts_mode_custom">Custom</string>
+    <string name="artifacts_choice_in_chat">In chat</string>
+    <string name="artifacts_choice_library">Library</string>
+    <string name="artifacts_in_chat_note">Artifacts live in the message that made them.</string>
+    <string name="artifacts_library_title">Saved to your Artifact Library</string>
+    <string name="artifacts_library_note">The agent can come back and change them. Every version is kept, and you can share them.</string>
     <string name="label_end_after_tools">End After Tools</string>
     <string name="end_after_tools_description">Stop after tool execution completes</string>
     <string name="label_hide_sequential_outputs">Hide Sequential Outputs</string>

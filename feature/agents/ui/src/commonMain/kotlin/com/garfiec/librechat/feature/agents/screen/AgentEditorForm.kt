@@ -467,6 +467,9 @@ private fun AgentLocalRunSections(
         // 8. Capabilities section (Artifacts, EndAfterTools, HideSeq, RecursionLimit)
         AgentCapabilitiesSection(
             capabilities = uiState.capabilities,
+            artifactsChoice = uiState.artifactsChoice,
+            artifactsChoices = uiState.artifactsChoices,
+            onArtifactsChoiceChange = actions.onArtifactsChoiceChanged,
             onCapabilitiesChange = actions.onCapabilitiesChanged,
         )
 

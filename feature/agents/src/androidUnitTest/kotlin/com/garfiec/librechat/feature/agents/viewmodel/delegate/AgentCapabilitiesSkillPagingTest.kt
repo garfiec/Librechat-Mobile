@@ -199,4 +199,16 @@ class AgentCapabilitiesSkillPagingTest {
             assertThat(editorState(this, memory, rc1, role = readOnlyRole).isMemoryOffered).isFalse()
             assertThat(editorState(this, memory, rc1, memoriesEnabled = false).isMemoryOffered).isFalse()
         }
+
+    @Test
+    fun `the artifact library needs its capability and the role's grant`() = runTest(StandardTestDispatcher()) {
+        coEvery { skillsRepository.listSkills(any(), any(), any(), any()) } returns Result.Error(message = "unused")
+        val library = EndpointConfig(capabilities = listOf("artifact_tools"))
+        val denied = UserRolePermissions("USER", permissions = mapOf("ARTIFACTS" to mapOf("USE" to false)))
+
+        assertThat(editorState(this, library).isArtifactLibraryOffered).isTrue()
+        assertThat(editorState(this, library, role = denied).isArtifactLibraryOffered).isFalse()
+        assertThat(editorState(this, EndpointConfig(capabilities = listOf("artifacts"))).isArtifactLibraryOffered).isFalse()
+        assertThat(editorState(this, EndpointConfig()).isArtifactLibraryOffered).isFalse()
+    }
 }

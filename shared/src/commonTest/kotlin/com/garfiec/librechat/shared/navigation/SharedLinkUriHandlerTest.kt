@@ -24,7 +24,11 @@ class SharedLinkUriHandlerTest {
 
     @Test
     fun shareLinksGoToTheRouter() {
-        val links = listOf("https://chat.example.com/share/abc123", "https://home.example/librechat/share/xyz")
+        val links = listOf(
+            "https://chat.example.com/share/abc123",
+            "https://home.example/librechat/share/xyz",
+            "https://home.example/share/artifact/L1",
+        )
         links.forEach(handler::openUri)
 
         assertEquals(links, toRouter)

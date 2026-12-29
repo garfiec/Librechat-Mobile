@@ -46,4 +46,12 @@ class AuthSkipPathsTest {
         // ...but a genuine prefix deployment's real login endpoint still matches.
         assertThat(matches("/apps/librechat/api/auth/login")).isTrue()
     }
+
+    @Test
+    fun `an artifact's public link is opened without the session, a shared chat's artifact with it`() {
+        assertThat(matches("/api/share/artifact/L1")).isTrue()
+        assertThat(matches("https://chat.example.com/apps/api/share/artifact/L1/embeds")).isTrue()
+        assertThat(matches("/api/share/S1/artifacts/a1/versions/3")).isFalse()
+        assertThat(matches("/api/share/S1/artifacts/embeds")).isFalse()
+    }
 }

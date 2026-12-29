@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artefactos</string>
-    <string name="artifacts_description">Activar la generación de artefactos</string>
+    <string name="artifacts_description">Páginas, documentos y diagramas que crea el agente.</string>
     <string name="artifacts_mode_off">Desactivado</string>
     <string name="artifacts_mode_default">Predeterminado</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -551,4 +551,9 @@
     <string name="agent_memory_scope_user_description">Usa los recuerdos guardados en tu cuenta, compartidos con tus otros agentes.</string>
     <string name="agent_memory_scope_agent">Solo este agente</string>
     <string name="agent_memory_scope_agent_description">Este agente guarda sus propios recuerdos, aparte de tu memoria compartida y de otros agentes. No verá los recuerdos que ya hayas guardado.</string>
+    <string name="artifacts_choice_in_chat">En el chat</string>
+    <string name="artifacts_choice_library">Biblioteca</string>
+    <string name="artifacts_in_chat_note">Los artefactos se quedan en el mensaje que los creó.</string>
+    <string name="artifacts_library_title">Guardados en tu biblioteca de artefactos</string>
+    <string name="artifacts_library_note">El agente puede volver a ellos y cambiarlos. Se conservan todas las versiones y puedes compartirlos.</string>
 </resources>

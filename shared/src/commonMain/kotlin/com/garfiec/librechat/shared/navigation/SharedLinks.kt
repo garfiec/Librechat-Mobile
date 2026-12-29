@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.shared.resources.Res
 import com.garfiec.librechat.shared.resources.shared_link_open_in_browser
+import com.garfiec.librechat.shared.resources.shared_link_switch_artifact
 import com.garfiec.librechat.shared.resources.shared_link_switch_confirm
 import com.garfiec.librechat.shared.resources.shared_link_switch_message
 import com.garfiec.librechat.shared.resources.shared_link_switch_title
@@ -21,7 +22,11 @@ import org.jetbrains.compose.resources.stringResource
 /** Where a `/share/` link opened inside the app goes. */
 sealed interface SharedLinkRoute {
     /** A link on the active account's server: the viewer opens it. */
-    data class Open(val shareId: String) : SharedLinkRoute
+    data class Open(
+        /** The chat's `shareId`, or the `linkId` of an artifact's public link. */
+        val shareId: String,
+        val isArtifact: Boolean = false,
+    ) : SharedLinkRoute
 
     /**
      * A link on another signed-in account's server: the user is asked to switch to it, and the
@@ -33,6 +38,7 @@ sealed interface SharedLinkRoute {
         val accountId: String,
         val accountLabel: String,
         val serverHost: String,
+        val isArtifact: Boolean = false,
     ) : SharedLinkRoute
 
     /** Not a shared link, or none of the user's signed-in accounts is on its server. */
@@ -61,7 +67,7 @@ internal fun sharedLinkRoute(
     }
     val target = ShareLinkMatcher.match(url, candidates.map { ShareLinkAccount(it.accountId, it.serverUrl) })
         ?: return SharedLinkRoute.NotOurs
-    if (target.accountId == activeId) return SharedLinkRoute.Open(target.shareId)
+    if (target.accountId == activeId) return SharedLinkRoute.Open(target.shareId, target.isArtifact)
     val entry = candidates.first { it.accountId == target.accountId }
     return SharedLinkRoute.OfferSwitch(
         url = url,
@@ -69,6 +75,7 @@ internal fun sharedLinkRoute(
         accountId = entry.accountId,
         accountLabel = entry.displayLabel,
         serverHost = entry.serverUrl.serverHostLabel(),
+        isArtifact = target.isArtifact,
     )
 }
 
@@ -111,7 +118,11 @@ internal fun SharedLinkSwitchDialog(
         },
         text = {
             Text(
-                text = stringResource(Res.string.shared_link_switch_message, offer.serverHost, offer.accountLabel),
+                text = stringResource(
+                    if (offer.isArtifact) Res.string.shared_link_switch_artifact else Res.string.shared_link_switch_message,
+                    offer.serverHost,
+                    offer.accountLabel,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },

@@ -150,7 +150,7 @@
     <string name="table_path">พาธ</string>
     <string name="advanced_settings">การตั้งค่าโมเดล</string>
     <string name="label_artifacts">Artifact</string>
-    <string name="artifacts_description">เปิดใช้การสร้าง artifact</string>
+    <string name="artifacts_description">หน้าเว็บ เอกสาร และไดอะแกรมที่เอเจนต์สร้าง</string>
     <string name="artifacts_mode_off">ปิด</string>
     <string name="artifacts_mode_default">ค่าเริ่มต้น</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -493,4 +493,9 @@
     <string name="agent_memory_scope_user_description">ใช้ความจำที่บันทึกไว้ในบัญชีของคุณ ใช้ร่วมกับเอเจนต์อื่นของคุณ</string>
     <string name="agent_memory_scope_agent">เอเจนต์นี้เท่านั้น</string>
     <string name="agent_memory_scope_agent_description">เอเจนต์นี้เก็บความจำของตัวเอง แยกจากความจำที่ใช้ร่วมกันและเอเจนต์อื่น และจะไม่เห็นความจำที่คุณบันทึกไว้แล้ว</string>
+    <string name="artifacts_choice_in_chat">ในแชท</string>
+    <string name="artifacts_choice_library">คลัง</string>
+    <string name="artifacts_in_chat_note">artifact จะอยู่ในข้อความที่สร้างขึ้นมา</string>
+    <string name="artifacts_library_title">บันทึกไว้ในคลัง artifact ของคุณ</string>
+    <string name="artifacts_library_note">เอเจนต์กลับมาเปลี่ยนแปลงได้ ระบบเก็บทุกเวอร์ชันไว้ และคุณแชร์ได้</string>
 </resources>

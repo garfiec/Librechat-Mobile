@@ -17,8 +17,20 @@ class LibraryArtifactPageTest {
     }
 
     @Test
-    fun aRefusedLinkIsPassedOn() {
-        assertTrue("'exhibit/link-refused'" in html)
+    fun linksArePassedOnOnlyWhileTheUserDoesSomethingInThePage() {
+        val branch = html.substringAfter("'exhibit/link-refused') {").substringBefore("return true;").trim()
+        assertEquals("if (isActive()) __sb_post({ method: data.method, params: data.params || null });", branch)
+    }
+
+    @Test
+    fun aPageThatSaysHelloIsNotReportedSilent() {
+        assertTrue("clearTimeout(silence)" in html.substringAfter("!== 'exhibit/hello') return;").substringBefore("port ="))
+    }
+
+    @Test
+    fun everyFrameCanAskWhetherAnAddressParses() {
+        assertTrue("if (!URL.canParse) URL.canParse = function (url, base)" in LibraryArtifactPage.AT_DOCUMENT_START)
+        assertTrue("delete window[name]" in LibraryArtifactPage.AT_DOCUMENT_START)
     }
 
     @Test

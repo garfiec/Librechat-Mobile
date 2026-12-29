@@ -363,7 +363,7 @@ fun LibreChatNavHost(
             deploymentIconSync.rewarm()
             // A shared link that asked for this switch is taken on every flip, so one that can't
             // open now (the flip landed signed out) can't open over some later, unrelated switch.
-            val pendingSharedChat = navHostViewModel.takePendingSharedChat(current)
+            val pendingSharedLink = navHostViewModel.takePendingSharedLink(current)
             // Reset the stack only on an account-to-account flip; on account-to-logged-out the
             // initiating flow (or the session-expired signal) owns navigation.
             // A flip that lands with the session already gone (the account switched to expired, and
@@ -374,14 +374,14 @@ fun LibreChatNavHost(
                 navigator.navigateToChat(accountScope = current)
                 // The shared link opens over the fresh stack. Here and not in a collector of its
                 // own, which would race the reset above.
-                pendingSharedChat?.let(navigator::navigateToSharedChat)
+                pendingSharedLink?.let(navigator::navigateToSharedLink)
             }
         }
         hygieneAccountId = current
     }
 
     // Shared links tapped anywhere in the app (chat messages, the Shared chats page): one on a
-    // signed-in account's server opens the in-app viewer; anything else goes to the browser, as
+    // signed-in account's server opens its in-app viewer; anything else goes to the browser, as
     // every other link does. An artifact of the active server's library opens in its viewer too.
     // The platform handler stays reachable for a viewer's own "Open in browser", which must not route
     // back into the viewer.
@@ -395,7 +395,7 @@ fun LibreChatNavHost(
             onSharedLink = { url ->
                 linkScope.launch {
                     when (val route = navHostViewModel.routeSharedLink(url)) {
-                        is SharedLinkRoute.Open -> navigator.navigateToSharedChat(route.shareId)
+                        is SharedLinkRoute.Open -> navigator.navigateToSharedLink(route)
                         is SharedLinkRoute.OfferSwitch -> navHostViewModel.offerSharedLinkSwitch(route)
                         SharedLinkRoute.NotOurs -> runCatching { platformUriHandler.openUri(url) }
                     }

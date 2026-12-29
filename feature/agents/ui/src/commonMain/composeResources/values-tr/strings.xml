@@ -150,7 +150,7 @@
     <string name="table_path">Yol</string>
     <string name="advanced_settings">Model ayarları</string>
     <string name="label_artifacts">Yapıtlar</string>
-    <string name="artifacts_description">Yapıt oluşturmayı etkinleştirir</string>
+    <string name="artifacts_description">Ajanın oluşturduğu sayfalar, belgeler ve diyagramlar.</string>
     <string name="artifacts_mode_off">Kapalı</string>
     <string name="artifacts_mode_default">Varsayılan</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -495,4 +495,9 @@
     <string name="agent_memory_scope_user_description">Hesabınıza kaydedilen, diğer ajanlarınızla paylaşılan bellek kayıtlarını kullanır.</string>
     <string name="agent_memory_scope_agent">Yalnızca bu ajan</string>
     <string name="agent_memory_scope_agent_description">Bu ajan kendi bellek kayıtlarını, paylaşılan belleğinizden ve diğer ajanlardan ayrı tutar. Daha önce kaydettiğiniz bellek kayıtlarını görmez.</string>
+    <string name="artifacts_choice_in_chat">Sohbette</string>
+    <string name="artifacts_choice_library">Kitaplık</string>
+    <string name="artifacts_in_chat_note">Yapıtlar, oluşturuldukları mesajda kalır.</string>
+    <string name="artifacts_library_title">Yapıt Kitaplığınıza kaydedilir</string>
+    <string name="artifacts_library_note">Ajan daha sonra dönüp bunları değiştirebilir. Her sürüm saklanır ve yapıtları paylaşabilirsiniz.</string>
 </resources>

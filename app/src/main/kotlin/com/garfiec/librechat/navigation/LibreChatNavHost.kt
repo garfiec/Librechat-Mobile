@@ -77,7 +77,7 @@ fun LibreChatNavHost(
  */
 private suspend fun routeSharedInLink(text: String, navigator: Navigator, navHostViewModel: NavHostViewModel) {
     when (val route = navHostViewModel.routeSharedLink(text.trim())) {
-        is SharedLinkRoute.Open -> navigator.navigateToSharedChat(route.shareId)
+        is SharedLinkRoute.Open -> navigator.navigateToSharedLink(route)
         is SharedLinkRoute.OfferSwitch -> navHostViewModel.offerSharedLinkSwitch(route)
         SharedLinkRoute.NotOurs -> ShareIntentConsumer.setPendingShare(SharedContent(text = text))
     }

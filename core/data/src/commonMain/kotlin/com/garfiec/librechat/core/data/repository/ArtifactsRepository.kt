@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
+import com.garfiec.librechat.core.model.exhibits.LibraryLinkEnd
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.SeenLink
@@ -73,8 +74,14 @@ interface ArtifactsRepository {
 
     suspend fun link(artifactId: String): Result<LibraryArtifactLinkState>
 
-    /** Makes the link, or keeps [seen]'s, following the newest version with no end. */
-    suspend fun saveLink(artifactId: String, seen: LibraryArtifactLink?): Result<LibraryArtifactLink>
+    /** Makes the link, or changes [seen]; see [SaveLibraryArtifactLinkRequest]. */
+    suspend fun saveLink(
+        artifactId: String,
+        seen: LibraryArtifactLink?,
+        version: Int?,
+        end: LibraryLinkEnd? = null,
+        replace: Boolean = false,
+    ): Result<LibraryArtifactLink>
     suspend fun withdrawLink(artifactId: String): Result<Unit>
 
     /** What visitors of a public link to [version] (the newest when null) would not see in it. */
@@ -148,10 +155,16 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun link(artifactId: String) = safeApiCall { api.link(artifactId) }
 
-    override suspend fun saveLink(artifactId: String, seen: LibraryArtifactLink?) = safeApiCall {
+    override suspend fun saveLink(
+        artifactId: String,
+        seen: LibraryArtifactLink?,
+        version: Int?,
+        end: LibraryLinkEnd?,
+        replace: Boolean,
+    ) = safeApiCall {
         api.saveLink(
             artifactId,
-            SaveLibraryArtifactLinkRequest(seen = seen?.let { SeenLink(it.linkId, it.revision) }, version = null),
+            SaveLibraryArtifactLinkRequest(seen?.let { SeenLink(it.linkId, it.revision) }, version, end, replace),
         )
     }
 
@@ -191,7 +204,8 @@ private val errorJson = Json { ignoreUnknownKeys = true }
 /** The `{error: {code}}` of a refused artifact request, or null. */
 fun Result.Error.artifactErrorCode(): String? = artifactError()?.code
 
-internal fun Result.Error.artifactError(): LibraryArtifactError? {
+/** The `error` of a refused artifact request, or null. */
+fun Result.Error.artifactError(): LibraryArtifactError? {
     val body = (exception as? ApiException)?.body ?: return null
     return runCatching { errorJson.decodeFromString(LibraryArtifactErrorBody.serializer(), body).error }.getOrNull()
 }

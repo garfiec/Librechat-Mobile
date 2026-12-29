@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.core.model.AgentSubagentsConfig
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -145,6 +146,51 @@ class AgentRuntimeTest {
         val never = update.withMemoryChoice(AgentMemoryChoice.NONE)
         assertThat(never.toUpdateAgentRequest().tools).doesNotContain("memory")
         assertThat(never.toUpdateAgentRequest().memoryAccess).isEqualTo(JsonPrimitive("none"))
+    }
+
+    @Test
+    fun `the library and the in-chat mode exclude each other`() {
+        val library = editing(local).withArtifactsChoice(AgentArtifactsChoice.LIBRARY)
+        assertThat(library.artifactsChoice).isEqualTo(AgentArtifactsChoice.LIBRARY)
+        assertThat(library.listedTools).containsExactly("wolfram")
+        assertThat(library.toUpdateAgentRequest().tools).contains("artifact_tools")
+        assertThat(library.toUpdateAgentRequest().artifacts).isEmpty()
+
+        val inChat = library.withArtifactsChoice(AgentArtifactsChoice.IN_CHAT)
+        assertThat(inChat.toUpdateAgentRequest().tools).doesNotContain("artifact_tools")
+        assertThat(inChat.toUpdateAgentRequest().artifacts).isEqualTo("default")
+    }
+
+    @Test
+    fun `turning artifacts off clears the stored mode`() {
+        val off = editing(local.copy(artifacts = "custom")).withArtifactsChoice(AgentArtifactsChoice.OFF)
+
+        assertThat(off.hasUnsavedChanges()).isTrue()
+        assertThat(off.toUpdateAgentRequest().artifacts).isEmpty()
+        assertThat(off.copy(isEditMode = false, agentId = null).toCreateAgentRequest().artifacts).isNull()
+        assertThat(editing(local.copy(artifacts = null)).toUpdateAgentRequest().artifacts).isNull()
+    }
+
+    @Test
+    fun `a library that is not offered shows only on the agent that has it and survives a save`() {
+        assertThat(editing(local).artifactsChoices).doesNotContain(AgentArtifactsChoice.LIBRARY)
+
+        val has = editing(local.copy(artifacts = null, tools = listOf("artifact_tools")))
+        assertThat(has.artifactsChoices).contains(AgentArtifactsChoice.LIBRARY)
+        assertThat(has.copy(name = "Renamed").toUpdateAgentRequest().tools).containsExactly("artifact_tools")
+    }
+
+    @Test
+    fun `an agent stored with the library and a mode shows the mode where the library is not offered`() {
+        val both = local.copy(artifacts = "default", tools = listOf("artifact_tools"))
+        assertThat(editing(both).copy(isArtifactLibraryOffered = true).artifactsChoice).isEqualTo(AgentArtifactsChoice.LIBRARY)
+
+        val notOffered = editing(both)
+        assertThat(notOffered.artifactsChoice).isEqualTo(AgentArtifactsChoice.IN_CHAT)
+        assertThat(notOffered.artifactsChoices).doesNotContain(AgentArtifactsChoice.LIBRARY)
+        assertThat(notOffered.hasUnsavedChanges()).isFalse()
+        assertThat(notOffered.toUpdateAgentRequest().tools).containsExactly("artifact_tools")
+        assertThat(notOffered.toUpdateAgentRequest().artifacts).isEqualTo("default")
     }
 
     @Test

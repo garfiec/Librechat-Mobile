@@ -1364,7 +1364,7 @@
     <string name="exhibit_untitled">artefak</string>
     <string name="exhibit_version">Versi %1$d</string>
     <string name="exhibit_open">Buka artefak</string>
-    <string name="exhibit_locked">Tidak dibagikan ke chat ini.</string>
+    <string name="exhibit_locked">Tidak dibagikan ke chat ini</string>
     <plurals name="exhibit_problems">
         <item quantity="other">%1$d masalah</item>
     </plurals>
@@ -1410,9 +1410,6 @@
     <string name="library_viewer_restore">Pulihkan</string>
     <string name="library_viewer_show_newest">Tampilkan terbaru</string>
     <string name="library_viewer_public_link">Tautan publik</string>
-    <string name="library_viewer_public_link_switch">Siapa pun yang memiliki tautan dapat melihat</string>
-    <string name="library_viewer_public_link_description">Tautan selalu menampilkan versi terbaru, dan terbuka tanpa akun.</string>
-    <string name="library_viewer_copy_link">Salin tautan</string>
     <string name="library_viewer_link_copied">Tautan disalin</string>
     <string name="library_viewer_open_link_title">Buka tautan ini?</string>
     <string name="library_viewer_open_link_body">Artefak ingin membuka %1$s</string>
@@ -1468,7 +1465,6 @@
     <string name="exhibit_refused_embeds">tidak disimpan, artefak di dalamnya tidak dapat digunakan</string>
     <string name="exhibit_refused_embeds_off">tidak disimpan, tidak dapat menampilkan artefak lain di sini</string>
     <string name="library_row_meta_live">%1$s · data langsung · versi %2$d</string>
-    <string name="library_viewer_hidden">Dengan tautan publik, pengunjung tidak akan melihat artefak di dalamnya ini:</string>
     <string name="library_viewer_hidden_failed">Tidak dapat memeriksa artefak di dalamnya mana yang tidak akan dilihat pengunjung.</string>
     <string name="library_viewer_hidden_no_link">%1$s: tidak memiliki tautan publik</string>
     <string name="library_viewer_hidden_not_shared">%1$s: Anda tidak dapat menjadikannya publik</string>
@@ -1541,6 +1537,77 @@
     <string name="live_close">Tutup</string>
     <string name="live_allow">Izinkan</string>
     <string name="live_save">Simpan</string>
+    <string name="exhibit_tap_to_open">Ketuk untuk membuka</string>
+    <string name="library_share_title">Bagikan</string>
+    <string name="library_share_people">Orang yang memiliki akses</string>
+    <string name="library_share_everyone">Siapa pun yang masuk ke server ini</string>
+    <string name="library_share_everyone_info">Siapa pun yang memiliki akun di sini dapat membukanya jika ini aktif.</string>
+    <string name="library_share_everyone_editor">Siapa pun yang memiliki akun di sini dapat membuka dan mengubahnya.</string>
+    <string name="library_share_everyone_owner">Siapa pun yang memiliki akun di sini dapat membuka, mengubah, membagikan, dan menghapusnya.</string>
+    <string name="library_share_you">Anda</string>
+    <string name="library_share_only_you">Hanya Anda</string>
+    <string name="library_share_two">%1$s dan %2$s</string>
+    <string name="library_share_three">%1$s, %2$s, dan %3$s</string>
+    <plurals name="library_share_more">
+        <item quantity="other">%1$s, %2$s, dan %3$d lainnya</item>
+    </plurals>
+    <string name="library_share_link_off">Nonaktif. Tidak ada orang luar yang dapat membukanya.</string>
+    <string name="library_share_link_ended">Berakhir pada %1$s. Tidak ada orang luar yang dapat membukanya.</string>
+    <string name="library_share_link_on_version">Aktif. Menampilkan versi %1$d.</string>
+    <string name="library_share_link_on_version_until">Aktif. Menampilkan versi %1$d hingga %2$s.</string>
+    <string name="library_share_link_on_newest">Aktif. Selalu menampilkan versi terbaru.</string>
+    <string name="library_share_link_on_newest_until">Aktif. Menampilkan versi terbaru hingga %1$s.</string>
+    <string name="library_share_copy">Salin tautan publik</string>
+    <string name="library_share_copies_note">Semua orang yang dapat melihat artefak ini juga dapat membuat salinannya sendiri.</string>
+    <string name="library_link_audience">Siapa pun yang memiliki tautan dapat melihat artefak ini, tanpa akun.</string>
+    <string name="library_link_visitors_files">Pengunjung dapat melihat semua file dari versi yang ditampilkan tautan.</string>
+    <string name="library_link_visitors_built">Pengunjung mendapatkan halaman jadi, bukan kode sumbernya.</string>
+    <string name="library_link_shows_title">Yang ditampilkan tautan</string>
+    <string name="library_link_version">Versi %1$d</string>
+    <string name="library_link_version_shown">Versi yang sedang Anda lihat</string>
+    <string name="library_link_newest">Selalu yang terbaru</string>
+    <string name="library_link_newest_info">Setiap perubahan menjadi publik dalam 30 detik, termasuk yang dibuat agen.</string>
+    <string name="library_link_ends_label">Tautan berakhir</string>
+    <string name="library_link_end_default">Default, biasanya setelah 30 hari</string>
+    <plurals name="library_link_end_default_max">
+        <item quantity="other">Default, paling lama %1$d hari</item>
+    </plurals>
+    <plurals name="library_link_end_days">
+        <item quantity="other">Setelah %1$d hari</item>
+    </plurals>
+    <string name="library_link_no_end">Tidak berakhir</string>
+    <string name="library_link_hidden_title">Tersembunyi dari pengunjung</string>
+    <string name="library_link_create">Buat tautan</string>
+    <string name="library_link_share">Bagikan tautan</string>
+    <string name="library_link_shows_version">Menampilkan versi %1$d</string>
+    <string name="library_link_shows_newest">Selalu menampilkan versi terbaru</string>
+    <string name="library_link_newer">Versi %1$d lebih baru</string>
+    <string name="library_link_ends_on">Berakhir %1$s</string>
+    <string name="library_link_change">Ubah</string>
+    <string name="library_link_replace">Ganti alamat</string>
+    <string name="library_link_replace_info">Alamat lama berhenti berfungsi.</string>
+    <string name="library_link_turn_off">Nonaktifkan tautan</string>
+    <string name="library_link_turn_off_title">Nonaktifkan tautan publik?</string>
+    <string name="library_link_turn_off_body">Alamat berhenti berfungsi dalam 30 detik, juga di halaman yang sedang terbuka. Tautan baru akan memiliki alamat yang berbeda.</string>
+    <string name="library_link_turn_off_confirm">Nonaktifkan</string>
+    <string name="library_link_ended">Tautan ini berakhir pada %1$s. Tidak ada yang dapat membukanya sekarang.</string>
+    <string name="library_link_ended_again">Jika dibuat lagi, alamatnya tetap sama.</string>
+    <string name="library_link_ended_new">Tautan baru mungkin memiliki alamat yang berbeda.</string>
+    <string name="library_link_no_role">Akun Anda tidak dapat membuat atau mengubah tautan publik. Anda dapat menonaktifkan yang ini.</string>
+    <string name="library_link_no_role_off">Nonaktif. Akun Anda tidak dapat membuat tautan publik.</string>
+    <string name="library_link_load_failed">Tidak dapat memuat tautan publik.</string>
+    <string name="library_link_error_conflict">Orang lain mengubah tautan ini. Beginilah keadaannya sekarang.</string>
+    <string name="library_link_error_ended">Tautan ini telah berakhir. Buat yang baru untuk membagikan artefak lagi.</string>
+    <string name="library_link_error_too_many">Terlalu banyak perubahan pada tautan. Coba lagi dalam satu menit.</string>
+    <plurals name="library_link_error_too_long">
+        <item quantity="other">Tautan dapat berlaku paling lama %1$d hari di server ini.</item>
+    </plurals>
+    <string name="library_link_error_switched_off">Tautan publik dinonaktifkan di server ini.</string>
+    <string name="library_link_error_forbidden">Akun Anda tidak dapat membuat atau mengubah tautan publik.</string>
+    <string name="shared_artifact_title">Artefak bersama</string>
+    <string name="shared_artifact_notice">Dibuat oleh pengguna %1$s. Tidak diperiksa oleh %1$s.</string>
+    <string name="shared_artifact_gone">Artefak ini tidak lagi tersedia.</string>
+    <string name="shared_artifact_link_gone">Tautan ini tidak berfungsi lagi.</string>
     <string name="artifact_dialog_ok">OK</string>
     <string name="artifact_dialog_stop">Hentikan pesan dari halaman ini</string>
 </resources>

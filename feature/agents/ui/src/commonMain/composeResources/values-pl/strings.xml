@@ -150,7 +150,7 @@
     <string name="table_path">Ścieżka</string>
     <string name="advanced_settings">Ustawienia modelu</string>
     <string name="label_artifacts">Artefakty</string>
-    <string name="artifacts_description">Włącz generowanie artefaktów</string>
+    <string name="artifacts_description">Strony, dokumenty i diagramy, które tworzy agent.</string>
     <string name="artifacts_mode_off">Wyłączone</string>
     <string name="artifacts_mode_default">Domyślne</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -499,4 +499,9 @@
     <string name="agent_memory_scope_user_description">Używa wspomnień zapisanych na twoim koncie i współdzielonych z innymi twoimi agentami.</string>
     <string name="agent_memory_scope_agent">Tylko ten agent</string>
     <string name="agent_memory_scope_agent_description">Ten agent przechowuje własne wspomnienia, osobno od twoich wspólnych wspomnień i od innych agentów. Nie zobaczy wspomnień, które już zapisałeś.</string>
+    <string name="artifacts_choice_in_chat">W czacie</string>
+    <string name="artifacts_choice_library">Biblioteka</string>
+    <string name="artifacts_in_chat_note">Artefakty znajdują się w wiadomości, w której powstały.</string>
+    <string name="artifacts_library_title">Zapisywane w twojej bibliotece artefaktów</string>
+    <string name="artifacts_library_note">Agent może do nich wrócić i je zmienić. Każda wersja jest zachowywana, a ty możesz je udostępniać.</string>
 </resources>

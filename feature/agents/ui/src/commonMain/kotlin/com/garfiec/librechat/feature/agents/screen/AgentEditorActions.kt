@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.model.ActionMetadata
 import com.garfiec.librechat.core.model.HandoffEdge
 import com.garfiec.librechat.core.model.request.FunctionTool
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
@@ -44,6 +45,7 @@ class AgentEditorActions(
     /** Null picks a model set up here. */
     val onRuntimeSelected: (remoteId: String?) -> Unit = {},
     val onRetryRemoteSummary: () -> Unit = {},
+    val onArtifactsChoiceChanged: (choice: AgentArtifactsChoice) -> Unit = {},
     val onMemoryChoiceChanged: (choice: AgentMemoryChoice) -> Unit = {},
     val onMemoryScopeChanged: (scope: String) -> Unit = {},
     val onAllowParameterOverridesChanged: (allowed: Boolean) -> Unit = {},

@@ -23,6 +23,7 @@ import com.garfiec.librechat.feature.agents.AgentToolDisplayData
 import com.garfiec.librechat.feature.agents.components.ModelOption
 import com.garfiec.librechat.feature.agents.components.WebSearchKeysAction
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.AgentVersion
@@ -205,6 +206,8 @@ data class AgentEditorUiState(
     val allowCallerInstructions: Boolean? = null,
     /** The memory choice shows: `memory_access` (0.9.0-rc1), the capability, the role and the user's opt-out. */
     val isMemoryOffered: Boolean = false,
+    /** The agents endpoint's `artifact_tools` (no fail-open) and the role's ARTIFACTS `USE`. See [artifactsChoices]. */
+    val isArtifactLibraryOffered: Boolean = false,
     /** Form: `memory_access`; the `memory` entry in [selectedTools] is the other half. See [memoryChoice]. */
     val memoryAccess: String? = null,
     /** Form: `memory_scope`; null is the shared pool. */
@@ -397,9 +400,26 @@ data class AgentEditorUiState(
             else -> null
         }
 
-    /** [selectedTools] as rows. The memory choice has its own section, so it isn't a row as well. */
+    /** An agent stored with both the library and a mode runs with the library, and with the mode where that isn't offered. */
+    val artifactsChoice: AgentArtifactsChoice
+        get() {
+            val hasMode = capabilities.artifactsMode != null
+            return when {
+                ToolConstants.ARTIFACT_TOOLS in selectedTools && (isArtifactLibraryOffered || !hasMode) -> AgentArtifactsChoice.LIBRARY
+                hasMode -> AgentArtifactsChoice.IN_CHAT
+                else -> AgentArtifactsChoice.OFF
+            }
+        }
+
+    /** An agent that has the library shows it, and keeps it on save, where it isn't offered. */
+    val artifactsChoices: List<AgentArtifactsChoice>
+        get() = AgentArtifactsChoice.entries.filter {
+            it != AgentArtifactsChoice.LIBRARY || isArtifactLibraryOffered || artifactsChoice == it
+        }
+
+    /** [selectedTools] as rows, without the ones a section of their own shows. */
     val listedTools: List<String>
-        get() = if (isMemoryOffered) selectedTools - ToolConstants.MEMORY else selectedTools
+        get() = selectedTools - setOfNotNull(ToolConstants.ARTIFACT_TOOLS, ToolConstants.MEMORY.takeIf { isMemoryOffered })
 
     /**
      * Where other apps call this saved agent over A2A, or null when they can't: the server isn't

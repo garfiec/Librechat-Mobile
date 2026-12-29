@@ -150,7 +150,7 @@
     <string name="table_path">Đường dẫn</string>
     <string name="advanced_settings">Cài đặt mô hình</string>
     <string name="label_artifacts">Artifact</string>
-    <string name="artifacts_description">Bật tạo artifact</string>
+    <string name="artifacts_description">Các trang, tài liệu và sơ đồ mà tác nhân tạo.</string>
     <string name="artifacts_mode_off">Tắt</string>
     <string name="artifacts_mode_default">Mặc định</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -493,4 +493,9 @@
     <string name="agent_memory_scope_user_description">Dùng các mục bộ nhớ đã lưu vào tài khoản của bạn, dùng chung với các tác nhân khác của bạn.</string>
     <string name="agent_memory_scope_agent">Chỉ tác nhân này</string>
     <string name="agent_memory_scope_agent_description">Tác nhân này giữ các mục bộ nhớ riêng, tách biệt với bộ nhớ dùng chung của bạn và các tác nhân khác. Nó sẽ không thấy các mục bộ nhớ bạn đã lưu.</string>
+    <string name="artifacts_choice_in_chat">Trong trò chuyện</string>
+    <string name="artifacts_choice_library">Thư viện</string>
+    <string name="artifacts_in_chat_note">Artifact nằm trong tin nhắn đã tạo ra nó.</string>
+    <string name="artifacts_library_title">Được lưu vào Thư viện artifact của bạn</string>
+    <string name="artifacts_library_note">Tác nhân có thể quay lại và thay đổi chúng. Mọi phiên bản đều được giữ lại và bạn có thể chia sẻ chúng.</string>
 </resources>

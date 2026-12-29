@@ -4,8 +4,10 @@ import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.A2aAgentOption
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentSubagentsConfig
+import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.UpdateAgentRequest
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -150,6 +152,15 @@ internal fun AgentEditorUiState.withMemoryChoice(choice: AgentMemoryChoice): Age
     memoryAccess = if (choice == AgentMemoryChoice.NONE) MEMORY_ACCESS_NONE else MEMORY_ACCESS_READ,
     selectedTools = (selectedTools - ToolConstants.MEMORY) +
         if (choice == AgentMemoryChoice.UPDATE) listOf(ToolConstants.MEMORY) else emptyList(),
+)
+
+/** The form after the user picks [choice]: the library and the in-chat mode exclude each other, as on web. */
+internal fun AgentEditorUiState.withArtifactsChoice(choice: AgentArtifactsChoice): AgentEditorUiState = copy(
+    selectedTools = (selectedTools - ToolConstants.ARTIFACT_TOOLS) +
+        if (choice == AgentArtifactsChoice.LIBRARY) listOf(ToolConstants.ARTIFACT_TOOLS) else emptyList(),
+    capabilities = capabilities.copy(
+        artifactsMode = if (choice == AgentArtifactsChoice.IN_CHAT) capabilities.artifactsMode ?: ArtifactsMode.DEFAULT else null,
+    ),
 )
 
 internal fun AgentEditorUiState.memoryAccessWrite() =

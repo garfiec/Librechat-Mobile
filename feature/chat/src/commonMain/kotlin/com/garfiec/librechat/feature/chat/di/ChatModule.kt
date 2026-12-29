@@ -5,6 +5,7 @@ import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHand
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryViewModel
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerViewModel
 import com.garfiec.librechat.feature.chat.library.LiveEra
+import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptPublishViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
@@ -61,11 +62,16 @@ val chatModule = module {
             repository = get(),
             liveRepository = get(),
             mcpRepository = get(),
+            permissionsRepository = get(),
+            roleRepository = get(),
             support = get(),
             era = get(),
             artifactId = params[0],
             version = params.values.getOrNull(1) as? Int,
         )
+    }
+    viewModel { params ->
+        SharedArtifactViewModel(shareRepository = get(), configRepository = get(), source = params.get())
     }
     // Koin's constructor-DSL (`viewModelOf`) wires every argument via `get()` and cannot read
     // values passed through `parametersOf`. This VM receives its `initialGroupId` from the

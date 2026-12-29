@@ -163,6 +163,7 @@ fun AgentEditorScreen(
             onRuntimeSelected = viewModel::onRuntimeSelected,
             onRetryRemoteSummary = viewModel::retryRemoteSummary,
             onMemoryChoiceChanged = viewModel::onMemoryChoiceChanged,
+            onArtifactsChoiceChanged = viewModel::onArtifactsChoiceChanged,
             onMemoryScopeChanged = viewModel::onMemoryScopeChanged,
             onAllowParameterOverridesChanged = viewModel::onAllowParameterOverridesChanged,
             onAllowCallerInstructionsChanged = viewModel::onAllowCallerInstructionsChanged,

@@ -196,6 +196,18 @@ class UserRolePermissionsTest {
     }
 
     @Test
+    fun anArtifactIsSharedByItsOwnScopes() {
+        val role = UserRolePermissions(
+            name = "USER",
+            permissions = mapOf(
+                "ARTIFACTS" to mapOf("USE" to true, "SHARE" to false, "SHARE_PUBLIC" to false),
+                "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true),
+            ),
+        )
+        assertFalse(role.shareScopes(PermissionType.ARTIFACTS).allows("user"))
+    }
+
+    @Test
     fun shareGroupsFallsBackToShareOnAnOlderServer() {
         val role = UserRolePermissions(
             name = "USER",

@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Ten udostępniony czat jest na serwerze %1$s, na którym jesteś zalogowany jako %2$s. Przełącz się na to konto, aby go tu otworzyć.</string>
     <string name="shared_link_switch_confirm">Przełącz</string>
     <string name="shared_link_open_in_browser">Otwórz w przeglądarce</string>
+    <string name="shared_link_switch_artifact">Ten udostępniony artefakt jest na serwerze %1$s, na którym jesteś zalogowany jako %2$s. Przełącz się na to konto, aby go tu otworzyć.</string>
 </resources>

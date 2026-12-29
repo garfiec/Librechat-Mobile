@@ -43,12 +43,15 @@ import kotlinx.serialization.json.Json
  *
  * @param ownerRoleId the creator's role: its grant is shown locked and never offered.
  * @param defaultRoleId the role a new grant and public access take.
+ * @param coOwned any number of people may own it, and a grant's role can be changed in place. The
+ *   server lets the last owner go, so the only owner's grant is the one shown locked.
  */
 class AclPolicy(
     val resourceType: String,
     val permissionType: PermissionType,
     val ownerRoleId: String?,
     val defaultRoleId: String?,
+    val coOwned: Boolean = false,
 ) {
     companion object {
         /** A Chat Project (v0.9.0-rc1): its owner shares it as viewer or editor. */
@@ -65,6 +68,15 @@ class AclPolicy(
             permissionType = PermissionType.SHARED_LINKS,
             ownerRoleId = AccessRoleIds.SHARED_LINK_OWNER,
             defaultRoleId = AccessRoleIds.SHARED_LINK_VIEWER,
+        )
+
+        /** An Artifact Library artifact (v0.9.0-rc1): viewers, editors and any number of owners. */
+        val Artifact = AclPolicy(
+            resourceType = ResourceType.ARTIFACT,
+            permissionType = PermissionType.ARTIFACTS,
+            ownerRoleId = "${ResourceType.ARTIFACT}_owner",
+            defaultRoleId = "${ResourceType.ARTIFACT}_viewer",
+            coOwned = true,
         )
     }
 }
@@ -139,7 +151,8 @@ class AclController(
 
     fun setPublic(enabled: Boolean) {
         val current = phase.value as? Phase.Ready ?: return
-        if (current.busy || !currentGates().canSharePublic || enabled == current.isPublic) return
+        if (current.busy || enabled == current.isPublic || !canChangePublic(current, currentGates())) return
+        if (!enabled && current.isPublicOnlyOwner()) return
         val body = if (enabled) {
             val roleId = current.publicRoleId ?: current.defaultGrantRole() ?: return
             UpdateResourcePermissionsRequest(public = true, publicAccessRoleId = roleId)
@@ -161,11 +174,21 @@ class AclController(
         )
     }
 
-    fun revoke(principal: Principal) {
+    /** [onLanded] runs once the server has taken it, also when the editor closed meanwhile. */
+    fun revoke(principal: Principal, onLanded: () -> Unit = {}) {
         val current = phase.value as? Phase.Ready ?: return
-        if (current.busy || isOwner(principal)) return
-        if (current.principals.none { it.key == principal.key }) return
-        write(current, UpdateResourcePermissionsRequest(removed = listOf(principal)))
+        val granted = current.principals.find { it.key == principal.key } ?: return
+        if (current.busy || current.isLocked(granted)) return
+        write(current, UpdateResourcePermissionsRequest(removed = listOf(principal)), onLanded)
+    }
+
+    /** Changes the role of someone who already has access; only where the policy is [AclPolicy.coOwned]. See [revoke]. */
+    fun setRole(principal: Principal, accessRoleId: String, onLanded: () -> Unit = {}) {
+        val current = phase.value as? Phase.Ready ?: return
+        val granted = current.principals.find { it.key == principal.key } ?: return
+        if (current.busy || accessRoleId == granted.accessRoleId) return
+        if (current.roleChoices(granted, currentGates()).none { it.accessRoleId == accessRoleId }) return
+        write(current, UpdateResourcePermissionsRequest(updated = listOf(granted.copy(accessRoleId = accessRoleId))), onLanded)
     }
 
     fun onSearchQueryChange(query: String) {
@@ -214,19 +237,25 @@ class AclController(
         }
     }
 
-    /** The roles a grant may take: never the owner's; the default alone when the list didn't load. */
+    /** The roles a grant may take: the owner's only where it is shared; the default alone when the list didn't load. */
     private fun assignableRoles(serverRoles: List<AccessRole>): List<AccessRole> {
-        val offered = serverRoles.filter { it.accessRoleId != policy.ownerRoleId }
+        val offered = serverRoles.filter { policy.coOwned || it.accessRoleId != policy.ownerRoleId }
         if (offered.isNotEmpty()) return offered
         return listOfNotNull(policy.defaultRoleId?.let { AccessRole(accessRoleId = it) })
     }
 
-    private fun write(current: Phase.Ready, body: UpdateResourcePermissionsRequest, onSuccess: () -> Unit = {}) {
+    private fun write(
+        current: Phase.Ready,
+        body: UpdateResourcePermissionsRequest,
+        onLanded: () -> Unit = {},
+        onSuccess: () -> Unit = {},
+    ) {
         val id = resourceId ?: return
         val gen = generation
         phase.value = current.copy(busy = true, error = null)
         scope.launch {
             val result = permissionsRepository.updateResourcePermissions(policy.resourceType, id, body)
+            if (result is Result.Success) onLanded()
             if (gen != generation) return@launch
             when (result) {
                 is Result.Success -> {
@@ -247,6 +276,22 @@ class AclController(
 
     private fun isOwner(principal: Principal): Boolean =
         policy.ownerRoleId != null && principal.accessRoleId == policy.ownerRoleId
+
+    private fun Phase.Ready.isPublicOwner(): Boolean = isPublic && publicRoleId != null && publicRoleId == policy.ownerRoleId
+
+    private fun Phase.Ready.isLocked(principal: Principal): Boolean =
+        isOwner(principal) && (!policy.coOwned || (principals.count(::isOwner) == 1 && !isPublicOwner()))
+
+    /** Closing it to everyone would leave it without an owner, which the server lets happen. */
+    private fun Phase.Ready.isPublicOnlyOwner(): Boolean = policy.coOwned && isPublicOwner() && principals.none(::isOwner)
+
+    /** What [principal]'s role can become: the server checks the scope of whoever is granted. */
+    private fun Phase.Ready.roleChoices(principal: Principal, gates: Gates): List<AccessRole> =
+        if (policy.coOwned && !isLocked(principal) && gates.scopes.allows(principal.type)) roles else emptyList()
+
+    /** Turning public access off needs no SHARE_PUBLIC. Links and projects keep their switch hidden without it. */
+    private fun canChangePublic(current: Phase.Ready, gates: Gates): Boolean =
+        gates.canSharePublic || (policy.coOwned && current.isPublic)
 
     private fun Phase.Ready.defaultGrantRole(): String? =
         roles.firstOrNull { it.accessRoleId == policy.defaultRoleId }?.accessRoleId ?: roles.firstOrNull()?.accessRoleId
@@ -269,13 +314,16 @@ class AclController(
             val granted = phase.principals.mapTo(HashSet()) { it.key }
             AclState.Ready(
                 entries = phase.principals
-                    .map { AclEntry(principal = it, locked = isOwner(it)) }
-                    .sortedByDescending { it.locked },
+                    .sortedByDescending(::isOwner)
+                    .map { AclEntry(principal = it, locked = phase.isLocked(it), roles = phase.roleChoices(it, gates)) },
                 isPublic = phase.isPublic,
-                canSharePublic = gates.canSharePublic,
+                publicRoleId = phase.publicRoleId,
+                publicLocked = phase.isPublicOnlyOwner(),
+                canSharePublic = canChangePublic(phase, gates),
                 canSearch = gates.canSearch,
                 roles = phase.roles,
                 grantRoleId = phase.grantRoleId,
+                changesRoles = policy.coOwned,
                 search = if (gates.canSearch) {
                     search.copy(results = search.results.filter { it.key !in granted && gates.scopes.allows(it.type) })
                 } else {

@@ -372,6 +372,132 @@ class AclControllerTest {
         assertThat(state.search.results.map { it.type }).containsExactly(PrincipalType.USER)
     }
 
+    // ── co-owned resources ─────────────────────────────────────────────────
+
+    private val artifactRoles = listOf("artifact_viewer", "artifact_editor", "artifact_owner").map { AccessRole(accessRoleId = it) }
+
+    private fun artifactRole(share: Boolean = true, shareGroups: Boolean = true) = UserRolePermissions(
+        name = "USER",
+        permissions = mapOf(
+            "ARTIFACTS" to mapOf("SHARE" to share, "SHARE_GROUPS" to shareGroups, "SHARE_PUBLIC" to false),
+            "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true, "VIEW_GROUPS" to true),
+        ),
+    )
+
+    private fun TestScope.artifact(
+        vararg principals: Principal,
+        public: Boolean = false,
+        publicRole: String = "artifact_viewer",
+    ): AclController {
+        coEvery { api.getResourceRoles("artifact") } returns artifactRoles
+        coEvery { api.getResourcePermissions("artifact", "a1") } returns
+            ResourcePermissions(principals = principals.toList(), public = public, publicAccessRoleId = publicRole.takeIf { public })
+        return AclController(AclPolicy.Artifact, repository, roleRepository, backgroundScope).also { it.open("a1") }
+    }
+
+    private fun captureArtifactUpdates(): List<UpdateResourcePermissionsRequest> {
+        val sent = mutableListOf<UpdateResourcePermissionsRequest>()
+        coEvery { api.updateResourcePermissions("artifact", "a1", capture(sent)) } returns ResourcePermissions()
+        return sent
+    }
+
+    @Test
+    fun `the only owner of an artifact is locked and a second one unlocks both`() = runTest {
+        role.value = artifactRole()
+        val me = owner.copy(accessRoleId = "artifact_owner")
+        val bea = viewer.copy(accessRoleId = "artifact_viewer")
+
+        val alone = artifact(bea, me).awaitReady()
+        assertThat(alone.entries.map { it.principal.id to it.locked }).containsExactly("me" to true, "u2" to false).inOrder()
+        assertThat(alone.entries.last().roles.map { it.accessRoleId })
+            .containsExactly("artifact_viewer", "artifact_editor", "artifact_owner").inOrder()
+        assertThat(alone.grantRoleId).isEqualTo("artifact_viewer")
+
+        val shared = artifact(me, bea.copy(accessRoleId = "artifact_owner")).awaitReady()
+        assertThat(shared.entries.none { it.locked }).isTrue()
+    }
+
+    @Test
+    fun `changing a role sends that grant alone, and never for the only owner`() = runTest {
+        role.value = artifactRole()
+        val me = owner.copy(accessRoleId = "artifact_owner")
+        val bea = viewer.copy(accessRoleId = "artifact_viewer")
+        val controller = artifact(me, bea)
+        val sent = captureArtifactUpdates()
+        controller.awaitReady()
+
+        controller.setRole(me, "artifact_viewer")
+        controller.revoke(me)
+        controller.setRole(bea, "artifact_viewer")
+        settle()
+        assertThat(sent).isEmpty()
+
+        controller.setRole(bea, "artifact_editor")
+        settle()
+        controller.awaitReady()
+        assertThat(sent.single().updated.map { it.id to it.accessRoleId }).containsExactly("u2" to "artifact_editor")
+        assertThat(sent.single().removed).isEmpty()
+        assertThat(sent.single().public).isNull()
+    }
+
+    @Test
+    fun `a group's role can't be changed without SHARE_GROUPS, only removed`() = runTest {
+        role.value = artifactRole(shareGroups = false)
+        val team = group.copy(accessRoleId = "artifact_viewer")
+        val controller = artifact(owner.copy(accessRoleId = "artifact_owner"), team)
+        val sent = captureArtifactUpdates()
+
+        val entry = controller.awaitReady().entries.last()
+        assertThat(entry.roles).isEmpty()
+        assertThat(entry.locked).isFalse()
+        controller.setRole(group, "artifact_editor")
+        controller.revoke(group)
+        settle()
+        controller.awaitReady()
+
+        assertThat(sent.single().removed.single().id).isEqualTo("g1")
+    }
+
+    @Test
+    fun `an artifact open to everyone can be closed without SHARE_PUBLIC, not opened`() = runTest {
+        role.value = artifactRole()
+        val sent = captureArtifactUpdates()
+        val open = artifact(owner.copy(accessRoleId = "artifact_owner"), public = true)
+        assertThat(open.awaitReady().canSharePublic).isTrue()
+        open.setPublic(false)
+        settle()
+        open.awaitReady()
+        assertThat(sent.single().public).isFalse()
+
+        val closed = artifact(owner.copy(accessRoleId = "artifact_owner"))
+        assertThat(closed.awaitReady().canSharePublic).isFalse()
+        closed.setPublic(true)
+        settle()
+        assertThat(sent).hasSize(1)
+    }
+
+    @Test
+    fun `an artifact whose only owner is everyone stays open until someone else owns it`() = runTest {
+        role.value = artifactRole()
+        val sent = captureArtifactUpdates()
+        val bea = viewer.copy(accessRoleId = "artifact_editor")
+        val alone = artifact(bea, public = true, publicRole = "artifact_owner")
+        val state = alone.awaitReady()
+        assertThat(state.publicRoleId).isEqualTo("artifact_owner")
+        assertThat(state.publicLocked).isTrue()
+        alone.setPublic(false)
+        settle()
+        alone.awaitReady()
+        assertThat(sent).isEmpty()
+
+        val shared = artifact(bea.copy(accessRoleId = "artifact_owner"), public = true, publicRole = "artifact_owner")
+        assertThat(shared.awaitReady().publicLocked).isFalse()
+        shared.setPublic(false)
+        settle()
+        shared.awaitReady()
+        assertThat(sent.single().public).isFalse()
+    }
+
     @Test
     fun `a one-character query is not sent, since the server refuses it`() = runTest {
         serve(owner)

@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Цей спільний чат розміщено на сервері %1$s, де ви ввійшли як %2$s. Перемкніться на цей акаунт, щоб відкрити чат тут.</string>
     <string name="shared_link_switch_confirm">Перемкнути</string>
     <string name="shared_link_open_in_browser">Відкрити в браузері</string>
+    <string name="shared_link_switch_artifact">Цей спільний артефакт розміщено на сервері %1$s, де ви ввійшли як %2$s. Перемкніться на цей акаунт, щоб відкрити артефакт тут.</string>
 </resources>

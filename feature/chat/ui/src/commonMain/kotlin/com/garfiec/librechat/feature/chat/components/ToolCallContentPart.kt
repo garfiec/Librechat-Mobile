@@ -253,7 +253,14 @@ private fun ToolCallDispatcherContent(
                 val title = remember(toolCall) {
                     parseArtifactTitle(toolCall?.args) ?: parseArtifactTitle(toolCall?.function?.arguments)
                 }
-                LibraryArtifactCallCard(toolName = namedTool.orEmpty(), outcome = outcome, title = title, modifier = cardModifier)
+                LibraryArtifactCallCard(
+                    toolName = namedTool.orEmpty(),
+                    outcome = outcome,
+                    title = title,
+                    modifier = cardModifier,
+                    // A group draws the card that opens beside itself; a subagent's activity has none.
+                    opens = !hideAttachments || !allowSubagentCard,
+                )
             }
             toolNameLower.startsWith(ToolConstants.LC_TRANSFER_TO_PREFIX) -> {
                 // Never the id: an agent not in the list reads as "Agent", as on web.

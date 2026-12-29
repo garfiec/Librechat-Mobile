@@ -14,8 +14,10 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.feature.chat.components.LocalArtifactFileActions
+import com.garfiec.librechat.feature.chat.components.LocalOpenLibraryArtifact
 import com.garfiec.librechat.feature.chat.components.LocalOpenSubagentThreadPanel
 import com.garfiec.librechat.feature.chat.components.SubagentThreadPanel
 import com.garfiec.librechat.feature.chat.components.artifact.Artifact
@@ -32,6 +34,7 @@ import com.garfiec.librechat.feature.chat.components.artifact.rememberAddArtifac
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryScreen
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerScreen
+import com.garfiec.librechat.feature.chat.library.SharedArtifactScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptsLibraryScreen
 import com.garfiec.librechat.feature.chat.screen.ArtifactFullscreenScreen
@@ -119,18 +122,24 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
  */
 @Serializable data class ArtifactFullscreen(val identifier: String, val version: Int) : ChatRoute
 
-/**
- * The in-app viewer for one of the ACTIVE account's shared links, by [shareId]. A link on another
- * signed-in account's server is pushed only after the switch to that account has reset the stack.
- * With [projectId], [shareId] is a chat shared read-only with that project.
- */
 /** The artifact library (0.9.0-rc1 exhibits). */
 @Serializable data object ArtifactLibrary : ChatRoute
 
 /** One library artifact at [version], or its newest when null. */
 @Serializable data class LibraryArtifactViewer(val artifactId: String, val version: Int? = null) : ChatRoute
 
+/**
+ * The in-app viewer for one of the ACTIVE account's shared links, by [shareId]. A link on another
+ * signed-in account's server is pushed only after the switch to that account has reset the stack.
+ * With [projectId], [shareId] is a chat shared read-only with that project.
+ */
 @Serializable data class SharedChat(val shareId: String, val projectId: String? = null) : ChatRoute
+
+/** An artifact included in the shared chat [shareId], read-only. */
+@Serializable data class SharedChatArtifact(val shareId: String, val artifactId: String, val version: Int) : ChatRoute
+
+/** An artifact of the ACTIVE account's server by its public link, read-only. */
+@Serializable data class PublicArtifact(val linkId: String) : ChatRoute
 
 @Suppress("LongParameterList") // one callback per host navigation action
 fun EntryProviderScope<NavKey>.chatEntries(
@@ -297,17 +306,39 @@ private fun EntryProviderScope<NavKey>.sharedChatEntry(
     onRemove: (NavKey) -> Unit,
 ) {
     entry<SharedChat> { key ->
-        ProvideOpenArtifact(onNavigate) {
-            SharedChatScreen(
-                shareId = key.shareId,
-                projectId = key.projectId,
-                onNavigateBack = onBack,
-                onOpenConversation = { conversationId ->
-                    onRemove(key)
-                    onNavigate(Chat(conversationId))
-                },
-            )
+        // The project routes read no artifacts, so a chat shared with a project opens none.
+        val currentOnNavigate by rememberUpdatedState(onNavigate)
+        val openArtifact = remember(key) {
+            val open = { artifactId: String, version: Int ->
+                currentOnNavigate(SharedChatArtifact(key.shareId, artifactId, version))
+            }
+            open.takeIf { key.projectId == null }
         }
+        ProvideOpenArtifact(onNavigate) {
+            CompositionLocalProvider(LocalOpenLibraryArtifact provides openArtifact) {
+                SharedChatScreen(
+                    shareId = key.shareId,
+                    projectId = key.projectId,
+                    onNavigateBack = onBack,
+                    onOpenConversation = { conversationId ->
+                        onRemove(key)
+                        onNavigate(Chat(conversationId))
+                    },
+                )
+            }
+        }
+    }
+    entry<SharedChatArtifact> { key ->
+        SharedArtifactScreen(
+            source = remember(key) { SharedArtifactSource.Chat(key.shareId, key.artifactId, key.version) },
+            onBack = { onRemove(key) },
+        )
+    }
+    entry<PublicArtifact> { key ->
+        SharedArtifactScreen(
+            source = remember(key) { SharedArtifactSource.PublicLink(key.linkId) },
+            onBack = { onRemove(key) },
+        )
     }
 }
 
@@ -423,6 +454,8 @@ val chatSerializersModule = SerializersModule {
         subclass(ConversationMedia::class, ConversationMedia.serializer())
         subclass(ArtifactFullscreen::class, ArtifactFullscreen.serializer())
         subclass(SharedChat::class, SharedChat.serializer())
+        subclass(SharedChatArtifact::class, SharedChatArtifact.serializer())
+        subclass(PublicArtifact::class, PublicArtifact.serializer())
         subclass(ArtifactLibrary::class, ArtifactLibrary.serializer())
         subclass(LibraryArtifactViewer::class, LibraryArtifactViewer.serializer())
     }

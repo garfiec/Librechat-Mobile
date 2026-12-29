@@ -19,6 +19,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * @param hasSession reads the encrypted store, so it runs on [ioDispatcher].
  * @param switchAccount false when the account refuses (its session ended).
+ * @param opensArtifacts false when the active server is known to have no artifacts; their public
+ *   links then stay with the browser.
  */
 internal class SharedLinkStateHolder(
     private val scope: CoroutineScope,
@@ -28,13 +30,14 @@ internal class SharedLinkStateHolder(
     private val hasSession: suspend (String) -> Boolean,
     private val switchAccount: suspend (String) -> Boolean,
     private val onSwitchRefused: () -> Unit,
+    private val opensArtifacts: () -> Boolean,
     private val ioDispatcher: CoroutineDispatcher,
 ) {
     /**
-     * The shared link waiting on an account switch: its account, and the `shareId` the viewer opens
-     * once the switch has reset the back stack. Taken by [takePendingSharedChat] on the next flip.
+     * The shared link waiting on an account switch: its account, and what the viewer opens once the
+     * switch has reset the back stack. Taken by [takePendingLink] on the next flip.
      */
-    private var pendingSharedChat: Pair<String, String>? = null
+    private var pendingLink: Pair<String, SharedLinkRoute.Open>? = null
 
     private val _offer = MutableStateFlow<SharedLinkRoute.OfferSwitch?>(null)
 
@@ -56,7 +59,9 @@ internal class SharedLinkStateHolder(
         val liveIds = withContext(ioDispatcher) {
             entries.filter { hasSession(it.accountId) }.mapTo(mutableSetOf()) { it.accountId }
         }
-        return sharedLinkRoute(url, entries, activeId, liveIds)
+        val route = sharedLinkRoute(url, entries, activeId, liveIds)
+        val isUnsupported = route is SharedLinkRoute.Open && route.isArtifact && !opensArtifacts()
+        return if (isUnsupported) SharedLinkRoute.NotOurs else route
     }
 
     fun offerSwitch(offer: SharedLinkRoute.OfferSwitch) {
@@ -69,16 +74,16 @@ internal class SharedLinkStateHolder(
 
     /**
      * The user chose to switch for the offered link. The viewer opens after the switch's back-stack
-     * reset ([takePendingSharedChat]); an account that refuses the switch (its session ended since
+     * reset ([takePendingLink]); an account that refuses the switch (its session ended since
      * the offer) sends the link to the browser instead.
      */
     fun acceptSwitch() {
         val offer = _offer.value ?: return
         _offer.value = null
-        pendingSharedChat = offer.accountId to offer.shareId
+        pendingLink = offer.accountId to SharedLinkRoute.Open(offer.shareId, offer.isArtifact)
         scope.launch {
             if (!switchAccount(offer.accountId)) {
-                pendingSharedChat = null
+                pendingLink = null
                 onSwitchRefused()
                 _browserLinks.send(offer.url)
             }
@@ -86,14 +91,14 @@ internal class SharedLinkStateHolder(
     }
 
     /**
-     * The `shareId` to open now that the active account has flipped to [accountId] (null: signed
+     * The link to open now that the active account has flipped to [accountId] (null: signed
      * out), or null. Called on every flip, whether or not the viewer can open, so a link never
      * outlives the switch it asked for: a flip to another account, or one that lands signed out,
      * drops it.
      */
-    fun takePendingSharedChat(accountId: String?): String? {
-        val pending = pendingSharedChat ?: return null
-        pendingSharedChat = null
+    fun takePendingLink(accountId: String?): SharedLinkRoute.Open? {
+        val pending = pendingLink ?: return null
+        pendingLink = null
         return pending.second.takeIf { accountId != null && pending.first == accountId }
     }
 

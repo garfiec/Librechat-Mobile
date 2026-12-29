@@ -150,7 +150,7 @@
     <string name="table_path">Percorso</string>
     <string name="advanced_settings">Impostazioni del modello</string>
     <string name="label_artifacts">Artefatti</string>
-    <string name="artifacts_description">Abilita la generazione di artefatti</string>
+    <string name="artifacts_description">Pagine, documenti e diagrammi creati dall'agente.</string>
     <string name="artifacts_mode_off">No</string>
     <string name="artifacts_mode_default">Predefinito</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -497,4 +497,9 @@
     <string name="agent_memory_scope_user_description">Usa i ricordi salvati nel tuo account, condivisi con i tuoi altri agenti.</string>
     <string name="agent_memory_scope_agent">Solo questo agente</string>
     <string name="agent_memory_scope_agent_description">Questo agente conserva i propri ricordi, separati da quelli condivisi e dagli altri agenti. Non vedrà i ricordi che hai già salvato.</string>
+    <string name="artifacts_choice_in_chat">Nella chat</string>
+    <string name="artifacts_choice_library">Libreria</string>
+    <string name="artifacts_in_chat_note">Gli artefatti restano nel messaggio che li ha creati.</string>
+    <string name="artifacts_library_title">Salvati nella tua libreria degli artefatti</string>
+    <string name="artifacts_library_note">L'agente può riprenderli e modificarli. Ogni versione viene conservata e puoi condividerli.</string>
 </resources>

@@ -32,30 +32,10 @@ data class ArtifactLibraryUiState(
 )
 
 /** What went wrong with an action on the viewer, worded by the screen. */
-enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK, LINK_REFUSED, OUTDATED, CONNECT }
+enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK_REFUSED, OUTDATED, CONNECT }
 
 @Immutable
 data class LibraryVersionRow(val number: Int, val label: String?, val fileCount: Int)
-
-/** Why visitors of a public link don't see an artifact inside it. */
-enum class LibraryHiddenReason { NO_LINK, NOT_SHARED, OTHER_VERSION }
-
-/** [name] is ready to stand inside a sentence. */
-@Immutable
-data class LibraryHiddenRow(val name: String, val reason: LibraryHiddenReason)
-
-/** The public link: [url] when there is one. */
-@Immutable
-data class LibraryLinkUi(
-    val url: String?,
-    val busy: Boolean = false,
-    /** Artifacts inside this one that visitors won't see. */
-    val hidden: List<LibraryHiddenRow> = emptyList(),
-    val hiddenFailed: Boolean = false,
-    /** The tools its page reads live data with, ready to show. */
-    val reads: List<String> = emptyList(),
-    val readsFailed: Boolean = false,
-)
 
 @Immutable
 data class LibraryArtifactViewerUiState(
@@ -70,21 +50,19 @@ data class LibraryArtifactViewerUiState(
     val round: Int = 0,
     val loading: Boolean = true,
     val failed: Boolean = false,
-    /** The page could not draw the artifact. */
+    /** The page could not draw the artifact, or did not answer. */
     val frameFailed: Boolean = false,
     /** The artifact's address on the web, set once its page asked for live data, which is answered `off` here. */
     val liveDataWebUrl: String? = null,
     val canRename: Boolean = false,
     val canDelete: Boolean = false,
     val canRestore: Boolean = false,
-    /** Public links are offered: the server allows them and the user may share the artifact. */
     val canShare: Boolean = false,
     val versions: List<LibraryVersionRow>? = null,
-    val link: LibraryLinkUi? = null,
     /** A link the artifact asked to open, waiting for the user's answer. */
     val pendingLink: String? = null,
     val actionError: LibraryActionError? = null,
-    /** Set once the artifact is deleted; the screen leaves. */
+    /** Set once the artifact is deleted, or the user gave up their access to it; the screen leaves. */
     val deleted: Boolean = false,
     val busy: Boolean = false,
 ) {

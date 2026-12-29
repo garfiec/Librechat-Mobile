@@ -150,7 +150,7 @@
     <string name="table_path">Cesta</string>
     <string name="advanced_settings">Nastavení modelu</string>
     <string name="label_artifacts">Artefakty</string>
-    <string name="artifacts_description">Zapnout generování artefaktů</string>
+    <string name="artifacts_description">Stránky, dokumenty a diagramy, které agent vytváří.</string>
     <string name="artifacts_mode_off">Vypnuto</string>
     <string name="artifacts_mode_default">Výchozí</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -499,4 +499,9 @@
     <string name="agent_memory_scope_user_description">Používá vzpomínky uložené ve vašem účtu, sdílené s vašimi dalšími agenty.</string>
     <string name="agent_memory_scope_agent">Jen tento agent</string>
     <string name="agent_memory_scope_agent_description">Tento agent si vede vlastní vzpomínky, odděleně od vaší sdílené paměti i od ostatních agentů. Vzpomínky, které jste už uložili, neuvidí.</string>
+    <string name="artifacts_choice_in_chat">V chatu</string>
+    <string name="artifacts_choice_library">Knihovna</string>
+    <string name="artifacts_in_chat_note">Artefakty jsou ve zprávě, ve které vznikly.</string>
+    <string name="artifacts_library_title">Ukládají se do vaší knihovny artefaktů</string>
+    <string name="artifacts_library_note">Agent se k nim může vrátit a změnit je. Každá verze se uchová a artefakty můžete sdílet.</string>
 </resources>

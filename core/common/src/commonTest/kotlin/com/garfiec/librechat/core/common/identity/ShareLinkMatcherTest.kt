@@ -112,4 +112,18 @@ class ShareLinkMatcherTest {
     fun noAccountsMatchesNothing() {
         assertNull(ShareLinkMatcher.match("https://chat.example.com/share/abc", emptyList()))
     }
+
+    @Test
+    fun anArtifactsPublicLinkIsReadWithItsServer() {
+        assertEquals(
+            ParsedShareLink("https://chat.example.com/librechat", "Abc_def-1", isArtifact = true),
+            ShareLinkMatcher.parse("https://chat.example.com/librechat/share/artifact/Abc_def-1"),
+        )
+        assertNull(ShareLinkMatcher.parse("https://chat.example.com/share/artifact/Abc/embeds"))
+        val account = ShareLinkAccount("a", "https://chat.example.com")
+        assertEquals(
+            ShareLinkTarget("L1", "a", isArtifact = true),
+            ShareLinkMatcher.match("https://chat.example.com/share/artifact/L1", listOf(account)),
+        )
+    }
 }

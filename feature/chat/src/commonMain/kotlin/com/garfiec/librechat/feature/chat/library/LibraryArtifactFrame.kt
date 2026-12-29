@@ -24,7 +24,8 @@ internal data class LibraryPlaceWords(
  * page's `exhibit/hello` with a channel as the web client's `connectFrame` does, and passes on
  * what comes back (`ui/notifications/initialized`, `exhibit/failed`, `exhibit/report`,
  * `ui/open-link`, `exhibit/link-refused`) as `{method, params}` JSON through the native bridge's
- * `__sb_post`.
+ * `__sb_post`. About a link it passes on only what comes while the user does something in the page.
+ * `exhibit/silent` says that the view page has not said hello in time.
  *
  * With [live] it checks that the web view obeys `Connection-Allowlist` (`exhibit/checked` `{isAble}`)
  * and passes each `tools/call` on as `{id, of, name, arguments, isFresh}`, `of` being
@@ -70,6 +71,19 @@ $prelude
   var passed = ['ui/notifications/initialized', 'exhibit/failed', 'exhibit/report'];
   var toldOfCalls = false;
   var isLive = $live;
+  // A frame that could not be loaded still fires `load`; one that could has said hello by then.
+  var HELLO_MS = 8000, GRACE_MS = 1000;
+  var silence = setTimeout(giveUp, HELLO_MS);
+
+  function giveUp() { __sb_post({ method: 'exhibit/silent', params: null }); }
+  frame.addEventListener('load', function () {
+    if (port) return;
+    clearTimeout(silence);
+    silence = setTimeout(giveUp, GRACE_MS);
+  });
+
+  /** Without a tap or key press somewhere in the page, a script asks by itself. */
+  function isActive() { return !navigator.userActivation || navigator.userActivation.isActive; }
 
   /** What an artifact may ask for wherever it is shown; false for any other message. [of] names it for its calls. */
   function answer(from, data, of) {
@@ -90,7 +104,7 @@ $prelude
       return true;
     }
     if (data.method === 'ui/open-link' || data.method === 'exhibit/link-refused') {
-      __sb_post({ method: data.method, params: data.params || null });
+      if (isActive()) __sb_post({ method: data.method, params: data.params || null });
       return true;
     }
     return false;
@@ -99,6 +113,7 @@ $prelude
   addEventListener('message', function (event) {
     if (port || event.source !== frame.contentWindow || event.origin !== origin) return;
     if (!event.data || event.data.method !== 'exhibit/hello') return;
+    clearTimeout(silence);
     var channel = new MessageChannel();
     port = channel.port1;
     port.onmessage = function (e) {
@@ -122,12 +137,20 @@ $CALLS_SCRIPT
         const val PAGE_ITSELF = "page"
 
         /**
-         * Runs first in every frame: the page's policy does not govern peer connections, and a web
+         * The page's policy does not govern peer connections, and a web
          * view may not know the `Connection-Allowlist` header with which the server closes them.
          */
-        const val NO_PEER_CONNECTIONS =
+        private const val NO_PEER_CONNECTIONS =
             "['RTCPeerConnection','webkitRTCPeerConnection','mozRTCPeerConnection']" +
                 ".forEach(function (name) { delete window[name]; });"
+
+        /** The server's page script decides with `URL.canParse` what a link is; WebView before 120 and iOS before 17 lack it. */
+        private const val CAN_PARSE =
+            "if (!URL.canParse) URL.canParse = function (url, base) " +
+                "{ try { new URL(url, base); return true; } catch (e) { return false; } };"
+
+        /** Runs first in every frame. */
+        const val AT_DOCUMENT_START = NO_PEER_CONNECTIONS + "\n" + CAN_PARSE
 
         /** `scheme://host[:port]` of [baseUrl], or null when it can't be read. */
         fun originOf(baseUrl: String): String? = runCatching {
@@ -256,7 +279,7 @@ private const val PLACES_SCRIPT = """
     var source = placeOf(event);
     if (!source) return;
     if (method === 'exhibit/lost') {
-      if (!navigator.userActivation || navigator.userActivation.isActive) __sb_post({ method: method, params: null });
+      if (isActive()) __sb_post({ method: method, params: null });
       return;
     }
     var to = event.ports[0];
@@ -316,10 +339,10 @@ private const val CALLS_SCRIPT = """
       from.postMessage({ id: id, answer: data.answer, refresh: data.refresh });
     });
     // Fresh only while the user does something in the page. A script alone gets what is in memory.
-    var isActive = !!navigator.userActivation && navigator.userActivation.isActive;
+    var isPressed = !!navigator.userActivation && navigator.userActivation.isActive;
     __sb_post({
       method: 'tools/call',
-      params: { id: number, of: of, name: params.name, arguments: values, isFresh: params.isFresh === true && isActive }
+      params: { id: number, of: of, name: params.name, arguments: values, isFresh: params.isFresh === true && isPressed }
     });
   }
 

@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Артефакты</string>
-    <string name="artifacts_description">Включить генерацию артефактов</string>
+    <string name="artifacts_description">Страницы, документы и диаграммы, которые создаёт агент.</string>
     <string name="artifacts_mode_off">Выключено</string>
     <string name="artifacts_mode_default">По умолчанию</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -554,4 +554,9 @@
     <string name="agent_memory_scope_user_description">Использует воспоминания, сохранённые в вашей учётной записи и общие с другими вашими агентами.</string>
     <string name="agent_memory_scope_agent">Только этот агент</string>
     <string name="agent_memory_scope_agent_description">Агент хранит собственные воспоминания отдельно от ваших общих воспоминаний и от других агентов. Уже сохранённых вами воспоминаний он не увидит.</string>
+    <string name="artifacts_choice_in_chat">В чате</string>
+    <string name="artifacts_choice_library">Библиотека</string>
+    <string name="artifacts_in_chat_note">Артефакты находятся в сообщении, в котором были созданы.</string>
+    <string name="artifacts_library_title">Сохраняются в вашей библиотеке артефактов</string>
+    <string name="artifacts_library_note">Агент может вернуться к ним и изменить их. Все версии сохраняются, и вы можете делиться артефактами.</string>
 </resources>

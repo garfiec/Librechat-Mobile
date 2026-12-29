@@ -150,7 +150,7 @@
     <string name="table_path">Шлях</string>
     <string name="advanced_settings">Налаштування моделі</string>
     <string name="label_artifacts">Артефакти</string>
-    <string name="artifacts_description">Увімкнути створення артефактів</string>
+    <string name="artifacts_description">Сторінки, документи й діаграми, які створює агент.</string>
     <string name="artifacts_mode_off">Вимкнено</string>
     <string name="artifacts_mode_default">За замовчуванням</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -499,4 +499,9 @@
     <string name="agent_memory_scope_user_description">Використовує спогади, збережені у вашому акаунті й спільні з вашими іншими агентами.</string>
     <string name="agent_memory_scope_agent">Лише цей агент</string>
     <string name="agent_memory_scope_agent_description">Агент зберігає власні спогади окремо від ваших спільних спогадів і від інших агентів. Уже збережених вами спогадів він не побачить.</string>
+    <string name="artifacts_choice_in_chat">У чаті</string>
+    <string name="artifacts_choice_library">Бібліотека</string>
+    <string name="artifacts_in_chat_note">Артефакти містяться в повідомленні, у якому їх створено.</string>
+    <string name="artifacts_library_title">Зберігаються у вашій бібліотеці артефактів</string>
+    <string name="artifacts_library_note">Агент може повернутися до них і змінити їх. Усі версії зберігаються, і ви можете ділитися артефактами.</string>
 </resources>

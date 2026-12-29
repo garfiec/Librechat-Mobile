@@ -150,7 +150,7 @@
     <string name="table_path">Път</string>
     <string name="advanced_settings">Настройки на модела</string>
     <string name="label_artifacts">Артефакти</string>
-    <string name="artifacts_description">Включване на генерирането на артефакти</string>
+    <string name="artifacts_description">Страници, документи и диаграми, които агентът създава.</string>
     <string name="artifacts_mode_off">Без</string>
     <string name="artifacts_mode_default">Стандартни</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -495,4 +495,9 @@
     <string name="agent_memory_scope_user_description">Използва спомените, запазени в профила ви и споделени с другите ви агенти.</string>
     <string name="agent_memory_scope_agent">Само този агент</string>
     <string name="agent_memory_scope_agent_description">Агентът пази собствени спомени, отделно от общите ви спомени и от другите агенти. Няма да вижда спомените, които вече сте запазили.</string>
+    <string name="artifacts_choice_in_chat">В чата</string>
+    <string name="artifacts_choice_library">Библиотека</string>
+    <string name="artifacts_in_chat_note">Артефактите се намират в съобщението, в което са създадени.</string>
+    <string name="artifacts_library_title">Запазват се във вашата библиотека с артефакти</string>
+    <string name="artifacts_library_note">Агентът може да се върне към тях и да ги промени. Всяка версия се пази и можете да ги споделяте.</string>
 </resources>
