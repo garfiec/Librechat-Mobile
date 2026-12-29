@@ -7,8 +7,8 @@ import kotlin.test.assertTrue
 class TailReanchorTest {
     // Viewport ends at 2000px. The bottom chrome grows from a 400px reserve to 640px when the code
     // workspace rows appear, with the viewport itself unchanged.
-    private val atTail = TailRest(viewportEnd = 2000, restLine = 1600, nearTail = true)
-    private val chromeGrown = TailRest(viewportEnd = 2000, restLine = 1360, nearTail = false)
+    private val atTail = TailRest(restLine = 1600)
+    private val chromeGrown = TailRest(restLine = 1360)
 
     @Test
     fun bottomChromeGrowingUnderATailedListReanchors() {
@@ -17,28 +17,35 @@ class TailReanchorTest {
 
     @Test
     fun bottomChromeGrowingUnderAReaderParkedInTheLastReplyLeavesThemThere() {
-        val reading = atTail.copy(nearTail = false)
+        // Within the 80dp near-bottom buffer, but the tail is above its rest line.
+        val reading = atTail.copy(overhang = 50)
         assertFalse(reanchorsToTail(reading, chromeGrown, lastVisibleIndex = 9, itemCount = 10))
     }
 
     @Test
     fun keyboardShrinkingTheViewportReanchorsAListOnItsTail() {
-        val keyboardUp = TailRest(viewportEnd = 1300, restLine = 900, nearTail = false)
+        val keyboardUp = TailRest(restLine = 900)
         assertTrue(reanchorsToTail(atTail, keyboardUp, lastVisibleIndex = 9, itemCount = 10))
     }
 
     @Test
     fun keyboardOpeningUnderAReaderScrolledUpInTheLastItemsLeavesThemThere() {
         // A short chat, or a long last reply: the last items are on screen but the reader is above the tail.
-        val reading = atTail.copy(nearTail = false)
-        val keyboardUp = TailRest(viewportEnd = 1300, restLine = 900, nearTail = false)
+        val reading = atTail.copy(overhang = 50)
+        val keyboardUp = TailRest(restLine = 900)
         assertFalse(reanchorsToTail(reading, keyboardUp, lastVisibleIndex = 1, itemCount = 2))
         assertFalse(reanchorsToTail(reading, keyboardUp, lastVisibleIndex = 8, itemCount = 10))
     }
 
     @Test
+    fun theNearBottomBufferIsNotTheTail() {
+        assertTrue(atTail(overhang = 0))
+        assertFalse(atTail(overhang = 50))
+    }
+
+    @Test
     fun aListScrolledAwayFromItsTailStaysPut() {
-        val keyboardUp = TailRest(viewportEnd = 1300, restLine = 900, nearTail = false)
+        val keyboardUp = TailRest(restLine = 900)
         assertFalse(reanchorsToTail(atTail, keyboardUp, lastVisibleIndex = 4, itemCount = 10))
     }
 
@@ -50,7 +57,7 @@ class TailReanchorTest {
     @Test
     fun theFirstLayoutIsNotAMove() {
         assertFalse(reanchorsToTail(null, chromeGrown, lastVisibleIndex = 9, itemCount = 10))
-        assertFalse(reanchorsToTail(TailRest(0, 0, true), chromeGrown, lastVisibleIndex = 9, itemCount = 10))
+        assertFalse(reanchorsToTail(TailRest(0, 0), chromeGrown, lastVisibleIndex = 9, itemCount = 10))
     }
 
     @Test
@@ -61,10 +68,10 @@ class TailReanchorTest {
     // The frames a locked code-workspace chat opened offline produced on a 1080x2340 phone: the open
     // lands on the tail, then the messages above it settle 414px taller, then the workspace rows
     // measure in, raising the bottom reserve by 169 and then 126px.
-    private val opened = TailRest(viewportEnd = 2108, restLine = 1625, nearTail = true, overhang = 0)
-    private val messagesSettled = opened.copy(nearTail = false, overhang = 414)
-    private val rowsIn = TailRest(viewportEnd = 2108, restLine = 1456, nearTail = true, overhang = 169)
-    private val rowsWrapped = TailRest(viewportEnd = 2108, restLine = 1330, nearTail = true, overhang = 126)
+    private val opened = TailRest(restLine = 1625, overhang = 0)
+    private val messagesSettled = opened.copy(overhang = 414)
+    private val rowsIn = TailRest(restLine = 1456, overhang = 169)
+    private val rowsWrapped = TailRest(restLine = 1330, overhang = 126)
 
     @Test
     fun aPinnedTailIsHeldThroughEveryFrameOfTheOpen() {
@@ -93,31 +100,31 @@ class TailReanchorTest {
 
     @Test
     fun aPressOrAFindTakesThePin() {
-        assertFalse(nextTailPin(pinned = true, touching = true, scrolling = false, wasScrolling = false, nearTail = true))
+        assertFalse(nextTailPin(pinned = true, touching = true, scrolling = false, wasScrolling = false, atTail = true))
     }
 
     @Test
     fun aScrollOfTheReadersTakesThePinWhileItRuns() {
-        assertFalse(nextTailPin(pinned = true, touching = false, scrolling = true, wasScrolling = false, nearTail = true))
+        assertFalse(nextTailPin(pinned = true, touching = false, scrolling = true, wasScrolling = false, atTail = true))
     }
 
     @Test
     fun aScrollThatComesToRestAwayFromTheTailLeavesItUnpinned() {
-        assertFalse(nextTailPin(pinned = false, touching = false, scrolling = false, wasScrolling = true, nearTail = false))
+        assertFalse(nextTailPin(pinned = false, touching = false, scrolling = false, wasScrolling = true, atTail = false))
     }
 
     @Test
     fun aScrollThatComesToRestOnTheTailPinsItAgain() {
-        assertTrue(nextTailPin(pinned = false, touching = false, scrolling = false, wasScrolling = true, nearTail = true))
+        assertTrue(nextTailPin(pinned = false, touching = false, scrolling = false, wasScrolling = true, atTail = true))
     }
 
     @Test
     fun aTapThatIsNotAScrollDoesNotPinAgain() {
-        assertFalse(nextTailPin(pinned = false, touching = false, scrolling = false, wasScrolling = false, nearTail = true))
+        assertFalse(nextTailPin(pinned = false, touching = false, scrolling = false, wasScrolling = false, atTail = true))
     }
 
     @Test
     fun layoutAloneKeepsThePin() {
-        assertTrue(nextTailPin(pinned = true, touching = false, scrolling = false, wasScrolling = false, nearTail = false))
+        assertTrue(nextTailPin(pinned = true, touching = false, scrolling = false, wasScrolling = false, atTail = false))
     }
 }

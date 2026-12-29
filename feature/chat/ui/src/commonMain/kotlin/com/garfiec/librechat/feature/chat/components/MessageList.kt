@@ -509,18 +509,19 @@ fun MessageList(
     // rests the tail against the live bottom padding, and an instant jump here would cut its easing
     // short. Not while Compare's sync holds this pane level with the other.
     val currentIsStreaming by rememberUpdatedState(isStreaming)
-    val currentIsNearBottom by rememberUpdatedState(isNearBottom)
     val currentSyncHold by rememberUpdatedState(syncHold)
+    val currentExtraEndPx by rememberUpdatedState(extraEndPx)
     LaunchedEffect(Unit) {
         var wasScrolling = false
         snapshotFlow {
+            val restsAtTail = atTail(listState.layoutInfo.tailOverhang(currentExtraEndPx))
             Triple(
                 follower.isTouching || currentFocusRequest != null,
                 listState.isScrollInProgress && !follower.programmaticScroll,
-                currentIsNearBottom.value,
+                restsAtTail,
             )
-        }.collect { (touching, scrolling, nearTail) ->
-            pinnedToTail = nextTailPin(pinnedToTail, touching, scrolling, wasScrolling, nearTail)
+        }.collect { (touching, scrolling, restsAtTail) ->
+            pinnedToTail = nextTailPin(pinnedToTail, touching, scrolling, wasScrolling, restsAtTail)
             wasScrolling = scrolling
         }
     }
@@ -529,10 +530,8 @@ fun MessageList(
         snapshotFlow {
             val info = listState.layoutInfo
             TailRest(
-                viewportEnd = info.viewportEndOffset,
                 restLine = info.viewportEndOffset - info.afterContentPadding,
-                nearTail = currentIsNearBottom.value,
-                overhang = info.tailOverhang(extraEndPx),
+                overhang = info.tailOverhang(currentExtraEndPx),
             ) to pinnedToTail
         }.collect { (rest, pinned) ->
             if (!listHasFocus && currentFocusRequest == null && !currentIsStreaming && !currentSyncHold()) {
@@ -543,7 +542,7 @@ fun MessageList(
                     coroutineScope.launch {
                         follower.programmaticScroll = true
                         try {
-                            listState.scrollToTail(itemCount - 1, extraEndPx)
+                            listState.scrollToTail(itemCount - 1, currentExtraEndPx)
                         } finally {
                             follower.programmaticScroll = false
                         }

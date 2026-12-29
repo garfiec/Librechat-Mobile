@@ -281,11 +281,10 @@ internal suspend fun LazyListState.scrollToTail(lastIndex: Int, extraEndPx: Floa
 }
 
 /**
- * One layout's view of where a list's tail rests: the viewport end, the line the tail rests on
- * (the viewport end less the bottom padding), whether the list sat near its tail, and how far the
- * tail sits below where [scrollToTail] would put it ([tailOverhang]).
+ * One layout's view of where a list's tail rests: the line the tail rests on and how far it sits
+ * below where [scrollToTail] would put it ([tailOverhang]).
  */
-internal data class TailRest(val viewportEnd: Int, val restLine: Int, val nearTail: Boolean, val overhang: Int = 0)
+internal data class TailRest(val restLine: Int, val overhang: Int = 0)
 
 /**
  * How many px the tail sits below where [scrollToTail] rests it; [Int.MAX_VALUE] when the last item
@@ -304,16 +303,19 @@ internal fun LazyListLayoutInfo.tailOverhang(extraEndPx: Float = 0f): Int {
  * after the open's scroll, each pushing the tail down over several frames, and only a pin outlasts
  * them all. The reader takes it back: any touch on the list or a find/jump placing a match ([touching])
  * and any scroll not of our own ([scrolling]) unpins it, so a tap that expands a card near the end
- * never jumps. A scroll of theirs that comes to rest near the tail pins it again.
+ * never jumps. A scroll of theirs that comes to rest on the tail pins it again.
  */
-internal fun nextTailPin(pinned: Boolean, touching: Boolean, scrolling: Boolean, wasScrolling: Boolean, nearTail: Boolean): Boolean = when {
+internal fun nextTailPin(pinned: Boolean, touching: Boolean, scrolling: Boolean, wasScrolling: Boolean, atTail: Boolean): Boolean = when {
     touching || scrolling -> false
-    wasScrolling -> nearTail
+    wasScrolling -> atTail
     else -> pinned
 }
 
+/** True when the tail rests at its rest line, within [TAIL_REST_SLOP_PX]. */
+internal fun atTail(overhang: Int): Boolean = overhang <= TAIL_REST_SLOP_PX
+
 /** Whether a [pinned] list has had its tail pushed down past its rest and must be put back. */
-internal fun holdsPinnedTail(pinned: Boolean, rest: TailRest): Boolean = pinned && rest.overhang > TAIL_REST_SLOP_PX
+internal fun holdsPinnedTail(pinned: Boolean, rest: TailRest): Boolean = pinned && !atTail(rest.overhang)
 
 private const val TAIL_REST_SLOP_PX = 1
 
@@ -327,7 +329,7 @@ private const val TAIL_REST_SLOP_PX = 1
 internal fun reanchorsToTail(previous: TailRest?, current: TailRest, lastVisibleIndex: Int?, itemCount: Int): Boolean {
     if (previous == null || previous.restLine <= 0 || current.restLine >= previous.restLine) return false
     if (lastVisibleIndex == null || itemCount == 0 || lastVisibleIndex < itemCount - 2) return false
-    return previous.nearTail
+    return atTail(previous.overhang)
 }
 
 /** [scrollToTail], animated. */
