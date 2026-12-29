@@ -293,11 +293,14 @@
     <string name="web_search_first_built_in">Сначала встроенный поиск</string>
     <string name="web_search_first_built_in_desc">Собственный поиск провайдера модели (OpenAI, Claude, Gemini, OpenRouter). Для других моделей используется поиск LibreChat.</string>
     <string name="side_chats_title">Побочные чаты</string>
-    <string name="side_chats_desc">Побочный чат отвечает на вопросы о чате, ничего в него не добавляя. Выберите, где хранить эти вопросы. Это относится к побочным чатам, которые вы начнёте с этого момента.</string>
+    <string name="side_chats_desc">Задавайте вопросы о чате отдельно, ничего в него не добавляя. Выбор относится к побочным чатам, которые вы начнёте с этого момента.</string>
+    <string name="side_chats_recommended">Рекомендуется</string>
     <string name="side_chats_temporary">Побочные чаты Switchboard</string>
-    <string name="side_chats_temporary_desc">Рекомендуется. Работает в скрытой копии, которая удаляется при выходе из чата, поэтому список чатов остаётся в порядке и чистить нечего. Завершается, когда чат продолжается, и сохранить его нельзя.</string>
+    <string name="side_chats_temporary_desc">Временный чат для вопросов, который не влияет на основной чат.</string>
+    <string name="side_chats_temporary_summary">Временный, не влияет на основной чат</string>
     <string name="side_chats_saved">Побочные чаты LibreChat</string>
-    <string name="side_chats_saved_desc">Как в веб-версии LibreChat. Каждый побочный чат сохраняется в списке как отдельный чат с тем же названием, что и исходный, и без ссылки на него. Его можно открыть как основной чат и продолжить там, но ненужные придётся удалять самостоятельно.</string>
+    <string name="side_chats_saved_desc">Как в веб-версии LibreChat. Каждый побочный чат сохраняется в списке как отдельный чат, который можно открыть и продолжить.</string>
+    <string name="side_chats_saved_summary">Сохраняются как отдельные чаты</string>
     <string name="chat_header_content_title_option">Название</string>
     <string name="chat_header_content_model">Модель</string>
     <string name="chat_header_content_none">Ничего</string>

@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.viewmodel
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import kotlin.time.Instant
 
 /**
@@ -40,6 +41,8 @@ data class SideChatState(
     val others: List<SideChatSummary> = emptyList(),
     /** Kept in the chat list as a chat of its own (`SideChatStorage.SAVED`), so it can be opened there. */
     val saved: Boolean = false,
+    /** The type the next side chat gets; null where there is no choice, and it is a temporary one. */
+    val storageChoice: SideChatStorage? = null,
 ) {
     val busy: Boolean get() = phase != SideChatPhase.IDLE
 
@@ -54,6 +57,7 @@ data class SideChatSummary(
     val title: String,
     val lastActivity: Instant? = null,
     val readOnly: Boolean = false,
+    val saved: Boolean = false,
 )
 
 enum class SideChatPhase {

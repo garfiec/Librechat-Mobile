@@ -1428,6 +1428,7 @@
     <string name="side_chat_new">Nový vedlejší chat</string>
     <string name="side_chat_switch">Přepnout vedlejší chat</string>
     <string name="side_chat_ended">Ukončeno</string>
+    <string name="side_chat_saved">Uloženo</string>
     <string name="side_chat_ended_placeholder">Tento vedlejší chat skončil</string>
     <string name="side_chat_changed">Chat se od začátku tohoto vedlejšího chatu změnil. Pro další dotazy začněte nový vedlejší chat.</string>
     <string name="side_chat_placeholder">Zeptat se stranou</string>

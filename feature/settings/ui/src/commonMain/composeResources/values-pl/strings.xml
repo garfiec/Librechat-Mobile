@@ -276,11 +276,14 @@
     <string name="web_search_first_built_in">Najpierw wbudowane wyszukiwanie</string>
     <string name="web_search_first_built_in_desc">Własne wyszukiwanie dostawcy modelu (OpenAI, Claude, Gemini, OpenRouter). Dla innych modeli używa wyszukiwania LibreChat.</string>
     <string name="side_chats_title">Czaty poboczne</string>
-    <string name="side_chats_desc">Czat poboczny odpowiada na pytania o czat, niczego do niego nie dodając. Wybierz, gdzie te pytania są przechowywane. Dotyczy to czatów pobocznych rozpoczętych od teraz.</string>
+    <string name="side_chats_desc">Pytaj o czat na boku, niczego do niego nie dodając. Wybór dotyczy czatów pobocznych rozpoczętych od teraz.</string>
+    <string name="side_chats_recommended">Zalecane</string>
     <string name="side_chats_temporary">Czaty poboczne Switchboard</string>
-    <string name="side_chats_temporary_desc">Zalecane. Działa w ukrytej kopii, usuwanej po wyjściu z czatu, więc lista czatów pozostaje przejrzysta i nie ma czego sprzątać. Kończy się, gdy czat idzie dalej, i nie można go zachować.</string>
+    <string name="side_chats_temporary_desc">Tymczasowy czat do zadawania pytań bez wpływu na czat główny.</string>
+    <string name="side_chats_temporary_summary">Tymczasowy, bez wpływu na czat główny</string>
     <string name="side_chats_saved">Czaty poboczne LibreChat</string>
-    <string name="side_chats_saved_desc">Tak jak w LibreChat w przeglądarce. Każdy czat poboczny jest zapisywany na liście jako osobny czat, z tą samą nazwą co oryginał i bez odnośnika do niego. Możesz otworzyć go jako czat główny i kontynuować, ale niepotrzebne musisz usuwać samodzielnie.</string>
+    <string name="side_chats_saved_desc">Tak jak w LibreChat w przeglądarce. Każdy czat poboczny jest zapisywany na liście jako osobny czat, który możesz otworzyć i kontynuować.</string>
+    <string name="side_chats_saved_summary">Zapisywane jako osobne czaty</string>
     <string name="chat_header_content_title_option">Tytuł</string>
     <string name="chat_header_content_model">Model</string>
     <string name="chat_header_content_none">Nic</string>

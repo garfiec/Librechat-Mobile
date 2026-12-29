@@ -276,11 +276,14 @@
     <string name="web_search_first_built_in">Спершу вбудований пошук</string>
     <string name="web_search_first_built_in_desc">Власний пошук провайдера моделі (OpenAI, Claude, Gemini, OpenRouter). Для інших моделей використовується пошук LibreChat.</string>
     <string name="side_chats_title">Побічні чати</string>
-    <string name="side_chats_desc">Побічний чат відповідає на запитання про чат, нічого до нього не додаючи. Виберіть, де зберігати ці запитання. Це стосується побічних чатів, які ви почнете відтепер.</string>
+    <string name="side_chats_desc">Запитуйте про чат окремо, нічого до нього не додаючи. Вибір стосується побічних чатів, які ви почнете відтепер.</string>
+    <string name="side_chats_recommended">Рекомендовано</string>
     <string name="side_chats_temporary">Побічні чати Switchboard</string>
-    <string name="side_chats_temporary_desc">Рекомендовано. Працює у прихованій копії, яка видаляється, коли ви виходите з чату, тож список чатів лишається охайним і прибирати нічого. Завершується, коли чат продовжується, і зберегти його не можна.</string>
+    <string name="side_chats_temporary_desc">Тимчасовий чат для запитань, який не впливає на основний чат.</string>
+    <string name="side_chats_temporary_summary">Тимчасовий, не впливає на основний чат</string>
     <string name="side_chats_saved">Побічні чати LibreChat</string>
-    <string name="side_chats_saved_desc">Як у веб-версії LibreChat. Кожен побічний чат зберігається у списку як окремий чат із тією самою назвою, що й початковий, і без посилання на нього. Його можна відкрити як основний чат і продовжити там, але непотрібні доведеться видаляти самостійно.</string>
+    <string name="side_chats_saved_desc">Як у веб-версії LibreChat. Кожен побічний чат зберігається у списку як окремий чат, який можна відкрити й продовжити.</string>
+    <string name="side_chats_saved_summary">Зберігаються як окремі чати</string>
     <string name="chat_header_content_title_option">Назва</string>
     <string name="chat_header_content_model">Модель</string>
     <string name="chat_header_content_none">Нічого</string>

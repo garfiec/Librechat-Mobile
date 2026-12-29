@@ -264,11 +264,14 @@
     <string name="web_search_first_built_in">اولویت با جستجوی داخلی</string>
     <string name="web_search_first_built_in_desc">جستجوی اختصاصی ارائه‌دهنده مدل (OpenAI، Claude، Gemini، OpenRouter). برای مدل‌های دیگر از جستجوی LibreChat استفاده می‌کند.</string>
     <string name="side_chats_title">گفتگوهای جانبی</string>
-    <string name="side_chats_desc">گفتگوی جانبی به پرسش‌های مربوط به یک گفتگو پاسخ می‌دهد بدون آنکه چیزی به آن اضافه کند. انتخاب کنید این پرسش‌ها کجا نگه داشته شوند. این برای گفتگوهای جانبی‌ای است که از این پس شروع می‌کنید.</string>
+    <string name="side_chats_desc">در کنار گفتگو درباره آن بپرسید، بدون آنکه چیزی به آن اضافه شود. انتخاب شما برای گفتگوهای جانبی‌ای است که از این پس شروع می‌کنید.</string>
+    <string name="side_chats_recommended">پیشنهادی</string>
     <string name="side_chats_temporary">گفتگوهای جانبی Switchboard</string>
-    <string name="side_chats_temporary_desc">پیشنهادی. در یک نسخه پنهان انجام می‌شود که با ترک گفتگو حذف می‌شود، پس فهرست گفتگوها مرتب می‌ماند و چیزی برای پاک‌سازی نیست. با ادامه یافتن گفتگو پایان می‌یابد و نمی‌توان آن را نگه داشت.</string>
+    <string name="side_chats_temporary_desc">گفتگویی موقت برای پرسیدن سؤال، بدون تأثیر بر گفتگوی اصلی.</string>
+    <string name="side_chats_temporary_summary">موقت، بدون تأثیر بر گفتگوی اصلی</string>
     <string name="side_chats_saved">گفتگوهای جانبی LibreChat</string>
-    <string name="side_chats_saved_desc">مانند نسخه وب LibreChat. هر گفتگوی جانبی به‌صورت گفتگویی جداگانه در فهرست شما ذخیره می‌شود، با همان نام گفتگوی اصلی و بدون پیوندی به آن. می‌توانید آن را به‌عنوان گفتگوی اصلی باز کنید و ادامه دهید، اما حذف موارد غیرضروری با خودتان است.</string>
+    <string name="side_chats_saved_desc">مانند نسخه وب LibreChat. هر گفتگوی جانبی به‌صورت گفتگویی جداگانه در فهرست شما ذخیره می‌شود که می‌توانید آن را باز کنید و ادامه دهید.</string>
+    <string name="side_chats_saved_summary">به‌صورت گفتگوهای جداگانه ذخیره می‌شوند</string>
     <string name="chat_header_content_title_option">عنوان</string>
     <string name="chat_header_content_model">مدل</string>
     <string name="chat_header_content_none">هیچ‌چیز</string>

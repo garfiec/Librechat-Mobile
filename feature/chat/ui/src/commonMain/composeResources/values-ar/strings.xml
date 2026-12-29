@@ -1582,6 +1582,7 @@
     <string name="side_chat_new">محادثة جانبية جديدة</string>
     <string name="side_chat_switch">تبديل المحادثة الجانبية</string>
     <string name="side_chat_ended">انتهت</string>
+    <string name="side_chat_saved">محفوظة</string>
     <string name="side_chat_ended_placeholder">انتهت هذه المحادثة الجانبية</string>
     <string name="side_chat_changed">تغيّرت المحادثة منذ بدء هذه المحادثة الجانبية. ابدأ محادثة جانبية جديدة لمتابعة الأسئلة.</string>
     <string name="side_chat_placeholder">اسأل جانبيًا</string>

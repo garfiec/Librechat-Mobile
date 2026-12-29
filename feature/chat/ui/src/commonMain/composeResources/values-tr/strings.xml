@@ -1366,6 +1366,7 @@
     <string name="side_chat_new">Yeni yan sohbet</string>
     <string name="side_chat_switch">Yan sohbeti değiştir</string>
     <string name="side_chat_ended">Sona erdi</string>
+    <string name="side_chat_saved">Kaydedildi</string>
     <string name="side_chat_ended_placeholder">Bu yan sohbet sona erdi</string>
     <string name="side_chat_changed">Bu yan sohbet başladığından beri sohbet değişti. Sormaya devam etmek için yeni bir yan sohbet başlat.</string>
     <string name="side_chat_placeholder">Yandan sor</string>

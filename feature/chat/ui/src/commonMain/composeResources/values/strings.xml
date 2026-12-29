@@ -1606,6 +1606,7 @@
     <string name="side_chat_new">New side chat</string>
     <string name="side_chat_switch">Switch side chat</string>
     <string name="side_chat_ended">Ended</string>
+    <string name="side_chat_saved">Saved</string>
     <string name="side_chat_ended_placeholder">This side chat has ended</string>
     <string name="side_chat_changed">The chat has changed since this side chat started. Start a new side chat to keep asking.</string>
     <string name="side_chat_placeholder">Ask on the side</string>

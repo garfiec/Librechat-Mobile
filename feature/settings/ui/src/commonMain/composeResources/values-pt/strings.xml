@@ -281,11 +281,14 @@
     <string name="web_search_first_built_in">Pesquisa integrada primeiro</string>
     <string name="web_search_first_built_in_desc">A pesquisa do próprio provedor do modelo (OpenAI, Claude, Gemini, OpenRouter). Usa a pesquisa do LibreChat em outros modelos.</string>
     <string name="side_chats_title">Chats paralelos</string>
-    <string name="side_chats_desc">Um chat paralelo responde a perguntas sobre um chat sem adicionar nada a ele. Escolha onde essas perguntas ficam guardadas. Vale para os chats paralelos que você iniciar a partir de agora.</string>
+    <string name="side_chats_desc">Pergunte sobre um chat à parte, sem adicionar nada a ele. Sua escolha vale para os chats paralelos que você iniciar a partir de agora.</string>
+    <string name="side_chats_recommended">Recomendado</string>
     <string name="side_chats_temporary">Chats paralelos do Switchboard</string>
-    <string name="side_chats_temporary_desc">Recomendado. Funciona em uma cópia oculta que é excluída quando você sai do chat, então sua lista de chats fica organizada e não há nada para limpar. Termina quando o chat avança e não pode ser mantido.</string>
+    <string name="side_chats_temporary_desc">Um chat temporário para fazer perguntas sem influenciar o chat principal.</string>
+    <string name="side_chats_temporary_summary">Temporário, não afeta o chat principal</string>
     <string name="side_chats_saved">Chats paralelos do LibreChat</string>
-    <string name="side_chats_saved_desc">Como no LibreChat web. Cada chat paralelo é salvo na sua lista como um chat separado, com o mesmo nome do original e sem link para ele. Você pode abri-lo como chat principal e continuar por lá, mas excluir os que não precisa fica por sua conta.</string>
+    <string name="side_chats_saved_desc">Como no LibreChat web. Cada chat paralelo é salvo na sua lista como um chat separado, que você pode abrir e continuar.</string>
+    <string name="side_chats_saved_summary">Salvos como chats separados</string>
     <string name="chat_header_content_title_option">Título</string>
     <string name="chat_header_content_model">Modelo</string>
     <string name="chat_header_content_none">Nada</string>

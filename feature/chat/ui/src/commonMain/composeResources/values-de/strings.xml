@@ -1458,6 +1458,7 @@
     <string name="side_chat_new">Neuer Nebenchat</string>
     <string name="side_chat_switch">Nebenchat wechseln</string>
     <string name="side_chat_ended">Beendet</string>
+    <string name="side_chat_saved">Gespeichert</string>
     <string name="side_chat_ended_placeholder">Dieser Nebenchat ist beendet</string>
     <string name="side_chat_changed">Der Chat hat sich geändert, seit dieser Nebenchat begonnen hat. Starte einen neuen Nebenchat, um weiter zu fragen.</string>
     <string name="side_chat_placeholder">Nebenbei fragen</string>

@@ -258,11 +258,14 @@
     <string name="web_search_first_built_in">การค้นหาในตัวก่อน</string>
     <string name="web_search_first_built_in_desc">การค้นหาของผู้ให้บริการโมเดลเอง (OpenAI, Claude, Gemini, OpenRouter) จะใช้การค้นหา LibreChat สำหรับโมเดลอื่น</string>
     <string name="side_chats_title">แชทข้างเคียง</string>
-    <string name="side_chats_desc">แชทข้างเคียงตอบคำถามเกี่ยวกับแชทโดยไม่เพิ่มอะไรลงในแชทนั้น เลือกว่าจะเก็บคำถามเหล่านั้นไว้ที่ใด มีผลกับแชทข้างเคียงที่คุณเริ่มนับจากนี้</string>
+    <string name="side_chats_desc">ถามเกี่ยวกับแชทแยกไว้ข้างๆ โดยไม่เพิ่มอะไรลงในแชทนั้น ตัวเลือกของคุณมีผลกับแชทข้างเคียงที่คุณเริ่มนับจากนี้</string>
+    <string name="side_chats_recommended">แนะนำ</string>
     <string name="side_chats_temporary">แชทข้างเคียงของ Switchboard</string>
-    <string name="side_chats_temporary_desc">แนะนำ ทำงานในสำเนาที่ซ่อนไว้ซึ่งจะถูกลบเมื่อคุณออกจากแชท รายการแชทจึงเป็นระเบียบและไม่ต้องเก็บกวาดอะไร จะสิ้นสุดเมื่อแชทดำเนินต่อไป และเก็บไว้ไม่ได้</string>
+    <string name="side_chats_temporary_desc">แชทชั่วคราวสำหรับถามคำถามโดยไม่ส่งผลต่อแชทหลัก</string>
+    <string name="side_chats_temporary_summary">ชั่วคราว ไม่ส่งผลต่อแชทหลัก</string>
     <string name="side_chats_saved">แชทข้างเคียงของ LibreChat</string>
-    <string name="side_chats_saved_desc">เหมือนกับ LibreChat บนเว็บ แชทข้างเคียงแต่ละรายการจะถูกบันทึกในรายการแชทเป็นแชทแยกต่างหาก ใช้ชื่อเดียวกับต้นฉบับและไม่มีลิงก์กลับไป คุณเปิดเป็นแชทหลักและคุยต่อที่นั่นได้ แต่ต้องลบรายการที่ไม่ต้องการด้วยตนเอง</string>
+    <string name="side_chats_saved_desc">เหมือนกับ LibreChat บนเว็บ แชทข้างเคียงแต่ละรายการจะถูกบันทึกในรายการแชทเป็นแชทแยกต่างหากที่คุณเปิดและคุยต่อได้</string>
+    <string name="side_chats_saved_summary">บันทึกเป็นแชทแยกต่างหาก</string>
     <string name="chat_header_content_title_option">ชื่อแชท</string>
     <string name="chat_header_content_model">โมเดล</string>
     <string name="chat_header_content_none">ไม่แสดง</string>

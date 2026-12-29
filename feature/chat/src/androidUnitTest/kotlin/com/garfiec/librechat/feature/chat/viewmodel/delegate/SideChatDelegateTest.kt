@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.repository.SideChatTurnSettings
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.request.ForkOption
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatError
@@ -464,7 +465,7 @@ class SideChatDelegateTest {
     fun `a saved side chat is a fork that outlives the chat moving on and being left`() = runTest {
         val side = delegate()
         stubFork("fork-1")
-        side.setSaved(true)
+        side.setStorage(SideChatStorage.SAVED)
         side.ask("first")
         tip = "a3"
         side.onTipChanged("a3")
@@ -484,7 +485,7 @@ class SideChatDelegateTest {
     fun `each saved side chat is its own fork, and a failed first question reuses its fork`() = runTest {
         val side = delegate()
         stubFork("fork-1", "fork-2")
-        side.setSaved(true)
+        side.setStorage(SideChatStorage.SAVED)
         replies += { flowOf(StreamEvent.Error("model refused")) }
         side.ask("first")
         assertThat(side.openAsMain()).isNull()
@@ -500,13 +501,19 @@ class SideChatDelegateTest {
         val side = delegate()
         stubFork("fork-1")
         side.ask("first")
-        side.setSaved(true)
+        side.setStorage(SideChatStorage.SAVED)
         assertThat(side.state.value.saved).isFalse()
         assertThat(side.openAsMain()).isNull()
 
         side.newSideChat()
         assertThat(side.state.value.saved).isTrue()
+        assertThat(side.state.value.storageChoice).isEqualTo(SideChatStorage.SAVED)
         side.ask("second")
+        side.setStorage(SideChatStorage.TEMPORARY)
+        side.selectSideChat(side.state.value.others.single().id)
+        assertThat(side.state.value.saved).isFalse()
+        assertThat(side.state.value.storageChoice).isEqualTo(SideChatStorage.TEMPORARY)
+        assertThat(side.state.value.others.single().saved).isTrue()
 
         assertThat(sent.map { it[0] }).containsExactly("copy-1", "fork-1").inOrder()
         side.release()
@@ -517,7 +524,7 @@ class SideChatDelegateTest {
     fun `a passage asked about after the chat moved on starts a new saved side chat`() = runTest {
         val side = delegate()
         stubFork("fork-1")
-        side.setSaved(true)
+        side.setStorage(SideChatStorage.SAVED)
         side.ask("first")
         tip = "a3"
 
@@ -537,7 +544,7 @@ class SideChatDelegateTest {
         val answer = Message(messageId = "r", conversationId = "fork-1", text = "a")
         val final = StreamEvent.Final(conversation = stamped, responseMessage = answer)
         repeat(2) { replies += { flowOf(final) } }
-        side.setSaved(true)
+        side.setStorage(SideChatStorage.SAVED)
         side.onVisibilityChanged(true)
         side.ask("in a closed sheet")
         coVerify(exactly = 0) { conversationRepository.markSeen(any(), any()) }
@@ -555,7 +562,7 @@ class SideChatDelegateTest {
         stubFork("fork-1", "fork-2")
         coEvery { conversationRepository.delete(any()) } returns Result.Success(Unit)
         replies += { flow { throw ApiException(429, "busy", body = """{"type":"concurrent"}""") } }
-        side.setSaved(true)
+        side.setStorage(SideChatStorage.SAVED)
         side.ask("first")
         assertThat(side.state.value.error).isEqualTo(SideChatError.BUSY)
         coVerify(exactly = 1) { conversationRepository.delete("fork-1") }

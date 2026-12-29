@@ -289,11 +289,14 @@
     <string name="web_search_first_built_in">Built-in search first</string>
     <string name="web_search_first_built_in_desc">The model provider's own search (OpenAI, Claude, Gemini, OpenRouter). Uses LibreChat search for other models.</string>
     <string name="side_chats_title">Side chats</string>
-    <string name="side_chats_desc">A side chat answers questions about a chat without adding to it. Choose where those questions are kept. This applies to side chats you start from now on.</string>
+    <string name="side_chats_desc">Ask about a chat on the side, without adding to it. Your choice applies to side chats you start from now on.</string>
+    <string name="side_chats_recommended">Recommended</string>
     <string name="side_chats_temporary">Switchboard side chats</string>
-    <string name="side_chats_temporary_desc">Recommended. Works in a hidden copy that is deleted when you leave the chat, so your chat list stays clean and there is nothing to tidy up. It ends when the chat moves on, and can't be kept.</string>
+    <string name="side_chats_temporary_desc">A temporary chat for asking questions without influencing the main chat.</string>
+    <string name="side_chats_temporary_summary">Temporary, won't affect the main chat</string>
     <string name="side_chats_saved">LibreChat side chats</string>
-    <string name="side_chats_saved_desc">As on LibreChat web. Each side chat is saved in your chat list as a separate chat, with the same name as the original and no link back to it. You can open it as a main chat and go on there, but clearing out the ones you don't need is up to you.</string>
+    <string name="side_chats_saved_desc">As on LibreChat web. Each side chat is saved in your chat list as a separate chat you can open and continue.</string>
+    <string name="side_chats_saved_summary">Saved as separate chats</string>
     <string name="chat_header_content_title_option">Title</string>
     <string name="chat_header_content_model">Model</string>
     <string name="chat_header_content_none">Nothing</string>

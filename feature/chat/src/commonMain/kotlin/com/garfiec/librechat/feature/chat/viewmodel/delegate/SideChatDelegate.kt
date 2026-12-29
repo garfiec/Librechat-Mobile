@@ -13,6 +13,7 @@ import com.garfiec.librechat.core.data.repository.SideChatTurnSettings
 import com.garfiec.librechat.core.model.Conversation
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.request.ForkOption
 import com.garfiec.librechat.core.model.steer.MAX_QUOTE_COUNT
 import com.garfiec.librechat.core.model.steer.mergeRestagedQuotes
@@ -51,8 +52,8 @@ import kotlin.uuid.Uuid
  * switch back to ([selectSideChat]); their copies live as long as this chat's ViewModel and are
  * deleted by [release].
  *
- * With [setSaved] a new side chat is a fork the user keeps, as on web: one conversation per side
- * chat, never read-only (it is a chat of its own) and never deleted here.
+ * With [SideChatStorage.SAVED] ([setStorage]) a new side chat is a fork the user keeps, as on web: one
+ * conversation per side chat, never read-only (it is a chat of its own) and never deleted here.
  */
 @OptIn(ExperimentalUuidApi::class)
 class SideChatDelegate(
@@ -152,10 +153,10 @@ class SideChatDelegate(
         }
     }
 
-    /** Whether side chats started from now on are kept as chats. */
-    fun setSaved(saved: Boolean) {
-        savesNext = saved
-        if (threadCopy == null) _state.update { it.copy(saved = saved) }
+    /** The type of the side chats started from now on; null where the user has no choice of it. */
+    fun setStorage(choice: SideChatStorage?) {
+        savesNext = choice == SideChatStorage.SAVED
+        _state.update { it.copy(storageChoice = choice, saved = if (threadCopy == null) savesNext else it.saved) }
     }
 
     fun onVisibilityChanged(visible: Boolean) {
@@ -217,6 +218,7 @@ class SideChatDelegate(
                 others = parkedSummaries(),
                 quotes = it.quotes,
                 saved = savesNext,
+                storageChoice = it.storageChoice,
             )
         }
     }
@@ -260,6 +262,7 @@ class SideChatDelegate(
                 others = parkedSummaries(),
                 quotes = it.quotes,
                 saved = target.copy?.saved == true,
+                storageChoice = it.storageChoice,
             )
         }
     }
@@ -281,6 +284,7 @@ class SideChatDelegate(
             title = chat.turns.firstOrNull { it.isCreatedByUser }?.text.orEmpty(),
             lastActivity = chat.lastActivity,
             readOnly = chat.readOnly,
+            saved = chat.copy?.saved == true,
         )
     }
 

@@ -281,11 +281,14 @@
     <string name="web_search_first_built_in">Zuerst integrierte Suche</string>
     <string name="web_search_first_built_in_desc">Die eigene Suche des Modellanbieters (OpenAI, Claude, Gemini, OpenRouter). Nutzt bei anderen Modellen die LibreChat-Suche.</string>
     <string name="side_chats_title">Nebenchats</string>
-    <string name="side_chats_desc">Ein Nebenchat beantwortet Fragen zu einem Chat, ohne ihm etwas hinzuzufügen. Wähle, wo diese Fragen bleiben. Das gilt für Nebenchats, die du ab jetzt beginnst.</string>
+    <string name="side_chats_desc">Stell nebenbei Fragen zu einem Chat, ohne ihm etwas hinzuzufügen. Deine Auswahl gilt für Nebenchats, die du ab jetzt beginnst.</string>
+    <string name="side_chats_recommended">Empfohlen</string>
     <string name="side_chats_temporary">Switchboard-Nebenchats</string>
-    <string name="side_chats_temporary_desc">Empfohlen. Läuft in einer verborgenen Kopie, die beim Verlassen des Chats gelöscht wird. Deine Chatliste bleibt übersichtlich und es gibt nichts aufzuräumen. Endet, sobald der Chat weitergeht, und lässt sich nicht behalten.</string>
+    <string name="side_chats_temporary_desc">Ein temporärer Chat für Fragen, der den Hauptchat nicht beeinflusst.</string>
+    <string name="side_chats_temporary_summary">Temporär, ohne Einfluss auf den Hauptchat</string>
     <string name="side_chats_saved">LibreChat-Nebenchats</string>
-    <string name="side_chats_saved_desc">Wie in LibreChat im Web. Jeder Nebenchat wird als eigener Chat in deiner Chatliste gespeichert, mit demselben Namen wie das Original und ohne Verweis darauf. Du kannst ihn als Hauptchat öffnen und dort weitermachen, musst nicht benötigte aber selbst löschen.</string>
+    <string name="side_chats_saved_desc">Wie in LibreChat im Web. Jeder Nebenchat wird als eigener Chat in deiner Chatliste gespeichert, den du öffnen und fortsetzen kannst.</string>
+    <string name="side_chats_saved_summary">Als eigene Chats gespeichert</string>
     <string name="chat_header_content_title_option">Titel</string>
     <string name="chat_header_content_model">Modell</string>
     <string name="chat_header_content_none">Nichts</string>

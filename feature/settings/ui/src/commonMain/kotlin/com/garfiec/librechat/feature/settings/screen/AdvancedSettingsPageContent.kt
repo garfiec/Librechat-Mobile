@@ -171,20 +171,10 @@ fun AdvancedSettingsPageContent(
             optionLabel = { webSearchFirstLabel(it) },
             optionDescription = { webSearchFirstDescription(it) },
         )
-        ChatSettingDialog.SIDE_CHATS -> RadioSelectionDialog(
-            title = stringResource(Res.string.side_chats_title),
-            description = stringResource(Res.string.side_chats_desc),
-            options = SideChatStorage.entries,
+        ChatSettingDialog.SIDE_CHATS -> SideChatStorageDialog(
             selected = chat.sideChatStorage,
             onSave = saveAndClose(actions.onSideChatStorage),
             onDismiss = dismissDialog,
-            optionLabel = { sideChatStorageLabel(it) },
-            optionDescription = {
-                when (it) {
-                    SideChatStorage.TEMPORARY -> stringResource(Res.string.side_chats_temporary_desc)
-                    SideChatStorage.SAVED -> stringResource(Res.string.side_chats_saved_desc)
-                }
-            },
         )
         ChatSettingDialog.ARTIFACTS_MODE -> RadioSelectionDialog(
             title = stringResource(CoreUiRes.string.artifacts_mode_title),
@@ -263,12 +253,6 @@ fun AdvancedSettingsPageContent(
             onDismiss = onDismissServerHeaders,
         )
     }
-}
-
-@Composable
-private fun sideChatStorageLabel(storage: SideChatStorage): String = when (storage) {
-    SideChatStorage.TEMPORARY -> stringResource(Res.string.side_chats_temporary)
-    SideChatStorage.SAVED -> stringResource(Res.string.side_chats_saved)
 }
 
 /** One Advanced section's rows; a section without rows is left out. */

@@ -1366,6 +1366,7 @@
     <string name="side_chat_new">گفتگوی جانبی جدید</string>
     <string name="side_chat_switch">تعویض گفتگوی جانبی</string>
     <string name="side_chat_ended">پایان‌یافته</string>
+    <string name="side_chat_saved">ذخیره‌شده</string>
     <string name="side_chat_ended_placeholder">این گفتگوی جانبی به پایان رسیده است</string>
     <string name="side_chat_changed">گفتگو از زمان شروع این گفتگوی جانبی تغییر کرده است. برای ادامه پرسیدن، یک گفتگوی جانبی جدید شروع کنید.</string>
     <string name="side_chat_placeholder">سؤال جانبی</string>

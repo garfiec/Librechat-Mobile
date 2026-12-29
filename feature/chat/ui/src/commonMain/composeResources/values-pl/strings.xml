@@ -1428,6 +1428,7 @@
     <string name="side_chat_new">Nowy czat poboczny</string>
     <string name="side_chat_switch">Przełącz czat poboczny</string>
     <string name="side_chat_ended">Zakończony</string>
+    <string name="side_chat_saved">Zapisany</string>
     <string name="side_chat_ended_placeholder">Ten czat poboczny się zakończył</string>
     <string name="side_chat_changed">Czat zmienił się od rozpoczęcia tego czatu pobocznego. Rozpocznij nowy czat poboczny, aby dalej zadawać pytania.</string>
     <string name="side_chat_placeholder">Zapytaj na boku</string>

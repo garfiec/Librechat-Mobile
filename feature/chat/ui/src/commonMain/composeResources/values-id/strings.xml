@@ -1335,6 +1335,7 @@
     <string name="side_chat_new">Obrolan samping baru</string>
     <string name="side_chat_switch">Ganti obrolan samping</string>
     <string name="side_chat_ended">Selesai</string>
+    <string name="side_chat_saved">Disimpan</string>
     <string name="side_chat_ended_placeholder">Obrolan samping ini telah berakhir</string>
     <string name="side_chat_changed">Obrolan telah berubah sejak obrolan samping ini dimulai. Mulai obrolan samping baru untuk terus bertanya.</string>
     <string name="side_chat_placeholder">Tanya di samping</string>

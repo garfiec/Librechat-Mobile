@@ -1427,6 +1427,7 @@
     <string name="side_chat_new">新旁聊</string>
     <string name="side_chat_switch">切换旁聊</string>
     <string name="side_chat_ended">已结束</string>
+    <string name="side_chat_saved">已保存</string>
     <string name="side_chat_ended_placeholder">此旁聊已结束</string>
     <string name="side_chat_changed">此旁聊开始后，聊天已有变更。请开始新的旁聊以继续提问。</string>
     <string name="side_chat_placeholder">旁边问一句</string>

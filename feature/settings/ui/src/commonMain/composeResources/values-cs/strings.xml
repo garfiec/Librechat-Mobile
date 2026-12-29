@@ -276,11 +276,14 @@
     <string name="web_search_first_built_in">Nejdřív vestavěné vyhledávání</string>
     <string name="web_search_first_built_in_desc">Vlastní vyhledávání poskytovatele modelu (OpenAI, Claude, Gemini, OpenRouter). U ostatních modelů se použije vyhledávání LibreChat.</string>
     <string name="side_chats_title">Vedlejší chaty</string>
-    <string name="side_chats_desc">Vedlejší chat odpovídá na otázky k chatu, aniž by do něj něco přidal. Zvolte, kde se tyto otázky uchovají. Platí pro vedlejší chaty, které začnete od této chvíle.</string>
+    <string name="side_chats_desc">Ptejte se na chat stranou, aniž byste do něj něco přidali. Volba platí pro vedlejší chaty, které začnete od této chvíle.</string>
+    <string name="side_chats_recommended">Doporučeno</string>
     <string name="side_chats_temporary">Vedlejší chaty Switchboard</string>
-    <string name="side_chats_temporary_desc">Doporučeno. Běží ve skryté kopii, která se smaže, když chat opustíte, takže seznam chatů zůstane přehledný a není co uklízet. Skončí, jakmile chat pokračuje, a nelze ho uchovat.</string>
+    <string name="side_chats_temporary_desc">Dočasný chat na otázky, který neovlivní hlavní chat.</string>
+    <string name="side_chats_temporary_summary">Dočasný, neovlivní hlavní chat</string>
     <string name="side_chats_saved">Vedlejší chaty LibreChat</string>
-    <string name="side_chats_saved_desc">Jako na webu LibreChat. Každý vedlejší chat se uloží do seznamu jako samostatný chat, se stejným názvem jako původní a bez odkazu zpět. Můžete ho otevřít jako hlavní chat a pokračovat v něm, ale nepotřebné musíte smazat sami.</string>
+    <string name="side_chats_saved_desc">Jako na webu LibreChat. Každý vedlejší chat se uloží do seznamu jako samostatný chat, který můžete otevřít a pokračovat v něm.</string>
+    <string name="side_chats_saved_summary">Ukládají se jako samostatné chaty</string>
     <string name="chat_header_content_title_option">Název</string>
     <string name="chat_header_content_model">Model</string>
     <string name="chat_header_content_none">Nic</string>
