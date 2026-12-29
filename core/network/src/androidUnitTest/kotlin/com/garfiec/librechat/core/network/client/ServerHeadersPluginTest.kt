@@ -157,7 +157,7 @@ class ServerHeadersPluginTest {
     fun `a cross-authority redirect drops the gateway headers`() = runTest {
         // FilesApi.downloadFromUrl fetches a SERVER-SUPPLIED absolute URL. A hostile or misconfigured
         // deployment answers with a same-host URL that 302s off-domain; Ktor's HttpRedirect copies
-        // every header to the target and strips only Authorization. The secret is long-lived and never
+        // every custom header to the target. The secret is long-lived and never
         // rotates, so one leak is network-level access to the whole deployment.
         val seen = mutableListOf<HttpRequestData>()
         val engine = MockEngine { request ->

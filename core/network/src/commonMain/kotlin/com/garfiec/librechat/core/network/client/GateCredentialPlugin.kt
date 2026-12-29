@@ -25,9 +25,8 @@ internal val CallGateCredentialKey = AttributeKey<GateCredential>("CallGateCrede
  * [AccessGatewayException] the detection throws for a refused credential.
  *
  * Mirrors [ServerHeadersPlugin]'s two phases: attach in `State` (the base URL is applied by then), and
- * strip or re-apply per redirect hop in `HttpSend`, because Ktor's redirect copies every header but
- * `Authorization` to the next host. The credential is read at attach time, never cached: a refresh
- * revokes the previous access token at once.
+ * strip or re-apply per redirect hop in `HttpSend`, because the attach phase runs once per call. The
+ * credential is read at attach time, never cached: a refresh revokes the previous access token at once.
  */
 class GateCredentialPlugin private constructor(
     private val provider: GateCredentialProvider,
@@ -64,11 +63,13 @@ class GateCredentialPlugin private constructor(
                 val sameAuthority = baseUrl != null && isSameServerAuthority(request.url, baseUrl)
                 val forCall = request.attributes.getOrNull(CallGateCredentialKey)
                 // Both directions: a chain can leave the server and come back (origin, object store,
-                // origin), and the attach phase runs once per call, not per hop.
+                // origin), and the attach phase runs once per call, not per hop. Re-applied even when the
+                // key says applied: Ktor drops both credential headers off-site itself, and under
+                // `HttpRequestRetry` the key is only ever removed from a copy.
                 if (applied != null && !sameAuthority) {
                     request.headers.stripGateCredential(applied)
                     request.attributes.remove(AppliedGateCredentialKey)
-                } else if (applied == null && forCall != null && sameAuthority) {
+                } else if (forCall != null && sameAuthority) {
                     request.headers.applyGateCredential(forCall)
                     request.attributes.put(AppliedGateCredentialKey, forCall)
                 }

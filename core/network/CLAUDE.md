@@ -141,7 +141,7 @@ from the `RequestIdentity` snapshot (rendered by `sseCustomHeaderLines`).
 - **Must NOT reuse `AuthInterceptorPlugin`'s `skipPaths`**: that would keep the gateway credential off
   `auth/login`/`auth/refresh` and make sign-in impossible.
 - **The cross-authority strip must stay in the `HttpSend` interceptor.** `HttpRedirect` copies every
-  header to the redirect target (stripping only `Authorization`) and re-executes below the request
+  header to the redirect target (except `Authorization`, `Proxy-Authorization` and `Cookie`) and re-executes below the request
   pipeline, so a `State`-phase host check can't see the new host. Reachable via
   `FilesApi.downloadFromUrl`.
 - Scoping is `isSameServerAuthority` (scheme + host + port, fail-closed), stricter than the bearer's

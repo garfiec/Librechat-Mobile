@@ -210,11 +210,18 @@ internal fun HeadersBuilder.applyCustomHeaders(custom: Map<String, String>) {
     }
 }
 
+/** [applyCustomHeaders] for a request that may already carry some of [custom]; never duplicates one. */
+internal fun HeadersBuilder.restoreCustomHeaders(custom: Map<String, String>) {
+    val missing = CustomHeaderRules.sanitize(custom)
+        .filterKeys { it.equals(HttpHeaders.Cookie, ignoreCase = true) || it !in this }
+    applyCustomHeaders(missing)
+}
+
 /**
  * Undo [applyCustomHeaders] for a request that is about to leave the server's authority (a redirect
- * off-domain). Ktor's `HttpRedirect` copies every header to the new target and strips only
- * `Authorization`, so without this a server-supplied redirect would hand a long-lived, non-rotating
- * gateway secret to an arbitrary host.
+ * off-domain). Ktor's `HttpRedirect` copies every header to the new target except `Authorization`,
+ * `Proxy-Authorization` and `Cookie`, so without this a server-supplied redirect would hand a
+ * long-lived, non-rotating gateway secret to an arbitrary host.
  *
  * `Cookie` is unpicked segment-wise rather than dropped wholesale, so the app's own cookie survives a
  * strip of the user's.

@@ -61,9 +61,8 @@ private val ImageCookieRetriedKey = AttributeKey<String>("ImageCookieRetriedFor"
  *   token slot holds a *staged* sign-in's credential during that flow, and sending it to the server
  *   being added is the exact leak the pending identity exists to prevent.
  * - **Stripped on a cross-authority redirect** (and re-applied on return). Ktor's `HttpRedirect`
- *   copies every header to the new target and strips only `Authorization`; [stripCustomHeaders]
- *   deliberately unpicks only the *user's* cookie segments. Without this, a `/images/` 302 off-domain
- *   hands the refresh token to a foreign host.
+ *   drops `Cookie` only when the authority changes, so without this a `/images/` 302 to another path
+ *   on the same server would carry the refresh token there.
  *
  * ### The rotation race
  *
