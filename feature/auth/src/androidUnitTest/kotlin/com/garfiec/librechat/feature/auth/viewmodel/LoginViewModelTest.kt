@@ -76,6 +76,7 @@ class LoginViewModelTest {
         every { configRepository.startupConfig } returns configFlow
         // No add-account flow pending: the VM reads the global config + live server URL.
         every { accountSwitcher.pendingAdd } returns null
+        coEvery { accountSwitcher.reauthAccount() } returns null
         every { ssoRiskDataStore.acknowledged } returns flowOf(false)
         coEvery { bannerRepository.getBanner() } returns Result.Success(null)
         coEvery { accountSwitcher.withPendingIdentity<Any?>(any()) } coAnswers { firstArg<suspend () -> Any?>().invoke() }
@@ -110,6 +111,40 @@ class LoginViewModelTest {
         assertThat(restored.uiState.value.email).isEqualTo("user@example.com")
         assertThat(restored.uiState.value.password).isEmpty()
         assertThat(handle.keys().map { handle.get<Any>(it) }).doesNotContain("password123")
+    }
+
+    private val expired =
+        AccountEntry("a1", "https://chat.example.com", "Me", lastActiveAt = 0L, email = "me@example.com")
+
+    @Test
+    fun `signing back in to an account fills in its email`() = runTest {
+        coEvery { accountSwitcher.reauthAccount() } returns expired
+        configFlow.value = StartupConfig()
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.email).isEqualTo("me@example.com")
+    }
+
+    @Test
+    fun `a typed email is kept over the known one, a cleared field included`() = runTest {
+        coEvery { accountSwitcher.reauthAccount() } returns expired
+        viewModel = createViewModel()
+        viewModel.onEmailChanged("")
+        configFlow.value = StartupConfig()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.email).isEmpty()
+    }
+
+    @Test
+    fun `an LDAP username sign-in is not given the email`() = runTest {
+        coEvery { accountSwitcher.reauthAccount() } returns expired
+        configFlow.value = StartupConfig(ldap = LdapConfig(enabled = true, username = true))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.email).isEmpty()
     }
 
     @Test

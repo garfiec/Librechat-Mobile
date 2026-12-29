@@ -231,7 +231,8 @@ internal fun adjacentAccountId(accounts: List<AccountUiModel>, delta: Int): Stri
  * The roster bottom sheet: every signed-in account (active first), tap to switch, per-row remove
  * (confirmed by [RemoveAccountDialog], hoisted by the caller), and an add-account entry. A null
  * [onRemoveAccountRequest] or [onAddAccount] leaves that action out, for a sheet that only switches
- * (a sign-in screen's way to another signed-in account).
+ * (a sign-in screen's way to another signed-in account). [onAddAccount] gets the id of the signed-out
+ * account that was tapped, to sign back in to, or null from the add entry.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -239,7 +240,7 @@ fun AccountSwitcherSheet(
     accounts: List<AccountUiModel>,
     onSwitchAccount: (String) -> Unit,
     onRemoveAccountRequest: ((AccountUiModel) -> Unit)?,
-    onAddAccount: (() -> Unit)?,
+    onAddAccount: ((reauthAccountId: String?) -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -267,7 +268,7 @@ fun AccountSwitcherSheet(
                     onClick = {
                         when {
                             account.isActive -> Unit
-                            account.needsSignIn -> onAddAccount?.invoke()
+                            account.needsSignIn -> onAddAccount?.invoke(account.accountId)
                             else -> onSwitchAccount(account.accountId)
                         }
                     },
@@ -275,7 +276,7 @@ fun AccountSwitcherSheet(
                     dragSelection = dragSelection,
                 )
             }
-            if (onAddAccount != null) AddAccountRow(onAddAccount, dragSelection)
+            if (onAddAccount != null) AddAccountRow({ onAddAccount(null) }, dragSelection)
             Spacer(modifier = Modifier.height(8.dp))
         }
     }

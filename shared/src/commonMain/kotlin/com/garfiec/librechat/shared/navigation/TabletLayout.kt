@@ -275,8 +275,8 @@ fun TabletLayout(
                             onSwitchAccount = { accountId ->
                                 navHostViewModel.switchAccount(accountId)
                             },
-                            onAddAccount = {
-                                navigator.navigate(AddAccountServerUrl)
+                            onAddAccount = { reauthAccountId ->
+                                navigator.navigate(AddAccountServerUrl(reauthAccountId))
                             },
                             modifier = sidebarModifier,
                         )

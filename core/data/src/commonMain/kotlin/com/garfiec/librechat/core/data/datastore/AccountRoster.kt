@@ -86,14 +86,14 @@ class AccountRoster(
     }
 
     /**
-     * Refresh [accountId]'s display label + avatar — one atomic edit, touching nothing else (no
+     * Refresh [accountId]'s display label, avatar and email — one atomic edit, touching nothing else (no
      * activation, no recency bump). The session-start backfill path: a migrated pre-roster entry is
      * seeded with the server-host fallback (no `User` payload exists at migration time), and a
      * stay-logged-in user never re-runs the login path that would overwrite it. No-op if
      * [accountId] isn't in the roster.
      */
-    suspend fun updateDisplay(accountId: String, displayLabel: String, avatarUrl: String?) {
-        updateEntry(accountId) { it.copy(displayLabel = displayLabel, avatarUrl = avatarUrl) }
+    suspend fun updateDisplay(accountId: String, displayLabel: String, avatarUrl: String?, email: String?) {
+        updateEntry(accountId) { it.copy(displayLabel = displayLabel, avatarUrl = avatarUrl, email = email) }
     }
 
     /** Replace only [accountId]'s avatar — the profile-picture upload path. No-op if [accountId] isn't in the roster. */

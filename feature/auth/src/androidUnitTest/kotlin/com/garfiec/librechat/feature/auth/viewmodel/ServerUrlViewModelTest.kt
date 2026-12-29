@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.result.FailureKind
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AccountEntry
 import com.garfiec.librechat.core.data.datastore.AccountRoster
+import com.garfiec.librechat.core.data.datastore.RosterSnapshot
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.gate.GateAccess
 import com.garfiec.librechat.core.data.gate.GateSignInDetails
@@ -99,6 +100,7 @@ class ServerUrlViewModelTest {
 
     private fun createViewModel(
         addAccount: Boolean,
+        reauthAccountId: String? = null,
         cleartextBlockedForDomainNames: Boolean = false,
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ) = ServerUrlViewModel(
@@ -109,6 +111,7 @@ class ServerUrlViewModelTest {
         accountRoster = accountRoster,
         savedStateHandle = savedStateHandle,
         addAccount = addAccount,
+        reauthAccountId = reauthAccountId,
         cleartextBlockedForDomainNames = cleartextBlockedForDomainNames,
         gateAccess = gateAccess,
         certificateTrust = certificateTrust,
@@ -199,6 +202,28 @@ class ServerUrlViewModelTest {
         coVerify(exactly = 0) { accountSwitcher.prepareForSignIn(any()) }
         coVerify(exactly = 0) { serverDataStore.setServerUrl(any()) }
         coVerify(exactly = 0) { configRepository.publishStartupConfig(any()) }
+    }
+
+    @Test
+    fun `signing back in to an account connects to its server on its own, once`() = runTest(testDispatcher) {
+        val lanUrl = "http://192.168.1.5:3080"
+        coEvery { accountRoster.snapshot() } returns RosterSnapshot(
+            listOf(
+                AccountEntry("live", liveUrl, "Live", lastActiveAt = 2L),
+                AccountEntry("expired", lanUrl, "Expired", lastActiveAt = 1L),
+            ),
+            activeId = "live",
+        )
+        val viewModel = createViewModel(addAccount = true, reauthAccountId = "expired")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.url).isEqualTo(lanUrl)
+        assertThat(viewModel.uiState.value.isValidated).isTrue()
+        coVerify(exactly = 1) { accountSwitcher.beginAdd(lanUrl, null, "expired") }
+
+        viewModel.consumeValidated()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isValidated).isFalse()
     }
 
     /**

@@ -56,11 +56,12 @@ class AccountRosterTest {
         val roster = AccountRoster(createDataStore("update-display"), json)
         roster.upsertAndActivate(entry(label = "chat.example.com")) // migration-style host fallback
 
-        roster.updateDisplay(accountId, displayLabel = "Alice", avatarUrl = "https://a/avatar.png")
+        roster.updateDisplay(accountId, displayLabel = "Alice", avatarUrl = "https://a/avatar.png", email = "alice@example.com")
 
         val snap = roster.snapshot()
         assertThat(snap.activeEntry?.displayLabel).isEqualTo("Alice")
         assertThat(snap.activeEntry?.avatarUrl).isEqualTo("https://a/avatar.png")
+        assertThat(snap.activeEntry?.email).isEqualTo("alice@example.com")
         assertThat(snap.activeEntry?.lastActiveAt).isEqualTo(1L) // recency untouched
         assertThat(snap.activeId).isEqualTo(accountId)
     }
@@ -70,7 +71,7 @@ class AccountRosterTest {
         val roster = AccountRoster(createDataStore("update-display-miss"), json)
         roster.upsertAndActivate(entry(label = "Alice"))
 
-        roster.updateDisplay("other:account", displayLabel = "Mallory", avatarUrl = null)
+        roster.updateDisplay("other:account", displayLabel = "Mallory", avatarUrl = null, email = null)
 
         val snap = roster.snapshot()
         assertThat(snap.entries).hasSize(1)

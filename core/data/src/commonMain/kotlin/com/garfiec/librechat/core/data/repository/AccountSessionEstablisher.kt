@@ -95,6 +95,7 @@ class AccountSessionEstablisher(
                 serverUrl = baseUrl,
                 displayLabel = user.displayLabel(baseUrl),
                 avatarUrl = user.avatar?.takeIf { it.isNotBlank() },
+                email = user.email.takeIf { it.isNotBlank() },
                 lastActiveAt = Clock.System.now().toEpochMilliseconds(),
             ),
         )

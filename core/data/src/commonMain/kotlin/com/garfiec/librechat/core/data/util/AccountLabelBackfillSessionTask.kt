@@ -9,7 +9,7 @@ import com.garfiec.librechat.core.data.repository.displayLabel
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 
 /**
- * Refreshes the active account's roster display label + avatar from the live user profile when a
+ * Refreshes the active account's roster display label, avatar and email from the live user profile when a
  * session starts. Fresh logins already write these (establish / add-completion); this covers the
  * entries those paths never touch: a migrated pre-roster account (seeded with the server-host
  * fallback because no `User` payload exists at migration time) and server-side profile changes for
@@ -31,6 +31,7 @@ class AccountLabelBackfillSessionTask(
             accountId = active.value,
             displayLabel = user.displayLabel(serverUrlProvider.awaitBaseUrl()),
             avatarUrl = user.avatar?.takeIf { it.isNotBlank() },
+            email = user.email.takeIf { it.isNotBlank() },
         )
     }
 }
