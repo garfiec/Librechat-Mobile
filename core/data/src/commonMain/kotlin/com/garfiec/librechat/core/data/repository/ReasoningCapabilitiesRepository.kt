@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.reasoning.ModelReasoning
@@ -48,8 +49,10 @@ class ReasoningCapabilitiesRepositoryImpl(
     override suspend fun catalog(endpoint: String): Result<ReasoningCatalog>? {
         val version = configRepository.detectedBackendVersion.value ?: return null
         if (!BackendVersion.isCompatibleOrNewer(version, MIN_VERSION)) return null
-        val key = activeAccountProvider.awaitResolvedAccount().toString() to endpoint
+        activeAccountProvider.awaitResolvedAccount()
         return mutex.withLock {
+            val accountId = activeAccountProvider.currentAccountId()?.value ?: return@withLock null
+            val key = accountId to endpoint
             cache[key]?.takeIf { nowMs() < it.expiresAtMs }?.let { return@withLock Result.Success(it) }
             cache.remove(key)
             val requestedAt = nowMs()
@@ -59,7 +62,9 @@ class ReasoningCapabilitiesRepositoryImpl(
                         models = result.data.capabilities[endpoint].orEmpty(),
                         expiresAtMs = requestedAt + result.data.expiresInMs.coerceAtLeast(0),
                     )
-                    cache[key] = catalog
+                    if (activeAccountProvider.currentAccountId()?.value == accountId) {
+                        cache[key] = catalog
+                    }
                     Result.Success(catalog)
                 }
                 is Result.Error -> result

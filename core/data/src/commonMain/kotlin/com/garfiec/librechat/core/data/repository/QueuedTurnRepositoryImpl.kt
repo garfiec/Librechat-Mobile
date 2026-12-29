@@ -96,32 +96,37 @@ class QueuedTurnRepositoryImpl(
     private suspend fun <T> call(
         latchWhenAbsent: Boolean = true,
         block: suspend () -> QueuedTurnOutcome<T>,
-    ): QueuedTurnOutcome<T> = apiCallCatching(block) { e ->
-        val api = e as? ApiException
-        // A middleware refusal (rate limit, ban, moderation) answers before the controller runs,
-        // so it proves nothing was committed — on a 200, which the status test below cannot read.
-        api?.chatRefusalText?.let { text ->
-            return@apiCallCatching QueuedTurnOutcome.Rejected(
-                statusCode = api.statusCode,
-                code = StreamErrorType.parse(text)?.wire,
-                message = StreamErrorType.refusalMarker(text) ?: api.message,
-            )
-        }
-        val code = ServerErrorCode.generationCodeOf(api?.body)
-        classify(api?.statusCode, code, api?.message).also {
-            // **Only an UNCODED answer latches.** A coded `QUEUED_TURNS_UNSUPPORTED` is
-            // `authorizeConversation` saying THIS conversation is ineligible — it is not an agents
-            // conversation, or its agent is ephemeral, which is an everyday case here. Latching
-            // that would disable the feature for the whole account after one ephemeral-agent chat,
-            // silently and for the rest of the session. An uncoded 404/501 is the route itself
-            // being absent, which is a property of the deployment.
-            if (it is QueuedTurnOutcome.Unsupported && code == null && latchWhenAbsent) latch()
+    ): QueuedTurnOutcome<T> {
+        val origin = activeAccountId()
+        return apiCallCatching(block) { e ->
+            val api = e as? ApiException
+            // A middleware refusal (rate limit, ban, moderation) answers before the controller runs,
+            // so it proves nothing was committed — on a 200, which the status test below cannot read.
+            api?.chatRefusalText?.let { text ->
+                return@apiCallCatching QueuedTurnOutcome.Rejected(
+                    statusCode = api.statusCode,
+                    code = StreamErrorType.parse(text)?.wire,
+                    message = StreamErrorType.refusalMarker(text) ?: api.message,
+                )
+            }
+            val code = ServerErrorCode.generationCodeOf(api?.body)
+            classify(api?.statusCode, code, api?.message).also {
+                // **Only an UNCODED answer latches.** A coded `QUEUED_TURNS_UNSUPPORTED` is
+                // `authorizeConversation` saying THIS conversation is ineligible — it is not an agents
+                // conversation, or its agent is ephemeral, which is an everyday case here. Latching
+                // that would disable the feature for the whole account after one ephemeral-agent chat,
+                // silently and for the rest of the session. An uncoded 404/501 is the route itself
+                // being absent, which is a property of the deployment.
+                if (it is QueuedTurnOutcome.Unsupported && code == null && latchWhenAbsent) latch(origin)
+            }
         }
     }
 
-    private suspend fun latch() = latchMutex.withLock {
-        unsupportedFor = activeAccountId()
-        unsupportedLatched = true
+    private suspend fun latch(origin: String?) = latchMutex.withLock {
+        if (origin != null && activeAccountId() == origin) {
+            unsupportedFor = origin
+            unsupportedLatched = true
+        }
     }
 
     private fun activeAccountId(): String? = activeAccountProvider.currentAccountId()?.value

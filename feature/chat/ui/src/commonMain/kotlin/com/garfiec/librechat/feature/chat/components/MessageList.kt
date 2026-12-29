@@ -90,6 +90,8 @@ fun MessageList(
     streamingThinking: () -> String = { "" },
     /** The compaction summary the live run is writing; see [StreamingMessageBubble]. */
     streamingSummary: String = "",
+    streamingSegments: List<com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment> = emptyList(),
+    streamingSegmentText: (String) -> String = { "" },
     activeToolCalls: List<ActiveToolCall> = emptyList(),
     /** Calls whose sandbox is cold-booting; see `MessagesState.sandboxStartingToolCallIds`. */
     sandboxStartingToolCallIds: Set<String> = emptySet(),
@@ -514,6 +516,7 @@ fun MessageList(
     val currentIsStreaming by rememberUpdatedState(isStreaming)
     val currentIsNearBottom by rememberUpdatedState(isNearBottom)
     val currentSyncHold by rememberUpdatedState(syncHold)
+    val currentExtraEndPx by rememberUpdatedState(extraEndPx)
     OpenedTailEffect(
         listState = listState,
         state = follower,
@@ -549,7 +552,7 @@ fun MessageList(
                 viewportEnd = info.viewportEndOffset,
                 restLine = info.viewportEndOffset - info.afterContentPadding,
                 nearTail = currentIsNearBottom.value,
-                overhang = info.tailOverhang(extraEndPx),
+                overhang = info.tailOverhang(currentExtraEndPx),
             ) to pinnedToTail
         }.collect { (rest, pinned) ->
             if (!listHasFocus && currentFocusRequest == null && !currentIsStreaming && !currentSyncHold()) {
@@ -560,7 +563,7 @@ fun MessageList(
                     coroutineScope.launch {
                         follower.programmaticScroll = true
                         try {
-                            listState.scrollToTail(itemCount - 1, extraEndPx)
+                            listState.scrollToTail(itemCount - 1, currentExtraEndPx)
                         } finally {
                             follower.programmaticScroll = false
                         }
@@ -918,31 +921,31 @@ fun MessageList(
                     // The message the reply answers, which its saved message names as its parent.
                     val replyScope =
                         expansionScope(ExpansionPane.PRIMARY, displayMessages.lastOrNull()?.message?.messageId)
-                    item(key = streamingSlotKey) {
-                        ProvideMarkdownMedia(liveAttachments, baseUrl) {
-                            StreamingMessageBubble(
-                                streamingContent = streamingContent(),
-                                senderName = streamingSenderName,
-                                avatar = streamingAvatar,
-                                authorHidden = streamingAuthorHidden,
-                                fontSizeMultiplier = fontSizeMultiplier,
-                                chatLayoutStyle = chatLayoutStyle,
-                                showAvatars = showAvatars,
-                                showBubbles = showBubbles,
-                                useKatex = useKatex,
-                                streamingThinking = streamingThinking(),
-                                streamingSummary = streamingSummary,
-                                // Inside the reply, under its sender row, where the finalized
-                                // message draws the cards that replace them.
-                                pendingSkills = pendingSkills,
-                                waiting = holdsReply,
-                            )
+                    if (holdsReply || streamingSegments.isEmpty()) {
+                        item(key = streamingSlotKey) {
+                            ProvideMarkdownMedia(liveAttachments, baseUrl) {
+                                StreamingMessageBubble(
+                                    streamingContent = streamingContent(),
+                                    senderName = streamingSenderName,
+                                    avatar = streamingAvatar,
+                                    authorHidden = streamingAuthorHidden,
+                                    fontSizeMultiplier = fontSizeMultiplier,
+                                    chatLayoutStyle = chatLayoutStyle,
+                                    showAvatars = showAvatars,
+                                    showBubbles = showBubbles,
+                                    useKatex = useKatex,
+                                    streamingThinking = streamingThinking(),
+                                    streamingSummary = streamingSummary,
+                                    // Inside the reply, under its sender row, where the finalized
+                                    // message draws the cards that replace them.
+                                    pendingSkills = pendingSkills,
+                                    waiting = holdsReply,
+                                )
+                            }
                         }
-                    }
 
-                    // The live reply's other rows join the list when a send's reply content comes in.
-                    if (!holdsReply) {
-                        if (renderedToolCalls.isNotEmpty()) {
+                        // The live reply's other rows join the list when a send's reply content comes in.
+                        if (!holdsReply && renderedToolCalls.isNotEmpty()) {
                             items(
                                 items = renderedToolCalls,
                                 key = { "tool_call_${it.id}" },
@@ -962,7 +965,131 @@ fun MessageList(
                                 }
                             }
                         }
+                    } else {
+                        val toolCallsById = renderedToolCalls.associateBy { it.id }
+                        val shownToolCallIds = mutableSetOf<String>()
+                        val lastToolCallId = renderedToolCalls.lastOrNull()?.id
+                        val hasLeadingHeader = streamingSegments.firstOrNull() is
+                            com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Text
 
+                        if (!hasLeadingHeader) {
+                            item(key = streamingSlotKey) {
+                                ProvideMarkdownMedia(liveAttachments, baseUrl) {
+                                    StreamingMessageBubble(
+                                        streamingContent = "",
+                                        senderName = streamingSenderName,
+                                        avatar = streamingAvatar,
+                                        authorHidden = streamingAuthorHidden,
+                                        fontSizeMultiplier = fontSizeMultiplier,
+                                        chatLayoutStyle = chatLayoutStyle,
+                                        showAvatars = showAvatars,
+                                        showBubbles = showBubbles,
+                                        useKatex = useKatex,
+                                        streamingThinking = streamingThinking(),
+                                        streamingSummary = streamingSummary,
+                                        pendingSkills = pendingSkills,
+                                        waiting = false,
+                                        showWaitingWhenEmpty = false,
+                                    )
+                                }
+                            }
+                        }
+
+                        streamingSegments.forEachIndexed { index, segment ->
+                            val isFirst = hasLeadingHeader && index == 0
+                            val afterSteer = index > 0 &&
+                                streamingSegments[index - 1] is
+                                com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Steer
+                            val itemKey = if (isFirst) streamingSlotKey else segment.key
+                            when (segment) {
+                                is com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Text -> {
+                                    item(key = itemKey, contentType = "streaming_text") {
+                                        ProvideMarkdownMedia(liveAttachments, baseUrl) {
+                                            StreamingMessageBubble(
+                                                streamingContent = streamingSegmentText(segment.key),
+                                                senderName = streamingSenderName,
+                                                avatar = streamingAvatar,
+                                                authorHidden = if (isFirst) streamingAuthorHidden else !afterSteer,
+                                                fontSizeMultiplier = fontSizeMultiplier,
+                                                chatLayoutStyle = chatLayoutStyle,
+                                                showAvatars = showAvatars,
+                                                showBubbles = showBubbles,
+                                                useKatex = useKatex,
+                                                streamingThinking = if (isFirst) streamingThinking() else "",
+                                                streamingSummary = if (isFirst) streamingSummary else "",
+                                                pendingSkills = if (isFirst) pendingSkills else emptyList(),
+                                                waiting = false,
+                                            )
+                                        }
+                                    }
+                                }
+                                is com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.ToolCall -> {
+                                    val toolCall = toolCallsById[segment.toolCallId]
+                                    if (toolCall != null) {
+                                        shownToolCallIds += toolCall.id
+                                        item(key = "tool_call_${toolCall.id}", contentType = "tool_call") {
+                                            CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                                                StreamingToolCallCard(
+                                                    toolCall = toolCall,
+                                                    modifier = Modifier.streamingContentColumnPadding(
+                                                        chatLayoutStyle,
+                                                        showAvatars,
+                                                        showBubbles,
+                                                    ),
+                                                    baseUrl = baseUrl,
+                                                    streamingAttachments = streamingWorkspace.inline,
+                                                    showImageDescriptions = showImageDescriptions,
+                                                    sandboxStarting = toolCall.id in sandboxStartingToolCallIds,
+                                                    isLatestStep = toolCall.id == lastToolCallId,
+                                                    replyLength = replyLength,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                is com.garfiec.librechat.feature.chat.viewmodel.LiveReplySegment.Steer -> {
+                                    item(key = segment.key, contentType = "streaming_steer") {
+                                        SteerContentPart(
+                                            text = segment.text,
+                                            userName = userName,
+                                            userAvatarUrl = userAvatarUrl,
+                                            fontSizeMultiplier = fontSizeMultiplier,
+                                            useKatex = useKatex,
+                                            modifier = Modifier.streamingContentColumnPadding(
+                                                chatLayoutStyle,
+                                                showAvatars,
+                                                showBubbles,
+                                            ),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        val remainingToolCalls = renderedToolCalls.filter { it.id !in shownToolCallIds }
+                        if (remainingToolCalls.isNotEmpty()) {
+                            items(
+                                items = remainingToolCalls,
+                                key = { "tool_call_${it.id}" },
+                                contentType = { "tool_call" },
+                            ) { toolCall ->
+                                CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                                    StreamingToolCallCard(
+                                        toolCall = toolCall,
+                                        modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
+                                        baseUrl = baseUrl,
+                                        streamingAttachments = streamingWorkspace.inline,
+                                        showImageDescriptions = showImageDescriptions,
+                                        sandboxStarting = toolCall.id in sandboxStartingToolCallIds,
+                                        isLatestStep = toolCall.id == lastToolCallId,
+                                        replyLength = replyLength,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (!holdsReply) {
                         if (streamingWorkspace.changes.isNotEmpty()) {
                             item(key = "streaming_workspace_changes", contentType = "workspace_changes") {
                                 CompositionLocalProvider(LocalExpansionScope provides replyScope) {

@@ -11,8 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.layout
@@ -64,7 +67,7 @@ internal fun buildKatexHtml(escapedLatex: String, displayMode: Boolean, textColo
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file: data:; img-src data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file: data:; img-src data:; form-action 'none';">
 <link rel="stylesheet" href="katex/katex.min.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -91,7 +94,7 @@ try {
     displayMode: $displayMode,
     throwOnError: false,
     strict: false,
-    trust: true
+    trust: false
   });
 } catch(e) {
   document.getElementById("math").textContent = "$escapedLatex";
@@ -147,6 +150,7 @@ private fun KatexLatexBlock(
     }
     val assetBase = rememberWebAssetBaseUrl() ?: return
     val contentHeight = remember { mutableIntStateOf(0) }
+    var loadedHtml by remember { mutableStateOf("") }
 
     AndroidView(
         modifier = modifier
@@ -184,16 +188,20 @@ private fun KatexLatexBlock(
                     "UTF-8",
                     null,
                 )
+                loadedHtml = html
             }
         },
         update = { webView ->
-            webView.loadDataWithBaseURL(
-                assetBase,
-                html,
-                "text/html",
-                "UTF-8",
-                null,
-            )
+            if (html != loadedHtml) {
+                webView.loadDataWithBaseURL(
+                    assetBase,
+                    html,
+                    "text/html",
+                    "UTF-8",
+                    null,
+                )
+                loadedHtml = html
+            }
         },
         onRelease = { webView ->
             webView.stopLoading()
@@ -216,6 +224,7 @@ private fun KatexLatexInline(
     }
     val assetBase = rememberWebAssetBaseUrl() ?: return
     val contentHeight = remember { mutableIntStateOf(0) }
+    var loadedHtml by remember { mutableStateOf("") }
 
     AndroidView(
         modifier = modifier.cssHeight(contentHeight),
@@ -250,16 +259,20 @@ private fun KatexLatexInline(
                     "UTF-8",
                     null,
                 )
+                loadedHtml = html
             }
         },
         update = { webView ->
-            webView.loadDataWithBaseURL(
-                assetBase,
-                html,
-                "text/html",
-                "UTF-8",
-                null,
-            )
+            if (html != loadedHtml) {
+                webView.loadDataWithBaseURL(
+                    assetBase,
+                    html,
+                    "text/html",
+                    "UTF-8",
+                    null,
+                )
+                loadedHtml = html
+            }
         },
         onRelease = { webView ->
             webView.stopLoading()

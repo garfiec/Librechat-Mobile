@@ -148,6 +148,7 @@ fun ProjectsScreenContent(
     ) -> Unit,
     onDeleteProject: (projectId: String) -> Unit,
     modifier: Modifier = Modifier,
+    onRetryLoadMore: () -> Unit = {},
 ) {
     val uiState by rememberUpdatedState(state)
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -161,7 +162,7 @@ fun ProjectsScreenContent(
         derivedStateOf {
             val lastVisibleIndex = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val totalItems = gridState.layoutInfo.totalItemsCount
-            lastVisibleIndex >= totalItems - 3 && uiState.hasMore && !uiState.isLoading
+            lastVisibleIndex >= totalItems - 3 && uiState.hasMore && !uiState.isLoading && !uiState.loadMoreFailed
         }
     }
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
@@ -308,6 +309,13 @@ fun ProjectsScreenContent(
                         ) {
                             AdaptiveCircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
+                    }
+                } else if (uiState.loadMoreFailed && uiState.projects.isNotEmpty()) {
+                    fullWidthItem(key = "load_more_failed") {
+                        ErrorBanner(
+                            message = stringResource(Res.string.projects_load_failed),
+                            onRetry = onRetryLoadMore,
+                        )
                     }
                 }
             }

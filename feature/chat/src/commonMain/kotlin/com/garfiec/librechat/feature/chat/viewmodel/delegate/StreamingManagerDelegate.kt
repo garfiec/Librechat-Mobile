@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
  * `ChatViewModel` build a request flow and hand it to [launchStream]; everything downstream lives
  * here.
  */
+@Suppress("LargeClass")
 class StreamingManagerDelegate(
     private val handle: StreamingHandle,
     private val chatRepository: ChatRepository,
@@ -438,17 +439,26 @@ class StreamingManagerDelegate(
                 pendingActionDelegate.onPendingAction(event.pendingAction)
             }
             is StreamEvent.SteerApplied -> {
-                // The steer is now a content part of the reply being streamed, so its chip has
-                // done its job. The text itself needs no handling here: it arrives through the
-                // normal content path like everything else the run writes.
+                // Keep the injected steer visible in the live reply at its arrival position while
+                // retiring its pending chip above the composer.
+                val steerText = event.text?.takeIf { it.isNotBlank() }
+                    ?: steeringDelegate.textFor(event.steerId, event.clientSteerId)
+                if (steerText != null) {
+                    buffer.appendSteer(event.steerId, steerText)
+                    buffer.flush()
+                }
                 steeringDelegate.onSteerApplied(event.steerId, event.quotes, event.clientSteerId)
             }
             is StreamEvent.PendingSteersSynced -> {
                 steeringDelegate.onPendingSteersSynced(event.pendingSteers)
             }
+            is StreamEvent.ToolCallStart -> {
+                buffer.appendToolCall(event.toolCallId)
+                buffer.flush()
+                liveReply.apply(event)
+            }
             // ArtifactVersion is answered by the chat repository, below every screen that follows the run.
             is StreamEvent.ArtifactVersion, is StreamEvent.Retrying,
-            is StreamEvent.ToolCallStart,
             is StreamEvent.ToolCallComplete,
             is StreamEvent.ToolCallClosed,
             is StreamEvent.ToolCallAuthRequired,
@@ -1164,11 +1174,22 @@ class StreamingManagerDelegate(
         if (state.isStreaming) return
 
         networkRecovery.disarm()
+        val session = streamSession
+        val originAccount = activeAccountProvider.currentAccountId()
         Logger.d { "Network recovered, attempting to resume conversation $conversationId" }
 
         scope.launch {
             suspendRunCatching {
                 val status = chatRepository.runStatus(conversationId, steeringDelegate, queueDelegate)
+                if (
+                    streamSession != session ||
+                    handle.state.isStreaming ||
+                    abortRequested ||
+                    activeAccountProvider.currentAccountId() != originAccount ||
+                    handle.state.conversationId != conversationId
+                ) {
+                    return@launch
+                }
                 if (status.active) {
                     // See resumeActiveStreamIfNeeded: a live server run is the fence's only
                     // evidence that the boundaries before it are closed, and a network drop is
@@ -1192,6 +1213,15 @@ class StreamingManagerDelegate(
                 }
             }.onFailure { e ->
                 Logger.w(e) { "Network recovery: could not check stream status" }
+                if (
+                    streamSession == session &&
+                    !handle.state.isStreaming &&
+                    !abortRequested &&
+                    activeAccountProvider.currentAccountId() == originAccount &&
+                    handle.state.conversationId == conversationId
+                ) {
+                    networkRecovery.arm()
+                }
             }
         }
     }
@@ -1408,7 +1438,7 @@ private fun StreamingHandle.clearExpiredRun(
     val userMessageIds = setOfNotNull(optimisticUserMessageId, serverId, run?.requestId)
     val failed = reason.failed(userMessageIds, run?.responseId)
     update {
-        content = content.copy(isStreaming = false, streamingContent = "", streamingThinking = "")
+        content = content.copy(isStreaming = false, streamingContent = "", streamingThinking = "", streamingSegments = emptyList())
         if (failed) error = StreamErrorType.UNRECOGNIZED_MARKER
     }
 }

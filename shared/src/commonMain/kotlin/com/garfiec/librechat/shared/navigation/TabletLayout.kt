@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.model.Banner
+import com.garfiec.librechat.core.ui.components.BackClaims
 import com.garfiec.librechat.core.ui.components.BannerDisplay
+import com.garfiec.librechat.core.ui.components.LocalBackClaims
 import com.garfiec.librechat.core.ui.components.MinContentWidth
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
 import com.garfiec.librechat.core.ui.components.SidebarWidth
@@ -130,6 +132,7 @@ fun TabletLayout(
     // persisted: leaving brings the sidebar back as it was.
     // A screen can also ask for the room while it shows something wide (an artifact beside the chat).
     val asideRequests = remember { SidebarAsideRequests() }
+    val backClaims = remember { BackClaims() }
     val sidebarAside = navigator.currentRoute is FullWidthRoute || asideRequests.requested
     val sidebarReveal by animateFloatAsState(
         targetValue = if (sidebarAside) 0f else 1f,
@@ -197,7 +200,7 @@ fun TabletLayout(
     }
 
     if (showSidebar) {
-        val swipeModifier = if (gestureEnabled && !sidebarAside) {
+        val swipeModifier = if (gestureEnabled && !sidebarAside && (!backClaims.isClaimed || isSidebarOpen)) {
             Modifier.pointerInput(sidebarWidthPx, dragSign) {
                 val velocityTracker = VelocityTracker()
                 detectHorizontalDragGestures(
@@ -320,6 +323,8 @@ fun TabletLayout(
                     onToggleDrawer = {
                         navHostViewModel.toggleTabletSidebar()
                     },
+                    backClaims = backClaims,
+                    edgeSwipeBackEnabled = !sidebarShown && (backClaims.isClaimed || navigator.backStack.size > 1),
                     // Without the swipe nothing else closes the sidebar on iOS, so the button stays.
                     sidebarOpen = isSidebarOpen && gestureEnabled,
                     // Off the start edge while the sidebar is out, so it leaves that edge's inset to the sidebar.
@@ -368,6 +373,8 @@ fun TabletLayout(
             sessionRenewalBlocked = false,
             onSignInAgain = {},
             onToggleDrawer = {},
+            backClaims = backClaims,
+            edgeSwipeBackEnabled = backClaims.isClaimed || navigator.backStack.size > 1,
             modifier = modifier.fillMaxSize(),
         )
     }
@@ -383,15 +390,18 @@ private fun MainContent(
     sessionRenewalBlocked: Boolean,
     onSignInAgain: () -> Unit,
     onToggleDrawer: () -> Unit,
+    backClaims: BackClaims,
+    edgeSwipeBackEnabled: Boolean,
     modifier: Modifier = Modifier,
     renewalMessage: String? = null,
     renewalAction: String? = null,
     asideRequests: SidebarAsideRequests? = null,
     sidebarOpen: Boolean = false,
 ) {
-    Column(modifier = modifier) {
+    Column(modifier = modifier.edgeSwipeBack(enabled = edgeSwipeBackEnabled)) {
         if (showBanner) {
             ReconnectingBanner(reconnectingTo)
+            ServerCertificateBanner()
             SessionRenewalBlockedBanner(
                 visible = sessionRenewalBlocked,
                 onSignInAgain = onSignInAgain,
@@ -406,6 +416,7 @@ private fun MainContent(
         CompositionLocalProvider(
             LocalSidebarAsideRequests provides asideRequests,
             LocalSidebarOpen provides sidebarOpen,
+            LocalBackClaims provides backClaims,
         ) {
             AdaptiveRailPane(Modifier.fillMaxSize()) {
                 navDisplay(onToggleDrawer, Modifier.fillMaxSize())

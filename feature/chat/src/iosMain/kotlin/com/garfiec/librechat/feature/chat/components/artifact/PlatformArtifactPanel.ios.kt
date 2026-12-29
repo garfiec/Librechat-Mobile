@@ -78,7 +78,10 @@ actual fun ArtifactPreviewSurface(
                 loadedHtml = html
             }
         },
-        onRelease = { webView -> removeArtifactDownloads(webView.configuration.userContentController) },
+        onRelease = { webView ->
+            webView.stopLoading()
+            removeArtifactDownloads(webView.configuration.userContentController)
+        },
     )
 }
 

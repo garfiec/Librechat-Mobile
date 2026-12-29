@@ -95,8 +95,7 @@ class ArchivedConversationsViewModel(
     fun loadArchivedConversations() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val error = loadFirstPage()
-            _uiState.update { it.copy(isLoading = false, error = error ?: it.error) }
+            loadFirstPage(refreshing = false)
         }
     }
 
@@ -104,36 +103,49 @@ class ArchivedConversationsViewModel(
         if (_uiState.value.isRefreshing) return
         viewModelScope.launch {
             _uiState.update { it.copy(isRefreshing = true) }
-            val error = loadFirstPage()
-            _uiState.update { it.copy(isRefreshing = false, error = error ?: it.error) }
+            loadFirstPage(refreshing = true)
         }
     }
 
     /**
-     * Starts the list over from the server's first page; returns the failure's message, if any. A
-     * failure puts the previous paging back, so the list keeps paging (or offering Retry) from where
-     * it was: the rows on screen come from the cache, so its cursor still follows them.
+     * Starts the list over from the server's first page. A failure puts the previous paging back,
+     * so the list keeps paging (or offering Retry) from where it was: the rows on screen come from
+     * the cache, so its cursor still follows them.
      */
-    private suspend fun loadFirstPage(): String? {
+    private suspend fun loadFirstPage(refreshing: Boolean) {
         val gen = ++generation
         val previousCursor = nextCursor
         val previous = _uiState.value
         nextCursor = null
         _uiState.update { it.copy(hasMore = true, isLoadingMore = false, loadMoreFailed = false) }
         val result = conversationRepository.loadNextPage(cursor = null, isArchived = true)
-        if (gen != generation) return (result as? Result.Error)?.message
+        if (gen != generation) return
         when (result) {
             is Result.Success -> {
                 nextCursor = result.data
-                _uiState.update { it.copy(hasMore = result.data != null) }
+                _uiState.update {
+                    it.copy(
+                        hasMore = result.data != null,
+                        isLoading = if (refreshing) it.isLoading else false,
+                        isRefreshing = if (refreshing) false else it.isRefreshing,
+                        error = null,
+                    )
+                }
             }
             is Result.Error -> {
                 nextCursor = previousCursor
-                _uiState.update { it.copy(hasMore = previous.hasMore, loadMoreFailed = previous.loadMoreFailed) }
+                _uiState.update {
+                    it.copy(
+                        hasMore = previous.hasMore,
+                        loadMoreFailed = previous.loadMoreFailed,
+                        isLoading = if (refreshing) it.isLoading else false,
+                        isRefreshing = if (refreshing) false else it.isRefreshing,
+                        error = result.message,
+                    )
+                }
             }
             is Result.Loading -> Unit
         }
-        return (result as? Result.Error)?.message
     }
 
     fun loadMore() {

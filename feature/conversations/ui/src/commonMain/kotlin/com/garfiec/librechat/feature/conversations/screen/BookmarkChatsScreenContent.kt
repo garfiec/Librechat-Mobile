@@ -105,6 +105,7 @@ fun BookmarkChatsScreenContent(
     onDuplicate: (id: String, title: String) -> Unit,
     onExport: (id: String, title: String?, format: ExportFormat) -> Unit,
     modifier: Modifier = Modifier,
+    onRetryLoadMore: () -> Unit = {},
 ) {
     val uiState by rememberUpdatedState(state)
     var selectedConversation by remember { mutableStateOf<Conversation?>(null) }
@@ -120,7 +121,7 @@ fun BookmarkChatsScreenContent(
         derivedStateOf {
             val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val totalItems = listState.layoutInfo.totalItemsCount
-            lastVisibleIndex >= totalItems - 3 && uiState.hasMore && !uiState.isLoading
+            lastVisibleIndex >= totalItems - 3 && uiState.hasMore && !uiState.isLoading && !uiState.loadMoreFailed
         }
     }
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
@@ -177,6 +178,7 @@ fun BookmarkChatsScreenContent(
                 onRetry = onRetry,
                 onConversationClick = onConversationClick,
                 onActionsClick = { id -> selectedConversation = conversationFor(id) },
+                onRetryLoadMore = onRetryLoadMore,
             )
         }
     }
@@ -276,6 +278,7 @@ internal fun BookmarkChatsList(
     onConversationClick: (String) -> Unit,
     onActionsClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRetryLoadMore: () -> Unit = {},
 ) {
     LazyColumn(state = listState, modifier = modifier.fillMaxSize()) {
         item(key = "header", contentType = "header") {
@@ -328,6 +331,13 @@ internal fun BookmarkChatsList(
                 Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                     AdaptiveCircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
+            }
+        } else if (state.loadMoreFailed && state.conversationCount > 0) {
+            item(key = "load_more_failed", contentType = "load_more_failed") {
+                ErrorBanner(
+                    message = stringResource(Res.string.bookmark_chats_load_error),
+                    onRetry = onRetryLoadMore,
+                )
             }
         }
     }

@@ -78,6 +78,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
 import com.garfiec.librechat.core.ui.components.LocalInSeparateWindow
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
+import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.components.consumeUnhandledTouches
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.menuDragAnchor
@@ -717,6 +718,7 @@ internal fun BarRenameDialog(rename: BarRename, onDismiss: () -> Unit) {
     var value by remember(rename.initial) { mutableStateOf(rename.initial) }
     AdaptiveAlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.clearFocusOnTap(),
         title = { Text(rename.dialogTitle) },
         text = { AdaptiveOutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true) },
         confirmButton = {

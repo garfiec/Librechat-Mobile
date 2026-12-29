@@ -105,7 +105,7 @@ actual val dataPlatformModule: Module = module {
     // --- Token Storage ---
     single {
         IosTokenDataStore(
-            refreshClient = lazy(LazyThreadSafetyMode.NONE) { get<HttpClient>(KoinQualifiers.Refresh) },
+            refreshClient = lazy { get<HttpClient>(KoinQualifiers.Refresh) },
             ioDispatcher = get(KoinQualifiers.IO),
         )
         // Bound as CommonTokenDataStore too: TokenCacheWarmer needs warmTokenCache(), which is

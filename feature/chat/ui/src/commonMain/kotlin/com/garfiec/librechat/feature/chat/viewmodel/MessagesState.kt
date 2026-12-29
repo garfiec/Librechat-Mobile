@@ -112,6 +112,12 @@ data class MessagesState(
      * [activeToolCalls].
      */
     val streamingSummary: String = "",
+    /**
+     * Ordered live reply parts (text blocks, tool calls, applied steers) as they arrived or were
+     * reported by a resume `sync`. Drives live rendering so an answer never floats above earlier
+     * tool calls and applied steers stay visible until `Final` swaps in the persisted message.
+     */
+    val streamingSegments: List<LiveReplySegment> = emptyList(),
     val activeToolCalls: List<ActiveToolCall> = emptyList(),
     /**
      * Code-execution calls whose sandbox is still cold-booting (`on_sandbox_starting`), keyed by

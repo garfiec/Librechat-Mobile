@@ -50,6 +50,13 @@ private val CAPABILITY_TOOLS = setOf(
     ToolConstants.DEFERRED_TOOLS,
 )
 
+private val RENDERED_CAPABILITY_TOOLS = setOf(
+    ToolConstants.EXECUTE_CODE,
+    ToolConstants.FILE_SEARCH,
+    ToolConstants.WEB_SEARCH,
+    "context",
+)
+
 // MCP server marker prefix: tools starting with "sys__server__sys" or containing "_mcp_"
 // are MCP-related entries in the tools list.
 private const val MCP_SERVER_MARKER = "sys__server__sys"
@@ -191,6 +198,7 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
         fileSearchEnabled = ToolConstants.FILE_SEARCH in capabilityTools,
         webSearchEnabled = ToolConstants.WEB_SEARCH in capabilityTools,
         fileContextEnabled = "context" in capabilityTools,
+        preservedCapabilityTools = capabilityTools - RENDERED_CAPABILITY_TOOLS,
         selectedMcpTools = mcpToolNames,
         capabilities = AgentCapabilities(
             artifactsMode = ArtifactsMode.fromWire(agent.artifacts),
@@ -425,6 +433,7 @@ internal fun buildToolsList(state: AgentEditorUiState): List<String> {
     if (state.fileSearchEnabled) tools.add(ToolConstants.FILE_SEARCH)
     if (state.webSearchEnabled && state.isWebSearchAvailable) tools.add(ToolConstants.WEB_SEARCH)
     if (state.fileContextEnabled) tools.add("context")
+    tools.addAll(state.preservedCapabilityTools)
 
     // Add MCP server markers for each selected MCP tool. The server-name half of the key must be
     // NORMALIZED — `GET /api/mcp/servers` advertises the raw configured name, but the tool cache

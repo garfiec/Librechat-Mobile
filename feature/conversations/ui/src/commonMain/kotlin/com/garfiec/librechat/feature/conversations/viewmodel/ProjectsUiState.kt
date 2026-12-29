@@ -23,6 +23,7 @@ data class ProjectsUiState(
     val isRefreshing: Boolean = false,
     /** The last first page failed: with no projects held, the error state stands in for the list. */
     val loadFailed: Boolean = false,
+    val loadMoreFailed: Boolean = false,
     val nextCursor: String? = null,
     val hasMore: Boolean = true,
     /** Lives only as long as this ViewModel: there is no saved sort preference yet. */

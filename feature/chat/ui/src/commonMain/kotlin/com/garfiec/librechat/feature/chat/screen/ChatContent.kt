@@ -387,6 +387,8 @@ private fun ChatMessageListPane(
         // Single-stream only: comparison panes fold reasoning into their own buffers.
         streamingThinking = { streamingText().thinking },
         streamingSummary = uiState.streamingSummary,
+        streamingSegments = uiState.streamingSegments,
+        streamingSegmentText = { key -> streamingText().segmentTexts[key].orEmpty() },
         activeToolCalls = activeToolCalls,
         sandboxStartingToolCallIds = uiState.sandboxStartingToolCallIds,
         streamingAttachments = uiState.streamingAttachments,

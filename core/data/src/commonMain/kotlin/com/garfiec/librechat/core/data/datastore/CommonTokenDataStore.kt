@@ -279,6 +279,7 @@ abstract class CommonTokenDataStore(
         // being replaced must not outlive it. (Teardown clears too, but it runs under [stateMutex]
         // while a flight can still be recording, so this is the write that can't be lost.)
         clearRejectedRefresh(slotKey(null))
+        clearProactiveSuppression(slotKey(null))
         resetSessionExpiryLatch()
         // Drop the persisted mirror BEFORE staging, so a crash in the staging window (before
         // onAccountResolved re-homes) can never cold-start back into the previously-active account —
@@ -307,6 +308,7 @@ abstract class CommonTokenDataStore(
             bumpEpoch(null)
             // Same as [setTokens]: the keyed slot is being overwritten with a freshly-issued pair.
             clearRejectedRefresh(slotKey(accountId))
+            clearProactiveSuppression(slotKey(accountId))
             sessions.writeSession(accountId, checkNotNull(staged))
             // A fresh sign-in got past whatever the server required: setup is done.
             removeValue(twoFactorSetupKey(accountId))
@@ -338,6 +340,8 @@ abstract class CommonTokenDataStore(
         // describes a deleted credential; don't retain it.
         clearRejectedRefresh(slotKey(activeAccountKey))
         clearRejectedRefresh(slotKey(null))
+        clearProactiveSuppression(slotKey(activeAccountKey))
+        clearProactiveSuppression(slotKey(null))
         sessions.removeSession(activeAccountKey)
         // The 2FA setup marker stays: this teardown also starts a new sign-in (Connect on the server
         // screen), which keeps the roster entry, so the account still owes setup. A sign-in to it
@@ -418,6 +422,7 @@ abstract class CommonTokenDataStore(
         flightMutex.withLock { flights.remove(accountId) }
         // Same reason, and it also drops the removed account's refresh token from memory.
         clearRejectedRefresh(slotKey(accountId))
+        clearProactiveSuppression(slotKey(accountId))
         if (activeAccountKey == accountId) {
             removeValue(KEY_ACTIVE_ACCOUNT)
             activeAccountKey = null
@@ -541,6 +546,10 @@ abstract class CommonTokenDataStore(
         proactiveSuppressedUntil = proactiveSuppressedUntil + (slot to untilEpochMillis)
     }
 
+    private fun clearProactiveSuppression(slot: String) {
+        proactiveSuppressedUntil = proactiveSuppressedUntil - slot
+    }
+
     /** The [flights] / [rejectedRefreshes] / [proactiveSuppressedUntil] key for an account slot. */
     private fun slotKey(account: String?): String = account ?: BARE_FLIGHT_KEY
 
@@ -613,6 +622,12 @@ abstract class CommonTokenDataStore(
             )
         // Published so the shell can offer an exit from a kept session that cannot renew — see [SessionHealth].
         _sessionHealth.value = SessionHealth.RenewalBlocked(accountId = slot.ifEmpty { null })
+    }
+
+    private suspend fun recordIntermediaryBlockIfCurrent(accountKey: String?, epochAtStart: Int) {
+        stateMutex.withLock {
+            if (epochOf(accountKey) == epochAtStart) recordIntermediaryBlock(slotKey(accountKey))
+        }
     }
 
     /**
@@ -757,7 +772,13 @@ abstract class CommonTokenDataStore(
             // The exact bytes this flight would POST, read before the attempt so a rejection is
             // recorded against the token that was actually rejected. Only the proactive path needs
             // it, so the reactive path keeps its original single storage read.
-            val tokenToSend = if (bestEffort) sessions.readCookies(accountKey)?.refreshToken.nonBlankOrNull() else null
+            val (epochAtStart, tokenToSend) = if (bestEffort) {
+                stateMutex.withLock {
+                    epochOf(accountKey) to sessions.readCookies(accountKey)?.refreshToken.nonBlankOrNull()
+                }
+            } else {
+                NO_EPOCH to null
+            }
             // Evaluated for reactive callers too (they pass a null token), because an endpoint-wide
             // block damps everyone — see [recordIntermediaryBlock].
             if (isRecentlyRejected(slot, tokenToSend)) {
@@ -774,7 +795,11 @@ abstract class CommonTokenDataStore(
                 pinnedBaseUrl = pinnedBaseUrl,
                 bestEffort = bestEffort,
             )
-            if (bestEffort) recordProactiveOutcome(slot, tokenToSend, result)
+            if (bestEffort) {
+                stateMutex.withLock {
+                    if (epochOf(accountKey) == epochAtStart) recordProactiveOutcome(slot, tokenToSend, result)
+                }
+            }
             result
         }
 
@@ -894,7 +919,7 @@ abstract class CommonTokenDataStore(
                         // Stand the slot down before returning, so the reactive waiters behind this
                         // one in the same fan-out do not each spend their own POST on a bouncer that
                         // will answer all of them identically.
-                        recordIntermediaryBlock(slotKey(accountKey))
+                        recordIntermediaryBlockIfCurrent(accountKey, epochAtStart)
                         return RefreshResult.Transient
                     }
                     // Terminal for the slot but never `settle()`: that is the expiry path, and an
@@ -1221,6 +1246,7 @@ abstract class CommonTokenDataStore(
         // for those exact bytes would otherwise go on suppressing proactive renewal for the rest of
         // its cooldown against a token that has just demonstrably worked.
         clearRejectedRefresh(slotKey(accountKey))
+        if (!isNearingExpiry(session.accessToken)) clearProactiveSuppression(slotKey(accountKey))
         Logger.d { "Token refreshed successfully" }
         true
     }

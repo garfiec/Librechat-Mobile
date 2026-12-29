@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@Suppress("TooManyFunctions") // debt: 35 functions
+@Suppress("TooManyFunctions", "LargeClass") // debt: 35 functions
 class FilesViewModel(
     private val fileRepository: FileRepository,
     private val configRepository: ConfigRepository,
@@ -240,17 +240,19 @@ class FilesViewModel(
     }
 
     private var loadMoreJob: Job? = null
+    private var firstPageJob: Job? = null
 
     private fun loadFirstPage(refreshing: Boolean) {
+        firstPageJob?.cancel()
         loadMoreJob?.cancel()
         updateTransient {
             if (refreshing) {
-                copy(isRefreshing = true, isLoadingMore = false)
+                copy(isRefreshing = true, isLoading = false, isLoadingMore = false)
             } else {
-                copy(isLoading = true, isLoadingMore = false, error = null)
+                copy(isLoading = true, isRefreshing = false, isLoadingMore = false, error = null)
             }
         }
-        viewModelScope.launch {
+        firstPageJob = viewModelScope.launch {
             when (val result = fetchFirstPage()) {
                 is Result.Success -> {
                     displayDataCache.clear()
@@ -261,6 +263,7 @@ class FilesViewModel(
                             isRefreshing = false,
                             nextCursor = result.data.nextCursor,
                             loadMoreFailed = false,
+                            error = null,
                         )
                     }
                 }

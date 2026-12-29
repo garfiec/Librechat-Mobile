@@ -106,8 +106,11 @@ fun CodeExecutionContent(
             )
         },
     ) { innerPadding ->
-        AdaptiveGroupedPage(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+        AdaptiveGroupedPage(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = innerPadding,
+            ) {
                 defaultScopeSection(uiState, actions)
                 machinesSection(uiState, actions)
                 pairingSection(uiState, actions)

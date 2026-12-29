@@ -305,6 +305,7 @@ class ProjectChatsViewModel(
                     isLoading = paging.isLoading,
                     isRefreshing = paging.isRefreshing,
                     loadFailed = paging.firstPageFailed,
+                    loadMoreFailed = paging.loadMoreFailed,
                     nextCursor = paging.nextCursor,
                     hasMore = paging.nextCursor != null,
                 )
@@ -315,6 +316,8 @@ class ProjectChatsViewModel(
     fun load() = pager.load()
 
     fun loadMore() = pager.loadMore()
+
+    fun retryLoadMore() = pager.retryLoadMore()
 
     fun refresh() {
         if (_uiState.value.isRefreshing) return

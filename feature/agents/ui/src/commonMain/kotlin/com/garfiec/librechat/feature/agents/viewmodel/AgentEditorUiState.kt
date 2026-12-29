@@ -132,6 +132,8 @@ data class AgentEditorUiState(
     val fileSearchEnabled: Boolean = false,
     val webSearchEnabled: Boolean = false,
     val fileContextEnabled: Boolean = false,
+    /** Unrendered capability tools (e.g. `programmatic_tools`, `deferred_tools`) preserved across load -> save. */
+    val preservedCapabilityTools: Set<String> = emptySet(),
     /** Whether code interpreter is available on this server (from agents endpoint capabilities). */
     val isCodeInterpreterAvailable: Boolean = true,
     /**

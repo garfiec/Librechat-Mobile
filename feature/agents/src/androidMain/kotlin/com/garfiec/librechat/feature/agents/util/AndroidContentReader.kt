@@ -3,12 +3,25 @@ package com.garfiec.librechat.feature.agents.util
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import co.touchlab.kermit.Logger
+import java.io.IOException
 
 class AndroidContentReader(private val context: Context) : ContentReader {
 
     override fun readBytes(uri: Any): ByteArray? {
         val androidUri = uri as? Uri ?: return null
-        return context.contentResolver.openInputStream(androidUri)?.use { it.readBytes() }
+        return try {
+            context.contentResolver.openInputStream(androidUri)?.use { it.readBytes() }
+        } catch (e: IOException) {
+            Logger.w(e) { "Couldn't read agent upload" }
+            null
+        } catch (e: SecurityException) {
+            Logger.w(e) { "Lost access to agent upload" }
+            null
+        } catch (e: OutOfMemoryError) {
+            Logger.w(e) { "Agent upload is too large to hold" }
+            null
+        }
     }
 
     override fun getMimeType(uri: Any): String? {

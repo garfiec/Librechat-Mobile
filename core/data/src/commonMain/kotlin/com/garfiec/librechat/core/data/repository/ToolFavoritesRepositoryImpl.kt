@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 class ToolFavoritesRepositoryImpl(
     private val favoritesApi: FavoritesApi,
@@ -35,7 +36,11 @@ class ToolFavoritesRepositoryImpl(
      * after a [clear], and re-probing on every picker open is exactly what it would cause.
      * Reset by [clear] on account/server switch.
      */
+    @Volatile
     private var routeMissingByProbe = false
+
+    @Volatile
+    private var generation = 0L
 
     /**
      * True only when the routes are KNOWN absent: a build commit that resolved to a tag below
@@ -55,15 +60,20 @@ class ToolFavoritesRepositoryImpl(
             ).isRuledOut
 
     override suspend fun refresh(): Result<Set<ToolFavorite>> {
+        val gen = generation
         if (favoritesRuledOut()) {
-            _isSupported.value = false
-            _favorites.value = emptySet()
+            if (generation == gen) {
+                _isSupported.value = false
+                _favorites.value = emptySet()
+            }
             return Result.Success(emptySet())
         }
         return when (val result = safeApiCall { favoritesApi.getToolFavorites() }) {
             is Result.Success -> {
-                _favorites.value = result.data.toSet()
-                _isSupported.value = true
+                if (generation == gen) {
+                    _favorites.value = result.data.toSet()
+                    _isSupported.value = true
+                }
                 Result.Success(result.data.toSet())
             }
 
@@ -72,7 +82,7 @@ class ToolFavoritesRepositoryImpl(
                 // not a failure to report: probing is how support is discovered, so the miss
                 // just turns pinning off. Anything else leaves support as-is — a transient 500
                 // must not permanently hide a feature the server does have.
-                if ((result.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND) {
+                if (generation == gen && (result.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND) {
                     _isSupported.value = false
                     _favorites.value = emptySet()
                     routeMissingByProbe = true
@@ -97,6 +107,7 @@ class ToolFavoritesRepositoryImpl(
         }
 
         return writeMutex.withLock {
+            val gen = generation
             val favorite = ToolFavorite(itemType, itemId)
             val previous = _favorites.value
             val isPinned = favorite in previous
@@ -121,7 +132,7 @@ class ToolFavoritesRepositoryImpl(
             when (result) {
                 is Result.Success -> Result.Success(!isPinned)
                 is Result.Error -> {
-                    _favorites.value = previous
+                    if (generation == gen) _favorites.value = previous
                     result
                 }
 
@@ -131,6 +142,7 @@ class ToolFavoritesRepositoryImpl(
     }
 
     override fun clear() {
+        generation++
         _favorites.value = emptySet()
         _isSupported.value = false
         // The verdict belonged to the server being left; keeping it carries one server's 404 onto

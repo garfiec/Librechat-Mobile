@@ -183,6 +183,7 @@ fun ProjectChatsScreen(
                 onShareProject = sharingViewModel::openShare,
             )
         },
+        onRetryLoadMore = viewModel::retryLoadMore,
     )
 
     val shareActions = remember(sharingViewModel) {

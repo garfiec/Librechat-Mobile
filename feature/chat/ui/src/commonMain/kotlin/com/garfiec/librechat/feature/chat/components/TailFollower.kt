@@ -231,16 +231,13 @@ internal fun TailFollowEffects(
                         continue
                     }
 
-                    // Held for as long as the follower is driving, not toggled per frame:
-                    // isScrollInProgress stays true for a moment after a scroll call returns, and a
-                    // per-frame false exposes that tail to the detector as a user scroll.
-                    state.programmaticScroll = true
                     try {
                         if (lastItem.index < itemCount - 1) {
                             // The tail is off screen — a card was appended below the viewport (a
                             // tool call, an office preview, a review pause), so there is no
                             // on-screen distance to ease along; jump instead. Once per appended
                             // item, not per flush.
+                            state.programmaticScroll = true
                             listState.scrollToTail(itemCount - 1, currentExtraEndPx)
                         } else {
                             // Rest the tail against the bottom reserve, NOT viewportEndOffset: that
@@ -253,7 +250,13 @@ internal fun TailFollowEffects(
                             if (distance > FOLLOW_SETTLE_PX) {
                                 val step = (distance * FOLLOW_FRACTION)
                                     .coerceIn(FOLLOW_MIN_STEP_PX, distance)
+                                state.programmaticScroll = true
                                 listState.scrollBy(step)
+                            } else if (!listState.isScrollInProgress) {
+                                // Clear only once the scroll settles: isScrollInProgress stays true
+                                // briefly after a scroll returns, and clearing early exposes that
+                                // tail to the detector as a user scroll.
+                                state.programmaticScroll = false
                             }
                         }
                     } catch (e: CancellationException) {
@@ -276,11 +279,16 @@ internal fun TailFollowEffects(
             // and not while Compare's sync holds this pane level with the other: its scrolls never
             // latch scroll-away, so the jump would pull the reader's place to the end.
             wasStreaming = false
-            if (follows && !state.userScrolledUp && !currentSyncHold()) {
+            if (follows && !state.isTouching && !state.userScrolledUp && !currentSyncHold()) {
                 delay(50)
                 val total = listState.layoutInfo.totalItemsCount
-                if (total > 0) {
-                    listState.scrollToTail(total - 1, currentExtraEndPx)
+                if (total > 0 && !state.isTouching && !state.userScrolledUp && !currentSyncHold()) {
+                    state.programmaticScroll = true
+                    try {
+                        listState.scrollToTail(total - 1, currentExtraEndPx)
+                    } finally {
+                        state.programmaticScroll = false
+                    }
                 }
             }
         }

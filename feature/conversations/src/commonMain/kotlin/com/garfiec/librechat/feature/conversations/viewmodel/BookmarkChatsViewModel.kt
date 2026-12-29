@@ -169,7 +169,7 @@ class BookmarkChatsViewModel(
     private fun onPageFailed() {
         if (_uiState.value.conversationCount == 0) {
             _uiState.update { it.copy(loadFailed = true) }
-        } else {
+        } else if (!pager.state.value.loadMoreFailed) {
             _events.tryEmit(ConversationListEvent.ShowErrorRes(Res.string.bookmark_chats_load_error))
         }
     }
@@ -242,6 +242,7 @@ class BookmarkChatsViewModel(
                     it.copy(
                         isLoading = paging.isLoading || !answered,
                         isRefreshing = paging.isRefreshing,
+                        loadMoreFailed = paging.loadMoreFailed,
                         hasMore = paging.nextCursor != null,
                     )
                 }
@@ -291,6 +292,10 @@ class BookmarkChatsViewModel(
 
     fun loadMore() {
         if (isLive()) pager.loadMore()
+    }
+
+    fun retryLoadMore() {
+        if (isLive()) pager.retryLoadMore()
     }
 
     private fun checkStillExists() {

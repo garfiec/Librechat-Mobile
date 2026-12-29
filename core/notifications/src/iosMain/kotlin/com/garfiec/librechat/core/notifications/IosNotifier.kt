@@ -107,6 +107,9 @@ class IosNotifier : PlatformNotifier {
     override fun cancelAll(topic: NotificationTopic?) {
         if (topic == null) {
             center.removeAllDeliveredNotifications()
+            center.setBadgeCount(0L) { error ->
+                if (error != null) Logger.w { "Badge not cleared: ${error.localizedDescription}" }
+            }
             return
         }
         val prefixes = Kind.entries.filter { it.topic == topic }.map { it.idPrefix }

@@ -344,7 +344,10 @@ actual class SseHttpTransport(
                                 }
 
                                 is HttpResponseParser.ParseEvent.BodyChunk -> {
-                                    trySend(event.bytes)
+                                    if (!trySend(event.bytes).isSuccess) {
+                                        handleError(SseStreamException("SSE receive buffer overflow"))
+                                        return@librechat_nw_connection_receive
+                                    }
                                 }
 
                                 HttpResponseParser.ParseEvent.EndOfStream -> {
@@ -376,6 +379,8 @@ actual class SseHttpTransport(
                     val request = buildHttpRequest(
                         path = requestPath,
                         host = host,
+                        port = port.toInt(),
+                        secure = secure,
                         bearerToken = bearerToken,
                         customHeaders = customHeaders,
                         markers = markers,
@@ -443,16 +448,22 @@ actual class SseHttpTransport(
         return if (pathStart < 0) "/" else afterScheme.substring(pathStart)
     }
 
+    @Suppress("LongParameterList")
     private fun buildHttpRequest(
         path: String,
         host: String,
+        port: Int,
+        secure: Boolean,
         bearerToken: String?,
         customHeaders: Map<String, String>,
         markers: OpenIdMarkers?,
         gate: GateCredential?,
     ): String = buildString {
+        val bracketedHost = if (':' in host) "[$host]" else host
+        val defaultPort = if (secure) DEFAULT_HTTPS_PORT else DEFAULT_HTTP_PORT
+        val hostHeader = if (port != defaultPort) "$bracketedHost:$port" else bracketedHost
         append("GET ").append(path).append(" HTTP/1.1\r\n")
-        append("Host: ").append(host).append("\r\n")
+        append("Host: ").append(hostHeader).append("\r\n")
         append("Accept: text/event-stream\r\n")
         if (bearerToken != null) {
             append("Authorization: Bearer ").append(bearerToken).append("\r\n")

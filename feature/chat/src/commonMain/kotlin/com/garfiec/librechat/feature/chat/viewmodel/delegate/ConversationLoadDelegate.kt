@@ -252,7 +252,7 @@ class ConversationLoadDelegate(
         // hidden from history but the text would persist): temp chats read the server copy into
         // memory only.
         if (handle.state.isTemporaryChat) {
-            loadTemporaryChat(conversationId, unsavedTurn, onSettled)
+            loadTemporaryChat(conversationId, unsavedTurn, unsavedFiles, onSettled)
             return
         }
         // Cancel any previous Room observer to avoid duplicate collectors
@@ -354,7 +354,12 @@ class ConversationLoadDelegate(
      * A temporary chat's load: one network read of its messages, held in memory and never cached.
      * Runs in the observer's slot, so a newer load or [stopObserving] cancels it.
      */
-    private fun loadTemporaryChat(conversationId: String, unsavedTurn: Message?, onSettled: (() -> Unit)?) {
+    private fun loadTemporaryChat(
+        conversationId: String,
+        unsavedTurn: Message?,
+        unsavedFiles: List<AttachedFile>,
+        onSettled: (() -> Unit)?,
+    ) {
         roomObserverJob?.cancel()
         rehydrateHeldForSetup = null
         onSettled?.let(settleWaiters::add)
@@ -381,7 +386,14 @@ class ConversationLoadDelegate(
             unsavedTurn?.let { unsent ->
                 val kept = current && emission != null &&
                     emission.messages.any { it.messageId == unsent.messageId || it.isServerCopyOf(unsent) }
-                if (!kept) restoreUnsentInput(unsent.text, unsent.quotes.orEmpty(), unsent.manualSkills.orEmpty())
+                if (!kept) {
+                    restoreUnsentInput(
+                        unsent.text,
+                        unsent.quotes.orEmpty(),
+                        unsent.manualSkills.orEmpty(),
+                        unsavedFiles,
+                    )
+                }
             }
         }
     }

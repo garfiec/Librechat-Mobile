@@ -17,6 +17,7 @@ internal data class CursorPagerState(
     val isRefreshing: Boolean = false,
     val nextCursor: String? = null,
     val firstPageFailed: Boolean = false,
+    val loadMoreFailed: Boolean = false,
 )
 
 /**
@@ -74,15 +75,22 @@ internal class CursorPager<T>(
 
     fun loadMore() {
         val cursor = _state.value.nextCursor ?: return
-        // Guard against BOTH flags: a first page running concurrently with this append would
+        // Guard against ALL flags: a first page running concurrently with this append would
         // resolve a stale cursor against a just-replaced list and could duplicate ids, which crashes
-        // the keyed list.
-        if (_state.value.isLoading || _state.value.isRefreshing) return
+        // the keyed list; loadMoreFailed stops automatic scroll retries until user retries or refreshes.
+        if (_state.value.isLoading || _state.value.isRefreshing || _state.value.loadMoreFailed) return
         if (isLoadingFirstPage) {
             loadMoreDeferred = true
             return
         }
         appendPage(cursor)
+    }
+
+    fun retryLoadMore() {
+        val current = _state.value
+        if (current.nextCursor == null || current.isLoading || current.isRefreshing) return
+        _state.update { it.copy(loadMoreFailed = false) }
+        loadMore()
     }
 
     private fun appendPage(cursor: String) {
@@ -96,9 +104,12 @@ internal class CursorPager<T>(
                     // distinctBy: defense-in-depth against a page boundary that reorders under the
                     // sort handing back an id already held; duplicate keys crash the list.
                     _items.value = (_items.value + result.data.items).distinctBy(idOf)
-                    _state.update { it.copy(nextCursor = result.data.nextCursor) }
+                    _state.update { it.copy(nextCursor = result.data.nextCursor, loadMoreFailed = false) }
                 }
-                is Result.Error -> onError(result.message)
+                is Result.Error -> {
+                    _state.update { it.copy(loadMoreFailed = true) }
+                    onError(result.message)
+                }
                 is Result.Loading -> Unit
             }
             _state.update { it.copy(isLoading = false) }
@@ -125,7 +136,9 @@ internal class CursorPager<T>(
             when (page) {
                 is Result.Success -> {
                     _items.value = page.data.items
-                    _state.update { it.copy(nextCursor = page.data.nextCursor, firstPageFailed = false) }
+                    _state.update {
+                        it.copy(nextCursor = page.data.nextCursor, firstPageFailed = false, loadMoreFailed = false)
+                    }
                 }
                 is Result.Error -> {
                     _state.update { it.copy(firstPageFailed = true) }

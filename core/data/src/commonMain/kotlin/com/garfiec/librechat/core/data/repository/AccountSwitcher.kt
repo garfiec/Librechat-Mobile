@@ -315,6 +315,7 @@ class AccountSwitcher(
                 Logger.w(error) { "Legacy account claim failed; completing add anyway (will retry)" }
             }
         switchGate.withSwitch {
+            check(pendingAdd === pending) { "Pending add-account flow was cancelled or replaced" }
             val rollbackUrl = serverDataStore.getBaseUrl()
             val rollbackAccount = activeAccountProvider.currentAccountId()
             var flipped = false
@@ -361,7 +362,7 @@ class AccountSwitcher(
                 }
             }
         }
-        pendingAdd = null
+        if (pendingAdd === pending) pendingAdd = null
         return accountId
     }
 

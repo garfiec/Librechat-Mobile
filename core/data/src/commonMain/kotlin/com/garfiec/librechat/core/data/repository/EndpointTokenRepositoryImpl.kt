@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 class EndpointTokenRepositoryImpl(
     private val endpointTokenApi: EndpointTokenApi,
@@ -22,32 +23,40 @@ class EndpointTokenRepositoryImpl(
 
     // token-config is static within a session, so memoize it on this singleton: every
     // per-conversation ChatViewModel shares the same fetch instead of hitting the network
-    // on each chat open. The mutex collapses concurrent first-callers into one request.
+    // on each chat open.
     private val tokenConfigMutex = Mutex()
+
+    @Volatile
     private var cachedTokenConfig: Map<String, Map<String, ModelTokenomics>>? = null
+    private var generation = 0L
 
     override suspend fun getTokenConfig(): Result<Map<String, Map<String, ModelTokenomics>>> {
         cachedTokenConfig?.let { return Result.Success(it) }
-        return tokenConfigMutex.withLock {
-            cachedTokenConfig?.let { return@withLock Result.Success(it) }
-            val serverId = configCache.serverId()
-            when (val result = safeApiCall { endpointTokenApi.getTokenConfig() }) {
-                is Result.Success -> {
-                    cachedTokenConfig = result.data
-                    // Answered after a server switch: the old server's copy must not land under the new one.
-                    if (configCache.serverId() == serverId) configCache.saveTokenConfig(result.data)
-                    result
+        val (serverId, gen) = tokenConfigMutex.withLock {
+            cachedTokenConfig?.let { return Result.Success(it) }
+            configCache.serverId() to generation
+        }
+        return when (val result = safeApiCall { endpointTokenApi.getTokenConfig() }) {
+            is Result.Success -> {
+                val sameServer = configCache.serverId() == serverId
+                val shouldCache = tokenConfigMutex.withLock {
+                    val current = sameServer && generation == gen
+                    if (current) cachedTokenConfig = result.data
+                    current
                 }
-                // Deliberately not memoized: the next caller retries the network, so the session
-                // picks up the live config once the connection is back.
-                is Result.Error -> configCache.loadTokenConfig()
-                    ?.let { saved ->
-                        Logger.d { "token-config fetch failed; using the copy saved for this server" }
-                        Result.Success(saved)
-                    }
-                    ?: result
-                is Result.Loading -> result
+                // Answered after a server switch: the old server's copy must not land under the new one.
+                if (shouldCache) configCache.saveTokenConfig(result.data)
+                result
             }
+            // Deliberately not memoized: the next caller retries the network, so the session
+            // picks up the live config once the connection is back.
+            is Result.Error -> configCache.loadTokenConfig()
+                ?.let { saved ->
+                    Logger.d { "token-config fetch failed; using the copy saved for this server" }
+                    Result.Success(saved)
+                }
+                ?: result
+            is Result.Loading -> result
         }
     }
 
@@ -81,7 +90,10 @@ class EndpointTokenRepositoryImpl(
     }
 
     override suspend fun clear() {
-        tokenConfigMutex.withLock { cachedTokenConfig = null }
+        tokenConfigMutex.withLock {
+            generation++
+            cachedTokenConfig = null
+        }
         contextOverheads.value = emptyMap()
     }
 }

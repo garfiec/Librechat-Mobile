@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -258,7 +259,7 @@ private fun Warnings(state: MarketplacePublishState.Open, actions: MarketplacePu
         state.preview?.warnings?.forEach { Text("${it.path} (${it.rule})", style = MaterialTheme.typography.bodySmall) }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().toggleable(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
                 value = state.acknowledged,
                 role = Role.Checkbox,
                 onValueChange = actions.onAcknowledge,
@@ -298,7 +299,10 @@ private fun AudienceStep(everyone: Boolean, actions: MarketplacePublishActions) 
 private fun AudienceOption(selected: Boolean, title: StringResource, description: StringResource, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
         AdaptiveRadioButton(selected = selected, onClick = null)
         Column(modifier = Modifier.padding(start = 8.dp)) {

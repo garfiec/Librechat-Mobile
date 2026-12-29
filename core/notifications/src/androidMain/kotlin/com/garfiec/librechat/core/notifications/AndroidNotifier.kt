@@ -47,7 +47,7 @@ private const val NOTIFICATION_ID = 1
 private const val LARGE_ICON_PX = 256
 private const val LARGE_ICON_TIMEOUT_MS = 1_000L
 
-/** Outside every channel's tag prefix, so the cancels leave it to [AndroidNotifier.showAttention]. */
+/** Outside every channel's tag prefix so topic/conversation cancels leave it alone; `cancelAll(null)` clears it on logout. */
 private const val ATTENTION_TAG = "attention"
 
 /** Each topic's channel and tag prefix. A posted notification is `notify(<prefix><key>, 1)`. */
@@ -235,6 +235,7 @@ class AndroidNotifier(
         manager.activeNotifications
             .filter { posted -> prefixes.any { posted.tag?.startsWith(it) == true } }
             .forEach { manager.cancel(it.tag, it.id) }
+        if (topic == null) manager.cancel(ATTENTION_TAG, NOTIFICATION_ID)
     }
 
     /**

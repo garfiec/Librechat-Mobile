@@ -12,6 +12,7 @@ fun ChatUiState.neutralizeStreamingChurn(): ChatUiState = copy(
         streamingContent = "",
         streamingThinking = "",
         streamingSummary = "",
+        streamingSegments = emptyList(),
         activeToolCalls = emptyList(),
         sandboxStartingToolCallIds = emptySet(),
         ptcTraces = emptyMap(),
@@ -28,10 +29,17 @@ fun ChatUiState.neutralizeStreamingChurn(): ChatUiState = copy(
 /**
  * [this] without the live reply's text, which changes on every flush. The thread collects this, and
  * only the streaming item reads the text, through [streamingText], so a flush recomposes that item
- * alone. Tool calls and attachments stay: they change per event, not per flush.
+ * alone. Tool calls, steers, segment structure, and attachments stay: they change per event, not
+ * per flush.
  */
 internal fun ChatUiState.withoutStreamingText(): ChatUiState = copy(
-    content = content.copy(streamingContent = "", streamingThinking = ""),
+    content = content.copy(
+        streamingContent = "",
+        streamingThinking = "",
+        streamingSegments = content.streamingSegments.map { seg ->
+            if (seg is LiveReplySegment.Text && seg.text.isNotEmpty()) seg.copy(text = "") else seg
+        },
+    ),
     comparisonState = comparisonState.copy(primaryStreamingContent = "", secondaryStreamingContent = ""),
 )
 
@@ -42,6 +50,7 @@ internal data class StreamingText(
     val thinking: String = "",
     val primary: String = "",
     val secondary: String = "",
+    val segmentTexts: Map<String, String> = emptyMap(),
 )
 
 internal fun ChatUiState.streamingText(): StreamingText = StreamingText(
@@ -49,4 +58,7 @@ internal fun ChatUiState.streamingText(): StreamingText = StreamingText(
     thinking = streamingThinking,
     primary = comparisonState.primaryStreamingContent,
     secondary = comparisonState.secondaryStreamingContent,
+    segmentTexts = content.streamingSegments
+        .filterIsInstance<LiveReplySegment.Text>()
+        .associate { it.key to it.text },
 )

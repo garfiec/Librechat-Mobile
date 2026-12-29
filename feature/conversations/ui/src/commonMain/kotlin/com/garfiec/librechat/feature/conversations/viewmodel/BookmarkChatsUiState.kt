@@ -26,6 +26,7 @@ data class BookmarkChatsUiState(
     val isRefreshing: Boolean = false,
     /** The last first page failed with nothing loaded: the error state stands in for the list. */
     val loadFailed: Boolean = false,
+    val loadMoreFailed: Boolean = false,
     val hasMore: Boolean = false,
     /** BOOKMARKS USE and `interface.bookmarks`; the screen closes itself once this turns false. */
     val bookmarksEnabled: Boolean = true,

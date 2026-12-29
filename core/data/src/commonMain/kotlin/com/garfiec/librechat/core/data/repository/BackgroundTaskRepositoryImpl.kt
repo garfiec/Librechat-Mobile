@@ -22,6 +22,9 @@ class BackgroundTaskRepositoryImpl(
     @Volatile
     private var routeMissingByProbe = false
 
+    @Volatile
+    private var generation = 0L
+
     private fun support(): FeatureSupport = BackendVersion.featureSupport(
         configRepository.detectedBackend.value,
         minVersion = MIN_VERSION,
@@ -31,6 +34,7 @@ class BackgroundTaskRepositoryImpl(
     override fun isRuledOutForServer(): Boolean = routeMissingByProbe || support().isRuledOut
 
     override suspend fun getTasks(conversationId: String): Result<BackgroundTaskIndex?> {
+        val gen = generation
         if (isRuledOutForServer()) return Result.Success(null)
         // A 404 from a server the gate already placed as PRESENT is a proxy or deployment oddity,
         // not evidence about the release, so only an unconfirmed server's 404 latches.
@@ -39,7 +43,7 @@ class BackgroundTaskRepositoryImpl(
             is Result.Success -> result
             is Result.Error -> {
                 if (probing && (result.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND) {
-                    routeMissingByProbe = true
+                    if (generation == gen) routeMissingByProbe = true
                     Result.Success(null)
                 } else {
                     result
@@ -53,6 +57,7 @@ class BackgroundTaskRepositoryImpl(
         safeApiCall { conversationsApi.cancelBackgroundTasks(conversationId, taskIds) }
 
     override fun clear() {
+        generation++
         routeMissingByProbe = false
     }
 

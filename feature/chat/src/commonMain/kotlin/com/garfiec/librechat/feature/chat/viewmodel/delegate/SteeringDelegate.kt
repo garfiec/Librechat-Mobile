@@ -469,6 +469,12 @@ class SteeringDelegate(
         it.isLive && it.turnEpoch == turnEpoch && (it.preempt || it.arming)
     }
 
+    /** Returns the non-blank text held for [steerId] or [clientSteerId], if known locally. */
+    fun textFor(steerId: String, clientSteerId: String? = null): String? {
+        val ids = listOfNotNull(steerId, clientSteerId?.takeIf { it.isNotBlank() && it != steerId })
+        return ids.firstNotNullOfOrNull { id -> records[id]?.text?.takeIf { it.isNotBlank() } }
+    }
+
     /**
      * A steer reached the run and is now part of the reply (`on_steer_applied`).
      *

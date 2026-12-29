@@ -42,7 +42,6 @@ class SseClient(
     private val activeAccountProvider: ActiveAccountProvider? = null,
     private val requestActivityTracker: RequestActivityTracker? = null,
 ) {
-    private val mapper = SseEventMapper(json)
     private val lineParser = SseLineParser()
 
     /**
@@ -63,7 +62,7 @@ class SseClient(
         // SKIE's Flow→AsyncSequence iterator calls fatalError on unexpected errors,
         // so any Kotlin exception that escapes this flow will crash the iOS app.
         try {
-        mapper.resetState()
+        val mapper = SseEventMapper(json)
         // Bind the stream to the account it started under. Each transport (re)connect captures a
         // FRESH identity snapshot, so without this guard a retry/resume attempted after an account
         // switch would reconnect A's stream path as B — a cross-account resume. The stream aborts
@@ -109,25 +108,28 @@ class SseClient(
                         }
                     }
                     try {
-                        lineParser.parse(byteChannel).collect { sseEvent ->
-                            // One frame can carry multiple events (the resume `sync`
-                            // frame expands to a snapshot + its buffered pendingEvents),
-                            // so map to a list and emit each in order.
-                            mapper.mapFrame(sseEvent).forEach { streamEvent ->
-                                // Progress is a parsed event, not a byte: a 200 that carries any
-                                // body and closes (a captive portal, a misconfigured proxy) must
-                                // climb the ladder, while a live run that answers each reconnect
-                                // with a sync frame stays attached however often it is dropped.
-                                attempt = 0
-                                emit(streamEvent)
-                                // The run's own end. An in-band error is one too: the server
-                                // closes after it, and a reconnect would only resume a run that
-                                // has already reported its end.
-                                if (streamEvent is StreamEvent.Final || streamEvent is StreamEvent.Error) {
-                                    done = true
+                        lineParser.parse(byteChannel)
+                            .transformWhile { sseEvent ->
+                                // One frame can carry multiple events (the resume `sync`
+                                // frame expands to a snapshot + its buffered pendingEvents),
+                                // so map to a list and emit each in order.
+                                mapper.mapFrame(sseEvent).forEach { streamEvent ->
+                                    // Progress is a parsed event, not a byte: a 200 that carries any
+                                    // body and closes (a captive portal, a misconfigured proxy) must
+                                    // climb the ladder, while a live run that answers each reconnect
+                                    // with a sync frame stays attached however often it is dropped.
+                                    attempt = 0
+                                    emit(streamEvent)
+                                    // The run's own end. An in-band error is one too: the server
+                                    // closes after it, and a reconnect would only resume a run that
+                                    // has already reported its end.
+                                    if (streamEvent is StreamEvent.Final || streamEvent is StreamEvent.Error) {
+                                        done = true
+                                    }
                                 }
+                                !done
                             }
-                        }
+                            .collect { emit(it) }
                         dropped?.takeIf { !done }?.let { throw it }
                     } finally {
                         pumpJob.cancel()

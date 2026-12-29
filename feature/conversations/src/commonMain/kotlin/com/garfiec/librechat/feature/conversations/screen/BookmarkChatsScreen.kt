@@ -117,6 +117,7 @@ fun BookmarkChatsScreen(
         onDuplicate = viewModel::duplicateConversation,
         onExport = viewModel::exportConversation,
         modifier = modifier,
+        onRetryLoadMore = viewModel::retryLoadMore,
     )
 
     ShareLinkSheetHost(controller = viewModel.shareLink, onDismiss = viewModel::closeShareSheet)

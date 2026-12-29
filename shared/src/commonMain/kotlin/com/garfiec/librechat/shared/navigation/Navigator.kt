@@ -74,9 +74,9 @@ class Navigator(
         if (backStack.lastOrNull() != route) backStack.add(route)
     }
 
-    /** Pop the top entry. Safe on empty stacks. */
+    /** Pop the top entry. Never empties the stack. */
     fun goBack() = changing {
-        backStack.removeLastOrNull()
+        if (backStack.size > 1) backStack.removeLastOrNull()
     }
 
     /**
