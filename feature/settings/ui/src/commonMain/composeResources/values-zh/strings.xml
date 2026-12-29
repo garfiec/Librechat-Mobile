@@ -296,6 +296,8 @@
     <string name="latex_native_desc">显示原始 LaTeX 源码以获得更流畅的滚动性能</string>
     <string name="thinking_open_by_default">默认展开思考</string>
     <string name="thinking_open_by_default_desc">回复的推理默认展开显示，而不是折叠</string>
+    <string name="actions_open_by_default">默认展开操作</string>
+    <string name="actions_open_by_default_desc">回复中的工具调用及其输出默认展开显示，而不是折叠</string>
     <string name="collapse_long_user_messages">折叠较长的用户消息</string>
     <string name="collapse_long_user_messages_desc">将你发送的长消息显示为预览，点击“显示更多”展开</string>
     <string name="client_image_resize">上传前缩小图片</string>

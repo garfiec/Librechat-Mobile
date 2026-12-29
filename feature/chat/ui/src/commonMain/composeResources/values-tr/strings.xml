@@ -187,20 +187,12 @@
     <string name="label_output">Çıktı:</string>
     <string name="label_error">Hata:</string>
     <string name="label_input">Girdi:</string>
-    <string name="cd_collapse_code">Kodu daralt</string>
-    <string name="cd_expand_code">Kodu genişlet</string>
     <string name="cd_thinking_indicator">Akıl yürütme göstergesi</string>
     <string name="label_thinking">Akıl yürütme</string>
     <string name="label_reasoning_encrypted">Akıl yürütme (şifreli)</string>
-    <string name="cd_reasoning_encrypted">Akıl yürütme (şifreli). Model akıl yürütmesini şifreli döndürdüğü için gösterilemiyor.</string>
     <string name="cd_collapse">Daralt</string>
     <string name="cd_expand">Genişlet</string>
-    <string name="cd_collapse_thinking">Akıl yürütme bloğunu daralt</string>
-    <string name="cd_expand_thinking">Akıl yürütme bloğunu genişlet</string>
     <string name="label_summary">Önceki mesajlar özetlendi</string>
-    <string name="cd_summary_indicator">Özet göstergesi</string>
-    <string name="cd_collapse_summary">Özet bloğunu daralt</string>
-    <string name="cd_expand_summary">Özet bloğunu genişlet</string>
     <string name="subagent_card_running">Ajan çalışıyor</string>
     <string name="subagent_card_complete">Ajan çalıştı</string>
     <string name="subagent_card_failed">Ajan başarısız oldu</string>
@@ -303,9 +295,6 @@
     <string name="trace_error_unsupported">Bu sunucunun izleme hizmeti izleme döndüremiyor.</string>
     <string name="office_preview_unavailable">%1$s — önizleme kullanılamıyor</string>
     <string name="cd_tool_call">Araç çağrısı</string>
-    <string name="cd_collapse_tool_call">Araç çağrısını daralt: %1$s</string>
-    <string name="cd_expand_tool_call">Araç çağrısını genişlet: %1$s</string>
-    <string name="cd_tool_complete">Tamamlandı</string>
     <string name="cd_tool_cancelled">Durduruldu</string>
     <string name="cd_tool_failed">Başarısız</string>
     <string name="video_not_supported">Video içeriği desteklenmiyor</string>
@@ -448,7 +437,8 @@
     <string name="feedback_tag_creative_solution">Yaratıcı çözüm</string>
     <string name="feedback_tag_clear_well_written">Açık ve iyi yazılmış</string>
     <string name="feedback_tag_attention_to_detail">Ayrıntılara özen</string>
-    <string name="activity_used_n_tools">%1$d araç kullanıldı</string>
+    <string name="activity_ran_code">Kod çalıştırıldı</string>
+    <string name="activity_running_code">Kod çalıştırılıyor</string>
     <string name="tool_preparing">Hazırlanıyor: %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d başarısız</string>
     <plurals name="activity_n_cancelled">
@@ -460,7 +450,6 @@
     <string name="state_collapsed">Daraltıldı</string>
     <string name="feedback_unavailable_while_generating">Yanıt tamamlandığında bunu gönderebilirsiniz.</string>
     <string name="cd_feedback_unavailable">Yanıt oluşturulurken kullanılamaz</string>
-    <string name="tool_call_output">Çıktı:</string>
     <string name="cd_search_result">Arama sonucu: %1$s</string>
     <string name="dialog_title_rename">Sohbeti yeniden adlandır</string>
     <string name="hint_title">Başlık</string>
@@ -1055,7 +1044,6 @@
     <string name="web_searching_again">Web'de tekrar aranıyor</string>
     <string name="web_search_processing">Sonuçlar işleniyor</string>
     <string name="web_search_reading">Sonuçlar okunuyor</string>
-    <string name="web_search_details">Arama ayrıntıları</string>
     <string name="web_search_query">Sorgu</string>
     <string name="web_search_images">Görsel sonuçları</string>
     <string name="web_search_shopping">Alışveriş sonuçları</string>

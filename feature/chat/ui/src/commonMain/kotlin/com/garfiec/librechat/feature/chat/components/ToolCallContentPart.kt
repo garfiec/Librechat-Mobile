@@ -1,44 +1,21 @@
 package com.garfiec.librechat.feature.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.StopCircle
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Attachment
@@ -200,8 +177,8 @@ private fun ToolCallDispatcherContent(
     val intent = remember(toolCall) {
         parseToolIntent(toolCall?.args) ?: parseToolIntent(toolCall?.function?.arguments)
     }
-    val displayName = intent ?: plainCardLabel(namedTool)?.let { stringResource(it) } ?: toolName
-    // Once it is the card's title, leaving it in the expanded argument dump prints it twice.
+    val displayName = intent ?: namedTool?.let { toolDisplayName(it) } ?: toolName
+    // Once it is the row's label, leaving it in the expanded argument dump prints it twice.
     val displayArgs = remember(toolCall, intent) {
         val raw = toolCall?.argsText()
         if (intent == null) raw else argsWithoutIntent(raw)
@@ -501,154 +478,60 @@ internal fun GenericToolCallCard(
     /** A second line under the name. */
     subtitle: String? = null,
 ) {
-    // Saveable: this card is inside a LazyColumn item, so plain `remember` state is disposed when
-    // the message scrolls out of the viewport and an expanded call silently re-collapses.
-    var isExpanded by rememberSaveable(key = "toolcall:$stateKey") { mutableStateOf(false) }
-    val interrupted = isInterruptedToolOutput(output)
+    var isExpanded by rememberCarriedExpansion("toolcall", stateKey, live = false, initial = LocalActionsOpenByDefault.current)
+    val ending = plainToolEnding(output, rejected)
+    val hasBody = !args.isNullOrBlank() || !output.isNullOrBlank()
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(8.dp),
+    ActivityRow(
+        icon = Icons.Default.Build,
+        label = toolName,
+        modifier = modifier,
+        verdict = if (ending != null) ToolCallVerdict.CANCELLED else toolCallVerdict(closedStatus, isComplete = true),
+        iconDescription = stringResource(Res.string.cd_tool_call),
+        detail = ending ?: subtitle,
+        describesVerdict = ending == null,
+        expanded = isExpanded,
+        onToggle = if (hasBody) ({ isExpanded = !isExpanded }) else null,
     ) {
-        Column {
-            val toolCallCd =
-                stringResource(if (isExpanded) Res.string.cd_collapse_tool_call else Res.string.cd_expand_tool_call, toolName)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { isExpanded = !isExpanded }
-                    .padding(12.dp)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = toolCallCd
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Default.Build,
-                    stringResource(Res.string.cd_tool_call),
-                    Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                ToolCardTitle(toolName, subtitle, Modifier.weight(1f))
-                when {
-                    interrupted -> InterruptedToolStatus()
-
-                    rejected -> RejectedToolStatus()
-
-                    else -> when (toolCallVerdict(closedStatus, isComplete = true)) {
-                        ToolCallVerdict.CANCELLED -> Icon(
-                            Icons.Default.Block,
-                            stringResource(Res.string.cd_tool_cancelled),
-                            Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-
-                        ToolCallVerdict.FAILED -> Icon(
-                            Icons.Default.ErrorOutline,
-                            stringResource(Res.string.cd_tool_failed),
-                            Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-
-                        ToolCallVerdict.COMPLETED, ToolCallVerdict.RUNNING -> Unit
-                    }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    stringResource(if (isExpanded) Res.string.cd_collapse else Res.string.cd_expand),
-                    Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-                Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                    // At the top of the body, so it shows even when the output runs past the screen.
-                    ToolContentDisclosure(open = isExpanded)
-                    if (!args.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(Res.string.label_input),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        CodeBlock(code = args, language = "json", wrap = true)
-                    }
-                    if (!output.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(Res.string.label_output),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        // The server's own sentence, without the model-facing error wrapper.
-                        CodeBlock(code = if (interrupted) INTERRUPTED_TOOL_RESULT else output, language = null, wrap = true)
-                    }
-                }
-            }
-        }
+        ToolContentDisclosure(open = isExpanded)
+        ToolInputOutput(args = args, output = output)
     }
 }
 
-/** A plain tool card's name, with an optional quiet line under it. */
+/** A plain call's arguments and result, each under its own caption. */
 @Composable
-internal fun ToolCardTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        if (subtitle != null) {
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+internal fun ToolInputOutput(args: String?, output: String?) {
+    if (!args.isNullOrBlank()) {
+        ToolBodyCaption(stringResource(Res.string.label_input))
+        CodeBlock(code = args, language = "json", wrap = true)
     }
+    if (!output.isNullOrBlank()) {
+        if (!args.isNullOrBlank()) Spacer(modifier = Modifier.height(8.dp))
+        ToolBodyCaption(stringResource(Res.string.label_output))
+        // The server's own sentence, without the model-facing error wrapper.
+        CodeBlock(code = if (isInterruptedToolOutput(output)) INTERRUPTED_TOOL_RESULT else output, language = null, wrap = true)
+    }
+}
+
+@Composable
+private fun ToolBodyCaption(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
 }
 
 /**
- * "Interrupted by your message", with a neutral stop glyph: a tool the user's interrupt cancelled.
- * Deliberately not the red failed style — the tool isn't broken, the user redirected the reply.
+ * How a call ended when nothing is broken: the user's own interrupt cancelled it, or the reviewer
+ * turned it down so it never ran. Neither reads as a failure. Null for any other ending.
  */
 @Composable
-internal fun InterruptedToolStatus(modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            Icons.Default.StopCircle,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            stringResource(Res.string.tool_interrupted_by_you),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** "Rejected", with a neutral block glyph: a call the reviewer turned down, so it never ran. */
-@Composable
-internal fun RejectedToolStatus(modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            Icons.Default.Block,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            stringResource(Res.string.tool_rejected_by_reviewer),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+internal fun plainToolEnding(output: String?, rejected: Boolean): String? = when {
+    isInterruptedToolOutput(output) -> stringResource(Res.string.tool_interrupted_by_you)
+    rejected -> stringResource(Res.string.tool_rejected_by_reviewer)
+    else -> null
 }
 
 /** What a subagent card owns: its files and Apps, and the tool calls (its own and its children's) they came from. */

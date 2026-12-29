@@ -64,7 +64,7 @@ class MessageBubbleTest {
     fun aTapOnAThinkingHeaderDismissesTheKeyboard() {
         focusComposerOver(THREAD_WITH_THINKING)
 
-        composeRule.onNodeWithText("Thinking").performClick()
+        composeRule.onNodeWithContentDescription("Thinking", substring = true).performClick()
 
         composeRule.onNodeWithTag(COMPOSER).assertIsNotFocused()
     }
@@ -112,7 +112,7 @@ class MessageBubbleTest {
     fun anExecuteNamedMcpToolKeepsTheGenericCardWithItsNameAndArgs() {
         showThread(SQL_TOOL_THREAD, userKeyErrors = null)
 
-        composeRule.onNodeWithContentDescription("Expand tool call $SQL_TOOL").performClick()
+        composeRule.onNodeWithText("postgres · execute_sql").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
         composeRule.onNodeWithText("SELECT count(*) FROM users", substring = true).assertExists()
     }
@@ -122,7 +122,7 @@ class MessageBubbleTest {
         showThread(BLOG_TOOL_THREAD, userKeyErrors = null)
 
         composeRule.onNodeWithContentDescription("Failed").assertExists()
-        composeRule.onNodeWithContentDescription("Expand tool call $BLOG_TOOL").performClick()
+        composeRule.onNodeWithText("blog.example.com · getBlogPosts").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
     }
 
@@ -130,7 +130,7 @@ class MessageBubbleTest {
     fun aSavedAgentToolCallShowsItsInput() {
         showThread(LOOKUP_TOOL_THREAD, userKeyErrors = null)
 
-        composeRule.onNodeWithContentDescription("Expand tool call lookup").performClick()
+        composeRule.onNodeWithText("lookup").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
     }
 

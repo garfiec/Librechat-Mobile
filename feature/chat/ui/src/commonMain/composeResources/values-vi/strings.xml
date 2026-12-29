@@ -187,20 +187,12 @@
     <string name="label_output">Đầu ra:</string>
     <string name="label_error">Lỗi:</string>
     <string name="label_input">Đầu vào:</string>
-    <string name="cd_collapse_code">Thu gọn mã</string>
-    <string name="cd_expand_code">Mở rộng mã</string>
     <string name="cd_thinking_indicator">Chỉ báo đang suy nghĩ</string>
     <string name="label_thinking">Suy luận</string>
     <string name="label_reasoning_encrypted">Suy luận (đã mã hóa)</string>
-    <string name="cd_reasoning_encrypted">Suy luận (đã mã hóa). Mô hình trả về phần suy luận ở dạng mã hóa nên không thể hiển thị.</string>
     <string name="cd_collapse">Thu gọn</string>
     <string name="cd_expand">Mở rộng</string>
-    <string name="cd_collapse_thinking">Thu gọn khối suy luận</string>
-    <string name="cd_expand_thinking">Mở rộng khối suy luận</string>
     <string name="label_summary">Đã tóm tắt các tin nhắn trước đó</string>
-    <string name="cd_summary_indicator">Chỉ báo tóm tắt</string>
-    <string name="cd_collapse_summary">Thu gọn khối tóm tắt</string>
-    <string name="cd_expand_summary">Mở rộng khối tóm tắt</string>
     <string name="subagent_card_running">Tác nhân đang chạy</string>
     <string name="subagent_card_complete">Tác nhân đã chạy</string>
     <string name="subagent_card_failed">Tác nhân thất bại</string>
@@ -302,9 +294,6 @@
     <string name="trace_error_unsupported">Dịch vụ truy vết của máy chủ này không thể trả về dấu vết.</string>
     <string name="office_preview_unavailable">%1$s — không có bản xem trước</string>
     <string name="cd_tool_call">Lệnh gọi công cụ</string>
-    <string name="cd_collapse_tool_call">Thu gọn lệnh gọi công cụ %1$s</string>
-    <string name="cd_expand_tool_call">Mở rộng lệnh gọi công cụ %1$s</string>
-    <string name="cd_tool_complete">Hoàn tất</string>
     <string name="cd_tool_cancelled">Đã dừng</string>
     <string name="cd_tool_failed">Không thành công</string>
     <string name="video_not_supported">Không hỗ trợ nội dung video</string>
@@ -443,7 +432,8 @@
     <string name="feedback_tag_creative_solution">Giải pháp sáng tạo</string>
     <string name="feedback_tag_clear_well_written">Rõ ràng, mạch lạc</string>
     <string name="feedback_tag_attention_to_detail">Chu đáo đến từng chi tiết</string>
-    <string name="activity_used_n_tools">Đã dùng %1$d công cụ</string>
+    <string name="activity_ran_code">Đã chạy mã</string>
+    <string name="activity_running_code">Đang chạy mã</string>
     <string name="tool_preparing">Đang chuẩn bị %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d thất bại</string>
     <plurals name="activity_n_cancelled">
@@ -454,7 +444,6 @@
     <string name="state_collapsed">Đã thu gọn</string>
     <string name="feedback_unavailable_while_generating">Bạn có thể gửi sau khi câu trả lời hoàn tất.</string>
     <string name="cd_feedback_unavailable">Không khả dụng khi đang tạo câu trả lời</string>
-    <string name="tool_call_output">Đầu ra:</string>
     <string name="cd_search_result">Kết quả tìm kiếm: %1$s</string>
     <string name="dialog_title_rename">Đổi tên cuộc trò chuyện</string>
     <string name="hint_title">Tiêu đề</string>
@@ -1037,7 +1026,6 @@
     <string name="web_searching_again">Đang tìm kiếm lại trên web</string>
     <string name="web_search_processing">Đang xử lý kết quả</string>
     <string name="web_search_reading">Đang đọc kết quả</string>
-    <string name="web_search_details">Chi tiết tìm kiếm</string>
     <string name="web_search_query">Truy vấn</string>
     <string name="web_search_images">Kết quả hình ảnh</string>
     <string name="web_search_shopping">Kết quả mua sắm</string>

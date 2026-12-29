@@ -310,6 +310,8 @@
     <string name="latex_native_desc">Shows raw LaTeX source for better scroll performance</string>
     <string name="thinking_open_by_default">Open thinking by default</string>
     <string name="thinking_open_by_default_desc">Start a reply's reasoning expanded instead of collapsed</string>
+    <string name="actions_open_by_default">Open actions by default</string>
+    <string name="actions_open_by_default_desc">Start a reply's tool calls and their output expanded instead of collapsed</string>
     <string name="collapse_long_user_messages">Collapse long user messages</string>
     <string name="collapse_long_user_messages_desc">Show long messages you sent as a preview with Show more</string>
     <string name="follow_response">Follow new text while a response is written</string>

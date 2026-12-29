@@ -37,9 +37,8 @@ import org.jetbrains.compose.resources.stringResource
  * (which modifies the action row in MessageBubble).
  *
  * Shows the live cursor at the end of the streaming content, or the waiting indicator before the
- * first delta. See StreamingCursor.kt. The reply's reasoning so far ([streamingThinking]) sits above
- * it in a collapsed Thinking block, as the persisted message shows its THINK parts, rather than as
- * body text.
+ * first delta. See StreamingCursor.kt. The reply's reasoning so far ([streamingThinking]) and its
+ * tool calls ([work]) sit above it as the saved message will draw them ([LiveActivity]).
  *
  * [pendingSkills] are the skills the turn picked, each a "Running X" row at the top of the reply's
  * content, under the sender row: where the finalized message draws the skill cards the server
@@ -63,6 +62,8 @@ fun StreamingMessageBubble(
     streamingSummary: String = "",
     pendingSkills: List<String> = emptyList(),
     waiting: Boolean = false,
+    /** The calls that fold into the reply's activity row; null where a caller draws none. */
+    work: LiveWork? = null,
     /** Leaves out the sender row, as the saved message will ([com.garfiec.librechat.feature.chat.util.MessageNode.authorHidden]). */
     authorHidden: Boolean = false,
 ) {
@@ -79,6 +80,7 @@ fun StreamingMessageBubble(
             streamingSummary = streamingSummary,
             pendingSkills = pendingSkills,
             waiting = waiting,
+            work = work,
             authorHidden = authorHidden,
             modifier = modifier,
         )
@@ -95,6 +97,7 @@ fun StreamingMessageBubble(
             streamingSummary = streamingSummary,
             pendingSkills = pendingSkills,
             waiting = waiting,
+            work = work,
             authorHidden = authorHidden,
             modifier = modifier,
         )
@@ -114,6 +117,7 @@ private fun ThreadStreamingBubble(
     streamingSummary: String,
     pendingSkills: List<String>,
     waiting: Boolean,
+    work: LiveWork?,
     authorHidden: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -182,7 +186,7 @@ private fun ThreadStreamingBubble(
                 StreamingWaitIndicator()
             } else {
                 StreamingPendingSkills(pendingSkills)
-                StreamingThinking(streamingThinking, fontSizeMultiplier, useKatex)
+                LiveActivity(streamingThinking, work, streamingContent.isNotBlank(), fontSizeMultiplier, useKatex)
                 SummaryContentPart(streamingSummary, fontSizeMultiplier = fontSizeMultiplier, useKatex = useKatex)
                 if (streamingContent.isNotBlank()) {
                     // Routed through TextContentPart so artifact directives render as cards while the
@@ -196,7 +200,7 @@ private fun ThreadStreamingBubble(
                         streaming = true,
                         trailingCursor = true,
                     )
-                } else {
+                } else if (!liveActivityIsBusy(streamingThinking.isNotBlank(), work?.calls.orEmpty(), answering = false)) {
                     StreamingWaitIndicator()
                 }
             }
@@ -217,6 +221,7 @@ private fun TwoSidedStreamingBubble(
     streamingSummary: String,
     pendingSkills: List<String>,
     waiting: Boolean,
+    work: LiveWork?,
     authorHidden: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -289,7 +294,7 @@ private fun TwoSidedStreamingBubble(
                     StreamingWaitIndicator()
                 } else {
                     StreamingPendingSkills(pendingSkills)
-                    StreamingThinking(streamingThinking, fontSizeMultiplier, useKatex)
+                    LiveActivity(streamingThinking, work, streamingContent.isNotBlank(), fontSizeMultiplier, useKatex)
                     SummaryContentPart(streamingSummary, fontSizeMultiplier = fontSizeMultiplier, useKatex = useKatex)
                     if (streamingContent.isNotBlank()) {
                         // Routed through TextContentPart so artifact directives render as cards while the
@@ -303,7 +308,7 @@ private fun TwoSidedStreamingBubble(
                             streaming = true,
                             trailingCursor = true,
                         )
-                    } else {
+                    } else if (!liveActivityIsBusy(streamingThinking.isNotBlank(), work?.calls.orEmpty(), answering = false)) {
                         StreamingWaitIndicator()
                     }
                 }
@@ -312,11 +317,6 @@ private fun TwoSidedStreamingBubble(
     }
 }
 
-/**
- * The live reply's reasoning, collapsed, above its text. Keyed to one stable state key so a user who
- * expands it mid-stream keeps it expanded as deltas arrive — but not across settle: the persisted
- * THINK part has its own key and opens collapsed (an accepted limit, see feature/chat CLAUDE.md).
- */
 /**
  * The live region's status as the reply streams in; never the reply text, which would be
  * re-formatted and re-announced on every delta.
@@ -334,19 +334,6 @@ private fun StreamingPendingSkills(names: List<String>) {
     names.forEach { name ->
         PendingSkillCallRow(skillName = name, modifier = Modifier.padding(bottom = 4.dp))
     }
-}
-
-@Composable
-private fun StreamingThinking(thinking: String, fontSizeMultiplier: Float, useKatex: Boolean) {
-    if (thinking.isBlank()) return
-    ThinkingContentPart(
-        thinkingText = thinking,
-        fontSizeMultiplier = fontSizeMultiplier,
-        useKatex = useKatex,
-        stateKey = "streaming",
-        streaming = true,
-    )
-    Spacer(modifier = Modifier.height(4.dp))
 }
 
 /**

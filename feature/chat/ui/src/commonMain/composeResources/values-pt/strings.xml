@@ -197,24 +197,16 @@
     <string name="label_output">Saída:</string>
     <string name="label_error">Erro:</string>
     <string name="label_input">Entrada:</string>
-    <string name="cd_collapse_code">Recolher código</string>
-    <string name="cd_expand_code">Expandir código</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">Indicador de raciocínio</string>
     <string name="label_thinking">Raciocinando</string>
     <string name="label_reasoning_encrypted">Raciocínio (criptografado)</string>
-    <string name="cd_reasoning_encrypted">Raciocínio (criptografado). O modelo retornou o raciocínio criptografado, então ele não pode ser exibido.</string>
     <string name="cd_collapse">Recolher</string>
     <string name="cd_expand">Expandir</string>
-    <string name="cd_collapse_thinking">Recolher bloco de raciocínio</string>
-    <string name="cd_expand_thinking">Expandir bloco de raciocínio</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">Mensagens anteriores resumidas</string>
-    <string name="cd_summary_indicator">Indicador de resumo</string>
-    <string name="cd_collapse_summary">Recolher bloco de resumo</string>
-    <string name="cd_expand_summary">Expandir bloco de resumo</string>
     <string name="subagent_card_running">Agente em execução</string>
     <string name="subagent_card_complete">Agente executado</string>
     <string name="subagent_card_failed">O agente falhou</string>
@@ -324,9 +316,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">Chamada de ferramenta</string>
-    <string name="cd_collapse_tool_call">Recolher chamada de ferramenta %1$s</string>
-    <string name="cd_expand_tool_call">Expandir chamada de ferramenta %1$s</string>
-    <string name="cd_tool_complete">Concluída</string>
     <string name="cd_tool_cancelled">Interrompida</string>
     <string name="cd_tool_failed">Falhou</string>
     <string name="video_not_supported">Conteúdo de vídeo não suportado</string>
@@ -504,7 +493,8 @@
     <string name="feedback_tag_creative_solution">Solução criativa</string>
     <string name="feedback_tag_clear_well_written">Clara e bem escrita</string>
     <string name="feedback_tag_attention_to_detail">Atenção aos detalhes</string>
-    <string name="activity_used_n_tools">Usou %1$d ferramentas</string>
+    <string name="activity_ran_code">Código executado</string>
+    <string name="activity_running_code">Executando código</string>
     <string name="tool_preparing">Preparando %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d falharam</string>
     <plurals name="activity_n_cancelled">
@@ -519,7 +509,6 @@
     <string name="cd_feedback_unavailable">Indisponível enquanto uma resposta é gerada</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">Saída:</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">Resultado da busca: %1$s</string>
@@ -1160,7 +1149,6 @@
     <string name="web_searching_again">Procurando na web novamente</string>
     <string name="web_search_processing">Resultados de processamento</string>
     <string name="web_search_reading">Resultados da leitura</string>
-    <string name="web_search_details">Detalhes da pesquisa</string>
     <string name="web_search_query">Consulta</string>
     <string name="web_search_images">Resultados de imagens</string>
     <string name="web_search_shopping">Resultados de compras</string>

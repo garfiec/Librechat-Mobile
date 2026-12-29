@@ -154,6 +154,9 @@ object AppPreferences {
      */
     val FollowResponse = boolPreference("follow_response", default = always(true))
 
+    /** Whether a reply's tool calls start expanded (web's `autoExpandTools`, off by default). */
+    val ActionsOpenByDefault = boolPreference("actions_open_by_default", default = always(false))
+
     /**
      * Whether the microphone opens again once the reply to a spoken message has been read aloud
      * (web's `handsFreeMode`, off by default as on web). It also needs dictation to stop at a pause
@@ -225,6 +228,7 @@ object AppPreferences {
             CertificateChangeWarning,
             CollapseLongUserMessages,
             FollowResponse,
+            ActionsOpenByDefault,
             HandsFreeConversation,
             ClientImageResize,
             ReplyNotifications,

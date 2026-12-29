@@ -314,6 +314,8 @@
     <string name="latex_native_desc">Показывает исходный код LaTeX для более плавной прокрутки</string>
     <string name="thinking_open_by_default">Открывать размышления по умолчанию</string>
     <string name="thinking_open_by_default_desc">Показывать ход рассуждений ответа развёрнутым, а не свёрнутым</string>
+    <string name="actions_open_by_default">Открывать действия по умолчанию</string>
+    <string name="actions_open_by_default_desc">Показывать вызовы инструментов в ответе и их вывод развёрнутыми, а не свёрнутыми</string>
     <string name="collapse_long_user_messages">Сворачивать длинные сообщения пользователя</string>
     <string name="collapse_long_user_messages_desc">Показывать ваши длинные сообщения в виде превью с кнопкой «Показать ещё»</string>
     <string name="client_image_resize">Уменьшать изображения перед загрузкой</string>

@@ -197,24 +197,16 @@
     <string name="label_output">Sortie :</string>
     <string name="label_error">Erreur :</string>
     <string name="label_input">Entrée :</string>
-    <string name="cd_collapse_code">Réduire le code</string>
-    <string name="cd_expand_code">Développer le code</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">Indicateur de réflexion</string>
     <string name="label_thinking">Réflexion</string>
     <string name="label_reasoning_encrypted">Raisonnement (chiffré)</string>
-    <string name="cd_reasoning_encrypted">Raisonnement (chiffré). Le modèle a renvoyé son raisonnement chiffré, il ne peut donc pas être affiché.</string>
     <string name="cd_collapse">Réduire</string>
     <string name="cd_expand">Développer</string>
-    <string name="cd_collapse_thinking">Réduire le bloc de réflexion</string>
-    <string name="cd_expand_thinking">Développer le bloc de réflexion</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">Messages antérieurs résumés</string>
-    <string name="cd_summary_indicator">Indicateur de résumé</string>
-    <string name="cd_collapse_summary">Réduire le bloc de résumé</string>
-    <string name="cd_expand_summary">Développer le bloc de résumé</string>
     <string name="subagent_card_running">Agent en cours</string>
     <string name="subagent_card_complete">Agent exécuté</string>
     <string name="subagent_card_failed">Échec de l'agent</string>
@@ -324,9 +316,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">Appel d'outil</string>
-    <string name="cd_collapse_tool_call">Réduire l'appel d'outil %1$s</string>
-    <string name="cd_expand_tool_call">Développer l'appel d'outil %1$s</string>
-    <string name="cd_tool_complete">Terminé</string>
     <string name="cd_tool_cancelled">Arrêté</string>
     <string name="cd_tool_failed">Échec</string>
     <string name="video_not_supported">Contenu vidéo non pris en charge</string>
@@ -504,7 +493,8 @@
     <string name="feedback_tag_creative_solution">Solution créative</string>
     <string name="feedback_tag_clear_well_written">Claire et bien rédigée</string>
     <string name="feedback_tag_attention_to_detail">Souci du détail</string>
-    <string name="activity_used_n_tools">%1$d outils utilisés</string>
+    <string name="activity_ran_code">Code exécuté</string>
+    <string name="activity_running_code">Exécution du code</string>
     <string name="tool_preparing">Préparation de %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d en échec</string>
     <plurals name="activity_n_cancelled">
@@ -519,7 +509,6 @@
     <string name="cd_feedback_unavailable">Indisponible pendant la génération d'une réponse</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">Sortie :</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">Résultat de recherche : %1$s</string>
@@ -1160,7 +1149,6 @@
     <string name="web_searching_again">Rechercher à nouveau sur le web</string>
     <string name="web_search_processing">Traitement des résultats</string>
     <string name="web_search_reading">Lecture des résultats</string>
-    <string name="web_search_details">Détails de la recherche</string>
     <string name="web_search_query">Requête</string>
     <string name="web_search_images">Résultats d’images</string>
     <string name="web_search_shopping">Résultats shopping</string>

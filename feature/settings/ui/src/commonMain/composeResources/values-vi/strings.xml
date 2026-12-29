@@ -279,6 +279,8 @@
     <string name="latex_native_desc">Hiện mã nguồn LaTeX thô để cuộn mượt hơn</string>
     <string name="thinking_open_by_default">Mở phần suy luận theo mặc định</string>
     <string name="thinking_open_by_default_desc">Mở rộng phần suy luận của câu trả lời thay vì thu gọn</string>
+    <string name="actions_open_by_default">Mở các hành động theo mặc định</string>
+    <string name="actions_open_by_default_desc">Mở rộng các lệnh gọi công cụ trong câu trả lời và kết quả của chúng thay vì thu gọn</string>
     <string name="collapse_long_user_messages">Thu gọn tin nhắn dài đã gửi</string>
     <string name="collapse_long_user_messages_desc">Hiện tin nhắn dài bạn đã gửi dưới dạng bản xem trước, kèm nút Hiện thêm</string>
     <string name="client_image_resize">Thu nhỏ ảnh trước khi tải lên</string>

@@ -69,6 +69,8 @@ data class ChatSettingsUiState(
     val collapseLongUserMessages: Boolean = true,
     /** The chat scrolls along with a reply being written (web's `followResponse`). */
     val followResponse: Boolean = true,
+    /** A reply's tool calls start expanded (web's `autoExpandTools`). */
+    val actionsOpenByDefault: Boolean = false,
     /** Settings › Chat "Resize images before upload", as the user set it. */
     val clientImageResizePreference: Boolean = true,
     /** The admin's `clientImageResize.enabled` when set (the user's choice is then ignored); null otherwise. */

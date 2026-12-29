@@ -197,24 +197,16 @@
     <string name="label_output">출력:</string>
     <string name="label_error">오류:</string>
     <string name="label_input">입력:</string>
-    <string name="cd_collapse_code">코드 접기</string>
-    <string name="cd_expand_code">코드 펼치기</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">사고 과정 표시</string>
     <string name="label_thinking">사고 중</string>
     <string name="label_reasoning_encrypted">추론(암호화됨)</string>
-    <string name="cd_reasoning_encrypted">추론(암호화됨). 모델이 추론을 암호화하여 반환했기 때문에 표시할 수 없습니다.</string>
     <string name="cd_collapse">접기</string>
     <string name="cd_expand">펼치기</string>
-    <string name="cd_collapse_thinking">사고 과정 블록 접기</string>
-    <string name="cd_expand_thinking">사고 과정 블록 펼치기</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">이전 메시지 요약됨</string>
-    <string name="cd_summary_indicator">요약 표시</string>
-    <string name="cd_collapse_summary">요약 블록 접기</string>
-    <string name="cd_expand_summary">요약 블록 펼치기</string>
     <string name="subagent_card_running">에이전트 실행 중</string>
     <string name="subagent_card_complete">에이전트 실행 완료</string>
     <string name="subagent_card_failed">에이전트 실패</string>
@@ -322,9 +314,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">도구 호출</string>
-    <string name="cd_collapse_tool_call">도구 호출 %1$s 접기</string>
-    <string name="cd_expand_tool_call">도구 호출 %1$s 펼치기</string>
-    <string name="cd_tool_complete">완료</string>
     <string name="cd_tool_cancelled">중지됨</string>
     <string name="cd_tool_failed">실패</string>
     <string name="video_not_supported">동영상 콘텐츠는 지원되지 않습니다</string>
@@ -497,7 +486,8 @@
     <string name="feedback_tag_creative_solution">창의적인 해결책</string>
     <string name="feedback_tag_clear_well_written">명확하고 잘 작성됨</string>
     <string name="feedback_tag_attention_to_detail">세부 사항까지 신경 씀</string>
-    <string name="activity_used_n_tools">도구 %1$d개 사용함</string>
+    <string name="activity_ran_code">코드 실행함</string>
+    <string name="activity_running_code">코드 실행 중</string>
     <string name="tool_preparing">%1$s 준비 중</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 실패</string>
     <plurals name="activity_n_cancelled">
@@ -510,7 +500,6 @@
     <string name="cd_feedback_unavailable">응답 생성 중에는 사용할 수 없음</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">출력:</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">검색 결과: %1$s</string>
@@ -1128,7 +1117,6 @@
     <string name="web_searching_again">웹 검색 다시 진행</string>
     <string name="web_search_processing">결과 처리 중</string>
     <string name="web_search_reading">결과 읽기 중</string>
-    <string name="web_search_details">검색 세부 정보</string>
     <string name="web_search_query">검색어</string>
     <string name="web_search_images">이미지 결과</string>
     <string name="web_search_shopping">쇼핑 결과</string>

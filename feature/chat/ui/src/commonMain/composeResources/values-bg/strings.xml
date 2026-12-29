@@ -187,20 +187,12 @@
     <string name="label_output">Изход:</string>
     <string name="label_error">Грешка:</string>
     <string name="label_input">Вход:</string>
-    <string name="cd_collapse_code">Свиване на кода</string>
-    <string name="cd_expand_code">Разгъване на кода</string>
     <string name="cd_thinking_indicator">Индикатор за разсъждение</string>
     <string name="label_thinking">Разсъждение</string>
     <string name="label_reasoning_encrypted">Разсъждение (шифровано)</string>
-    <string name="cd_reasoning_encrypted">Разсъждение (шифровано). Моделът върна разсъждението си шифровано, затова то не може да бъде показано.</string>
     <string name="cd_collapse">Свиване</string>
     <string name="cd_expand">Разгъване</string>
-    <string name="cd_collapse_thinking">Свиване на блока с разсъждение</string>
-    <string name="cd_expand_thinking">Разгъване на блока с разсъждение</string>
     <string name="label_summary">Обобщени по-ранни съобщения</string>
-    <string name="cd_summary_indicator">Индикатор за обобщение</string>
-    <string name="cd_collapse_summary">Свиване на блока с обобщение</string>
-    <string name="cd_expand_summary">Разгъване на блока с обобщение</string>
     <string name="subagent_card_running">Агентът работи</string>
     <string name="subagent_card_complete">Агентът е изпълнен</string>
     <string name="subagent_card_failed">Агентът е неуспешен</string>
@@ -303,9 +295,6 @@
     <string name="trace_error_unsupported">Услугата за трасиране на този сървър не може да връща трасирания.</string>
     <string name="office_preview_unavailable">%1$s — няма наличен преглед</string>
     <string name="cd_tool_call">Извикване на инструмент</string>
-    <string name="cd_collapse_tool_call">Свиване на извикването на инструмент %1$s</string>
-    <string name="cd_expand_tool_call">Разгъване на извикването на инструмент %1$s</string>
-    <string name="cd_tool_complete">Завършено</string>
     <string name="cd_tool_cancelled">Спряно</string>
     <string name="cd_tool_failed">Неуспешно</string>
     <string name="video_not_supported">Видеосъдържанието не се поддържа</string>
@@ -448,7 +437,8 @@
     <string name="feedback_tag_creative_solution">Креативно решение</string>
     <string name="feedback_tag_clear_well_written">Ясен и добре написан</string>
     <string name="feedback_tag_attention_to_detail">Внимание към детайла</string>
-    <string name="activity_used_n_tools">Използвани инструменти: %1$d</string>
+    <string name="activity_ran_code">Кодът е изпълнен</string>
+    <string name="activity_running_code">Изпълнява се код</string>
     <string name="tool_preparing">Подготовка на %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d неуспешни</string>
     <plurals name="activity_n_cancelled">
@@ -460,7 +450,6 @@
     <string name="state_collapsed">Свито</string>
     <string name="feedback_unavailable_while_generating">Можете да изпратите това, след като отговорът завърши.</string>
     <string name="cd_feedback_unavailable">Не е налично, докато се генерира отговор</string>
-    <string name="tool_call_output">Изход:</string>
     <string name="cd_search_result">Резултат от търсенето: %1$s</string>
     <string name="dialog_title_rename">Преименуване на чата</string>
     <string name="hint_title">Заглавие</string>
@@ -1055,7 +1044,6 @@
     <string name="web_searching_again">Повторно търсене в мрежата</string>
     <string name="web_search_processing">Обработване на резултатите</string>
     <string name="web_search_reading">Четене на резултатите</string>
-    <string name="web_search_details">Подробности за търсенето</string>
     <string name="web_search_query">Заявка</string>
     <string name="web_search_images">Резултати с изображения</string>
     <string name="web_search_shopping">Резултати за пазаруване</string>

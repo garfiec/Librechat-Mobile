@@ -180,7 +180,7 @@ internal fun ComparisonPanes(
                 listState = primaryListState,
                 displayMessages = primaryDisplayMessages,
                 isStreaming = comparisonState.primaryIsStreaming || uiState.isStreaming,
-                justSettledMessageId = uiState.justSettledMessageId,
+                foldsLiveWork = false,
                 streamingContent = if (comparisonState.primaryIsStreaming) {
                     { streamingText().primary }
                 } else {
@@ -257,7 +257,6 @@ internal fun ComparisonPanes(
             SecondaryMessageList(
                 displayMessages = secondaryDisplayMessages,
                 isStreaming = comparisonState.secondaryIsStreaming,
-                justSettledMessageId = uiState.justSettledMessageId,
                 streamingContent = { streamingText().secondary },
                 onCopyMessage = { messageId -> onCopyMessage(messageId, true) },
                 activeToolCalls = comparisonState.secondaryActiveToolCalls,

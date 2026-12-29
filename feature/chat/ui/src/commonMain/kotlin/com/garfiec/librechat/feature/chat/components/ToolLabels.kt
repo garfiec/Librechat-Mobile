@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.components
 
+import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
 import com.garfiec.librechat.core.model.exhibits.ArtifactTools
@@ -27,34 +28,48 @@ import com.garfiec.librechat.feature.chat.resources.tool_name_set_memory
 import com.garfiec.librechat.feature.chat.resources.tool_name_update_artifact
 import com.garfiec.librechat.feature.chat.resources.tool_name_web_search
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A tool id's parts (upstream `parseToolName`, `client/src/utils/toolLabels.ts`): an MCP tool
- * `<tool>_mcp_<server>` splits into its server and tool, a native tool gets its user-readable
+ * `<tool>_mcp_<server>` splits into its server and tool, an action `<tool>_action_<domain>` into its
+ * domain (dots saved as `---`) and tool, a native tool gets its user-readable
  * name, anything else keeps its raw name.
  *
  * Splits at the LAST delimiter, as upstream does when it has no server list to match against.
  */
-internal data class ParsedToolName(val mcpServer: String?, val toolName: String, val friendlyName: StringResource?)
+internal data class ParsedToolName(val source: String?, val toolName: String, val friendlyName: StringResource?)
 
 internal fun parseToolName(raw: String): ParsedToolName {
     val delimiter = raw.lastIndexOf(MCP_TOOL_DELIMITER)
     if (delimiter >= 0) {
         return ParsedToolName(
-            mcpServer = raw.substring(delimiter + MCP_TOOL_DELIMITER.length),
+            source = raw.substring(delimiter + MCP_TOOL_DELIMITER.length),
             toolName = raw.substring(0, delimiter),
             friendlyName = null,
         )
     }
-    return ParsedToolName(mcpServer = null, toolName = raw, friendlyName = TOOL_FRIENDLY_NAMES[raw])
+    val action = raw.lastIndexOf(ACTION_DELIMITER)
+    if (action > 0) {
+        return ParsedToolName(
+            source = raw.substring(action + ACTION_DELIMITER.length).replace("---", "."),
+            toolName = raw.substring(0, action),
+            friendlyName = null,
+        )
+    }
+    return ParsedToolName(source = null, toolName = raw, friendlyName = TOOL_FRIENDLY_NAMES[raw])
 }
 
-/** The name an artifact tool's or a remote agent's plain card is titled with ("Artifact Guide"); null for any other tool. */
-internal fun plainCardLabel(name: String?): StringResource? =
-    name?.takeIf { ArtifactTools.isArtifactTool(it) || it == ToolConstants.A2A_FILES || it == ToolConstants.A2A_STEP }
-        ?.let(TOOL_FRIENDLY_NAMES::get)
+/** A tool's name as a row shows it: "Web Search", "github · create_issue", or its raw name. */
+@Composable
+internal fun toolDisplayName(raw: String): String {
+    val parsed = parseToolName(raw)
+    val tool = parsed.friendlyName?.let { stringResource(it) } ?: parsed.toolName
+    return parsed.source?.let { "$it · $tool" } ?: tool
+}
 
 internal const val MCP_TOOL_DELIMITER = "_mcp_"
+internal const val ACTION_DELIMITER = "_action_"
 
 /** Upstream `TOOL_FRIENDLY_NAME_KEYS`, in its order. */
 private val TOOL_FRIENDLY_NAMES: Map<String, StringResource> = mapOf(

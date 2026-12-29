@@ -204,24 +204,16 @@
     <string name="label_output">Output:</string>
     <string name="label_error">Error:</string>
     <string name="label_input">Input:</string>
-    <string name="cd_collapse_code">Collapse code</string>
-    <string name="cd_expand_code">Expand code</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">Thinking indicator</string>
     <string name="label_thinking">Thinking</string>
     <string name="label_reasoning_encrypted">Reasoning (encrypted)</string>
-    <string name="cd_reasoning_encrypted">Reasoning (encrypted). The model returned its reasoning encrypted, so it can't be shown.</string>
     <string name="cd_collapse">Collapse</string>
     <string name="cd_expand">Expand</string>
-    <string name="cd_collapse_thinking">Collapse thinking block</string>
-    <string name="cd_expand_thinking">Expand thinking block</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">Summarized earlier messages</string>
-    <string name="cd_summary_indicator">Summary indicator</string>
-    <string name="cd_collapse_summary">Collapse summary block</string>
-    <string name="cd_expand_summary">Expand summary block</string>
 
     <!-- Content descriptions - Subagent trace (subagents, v0.8.6+) -->
     <string name="subagent_card_running">Running agent</string>
@@ -334,9 +326,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">Tool call</string>
-    <string name="cd_collapse_tool_call">Collapse tool call %1$s</string>
-    <string name="cd_expand_tool_call">Expand tool call %1$s</string>
-    <string name="cd_tool_complete">Complete</string>
     <string name="cd_tool_cancelled">Stopped</string>
     <string name="cd_tool_failed">Failed</string>
     <string name="video_not_supported">Video content not supported</string>
@@ -531,7 +520,8 @@
     <string name="feedback_tag_attention_to_detail">Attention to detail</string>
 
     <!-- Activity groups and mid-run steering -->
-    <string name="activity_used_n_tools">Used %1$d tools</string>
+    <string name="activity_ran_code">Ran code</string>
+    <string name="activity_running_code">Running code</string>
     <string name="tool_preparing">Preparing %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d failed</string>
     <plurals name="activity_n_cancelled">
@@ -558,7 +548,6 @@
     <string name="cd_feedback_unavailable">Unavailable while a reply is generating</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">Output:</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">Search result: %1$s</string>
@@ -1249,7 +1238,6 @@
     <string name="web_searching_again">Searching the web again</string>
     <string name="web_search_processing">Processing results</string>
     <string name="web_search_reading">Reading results</string>
-    <string name="web_search_details">Search details</string>
     <string name="web_search_query">Query</string>
     <string name="web_search_images">Image results</string>
     <string name="web_search_shopping">Shopping results</string>

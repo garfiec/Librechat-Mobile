@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,7 +46,6 @@ fun SecondaryMessageList(
     /** Copy on a bubble: the lane-B message, which the caller copies as this pane shows it. */
     onCopyMessage: (messageId: String) -> Unit,
     modifier: Modifier = Modifier,
-    justSettledMessageId: String? = null,
     activeToolCalls: List<ActiveToolCall> = emptyList(),
     sandboxStartingToolCallIds: Set<String> = emptySet(),
     streamingAttachments: List<Attachment> = emptyList(),
@@ -132,29 +132,27 @@ fun SecondaryMessageList(
                 // The same reading gap as the primary pane, so the two tails rest at one height.
                 contentPadding = PaddingValues(top = 8.dp, bottom = bottomContentPadding + MESSAGE_LIST_BOTTOM_GAP + extraEndSpace),
             ) {
-                items(
+                itemsIndexed(
                     items = displayMessages,
                     // Keyed by conversation slot, as in MessageList, so the streaming reply (keyed to
                     // the same slot below) and its finalized message stay one in-place item.
-                    key = { node -> "secondary_${node.treeParentKey}" },
+                    key = { _, node -> "secondary_${node.treeParentKey}" },
                     // A wake-up renders as a system row, not a bubble; its own type keeps slot reuse
                     // from crossing the two layouts.
-                    contentType = { node ->
+                    contentType = { _, node ->
                         when {
                             wakeups.wakeupOf(node, isEditing = false) != null -> "system"
                             eventOriginFor(node.message, isEditing = false) != null -> "origin"
                             else -> "message"
                         }
                     },
-                ) { node ->
+                ) { index, node ->
                     CompositionLocalProvider(
-                        LocalSuppressGroupAutoCollapse provides
-                            (node.message.messageId == justSettledMessageId),
                         // No feedback affordance in a comparison pane, but provided for the same
                         // reason as the primary list so the two cannot drift.
                         LocalFeedbackEnabled provides !isStreaming,
                         LocalExpansionScope provides
-                            expansionScope(ExpansionPane.SECONDARY, node.message.parentMessageId),
+                            settledReplyScope(ExpansionPane.SECONDARY, index == displayMessages.lastIndex, isStreaming),
                     ) {
                     // Same branch as MessageList; this pane never edits. Its bubbles copy only, with
                     // no sibling navigation; the row takes no actions.
@@ -206,11 +204,6 @@ fun SecondaryMessageList(
 
                 if (isStreaming) {
                     val streamingWorkspace = partitionWorkspaceChanges(liveAttachments)
-                    // The message the reply answers, which its saved message names as its parent.
-                    val replyScope = expansionScope(
-                        ExpansionPane.SECONDARY,
-                        displayMessages.lastOrNull()?.message?.messageId,
-                    )
                     val streamingSlotKey = displayMessages.lastOrNull()?.message?.messageId
                         ?: "streaming_message"
                     // No "Running X" stand-ins for picked skills here (MessageList draws them for
@@ -237,7 +230,7 @@ fun SecondaryMessageList(
                             key = { "secondary_tool_call_${it.id}" },
                             contentType = { "tool_call" },
                         ) { toolCall ->
-                            CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                            CompositionLocalProvider(LocalExpansionScope provides ExpansionPane.SECONDARY) {
                                 StreamingToolCallCard(
                                     toolCall = toolCall,
                                     modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
@@ -253,7 +246,7 @@ fun SecondaryMessageList(
 
                     if (streamingWorkspace.changes.isNotEmpty()) {
                         item(key = "secondary_streaming_workspace_changes", contentType = "workspace_changes") {
-                            CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                            CompositionLocalProvider(LocalExpansionScope provides ExpansionPane.SECONDARY) {
                                 WorkspaceChangesSection(
                                     changes = streamingWorkspace.changes,
                                     baseUrl = baseUrl,

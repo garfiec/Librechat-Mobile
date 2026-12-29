@@ -25,25 +25,19 @@ class ExpansionStatesTest {
     }
 
     @Test
-    fun `a reply's scope differs by pane and by the message it answers`() {
-        val primary = expansionScope(ExpansionPane.PRIMARY, "user-1")
+    fun `only the last message, once nothing streams, takes the live reply's scope`() {
+        val pane = ExpansionPane.PRIMARY
 
-        assertThat(expansionScope(ExpansionPane.PRIMARY, "user-1")).isEqualTo(primary)
-        assertThat(expansionScope(ExpansionPane.SECONDARY, "user-1")).isNotEqualTo(primary)
-        assertThat(expansionScope(ExpansionPane.PRIMARY, "user-2")).isNotEqualTo(primary)
-    }
-
-    @Test
-    fun `a reply with no parent has no scope, so it carries nothing`() {
-        assertThat(expansionScope(ExpansionPane.PRIMARY, null)).isEmpty()
-        assertThat(expansionScope(ExpansionPane.PRIMARY, "")).isEmpty()
+        assertThat(settledReplyScope(pane, isLast = true, isStreaming = false)).isEqualTo(pane)
+        assertThat(settledReplyScope(pane, isLast = false, isStreaming = false)).isNull()
+        assertThat(settledReplyScope(pane, isLast = true, isStreaming = true)).isNull()
     }
 
     @Test
     fun `clearing a pane drops what no saved card took, and only in that pane`() {
         val store = ExpansionStates()
-        val primaryKey = "${expansionScope(ExpansionPane.PRIMARY, "user-1")}|codeexec:call_0"
-        val secondaryKey = "${expansionScope(ExpansionPane.SECONDARY, "user-1")}|codeexec:call_0"
+        val primaryKey = "${ExpansionPane.PRIMARY}|codeexec:call_0"
+        val secondaryKey = "${ExpansionPane.SECONDARY}|codeexec:call_0"
         store.record(primaryKey, true)
         store.record(secondaryKey, true)
 
@@ -51,5 +45,17 @@ class ExpansionStatesTest {
 
         assertThat(store.take(primaryKey)).isNull()
         assertThat(store.take(secondaryKey)).isTrue()
+    }
+
+    @Test
+    fun `an open row is found by its call's id, a memory row by the id before its index`() {
+        val scope = ExpansionPane.PRIMARY
+        val store = ExpansionStates()
+        store.record("$scope|memory:${memoryCardStateKey("call_1", 0)}", true)
+        store.record("$scope|codeexec:call_2", false)
+
+        assertThat(store.anyOpen(scope, listOf("call_1"))).isTrue()
+        assertThat(store.anyOpen(scope, listOf("call_2"))).isFalse()
+        assertThat(store.anyOpen(ExpansionPane.SECONDARY, listOf("call_1"))).isFalse()
     }
 }

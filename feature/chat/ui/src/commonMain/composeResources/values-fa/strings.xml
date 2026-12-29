@@ -187,20 +187,12 @@
     <string name="label_output">خروجی:</string>
     <string name="label_error">خطا:</string>
     <string name="label_input">ورودی:</string>
-    <string name="cd_collapse_code">جمع کردن کد</string>
-    <string name="cd_expand_code">باز کردن کد</string>
     <string name="cd_thinking_indicator">نشانگر استدلال</string>
     <string name="label_thinking">استدلال</string>
     <string name="label_reasoning_encrypted">استدلال (رمزگذاری‌شده)</string>
-    <string name="cd_reasoning_encrypted">استدلال (رمزگذاری‌شده). مدل استدلال خود را به‌صورت رمزگذاری‌شده برگرداند، بنابراین نمایش آن ممکن نیست.</string>
     <string name="cd_collapse">جمع کردن</string>
     <string name="cd_expand">باز کردن</string>
-    <string name="cd_collapse_thinking">جمع کردن بخش استدلال</string>
-    <string name="cd_expand_thinking">باز کردن بخش استدلال</string>
     <string name="label_summary">خلاصه پیام‌های قبلی</string>
-    <string name="cd_summary_indicator">نشانگر خلاصه</string>
-    <string name="cd_collapse_summary">جمع کردن بخش خلاصه</string>
-    <string name="cd_expand_summary">باز کردن بخش خلاصه</string>
     <string name="subagent_card_running">ایجنت در حال اجرا</string>
     <string name="subagent_card_complete">ایجنت اجرا شد</string>
     <string name="subagent_card_failed">ایجنت ناموفق بود</string>
@@ -303,9 +295,6 @@
     <string name="trace_error_unsupported">سرویس ردیابی این سرور نمی‌تواند ردیابی‌ها را برگرداند.</string>
     <string name="office_preview_unavailable">پیش‌نمایش %1$s در دسترس نیست</string>
     <string name="cd_tool_call">فراخوانی ابزار</string>
-    <string name="cd_collapse_tool_call">جمع کردن فراخوانی ابزار %1$s</string>
-    <string name="cd_expand_tool_call">باز کردن فراخوانی ابزار %1$s</string>
-    <string name="cd_tool_complete">کامل شد</string>
     <string name="cd_tool_cancelled">متوقف شد</string>
     <string name="cd_tool_failed">ناموفق</string>
     <string name="video_not_supported">محتوای ویدیویی پشتیبانی نمی‌شود</string>
@@ -448,7 +437,8 @@
     <string name="feedback_tag_creative_solution">راه‌حل خلاقانه</string>
     <string name="feedback_tag_clear_well_written">روشن و خوش‌نگارش</string>
     <string name="feedback_tag_attention_to_detail">دقت در جزئیات</string>
-    <string name="activity_used_n_tools">از %1$d ابزار استفاده شد</string>
+    <string name="activity_ran_code">کد اجرا شد</string>
+    <string name="activity_running_code">در حال اجرای کد</string>
     <string name="tool_preparing">در حال آماده‌سازی %1$s</string>
     <string name="activity_n_of_n_failed">ناموفق: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -460,7 +450,6 @@
     <string name="state_collapsed">جمع‌شده</string>
     <string name="feedback_unavailable_while_generating">پس از پایان پاسخ می‌توانید این را بفرستید.</string>
     <string name="cd_feedback_unavailable">در حین تولید پاسخ در دسترس نیست</string>
-    <string name="tool_call_output">خروجی:</string>
     <string name="cd_search_result">نتیجه جستجو: %1$s</string>
     <string name="dialog_title_rename">تغییر نام چت</string>
     <string name="hint_title">عنوان</string>
@@ -1055,7 +1044,6 @@
     <string name="web_searching_again">در حال جستجوی دوباره در وب</string>
     <string name="web_search_processing">در حال پردازش نتایج</string>
     <string name="web_search_reading">در حال خواندن نتایج</string>
-    <string name="web_search_details">جزئیات جستجو</string>
     <string name="web_search_query">عبارت جستجو</string>
     <string name="web_search_images">نتایج تصویری</string>
     <string name="web_search_shopping">نتایج خرید</string>

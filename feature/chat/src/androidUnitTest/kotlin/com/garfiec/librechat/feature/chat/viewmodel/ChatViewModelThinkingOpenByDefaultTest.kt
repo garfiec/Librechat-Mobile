@@ -99,4 +99,17 @@ class ChatViewModelThinkingOpenByDefaultTest {
         advanceUntilIdle()
         assertThat(viewModel.chatPreferences.value.followResponse).isFalse()
     }
+
+    @Test
+    fun `open actions by default is off until the setting turns it on`() = runTest(testDispatcher) {
+        val open = MutableStateFlow(false)
+        every { fixture.preferenceStore.observe(AppPreferences.ActionsOpenByDefault) } returns open
+        val viewModel = fixture.build(testDispatcher)
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.actionsOpenByDefault).isFalse()
+
+        open.value = true
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.actionsOpenByDefault).isTrue()
+    }
 }

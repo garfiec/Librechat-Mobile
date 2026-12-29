@@ -187,20 +187,12 @@
     <string name="label_output">Output:</string>
     <string name="label_error">Kesalahan:</string>
     <string name="label_input">Input:</string>
-    <string name="cd_collapse_code">Ciutkan kode</string>
-    <string name="cd_expand_code">Luaskan kode</string>
     <string name="cd_thinking_indicator">Indikator penalaran</string>
     <string name="label_thinking">Penalaran</string>
     <string name="label_reasoning_encrypted">Penalaran (terenkripsi)</string>
-    <string name="cd_reasoning_encrypted">Penalaran (terenkripsi). Model mengembalikan penalarannya dalam bentuk terenkripsi, jadi tidak dapat ditampilkan.</string>
     <string name="cd_collapse">Ciutkan</string>
     <string name="cd_expand">Luaskan</string>
-    <string name="cd_collapse_thinking">Ciutkan blok penalaran</string>
-    <string name="cd_expand_thinking">Luaskan blok penalaran</string>
     <string name="label_summary">Ringkasan pesan sebelumnya</string>
-    <string name="cd_summary_indicator">Indikator ringkasan</string>
-    <string name="cd_collapse_summary">Ciutkan blok ringkasan</string>
-    <string name="cd_expand_summary">Luaskan blok ringkasan</string>
     <string name="subagent_card_running">Agen berjalan</string>
     <string name="subagent_card_complete">Agen selesai dijalankan</string>
     <string name="subagent_card_failed">Agen gagal</string>
@@ -302,9 +294,6 @@
     <string name="trace_error_unsupported">Layanan pelacakan server ini tidak dapat mengembalikan jejak.</string>
     <string name="office_preview_unavailable">%1$s — pratinjau tidak tersedia</string>
     <string name="cd_tool_call">Panggilan alat</string>
-    <string name="cd_collapse_tool_call">Ciutkan panggilan alat %1$s</string>
-    <string name="cd_expand_tool_call">Luaskan panggilan alat %1$s</string>
-    <string name="cd_tool_complete">Selesai</string>
     <string name="cd_tool_cancelled">Dihentikan</string>
     <string name="cd_tool_failed">Gagal</string>
     <string name="video_not_supported">Konten video tidak didukung</string>
@@ -443,7 +432,8 @@
     <string name="feedback_tag_creative_solution">Solusi kreatif</string>
     <string name="feedback_tag_clear_well_written">Jelas dan ditulis dengan baik</string>
     <string name="feedback_tag_attention_to_detail">Teliti dan detail</string>
-    <string name="activity_used_n_tools">Menggunakan %1$d alat</string>
+    <string name="activity_ran_code">Kode dijalankan</string>
+    <string name="activity_running_code">Menjalankan kode</string>
     <string name="tool_preparing">Menyiapkan %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d gagal</string>
     <plurals name="activity_n_cancelled">
@@ -454,7 +444,6 @@
     <string name="state_collapsed">Diciutkan</string>
     <string name="feedback_unavailable_while_generating">Anda dapat mengirim ini setelah balasan selesai.</string>
     <string name="cd_feedback_unavailable">Tidak tersedia saat balasan sedang dibuat</string>
-    <string name="tool_call_output">Output:</string>
     <string name="cd_search_result">Hasil penelusuran: %1$s</string>
     <string name="dialog_title_rename">Ganti nama chat</string>
     <string name="hint_title">Judul</string>
@@ -1037,7 +1026,6 @@
     <string name="web_searching_again">Menelusuri web lagi</string>
     <string name="web_search_processing">Memproses hasil</string>
     <string name="web_search_reading">Membaca hasil</string>
-    <string name="web_search_details">Detail penelusuran</string>
     <string name="web_search_query">Kueri</string>
     <string name="web_search_images">Hasil gambar</string>
     <string name="web_search_shopping">Hasil belanja</string>

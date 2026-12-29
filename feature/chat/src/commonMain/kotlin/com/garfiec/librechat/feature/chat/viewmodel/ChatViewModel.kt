@@ -677,6 +677,8 @@ class ChatViewModel(
         )
     }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { prefs, follow ->
         prefs.copy(followResponse = follow)
+    }.combine(preferenceStore.observe(AppPreferences.ActionsOpenByDefault)) { prefs, open ->
+        prefs.copy(actionsOpenByDefault = open)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,

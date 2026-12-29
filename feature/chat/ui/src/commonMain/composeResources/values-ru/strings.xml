@@ -197,24 +197,16 @@
     <string name="label_output">Вывод:</string>
     <string name="label_error">Ошибка:</string>
     <string name="label_input">Ввод:</string>
-    <string name="cd_collapse_code">Свернуть код</string>
-    <string name="cd_expand_code">Развернуть код</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">Индикатор размышления</string>
     <string name="label_thinking">Размышление</string>
     <string name="label_reasoning_encrypted">Рассуждение (зашифровано)</string>
-    <string name="cd_reasoning_encrypted">Рассуждение (зашифровано). Модель вернула рассуждение в зашифрованном виде, поэтому его нельзя показать.</string>
     <string name="cd_collapse">Свернуть</string>
     <string name="cd_expand">Развернуть</string>
-    <string name="cd_collapse_thinking">Свернуть блок размышлений</string>
-    <string name="cd_expand_thinking">Развернуть блок размышлений</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">Сводка предыдущих сообщений</string>
-    <string name="cd_summary_indicator">Индикатор сводки</string>
-    <string name="cd_collapse_summary">Свернуть блок сводки</string>
-    <string name="cd_expand_summary">Развернуть блок сводки</string>
     <string name="subagent_card_running">Агент работает</string>
     <string name="subagent_card_complete">Агент выполнен</string>
     <string name="subagent_card_failed">Ошибка агента</string>
@@ -325,9 +317,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">Вызов инструмента</string>
-    <string name="cd_collapse_tool_call">Свернуть вызов инструмента %1$s</string>
-    <string name="cd_expand_tool_call">Развернуть вызов инструмента %1$s</string>
-    <string name="cd_tool_complete">Завершено</string>
     <string name="cd_tool_cancelled">Остановлено</string>
     <string name="cd_tool_failed">Ошибка</string>
     <string name="video_not_supported">Видеоконтент не поддерживается</string>
@@ -512,7 +501,8 @@
     <string name="feedback_tag_creative_solution">Творческое решение</string>
     <string name="feedback_tag_clear_well_written">Понятно и хорошо написано</string>
     <string name="feedback_tag_attention_to_detail">Внимание к деталям</string>
-    <string name="activity_used_n_tools">Использовано инструментов: %1$d</string>
+    <string name="activity_ran_code">Код выполнен</string>
+    <string name="activity_running_code">Выполняется код</string>
     <string name="tool_preparing">Подготовка: %1$s</string>
     <string name="activity_n_of_n_failed">Ошибок: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -528,7 +518,6 @@
     <string name="cd_feedback_unavailable">Недоступно во время генерации ответа</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">Вывод:</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">Результат поиска: %1$s</string>
@@ -1182,7 +1171,6 @@
     <string name="web_searching_again">Повторный поиск в Интернете</string>
     <string name="web_search_processing">Результаты обработки</string>
     <string name="web_search_reading">Результаты чтения</string>
-    <string name="web_search_details">Подробности поиска</string>
     <string name="web_search_query">Запрос</string>
     <string name="web_search_images">Результаты изображений</string>
     <string name="web_search_shopping">Результаты покупок</string>

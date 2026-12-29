@@ -279,6 +279,8 @@
     <string name="latex_native_desc">顯示 LaTeX 原始碼，捲動更流暢</string>
     <string name="thinking_open_by_default">預設展開思考過程</string>
     <string name="thinking_open_by_default_desc">回覆的思考過程一開始就展開，而非收合</string>
+    <string name="actions_open_by_default">預設展開操作</string>
+    <string name="actions_open_by_default_desc">回覆中的工具呼叫及其輸出一開始就展開，而非收合</string>
     <string name="collapse_long_user_messages">收合較長的使用者訊息</string>
     <string name="collapse_long_user_messages_desc">將您傳送的長訊息以預覽顯示，並提供「顯示更多」</string>
     <string name="client_image_resize">上傳前調整圖片大小</string>

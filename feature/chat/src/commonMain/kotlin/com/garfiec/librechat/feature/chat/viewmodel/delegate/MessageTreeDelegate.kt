@@ -163,12 +163,6 @@ class MessageTreeDelegate(
                 // client-minted id can't strand the seed and keep re-appending it as a phantom
                 // sibling. See pendingResumeUserMessage / NewChatSelectionHandoff.
                 pendingResumeUserMessage = null,
-                // Named in the SAME update that swaps the message in, so the flag is already true
-                // the first time the finalized message composes. A UI-side derivation cannot be:
-                // an effect runs after the composition that registered it, by which point the
-                // activity groups have already picked their initial expansion and nothing re-opens
-                // them. See MessagesState.justSettledMessageId.
-                justSettledMessageId = response?.messageId,
                 isCompacting = false,
             )
         }
@@ -239,8 +233,6 @@ class MessageTreeDelegate(
                 // Defensive: earlyAbort means `created` never fired, so no handoff seeded this —
                 // but clearing keeps the invariant "finalize/unsend always retires the seed".
                 pendingResumeUserMessage = null,
-                // Nothing settled — the turn was un-sent.
-                justSettledMessageId = null,
                 isCompacting = false,
             )
         }

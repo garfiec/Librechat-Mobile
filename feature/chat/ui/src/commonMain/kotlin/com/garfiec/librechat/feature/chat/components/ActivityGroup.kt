@@ -28,14 +28,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -44,41 +44,34 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Attachment
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.background.BackgroundTaskOutcome
 import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
 import com.garfiec.librechat.core.model.background.CHECK_BACKGROUND_TASK_TOOL
 import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.content.displayed
 import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
+import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.files_searched
 import com.garfiec.librechat.feature.chat.resources.searched_web_and_files
 import com.garfiec.librechat.feature.chat.resources.web_searched
 import com.garfiec.librechat.feature.chat.util.ContentGroup
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * True for the message whose reply just finished streaming, provided by `MessageList`.
- *
- * Live tool calls render as separate expanded cards outside the message; at Final those vanish and
- * the same calls re-render inside it. Collapsing them in that same frame drops the reply's height
- * by the whole stack at once, which reads as content disappearing rather than as a fold. The
- * groups stay open for this render and collapse on a later load instead.
- */
-internal val LocalSuppressGroupAutoCollapse = compositionLocalOf { false }
 
 /**
  * A reasoning + tool-call block under one collapsible header.
  *
  * The header is the model's own one-line summary of the batch when the server generated one, and
- * the generic "Used N tools" otherwise — the generated line only wins once it exists, so a block
- * whose label never filled renders exactly as it did before the feature.
+ * otherwise what the calls did ([activityHeadline]).
  *
- * Deliberately not a [CollapsibleDisclosureCard]: this wraps tool cards, which are themselves
- * surfaces, and nesting one card inside another reads as a rendering bug. It reuses that card's
- * auto-expand *mechanism* rather than its chrome.
+ * Its steps are [ActivityRow]s on a rail under the header, plus the cards that wait on the user
+ * or hold a conversation of their own.
  */
 @Composable
 internal fun ActivityGroup(
@@ -106,45 +99,27 @@ internal fun ActivityGroup(
     hoistedAttachments: @Composable () -> Unit = {},
     /** A group of searches only reads as one, with the sites it read, unless the server labelled it. */
     searchHeader: SearchGroupHeader? = null,
+    /** The group of the reply still being written: its open state is handed to the saved one. */
+    live: Boolean = false,
+    /** What a [live] reply is doing right now, with a spinner; null once nothing is running. */
+    liveLabel: String? = null,
+    initiallyExpanded: Boolean = false,
     body: @Composable () -> Unit,
 ) {
-    // Saveable and keyed on the group: this is a LazyColumn item, so scrolling the message out of
-    // the viewport disposes plain `remember` state and silently re-collapses what the user opened.
-    val suppressAutoCollapse = LocalSuppressGroupAutoCollapse.current
-    var isExpanded by rememberSaveable(key = "activity:$stateKey") {
-        mutableStateOf(!group.collapsedByDefault || suppressAutoCollapse)
-    }
-    var userOverride by rememberSaveable(key = "activity-override:$stateKey") { mutableStateOf(false) }
-    // Latch: the auto-collapse decision is taken at most ONCE per group. Re-deciding would let a
-    // block shut under someone reading it the moment its label settles.
-    var autoCollapsed by rememberSaveable(key = "activity-latched:$stateKey") { mutableStateOf(false) }
-
-    LaunchedEffect(group.collapsedByDefault, suppressAutoCollapse) {
-        if (!group.collapsedByDefault || userOverride || autoCollapsed) return@LaunchedEffect
-        // Latch the decision including when the answer is "no". A suppressed group left unlatched
-        // would simply fold later: the flag moves on to the next turn's reply, suppression flips
-        // back off underneath a message the user has settled into reading, and the height drop
-        // arrives anyway — just further from the cause that explains it.
-        autoCollapsed = true
-        if (!suppressAutoCollapse) isExpanded = false
-    }
+    val holdsOpenThought =
+        LocalThinkingOpenByDefault.current && group.entries.any { it.part.type == ContentType.THINK }
+    var isExpanded by rememberCarriedExpansion(
+        kind = "activity",
+        id = stateKey,
+        live = live,
+        initial = initiallyExpanded || holdsOpenThought || LocalActionsOpenByDefault.current,
+        carryId = LIVE_REPLY,
+    )
     LaunchedEffect(autoExpand, autoExpandKey) {
         if (autoExpand) isExpanded = true
     }
 
-    val headerLabel = group.labelText.ifEmpty {
-        when (searchHeader?.kind) {
-            SearchGroupKind.WEB -> stringResource(Res.string.web_searched)
-            SearchGroupKind.FILES -> stringResource(Res.string.files_searched)
-            SearchGroupKind.WEB_AND_FILES -> stringResource(Res.string.searched_web_and_files)
-            // "Used N tools" claims they all ran; an unreported remote step can't be said to have.
-            null -> if (outcome.unreported > 0) {
-                pluralStringResource(Res.plurals.activity_n_actions, group.toolCount, group.toolCount)
-            } else {
-                stringResource(Res.string.activity_used_n_tools, group.toolCount)
-            }
-        }
-    }
+    val headerLabel = liveLabel ?: group.labelText.ifEmpty { activityHeadline(group, outcome, searchHeader) }
     // A state description, not a content description: `clickable` makes this Row a merging
     // semantics node, so a contentDescription on top of the merged label announces the label and
     // then the label again.
@@ -156,11 +131,8 @@ internal fun ActivityGroup(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .heightIn(min = 40.dp)
-                .clickable {
-                    userOverride = true
-                    isExpanded = !isExpanded
-                }
+                .heightIn(min = 48.dp)
+                .clickable { isExpanded = !isExpanded }
                 .padding(vertical = 4.dp)
                 .semantics {
                     role = Role.Button
@@ -168,8 +140,14 @@ internal fun ActivityGroup(
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val hosts = searchHeader?.hosts.orEmpty()
-            if (outcome.showsPartialMarker) {
+            val hosts = searchHeader?.hosts.orEmpty().takeIf { LocalSiteIcons.current.state.showIcons }.orEmpty()
+            if (liveLabel != null) {
+                AdaptiveCircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else if (outcome.showsPartialMarker) {
                 Icon(
                     Icons.Default.Warning,
                     contentDescription = null,
@@ -192,13 +170,13 @@ internal fun ActivityGroup(
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
-            val labelColor = if (outcome.headerFailed) {
+            val labelColor = if (outcome.headerFailed && liveLabel == null) {
                 MaterialTheme.colorScheme.error
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             }
             if (group.labelText.isEmpty()) {
-                // "Used N tools" is our own fallback — chrome, kept out of "Select all". The Box
+                // The app's own headline is chrome, kept out of "Select all". The Box
                 // carries the weight that the DisableSelection lambda cannot (it is not RowScope).
                 Box(modifier = Modifier.weight(1f)) {
                     DisableSelection { ActivityHeaderLabel(headerLabel, labelColor) }
@@ -235,13 +213,50 @@ internal fun ActivityGroup(
         // AnimatedVisibility, not animateContentSize: the latter animates on every token while a
         // child grows and re-runs from zero height each time the item re-enters the viewport.
         AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-            Column(modifier = Modifier.padding(start = 12.dp)) {
+            val rail = MaterialTheme.colorScheme.outlineVariant
+            Column(
+                modifier = Modifier
+                    // Under the header icon's centre, so the steps read as hanging from it.
+                    .padding(start = 8.dp, bottom = 8.dp)
+                    .drawBehind { drawRect(rail, size = Size(1.dp.toPx(), size.height)) }
+                    .padding(start = 12.dp),
+            ) {
                 body()
             }
         }
 
         // Outside the AnimatedVisibility — see the parameter's KDoc.
         hoistedAttachments()
+    }
+}
+
+/**
+ * What a group's calls made: files, image and shopping results, artifacts to open and MCP Apps.
+ * Drawn beside the fold and never inside it, and outside the text selection, so file names don't
+ * land in "Select all".
+ */
+@Composable
+internal fun ActivityGroupOutput(
+    parts: List<MessageContentPart>,
+    toolCallIds: List<String>,
+    attachments: List<Attachment>,
+    baseUrl: String,
+    stateKey: String,
+    live: Boolean = false,
+) {
+    val buckets = remember(attachments, toolCallIds) { collectGroupAttachments(attachments, toolCallIds) }
+    // The searches' image, shopping and place results, which their rows leave out inside a group.
+    val verticals = remember(attachments, toolCallIds) {
+        val ids = toolCallIds.toSet()
+        collectAttachmentSearchVerticals(attachments.filter { it.toolCallId in ids })
+    }
+    DisableSelection {
+        Column {
+            ToolAttachmentBuckets(buckets = buckets, baseUrl = baseUrl, modifier = Modifier.padding(top = 4.dp), live = live)
+            SearchVerticalsSection(verticals = verticals, stateKey = stateKey, modifier = Modifier.padding(top = 8.dp))
+            GroupedArtifactCards(parts = parts, modifier = Modifier.padding(top = 4.dp))
+            LocalChatContentRenderers.current.mcpAppRows?.invoke(attachments, toolCallIds, Modifier.padding(top = 8.dp))
+        }
     }
 }
 
@@ -367,6 +382,75 @@ private fun activityOutcomeDetail(outcome: ActivityOutcome): String? {
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
+
+/** A distinct thing a group's calls did, and how many of them did it. */
+internal data class ActivityDeed(
+    /** The translated label, or null for a tool the app has no name for. */
+    val label: StringResource?,
+    /** The tool's own name, shown when [label] is null. */
+    val toolName: String,
+    val count: Int = 1,
+)
+
+/** What [group]'s calls did, in the order each first happened. */
+internal fun activityDeeds(group: ContentGroup.Activity): List<ActivityDeed> =
+    group.entries.mapNotNull { it.part.toolCall?.displayed() }
+        .map { call -> activityDeed((call.name ?: call.function?.name).orEmpty()) }
+        .groupBy { it }
+        .map { (deed, same) -> deed.copy(count = same.size) }
+
+private fun activityDeed(name: String): ActivityDeed {
+    val lower = name.lowercase()
+    val parsed = parseToolName(name)
+    val label = when {
+        isMemoryToolCall(name) -> Res.string.memory_updated_items
+        lower == ToolConstants.SUBAGENT -> Res.string.background_tasks_subagent
+        parsed.source != null -> null
+        isCodeExecutionToolCall(lower) -> Res.string.activity_ran_code
+        isWebSearchToolCall(lower) -> Res.string.web_searched
+        isFileSearchToolCall(lower) -> Res.string.files_searched
+        isImageGenToolCall(lower) -> Res.string.image_generated
+        else -> parsed.friendlyName
+    }
+    return ActivityDeed(label, if (label == null) parsed.toolName else "")
+}
+
+/**
+ * The header of a group the server wrote no summary for: a lone call's own intent, else what the
+ * calls did ("Searched the web · Ran code ×2"). Past [MAX_HEADLINE_DEEDS] kinds, when a remote
+ * step never said how it ended (so nothing may claim it ran), or when a call has no name, only the
+ * number of actions.
+ */
+@Composable
+private fun activityHeadline(
+    group: ContentGroup.Activity,
+    outcome: ActivityOutcome,
+    searchHeader: SearchGroupHeader?,
+): String {
+    when (searchHeader?.kind) {
+        SearchGroupKind.WEB -> return stringResource(Res.string.web_searched)
+        SearchGroupKind.FILES -> return stringResource(Res.string.files_searched)
+        SearchGroupKind.WEB_AND_FILES -> return stringResource(Res.string.searched_web_and_files)
+        null -> Unit
+    }
+    val intent = remember(group) { group.loneCallIntent() }
+    if (intent != null) return intent
+    val deeds = remember(group) { activityDeeds(group) }
+    if (outcome.unreported > 0 || deeds.size > MAX_HEADLINE_DEEDS || deeds.any { it.label == null && it.toolName.isBlank() }) {
+        return pluralStringResource(Res.plurals.activity_n_actions, group.toolCount, group.toolCount)
+    }
+    return deeds.map { deed ->
+        val label = deed.label?.let { stringResource(it) } ?: deed.toolName
+        if (deed.count > 1) "$label ×${deed.count}" else label
+    }.joinToString(" · ")
+}
+
+private fun ContentGroup.Activity.loneCallIntent(): String? {
+    val call = entries.mapNotNull { it.part.toolCall }.singleOrNull()?.displayed() ?: return null
+    return parseToolIntent(call.args) ?: parseToolIntent(call.function?.arguments)
+}
+
+private const val MAX_HEADLINE_DEEDS = 3
 
 @Composable
 private fun ActivityHeaderLabel(text: String, color: Color, modifier: Modifier = Modifier) {

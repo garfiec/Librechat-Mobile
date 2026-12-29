@@ -382,7 +382,6 @@ private fun ChatMessageListPane(
         },
         displayMessages = displayMessages,
         isStreaming = isStreaming,
-        justSettledMessageId = uiState.justSettledMessageId,
         streamingContent = { streamingText().content },
         // Single-stream only: comparison panes fold reasoning into their own buffers.
         streamingThinking = { streamingText().thinking },

@@ -279,6 +279,8 @@
     <string name="latex_native_desc">แสดงซอร์ส LaTeX แบบดิบเพื่อให้เลื่อนได้ลื่นขึ้น</string>
     <string name="thinking_open_by_default">ขยายการคิดโดยค่าเริ่มต้น</string>
     <string name="thinking_open_by_default_desc">แสดงการให้เหตุผลของคำตอบแบบขยายแทนแบบยุบ</string>
+    <string name="actions_open_by_default">ขยายการดำเนินการโดยค่าเริ่มต้น</string>
+    <string name="actions_open_by_default_desc">แสดงการเรียกใช้เครื่องมือในคำตอบและผลลัพธ์แบบขยายแทนแบบยุบ</string>
     <string name="collapse_long_user_messages">ยุบข้อความยาวของผู้ใช้</string>
     <string name="collapse_long_user_messages_desc">แสดงข้อความยาวที่คุณส่งเป็นตัวอย่างพร้อม "แสดงเพิ่มเติม"</string>
     <string name="client_image_resize">ย่อขนาดรูปภาพก่อนอัปโหลด</string>

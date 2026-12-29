@@ -99,6 +99,7 @@ data class SharedChatDisplay(
     val thinkingOpenByDefault: Boolean = false,
     val collapseLongUserMessages: Boolean = true,
     val followResponse: Boolean = true,
+    val actionsOpenByDefault: Boolean = false,
 )
 
 class SharedChatActions(

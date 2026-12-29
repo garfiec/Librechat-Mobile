@@ -302,6 +302,8 @@
     <string name="latex_native_desc">Affiche la source LaTeX brute pour de meilleures performances de défilement</string>
     <string name="thinking_open_by_default">Ouvrir la réflexion par défaut</string>
     <string name="thinking_open_by_default_desc">Afficher le raisonnement d'une réponse déplié plutôt que replié</string>
+    <string name="actions_open_by_default">Ouvrir les actions par défaut</string>
+    <string name="actions_open_by_default_desc">Afficher les appels d'outils d'une réponse et leur résultat dépliés plutôt que repliés</string>
     <string name="collapse_long_user_messages">Réduire les longs messages de l’utilisateur</string>
     <string name="collapse_long_user_messages_desc">Afficher vos longs messages en aperçu avec Afficher plus</string>
     <string name="client_image_resize">Redimensionner les images avant l’envoi</string>

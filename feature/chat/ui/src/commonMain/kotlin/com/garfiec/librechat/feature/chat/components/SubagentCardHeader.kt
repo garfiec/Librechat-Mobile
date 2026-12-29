@@ -103,12 +103,13 @@ internal fun subagentCardHeader(
     )
 }
 
-/** A live `subagent` call as the saved part it becomes, so the live and saved cards read one header. */
-internal fun ActiveToolCall.asSubagentCall(): AgentToolCall = AgentToolCall(
+/** A live call as the saved part it becomes, so the live and saved rows are worded by one set of rules. */
+internal fun ActiveToolCall.asSavedCall(): AgentToolCall = AgentToolCall(
     id = id,
     name = name,
     args = input?.let(::JsonPrimitive),
     output = output,
+    executor = executor,
     runStepStatus = closedStatus,
     runStepDurationMs = durationMs,
 )

@@ -67,6 +67,7 @@ class AppPreferencesTest {
             "certificate_change_warning" to everyChannel(true),
             "collapse_long_user_messages" to everyChannel(true),
             "follow_response" to everyChannel(true),
+            "actions_open_by_default" to everyChannel(false),
             "hands_free_conversation" to everyChannel(false),
             "client_image_resize" to everyChannel(true),
             "reply_notifications" to everyChannel(true),

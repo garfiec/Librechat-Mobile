@@ -1,46 +1,23 @@
 package com.garfiec.librechat.feature.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
 import com.garfiec.librechat.core.model.exhibits.ArtifactTools
-import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.outputToolCallIds
@@ -67,6 +44,8 @@ fun StreamingToolCallCard(
      * through [derivedStateOf], so the card recomposes when that answer flips, not on every flush.
      */
     replyLength: () -> Int = { 0 },
+    /** Inside the live activity group, which draws its calls' files, Apps and artifacts itself. */
+    hideAttachments: Boolean = false,
 ) {
     // A dispatcher (`call_tool`) call draws as the tool it ran once its arguments parse.
     val call = remember(toolCall) { toolCall.displayed() }
@@ -86,7 +65,7 @@ fun StreamingToolCallCard(
     // The card the saved message draws, fed by the live trace, so the child's name, avatar and
     // brief show while it runs. Its child calls' files are adopted onto this call's id upstream of here.
     if (call.name.lowercase() == ToolConstants.SUBAGENT) {
-        val subagentCall = remember(call) { call.asSubagentCall() }
+        val subagentCall = remember(call) { call.asSavedCall() }
         val trace = LocalSubagentProgress.current[call.id]
         Column(modifier = modifier.fillMaxWidth()) {
             SubagentTraceCard(
@@ -202,6 +181,7 @@ fun StreamingToolCallCard(
             output = call.output,
             stateKey = call.id,
             modifier = modifier,
+            live = true,
         )
         return
     }
@@ -210,7 +190,13 @@ fun StreamingToolCallCard(
     if (call.name in ArtifactTools.rows) {
         val outcome = remember(call.name, call.output) { ArtifactToolResults.outcome(call.name, call.output) }
         val title = remember(call.input) { parseArtifactTitle(call.input) }
-        LibraryArtifactCallCard(toolName = call.name, outcome = outcome, title = title, modifier = modifier)
+        LibraryArtifactCallCard(
+            toolName = call.name,
+            outcome = outcome,
+            title = title,
+            modifier = modifier,
+            opens = !hideAttachments,
+        )
         return
     }
 
@@ -231,13 +217,15 @@ fun StreamingToolCallCard(
                 stateKey = call.id,
                 live = true,
             )
-            ToolCallAttachments(
-                attachments = streamingAttachments,
-                toolCallId = call.id,
-                baseUrl = baseUrl,
-                modifier = Modifier.padding(top = 8.dp),
-                live = true,
-            )
+            if (!hideAttachments) {
+                ToolCallAttachments(
+                    attachments = streamingAttachments,
+                    toolCallId = call.id,
+                    baseUrl = baseUrl,
+                    modifier = Modifier.padding(top = 8.dp),
+                    live = true,
+                )
+            }
         }
         return
     }
@@ -259,14 +247,18 @@ fun StreamingToolCallCard(
                 live = true,
                 toolCallId = call.id,
             )
-            ToolCallAttachments(
-                attachments = streamingAttachments,
-                toolCallId = call.id,
-                baseUrl = baseUrl,
-                modifier = Modifier.padding(top = 8.dp),
-                live = true,
-            )
-            LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, listOf(call.id), Modifier.padding(top = 8.dp))
+            if (!hideAttachments) {
+                ToolCallAttachments(
+                    attachments = streamingAttachments,
+                    toolCallId = call.id,
+                    baseUrl = baseUrl,
+                    modifier = Modifier.padding(top = 8.dp),
+                    live = true,
+                )
+            }
+            if (!hideAttachments) {
+                LocalChatContentRenderers.current.mcpAppRows?.invoke(streamingAttachments, listOf(call.id), Modifier.padding(top = 8.dp))
+            }
         }
         return
     }
@@ -308,8 +300,14 @@ fun StreamingToolCallCard(
                 intent = remember(call.input) { parseToolIntent(call.input) },
                 query = remember(call.input) { parseSearchQuery(call.input) },
                 answerBox = remember(searchData) { webSearchAnswerBox(searchData) },
-                verticals = remember(searchData) { collectSearchVerticals(searchData) },
+                verticals = if (hideAttachments) {
+                    SearchVerticals.Empty
+                } else {
+                    remember(searchData) { collectSearchVerticals(searchData) }
+                },
                 stateKey = call.id,
+                inGroup = hideAttachments,
+                live = true,
             )
             return
         }
@@ -331,6 +329,7 @@ fun StreamingToolCallCard(
                 intent = remember(call.input) { parseToolIntent(call.input) },
                 durationMs = call.durationMs,
                 onOpen = { citation -> citation.asAttachment()?.let(fileActions::openToolFile) },
+                live = true,
             )
             return
         }
@@ -341,136 +340,53 @@ fun StreamingToolCallCard(
         baseUrl = baseUrl,
         streamingAttachments = streamingAttachments,
         modifier = modifier,
+        hideAttachments = hideAttachments,
     )
 }
 
-/** The default streaming tool-call card: name, progress/complete state, expandable output, and
- *  any files this tool call has generated so far. Used when no specialized card applies. */
+/** The plain streaming row, for a call no specialized one claims: its name, how it is going, its
+ *  output on tap, and any files it has generated so far. */
 @Composable
 private fun GenericStreamingToolCard(
     toolCall: ActiveToolCall,
     baseUrl: String,
     streamingAttachments: List<Attachment>,
     modifier: Modifier = Modifier,
+    hideAttachments: Boolean = false,
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
-    val canExpand = toolCall.isComplete && !toolCall.output.isNullOrBlank()
     val remoteStep = remember(toolCall) {
         a2aStep(toolCall.name, toolCall.input, toolCall.output, toolCall.closedStatus)
     }
+    val intent = remember(toolCall.input) { parseToolIntent(toolCall.input) }
+    val args = remember(toolCall.input, intent, remoteStep) {
+        remoteStep?.input ?: if (intent == null) toolCall.input else argsWithoutIntent(toolCall.input)
+    }
+    val ending = if (toolCall.isComplete) plainToolEnding(toolCall.output, toolCall.rejectedByReviewer) else null
+    var isExpanded by rememberCarriedExpansion("toolcall", toolCall.id, live = true, initial = LocalActionsOpenByDefault.current)
+    val canExpand = toolCall.isComplete && !toolCall.output.isNullOrBlank()
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-            shape = RoundedCornerShape(8.dp),
+        ActivityRow(
+            icon = Icons.Default.Build,
+            iconDescription = stringResource(Res.string.cd_tool_call),
+            label = remoteStep?.title()
+                ?: intent
+                ?: preparingToolLabel(toolCall)?.let { stringResource(Res.string.tool_preparing, toolDisplayName(it)) }
+                ?: toolDisplayName(toolCall.name),
+            verdict = if (ending != null) {
+                ToolCallVerdict.CANCELLED
+            } else {
+                toolCallVerdict(toolCall.closedStatus, toolCall.isComplete)
+            },
+            detail = ending ?: remoteStep?.subtitle(),
+            describesVerdict = ending == null,
+            expanded = isExpanded,
+            onToggle = if (canExpand) ({ isExpanded = !isExpanded }) else null,
         ) {
-            Column {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (canExpand) {
-                                Modifier.clickable { isExpanded = !isExpanded }
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Build,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    ToolCardTitle(
-                        title = remoteStep?.title()
-                            ?: preparingToolLabel(toolCall)?.let { stringResource(Res.string.tool_preparing, it) }
-                            ?: plainCardLabel(toolCall.name)?.let { stringResource(it) }
-                            ?: toolCall.name,
-                        subtitle = remoteStep?.subtitle(),
-                        modifier = Modifier.weight(1f),
-                    )
-
-                    // Null: the user's own interrupt cancelled it (see InterruptedToolStatus).
-                    val interrupted = toolCall.isComplete && isInterruptedToolOutput(toolCall.output)
-                    when (if (interrupted) null else toolCallVerdict(toolCall.closedStatus, toolCall.isComplete)) {
-                        null -> InterruptedToolStatus()
-
-                        ToolCallVerdict.CANCELLED -> if (toolCall.rejectedByReviewer) {
-                            RejectedToolStatus()
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Block,
-                                contentDescription = stringResource(Res.string.cd_tool_cancelled),
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-
-                        ToolCallVerdict.FAILED -> Icon(
-                            imageVector = Icons.Default.ErrorOutline,
-                            contentDescription = stringResource(Res.string.cd_tool_failed),
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-
-                        // No check for a remote step that never reported a result.
-                        ToolCallVerdict.COMPLETED -> if (remoteStep?.unreported != true) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = stringResource(Res.string.cd_tool_complete),
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-
-                        ToolCallVerdict.RUNNING -> AdaptiveCircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-
-                    if (canExpand) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = stringResource(if (isExpanded) Res.string.cd_collapse else Res.string.cd_expand),
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = isExpanded && canExpand,
-                    enter = expandVertically(),
-                    exit = shrinkVertically(),
-                ) {
-                    Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(Res.string.tool_call_output),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = toolCall.output.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+            ToolInputOutput(args = args, output = toolCall.output)
         }
 
+        if (hideAttachments) return@Column
         // Files this tool call has generated so far (e.g. a code-interpreter PDF/PNG), routed by
         // toolCallId. Office-preview docs are rendered separately (streaming_office_previews).
         ToolCallAttachments(
@@ -501,5 +417,3 @@ fun preparingToolLabel(toolCall: ActiveToolCall): String? {
     if (name.isBlank() || MCP_TOOL_DELIMITER in name || ACTION_DELIMITER in name || ArtifactTools.isWriter(name)) return null
     return name
 }
-
-private const val ACTION_DELIMITER = "_action_"

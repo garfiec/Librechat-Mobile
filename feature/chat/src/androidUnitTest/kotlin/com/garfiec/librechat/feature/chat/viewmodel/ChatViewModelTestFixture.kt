@@ -285,6 +285,7 @@ internal class ChatViewModelTestFixture {
         every { preferenceStore.observe(AppPreferences.PreferLastUsedModel) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.FollowResponse) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.ActionsOpenByDefault) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.HandsFreeConversation) } returns MutableStateFlow(false)
         every { composerToolPinsStore.observe() } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null

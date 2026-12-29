@@ -191,7 +191,6 @@ class SearchSourcesParityTest {
         labelFailed = false,
         labelPartial = false,
         toolCount = parts.size,
-        completed = true,
     )
 
     @Test

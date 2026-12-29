@@ -1,31 +1,9 @@
 package com.garfiec.librechat.feature.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -34,21 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.content.reasoningDisplay
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -59,99 +28,6 @@ import org.jetbrains.compose.resources.stringResource
  * collapsed it — re-opens the card; the plain occurrence index alone wouldn't change on a re-focus.
  */
 internal val LocalSearchFocusNonce = compositionLocalOf { 0L }
-
-// ─── CollapsibleDisclosureCard ──────────────────────────────────────
-
-/**
- * Shared collapsible card shell used by [ThinkingContentPart] and
- * [SummaryContentPart]: a rounded surface with a tap-to-toggle header
- * (leading icon + title + expand/collapse chevron) and an animated body.
- * Callers supply the header chrome and the expandable [body]; the card owns
- * the expand/collapse state and selects the matching toggle description.
- */
-@Composable
-private fun CollapsibleDisclosureCard(
-    leadingIcon: ImageVector,
-    leadingIconContentDescription: String,
-    title: String,
-    expandActionContentDescription: StringResource,
-    collapseActionContentDescription: StringResource,
-    modifier: Modifier = Modifier,
-    // Registry key for the expand state. `rememberSaveable` with an explicit key, not `remember`:
-    // this card lives inside a LazyColumn item, so plain remember state is DISPOSED when the
-    // message scrolls out of the viewport — expanding a thinking block, scrolling away and coming
-    // back found it collapsed again. The lazy layout's SaveableStateHolder retains it, and the
-    // explicit key stops two blocks in one message from sharing a slot (the generated key is
-    // positional, and grouping shifts positions).
-    stateKey: String = "",
-    // The fold the card starts in. Read once, when the saveable state is first created: a later
-    // change to the preference applies to cards composed from then on, not to this one.
-    initiallyExpanded: Boolean = false,
-    // Flips the card open when it becomes true (find-in-page expands folded regions);
-    // the user can still collapse it manually afterwards.
-    autoExpand: Boolean = false,
-    // Re-arms the auto-expand each time it changes, so navigating to a *different* focused match
-    // inside the same block re-opens it even if the user manually collapsed it after the last jump.
-    autoExpandKey: Any? = null,
-    body: @Composable () -> Unit,
-) {
-    var isExpanded by rememberSaveable(key = "collapsible:$stateKey") { mutableStateOf(initiallyExpanded) }
-    LaunchedEffect(autoExpand, autoExpandKey) {
-        if (autoExpand) isExpanded = true
-    }
-    val toggleContentDescription =
-        stringResource(if (isExpanded) collapseActionContentDescription else expandActionContentDescription)
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable { isExpanded = !isExpanded }
-                .padding(12.dp)
-                .semantics {
-                    role = Role.Button
-                    contentDescription = toggleContentDescription
-                },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                leadingIcon,
-                leadingIconContentDescription,
-                Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(modifier = Modifier.weight(1f)) {
-                DisableSelection {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            Icon(
-                if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                stringResource(if (isExpanded) Res.string.cd_collapse else Res.string.cd_expand),
-                Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-            Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                Spacer(modifier = Modifier.height(8.dp))
-                body()
-            }
-        }
-    }
-}
 
 // ─── ThinkingContentPart ────────────────────────────────────────────
 
@@ -168,6 +44,8 @@ internal fun ThinkingContentPart(
     // True for the live reply's reasoning: its text changes per delta, so it must not be parsed
     // into the settled-markdown cache (see MarkdownContent / CachedMarkdown).
     streaming: Boolean = false,
+    /** Nothing else shows that the reply is still being worked on, so this row does. */
+    busy: Boolean = false,
 ) {
     // Encrypted reasoning (a provider's base64 payload in the THINK stream) is never shown as
     // thinking: the readable text around it is, and a part with none gets the marker row.
@@ -178,26 +56,30 @@ internal fun ThinkingContentPart(
     }
     val readableText = display.text
     // The focused occurrence index is already rebased to this part; when it falls
-    // inside the thinking text, pop the card open so the match can be scrolled to.
+    // inside the thinking text, pop the row open so the match can be scrolled to.
     val containsFocusedMatch = remember(readableText, searchQuery, searchFocusedOccurrence) {
         searchFocusedOccurrence >= 0 && !searchQuery.isNullOrBlank() &&
             searchFocusedOccurrence < countMarkdownOccurrences(readableText, searchQuery)
     }
-    CollapsibleDisclosureCard(
-        leadingIcon = Icons.Default.Psychology,
-        leadingIconContentDescription = stringResource(Res.string.cd_thinking_indicator),
-        title = stringResource(Res.string.label_thinking),
-        expandActionContentDescription = Res.string.cd_expand_thinking,
-        collapseActionContentDescription = Res.string.cd_collapse_thinking,
+    var isExpanded by rememberCarriedExpansion(
+        kind = "think",
+        id = stateKey,
+        live = streaming,
+        initial = LocalThinkingOpenByDefault.current,
+        carryId = LIVE_REPLY,
+    )
+    // The nonce changes per focus request, so returning to the same match re-opens the row too.
+    LaunchedEffect(containsFocusedMatch, LocalSearchFocusNonce.current) {
+        if (containsFocusedMatch) isExpanded = true
+    }
+    ActivityRow(
+        icon = Icons.Default.Psychology,
+        label = remember(readableText) { previewLine(readableText) } ?: stringResource(Res.string.label_thinking),
+        iconDescription = stringResource(Res.string.cd_thinking_indicator),
         modifier = modifier,
-        stateKey = "think:$stateKey",
-        initiallyExpanded = LocalThinkingOpenByDefault.current,
-        autoExpand = containsFocusedMatch,
-        // Re-arm on every navigation: LocalSearchFocusNonce changes per focus request, so both
-        // moving to a different occurrence in this block AND returning to the same one (after a
-        // manual collapse) re-open the card — the rebased occurrence index alone wouldn't change
-        // on a re-focus of the same match.
-        autoExpandKey = LocalSearchFocusNonce.current,
+        verdict = if (busy) ToolCallVerdict.RUNNING else ToolCallVerdict.COMPLETED,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
     ) {
         MarkdownContent(
             readableText,
@@ -211,44 +93,20 @@ internal fun ThinkingContentPart(
     }
 }
 
-/**
- * Reasoning the model returned encrypted, so there is nothing to show: the thinking card's header
- * without a disclosure (upstream `ReasoningMarker encrypted`).
- */
+/** Reasoning the model returned encrypted, so there is nothing to open (upstream `ReasoningMarker encrypted`). */
 @Composable
 private fun EncryptedReasoningRow(modifier: Modifier = Modifier) {
-    val description = stringResource(Res.string.cd_reasoning_encrypted)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .heightIn(min = 48.dp)
-            .padding(12.dp)
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Default.Lock,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        DisableSelection {
-            Text(
-                stringResource(Res.string.label_reasoning_encrypted),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    ActivityRow(
+        icon = Icons.Default.Lock,
+        label = stringResource(Res.string.label_reasoning_encrypted),
+        modifier = modifier,
+    )
 }
 
 // ─── SummaryContentPart ─────────────────────────────────────────────
 
 /**
- * Collapsed "Summarized earlier messages" card rendered when the server
+ * Collapsed "Summarized earlier messages" row rendered when the server
  * emits a SUMMARY content part. Content-compaction is triggered by long
  * agent chats (v0.8.5+); tap to expand and read the summary text.
  */
@@ -262,14 +120,14 @@ internal fun SummaryContentPart(
 ) {
     if (summaryText.isBlank()) return
 
-    CollapsibleDisclosureCard(
-        leadingIcon = Icons.Default.Notes,
-        leadingIconContentDescription = stringResource(Res.string.cd_summary_indicator),
-        title = stringResource(Res.string.label_summary),
-        expandActionContentDescription = Res.string.cd_expand_summary,
-        collapseActionContentDescription = Res.string.cd_collapse_summary,
+    // Saveable under its own key: the row is inside a LazyColumn item, which drops plain state.
+    var isExpanded by rememberSaveable(key = "summary:$stateKey") { mutableStateOf(false) }
+    ActivityRow(
+        icon = Icons.Default.Notes,
+        label = stringResource(Res.string.label_summary),
         modifier = modifier,
-        stateKey = "summary:$stateKey",
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
     ) {
         MarkdownContent(
             summaryText,

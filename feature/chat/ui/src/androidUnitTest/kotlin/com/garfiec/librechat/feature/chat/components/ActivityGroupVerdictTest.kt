@@ -8,6 +8,9 @@ import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.FunctionCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.exhibits.ArtifactCallOutcome
+import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.activity_ran_code
+import com.garfiec.librechat.feature.chat.resources.web_searched
 import com.garfiec.librechat.feature.chat.util.ContentGroup
 import com.garfiec.librechat.feature.chat.util.groupContentParts
 import com.google.common.truth.Truth.assertThat
@@ -53,6 +56,24 @@ class ActivityGroupVerdictTest {
 
     private fun artifact(id: String, version: Int, title: String = "Plan") =
         """{"artifact_id":"$id","version":$version,"kind":"html","title":"$title"}"""
+
+    @Test
+    fun `the headline counts what the calls did, in the order each first happened`() {
+        val deeds = activityDeeds(
+            group(
+                tool("c1", "web_search", "results"),
+                tool("c2", "bash_tool", "ok"),
+                tool("c3", "execute_code", "ok"),
+                tool("c4", "create_issue_mcp_github", "ok"),
+            ),
+        )
+
+        assertThat(deeds).containsExactly(
+            ActivityDeed(Res.string.web_searched, "", 1),
+            ActivityDeed(Res.string.activity_ran_code, "", 2),
+            ActivityDeed(null, "create_issue", 1),
+        ).inOrder()
+    }
 
     @Test
     fun `a group leaves one card for each artifact beside it, at its newest version`() {

@@ -600,7 +600,8 @@ internal fun MessageContentAndActions(
                                         onFocusedOccurrencePosition = if (isCurrentSearchMatch) onFocusedOccurrencePosition else null,
                                         stateKey = "${message.messageId}:${entry.index}",
                                         hideAttachments = hideAttachments,
-                                        modifier = Modifier.padding(vertical = 2.dp),
+                                        // A group spaces its steps itself, the same while the reply runs and once it is saved.
+                                        modifier = if (hideAttachments) Modifier else Modifier.padding(vertical = 2.dp),
                                     )
                                 }
                             }
@@ -637,12 +638,8 @@ internal fun MessageContentAndActions(
                                                 when (group) {
                                                     is ContentGroup.Single -> PartContent(group.entry)
                                                     is ContentGroup.Activity -> {
-                                                        val hoisted = remember(inlineAttachments, group) {
-                                                            collectGroupAttachments(
-                                                                inlineAttachments,
-                                                                group.groupedToolCallIds(),
-                                                            )
-                                                        }
+                                                        val groupCallIds =
+                                                            remember(group) { group.groupedToolCallIds() }
                                                         val groupOutcome = remember(inlineAttachments, group) {
                                                             activityGroupOutcome(group, inlineAttachments)
                                                         }
@@ -655,14 +652,6 @@ internal fun MessageContentAndActions(
                                                         val searchHeader = remember(group, inlineAttachments) {
                                                             searchGroupHeader(group, inlineAttachments)
                                                         }
-                                                        // The searches' image, shopping and place results,
-                                                        // which their cards leave out inside a group.
-                                                        val groupVerticals = remember(group, inlineAttachments) {
-                                                            val ids = group.groupedToolCallIds().toSet()
-                                                            collectAttachmentSearchVerticals(
-                                                                inlineAttachments.filter { it.toolCallId in ids },
-                                                            )
-                                                        }
                                                         val groupParts = remember(group) {
                                                             group.entries.map { it.part }
                                                         }
@@ -673,33 +662,13 @@ internal fun MessageContentAndActions(
                                                             autoExpand = group.key == focusedGroupKey || holdsEditedPart,
                                                             autoExpandKey = LocalSearchFocusNonce.current,
                                                             hoistedAttachments = {
-                                                                // Required: the inline path gets this from
-                                                                // the dispatcher, the hoisted one sits
-                                                                // outside it and would otherwise leak
-                                                                // filenames into "Select all".
-                                                                DisableSelection {
-                                                                    ToolAttachmentBuckets(
-                                                                        buckets = hoisted,
-                                                                        baseUrl = baseUrl,
-                                                                        modifier = Modifier.padding(top = 4.dp),
-                                                                    )
-                                                                    SearchVerticalsSection(
-                                                                        verticals = groupVerticals,
-                                                                        stateKey = "${message.messageId}:${group.key}",
-                                                                        modifier = Modifier.padding(top = 8.dp),
-                                                                    )
-                                                                    GroupedArtifactCards(
-                                                                        parts = groupParts,
-                                                                        modifier = Modifier.padding(top = 4.dp),
-                                                                    )
-                                                                    // Never inside the fold: an App row stays
-                                                                    // reachable with the group collapsed.
-                                                                    LocalChatContentRenderers.current.mcpAppRows?.invoke(
-                                                                        inlineAttachments,
-                                                                        group.groupedToolCallIds(),
-                                                                        Modifier.padding(top = 8.dp),
-                                                                    )
-                                                                }
+                                                                ActivityGroupOutput(
+                                                                    parts = groupParts,
+                                                                    toolCallIds = groupCallIds,
+                                                                    attachments = inlineAttachments,
+                                                                    baseUrl = baseUrl,
+                                                                    stateKey = "${message.messageId}:${group.key}",
+                                                                )
                                                             },
                                                             searchHeader = searchHeader,
                                                         ) {

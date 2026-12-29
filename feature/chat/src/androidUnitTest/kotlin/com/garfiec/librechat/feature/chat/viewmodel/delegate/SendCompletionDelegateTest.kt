@@ -493,7 +493,6 @@ class SendCompletionDelegateTest {
         // The panes draw their frozen lane text in this message's place until the attributed
         // copy arrives; with no reply in the path both would end scrolled to the question.
         assertThat(flow.value.displayMessages.map { it.message.messageId }).contains(reply.messageId)
-        assertThat(flow.value.justSettledMessageId).isEqualTo(reply.messageId)
     }
 
     @Test

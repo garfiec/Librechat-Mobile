@@ -84,12 +84,12 @@ class SubagentCardHeaderTest {
             name = "subagent",
             input = """{"intent":"Delegating","prompt":"Count to ten","subagent_type":"a1"}""",
         )
-        val header = subagentCardHeader(live.asSubagentCall(), null, isComplete = false, knownAgents = setOf("a1"))
+        val header = subagentCardHeader(live.asSavedCall(), null, isComplete = false, knownAgents = setOf("a1"))
         assertEquals("a1", header.agentId)
         assertEquals(SubagentCardStatus.RUNNING, header.status)
         assertEquals("Delegating", header.intent)
         assertEquals("Count to ten", header.brief)
-        val closed = live.copy(isComplete = true, closedStatus = RunStepStatus.FAILED).asSubagentCall()
+        val closed = live.copy(isComplete = true, closedStatus = RunStepStatus.FAILED).asSavedCall()
         assertEquals(SubagentCardStatus.FAILED, subagentCardStatus(closed, null, isComplete = true))
     }
 }
