@@ -30,9 +30,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -70,9 +72,12 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.garfiec.librechat.core.model.ui.GlassCapability
 import com.garfiec.librechat.core.ui.glass.GlassPortal
 import com.garfiec.librechat.core.ui.glass.GlassSheetHostState
+import com.garfiec.librechat.core.ui.theme.LocalDarkTheme
 import com.garfiec.librechat.core.ui.theme.chromeColors
+import com.garfiec.librechat.core.ui.theme.glassCapability
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
 import kotlin.math.min
@@ -101,12 +106,14 @@ internal fun MaterialMenuOverlay(
     shape: Shape,
     containerColor: Color,
     dragSelection: MenuDragSelection?,
+    lift: MenuLift?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val expandedState = remember { MutableTransitionState(false) }
     expandedState.targetState = expanded
     if (!expandedState.currentState && !expandedState.targetState) return
+    if (lift != null) MenuLiftEffect(lift)
 
     var anchor by remember { mutableStateOf<Rect?>(null) }
     // A zero-size marker where M3's popup would sit; its parent's bounds are the anchor, as for M3.
@@ -122,11 +129,12 @@ internal fun MaterialMenuOverlay(
     val currentContent by rememberUpdatedState(content)
     GlassPortal(
         host,
-        remember(expandedState, scrollState) {
+        remember(expandedState, scrollState, lift) {
             {
                 val bounds = anchor
                 if (bounds != null) {
                     MorphingMenu(
+                        host = host,
                         anchor = bounds,
                         expandedState = expandedState,
                         onDismissRequest = { currentOnDismiss() },
@@ -136,6 +144,7 @@ internal fun MaterialMenuOverlay(
                         shape = currentShape,
                         containerColor = currentContainer,
                         drag = currentDrag,
+                        lift = lift,
                         content = currentContent,
                     )
                 }
@@ -150,6 +159,7 @@ internal fun MaterialMenuOverlay(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun MorphingMenu(
+    host: GlassSheetHostState,
     anchor: Rect,
     expandedState: MutableTransitionState<Boolean>,
     onDismissRequest: () -> Unit,
@@ -158,6 +168,7 @@ private fun MorphingMenu(
     shape: Shape,
     containerColor: Color,
     drag: MenuDragSelection?,
+    lift: MenuLift?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -171,9 +182,16 @@ private fun MorphingMenu(
         label = "width",
     ) { if (it) 1f else 0f }
     val height = transition.animateFloat(
-        transitionSpec = { if (targetState) HeightOpenSpec else HeightCloseSpec },
+        transitionSpec = {
+            when {
+                !targetState -> HeightCloseSpec
+                lift != null -> LiftedHeightOpenSpec
+                else -> HeightOpenSpec
+            }
+        },
         label = "height",
     ) { if (it) 1f else 0f }
+    val lifted = transition.animateFloat(transitionSpec = { LiftSpec }, label = "lift") { if (it) 1f else 0f }
     val rowsClock = transition.animateFloat(
         transitionSpec = {
             if (targetState) tween(RowsTotalMillis, delayMillis = ROWS_DELAY_MILLIS, easing = LinearEasing) else snap()
@@ -203,6 +221,17 @@ private fun MorphingMenu(
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     var panelPosition by remember { mutableStateOf(IntOffset.Zero) }
     var opensDown by remember { mutableStateOf(true) }
+    var liftShift by remember { mutableFloatStateOf(0f) }
+    // The same devices and settings that rule out glass rule out this blur.
+    val blurs = lift != null && remember { glassCapability() != GlassCapability.FLAT }
+    val scrimAlpha = if (lift != null) liftScrimAlpha(LocalDarkTheme.current, blurred = blurs) else SCRIM_ALPHA
+    if (blurs) {
+        DisposableEffect(host, axes, density) {
+            val radius = with(density) { LiftBlur.toPx() }
+            host.contentBlur = { radius * axes.settled() }
+            onDispose { host.contentBlur = null }
+        }
+    }
     val effects = rememberMenuDragEffects(drag, opening = open, opensDown = { opensDown })
     val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = DRAG_HIGHLIGHT_ALPHA)
     // The canvas runs edge to edge, under the system bars and the keyboard; M3's popup only sees
@@ -229,7 +258,7 @@ private fun MorphingMenu(
         Box(
             Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(Color.Black.copy(alpha = SCRIM_ALPHA * axes.settled())) }
+                .drawBehind { drawRect(Color.Black.copy(alpha = scrimAlpha * axes.settled())) }
                 .then(
                     if (open) {
                         Modifier.pointerInput(Unit) {
@@ -255,7 +284,10 @@ private fun MorphingMenu(
                                 val py = axes.height()
                                 val chosen = drag?.selected
                                 val pickedRow = if (chosen != null && !expandedState.targetState) effects.frame?.toLocal(chosen) else null
-                                val home = pickedRow ?: growCorner(anchor.translate(-hostOrigin).translate(-panelPosition.toOffset()), size)
+                                val home = pickedRow ?: growCorner(
+                                    anchor.translate(-hostOrigin).translate(-panelPosition.toOffset()).translate(0f, liftShift),
+                                    size,
+                                )
                                 var rect = Rect(
                                     left = lerp(home.left, 0f, px.coerceAtLeast(0f)),
                                     top = lerp(home.top, 0f, py.coerceAtLeast(0f)),
@@ -314,6 +346,14 @@ private fun MorphingMenu(
                             )
                         },
                     )
+                    if (lift != null) {
+                        MaterialLiftedRow(
+                            lift = lift,
+                            containerColor = containerColor,
+                            progress = { lifted.value * axes.fold() },
+                            shiftPx = { liftShift },
+                        )
+                    }
                 },
                 modifier = Modifier.fillMaxSize(),
             ) { measurables, constraints ->
@@ -321,19 +361,39 @@ private fun MorphingMenu(
                 val top = safe.getTop(this)
                 val visibleWidth = (constraints.maxWidth - left - safe.getRight(this, layoutDirection)).coerceAtLeast(0)
                 val visibleHeight = (constraints.maxHeight - top - safe.getBottom(this)).coerceAtLeast(0)
-                val placeable = measurables.first().measure(Constraints(maxWidth = visibleWidth, maxHeight = visibleHeight))
+                val row = lift?.frame()?.translate(-hostOrigin)
+                val gap = offset.y.roundToPx()
+                val liftTop = top + LiftScreenMargin.roundToPx()
+                val liftBottom = top + visibleHeight - LiftScreenMargin.roundToPx()
+                val maxHeight = if (row == null) {
+                    visibleHeight
+                } else {
+                    (liftBottom - liftTop - row.height.roundToInt() - gap).coerceAtLeast(0)
+                }
+                val placeable = measurables.first().measure(Constraints(maxWidth = visibleWidth, maxHeight = maxHeight))
                 val anchorInHost = anchor.translate(-hostOrigin).let {
                     IntRect(it.left.roundToInt(), it.top.roundToInt(), it.right.roundToInt(), it.bottom.roundToInt())
                 }
-                val position = MaterialMenuPositionProvider(offset, density) { _, _ -> }.calculatePosition(
+                val beside = MaterialMenuPositionProvider(offset, density) { _, _ -> }.calculatePosition(
                     anchorBounds = anchorInHost.translate(-left, -top),
                     windowSize = IntSize(visibleWidth, visibleHeight),
                     layoutDirection = layoutDirection,
                     popupContentSize = IntSize(placeable.width, placeable.height),
                 ) + IntOffset(left, top)
+                val placement = row?.let {
+                    liftPlacement(it.top.roundToInt(), it.height.roundToInt(), placeable.height, gap, liftTop, liftBottom)
+                }
+                val position = if (placement != null) beside.copy(y = placement.menuTop) else beside
                 panelPosition = position
-                opensDown = position.y >= anchorInHost.top
-                layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(position) }
+                opensDown = placement?.opensDown ?: (position.y >= anchorInHost.top)
+                liftShift = if (row != null && placement != null) placement.rowTop - row.top else 0f
+                val rowPlaceable = row?.let {
+                    measurables.getOrNull(1)?.measure(Constraints.fixed(it.width.roundToInt(), it.height.roundToInt()))
+                }
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    if (row != null) rowPlaceable?.place(row.left.roundToInt(), row.top.roundToInt())
+                    placeable.place(position)
+                }
             }
         }
     }
@@ -408,6 +468,12 @@ private val HeightOpenSpec = spring<Float>(dampingRatio = 0.62f, stiffness = 225
 /** A softer settle on the way back in. */
 private val WidthCloseSpec = spring<Float>(dampingRatio = 0.85f, stiffness = 380f)
 private val HeightCloseSpec = spring<Float>(dampingRatio = 0.85f, stiffness = 300f)
+
+/** A lifted menu may fill the screen's height, where the usual overshoot would leave it. */
+private val LiftedHeightOpenSpec = spring<Float>(dampingRatio = 0.85f, stiffness = 260f)
+
+/** Barely overshoots, so the lifted row doesn't bounce into its menu. */
+private val LiftSpec = spring<Float>(dampingRatio = 0.85f, stiffness = 380f)
 
 private val MorphElevation = 6.dp
 private const val GROW_FROM_SCALE = 0.3f

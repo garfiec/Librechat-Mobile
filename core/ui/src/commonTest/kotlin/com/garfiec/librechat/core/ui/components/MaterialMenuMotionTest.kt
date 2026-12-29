@@ -94,4 +94,26 @@ class MaterialMenuMotionTest {
         const val GROWN_H = 60f
         const val TOLERANCE = 0.01f
     }
+
+    @Test
+    fun aLiftedRowStaysPutWhenTheMenuFitsBesideIt() {
+        assertEquals(LiftPlacement(rowTop = 100, menuTop = 164, opensDown = true), lift(rowTop = 100))
+        assertEquals(LiftPlacement(rowTop = 700, menuTop = 148, opensDown = false), lift(rowTop = 700))
+    }
+
+    @Test
+    fun aLiftedRowInTheMiddleMovesTheShorterWayAndClearsTheMenu() {
+        // Row, gap and menu are 608 tall in 50..800: the row may sit at 192 or above, or 602 or below.
+        assertEquals(LiftPlacement(rowTop = 192, menuTop = 256, opensDown = true), lift(rowTop = 390))
+        assertEquals(LiftPlacement(rowTop = 602, menuTop = 50, opensDown = false), lift(rowTop = 400))
+    }
+
+    @Test
+    fun aLiftedRowTheListClipsIsBroughtWhollyOnScreen() {
+        assertEquals(50, lift(rowTop = 20).rowTop)
+        assertEquals(744, lift(rowTop = 780).rowTop)
+    }
+
+    private fun lift(rowTop: Int) =
+        liftPlacement(rowTop, rowHeight = 56, menuHeight = 544, gap = 8, top = 50, bottom = 800)
 }

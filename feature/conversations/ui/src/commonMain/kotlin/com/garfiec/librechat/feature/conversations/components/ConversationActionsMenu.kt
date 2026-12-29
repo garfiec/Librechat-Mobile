@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpOffset
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
+import com.garfiec.librechat.core.ui.components.MenuLift
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.menuDragTarget
 import com.garfiec.librechat.core.ui.theme.chromeColors
@@ -85,6 +86,8 @@ fun ConversationActionsMenu(
     // opens with its left edge under the finger.
     offset: DpOffset = DpOffset.Zero,
     dragSelection: MenuDragSelection? = null,
+    /** Raises the chat's row beside the menu; see [MenuLift]. */
+    lift: MenuLift? = null,
 ) {
     AdaptiveDropdownMenu(
         expanded = expanded,
@@ -95,6 +98,7 @@ fun ConversationActionsMenu(
         containerColor = chromeColors().popover,
         modifier = modifier,
         dragSelection = dragSelection,
+        lift = lift,
     ) {
         MenuActionItem(
             dragSelection = dragSelection,

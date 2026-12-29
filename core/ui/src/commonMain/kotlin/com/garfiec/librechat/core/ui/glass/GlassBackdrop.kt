@@ -63,14 +63,15 @@ fun Modifier.glassBackdropSource(backdrop: GlassBackdrop?): Modifier =
 @Composable
 internal fun GlassBackdropRecorder(
     backdrop: GlassBackdrop?,
+    modifier: Modifier = Modifier,
     recording: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Box(
         modifier = if (backdrop == null) {
-            Modifier
+            modifier
         } else {
-            Modifier.fillMaxSize().glassBackdropSource(backdrop.takeIf { recording })
+            modifier.fillMaxSize().glassBackdropSource(backdrop.takeIf { recording })
         },
         propagateMinConstraints = true,
     ) {
