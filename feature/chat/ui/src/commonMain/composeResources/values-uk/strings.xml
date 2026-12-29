@@ -187,20 +187,12 @@
     <string name="label_output">Вивід:</string>
     <string name="label_error">Помилка:</string>
     <string name="label_input">Вхідні дані:</string>
-    <string name="cd_collapse_code">Згорнути код</string>
-    <string name="cd_expand_code">Розгорнути код</string>
     <string name="cd_thinking_indicator">Індикатор міркування</string>
     <string name="label_thinking">Міркування</string>
     <string name="label_reasoning_encrypted">Міркування (зашифровано)</string>
-    <string name="cd_reasoning_encrypted">Міркування (зашифровано). Модель повернула міркування в зашифрованому вигляді, тому їх не можна показати.</string>
     <string name="cd_collapse">Згорнути</string>
     <string name="cd_expand">Розгорнути</string>
-    <string name="cd_collapse_thinking">Згорнути блок міркувань</string>
-    <string name="cd_expand_thinking">Розгорнути блок міркувань</string>
     <string name="label_summary">Попередні повідомлення підсумовано</string>
-    <string name="cd_summary_indicator">Індикатор підсумку</string>
-    <string name="cd_collapse_summary">Згорнути блок підсумку</string>
-    <string name="cd_expand_summary">Розгорнути блок підсумку</string>
     <string name="subagent_card_running">Агент працює</string>
     <string name="subagent_card_complete">Агент виконано</string>
     <string name="subagent_card_failed">Помилка агента</string>
@@ -305,9 +297,6 @@
     <string name="trace_error_unsupported">Сервіс трасування цього сервера не може повертати трасування.</string>
     <string name="office_preview_unavailable">%1$s — попередній перегляд недоступний</string>
     <string name="cd_tool_call">Виклик інструмента</string>
-    <string name="cd_collapse_tool_call">Згорнути виклик інструмента %1$s</string>
-    <string name="cd_expand_tool_call">Розгорнути виклик інструмента %1$s</string>
-    <string name="cd_tool_complete">Завершено</string>
     <string name="cd_tool_cancelled">Зупинено</string>
     <string name="cd_tool_failed">Помилка</string>
     <string name="video_not_supported">Відеовміст не підтримується</string>
@@ -458,7 +447,8 @@
     <string name="feedback_tag_creative_solution">Креативне рішення</string>
     <string name="feedback_tag_clear_well_written">Чітка й добре написана</string>
     <string name="feedback_tag_attention_to_detail">Увага до деталей</string>
-    <string name="activity_used_n_tools">Використано інструментів: %1$d</string>
+    <string name="activity_ran_code">Код виконано</string>
+    <string name="activity_running_code">Виконується код</string>
     <string name="tool_preparing">Підготовка: %1$s</string>
     <string name="activity_n_of_n_failed">Не вдалося: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -472,7 +462,6 @@
     <string name="state_collapsed">Згорнуто</string>
     <string name="feedback_unavailable_while_generating">Це можна буде надіслати, коли відповідь завершиться.</string>
     <string name="cd_feedback_unavailable">Недоступно, поки генерується відповідь</string>
-    <string name="tool_call_output">Вивід:</string>
     <string name="cd_search_result">Результат пошуку: %1$s</string>
     <string name="dialog_title_rename">Перейменувати чат</string>
     <string name="hint_title">Назва</string>
@@ -1091,7 +1080,6 @@
     <string name="web_searching_again">Повторний пошук в інтернеті</string>
     <string name="web_search_processing">Обробка результатів</string>
     <string name="web_search_reading">Читання результатів</string>
-    <string name="web_search_details">Деталі пошуку</string>
     <string name="web_search_query">Запит</string>
     <string name="web_search_images">Зображення</string>
     <string name="web_search_shopping">Товари</string>

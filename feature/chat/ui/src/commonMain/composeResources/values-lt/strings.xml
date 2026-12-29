@@ -187,20 +187,12 @@
     <string name="label_output">Išvestis:</string>
     <string name="label_error">Klaida:</string>
     <string name="label_input">Įvestis:</string>
-    <string name="cd_collapse_code">Sutraukti kodą</string>
-    <string name="cd_expand_code">Išplėsti kodą</string>
     <string name="cd_thinking_indicator">Mąstymo indikatorius</string>
     <string name="label_thinking">Mąstymas</string>
     <string name="label_reasoning_encrypted">Samprotavimas (užšifruotas)</string>
-    <string name="cd_reasoning_encrypted">Samprotavimas (užšifruotas). Modelis pateikė užšifruotą samprotavimą, todėl jo parodyti negalima.</string>
     <string name="cd_collapse">Sutraukti</string>
     <string name="cd_expand">Išplėsti</string>
-    <string name="cd_collapse_thinking">Sutraukti mąstymo bloką</string>
-    <string name="cd_expand_thinking">Išplėsti mąstymo bloką</string>
     <string name="label_summary">Ankstesnių žinučių santrauka</string>
-    <string name="cd_summary_indicator">Santraukos indikatorius</string>
-    <string name="cd_collapse_summary">Sutraukti santraukos bloką</string>
-    <string name="cd_expand_summary">Išplėsti santraukos bloką</string>
     <string name="subagent_card_running">Agentas veikia</string>
     <string name="subagent_card_complete">Agentas įvykdytas</string>
     <string name="subagent_card_failed">Agentui nepavyko</string>
@@ -304,9 +296,6 @@
     <string name="trace_error_unsupported">Šio serverio sekimo paslauga negali pateikti vykdymo žurnalų.</string>
     <string name="office_preview_unavailable">%1$s — peržiūra nepasiekiama</string>
     <string name="cd_tool_call">Įrankio iškvietimas</string>
-    <string name="cd_collapse_tool_call">Sutraukti įrankio iškvietimą %1$s</string>
-    <string name="cd_expand_tool_call">Išplėsti įrankio iškvietimą %1$s</string>
-    <string name="cd_tool_complete">Baigta</string>
     <string name="cd_tool_cancelled">Sustabdyta</string>
     <string name="cd_tool_failed">Nepavyko</string>
     <string name="video_not_supported">Vaizdo įrašo turinys nepalaikomas</string>
@@ -453,7 +442,8 @@
     <string name="feedback_tag_creative_solution">Kūrybiškas sprendimas</string>
     <string name="feedback_tag_clear_well_written">Aišku ir gerai parašyta</string>
     <string name="feedback_tag_attention_to_detail">Dėmesys smulkmenoms</string>
-    <string name="activity_used_n_tools">Panaudota įrankių: %1$d</string>
+    <string name="activity_ran_code">Kodas įvykdytas</string>
+    <string name="activity_running_code">Vykdomas kodas</string>
     <string name="tool_preparing">Ruošiama: %1$s</string>
     <string name="activity_n_of_n_failed">Nepavyko: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -466,7 +456,6 @@
     <string name="state_collapsed">Sutraukta</string>
     <string name="feedback_unavailable_while_generating">Atsiliepimą galėsite išsiųsti, kai atsakymas bus baigtas.</string>
     <string name="cd_feedback_unavailable">Nepasiekiama, kol generuojamas atsakymas</string>
-    <string name="tool_call_output">Išvestis:</string>
     <string name="cd_search_result">Paieškos rezultatas: %1$s</string>
     <string name="dialog_title_rename">Pervadinti pokalbį</string>
     <string name="hint_title">Pavadinimas</string>
@@ -1073,7 +1062,6 @@
     <string name="web_searching_again">Ieškoma internete dar kartą</string>
     <string name="web_search_processing">Apdorojami rezultatai</string>
     <string name="web_search_reading">Skaitomi rezultatai</string>
-    <string name="web_search_details">Paieškos informacija</string>
     <string name="web_search_query">Užklausa</string>
     <string name="web_search_images">Vaizdų rezultatai</string>
     <string name="web_search_shopping">Pirkinių rezultatai</string>

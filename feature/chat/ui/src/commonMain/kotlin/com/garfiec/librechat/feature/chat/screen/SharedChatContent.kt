@@ -39,6 +39,7 @@ import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.FILE_SOURCE_TEXT
 import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveExtendedFloatingActionButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
@@ -99,6 +100,8 @@ data class SharedChatDisplay(
     val thinkingOpenByDefault: Boolean = false,
     val collapseLongUserMessages: Boolean = true,
     val followResponse: Boolean = true,
+    val actionsOpenByDefault: Boolean = false,
+    val stepLineStyle: StepLineStyle = StepLineStyle.CURVED,
 )
 
 class SharedChatActions(

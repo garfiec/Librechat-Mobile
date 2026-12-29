@@ -305,6 +305,8 @@
     <string name="latex_native_desc">Zeigt rohen LaTeX-Quelltext für bessere Scroll-Leistung</string>
     <string name="thinking_open_by_default">Denkblöcke standardmäßig öffnen</string>
     <string name="thinking_open_by_default_desc">Das Reasoning einer Antwort ausgeklappt statt eingeklappt anzeigen</string>
+    <string name="actions_open_by_default">Aktionen standardmäßig öffnen</string>
+    <string name="actions_open_by_default_desc">Tool-Aufrufe einer Antwort und ihre Ausgabe ausgeklappt statt eingeklappt anzeigen</string>
     <string name="collapse_long_user_messages">Lange Nutzernachrichten einklappen</string>
     <string name="collapse_long_user_messages_desc">Lange Nachrichten von dir als Vorschau mit „Mehr anzeigen“ darstellen</string>
     <string name="client_image_resize">Bilder vor dem Hochladen verkleinern</string>
@@ -1085,6 +1087,11 @@
     <string name="chat_appearance_text_size">Textgröße</string>
     <string name="chat_appearance_title_bar">Titelleiste zeigt</string>
     <string name="chat_appearance_title_position">Titelposition</string>
+    <string name="chat_appearance_step_lines">Schrittlinien</string>
+    <string name="step_lines_curved">Geschwungene Zweige</string>
+    <string name="step_lines_curved_desc">Zu jedem Schritt der Aktionen einer Antwort führt ein geschwungener Zweig</string>
+    <string name="step_lines_thread">Faden</string>
+    <string name="step_lines_thread_desc">Eine Linie verläuft durch die Symbole der Aktionen einer Antwort</string>
     <string name="chat_appearance_sample_title">Ein Tag in Lissabon</string>
     <string name="chat_appearance_sample_agent">Reiseplaner</string>
     <string name="chat_appearance_sample_you">Du</string>

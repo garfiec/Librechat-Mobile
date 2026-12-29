@@ -187,20 +187,12 @@
     <string name="label_output">Output:</string>
     <string name="label_error">Errore:</string>
     <string name="label_input">Input:</string>
-    <string name="cd_collapse_code">Comprimi codice</string>
-    <string name="cd_expand_code">Espandi codice</string>
     <string name="cd_thinking_indicator">Indicatore di ragionamento</string>
     <string name="label_thinking">Ragionamento</string>
     <string name="label_reasoning_encrypted">Ragionamento (crittografato)</string>
-    <string name="cd_reasoning_encrypted">Ragionamento (crittografato). Il modello ha restituito il ragionamento crittografato, quindi non può essere mostrato.</string>
     <string name="cd_collapse">Comprimi</string>
     <string name="cd_expand">Espandi</string>
-    <string name="cd_collapse_thinking">Comprimi il blocco di ragionamento</string>
-    <string name="cd_expand_thinking">Espandi il blocco di ragionamento</string>
     <string name="label_summary">Riepilogo dei messaggi precedenti</string>
-    <string name="cd_summary_indicator">Indicatore di riepilogo</string>
-    <string name="cd_collapse_summary">Comprimi il blocco di riepilogo</string>
-    <string name="cd_expand_summary">Espandi il blocco di riepilogo</string>
     <string name="subagent_card_running">Agente in esecuzione</string>
     <string name="subagent_card_complete">Agente eseguito</string>
     <string name="subagent_card_failed">Agente non riuscito</string>
@@ -304,9 +296,6 @@
     <string name="trace_error_unsupported">Il servizio di tracciamento di questo server non può restituire tracce.</string>
     <string name="office_preview_unavailable">%1$s — anteprima non disponibile</string>
     <string name="cd_tool_call">Chiamata allo strumento</string>
-    <string name="cd_collapse_tool_call">Comprimi chiamata allo strumento %1$s</string>
-    <string name="cd_expand_tool_call">Espandi chiamata allo strumento %1$s</string>
-    <string name="cd_tool_complete">Completato</string>
     <string name="cd_tool_cancelled">Interrotto</string>
     <string name="cd_tool_failed">Non riuscito</string>
     <string name="video_not_supported">Contenuto video non supportato</string>
@@ -453,7 +442,8 @@
     <string name="feedback_tag_creative_solution">Soluzione creativa</string>
     <string name="feedback_tag_clear_well_written">Chiara e ben scritta</string>
     <string name="feedback_tag_attention_to_detail">Attenzione ai dettagli</string>
-    <string name="activity_used_n_tools">Strumenti usati: %1$d</string>
+    <string name="activity_ran_code">Codice eseguito</string>
+    <string name="activity_running_code">Esecuzione del codice</string>
     <string name="tool_preparing">Preparazione di %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d non riusciti</string>
     <plurals name="activity_n_cancelled">
@@ -466,7 +456,6 @@
     <string name="state_collapsed">Compresso</string>
     <string name="feedback_unavailable_while_generating">Potrai inviarlo al termine della risposta.</string>
     <string name="cd_feedback_unavailable">Non disponibile mentre viene generata una risposta</string>
-    <string name="tool_call_output">Output:</string>
     <string name="cd_search_result">Risultato di ricerca: %1$s</string>
     <string name="dialog_title_rename">Rinomina chat</string>
     <string name="hint_title">Titolo</string>
@@ -1073,7 +1062,6 @@
     <string name="web_searching_again">Nuova ricerca sul web</string>
     <string name="web_search_processing">Elaborazione dei risultati</string>
     <string name="web_search_reading">Lettura dei risultati</string>
-    <string name="web_search_details">Dettagli della ricerca</string>
     <string name="web_search_query">Query</string>
     <string name="web_search_images">Risultati immagini</string>
     <string name="web_search_shopping">Risultati shopping</string>

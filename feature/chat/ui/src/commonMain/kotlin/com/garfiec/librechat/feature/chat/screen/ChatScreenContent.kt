@@ -486,6 +486,8 @@ fun ChatScreenContent(
         thinkingOpenByDefault = prefs.thinkingOpenByDefault,
         collapseLongUserMessages = prefs.collapseLongUserMessages,
         followResponse = prefs.followResponse,
+        actionsOpenByDefault = prefs.actionsOpenByDefault,
+        stepLineStyle = prefs.stepLineStyle,
         toolContent = toolContent,
         subagentThreadsSheet = slots.subagentThreadsSheet,
     ) {

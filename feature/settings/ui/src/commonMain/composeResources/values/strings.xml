@@ -313,6 +313,8 @@
     <string name="latex_native_desc">Shows raw LaTeX source for better scroll performance</string>
     <string name="thinking_open_by_default">Open thinking by default</string>
     <string name="thinking_open_by_default_desc">Start a reply's reasoning expanded instead of collapsed</string>
+    <string name="actions_open_by_default">Open actions by default</string>
+    <string name="actions_open_by_default_desc">Start a reply's tool calls and their output expanded instead of collapsed</string>
     <string name="collapse_long_user_messages">Collapse long user messages</string>
     <string name="collapse_long_user_messages_desc">Show long messages you sent as a preview with Show more</string>
     <string name="follow_response">Follow new text while a response is written</string>
@@ -1130,6 +1132,11 @@
     <string name="chat_appearance_text_size">Text size</string>
     <string name="chat_appearance_title_bar">Title bar shows</string>
     <string name="chat_appearance_title_position">Title position</string>
+    <string name="chat_appearance_step_lines">Step lines</string>
+    <string name="step_lines_curved">Curved branches</string>
+    <string name="step_lines_curved_desc">A branch curves out to each step of a reply's actions</string>
+    <string name="step_lines_thread">Thread</string>
+    <string name="step_lines_thread_desc">One line runs through the icons of a reply's actions</string>
     <string name="chat_appearance_sample_title">A day in Lisbon</string>
     <string name="chat_appearance_sample_agent">Trip planner</string>
     <string name="chat_appearance_sample_you">You</string>

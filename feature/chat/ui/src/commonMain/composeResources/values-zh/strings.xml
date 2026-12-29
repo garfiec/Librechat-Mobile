@@ -197,24 +197,16 @@
     <string name="label_output">输出：</string>
     <string name="label_error">错误：</string>
     <string name="label_input">输入：</string>
-    <string name="cd_collapse_code">收起代码</string>
-    <string name="cd_expand_code">展开代码</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">思考指示器</string>
     <string name="label_thinking">思考中</string>
     <string name="label_reasoning_encrypted">推理（已加密）</string>
-    <string name="cd_reasoning_encrypted">推理（已加密）。模型以加密形式返回了推理内容，因此无法显示。</string>
     <string name="cd_collapse">收起</string>
     <string name="cd_expand">展开</string>
-    <string name="cd_collapse_thinking">收起思考块</string>
-    <string name="cd_expand_thinking">展开思考块</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">已总结较早的消息</string>
-    <string name="cd_summary_indicator">摘要指示器</string>
-    <string name="cd_collapse_summary">收起摘要块</string>
-    <string name="cd_expand_summary">展开摘要块</string>
     <string name="subagent_card_running">智能体运行中</string>
     <string name="subagent_card_complete">智能体已运行</string>
     <string name="subagent_card_failed">智能体失败</string>
@@ -322,9 +314,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">工具调用</string>
-    <string name="cd_collapse_tool_call">收起工具调用 %1$s</string>
-    <string name="cd_expand_tool_call">展开工具调用 %1$s</string>
-    <string name="cd_tool_complete">已完成</string>
     <string name="cd_tool_cancelled">已停止</string>
     <string name="cd_tool_failed">失败</string>
     <string name="video_not_supported">不支持视频内容</string>
@@ -497,7 +486,8 @@
     <string name="feedback_tag_creative_solution">解决方案有创意</string>
     <string name="feedback_tag_clear_well_written">清晰且文笔流畅</string>
     <string name="feedback_tag_attention_to_detail">注重细节</string>
-    <string name="activity_used_n_tools">使用了 %1$d 个工具</string>
+    <string name="activity_ran_code">已运行代码</string>
+    <string name="activity_running_code">正在运行代码</string>
     <string name="tool_preparing">正在准备 %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 失败</string>
     <plurals name="activity_n_cancelled">
@@ -510,7 +500,6 @@
     <string name="cd_feedback_unavailable">回复生成期间不可用</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">输出：</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">搜索结果：%1$s</string>
@@ -1128,7 +1117,6 @@
     <string name="web_searching_again">正在重新搜索网络</string>
     <string name="web_search_processing">正在处理结果</string>
     <string name="web_search_reading">正在读取结果</string>
-    <string name="web_search_details">搜索详情</string>
     <string name="web_search_query">查询</string>
     <string name="web_search_images">图片结果</string>
     <string name="web_search_shopping">购物结果</string>

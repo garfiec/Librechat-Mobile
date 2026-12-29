@@ -57,6 +57,7 @@ private data class AdditionalPreferences(
     val sideChatStorage: SideChatStorage = SideChatStorage.TEMPORARY,
     val collapseLongUserMessages: Boolean = true,
     val followResponse: Boolean = true,
+    val actionsOpenByDefault: Boolean = false,
     val handsFreeConversation: Boolean = false,
     val clientImageResize: Boolean = true,
 )
@@ -162,6 +163,8 @@ class ChatPreferencesController(
         additional.copy(collapseLongUserMessages = collapse)
     }.combine(preferenceStore.observe(AppPreferences.FollowResponse)) { additional, follow ->
         additional.copy(followResponse = follow)
+    }.combine(preferenceStore.observe(AppPreferences.ActionsOpenByDefault)) { additional, open ->
+        additional.copy(actionsOpenByDefault = open)
     }.combine(preferenceStore.observe(AppPreferences.HandsFreeConversation)) { additional, handsFree ->
         additional.copy(handsFreeConversation = handsFree)
     }.combine(preferenceStore.observe(AppPreferences.ClientImageResize)) { additional, resize ->
@@ -209,6 +212,7 @@ class ChatPreferencesController(
             sideChatStorage = additional.sideChatStorage,
             collapseLongUserMessages = additional.collapseLongUserMessages,
             followResponse = additional.followResponse,
+            actionsOpenByDefault = additional.actionsOpenByDefault,
             handsFreeConversation = additional.handsFreeConversation,
             clientImageResizePreference = additional.clientImageResize,
         )
@@ -246,6 +250,10 @@ class ChatPreferencesController(
 
     fun setCollapseLongUserMessages(collapse: Boolean) {
         scope.launch { preferenceStore.set(AppPreferences.CollapseLongUserMessages, collapse) }
+    }
+
+    fun setActionsOpenByDefault(open: Boolean) {
+        scope.launch { preferenceStore.set(AppPreferences.ActionsOpenByDefault, open) }
     }
 
     fun setFollowResponse(follow: Boolean) {

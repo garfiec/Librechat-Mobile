@@ -197,24 +197,16 @@
     <string name="label_output">出力:</string>
     <string name="label_error">エラー:</string>
     <string name="label_input">入力:</string>
-    <string name="cd_collapse_code">コードを折りたたむ</string>
-    <string name="cd_expand_code">コードを展開</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">思考インジケーター</string>
     <string name="label_thinking">思考中</string>
     <string name="label_reasoning_encrypted">推論（暗号化）</string>
-    <string name="cd_reasoning_encrypted">推論（暗号化）。モデルが推論を暗号化して返したため、表示できません。</string>
     <string name="cd_collapse">折りたたむ</string>
     <string name="cd_expand">展開</string>
-    <string name="cd_collapse_thinking">思考ブロックを折りたたむ</string>
-    <string name="cd_expand_thinking">思考ブロックを展開</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">以前のメッセージの要約</string>
-    <string name="cd_summary_indicator">要約インジケーター</string>
-    <string name="cd_collapse_summary">要約ブロックを折りたたむ</string>
-    <string name="cd_expand_summary">要約ブロックを展開</string>
     <string name="subagent_card_running">エージェント実行中</string>
     <string name="subagent_card_complete">エージェント実行済み</string>
     <string name="subagent_card_failed">エージェントが失敗しました</string>
@@ -322,9 +314,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">ツール呼び出し</string>
-    <string name="cd_collapse_tool_call">ツール呼び出し %1$s を折りたたむ</string>
-    <string name="cd_expand_tool_call">ツール呼び出し %1$s を展開</string>
-    <string name="cd_tool_complete">完了</string>
     <string name="cd_tool_cancelled">停止済み</string>
     <string name="cd_tool_failed">失敗</string>
     <string name="video_not_supported">動画コンテンツはサポートされていません</string>
@@ -497,7 +486,8 @@
     <string name="feedback_tag_creative_solution">創造的な解決策</string>
     <string name="feedback_tag_clear_well_written">明確でわかりやすい</string>
     <string name="feedback_tag_attention_to_detail">細部まで丁寧</string>
-    <string name="activity_used_n_tools">%1$d 個のツールを使用</string>
+    <string name="activity_ran_code">コードを実行しました</string>
+    <string name="activity_running_code">コードを実行中</string>
     <string name="tool_preparing">%1$s を準備中</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 件失敗</string>
     <plurals name="activity_n_cancelled">
@@ -510,7 +500,6 @@
     <string name="cd_feedback_unavailable">応答の生成中は利用できません</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">出力:</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">検索結果: %1$s</string>
@@ -1128,7 +1117,6 @@
     <string name="web_searching_again">もう一度ウェブを検索します</string>
     <string name="web_search_processing">処理結果</string>
     <string name="web_search_reading">読み取り結果</string>
-    <string name="web_search_details">検索の詳細</string>
     <string name="web_search_query">クエリ</string>
     <string name="web_search_images">画像の結果</string>
     <string name="web_search_shopping">ショッピングの結果</string>

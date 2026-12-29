@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.datastore
 
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.SideChatStorage
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
 import com.garfiec.librechat.core.model.server.ClientCertificate
@@ -154,6 +155,9 @@ object AppPreferences {
      */
     val FollowResponse = boolPreference("follow_response", default = always(true))
 
+    /** Whether a reply's tool calls start expanded (web's `autoExpandTools`, off by default). */
+    val ActionsOpenByDefault = boolPreference("actions_open_by_default", default = always(false))
+
     /**
      * Whether the microphone opens again once the reply to a spoken message has been read aloud
      * (web's `handsFreeMode`, off by default as on web). It also needs dictation to stop at a pause
@@ -194,6 +198,14 @@ object AppPreferences {
         encode = ArtifactDisplayMode::toStorageString,
     )
 
+    /** Which line joins the steps of an opened activity group. Mobile-only. */
+    val StepLines = stringPreference(
+        "step_line_style",
+        default = always(StepLineStyle.CURVED),
+        decode = StepLineStyle::fromString,
+        encode = StepLineStyle::toStorageString,
+    )
+
     /**
      * The artifact's share of the width when it stands beside the chat, set by dragging the divider;
      * one value for every window.
@@ -225,6 +237,7 @@ object AppPreferences {
             CertificateChangeWarning,
             CollapseLongUserMessages,
             FollowResponse,
+            ActionsOpenByDefault,
             HandsFreeConversation,
             ClientImageResize,
             ReplyNotifications,
@@ -232,6 +245,7 @@ object AppPreferences {
             NotificationAsksAnswered,
             ArtifactDisplay,
             ArtifactSplitFraction,
+            StepLines,
         )
 }
 

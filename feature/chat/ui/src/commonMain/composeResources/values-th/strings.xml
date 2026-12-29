@@ -187,20 +187,12 @@
     <string name="label_output">เอาต์พุต:</string>
     <string name="label_error">ข้อผิดพลาด:</string>
     <string name="label_input">อินพุต:</string>
-    <string name="cd_collapse_code">ยุบโค้ด</string>
-    <string name="cd_expand_code">ขยายโค้ด</string>
     <string name="cd_thinking_indicator">ตัวบ่งชี้การคิด</string>
     <string name="label_thinking">การคิด</string>
     <string name="label_reasoning_encrypted">การให้เหตุผล (เข้ารหัส)</string>
-    <string name="cd_reasoning_encrypted">การให้เหตุผล (เข้ารหัส) โมเดลส่งการให้เหตุผลมาแบบเข้ารหัส จึงแสดงไม่ได้</string>
     <string name="cd_collapse">ยุบ</string>
     <string name="cd_expand">ขยาย</string>
-    <string name="cd_collapse_thinking">ยุบบล็อกการคิด</string>
-    <string name="cd_expand_thinking">ขยายบล็อกการคิด</string>
     <string name="label_summary">สรุปข้อความก่อนหน้าแล้ว</string>
-    <string name="cd_summary_indicator">ตัวบ่งชี้สรุป</string>
-    <string name="cd_collapse_summary">ยุบบล็อกสรุป</string>
-    <string name="cd_expand_summary">ขยายบล็อกสรุป</string>
     <string name="subagent_card_running">กำลังเรียกใช้เอเจนต์</string>
     <string name="subagent_card_complete">เรียกใช้เอเจนต์แล้ว</string>
     <string name="subagent_card_failed">เอเจนต์ล้มเหลว</string>
@@ -302,9 +294,6 @@
     <string name="trace_error_unsupported">บริการเทรซของเซิร์ฟเวอร์นี้ส่งเทรซให้ไม่ได้</string>
     <string name="office_preview_unavailable">%1$s — ไม่มีตัวอย่าง</string>
     <string name="cd_tool_call">การเรียกใช้เครื่องมือ</string>
-    <string name="cd_collapse_tool_call">ยุบการเรียกใช้เครื่องมือ %1$s</string>
-    <string name="cd_expand_tool_call">ขยายการเรียกใช้เครื่องมือ %1$s</string>
-    <string name="cd_tool_complete">เสร็จสิ้น</string>
     <string name="cd_tool_cancelled">หยุดแล้ว</string>
     <string name="cd_tool_failed">ล้มเหลว</string>
     <string name="video_not_supported">ไม่รองรับเนื้อหาวิดีโอ</string>
@@ -443,7 +432,8 @@
     <string name="feedback_tag_creative_solution">วิธีแก้ที่สร้างสรรค์</string>
     <string name="feedback_tag_clear_well_written">ชัดเจนและเขียนได้ดี</string>
     <string name="feedback_tag_attention_to_detail">ใส่ใจในรายละเอียด</string>
-    <string name="activity_used_n_tools">ใช้เครื่องมือ %1$d รายการ</string>
+    <string name="activity_ran_code">เรียกใช้โค้ดแล้ว</string>
+    <string name="activity_running_code">กำลังเรียกใช้โค้ด</string>
     <string name="tool_preparing">กำลังเตรียม %1$s</string>
     <string name="activity_n_of_n_failed">ล้มเหลว %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -454,7 +444,6 @@
     <string name="state_collapsed">ยุบอยู่</string>
     <string name="feedback_unavailable_while_generating">ส่งได้เมื่อคำตอบเสร็จแล้ว</string>
     <string name="cd_feedback_unavailable">ใช้ไม่ได้ขณะกำลังสร้างคำตอบ</string>
-    <string name="tool_call_output">เอาต์พุต:</string>
     <string name="cd_search_result">ผลการค้นหา: %1$s</string>
     <string name="dialog_title_rename">เปลี่ยนชื่อแชท</string>
     <string name="hint_title">ชื่อแชท</string>
@@ -1037,7 +1026,6 @@
     <string name="web_searching_again">กำลังค้นหาเว็บอีกครั้ง</string>
     <string name="web_search_processing">กำลังประมวลผลผลลัพธ์</string>
     <string name="web_search_reading">กำลังอ่านผลลัพธ์</string>
-    <string name="web_search_details">รายละเอียดการค้นหา</string>
     <string name="web_search_query">คำค้นหา</string>
     <string name="web_search_images">ผลการค้นหารูปภาพ</string>
     <string name="web_search_shopping">ผลการค้นหาสินค้า</string>

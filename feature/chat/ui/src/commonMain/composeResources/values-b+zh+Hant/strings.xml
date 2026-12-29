@@ -187,20 +187,12 @@
     <string name="label_output">輸出：</string>
     <string name="label_error">錯誤：</string>
     <string name="label_input">輸入：</string>
-    <string name="cd_collapse_code">收合程式碼</string>
-    <string name="cd_expand_code">展開程式碼</string>
     <string name="cd_thinking_indicator">思考指示器</string>
     <string name="label_thinking">思考</string>
     <string name="label_reasoning_encrypted">思考（已加密）</string>
-    <string name="cd_reasoning_encrypted">思考（已加密）。模型傳回的思考內容已加密，因此無法顯示。</string>
     <string name="cd_collapse">收合</string>
     <string name="cd_expand">展開</string>
-    <string name="cd_collapse_thinking">收合思考區塊</string>
-    <string name="cd_expand_thinking">展開思考區塊</string>
     <string name="label_summary">已摘要先前的訊息</string>
-    <string name="cd_summary_indicator">摘要指示器</string>
-    <string name="cd_collapse_summary">收合摘要區塊</string>
-    <string name="cd_expand_summary">展開摘要區塊</string>
     <string name="subagent_card_running">代理執行中</string>
     <string name="subagent_card_complete">代理已執行</string>
     <string name="subagent_card_failed">代理失敗</string>
@@ -302,9 +294,6 @@
     <string name="trace_error_unsupported">這個伺服器的追蹤服務無法傳回追蹤記錄。</string>
     <string name="office_preview_unavailable">%1$s：無法預覽</string>
     <string name="cd_tool_call">工具呼叫</string>
-    <string name="cd_collapse_tool_call">收合工具呼叫 %1$s</string>
-    <string name="cd_expand_tool_call">展開工具呼叫 %1$s</string>
-    <string name="cd_tool_complete">已完成</string>
     <string name="cd_tool_cancelled">已停止</string>
     <string name="cd_tool_failed">失敗</string>
     <string name="video_not_supported">不支援影片內容</string>
@@ -443,7 +432,8 @@
     <string name="feedback_tag_creative_solution">解法有創意</string>
     <string name="feedback_tag_clear_well_written">清楚易懂、文筆好</string>
     <string name="feedback_tag_attention_to_detail">注重細節</string>
-    <string name="activity_used_n_tools">使用了 %1$d 個工具</string>
+    <string name="activity_ran_code">已執行程式碼</string>
+    <string name="activity_running_code">正在執行程式碼</string>
     <string name="tool_preparing">正在準備 %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d 個失敗</string>
     <plurals name="activity_n_cancelled">
@@ -454,7 +444,6 @@
     <string name="state_collapsed">已收合</string>
     <string name="feedback_unavailable_while_generating">回覆完成後即可傳送。</string>
     <string name="cd_feedback_unavailable">回覆生成期間無法使用</string>
-    <string name="tool_call_output">輸出：</string>
     <string name="cd_search_result">搜尋結果：%1$s</string>
     <string name="dialog_title_rename">重新命名對話</string>
     <string name="hint_title">標題</string>
@@ -1037,7 +1026,6 @@
     <string name="web_searching_again">正在重新搜尋網路</string>
     <string name="web_search_processing">正在處理結果</string>
     <string name="web_search_reading">正在讀取結果</string>
-    <string name="web_search_details">搜尋詳細資料</string>
     <string name="web_search_query">查詢</string>
     <string name="web_search_images">圖片結果</string>
     <string name="web_search_shopping">購物結果</string>

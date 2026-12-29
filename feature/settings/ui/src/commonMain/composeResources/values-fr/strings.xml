@@ -305,6 +305,8 @@
     <string name="latex_native_desc">Affiche la source LaTeX brute pour de meilleures performances de défilement</string>
     <string name="thinking_open_by_default">Ouvrir la réflexion par défaut</string>
     <string name="thinking_open_by_default_desc">Afficher le raisonnement d'une réponse déplié plutôt que replié</string>
+    <string name="actions_open_by_default">Ouvrir les actions par défaut</string>
+    <string name="actions_open_by_default_desc">Afficher les appels d'outils d'une réponse et leur résultat dépliés plutôt que repliés</string>
     <string name="collapse_long_user_messages">Réduire les longs messages de l’utilisateur</string>
     <string name="collapse_long_user_messages_desc">Afficher vos longs messages en aperçu avec Afficher plus</string>
     <string name="client_image_resize">Redimensionner les images avant l’envoi</string>
@@ -1086,6 +1088,11 @@
     <string name="chat_appearance_text_size">Taille du texte</string>
     <string name="chat_appearance_title_bar">La barre de titre affiche</string>
     <string name="chat_appearance_title_position">Position du titre</string>
+    <string name="chat_appearance_step_lines">Lignes des étapes</string>
+    <string name="step_lines_curved">Branches courbes</string>
+    <string name="step_lines_curved_desc">Une branche courbe mène à chaque étape des actions d'une réponse</string>
+    <string name="step_lines_thread">Fil</string>
+    <string name="step_lines_thread_desc">Une seule ligne traverse les icônes des actions d'une réponse</string>
     <string name="chat_appearance_sample_title">Une journée à Lisbonne</string>
     <string name="chat_appearance_sample_agent">Planificateur de voyage</string>
     <string name="chat_appearance_sample_you">Vous</string>

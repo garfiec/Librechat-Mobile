@@ -282,6 +282,8 @@
     <string name="latex_native_desc">Hiện mã nguồn LaTeX thô để cuộn mượt hơn</string>
     <string name="thinking_open_by_default">Mở phần suy luận theo mặc định</string>
     <string name="thinking_open_by_default_desc">Mở rộng phần suy luận của câu trả lời thay vì thu gọn</string>
+    <string name="actions_open_by_default">Mở các hành động theo mặc định</string>
+    <string name="actions_open_by_default_desc">Mở rộng các lệnh gọi công cụ trong câu trả lời và kết quả của chúng thay vì thu gọn</string>
     <string name="collapse_long_user_messages">Thu gọn tin nhắn dài đã gửi</string>
     <string name="collapse_long_user_messages_desc">Hiện tin nhắn dài bạn đã gửi dưới dạng bản xem trước, kèm nút Hiện thêm</string>
     <string name="client_image_resize">Thu nhỏ ảnh trước khi tải lên</string>
@@ -986,6 +988,11 @@
     <string name="chat_appearance_text_size">Cỡ chữ</string>
     <string name="chat_appearance_title_bar">Thanh tiêu đề hiển thị</string>
     <string name="chat_appearance_title_position">Vị trí tiêu đề</string>
+    <string name="chat_appearance_step_lines">Đường nối các bước</string>
+    <string name="step_lines_curved">Nhánh cong</string>
+    <string name="step_lines_curved_desc">Một nhánh cong dẫn đến từng bước của các hành động trong câu trả lời</string>
+    <string name="step_lines_thread">Sợi chỉ</string>
+    <string name="step_lines_thread_desc">Một đường chạy qua biểu tượng của các hành động trong câu trả lời</string>
     <string name="chat_appearance_sample_title">Một ngày ở Lisbon</string>
     <string name="chat_appearance_sample_agent">Lập kế hoạch du lịch</string>
     <string name="chat_appearance_sample_you">Bạn</string>

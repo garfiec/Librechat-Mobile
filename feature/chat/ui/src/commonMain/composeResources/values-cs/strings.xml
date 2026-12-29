@@ -187,20 +187,12 @@
     <string name="label_output">Výstup:</string>
     <string name="label_error">Chyba:</string>
     <string name="label_input">Vstup:</string>
-    <string name="cd_collapse_code">Sbalit kód</string>
-    <string name="cd_expand_code">Rozbalit kód</string>
     <string name="cd_thinking_indicator">Indikátor přemýšlení</string>
     <string name="label_thinking">Přemýšlení</string>
     <string name="label_reasoning_encrypted">Uvažování (šifrované)</string>
-    <string name="cd_reasoning_encrypted">Uvažování (šifrované). Model vrátil své uvažování zašifrované, takže ho nelze zobrazit.</string>
     <string name="cd_collapse">Sbalit</string>
     <string name="cd_expand">Rozbalit</string>
-    <string name="cd_collapse_thinking">Sbalit blok přemýšlení</string>
-    <string name="cd_expand_thinking">Rozbalit blok přemýšlení</string>
     <string name="label_summary">Shrnutí starších zpráv</string>
-    <string name="cd_summary_indicator">Indikátor shrnutí</string>
-    <string name="cd_collapse_summary">Sbalit blok shrnutí</string>
-    <string name="cd_expand_summary">Rozbalit blok shrnutí</string>
     <string name="subagent_card_running">Agent běží</string>
     <string name="subagent_card_complete">Agent doběhl</string>
     <string name="subagent_card_failed">Agent selhal</string>
@@ -305,9 +297,6 @@
     <string name="trace_error_unsupported">Služba sledování průběhu tohoto serveru nemůže vracet průběhy.</string>
     <string name="office_preview_unavailable">%1$s – náhled není k dispozici</string>
     <string name="cd_tool_call">Volání nástroje</string>
-    <string name="cd_collapse_tool_call">Sbalit volání nástroje %1$s</string>
-    <string name="cd_expand_tool_call">Rozbalit volání nástroje %1$s</string>
-    <string name="cd_tool_complete">Dokončeno</string>
     <string name="cd_tool_cancelled">Zastaveno</string>
     <string name="cd_tool_failed">Selhalo</string>
     <string name="video_not_supported">Video obsah není podporován</string>
@@ -458,7 +447,8 @@
     <string name="feedback_tag_creative_solution">Kreativní řešení</string>
     <string name="feedback_tag_clear_well_written">Jasná a dobře napsaná</string>
     <string name="feedback_tag_attention_to_detail">Smysl pro detail</string>
-    <string name="activity_used_n_tools">Použité nástroje: %1$d</string>
+    <string name="activity_ran_code">Kód spuštěn</string>
+    <string name="activity_running_code">Spouští se kód</string>
     <string name="tool_preparing">Příprava: %1$s</string>
     <string name="activity_n_of_n_failed">Selhalo: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -472,7 +462,6 @@
     <string name="state_collapsed">Sbaleno</string>
     <string name="feedback_unavailable_while_generating">Odeslat to můžete, až odpověď skončí.</string>
     <string name="cd_feedback_unavailable">Během generování odpovědi není k dispozici</string>
-    <string name="tool_call_output">Výstup:</string>
     <string name="cd_search_result">Výsledek hledání: %1$s</string>
     <string name="dialog_title_rename">Přejmenovat chat</string>
     <string name="hint_title">Název</string>
@@ -1091,7 +1080,6 @@
     <string name="web_searching_again">Opakované vyhledávání na webu</string>
     <string name="web_search_processing">Zpracování výsledků</string>
     <string name="web_search_reading">Čtení výsledků</string>
-    <string name="web_search_details">Podrobnosti vyhledávání</string>
     <string name="web_search_query">Dotaz</string>
     <string name="web_search_images">Výsledky obrázků</string>
     <string name="web_search_shopping">Nákupy</string>

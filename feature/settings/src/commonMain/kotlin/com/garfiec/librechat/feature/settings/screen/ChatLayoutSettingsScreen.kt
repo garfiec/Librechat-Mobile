@@ -31,6 +31,7 @@ fun ChatLayoutSettingsScreen(
                 onFontSize = viewModel::setFontSize,
                 onHeaderContent = viewModel::setHeaderContent,
                 onHeaderAlignment = viewModel::setHeaderAlignment,
+                onStepLineStyle = viewModel::setStepLineStyle,
                 onShowBubbles = viewModel::setShowBubbles,
                 onShowAvatars = viewModel::setShowAvatars,
             ),

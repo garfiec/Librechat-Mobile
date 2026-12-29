@@ -469,7 +469,6 @@ data class ChatUiState(
     val pendingResumeUserMessage: Message? get() = content.pendingResumeUserMessage
     val activeBranches: Map<String, Int> get() = content.activeBranches
     val runStatusSettled: Boolean get() = content.runStatusSettled
-    val justSettledMessageId: String? get() = content.justSettledMessageId
     val isStreaming: Boolean get() = content.isStreaming
     val startRefusal: String? get() = content.startRefusal
 

@@ -294,6 +294,8 @@
     <string name="latex_native_desc">Rodo neapdorotą „LaTeX“ šaltinį, kad slinkimas būtų spartesnis</string>
     <string name="thinking_open_by_default">Rodyti samprotavimą pagal numatytuosius nustatymus</string>
     <string name="thinking_open_by_default_desc">Samprotavimą atsakyme iškart rodyti išskleistą</string>
+    <string name="actions_open_by_default">Rodyti veiksmus išskleistus</string>
+    <string name="actions_open_by_default_desc">Įrankių iškvietimus atsakyme ir jų išvestį iškart rodyti išskleistus</string>
     <string name="collapse_long_user_messages">Suskleisti ilgas naudotojo žinutes</string>
     <string name="collapse_long_user_messages_desc">Rodyti tik ilgų jūsų žinučių pradžią ir mygtuką „Rodyti daugiau“</string>
     <string name="client_image_resize">Keisti vaizdų dydį prieš įkeliant</string>
@@ -1018,6 +1020,11 @@
     <string name="chat_appearance_text_size">Teksto dydis</string>
     <string name="chat_appearance_title_bar">Antraštės juostoje rodoma</string>
     <string name="chat_appearance_title_position">Antraštės padėtis</string>
+    <string name="chat_appearance_step_lines">Žingsnių linijos</string>
+    <string name="step_lines_curved">Lenktos šakos</string>
+    <string name="step_lines_curved_desc">Prie kiekvieno atsakymo veiksmų žingsnio veda lenkta šaka</string>
+    <string name="step_lines_thread">Gija</string>
+    <string name="step_lines_thread_desc">Viena linija eina per atsakymo veiksmų piktogramas</string>
     <string name="chat_appearance_sample_title">Diena Lisabonoje</string>
     <string name="chat_appearance_sample_agent">Kelionių planuotojas</string>
     <string name="chat_appearance_sample_you">Jūs</string>

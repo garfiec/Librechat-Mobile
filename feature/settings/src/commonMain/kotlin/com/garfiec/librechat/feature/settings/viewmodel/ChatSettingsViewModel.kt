@@ -180,6 +180,10 @@ class ChatSettingsViewModel(
         prefsController.setCollapseLongUserMessages(collapse)
     }
 
+    fun setActionsOpenByDefault(open: Boolean) {
+        prefsController.setActionsOpenByDefault(open)
+    }
+
     fun setFollowResponse(follow: Boolean) {
         prefsController.setFollowResponse(follow)
     }

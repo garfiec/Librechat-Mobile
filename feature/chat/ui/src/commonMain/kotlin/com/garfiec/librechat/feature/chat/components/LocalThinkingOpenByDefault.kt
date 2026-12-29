@@ -10,3 +10,9 @@ import androidx.compose.runtime.compositionLocalOf
  * the *initial* fold: the card keeps its own saveable state once the user toggles it.
  */
 val LocalThinkingOpenByDefault = compositionLocalOf { false }
+
+/**
+ * Whether a reply's tool calls, alone or in a group, start expanded (Settings › Chats › "Open
+ * actions by default"). The initial fold only, like [LocalThinkingOpenByDefault].
+ */
+val LocalActionsOpenByDefault = compositionLocalOf { false }

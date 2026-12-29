@@ -825,7 +825,6 @@ internal class DemoChatSession(
                 content = state.content.withMessages(messages + listOfNotNull(reply)).copy(
                     isStreaming = false,
                     streamingContent = "",
-                    justSettledMessageId = reply?.messageId,
                 ),
                 comparisonState = comparison.copy(
                     primaryAgentId = primaryId.takeIf { primaryText.isNotBlank() },
@@ -866,7 +865,6 @@ internal class DemoChatSession(
                 isStreaming = false,
                 streamingContent = "",
                 streamingThinking = "",
-                justSettledMessageId = reply?.messageId,
             )
         }
     }

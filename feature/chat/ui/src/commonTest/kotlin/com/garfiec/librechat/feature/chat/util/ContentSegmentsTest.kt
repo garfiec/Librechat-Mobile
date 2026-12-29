@@ -152,16 +152,45 @@ class ContentSegmentsTest {
     }
 
     @Test
-    fun aLabelThatNeverArrivesFallsBackToLegacyGrouping() {
-        // Reasoning renders standalone in its original position and only runs of two or more
-        // tools group — exactly what the feature-off path does.
-        val segment = onlySegment(listOf(think("planning"), tool("t1"), tool("t2")))
+    fun reasoningBetweenCallsJoinsTheirRun() {
+        val segment = onlySegment(
+            listOf(think("a"), tool("t1"), think("b"), tool("t2"), think("c"), text("answer")),
+        )
 
         assertEquals(2, segment.groups.size)
-        assertTrue(segment.groups[0] is ContentGroup.Single)
-        val group = segment.groups[1] as ContentGroup.Activity
+        val group = segment.groups[0] as ContentGroup.Activity
         assertEquals("", group.labelText)
-        assertEquals(listOf(1, 2), group.entries.map { it.index })
+        assertEquals(listOf(0, 1, 2, 3, 4), group.entries.map { it.index })
+        assertEquals(2, group.toolCount)
+    }
+
+    @Test
+    fun aSingleCallWithReasoningGroups() {
+        val group = onlySegment(listOf(think("a"), tool("t1"))).groups.single() as ContentGroup.Activity
+        assertEquals(1, group.toolCount)
+    }
+
+    @Test
+    fun reasoningAloneStaysStandalone() {
+        val segment = onlySegment(listOf(think("a"), think("b"), text("answer")))
+        assertTrue(segment.groups.all { it is ContentGroup.Single })
+    }
+
+    @Test
+    fun reasoningRightAfterALabeledGroupJoinsIt() {
+        val segment = onlySegment(listOf(tool("t1"), label("Read the file"), think("b"), text("answer")))
+        val group = segment.groups[0] as ContentGroup.Activity
+        assertEquals(listOf(0, 2), group.entries.map { it.index })
+    }
+
+    @Test
+    fun commentaryFoldsOnlyUnderALabel() {
+        val commentary = text("Looking at the config next").copy(phase = "commentary")
+        val unlabeled = onlySegment(listOf(tool("t1"), tool("t2"), commentary, tool("t3")))
+        assertEquals(listOf(listOf(0, 1), listOf(2), listOf(3)), unlabeled.groups.map { g -> g.entries.map { it.index } })
+
+        val labeled = onlySegment(listOf(tool("t1"), commentary, tool("t2"), label("Checked the config")))
+        assertEquals(listOf(0, 1, 2), labeled.groups.single().entries.map { it.index })
     }
 
     @Test
@@ -262,38 +291,6 @@ class ContentSegmentsTest {
             label("Did two things"),
         )
         assertEquals("toolidx:1", (onlySegment(parts).groups.single() as ContentGroup.Activity).key)
-    }
-
-    @Test
-    fun aLabeledSingleCallCollapsesButAnUnlabeledPairNeedsToFinish() {
-        val labeled = onlySegment(listOf(tool("t1"), label("Read the file")))
-            .groups.single() as ContentGroup.Activity
-        assertTrue(labeled.collapsedByDefault)
-
-        val unlabeled = onlySegment(listOf(tool("t1"), tool("t2")))
-            .groups.single() as ContentGroup.Activity
-        assertTrue(unlabeled.collapsedByDefault)
-
-        val unfinished = onlySegment(listOf(tool("t1", output = null), tool("t2", output = null)))
-            .groups.single() as ContentGroup.Activity
-        assertTrue(!unfinished.collapsedByDefault)
-    }
-
-    @Test
-    fun aSettledLabelCountsAsCompletionEvenWhenAToolReturnedNothing() {
-        // A tool legitimately returning "" would otherwise read as unfinished forever, and its
-        // group would never collapse.
-        val group = onlySegment(listOf(tool("t1", output = ""), label("Checked the config")))
-            .groups.single() as ContentGroup.Activity
-        assertTrue(group.completed)
-    }
-
-    @Test
-    fun aPendingLabelIsNotCompletionProof() {
-        val group = onlySegment(
-            listOf(tool("t1", output = ""), tool("t2", output = ""), label("Working", pending = true)),
-        ).groups.single() as ContentGroup.Activity
-        assertTrue(!group.completed)
     }
 
     @Test

@@ -187,20 +187,12 @@
     <string name="label_output">Uitvoer:</string>
     <string name="label_error">Fout:</string>
     <string name="label_input">Invoer:</string>
-    <string name="cd_collapse_code">Code inklappen</string>
-    <string name="cd_expand_code">Code uitklappen</string>
     <string name="cd_thinking_indicator">Redeneerindicator</string>
     <string name="label_thinking">Redenering</string>
     <string name="label_reasoning_encrypted">Redenering (versleuteld)</string>
-    <string name="cd_reasoning_encrypted">Redenering (versleuteld). Het model gaf zijn redenering versleuteld terug, dus die kan niet worden getoond.</string>
     <string name="cd_collapse">Inklappen</string>
     <string name="cd_expand">Uitklappen</string>
-    <string name="cd_collapse_thinking">Redeneerblok inklappen</string>
-    <string name="cd_expand_thinking">Redeneerblok uitklappen</string>
     <string name="label_summary">Eerdere berichten samengevat</string>
-    <string name="cd_summary_indicator">Samenvattingsindicator</string>
-    <string name="cd_collapse_summary">Samenvattingsblok inklappen</string>
-    <string name="cd_expand_summary">Samenvattingsblok uitklappen</string>
     <string name="subagent_card_running">Agent wordt uitgevoerd</string>
     <string name="subagent_card_complete">Agent uitgevoerd</string>
     <string name="subagent_card_failed">Agent mislukt</string>
@@ -303,9 +295,6 @@
     <string name="trace_error_unsupported">De tracingdienst van deze server kan geen traces teruggeven.</string>
     <string name="office_preview_unavailable">%1$s — voorbeeld niet beschikbaar</string>
     <string name="cd_tool_call">Tool-aanroep</string>
-    <string name="cd_collapse_tool_call">Tool-aanroep %1$s inklappen</string>
-    <string name="cd_expand_tool_call">Tool-aanroep %1$s uitklappen</string>
-    <string name="cd_tool_complete">Voltooid</string>
     <string name="cd_tool_cancelled">Gestopt</string>
     <string name="cd_tool_failed">Mislukt</string>
     <string name="video_not_supported">Video-inhoud wordt niet ondersteund</string>
@@ -448,7 +437,8 @@
     <string name="feedback_tag_creative_solution">Creatieve oplossing</string>
     <string name="feedback_tag_clear_well_written">Duidelijk en goed geschreven</string>
     <string name="feedback_tag_attention_to_detail">Oog voor detail</string>
-    <string name="activity_used_n_tools">%1$d tools gebruikt</string>
+    <string name="activity_ran_code">Code uitgevoerd</string>
+    <string name="activity_running_code">Code wordt uitgevoerd</string>
     <string name="tool_preparing">%1$s voorbereiden</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d mislukt</string>
     <plurals name="activity_n_cancelled">
@@ -460,7 +450,6 @@
     <string name="state_collapsed">Ingeklapt</string>
     <string name="feedback_unavailable_while_generating">Je kunt dit verzenden zodra het antwoord klaar is.</string>
     <string name="cd_feedback_unavailable">Niet beschikbaar terwijl een antwoord wordt gegenereerd</string>
-    <string name="tool_call_output">Uitvoer:</string>
     <string name="cd_search_result">Zoekresultaat: %1$s</string>
     <string name="dialog_title_rename">Naam van chat wijzigen</string>
     <string name="hint_title">Titel</string>
@@ -1055,7 +1044,6 @@
     <string name="web_searching_again">Het web opnieuw doorzoeken</string>
     <string name="web_search_processing">Resultaten verwerken</string>
     <string name="web_search_reading">Resultaten lezen</string>
-    <string name="web_search_details">Zoekdetails</string>
     <string name="web_search_query">Zoekopdracht</string>
     <string name="web_search_images">Afbeeldingsresultaten</string>
     <string name="web_search_shopping">Winkelresultaten</string>

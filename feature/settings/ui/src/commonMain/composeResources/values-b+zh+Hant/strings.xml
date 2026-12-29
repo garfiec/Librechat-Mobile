@@ -282,6 +282,8 @@
     <string name="latex_native_desc">顯示 LaTeX 原始碼，捲動更流暢</string>
     <string name="thinking_open_by_default">預設展開思考過程</string>
     <string name="thinking_open_by_default_desc">回覆的思考過程一開始就展開，而非收合</string>
+    <string name="actions_open_by_default">預設展開操作</string>
+    <string name="actions_open_by_default_desc">回覆中的工具呼叫及其輸出一開始就展開，而非收合</string>
     <string name="collapse_long_user_messages">收合較長的使用者訊息</string>
     <string name="collapse_long_user_messages_desc">將您傳送的長訊息以預覽顯示，並提供「顯示更多」</string>
     <string name="client_image_resize">上傳前調整圖片大小</string>
@@ -986,6 +988,11 @@
     <string name="chat_appearance_text_size">文字大小</string>
     <string name="chat_appearance_title_bar">標題列顯示</string>
     <string name="chat_appearance_title_position">標題位置</string>
+    <string name="chat_appearance_step_lines">步驟線條</string>
+    <string name="step_lines_curved">彎曲分支</string>
+    <string name="step_lines_curved_desc">以彎曲分支連到回覆動作的每個步驟</string>
+    <string name="step_lines_thread">串連</string>
+    <string name="step_lines_thread_desc">以一條線貫穿回覆動作的圖示</string>
     <string name="chat_appearance_sample_title">里斯本一日遊</string>
     <string name="chat_appearance_sample_agent">旅遊規劃師</string>
     <string name="chat_appearance_sample_you">您</string>

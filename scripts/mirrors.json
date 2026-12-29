@@ -365,6 +365,19 @@
       "failure_mode": "A renamed or added memory tool falls through to the generic tool card (or an MCP tool is drawn as a memory write). Nothing errors."
     },
     {
+      "id": "activity-grouping",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/groups.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/ContentSegments.kt",
+        "symbol": "groupContentParts / groupSequentially"
+      },
+      "why": "Which consecutive parts of a reply fold into one collapsible row: tool calls and the reasoning between them, at two calls or at one call with reasoning, with commentary prose folding only under a server label. The server sends flat parts; the grouping is client-side.",
+      "failure_mode": "Web changes what joins a run and the app keeps the old rule. Nothing errors: replies show a stack of separate rows where web shows one, or fold something web leaves out."
+    },
+    {
       "id": "memory-tool-group-outcome",
       "upstream": {
         "file": "packages/chat/src/core/parts/outcome.ts",

@@ -20,6 +20,7 @@ import com.garfiec.librechat.core.model.ModelRef
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.preferences.ThemeMode
 import com.garfiec.librechat.core.model.preferences.UploadRoutingMode
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
@@ -298,6 +299,15 @@ class DataStoreRoundTripTest {
         assertThat(UploadRoutingMode.fromString("garbage")).isEqualTo(UploadRoutingMode.AUTO)
         for (mode in UploadRoutingMode.entries) {
             assertThat(UploadRoutingMode.fromString(mode.toStorageString())).isEqualTo(mode)
+        }
+    }
+
+    @Test
+    fun stepLineStyle_readsStoredChoicesAndDefaultsToCurved() {
+        assertThat(StepLineStyle.fromString(null)).isEqualTo(StepLineStyle.CURVED)
+        assertThat(StepLineStyle.fromString("zigzag")).isEqualTo(StepLineStyle.CURVED)
+        for (style in StepLineStyle.entries) {
+            assertThat(StepLineStyle.fromString(style.toStorageString())).isEqualTo(style)
         }
     }
 

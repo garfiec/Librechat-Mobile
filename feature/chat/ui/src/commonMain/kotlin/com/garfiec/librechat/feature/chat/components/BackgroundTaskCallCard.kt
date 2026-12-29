@@ -1,26 +1,12 @@
 package com.garfiec.librechat.feature.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.HourglassTop
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,9 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,7 +49,8 @@ fun BackgroundTaskCallCard(
     modifier: Modifier = Modifier,
     stateKey: String = "",
 ) {
-    var isExpanded by rememberSaveable(key = "bgtask:$stateKey") { mutableStateOf(false) }
+    val startsOpen = LocalActionsOpenByDefault.current
+    var isExpanded by rememberSaveable(key = "bgtask:$stateKey") { mutableStateOf(startsOpen) }
     var showRaw by rememberSaveable(key = "bgtask-raw:$stateKey") { mutableStateOf(false) }
     val outcome = BackgroundTaskOutput.outcome(display)
     val noticeText = (display as? BackgroundTaskDisplay.Notice)
@@ -85,106 +69,59 @@ fun BackgroundTaskCallCard(
         else -> closedStatus
     }
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(8.dp),
+    ActivityRow(
+        icon = Icons.Default.HourglassTop,
+        label = title,
+        modifier = modifier,
+        verdict = toolCallVerdict(verdict, isComplete = true),
+        describesVerdict = closedStatus != RunStepStatus.CANCELLED || outcome == BackgroundTaskOutcome.CANCELLED,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { isExpanded = !isExpanded }
-                    .padding(12.dp)
-                    .semantics { role = Role.Button },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Default.HourglassTop,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.width(8.dp))
+        ToolContentDisclosure(open = isExpanded)
+        when (display) {
+            is BackgroundTaskDisplay.Task -> PolledTaskBlock(display.task)
+            is BackgroundTaskDisplay.TaskList -> {
                 Text(
-                    title,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    "${stringResource(Res.string.background_tasks_title)} · ${display.tasks.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                when (verdict) {
-                    RunStepStatus.CANCELLED -> Icon(
-                        Icons.Default.Block,
-                        stringResource(Res.string.cd_tool_cancelled),
-                        Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (display.tasks.isEmpty()) {
+                    Text(
+                        stringResource(Res.string.background_tasks_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    RunStepStatus.FAILED -> Icon(
-                        Icons.Default.ErrorOutline,
-                        stringResource(Res.string.cd_tool_failed),
-                        Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                    else -> Unit
                 }
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    stringResource(if (isExpanded) Res.string.cd_collapse else Res.string.cd_expand),
-                    Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-                Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                    ToolContentDisclosure(open = isExpanded)
-                    when (display) {
-                        is BackgroundTaskDisplay.Task -> PolledTaskBlock(display.task)
-                        is BackgroundTaskDisplay.TaskList -> {
-                            Text(
-                                "${stringResource(Res.string.background_tasks_title)} · ${display.tasks.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (display.tasks.isEmpty()) {
-                                Text(
-                                    stringResource(Res.string.background_tasks_empty),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            display.tasks.forEachIndexed { index, task ->
-                                if (index > 0) AdaptiveDivider(Modifier.padding(vertical = 8.dp))
-                                PolledTaskBlock(task)
-                            }
-                            if (display.partial || display.warning != null) {
-                                Text(
-                                    incompleteText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(top = 8.dp),
-                                )
-                            }
-                        }
-                        is BackgroundTaskDisplay.Notice -> Text(
-                            noticeText.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (outcome == BackgroundTaskOutcome.FAILED) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
-                    TextButton(onClick = { showRaw = !showRaw }, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(stringResource(Res.string.background_tasks_raw_details))
-                    }
-                    if (showRaw) {
-                        Text(output, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                    }
+                display.tasks.forEachIndexed { index, task ->
+                    if (index > 0) AdaptiveDivider(Modifier.padding(vertical = 8.dp))
+                    PolledTaskBlock(task)
+                }
+                if (display.partial || display.warning != null) {
+                    Text(
+                        incompleteText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
+            is BackgroundTaskDisplay.Notice -> Text(
+                noticeText.orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (outcome == BackgroundTaskOutcome.FAILED) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
+        TextButton(onClick = { showRaw = !showRaw }, modifier = Modifier.padding(top = 4.dp)) {
+            Text(stringResource(Res.string.background_tasks_raw_details))
+        }
+        if (showRaw) {
+            Text(output, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         }
     }
 }

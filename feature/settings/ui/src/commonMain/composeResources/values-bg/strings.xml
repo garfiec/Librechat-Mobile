@@ -288,6 +288,8 @@
     <string name="latex_native_desc">Показва суровия LaTeX код за по-плавно превъртане</string>
     <string name="thinking_open_by_default">Разгънато разсъждение по подразбиране</string>
     <string name="thinking_open_by_default_desc">Разсъждението в отговора се показва разгънато вместо свито</string>
+    <string name="actions_open_by_default">Разгънати действия по подразбиране</string>
+    <string name="actions_open_by_default_desc">Извикванията на инструменти в отговора и резултатите им се показват разгънати вместо свити</string>
     <string name="collapse_long_user_messages">Свиване на дълги потребителски съобщения</string>
     <string name="collapse_long_user_messages_desc">Дългите изпратени от вас съобщения се показват съкратено с „Показване на повече“</string>
     <string name="client_image_resize">Смаляване на изображенията преди качване</string>
@@ -1002,6 +1004,11 @@
     <string name="chat_appearance_text_size">Размер на текста</string>
     <string name="chat_appearance_title_bar">Заглавната лента показва</string>
     <string name="chat_appearance_title_position">Позиция на заглавието</string>
+    <string name="chat_appearance_step_lines">Линии на стъпките</string>
+    <string name="step_lines_curved">Извити разклонения</string>
+    <string name="step_lines_curved_desc">Извито разклонение води до всяка стъпка от действията в отговора</string>
+    <string name="step_lines_thread">Нишка</string>
+    <string name="step_lines_thread_desc">Една линия минава през иконите на действията в отговора</string>
     <string name="chat_appearance_sample_title">Един ден в Лисабон</string>
     <string name="chat_appearance_sample_agent">Планер за пътувания</string>
     <string name="chat_appearance_sample_you">Вие</string>

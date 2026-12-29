@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -95,8 +92,9 @@ fun FileSearchSourcesCard(
     durationMs: Long? = null,
     /** Opens a file the search cited (a row's name); null where nothing can open one. */
     onOpen: ((FileSearchCitation) -> Unit)? = null,
+    live: Boolean = false,
 ) {
-    var isExpanded by rememberSaveable(key = "filesearch:$stateKey") { mutableStateOf(false) }
+    var isExpanded by rememberCarriedExpansion("filesearch", stateKey, live, initial = LocalActionsOpenByDefault.current)
     val running = verdict == ToolCallVerdict.RUNNING
     val label = when (verdict) {
         ToolCallVerdict.RUNNING -> intent ?: stringResource(Res.string.files_searching)
@@ -104,80 +102,32 @@ fun FileSearchSourcesCard(
         else -> intent ?: stringResource(Res.string.files_searched)
     }
     val localeTag = LocalDateTimeFormat.current.localeTag
-    val duration = durationMs?.takeIf { !running }?.let { formatTraceDuration(it, localeTag) }
-    val expandable = !running && citations.isNotEmpty()
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
+    ActivityRow(
+        icon = Icons.Default.Description,
+        label = label,
+        modifier = modifier.semantics { if (running) liveRegion = LiveRegionMode.Polite },
+        verdict = verdict,
+        time = durationMs?.takeIf { !running }?.let { formatTraceDuration(it, localeTag) },
+        describesVerdict = verdict != ToolCallVerdict.CANCELLED,
+        expanded = isExpanded,
+        onToggle = if (!running && citations.isNotEmpty()) ({ isExpanded = !isExpanded }) else null,
+    ) {
+        ToolContentDisclosure(open = isExpanded)
+        Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .then(if (expandable) Modifier.clickable { isExpanded = !isExpanded } else Modifier)
-                .padding(vertical = 4.dp, horizontal = 2.dp)
-                .semantics(mergeDescendants = true) {
-                    if (expandable) role = Role.Button
-                    if (running) liveRegion = LiveRegionMode.Polite
-                },
-            verticalAlignment = Alignment.CenterVertically,
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
         ) {
-            Icon(
-                imageVector = Icons.Default.Description,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            if (running) {
-                ShimmeringLabel(text = label, modifier = Modifier.weight(1f, fill = false))
-            } else {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+            citations.forEachIndexed { index, citation ->
+                CitationRow(
+                    citation = citation,
+                    stateKey = "$stateKey:${citation.fileId}",
+                    onOpen = onOpen?.takeIf { citation.openable }?.let { open -> { open(citation) } },
                 )
-            }
-            duration?.let {
-                Text(
-                    text = " · $it",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (expandable) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        AnimatedVisibility(
-            visible = isExpanded && expandable,
-            enter = expandVertically(),
-            exit = shrinkVertically(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(top = 6.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
-            ) {
-                ToolContentDisclosure(open = isExpanded, modifier = Modifier.padding(horizontal = 12.dp))
-                citations.forEachIndexed { index, citation ->
-                    CitationRow(
-                        citation = citation,
-                        stateKey = "$stateKey:${citation.fileId}",
-                        onOpen = onOpen?.takeIf { citation.openable }?.let { open -> { open(citation) } },
-                    )
-                    if (index < citations.lastIndex) {
-                        AdaptiveDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    }
+                if (index < citations.lastIndex) {
+                    AdaptiveDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }

@@ -299,6 +299,8 @@
     <string name="latex_native_desc">스크롤 성능 향상을 위해 LaTeX 원본을 그대로 표시</string>
     <string name="thinking_open_by_default">사고 과정을 기본으로 펼치기</string>
     <string name="thinking_open_by_default_desc">답변의 추론을 접힌 상태 대신 펼친 상태로 표시</string>
+    <string name="actions_open_by_default">작업을 기본으로 펼치기</string>
+    <string name="actions_open_by_default_desc">답변의 도구 호출과 출력을 접힌 상태 대신 펼친 상태로 표시</string>
     <string name="collapse_long_user_messages">긴 사용자 메시지 접기</string>
     <string name="collapse_long_user_messages_desc">보낸 긴 메시지를 미리보기로 표시하고 더 보기로 펼칩니다</string>
     <string name="client_image_resize">업로드 전에 이미지 크기 조정</string>
@@ -1069,6 +1071,11 @@
     <string name="chat_appearance_text_size">글자 크기</string>
     <string name="chat_appearance_title_bar">제목 표시줄 내용</string>
     <string name="chat_appearance_title_position">제목 위치</string>
+    <string name="chat_appearance_step_lines">단계 선</string>
+    <string name="step_lines_curved">곡선 가지</string>
+    <string name="step_lines_curved_desc">답변 작업의 각 단계로 곡선 가지가 이어집니다</string>
+    <string name="step_lines_thread">한 줄</string>
+    <string name="step_lines_thread_desc">하나의 선이 답변 작업의 아이콘을 지나갑니다</string>
     <string name="chat_appearance_sample_title">리스본에서의 하루</string>
     <string name="chat_appearance_sample_agent">여행 플래너</string>
     <string name="chat_appearance_sample_you">나</string>

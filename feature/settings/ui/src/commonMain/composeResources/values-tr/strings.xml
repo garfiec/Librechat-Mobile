@@ -288,6 +288,8 @@
     <string name="latex_native_desc">Daha akıcı kaydırma için ham LaTeX kaynağını gösterir</string>
     <string name="thinking_open_by_default">Akıl yürütmeyi açık başlat</string>
     <string name="thinking_open_by_default_desc">Bir yanıtın akıl yürütme bölümünü daraltılmış yerine genişletilmiş olarak başlatır</string>
+    <string name="actions_open_by_default">Eylemleri açık başlat</string>
+    <string name="actions_open_by_default_desc">Bir yanıttaki araç çağrılarını ve çıktılarını daraltılmış yerine genişletilmiş olarak başlatır</string>
     <string name="collapse_long_user_messages">Uzun kullanıcı mesajlarını daralt</string>
     <string name="collapse_long_user_messages_desc">Gönderdiğiniz uzun mesajları “Daha fazla göster” seçeneğiyle önizleme olarak gösterir</string>
     <string name="client_image_resize">Yüklemeden önce görselleri yeniden boyutlandır</string>
@@ -1002,6 +1004,11 @@
     <string name="chat_appearance_text_size">Metin boyutu</string>
     <string name="chat_appearance_title_bar">Başlık çubuğunda</string>
     <string name="chat_appearance_title_position">Başlık konumu</string>
+    <string name="chat_appearance_step_lines">Adım çizgileri</string>
+    <string name="step_lines_curved">Kavisli dallar</string>
+    <string name="step_lines_curved_desc">Yanıttaki eylemlerin her adımına kavisli bir dal uzanır</string>
+    <string name="step_lines_thread">İplik</string>
+    <string name="step_lines_thread_desc">Yanıttaki eylemlerin simgelerinden tek bir çizgi geçer</string>
     <string name="chat_appearance_sample_title">Lizbon'da bir gün</string>
     <string name="chat_appearance_sample_agent">Gezi planlayıcı</string>
     <string name="chat_appearance_sample_you">Siz</string>

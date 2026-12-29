@@ -75,6 +75,31 @@ class MessageTreeDelegateTest {
     }
 
     @Test
+    fun `finalizeChatDisplay never shows the saved reply beside the live one`() {
+        val optimistic = message("u1", isUser = true)
+        val (delegate, flow) = delegateWith(
+            ChatUiState(
+                content = MessagesState(
+                    messages = listOf(optimistic),
+                    displayMessages = buildActiveMessagePath(listOf(optimistic)),
+                    isStreaming = true,
+                ),
+            ),
+        )
+        val emissions = mutableListOf<ChatUiState>()
+        val collector = CoroutineScope(Dispatchers.Unconfined).launch { flow.collect { emissions += it } }
+
+        delegate.finalizeChatDisplay(
+            StreamEvent.Final(requestMessage = optimistic, responseMessage = message("a1", parentId = "u1")),
+        )
+        collector.cancel()
+
+        val showingReply = emissions.filter { state -> state.displayMessages.any { it.message.messageId == "a1" } }
+        assertThat(showingReply).isNotEmpty()
+        assertThat(showingReply.none { it.isStreaming }).isTrue()
+    }
+
+    @Test
     fun `finalizeChatDisplay clears a lingering retry banner`() {
         val optimistic = message("u1", isUser = true)
         val (delegate, flow) = delegateWith(

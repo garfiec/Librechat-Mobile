@@ -18,8 +18,9 @@ import androidx.compose.runtime.withFrameNanos
  * expanded list would snap shut. The live side records each toggle here; the saved side takes
  * its entry once, when it first composes.
  *
- * Every key is scoped by [LocalExpansionScope] to one reply in one pane, so a card in another turn
- * (some providers number tool calls per message) or in the other comparison pane never matches.
+ * Every key is scoped by [LocalExpansionScope], which only the live reply and the message that takes its
+ * place provide, so a card in another turn (some providers number tool calls per message) or in the
+ * other comparison pane never matches.
  * [ClearExpansionStatesAfterReply] empties a pane's entries once its reply has settled, so nothing outlives
  * it — including the entries of a reply that errored or was stopped.
  */
@@ -34,9 +35,15 @@ class ExpansionStates(initial: Map<String, Boolean> = emptyMap()) {
 
     fun take(key: String): Boolean? = pending.remove(key)
 
+    fun peek(key: String): Boolean? = pending[key]
+
+    /** Whether anything named by one of [ids], or by one with an index ([memoryCardStateKey]), is open in [scope]. */
+    fun anyOpen(scope: ExpansionPane?, ids: List<String>): Boolean =
+        pending.any { (key, open) -> open && key.startsWith("$scope|") && ids.any { key.substringBeforeLast('#').endsWith(":$it") } }
+
     /** Drops every entry of [pane], whose reply has settled; the other pane may still be streaming. */
     fun clear(pane: ExpansionPane) {
-        pending.keys.removeAll { it.startsWith("${pane.name}/") }
+        pending.keys.removeAll { it.startsWith("$pane|") }
     }
 
     companion object {
@@ -59,19 +66,22 @@ class ExpansionStates(initial: Map<String, Boolean> = emptyMap()) {
 val LocalExpansionStates = staticCompositionLocalOf<ExpansionStates?> { null }
 
 /**
- * The reply and pane a carried collapsible belongs to, from [expansionScope]. The live reply and
- * its saved message must provide the same value; blank (the default) carries nothing.
+ * The pane whose reply a carried collapsible belongs to: provided around the live reply, and around
+ * the last message once nothing streams ([settledReplyScope]). Null (the default) carries nothing.
  */
-internal val LocalExpansionScope = staticCompositionLocalOf { "" }
+internal val LocalExpansionScope = staticCompositionLocalOf<ExpansionPane?> { null }
+
+/** The carry id of what a reply has one of while it streams: its thought and its activity group. */
+internal const val LIVE_REPLY = "reply"
 
 enum class ExpansionPane { PRIMARY, SECONDARY }
 
 /**
- * A reply's scope, named by the message it answers: the live reply attaches to [parentMessageId]
- * and its saved message carries it as its parent, so both sides can name it.
+ * The scope of a saved message: the live reply's, for the one that took its place. Told by position,
+ * because the message a reply answers gets a new id from the server when the reply settles.
  */
-internal fun expansionScope(pane: ExpansionPane, parentMessageId: String?): String =
-    parentMessageId?.takeIf(String::isNotEmpty)?.let { "${pane.name}/$it" }.orEmpty()
+internal fun settledReplyScope(pane: ExpansionPane, isLast: Boolean, isStreaming: Boolean): ExpansionPane? =
+    pane.takeIf { isLast && !isStreaming }
 
 @Composable
 fun rememberExpansionStates(): ExpansionStates =
@@ -105,17 +115,23 @@ internal fun rememberCarriedExpansion(
     id: String,
     live: Boolean,
     initial: Boolean = false,
+    /** The name both sides share, where the live and the saved collapsible have different [id]s. */
+    carryId: String = id,
 ): MutableState<Boolean> {
     val scope = LocalExpansionScope.current
-    val carried = id.isNotBlank() && scope.isNotEmpty()
-    val key = "$scope|$kind:$id"
+    val carried = carryId.isNotBlank() && scope != null
+    val key = "$scope|$kind:$carryId"
     val store = LocalExpansionStates.current?.takeIf { carried }
     // A blank id would share one saveable key with every other blank-id collapsible in the item.
     val local = rememberSaveable(key = "$kind:$id".takeIf { id.isNotBlank() }) {
-        mutableStateOf(if (store != null && !live) store.take(key) ?: initial else initial)
+        // A live one can be drawn again too: a lone row moves into the group once the reply does more.
+        mutableStateOf((if (live) store?.peek(key) else store?.take(key)) ?: initial)
     }
     if (store == null || !live) return local
-    return remember(local, store, key) { RecordedExpansion(local, store, key) }
+    return remember(local, store, key) {
+        if (local.value) store.record(key, true)
+        RecordedExpansion(local, store, key)
+    }
 }
 
 private class RecordedExpansion(

@@ -197,24 +197,16 @@
     <string name="label_output">Salida:</string>
     <string name="label_error">Error:</string>
     <string name="label_input">Entrada:</string>
-    <string name="cd_collapse_code">Contraer código</string>
-    <string name="cd_expand_code">Expandir código</string>
 
     <!-- Content descriptions - Thinking -->
     <string name="cd_thinking_indicator">Indicador de razonamiento</string>
     <string name="label_thinking">Pensando</string>
     <string name="label_reasoning_encrypted">Razonamiento (cifrado)</string>
-    <string name="cd_reasoning_encrypted">Razonamiento (cifrado). El modelo devolvió su razonamiento cifrado, así que no se puede mostrar.</string>
     <string name="cd_collapse">Contraer</string>
     <string name="cd_expand">Expandir</string>
-    <string name="cd_collapse_thinking">Contraer bloque de razonamiento</string>
-    <string name="cd_expand_thinking">Expandir bloque de razonamiento</string>
 
     <!-- Content descriptions - Summary (context compaction, v0.8.5+) -->
     <string name="label_summary">Mensajes anteriores resumidos</string>
-    <string name="cd_summary_indicator">Indicador de resumen</string>
-    <string name="cd_collapse_summary">Contraer bloque de resumen</string>
-    <string name="cd_expand_summary">Expandir bloque de resumen</string>
     <string name="subagent_card_running">Agente en ejecución</string>
     <string name="subagent_card_complete">Agente ejecutado</string>
     <string name="subagent_card_failed">El agente falló</string>
@@ -324,9 +316,6 @@
 
     <!-- Content descriptions - Tool calls -->
     <string name="cd_tool_call">Llamada a herramienta</string>
-    <string name="cd_collapse_tool_call">Contraer llamada a herramienta %1$s</string>
-    <string name="cd_expand_tool_call">Expandir llamada a herramienta %1$s</string>
-    <string name="cd_tool_complete">Completada</string>
     <string name="cd_tool_cancelled">Detenida</string>
     <string name="cd_tool_failed">Fallida</string>
     <string name="video_not_supported">Contenido de vídeo no compatible</string>
@@ -504,7 +493,8 @@
     <string name="feedback_tag_creative_solution">Solución creativa</string>
     <string name="feedback_tag_clear_well_written">Clara y bien redactada</string>
     <string name="feedback_tag_attention_to_detail">Atención al detalle</string>
-    <string name="activity_used_n_tools">Usó %1$d herramientas</string>
+    <string name="activity_ran_code">Código ejecutado</string>
+    <string name="activity_running_code">Ejecutando código</string>
     <string name="tool_preparing">Preparando %1$s</string>
     <string name="activity_n_of_n_failed">%1$d/%2$d fallaron</string>
     <plurals name="activity_n_cancelled">
@@ -519,7 +509,6 @@
     <string name="cd_feedback_unavailable">No disponible mientras se genera una respuesta</string>
 
     <!-- Streaming tool call -->
-    <string name="tool_call_output">Salida:</string>
 
     <!-- Web search result -->
     <string name="cd_search_result">Resultado de búsqueda: %1$s</string>
@@ -1160,7 +1149,6 @@
     <string name="web_searching_again">Buscando en la web nuevamente</string>
     <string name="web_search_processing">Procesando resultados</string>
     <string name="web_search_reading">Leyendo resultados</string>
-    <string name="web_search_details">Detalles de la búsqueda</string>
     <string name="web_search_query">Consulta</string>
     <string name="web_search_images">Resultados de imágenes</string>
     <string name="web_search_shopping">Resultados de compras</string>

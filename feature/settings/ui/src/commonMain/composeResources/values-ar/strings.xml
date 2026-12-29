@@ -329,6 +329,8 @@
     <string name="latex_native_desc">يعرض مصدر LaTeX الخام لأداء تمرير أفضل</string>
     <string name="thinking_open_by_default">فتح التفكير افتراضيًا</string>
     <string name="thinking_open_by_default_desc">عرض استدلال الرد موسّعًا بدلًا من مطويًا</string>
+    <string name="actions_open_by_default">فتح الإجراءات افتراضيًا</string>
+    <string name="actions_open_by_default_desc">عرض استدعاءات الأدوات في الرد ومخرجاتها موسّعة بدلًا من مطوية</string>
     <string name="collapse_long_user_messages">طي رسائل المستخدم الطويلة</string>
     <string name="collapse_long_user_messages_desc">عرض الرسائل الطويلة التي أرسلتها كمعاينة مع زر عرض المزيد</string>
     <string name="client_image_resize">تغيير حجم الصور قبل الرفع</string>
@@ -1149,6 +1151,11 @@
     <string name="chat_appearance_text_size">حجم النص</string>
     <string name="chat_appearance_title_bar">يعرض شريط العنوان</string>
     <string name="chat_appearance_title_position">موضع العنوان</string>
+    <string name="chat_appearance_step_lines">خطوط الخطوات</string>
+    <string name="step_lines_curved">فروع منحنية</string>
+    <string name="step_lines_curved_desc">يتفرع خط منحنٍ إلى كل خطوة من إجراءات الرد</string>
+    <string name="step_lines_thread">خيط</string>
+    <string name="step_lines_thread_desc">يمر خط واحد عبر أيقونات إجراءات الرد</string>
     <string name="chat_appearance_sample_title">يوم في لشبونة</string>
     <string name="chat_appearance_sample_agent">مخطط الرحلات</string>
     <string name="chat_appearance_sample_you">أنت</string>

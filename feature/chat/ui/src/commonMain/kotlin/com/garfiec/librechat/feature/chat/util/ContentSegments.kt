@@ -14,8 +14,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * steer would render the user's words inside a collapsed tool block. Pure and memoizable so the
  * boundaries can be asserted directly.
  *
- * Mirrors upstream `client/src/utils/groupToolCalls.ts` (grouping) and the `postSteerAuthors` pass
- * in `ContentParts.tsx` (segmentation).
+ * Mirrors upstream `packages/chat/src/core/parts/groups.ts` (grouping) and the `postSteerAuthors`
+ * pass in `ContentParts.tsx` (segmentation).
  *
  * @param groupActivity false for a comparison pane's lane, which renders every part standalone —
  *  see [hasParallelGroupIds]. Steer segmentation still applies either way.
@@ -125,7 +125,8 @@ sealed interface ContentGroup {
 
     /**
      * A reasoning + tool-call block rendered under one collapsible header. Labeled blocks carry
-     * the model's own summary; unlabeled ones are the legacy run-of-two-or-more-tools grouping.
+     * the model's own summary; an unlabeled one holds two or more tool calls, or a single call with
+     * reasoning beside it.
      */
     data class Activity(
         override val key: String,
@@ -141,17 +142,7 @@ sealed interface ContentGroup {
         val labelPartial: Boolean,
         /** Tool calls in the block. Absorbed reasoning parts are not counted. */
         val toolCount: Int,
-        /** Every tool returned, or the label settled (which only happens after they all do). */
-        val completed: Boolean,
-    ) : ContentGroup {
-        /**
-         * A labeled block collapses even at a single call — agent runs are full of one-call
-         * batches and leaving those open defeats the grouping. Unlabeled blocks keep the legacy
-         * two-call threshold.
-         */
-        val collapsedByDefault: Boolean
-            get() = completed && (toolCount >= 2 || labelText.isNotEmpty())
-    }
+    ) : ContentGroup
 }
 
 /**
@@ -274,18 +265,23 @@ private fun groupSequentially(
     fun flushUnlabeled() {
         var run = mutableListOf<IndexedContentPart>()
         fun flushRun() {
-            when {
-                run.size >= 2 -> result += activityGroup(run.toList(), label = null)
-                else -> run.forEach { result += ContentGroup.Single(it) }
+            val tools = run.count { it.part.isGroupableToolCall() }
+            // A thought between two calls joins their run: models that reason before every call
+            // would otherwise never form a group. Reasoning alone stays standalone.
+            if (tools >= 2 || (tools == 1 && run.size > 1)) {
+                result += activityGroup(run.toList(), label = null)
+            } else {
+                run.forEach { result += ContentGroup.Single(it) }
             }
             run = mutableListOf()
         }
         block.forEach { entry ->
-            if (entry.part.isGroupableToolCall()) {
-                run += entry
-            } else {
+            if (entry.part.isCommentary()) {
+                // Prose folds only under a label that describes it, never under a generic header.
                 flushRun()
                 result += ContentGroup.Single(entry)
+            } else {
+                run += entry
             }
         }
         flushRun()
@@ -295,7 +291,14 @@ private fun groupSequentially(
 
     entries.forEach { entry ->
         val part = entry.part
-        if (part.isGroupableToolCall() || part.type == ContentType.THINK) {
+        val previous = result.lastOrNull()
+        if (part.type == ContentType.THINK && block.isEmpty() &&
+            previous is ContentGroup.Activity && previous.labelText.isNotEmpty()
+        ) {
+            result[result.lastIndex] = previous.copy(entries = previous.entries + entry)
+            return@forEach
+        }
+        if (part.isGroupableToolCall() || part.type == ContentType.THINK || part.isCommentary()) {
             block += entry
             return@forEach
         }
@@ -333,10 +336,6 @@ private fun groupSequentially(
 private fun activityGroup(entries: List<IndexedContentPart>, label: MessageContentPart?): ContentGroup.Activity {
     val labelText = label?.activityLabelText().orEmpty()
     val tools = entries.filter { it.part.type == ContentType.TOOL_CALL }
-    // A settled, filled label is itself proof the batch finished — the server only claims it once
-    // every output returned. Without that, a tool legitimately returning "" reads as unfinished
-    // forever and its group never collapses.
-    val labelSettled = labelText.isNotEmpty() && label?.pending != true
     return ContentGroup.Activity(
         key = activityGroupKey(entries),
         entries = entries,
@@ -344,7 +343,6 @@ private fun activityGroup(entries: List<IndexedContentPart>, label: MessageConte
         labelFailed = label?.status == "failed",
         labelPartial = label?.status == "partial",
         toolCount = tools.size,
-        completed = labelSettled || tools.all { it.part.toolCall?.output?.isNotEmpty() == true },
     )
 }
 
@@ -364,6 +362,12 @@ private fun activityGroupKey(entries: List<IndexedContentPart>): String {
         ?.let { return "toolidx:${it.index}" }
     return "block:${entries.first().index}"
 }
+
+/** Text the model wrote between its own tool calls (`phase: "commentary"`). */
+private fun MessageContentPart.isCommentary(): Boolean =
+    type == ContentType.TEXT && phase == TEXT_PHASE_COMMENTARY
+
+private const val TEXT_PHASE_COMMENTARY = "commentary"
 
 private fun MessageContentPart.isGroupableToolCall(): Boolean {
     if (type != ContentType.TOOL_CALL) return false

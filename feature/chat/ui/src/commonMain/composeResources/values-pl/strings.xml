@@ -187,20 +187,12 @@
     <string name="label_output">Wynik:</string>
     <string name="label_error">Błąd:</string>
     <string name="label_input">Wejście:</string>
-    <string name="cd_collapse_code">Zwiń kod</string>
-    <string name="cd_expand_code">Rozwiń kod</string>
     <string name="cd_thinking_indicator">Wskaźnik rozumowania</string>
     <string name="label_thinking">Rozumowanie</string>
     <string name="label_reasoning_encrypted">Rozumowanie (zaszyfrowane)</string>
-    <string name="cd_reasoning_encrypted">Rozumowanie (zaszyfrowane). Model zwrócił swoje rozumowanie w postaci zaszyfrowanej, więc nie można go wyświetlić.</string>
     <string name="cd_collapse">Zwiń</string>
     <string name="cd_expand">Rozwiń</string>
-    <string name="cd_collapse_thinking">Zwiń blok rozumowania</string>
-    <string name="cd_expand_thinking">Rozwiń blok rozumowania</string>
     <string name="label_summary">Streszczono wcześniejsze wiadomości</string>
-    <string name="cd_summary_indicator">Wskaźnik streszczenia</string>
-    <string name="cd_collapse_summary">Zwiń blok streszczenia</string>
-    <string name="cd_expand_summary">Rozwiń blok streszczenia</string>
     <string name="subagent_card_running">Agent działa</string>
     <string name="subagent_card_complete">Agent wykonany</string>
     <string name="subagent_card_failed">Błąd agenta</string>
@@ -305,9 +297,6 @@
     <string name="trace_error_unsupported">Usługa śledzenia tego serwera nie może zwracać śladów.</string>
     <string name="office_preview_unavailable">%1$s — podgląd niedostępny</string>
     <string name="cd_tool_call">Wywołanie narzędzia</string>
-    <string name="cd_collapse_tool_call">Zwiń wywołanie narzędzia %1$s</string>
-    <string name="cd_expand_tool_call">Rozwiń wywołanie narzędzia %1$s</string>
-    <string name="cd_tool_complete">Ukończono</string>
     <string name="cd_tool_cancelled">Zatrzymano</string>
     <string name="cd_tool_failed">Niepowodzenie</string>
     <string name="video_not_supported">Treści wideo nie są obsługiwane</string>
@@ -458,7 +447,8 @@
     <string name="feedback_tag_creative_solution">Kreatywne rozwiązanie</string>
     <string name="feedback_tag_clear_well_written">Jasna i dobrze napisana</string>
     <string name="feedback_tag_attention_to_detail">Dbałość o szczegóły</string>
-    <string name="activity_used_n_tools">Użyte narzędzia: %1$d</string>
+    <string name="activity_ran_code">Wykonano kod</string>
+    <string name="activity_running_code">Uruchamianie kodu</string>
     <string name="tool_preparing">Przygotowywanie: %1$s</string>
     <string name="activity_n_of_n_failed">Nieudane: %1$d/%2$d</string>
     <plurals name="activity_n_cancelled">
@@ -472,7 +462,6 @@
     <string name="state_collapsed">Zwinięte</string>
     <string name="feedback_unavailable_while_generating">Możesz to wysłać, gdy odpowiedź się zakończy.</string>
     <string name="cd_feedback_unavailable">Niedostępne podczas generowania odpowiedzi</string>
-    <string name="tool_call_output">Wynik:</string>
     <string name="cd_search_result">Wynik wyszukiwania: %1$s</string>
     <string name="dialog_title_rename">Zmień nazwę czatu</string>
     <string name="hint_title">Tytuł</string>
@@ -1091,7 +1080,6 @@
     <string name="web_searching_again">Ponowne przeszukiwanie internetu</string>
     <string name="web_search_processing">Przetwarzanie wyników</string>
     <string name="web_search_reading">Czytanie wyników</string>
-    <string name="web_search_details">Szczegóły wyszukiwania</string>
     <string name="web_search_query">Zapytanie</string>
     <string name="web_search_images">Wyniki obrazów</string>
     <string name="web_search_shopping">Wyniki zakupowe</string>

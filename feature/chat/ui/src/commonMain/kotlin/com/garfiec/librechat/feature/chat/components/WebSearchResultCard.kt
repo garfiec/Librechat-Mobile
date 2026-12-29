@@ -1,13 +1,5 @@
 package com.garfiec.librechat.feature.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,25 +18,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -52,7 +37,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,9 +50,6 @@ import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_search_result
-import com.garfiec.librechat.feature.chat.resources.state_collapsed
-import com.garfiec.librechat.feature.chat.resources.state_expanded
-import com.garfiec.librechat.feature.chat.resources.web_search_details
 import com.garfiec.librechat.feature.chat.resources.web_search_processing
 import com.garfiec.librechat.feature.chat.resources.web_search_query
 import com.garfiec.librechat.feature.chat.resources.web_search_reading
@@ -175,12 +156,10 @@ private const val MAX_STREAMING_FAVICONS = 5
 private val SOURCE_LIST_MAX_HEIGHT = 280.dp
 
 /**
- * A web search as the web client draws it. While it runs, a shimmering phase line with the latest
- * sources' favicons. Once settled, a "Searched the web" row: the first three sites' favicons, a
- * chevron opening every source (favicon, title, two lines of snippet, domain and date), and an info
- * button for the query, the source count and the provider's direct answer. The image, shopping and
- * place results sit underneath ([verticals]; the caller passes [SearchVerticals.Empty] when a group
- * shows them below itself instead).
+ * A web search as the web client draws it: a phase line while it runs, then a row that opens onto
+ * the query, the provider's direct answer and every source. The image, shopping and place results sit
+ * underneath ([verticals]; the caller passes [SearchVerticals.Empty] when a group shows them below
+ * itself instead).
  *
  * [intent] is the model's own label for the call; it replaces the phase text and the settled label.
  */
@@ -198,6 +177,7 @@ fun WebSearchCard(
     stateKey: String? = null,
     /** Inside an activity group, where the group already says "Searched the web": label by the query. */
     inGroup: Boolean = false,
+    live: Boolean = false,
 ) {
     // Icons come from external servers, so they're off until the user opts in; the first card
     // shown while that's undecided raises the one-time prompt. Composed only while asking, so a
@@ -208,7 +188,7 @@ fun WebSearchCard(
     }
     Column(modifier = modifier.fillMaxWidth()) {
         if (phase == WebSearchPhase.COMPLETE) {
-            SettledWebSearch(sources, intent, query, answerBox, stateKey, inGroup)
+            SettledWebSearch(sources, intent, query, answerBox, stateKey, inGroup, live)
             if (!verticals.isEmpty) {
                 SearchVerticalsSection(
                     verticals = verticals,
@@ -231,49 +211,19 @@ private fun RunningWebSearch(sources: List<WebSearchResult>, phase: WebSearchPha
             else -> if (turn > 0) Res.string.web_searching_again else Res.string.web_searching
         },
     )
-    // The latest sources, as they arrive (upstream `StackedFavicons start={-5}`).
-    val hosts = remember(sources) {
-        sources.takeLast(MAX_STREAMING_FAVICONS).mapNotNull { hostOf(it.url) }.distinct()
-    }
-    Row(
-        modifier = Modifier
-            .padding(vertical = 4.dp, horizontal = 2.dp)
-            // The phase, not the growing intent: a live region re-announces every change.
-            .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = phaseText },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (hosts.isNotEmpty()) {
-            SourceFaviconStack(hosts)
-            Spacer(modifier = Modifier.width(6.dp))
-        }
-        Icon(
-            imageVector = Icons.Default.Language,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        ShimmeringLabel(text = intent ?: phaseText)
-    }
-}
-
-/** A label that pulses while its work is running, as upstream's shimmer does. */
-@Composable
-internal fun ShimmeringLabel(text: String, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val alpha by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 900), RepeatMode.Reverse),
-        label = "shimmer-alpha",
-    )
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.graphicsLayer { this.alpha = alpha },
+    ActivityRow(
+        icon = Icons.Default.Language,
+        label = intent ?: phaseText,
+        // The phase, not the growing intent: a live region re-announces every change.
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = phaseText },
+        verdict = ToolCallVerdict.RUNNING,
+        trailing = {
+            // The latest sources, as they arrive (upstream `StackedFavicons start={-5}`).
+            val hosts = remember(sources) {
+                sources.takeLast(MAX_STREAMING_FAVICONS).mapNotNull { hostOf(it.url) }.distinct()
+            }
+            if (hosts.isNotEmpty()) SourceFaviconStack(hosts)
+        },
     )
 }
 
@@ -285,87 +235,33 @@ private fun SettledWebSearch(
     answerBox: WebSearchAnswerBox?,
     stateKey: String?,
     inGroup: Boolean,
+    live: Boolean,
 ) {
-    var isExpanded by rememberSaveable(key = stateKey?.let { "web-search:$it" }) { mutableStateOf(false) }
-    var showDetails by rememberSaveable(key = stateKey?.let { "web-search-details:$it" }) { mutableStateOf(false) }
+    var isExpanded by rememberCarriedExpansion(
+        kind = "web-search",
+        id = stateKey.orEmpty(),
+        live = live,
+        initial = LocalActionsOpenByDefault.current,
+    )
     val hasSources = sources.isNotEmpty()
     val hasDetails = query != null || answerBox != null
-    // Grouped searches would otherwise read "Searched the web" row after row; the query tells them apart.
-    val label = intent ?: query?.takeIf { inGroup } ?: stringResource(Res.string.web_searched)
     val count = pluralStringResource(Res.plurals.web_search_sources, sources.size, sources.size)
-    val rowDescription = if (hasSources) "$label - $count" else label
-    val expansionState = stringResource(if (isExpanded) Res.string.state_expanded else Res.string.state_collapsed)
     val previewHosts = remember(sources) {
         sources.mapNotNull { hostOf(it.url) }.distinct().take(MAX_STACKED_FAVICONS)
     }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .clip(RoundedCornerShape(999.dp))
-                .then(if (hasSources) Modifier.clickable { isExpanded = !isExpanded } else Modifier)
-                .padding(vertical = 4.dp, horizontal = 2.dp)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = rowDescription
-                    if (hasSources) {
-                        role = Role.Button
-                        stateDescription = expansionState
-                    }
-                },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (previewHosts.isNotEmpty()) {
-                SourceFaviconStack(previewHosts)
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Language,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (hasSources) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (hasDetails) {
-            // Upstream reveals this on hover; touch has no hover, so it is always there.
-            IconButton(onClick = { showDetails = !showDetails }, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(Res.string.web_search_details),
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-
-    ToolContentDisclosure(open = (showDetails && hasDetails) || (isExpanded && hasSources))
-    AnimatedVisibility(visible = showDetails && hasDetails, enter = expandVertically(), exit = shrinkVertically()) {
-        WebSearchDetails(query, count, answerBox)
-    }
-
-    if (hasSources) {
-        AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-            SourceList(sources)
-        }
+    ActivityRow(
+        icon = Icons.Default.Language,
+        // Grouped searches would otherwise read "Searched the web" row after row; the query tells them apart.
+        label = intent ?: query?.takeIf { inGroup } ?: stringResource(Res.string.web_searched),
+        detail = count.takeIf { hasSources },
+        leading = if (LocalSiteIcons.current.state.showIcons && previewHosts.isNotEmpty()) ({ SourceFaviconStack(previewHosts) }) else null,
+        expanded = isExpanded,
+        onToggle = if (hasSources || hasDetails) ({ isExpanded = !isExpanded }) else null,
+    ) {
+        ToolContentDisclosure(open = isExpanded)
+        if (hasDetails) WebSearchDetails(query, count, answerBox)
+        if (hasSources) SourceList(sources, Modifier.padding(top = if (hasDetails) 8.dp else 0.dp))
     }
 }
 
@@ -374,7 +270,6 @@ private fun SettledWebSearch(
 private fun WebSearchDetails(query: String?, count: String, answerBox: WebSearchAnswerBox?) {
     Column(
         modifier = Modifier
-            .padding(top = 4.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -412,11 +307,10 @@ private fun WebSearchDetails(query: String?, count: String, answerBox: WebSearch
 
 /** Every source, scrolling past [SOURCE_LIST_MAX_HEIGHT]; a row opens its page when that is a web link. */
 @Composable
-private fun SourceList(sources: List<WebSearchResult>) {
+private fun SourceList(sources: List<WebSearchResult>, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     Column(
-        modifier = Modifier
-            .padding(top = 6.dp)
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(max = SOURCE_LIST_MAX_HEIGHT)
             .clip(RoundedCornerShape(8.dp))

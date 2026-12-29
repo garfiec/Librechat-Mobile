@@ -976,20 +976,20 @@ Retry keeps the turn's quotes, skills and reasoning choice.
 `groupContentParts` (`util/ContentSegments.kt`) is ONE pure transform producing both steer
 segmentation and activity grouping. Don't split it into two passes: they would disagree on a
 boundary and put the user's words inside a tool block.
-- A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. No label →
-  the legacy shape.
+- A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. With no
+  label, two calls in a row fold, or one call with a thought beside it.
 - The header turns red only when **every** call failed or the label says `failed`
   (`activityGroupOutcome`, each call judged by `toolCallOutcome` as its card judges it); mixed outcomes
   stay neutral. A backgrounded call's `background_task_status` error attachment is not counted.
 - **Group identity is the first TOOL CALL, never `parts[0]`** (a label absorbs the leading THINK).
-- **Auto-collapse latches once per group id and is suppressed on the message that just replaced the
-  streaming bubble**, named by the VM (`MessagesState.justSettledMessageId`), written by
-  `finalizeChatDisplay` in the same atomic update. Don't derive it in the UI. **Never clear it at the
-  turn boundary** (an inline queue drain would clear it before Compose sees it); the next finalize
-  overwrites it. `ActivityGroup` latches the suppressed decision too. A live comparison finalizes in
-  memory too, then reloads for the attributed parts.
-- "Preparing {tool}" (`on_tool_preparation`) shows on the generic card only; MCP and action tools keep
-  their name.
+- **One live row.** While a reply runs, its thought and the calls `foldsWhileLive` allows share the
+  saved message's `ActivityGroup`, above the text (`LiveActivity`). Whatever is a result or waits on
+  the user stays outside. Open state reaches the saved group through `rememberCarriedExpansion`
+  (`LIVE_REPLY`). Compare's lanes never group, live or saved.
+- **A step is an `ActivityRow`**, not a card, unless it waits on the user or holds a conversation of its
+  own. Its files, images, artifacts and Apps are drawn outside the fold (`ActivityGroupOutput`).
+- "Preparing {tool}" (`on_tool_preparation`) shows on the generic row and the live group's header only;
+  MCP and action tools keep their name.
 - **Steers** render as a user turn where they entered. A handoff AT the resume point keeps the
   pre-handoff author; a handed-off agent known only by id gets a neutral badge.
 - **Per-part collapse state is keyed and saveable** (`stateKey`), never positional `remember`.

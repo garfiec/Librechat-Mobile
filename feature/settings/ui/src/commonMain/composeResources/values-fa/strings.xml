@@ -288,6 +288,8 @@
     <string name="latex_native_desc">کد خام LaTeX را برای پیمایش روان‌تر نشان می‌دهد</string>
     <string name="thinking_open_by_default">باز بودن استدلال به‌طور پیش‌فرض</string>
     <string name="thinking_open_by_default_desc">بخش استدلال پاسخ‌ها به‌جای حالت جمع‌شده، باز نمایش داده شود</string>
+    <string name="actions_open_by_default">باز بودن اقدام‌ها به‌طور پیش‌فرض</string>
+    <string name="actions_open_by_default_desc">فراخوانی ابزارها در پاسخ و خروجی آن‌ها به‌جای حالت جمع‌شده، باز نمایش داده شود</string>
     <string name="collapse_long_user_messages">جمع کردن پیام‌های طولانی کاربر</string>
     <string name="collapse_long_user_messages_desc">پیام‌های طولانی ارسالی شما به‌صورت پیش‌نمایش همراه با «نمایش بیشتر» نشان داده شوند</string>
     <string name="client_image_resize">تغییر اندازه تصاویر پیش از آپلود</string>
@@ -1002,6 +1004,11 @@
     <string name="chat_appearance_text_size">اندازه متن</string>
     <string name="chat_appearance_title_bar">نمایش در نوار عنوان</string>
     <string name="chat_appearance_title_position">موقعیت عنوان</string>
+    <string name="chat_appearance_step_lines">خطوط مراحل</string>
+    <string name="step_lines_curved">شاخه‌های خمیده</string>
+    <string name="step_lines_curved_desc">شاخه‌ای خمیده به هر مرحله از اقدام‌های پاسخ می‌رسد</string>
+    <string name="step_lines_thread">رشته</string>
+    <string name="step_lines_thread_desc">یک خط از میان نمادهای اقدام‌های پاسخ می‌گذرد</string>
     <string name="chat_appearance_sample_title">یک روز در لیسبون</string>
     <string name="chat_appearance_sample_agent">برنامه‌ریز سفر</string>
     <string name="chat_appearance_sample_you">شما</string>

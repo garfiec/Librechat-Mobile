@@ -294,6 +294,8 @@
     <string name="latex_native_desc">Mostra il sorgente LaTeX grezzo per uno scorrimento più fluido</string>
     <string name="thinking_open_by_default">Apri sempre il ragionamento</string>
     <string name="thinking_open_by_default_desc">Mostra il ragionamento di una risposta espanso anziché compresso</string>
+    <string name="actions_open_by_default">Apri sempre le azioni</string>
+    <string name="actions_open_by_default_desc">Mostra le chiamate agli strumenti di una risposta e il loro output espansi anziché compressi</string>
     <string name="collapse_long_user_messages">Comprimi i messaggi utente lunghi</string>
     <string name="collapse_long_user_messages_desc">Mostra i messaggi lunghi che hai inviato come anteprima con «Mostra altro»</string>
     <string name="client_image_resize">Ridimensiona le immagini prima del caricamento</string>
@@ -1018,6 +1020,11 @@
     <string name="chat_appearance_text_size">Dimensione del testo</string>
     <string name="chat_appearance_title_bar">Nella barra del titolo</string>
     <string name="chat_appearance_title_position">Posizione del titolo</string>
+    <string name="chat_appearance_step_lines">Linee dei passaggi</string>
+    <string name="step_lines_curved">Rami curvi</string>
+    <string name="step_lines_curved_desc">Un ramo curvo porta a ogni passaggio delle azioni di una risposta</string>
+    <string name="step_lines_thread">Filo</string>
+    <string name="step_lines_thread_desc">Un'unica linea attraversa le icone delle azioni di una risposta</string>
     <string name="chat_appearance_sample_title">Una giornata a Lisbona</string>
     <string name="chat_appearance_sample_agent">Pianificatore di viaggi</string>
     <string name="chat_appearance_sample_you">Tu</string>

@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.ChannelPolicy
 import com.garfiec.librechat.core.common.DistributionChannel
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.SideChatStorage
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -67,11 +68,13 @@ class AppPreferencesTest {
             "certificate_change_warning" to everyChannel(true),
             "collapse_long_user_messages" to everyChannel(true),
             "follow_response" to everyChannel(true),
+            "actions_open_by_default" to everyChannel(false),
             "hands_free_conversation" to everyChannel(false),
             "client_image_resize" to everyChannel(true),
             "reply_notifications" to everyChannel(true),
             "scheduled_chat_notifications" to everyChannel(true),
             "notification_asks_answered" to everyChannel(emptyList<String>()),
+            "step_line_style" to everyChannel(StepLineStyle.CURVED),
             "artifact_display_mode" to everyChannel(ArtifactDisplayMode.AUTOMATIC),
             "artifact_split_fraction" to everyChannel(0.5f),
         )

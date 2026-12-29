@@ -75,6 +75,7 @@ private fun ChatAppearanceHost() {
             onFontSize = { state = state.copy(fontSize = it) },
             onHeaderContent = { state = state.copy(headerContent = it) },
             onHeaderAlignment = { state = state.copy(headerAlignment = it) },
+            onStepLineStyle = { state = state.copy(stepLineStyle = it) },
             onShowBubbles = { state = state.copy(showBubbles = it) },
             onShowAvatars = { state = state.copy(showAvatars = it) },
         ),

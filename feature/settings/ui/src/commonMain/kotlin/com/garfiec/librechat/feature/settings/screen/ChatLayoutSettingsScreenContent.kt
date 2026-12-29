@@ -35,6 +35,7 @@ import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.preferences.ChatFontSize
 import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.ui.components.AvatarImage
 import com.garfiec.librechat.core.ui.components.EndpointAvatar
 import com.garfiec.librechat.core.ui.components.adaptiveSection
@@ -51,13 +52,15 @@ class ChatAppearanceActions(
     val onFontSize: (ChatFontSize) -> Unit,
     val onHeaderContent: (ChatHeaderContent) -> Unit,
     val onHeaderAlignment: (ChatHeaderAlignment) -> Unit,
+    val onStepLineStyle: (StepLineStyle) -> Unit,
     val onShowBubbles: (Boolean) -> Unit,
     val onShowAvatars: (Boolean) -> Unit,
 )
 
 /**
  * A live preview of a short conversation under the chat's title bar, then the choices that change it:
- * layout, text size, what the title bar shows and where, bubbles and avatars.
+ * layout, text size, what the title bar shows and where, bubbles and avatars. Step lines are the one
+ * choice the preview has no place for, so its description says what it draws.
  */
 @Composable
 fun ChatAppearanceContent(
@@ -112,6 +115,20 @@ fun ChatAppearanceContent(
                 enabled = state.headerContent != ChatHeaderContent.NONE,
             )
         }
+        item(key = "step_lines") {
+            PillGroup(
+                label = stringResource(Res.string.chat_appearance_step_lines),
+                options = StepLineStyle.entries.map { stepLineStyleLabel(it) },
+                selectedIndex = state.stepLineStyle.ordinal,
+                onSelect = { actions.onStepLineStyle(StepLineStyle.entries[it]) },
+                description = stringResource(
+                    when (state.stepLineStyle) {
+                        StepLineStyle.CURVED -> Res.string.step_lines_curved_desc
+                        StepLineStyle.THREAD -> Res.string.step_lines_thread_desc
+                    },
+                ),
+            )
+        }
         item(key = "switches_gap") { Spacer(modifier = Modifier.height(SwitchesGap)) }
         adaptiveSection {
             row(key = "show_bubbles") {
@@ -133,6 +150,12 @@ fun ChatAppearanceContent(
         }
         item(key = "bottom_gap") { Spacer(modifier = Modifier.height(32.dp)) }
     }
+}
+
+@Composable
+private fun stepLineStyleLabel(style: StepLineStyle): String = when (style) {
+    StepLineStyle.CURVED -> stringResource(Res.string.step_lines_curved)
+    StepLineStyle.THREAD -> stringResource(Res.string.step_lines_thread)
 }
 
 /** Appearance's one-line summary of this page: the layout, the text size, then what the title bar shows. */

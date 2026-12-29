@@ -305,6 +305,8 @@
     <string name="latex_native_desc">Mostra o código LaTeX bruto para melhor desempenho de rolagem</string>
     <string name="thinking_open_by_default">Abrir o raciocínio por padrão</string>
     <string name="thinking_open_by_default_desc">Mostrar o raciocínio da resposta expandido em vez de recolhido</string>
+    <string name="actions_open_by_default">Abrir as ações por padrão</string>
+    <string name="actions_open_by_default_desc">Mostrar as chamadas de ferramentas da resposta e a saída delas expandidas em vez de recolhidas</string>
     <string name="collapse_long_user_messages">Recolher mensagens longas do usuário</string>
     <string name="collapse_long_user_messages_desc">Mostrar as mensagens longas que você enviou como prévia com Mostrar mais</string>
     <string name="client_image_resize">Redimensionar imagens antes do envio</string>
@@ -1086,6 +1088,11 @@
     <string name="chat_appearance_text_size">Tamanho do texto</string>
     <string name="chat_appearance_title_bar">A barra de título mostra</string>
     <string name="chat_appearance_title_position">Posição do título</string>
+    <string name="chat_appearance_step_lines">Linhas das etapas</string>
+    <string name="step_lines_curved">Ramos curvos</string>
+    <string name="step_lines_curved_desc">Um ramo curvo leva a cada etapa das ações de uma resposta</string>
+    <string name="step_lines_thread">Fio</string>
+    <string name="step_lines_thread_desc">Uma única linha passa pelos ícones das ações de uma resposta</string>
     <string name="chat_appearance_sample_title">Um dia em Lisboa</string>
     <string name="chat_appearance_sample_agent">Planejador de viagens</string>
     <string name="chat_appearance_sample_you">Você</string>

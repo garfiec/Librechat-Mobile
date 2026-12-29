@@ -98,12 +98,10 @@ fun MessageList(
     /** `interface.feedback`. Gated here rather than at each caller so every list inherits it. */
     feedbackEnabled: Boolean = true,
     /**
-     * The response that just took over from the streaming bubble, from `ChatUiState`. Read from
-     * state rather than derived here from `isStreaming`: a UI-side derivation can only run in an
-     * effect, which commits AFTER the composition that first renders the finalized message — by
-     * then its activity groups have already chosen to collapse and nothing re-opens them.
+     * Whether the live reply's work folds into one row. False in Compare, whose saved lanes draw
+     * every step on its own ([groupContentParts]).
      */
-    justSettledMessageId: String? = null,
+    foldsLiveWork: Boolean = true,
     /**
      * False hides the actions that start a run (edit, regenerate, continue): Compare setup sends
      * nothing until it ends, so they would do nothing.
@@ -274,7 +272,10 @@ fun MessageList(
             )
         }
     }
-    val streamingToolCallCount = if (isStreaming) renderedToolCalls.size else 0
+    val (foldedCalls, standaloneCalls) = remember(renderedToolCalls, foldsLiveWork) {
+        renderedToolCalls.partition { foldsLiveWork && it.foldsWhileLive() }
+    }
+    val streamingToolCallCount = if (isStreaming) standaloneCalls.size else 0
     val totalItemCount = displayMessages.size + streamingToolCallCount + if (isStreaming) 1 else 0
 
     // True while the focus sits on something inside the list — an inline message edit.
@@ -522,7 +523,7 @@ fun MessageList(
         isPinned = { pinnedToTail },
         onRelease = unpinTail,
         lastUserMessageId = displayMessages.getOrNull(tailUserIndex)?.message?.messageId,
-        hasReply = { replyLength() > 0 || streamingToolCallCount > 0 },
+        hasReply = { replyLength() > 0 || renderedToolCalls.isNotEmpty() },
         extraEndPx = extraEndPx,
     )
     LaunchedEffect(Unit) {
@@ -710,9 +711,9 @@ fun MessageList(
                     CompositionLocalProvider(
                         LocalImmediateMarkdown provides (index == displayMessages.lastIndex),
                         LocalSearchFocusNonce provides if (isCurrent) searchFocusRequest?.requestId ?: 0L else 0L,
-                        LocalSuppressGroupAutoCollapse provides (node.message.messageId == justSettledMessageId),
                         LocalFeedbackEnabled provides (!isStreaming && !readOnly),
-                        LocalExpansionScope provides expansionScope(ExpansionPane.PRIMARY, node.message.parentMessageId),
+                        LocalExpansionScope provides
+                            settledReplyScope(ExpansionPane.PRIMARY, index == displayMessages.lastIndex, isStreaming),
                         LocalAttachmentRecovery provides recoveryHost,
                         LocalOwnerTexts provides ownerTextHost,
                         LocalMessageDelete provides deleteHost?.takeIf { !isStreaming && !readOnly },
@@ -915,40 +916,48 @@ fun MessageList(
                     // Workspace changes get their own item; tool cards, office previews and memory
                     // take the rest. The bubble's markdown images resolve against all of them.
                     val streamingWorkspace = partitionWorkspaceChanges(liveAttachments)
-                    // The message the reply answers, which its saved message names as its parent.
-                    val replyScope =
-                        expansionScope(ExpansionPane.PRIMARY, displayMessages.lastOrNull()?.message?.messageId)
                     item(key = streamingSlotKey) {
-                        ProvideMarkdownMedia(liveAttachments, baseUrl) {
-                            StreamingMessageBubble(
-                                streamingContent = streamingContent(),
-                                senderName = streamingSenderName,
-                                avatar = streamingAvatar,
-                                authorHidden = streamingAuthorHidden,
-                                fontSizeMultiplier = fontSizeMultiplier,
-                                chatLayoutStyle = chatLayoutStyle,
-                                showAvatars = showAvatars,
-                                showBubbles = showBubbles,
-                                useKatex = useKatex,
-                                streamingThinking = streamingThinking(),
-                                streamingSummary = streamingSummary,
-                                // Inside the reply, under its sender row, where the finalized
-                                // message draws the cards that replace them.
-                                pendingSkills = pendingSkills,
-                                waiting = holdsReply,
-                            )
+                        CompositionLocalProvider(LocalExpansionScope provides ExpansionPane.PRIMARY) {
+                            ProvideMarkdownMedia(liveAttachments, baseUrl) {
+                                StreamingMessageBubble(
+                                    streamingContent = streamingContent(),
+                                    senderName = streamingSenderName,
+                                    avatar = streamingAvatar,
+                                    authorHidden = streamingAuthorHidden,
+                                    fontSizeMultiplier = fontSizeMultiplier,
+                                    chatLayoutStyle = chatLayoutStyle,
+                                    showAvatars = showAvatars,
+                                    showBubbles = showBubbles,
+                                    useKatex = useKatex,
+                                    streamingThinking = streamingThinking(),
+                                    streamingSummary = streamingSummary,
+                                    // Inside the reply, under its sender row, where the finalized
+                                    // message draws the cards that replace them.
+                                    pendingSkills = pendingSkills,
+                                    waiting = holdsReply,
+                                    work = LiveWork(
+                                        calls = foldedCalls,
+                                        attachments = streamingWorkspace.inline,
+                                        baseUrl = baseUrl,
+                                        showImageDescriptions = showImageDescriptions,
+                                        sandboxStartingToolCallIds = sandboxStartingToolCallIds,
+                                        latestCallId = renderedToolCalls.lastOrNull()?.id,
+                                        replyLength = replyLength,
+                                    ),
+                                )
+                            }
                         }
                     }
 
                     // The live reply's other rows join the list when a send's reply content comes in.
                     if (!holdsReply) {
-                        if (renderedToolCalls.isNotEmpty()) {
+                        if (standaloneCalls.isNotEmpty()) {
                             items(
-                                items = renderedToolCalls,
+                                items = standaloneCalls,
                                 key = { "tool_call_${it.id}" },
                                 contentType = { "tool_call" },
                             ) { toolCall ->
-                                CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                                CompositionLocalProvider(LocalExpansionScope provides ExpansionPane.PRIMARY) {
                                     StreamingToolCallCard(
                                         toolCall = toolCall,
                                         modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),
@@ -965,7 +974,7 @@ fun MessageList(
 
                         if (streamingWorkspace.changes.isNotEmpty()) {
                             item(key = "streaming_workspace_changes", contentType = "workspace_changes") {
-                                CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                                CompositionLocalProvider(LocalExpansionScope provides ExpansionPane.PRIMARY) {
                                     WorkspaceChangesSection(
                                         changes = streamingWorkspace.changes,
                                         baseUrl = baseUrl,
@@ -1003,7 +1012,7 @@ fun MessageList(
                         if (orphanMemory.isNotEmpty()) {
                             // Keyed per reply, so the next run's line never restores this one's open state.
                             item(key = "streaming_memory_artifacts_$streamingSlotKey") {
-                                CompositionLocalProvider(LocalExpansionScope provides replyScope) {
+                                CompositionLocalProvider(LocalExpansionScope provides ExpansionPane.PRIMARY) {
                                     MemoryArtifactsSection(
                                         artifacts = orphanMemory,
                                         modifier = Modifier.streamingContentColumnPadding(chatLayoutStyle, showAvatars, showBubbles),

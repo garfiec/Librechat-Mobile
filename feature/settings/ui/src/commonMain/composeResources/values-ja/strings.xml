@@ -299,6 +299,8 @@
     <string name="latex_native_desc">スクロール性能向上のため生のLaTeXソースを表示します</string>
     <string name="thinking_open_by_default">思考をデフォルトで開く</string>
     <string name="thinking_open_by_default_desc">返答の推論を折りたたまず展開した状態で表示します</string>
+    <string name="actions_open_by_default">アクションをデフォルトで開く</string>
+    <string name="actions_open_by_default_desc">返答のツール呼び出しとその出力を折りたたまず展開した状態で表示します</string>
     <string name="collapse_long_user_messages">長いユーザーメッセージを折りたたむ</string>
     <string name="collapse_long_user_messages_desc">送信した長いメッセージをプレビュー表示し、「さらに表示」で展開します</string>
     <string name="client_image_resize">アップロード前に画像を縮小</string>
@@ -1069,6 +1071,11 @@
     <string name="chat_appearance_text_size">文字サイズ</string>
     <string name="chat_appearance_title_bar">タイトルバーの表示</string>
     <string name="chat_appearance_title_position">タイトルの位置</string>
+    <string name="chat_appearance_step_lines">ステップの線</string>
+    <string name="step_lines_curved">曲線の枝</string>
+    <string name="step_lines_curved_desc">返答のアクションの各ステップへ曲線の枝を伸ばします</string>
+    <string name="step_lines_thread">一本線</string>
+    <string name="step_lines_thread_desc">返答のアクションのアイコンを一本の線でつなぎます</string>
     <string name="chat_appearance_sample_title">リスボンの1日</string>
     <string name="chat_appearance_sample_agent">旅行プランナー</string>
     <string name="chat_appearance_sample_you">あなた</string>
