@@ -61,6 +61,7 @@ import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -222,7 +223,7 @@ internal fun ActionButtons(
         }
         if (onDelete != null) {
             val label = stringResource(Res.string.cd_delete_message)
-            add(MessageAction(Icons.Default.Delete, label, MaterialTheme.colorScheme.error, onDelete))
+            add(MessageAction(Icons.Default.Delete, label, MaterialTheme.colorScheme.error, onDelete, destructive = true))
         }
     }
 
@@ -263,6 +264,7 @@ private class MessageAction(
     val onClick: () -> Unit,
     val enabled: Boolean = true,
     val menuLabel: String = label,
+    val destructive: Boolean = false,
 )
 
 @Composable
@@ -278,10 +280,13 @@ private fun ActionOverflowMenu(actions: List<MessageAction>) {
             )
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            actions.forEach { action ->
+            actions.forEachIndexed { index, action ->
+                if (action.destructive && index > 0) AdaptiveMenuGroupDivider()
                 AdaptiveDropdownMenuItem(
                     text = { Text(action.menuLabel) },
                     leadingIcon = { Icon(action.icon, contentDescription = null, tint = action.tint) },
+                    // They show state: a given thumb is filled and tinted.
+                    keepIconInGlass = true,
                     enabled = action.enabled,
                     onClick = {
                         expanded = false

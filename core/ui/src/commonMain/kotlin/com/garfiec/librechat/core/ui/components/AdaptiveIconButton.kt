@@ -8,8 +8,9 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import com.garfiec.librechat.core.ui.glass.GlassPressFade
 
-/** An M3 [IconToggleButton] in both styles. */
+/** An M3 [IconToggleButton] with [AdaptiveIconButton]'s press feedback. */
 @Composable
 fun AdaptiveIconToggleButton(
     checked: Boolean,
@@ -17,10 +18,12 @@ fun AdaptiveIconToggleButton(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    IconToggleButton(checked, onCheckedChange, modifier, content = content)
+    GlassPressFade(interactionSource = null) { source, fade ->
+        IconToggleButton(checked, onCheckedChange, modifier.then(fade), interactionSource = source, content = content)
+    }
 }
 
-/** An M3 [IconButton] in both styles. */
+/** An M3 [IconButton] in both styles; in Liquid Glass it fades while pressed instead of rippling. */
 @Composable
 fun AdaptiveIconButton(
     onClick: () -> Unit,
@@ -31,13 +34,15 @@ fun AdaptiveIconButton(
     shape: Shape = IconButtonDefaults.standardShape,
     content: @Composable () -> Unit,
 ) {
-    IconButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        colors = colors,
-        interactionSource = interactionSource,
-        shape = shape,
-        content = content,
-    )
+    GlassPressFade(interactionSource) { source, fade ->
+        IconButton(
+            onClick = onClick,
+            modifier = modifier.then(fade),
+            enabled = enabled,
+            colors = colors,
+            interactionSource = source,
+            shape = shape,
+            content = content,
+        )
+    }
 }

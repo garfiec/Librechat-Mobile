@@ -47,6 +47,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
@@ -200,6 +201,7 @@ private fun BookmarkMenuButton(
                     onMoveDown()
                 }
             }
+            AdaptiveMenuGroupDivider()
             BookmarkMenuItem(
                 drag,
                 Icons.Default.Delete,

@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
 import com.garfiec.librechat.core.ui.components.pressBounce
 import com.garfiec.librechat.core.ui.components.rememberPressBounce
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
@@ -86,7 +87,7 @@ fun FloatingBarChip(
         modifier.then(veil.modifier)
     }
     if (onClick != null) {
-        Surface(
+        AdaptiveClickableSurface(
             onClick = onClick,
             shape = shape,
             color = color,

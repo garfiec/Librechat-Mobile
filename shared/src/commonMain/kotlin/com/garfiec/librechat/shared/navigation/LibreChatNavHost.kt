@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -93,6 +94,7 @@ import com.garfiec.librechat.core.ui.glass.glassBackdropSource
 import com.garfiec.librechat.core.ui.glass.rememberGlassBackdrop
 import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
 import com.garfiec.librechat.core.ui.theme.AppLocale
+import com.garfiec.librechat.core.ui.theme.isLiquidGlass
 import com.garfiec.librechat.feature.agents.navigation.agentsEntries
 import com.garfiec.librechat.feature.auth.navigation.AddAccountServerUrl
 import com.garfiec.librechat.feature.auth.navigation.GateReturn
@@ -896,20 +898,26 @@ fun MainNavDisplay(
     }
     val runHistoryReloads = remember(navigator) { navigator.reopened.filter { it is ScheduleRunHistory }.map { } }
     val reviewReopens = remember(navigator) { navigator.reopened.filterIsInstance<FixedRunReview>() }
+    val slides = isLiquidGlass
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
-        modifier = modifier,
+        // Clipped, so a page sliding out stays inside its pane beside the tablet sidebar.
+        modifier = modifier.clipToBounds(),
         transitionSpec = {
-            slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(300)) togetherWith
-                fadeOut(animationSpec = tween(150))
+            if (slides) {
+                slidePushTransform()
+            } else {
+                slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(300)) togetherWith
+                    fadeOut(animationSpec = tween(150))
+            }
         },
-        popTransitionSpec = { popTransform() },
+        popTransitionSpec = { if (slides) slidePopTransform() else popTransform() },
         predictivePopTransitionSpec = { predictivePopTransform() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
-            rememberPredictiveBackCardDecorator(navigator.backStack),
+            rememberPredictiveBackCardDecorator(navigator.backStack, slide = slides && needsEdgeSwipeBack),
         ),
         entryProvider = entryProvider {
             val onAuthComplete: () -> Unit = {

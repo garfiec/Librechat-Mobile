@@ -95,6 +95,7 @@ internal fun ApprovalChip(approval: CodeApprovalChip, onSelect: (CodeApprovalOpt
                         }
                     },
                     leadingIcon = { Icon(approvalIcon(option), contentDescription = null) },
+                    keepIconInGlass = true,
                     trailingIcon = if (option == approval.selected) {
                         { Icon(Icons.Default.Check, contentDescription = null) }
                     } else {

@@ -450,6 +450,7 @@ private fun SideChatSwitcher(
                     leadingIcon = {
                         if (shown) Icon(Icons.Default.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
                     },
+                    keepIconInGlass = true,
                     // A side chat can't be left while it answers: the reply would land out of sight.
                     enabled = shown || !state.busy,
                     onClick = {
@@ -474,6 +475,7 @@ private fun SideChatSwitcher(
                         }
                     },
                     leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                    keepIconInGlass = true,
                     onClick = {
                         expanded = false
                         choosingStorage = true

@@ -26,9 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
 import com.garfiec.librechat.core.ui.components.artifactTypeLabel
 import com.garfiec.librechat.core.ui.platform.rememberReduceMotion
 import com.garfiec.librechat.feature.chat.components.artifact.Artifact
@@ -75,6 +75,7 @@ private val ROW_SHAPE = RoundedCornerShape(12.dp)
 
 private const val PULSE_MS = 240
 private const val PULSE_COUNT = 2
+private const val DISABLED_CONTENT_ALPHA = 0.38f
 private const val GLYPH_START_SCALE = 0.6f
 
 /**
@@ -185,7 +186,7 @@ private fun PreviewRowCard(
         animationSpec = colorSpec,
         label = "previewRowContent",
     )
-    Card(
+    AdaptiveClickableSurface(
         onClick = { actions.openToolFile(attachment) },
         enabled = actions.canOpen(attachment),
         modifier = modifier
@@ -194,10 +195,10 @@ private fun PreviewRowCard(
             // phase, not by recomposing the row each frame (core/ui Compose perf rule 16).
             .drawBehind { drawOutline(ROW_SHAPE.createOutline(size, layoutDirection, this), container) },
         shape = ROW_SHAPE,
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-        ),
+        color = Color.Transparent,
+        contentColor = LocalContentColor.current.let {
+            if (actions.canOpen(attachment)) it else it.copy(alpha = DISABLED_CONTENT_ALPHA)
+        },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),

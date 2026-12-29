@@ -1,5 +1,8 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,14 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -68,13 +70,11 @@ internal fun PullRequestAccountRow(
         PullRequestAccountStatus.CHECKING -> null
     }
     val busy = state.connecting || state.status == PullRequestAccountStatus.CHECKING
-    Surface(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { if (action != null) onClick(label = action) { onClick(); true } },
-        onClick = onClick,
-        enabled = !busy,
-        color = adaptiveRowColor,
+            .background(adaptiveRowColor)
+            .clickable(enabled = !busy, onClickLabel = action, role = Role.Button, onClick = onClick),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpOffset
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.MenuLift
 import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
@@ -221,6 +222,7 @@ fun ConversationActionsMenu(
             },
         )
 
+        AdaptiveMenuGroupDivider()
         MenuActionItem(
             dragSelection = dragSelection,
             icon = Icons.Default.Delete,

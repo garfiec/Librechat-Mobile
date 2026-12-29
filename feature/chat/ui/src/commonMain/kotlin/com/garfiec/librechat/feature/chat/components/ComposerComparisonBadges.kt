@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +22,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -96,7 +96,7 @@ fun ComposerComparisonBadges(comparison: ComposerComparison, modifier: Modifier 
     // The badges sit on a small pill; each badge's ring is the pill's colour, so the overlap reads as
     // a cut-out rather than one badge drawn over the other's letter.
     val pill = MaterialTheme.colorScheme.surfaceContainerHighest
-    // The 36dp pill draws inside a 48dp target, its ripple on the pill.
+    // The 36dp pill draws inside a 48dp target, its press feedback on the pill.
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
@@ -110,7 +110,7 @@ fun ComposerComparisonBadges(comparison: ComposerComparison, modifier: Modifier 
             modifier = Modifier
                 .clip(CircleShape)
                 .background(pill)
-                .indication(interaction, ripple())
+                .indication(interaction, LocalIndication.current)
                 .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy((-6).dp),
@@ -211,10 +211,10 @@ fun ComposerComparisonMorph(
                 .graphicsLayer { alpha = 1f - collapse() }
                 .background(pill, CircleShape)
                 .clip(CircleShape)
-                .indication(interaction, ripple()),
+                .indication(interaction, LocalIndication.current),
         )
         if (!collapsed) {
-            // The 32dp pill's 48dp target, centred on it; the ripple stays on the pill.
+            // The 32dp pill's 48dp target, centred on it; the press feedback stays on the pill.
             Box(
                 Modifier
                     .offset(y = (PillHeight - MinTouchTarget) / 2)
@@ -309,6 +309,7 @@ private fun LaneMenuItem(lane: ComparisonLane, label: String, onClick: () -> Uni
         text = { Text(text = label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
         leadingIcon = { ComparisonLaneBadge(lane = lane) },
         onClick = onClick,
+        keepIconInGlass = true,
     )
 }
 

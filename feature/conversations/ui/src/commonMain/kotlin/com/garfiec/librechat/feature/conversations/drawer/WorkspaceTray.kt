@@ -611,6 +611,7 @@ private fun TrayRow(
                 Icon(destination.icon, contentDescription = null, modifier = Modifier.dragSelectRowIcon())
             }
         },
+        keepIconInGlass = true,
         trailingIcon = trailing,
         onClick = onClick,
         modifier = modifier

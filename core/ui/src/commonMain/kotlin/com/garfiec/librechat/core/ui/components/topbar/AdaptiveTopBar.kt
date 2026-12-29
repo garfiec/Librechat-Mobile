@@ -73,6 +73,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
@@ -411,7 +412,8 @@ private fun BarMenu(
             if (index > 0) {
                 AdaptiveDivider(modifier = if (colors.glass) Modifier.padding(vertical = 4.dp) else Modifier)
             }
-            section.items.forEach { item ->
+            section.items.forEachIndexed { itemIndex, item ->
+                if (item.destructive && itemIndex > 0) AdaptiveMenuGroupDivider()
                 BarDropdownItem(item = item, onSelect = onDismiss, checkTint = colors.accent, drag = drag)
             }
         }

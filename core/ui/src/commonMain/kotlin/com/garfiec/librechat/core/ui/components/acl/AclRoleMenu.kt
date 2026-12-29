@@ -26,6 +26,7 @@ import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.acl_artifact_editor_hint
@@ -73,6 +74,7 @@ internal fun RoleMenu(
                     onRoleChange(option.accessRoleId)
                 }
             }
+            if (entry.roles.isNotEmpty()) AdaptiveMenuGroupDivider()
             AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.acl_remove_access), color = MaterialTheme.colorScheme.error) },
                 onClick = {

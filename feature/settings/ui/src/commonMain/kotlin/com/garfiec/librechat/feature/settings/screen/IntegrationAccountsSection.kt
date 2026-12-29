@@ -1,6 +1,9 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -122,7 +126,12 @@ internal fun IntegrationAccountRowItem(
 /** "Add GitHub account", a sign-in for pull request lookups. */
 @Composable
 internal fun AddIntegrationAccountRow(busy: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxWidth(), onClick = onClick, enabled = !busy, color = adaptiveRowColor) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(adaptiveRowColor)
+            .clickable(enabled = !busy, role = Role.Button, onClick = onClick),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

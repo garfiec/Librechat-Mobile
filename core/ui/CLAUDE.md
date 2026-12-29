@@ -142,8 +142,8 @@ Rules — follow these when writing or reviewing UI:
    in a new `Adaptive*` component.
 
 **Known gaps** (stay M3 in glass until wrapped): `Slider`, scrolling tab rows, indeterminate
-`LinearProgressIndicator`. Raw `LinearProgressIndicator` and `TextButton` aren't banned yet (existing
-call sites); prefer `AdaptiveLinearProgressIndicator` (determinate) and `AdaptiveTextButton`.
+`LinearProgressIndicator`. Raw `LinearProgressIndicator` isn't banned yet (existing call sites); prefer
+`AdaptiveLinearProgressIndicator` (determinate).
 
 **Adding a style-aware control:** `AdaptiveX` in `components/` with the M3 signature, a shape from
 rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefaults`, a
@@ -169,16 +169,17 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
   platform's own `content`; a layout outside it silently gets opaque M3 sheets and menus. The host
   re-provides the opener's composition locals and passes overlay parameters through
   `rememberUpdatedState`, so an opener's recomposition doesn't recompose the overlay. In glass,
-  `sheetState` and `shape` apply to Material only; the glass dialog's buttons stay plain `TextButton`s
-  (one glass layer). `AdaptiveDialog` (arbitrary content) still opens a window and stays opaque. Inside
-  a separate window (`LocalInSeparateWindow`) a sheet falls back to the M3 sheet and a top bar stays in
-  Compose, automatically.
+  `sheetState` and `shape` apply to Material only; the glass dialog's buttons stay plain
+  `AdaptiveTextButton`s (one glass layer). `AdaptiveDialog` (arbitrary content) still opens a window and
+  stays opaque. Inside a separate window (`LocalInSeparateWindow`) a sheet falls back to the M3 sheet
+  and a top bar stays in Compose, automatically.
 - `AdaptiveCard`'s `onClick` overload is the tappable card; don't add `Modifier.clickable` to the plain
   one.
 - **Controls** (M3 signature, straight through in Material, raw M3 banned): `AdaptiveSwitch`
   (+ `AdaptiveSwitchPlaceholder` for a value not known yet), `AdaptiveRadioButton`, `AdaptiveCheckbox`,
   `AdaptiveDivider`, `AdaptiveButton`, `AdaptiveOutlinedButton`, `AdaptiveFilledTonalButton`,
-  `AdaptiveTextButton`, `AdaptiveOutlinedTextField` (not the chat composer), `AdaptiveSegmentedChoice`,
+  `AdaptiveTextButton`, `AdaptiveIconButton`, `AdaptiveIconToggleButton`,
+  `AdaptiveOutlinedTextField` (not the chat composer), `AdaptiveSegmentedChoice`,
   `AdaptiveTabRow` (`backdrop` only in a bar slot), `AdaptivePillChoice`,
   `AdaptiveFloatingActionButton`, `AdaptiveExtendedFloatingActionButton`, `AdaptiveSectionHeader`, the
   four `Adaptive*Chip`s (`overlayAssistChipColors(tint)` over scrolling content;
@@ -186,6 +187,13 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
   `AdaptiveSnackbarHost`, `AdaptiveCircularProgressIndicator`, `AdaptiveLinearProgressIndicator`
   (determinate only), `AdaptiveExposedDropdownMenuBox` + `AdaptiveExposedDropdownMenu` (opaque M3
   popup in glass, not portalled).
+- **Press feedback.** Glass has no press ripple. A plain `clickable` dims flat through
+  `LocalIndication`, so never pass `ripple()` yourself. M3 controls ignore `LocalIndication`; their
+  wrappers call `GlassPressFade`, and so must a new wrapper of a tappable one. A tappable `Surface` is
+  an `AdaptiveClickableSurface` (detekt can't tell the overloads apart).
+- **Menus.** Rows are `AdaptiveDropdownMenuItem`, which leaves `leadingIcon` out in glass; pass
+  `keepIconInGlass` on every row of a menu whose icons tell its things apart or show state. Destructive
+  rows come last, after an `AdaptiveMenuGroupDivider` (or a divider both styles draw).
 - **Settings pages** group rows with `adaptiveSection { row(key) { … } }` inside `AdaptiveGroupedPage`;
   a row's own `Surface` takes `adaptiveRowColor`; title sections with `AdaptiveSectionHeader`. A cell is
   a Column, because a lazy item stacks several root children vertically.

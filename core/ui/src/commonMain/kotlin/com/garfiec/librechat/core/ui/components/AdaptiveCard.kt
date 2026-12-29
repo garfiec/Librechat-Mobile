@@ -50,7 +50,7 @@ fun AdaptiveCard(
     }
 }
 
-/** The clickable [AdaptiveCard], mirroring M3's `Card(onClick)`: one target with ripple and button semantics. */
+/** The clickable [AdaptiveCard], mirroring M3's `Card(onClick)`: one target with press feedback and button semantics. */
 @Composable
 fun AdaptiveCard(
     onClick: () -> Unit,

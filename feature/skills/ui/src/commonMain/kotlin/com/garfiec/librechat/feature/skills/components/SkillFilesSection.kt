@@ -35,6 +35,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicato
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
+import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.FileTypeTile
@@ -192,6 +193,7 @@ private fun SkillFileMenu(name: String, enabled: Boolean, onOpen: () -> Unit, on
                     onOpen()
                 },
             )
+            AdaptiveMenuGroupDivider()
             AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.skill_file_remove), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },

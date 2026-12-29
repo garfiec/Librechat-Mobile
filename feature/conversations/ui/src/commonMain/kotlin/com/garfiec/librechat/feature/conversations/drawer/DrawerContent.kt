@@ -141,6 +141,7 @@ import com.garfiec.librechat.core.model.search.FtsQueryPlan
 import com.garfiec.librechat.core.model.search.MessageSearchHit
 import com.garfiec.librechat.core.model.search.TitleMatch
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
+import com.garfiec.librechat.core.ui.components.AdaptiveClickableSurface
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -534,7 +535,7 @@ fun DrawerContent(
 
                 // Search, then close once the field is out: closing turns the slot back into New Chat.
                 Spacer(modifier = Modifier.width(8.dp))
-                Surface(
+                AdaptiveClickableSurface(
                     onClick = { if (searchExpanded) collapseSearch() else searchExpanded = true },
                     modifier = Modifier
                         .fillMaxHeight()

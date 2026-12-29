@@ -56,6 +56,7 @@ import com.garfiec.librechat.core.model.usage.visibleBreakdown
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
+import com.garfiec.librechat.core.ui.components.adaptiveCaptionTitle
 import com.garfiec.librechat.core.ui.resources.Res
 import com.garfiec.librechat.core.ui.resources.context_compact
 import com.garfiec.librechat.core.ui.resources.context_compact_info
@@ -102,7 +103,6 @@ import com.garfiec.librechat.core.ui.resources.context_usage_window
 import com.garfiec.librechat.core.ui.theme.LocalAppLocale
 import com.garfiec.librechat.core.ui.theme.SeriesColors
 import com.garfiec.librechat.core.ui.theme.statusColors
-import com.garfiec.librechat.core.ui.theme.uppercaseInAppLocale
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -307,7 +307,7 @@ private fun UsageBlock(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title.uppercaseInAppLocale(),
+                    text = adaptiveCaptionTitle(title),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

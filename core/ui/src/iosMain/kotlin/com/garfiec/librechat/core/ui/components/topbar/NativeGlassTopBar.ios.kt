@@ -417,16 +417,19 @@ private class NativeBarContainer(
 
     private fun menuChildren(menuId: String): List<Any?> {
         val menu = spec.value.actions.firstOrNull { it.id == menuId } as? BarAction.Menu ?: return emptyList()
-        return menu.sections.filter { it.items.isNotEmpty() }.map { section ->
+        // Destructive items form a group of their own, as in the drawn menu.
+        val groups = menu.sections.flatMap { section -> section.items.partition { !it.destructive }.toList() }
+        return groups.filter { it.isNotEmpty() }.map { items ->
             UIMenu.menuWithTitle(
                 title = "",
                 image = null,
                 identifier = null,
                 options = UIMenuOptionsDisplayInline,
-                children = section.items.map { menuItem ->
+                children = items.map { menuItem ->
                     UIAction.actionWithTitle(
                         title = menuItem.label,
-                        image = menuItem.icon?.let { UIImage.systemImageNamed(it.sfSymbol) },
+                        // Without icons, as every Liquid Glass menu (AdaptiveDropdownMenuItem).
+                        image = null,
                         identifier = null,
                         handler = { _ -> findMenuItem(menuId, menuItem.id)?.onClick?.invoke() },
                     ).apply {
