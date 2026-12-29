@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.ChatLayoutConstants
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.google.common.truth.Truth.assertThat
 import io.mockk.every
 import kotlinx.coroutines.Dispatchers
@@ -111,5 +112,18 @@ class ChatViewModelThinkingOpenByDefaultTest {
         open.value = true
         advanceUntilIdle()
         assertThat(viewModel.chatPreferences.value.actionsOpenByDefault).isTrue()
+    }
+
+    @Test
+    fun `step lines follow the setting`() = runTest(testDispatcher) {
+        val style = MutableStateFlow(StepLineStyle.CURVED)
+        every { fixture.preferenceStore.observe(AppPreferences.StepLines) } returns style
+        val viewModel = fixture.build(testDispatcher)
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.stepLineStyle).isEqualTo(StepLineStyle.CURVED)
+
+        style.value = StepLineStyle.THREAD
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.stepLineStyle).isEqualTo(StepLineStyle.THREAD)
     }
 }

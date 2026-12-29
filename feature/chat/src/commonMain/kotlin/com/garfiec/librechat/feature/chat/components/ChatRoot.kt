@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.ui.media.MediaPreviewState
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
@@ -82,6 +83,8 @@ fun ChatRoot(
     followResponse: Boolean,
     /** Backs [LocalActionsOpenByDefault]. Required for the same reason as [thinkingOpenByDefault]. */
     actionsOpenByDefault: Boolean,
+    /** Backs [LocalStepLineStyle]. Required for the same reason as [thinkingOpenByDefault]. */
+    stepLineStyle: StepLineStyle,
     /** Backs [LocalToolContent]: fetches previewed tool calls in full. Null where nothing is previewed. */
     toolContent: ToolContentHost? = null,
     content: @Composable () -> Unit,
@@ -117,6 +120,7 @@ fun ChatRoot(
             collapseLongUserMessages = collapseLongUserMessages,
             followResponse = followResponse,
             actionsOpenByDefault = actionsOpenByDefault,
+            stepLineStyle = stepLineStyle,
             toolContent = toolContent,
             subagentThreadsSheet = { parentConversationId, focusParentToolCallId, focusThreadId, onDismiss ->
                 SubagentThreadsSheet(

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.garfiec.librechat.core.model.Attachment
 import com.garfiec.librechat.core.model.files.isCodeOutput
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.response.FilePreviewResponse
 import com.garfiec.librechat.core.ui.components.topbar.CoversNativeBars
 import com.garfiec.librechat.core.ui.glass.LocalGlassBackdrop
@@ -95,6 +96,8 @@ fun ChatRootContent(
     followResponse: Boolean,
     /** Backs [LocalActionsOpenByDefault]. Required for the same reason as [thinkingOpenByDefault]. */
     actionsOpenByDefault: Boolean,
+    /** Backs [LocalStepLineStyle]. Required for the same reason as [thinkingOpenByDefault]. */
+    stepLineStyle: StepLineStyle,
     /** The child-thread viewer, hosted here so the card that opens it can scroll away. */
     subagentThreadsSheet: @Composable (
         parentConversationId: String,
@@ -182,6 +185,7 @@ fun ChatRootContent(
         LocalCollapseLongUserMessages provides collapseLongUserMessages,
         LocalFollowResponse provides followResponse,
         LocalActionsOpenByDefault provides actionsOpenByDefault,
+        LocalStepLineStyle provides stepLineStyle,
     ) {
         PdfOverlayHost(onDownload = onDownloadAttachment) {
             // Remembered outside the viewer so the save/share coroutine scope (and the permission

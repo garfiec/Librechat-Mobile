@@ -985,6 +985,11 @@
     <string name="chat_appearance_text_size">Ukuran teks</string>
     <string name="chat_appearance_title_bar">Bilah judul menampilkan</string>
     <string name="chat_appearance_title_position">Posisi judul</string>
+    <string name="chat_appearance_step_lines">Garis langkah</string>
+    <string name="step_lines_curved">Cabang melengkung</string>
+    <string name="step_lines_curved_desc">Cabang melengkung menuju setiap langkah tindakan dalam balasan</string>
+    <string name="step_lines_thread">Benang</string>
+    <string name="step_lines_thread_desc">Satu garis melewati ikon tindakan dalam balasan</string>
     <string name="chat_appearance_sample_title">Sehari di Lisbon</string>
     <string name="chat_appearance_sample_agent">Perencana perjalanan</string>
     <string name="chat_appearance_sample_you">Anda</string>

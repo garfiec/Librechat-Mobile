@@ -1001,6 +1001,11 @@
     <string name="chat_appearance_text_size">Metin boyutu</string>
     <string name="chat_appearance_title_bar">Başlık çubuğunda</string>
     <string name="chat_appearance_title_position">Başlık konumu</string>
+    <string name="chat_appearance_step_lines">Adım çizgileri</string>
+    <string name="step_lines_curved">Kavisli dallar</string>
+    <string name="step_lines_curved_desc">Yanıttaki eylemlerin her adımına kavisli bir dal uzanır</string>
+    <string name="step_lines_thread">İplik</string>
+    <string name="step_lines_thread_desc">Yanıttaki eylemlerin simgelerinden tek bir çizgi geçer</string>
     <string name="chat_appearance_sample_title">Lizbon'da bir gün</string>
     <string name="chat_appearance_sample_agent">Gezi planlayıcı</string>
     <string name="chat_appearance_sample_you">Siz</string>

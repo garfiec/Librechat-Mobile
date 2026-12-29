@@ -985,6 +985,11 @@
     <string name="chat_appearance_text_size">文字大小</string>
     <string name="chat_appearance_title_bar">標題列顯示</string>
     <string name="chat_appearance_title_position">標題位置</string>
+    <string name="chat_appearance_step_lines">步驟線條</string>
+    <string name="step_lines_curved">彎曲分支</string>
+    <string name="step_lines_curved_desc">以彎曲分支連到回覆動作的每個步驟</string>
+    <string name="step_lines_thread">串連</string>
+    <string name="step_lines_thread_desc">以一條線貫穿回覆動作的圖示</string>
     <string name="chat_appearance_sample_title">里斯本一日遊</string>
     <string name="chat_appearance_sample_agent">旅遊規劃師</string>
     <string name="chat_appearance_sample_you">您</string>

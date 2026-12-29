@@ -106,6 +106,7 @@ internal fun SubagentThreadPanel(
         collapseLongUserMessages = display.collapseLongUserMessages,
         followResponse = display.followResponse,
         actionsOpenByDefault = display.actionsOpenByDefault,
+        stepLineStyle = display.stepLineStyle,
         toolContent = toolContent,
     ) {
         // At half height the sheet stands partly below the window: the newest rows and the empty

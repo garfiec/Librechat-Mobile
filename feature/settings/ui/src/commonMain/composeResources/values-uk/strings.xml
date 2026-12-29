@@ -1033,6 +1033,11 @@
     <string name="chat_appearance_text_size">Розмір тексту</string>
     <string name="chat_appearance_title_bar">Вміст заголовка</string>
     <string name="chat_appearance_title_position">Положення заголовка</string>
+    <string name="chat_appearance_step_lines">Лінії кроків</string>
+    <string name="step_lines_curved">Вигнуті гілки</string>
+    <string name="step_lines_curved_desc">До кожного кроку дій у відповіді веде вигнута гілка</string>
+    <string name="step_lines_thread">Нитка</string>
+    <string name="step_lines_thread_desc">Одна лінія проходить через значки дій у відповіді</string>
     <string name="chat_appearance_sample_title">День у Лісабоні</string>
     <string name="chat_appearance_sample_agent">Планувальник подорожей</string>
     <string name="chat_appearance_sample_you">Ви</string>

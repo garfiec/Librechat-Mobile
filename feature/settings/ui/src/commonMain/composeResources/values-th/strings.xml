@@ -985,6 +985,11 @@
     <string name="chat_appearance_text_size">ขนาดตัวอักษร</string>
     <string name="chat_appearance_title_bar">สิ่งที่แสดงในแถบชื่อ</string>
     <string name="chat_appearance_title_position">ตำแหน่งชื่อ</string>
+    <string name="chat_appearance_step_lines">เส้นของขั้นตอน</string>
+    <string name="step_lines_curved">กิ่งโค้ง</string>
+    <string name="step_lines_curved_desc">มีกิ่งโค้งนำไปยังแต่ละขั้นตอนของการดำเนินการในคำตอบ</string>
+    <string name="step_lines_thread">เส้นเดียว</string>
+    <string name="step_lines_thread_desc">เส้นเดียวลากผ่านไอคอนของการดำเนินการในคำตอบ</string>
     <string name="chat_appearance_sample_title">หนึ่งวันในลิสบอน</string>
     <string name="chat_appearance_sample_agent">ผู้วางแผนเที่ยว</string>
     <string name="chat_appearance_sample_you">คุณ</string>

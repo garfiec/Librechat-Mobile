@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -161,7 +162,7 @@ internal fun SubagentTraceCard(
         stringResource(if (isExpanded) Res.string.cd_collapse_subagent else Res.string.cd_expand_subagent, title)
 
     AdaptiveCard(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.stepCard().fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = RoundedCornerShape(8.dp),
     ) {
@@ -279,17 +280,19 @@ internal fun SubagentTraceCard(
                             part.steerText()?.let { SubagentGuidancePart(it) }
                             return@forEachIndexed
                         }
-                        ContentPartDispatcher(
-                            part = part,
-                            baseUrl = baseUrl,
-                            attachments = attachments,
-                            showImageDescriptions = showImageDescriptions,
-                            stateKey = "$stateKey:$index",
-                            // Depth-1 guard: a nested subagent renders flat, never another card.
-                            allowSubagentCard = false,
-                            // The caller hoists this subtree's files out — see the KDoc.
-                            hideAttachments = true,
-                        )
+                        CompositionLocalProvider(LocalStepBodyInset provides 0.dp) {
+                            ContentPartDispatcher(
+                                part = part,
+                                baseUrl = baseUrl,
+                                attachments = attachments,
+                                showImageDescriptions = showImageDescriptions,
+                                stateKey = "$stateKey:$index",
+                                // Depth-1 guard: a nested subagent renders flat, never another card.
+                                allowSubagentCard = false,
+                                // The caller hoists this subtree's files out — see the KDoc.
+                                hideAttachments = true,
+                            )
+                        }
                     }
                     val dropped = if (persistedParts == null) liveTrace?.droppedUpdates ?: 0 else 0
                     if (dropped > 0) {

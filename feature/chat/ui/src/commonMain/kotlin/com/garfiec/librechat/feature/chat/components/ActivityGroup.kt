@@ -1,8 +1,5 @@
 package com.garfiec.librechat.feature.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,8 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -70,7 +65,7 @@ import org.jetbrains.compose.resources.stringResource
  * The header is the model's own one-line summary of the batch when the server generated one, and
  * otherwise what the calls did ([activityHeadline]).
  *
- * Its steps are [ActivityRow]s on a rail under the header, plus the cards that wait on the user
+ * Its steps are [ActivityRow]s hanging from the header in a [StepTree], plus the cards that wait on the user
  * or hold a conversation of their own.
  */
 @Composable
@@ -104,6 +99,7 @@ internal fun ActivityGroup(
     /** What a [live] reply is doing right now, with a spinner; null once nothing is running. */
     liveLabel: String? = null,
     initiallyExpanded: Boolean = false,
+    /** Emits one layout for each of [group]'s entries. */
     body: @Composable () -> Unit,
 ) {
     val holdsOpenThought =
@@ -129,11 +125,12 @@ internal fun ActivityGroup(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
+                .outset(ROW_HIGHLIGHT_OUTSET)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
                 .heightIn(min = 48.dp)
                 .clickable { isExpanded = !isExpanded }
-                .padding(vertical = 4.dp)
+                .padding(horizontal = ROW_HIGHLIGHT_OUTSET, vertical = 4.dp)
                 .semantics {
                     role = Role.Button
                     stateDescription = expansionState
@@ -210,22 +207,13 @@ internal fun ActivityGroup(
             )
         }
 
-        // AnimatedVisibility, not animateContentSize: the latter animates on every token while a
-        // child grows and re-runs from zero height each time the item re-enters the viewport.
-        AnimatedVisibility(visible = isExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-            val rail = MaterialTheme.colorScheme.outlineVariant
-            Column(
-                modifier = Modifier
-                    // Under the header icon's centre, so the steps read as hanging from it.
-                    .padding(start = 8.dp, bottom = 8.dp)
-                    .drawBehind { drawRect(rail, size = Size(1.dp.toPx(), size.height)) }
-                    .padding(start = 12.dp),
-            ) {
-                body()
-            }
-        }
+        StepTree(
+            expanded = isExpanded,
+            stepKeys = remember(group) { group.entries.map { it.part.toolCall?.id?.ifEmpty { null } ?: it.index } },
+            steps = body,
+        )
 
-        // Outside the AnimatedVisibility — see the parameter's KDoc.
+        // Outside the StepTree — see the parameter's KDoc.
         hoistedAttachments()
     }
 }
@@ -392,7 +380,6 @@ internal data class ActivityDeed(
     val count: Int = 1,
 )
 
-/** What [group]'s calls did, in the order each first happened. */
 internal fun activityDeeds(group: ContentGroup.Activity): List<ActivityDeed> =
     group.entries.mapNotNull { it.part.toolCall?.displayed() }
         .map { call -> activityDeed((call.name ?: call.function?.name).orEmpty()) }

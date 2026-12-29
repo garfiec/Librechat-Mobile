@@ -1017,6 +1017,11 @@
     <string name="chat_appearance_text_size">Dimensione del testo</string>
     <string name="chat_appearance_title_bar">Nella barra del titolo</string>
     <string name="chat_appearance_title_position">Posizione del titolo</string>
+    <string name="chat_appearance_step_lines">Linee dei passaggi</string>
+    <string name="step_lines_curved">Rami curvi</string>
+    <string name="step_lines_curved_desc">Un ramo curvo porta a ogni passaggio delle azioni di una risposta</string>
+    <string name="step_lines_thread">Filo</string>
+    <string name="step_lines_thread_desc">Un'unica linea attraversa le icone delle azioni di una risposta</string>
     <string name="chat_appearance_sample_title">Una giornata a Lisbona</string>
     <string name="chat_appearance_sample_agent">Pianificatore di viaggi</string>
     <string name="chat_appearance_sample_you">Tu</string>

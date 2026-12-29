@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.datastore
 
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.SideChatStorage
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
 import com.garfiec.librechat.core.model.server.ClientCertificate
@@ -197,6 +198,14 @@ object AppPreferences {
         encode = ArtifactDisplayMode::toStorageString,
     )
 
+    /** Which line joins the steps of an opened activity group. Mobile-only. */
+    val StepLines = stringPreference(
+        "step_line_style",
+        default = always(StepLineStyle.CURVED),
+        decode = StepLineStyle::fromString,
+        encode = StepLineStyle::toStorageString,
+    )
+
     /**
      * The artifact's share of the width when it stands beside the chat, set by dragging the divider;
      * one value for every window.
@@ -236,6 +245,7 @@ object AppPreferences {
             NotificationAsksAnswered,
             ArtifactDisplay,
             ArtifactSplitFraction,
+            StepLines,
         )
 }
 

@@ -27,16 +27,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.platform.rememberReduceMotion
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -101,7 +105,9 @@ internal fun ActivityRow(
             enter = if (reduceMotion) EnterTransition.None else expandVertically(),
             exit = if (reduceMotion) ExitTransition.None else shrinkVertically(),
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), content = body)
+            Column(modifier = Modifier.fillMaxWidth().padding(start = LocalStepBodyInset.current, bottom = 12.dp)) {
+                CompositionLocalProvider(LocalStepBodyInset provides 0.dp) { body() }
+            }
         }
     }
 }
@@ -127,6 +133,8 @@ private fun ActivityRowHeader(
     val state = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
     Row(
         modifier = Modifier
+            .stepHeader(running = verdict == ToolCallVerdict.RUNNING)
+            .outset(ROW_HIGHLIGHT_OUTSET)
             .fillMaxWidth()
             .clip(ROW_SHAPE)
             .heightIn(min = 48.dp)
@@ -139,7 +147,7 @@ private fun ActivityRowHeader(
                     Modifier.semantics(mergeDescendants = true) {}
                 },
             )
-            .padding(vertical = 4.dp),
+            .padding(horizontal = ROW_HIGHLIGHT_OUTSET, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.sizeIn(minWidth = 16.dp, minHeight = 16.dp), contentAlignment = Alignment.Center) {
@@ -217,6 +225,13 @@ private fun ActivityRowHeader(
     }
 }
 
+/** Draws wider than the space it takes, by [by] on each side. */
+internal fun Modifier.outset(by: Dp): Modifier = layout { measurable, constraints ->
+    val side = by.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = 2 * side))
+    layout((placeable.width - 2 * side).coerceAtLeast(0), placeable.height) { placeable.place(-side, 0) }
+}
+
 /** A script's row label: its first line that does something, or its first line when it only imports. */
 internal fun codePreviewLine(code: String?): String? =
     previewLine(code?.lineSequence()?.filterNot(IMPORT_LINE::containsMatchIn)?.joinToString("\n"), markdown = false)
@@ -243,3 +258,6 @@ private val EMPHASIS = Regex("(?<![\\w*])(\\*\\*|\\*|`)(?=\\S)(.+?)(?<=\\S)\\1(?
 // Two wrapped lines never need more, and a thought can be one paragraph of any length.
 private const val PREVIEW_MAX_CHARS = 200
 private val ROW_SHAPE = RoundedCornerShape(8.dp)
+
+/** How far a row's press highlight reaches past its icon and chevron, which stay in line with the text around it. */
+internal val ROW_HIGHLIGHT_OUTSET = 8.dp

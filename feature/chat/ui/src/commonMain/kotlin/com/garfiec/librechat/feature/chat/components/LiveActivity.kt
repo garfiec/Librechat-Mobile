@@ -86,27 +86,31 @@ internal fun LiveActivity(
     val grouped = foldsLiveActivity(hasThinking, calls.size)
     val rows: @Composable () -> Unit = {
         if (hasThinking) {
-            ThinkingContentPart(
-                thinkingText = thinking,
-                fontSizeMultiplier = fontSizeMultiplier,
-                useKatex = useKatex,
-                stateKey = "streaming",
-                streaming = true,
-                busy = !grouped && !answering,
-            )
+            Column {
+                ThinkingContentPart(
+                    thinkingText = thinking,
+                    fontSizeMultiplier = fontSizeMultiplier,
+                    useKatex = useKatex,
+                    stateKey = "streaming",
+                    streaming = true,
+                    busy = !grouped && !answering,
+                )
+            }
         }
         work?.calls?.forEach { call ->
             key(call.id) {
-                StreamingToolCallCard(
-                    toolCall = call,
-                    baseUrl = work.baseUrl,
-                    streamingAttachments = work.attachments,
-                    showImageDescriptions = work.showImageDescriptions,
-                    sandboxStarting = call.id in work.sandboxStartingToolCallIds,
-                    isLatestStep = call.id == work.latestCallId,
-                    replyLength = work.replyLength,
-                    hideAttachments = grouped,
-                )
+                Column {
+                    StreamingToolCallCard(
+                        toolCall = call,
+                        baseUrl = work.baseUrl,
+                        streamingAttachments = work.attachments,
+                        showImageDescriptions = work.showImageDescriptions,
+                        sandboxStarting = call.id in work.sandboxStartingToolCallIds,
+                        isLatestStep = call.id == work.latestCallId,
+                        replyLength = work.replyLength,
+                        hideAttachments = grouped,
+                    )
+                }
             }
         }
     }

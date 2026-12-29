@@ -1017,6 +1017,11 @@
     <string name="chat_appearance_text_size">Teksto dydis</string>
     <string name="chat_appearance_title_bar">Antraštės juostoje rodoma</string>
     <string name="chat_appearance_title_position">Antraštės padėtis</string>
+    <string name="chat_appearance_step_lines">Žingsnių linijos</string>
+    <string name="step_lines_curved">Lenktos šakos</string>
+    <string name="step_lines_curved_desc">Prie kiekvieno atsakymo veiksmų žingsnio veda lenkta šaka</string>
+    <string name="step_lines_thread">Gija</string>
+    <string name="step_lines_thread_desc">Viena linija eina per atsakymo veiksmų piktogramas</string>
     <string name="chat_appearance_sample_title">Diena Lisabonoje</string>
     <string name="chat_appearance_sample_agent">Kelionių planuotojas</string>
     <string name="chat_appearance_sample_you">Jūs</string>

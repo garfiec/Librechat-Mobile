@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.usage.ContextDetailPreset
 import com.garfiec.librechat.core.model.usage.ContextDetailSections
@@ -90,6 +91,8 @@ data class ChatPreferences(
     val followResponse: Boolean = true,
     /** Settings › Chats "Open actions by default" (web's `autoExpandTools`). */
     val actionsOpenByDefault: Boolean = false,
+    /** Settings › Appearance › Chat appearance "Step lines". */
+    val stepLineStyle: StepLineStyle = StepLineStyle.CURVED,
     /**
      * Defaults to [SiteIconsState.OFF], not [SiteIconsState.ASK]: `chatPreferences` starts from
      * this default before DataStore's first emission, and an ASK default would flash the prompt at

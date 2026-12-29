@@ -1033,6 +1033,11 @@
     <string name="chat_appearance_text_size">Rozmiar tekstu</string>
     <string name="chat_appearance_title_bar">Pasek tytułu pokazuje</string>
     <string name="chat_appearance_title_position">Położenie tytułu</string>
+    <string name="chat_appearance_step_lines">Linie kroków</string>
+    <string name="step_lines_curved">Zakrzywione gałęzie</string>
+    <string name="step_lines_curved_desc">Do każdego kroku działań w odpowiedzi prowadzi zakrzywiona gałąź</string>
+    <string name="step_lines_thread">Nić</string>
+    <string name="step_lines_thread_desc">Jedna linia przechodzi przez ikony działań w odpowiedzi</string>
     <string name="chat_appearance_sample_title">Dzień w Lizbonie</string>
     <string name="chat_appearance_sample_agent">Planer podróży</string>
     <string name="chat_appearance_sample_you">Ty</string>

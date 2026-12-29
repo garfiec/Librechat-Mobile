@@ -154,7 +154,7 @@ internal fun GroupedArtifactCards(parts: List<MessageContentPart>, modifier: Mod
  *
  * [title] is the artifact's title from the call's arguments, for a call that has not answered.
  * [opens] is false for a direct call of an activity group, which has the card that opens beside it:
- * the call is then one more [ActivityRow].
+ * the call is then one more [ActivityRow], with a spinner while it is [running].
  */
 @Composable
 fun LibraryArtifactCallCard(
@@ -163,6 +163,7 @@ fun LibraryArtifactCallCard(
     title: String?,
     modifier: Modifier = Modifier,
     opens: Boolean = true,
+    running: Boolean = false,
 ) {
     val done = (outcome as? ArtifactCallOutcome.Done)?.result
     val locked = outcome as? ArtifactCallOutcome.Locked
@@ -200,7 +201,11 @@ fun LibraryArtifactCallCard(
             icon = if (locked != null) Icons.Default.Lock else Icons.Outlined.Widgets,
             label = headline,
             modifier = modifier,
-            verdict = if (failed) ToolCallVerdict.FAILED else ToolCallVerdict.COMPLETED,
+            verdict = when {
+                failed -> ToolCallVerdict.FAILED
+                running -> ToolCallVerdict.RUNNING
+                else -> ToolCallVerdict.COMPLETED
+            },
             detail = listOfNotNull(detail, reads?.let { stringResource(Res.string.exhibit_reads, it) })
                 .joinToString(" · "),
             describesVerdict = false,

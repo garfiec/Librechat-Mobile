@@ -1068,6 +1068,11 @@
     <string name="chat_appearance_text_size">글자 크기</string>
     <string name="chat_appearance_title_bar">제목 표시줄 내용</string>
     <string name="chat_appearance_title_position">제목 위치</string>
+    <string name="chat_appearance_step_lines">단계 선</string>
+    <string name="step_lines_curved">곡선 가지</string>
+    <string name="step_lines_curved_desc">답변 작업의 각 단계로 곡선 가지가 이어집니다</string>
+    <string name="step_lines_thread">한 줄</string>
+    <string name="step_lines_thread_desc">하나의 선이 답변 작업의 아이콘을 지나갑니다</string>
     <string name="chat_appearance_sample_title">리스본에서의 하루</string>
     <string name="chat_appearance_sample_agent">여행 플래너</string>
     <string name="chat_appearance_sample_you">나</string>

@@ -1001,6 +1001,11 @@
     <string name="chat_appearance_text_size">Tekstgrootte</string>
     <string name="chat_appearance_title_bar">Titelbalk toont</string>
     <string name="chat_appearance_title_position">Titelpositie</string>
+    <string name="chat_appearance_step_lines">Staplijnen</string>
+    <string name="step_lines_curved">Gebogen takken</string>
+    <string name="step_lines_curved_desc">Een gebogen tak leidt naar elke stap van de acties in een antwoord</string>
+    <string name="step_lines_thread">Draad</string>
+    <string name="step_lines_thread_desc">Eén lijn loopt door de pictogrammen van de acties in een antwoord</string>
     <string name="chat_appearance_sample_title">Een dag in Lissabon</string>
     <string name="chat_appearance_sample_agent">Reisplanner</string>
     <string name="chat_appearance_sample_you">Jij</string>

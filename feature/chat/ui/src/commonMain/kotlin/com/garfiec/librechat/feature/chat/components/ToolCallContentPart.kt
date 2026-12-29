@@ -498,7 +498,6 @@ internal fun GenericToolCallCard(
     }
 }
 
-/** A plain call's arguments and result, each under its own caption. */
 @Composable
 internal fun ToolInputOutput(args: String?, output: String?) {
     if (!args.isNullOrBlank()) {

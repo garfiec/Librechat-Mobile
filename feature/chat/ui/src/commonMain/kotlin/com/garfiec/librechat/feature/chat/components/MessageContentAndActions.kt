@@ -600,7 +600,7 @@ internal fun MessageContentAndActions(
                                         onFocusedOccurrencePosition = if (isCurrentSearchMatch) onFocusedOccurrencePosition else null,
                                         stateKey = "${message.messageId}:${entry.index}",
                                         hideAttachments = hideAttachments,
-                                        // A group spaces its steps itself, the same while the reply runs and once it is saved.
+                                        // A group spaces its steps itself.
                                         modifier = if (hideAttachments) Modifier else Modifier.padding(vertical = 2.dp),
                                     )
                                 }
@@ -674,7 +674,7 @@ internal fun MessageContentAndActions(
                                                         ) {
                                                             group.entries.forEach { entry ->
                                                                 key(entry.index) {
-                                                                    PartContent(entry, hideAttachments = true)
+                                                                    Column { PartContent(entry, hideAttachments = true) }
                                                                 }
                                                             }
                                                         }

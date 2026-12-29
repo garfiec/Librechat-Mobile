@@ -156,11 +156,10 @@ private const val MAX_STREAMING_FAVICONS = 5
 private val SOURCE_LIST_MAX_HEIGHT = 280.dp
 
 /**
- * A web search as the web client draws it. While it runs, a phase line with the latest
- * sources' favicons. Once settled, a "Searched the web" row led by the first three sites' favicons,
- * which opens onto the query, the provider's direct answer and every source (favicon, title, two
- * lines of snippet, domain and date). The image, shopping and place results sit underneath ([verticals]; the caller passes [SearchVerticals.Empty] when a group
- * shows them below itself instead).
+ * A web search as the web client draws it: a phase line while it runs, then a row that opens onto
+ * the query, the provider's direct answer and every source. The image, shopping and place results sit
+ * underneath ([verticals]; the caller passes [SearchVerticals.Empty] when a group shows them below
+ * itself instead).
  *
  * [intent] is the model's own label for the call; it replaces the phase text and the settled label.
  */

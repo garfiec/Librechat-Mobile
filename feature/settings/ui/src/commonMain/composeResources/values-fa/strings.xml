@@ -1001,6 +1001,11 @@
     <string name="chat_appearance_text_size">اندازه متن</string>
     <string name="chat_appearance_title_bar">نمایش در نوار عنوان</string>
     <string name="chat_appearance_title_position">موقعیت عنوان</string>
+    <string name="chat_appearance_step_lines">خطوط مراحل</string>
+    <string name="step_lines_curved">شاخه‌های خمیده</string>
+    <string name="step_lines_curved_desc">شاخه‌ای خمیده به هر مرحله از اقدام‌های پاسخ می‌رسد</string>
+    <string name="step_lines_thread">رشته</string>
+    <string name="step_lines_thread_desc">یک خط از میان نمادهای اقدام‌های پاسخ می‌گذرد</string>
     <string name="chat_appearance_sample_title">یک روز در لیسبون</string>
     <string name="chat_appearance_sample_agent">برنامه‌ریز سفر</string>
     <string name="chat_appearance_sample_you">شما</string>

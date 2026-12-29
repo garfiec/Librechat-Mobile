@@ -137,6 +137,7 @@ fun SharedChatScreen(
         collapseLongUserMessages = display.collapseLongUserMessages,
         followResponse = display.followResponse,
         actionsOpenByDefault = display.actionsOpenByDefault,
+        stepLineStyle = display.stepLineStyle,
         onSiteIconsChoice = rememberSiteIconsChoice(),
         onSiteIconsPromptDismiss = koinInject<SiteIconPromptSession>()::dismiss,
         // The memories shown are the sharer's, not the viewer's: no Manage.
@@ -188,6 +189,8 @@ internal fun rememberSharedChatDisplay(): SharedChatDisplay {
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.FollowResponse))
     val actionsOpen by preferences.observe(AppPreferences.ActionsOpenByDefault)
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.ActionsOpenByDefault))
+    val stepLines by preferences.observe(AppPreferences.StepLines)
+        .collectAsStateWithLifecycle(preferences.initial(AppPreferences.StepLines))
     return SharedChatDisplay(
         fontSizeMultiplier = when (fontSize) {
             ChatFontSize.SMALL -> 0.85f
@@ -204,6 +207,7 @@ internal fun rememberSharedChatDisplay(): SharedChatDisplay {
         collapseLongUserMessages = collapseLong,
         followResponse = followResponse,
         actionsOpenByDefault = actionsOpen,
+        stepLineStyle = stepLines,
         siteIcons = when (siteIconsChoice) {
             true -> SiteIconsState.ON
             false -> SiteIconsState.OFF

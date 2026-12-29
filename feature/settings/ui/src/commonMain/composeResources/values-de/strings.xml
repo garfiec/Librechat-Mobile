@@ -1084,6 +1084,11 @@
     <string name="chat_appearance_text_size">Textgröße</string>
     <string name="chat_appearance_title_bar">Titelleiste zeigt</string>
     <string name="chat_appearance_title_position">Titelposition</string>
+    <string name="chat_appearance_step_lines">Schrittlinien</string>
+    <string name="step_lines_curved">Geschwungene Zweige</string>
+    <string name="step_lines_curved_desc">Zu jedem Schritt der Aktionen einer Antwort führt ein geschwungener Zweig</string>
+    <string name="step_lines_thread">Faden</string>
+    <string name="step_lines_thread_desc">Eine Linie verläuft durch die Symbole der Aktionen einer Antwort</string>
     <string name="chat_appearance_sample_title">Ein Tag in Lissabon</string>
     <string name="chat_appearance_sample_agent">Reiseplaner</string>
     <string name="chat_appearance_sample_you">Du</string>

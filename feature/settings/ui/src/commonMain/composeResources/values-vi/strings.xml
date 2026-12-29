@@ -985,6 +985,11 @@
     <string name="chat_appearance_text_size">Cỡ chữ</string>
     <string name="chat_appearance_title_bar">Thanh tiêu đề hiển thị</string>
     <string name="chat_appearance_title_position">Vị trí tiêu đề</string>
+    <string name="chat_appearance_step_lines">Đường nối các bước</string>
+    <string name="step_lines_curved">Nhánh cong</string>
+    <string name="step_lines_curved_desc">Một nhánh cong dẫn đến từng bước của các hành động trong câu trả lời</string>
+    <string name="step_lines_thread">Sợi chỉ</string>
+    <string name="step_lines_thread_desc">Một đường chạy qua biểu tượng của các hành động trong câu trả lời</string>
     <string name="chat_appearance_sample_title">Một ngày ở Lisbon</string>
     <string name="chat_appearance_sample_agent">Lập kế hoạch du lịch</string>
     <string name="chat_appearance_sample_you">Bạn</string>

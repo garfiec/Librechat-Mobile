@@ -1001,6 +1001,11 @@
     <string name="chat_appearance_text_size">Размер на текста</string>
     <string name="chat_appearance_title_bar">Заглавната лента показва</string>
     <string name="chat_appearance_title_position">Позиция на заглавието</string>
+    <string name="chat_appearance_step_lines">Линии на стъпките</string>
+    <string name="step_lines_curved">Извити разклонения</string>
+    <string name="step_lines_curved_desc">Извито разклонение води до всяка стъпка от действията в отговора</string>
+    <string name="step_lines_thread">Нишка</string>
+    <string name="step_lines_thread_desc">Една линия минава през иконите на действията в отговора</string>
     <string name="chat_appearance_sample_title">Един ден в Лисабон</string>
     <string name="chat_appearance_sample_agent">Планер за пътувания</string>
     <string name="chat_appearance_sample_you">Вие</string>

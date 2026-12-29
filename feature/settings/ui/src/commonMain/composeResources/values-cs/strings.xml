@@ -1033,6 +1033,11 @@
     <string name="chat_appearance_text_size">Velikost textu</string>
     <string name="chat_appearance_title_bar">Obsah záhlaví</string>
     <string name="chat_appearance_title_position">Pozice názvu</string>
+    <string name="chat_appearance_step_lines">Čáry kroků</string>
+    <string name="step_lines_curved">Zakřivené větve</string>
+    <string name="step_lines_curved_desc">Ke každému kroku akcí v odpovědi vede zakřivená větev</string>
+    <string name="step_lines_thread">Nit</string>
+    <string name="step_lines_thread_desc">Ikonami akcí v odpovědi prochází jedna čára</string>
     <string name="chat_appearance_sample_title">Den v Lisabonu</string>
     <string name="chat_appearance_sample_agent">Plánovač cest</string>
     <string name="chat_appearance_sample_you">Vy</string>

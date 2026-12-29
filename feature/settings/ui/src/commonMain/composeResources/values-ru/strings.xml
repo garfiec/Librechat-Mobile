@@ -1116,6 +1116,11 @@
     <string name="chat_appearance_text_size">Размер текста</string>
     <string name="chat_appearance_title_bar">В строке заголовка</string>
     <string name="chat_appearance_title_position">Положение заголовка</string>
+    <string name="chat_appearance_step_lines">Линии шагов</string>
+    <string name="step_lines_curved">Изогнутые ветви</string>
+    <string name="step_lines_curved_desc">К каждому шагу действий в ответе ведёт изогнутая ветвь</string>
+    <string name="step_lines_thread">Нить</string>
+    <string name="step_lines_thread_desc">Одна линия проходит через значки действий в ответе</string>
     <string name="chat_appearance_sample_title">Один день в Лиссабоне</string>
     <string name="chat_appearance_sample_agent">Планировщик поездок</string>
     <string name="chat_appearance_sample_you">Вы</string>

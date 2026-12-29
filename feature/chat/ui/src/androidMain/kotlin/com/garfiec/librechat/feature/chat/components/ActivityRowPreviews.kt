@@ -12,8 +12,6 @@ import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 
-// The steps of a reply as rows: a thought, code that ran, code that failed, a search, a plain tool.
-
 @PreviewNarrowScreens
 @Composable
 internal fun ActivityRowsLightMaterialPreview() = ActivityRowsPreview(false, UiStyle.MATERIAL)

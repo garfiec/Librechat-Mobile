@@ -1129,6 +1129,11 @@
     <string name="chat_appearance_text_size">Text size</string>
     <string name="chat_appearance_title_bar">Title bar shows</string>
     <string name="chat_appearance_title_position">Title position</string>
+    <string name="chat_appearance_step_lines">Step lines</string>
+    <string name="step_lines_curved">Curved branches</string>
+    <string name="step_lines_curved_desc">A branch curves out to each step of a reply's actions</string>
+    <string name="step_lines_thread">Thread</string>
+    <string name="step_lines_thread_desc">One line runs through the icons of a reply's actions</string>
     <string name="chat_appearance_sample_title">A day in Lisbon</string>
     <string name="chat_appearance_sample_agent">Trip planner</string>
     <string name="chat_appearance_sample_you">You</string>

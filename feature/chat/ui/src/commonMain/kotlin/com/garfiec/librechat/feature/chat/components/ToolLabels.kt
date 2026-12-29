@@ -33,8 +33,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A tool id's parts (upstream `parseToolName`, `client/src/utils/toolLabels.ts`): an MCP tool
  * `<tool>_mcp_<server>` splits into its server and tool, an action `<tool>_action_<domain>` into its
- * domain (dots saved as `---`) and tool, a native tool gets its user-readable
- * name, anything else keeps its raw name.
+ * domain (dots saved as `---`) and tool, a native tool gets its user-readable name, anything else
+ * keeps its raw name.
  *
  * Splits at the LAST delimiter, as upstream does when it has no server list to match against.
  */

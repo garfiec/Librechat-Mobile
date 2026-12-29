@@ -1085,6 +1085,11 @@
     <string name="chat_appearance_text_size">Taille du texte</string>
     <string name="chat_appearance_title_bar">La barre de titre affiche</string>
     <string name="chat_appearance_title_position">Position du titre</string>
+    <string name="chat_appearance_step_lines">Lignes des étapes</string>
+    <string name="step_lines_curved">Branches courbes</string>
+    <string name="step_lines_curved_desc">Une branche courbe mène à chaque étape des actions d'une réponse</string>
+    <string name="step_lines_thread">Fil</string>
+    <string name="step_lines_thread_desc">Une seule ligne traverse les icônes des actions d'une réponse</string>
     <string name="chat_appearance_sample_title">Une journée à Lisbonne</string>
     <string name="chat_appearance_sample_agent">Planificateur de voyage</string>
     <string name="chat_appearance_sample_you">Vous</string>

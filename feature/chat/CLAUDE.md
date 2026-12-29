@@ -976,8 +976,8 @@ Retry keeps the turn's quotes, skills and reasoning choice.
 `groupContentParts` (`util/ContentSegments.kt`) is ONE pure transform producing both steer
 segmentation and activity grouping. Don't split it into two passes: they would disagree on a
 boundary and put the user's words inside a tool block.
-- A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. No label →
-  the legacy shape.
+- A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. With no
+  label, two calls in a row fold, or one call with a thought beside it.
 - The header turns red only when **every** call failed or the label says `failed`
   (`activityGroupOutcome`, each call judged by `toolCallOutcome` as its card judges it); mixed outcomes
   stay neutral. A backgrounded call's `background_task_status` error attachment is not counted.
@@ -986,10 +986,10 @@ boundary and put the user's words inside a tool block.
   saved message's `ActivityGroup`, above the text (`LiveActivity`). Whatever is a result or waits on
   the user stays outside. Open state reaches the saved group through `rememberCarriedExpansion`
   (`LIVE_REPLY`). Compare's lanes never group, live or saved.
-- **Steps are `ActivityRow`s**, never cards, and a step's files, images, artifacts and Apps are drawn
-  outside the fold (`ActivityGroupOutput`).
-- "Preparing {tool}" (`on_tool_preparation`) shows on the generic card only; MCP and action tools keep
-  their name.
+- **A step is an `ActivityRow`**, not a card, unless it waits on the user or holds a conversation of its
+  own. Its files, images, artifacts and Apps are drawn outside the fold (`ActivityGroupOutput`).
+- "Preparing {tool}" (`on_tool_preparation`) shows on the generic row and the live group's header only;
+  MCP and action tools keep their name.
 - **Steers** render as a user turn where they entered. A handoff AT the resume point keeps the
   pre-handoff author; a handed-off agent known only by id gets a neutral badge.
 - **Per-part collapse state is keyed and saveable** (`stateKey`), never positional `remember`.

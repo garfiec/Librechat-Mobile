@@ -1068,6 +1068,11 @@
     <string name="chat_appearance_text_size">文字サイズ</string>
     <string name="chat_appearance_title_bar">タイトルバーの表示</string>
     <string name="chat_appearance_title_position">タイトルの位置</string>
+    <string name="chat_appearance_step_lines">ステップの線</string>
+    <string name="step_lines_curved">曲線の枝</string>
+    <string name="step_lines_curved_desc">返答のアクションの各ステップへ曲線の枝を伸ばします</string>
+    <string name="step_lines_thread">一本線</string>
+    <string name="step_lines_thread_desc">返答のアクションのアイコンを一本の線でつなぎます</string>
     <string name="chat_appearance_sample_title">リスボンの1日</string>
     <string name="chat_appearance_sample_agent">旅行プランナー</string>
     <string name="chat_appearance_sample_you">あなた</string>

@@ -61,6 +61,7 @@ import com.garfiec.librechat.core.model.preferences.ContextBarPlacement
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
+import com.garfiec.librechat.core.model.preferences.StepLineStyle
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnOutcome
 import com.garfiec.librechat.core.model.usage.ContextDetailPreset
@@ -286,6 +287,7 @@ internal class ChatViewModelTestFixture {
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.FollowResponse) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.ActionsOpenByDefault) } returns MutableStateFlow(false)
+        every { preferenceStore.observe(AppPreferences.StepLines) } returns MutableStateFlow(StepLineStyle.CURVED)
         every { preferenceStore.observe(AppPreferences.HandsFreeConversation) } returns MutableStateFlow(false)
         every { composerToolPinsStore.observe() } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null
