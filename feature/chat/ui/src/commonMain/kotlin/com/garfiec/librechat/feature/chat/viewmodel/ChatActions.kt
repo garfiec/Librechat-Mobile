@@ -264,6 +264,9 @@ interface ChatActions {
 
     fun closeQuoteReply()
 
+    /** Opens the shown saved side chat as the main chat. */
+    fun openSideChatAsMain()
+
     /** Opens the side chat with [passage] on its next question. */
     fun askBeside(passage: String)
 

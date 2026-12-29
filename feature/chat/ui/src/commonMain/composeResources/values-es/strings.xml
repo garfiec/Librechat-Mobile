@@ -1484,6 +1484,8 @@
     <string name="side_chat_placeholder">Pregunta aparte</string>
     <string name="side_chat_experimental">El chat aparte es una función experimental.</string>
     <string name="side_chat_empty">Pregunta lo que quieras sobre este chat. Ve el chat hasta su última respuesta. La respuesta se queda aquí y no se añade al chat.</string>
+    <string name="side_chat_empty_saved">Pregunta lo que quieras sobre este chat. Ve el chat hasta su última respuesta. Este chat aparte se guarda en tu lista como un chat independiente.</string>
+    <string name="side_chat_open_main">Abrir como chat principal</string>
     <string name="side_chat_pull">Desliza para el chat aparte</string>
     <string name="side_chat_release">Suelta para el chat aparte</string>
     <string name="side_chat_preparing">Preparando el chat…</string>

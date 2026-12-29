@@ -64,6 +64,7 @@ import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.Preset
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.isTraceViewerEnabled
+import com.garfiec.librechat.core.model.config.savedSideChatsAvailable
 import com.garfiec.librechat.core.model.content.speechTextOf
 import com.garfiec.librechat.core.model.content.stripCitations
 import com.garfiec.librechat.core.model.error.UserKeyError
@@ -74,6 +75,7 @@ import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.pullrequest.pullRequestsAvailable
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnReceiptSource
 import com.garfiec.librechat.core.model.request.ToolApprovalResolution
@@ -459,7 +461,7 @@ class ChatViewModel(
         onShown = codeRunDelegate::ensureLoaded,
     )
 
-    // Side chat: questions about this chat answered in a hidden copy of it; its own flow, read by the
+    // Side chat: questions about this chat answered in a copy of it; its own flow, read by the
     // sheet only.
     private val sideChatDelegate = SideChatDelegate(
         scope = viewModelScope,
@@ -478,6 +480,18 @@ class ChatViewModel(
     init {
         viewModelScope.launch {
             _uiState.map { it.sideChatTipMessageId }.distinctUntilChanged().collect(sideChatDelegate::onTipChanged)
+        }
+        viewModelScope.launch {
+            combine(
+                preferenceStore.observe(AppPreferences.SideChats),
+                configRepository.startupConfig,
+                configRepository.detectedBackend,
+                // The server keeps a fork of a temporary chat temporary, so it can't be a saved one.
+                _uiState.map { it.isTemporaryChat }.distinctUntilChanged(),
+            ) { storage, config, backend, temporary ->
+                storage == SideChatStorage.SAVED && !temporary && config.savedSideChatsAvailable(backend)
+            }
+                .collect(sideChatDelegate::setSaved)
         }
     }
 
@@ -2006,7 +2020,10 @@ class ChatViewModel(
     }
 
     /** Whether this chat is on screen, in an app in the foreground. */
-    fun onVisibilityChanged(visible: Boolean) = handsFreeDelegate.onVisibilityChanged(visible)
+    fun onVisibilityChanged(visible: Boolean) {
+        sideChatDelegate.onVisibilityChanged(visible)
+        handsFreeDelegate.onVisibilityChanged(visible)
+    }
 
     /** Whether a sheet, a dialog or the drawer is over the chat. */
     fun onCoveredChanged(covered: Boolean) = handsFreeDelegate.onCoveredChanged(covered)
@@ -2360,6 +2377,10 @@ class ChatViewModel(
     override fun stopSideChat() = sideChatDelegate.stop()
     override fun newSideChat() = sideChatDelegate.newSideChat()
     override fun selectSideChat(id: Int) = sideChatDelegate.selectSideChat(id)
+    override fun openSideChatAsMain() {
+        val id = sideChatDelegate.openAsMain() ?: return
+        _uiState.update { it.copy(actions = it.actions.copy(forkedConversationId = id)) }
+    }
     override fun removeSideChatQuote(quote: String) = sideChatDelegate.removeQuote(quote)
 
     // Search

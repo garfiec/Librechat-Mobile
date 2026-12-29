@@ -60,7 +60,7 @@ private fun AdvancedSettingsHost(section: AdvancedSection?) {
     AdvancedSettingsContent(
         section = section,
         chat = ChatSettingsUiState(clientImageResizeAdmin = true),
-        gates = ChatSettingsGates(contextUsage = true),
+        gates = ChatSettingsGates(contextUsage = true, savedSideChats = true),
         artifactLibraries = FlaggedArtifactLibraries.SUBJECTS.map { ArtifactLibraryChoice(it, ArtifactLibraryDecision.ASK) },
         data = DataSettingsUiState(codeExecutionEnabled = true, logsBufferBytes = 1_240_000),
         general = GeneralSettingsUiState(

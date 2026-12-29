@@ -1432,6 +1432,8 @@
     <string name="side_chat_placeholder">横から質問</string>
     <string name="side_chat_experimental">サイドチャットは試験運用中の機能です。</string>
     <string name="side_chat_empty">このチャットについて何でも質問できます。最後の返信までのチャット内容を参照します。回答はここに残り、チャットには追加されません。</string>
+    <string name="side_chat_empty_saved">このチャットについて何でも質問できます。最後の返信までのチャット内容を参照します。このサイドチャットは別のチャットとして一覧に保存されます。</string>
+    <string name="side_chat_open_main">メインのチャットとして開く</string>
     <string name="side_chat_pull">引っぱってサイドチャット</string>
     <string name="side_chat_release">離してサイドチャット</string>
     <string name="side_chat_preparing">チャットを準備しています…</string>

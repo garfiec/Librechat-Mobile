@@ -257,6 +257,12 @@
     <string name="web_search_first_librechat_desc">Tìm kiếm của máy chủ, kèm nguồn. Dùng tìm kiếm tích hợp của mô hình khi máy chủ chưa thiết lập tìm kiếm.</string>
     <string name="web_search_first_built_in">Ưu tiên tìm kiếm tích hợp</string>
     <string name="web_search_first_built_in_desc">Tìm kiếm riêng của nhà cung cấp mô hình (OpenAI, Claude, Gemini, OpenRouter). Dùng tìm kiếm LibreChat cho các mô hình khác.</string>
+    <string name="side_chats_title">Trò chuyện bên lề</string>
+    <string name="side_chats_desc">Trò chuyện bên lề trả lời câu hỏi về một cuộc trò chuyện mà không thêm gì vào đó. Chọn nơi lưu các câu hỏi này. Áp dụng cho các cuộc trò chuyện bên lề bạn bắt đầu từ bây giờ.</string>
+    <string name="side_chats_temporary">Trò chuyện bên lề của Switchboard</string>
+    <string name="side_chats_temporary_desc">Khuyên dùng. Diễn ra trong một bản sao ẩn, bị xóa khi bạn rời cuộc trò chuyện, nên danh sách luôn gọn gàng và không có gì phải dọn. Kết thúc khi cuộc trò chuyện tiếp diễn và không thể giữ lại.</string>
+    <string name="side_chats_saved">Trò chuyện bên lề của LibreChat</string>
+    <string name="side_chats_saved_desc">Giống như LibreChat trên web. Mỗi cuộc trò chuyện bên lề được lưu vào danh sách thành một cuộc trò chuyện riêng, cùng tên với bản gốc và không có liên kết quay lại. Bạn có thể mở nó làm cuộc trò chuyện chính và tiếp tục ở đó, nhưng phải tự xóa những cuộc không cần đến.</string>
     <string name="chat_header_content_title_option">Tiêu đề</string>
     <string name="chat_header_content_model">Mô hình</string>
     <string name="chat_header_content_none">Không hiển thị</string>

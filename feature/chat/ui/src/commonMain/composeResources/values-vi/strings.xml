@@ -1340,6 +1340,8 @@
     <string name="side_chat_placeholder">Hỏi bên lề</string>
     <string name="side_chat_experimental">Trò chuyện bên lề là tính năng thử nghiệm.</string>
     <string name="side_chat_empty">Hỏi bất cứ điều gì về cuộc trò chuyện này. Nó thấy cuộc trò chuyện đến câu trả lời cuối cùng. Câu trả lời ở lại đây và không được thêm vào cuộc trò chuyện.</string>
+    <string name="side_chat_empty_saved">Hỏi bất cứ điều gì về cuộc trò chuyện này. Nó thấy cuộc trò chuyện đến câu trả lời cuối cùng. Cuộc trò chuyện bên lề này được lưu vào danh sách thành một cuộc trò chuyện riêng.</string>
+    <string name="side_chat_open_main">Mở làm cuộc trò chuyện chính</string>
     <string name="side_chat_pull">Kéo để mở trò chuyện bên lề</string>
     <string name="side_chat_release">Thả để mở trò chuyện bên lề</string>
     <string name="side_chat_preparing">Đang chuẩn bị cuộc trò chuyện…</string>

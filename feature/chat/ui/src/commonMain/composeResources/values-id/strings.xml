@@ -1340,6 +1340,8 @@
     <string name="side_chat_placeholder">Tanya di samping</string>
     <string name="side_chat_experimental">Obrolan samping adalah fitur eksperimental.</string>
     <string name="side_chat_empty">Tanyakan apa saja tentang obrolan ini. Ia melihat obrolan sampai balasan terakhirnya. Jawabannya tetap di sini dan tidak ditambahkan ke obrolan.</string>
+    <string name="side_chat_empty_saved">Tanyakan apa saja tentang obrolan ini. Ia melihat obrolan sampai balasan terakhirnya. Obrolan samping ini disimpan di daftar Anda sebagai obrolan terpisah.</string>
+    <string name="side_chat_open_main">Buka sebagai obrolan utama</string>
     <string name="side_chat_pull">Tarik untuk obrolan samping</string>
     <string name="side_chat_release">Lepas untuk obrolan samping</string>
     <string name="side_chat_preparing">Menyiapkan obrolan…</string>

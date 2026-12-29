@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.settings.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ArtifactLibraryConsentStore
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
@@ -13,6 +14,7 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.contextGaugeEnabled
 import com.garfiec.librechat.core.model.config.presetsMenuEnabled
+import com.garfiec.librechat.core.model.config.savedSideChatsAvailable
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -23,6 +25,7 @@ import com.garfiec.librechat.core.model.preferences.ArtifactLibrarySubject
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
 import com.garfiec.librechat.core.model.preferences.FlaggedArtifactLibraries
 import com.garfiec.librechat.core.model.preferences.LatexRenderer
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
 import com.garfiec.librechat.core.model.preferences.TTS_SOURCE_SERVER
 import com.garfiec.librechat.core.model.preferences.UploadRoutingMode
@@ -42,12 +45,14 @@ internal fun chatSettingsGates(
     config: StartupConfig?,
     backendVersion: String?,
     role: UserRolePermissions?,
+    backend: DetectedBackend? = null,
 ): ChatSettingsGates {
     val iface = config?.interfaceConfig
     return ChatSettingsGates(
         contextUsage = iface.contextGaugeEnabled(backendVersion),
         presets = iface.presetsMenuEnabled(),
         apiKeys = role.hasAccessOrPermissive(PermissionType.REMOTE_AGENTS, Permission.USE),
+        savedSideChats = config.savedSideChatsAvailable(backend),
     )
 }
 
@@ -88,6 +93,7 @@ class ChatSettingsViewModel(
         configRepository.startupConfig,
         configRepository.detectedBackendVersion,
         roleRepository.userPermissions,
+        configRepository.detectedBackend,
         ::chatSettingsGates,
     ).stateIn(viewModelScope, SharingStarted.Eagerly, ChatSettingsGates())
 
@@ -180,6 +186,10 @@ class ChatSettingsViewModel(
 
     fun setPreferLastUsedModel(prefer: Boolean) {
         prefsController.setPreferLastUsedModel(prefer)
+    }
+
+    fun setSideChatStorage(storage: SideChatStorage) {
+        prefsController.setSideChatStorage(storage)
     }
 
     fun setWebSearchFirst(first: WebSearchPreference) {

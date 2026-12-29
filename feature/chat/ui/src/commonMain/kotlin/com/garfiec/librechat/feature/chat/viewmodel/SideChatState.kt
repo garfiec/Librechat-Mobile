@@ -5,7 +5,7 @@ import com.garfiec.librechat.core.model.Message
 import kotlin.time.Instant
 
 /**
- * A side chat: questions about the chat answered in a hidden copy of it, never added to the chat.
+ * A side chat: questions about the chat answered in a copy of it, never added to the chat.
  * Its own flow, outside [ChatUiState], so a side reply streaming recomposes only the sheet.
  */
 @Immutable
@@ -38,6 +38,8 @@ data class SideChatState(
     val lastActivity: Instant? = null,
     /** This chat's other side chats, each with at least one answered question, oldest first. */
     val others: List<SideChatSummary> = emptyList(),
+    /** Kept in the chat list as a chat of its own (`SideChatStorage.SAVED`), so it can be opened there. */
+    val saved: Boolean = false,
 ) {
     val busy: Boolean get() = phase != SideChatPhase.IDLE
 

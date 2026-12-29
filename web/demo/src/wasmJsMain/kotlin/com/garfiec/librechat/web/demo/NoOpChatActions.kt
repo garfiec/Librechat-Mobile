@@ -112,6 +112,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun askSideChat(text: String) {}
     override fun stopSideChat() {}
     override fun newSideChat() {}
+    override fun openSideChatAsMain() {}
     override fun selectSideChat(id: Int) {}
     override fun openSearch() {}
     override fun closeSearch() {}

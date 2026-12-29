@@ -1484,6 +1484,8 @@
     <string name="side_chat_placeholder">Pergunte à parte</string>
     <string name="side_chat_experimental">O chat paralelo é um recurso experimental.</string>
     <string name="side_chat_empty">Pergunte o que quiser sobre este chat. Vê o chat até a última resposta. A resposta fica aqui e não é adicionada ao chat.</string>
+    <string name="side_chat_empty_saved">Pergunte o que quiser sobre este chat. Vê o chat até a última resposta. Este chat paralelo é salvo na sua lista como um chat separado.</string>
+    <string name="side_chat_open_main">Abrir como chat principal</string>
     <string name="side_chat_pull">Puxe para o chat paralelo</string>
     <string name="side_chat_release">Solte para o chat paralelo</string>
     <string name="side_chat_preparing">Preparando o chat…</string>

@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.model.preferences.ChatHeaderAlignment
 import com.garfiec.librechat.core.model.preferences.ChatHeaderContent
 import com.garfiec.librechat.core.model.preferences.ContextBarPlacement
 import com.garfiec.librechat.core.model.preferences.DuringRunAction
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.StarredModelsDisplay
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnOutcome
@@ -288,6 +289,7 @@ internal class ChatViewModelTestFixture {
         every { composerToolPinsStore.observe() } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirst
+        every { preferenceStore.observe(AppPreferences.SideChats) } returns MutableStateFlow(SideChatStorage.TEMPORARY)
         coEvery { conversationWebSearchStore.get(any()) } returns null
         coEvery { conversationWebSearchStore.specTools(any()) } returns null
         coEvery { agentToolsRepository.verifyToolAuth(ToolConstants.WEB_SEARCH) } answers {

@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.datastore
 import com.garfiec.librechat.core.common.ChannelPolicy
 import com.garfiec.librechat.core.common.DistributionChannel
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
+import com.garfiec.librechat.core.model.preferences.SideChatStorage
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,6 +57,7 @@ class AppPreferencesTest {
             "compare_sync_scroll" to everyChannel(true),
             "prefer_last_used_model" to everyChannel(false),
             "web_search_first" to everyChannel(WebSearchPreference.LIBRECHAT_FIRST),
+            "side_chat_storage" to everyChannel(SideChatStorage.TEMPORARY),
             "drawer_pinned_destinations" to everyChannel(emptyList<String>()),
             "artifact_library_answers" to everyChannel(emptyList<String>()),
             "server_certificates" to everyChannel(emptyList<Any>()),

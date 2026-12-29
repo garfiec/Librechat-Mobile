@@ -1432,6 +1432,8 @@
     <string name="side_chat_placeholder">旁边问一句</string>
     <string name="side_chat_experimental">旁聊是实验性功能。</string>
     <string name="side_chat_empty">可以就此聊天提任何问题。它能看到此聊天直到最后一条回复。回答留在这里，不会加入聊天。</string>
+    <string name="side_chat_empty_saved">可以就此聊天提任何问题。它能看到此聊天直到最后一条回复。此旁聊会作为独立聊天保存到聊天列表。</string>
+    <string name="side_chat_open_main">作为主聊天打开</string>
     <string name="side_chat_pull">下拉打开旁聊</string>
     <string name="side_chat_release">松开打开旁聊</string>
     <string name="side_chat_preparing">正在准备聊天…</string>
