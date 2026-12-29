@@ -38,13 +38,17 @@ internal class KeepFormattingTransformation(private val paste: FormattedPaste) :
             val end = (0 until changes.changeCount).maxOf { changes.getOriginalRange(it).max }
             val inserted = after.substring(start, after.length - (before.length - end))
             val selected = originalSelection
+            // Beside a marker the caret can stand as a selection of the marker, which holds nothing to delete.
+            val formatting = ComposerFormatting(before)
+            val isCaret = !formatting.showsAny(selected.min, selected.max)
+            val backspace = isCaret && start < selected.max && !formatting.showsAny(selected.max, end)
             // A keyboard deletes a selection together with "nothing before the caret", and Compose looks
             // that nothing up among the markers of the old text: it takes letters after the selection too.
-            if (inserted.isEmpty() && !selected.collapsed && start <= selected.min && end >= selected.max) {
-                keepComposerFormatting(before, selected.min, selected.max, "", selected = true)
+            if (inserted.isEmpty() && !isCaret && start <= selected.min && end >= selected.max) {
+                keepComposerFormatting(before, selected.min, selected.max, "", backspace = false)
                     ?: ComposerEdit(before.removeRange(selected.min, selected.max), selected.min)
             } else {
-                keepComposerFormatting(before, start, end, inserted, selected = !selected.collapsed) ?: return
+                keepComposerFormatting(before, start, end, inserted, backspace) ?: return
             }
         }
         if (edit.text != after) {

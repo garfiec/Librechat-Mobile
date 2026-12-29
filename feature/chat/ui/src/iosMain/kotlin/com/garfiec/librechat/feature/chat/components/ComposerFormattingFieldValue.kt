@@ -45,7 +45,9 @@ internal fun keepFormatting(old: TextFieldValue, new: TextFieldValue, paste: For
     if (new.text == old.text) return new
     val markdown = paste.take()?.takeUnless { isInCodeBlock(old.text, old.selection.min) }
     val edit = if (markdown == null) {
-        keepComposerFormatting(old.text, new.text, new.selection.max, selected = !old.selection.collapsed)
+        val isCaret = !ComposerFormatting(old.text).showsAny(old.selection.min, old.selection.max)
+        val backspace = isCaret && new.selection.max < old.selection.max
+        keepComposerFormatting(old.text, new.text, new.selection.max, backspace)
     } else {
         pasteComposerMarkdown(old.text, old.selection.min, old.selection.max, markdown)
     }

@@ -70,8 +70,8 @@ class ComposerFormattingTest {
 
     @Test
     fun `deleting a selected letter and shortening a word are not a backspace`() {
-        assertEquals(" b", keepComposerFormatting("**a** b", 0, 5, "", selected = true)?.text)
-        assertEquals("**bol**", keepComposerFormatting("**bold**", 5, 8, "", selected = true)?.text)
+        assertEquals(" b", keepComposerFormatting("**a** b", 0, 5, "", backspace = false)?.text)
+        assertEquals("**bol**", keepComposerFormatting("**bold**", 5, 8, "", backspace = false)?.text)
         assertEquals("a **bold** ", type("a **bolds**", "bolds", "bold "))
     }
 
@@ -111,6 +111,8 @@ class ComposerFormattingTest {
         assertEquals("one two", shown("*one **two***"))
         assertEquals("one two three", shown("***one *two* three***"))
         assertEquals("a * b c", shown("**a * b** c"))
+        assertEquals("oldi b", shown("**old***i* b"))
+        assertEquals("iold", shown("*i***old**"))
     }
 
     @Test
@@ -148,6 +150,49 @@ class ComposerFormattingTest {
         assertEquals("- a", pasteComposerMarkdown("old", 0, 3, "- a").text)
         assertEquals("x\n- a", pasteComposerMarkdown("x\n", 2, 2, "- a").text)
         assertEquals("a **b** c", pasteComposerMarkdown("a  c", 2, 2, "**b**").text)
+    }
+
+    @Test
+    fun `formatted text pasted over or beside formatted text joins it or stands apart`() {
+        assertEquals("**new**", pasteComposerMarkdown("**old**", 2, 5, "**new**").text)
+        assertEquals("**oldnew**", pasteComposerMarkdown("**old**", 5, 5, "**new**").text)
+        assertEquals("**newold**", pasteComposerMarkdown("**old**", 2, 2, "**new**").text)
+        assertEquals("**oxld**", pasteComposerMarkdown("**old**", 3, 3, "**x**").text)
+        assertEquals("**o**[x](http://a)**ld**", pasteComposerMarkdown("**old**", 3, 3, "[x](http://a)").text)
+        assertEquals(ComposerEdit("**o**\n\n- x\n\n**ld**", 12), pasteComposerMarkdown("**old**", 3, 3, "- x"))
+        assertEquals("# New", pasteComposerMarkdown("# Old", 2, 5, "# New").text)
+        assertEquals("**new**", keepComposerFormatting("**old**", 2, 5, "**new**")?.text)
+        assertEquals("*i***old**", pasteComposerMarkdown("**bold**", 2, 3, "*i*").text)
+        for (caret in listOf(0 to 0, 0 to 2, 2 to 2)) {
+            assertEquals("- x\n\n# Title", pasteComposerMarkdown("# Title", caret.first, caret.second, "- x").text)
+        }
+    }
+
+    @Test
+    fun `formatted words that come to touch are joined`() {
+        assertEquals("**ab**", keepComposerFormatting("**a** **b**", 5, 6, "", backspace = false)?.text)
+        assertEquals("**ab**", keepComposerFormatting("**a** **b**", 5, 6, "")?.text)
+        assertEquals("**a**~~b~~", keepComposerFormatting("**a** ~~b~~", 5, 6, "")?.text)
+    }
+
+    @Test
+    fun `typing at the start of a heading stays in it and an apostrophe stays in its word`() {
+        assertEquals("# xTitle", insert("# Title", 0, "x"))
+        assertEquals("\n# Title", insert("# Title", 0, "\n"))
+        assertEquals("\n# Title", insert("# Title", 2, "\n"))
+        assertEquals("# xTitle", insert("# Title", 2, "x"))
+        assertEquals("**don't**", insert("**don**", 5, "'t"))
+    }
+
+    @Test
+    fun `a selection of a marker alone shows nothing`() {
+        val formatting = ComposerFormatting("a **b**")
+        assertEquals(listOf(false, false, true), listOf(2 to 2, 2 to 4, 2 to 5).map { (start, end) -> formatting.showsAny(start, end) })
+    }
+
+    @Test
+    fun `deleting forwards takes the letter`() {
+        assertEquals("**bol**", keepComposerFormatting("**bold**", 5, 8, "", backspace = false)?.text)
     }
 
     @Test

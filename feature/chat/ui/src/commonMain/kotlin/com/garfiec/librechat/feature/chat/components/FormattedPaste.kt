@@ -27,7 +27,8 @@ class FormattedPaste {
 
     /** Keeps the field's last selection: a copy or cut collapses it before the clipboard changes. */
     fun selected(draft: String, range: TextRange) {
-        if (!range.collapsed) selection = draft to range
+        if (range.collapsed) return
+        if (ComposerFormatting(draft).showsAny(range.min, range.max)) selection = draft to range
     }
 
     fun lastSelection(): ComposerSelection? = selection?.part()
