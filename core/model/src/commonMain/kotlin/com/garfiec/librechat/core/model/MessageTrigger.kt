@@ -3,7 +3,7 @@ package com.garfiec.librechat.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * What started a turn no person sent (0.8.10-rc1): a background task's completion, a schedule, an
+ * What started a turn no person sent (0.9.0-rc1): a background task's completion, a schedule, an
  * API key or an event subscription. The server writes it from the run it verified; later servers
  * may add fields but rename or remove none.
  */

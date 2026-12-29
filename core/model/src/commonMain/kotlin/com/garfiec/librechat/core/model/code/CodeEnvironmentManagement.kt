@@ -39,6 +39,8 @@ data class CodeEnvironmentsResponse(
     val environments: List<CodeEnvironmentSummary> = emptyList(),
     /** Empty unless self-service workers are on: then pairing is not offered. */
     val controlPlanes: List<CodeControlPlane> = emptyList(),
+    /** The address `lc-code setup` takes, when this user may approve a computer (0.9.0-rc1). */
+    val setupInstance: String? = null,
 )
 
 /** `POST /api/code-environments/pairings`. */
@@ -72,9 +74,23 @@ data class CodeEnvironmentResponse(val environment: CodeEnvironmentSummary? = nu
 /** The shell [CodeWorkerCommand.setup] writes for. */
 enum class CodeWorkerShell { POSIX, POWERSHELL }
 
-/** Upstream `createCodeWorkerSetupCommand`: pair the worker, then run it with a default workspace. */
+/** The commands Settings hands out for the user's machine. */
 object CodeWorkerCommand {
-    /** Web's Settings page passes both permissions on. */
+    /** What [computerSetup]'s first line installs, for a machine that uses Bun instead of npm. */
+    const val BUN_INSTALL = "bun add -g @librechat/code"
+
+    private val shellSafeAddress = Regex("[A-Za-z0-9_:/.%-]+")
+
+    /** Upstream `createComputerSetupCommand`: install the worker and start a setup to approve. */
+    fun computerSetup(instance: String): String {
+        val address = if (shellSafeAddress.matches(instance)) instance else quotePosix(instance)
+        return "npm install -g @librechat/code\nlc-code setup $address"
+    }
+
+    /**
+     * Upstream `createCodeWorkerSetupCommand`: pair the worker, then run it with a default workspace.
+     * Web's Settings page passes both permissions on. Holds the one-time code: never log it.
+     */
     fun setup(
         pairing: CodeWorkerPairing,
         shell: CodeWorkerShell,

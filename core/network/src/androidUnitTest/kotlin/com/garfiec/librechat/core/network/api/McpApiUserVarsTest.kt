@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.mcp.McpUserVar
+import com.garfiec.librechat.core.model.mcp.McpUserVarFlags
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -49,22 +50,33 @@ class McpApiUserVarsTest {
         val server = api(
             """{"gh":{"type":"streamable-http","url":"https://gh.example.test/mcp","customUserVars":{""" +
                 """"TOKEN":{"title":"Token","description":"A <a href='https://x.test'>token</a>"},""" +
-                """"USER":{"title":"Username","description":"","sensitive":false}}}}""",
+                """"USER":{"title":"Username","description":"","sensitive":false,"optional":true}}}}""",
         ).listServers().single()
 
         assertThat(server.customUserVars).containsExactly(
             McpUserVar("TOKEN", "Token", "A <a href='https://x.test'>token</a>", sensitive = true),
-            McpUserVar("USER", "Username", "", sensitive = false),
+            McpUserVar("USER", "Username", "", sensitive = false, optional = true),
         ).inOrder()
     }
 
     @Test
     fun `which variables are set comes from the auth-values route`() = runTest {
-        val flags = api("""{"success":true,"serverName":"my gh","authValueFlags":{"TOKEN":true,"USER":false}}""")
+        val saved = api("""{"success":true,"serverName":"my gh","authValueFlags":{"TOKEN":true,"USER":false}}""")
             .getUserVarFlags("my gh")
 
-        assertThat(flags).containsExactly("TOKEN", true, "USER", false)
+        assertThat(saved).isEqualTo(McpUserVarFlags(mapOf("TOKEN" to true, "USER" to false)))
         assertThat(requests.single().url.encodedPath).isEqualTo("/api/mcp/my%20gh/auth-values")
+    }
+
+    @Test
+    fun `a value the server shows and a stored sign-in are read`() = runTest {
+        val saved = api(
+            """{"success":true,"serverName":"gh","authValueFlags":{"TOKEN":true,"USER":true},""" +
+                """"authValues":{"USER":"ada"},"signedIn":true}""",
+        ).getUserVarFlags("gh")
+
+        assertThat(saved.values).containsExactly("USER", "ada")
+        assertThat(saved.signedIn).isTrue()
     }
 
     @Test

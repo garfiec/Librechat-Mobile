@@ -85,5 +85,6 @@ enum class MarketplaceBuiltinLabel {
     FILE_SEARCH,
     WEB_SEARCH,
     FILE_CONTEXT,
+    MEMORY,
     ASK_USER_QUESTION,
 }

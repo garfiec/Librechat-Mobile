@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.components.artifact
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.http.SslError
 import android.view.MotionEvent
 import android.view.ViewGroup
@@ -71,7 +72,7 @@ internal fun ArtifactWebPage(
     backThroughHistory: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val bgColor = MaterialTheme.colorScheme.surface.toArgb()
+    val bgColor = if (ArtifactWebContent.bringsOwnLook(type)) Color.WHITE else MaterialTheme.colorScheme.surface.toArgb()
     val errorTitle = stringResource(Res.string.artifact_preview_failed)
     val errorColors = ErrorPageColors(
         background = MaterialTheme.colorScheme.surface.toArgb(),

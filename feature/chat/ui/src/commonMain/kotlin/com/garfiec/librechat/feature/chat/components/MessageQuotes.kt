@@ -27,9 +27,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Renders the verbatim excerpts a user referenced on a turn (v0.8.7 `message.quotes`).
  * Display-only: each excerpt is a left-accented "quote" block above the user's text.
- * Created on web, and on Android via the selection toolbar's "Add to chat"
- * (`AddToChatSelectionMenu` → the composer's attachment strip, `ComposerDraftStrip`); iOS still
- * displays only.
+ * Staged by quoting a selection ([SelectionActions]) into the composer's attachment strip
+ * (`ComposerDraftStrip`).
  */
 @Composable
 internal fun MessageQuotes(

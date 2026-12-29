@@ -90,6 +90,8 @@ import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.KeyRepositoryImpl
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.MarketplaceRepositoryImpl
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
@@ -360,7 +362,7 @@ val dataModule = module {
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
         )
     }
-    // Eager: it seeds the certificate registry before anything shows a server's certificate.
+    // Eager: it seeds the certificate registry and client certificates before anything connects.
     single(createdAtStart = true) {
         ServerCertificateStore(
             preferences = get(),
@@ -368,6 +370,9 @@ val dataModule = module {
             trustStore = get(),
             roster = get(),
             appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+            clientCertStore = get(),
+            secure = get(),
+            ioDispatcher = get(KoinQualifiers.IO),
         )
     }
     // Eager for the same reason: the icon must be on the roster and in the image cache before a
@@ -618,6 +623,10 @@ val dataModule = module {
             activeAccountProvider = get(),
             artifacts = get(),
         )
+    }
+
+    single<LiveArtifactsRepository> {
+        LiveArtifactsRepositoryImpl(api = get(), configRepository = get(), activeAccountProvider = get(), json = get())
     }
 
     single<ArtifactsRepository> {

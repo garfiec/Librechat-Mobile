@@ -37,6 +37,8 @@ data class ProjectChatsUiState(
     val projectDeleted: Boolean = false,
     /** The Edit sheet's description cap (`projects.maxDescriptionLength`). */
     val descriptionLimit: Int = ChatProjectLimits.DEFAULT_MAX_DESCRIPTION_LENGTH,
+    /** The delete dialog offers to move the chat's files to Trash. */
+    val canTrashFiles: Boolean = false,
 ) {
     /** What the user may do with the loaded project; null until it loads. */
     val rights: ProjectRights? get() = project?.rights()

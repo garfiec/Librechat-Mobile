@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.datastore
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.prefetch.PrefetchDepth
+import com.garfiec.librechat.core.model.server.ClientCertificate
 import com.garfiec.librechat.core.model.server.ServerCertificate
 import com.garfiec.librechat.core.model.server.TrustedCertificate
 import com.garfiec.librechat.core.model.server.WatchedServer
@@ -108,6 +109,17 @@ object AppPreferences {
     )
 
     /**
+     * Metadata for client certificates configured per server (`ClientCertificateStore`), as JSON.
+     * Private keys and passphrases are never stored here; they live in `SecureValueStore` or the OS KeyChain.
+     */
+    val ClientCertificates = stringPreference(
+        "client_certificates",
+        default = always(emptyList()),
+        decode = { stored -> runCatching { certificateJson.decodeFromString<List<ClientCertificate>>(stored) }.getOrNull() },
+        encode = { certificateJson.encodeToString(it) },
+    )
+
+    /**
      * The root authority remembered for each saved server, and whether a change is blocked
      * (`ServerTrustStore.watched`), as JSON. Read and written only by [ServerCertificateStore].
      */
@@ -126,6 +138,19 @@ object AppPreferences {
      * `collapseLongUserMessages`, Settings › Chat, on by default as on web).
      */
     val CollapseLongUserMessages = boolPreference("collapse_long_user_messages", default = always(true))
+
+    /**
+     * Whether the chat scrolls along with a reply while it is written (web's `followResponse`, on by
+     * default as on web). Off, only the reader moves the thread.
+     */
+    val FollowResponse = boolPreference("follow_response", default = always(true))
+
+    /**
+     * Whether the microphone opens again once the reply to a spoken message has been read aloud
+     * (web's `handsFreeMode`, off by default as on web). It also needs dictation to stop at a pause
+     * and send itself, and replies to be read aloud.
+     */
+    val HandsFreeConversation = boolPreference("hands_free_conversation", default = always(false))
 
     /**
      * Whether large images are scaled down before upload (web's `clientImageResize`, on by default as
@@ -185,9 +210,12 @@ object AppPreferences {
             ArtifactLibraryAnswers,
             ServerCertificates,
             TrustedCertificates,
+            ClientCertificates,
             WatchedServers,
             CertificateChangeWarning,
             CollapseLongUserMessages,
+            FollowResponse,
+            HandsFreeConversation,
             ClientImageResize,
             ReplyNotifications,
             ScheduledChatNotifications,

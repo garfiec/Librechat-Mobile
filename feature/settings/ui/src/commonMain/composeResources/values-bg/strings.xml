@@ -865,7 +865,7 @@
     <string name="code_execution_title">Изпълнение на код</string>
     <string name="code_execution_summary">Машини, сдвояване и работни пространства</string>
     <string name="code_environments">Среди за код</string>
-    <string name="code_environments_description">Свържете изолиран работен процес на librechat-code, който работи на виртуална машина под ваш контрол. Работният процес се свързва навън и трябва да има собствена изолирана среда и мрежови правила.</string>
+    <string name="code_environments_description">Позволете на агентите да работят в папка на вашия компютър или сървър, в изолирана среда. Компютърът не се нуждае от отворен порт.</string>
     <string name="default_stateful_workspace">Постоянно работно пространство по подразбиране</string>
     <string name="default_stateful_workspace_description">Прилага се, когато създавате нов агент. Съществуващите агенти запазват текущия си обхват на работното пространство.</string>
     <string name="stateful_code_environment_user">Потребителско работно пространство (препоръчително)</string>
@@ -941,7 +941,7 @@
     <string name="code_setup_commands">Команди в работното пространство</string>
     <string name="code_setup_enabled">Включено</string>
     <string name="code_setup_disabled">Изключено</string>
-    <string name="code_setup_plane">Оторизирана контролна равнина</string>
+    <string name="code_setup_plane">Къде да се добави този компютър</string>
     <string name="code_setup_plane_unavailable">Избраната контролна равнина вече не е налична.</string>
     <string name="code_setup_verify">Одобрявайте само настройка, която сте започнали вие. Сравнете кода за потвърждение и отпечатъка на публичния ключ с показаните на машината ви.</string>
     <string name="code_setup_command_warning">Командите могат да променят файлове независимо от настройката за записване на файлове в работното пространство. Изключването на записването на файлове не прави командите само за четене.</string>
@@ -1069,8 +1069,8 @@
     <string name="notifications_system_settings_description">Звук, заключен екран и други в настройките на устройството ви</string>
     <string name="notifications_scheduled">Планирани чатове</string>
     <string name="notifications_scheduled_description">Когато планиран чат се изпълни или сървърът ви постави някой на пауза</string>
-    <string name="server_certificates">Сертификати на сървърите</string>
-    <string name="server_certificates_subtitle">Как се доверява сертификатът за сигурност на всеки запазен сървър</string>
+    <string name="server_certificates">Сертификати</string>
+    <string name="server_certificates_subtitle">Доверие на сървъра и клиентски сертификати за всеки запазен сървър</string>
     <string name="server_certificates_cleartext">Нешифрована връзка (http), без сертификат</string>
     <string name="server_certificates_change_warning">Предупреждение при смяна на сертифициращия орган на сървър</string>
     <string name="server_certificates_change_warning_hint">Улавя проверка от служебна мрежа или приложение</string>
@@ -1113,4 +1113,18 @@
     <string name="import_error_update">Импортирането не можа да бъде актуализирано. Опитайте отново.</string>
     <string name="import_error_read">Избраният файл не може да бъде прочетен.</string>
     <string name="import_error_previews">Този експорт съдържа съкратен изход от инструменти, който би се импортирал непълен. Експортирайте чатовете отново от уеб версията.</string>
+    <string name="follow_response">Следване на новия текст, докато се пише отговор</string>
+    <string name="follow_response_desc">Когато е изключено, чатът остава там, където го превъртите</string>
+    <string name="hands_free_conversation">Разговор без ръце</string>
+    <string name="hands_free_conversation_desc">След като отговорът на казаното от вас бъде прочетен на глас, микрофонът се включва отново. Изключва се, ако не кажете нищо, напуснете чата или докоснете „Спиране“. Изисква „Изпращане, когато спра да говоря“, „Спиране при пауза“ и „Четене на отговорите на глас“.</string>
+    <string name="hands_free_conversation_missing">За да работи, е нужно и: %1$s</string>
+    <string name="api_key_own_chats">Само чатове, в които е участвал този ключ</string>
+    <string name="api_key_own_chats_label">Само собствени чатове</string>
+    <string name="api_key_own_chats_note">Ключът може да продължи чат от последния получен отговор и да вижда какво е било преди него. Другите ви чатове и всичко, което добавите по-късно, остават недостъпни за него. Не можете да промените това след създаването на ключа.</string>
+    <string name="code_environment_connect">Свързване на компютър</string>
+    <string name="code_environment_connect_description">Изпълнете тези команди на този компютър (macOS, Linux или WSL2). Настройката пита коя папка могат да използват агентите и какво могат да правят там, после отваря страница за одобрение в браузъра. Одобрете там или поставете връзката към страницата по-долу, за да одобрите тук.</string>
+    <string name="code_environment_connect_bun">С Bun вместо npm инсталирайте с: %1$s</string>
+    <string name="code_environment_use_pairing_code">Използване на код за сдвояване</string>
+    <string name="code_setup_only_plane">Този компютър ще бъде добавен към %1$s.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Клиентски сертификат</string>
 </resources>

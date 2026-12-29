@@ -252,4 +252,7 @@
     <string name="skill_revision_name_taken">Название этой версии уже занято другим навыком, поэтому её нельзя восстановить.</string>
     <string name="skill_revision_load_error">Не удалось загрузить эту версию.</string>
     <string name="skill_revision_unchanged">Инструкции совпадают с этой версией.</string>
+    <string name="skill_use_in_chats_off_info">Пока выключено, навык могут использовать только агенты, для которых его выбрал их создатель.</string>
+    <string name="skill_selected_agents">Разрешить агентам, которые его выбрали</string>
+    <string name="skill_selected_agents_info">Создатель агента может выбрать этот навык для своего агента. Выключите, чтобы навык не использовался и такими агентами.</string>
 </resources>

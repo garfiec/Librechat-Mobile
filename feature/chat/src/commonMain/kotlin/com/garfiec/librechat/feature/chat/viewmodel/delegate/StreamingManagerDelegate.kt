@@ -824,19 +824,16 @@ class StreamingManagerDelegate(
                 buffer.stopUpdater()
                 if (handle.state.isStreaming) {
                     handle.update {
-                        val stopped = content.resetLiveReply(false, buffer.currentText, buffer.currentThinking)
+                        content = content.resetLiveReply(false, buffer.currentText, buffer.currentThinking)
                             .copy(retryInfo = null)
-                        // Nothing reloads here, so a resumed reply's saved partial, hidden while it
-                        // streamed, comes back now that the bubble is gone.
-                        content = if (stopped.resumedReplyId == null) {
-                            stopped
-                        } else {
-                            stopped.copy(displayMessages = buildActiveMessagePath(stopped.messages, stopped.activeBranches))
-                        }
+                            .withResumedReplyShown()
                     }
                 }
                 // Keep the partial panes too — same intent as preserving streamingContent above.
                 comparisonDelegate.endStreaming(clearContent = false)
+                // After the reset above, which it would skip by clearing isStreaming, and before
+                // pause(), which holds a drained item only once it is back in the queue.
+                host.unsendUnlessSaved(currentTurnOptimisticUserMessageId, currentTurnCreated, turnFiles)
                 queueDelegate.pause()
                 // NO reload — see the reason's KDoc: a refetch here races the server's
                 // post-frame persistence and can lose both halves of the turn.
@@ -854,7 +851,7 @@ class StreamingManagerDelegate(
                 }
                 comparisonDelegate.endStreaming(clearContent = true)
                 queueDelegate.pause()
-                handle.state.conversationId?.let(host::reloadConversation)
+                host.reloadAfter(reason, handle.state.conversationId, streamOriginAccountId)
             }
             is StreamEndReason.ResumeExpired -> {
                 streamJob?.cancel()
@@ -865,7 +862,7 @@ class StreamingManagerDelegate(
                 // Safe here, unlike the abort paths: "expired" means the job completed and was
                 // cleaned up in the past — the resume gesture arrives at human latency, well
                 // clear of the emit-then-persist window.
-                handle.state.conversationId?.let(host::reloadConversation)
+                host.reloadAfter(reason, handle.state.conversationId, streamOriginAccountId)
             }
         }
     }
@@ -1073,7 +1070,7 @@ class StreamingManagerDelegate(
      * status route): asking again would get the same answer.
      */
     fun resumeOnOpen(conversationId: String, onAttached: () -> Unit = {}) =
-        resumeActiveStreamIfNeeded(conversationId, onAttached = onAttached)
+        resumeActiveStreamIfNeeded(conversationId, { host.reloadMissedReply(handle.state, conversationId) }, onAttached)
 
     /**
      * A server-started attach is announced once, so a status check that fails is retried rather
@@ -1210,7 +1207,7 @@ class StreamingManagerDelegate(
                         error = null
                         content = content.copy(retryInfo = null)
                     }
-                    host.reloadConversation(conversationId)
+                    host.reloadAfter(status.expiredEnd(), conversationId, streamOriginAccountId)
                     // The network error held the queue; a run the server reports completed releases it.
                     queueDelegate.releaseIfCompleted(status, pendingActionDelegate.generationEpoch)
                 }
@@ -1285,16 +1282,16 @@ private sealed interface StreamEndReason {
 
     /**
      * The abort POST failed (offline, 404, legacy backend) or the aborted final never arrived
-     * (watchdog). No frame is coming: stop locally, keep the partial on screen, and do NOT
-     * reload — the server may not have persisted yet (it saves only after emitting the frame),
-     * and the optimistic user message was never written to Room, so a refetch here can lose
-     * both. The next natural open reconciles.
+     * (watchdog). No frame is coming: stop locally, un-send a turn that never reached `created`,
+     * otherwise keep the partial on screen, and do NOT reload — the server may not have persisted
+     * yet (it saves only after emitting the frame), and the optimistic user message was never
+     * written to Room, so a refetch here can lose both. The next natural open reconciles.
      */
     data object AbortFallback : StreamEndReason
 
     /**
      * The server-side job was gone when this client came back to it. [outcome] and [outcomeEpoch]
-     * are the inactive status's `terminalOutcome` (0.8.10-rc1): how, and which, run ended there.
+     * are the inactive status's `terminalOutcome` (0.9.0-rc1): how, and which, run ended there.
      * Null when no status was read or the server reports none.
      */
     data class ResumeExpired(
@@ -1303,6 +1300,10 @@ private sealed interface StreamEndReason {
         val outcomeUserMessageId: String? = null,
         val outcomeResponseMessageId: String? = null,
     ) : StreamEndReason {
+        /** The server names an ending that saved no finished reply to read back. */
+        val stoppedOrFailed: Boolean
+            get() = outcome == TerminalOutcome.STATUS_ABORTED || outcome == TerminalOutcome.STATUS_ERROR
+
         /** The run that ended at [endedEpoch] completed: a stopped or failed run, or another run's outcome, is not. */
         fun completed(endedEpoch: Long?): Boolean =
             outcome == TerminalOutcome.STATUS_COMPLETE && endedEpoch != null && outcomeEpoch == endedEpoch
@@ -1317,7 +1318,7 @@ private sealed interface StreamEndReason {
      * The foreground resume's `checkStreamStatus` threw. Unlike [ResumeExpired], a transient
      * failure is NOT proof the stream ended, so preserve the partial and do NOT reload (a
      * refetch could race the server's still-in-flight persistence and drop it) — same teardown
-     * as [AbortFallback].
+     * as [AbortFallback], including the un-send of a turn that never reached `created`.
      */
     data object ResumeFailed : StreamEndReason
 
@@ -1442,6 +1443,16 @@ private fun StreamingHandle.clearExpiredRun(
     }
 }
 
+/**
+ * An open reads the messages beside the status check, so a run that ended between the two leaves the
+ * partial that read brought on screen. Not while that read is out: a reload would cancel it.
+ */
+private fun StreamingHost.reloadMissedReply(state: ChatUiState, conversationId: String) {
+    val tail = state.displayMessages.lastOrNull()?.message ?: return
+    val cutShort = tail.unfinished || tail.isCreatedByUser
+    if (cutShort && !state.isRefreshingMessages) reloadConversation(conversationId)
+}
+
 private fun StreamingHandle.settleRunStatus(statusRetry: RunStatusRetry) {
     statusRetry.stop()
     if (state.runStatusSettled) return
@@ -1468,7 +1479,7 @@ private fun PendingActionDelegate.applyStatus(status: ChatStatusResponse) {
 }
 
 /**
- * `/chat/status` for [conversationId]. A finished run's outcome (0.8.10-rc1) proves a run started at
+ * `/chat/status` for [conversationId]. A finished run's outcome (0.9.0-rc1) proves a run started at
  * its epoch, so the admissions it overtook retire as a live run's epoch retires them.
  */
 private suspend fun ChatRepository.runStatus(
@@ -1501,6 +1512,13 @@ private suspend fun Result<ChatAbortResponse>.orUnansweredAbort(
         claimSteers = steering::reclaimAborted,
     )
 }
+
+/**
+ * For an ending that reloads nothing: a resumed reply's saved partial, hidden while it streamed,
+ * comes back now that the bubble is gone.
+ */
+private fun MessagesState.withResumedReplyShown(): MessagesState =
+    if (resumedReplyId == null) this else copy(displayMessages = buildActiveMessagePath(messages, activeBranches))
 
 private val MessagesState.compactionPending: Boolean get() = isCompacting || compactionQueued
 
@@ -1548,3 +1566,13 @@ private fun MessagesState.withCreatedTurn(messageId: String, created: StreamEven
 
 private fun Result.Error.isRunReplaced(): Boolean =
     ServerErrorCode.generationCodeOf((exception as? ApiException)?.body) == ServerErrorCode.RUN_REPLACED
+
+/** The reload for a run that ended out of sight, retried unless the server says it was stopped or failed. */
+private fun StreamingHost.reloadAfter(reason: StreamEndReason, conversationId: String?, originAccount: AccountId?) {
+    if (conversationId == null) return
+    if (reason is StreamEndReason.ResumeExpired && reason.stoppedOrFailed) {
+        reloadConversation(conversationId)
+    } else {
+        reloadEndedRun(conversationId, originAccount)
+    }
+}

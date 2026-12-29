@@ -70,6 +70,7 @@ class DrawerPullRequestsTest {
             every { startupConfig } returns MutableStateFlow(
                 StartupConfig(pullRequestsEnabled = true, pullRequestsBatchVersion = 1),
             )
+            every { detectedBackend } returns MutableStateFlow(null)
             every { detectedBackendVersion } returns MutableStateFlow("0.8.9-rc1")
         }
         val repository = RecordingRepository(clock)

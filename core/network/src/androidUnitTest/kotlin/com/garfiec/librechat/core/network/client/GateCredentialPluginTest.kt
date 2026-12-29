@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -76,7 +77,6 @@ class GateCredentialPluginTest {
         assertThat(seen).isNull()
     }
 
-    /** Ktor's redirect copies every header but `Authorization` to the next host. */
     @Test
     fun `the bearer is stripped from an off-site redirect hop`() = runTest {
         val seenByHost = mutableMapOf<String, String?>()
@@ -93,6 +93,42 @@ class GateCredentialPluginTest {
 
         assertThat(seenByHost["chat.example.com"]).isEqualTo("Bearer at-1")
         assertThat(seenByHost["store.example.net"]).isNull()
+    }
+
+    /**
+     * With retry installed the inner plugins see a copy of each hop's request, so the off-site strip
+     * never reaches the request the next hop is built from, while Ktor's own strip does.
+     */
+    @Test
+    fun `a chain that leaves the server and returns carries the credential again`() = runTest {
+        listOf(
+            GateCredential.Bearer("at-1") to HttpHeaders.ProxyAuthorization,
+            GateCredential.Cookie("CF_Authorization=jwt") to HttpHeaders.Cookie,
+        ).forEach { (credential, header) ->
+            val sent = mutableListOf<List<String>>()
+            val engine = MockEngine { request ->
+                sent += request.headers.getAll(header).orEmpty()
+                when (sent.size) {
+                    1 -> respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://store.example.net/f"))
+                    2 -> respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "$SERVER/api/files/2"))
+                    else -> respond("bytes", HttpStatusCode.OK)
+                }
+            }
+            val client = HttpClient(engine) {
+                install(HttpRequestRetry)
+                install(GateCredentialPlugin) {
+                    provider = FakeGateProvider(current = credential)
+                    serverUrlProvider = FakeServerUrlProvider(SERVER)
+                }
+            }
+
+            client.get("$SERVER/api/files/1")
+
+            assertThat(sent).hasSize(3)
+            assertThat(sent[1]).isEmpty()
+            assertThat(sent[2]).isEqualTo(sent[0])
+            assertThat(sent[2]).hasSize(1)
+        }
     }
 
     @Test

@@ -6,10 +6,12 @@ import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
+import com.garfiec.librechat.core.model.speech.SttEngine
 import com.garfiec.librechat.feature.chat.viewmodel.ErrorOnlyHandle
 import com.garfiec.librechat.feature.chat.viewmodel.TtsHandle
 import com.garfiec.librechat.feature.chat.viewmodel.VoiceHandle
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 
@@ -63,6 +65,7 @@ class AndroidDelegateFactory(
     override fun createTts(
         handle: TtsHandle,
         getMessageText: (String) -> String,
+        onReadToEnd: (String) -> Unit,
     ): PlatformTts {
         return AndroidTts(
             TextToSpeechDelegate(
@@ -72,7 +75,16 @@ class AndroidDelegateFactory(
                 settingsDataStore = settingsDataStore,
                 ioDispatcher = ioDispatcher,
                 getMessageText = getMessageText,
+                onReadToEnd = onReadToEnd,
             ),
+        )
+    }
+
+    override fun createAudioGuard(scope: CoroutineScope): PlatformAudioGuard {
+        val engine = settingsDataStore.sttEngine.stateIn(scope, SharingStarted.Eagerly, "")
+        return AndroidAudioGuard(
+            appContext = appContext,
+            recognizerTakesFocus = { SttEngine.fromStored(engine.value) == SttEngine.BROWSER },
         )
     }
 

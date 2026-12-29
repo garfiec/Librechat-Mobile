@@ -45,6 +45,8 @@ class LogRedactor(private val salt: String = DEFAULT_SALT) {
         // before urlRegex so an id inside a kept path is already hashed.
         out = uuidRegex.replace(out) { m -> "id:" + hash8(m.value) }
         out = objectIdRegex.replace(out) { m -> "id:" + hash8(m.value) }
+        // A share link's id is all it takes to open it.
+        out = shareIdRegex.replace(out) { m -> m.groupValues[1] + "id:" + hash8(m.groupValues[2]) }
         // url: drop the scheme/`://` so `https?://` no longer matches; keep path (diagnostically useful).
         out = urlRegex.replace(out) { m -> "url:" + hash8(m.groupValues[1] + m.groupValues[2]) + m.groupValues[3] }
         // Transport errors name the host without a scheme ("Failed to connect to /10.0.2.2:3080"),
@@ -143,6 +145,11 @@ class LogRedactor(private val salt: String = DEFAULT_SALT) {
         private val uuidRegex =
             Regex("\\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\b")
         private val objectIdRegex = Regex("\\b[0-9a-fA-F]{24}\\b")
+
+        // The id in a share link's path, on the web and in the API. `artifact` and `link` are route words
+        // with the id behind them; an id that is already hashed is left alone.
+        private val shareIdRegex =
+            Regex("(/share/(?:(?:artifact|link)/)?)(?!id:|(?:artifact|link)(?:[/?#\\s]|$))([^/\\s?#\"']+)")
 
         // attr keys whose VALUE is free-form content → dropped entirely (length kept for debugging).
         private val contentKeys = setOf("message", "content", "text", "prompt", "title", "body", "query")

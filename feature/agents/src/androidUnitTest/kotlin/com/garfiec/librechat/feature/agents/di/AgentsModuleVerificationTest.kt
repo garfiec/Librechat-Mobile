@@ -12,6 +12,7 @@ import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
+import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -41,6 +42,7 @@ class AgentsModuleVerificationTest {
                 FileRepository::class,
                 McpRepository::class,
                 PermissionsRepository::class,
+                MemoryRepository::class,
                 PromptRepository::class,
                 RoleRepository::class,
                 SkillsRepository::class,

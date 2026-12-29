@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Yalnızca önbellekteki sohbetler</string>
     <string name="search_footer_server">Yalnızca sunucu</string>
     <string name="search_idle_hint">Bu cihazın önbelleğindeki tüm sohbetlerde ve sunucuda aramak için en az 2 karakter yazın.</string>
+    <string name="search_idle_hint_filtered">Filtrelerinize uyan sohbetlerde aramak için en az 2 karakter yazın.</string>
+    <string name="search_chat_filters_failed">Hangi sohbetlerin filtrelerinize uyduğu denetlenemedi.</string>
     <string name="cd_expand_group">Genişlet</string>
     <string name="cd_collapse_group">Daralt</string>
     <string name="cd_from_server">Sunucudan</string>

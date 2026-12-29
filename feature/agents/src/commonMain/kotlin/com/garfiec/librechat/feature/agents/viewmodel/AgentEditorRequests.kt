@@ -43,7 +43,7 @@ internal fun AgentEditorUiState.toUpdateAgentRequest(): UpdateAgentRequest {
     val loadedCode = loadedAgent?.let(AgentCodeSettings::of) ?: AgentCodeSettings()
     val code = code.releaseHiddenIdentity(loadedCode, isCodeGitIdentityShown())
         .updateFields(loadedCode, codeInterpreterEnabled && isCodeInterpreterAvailable)
-    return UpdateAgentRequest(
+    val request = UpdateAgentRequest(
         name = name,
         description = description.ifBlank { null },
         instructions = instructions.ifBlank { null },
@@ -79,14 +79,19 @@ internal fun AgentEditorUiState.toUpdateAgentRequest(): UpdateAgentRequest {
         codeWorkspaceId = code.workspaceId,
         repositoryInstructions = code.repositoryInstructions,
         gitIdentity = code.gitIdentity,
+        allowParameterOverrides = parameterOverridesWrite(),
+        allowCallerInstructions = callerInstructionsWrite(),
+        memoryAccess = memoryAccessWrite(),
+        memoryScope = memoryScopeWrite(),
     )
+    return withRuntime(request)
 }
 
 internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
     val fields = writeFields()
     val codeEnabled = codeInterpreterEnabled && isCodeInterpreterAvailable
     val code = code.createFields(codeEnabled)
-    return CreateAgentRequest(
+    val request = CreateAgentRequest(
         name = name,
         description = description.ifBlank { null },
         instructions = instructions.ifBlank { null },
@@ -120,7 +125,12 @@ internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
         codeWorkspaceId = code.workspaceId,
         repositoryInstructions = code.repositoryInstructions,
         gitIdentity = this.code.releaseHiddenIdentity(AgentCodeSettings(), isCodeGitIdentityShown()).createGitIdentity(),
+        allowParameterOverrides = parameterOverridesWrite(),
+        allowCallerInstructions = callerInstructionsWrite(),
+        memoryAccess = memoryAccess.takeIf { isMemoryOffered },
+        memoryScope = memoryScopeWrite(),
     )
+    return withRuntime(request)
 }
 
 /** The request fields that take more than a straight copy, shared by create and update. */
@@ -190,10 +200,6 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
                 .takeIf { it.isNotEmpty() }
         }
 
-    // Artifacts: upstream `ArtifactModes` enum serialized as its wire string.
-    // null means "off" (omitted from the request body via encodeDefaults=false).
-    val artifacts = state.capabilities.artifactsMode?.wire
-
     // Chain (sequential agents) + handoffs (graph edges). For CREATE,
     // omit when empty (no prior state to clear). For UPDATE, always
     // send the current value — including empty lists — so removing
@@ -201,6 +207,9 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
     // server-side list. Coercing empty → null on update would let the
     // server's "missing field = no change" rule swallow the deletion.
     val isUpdate = state.isEditMode && state.agentId != null
+    // The update route keeps an omitted mode, so turning a stored one off sends "".
+    val artifacts = state.capabilities.artifactsMode?.wire
+        ?: "".takeIf { isUpdate && !state.loadedAgent?.artifacts.isNullOrEmpty() }
     // An omitted `tool_options` leaves the stored map as it was, so on UPDATE an agent that had
     // options and now has none sends `{}`: otherwise the last approval mode set back to inherit
     // (or the last configured tool removed) would never clear on the server.

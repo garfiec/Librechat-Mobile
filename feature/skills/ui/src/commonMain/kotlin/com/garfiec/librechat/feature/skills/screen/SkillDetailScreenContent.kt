@@ -80,6 +80,8 @@ import com.garfiec.librechat.feature.skills.resources.skill_delete_confirm_title
 import com.garfiec.librechat.feature.skills.resources.skill_deleting
 import com.garfiec.librechat.feature.skills.resources.skill_edit
 import com.garfiec.librechat.feature.skills.resources.skill_empty_body
+import com.garfiec.librechat.feature.skills.resources.skill_selected_agents
+import com.garfiec.librechat.feature.skills.resources.skill_selected_agents_info
 import com.garfiec.librechat.feature.skills.resources.skill_share
 import com.garfiec.librechat.feature.skills.resources.skill_share_load_failed
 import com.garfiec.librechat.feature.skills.resources.skill_share_private
@@ -91,6 +93,7 @@ import com.garfiec.librechat.feature.skills.resources.skill_synced_from_other
 import com.garfiec.librechat.feature.skills.resources.skill_toggle_rendered
 import com.garfiec.librechat.feature.skills.resources.skill_toggle_source
 import com.garfiec.librechat.feature.skills.resources.skill_use_in_chats
+import com.garfiec.librechat.feature.skills.resources.skill_use_in_chats_off_info
 import com.garfiec.librechat.feature.skills.resources.skill_version_label
 import com.garfiec.librechat.feature.skills.resources.skills_back
 import com.garfiec.librechat.feature.skills.resources.skills_badge_public
@@ -128,6 +131,7 @@ class SkillDetailActions(
     val onDismissDelete: () -> Unit = {},
     val onRetryLoad: () -> Unit = {},
     val onToggleActive: () -> Unit = {},
+    val onToggleSelectedAgents: () -> Unit = {},
     val onRetryActive: () -> Unit = {},
     val onOpenSharing: () -> Unit = {},
     val onConfirmRemoveFile: () -> Unit = {},
@@ -191,6 +195,7 @@ fun SkillDetailScreenContent(
                     aclState = aclState,
                     filesState = filesState,
                     onToggleActive = actions.onToggleActive,
+                    onToggleSelectedAgents = actions.onToggleSelectedAgents,
                     onRetryActive = actions.onRetryActive,
                     onOpenSharing = actions.onOpenSharing,
                     filesActions = filesActions,
@@ -347,6 +352,7 @@ private fun SkillDetailBody(
     aclState: SkillAclUiState,
     filesState: SkillFilesUiState,
     onToggleActive: () -> Unit,
+    onToggleSelectedAgents: () -> Unit,
     onRetryActive: () -> Unit,
     onOpenSharing: () -> Unit,
     filesActions: SkillFilesActions,
@@ -387,6 +393,17 @@ private fun SkillDetailBody(
             adaptiveSection {
                 row("active", contentType = "active") {
                     UseInChatsRow(state = state, onToggle = onToggleActive, onRetry = onRetryActive)
+                }
+                state.isActiveInSelectedAgents?.let { allowed ->
+                    row("selected_agents", contentType = "active") {
+                        SkillSwitchRow(
+                            label = stringResource(Res.string.skill_selected_agents),
+                            description = stringResource(Res.string.skill_selected_agents_info),
+                            checked = allowed,
+                            enabled = !state.isSavingActive && !state.isHeld,
+                            onToggle = onToggleSelectedAgents,
+                        )
+                    }
                 }
                 // Without SHARE the header's Public badge is all a viewer needs to know.
                 if (aclState.canShare) {
@@ -447,14 +464,28 @@ private fun UseInChatsRow(state: SkillDetailUiState, onToggle: () -> Unit, onRet
         UseInChatsFailedRow(onRetry)
         return
     }
-    val loaded = state.activeStateLoaded
-    val toggle = if (loaded) {
-        Modifier.toggleable(
-            value = state.isActive,
-            enabled = !state.isSavingActive && !state.isHeld,
-            role = Role.Switch,
-            onValueChange = { onToggle() },
-        )
+    SkillSwitchRow(
+        label = stringResource(Res.string.skill_use_in_chats),
+        // Off reads as "off everywhere" without it, while agents that selected the skill still run it.
+        description = stringResource(Res.string.skill_use_in_chats_off_info)
+            .takeIf { state.isActiveInSelectedAgents != null },
+        checked = state.isActive.takeIf { state.activeStateLoaded },
+        enabled = !state.isSavingActive && !state.isHeld,
+        onToggle = onToggle,
+    )
+}
+
+/** A labelled switch; a null [checked] is still loading and draws a spinner in its place. */
+@Composable
+private fun SkillSwitchRow(
+    label: String,
+    description: String?,
+    checked: Boolean?,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    val toggle = if (checked != null) {
+        Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = { onToggle() })
     } else {
         Modifier
     }
@@ -466,13 +497,18 @@ private fun UseInChatsRow(state: SkillDetailUiState, onToggle: () -> Unit, onRet
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(Res.string.skill_use_in_chats),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(end = 16.dp),
-        )
-        if (loaded) {
-            AdaptiveSwitch(checked = state.isActive, onCheckedChange = null, enabled = !state.isSavingActive && !state.isHeld)
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge)
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (checked != null) {
+            AdaptiveSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
         } else {
             AdaptiveCircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         }

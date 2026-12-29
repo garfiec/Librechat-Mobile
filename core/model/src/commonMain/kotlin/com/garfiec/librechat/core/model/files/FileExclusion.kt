@@ -3,7 +3,7 @@ package com.garfiec.librechat.core.model.files
 import kotlinx.serialization.Serializable
 
 /**
- * `POST /api/convos/:id/files/exclusion` (0.8.10-rc1): leaves [fileIds] out of the conversation's
+ * `POST /api/convos/:id/files/exclusion` (0.9.0-rc1): leaves [fileIds] out of the conversation's
  * later turns ([excluded] true) or takes them back in. Not `arg`-wrapped.
  */
 @Serializable

@@ -648,13 +648,13 @@ private fun ComposerTrailing(
         val draft = state.chrome.draftItems
         val hasComposerContent = !blockedBySetup && !blockedByWorkspace && composerCanSend(
             inputText = state.inputText,
-            hasAttachments = draft.hasFiles,
+            hasAttachments = draft.hasFiles || draft.hasReplies,
             arePicksUnsettled = state.arePicksUnsettled,
             hasFailedUploads = draft.hasFailedUploads,
         )
         // Mid-stream + typed content + queueing allowed → morph Stop into a during-run send. A failed
         // upload keeps Stop: every during-run send would be held (`UploadIntakeDelegate.withUploadGate`).
-        val duringRunSend = state.canQueue && hasComposerContent && onQueue != null &&
+        val duringRunSend = state.isStreaming && state.canQueue && hasComposerContent && onQueue != null &&
             !state.isEditingQueued
         // The picker only earns its space when both routes are open; with steering
         // unavailable the send button alone says everything there is to say. `canSteer`
@@ -700,7 +700,7 @@ private fun ComposerTrailing(
                 // In queued-edit mode the button commits the edit instead of send/stop/queue.
                 isEditingQueued = state.isEditingQueued,
                 onUpdate = onCommitEdit,
-                isQueuedEditEmptied = state.inputText.isBlank() && !draft.hasFiles &&
+                isQueuedEditEmptied = state.inputText.isBlank() && !draft.hasFiles && !draft.hasReplies &&
                     !state.arePicksUnsettled,
                 // A send waiting on an in-flight upload: spinner, tap to cancel.
                 isAwaitingUploadSend = state.isAwaitingUploadSend,

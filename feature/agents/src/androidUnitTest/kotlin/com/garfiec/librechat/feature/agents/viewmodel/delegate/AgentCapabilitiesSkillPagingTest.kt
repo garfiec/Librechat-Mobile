@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.agents.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.BackendBuildClass
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -62,19 +64,22 @@ class AgentCapabilitiesSkillPagingTest {
     private fun editorState(
         scope: TestScope,
         agentsConfig: EndpointConfig,
+        detected: DetectedBackend? = null,
+        memoriesEnabled: Boolean? = null,
+        role: UserRolePermissions? = null,
         act: AgentCapabilitiesDelegate.() -> Unit = {},
     ): AgentEditorUiState {
         val flow = MutableStateFlow(AgentEditorUiState())
         val configRepository = mockk<ConfigRepository>(relaxed = true)
         every { configRepository.endpointConfigs } returns MutableStateFlow(mapOf("agents" to agentsConfig))
         every { configRepository.detectedBackendVersion } returns MutableStateFlow(null)
-        every { configRepository.detectedBackend } returns MutableStateFlow(null)
+        every { configRepository.detectedBackend } returns MutableStateFlow(detected)
         // Every StateFlow the delegate collects has to be stubbed, not left relaxed: `collect`
         // returns `Nothing` there, which a relaxed mock cannot produce, so it throws — and the
         // delegate's scope is not supervised, so that one failure cancels the skills walk too.
         every { configRepository.startupConfig } returns MutableStateFlow(null)
         val roleRepository = mockk<RoleRepository>(relaxed = true)
-        every { roleRepository.userPermissions } returns MutableStateFlow<UserRolePermissions?>(null)
+        every { roleRepository.userPermissions } returns MutableStateFlow(role)
 
         val delegateScope = CoroutineScope(StandardTestDispatcher(scope.testScheduler))
         val delegate = AgentCapabilitiesDelegate(
@@ -82,6 +87,7 @@ class AgentCapabilitiesSkillPagingTest {
             configRepository = configRepository,
             roleRepository = roleRepository,
             skillsRepository = skillsRepository,
+            memoryRepository = mockk(relaxed = true) { every { this@mockk.memoriesEnabled } returns MutableStateFlow(memoriesEnabled) },
         )
         delegate.observeAvailability()
         scope.advanceUntilIdle()
@@ -174,5 +180,35 @@ class AgentCapabilitiesSkillPagingTest {
         )
 
         assertThat(loadedSkillIds(this)).containsExactly("a", "b").inOrder()
+    }
+
+    @Test
+    fun `the memory choice needs the release, the capability, the role's write set and the user's consent`() =
+        runTest(StandardTestDispatcher()) {
+            val rc1 = DetectedBackend("0.9.0-rc1")
+            val memory = EndpointConfig(capabilities = listOf("memory"))
+            val readOnlyRole = UserRolePermissions("USER", permissions = mapOf("MEMORIES" to mapOf("UPDATE" to false)))
+
+            assertThat(editorState(this, memory, rc1).isMemoryOffered).isTrue()
+            assertThat(editorState(this, memory, DetectedBackend("0.8.9")).isMemoryOffered).isFalse()
+            assertThat(editorState(this, memory).isMemoryOffered).isFalse()
+            val dayBefore = DetectedBackend("0.8.9", BackendBuildClass.DEV, commitDate = "2026-12-24")
+            assertThat(editorState(this, memory, dayBefore).isMemoryOffered).isFalse()
+            assertThat(editorState(this, memory, dayBefore.copy(commitDate = "2026-12-25")).isMemoryOffered).isTrue()
+            assertThat(editorState(this, EndpointConfig(capabilities = listOf("tools")), rc1).isMemoryOffered).isFalse()
+            assertThat(editorState(this, memory, rc1, role = readOnlyRole).isMemoryOffered).isFalse()
+            assertThat(editorState(this, memory, rc1, memoriesEnabled = false).isMemoryOffered).isFalse()
+        }
+
+    @Test
+    fun `the artifact library needs its capability and the role's grant`() = runTest(StandardTestDispatcher()) {
+        coEvery { skillsRepository.listSkills(any(), any(), any(), any()) } returns Result.Error(message = "unused")
+        val library = EndpointConfig(capabilities = listOf("artifact_tools"))
+        val denied = UserRolePermissions("USER", permissions = mapOf("ARTIFACTS" to mapOf("USE" to false)))
+
+        assertThat(editorState(this, library).isArtifactLibraryOffered).isTrue()
+        assertThat(editorState(this, library, role = denied).isArtifactLibraryOffered).isFalse()
+        assertThat(editorState(this, EndpointConfig(capabilities = listOf("artifacts"))).isArtifactLibraryOffered).isFalse()
+        assertThat(editorState(this, EndpointConfig()).isArtifactLibraryOffered).isFalse()
     }
 }

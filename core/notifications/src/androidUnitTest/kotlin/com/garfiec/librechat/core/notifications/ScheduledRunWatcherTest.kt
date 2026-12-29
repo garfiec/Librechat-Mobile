@@ -429,7 +429,7 @@ class ScheduledRunWatcherTest {
         assertEquals(now + RETRY_AFTER_FAILURE, watcher(schedulesFlag = true).check())
     }
 
-    private val withHistory = DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC)
+    private val withHistory = DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC)
 
     @Test
     fun theFirstHistoryRead_onlyRecordsWhereItStands() = runTest {

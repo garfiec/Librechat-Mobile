@@ -17,7 +17,7 @@ import io.ktor.http.contentType
 import io.ktor.http.path
 
 /**
- * Session handoff (0.8.10-rc1): copy a chat's branch into a new chat another agent continues. The
+ * Session handoff (0.9.0-rc1): copy a chat's branch into a new chat another agent continues. The
  * whole router answers 404 unless `/api/config` serves `sessionHandoff: true`, so nothing here is
  * called without it. Bodies are bare JSON, not `arg`-wrapped.
  */

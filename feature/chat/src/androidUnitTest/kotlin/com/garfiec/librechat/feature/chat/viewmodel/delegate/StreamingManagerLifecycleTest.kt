@@ -152,7 +152,7 @@ class StreamingManagerLifecycleTest {
             delegate.onResume()
             advanceUntilIdle()
             coVerify(exactly = 0) { chatRepository.checkStreamStatus(any(), any()) }
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             events.close()
             advanceUntilIdle()
         }
@@ -225,7 +225,7 @@ class StreamingManagerLifecycleTest {
 
         assertThat(flow.value.isStreaming).isFalse()
         assertThat(flow.value.streamingContent).isEmpty()
-        verify(exactly = 1) { host.reloadConversation("conv-1") }
+        verify(exactly = 1) { host.reloadEndedRun("conv-1", any()) }
         verify(atLeast = 1) { queueDelegate.pause() }
         events.close()
         advanceUntilIdle()
@@ -263,7 +263,7 @@ class StreamingManagerLifecycleTest {
             runCurrent()
 
             // The wipe/reload must NOT have happened; the pending abort owns teardown.
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
 
             // The abort's watchdog fires and finalizes locally with the partial intact.
             advanceUntilIdle()
@@ -305,7 +305,7 @@ class StreamingManagerLifecycleTest {
         runCurrent()
 
         assertThat(flow.value.isStreaming).isTrue()
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         events.close()
         events2.close()
         delegate.reset()
@@ -457,7 +457,7 @@ class StreamingManagerLifecycleTest {
         delegate.resumeActiveStreamIfNeeded("conv-1")
         advanceUntilIdle()
 
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
     }
 
     /** A just-created chat names itself from the title stream while its first reply is still streaming. */
@@ -517,7 +517,10 @@ class StreamingManagerLifecycleTest {
 
         assertThat(returnToEndedRun(stopped, turnUserMessageId = "u1").error).isNull()
         assertThat(returnToEndedRun(otherTurn, turnUserMessageId = "u1").error).isNull()
+        // Nothing finished to read back, so a failed read isn't tried again.
+        verify(exactly = 2) { host.reloadConversation("conv-1") }
         assertThat(returnToEndedRun(null, turnUserMessageId = "u1").error).isNull()
+        verify(exactly = 1) { host.reloadEndedRun("conv-1", any()) }
     }
 
     @Test
@@ -527,7 +530,7 @@ class StreamingManagerLifecycleTest {
 
             verify(exactly = 1) { queueDelegate.drainNext(any(), successorEpoch) }
             verify(exactly = 0) { queueDelegate.pause() }
-            verify(exactly = 1) { host.reloadConversation("conv-1") }
+            verify(exactly = 1) { host.reloadEndedRun("conv-1", any()) }
         }
 
     @Test
@@ -675,10 +678,30 @@ class StreamingManagerLifecycleTest {
 
             assertThat(flow.value.isStreaming).isFalse()
             assertThat(flow.value.streamingContent).isEqualTo("half a reply")
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             events.close()
             advanceUntilIdle()
         }
+
+    @Test
+    fun `a failed resume check before created un-sends the optimistic turn`() = runTest(StandardTestDispatcher()) {
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } throws RuntimeException("network blip")
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false, optimisticUserMessageId = "u1")
+        delegate.launchStream(events.receiveAsFlow())
+        runCurrent()
+
+        delegate.onPause()
+        delegate.onResume()
+        advanceUntilIdle()
+
+        assertThat(flow.value.isStreaming).isFalse()
+        verify(exactly = 1) { host.unsendTurn("u1", any()) }
+        verify(exactly = 0) { host.reloadConversation(any()) }
+        events.close()
+        advanceUntilIdle()
+    }
 
     /**
      * resumeActiveStreamIfNeeded (conversation-open sibling of onResume) must defer while a Stop

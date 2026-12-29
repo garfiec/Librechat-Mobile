@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * A project's sharing (v0.8.10-rc1): the chats members share with it, read-only, and its owner's
+ * A project's sharing (v0.9.0-rc1): the chats members share with it, read-only, and its owner's
  * Share dialog over the project's ACL ([access]). The project page hands each loaded [ChatProject]
  * to [bind]; who may share it and whether the section shows follow from it, as on the web.
  */
@@ -158,7 +158,7 @@ class ProjectSharingViewModel(
     )
 
     private companion object {
-        const val MIN_VERSION = "0.8.10-rc1"
+        const val MIN_VERSION = "0.9.0-rc1"
         const val LANDED = "2026-12-20"
     }
 }

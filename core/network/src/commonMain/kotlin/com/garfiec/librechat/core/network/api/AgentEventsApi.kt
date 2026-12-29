@@ -10,7 +10,7 @@ import io.ktor.http.appendPathSegments
 import io.ktor.http.path
 
 /**
- * The agent events surface the chat reads (0.8.10-rc1, behind `AGENT_EVENTS` USE): the pull
+ * The agent events surface the chat reads (0.9.0-rc1, behind `AGENT_EVENTS` USE): the pull
  * requests a conversation follows. Setting events up is web-only.
  */
 class AgentEventsApi(private val client: HttpClient) {

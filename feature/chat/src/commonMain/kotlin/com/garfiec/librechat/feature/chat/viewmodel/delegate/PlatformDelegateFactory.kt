@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 import com.garfiec.librechat.feature.chat.viewmodel.ErrorOnlyHandle
 import com.garfiec.librechat.feature.chat.viewmodel.TtsHandle
 import com.garfiec.librechat.feature.chat.viewmodel.VoiceHandle
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * Factory that creates platform-specific delegates once the narrowed handles are available.
@@ -19,6 +20,9 @@ interface PlatformDelegateFactory {
     fun createTts(
         handle: TtsHandle,
         getMessageText: (String) -> String,
+        /** A read played to its last word: not stopped, replaced or failed. Gets the reading id. */
+        onReadToEnd: (String) -> Unit,
     ): PlatformTts
+    fun createAudioGuard(scope: CoroutineScope): PlatformAudioGuard
     fun createShareConsumer(): PlatformShareConsumer
 }

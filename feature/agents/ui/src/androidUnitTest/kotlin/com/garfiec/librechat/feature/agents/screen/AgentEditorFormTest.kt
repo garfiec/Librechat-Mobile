@@ -1,12 +1,15 @@
 package com.garfiec.librechat.feature.agents.screen
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.garfiec.librechat.core.model.A2aAgentOption
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.agents.AgentHandoffDisplayData
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
+import com.garfiec.librechat.feature.agents.viewmodel.AgentRuntimeView
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -26,13 +29,14 @@ class AgentEditorFormTest {
         allAgents = listOf(AgentHandoffDisplayData("agent_t", "Chain target")),
     )
 
-    private fun render(state: AgentEditorUiState, actions: AgentEditorActions = AgentEditorActions()) {
+    private fun render(state: AgentEditorUiState, actions: AgentEditorActions = AgentEditorActions(), runtime: AgentRuntimeView? = null) {
         composeRule.setContent {
             LibreChatTheme {
                 AgentEditorForm(
                     uiState = state,
                     codeSection = null,
                     instructionsPromptView = null,
+                    runtimeView = runtime,
                     mcpRows = emptyList(),
                     actions = actions,
                     avatarPicker = { _, _ -> },
@@ -69,5 +73,27 @@ class AgentEditorFormTest {
         render(AgentEditorUiState())
 
         composeRule.onNodeWithText("Chain Agents", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a remote agent hides the model, tools and caller settings`() {
+        val travel = A2aAgentOption("travel", "Travel desk")
+        render(
+            chained.copy(isCallerSettingsSupported = true),
+            runtime = AgentRuntimeView(options = listOf(travel), picked = travel, showsLocalSettings = false),
+        )
+
+        composeRule.onNodeWithText("Travel desk").assertExists()
+        composeRule.onNodeWithText("Tools & Actions").assertDoesNotExist()
+        composeRule.onNodeWithText("Chain Agents (2)").assertDoesNotExist()
+        composeRule.onNodeWithText("People who use this agent may").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the memory choice replaces the raw memory tool row`() {
+        render(AgentEditorUiState(isMemoryOffered = true, selectedTools = listOf("memory")))
+
+        composeRule.onNodeWithText("Read and update").assertIsSelected()
+        composeRule.onNodeWithText("memory").assertDoesNotExist()
     }
 }

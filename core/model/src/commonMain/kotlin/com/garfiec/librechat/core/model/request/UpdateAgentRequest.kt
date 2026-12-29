@@ -64,4 +64,12 @@ data class UpdateAgentRequest(
     @SerialName("code_environment_ids") val codeEnvironmentIds: List<String>? = null,
     val repositoryInstructions: String? = null,
     @SerialName("skills_scope") val skillsScope: String? = null,
+    @SerialName("skill_authoring_enabled") val skillAuthoringEnabled: Boolean? = null,
+    /** Raw JSON for the same reason: `null` puts the agent back on a model set up here. */
+    @SerialName("sdk_runtime") val sdkRuntime: JsonElement? = null,
+    @SerialName("allow_parameter_overrides") val allowParameterOverrides: Boolean? = null,
+    @SerialName("allow_caller_instructions") val allowCallerInstructions: Boolean? = null,
+    /** Raw JSON for the same reason: `null` takes the owner's choice back. */
+    @SerialName("memory_access") val memoryAccess: JsonElement? = null,
+    @SerialName("memory_scope") val memoryScope: String? = null,
 )

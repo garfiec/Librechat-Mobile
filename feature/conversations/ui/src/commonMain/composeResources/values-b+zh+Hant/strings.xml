@@ -126,6 +126,8 @@
     <string name="search_footer_cached">僅限快取的對話</string>
     <string name="search_footer_server">僅限伺服器</string>
     <string name="search_idle_hint">輸入至少 2 個字元，即可搜尋此裝置上所有快取的對話及伺服器。</string>
+    <string name="search_idle_hint_filtered">輸入至少 2 個字元，即可搜尋符合篩選條件的對話。</string>
+    <string name="search_chat_filters_failed">無法確認哪些對話符合篩選條件。</string>
     <string name="cd_expand_group">展開</string>
     <string name="cd_collapse_group">收合</string>
     <string name="cd_from_server">來自伺服器</string>

@@ -221,7 +221,7 @@ private val MACRO_EXCEL_MIME_TYPES: Set<String> = setOf(
 )
 
 /** First server version whose document parser extracts [MACRO_EXCEL_MIME_TYPES]. */
-private const val MACRO_EXCEL_MIN_VERSION = "0.8.10-rc1"
+private const val MACRO_EXCEL_MIN_VERSION = "0.9.0-rc1"
 
 /**
  * The day after `.xlsb` (8d1f4c59c) landed, the later of the two parser commits: a same-day dev
@@ -232,6 +232,19 @@ private const val MACRO_EXCEL_LANDED = "2026-12-04"
 /** Whether [detected]'s document parser extracts `.xlsm`/`.xlsb`, for [isTextExtractable]. */
 fun parsesMacroExcel(detected: DetectedBackend?): Boolean =
     BackendVersion.supportsFeature(detected, MACRO_EXCEL_MIN_VERSION, MACRO_EXCEL_LANDED)
+
+/** `.pptx`; a server without [parsesPptx] has no parser for it and reads the ZIP's bytes as UTF-8 text. */
+private const val PPTX_MIME_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+/** First server version whose document parser extracts [PPTX_MIME_TYPE]. */
+private const val PPTX_MIN_VERSION = "0.9.0-rc1"
+
+/** The day after the parser (33b85311b) landed, for the reason [MACRO_EXCEL_LANDED] gives. */
+private const val PPTX_LANDED = "2026-12-23"
+
+/** Whether [detected]'s document parser extracts `.pptx`, for [isTextExtractable]. */
+fun parsesPptx(detected: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(detected, PPTX_MIN_VERSION, PPTX_LANDED)
 
 /**
  * The excel MIME variants upstream matches with `excelMimeTypes`, which is one leg of
@@ -444,9 +457,11 @@ fun isTextExtractable(
     mimeType: String?,
     serverVersion: String? = null,
     macroExcelParsed: Boolean = false,
+    pptxParsed: Boolean = false,
 ): Boolean {
     val mime = normalizeMimeType(mimeType, serverVersion) ?: return false
     if (mime in MACRO_EXCEL_MIME_TYPES && !macroExcelParsed) return false
+    if (mime == PPTX_MIME_TYPE) return pptxParsed
     return mime.startsWith("text/") ||
         mime in DOCUMENT_PARSER_MIME_TYPES ||
         mime in TEXTUAL_APPLICATION_MIME_TYPES
@@ -456,8 +471,8 @@ fun isTextExtractable(
  * Picks the delivery mode for one attachment.
  *
  * The rule in one line: **text only where the provider can't take the file natively and the server
- * can demonstrably extract it.** Everything else — unknown provider, unknown type, zip, pptx,
- * epub, video, audio — stays on [UploadRoute.PROVIDER], which is byte-for-byte what mobile does
+ * can demonstrably extract it.** Everything else — unknown provider, unknown type, zip,
+ * epub, video, audio, a type only a newer server parses — stays on [UploadRoute.PROVIDER], which is byte-for-byte what mobile does
  * today. That makes this change a strict superset of current behaviour: the only files whose
  * treatment changes are ones the provider would have rejected or silently dropped.
  *
@@ -473,6 +488,7 @@ fun resolveUploadRoute(
     agentProvider: String? = null,
     serverVersion: String? = null,
     macroExcelParsed: Boolean = false,
+    pptxParsed: Boolean = false,
 ): UploadRoute {
     val mime = normalizeMimeType(mimeType, serverVersion) ?: return UploadRoute.PROVIDER
 
@@ -480,5 +496,9 @@ fun resolveUploadRoute(
     if (isProviderUnknown(endpoint, endpointType, agentProvider)) return UploadRoute.PROVIDER
 
     if (isProviderCapable(mime, endpoint, endpointType, agentProvider, serverVersion)) return UploadRoute.PROVIDER
-    return if (isTextExtractable(mime, serverVersion, macroExcelParsed)) UploadRoute.TEXT else UploadRoute.PROVIDER
+    return if (isTextExtractable(mime, serverVersion, macroExcelParsed, pptxParsed)) {
+        UploadRoute.TEXT
+    } else {
+        UploadRoute.PROVIDER
+    }
 }

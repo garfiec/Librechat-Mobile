@@ -54,6 +54,7 @@ internal val previewAgentCards = listOf(
         name = "Onboarding Buddy for New Engineers Joining the Platform Team",
         description = "Answers questions about our repos, CI and on-call.",
         avatarUrl = null,
+        isRemote = true,
         contactName = "Platform",
     ),
     AgentCardDisplayData(id = "notes", name = null, description = null, avatarUrl = null),

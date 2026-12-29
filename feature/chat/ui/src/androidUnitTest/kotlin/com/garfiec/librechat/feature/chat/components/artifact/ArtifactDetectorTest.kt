@@ -464,4 +464,68 @@ export default () => <div>Hello</div>
         val ref = segments[0] as ArtifactSegment.ArtifactReference
         assertEquals("application/vnd.code-html", ref.artifact.type)
     }
+
+    private fun firstArtifact(text: String): Artifact? =
+        detectArtifacts(text).filterIsInstance<ArtifactSegment.ArtifactReference>().firstOrNull()?.artifact
+
+    @Test
+    fun `commas may separate attributes`() {
+        // The headers of upstream's artifact.spec.ts.
+        listOf(
+            "identifier=\"chart\", type=\"text/html\", title=\"Q1, Q2\"",
+            "identifier=\"chart\",type=\"text/html\",title=\"Q1, Q2\"",
+            "identifier=chart, type='text/html', title=\"Q1, Q2\",",
+            "identifier=\"chart\" type=\"text/html\" , title=\"Q1, Q2\"",
+        ).forEach { header ->
+            val artifact = firstArtifact(":::artifact{$header}\nbody\n:::")
+            assertEquals(header, listOf("chart", "text/html", "Q1, Q2"), artifact?.run { listOf(identifier, type, title) })
+        }
+    }
+
+    @Test
+    fun `a leading or doubled comma voids the directive`() {
+        listOf(", identifier=\"doc\"", "identifier=\"doc\",, type=\"text/markdown\"").forEach { header ->
+            assertEquals(header, null, firstArtifact(":::artifact{$header}\nbody\n:::"))
+        }
+    }
+
+    @Test
+    fun `type spellings the web accepts are previewed`() {
+        listOf(
+            "md" to ArtifactType.MARKDOWN,
+            "HTML" to ArtifactType.HTML,
+            " React " to ArtifactType.REACT,
+            "Text/HTML" to ArtifactType.HTML,
+            "TEXT/PLAIN" to ArtifactType.PLAIN,
+            "text/X-Unknown" to ArtifactType.CODE,
+        ).forEach { (written, expected) ->
+            val artifact = firstArtifact(":::artifact{identifier=\"x\" type=\"$written\"}\nbody\n:::")
+            assertEquals(written, expected, ArtifactType.from(artifact!!.type))
+        }
+    }
+
+    @Test
+    fun `a directive typed as an office preview is an ordinary web page`() {
+        listOf(
+            "application/vnd.librechat.docx-preview",
+            "application/vnd.librechat.spreadsheet-preview",
+            "application/vnd.librechat.presentation-preview",
+            " Application/VND.LibreChat.docx-preview ",
+        ).forEach { written ->
+            val artifact = firstArtifact(":::artifact{identifier=\"x\" type=\"$written\"}\n<p>body</p>\n:::")
+            assertEquals(written, "text/html", artifact!!.type)
+        }
+    }
+
+    @Test
+    fun `a sentence after the only fence stays out of an artifact that runs`() {
+        fun content(type: String, tail: String) =
+            firstArtifact(":::artifact{identifier=\"x\" type=\"$type\"}\n```\ncode\n```\n$tail\n:::")!!.content
+
+        listOf("application/vnd.react", "text/html", "image/svg+xml", "application/vnd.mermaid").forEach { type ->
+            assertEquals(type, "code", content(type, "This component shows a chart."))
+            assertEquals(type, "```\ncode\n```\nThen:\n```\nmore\n```", content(type, "Then:\n```\nmore\n```"))
+        }
+        assertEquals("```\ncode\n```\nNotes.", content("text/markdown", "Notes."))
+    }
 }

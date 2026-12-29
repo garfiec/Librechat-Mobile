@@ -232,4 +232,7 @@
     <string name="skill_revision_name_taken">Un'altra skill usa già il nome che aveva questa versione, quindi non può essere ripristinata.</string>
     <string name="skill_revision_load_error">Impossibile caricare questa versione.</string>
     <string name="skill_revision_unchanged">Le istruzioni corrispondono a questa versione.</string>
+    <string name="skill_use_in_chats_off_info">Se disattivato, solo gli agenti il cui creatore ha selezionato questa skill possono usarla.</string>
+    <string name="skill_selected_agents">Consenti negli agenti che l'hanno selezionata</string>
+    <string name="skill_selected_agents_info">Il creatore di un agente può scegliere questa skill per quell'agente. Disattiva per tenerla fuori anche da quegli agenti.</string>
 </resources>

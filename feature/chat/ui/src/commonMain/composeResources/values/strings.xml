@@ -361,7 +361,16 @@
     <string name="tool_code">Code</string>
     <string name="tool_file_search">File Search</string>
     <string name="cd_quoted_excerpt">Quoted excerpt</string>
-    <string name="selection_add_to_chat">Add to chat</string>
+
+    <!-- On text selected in the chat -->
+    <string name="selection_quote">Quote</string>
+    <string name="selection_ask_beside">Ask in side chat</string>
+    <string name="selection_dictate_reply">Dictate a reply</string>
+    <string name="quote_reply_title">Reply to the quoted passage</string>
+    <string name="quote_reply_placeholder">Write a reply</string>
+    <string name="quote_reply_add">Add to message</string>
+    <string name="cd_reply_to_quote">Reply to: %1$s</string>
+    <string name="cd_edit_quote_reply">Edit the reply to: %1$s</string>
 
     <!-- Attachments -->
     <string name="upload_routing_sheet_title">How should these be sent?</string>
@@ -529,6 +538,19 @@
         <item quantity="one">%1$d cancelled</item>
         <item quantity="other">%1$d cancelled</item>
     </plurals>
+    <!-- The group's title when a remote agent never said how some of its steps ended. -->
+    <plurals name="activity_n_actions">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
+    <plurals name="activity_n_unreported">
+        <item quantity="one">%1$d without a result</item>
+        <item quantity="other">%1$d without a result</item>
+    </plurals>
+    <!-- A step a remote agent says it took. %1$s is the remote agent's host. -->
+    <string name="a2a_step_from">from %1$s</string>
+    <string name="a2a_step_no_result">No result reported</string>
+    <string name="a2a_step_shortened">Shortened</string>
     <string name="steer_sent_during_reply">sent while replying</string>
     <string name="state_expanded">Expanded</string>
     <string name="state_collapsed">Collapsed</string>
@@ -553,6 +575,10 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">Open artifact</string>
+    <!-- Closes or accepts a message an artifact's own page shows. -->
+    <string name="artifact_dialog_ok">OK</string>
+    <!-- On such a message, once a page has shown several in a row: shows no more from that page. -->
+    <string name="artifact_dialog_stop">Stop messages from this page</string>
     <string name="cd_share_artifact">Share artifact</string>
     <string name="cd_add_artifact_to_home_screen">Add to Home screen</string>
     <string name="add_to_home_screen_dialog_title">Add to Home screen</string>
@@ -787,6 +813,21 @@
     <string name="error_empty_messages">There was nothing left to send after this conversation was trimmed to fit the model's context. Start a new conversation, or switch to a model with a larger window.</string>
     <string name="error_code_workspace_unavailable">The selected code workspace is unavailable. Reconnect its machine or choose an available workspace, then try again.</string>
     <string name="error_stateful_code_environment_not_allowed">This server doesn't allow a persistent code environment. Turn it off in the code interpreter options and try again.</string>
+    <string name="error_endpoint_address_blocked">This endpoint is not available. Contact your administrator.</string>
+    <string name="error_code_environment_refused">This agent's code environment is not available. Contact your administrator.</string>
+    <string name="error_sdk_runtime_invalid">What this agent runs on is not set up correctly. Ask an administrator to check it.</string>
+    <string name="error_sdk_runtime_forbidden">You do not have access to what this agent runs on. Ask an administrator, or use another agent.</string>
+    <string name="error_sdk_runtime_unavailable">What this agent runs on is not available on this server. Ask an administrator, or choose something else in the agent's settings.</string>
+    <string name="error_sdk_runtime_tools_unsupported">This agent runs on a remote agent, which cannot use tools from here. Remove the tools from the agent, then try again.</string>
+    <string name="error_sdk_runtime_composition_unsupported">What this agent runs on cannot work with other agents. Remove its subagents and handoffs, then try again.</string>
+    <string name="error_a2a_unavailable">The remote agent could not be reached or stopped answering. Try again later.</string>
+    <string name="error_a2a_task_failed">The remote agent could not complete the task.</string>
+    <string name="error_a2a_rejected">The remote agent refused the task or canceled it.</string>
+    <string name="error_a2a_too_large">The message or the answer is too large for this remote agent.</string>
+    <string name="error_a2a_files_unsupported">The remote agent does not accept these files. Remove the attachments and resend the message.</string>
+    <string name="error_a2a_question_unsupported">The remote agent asked a question that cannot be answered here, so the task was canceled.</string>
+    <string name="error_a2a_history_unsupported">The remote agent cannot see the earlier messages of this request. Send a single message.</string>
+    <string name="error_a2a_answer_revised">The remote agent changed its answer after it was shown. The text below the line is its final answer.</string>
     <string name="error_auth_rate_limited">Too many sign-in attempts. Wait a moment and try again.</string>
     <string name="error_auth_banned">This account or network is blocked from signing in. Contact an administrator.</string>
     <string name="error_auth_cross_origin">The server rejected the sign-in as coming from another site. Report this — it is an app bug, not a password problem.</string>
@@ -1011,6 +1052,7 @@
     <string name="notice_upload_too_large">%1$s is larger than the server limit of %2$s.</string>
     <string name="notice_speech_permission_denied">Speech recognition permission denied</string>
     <string name="notice_speech_unavailable">Speech recognition not available. Check Settings &gt; Privacy &gt; Speech Recognition.</string>
+    <string name="notice_hands_free_heard_nothing">No speech was heard, so the microphone turned off. Tap it to go on.</string>
     <string name="notice_send_refused">The server refused this message.</string>
     <string name="notice_fork_failed">There was an error forking the conversation</string>
     <string name="notice_fork_rate_limited">Too many fork requests. Please try again later</string>
@@ -1320,6 +1362,9 @@
     <string name="notice_queue_restored_to_composer">Queued messages weren't sent, so they were put back in the message box.</string>
     <string name="notice_compaction_queued">Compaction queued. It runs at the next safe point without interrupting this reply.</string>
     <string name="notice_compaction_queue_failed">Couldn't queue compaction for this reply. Try again after it finishes.</string>
+    <string name="notice_quote_repeated">This passage is already quoted.</string>
+    <string name="notice_quote_limit">A message can hold %1$s quotes. Remove one to add another.</string>
+    <string name="notice_quote_reply_kept">Your reply is kept. Quote the same passage to go on with it.</string>
     <string name="tool_content_loading">Loading the full tool call…</string>
     <string name="tool_content_error">Couldn't load the full tool call.</string>
     <string name="code_branch">Branch</string>
@@ -1405,6 +1450,8 @@
     <string name="file_tool_editing">Editing %1$s</string>
     <string name="file_tool_edited">Edited %1$s</string>
     <string name="file_tool_updated">Updated %1$s</string>
+    <!-- An edit to a skill file that waits for the skill's author to approve it -->
+    <string name="file_tool_suggested">Suggested a change to %1$s</string>
     <string name="cd_diff_stats">%1$d lines added, %2$d removed</string>
     <string name="tool_name_code">Code</string>
     <string name="tool_name_web_search">Web Search</string>
@@ -1422,6 +1469,8 @@
     <string name="tool_name_list_artifacts">List Artifacts</string>
     <string name="tool_name_inspect_artifact">Check Artifact</string>
     <string name="tool_name_artifact_guide">Artifact Guide</string>
+    <string name="tool_name_a2a_files">Save Files</string>
+    <string name="tool_name_a2a_step">Agent Step</string>
     <string name="exhibit_created">Created %1$s</string>
     <string name="exhibit_creating">Creating %1$s</string>
     <string name="exhibit_updated">Updated %1$s</string>
@@ -1429,8 +1478,10 @@
     <string name="exhibit_read">Read %1$s</string>
     <string name="exhibit_untitled">artifact</string>
     <string name="exhibit_version">Version %1$d</string>
+    <string name="exhibit_reads">Gets live data with: %1$s</string>
     <string name="exhibit_open">Open artifact</string>
-    <string name="exhibit_locked">Not shared with this chat.</string>
+    <string name="exhibit_locked">Not shared with this chat</string>
+    <string name="exhibit_tap_to_open">Tap to open</string>
     <plurals name="exhibit_problems">
         <item quantity="one">%1$d problem</item>
         <item quantity="other">%1$d problems</item>
@@ -1444,6 +1495,10 @@
     <string name="exhibit_refused_gone">not saved, it is not available</string>
     <string name="exhibit_refused_size">not saved, too much content at once</string>
     <string name="exhibit_refused_syntax">not saved, a file has a syntax error</string>
+    <string name="exhibit_refused_live">not saved, its live data isn’t set up correctly</string>
+    <string name="exhibit_refused_live_off">not saved, live data isn’t available to you here</string>
+    <string name="exhibit_refused_embeds">not saved, an artifact inside it can’t be used</string>
+    <string name="exhibit_refused_embeds_off">not saved, it can’t show other artifacts here</string>
     <string name="tool_name_set_memory">Save Memory</string>
     <string name="tool_name_delete_memory">Delete Memory</string>
     <string name="command_timeout_note">Time limit reached. Output may be incomplete.</string>
@@ -1581,6 +1636,7 @@
     <string name="library_kind_document">Document</string>
     <string name="library_kind_diagram">Diagram</string>
     <string name="library_row_meta">%1$s · version %2$d</string>
+    <string name="library_row_meta_live">%1$s · live data · version %2$d</string>
     <string name="library_viewer_load_failed">Couldn’t open this artifact</string>
     <string name="library_viewer_frame_failed">This artifact couldn’t be shown</string>
     <string name="library_viewer_more">More</string>
@@ -1599,17 +1655,160 @@
     <string name="library_viewer_restore">Restore</string>
     <string name="library_viewer_show_newest">Show newest</string>
     <string name="library_viewer_public_link">Public link</string>
-    <string name="library_viewer_public_link_switch">Anyone with the link can view</string>
-    <string name="library_viewer_public_link_description">The link always shows the newest version, and opens without an account.</string>
-    <string name="library_viewer_copy_link">Copy link</string>
+    <string name="library_share_title">Share</string>
+    <string name="library_share_people">People with access</string>
+    <string name="library_share_everyone">Anyone signed in to this server</string>
+    <string name="library_share_everyone_info">Anyone with an account here can open it when this is on.</string>
+    <string name="library_share_everyone_editor">Anyone with an account here can open and change it.</string>
+    <string name="library_share_everyone_owner">Anyone with an account here can open, change, share and delete it.</string>
+    <string name="library_share_you">You</string>
+    <string name="library_share_only_you">Only you</string>
+    <string name="library_share_two">%1$s and %2$s</string>
+    <string name="library_share_three">%1$s, %2$s and %3$s</string>
+    <plurals name="library_share_more">
+        <item quantity="one">%1$s, %2$s and %3$d other</item>
+        <item quantity="other">%1$s, %2$s and %3$d others</item>
+    </plurals>
+    <string name="library_share_link_off">Off. Nobody outside can open it.</string>
+    <string name="library_share_link_ended">Ended on %1$s. Nobody outside can open it.</string>
+    <string name="library_share_link_on_version">On. Shows version %1$d.</string>
+    <string name="library_share_link_on_version_until">On. Shows version %1$d until %2$s.</string>
+    <string name="library_share_link_on_newest">On. Always shows the newest version.</string>
+    <string name="library_share_link_on_newest_until">On. Shows the newest version until %1$s.</string>
+    <string name="library_share_copy">Copy public link</string>
+    <string name="library_share_copies_note">Everyone who can view this artifact can also make their own copy of it.</string>
+    <string name="library_link_audience">Anyone with the link can view this artifact, without an account.</string>
+    <string name="library_link_visitors_files">Visitors can see all files of the version the link shows.</string>
+    <string name="library_link_visitors_built">Visitors get the finished page, not its source code.</string>
+    <string name="library_link_shows_title">What the link shows</string>
+    <string name="library_link_version">Version %1$d</string>
+    <string name="library_link_version_shown">The one you are looking at</string>
+    <string name="library_link_newest">Always the newest</string>
+    <string name="library_link_newest_info">Each change becomes public within 30 seconds, also one an agent makes.</string>
+    <string name="library_link_ends_label">Link ends</string>
+    <string name="library_link_end_default">Default, usually after 30 days</string>
+    <plurals name="library_link_end_default_max">
+        <item quantity="one">Default, at most %1$d day</item>
+        <item quantity="other">Default, at most %1$d days</item>
+    </plurals>
+    <plurals name="library_link_end_days">
+        <item quantity="one">After %1$d day</item>
+        <item quantity="other">After %1$d days</item>
+    </plurals>
+    <string name="library_link_no_end">No end</string>
+    <string name="library_link_hidden_title">Hidden from visitors</string>
+    <string name="library_link_create">Create link</string>
+    <string name="library_link_share">Share link</string>
+    <string name="library_link_shows_version">Shows version %1$d</string>
+    <string name="library_link_shows_newest">Always shows the newest version</string>
+    <string name="library_link_newer">Version %1$d is newer</string>
+    <string name="library_link_ends_on">Ends %1$s</string>
+    <string name="library_link_change">Change</string>
+    <string name="library_link_replace">Replace address</string>
+    <string name="library_link_replace_info">The old address stops working.</string>
+    <string name="library_link_turn_off">Turn off link</string>
+    <string name="library_link_turn_off_title">Turn off public link?</string>
+    <string name="library_link_turn_off_body">The address stops working within 30 seconds, also on pages that are open. A new link will have a different address.</string>
+    <string name="library_link_turn_off_confirm">Turn off</string>
+    <string name="library_link_ended">This link ended on %1$s. Nobody can open it now.</string>
+    <string name="library_link_ended_again">Creating it again keeps its address.</string>
+    <string name="library_link_ended_new">A new link may have a different address.</string>
+    <string name="library_link_no_role">Your account can’t create or change public links. You can turn this one off.</string>
+    <string name="library_link_no_role_off">Off. Your account can’t create public links.</string>
+    <string name="library_link_load_failed">Couldn’t load the public link.</string>
+    <string name="library_link_error_conflict">Someone else changed this link. This is how it is now.</string>
+    <string name="library_link_error_ended">This link has ended. Create a new one to share the artifact again.</string>
+    <string name="library_link_error_too_many">Too many changes to links. Try again in a minute.</string>
+    <plurals name="library_link_error_too_long">
+        <item quantity="one">Links may last at most %1$d day on this server.</item>
+        <item quantity="other">Links may last at most %1$d days on this server.</item>
+    </plurals>
+    <string name="library_link_error_switched_off">Public links are switched off on this server.</string>
+    <string name="library_link_error_forbidden">Your account can’t create or change public links.</string>
     <string name="library_viewer_link_copied">Link copied</string>
+    <string name="library_viewer_hidden_failed">Couldn’t check which artifacts inside it visitors won’t see.</string>
+    <string name="library_viewer_hidden_no_link">%1$s: has no public link</string>
+    <string name="library_viewer_hidden_not_shared">%1$s: you can’t make it public</string>
+    <string name="library_viewer_hidden_other_version">%1$s: its public link shows another version</string>
+    <string name="library_viewer_reads">Its page gets live data with these tools. Signed-in people are asked before it uses any of them, and visitors with the public link see no live data:</string>
+    <string name="library_viewer_reads_failed">Couldn’t load what live data its page reads.</string>
     <string name="library_viewer_open_link_title">Open this link?</string>
     <string name="library_viewer_open_link_body">The artifact wants to open %1$s</string>
     <string name="library_viewer_open">Open</string>
+    <string name="shared_artifact_title">Shared artifact</string>
+    <string name="shared_artifact_notice">Made by a user of %1$s. Not checked by %1$s.</string>
+    <string name="shared_artifact_gone">This artifact is no longer available.</string>
+    <string name="shared_artifact_link_gone">This link doesn’t work any more.</string>
+    <string name="library_viewer_live_off">This page uses live data, which this app can’t show.</string>
+    <string name="library_viewer_open_web">Open on the web</string>
+    <string name="library_place_absent">This artifact is not available to you</string>
+    <string name="library_place_failed">This artifact could not be loaded</string>
+    <string name="library_place_strict">This artifact cannot be shown on a page with live data</string>
+    <string name="library_place_nested">This contains another artifact. Open it by itself to see that one.</string>
     <string name="library_error_rename">Couldn’t rename the artifact</string>
     <string name="library_error_delete">Couldn’t delete the artifact</string>
     <string name="library_error_restore">Couldn’t restore this version</string>
     <string name="library_error_versions">Couldn’t load the versions</string>
     <string name="library_error_link">Couldn’t change the public link</string>
+    <string name="library_error_link_refused">The link wasn’t opened. A page with live data can only open addresses written in its files.</string>
     <string name="library_error_outdated">The artifact was changed elsewhere. Here is the new one; try again.</string>
+    <string name="library_error_connect">Couldn’t connect to the server</string>
+    <string name="live_line_off">Live data is switched off.</string>
+    <string name="live_line_foreign">Another account is signed in now. Open this artifact again.</string>
+    <string name="live_line_checking">Checking whether this device can show live data</string>
+    <string name="live_line_unproven">This device did not pass the check for live data.</string>
+    <string name="live_line_waiting">Waiting for your answer</string>
+    <string name="live_line_company">Sign in with your company account to see this data.</string>
+    <string name="live_line_connect">Connect to %1$s to see its data.</string>
+    <string name="live_line_missing">This page asks for data from servers that you cannot use here.</string>
+    <string name="live_line_declined">This page asks for data that you have not allowed.</string>
+    <string name="live_line_busy">Too many requests at the moment. Refresh in a minute.</string>
+    <string name="live_line_failed">Some data could not be loaded: %1$s</string>
+    <string name="live_line_idle">This page can read live data</string>
+    <string name="live_line_read">Live data, read at %1$s</string>
+    <string name="live_line_recent">This was read a moment ago. Try again in a few seconds.</string>
+    <string name="live_check_again">Try again</string>
+    <string name="live_sign_in">Sign in</string>
+    <string name="live_connect">Connect</string>
+    <string name="live_access">Access</string>
+    <string name="live_refresh">Refresh live data</string>
+    <string name="live_ask_title">Let this page read data for you?</string>
+    <string name="live_review_title">What this page may read for you</string>
+    <string name="live_made_own">You made this page with an agent.</string>
+    <string name="live_made_copy">This is your copy of another page. Somebody else may have written it.</string>
+    <string name="live_made_someone">Another person made this page. It is not from LibreChat.</string>
+    <string name="live_row_page">Page</string>
+    <string name="live_row_inside">Shown inside</string>
+    <string name="live_row_maker">Made by</string>
+    <string name="live_row_publisher">Last changed by</string>
+    <string name="live_row_published">Last changed on</string>
+    <string name="live_person_you">You</string>
+    <string name="live_person_unknown">Unknown</string>
+    <string name="live_trouble_changed">Something has changed in the meantime. Look at it again.</string>
+    <string name="live_trouble_save">That could not be saved. Try again.</string>
+    <string name="live_trouble_off">Live data is switched off, so this cannot be shown. You can still take back what you have allowed.</string>
+    <string name="live_trouble_withdraw">That could not be taken back. Try again.</string>
+    <string name="live_offer_new">New or changed</string>
+    <string name="live_owner_deployment">Your organization’s server.</string>
+    <string name="live_owner_viewer">Your own server.</string>
+    <string name="live_owner_someone">Another person has shared this server and can change it.</string>
+    <string name="live_owner_name">Shared by: %1$s</string>
+    <string name="live_offer_account">It reads with one account for everybody, not as you.</string>
+    <string name="live_offer_sign_in">This server gets your company sign-in and can act as you with it.</string>
+    <string name="live_offer_silent">LibreChat cannot tell whether this only reads or also changes something.</string>
+    <string name="live_page_chooses">The page chooses:</string>
+    <string name="live_choice_boolean">yes or no</string>
+    <string name="live_choice_date">a day from %1$s to %2$s</string>
+    <string name="live_choice_integer">a number from %1$s to %2$s</string>
+    <string name="live_choice_other">any value</string>
+    <string name="live_missing">It also asks for data from these, which it cannot get now:</string>
+    <string name="live_missing_sign_in">%1$s (needs your sign-in first)</string>
+    <string name="live_reads_as_you">It reads as you.</string>
+    <string name="live_servers_see">The servers see the values the page chooses.</string>
+    <string name="live_scroll_more">Scroll to see all of it</string>
+    <string name="live_withdraw">Take everything back</string>
+    <string name="live_not_now">Not now</string>
+    <string name="live_close">Close</string>
+    <string name="live_allow">Allow</string>
+    <string name="live_save">Save</string>
 </resources>

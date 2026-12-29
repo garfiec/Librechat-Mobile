@@ -8,11 +8,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
-import com.garfiec.librechat.feature.chat.components.shareArtifact
+import com.garfiec.librechat.core.ui.media.rememberShareFile
 import com.garfiec.librechat.feature.chat.components.web.loadVendoredHtml
 import com.garfiec.librechat.feature.chat.components.web.rememberWebAssetBaseUrl
+import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.artifact_dialog_ok
+import com.garfiec.librechat.feature.chat.resources.artifact_dialog_stop
+import com.garfiec.librechat.feature.chat.resources.cancel
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cValue
+import org.jetbrains.compose.resources.stringResource
+import platform.UIKit.UIColor
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 
@@ -40,6 +46,10 @@ actual fun ArtifactPreviewSurface(
 
     val assetBase = rememberWebAssetBaseUrl() ?: return
     val navigationPolicy = remember { LocalOnlyNavigationPolicy() }
+    val okLabel = stringResource(Res.string.artifact_dialog_ok)
+    val cancelLabel = stringResource(Res.string.cancel)
+    val stopLabel = stringResource(Res.string.artifact_dialog_stop)
+    val scriptDialogs = remember { ArtifactScriptDialogs(okLabel, cancelLabel, stopLabel) }
 
     UIKitView(
         modifier = modifier.fillMaxSize(),
@@ -51,14 +61,17 @@ actual fun ArtifactPreviewSurface(
                 frame = cValue { },
                 configuration = config,
             )
-            webView.setOpaque(false)
+            webView.showPageBackground(type)
             webView.navigationDelegate = navigationPolicy
+            webView.UIDelegate = scriptDialogs
             webView.loadVendoredHtml(html, assetBase)
             loadedHtml = html
             webView
         },
         update = { webView ->
+            webView.showPageBackground(type)
             if (html != loadedHtml) {
+                scriptDialogs.limit.onPageLoaded()
                 webView.loadVendoredHtml(html, assetBase)
                 loadedHtml = html
             }
@@ -69,9 +82,21 @@ actual fun ArtifactPreviewSurface(
     )
 }
 
+internal fun WKWebView.showPageBackground(type: String) {
+    val white = ArtifactWebContent.bringsOwnLook(type)
+    setOpaque(white)
+    backgroundColor = if (white) UIColor.whiteColor else UIColor.clearColor
+}
+
 @Composable
-actual fun rememberShareArtifact(): (Artifact) -> Unit = remember {
-    { artifact -> shareArtifact(artifact.content) }
+actual fun rememberShareArtifact(): (Artifact) -> Unit {
+    val shareFile = rememberShareFile()
+    return remember(shareFile) {
+        { artifact ->
+            val file = artifactFileName(artifact)
+            shareFile(artifact.content.encodeToByteArray(), file, artifactFileMime(file))
+        }
+    }
 }
 
 // iOS has no API to place a home-screen launcher icon, so the affordance is unavailable.

@@ -237,4 +237,7 @@
     <string name="skill_revision_name_taken">이 버전의 이름을 다른 스킬이 이미 사용 중이라 복원할 수 없습니다.</string>
     <string name="skill_revision_load_error">이 버전을 불러올 수 없습니다.</string>
     <string name="skill_revision_unchanged">지침이 이 버전과 같습니다.</string>
+    <string name="skill_use_in_chats_off_info">끄면 작성자가 이 스킬을 선택한 에이전트만 사용할 수 있습니다.</string>
+    <string name="skill_selected_agents">선택한 에이전트에서 허용</string>
+    <string name="skill_selected_agents_info">에이전트 작성자는 해당 에이전트에 이 스킬을 선택할 수 있습니다. 이 항목을 끄면 그런 에이전트에서도 이 스킬을 사용할 수 없습니다.</string>
 </resources>

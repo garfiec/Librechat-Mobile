@@ -28,9 +28,9 @@ data class SchedulesListUiState(
     val notice: SchedulesListNotice? = null,
     /** The server has the MCP consent routes (v0.8.9-rc1). Unknown version: false. */
     val consentRoutesAvailable: Boolean = false,
-    /** The consent routes take the owner's choice of tools (0.8.10-rc1). Unknown server: false. */
+    /** The consent routes take the owner's choice of tools (0.9.0-rc1). Unknown server: false. */
     val grantChoices: Boolean = false,
-    /** The server keeps a run history (0.8.10-rc1): the bar offers Activity. Unknown server: false. */
+    /** The server keeps a run history (0.9.0-rc1): the bar offers Activity. Unknown server: false. */
     val runHistory: Boolean = false,
     val consent: RunGrantSheetState? = null,
 ) {
@@ -59,4 +59,19 @@ enum class SchedulesListNotice {
 
     /** Run now refused `409 { skipped: sign_in_required }`: no stored background sign-in. */
     SIGN_IN_REQUIRED,
+
+    /** Run now started nothing: a run is going, no balance, too many runs, or the message limit. */
+    RUN_OVERLAP,
+    RUN_BALANCE,
+    RUN_CAPACITY,
+    RUN_RATE_LIMITED,
+
+    /** Run now started nothing, for a reason the list has no words for. */
+    RUN_FAILED,
+
+    /** Run now started nothing and the server turned the schedule off. */
+    AGENT_DELETED,
+    PERMISSION_REVOKED,
+    PROJECT_DELETED,
+    PROJECT_REQUIRED,
 }

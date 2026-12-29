@@ -20,6 +20,8 @@ data class RoleSkillsAdminUiState(
     val sharePublic: Boolean = false,
     /** The flags as the server last reported them, on load or save; null until a role has loaded. */
     val savedFlags: SkillsFlags? = null,
+    /** The role's stored sharing with groups, which has no switch here; null when the role stores none. */
+    val savedShareGroups: Boolean? = null,
     val showDiscardConfirm: Boolean = false,
     /**
      * The role picked while the switches held unsaved changes. The discard prompt is up for it;

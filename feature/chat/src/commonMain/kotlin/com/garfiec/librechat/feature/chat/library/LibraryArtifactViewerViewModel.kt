@@ -2,63 +2,127 @@ package com.garfiec.librechat.feature.chat.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.acl.AclController
+import com.garfiec.librechat.core.data.acl.AclPolicy
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
+import com.garfiec.librechat.core.data.repository.McpRepository
+import com.garfiec.librechat.core.data.repository.PermissionsRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.artifactErrorCode
 import com.garfiec.librechat.core.model.PermissionBits
+import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
-import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
- * One library artifact: its page, its versions and restore, rename, delete and its public link.
+ * One library artifact: its page, its versions and restore, rename, delete and its sharing.
  * While the screen is up, the version it shows is the one a run's display question is answered
  * for (by the page's report); every other question is declined by the repository.
  */
-@OptIn(ExperimentalUuidApi::class)
-class LibraryArtifactViewerViewModel(
+@OptIn(ExperimentalUuidApi::class, ExperimentalCoroutinesApi::class)
+class LibraryArtifactViewerViewModel internal constructor(
     private val repository: ArtifactsRepository,
+    liveRepository: LiveArtifactsRepository,
+    mcpRepository: McpRepository,
+    permissionsRepository: PermissionsRepository,
+    roleRepository: RoleRepository,
+    support: LivePageSupport,
+    era: LiveEra,
     private val artifactId: String,
     version: Int?,
+    now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val clock: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryArtifactViewerUiState())
     val state: StateFlow<LibraryArtifactViewerUiState> = _state.asStateFlow()
 
     private var address: LibraryArtifactAddress? = null
     private var artifact: LibraryArtifact? = null
-    private var linked: LibraryArtifactLink? = null
     private var renderId = Uuid.random().toString()
     private var visible = false
+    private var renewed: TimeMark? = null
+    private var linkAnswered: TimeMark? = null
+
+    /** The page has been loaded from a new address because it said nothing, and has not shown since. */
+    private var retried = false
+
+    /** The live data of the page on screen, and the connections it asks the user for. */
+    internal val live = LibraryLiveData(liveRepository, support, era, viewModelScope, ::reload, now)
+    internal val connector = LiveConnector(
+        mcpRepository,
+        viewModelScope,
+        onEnd = live::restart,
+        onFailed = { _state.update { it.copy(actionError = LibraryActionError.CONNECT) } },
+    )
+
+    internal val sharing = LibraryArtifactSharing(
+        repository = repository,
+        roleRepository = roleRepository,
+        access = AclController(AclPolicy.Artifact, permissionsRepository, roleRepository, viewModelScope),
+        scope = viewModelScope,
+        selfId = { liveRepository.userId() },
+        onOwnAccessChange = { show(_state.value.version, leaveWhenGone = true) },
+    )
+    private val holdsShare = MutableStateFlow(false)
 
     init {
+        viewModelScope.launch {
+            holdsShare.flatMapLatest { holds -> if (holds) sharing.offered(artifactId) else flowOf(false) }
+                .collect { canShare -> _state.update { it.copy(canShare = canShare) } }
+        }
         show(version)
     }
 
     fun retry() = show(_state.value.version)
 
     /** Shows [version], or the newest when null. */
-    fun show(version: Int?) {
+    fun show(version: Int?) = show(version, leaveWhenGone = false)
+
+    private fun show(version: Int?, leaveWhenGone: Boolean) {
         viewModelScope.launch {
-            _state.update { it.copy(loading = true, failed = false, frameFailed = false, url = null) }
+            _state.update {
+                it.copy(loading = true, failed = false, frameFailed = false, url = null, round = it.round + 1, liveDataWebUrl = null)
+            }
             when (val result = repository.view(artifactId, version)) {
                 is Result.Success -> applyAddress(result.data)
-                is Result.Error -> _state.update { it.copy(loading = false, failed = true) }
+                is Result.Error -> {
+                    val isGone = (result.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND
+                    _state.update { it.copy(loading = false, failed = true, deleted = leaveWhenGone && isGone) }
+                }
                 Result.Loading -> Unit
             }
         }
@@ -69,8 +133,9 @@ class LibraryArtifactViewerViewModel(
         artifact = next.artifact
         renderId = Uuid.random().toString()
         publishShown()
+        live.show(ArtifactVersionRef(artifactId, next.version.number), next.artifact.title, next.version.live)
         val bits = next.artifact.permissions
-        val sharing = PermissionBits.has(bits, PermissionBits.SHARE) && repository.publicLinks.first()
+        holdsShare.value = PermissionBits.has(bits, PermissionBits.SHARE)
         _state.update {
             it.copy(
                 title = next.artifact.title.takeIf(String::isNotBlank),
@@ -82,9 +147,22 @@ class LibraryArtifactViewerViewModel(
                 canRename = PermissionBits.has(bits, PermissionBits.EDIT),
                 canRestore = PermissionBits.has(bits, PermissionBits.EDIT),
                 canDelete = next.artifact.managed == true || PermissionBits.has(bits, PermissionBits.DELETE),
-                canShare = sharing,
             )
         }
+    }
+
+    /** Loads the page again, from a new address when the one it has has ended. */
+    private fun reload() {
+        val shown = address ?: return
+        if (_state.value.loading) return
+        val end = shown.expiresAt?.let(::parseIsoInstantOrNull)
+        if (end != null && end <= Clock.System.now()) retry() else _state.update { it.copy(round = it.round + 1) }
+    }
+
+    /** Connects to the server the bar names. */
+    fun connect() {
+        val (reader, server) = live.serverToConnect() ?: return
+        connector.connect(reader, server)
     }
 
     /** The screen is on show (true) or has gone (false). */
@@ -98,17 +176,67 @@ class LibraryArtifactViewerViewModel(
         repository.setShown(shown?.let { ArtifactVersionRef(artifactId, it.version.number) })
     }
 
-    /** A `{method, params}` message the page passed on. */
-    fun onFrameMessage(raw: String) {
+    /** A `{method, params}` message the page passed on; [reply] hands JSON back to it. */
+    fun onFrameMessage(raw: String, reply: (String) -> Unit = {}) {
         val message = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
         val params = message["params"] as? JsonObject
         when (message["method"]?.jsonPrimitive?.contentOrNull) {
+            "ui/notifications/initialized" -> retried = false
             "exhibit/failed" -> _state.update { it.copy(frameFailed = true) }
+            "exhibit/silent" -> if (retried) _state.update { it.copy(frameFailed = true) } else retrySilent()
             "exhibit/report" -> params?.let(::report)
+            "tools/call" -> if (params != null) live.call(params, reply) else tellOfWeb()
+            "notifications/cancelled" -> params?.let(live::cancelCall)
+            "exhibit/checked" -> live.onChecked((params?.get("isAble") as? JsonPrimitive)?.booleanOrNull == true)
+            "exhibit/link-refused" -> _state.update { it.copy(actionError = LibraryActionError.LINK_REFUSED) }
+            "exhibit/ticket" -> params?.let { openPlace(it, reply) }
+            "exhibit/lost" -> renew()
             "ui/open-link" -> openableLink((params?.get("url") as? JsonPrimitive)?.contentOrNull)?.let { url ->
-                _state.update { it.copy(pendingLink = url) }
+                // Not another address under the one the user is reading, nor a question over the one about their data.
+                if (live.ui.value?.consent != null || linkAnswered.isWithin(ASK_AGAIN)) return
+                _state.update { it.copy(pendingLink = it.pendingLink ?: url) }
             }
         }
+    }
+
+    /**
+     * The page answered its calls `off` itself; what is left is to say where they work. The web
+     * refuses them too in a page that is not live, and while the server has live data off.
+     */
+    private fun tellOfWeb() {
+        val shown = address?.takeIf { live.ui.value == null && it.version.live != null } ?: return
+        viewModelScope.launch {
+            if (!repository.liveData.first() || address != shown) return@launch
+            _state.update { it.copy(liveDataWebUrl = repository.webUrl(artifactId, shown.version.number)) }
+        }
+    }
+
+    /** Finds what the user may see in a place of the page, and the address that opens it by itself. */
+    private fun openPlace(params: JsonObject, reply: (String) -> Unit) {
+        val id = params["id"] ?: return
+        val ticket = (params["ticket"] as? JsonPrimitive)?.contentOrNull ?: return
+        viewModelScope.launch {
+            val result = repository.openPlace(ticket)
+            val slot = (result as? Result.Success)?.data
+            slot?.let(live::addPlace)
+            val inner = (slot?.get("artifactId") as? JsonPrimitive)?.contentOrNull
+            val version = (slot?.get("version") as? JsonPrimitive)?.intOrNull
+            val own = if (inner != null && version != null) repository.webUrl(inner, version) else null
+            reply(placeAnswer(id, result, own))
+        }
+    }
+
+    /** The page's address has ended. The page can say so by itself, so this happens once a minute. */
+    private fun renew() {
+        if (renewed.isWithin(RENEW_INTERVAL)) return
+        renewed = clock.markNow()
+        retry()
+    }
+
+    /** Most often the address has expired, so a new one is tried once before the user is told. */
+    private fun retrySilent() {
+        retried = true
+        retry()
     }
 
     private fun report(findings: JsonObject) {
@@ -119,7 +247,11 @@ class LibraryArtifactViewerViewModel(
         viewModelScope.launch { repository.report(ref, explainFindings(findings, paths), id) }
     }
 
-    fun dismissLink() = _state.update { it.copy(pendingLink = null) }
+    /** The user has answered the question about a link. */
+    fun dismissLink() {
+        linkAnswered = clock.markNow()
+        _state.update { it.copy(pendingLink = null) }
+    }
 
     fun rename(title: String) {
         val current = artifact ?: return
@@ -176,46 +308,11 @@ class LibraryArtifactViewerViewModel(
     }
 
     fun openSharing() {
-        _state.update { it.copy(link = LibraryLinkUi(url = null, busy = true)) }
-        viewModelScope.launch {
-            when (val result = repository.link(artifactId)) {
-                is Result.Success -> {
-                    linked = result.data.link
-                    _state.update { it.copy(link = LibraryLinkUi(linkUrl())) }
-                }
-                is Result.Error -> _state.update { it.copy(link = null, actionError = LibraryActionError.LINK) }
-                Result.Loading -> Unit
-            }
-        }
-    }
-
-    fun closeSharing() = _state.update { it.copy(link = null) }
-
-    fun setPublicLink(enabled: Boolean) {
-        _state.update { it.copy(link = it.link?.copy(busy = true)) }
-        viewModelScope.launch {
-            val result = if (enabled) {
-                repository.saveLink(artifactId, linked).also { if (it is Result.Success) linked = it.data }
-            } else {
-                repository.withdrawLink(artifactId).also { if (it is Result.Success) linked = null }
-            }
-            if (result is Result.Error) {
-                // Someone else changed the link: show theirs.
-                if (result.artifactErrorCode() == LINK_CONFLICT) {
-                    openSharing()
-                    return@launch
-                }
-                // The sheet closes so the screen's snackbar, which it would cover, shows the failure.
-                _state.update { it.copy(link = null, actionError = LibraryActionError.LINK) }
-                return@launch
-            }
-            _state.update { it.copy(link = it.link?.let { LibraryLinkUi(linkUrl()) }) }
-        }
+        val current = artifact ?: return
+        sharing.open(current, _state.value.version ?: current.currentVersion)
     }
 
     fun consumeError() = _state.update { it.copy(actionError = null) }
-
-    private fun linkUrl(): String? = linked?.let { repository.publicLinkUrl(it.linkId) }
 
     private fun act(block: suspend () -> Unit) {
         if (_state.value.busy) return
@@ -245,9 +342,28 @@ class LibraryArtifactViewerViewModel(
 
     private companion object {
         const val VERSION_CONFLICT = "version_conflict"
-        const val LINK_CONFLICT = "link_conflict"
+        const val HTTP_NOT_FOUND = 404
     }
 }
+
+/** Between two new addresses that something in the page asks for. */
+internal val RENEW_INTERVAL = 1.minutes
+
+/** After an answer, so that a script can't keep the user in one link question after another. */
+internal val ASK_AGAIN = 1.seconds
+
+internal fun TimeMark?.isWithin(interval: Duration): Boolean = this != null && elapsedNow() < interval
+
+/** The answer to a page's `exhibit/ticket`; [own] is the web address of the artifact in the place. */
+internal fun placeAnswer(id: JsonElement, result: Result<ArtifactPlace>, own: String? = null): String = buildJsonObject {
+    put("id", id)
+    if (result is Result.Success) {
+        put("slot", result.data)
+        own?.let { put("own", it) }
+    } else {
+        put("status", ((result as? Result.Error)?.exception as? ApiException)?.statusCode)
+    }
+}.toString()
 
 private val OPENABLE_SCHEMES = setOf("https", "http", "mailto")
 private const val MAX_LINK_CHARS = 64 * 1024

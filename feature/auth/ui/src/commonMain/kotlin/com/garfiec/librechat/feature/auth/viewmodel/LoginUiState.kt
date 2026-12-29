@@ -107,7 +107,7 @@ data class PolicyLinks(
 data class SocialProvider(val id: String, val label: String? = null)
 
 /**
- * The deployment's sign-in logo (`interface.logo`, 0.8.10-rc1): [light] and, when the server sets
+ * The deployment's sign-in logo (`interface.logo`, 0.9.0-rc1): [light] and, when the server sets
  * one, [dark] for a dark theme. Both absolute http(s), resolved against the server.
  */
 @Immutable

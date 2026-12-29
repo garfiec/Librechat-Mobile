@@ -88,6 +88,9 @@ internal fun SearchDemo(
             onEnsureSelection = session::ensureSelection,
             onStepInConversation = session::stepInConversation,
             onCloseFilters = session::closeFilters,
+            // The demo's sample server predates the list filters, so the funnel never shows.
+            onChatFiltersChange = {},
+            onRetryChatFilters = {},
             modifier = modifier,
         )
     }

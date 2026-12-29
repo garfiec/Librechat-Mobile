@@ -865,7 +865,7 @@
     <string name="code_execution_title">Kod yürütme</string>
     <string name="code_execution_summary">Makineler, eşleştirme ve çalışma alanı varsayılanları</string>
     <string name="code_environments">Kod ortamları</string>
-    <string name="code_environments_description">Kontrol ettiğiniz bir sanal makinede çalışan, korumalı alanlı bir librechat-code yürütücüsü bağlayın. Yürütücü dışa doğru bağlanır ve kendi korumalı alanı ve ağ politikasıyla yapılandırılmalıdır.</string>
+    <string name="code_environments_description">Ajanların, kendi bilgisayarınızdaki veya sunucunuzdaki bir klasörde, korumalı bir alan içinde çalışmasına izin verin. Bilgisayarın açık bir bağlantı noktasına ihtiyacı yoktur.</string>
     <string name="default_stateful_workspace">Varsayılan kalıcı çalışma alanı</string>
     <string name="default_stateful_workspace_description">Yeni bir ajan oluşturduğunuzda uygulanır. Mevcut ajanlar kendi çalışma alanı kapsamlarını korur.</string>
     <string name="stateful_code_environment_user">Kullanıcı çalışma alanı (önerilen)</string>
@@ -941,7 +941,7 @@
     <string name="code_setup_commands">Çalışma alanı komutları</string>
     <string name="code_setup_enabled">Etkin</string>
     <string name="code_setup_disabled">Devre dışı</string>
-    <string name="code_setup_plane">Yetkili kontrol düzlemi</string>
+    <string name="code_setup_plane">Bu bilgisayarın ekleneceği yer</string>
     <string name="code_setup_plane_unavailable">Seçilen kontrol düzlemi artık kullanılamıyor.</string>
     <string name="code_setup_verify">Yalnızca kendi başlattığınız bir kurulumu onaylayın. Doğrulama kodunu ve ortak anahtar parmak izini makinenizde gösterilenlerle karşılaştırın.</string>
     <string name="code_setup_command_warning">Komutlar, çalışma alanının dosya yazma ayarından bağımsız olarak dosyaları değiştirebilir. Dosya yazmayı kapatmak komutları salt okunur yapmaz.</string>
@@ -1069,8 +1069,8 @@
     <string name="notifications_system_settings_description">Ses, kilit ekranı ve daha fazlası; cihazınızın ayarlarında</string>
     <string name="notifications_scheduled">Zamanlanmış sohbetler</string>
     <string name="notifications_scheduled_description">Zamanlanmış bir sohbet çalıştığında ya da sunucunuz birini duraklattığında</string>
-    <string name="server_certificates">Sunucu sertifikaları</string>
-    <string name="server_certificates_subtitle">Kayıtlı her sunucunun güvenlik sertifikasına nasıl güvenildiği</string>
+    <string name="server_certificates">Sertifikalar</string>
+    <string name="server_certificates_subtitle">Kayıtlı her sunucu için sunucu güveni ve istemci sertifikaları</string>
     <string name="server_certificates_cleartext">Şifrelenmemiş bağlantı (http), sertifika yok</string>
     <string name="server_certificates_change_warning">Bir sunucunun yetkilisi değişirse uyar</string>
     <string name="server_certificates_change_warning_hint">Bir iş ağının veya uygulamanın trafiği incelemesini fark eder</string>
@@ -1113,4 +1113,18 @@
     <string name="import_error_update">İçe aktarma güncellenemedi. Tekrar deneyin.</string>
     <string name="import_error_read">Seçilen dosya okunamadı.</string>
     <string name="import_error_previews">Bu dışa aktarım kısaltılmış araç çıktısı içeriyor ve eksik içe aktarılır. Sohbetleri web'den yeniden dışa aktarın.</string>
+    <string name="follow_response">Yanıt yazılırken yeni metni izle</string>
+    <string name="follow_response_desc">Kapalıyken sohbet, kaydırdığınız yerde kalır</string>
+    <string name="hands_free_conversation">Eller serbest konuşma</string>
+    <string name="hands_free_conversation_desc">Söylediğinize verilen yanıt sesli okunduktan sonra mikrofon yeniden açılır. Bir şey söylemezseniz, sohbetten çıkarsanız veya Durdur'a dokunursanız kapanır. Konuşmayı bitirince gönder, Duraksadığımda durdur ve Yanıtları sesli oku ayarlarının açık olması gerekir.</string>
+    <string name="hands_free_conversation_missing">Çalışması için şunlar da gerekir: %1$s</string>
+    <string name="api_key_own_chats">Yalnızca bu anahtarın katıldığı sohbetler</string>
+    <string name="api_key_own_chats_label">Yalnızca kendi sohbetleri</string>
+    <string name="api_key_own_chats_note">Anahtar, aldığı son yanıttan bir sohbeti sürdürebilir ve o yanıttan öncekileri görebilir. Diğer sohbetleriniz ve sonradan eklediğiniz her şey erişiminin dışında kalır. Anahtarı oluşturduktan sonra bunu değiştiremezsiniz.</string>
+    <string name="code_environment_connect">Bir bilgisayar bağla</string>
+    <string name="code_environment_connect_description">Bu komutları o bilgisayarda çalıştırın (macOS, Linux veya WSL2). Kurulum, ajanların hangi klasörü kullanabileceğini ve orada neler yapabileceğini sorar, ardından tarayıcısında bir onay sayfası açar. Orada onaylayın veya burada onaylamak için sayfanın bağlantısını aşağıya yapıştırın.</string>
+    <string name="code_environment_connect_bun">npm yerine Bun ile şu komutla kurun: %1$s</string>
+    <string name="code_environment_use_pairing_code">Bunun yerine eşleştirme kodu kullan</string>
+    <string name="code_setup_only_plane">Bu bilgisayar %1$s altına eklenecek.</string>
+    <string name="server_certificates_with_client_cert">%1$s · İstemci sertifikası</string>
 </resources>

@@ -3,7 +3,7 @@ package com.garfiec.librechat.core.model.playground
 import kotlinx.serialization.Serializable
 
 /**
- * `GET /api/messages/playground/:conversationId` (0.8.10-rc1): whether the history can be written
+ * `GET /api/messages/playground/:conversationId` (0.9.0-rc1): whether the history can be written
  * now. [revision] is echoed by an insert; [reason] says why nothing can be ([REASON_BUSY] passes
  * once the reply ends); [covered] are messages a saved summary includes, which take no insert below.
  */

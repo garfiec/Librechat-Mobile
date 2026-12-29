@@ -36,7 +36,7 @@ class ScheduleRunsViewModelTest {
     private val scheduleRepository = mockk<ScheduleRepository>()
     private val configRepository = mockk<ConfigRepository>()
     private val detected = MutableStateFlow<DetectedBackend?>(
-        DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC),
+        DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC),
     )
 
     private val daily = ScheduleCadence.structured("daily", hour = 9, minute = 0)

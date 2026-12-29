@@ -21,6 +21,8 @@ data class DataSettingsUiState(
     val isArchivingAll: Boolean = false,
     /** `POST /api/convos/archive/all` (v0.8.8-rc2). See VERSION_GATES.md. */
     val archiveAllSupported: Boolean = false,
+    /** Clear all offers to move the chats' files to Trash. */
+    val canTrashFiles: Boolean = false,
     /** One-shot count from the last successful archive-all, for the confirmation snackbar. */
     val archivedAllCount: Int? = null,
     // Cache

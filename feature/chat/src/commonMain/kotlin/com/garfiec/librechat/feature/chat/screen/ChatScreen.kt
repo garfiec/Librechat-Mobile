@@ -15,13 +15,14 @@ import com.garfiec.librechat.feature.chat.components.ConversationSeenEffect
 import com.garfiec.librechat.feature.chat.components.LocalBalanceReset
 import com.garfiec.librechat.feature.chat.components.LowBalanceChip
 import com.garfiec.librechat.feature.chat.components.SubagentThreadsSheet
-import com.garfiec.librechat.feature.chat.components.addToChatSelectionItem
 import com.garfiec.librechat.feature.chat.components.mcpapp.LocalLegacyUiResources
 import com.garfiec.librechat.feature.chat.components.mcpapp.LocalMcpApps
 import com.garfiec.librechat.feature.chat.components.mcpapp.rememberLegacyUiResources
 import com.garfiec.librechat.feature.chat.components.mcpapp.rememberMcpApps
 import com.garfiec.librechat.feature.chat.components.rememberChatAttachmentActions
 import com.garfiec.librechat.feature.chat.components.rememberMcpSignIn
+import com.garfiec.librechat.feature.chat.components.selectionMenuItems
+import com.garfiec.librechat.feature.chat.components.selectionMenuTakesItems
 import com.garfiec.librechat.feature.chat.model.mcpServerTitles
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
@@ -173,7 +174,8 @@ fun ChatScreen(
                 onDismiss = onDismiss,
             )
         },
-        selectionItem = { enabled, onAddToChat -> Modifier.addToChatSelectionItem(enabled, onAddToChat) },
+        selectionMenu = { actions -> Modifier.selectionMenuItems(actions) },
+        drawsSelectionBar = !selectionMenuTakesItems,
         conversationSeenEffect = { id, messages, streaming, nearBottom ->
             ConversationSeenEffect(id, messages, streaming, nearBottom)
         },

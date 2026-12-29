@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.util
 
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.steer.QuoteReply
 import com.garfiec.librechat.feature.chat.components.AttachedFile
 import com.garfiec.librechat.feature.chat.components.label
 import kotlin.test.Test
@@ -86,6 +87,17 @@ class DraftItemsTest {
         val items = draftItemsOf(emptyList(), listOf("pdf-tools"), listOf("a", "a"), serverUrl = "")
         assertFalse(items.hasFiles)
         assertEquals(listOf("skill:pdf-tools", "quote:0:a", "quote:1:a"), items.items.map { it.key })
+    }
+
+    @Test
+    fun aReplyIsSendableTextAndEveryQuoteOpensItsReply() {
+        val replies = listOf(QuoteReply("b", "why?"))
+        val items = draftItemsOf(emptyList(), emptyList(), listOf("a"), serverUrl = "", replies = replies)
+
+        assertTrue(items.hasReplies)
+        assertFalse(draftItemsOf(emptyList(), emptyList(), listOf("a"), serverUrl = "").hasReplies)
+        assertEquals(listOf(null, "why?"), items.items.map { (it as DraftItem.Quote).reply })
+        assertEquals(listOf<DraftItemTap?>(DraftItemTap.Reply("a"), DraftItemTap.Reply("b")), items.taps().values.toList())
     }
 
     @Test

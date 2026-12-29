@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.response.ChatAbortResponse
+import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
@@ -21,6 +22,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -150,7 +152,7 @@ class StreamingManagerStopTest {
             verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
             verify(atLeast = 1) { queueDelegate.pause() }
             // No refetch — the frame is authoritative, so nothing races the server's persistence.
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             events.close()
             advanceUntilIdle()
         }
@@ -241,7 +243,7 @@ class StreamingManagerStopTest {
 
         assertThat(flow.value.isStreaming).isFalse()
         assertThat(flow.value.streamingContent).isEqualTo("half an answer")
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         // The partial panes survive too — same intent as preserving streamingContent.
         verify { comparisonDelegate.endStreaming(clearContent = false) }
         // The hold is re-asserted so a follow-up queued mid-round-trip keeps its affordance.
@@ -279,7 +281,7 @@ class StreamingManagerStopTest {
         verify {
             completionDelegate.onFinal(any(), any(), any(), any(), any(), any(), any(), any(), aborted = false)
         }
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         events.close()
         advanceUntilIdle()
     }
@@ -398,6 +400,82 @@ class StreamingManagerStopTest {
         advanceUntilIdle()
     }
 
+    /** What the server answers for a start it never took: no job to abort, and none running. */
+    private fun refuseAbort() {
+        coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Error(message = "Job not found")
+        coEvery { chatRepository.checkStreamStatus("conv-1", any()) } returns ChatStatusResponse(active = false)
+    }
+
+    /** A requeued drain is only held if the un-send comes before the hold is re-asserted. */
+    private fun verifyUnsentThenHeld() {
+        verify(exactly = 1) { host.unsendTurn("u1", any()) }
+        verifyOrder {
+            queueDelegate.pause()
+            host.unsendTurn("u1", any())
+            queueDelegate.pause()
+        }
+        verify(exactly = 0) { host.reloadConversation(any()) }
+    }
+
+    @Test
+    fun `a failed abort before created un-sends the optimistic turn`() = runTest(StandardTestDispatcher()) {
+        refuseAbort()
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false, optimisticUserMessageId = "u1")
+        delegate.launchStream(events.receiveAsFlow())
+        runCurrent()
+
+        delegate.stopGeneration()
+        advanceUntilIdle()
+
+        assertThat(flow.value.isStreaming).isFalse()
+        verifyUnsentThenHeld()
+        events.close()
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `an accepted abort with no final before created un-sends at the watchdog`() =
+        runTest(StandardTestDispatcher()) {
+            coEvery { chatRepository.abortChat("conv-1", any(), any(), any()) } returns Result.Success(ChatAbortResponse())
+            val events = Channel<StreamEvent>(Channel.UNLIMITED)
+            val (delegate, flow) = delegateWith(this)
+            delegate.beginStreaming(isEdit = false, optimisticUserMessageId = "u1")
+            delegate.launchStream(events.receiveAsFlow())
+            runCurrent()
+
+            delegate.stopGeneration()
+            advanceTimeBy(ABORT_FINAL_TIMEOUT_MS + 1)
+            runCurrent()
+
+            assertThat(flow.value.isStreaming).isFalse()
+            verifyUnsentThenHeld()
+            events.close()
+            advanceUntilIdle()
+        }
+
+    @Test
+    fun `a failed abort after created keeps the turn and its partial`() = runTest(StandardTestDispatcher()) {
+        refuseAbort()
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, flow) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false, optimisticUserMessageId = "u1")
+        delegate.launchStream(events.receiveAsFlow())
+        events.send(StreamEvent.Created(conversationId = "conv-1", messageId = "server-u1", parentMessageId = "a0"))
+        events.send(StreamEvent.ContentDelta(chunk = "half an answer"))
+        runCurrent()
+
+        delegate.stopGeneration()
+        advanceUntilIdle()
+
+        assertThat(flow.value.isStreaming).isFalse()
+        assertThat(flow.value.streamingContent).isEqualTo("half an answer")
+        verify(exactly = 0) { host.unsendTurn(any(), any()) }
+        events.close()
+        advanceUntilIdle()
+    }
+
     /** A dead screen's Stop must not abort-by-fallback some other conversation's job. */
     @Test
     fun `stop is a no-op when nothing is streaming`() = runTest(StandardTestDispatcher()) {
@@ -410,7 +488,7 @@ class StreamingManagerStopTest {
         advanceUntilIdle()
 
         coVerify(exactly = 0) { chatRepository.abortChat(any(), any(), any(), any()) }
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
     }
 
     private companion object {

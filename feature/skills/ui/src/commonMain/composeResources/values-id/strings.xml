@@ -222,4 +222,7 @@
     <string name="skill_revision_name_taken">Skill lain sudah menggunakan nama yang dimiliki versi ini, jadi versi ini tidak dapat dipulihkan.</string>
     <string name="skill_revision_load_error">Tidak dapat memuat versi ini.</string>
     <string name="skill_revision_unchanged">Instruksi sama dengan versi ini.</string>
+    <string name="skill_use_in_chats_off_info">Saat nonaktif, hanya agen yang pembuatnya memilih skill ini yang dapat memakainya.</string>
+    <string name="skill_selected_agents">Izinkan di agen yang memilihnya</string>
+    <string name="skill_selected_agents_info">Pembuat agen dapat memilih skill ini untuk agen tersebut. Nonaktifkan ini agar skill juga tidak dipakai di agen-agen itu.</string>
 </resources>

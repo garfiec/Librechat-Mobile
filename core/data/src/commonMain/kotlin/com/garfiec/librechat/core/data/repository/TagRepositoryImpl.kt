@@ -455,7 +455,7 @@ class TagRepositoryImpl(
         }
 
     private companion object {
-        const val SINGLE_DECODE_VERSION = "0.8.10-rc1"
+        const val SINGLE_DECODE_VERSION = "0.9.0-rc1"
         const val SINGLE_DECODE_LANDED = "2026-12-18"
         const val IDS_PER_QUERY = 500
         const val HTTP_NOT_FOUND = 404

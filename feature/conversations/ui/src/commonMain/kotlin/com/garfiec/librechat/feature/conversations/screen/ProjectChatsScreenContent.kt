@@ -135,13 +135,13 @@ fun ProjectChatsScreenContent(
     onToggleFavorite: (Conversation) -> Unit,
     onRename: (id: String, title: String) -> Unit,
     onArchive: (String) -> Unit,
-    onDelete: (String) -> Unit,
+    onDelete: (id: String, trashFiles: Boolean) -> Unit,
     onOpenBookmarks: (String) -> Unit,
     onShare: (String) -> Unit,
     onDuplicate: (id: String, title: String) -> Unit,
     onExport: (id: String, title: String?, format: ExportFormat) -> Unit,
     modifier: Modifier = Modifier,
-    /** The chats members share with the project (v0.8.10-rc1). */
+    /** The chats members share with the project (v0.9.0-rc1). */
     sharedChats: ProjectSharedChatsUi = ProjectSharedChatsUi(),
     /** The user may share the project itself: the top bar's Share. */
     canShareProject: Boolean = false,
@@ -364,8 +364,9 @@ fun ProjectChatsScreenContent(
                 selectedConversation?.conversationId?.let { onArchive(it) }
                 selectedConversation = null
             },
-            onDelete = {
-                selectedConversation?.conversationId?.let { onDelete(it) }
+            canTrashFiles = uiState.canTrashFiles,
+            onDelete = { trashFiles ->
+                selectedConversation?.conversationId?.let { onDelete(it, trashFiles) }
                 selectedConversation = null
             },
             onBookmarks = {

@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.FunctionCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.exhibits.ArtifactCallOutcome
 import com.garfiec.librechat.feature.chat.util.ContentGroup
 import com.garfiec.librechat.feature.chat.util.groupContentParts
 import com.google.common.truth.Truth.assertThat
@@ -49,6 +50,43 @@ class ActivityGroupVerdictTest {
     /** The one labeled activity group the parts form, as the message renders it. */
     private fun group(vararg parts: MessageContentPart): ContentGroup.Activity =
         groupContentParts(parts.toList()).single().groups.filterIsInstance<ContentGroup.Activity>().single()
+
+    private fun artifact(id: String, version: Int, title: String = "Plan") =
+        """{"artifact_id":"$id","version":$version,"kind":"html","title":"$title"}"""
+
+    @Test
+    fun `a group leaves one card for each artifact beside it, at its newest version`() {
+        val cards = groupedArtifacts(
+            listOf(
+                tool("c1", "create_artifact", artifact("a1", 1)),
+                tool("c2", "web_search", "results"),
+                tool("c3", "create_artifact", artifact("a2", 1, "Map")),
+                tool("c4", "update_artifact", artifact("a1", 2)),
+                tool("c5", "read_artifact", artifact("a1", 2)),
+                tool("c6", "update_artifact", """{"saved":false,"error":{"code":"edits_failed"}}"""),
+                tool("c7", "create_artifact", null),
+            ),
+        )
+
+        assertThat(cards.map { it.toolName to (it.outcome as ArtifactCallOutcome.Done).result.run { artifactId to version } })
+            .containsExactly("update_artifact" to ("a1" to 2), "create_artifact" to ("a2" to 1)).inOrder()
+    }
+
+    @Test
+    fun `in a shared chat the cards beside a group include what was not shared with it`() {
+        val cards = groupedArtifacts(
+            listOf(
+                tool("c1", "create_artifact", """{"shared":true,"artifact_id":"a1","version":1,"kind":"html","title":"Plan"}"""),
+                tool("c2", "create_artifact", """{"shared":false,"version":1,"kind":"html","title":"Sketch"}"""),
+                tool("c3", "read_artifact", """{"shared":false,"version":1,"kind":"html","title":"Sketch"}"""),
+                tool("c4", "update_artifact", """{"shared":false,"outcome":"failed"}"""),
+            ),
+        )
+
+        assertThat((cards[0].outcome as ArtifactCallOutcome.Done).shared).isTrue()
+        assertThat((cards[1].outcome as ArtifactCallOutcome.Locked).result?.title).isEqualTo("Sketch")
+        assertThat(cards).hasSize(2)
+    }
 
     @Test
     fun `a refused set_memory beside a successful call is counted, not a failed header`() {
@@ -198,5 +236,23 @@ class ActivityGroupVerdictTest {
         assertThat(failed(group(sandbox, label()))).isFalse()
         assertThat(failed(group(tool("c3", "bash_tool", "stdout:\nok\n[exit code: 0]", executor = "attached_workspace"), label())))
             .isFalse()
+    }
+
+    @Test
+    fun `a remote step that ended without a result is counted apart from failures`() {
+        val group = group(
+            tool("c1", "a2a_step", null, status = RunStepStatus.COMPLETED),
+            // An empty result is a result.
+            tool("c2", "a2a_step", "", status = RunStepStatus.COMPLETED),
+            tool("c3", "a2a_step", null, status = RunStepStatus.CANCELLED),
+            // Any other tool without output is an ordinary finished call.
+            tool("c4", "fetch", null, status = RunStepStatus.COMPLETED),
+            label(),
+        )
+
+        val outcome = activityGroupOutcome(group, emptyList())
+        assertThat(outcome.unreported).isEqualTo(1)
+        assertThat(outcome.failed).isEqualTo(0)
+        assertThat(outcome.headerFailed).isFalse()
     }
 }

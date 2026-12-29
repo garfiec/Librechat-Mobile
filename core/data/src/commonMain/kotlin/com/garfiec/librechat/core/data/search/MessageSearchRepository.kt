@@ -147,8 +147,8 @@ class MessageSearchRepositoryImpl(
             return@flow
         }
         val started = timeSource.markNow()
-        // "Server only" skips the offline index entirely, not just its hits.
-        val local = if (request.options.source == SearchSource.Server) {
+        // "Server only" skips the offline index entirely, not just its hits; so do chat filters no cached chat passes.
+        val local = if (request.options.source == SearchSource.Server || request.options.conversationIds?.isEmpty() == true) {
             LocalRead(emptyList(), scan = null)
         } else {
             localSearch.withLock { activity.track { readLocal(request, plan) } }
@@ -316,6 +316,7 @@ class MessageSearchRepositoryImpl(
             notBefore = options.since,
             admit = { row ->
                 row.conversationId !in archived &&
+                    options.conversationIds.let { chats -> chats == null || row.conversationId in chats } &&
                     options.admits(row.isCreatedByUser, row.model, row.endpoint, row.createdAt)
             },
             textOf = { row -> row.searchText?.let { checkedText(it, row.visibleLength, options) } },
@@ -346,13 +347,17 @@ class MessageSearchRepositoryImpl(
         }
         val since = options.since ?: 0L
         val excludeArchived = !options.includeArchived
+        val anyChat = options.conversationIds == null
+        val chatIds = options.conversationIds.orEmpty().toList()
         return if (oldest) {
             searchDao.searchFilteredOldest(
-                request.accountId, match, since, isUser, options.model, options.endpoint, excludeArchived, request.limit,
+                request.accountId, match, since, isUser, options.model, options.endpoint, excludeArchived, anyChat, chatIds,
+                request.limit,
             )
         } else {
             searchDao.searchFiltered(
-                request.accountId, match, since, isUser, options.model, options.endpoint, excludeArchived, request.limit,
+                request.accountId, match, since, isUser, options.model, options.endpoint, excludeArchived, anyChat, chatIds,
+                request.limit,
             )
         }
     }

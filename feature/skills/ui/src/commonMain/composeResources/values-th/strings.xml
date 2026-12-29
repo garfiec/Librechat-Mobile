@@ -222,4 +222,7 @@
     <string name="skill_revision_name_taken">ทักษะอื่นใช้ชื่อที่เวอร์ชันนี้เคยใช้อยู่แล้ว จึงกู้คืนไม่ได้</string>
     <string name="skill_revision_load_error">โหลดเวอร์ชันนี้ไม่ได้</string>
     <string name="skill_revision_unchanged">คำสั่งตรงกับเวอร์ชันนี้</string>
+    <string name="skill_use_in_chats_off_info">เมื่อปิด เฉพาะเอเจนต์ที่ผู้สร้างเลือกทักษะนี้เท่านั้นที่ใช้ได้</string>
+    <string name="skill_selected_agents">อนุญาตในเอเจนต์ที่เลือกทักษะนี้</string>
+    <string name="skill_selected_agents_info">ผู้สร้างเอเจนต์เลือกทักษะนี้ให้เอเจนต์นั้นได้ ปิดตัวเลือกนี้เพื่อไม่ให้เอเจนต์เหล่านั้นใช้ทักษะนี้ด้วย</string>
 </resources>

@@ -190,5 +190,6 @@ private fun registerErrorText(error: RegisterError, minPasswordLength: Int): Str
     RegisterError.PasswordTooShort -> stringResource(Res.string.register_error_password_too_short, minPasswordLength)
     RegisterError.PasswordMismatch -> stringResource(Res.string.register_error_password_mismatch)
     RegisterError.EmailTaken -> stringResource(Res.string.register_error_email_taken)
+    RegisterError.ServerStarting -> stringResource(Res.string.register_error_server_starting)
     RegisterError.Failed -> stringResource(Res.string.register_error_failed)
 }

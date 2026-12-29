@@ -141,7 +141,7 @@ class StreamingManagerEndStreamTest {
             // could race the server's post-frame persistence.
             assertThat(flow.value.isStreaming).isFalse()
             assertThat(flow.value.streamingContent).isEqualTo("half an answer")
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             verify { comparisonDelegate.endStreaming(clearContent = false) }
             verify(atLeast = 1) { queueDelegate.pause() }
             events.close()
@@ -171,7 +171,7 @@ class StreamingManagerEndStreamTest {
 
             assertThat(flow.value.isStreaming).isFalse()
             assertThat(flow.value.displayMessages.map { it.message.messageId }).containsExactly("u1", "r1").inOrder()
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             events.close()
             advanceUntilIdle()
         }
@@ -202,7 +202,7 @@ class StreamingManagerEndStreamTest {
         events.send(StreamEvent.Final(responseMessage = message("r1", parentId = "u1")))
         runCurrent()
 
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         verify(exactly = 1) { queueDelegate.drainNext(any(), any()) }
         events.close()
         advanceUntilIdle()
@@ -246,7 +246,7 @@ class StreamingManagerEndStreamTest {
             completionDelegate.onFinal(any(), any(), any(), any(), any(), any(), any(), any(), true)
         }
         verify(exactly = 0) { comparisonDelegate.endStreaming(clearContent = false) }
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         events.close()
         advanceUntilIdle()
     }
@@ -280,7 +280,7 @@ class StreamingManagerEndStreamTest {
         // rewritten it with the buffered partial. It must not have.
         assertThat(flow.value.streamingContent).isEmpty()
         verify(exactly = 0) { comparisonDelegate.endStreaming(clearContent = false) }
-        verify(exactly = 0) { host.reloadConversation(any()) }
+        host.verifyNoReload()
         events.close()
         advanceUntilIdle()
     }
@@ -311,7 +311,7 @@ class StreamingManagerEndStreamTest {
             // Stream N+1 untouched: no teardown state write, no queue pause beyond stream N's.
             assertThat(flow.value.isStreaming).isTrue()
             verify(exactly = 0) { comparisonDelegate.endStreaming(any()) }
-            verify(exactly = 0) { host.reloadConversation(any()) }
+            host.verifyNoReload()
             // beginStreaming started the throttled updater; end it so the scope can settle.
             delegate.reset()
             advanceUntilIdle()
@@ -594,4 +594,10 @@ class StreamingManagerEndStreamTest {
         verify(exactly = 0) { queueDelegate.drainNext(any(), any()) }
         verify(exactly = 1) { host.reloadConversation("conv-1") }
     }
+}
+
+/** Neither kind of reload: an ending that keeps what is on screen must not refetch over it. */
+internal fun StreamingHost.verifyNoReload() {
+    verify(exactly = 0) { reloadConversation(any()) }
+    verify(exactly = 0) { reloadEndedRun(any(), any()) }
 }

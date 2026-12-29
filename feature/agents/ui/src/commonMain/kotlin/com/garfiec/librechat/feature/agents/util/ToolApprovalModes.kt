@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents.util
 
 import com.garfiec.librechat.core.model.EndpointToolApproval
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.uuid.ExperimentalUuidApi
@@ -31,6 +32,7 @@ enum class ToolApprovalConstraint { ASK, DENY }
 
 private const val APPROVAL_MODE = "approval_mode"
 private const val APPROVAL_REVISION = "approval_revision"
+private const val DEFER_LOADING = "defer_loading"
 
 /** The mode saved for [toolId] in a `tool_options` map, or null for inherit (or a value this build doesn't know). */
 fun JsonObject?.approvalModeOf(toolId: String): ToolApprovalMode? =
@@ -68,6 +70,16 @@ fun JsonObject?.withApprovalMode(
         else -> updated.remove(toolId)
     }
     return if (updated.isEmpty()) null else JsonObject(updated)
+}
+
+/**
+ * Port of upstream `withDeferDefault` (`client/src/hooks/Agents/useMCPToolOptions.ts`) for one tool:
+ * defers it unless its options already say `true` or `false`, so an opt-out survives a re-add.
+ */
+fun JsonObject?.withDeferDefault(toolId: String): JsonObject {
+    val current = (this?.get(toolId) as? JsonObject).orEmpty()
+    if ((current[DEFER_LOADING] ?: JsonNull) != JsonNull) return this.orEmpty().let(::JsonObject)
+    return JsonObject(this.orEmpty() + (toolId to JsonObject(current + (DEFER_LOADING to JsonPrimitive(true)))))
 }
 
 /** The 8-4-4-4-12 hex shape the server's `z.string().uuid()` checks. Hand-written, no Regex. */

@@ -25,7 +25,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
- * The composer's insert mode (Playground, 0.8.10-rc1; web's `Playground/Gap.tsx`). [start] stashes
+ * The composer's insert mode (Playground, 0.9.0-rc1; web's `Playground/Gap.tsx`). [start] stashes
  * the composer's text and asks the server whether the history can be written; Send then calls
  * [submit], which writes the composer's text below the anchor as a user or assistant turn and reads
  * the thread back. Nothing here starts a reply or touches the stream. Leaving the mode, by [cancel] or

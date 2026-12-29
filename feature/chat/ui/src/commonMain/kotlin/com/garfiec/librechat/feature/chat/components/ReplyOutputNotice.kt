@@ -89,8 +89,9 @@ fun ReplyOutputNotice(message: Message, modifier: Modifier = Modifier) {
     message.noticeText()?.let { NoticeLine(Icons.Outlined.Shield, it, modifier) }
 }
 
+/** A quiet line about a reply: an icon and a sentence in secondary text. */
 @Composable
-private fun NoticeLine(icon: ImageVector, text: StringResource, modifier: Modifier = Modifier) {
+internal fun NoticeLine(icon: ImageVector, text: StringResource, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

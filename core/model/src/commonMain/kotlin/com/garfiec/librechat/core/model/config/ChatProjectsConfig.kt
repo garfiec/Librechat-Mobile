@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * The startup config's `projects` block (v0.8.9-rc1): what one Chat Project may hold. Every field is
  * optional on the wire; the effective values fall back to upstream's schema defaults
  * (`data-provider/src/limits.ts`), which are what a server without the block enforces too. A length
- * or file limit of 0 turns that part of a project off (v0.8.10-rc1).
+ * or file limit of 0 turns that part of a project off (v0.9.0-rc1).
  */
 @Serializable
 data class ChatProjectsConfig(

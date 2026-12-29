@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
+import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.error.UserKeyError
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -18,6 +19,12 @@ interface StreamingHost {
 
     /** Reloads the conversation from the server (VM-owned Room observer). */
     fun reloadConversation(conversationId: String)
+
+    /**
+     * [reloadConversation] for a run that ended out of sight: its reply is only on the server, so a
+     * failed read is tried again. [originAccount] is the account the run belongs to.
+     */
+    fun reloadEndedRun(conversationId: String, originAccount: AccountId?)
 
     /**
      * [reloadConversation], then restores [unsent]'s text, quotes and [files] to the composer if

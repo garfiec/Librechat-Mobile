@@ -29,6 +29,7 @@ import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
@@ -55,7 +56,9 @@ import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.data.update.AppUpdateRepository
 import com.garfiec.librechat.core.data.util.PermissionGate
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
+import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
@@ -83,6 +86,7 @@ class ChatModuleVerificationTest {
             extraTypes = listOf(
                 MarketplacePublishControllerFactory::class,
                 ArtifactsRepository::class,
+                LiveArtifactsRepository::class,
                 Context::class,
                 Application::class,
                 CoroutineScope::class,
@@ -108,6 +112,8 @@ class ChatModuleVerificationTest {
                 PermissionGate::class,
                 ShareRepository::class,
                 ShareLinkControllerFactory::class,
+                // SharedArtifactViewModel's artifact, injected via parametersOf.
+                SharedArtifactSource::class,
                 TagRepository::class,
                 SubagentRepository::class,
                 SessionHandoffRepository::class,
@@ -179,6 +185,10 @@ class ChatModuleVerificationTest {
         assertTrue(
             koin.hasDefinitionFor { koin.get<SharedChatViewModel> { parametersOf("share-1") } },
             "SharedChatViewModel",
+        )
+        assertTrue(
+            koin.hasDefinitionFor { koin.get<SharedArtifactViewModel> { parametersOf(SharedArtifactSource.PublicLink("link-1")) } },
+            "SharedArtifactViewModel",
         )
     }
 

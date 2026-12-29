@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Tik pokalbiai iš podėlio</string>
     <string name="search_footer_server">Tik serveris</string>
     <string name="search_idle_hint">Įveskite bent 2 simbolius, kad ieškotumėte įrenginio podėlyje ir serveryje.</string>
+    <string name="search_idle_hint_filtered">Įveskite bent 2 simbolius, kad ieškotumėte pokalbiuose, atitinkančiuose filtrus.</string>
+    <string name="search_chat_filters_failed">Nepavyko patikrinti, kurie pokalbiai atitinka filtrus.</string>
     <string name="cd_expand_group">Išskleisti</string>
     <string name="cd_collapse_group">Suskleisti</string>
     <string name="cd_from_server">Iš serverio</string>

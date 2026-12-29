@@ -73,6 +73,7 @@ class AgentFileRemovalConfirmTest {
             configRepository = configRepository,
             roleRepository = roleRepository,
             skillsRepository = mockk<SkillsRepository>(relaxed = true),
+            memoryRepository = mockk(relaxed = true) { every { memoriesEnabled } returns MutableStateFlow(null) },
         ).observeAvailability()
         val files = AgentFilesDelegate(
             stateHandle = AgentEditorStateHandle(flow, this),

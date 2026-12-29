@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.util
 
 import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.config.ModelSpec
 import com.garfiec.librechat.core.model.config.ModelSpecs
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
@@ -247,16 +248,21 @@ internal fun ModelSpecs?.laneBSpecFor(
  * The spec rows the picker lists, ascending by `order` with unordered specs after them in list
  * order. An agent spec is left out once [agentsLoaded] shows its agent is not among [agents], as
  * web's `useModelSpecs` does; until then every spec shows, and so does one whose `agent_id` is
- * ephemeral (not `agent_…`), which no list can prove missing.
+ * ephemeral (not `agent_…`), which no list can prove missing. A spec on an endpoint whose address the
+ * server blocks is left out: it can't be applied, and every send would be refused.
  */
-internal fun ModelSpecs?.visibleSpecs(agents: List<Agent>, agentsLoaded: Boolean): List<ModelSpec> {
+internal fun ModelSpecs?.visibleSpecs(
+    agents: List<Agent>,
+    agentsLoaded: Boolean,
+    endpointConfigs: Map<String, EndpointConfig> = emptyMap(),
+): List<ModelSpec> {
     val agentIds = if (agentsLoaded) agents.mapTo(HashSet()) { it.id } else null
     return this?.list.orEmpty()
         .filter { spec ->
             val seed = spec.toSeed() ?: return@filter false
             val agentShown = agentIds == null || seed.endpoint != EndpointConstants.AGENTS ||
                 isEphemeralAgentId(seed.model) || seed.model in agentIds
-            spec.showInMenu != false && agentShown
+            spec.showInMenu != false && agentShown && endpointConfigs[seed.endpoint]?.addressBlocked != true
         }
         .sortedBy { it.order ?: Double.POSITIVE_INFINITY }
 }

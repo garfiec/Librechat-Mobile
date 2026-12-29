@@ -65,7 +65,7 @@ internal fun isInlineOfficePreview(attachment: Attachment): Boolean =
  * The artifact an office preview attachment shows, or null when it has no text to show. Built
  * HERE, where textFormat is known, so the security gate is honoured: the document comes from
  * [ArtifactWebContent.buildOfficePreviewHtml] (HTML only when the server marks it html, escaped
- * otherwise) and [ArtifactWebContent.buildHtml] passes office content through unchanged. [inline]
+ * otherwise) and [ArtifactWebContent.buildHtml] keeps office markup as it is. [inline]
  * picks the card's tighter padding; the panel copy is built without it. [Artifact.source] is what
  * gives the panel's overflow Open in / Save / Share for the original file.
  */

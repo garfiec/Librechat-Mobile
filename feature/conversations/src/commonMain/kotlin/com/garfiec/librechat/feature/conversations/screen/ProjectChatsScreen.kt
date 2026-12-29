@@ -56,7 +56,7 @@ fun ProjectChatsScreen(
     onNewChatInProject: (projectId: String, projectName: String) -> Unit = { _, _ -> },
     /** Opens the project's instructions editor (v0.8.9-rc1). */
     onEditInstructions: (projectId: String) -> Unit = {},
-    /** Opens a chat a member shared with this project, read-only (v0.8.10-rc1). */
+    /** Opens a chat a member shared with this project, read-only (v0.9.0-rc1). */
     onOpenSharedChat: (projectId: String, chatId: String) -> Unit = { _, _ -> },
     viewModel: ProjectChatsViewModel = koinViewModel { parametersOf(projectId) },
     sharingViewModel: ProjectSharingViewModel = koinViewModel { parametersOf(projectId) },

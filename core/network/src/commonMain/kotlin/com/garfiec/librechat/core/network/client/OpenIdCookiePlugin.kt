@@ -55,7 +55,7 @@ class OpenIdCookiePlugin private constructor(private val serverUrlProvider: Serv
             ?: request.attributes.getOrNull(PinnedServerBaseUrlKey)
             ?: serverUrlProvider?.getBaseUrl()
         val explicit = request.attributes.getOrNull(ExplicitAuthCookiesKey)
-        val values = explicit?.values() ?: markerValues(snapshot?.openId)
+        val values = explicit?.values() ?: markerValues(snapshot?.openId?.takeUnless { isPublicArtifactPath(request.url) })
         val root = deploymentRootSegments(base)
         val path = request.url.encodedPathSegments.filter { it.isNotEmpty() }
         val eligible = isSameServerAuthority(request.url, base) && path.take(root.size) == root

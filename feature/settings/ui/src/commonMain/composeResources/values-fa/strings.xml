@@ -865,7 +865,7 @@
     <string name="code_execution_title">اجرای کد</string>
     <string name="code_execution_summary">ماشین‌ها، جفت‌سازی و پیش‌فرض‌های فضای کاری</string>
     <string name="code_environments">محیط‌های کد</string>
-    <string name="code_environments_description">یک ورکر ایزوله librechat-code را که روی ماشین مجازی تحت کنترل شما اجرا می‌شود متصل کنید. ورکر اتصال خروجی برقرار می‌کند و باید با محیط ایزوله و سیاست شبکه مخصوص خودش پیکربندی شود.</string>
+    <string name="code_environments_description">به ایجنت‌ها اجازه دهید در یک پوشه روی رایانه یا سرور خودتان، داخل یک محیط ایزوله کار کنند. رایانه به هیچ درگاه بازی نیاز ندارد.</string>
     <string name="default_stateful_workspace">فضای کاری ماندگار پیش‌فرض</string>
     <string name="default_stateful_workspace_description">هنگام ایجاد ایجنت جدید اعمال می‌شود. ایجنت‌های موجود دامنه فضای کاری فعلی خود را حفظ می‌کنند.</string>
     <string name="stateful_code_environment_user">فضای کاری کاربر (پیشنهادی)</string>
@@ -941,7 +941,7 @@
     <string name="code_setup_commands">دستورهای فضای کاری</string>
     <string name="code_setup_enabled">فعال</string>
     <string name="code_setup_disabled">غیرفعال</string>
-    <string name="code_setup_plane">صفحه کنترل مجاز</string>
+    <string name="code_setup_plane">این رایانه کجا افزوده شود</string>
     <string name="code_setup_plane_unavailable">صفحه کنترل انتخاب‌شده دیگر در دسترس نیست.</string>
     <string name="code_setup_verify">فقط راه‌اندازی‌ای را تأیید کنید که خودتان شروع کرده‌اید. کد تأیید و اثر انگشت کلید عمومی را با موارد نمایش‌داده‌شده روی ماشین خود مقایسه کنید.</string>
     <string name="code_setup_command_warning">دستورها می‌توانند مستقل از تنظیم نوشتن فایل در فضای کاری، فایل‌ها را تغییر دهند. غیرفعال کردن نوشتن فایل، دستورها را فقط‌خواندنی نمی‌کند.</string>
@@ -1069,8 +1069,8 @@
     <string name="notifications_system_settings_description">صدا، صفحه قفل و موارد دیگر، در تنظیمات دستگاه شما</string>
     <string name="notifications_scheduled">چت‌های زمان‌بندی‌شده</string>
     <string name="notifications_scheduled_description">وقتی یک چت زمان‌بندی‌شده اجرا می‌شود یا سرور شما آن را متوقف می‌کند</string>
-    <string name="server_certificates">گواهی‌های سرور</string>
-    <string name="server_certificates_subtitle">نحوهٔ اعتماد به گواهی امنیتی هر سرور ذخیره‌شده</string>
+    <string name="server_certificates">گواهی‌ها</string>
+    <string name="server_certificates_subtitle">اعتماد سرور و گواهی‌های کلاینت برای هر سرور ذخیره‌شده</string>
     <string name="server_certificates_cleartext">اتصال رمزنگاری‌نشده (http)، بدون گواهی</string>
     <string name="server_certificates_change_warning">هشدار هنگام تغییر مرجع صدور گواهی سرور</string>
     <string name="server_certificates_change_warning_hint">بازرسی توسط شبکه محل کار یا یک برنامه را تشخیص می‌دهد</string>
@@ -1113,4 +1113,18 @@
     <string name="import_error_update">به‌روزرسانی وارد کردن ممکن نشد. دوباره امتحان کنید.</string>
     <string name="import_error_read">فایل انتخاب‌شده خوانده نشد.</string>
     <string name="import_error_previews">این خروجی شامل خروجی کوتاه‌شده ابزار است و ناقص وارد می‌شود. چت‌ها را دوباره از نسخه وب خروجی بگیرید.</string>
+    <string name="follow_response">دنبال‌کردن متن جدید هنگام نوشتن پاسخ</string>
+    <string name="follow_response_desc">وقتی خاموش است، چت همان‌جایی که اسکرول کرده‌اید می‌ماند</string>
+    <string name="hands_free_conversation">گفتگوی بدون دست</string>
+    <string name="hands_free_conversation_desc">پس از اینکه پاسخ به حرف شما بلند خوانده شد، میکروفون دوباره روشن می‌شود. اگر چیزی نگویید، چت را ترک کنید یا روی توقف بزنید، خاموش می‌شود. نیازمند «ارسال پس از پایان صحبت»، «توقف هنگام مکث» و «خواندن پاسخ‌ها با صدای بلند» است.</string>
+    <string name="hands_free_conversation_missing">برای کار کردن، این‌ها هم لازم است: %1$s</string>
+    <string name="api_key_own_chats">فقط چت‌هایی که این کلید در آن‌ها شرکت داشته است</string>
+    <string name="api_key_own_chats_label">فقط چت‌های خودش</string>
+    <string name="api_key_own_chats_note">کلید می‌تواند چتی را از آخرین پاسخی که دریافت کرده ادامه دهد و آنچه را پیش از آن پاسخ بوده ببیند. چت‌های دیگر شما و هر چیزی که بعداً اضافه کنید از دسترس آن دور می‌ماند. پس از ساخت کلید نمی‌توانید این را تغییر دهید.</string>
+    <string name="code_environment_connect">اتصال یک رایانه</string>
+    <string name="code_environment_connect_description">این دستورها را روی آن رایانه (macOS، Linux یا WSL2) اجرا کنید. راه‌اندازی می‌پرسد ایجنت‌ها از کدام پوشه می‌توانند استفاده کنند و در آن چه کارهایی می‌توانند انجام دهند، سپس صفحه تأیید را در مرورگر آن باز می‌کند. همان‌جا تأیید کنید، یا پیوند صفحه را در پایین جای‌گذاری کنید تا اینجا تأیید کنید.</string>
+    <string name="code_environment_connect_bun">اگر به‌جای npm از Bun استفاده می‌کنید، با این دستور نصب کنید: %1$s</string>
+    <string name="code_environment_use_pairing_code">به‌جای آن از کد جفت‌سازی استفاده کنید</string>
+    <string name="code_setup_only_plane">این رایانه در %1$s افزوده می‌شود.</string>
+    <string name="server_certificates_with_client_cert">%1$s · گواهی کلاینت</string>
 </resources>

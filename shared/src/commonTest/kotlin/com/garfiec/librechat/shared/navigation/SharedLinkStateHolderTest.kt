@@ -31,6 +31,7 @@ class SharedLinkStateHolderTest {
         var switchSucceeds = true
         val switched = mutableListOf<String>()
         var refusals = 0
+        var opensArtifacts = true
         val browser = mutableListOf<String>()
     }
 
@@ -49,6 +50,7 @@ class SharedLinkStateHolderTest {
                 fixture.switchSucceeds
             },
             onSwitchRefused = { fixture.refusals++ },
+            opensArtifacts = { fixture.opensArtifacts },
             ioDispatcher = StandardTestDispatcher(testScheduler),
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -125,8 +127,8 @@ class SharedLinkStateHolderTest {
 
         assertNull(holder.offer.value)
         assertEquals(listOf("home"), fixture.switched)
-        assertEquals("abc", holder.takePendingSharedChat("home"))
-        assertNull(holder.takePendingSharedChat("home"))
+        assertEquals(SharedLinkRoute.Open("abc"), holder.takePendingLink("home"))
+        assertNull(holder.takePendingLink("home"))
         assertTrue(fixture.browser.isEmpty())
     }
 
@@ -137,8 +139,8 @@ class SharedLinkStateHolderTest {
         holder.acceptSwitch()
         runCurrent()
 
-        assertNull(holder.takePendingSharedChat("work"))
-        assertNull(holder.takePendingSharedChat("home"))
+        assertNull(holder.takePendingLink("work"))
+        assertNull(holder.takePendingLink("home"))
     }
 
     @Test
@@ -149,9 +151,9 @@ class SharedLinkStateHolderTest {
         runCurrent()
 
         // The flip landed on an account whose session had just gone; the shell takes it anyway.
-        assertNull(holder.takePendingSharedChat(null))
+        assertNull(holder.takePendingLink(null))
         // A later, deliberate switch to that account must not reopen the old link.
-        assertNull(holder.takePendingSharedChat("home"))
+        assertNull(holder.takePendingLink("home"))
     }
 
     @Test
@@ -165,7 +167,7 @@ class SharedLinkStateHolderTest {
 
         assertEquals(listOf(homeLink), fixture.browser)
         assertEquals(1, fixture.refusals)
-        assertNull(holder.takePendingSharedChat("home"))
+        assertNull(holder.takePendingLink("home"))
     }
 
     @Test
@@ -180,5 +182,28 @@ class SharedLinkStateHolderTest {
         assertNull(holder.offer.value)
         assertTrue(fixture.switched.isEmpty())
         assertTrue(fixture.browser.isEmpty())
+    }
+
+    @Test
+    fun anArtifactsPublicLinkOpensUnlessTheServerHasNoArtifacts() = runTest {
+        val (holder, fixture) = holder()
+        val link = "https://chat.work.example/share/artifact/L1"
+
+        assertEquals(SharedLinkRoute.Open("L1", isArtifact = true), holder.route(link))
+
+        fixture.opensArtifacts = false
+        assertEquals(SharedLinkRoute.NotOurs, holder.route(link))
+        assertEquals(SharedLinkRoute.Open("abc"), holder.route("https://chat.work.example/share/abc"))
+    }
+
+    @Test
+    fun anAcceptedSwitchOpensThePublicArtifact() = runTest {
+        val (holder, _) = holder()
+        assertTrue(holder.offerFor("https://home.example/share/artifact/L1").isArtifact)
+
+        holder.acceptSwitch()
+        runCurrent()
+
+        assertEquals(SharedLinkRoute.Open("L1", isArtifact = true), holder.takePendingLink("home"))
     }
 }

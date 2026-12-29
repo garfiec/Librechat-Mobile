@@ -190,7 +190,8 @@ sealed class ProviderKeyFormState {
      *   `userProvideURL`.
      * - OpenAI-base reads the user's key only when `userProvide` ([userProvideKey]) and the user's
      *   base URL only when `userProvideURL`. A base-URL-only endpoint therefore shows the base URL
-     *   alone, and requires it; beside a key it stays optional, as on web.
+     *   alone, and requires it; beside a key it stays optional, as on web. From 0.9.0-rc1 the server
+     *   reads the key whenever it reads the base URL, and the ViewModel sets [userProvideKey] then.
      */
     @Immutable
     @Serializable

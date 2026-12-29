@@ -157,6 +157,8 @@
     <string name="search_footer_cached">仅限已缓存的聊天</string>
     <string name="search_footer_server">仅服务器</string>
     <string name="search_idle_hint">输入至少 2 个字符，即可搜索此设备上所有已缓存的聊天以及服务器。</string>
+    <string name="search_idle_hint_filtered">输入至少 2 个字符，即可搜索符合筛选条件的聊天。</string>
+    <string name="search_chat_filters_failed">无法确认哪些聊天符合筛选条件。</string>
     <string name="cd_expand_group">展开</string>
     <string name="cd_collapse_group">收起</string>
     <string name="cd_from_server">来自服务器</string>

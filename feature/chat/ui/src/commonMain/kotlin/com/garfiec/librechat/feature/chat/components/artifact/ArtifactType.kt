@@ -50,6 +50,20 @@ enum class ArtifactType {
                 mime.startsWith(OFFICE_PREVIEW_MIME_PREFIX) &&
                 mime.endsWith(OFFICE_PREVIEW_MIME_SUFFIX)
 
+        /**
+         * A directive's type as every lookup spells it; one no lookup knows stays as written. An office
+         * preview's becomes a web page's: only [officePreviewArtifact] may make an artifact of that type.
+         */
+        fun normalize(written: String): String {
+            val type = written.trim().lowercase()
+            return when {
+                type == "md" -> "text/markdown"
+                isOfficePreviewMime(type) -> "text/html"
+                from(type) == CODE -> written
+                else -> type
+            }
+        }
+
         fun from(mime: String): ArtifactType = when {
             mime.contains("mermaid") -> MERMAID
             mime.contains("react") -> REACT

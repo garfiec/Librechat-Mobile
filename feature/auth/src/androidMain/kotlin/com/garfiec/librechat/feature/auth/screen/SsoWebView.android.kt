@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.net.Uri
 import android.net.http.SslError
 import android.view.ViewGroup
+import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
@@ -18,11 +19,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.model.auth.AuthCookies
+import com.garfiec.librechat.core.network.client.AppKeyManager
 import com.garfiec.librechat.core.network.client.CookieHelper
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.acceptsWebViewError
+import com.garfiec.librechat.core.network.client.handleWebViewClientCertRequest
 import com.garfiec.librechat.core.network.client.isAccessGatewayRefusal
 import com.garfiec.librechat.core.ui.platform.findActivity
 import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
@@ -31,6 +35,7 @@ import com.garfiec.librechat.feature.auth.oauth.SsoNavigationGate
 import com.garfiec.librechat.feature.auth.oauth.extractAuthCookies
 import com.garfiec.librechat.feature.auth.oauth.extractRefreshTokenFromCookies
 import com.garfiec.librechat.feature.auth.oauth.ssoFailureCode
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -60,6 +65,8 @@ actual fun SsoWebView(
 ) {
     val scope = rememberCoroutineScope()
     val trustStore = koinInject<ServerTrustStore>()
+    val keyManager = koinInject<AppKeyManager>()
+    val ioDispatcher = koinInject<CoroutineDispatcher>(KoinQualifiers.IO)
     val currentOnTokenCapture by rememberUpdatedState(onTokenCapture)
     val currentOnOAuthError by rememberUpdatedState(onOAuthError)
     val currentOnCaptureFail by rememberUpdatedState(onCaptureFail)
@@ -187,6 +194,10 @@ actual fun SsoWebView(
                     // here too; any other certificate error cancels the load.
                     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                         if (trustStore.acceptsWebViewError(error)) handler.proceed() else handler.cancel()
+                    }
+
+                    override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+                        keyManager.handleWebViewClientCertRequest(request, scope, ioDispatcher)
                     }
 
                     // Restricted to the server's own host, unlike onReceivedError. A status code

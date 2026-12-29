@@ -59,10 +59,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
 import androidx.compose.ui.window.DialogProperties
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.accepts
+import com.garfiec.librechat.core.network.client.credentialFor
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
-import com.garfiec.librechat.core.ui.platform.currentTopmostViewController
 import com.garfiec.librechat.core.ui.theme.chatColors
 import com.garfiec.librechat.core.ui.theme.themeShapes
 import com.garfiec.librechat.feature.chat.components.web.loadVendoredHtml
@@ -93,13 +94,13 @@ import platform.AVFoundation.resourceLoader
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLAuthenticationChallenge
+import platform.Foundation.NSURLAuthenticationMethodClientCertificate
 import platform.Foundation.NSURLAuthenticationMethodServerTrust
 import platform.Foundation.NSURLCredential
 import platform.Foundation.create
 import platform.Foundation.credentialForTrust
 import platform.Foundation.serverTrust
 import platform.Security.SecTrustEvaluateWithError
-import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
 import platform.WebKit.WKNavigation
@@ -110,7 +111,7 @@ import platform.WebKit.WKUserContentController
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.darwin.NSObject
-import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_queue_create
 
 // MultipleEmitters: early returns, so exactly one branch emits
 // TooGenericExceptionCaught: a player that fails to initialise degrades to no playback
@@ -253,12 +254,14 @@ actual fun VideoContent(
 ) {
     val nsUrl = remember(url) { NSURL.URLWithString(url) }
     val trustStore = koinInject<ServerTrustStore>()
+    val clientCertStore = koinInject<ClientCertificateStore>()
     // The resource loader's delegate is weak: the remembered one keeps it alive with the player.
-    val trustDelegate = remember(trustStore) { AppTrustResourceLoaderDelegate(trustStore) }
+    val trustDelegate =
+        remember(trustStore, clientCertStore) { AppTrustResourceLoaderDelegate(trustStore, clientCertStore) }
     val player = remember(url) {
         nsUrl?.let { address ->
             val asset = AVURLAsset(uRL = address, options = null)
-            asset.resourceLoader.setDelegate(trustDelegate, queue = dispatch_get_main_queue())
+            asset.resourceLoader.setDelegate(trustDelegate, queue = dispatch_queue_create("com.garfiec.librechat.video.trust", null))
             AVPlayer(playerItem = AVPlayerItem(asset = asset))
         }
     }
@@ -726,15 +729,6 @@ private fun buildMermaidHtml(escapedCode: String, theme: String, errorPrefix: St
     """.trimIndent()
 }
 
-internal fun shareArtifact(content: String) {
-    val viewController = currentTopmostViewController() ?: return
-    val activityVC = UIActivityViewController(
-        activityItems = listOf(content),
-        applicationActivities = null,
-    )
-    viewController.presentViewController(activityVC, animated = true, completion = null)
-}
-
 private fun formatDurationIos(seconds: Int): String {
     val m = seconds / 60
     val s = seconds % 60
@@ -750,12 +744,13 @@ private fun jsStringBody(prefix: String): String =
         .replace("\r", "\\r")
 
 /**
- * Lets a video from a server the user trusted a certificate for in the app play like the rest of
- * its content ([ServerTrustStore.accepts]). Every other challenge gets the default handling.
+ * Lets a video from a server the user trusted a certificate for, or configured a client
+ * certificate for, play like the rest of its content. Every other challenge gets default handling.
  */
 @OptIn(ExperimentalForeignApi::class)
 private class AppTrustResourceLoaderDelegate(
     private val trustStore: ServerTrustStore,
+    private val clientCertStore: ClientCertificateStore,
 ) : NSObject(), AVAssetResourceLoaderDelegateProtocol {
     override fun resourceLoader(
         resourceLoader: AVAssetResourceLoader,
@@ -763,6 +758,11 @@ private class AppTrustResourceLoaderDelegate(
     ): Boolean {
         val challenge = shouldWaitForResponseToAuthenticationChallenge
         val space = challenge.protectionSpace
+        if (space.authenticationMethod == NSURLAuthenticationMethodClientCertificate) {
+            val credential = clientCertStore.credentialFor(space.host, space.port.toInt()) ?: return false
+            challenge.sender?.useCredential(credential, forAuthenticationChallenge = challenge)
+            return true
+        }
         val trust = space.serverTrust ?: return false
         if (space.authenticationMethod != NSURLAuthenticationMethodServerTrust) return false
         if (SecTrustEvaluateWithError(trust, null) || !trustStore.accepts(space.host, space.port.toInt(), trust)) return false

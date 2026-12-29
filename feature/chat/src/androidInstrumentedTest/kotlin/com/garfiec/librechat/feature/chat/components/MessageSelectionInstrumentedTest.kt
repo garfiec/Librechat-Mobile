@@ -119,7 +119,7 @@ class MessageSelectionInstrumentedTest {
     /**
      * Records every write, and passes it through to the system clipboard.
      *
-     * The pass-through is not optional: add-to-chat only accepts a clip whose description timestamp
+     * The pass-through is not optional: a selection item only accepts a clip whose description timestamp
      * is at least the tap time. The system clipboard stamps that timestamp on every clip; a clip
      * held only in memory keeps a timestamp of 0 and reads as a copy that never landed. Reads
      * prefer the system copy for the same reason, and fall back to the recorded one when the
@@ -210,9 +210,11 @@ class MessageSelectionInstrumentedTest {
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .addToChatSelectionItem(
-                                    enabled = quoteCaptureEnabled,
-                                    onAddToChat = { staged += it },
+                                .selectionMenuItems(
+                                    SelectionActions(
+                                        onQuote = { staged += "quote:$it" },
+                                        onAskBeside = { staged += "ask:$it" },
+                                    ).takeIf { quoteCaptureEnabled },
                                 ),
                         ) { list() }
                     }
@@ -447,22 +449,25 @@ class MessageSelectionInstrumentedTest {
     }
 
     /**
-     * The v0.8.7 quote item has to reach the toolbar the platform actually shows, and that
+     * The items have to reach the toolbar the platform actually shows, and that
      * toolbar's components are collected from the handler's ANCESTORS — a wrapped
      * `LocalTextContextMenuToolbarProvider` above the thread compiles and silently does nothing,
      * so only driving the real selection stack can catch it.
      */
     @Test
-    fun addToChatItemReachesTheSelectionToolbar() {
+    fun selectionItemsReachTheSelectionToolbar() {
         setChat(assistantMessage("m1", "Alpha beta gamma delta epsilon."), quoteCaptureEnabled = true)
 
         longPressText("beta gamma")
         awaitSelectionMenu()
 
-        invokeMenuItem(AddToChatMenuKey, "add to chat")
+        assertNotNull("quote item missing", menuProvider.item(SelectionMenuKey.QUOTE))
+        assertNull("an action not offered got an item", menuProvider.item(SelectionMenuKey.DICTATE))
+        invokeMenuItem(SelectionMenuKey.ASK_BESIDE, "ask in side chat")
         composeRule.waitUntil(timeoutMillis = 5_000) { staged.isNotEmpty() }
 
-        val quoted = staged.single().trim()
+        assertTrue("another item's action ran: ${staged.single()}", staged.single().startsWith("ask:"))
+        val quoted = staged.single().removePrefix("ask:").trim()
         assertTrue(
             "expected a word from the prose, got \"$quoted\"",
             "Alpha beta gamma delta epsilon.".contains(quoted) && isWordLike(quoted),
@@ -470,14 +475,14 @@ class MessageSelectionInstrumentedTest {
     }
 
     @Test
-    fun addToChatItemIsAbsentWhenQuoteCaptureIsGatedOff() {
+    fun selectionItemsAreAbsentWhenQuoteCaptureIsGatedOff() {
         // Pre-0.8.7 servers drop the request field silently, so the affordance must not appear.
         setChat(assistantMessage("m1", "Alpha beta gamma delta epsilon."), quoteCaptureEnabled = false)
 
         longPressText("beta gamma")
         awaitSelectionMenu()
 
-        assertNull("gated-off build still offered an add-to-chat action", menuProvider.item(AddToChatMenuKey))
+        assertNull("gated-off build still offered a quote action", menuProvider.item(SelectionMenuKey.QUOTE))
         assertNotNull("copy must stay available", menuProvider.item(TextContextMenuKeys.CopyKey))
     }
 

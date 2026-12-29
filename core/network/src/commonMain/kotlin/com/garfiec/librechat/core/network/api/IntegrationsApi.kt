@@ -17,7 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * The user's provider accounts (`/api/integrations`, 0.8.10-rc1, upstream
+ * The user's provider accounts (`/api/integrations`, 0.9.0-rc1, upstream
  * `packages/api/src/integrations/routes.ts`). None of these bodies are `arg`-wrapped.
  */
 class IntegrationsApi(private val client: HttpClient) {

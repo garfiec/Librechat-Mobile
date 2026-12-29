@@ -119,7 +119,7 @@ class SchedulesConsentTest {
         coEvery { scheduleRepository.getMcpConsent("s1") } returns Result.Success(offer)
         val sent = slot<ScheduleAuthorization>()
         coEvery { scheduleRepository.confirmMcpGrant("s1", capture(sent)) } returns Result.Success(offer)
-        val vm = viewModel(version = "0.8.10-rc1")
+        val vm = viewModel(version = "0.9.0-rc1")
         vm.openConsent(schedule)
 
         val sheet = vm.uiState.value.consent!!

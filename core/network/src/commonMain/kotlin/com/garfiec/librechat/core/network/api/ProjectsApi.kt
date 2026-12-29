@@ -93,7 +93,7 @@ class ProjectsApi(
         if (status == HttpStatusCode.NoContent) null else body()
 
     /**
-     * How a chat of the caller's is shared with its project (v0.8.10-rc1); 404 when the chat is not
+     * How a chat of the caller's is shared with its project (v0.9.0-rc1); 404 when the chat is not
      * theirs or the server has no such route.
      */
     suspend fun getProjectChatStatus(conversationId: String, targetMessageId: String? = null): ProjectChatStatus =
@@ -102,7 +102,7 @@ class ProjectsApi(
             targetMessageId?.let { parameter("targetMessageId", it) }
         }.body()
 
-    /** The chats members share with the project, newest first (v0.8.10-rc1). */
+    /** The chats members share with the project, newest first (v0.9.0-rc1). */
     suspend fun listProjectChats(projectId: String, cursor: String? = null): ProjectChatListResponse =
         client.get {
             url { path("api/projects/$projectId/chats") }

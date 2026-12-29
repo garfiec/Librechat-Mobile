@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.auth.di
 
+import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.feature.auth.diagnostics.DiagnosticLogExportViewModel
 import com.garfiec.librechat.feature.auth.viewmodel.ForgotPasswordViewModel
 import com.garfiec.librechat.feature.auth.viewmodel.LoginViewModel
@@ -33,6 +34,8 @@ val authModule = module {
             gateAccess = get(),
             certificateTrust = get(),
             trustStore = get(),
+            clientCertStore = get(),
+            ioDispatcher = get(KoinQualifiers.IO),
         )
     }
     viewModelOf(::LoginViewModel)

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.components.artifact
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,7 +39,8 @@ fun InlineSvgArtifact(
  * have an [Artifact] handy at the moment of the cache hit. [contentPadding] is
  * exposed because mermaid SVGs have their own internal `<g>` translate offset;
  * the default 12.dp is correct for user-authored SVGs but leaves too much
- * whitespace around cached mermaids.
+ * whitespace around cached mermaids. [escapedTwice] is for them too ([writeOutSvgTextEntities]).
+ * [header] sits above the drawing inside the card.
  */
 @Composable
 fun InlineSvgSurface(
@@ -47,18 +49,23 @@ fun InlineSvgSurface(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     contentPadding: Dp = 12.dp,
+    escapedTwice: Boolean = false,
+    header: (@Composable () -> Unit)? = null,
 ) {
-    val svgBytes = remember(svg) { svg.encodeToByteArray() }
+    val svgBytes = remember(svg, escapedTwice) { writeOutSvgTextEntities(svg, escapedTwice).encodeToByteArray() }
     val aspectRatio = remember(svg) { parseSvgAspectRatio(svg) }
     ArtifactCardSurface(onTap = onTap, modifier = modifier) {
-        AsyncImage(
-            model = svgBytes,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.FillWidth,
-            modifier = Modifier
-                .fillMaxWidth()
-                .let { if (aspectRatio != null) it.aspectRatio(aspectRatio) else it.heightIn(min = 80.dp) }
-                .padding(contentPadding),
-        )
+        Column {
+            header?.invoke()
+            AsyncImage(
+                model = svgBytes,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.FillWidth,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .let { if (aspectRatio != null) it.aspectRatio(aspectRatio) else it.heightIn(min = 80.dp) }
+                    .padding(contentPadding),
+            )
+        }
     }
 }

@@ -23,12 +23,17 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
     private var load: Job? = null
     private var cursor: String? = null
 
+    /** [load] is reading the list again behind the rows. */
+    private var refreshing = false
+    private var liveData = false
+
     init {
         viewModelScope.launch {
             repository.available.collect { available -> _state.update { it.copy(available = available) } }
         }
         viewModelScope.launch {
             repository.available.first { it == true }
+            liveData = repository.liveData.first()
             reload(debounce = false)
         }
     }
@@ -47,28 +52,66 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
 
     fun refresh() = reload(debounce = false)
 
-    /** Every list-replacing read goes through here; it cancels the one before, a next page's too. */
+    /**
+     * Back from an artifact, which may be renamed, deleted or no longer the user's to see: reads again
+     * as many rows as there are and swaps them in at once, so that the list stays where it was. A
+     * next page asked for meanwhile is read along. The rows stay as they are when it fails.
+     */
+    fun refreshOnReturn() {
+        val before = _state.value
+        if (load == null || before.loading || (load?.isActive == true && !before.loadingMore)) return
+        load?.cancel()
+        refreshing = true
+        load = viewModelScope.launch {
+            val found = mutableListOf<LibraryArtifact>()
+            var next: String? = null
+            do {
+                val after = next
+                val page = (list(before, after) as? Result.Success)?.data
+                if (page == null) {
+                    refreshing = false
+                    _state.update { it.copy(loadingMore = false, loadMoreFailed = it.loadMoreFailed || it.loadingMore) }
+                    return@launch
+                }
+                found += page.data
+                next = page.nextCursor?.takeIf { it != after }
+                val wanted = before.rows.size + if (_state.value.loadingMore) 1 else 0
+            } while (next != null && found.size < wanted)
+            refreshing = false
+            replaceRows(found.distinctBy { it.artifactId }, next)
+        }
+    }
+
+    /** Every other list-replacing read goes through here; it cancels the one before, a next page's too. */
     private fun reload(debounce: Boolean) {
         if (_state.value.available != true) return
         load?.cancel()
+        refreshing = false
         load = viewModelScope.launch {
             if (debounce) delay(SEARCH_DEBOUNCE_MS)
-            _state.update { it.copy(loading = true, failed = false, loadMoreFailed = false) }
-            val snapshot = _state.value
-            when (val result = repository.list(snapshot.tab.scope, snapshot.query.trim().ifEmpty { null }, false, null)) {
-                is Result.Success -> {
-                    cursor = result.data.nextCursor
-                    _state.update {
-                        it.copy(
-                            rows = result.data.data.map(LibraryArtifact::toRow),
-                            loading = false,
-                            hasMore = cursor != null,
-                        )
-                    }
-                }
+            _state.update { it.copy(loading = true, failed = false, loadingMore = false, loadMoreFailed = false) }
+            when (val result = list(_state.value, after = null)) {
+                is Result.Success -> replaceRows(result.data.data, result.data.nextCursor)
                 is Result.Error -> _state.update { it.copy(loading = false, failed = true, rows = emptyList(), hasMore = false) }
                 Result.Loading -> Unit
             }
+        }
+    }
+
+    private suspend fun list(state: ArtifactLibraryUiState, after: String?) =
+        repository.list(state.tab.scope, state.query.trim().ifEmpty { null }, false, after)
+
+    private fun replaceRows(artifacts: List<LibraryArtifact>, next: String?) {
+        cursor = next
+        _state.update {
+            it.copy(
+                rows = artifacts.map { artifact -> artifact.toRow(liveData) },
+                loading = false,
+                failed = false,
+                hasMore = next != null,
+                loadingMore = false,
+                loadMoreFailed = false,
+            )
         }
     }
 
@@ -76,16 +119,20 @@ class ArtifactLibraryViewModel(private val repository: ArtifactsRepository) : Vi
         val snapshot = _state.value
         val after = cursor ?: return
         if (snapshot.loading || snapshot.loadingMore || snapshot.loadMoreFailed) return
+        // A search about to replace the list; the page would belong to the old one.
+        if (load?.isActive == true && !refreshing) return
         _state.update { it.copy(loadingMore = true) }
+        if (refreshing) return
         load = viewModelScope.launch {
-            when (val result = repository.list(snapshot.tab.scope, snapshot.query.trim().ifEmpty { null }, false, after)) {
+            when (val result = list(snapshot, after)) {
                 is Result.Success -> {
                     // A cursor answered with itself would page for ever.
                     cursor = result.data.nextCursor?.takeIf { it != after }
                     _state.update { state ->
                         val known = state.rows.mapTo(HashSet()) { it.artifactId }
                         state.copy(
-                            rows = state.rows + result.data.data.filter { it.artifactId !in known }.map(LibraryArtifact::toRow),
+                            rows = state.rows + result.data.data.filter { it.artifactId !in known }
+                                .map { it.toRow(liveData) },
                             loadingMore = false,
                             hasMore = cursor != null,
                         )
@@ -113,9 +160,11 @@ private val LibraryTab.scope: String
         LibraryTab.SHARED -> LibraryScope.SHARED
     }
 
-internal fun LibraryArtifact.toRow() = LibraryArtifactRow(
+/** [liveData]: the server has live data turned on; without it a page that declares some reads none. */
+internal fun LibraryArtifact.toRow(liveData: Boolean) = LibraryArtifactRow(
     artifactId = artifactId,
     title = title.takeIf { it.isNotBlank() },
     kind = kind,
     version = currentVersion,
+    live = isLive && liveData,
 )

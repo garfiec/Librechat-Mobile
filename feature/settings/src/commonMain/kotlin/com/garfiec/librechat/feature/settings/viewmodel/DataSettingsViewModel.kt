@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.canTrashChatFiles
 import com.garfiec.librechat.core.logging.DiagnosticLogRepository
 import com.garfiec.librechat.feature.settings.util.PlatformCacheCleaner
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.DataManagementDelegate
@@ -45,11 +46,13 @@ class DataSettingsViewModel(
         _uiState,
         configRepository.detectedBackend,
         configRepository.endpointConfigs,
-    ) { state, backend, endpoints ->
+        configRepository.canTrashChatFiles(),
+    ) { state, backend, endpoints, canTrashFiles ->
         state.copy(
             codeExecutionEnabled = endpoints["agents"]?.capabilities?.contains(STATEFUL_CODE_SESSIONS) == true,
             archiveAllSupported = state.archiveAllSupported &&
                 !BackendVersion.featureSupport(backend, minVersion = "0.8.8-rc2").isRuledOut,
+            canTrashFiles = canTrashFiles,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DataSettingsUiState())
 
@@ -65,7 +68,7 @@ class DataSettingsViewModel(
     }
 
     // Data management
-    fun clearAllChats() = dataDelegate.clearAllChats()
+    fun clearAllChats(trashFiles: Boolean) = dataDelegate.clearAllChats(trashFiles)
     fun archiveAllChats() = dataDelegate.archiveAllChats()
     fun consumeArchivedAllCount() = dataDelegate.consumeArchivedAllCount()
     fun clearCache() = dataDelegate.clearCache()

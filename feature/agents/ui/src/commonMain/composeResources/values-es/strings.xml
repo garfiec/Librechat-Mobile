@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artefactos</string>
-    <string name="artifacts_description">Activar la generación de artefactos</string>
+    <string name="artifacts_description">Páginas, documentos y diagramas que crea el agente.</string>
     <string name="artifacts_mode_off">Desactivado</string>
     <string name="artifacts_mode_default">Predeterminado</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -513,4 +513,47 @@
     <string name="listing_error_removed">Esta ficha fue retirada.</string>
     <string name="listing_error_disabled">El mercado está desactivado para este tipo de ficha.</string>
     <string name="listing_error_server">No se pudo configurar el servidor. Inténtalo más tarde.</string>
+    <string name="agent_remote_badge">Agente remoto</string>
+    <string name="agent_runs_on">Se ejecuta en</string>
+    <string name="agent_runs_on_model">Un modelo que configuras aquí</string>
+    <string name="agent_remote_checking">Comprobando %1$s…</string>
+    <string name="agent_remote_failed">No se pudo conectar con %1$s o rechazó la conexión. Aun así, puedes guardar este agente.</string>
+    <string name="agent_remote_missing">%1$s (no disponible)</string>
+    <string name="agent_remote_note">El agente remoto usa su propio modelo, instrucciones y herramientas. El modelo, las instrucciones y los archivos definidos aquí se conservan, pero no se usan.</string>
+    <string name="agent_remote_clears">Al guardar, se quitan estos ajustes del agente: %1$s.</string>
+    <string name="agent_remote_refused">Este agente aún tiene ajustes con los que un agente remoto no puede ejecutarse: %1$s. Quítalos y guarda.</string>
+    <string name="agent_remote_unlisted">«%1$s» no es uno de los agentes remotos que puedes elegir aquí. Se mantiene hasta que elijas otra cosa.</string>
+    <string name="agent_remote_conflict_handoffs">Traspasos</string>
+    <string name="agent_remote_conflict_chain">Cadena</string>
+    <string name="agent_model_missing">Elige un modelo</string>
+    <string name="subagent_remote_note">%1$s se ejecuta fuera de LibreChat y recibe lo que este agente le escribe.</string>
+    <string name="agent_a2a_address">Dirección A2A</string>
+    <string name="agent_a2a_address_copy">Copiar dirección A2A</string>
+    <string name="agent_a2a_address_description">Otras apps pueden llamar a este agente por A2A en esta dirección, con una clave de API de agente.</string>
+    <string name="agent_callers_title">Quienes usan este agente pueden</string>
+    <string name="agent_callers_parameters">Cambiar los parámetros del modelo</string>
+    <string name="agent_callers_parameters_description">Para su propio chat o solicitud de API: el esfuerzo de razonamiento en el chat y, mediante la API, también la temperatura, top P, las penalizaciones y un límite de salida más bajo.</string>
+    <string name="agent_callers_instructions">Añadir sus propias instrucciones</string>
+    <string name="agent_callers_instructions_description">Se añaden después de las instrucciones de este agente, nunca en su lugar. Aun así, pueden cambiar el comportamiento del agente. Incluye las instrucciones de un proyecto y las enviadas por la API.</string>
+    <string name="builtin_memory">Memoria</string>
+    <string name="builtin_memory_desc">Permite que este agente recuerde detalles útiles sobre ti mientras chateas, y que los actualice u olvide cuando cambien.</string>
+    <string name="agent_memory_title">Qué hace este agente con los recuerdos</string>
+    <string name="agent_memory_info">Los recuerdos son detalles que los agentes de una persona guardan sobre ella. Elige qué puede hacer este agente con ellos.</string>
+    <string name="agent_memory_unset">Aún no has elegido nada. En chats y ejecuciones programadas, el agente lee los recuerdos, salvo que lo haya llamado otro agente. Las llamadas de API y los eventos enviados con una clave de API no reciben ninguno hasta que elijas.</string>
+    <string name="agent_memory_update">Leer y actualizar</string>
+    <string name="agent_memory_update_description">Conoce los recuerdos y puede guardarlos, cambiarlos o borrarlos.</string>
+    <string name="agent_memory_read">Solo lectura</string>
+    <string name="agent_memory_read_description">Conoce los recuerdos, pero no puede cambiarlos.</string>
+    <string name="agent_memory_none">Nunca</string>
+    <string name="agent_memory_none_description">No recibe recuerdos y no guarda ninguno.</string>
+    <string name="agent_memory_scope_title">Dónde se guardan los recuerdos</string>
+    <string name="agent_memory_scope_user">Memoria compartida</string>
+    <string name="agent_memory_scope_user_description">Usa los recuerdos guardados en tu cuenta, compartidos con tus otros agentes.</string>
+    <string name="agent_memory_scope_agent">Solo este agente</string>
+    <string name="agent_memory_scope_agent_description">Este agente guarda sus propios recuerdos, aparte de tu memoria compartida y de otros agentes. No verá los recuerdos que ya hayas guardado.</string>
+    <string name="artifacts_choice_in_chat">En el chat</string>
+    <string name="artifacts_choice_library">Biblioteca</string>
+    <string name="artifacts_in_chat_note">Los artefactos se quedan en el mensaje que los creó.</string>
+    <string name="artifacts_library_title">Guardados en tu biblioteca de artefactos</string>
+    <string name="artifacts_library_note">El agente puede volver a ellos y cambiarlos. Se conservan todas las versiones y puedes compartirlos.</string>
 </resources>

@@ -15,6 +15,7 @@ import com.garfiec.librechat.feature.agents.components.AgentAvatarTile
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
 import com.garfiec.librechat.feature.agents.viewmodel.AgentCodeSectionView
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
+import com.garfiec.librechat.feature.agents.viewmodel.AgentRuntimeView
 import com.garfiec.librechat.feature.agents.viewmodel.InstructionsPromptView
 import com.garfiec.librechat.feature.agents.viewmodel.McpToolRowDisplay
 
@@ -30,6 +31,7 @@ fun AgentEditorContent(
     uiState: AgentEditorUiState,
     codeSection: AgentCodeSectionView?,
     instructionsPromptView: InstructionsPromptView?,
+    runtimeView: AgentRuntimeView?,
     mcpRows: List<McpToolRowDisplay>,
     toolCatalog: List<MarketplaceItem>,
     selectedToolKeys: Set<String>,
@@ -83,6 +85,7 @@ fun AgentEditorContent(
                     uiState = uiState,
                     codeSection = codeSection,
                     instructionsPromptView = instructionsPromptView,
+                    runtimeView = runtimeView,
                     mcpRows = mcpRows,
                     actions = actions,
                     avatarPicker = avatarPicker,

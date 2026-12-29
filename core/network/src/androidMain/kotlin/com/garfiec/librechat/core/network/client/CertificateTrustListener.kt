@@ -92,28 +92,38 @@ internal class RecordingHostnameVerifier(
 }
 
 /**
- * The TLS every OkHttp client in the app shares: [AppTrustManager] over the platform's trust, and
- * the recording host name check. Connections and TLS sessions accepted under trust the user later
- * takes away are dropped, so the next request is checked again.
+ * The TLS every OkHttp client in the app shares: [AppTrustManager] over the platform's trust,
+ * [AppKeyManager] for per-endpoint client certificates, and the recording host name check.
+ * Connections and TLS sessions are dropped whenever trust is taken away or a client certificate
+ * changes, so the next request performs a fresh handshake.
  */
 class AppTls internal constructor(
     private val store: ServerTrustStore,
     internal val hostnameVerifier: HostnameVerifier = OkHostnameVerifier,
+    private val clientCertStore: ClientCertificateStore = ClientCertificateStore(),
+    val keyManager: AppKeyManager = AppKeyManager(clientCertStore),
 ) {
     internal val trustManager = AppTrustManager(store)
-    internal val socketFactory: SSLSocketFactory = AppTrustSocketFactory(trustManager, store)
+    internal val socketFactory: SSLSocketFactory =
+        AppTrustSocketFactory(trustManager, store, keyManager, clientCertStore)
 
-    /** A connection pool emptied whenever trust is taken away; off the caller's thread, since closing sockets is I/O. */
+    /** A connection pool emptied whenever trust is removed or a client certificate changes; off the caller's thread. */
     internal fun connectionPool(): ConnectionPool = ConnectionPool().also { pool ->
-        store.onTrustRemoved { thread(name = "trust-removed-evict") { pool.evictAll() } }
+        val evict = {
+            thread(name = "tls-state-evict") { pool.evictAll() }
+            Unit
+        }
+        store.onTrustRemoved(evict)
+        clientCertStore.onChanged(listener = evict)
     }
 
-    /** For libraries that make their own requests (Media3), so they follow the same trust. */
+    /** For libraries that make their own requests (Media3), so they follow the same trust and mTLS identity. */
     val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .sslSocketFactory(socketFactory, trustManager)
             .hostnameVerifier(hostnameVerifier)
             .connectionPool(connectionPool())
+            .addInterceptor(ClientCertErrorInterceptor(keyManager.challenges))
             // Never from https to http, as Media3's own HTTP stack refuses.
             .followSslRedirects(false)
             .build()
@@ -131,6 +141,7 @@ internal class CertificateTrustOkHttp(
             sslSocketFactory(tls.socketFactory, tls.trustManager)
             hostnameVerifier(tls.hostnameVerifier)
             connectionPool(tls.connectionPool())
+            addInterceptor(ClientCertErrorInterceptor(tls.keyManager.challenges))
             addInterceptor(ReplayableUploadBodies)
             addNetworkInterceptor(GateChallengeInterceptor)
         }

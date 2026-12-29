@@ -25,6 +25,10 @@ object ToolConstants {
     const val SET_MEMORY = "set_memory"
     const val DELETE_MEMORY = "delete_memory"
 
+    /** A step a remote (A2A) agent says it took, and the files it sent back. Neither ran here. */
+    const val A2A_STEP = "a2a_step"
+    const val A2A_FILES = "a2a_files"
+
     /** The `skills` agent capability key: without it the server injects no skills into any run
      *  (upstream `resolveAgentScopedSkillIds`). Doubles as the `ephemeralAgent.skills` flag. */
     const val SKILLS = "skills"
@@ -32,6 +36,9 @@ object ToolConstants {
     /** The `artifacts` agent capability key and the chat's Artifacts toggle, sent as
      *  `ephemeralAgent.artifacts` with a mode, not a boolean. */
     const val ARTIFACTS = "artifacts"
+
+    /** The Artifact Library's agent capability key and its marker in `agent.tools`. */
+    const val ARTIFACT_TOOLS = "artifact_tools"
     const val FILE_SEARCH = "file_search"
     const val EXECUTE_CODE = "execute_code"
     const val PROGRAMMATIC_TOOLS = "programmatic_tools"

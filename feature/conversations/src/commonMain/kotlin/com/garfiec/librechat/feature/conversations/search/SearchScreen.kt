@@ -58,6 +58,8 @@ fun SearchScreen(
         onEnsureSelection = viewModel::ensureSelection,
         onStepInConversation = viewModel::stepInConversation,
         onCloseFilters = viewModel::closeFilters,
+        onChatFiltersChange = viewModel::onChatFiltersChange,
+        onRetryChatFilters = viewModel::retryChatFilters,
         modifier = modifier,
     )
 }

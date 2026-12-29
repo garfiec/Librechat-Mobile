@@ -56,6 +56,10 @@ class SendCompletionDelegate(
     private val newChatDraftKey: String = NEW_CHAT_DRAFT_KEY,
     /** `SkillsToggleDelegate.carryToCreatedConversation`: the new chat's Skills toggle moves to its id. */
     private val carrySkillsToggle: (conversationId: String, isTemporary: Boolean) -> Unit = { _, _ -> },
+    /** Whether the reply being written answers a message spoken hands-free; see [HandsFreeDelegate]. */
+    private val awaitsSpokenReply: () -> Boolean = { false },
+    /** A turn's reply ended. Gets the id it will be read aloud under, null when it won't be, or is cut short. */
+    private val onReplyEnd: (readingId: String?) -> Unit = {},
 ) {
 
     private var titleGenerationRequested = false
@@ -82,7 +86,9 @@ class SendCompletionDelegate(
         // that VM starts temp-aware and skips its own loadConversation / loadConversationModel
         // upserts — see ChatViewModel.init and Navigator.navigateToChat.
         val isTemporary = handle.state.isTemporaryChat
-        if (isNewConversation) {
+        // The frame comes again when the stream reconnects before this landing is reset; a second
+        // hand-off would replace the first without what only the navigating one carries.
+        if (isNewConversation && handle.state.pendingNavigationConversationId != conversationId) {
             if (!isTemporary) {
                 // NonCancellable here and in the cache warm below: a project landing leaves the back
                 // stack as soon as its chat opens, clearing this ViewModel while these still run.
@@ -119,6 +125,7 @@ class SendCompletionDelegate(
                 sentWithoutWorkspaceNotice = navigatesNow && sent.hasNotice(ChatNotice.CODE_WORKSPACE_SENT_WITHOUT.marker()),
                 modelParameters = sent.modelParameters,
                 specTools = sent.selection.specTools,
+                awaitsSpokenReply = navigatesNow && awaitsSpokenReply(),
             )
             Diag.d(
                 tag = NOTICE_TAG,
@@ -275,19 +282,28 @@ class SendCompletionDelegate(
                 }
             }
         }
+        endReply(event, completedResponseText, shouldAutoRead, aborted)
+    }
+
+    /** Reads the finished reply aloud when it may, and reports its end ([onReplyEnd]). */
+    private fun endReply(event: StreamEvent.Final, completedResponseText: String, shouldAutoRead: Boolean, aborted: Boolean) {
         // Same rule as manual Read Aloud (speechTextOf): never speak the reasoning. The streamed
         // text can still carry a legacy `:::thinking … :::` block inline.
         val spokenText = LegacyThinking.split(completedResponseText)?.answer ?: completedResponseText
         // A user already typing or dictating the next message isn't read over; the mic would hear it.
-        val composing = handle.state.inputText.isNotBlank() || handle.state.isRecording || handle.state.isTranscribing
-        if (shouldAutoRead && spokenText.isNotBlank() && !composing) {
-            val readingId = event.resolvedResponseMessage()?.messageId ?: AUTO_READ_ID
+        val composing = handle.state.composer.isBeingWritten || handle.state.isRecording ||
+            handle.state.isTranscribing
+        val reply = event.resolvedResponseMessage()
+        val readingId = (reply?.messageId ?: AUTO_READ_ID)
+            .takeIf { shouldAutoRead && spokenText.isNotBlank() && !composing }
+        onReplyEnd(readingId.takeUnless { aborted || reply?.error == true || reply?.unfinished == true })
+        if (readingId != null) {
             tts.maybeAutoReadResponse(readingId, stripCitations(spokenText))
         }
     }
 
     /**
-     * Records the read stamps a stopped or failed reply's terminal frame carried (0.8.10-rc1), so
+     * Records the read stamps a stopped or failed reply's terminal frame carried (0.9.0-rc1), so
      * the open chat acknowledges that reply as it does a completed one. Only for the open chat, and
      * never for a temporary one.
      */

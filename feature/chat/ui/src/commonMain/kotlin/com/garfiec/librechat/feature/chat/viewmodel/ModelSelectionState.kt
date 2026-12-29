@@ -71,9 +71,11 @@ data class ModelSelectionState(
     val selectedAgentModel: String? = null,
     /** The selected agent's saved reasoning values by key (`reasoning_effort`, `effort`, …, and `thinking`). */
     val selectedAgentReasoning: Map<String, String> = emptyMap(),
+    /** Whether the selected agent takes a one-turn reasoning pick; the server drops it from one that doesn't. */
+    val selectedAgentAllowsParameters: Boolean = true,
     /**
      * The selected agent's upload tools (`file_search`, `execute_code`) from `GET /api/agents/:id`
-     * (0.8.10-rc1). Null while unresolved or from an older server; [agents]' list `tools`, cut to
+     * (0.9.0-rc1). Null while unresolved or from an older server; [agents]' list `tools`, cut to
      * `execute_code`, stands in then.
      */
     val selectedAgentTools: List<String>? = null,
@@ -136,6 +138,10 @@ data class ModelSelectionState(
     val selectedEndpoint: String get() = choice.endpoint
     val selectedModel: String? get() = choice.model
     val selectedSpec: String? get() = choice.spec
+
+    /** The chat runs an agent that takes no one-turn parameters ([selectedAgentAllowsParameters]). */
+    val agentLocksParameters: Boolean
+        get() = selectedEndpoint == EndpointConstants.AGENTS && !selectedAgentAllowsParameters
 
     /** The served spec the selection runs on, or null for a raw pick or a spec the config doesn't list. */
     val activeSpec: ModelSpec?

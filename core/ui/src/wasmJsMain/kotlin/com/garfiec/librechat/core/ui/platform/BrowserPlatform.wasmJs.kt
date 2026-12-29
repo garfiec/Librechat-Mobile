@@ -60,7 +60,7 @@ private object BrowserAppLinkOpener : AppLinkOpener {
 actual fun rememberAppLinkOpener(): AppLinkOpener = BrowserAppLinkOpener
 
 private object BrowserClipboardWriter : ClipboardWriter {
-    override fun copy(text: String, label: String) = clipboardWriteText(text)
+    override fun copy(text: String, label: String, sensitive: Boolean) = clipboardWriteText(text)
 }
 
 @Suppress("UnusedParameter")

@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Само кеширани чатове</string>
     <string name="search_footer_server">Само сървър</string>
     <string name="search_idle_hint">Въведете поне 2 знака, за да търсите във всички кеширани чатове на това устройство, както и на сървъра.</string>
+    <string name="search_idle_hint_filtered">Въведете поне 2 знака, за да търсите в чатовете, които отговарят на филтрите.</string>
+    <string name="search_chat_filters_failed">Не можа да се провери кои чатове отговарят на филтрите.</string>
     <string name="cd_expand_group">Разгъване</string>
     <string name="cd_collapse_group">Свиване</string>
     <string name="cd_from_server">От сървъра</string>

@@ -108,7 +108,7 @@ data class ModelSpec(
     /** The new chat's title and description become the spec's label and description. */
     val showOnLanding: Boolean? = null,
     /**
-     * Offered as an agent's handoff target (0.8.10-rc1), whether or not it shows in the picker. Its
+     * Offered as an agent's handoff target (0.9.0-rc1), whether or not it shows in the picker. Its
      * graph id is server-derived (`model_spec__<hash>`), so names come from `GET /api/agents/handoff-targets`;
      * this only says whether there is anything to ask for.
      */

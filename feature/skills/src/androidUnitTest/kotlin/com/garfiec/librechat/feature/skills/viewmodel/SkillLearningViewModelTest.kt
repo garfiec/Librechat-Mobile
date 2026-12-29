@@ -70,7 +70,7 @@ class SkillLearningViewModelTest {
 
     @Test
     fun `the author sees the history, with Undo on the edit that made the skill as it stands`() = runTest {
-        detected.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detected.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { repository.listRevisions("sk1") } returns Result.Success(listOf(agentEdit, restore))
         coEvery { repository.listSuggestions("sk1") } returns Result.Success(emptyList())
         val vm = SkillLearningViewModel(mockk<SkillsRepository>(), repository, config, "sk1")
@@ -88,7 +88,7 @@ class SkillLearningViewModelTest {
 
     @Test
     fun `Undo guards on the version the edit produced, and the page reloads the skill`() = runTest {
-        detected.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detected.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         coEvery { repository.listRevisions("sk1") } returns Result.Success(listOf(agentEdit))
         coEvery { repository.listSuggestions("sk1") } returns Result.Success(emptyList())
         coEvery { repository.restoreRevision("sk1", "r2", 4) } returns Result.Success(skill.copy(version = 5))
@@ -105,7 +105,7 @@ class SkillLearningViewModelTest {
 
     @Test
     fun `someone other than the author is offered nothing`() = runTest {
-        detected.value = DetectedBackend("0.8.10-rc1", BackendBuildClass.RC)
+        detected.value = DetectedBackend("0.9.0-rc1", BackendBuildClass.RC)
         val vm = SkillLearningViewModel(mockk<SkillsRepository>(), repository, config, "sk1")
 
         vm.bind(skill, isOwner = false)

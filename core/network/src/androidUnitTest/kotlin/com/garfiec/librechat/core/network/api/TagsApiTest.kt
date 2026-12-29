@@ -52,7 +52,7 @@ class TagsApiTest {
     private fun serverDecode(encodedPath: String): String =
         encodedPath.removePrefix("/api/tags/").decodeURLPart()
 
-    /** Servers before 0.8.10-rc1: the route decodes Express's already-decoded param again. */
+    /** Servers before 0.9.0-rc1: the route decodes Express's already-decoded param again. */
     private fun legacyServerDecode(encodedPath: String): String = serverDecode(encodedPath).decodeURLPart()
 
     @Test

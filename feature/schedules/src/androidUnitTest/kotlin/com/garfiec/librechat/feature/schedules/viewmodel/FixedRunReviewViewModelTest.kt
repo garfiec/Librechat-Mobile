@@ -113,7 +113,7 @@ class FixedRunReviewViewModelTest {
 
     @Test
     fun a_generating_run_streams_its_reply_and_refreshes_the_chat_when_it_ends() = runTest(dispatcher) {
-        detected.value = DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC)
+        detected.value = DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC)
         coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Error(ApiException(404, "gone"), "gone")
         coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget.copy(paused = false))
         every { scheduleRepository.followFixedRun("run_1") } returns flowOf(
@@ -131,7 +131,7 @@ class FixedRunReviewViewModelTest {
 
     @Test
     fun a_run_that_ended_before_attaching_asks_for_a_check() = runTest(dispatcher) {
-        detected.value = DetectedBackend(version = "0.8.10-rc1", classification = BackendBuildClass.RC)
+        detected.value = DetectedBackend(version = "0.9.0-rc1", classification = BackendBuildClass.RC)
         coEvery { scheduleRepository.getFixedRunPause("run_1") } returns Result.Error(ApiException(404, "gone"), "gone")
         coEvery { scheduleRepository.getFixedRunStop("run_1") } returns Result.Success(stopTarget.copy(paused = false))
         every { scheduleRepository.followFixedRun("run_1") } returns emptyFlow()

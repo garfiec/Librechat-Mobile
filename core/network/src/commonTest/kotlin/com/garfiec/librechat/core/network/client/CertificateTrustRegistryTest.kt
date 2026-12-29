@@ -58,6 +58,20 @@ class CertificateTrustRegistryTest {
     }
 
     @Test
+    fun a_refused_client_certificate_outlives_the_handshake_until_a_request_completes() {
+        registry.failed("chat.example.com", 443, CertificateProblem.ClientCertificateRequired, chain = null)
+
+        registry.connected("chat.example.com", 443, listOf(cert("a")), CertificateAuthority.System)
+        assertEquals(
+            CertificateProblem.ClientCertificateRequired,
+            registry.endpoints.value.getValue("chat.example.com:443").failure?.problem,
+        )
+
+        registry.confirmed("chat.example.com", 443)
+        assertNull(registry.endpoints.value.getValue("chat.example.com:443").failure)
+    }
+
+    @Test
     fun a_presented_chain_settles_by_the_request_outcome() {
         registry.presented("chat.example.com", 443, listOf(cert("a")), problem = null)
         registry.confirmed("chat.example.com", 443)

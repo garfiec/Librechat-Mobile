@@ -66,7 +66,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.OpenInFull
@@ -84,6 +83,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -184,13 +184,11 @@ import com.garfiec.librechat.feature.conversations.resources.cd_close_search
 import com.garfiec.librechat.feature.conversations.resources.cd_collapse_section
 import com.garfiec.librechat.feature.conversations.resources.cd_conversation_actions
 import com.garfiec.librechat.feature.conversations.resources.cd_expand_section
-import com.garfiec.librechat.feature.conversations.resources.cd_filter_chats
 import com.garfiec.librechat.feature.conversations.resources.cd_open_search
 import com.garfiec.librechat.feature.conversations.resources.cd_row_watching
 import com.garfiec.librechat.feature.conversations.resources.cd_search
 import com.garfiec.librechat.feature.conversations.resources.cd_unread_reply
 import com.garfiec.librechat.feature.conversations.resources.drawer_filter_messages_note
-import com.garfiec.librechat.feature.conversations.resources.drawer_filters_on
 import com.garfiec.librechat.feature.conversations.resources.drawer_finished_chats
 import com.garfiec.librechat.feature.conversations.resources.drawer_folder_load_failed
 import com.garfiec.librechat.feature.conversations.resources.drawer_projects_load_failed
@@ -276,7 +274,7 @@ fun DrawerContent(
     onLoadMore: () -> Unit = {},
     onRename: (String, String) -> Unit = { _, _ -> },
     onArchive: (String) -> Unit = {},
-    onDelete: (String) -> Unit = {},
+    onDelete: (id: String, trashFiles: Boolean) -> Unit = { _, _ -> },
     onPin: (String, Boolean) -> Unit = { _, _ -> },
     projects: List<ChatProject> = emptyList(),
     onLoadProjects: () -> Unit = {},
@@ -649,6 +647,14 @@ fun DrawerContent(
                     viewMemory.listOffset = offset
                 }
         }
+        // A lazy list stays on the row it showed first, so a group added above it (Running, on a send)
+        // would open out of sight. An effect that runs before the layout, not a LaunchedEffect.
+        DisposableEffect(uiState.groupedConversations.firstOrNull()?.first?.key) {
+            if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+                listState.requestScrollToItem(0)
+            }
+            onDispose {}
+        }
         val currentOnLoadMore by rememberUpdatedState(onLoadMore)
 
         // Single item renderer shared by the favorites section and the date groups so the
@@ -1015,10 +1021,11 @@ fun DrawerContent(
             renameTarget = null
         },
         onDismissDelete = { deleteTarget = null },
-        onConfirmDelete = {
-            deleteTarget?.let { onDelete(it.conversationId) }
+        onConfirmDelete = { trashFiles ->
+            deleteTarget?.let { onDelete(it.conversationId, trashFiles) }
             deleteTarget = null
         },
+        canTrashFiles = uiState.canTrashFiles,
     )
 
     // Secondary pickers opened from the long-press action menu. Rendered as overlay bottom
@@ -1159,30 +1166,7 @@ private fun DrawerSearchField(
                 .onFocusChanged { onFocusChange(it.isFocused) },
         )
         if (onOpenFilters != null) {
-            val filtersOnLabel = stringResource(Res.string.drawer_filters_on)
-            IconButton(
-                onClick = onOpenFilters,
-                modifier = Modifier
-                    .size(36.dp)
-                    .semantics { if (filtersOn) stateDescription = filtersOnLabel },
-            ) {
-                Box {
-                    Icon(
-                        imageVector = Icons.Default.FilterList,
-                        contentDescription = stringResource(Res.string.cd_filter_chats),
-                        tint = if (filtersOn) MaterialTheme.colorScheme.primary else hint,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    if (filtersOn) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .size(6.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                    }
-                }
-            }
+            ChatFilterButton(filtersOn = filtersOn, onClick = onOpenFilters, tint = hint)
         }
         if (onOpenInSearch != null) {
             IconButton(onClick = onOpenInSearch, modifier = Modifier.size(36.dp)) {

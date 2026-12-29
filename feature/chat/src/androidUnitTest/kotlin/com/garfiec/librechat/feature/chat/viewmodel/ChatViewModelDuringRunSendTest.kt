@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.AskUserQuestionItem
 import com.garfiec.librechat.core.model.AskUserQuestionRequest
 import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.FileReference
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.PendingActionPayload
 import com.garfiec.librechat.core.model.PendingActionTypes
@@ -758,6 +759,30 @@ class ChatViewModelDuringRunSendTest {
         }
     }
 
+    @Test
+    fun `a queued turn whose stop the server refused before it was created goes back to the queue, held`() =
+        duringRunTest(DuringRunAction.QUEUE) { vm ->
+            vm.onInputChanged("the next turn")
+            vm.queueMessage()
+            runCurrent()
+            val queued = vm.uiState.value.messageQueue.single()
+            vm.onInputChanged("still typing")
+            resumedStream.emit(cleanFinal())
+            runCurrent()
+            assertThat(vm.uiState.value.messageQueue).isEmpty()
+
+            coEvery { chatRepository.abortChat(any(), any(), any(), any()) } returns Result.Error(message = "Job not found")
+            coEvery { chatRepository.checkStreamStatus(any(), any()) } returns ChatStatusResponse(active = false)
+            vm.stopGeneration()
+            runCurrent()
+
+            val state = vm.uiState.value
+            assertThat(state.messageQueue).containsExactly(queued)
+            assertThat(state.isQueuePaused).isTrue()
+            assertThat(state.inputText).isEqualTo("still typing")
+            assertThat(state.messages.map { it.text }).doesNotContain("the next turn")
+        }
+
     /**
      * A steer the reply finished before taking (no tool step to inject at) comes back on the
      * Final and is sent as a follow-up, and the user is told. Run on the real queue: the drain starts
@@ -783,6 +808,90 @@ class ChatViewModelDuringRunSendTest {
             assertThat(vm.uiState.value.isStreaming).isTrue()
             assertThat(notices).containsExactly(1)
         }
+
+    @Test
+    fun `a server-reported steer sent as a follow-up leaves the staged file in the composer`() {
+        val tray = MutableStateFlow(emptyList<AttachedFile>())
+        return duringRunTest(DuringRunAction.STEER, arrange = { backTray(tray) }) { vm ->
+            val starts = captureStarts()
+            resumedStream.emit(StreamEvent.PendingSteersSynced(listOf(REPORTED_STEER)))
+            runCurrent()
+            assertThat(vm.uiState.value.pendingSteers.map { it.text }).containsExactly(TEXT)
+            tray.value = listOf(STAGED)
+
+            resumedStream.emit(cleanFinal(listOf(REPORTED_STEER)))
+            runCurrent()
+
+            assertThat(starts.map { it.first }).containsExactly(TEXT)
+            assertThat(tray.value).containsExactly(STAGED)
+            assertThat(starts.single().second).isEmpty()
+        }
+    }
+
+    @Test
+    fun `a parked steer claimed on conversation open leaves the staged file in the composer`() {
+        val tray = MutableStateFlow(listOf(STAGED))
+        return duringRunTest(
+            preference = DuringRunAction.STEER,
+            arrange = {
+                backTray(tray)
+                coEvery { chatRepository.checkStreamStatus(eq(CONVERSATION_ID), any()) } coAnswers {
+                    arg<(List<PendingSteer>) -> Unit>(1)(listOf(REPORTED_STEER))
+                    ChatStatusResponse(active = false)
+                }
+            },
+        ) { vm ->
+            val held = vm.uiState.value.messageQueue.single()
+            assertThat(held.text).isEqualTo(TEXT)
+            assertThat(tray.value).containsExactly(STAGED)
+            assertThat(held.attachments.map { it.fileId }).isEmpty()
+        }
+    }
+
+    @Test
+    fun `a server-reported steer handed back during a queued edit does not take the edited message's file`() {
+        val tray = MutableStateFlow(listOf(STAGED))
+        return duringRunTest(DuringRunAction.QUEUE, arrange = { backTray(tray) }) { vm ->
+            vm.onInputChanged("the next turn")
+            vm.queueMessage()
+            runCurrent()
+            tray.value = emptyList()
+            vm.editQueued(vm.uiState.value.messageQueue.single().localId)
+            runCurrent()
+            assertThat(vm.uiState.value.isEditingQueued).isTrue()
+            assertThat(tray.value).containsExactly(STAGED)
+
+            resumedStream.emit(cleanFinal(listOf(REPORTED_STEER)))
+            runCurrent()
+
+            val queue = vm.uiState.value.messageQueue
+            assertThat(queue.map { it.text }).containsExactly("the next turn", TEXT)
+            assertThat(queue.first { it.text != TEXT }.attachments).containsExactly(STAGED)
+            assertThat(queue.first { it.text == TEXT }.attachments.map { it.fileId }).isEmpty()
+        }
+    }
+
+    /** Backs the composer's attachments with [tray], including the swap a queued edit makes. */
+    private fun backTray(tray: MutableStateFlow<List<AttachedFile>>) {
+        every { fileHandler.attachedFiles } returns tray
+        every { fileHandler.restoreAttachedFiles(any()) } answers { tray.value = firstArg() }
+    }
+
+    /** Records the text and file ids of every `startChat` the ViewModel fires. */
+    private fun captureStarts(): List<Pair<String, List<String?>>> {
+        val starts = mutableListOf<Pair<String, List<String?>>>()
+        every {
+            chatRepository.startChat(
+                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                any(),
+            )
+        } answers {
+            starts += firstArg<String>() to arg<List<FileReference>?>(17).orEmpty().map { it.fileId }
+            MutableSharedFlow()
+        }
+        return starts
+    }
 
     /**
      * The server parks a handed-back steer even though the Final delivered it, and a ViewModel
@@ -946,7 +1055,7 @@ class ChatViewModelDuringRunSendTest {
             assertThat(vm.uiState.value.isQueueHeldForRefusal).isFalse()
         }
 
-    // ─── pending quotes (v0.8.7 "Add to chat", SYNC A11) ─────────────
+    // ─── pending quotes (v0.8.7) ─────────────
 
     /** Captures the `quotes` argument of every `startChat` the ViewModel fires. */
     private fun captureStartChatQuotes(): MutableList<List<String>?> {
@@ -973,7 +1082,7 @@ class ChatViewModelDuringRunSendTest {
             },
         ) { vm ->
             val captured = captureStartChatQuotes()
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged("about this part")
             vm.sendMessage()
             runCurrent()
@@ -984,10 +1093,23 @@ class ChatViewModelDuringRunSendTest {
         }
 
     @Test
+    fun `a queued message carries the staged replies in its text`() =
+        duringRunTest(DuringRunAction.QUEUE) { vm ->
+            vm.quote("the selected excerpt", reply = "Is that so?")
+            vm.queueMessage()
+            runCurrent()
+
+            val queued = vm.uiState.value.messageQueue.single()
+            assertThat(queued.text).isEqualTo("> the selected excerpt\n\nIs that so?")
+            assertThat(queued.quotes).isEmpty()
+            assertThat(vm.uiState.value.composer.pendingReplies).isEmpty()
+        }
+
+    @Test
     fun `a queued message carries the staged quotes through its drain`() =
         duringRunTest(DuringRunAction.QUEUE) { vm ->
             val captured = captureStartChatQuotes()
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1020,7 +1142,7 @@ class ChatViewModelDuringRunSendTest {
             // `POST /chat/steer` carries quotes from v0.8.8-rc2, so they leave the composer with
             // the words — leaving them staged would glue them onto whatever is sent next instead.
             val request = captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = true))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1037,7 +1159,7 @@ class ChatViewModelDuringRunSendTest {
             // and will still inject: re-staging here would deliver them twice, once inside the
             // injected part and once on the next send. The applied event is where the loss is real.
             captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = null))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1051,7 +1173,7 @@ class ChatViewModelDuringRunSendTest {
             // The injected part carries no quotes, so the local record holds the only copy. Both
             // recovery triggers can fire for one steer, so the restore has to be idempotent.
             captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = null))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1070,7 +1192,7 @@ class ChatViewModelDuringRunSendTest {
     fun `an applied event that kept the quotes re-stages nothing`() =
         duringRunTest(DuringRunAction.STEER) { vm ->
             captureSteerRequest(SteerResponse(status = "queued", steerId = "s1", quotesAccepted = true))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1089,7 +1211,7 @@ class ChatViewModelDuringRunSendTest {
             // excerpts ride the spec rather than going back to the composer.
             coEvery { chatRepository.steerChat(any()) } returns
                 Result.Error(exception = ApiException(statusCode = 409, message = "no active run", body = null))
-            vm.addPendingQuote("the selected excerpt")
+            vm.quote("the selected excerpt")
             vm.onInputChanged(TEXT)
             vm.sendDuringRun()
             runCurrent()
@@ -1181,6 +1303,8 @@ class ChatViewModelDuringRunSendTest {
         const val MODEL = "claude-haiku-4-5"
         const val TEXT = "Answer only in French."
         const val SETTLED_ID = "assistant-1"
+        val STAGED = AttachedFile(uri = "content://a.png", name = "a.png", uploadProgress = 1f, fileId = "file-1")
+        val REPORTED_STEER = PendingSteer(steerId = "steer-1", text = TEXT, createdAt = 1L)
         val UPLOADING = AttachedFile(uri = "content://a.pdf", name = "a.pdf", uploadProgress = 0.4f)
     }
 }

@@ -38,7 +38,7 @@ data class SubagentThreadsUiState(
         get() = openThread?.historyUnavailable == true || (openThread?.historyTruncated == true && !canLoadOlder)
 }
 
-/** A child thread shown whole, in the panel beside or over the chat (v0.8.10-rc1). */
+/** A child thread shown whole, in the panel beside or over the chat (v0.9.0-rc1). */
 @Immutable
 data class FollowedSubagentThread(
     val parentConversationId: String,

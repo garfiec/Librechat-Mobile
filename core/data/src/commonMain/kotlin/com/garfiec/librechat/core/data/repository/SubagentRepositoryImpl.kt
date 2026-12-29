@@ -84,7 +84,7 @@ class SubagentRepositoryImpl(
 
     private companion object {
         const val MIN_VERSION = "0.8.8-rc2"
-        const val THREAD_MESSAGES_MIN_VERSION = "0.8.10-rc1"
+        const val THREAD_MESSAGES_MIN_VERSION = "0.9.0-rc1"
         const val THREAD_MESSAGES_LANDED_DATE = "2026-11-18"
     }
 }

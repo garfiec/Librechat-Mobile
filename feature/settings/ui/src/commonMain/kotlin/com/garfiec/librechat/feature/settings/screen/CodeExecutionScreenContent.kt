@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.settings.screen
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -20,12 +26,17 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.code.CodePermissionDecision
+import com.garfiec.librechat.core.model.code.CodeWorkerCommand
 import com.garfiec.librechat.core.model.code.CodeWorkerShell
 import com.garfiec.librechat.core.model.code.StatefulCodeScope
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
@@ -178,7 +189,12 @@ private fun LazyListScope.machinesSection(state: CodeExecutionUiState, actions: 
 }
 
 private fun LazyListScope.pairingSection(state: CodeExecutionUiState, actions: CodeExecutionActions) {
-    item(key = "pair_header") { AdaptiveSectionHeader(stringResource(Res.string.code_environment_pair)) }
+    val connect = state.setupCommand != null && !state.loading && !state.loadFailed
+    item(key = "pair_header") {
+        AdaptiveSectionHeader(
+            stringResource(if (connect) Res.string.code_environment_connect else Res.string.code_environment_pair),
+        )
+    }
     item(key = "pair_body") {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -195,12 +211,11 @@ private fun LazyListScope.pairingSection(state: CodeExecutionUiState, actions: C
                     AdaptiveTextButton(onClick = actions.load) { Text(stringResource(Res.string.code_environment_retry)) }
                 }
                 state.controlPlanes.isEmpty() -> InfoText(stringResource(Res.string.code_environment_unavailable), padded = false)
-                else -> PairingForm(
-                    state = state,
-                    onName = actions.setPairName,
-                    onPlane = actions.selectControlPlane,
-                    onPair = actions.pair,
-                )
+                state.setupCommand != null -> {
+                    ConnectComputer(state.setupCommand)
+                    PairingDisclosure { PairingForm(state, actions) }
+                }
+                else -> PairingForm(state, actions)
             }
             state.pairingCommand?.let { PairingCommand(it, actions.selectShell) }
         }
@@ -208,15 +223,68 @@ private fun LazyListScope.pairingSection(state: CodeExecutionUiState, actions: C
 }
 
 @Composable
-private fun PairingForm(
-    state: CodeExecutionUiState,
-    onName: (String) -> Unit,
-    onPlane: (String) -> Unit,
-    onPair: () -> Unit,
-) {
+private fun ConnectComputer(command: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        InfoText(stringResource(Res.string.code_environment_connect_description), padded = false)
+        CommandBlock(command, label = stringResource(Res.string.code_environment_connect))
+        InfoText(stringResource(Res.string.code_environment_connect_bun, CodeWorkerCommand.BUN_INSTALL), padded = false)
+    }
+}
+
+/** Web's "Use a pairing code instead": the older way, folded away where setup is offered. */
+@Composable
+private fun PairingDisclosure(content: @Composable () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button) { expanded = !expanded }
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.code_environment_use_pairing_code),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Default.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp).rotate(rotation),
+        )
+    }
+    if (expanded) content()
+}
+
+/** A command to run on the user's machine, with Copy. */
+@Composable
+private fun CommandBlock(command: String, label: String) {
+    val clipboard = rememberClipboardWriter()
+    var copied by remember(command) { mutableStateOf(false) }
+    SelectionContainer {
+        Text(
+            text = command,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    AdaptiveTextButton(onClick = {
+        clipboard.copy(command, label, sensitive = true)
+        copied = true
+    }) {
+        Text(stringResource(if (copied) Res.string.copied_to_clipboard else Res.string.code_environment_copy_command))
+    }
+}
+
+@Composable
+private fun PairingForm(state: CodeExecutionUiState, actions: CodeExecutionActions) {
     AdaptiveOutlinedTextField(
         value = state.pairName,
-        onValueChange = onName,
+        onValueChange = actions.setPairName,
         label = { Text(stringResource(Res.string.code_environment_name)) },
         placeholder = { Text(stringResource(Res.string.code_environment_name_placeholder)) },
         singleLine = true,
@@ -229,10 +297,10 @@ private fun PairingForm(
             options = state.controlPlanes.map { it.id to it.name },
             disabledKeys = emptySet(),
             enabled = !state.pairing,
-            onSelect = onPlane,
+            onSelect = actions.selectControlPlane,
         )
     }
-    AdaptiveButton(onClick = onPair, enabled = state.canPair) {
+    AdaptiveButton(onClick = actions.pair, enabled = state.canPair) {
         if (state.pairing) {
             AdaptiveCircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
         } else {
@@ -243,8 +311,6 @@ private fun PairingForm(
 
 @Composable
 private fun PairingCommand(pairing: CodePairingView, onShell: (CodeWorkerShell) -> Unit) {
-    val clipboard = rememberClipboardWriter()
-    var copied by remember(pairing.command) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.code_environment_pairing_ready), style = MaterialTheme.typography.titleSmall)
         InfoText(stringResource(Res.string.code_environment_pairing_description), padded = false)
@@ -258,20 +324,7 @@ private fun PairingCommand(pairing: CodePairingView, onShell: (CodeWorkerShell) 
             onSelect = { onShell(shells[it]) },
             modifier = Modifier.fillMaxWidth(),
         )
-        SelectionContainer {
-            Text(
-                text = pairing.command,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        val label = stringResource(Res.string.code_environment_pairing_ready)
-        AdaptiveTextButton(onClick = {
-            clipboard.copy(pairing.command, label)
-            copied = true
-        }) {
-            Text(stringResource(if (copied) Res.string.copied_to_clipboard else Res.string.code_environment_copy_command))
-        }
+        CommandBlock(pairing.command, label = stringResource(Res.string.code_environment_pairing_ready))
     }
 }
 

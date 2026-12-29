@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.SkillsRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
+import com.garfiec.librechat.core.data.skills.agentSelectionActivatesSkills
 import com.garfiec.librechat.core.data.skills.resolveSkillActive
 import com.garfiec.librechat.core.model.SkillSummary
 import com.garfiec.librechat.core.model.config.skillsDefaultActiveOnShare
@@ -155,9 +156,20 @@ class SkillPickerDelegate(
         }
         val defaultActiveOnShare =
             skillsDefaultActiveOnShare(configRepository.startupConfig.value?.interfaceConfig?.skills)
+        val selectionActivates = agentSelectionActivatesSkills(configRepository.detectedBackend.value)
         skills.map { skill ->
+            fun active(selectedByAgent: Boolean) = resolveSkillActive(
+                skillId = skill.id,
+                author = skill.author,
+                source = skill.source,
+                states = states,
+                userId = userId,
+                defaultActiveOnShare = defaultActiveOnShare,
+                selectedByAgent = selectedByAgent,
+            )
             skill.toCatalogSkill(
-                active = resolveSkillActive(skill.id, skill.author, skill.source, states, userId, defaultActiveOnShare),
+                active = active(selectedByAgent = false),
+                activeWhenSelected = active(selectedByAgent = selectionActivates),
             )
         }
     }

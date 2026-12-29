@@ -33,7 +33,7 @@ data class ChatStartResponse(
     val generationProtocolVersion: Int? = null,
     /**
      * Present only when the server moved the user turn under a different parent than the one sent
-     * (0.8.10-rc1): background completions added turns after the branch tip this client knew.
+     * (0.9.0-rc1): background completions added turns after the branch tip this client knew.
      */
     val parentMessageId: String? = null,
     /** The reply's id, named alongside a moved parent and on a resumed start. */

@@ -16,6 +16,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 
 /**
@@ -114,6 +115,26 @@ class LiveReplyValidationErrorTest {
         assertThat(approvedCall.isComplete).isFalse()
         assertThat(approvedCall.rejectedByReviewer).isFalse()
         assertThat(approvedCall.closedStatus).isNull()
+    }
+
+    @Test
+    fun `a resume snapshot keeps half-written arguments as their text`() = runTest {
+        val flow = MutableStateFlow(ChatUiState())
+        val live = delegate(flow, backgroundScope)
+        val written = "{\"title\":\"Tw"
+
+        live.apply(
+            StreamEvent.Sync(
+                aggregatedContent = listOf(
+                    MessageContentPart(
+                        type = ContentType.TOOL_CALL,
+                        toolCall = AgentToolCall(id = "call_1", name = "create_artifact", args = JsonPrimitive(written)),
+                    ),
+                ),
+            ),
+        )
+
+        assertThat(flow.value.activeToolCalls.single().input).isEqualTo(written)
     }
 
     /** Both comparison panes complete their calls through [completedBy]. */

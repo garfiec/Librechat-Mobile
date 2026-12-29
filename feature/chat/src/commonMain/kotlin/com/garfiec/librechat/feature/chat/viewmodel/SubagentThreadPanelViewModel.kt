@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * One child thread read whole in the screen's panel (v0.8.10-rc1): its newest page on open, older
+ * One child thread read whole in the screen's panel (v0.9.0-rc1): its newest page on open, older
  * pages on request, a previewed tool call's full part when its card opens. Read-only; the server is
  * the only copy (nothing is cached).
  *

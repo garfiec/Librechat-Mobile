@@ -75,7 +75,12 @@ internal data class FileToolView(
     /** The tool's own output, shown under the preview when it says something the preview does not. */
     val separateOutput: String?,
     val intent: String?,
+    /** The change was held for the skill's author to review, so the finished card must not say it was made. */
+    val suggested: Boolean = false,
 ) {
+    /** The model's own label to head the card with; it names what the call set out to do, not what a held edit did. */
+    fun label(running: Boolean): String? = intent.takeIf { running || !suggested }
+
     /** [separateOutput] to draw: the host's one-line success summary only repeats the header, unless the call failed. */
     fun outputBelowPreview(failed: Boolean): String? =
         separateOutput?.takeIf { failed || !SUCCESS_SUMMARY.matches(it.trimEnd()) }
@@ -84,7 +89,13 @@ internal data class FileToolView(
 /** Upstream `FileAuthoringCall`'s `SUCCESS_SUMMARY`: one line, so a summary followed by warnings still shows. */
 private val SUCCESS_SUMMARY = Regex("""(?:Created|Updated|Edited)\b[^\r\n]*""")
 
-internal fun fileToolView(kind: FileToolKind, args: String?, output: String?, intent: String?): FileToolView {
+internal fun fileToolView(
+    kind: FileToolKind,
+    args: String?,
+    output: String?,
+    intent: String?,
+    suggested: Boolean = false,
+): FileToolView {
     val out = output.orEmpty()
     val filePath = parseJsonField(args, "path").ifEmpty { parseJsonField(args, "file_path") }
     val fileName = filePath.substringAfterLast('/').ifEmpty { filePath }.ifEmpty { null }
@@ -132,6 +143,7 @@ internal fun fileToolView(kind: FileToolKind, args: String?, output: String?, in
         previewIsCode = isCreate && authored.isNotEmpty() && preview == authored,
         separateOutput = out.takeIf { it.isNotEmpty() && preview != it },
         intent = intent,
+        suggested = suggested,
     )
 }
 

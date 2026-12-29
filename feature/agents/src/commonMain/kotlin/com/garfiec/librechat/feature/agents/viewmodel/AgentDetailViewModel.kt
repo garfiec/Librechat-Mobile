@@ -11,12 +11,14 @@ import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.model.FavoritesLimits
 import com.garfiec.librechat.core.model.UserFavorite
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.feature.agents.AgentDetailDisplayData
+import com.garfiec.librechat.feature.agents.util.ProfileNameReader
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,10 +43,13 @@ class AgentDetailViewModel(
     private val favoritesRepository: FavoritesRepository,
     private val roleRepository: RoleRepository,
     private val configRepository: ConfigRepository,
+    userRepository: UserRepository,
     initialAgentId: String? = null,
 ) : ViewModel() {
 
     private val agentId: String = checkNotNull(initialAgentId) { "agentId must be provided" }
+
+    private val profileName = ProfileNameReader(userRepository)
 
     private val _uiState = MutableStateFlow(AgentDetailUiState())
     val uiState: StateFlow<AgentDetailUiState> = _uiState.asStateFlow()
@@ -178,7 +183,10 @@ class AgentDetailViewModel(
                     // field; the agent's own copy still wins should a server ever send it there.
                     val serverSaysEditable =
                         result.data.isEditable ?: listedVerdict
-                    val agent = result.data.toDetailDisplayData(serverDataStore.getBaseUrl())
+                    val agent = result.data.toDetailDisplayData(
+                        baseUrl = serverDataStore.getBaseUrl(),
+                        profileName = profileName.nameFor(listOf(result.data.description)),
+                    )
                     _uiState.update {
                         it.copy(
                             agent = agent,

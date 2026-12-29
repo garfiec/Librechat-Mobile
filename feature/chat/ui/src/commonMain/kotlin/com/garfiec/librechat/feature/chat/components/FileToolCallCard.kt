@@ -141,8 +141,7 @@ private fun FileToolHeader(
     val running = verdict == ToolCallVerdict.RUNNING
     val title = when {
         verdict == ToolCallVerdict.CANCELLED -> stringResource(Res.string.cd_tool_cancelled)
-        view.intent != null -> view.intent
-        else -> fileToolTitle(view, running)
+        else -> view.label(running) ?: fileToolTitle(view, running)
     }
     val localeTag = LocalDateTimeFormat.current.localeTag
     val diff = view.diff
@@ -234,6 +233,7 @@ private fun fileToolTitle(view: FileToolView, running: Boolean): String {
             FileToolKind.EDIT -> Res.string.tool_name_edit_file
         },
     )
+    if (view.suggested && !running) return stringResource(Res.string.file_tool_suggested, name)
     val resource: StringResource = when (view.kind) {
         FileToolKind.READ -> if (running) Res.string.file_tool_reading else Res.string.file_tool_read
         FileToolKind.CREATE -> when {

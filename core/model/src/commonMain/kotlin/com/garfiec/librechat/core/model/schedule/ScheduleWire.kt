@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 data class ScheduleLimits(
     /** Whether this deployment asks owners to consent before MCP servers run unattended (v0.8.9-rc1). */
     val mcpConsent: Boolean? = null,
-    /** This user may create a schedule that posts into an existing chat (0.8.10-rc1). */
+    /** This user may create a schedule that posts into an existing chat (0.9.0-rc1). */
     val fixed: Boolean? = null,
     val maxPerUser: Int = 0,
     val minIntervalMinutes: Int = 1,
@@ -55,7 +55,7 @@ data class CreateScheduleRequest(
     val enabled: Boolean = true,
     /** Sent only as `true`; see [Schedule.mcpStrict]. */
     val mcpStrict: Boolean? = null,
-    /** Where the deployment asks for consent: what the schedule may use from the start (0.8.10-rc1). */
+    /** Where the deployment asks for consent: what the schedule may use from the start (0.9.0-rc1). */
     val authorization: ScheduleAuthorization? = null,
 )
 
@@ -87,7 +87,7 @@ data class UpdateScheduleRequest(
     val expectedConfigRevision: Int? = null,
     /**
      * Where the deployment asks for consent, the edit ends the schedule's grant: this makes it again
-     * in the same write (0.8.10-rc1). Not an edit by itself, so [isEmpty] ignores it.
+     * in the same write (0.9.0-rc1). Not an edit by itself, so [isEmpty] ignores it.
      */
     val authorization: ScheduleAuthorization? = null,
 ) {

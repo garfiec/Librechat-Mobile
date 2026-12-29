@@ -127,9 +127,9 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/response/UploadRouting.kt",
-        "symbol": "DOCUMENT_PARSER_MIME_TYPES"
+        "symbol": "DOCUMENT_PARSER_MIME_TYPES / parsesMacroExcel / parsesPptx"
       },
-      "why": "The types the built-in document parser can extract without an OCR service configured. This is the half of the routing rule that says the server can demonstrably read the file; whether OCR is configured is server-side only and not exposed on any config endpoint, which is why the whitelist is the gate.",
+      "why": "The types the built-in document parser can extract without an OCR service configured. This is the half of the routing rule that says the server can demonstrably read the file; whether OCR is configured is server-side only and not exposed on any config endpoint, which is why the whitelist is the gate. A type the parser gained in a later version is gated on it instead of listed ungated (`.xlsm`/`.xlsb` parsesMacroExcel, `.pptx` parsesPptx), because an older server stores the file's raw bytes as text.",
       "failure_mode": "A type upstream added to the parser is never routed to text, so it stays on a provider that cannot read it. A type upstream removed is routed to text and returns a generic 500."
     },
     {
@@ -295,7 +295,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "(whole file -- per-endpoint/provider/variant parameter builders)"
       },
-      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5+ `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.8.10-rc1: Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`. Deliberately different: `useResponsesApi` defaults to unset, not `false`, so an explicit off is sent (upstream's saved `false`) while an untouched switch keeps the server's per-model routing.",
+      "why": "Which generation parameters each endpoint, provider and Bedrock variant exposes, along with their ranges and defaults. Mirrored across the whole Kotlin registry rather than as one table, so the watch is file-level. Includes the model-aware pass (`applyModelAwareDefaults`), whose per-model rules return EARLY and replace the provider rules after them (rc4: Grok 4.7 effort ladder, gpt-6-sol/luna (terra from v0.8.9) without `minimal`, Opus 5.5 hiding thinking and sampling; v0.8.8: Opus 5.5+/Mythos-class always-on thinking, the Sonnet 5.5 `between_tools` floor, and the gpt-6 tier read through families.ts `gpt6Tier`; v0.8.9-rc1: Haiku 5.5+ keeping the thinking toggle while hiding thinkingBudget and sampling; v0.8.9: `gpt-6-cyber` on the openAI parameter set dropping the reasoning keys and capping max_tokens at 128000, matched exactly; Gemini Hydrogen on the google set dropping thinkingBudget and sampling, taking `['', low, medium, high, xhigh]` levels and a 65536 maxOutputTokens ceiling and default; v0.9.0-rc1: `gpt-6.2-cyber` under the `gpt-6-cyber` rule (gpt6-cyber), Gemini Neon under the Hydrogen rule, and GPT-6.2 Sol on a first-party endpoint (`responsesApiRouting` `firstPartyEndpoint`) dropping temperature and top_p and the `none` effort and capping max_tokens at 128000). Not mirrored, deliberately: the gpt-6-sol/terra/luna and gpt-6-cyber `useResponsesApi` rendered default, which upstream resolves from `/api/endpoints` `responsesApiRouting`. Deliberately different: `useResponsesApi` defaults to unset, not `false`, so an explicit off is sent (upstream's saved `false`) while an untouched switch keeps the server's per-model routing.",
       "failure_mode": "A parameter is offered with a stale range or default, or a newly supported one is missing. Values outside the server's accepted range are rejected at send time."
     },
     {
@@ -374,7 +374,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ActivityGroup.kt",
         "symbol": "activityGroupOutcome / toolCallOutcome / isSpanFailed (memory verdict via isFailedMemoryToolCall in ToolCallParsing.kt)"
       },
-      "why": "Web's getToolMeta decides each call's verdict for anything summarizing calls: the run step's terminal status, memory tools' prose failures and error artifacts (isMemoryFailureOutput), generic error output, an attached-workspace bash_tool's exit trailer, a background-task poll's outcome. ToolCallGroup reads the header as failed only when every call failed (isSpanFailed) or the label says failed, and shows a partial label as a warning only when the counts cannot corroborate it (partialMarkerFallback). toolCallOutcome and ActivityOutcome port those rules; the background_task_status attachment arm is not ported.",
+      "why": "Web's getToolMeta decides each call's verdict for anything summarizing calls: the run step's terminal status, memory tools' prose failures and error artifacts (isMemoryFailureOutput), generic error output, an attached-workspace bash_tool's exit trailer, a background-task poll's outcome. ToolCallGroup reads the header as failed only when every call failed (isSpanFailed) or the label says failed, and shows a partial label as a warning only when the counts cannot corroborate it (partialMarkerFallback). toolCallOutcome and ActivityOutcome port those rules, with the count of remote (a2a_step) calls that ended without a result, which turns the unlabelled header into 'N actions'; the background_task_status attachment arm is not ported.",
       "failure_mode": "Web changes which memory calls count as failed in its group header and the mobile card keeps the old rule. The card is still drawn; its error state disagrees with web's."
     },
     {
@@ -387,7 +387,7 @@
         "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/screen/RolePermissionsEditor.kt",
         "symbol": "revokesAdminUse / RolePermissionToggle.revokesAdminUse / AdminLockoutDialog"
       },
-      "why": "Web's lockout guard on every admin settings dialog with a USE permission (isRevokingAdminUse): only when SystemRoles.ADMIN is selected, the saved USE is true and the form's USE is now false, an inline com_ui_admin_lockout_warning shows under USE and Save opens a dialog whose destructive button stays off until 'ADMIN' is typed exactly; the mutation is sent only after that. The mobile skills and memories editors compute revokesAdminUse on their USE toggle. Watched file-level: the condition is inline in the dialog.",
+      "why": "Web's lockout guard on every admin settings dialog with a USE permission (isRevokingAdminUse): only when SystemRoles.ADMIN is selected, the saved USE is true and the form's USE is now false, an inline com_ui_admin_lockout_warning shows under USE and Save opens a dialog whose destructive button stays off until 'ADMIN' is typed exactly; the mutation is sent only after that. The mobile skills and memories editors compute revokesAdminUse on their USE toggle. Watched file-level: the condition is inline in the dialog. The dialog also sends only the flags that changed, with the stored SHARE_GROUPS beside a changed SHARE (the server moves groups along with a SHARE sent alone); both mobile editors' save() do the same, except that a role storing no SHARE_GROUPS sends none.",
       "failure_mode": "Web changes when the guard applies or what must be typed, and mobile keeps the old rule. Nothing errors; an admin may lock themselves out where web would have asked, or be asked where web no longer does."
     },
     {
@@ -499,6 +499,45 @@
       },
       "why": "A generation reconciled away is rewritten to an ordinary `event: error` frame for protocol-v1 clients. `final: true` there is a writeEvent option consumed by telemetry, never a body field, and the genuine-error frame on the same route also carries generationProtocolVersion -- so this literal sentence is the only thing on the wire separating a benign reconciliation (the reply is saved; refetch it) from a real stream failure.",
       "failure_mode": "Upstream rewording the sentence makes every reconciliation read as a stream error again: the saved reply still loads, but under an alarming error banner, and the run is reported as failed when it was not. Nothing fails to decode."
+    },
+    {
+      "id": "history-reconcile-retry",
+      "upstream": {
+        "file": "packages/chat/src/core/resumable/history.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/ConversationLoadDelegate.kt",
+        "symbol": "HISTORY_RETRIES / HISTORY_RETRY_MS / HISTORY_REFUSALS (retryEndedRun)"
+      },
+      "why": "How often web reads the history again when a run ended out of sight and the first read failed: 2 more tries, 30 s apart, none after a 401, 403 or 404. Web retries only when the run is known to have completed; the client can't tell on a reconcile frame, so it retries there too, and after an expired run unless the server says it was aborted or failed.",
+      "failure_mode": "The client gives up earlier or later than web, and a finished reply stays missing until the chat is reopened."
+    },
+    {
+      "id": "a2a-remote-step",
+      "upstream": {
+        "file": "packages/chat/src/core/parts/steps.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/A2aStep.kt",
+        "symbol": "a2aStep / isUnreportedStep"
+      },
+      "why": "How the card of an a2a_step call reads the remote agent's step out of the stored arguments (tool, host, input, cut), and when a step counts as unreported: completed with no output, where an empty output is a result.",
+      "failure_mode": "The card falls back to 'Agent Step' with no input, or a step without a result reads as an ordinary finished one."
+    },
+    {
+      "id": "a2a-parts",
+      "upstream": {
+        "file": "packages/data-provider/src/a2a.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/content/MessageContentPart.kt",
+        "symbol": "MessageContentPart.isFailure (tool name: ToolConstants.A2A_STEP in core/common Constants.kt)"
+      },
+      "why": "The a2a_step tool name and argument shape, and isFailurePart: which error parts are notes on a good reply rather than failures. Only a2a_answer_revised is one.",
+      "failure_mode": "A note on a good reply is drawn, copied and offered recovery as a failure, or remote steps show their raw tool name."
     },
     {
       "id": "stream-error-types",
@@ -1082,7 +1121,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/MemoryKey.kt",
         "symbol": "MEMORY_KEY_PATTERN"
       },
-      "why": "The shape a memory key must have, never served to a client. From 0.8.10-rc1 digits are allowed (MEMORY_KEY_PATTERN); older servers refuse them (MEMORY_KEY_PATTERN_LETTERS), so the mobile check is gated on MEMORY_KEY_DIGITS_MIN_VERSION. Any other key is refused on every version (pre-rc3 as a bare 500). Upstream labels its own client-side copy a mirror of this validator. It applies to every create and rename; an unchanged key is never sent, so a legacy key stays editable.",
+      "why": "The shape a memory key must have, never served to a client. From 0.9.0-rc1 digits are allowed (MEMORY_KEY_PATTERN); older servers refuse them (MEMORY_KEY_PATTERN_LETTERS), so the mobile check is gated on MEMORY_KEY_DIGITS_MIN_VERSION. Any other key is refused on every version (pre-rc3 as a bare 500). Upstream labels its own client-side copy a mirror of this validator. It applies to every create and rename; an unchanged key is never sent, so a legacy key stays editable.",
       "failure_mode": "A widened pattern leaves the client refusing keys the server would take, with no way for the user to tell why. A narrowed one lets a key through to a 400 the client could have prevented. Neither shows up as a decode or a version mismatch."
     },
     {
@@ -1304,7 +1343,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "hasAlwaysOnThinking / ALWAYS_ON_THINKING_HIDDEN_KEYS"
       },
-      "why": "The predicate over parseOpusVersion and isMythosClassModel that decides which models hide thinking, thinkingBudget, temperature, topP and topK: Opus 5.5 and later, and the Mythos class (the hidden list itself is in parameterSettings.ts, under parameter-settings). Replaced the exact-match isOpus55Model at v0.8.8.",
+      "why": "The predicate over parseOpusVersion, parseSonnetVersion and isMythosClassModel that decides which models hide thinking, thinkingBudget, temperature, topP and topK: Opus 5.5 and later, Sonnet 5.6 and later, and the Mythos class (the hidden list itself is in parameterSettings.ts, under parameter-settings). Replaced the exact-match isOpus55Model at v0.8.8.",
       "failure_mode": "Same as opus-version-parse: the always-on rule applies to the wrong set of models, silently -- a toggle the server rejects with a 400 stays offered, or one it honours disappears."
     },
     {
@@ -1345,7 +1384,7 @@
         "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
         "symbol": "hasBetweenToolsThinkingFloor / BETWEEN_TOOLS_HIDDEN_KEYS"
       },
-      "why": "Which models keep the thinking toggle but map 'off' to the `between_tools` floor (Sonnet 5.5 and later), so the registry hides thinkingBudget and the sampling controls and rewrites the toggle's description.",
+      "why": "Which models keep the thinking toggle but map 'off' to the `between_tools` floor (Sonnet 5.5; later ones are always-on), so the registry hides thinkingBudget and the sampling controls and rewrites the toggle's description.",
       "failure_mode": "A Sonnet release is offered a thinking budget and sampling values the server discards, or loses controls it still honours. Nothing errors."
     },
     {
@@ -1375,6 +1414,20 @@
       },
       "why": "The GPT-6 tier pattern applyModelAwareDefaults reads through gpt6Tier to withhold `minimal` effort from sol, terra and luna. Point releases (`gpt-6.1-sol`) and snapshots resolve to their family. Lives in families.ts, which parameter-settings does not watch.",
       "failure_mode": "A new point release or tier spelling is offered `minimal` effort, which the provider rejects at send time -- or a tier that accepts it loses the option."
+    },
+    {
+      "id": "gpt6-cyber",
+      "upstream": {
+        "file": "packages/data-provider/src/families.ts",
+        "symbol": "GPT6_CYBER",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/ui/src/commonMain/kotlin/com/garfiec/librechat/core/ui/components/EndpointParameterRegistry.kt",
+        "symbol": "GPT_6_CYBER / isGpt6Cyber"
+      },
+      "why": "The exact model ids isGpt6Cyber matches. On the openAI parameter set they take no reasoning keys, cap max_tokens at 128000 and offer no Thinking chip.",
+      "failure_mode": "A new cyber model is offered reasoning settings its endpoint rejects, or a renamed one loses settings it takes. Nothing errors until the send."
     },
     {
       "id": "mcp-server-form-api-key",
@@ -1428,7 +1481,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/wakeup/WakeupMessage.kt",
         "symbol": "WakeupMessage.parse(text) / parse(message) and its SUBAGENT_COMPLETION / BACKGROUND_COMPLETION trigger types / subagentTask / backgroundTask / MAX_WAKEUP_TEXT_CHARS; the parseWakeupMessage provenance gate is systemEventFor in feature/chat components/SystemEventRow.kt"
       },
-      "why": "The web client's own rules for recognizing a wake-up turn, on top of the server's headers and payload fields watched by the three wakeup-* entries: the length cap, the accepted statuses, and the header-equals-payload status check. A cancelled task is valid for both kinds since v0.8.8 (a background tool the user stopped wakes the parent with a `cancelled` row). Since v0.8.9-rc1 a message the server marks `isUserSubmitted` is never a wake-up (parseWakeupMessage), whatever its text. The whole file is the parser, so it is watched file-level. Since 0.8.10-rc1 a message's trigger.event.type decides where present (the KINDS map): a turn a task's completion started is a wake-up whatever its header says, any other recorded trigger is not one.",
+      "why": "The web client's own rules for recognizing a wake-up turn, on top of the server's headers and payload fields watched by the three wakeup-* entries: the length cap, the accepted statuses, and the header-equals-payload status check. A cancelled task is valid for both kinds since v0.8.8 (a background tool the user stopped wakes the parent with a `cancelled` row). Since v0.8.9-rc1 a message the server marks `isUserSubmitted` is never a wake-up (parseWakeupMessage), whatever its text. The whole file is the parser, so it is watched file-level. Since 0.9.0-rc1 a message's trigger.event.type decides where present (the KINDS map): a turn a task's completion started is a wake-up whatever its header says, any other recorded trigger is not one.",
       "failure_mode": "The client classifies a turn differently from the web: a wake-up renders as a user bubble of raw prompt JSON, or a user message collapses into a system row."
     },
     {
@@ -1766,7 +1819,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/ComposerReasoning.kt",
         "symbol": "branchReasoning (takeUnless thinkingOff) / thinkingChip"
       },
-      "why": "The `inherited` rule inside the hook: a branch level counts only when the setting supports it and thinking is not switched off for a THINKING_LEVEL_KEYS key; the chip then shows the staged pick, else the inherited level, else the chat's own value.",
+      "why": "The `inherited` rule inside the hook: a branch level counts only when the setting supports it and thinking is not switched off for a THINKING_LEVEL_KEYS key; the chip then shows the staged pick, else the inherited level, else the chat's own value. The setting itself is null for an agent whose `allow_parameter_overrides` is false (`callerMay`), so neither the chip nor a pick is offered (ChatUiState.reasoningSettingFor).",
       "failure_mode": "Upstream changes the precedence or the thinking-off exception: the chip shows a level the next turn will not run at. Nothing errors."
     },
     {
@@ -2119,9 +2172,9 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/response/FileUploadConfig.kt",
-        "symbol": "BASE_ENTRY_ENDPOINTS"
+        "symbol": "BASE_ENTRY_ENDPOINTS / defaultFileLimitsCoverAll"
       },
-      "why": "agents, assistants, azureAssistants and anthropic carry built-in entries in the base fileConfig (512 MB, full MIME list, enabled), so mergeFileConfig always holds an entry for them and no unset field reads the admin's default. The base config is never served; mobile copies which endpoints have one.",
+      "why": "Which endpoints carry a built-in entry in the base fileConfig, so that no unset field of theirs reads the admin's default. Before v0.9.0-rc1 agents and anthropic had one (512 MB, full MIME list, enabled; assistants and azureAssistants too on servers that still have them); from it only `default` is left, so the admin's default limits cover every endpoint and a custom one ends its chain there. Mobile picks between the two by server version (`defaultFileLimitsCoverAll`). The base config is never served.",
       "failure_mode": "Upstream adds or drops a base entry and the client resolves that endpoint through the admin's default when the server does not (or the reverse): uploads the web accepts are refused, or oversized ones are sent. Nothing fails to decode."
     },
     {
@@ -2403,8 +2456,8 @@
     {
       "id": "agent-category-sentinels",
       "upstream": {
-        "file": "api/server/controllers/agents/v1.js",
-        "symbol": "getAgentCategories",
+        "file": "packages/api/src/agents/categories.ts",
+        "symbol": "listAgentCategories",
         "mode": "block"
       },
       "kotlin": {
@@ -2736,7 +2789,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/request/UpdateRoleSkillsRequest.kt",
         "symbol": "UpdateRoleSkillsRequest"
       },
-      "why": "The four SKILLS permission keys the admin Skills permissions screen writes with PUT /api/roles/:roleName/skills (USE, CREATE, SHARE, SHARE_PUBLIC); RoleSkillsAdminViewModel.save() maps its switches onto them. The route (createPermissionUpdateHandler('skills') in api/server/routes/roles.js) parses the body with skillPermissionsSchema.partial() and merges it onto the stored role; the key set is never served.",
+      "why": "The SKILLS permission keys the admin Skills permissions screen writes with PUT /api/roles/:roleName/skills (USE, CREATE, SHARE, SHARE_PUBLIC, and the stored SHARE_GROUPS, which has no switch); RoleSkillsAdminViewModel.save() maps its switches onto them. The route (createPermissionUpdateHandler('skills') in api/server/routes/roles.js) parses the body with skillPermissionsSchema.partial() and merges it onto the stored role; the key set is never served.",
       "failure_mode": "Upstream renames or adds a key and zod strips what it does not know: the save returns 200 with the role unchanged (or the new permission is never offered), so the admin's switch silently does nothing. Nothing errors."
     },
     {
@@ -2777,7 +2830,7 @@
         "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/ShareLinkMatcher.kt",
         "symbol": "ShareLinkMatcher.parse"
       },
-      "why": "A tapped or shared-in link opens the in-app viewer only when it reads as `<server>/share/<shareId>`: the web client's `share/:shareId` route under the deployment's base path, one id segment. Anything else goes to the browser (taps) or the composer (share-to).",
+      "why": "A tapped or shared-in link opens an in-app viewer only when it reads as `<server>/share/<shareId>` or `<server>/share/artifact/<linkId>`: the web client's `share/:shareId` and `share/artifact/:linkId` routes under the deployment's base path, one id segment. Anything else goes to the browser (taps) or the composer (share-to).",
       "failure_mode": "Web moves or renames the viewer route and links to it stop opening in the app (they go to the browser instead), or the app opens a path web no longer treats as a share. Nothing errors."
     },
     {
@@ -2934,8 +2987,8 @@
     {
       "id": "shared-link-owner-protection",
       "upstream": {
-        "file": "api/server/routes/accessPermissions.js",
-        "symbol": "rejectSharedLinkOwnerPermissionChanges",
+        "file": "packages/api/src/acl/owner.ts",
+        "symbol": "SHARED_LINK_OWNER_REFUSAL",
         "mode": "block"
       },
       "kotlin": {
@@ -3051,7 +3104,7 @@
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/skills/SkillActiveState.kt",
         "symbol": "resolveSkillActive / resolveSkillDefaultActive"
       },
-      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it. The server's first step (an installed Marketplace copy whose listing was taken down, `marketplace.disabled`) is not ported: the skill routes never serve `marketplace`.",
+      "why": "Whether a skill is active for the user: override, then deployment, then no-user fails closed, then owner, then selected by the agent's creator (v0.9.0-rc1, `selectedByAgent`, gated by agentSelectionActivatesSkills), then defaultActiveOnShare. The detail switch and the list's Off badge show it, and the toggle writes against it. The server's first step (an installed Marketplace copy whose listing was taken down, `marketplace.disabled`) is not ported: the skill routes never serve `marketplace`.",
       "failure_mode": "The switch shows a skill on (or off) while the server's runs treat it the other way, and the toggle stores or deletes the wrong override. Nothing errors."
     },
     {
@@ -3064,7 +3117,7 @@
         "file": "core/data/src/commonMain/kotlin/com/garfiec/librechat/core/data/skills/SkillActiveState.kt",
         "symbol": "resolveSkillDefaultActive / nextSkillStates"
       },
-      "why": "Web's default (deployment or owned on, shared follows defaultActiveOnShare, `source === 'deployment'` on the wire) and its rule that a toggle landing on the default deletes the key instead of storing it. Both live in this hook, so the whole file is watched.",
+      "why": "Web's default (deployment or owned on, shared follows defaultActiveOnShare, `source === 'deployment'` on the wire) and its rule that a toggle landing on the default deletes the key instead of storing it. Both live in this hook, so the whole file is watched. Its isActive takes whether the agent selected the skill, which defaults it on; the skill page's second switch (web Settings.tsx, shown while a skill that is off by default is off) toggles against that default, so off is stored as `false`.",
       "failure_mode": "Redundant overrides pile up until the server's 200-entry cap refuses every toggle, or a deployment skill reads as shared because the wire marker moved."
     },
     {
@@ -3812,7 +3865,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/util/SkillPicking.kt",
         "symbol": "pickableSkills"
       },
-      "why": "What web's `$` popover lists: active for the user, `userInvocable !== false`, inside a persisted agent's scope (failing closed while the agent is unknown), every page of the catalog. The composer's combined `/` + `$` picker offers skill rows by the same filter. The filter and the agent-scope memo both live in the component, so the whole file is watched.",
+      "why": "What web's `$` popover lists: active for the user (in an agent chat limited to selected skills, active as one the agent selected), `userInvocable !== false`, inside a persisted agent's scope (failing closed while the agent is unknown), every page of the catalog. The composer's combined `/` + `$` picker offers skill rows by the same filter. The filter and the agent-scope memo both live in the component, so the whole file is watched.",
       "failure_mode": "If web narrows or widens the popover, the picker here offers skills the server will not prime, or hides ones it would. Nothing errors."
     },
     {
@@ -3988,7 +4041,7 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/ToolCallParsing.kt",
         "symbol": "searchOutcome / liveWebSearchPhase; WebSearchResultCard.kt WebSearchCard"
       },
-      "why": "When a web search reads as searching, processing, reading or settled, and when it falls back to the failed tool card or draws nothing.",
+      "why": "When a web search reads as searching, processing, reading or settled, and when it falls back to the failed tool card or draws nothing. Also which source rows open: only http(s) links (`safeWebUrl` in SourceList and the citation sheet); the row stays without one.",
       "failure_mode": "The card shows a phase or a settled state the web does not, e.g. a failed search drawn as a sources card."
     },
     {
@@ -4644,6 +4697,19 @@
       "failure_mode": "If web changes the precedence or what `showOnLanding` controls, mobile's landing names or describes the chat differently from web's."
     },
     {
+      "id": "user-name-placeholder",
+      "upstream": {
+        "file": "client/src/utils/name.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/extensions/UserNamePlaceholder.kt",
+        "symbol": "insertUserName"
+      },
+      "why": "How `{{user.name}}` in a configured or agent description is filled in: the name as typed, escaped when the text is HTML, or the placeholder dropped with its comma when the account has no name. Applied to agent cards and the agent page, agent listings, spec rows, `/model` rows and the new chat's description.",
+      "failure_mode": "A new placeholder, or different punctuation rules, shows raw braces or a stray comma here where the web reads cleanly. Nothing errors."
+    },
+    {
       "id": "compare-added-convo-params",
       "upstream": {
         "file": "packages/api/src/agents/added.ts",
@@ -4763,22 +4829,8 @@
         "file": "feature/settings/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/state/providerkeys/ProviderKeysUiState.kt",
         "symbol": "resolveFormKind"
       },
-      "why": "Which form each endpoint gets on the key sheet (Google, OpenAI-style, Custom, Bedrock, or the one-field default), and so which wire shape its key is saved in. Mobile mirrors web's mapping, including treating azureAssistants as plain OpenAI. Its sibling formSet (same file) decides which endpoints go through the structured-form submit path; a change to either is a change here.",
+      "why": "Which form each endpoint gets on the key sheet (Google, OpenAI-style, Custom, Bedrock, or the one-field default), and so which wire shape its key is saved in. Mobile mirrors web's mapping, including treating azureAssistants as plain OpenAI. getKeyValue (same file, watched by set-key-dialog-submit) decides the value's shape per endpoint; a change to either is a change here.",
       "failure_mode": "An endpoint gets the wrong form and saves its key in a shape the server does not read: the save succeeds and every chat on that endpoint then fails as if no key were set."
-    },
-    {
-      "id": "set-key-dialog-form-set",
-      "upstream": {
-        "file": "client/src/components/Input/SetKeyDialog/SetKeyDialog.tsx",
-        "symbol": "formSet",
-        "mode": "block"
-      },
-      "kotlin": {
-        "file": "feature/settings/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/viewmodel/providerkeys/SetProviderKeyViewModel.kt",
-        "symbol": "buildPayload (resolveFormKind in :feature:settings:ui state/providerkeys/ProviderKeysUiState.kt)"
-      },
-      "why": "Which endpoints submit through the structured form (an {apiKey, baseURL} JSON value) rather than as a raw string. It differs from endpointComponents: google has its own component but is not in this set. Mobile's form kinds encode the same split (OPENAI/CUSTOM/AZURE/BEDROCK send JSON; GOOGLE its own object; OTHER the raw key).",
-      "failure_mode": "An endpoint moved between the two paths upstream is saved by mobile in the other shape; the save succeeds and chats on it fail as if no key were set."
     },
     {
       "id": "set-key-dialog-expiry-presets",
@@ -4805,8 +4857,8 @@
         "file": "feature/settings/src/commonMain/kotlin/com/garfiec/librechat/feature/settings/viewmodel/providerkeys/SetProviderKeyViewModel.kt",
         "symbol": "buildPayload (apiKeyAndOptionalBaseUrl / buildAzurePayload / buildBedrockPayload)"
       },
-      "why": "submit()'s required-field rules and wire shapes: baseURL optional for OpenAI-base endpoints and required for a custom endpoint with userProvideURL, Azure's quad stringified into apiKey, and Bedrock's rules (only flagged fields count, trimmed; a bearer token alone is complete and sent on its own; otherwise every flagged access-key field is required, the bearer token too when it is the only credential offered) with the credentials stringified into apiKey beside an empty baseURL. Deliberate divergences: a Bedrock endpoint whose config carries none of the per-field flags (a server older than them) keeps the flat {accessKeyId, secretAccessKey, sessionToken?} with the session token optional; and an OpenAI-base endpoint with userProvideURL but not userProvide (base URL only) asks for and requires the base URL alone, sending apiKey as \"\", because packages/api's openai initialize reads the key from the server's environment then and only baseURL from the stored value (web demands a key the server ignores). A custom endpoint still requires the key there: its initialize reads the user's apiKey whenever it reads any user value.",
-      "failure_mode": "A rule or shape change upstream makes mobile refuse a key the server would take, or save one in a shape the server no longer reads, which surfaces later as a chat failing with no_user_key or a credentials error."
+      "why": "The required-field rules and wire shapes of submit()/getKeyValue(), and which endpoints send a structured {apiKey, baseURL} JSON value at all: OpenAI, custom, Azure and Bedrock do, while Google sends its own object and every other endpoint the raw key (OPENAI/CUSTOM/AZURE/BEDROCK, GOOGLE and OTHER in mobile's form kinds). In detail: baseURL optional for OpenAI-base endpoints and required for a custom endpoint with userProvideURL, Azure's quad stringified into apiKey, and Bedrock's rules (only flagged fields count, trimmed; a bearer token alone is complete and sent on its own; otherwise every flagged access-key field is required, the bearer token too when it is the only credential offered) with the credentials stringified into apiKey beside an empty baseURL. Deliberate divergences: a Bedrock endpoint whose config carries none of the per-field flags (a server older than them) keeps the flat {accessKeyId, secretAccessKey, sessionToken?} with the session token optional; and, on a server before 0.9.0-rc1, an OpenAI-base endpoint with userProvideURL but not userProvide (base URL only) asks for and requires the base URL alone, sending apiKey as \"\", because there packages/api's openai initialize reads the key from the server's environment and only baseURL from the stored value. From 0.9.0-rc1 initialize takes the key and the base URL as a pair from the user's record, so the key is required and the base URL optional, as on web. A custom endpoint requires the key on every version.",
+      "failure_mode": "A rule or shape change upstream makes mobile refuse a key the server would take, or save one in a shape the server no longer reads (an endpoint moved between the JSON and raw-key paths included), which surfaces later as a chat failing with no_user_key or a credentials error."
     },
     {
       "id": "google-service-key-schema",
@@ -4886,7 +4938,7 @@
         "file": "core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/api/TagsApi.kt",
         "symbol": "tagPath"
       },
-      "why": "From 0.8.10-rc1 the edit and delete routes use the tag param as Express decoded it, so the client escapes the name once. Older servers decoded it a second time, so `TagRepositoryImpl` pre-escapes a name containing `%` (`TagsApi.forDoubleDecodingServer`) only when the detected server is known to predate that. Check that the route still decodes exactly once.",
+      "why": "From 0.9.0-rc1 the edit and delete routes use the tag param as Express decoded it, so the client escapes the name once. Older servers decoded it a second time, so `TagRepositoryImpl` pre-escapes a name containing `%` (`TagsApi.forDoubleDecodingServer`) only when the detected server is known to predate that. Check that the route still decodes exactly once.",
       "failure_mode": "If upstream adds a decode back, a name with `%` is edited or deleted under the wrong spelling (a 500 or 404) while plain names keep working, so it goes unnoticed."
     },
     {
@@ -5181,6 +5233,20 @@
       "failure_mode": "Artifacts style differently on web and mobile: utilities one build has and the other lacks."
     },
     {
+      "id": "artifact-tailwind-order",
+      "upstream": {
+        "file": "client/src/utils/artifacts.ts",
+        "symbol": "TAILWIND_ORDER_SCRIPT",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/artifact/ArtifactWebContent.kt",
+        "symbol": "TAILWIND_ORDER_SCRIPT"
+      },
+      "why": "The script that moves Tailwind's generated styles ahead of an HTML artifact's own, so a page's plain element rules beat Tailwind's resets. It recognises that style by its banner text, so it goes with the vendored Tailwind build.",
+      "failure_mode": "Full-page HTML artifacts lose their own heading, button and list styles on mobile only."
+    },
+    {
       "id": "two-factor-enrollment-required-code",
       "upstream": {
         "file": "packages/data-provider/src/config.ts",
@@ -5249,6 +5315,20 @@
       },
       "why": "The 403 code a password sign-in of an identity-provider account gets while 2FA is enforced. LoginViewModel tells it apart from the email-login-disabled 403 so the form is not hidden.",
       "failure_mode": "Upstream renames it and the sign-in screen tells an SSO user that email login is disabled on the server, and hides the form."
+    },
+    {
+      "id": "registration-not-ready-code",
+      "upstream": {
+        "file": "packages/data-provider/src/config.ts",
+        "symbol": "REGISTRATION_NOT_READY_CODE",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/error/ServerErrorCode.kt",
+        "symbol": "REGISTRATION_NOT_READY"
+      },
+      "why": "The 503 code register answers while a new server is still starting up. The sign-up screen words it as a retry instead of a server failure.",
+      "failure_mode": "Upstream renames it and the first user of a new server is told the server failed, with no hint that a retry works."
     },
     {
       "id": "terms-not-accepted-code",
@@ -7053,10 +7133,10 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/code/CodeEnvironmentManagement.kt",
-        "symbol": "CodeWorkerCommand.setup"
+        "symbol": "CodeWorkerCommand"
       },
-      "why": "The one-time command Settings shows after pairing: the pair and run invocations, their flags and the shell quoting.",
-      "failure_mode": "A user copies a command the current worker no longer understands; pairing fails on their machine with no hint from the app."
+      "why": "The commands Settings shows: installing the worker and starting lc-code setup, and the one-time pair and run invocations, with their flags and shell quoting.",
+      "failure_mode": "A user copies a command the current worker no longer understands; setup or pairing fails on their machine with no hint from the app."
     },
     {
       "id": "stateful-code-scopes",
@@ -7259,9 +7339,9 @@
       },
       "kotlin": {
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/FileToolCalls.kt",
-        "symbol": "fileToolView / FileToolView.outputBelowPreview / hasDiff / buildEditArgsPreview"
+        "symbol": "fileToolView / FileToolView.label / FileToolView.outputBelowPreview / hasDiff / buildEditArgsPreview"
       },
-      "why": "What a create_file/edit_file card shows: when the output counts as a diff (hasDiff), the 'Updated ' overwrite rule, the edits/old_text/new_text arg shapes, which pane supersedes which, and when the raw output is repeated below. The rules are spread across the component, so it is watched file-level.",
+      "why": "What a create_file/edit_file card shows: when the output counts as a diff (hasDiff), the 'Updated ' overwrite rule, the 'Suggested a change to' title of a call stamped `skillLearning.verdict: suggested` (over the model's own label once finished), the edits/old_text/new_text arg shapes, which pane supersedes which, and when the raw output is repeated below. The rules are spread across the component, so it is watched file-level.",
       "failure_mode": "A create that overwrote a file reads as Created, an edit's diff is drawn twice or not at all, or a new arg shape shows an empty card. Nothing errors."
     },
     {
@@ -8058,6 +8138,20 @@
       "failure_mode": "Edit, delete or Share show on a project the user may not change (the server refuses), or hide on their own. No error."
     },
     {
+      "id": "artifact-public-link-end",
+      "upstream": {
+        "file": "packages/api/src/exhibit/public.ts",
+        "symbol": "chooseEnd",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactSharing.kt",
+        "symbol": "DEFAULT_DAYS"
+      },
+      "why": "An omitted `days` gives a new public link the server's default end (publicLinks.defaultDays, 30 unless changed) and leaves the end of an existing link alone, null means no end, and maxDays refuses both with invalid_end.",
+      "failure_mode": "A link that ended is saved again without a new end and stays dead, or the sheet names an end the server does not give. No error."
+    },
+    {
       "id": "share-scope-types",
       "upstream": {
         "file": "packages/data-provider/src/sharing.ts",
@@ -8098,6 +8192,20 @@
       },
       "why": "The listing kinds browse filters by and publish sends as the source type.",
       "failure_mode": "A new kind shows as an unlabelled listing and cannot be filtered or published. No error."
+    },
+    {
+      "id": "marketplace-listing-audiences",
+      "upstream": {
+        "file": "packages/data-provider/src/marketplace.ts",
+        "symbol": "LISTING_AUDIENCES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/marketplace/Marketplace.kt",
+        "symbol": "ListingAudience"
+      },
+      "why": "Who a publish may ask its version to be shared with. Sent with the publish; the request schema is strict.",
+      "failure_mode": "A renamed value is refused with a 400 and nothing can be published; a new one is never offered."
     },
     {
       "id": "marketplace-listing-kind-permission",
@@ -8179,7 +8287,7 @@
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/ArtifactToolResults.kt",
         "symbol": "ArtifactTools / ArtifactToolResults (RESULT, LOCKED_OUTCOME, outcome)"
       },
-      "why": "The artifact tool names, which calls draw a row (ROW_TOOLS), the RESULT regex read off the start of a possibly shortened output, and the shared/locked prefixes. Ported regex for regex.",
+      "why": "The artifact tool names, which calls draw a row (ROW_TOOLS), the RESULT regex (with problems and live) read off the start of a possibly shortened output, and the shared/locked prefixes. Ported regex for regex.",
       "failure_mode": "A renamed tool or a reordered result field makes artifact calls render as generic tool calls with raw JSON, or a published version reads as refused. Nothing fails to decode."
     },
     {
@@ -8248,8 +8356,280 @@
         "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
         "symbol": "LibraryArtifactPage (+ openableLink in LibraryArtifactViewerViewModel.kt)"
       },
-      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report and ui/open-link (https, http, mailto, at most 64k characters).",
-      "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined."
+      "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report, exhibit/link-refused and ui/open-link (https, http, mailto, at most 64k characters). A live page's tools/call goes to LibraryLiveData with primitive arguments only and is answered {id, answer, refresh?}, or {ok: false, code: 'off'} where live data is not served; notifications/cancelled drops one.",
+      "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined. An unanswered tools/call leaves a live page waiting for good."
+    },
+    {
+      "id": "artifact-frame-questions",
+      "upstream": {
+        "file": "client/src/components/Exhibit/Frame.tsx",
+        "symbol": "ASK_AGAIN_MS",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactViewerViewModel.kt",
+        "symbol": "ASK_AGAIN, RENEW_INTERVAL, retrySilent (+ SharedArtifactViewModel.kt)"
+      },
+      "why": "What a page may ask for by itself: a link question only on a tap and not within a second of the last answer, a new address once a minute, and one new address when it doesn't answer.",
+      "failure_mode": "The viewer asks more or less often than the web does, or gives up on a page the web would load again. No error."
+    },
+    {
+      "id": "artifact-places-bridge",
+      "upstream": {
+        "file": "client/src/components/Exhibit/embed/slots.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
+        "symbol": "PLACES_SCRIPT"
+      },
+      "why": "How places in a page show other artifacts: exhibit/embed with a ticket from a null-origin frame two levels down, the key round trip, exhibit/embedded, exhibit/again, exhibit/hidden, exhibit/lost, the nested words, and the limits (20 tickets, 60 places, 60 s / 5 s before a failed ticket is asked again).",
+      "failure_mode": "Places in a page stay blank or say they could not be loaded, or a frame the artifact made is served without the key. Nothing fails to decode."
+    },
+    {
+      "id": "live-browser-check",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/browser.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFrame.kt",
+        "symbol": "CALLS_SCRIPT (probe); MIN_CHROMIUM in feature/chat/src/androidMain/.../library/AndroidLivePageSupport.kt"
+      },
+      "why": "Security gate: live data is served only on Chromium 152+ and only after /exhibit/check/open is reached and /exhibit/check/closed is not, which shows the browser enforces Connection-Allowlist.",
+      "failure_mode": "Upstream tightens the check and the app keeps handing a page tool results it could send away. Nothing fails."
+    },
+    {
+      "id": "live-session",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/session.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveSession.kt",
+        "symbol": "LiveSession (+ LiveCode.FINAL in core/model LiveArtifacts.kt)"
+      },
+      "why": "When a live page's call asks, waits, runs or is refused; which codes are final; what the page may be told (needs_connection, never sign_in).",
+      "failure_mode": "The page learns more than on the web, asks again after a refusal, or never asks. Nothing fails to decode."
+    },
+    {
+      "id": "live-caller",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/caller.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveCaller.kt",
+        "symbol": "LiveCaller"
+      },
+      "why": "Calls are collected for 10 ms, at most 10 to a request, joined when equal, and kept results are reused within the version's maximum age (FRESH_MS 10 s).",
+      "failure_mode": "A server that lowers its batch limit refuses whole requests, or pages spend the user's tool quota on repeats."
+    },
+    {
+      "id": "live-memory",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/memory.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveCaller.kt",
+        "symbol": "LiveMemory"
+      },
+      "why": "Kept results: the key, and the 8 MiB total. Web keeps them app-wide; here per viewer, with LiveEra ending them everywhere.",
+      "failure_mode": "Results are kept after an event that ends them on the web, such as a withdrawn consent."
+    },
+    {
+      "id": "live-request",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/request.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveCaller.kt",
+        "symbol": "LiveCaller.endOf"
+      },
+      "why": "How a refused calls request reads: 403 and 404 off, 429 busy, and a line's end marks.",
+      "failure_mode": "A status upstream gives a meaning reads as a plain failure on mobile."
+    },
+    {
+      "id": "live-bar-lines",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/Live.tsx",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveDataMapping.kt",
+        "symbol": "toLine / mostUrgent (+ MAX_ASKED, NOTE_MS in LibraryLiveData.kt)"
+      },
+      "why": "Which state of a live page the bar tells, which of several comes first, its remedy, and the 3 questions a page may raise by itself.",
+      "failure_mode": "The bar names a different problem from the web, or an artifact can raise more consent questions."
+    },
+    {
+      "id": "live-consent-arm",
+      "upstream": {
+        "file": "client/src/components/Exhibit/live/Consent.tsx",
+        "symbol": "ARM_MS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LiveConsentSheet.kt",
+        "symbol": "ARM_MS"
+      },
+      "why": "How long Allow stays off after the question appears, changes or regains focus, so a tap meant for the page can't allow it.",
+      "failure_mode": "Upstream lengthens the guard and mobile keeps the shorter one."
+    },
+    {
+      "id": "hidden-characters",
+      "upstream": {
+        "file": "packages/data-provider/src/hidden.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/exhibits/HiddenCharacters.kt",
+        "symbol": "visible"
+      },
+      "why": "Which characters in names an agent wrote are shown as [U+XXXX]. Kotlin can't ask for Default_Ignorable_Code_Point, so its ranges are written out.",
+      "failure_mode": "A tool or server name can hide characters or reorder the text around it on mobile while the web shows them."
+    },
+    {
+      "id": "schedule-run-skipped-codes",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Schedules/errors.ts",
+        "symbol": "RUN_SKIPPED_LABELS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/ScheduleErrors.kt",
+        "symbol": "RUN_SKIPPED_NOTICES"
+      },
+      "why": "Which `skipped` codes Run now explains. The server sends the bare code.",
+      "failure_mode": "A new code shows the server's generic message instead of the reason."
+    },
+    {
+      "id": "mcp-variables-save",
+      "upstream": {
+        "file": "client/src/components/MCP/MCPConfigDialog.tsx",
+        "symbol": "submit",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/mcp/McpUserVar.kt",
+        "symbol": "changes"
+      },
+      "why": "Which MCP variables a save sends, clears or still asks for. The server accepts a save that leaves out a required one.",
+      "failure_mode": "Mobile accepts a save the web refuses, or refuses one it accepts."
+    },
+    {
+      "id": "agent-remote-runtime-payload",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/remote.ts",
+        "symbol": "composeRuntimePayload",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentRuntime.kt",
+        "symbol": "withRuntime"
+      },
+      "why": "What a save sends when an agent runs on a remote A2A agent: which fields a switch clears, and what it is stored under without a model.",
+      "failure_mode": "A switch leaves a setting the server then refuses every run for."
+    },
+    {
+      "id": "agent-remote-refused",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/remote.ts",
+        "symbol": "listRefused",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentRuntime.kt",
+        "symbol": "storedConflicts"
+      },
+      "why": "Which settings a stored remote agent is refused for. The editor keeps them in sight so they can be removed.",
+      "failure_mode": "The editor hides the setting that stops the agent from running."
+    },
+    {
+      "id": "agent-memory-choice",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Tools/items/memory.ts",
+        "symbol": "getMemoryChoice",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentEditorUiState.kt",
+        "symbol": "memoryChoice"
+      },
+      "why": "How memory_access and the memory tool make one choice.",
+      "failure_mode": "The editor shows another choice than the one the server runs."
+    },
+    {
+      "id": "agent-memory-fields",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Tools/items/memory.ts",
+        "symbol": "getMemoryFields",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentRuntime.kt",
+        "symbol": "withMemoryChoice"
+      },
+      "why": "The two fields a memory choice is saved as.",
+      "failure_mode": "A saved choice reads as another one on the web."
+    },
+    {
+      "id": "agent-caller-defaults",
+      "upstream": {
+        "file": "packages/data-provider/src/agents/callers.ts",
+        "symbol": "CALLER_DEFAULTS",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/components/AgentCallersSection.kt",
+        "symbol": "CALLER_DEFAULT"
+      },
+      "why": "What an agent lets its callers change until its owner chooses.",
+      "failure_mode": "An untouched switch shows the opposite of what the server does."
+    },
+    {
+      "id": "agent-a2a-address",
+      "upstream": {
+        "file": "packages/data-provider/src/api-endpoints.ts",
+        "symbol": "a2aAgentCard",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentEditorUiState.kt",
+        "symbol": "a2aAddress"
+      },
+      "why": "The address other apps call an agent at over A2A.",
+      "failure_mode": "The copied address answers 404."
+    },
+    {
+      "id": "quote-replies-merge",
+      "upstream": {
+        "file": "packages/chat/src/core/turns/replies.ts",
+        "symbol": "mergeReplies",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/steer/QuoteReplies.kt",
+        "symbol": "mergeReplies"
+      },
+      "why": "How replies to quoted passages are written into the message text; the server has no field for them.",
+      "failure_mode": "The same replies read differently from the app, or an open code fence in one swallows the next passage."
+    },
+    {
+      "id": "hands-free-silence",
+      "upstream": {
+        "file": "client/src/hooks/Input/silence.ts",
+        "symbol": "START_SILENCE_MS",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/delegate/HandsFreeDelegate.kt",
+        "symbol": "START_SILENCE_MS"
+      },
+      "why": "How long a hands-free chat listens before giving up, and (`END_SILENCE_MS` in VoiceInputDelegate) how long a pause ends a recorded take.",
+      "failure_mode": "The microphone stays open longer, or gives up sooner, than on web."
     }
   ]
 }

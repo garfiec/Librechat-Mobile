@@ -26,8 +26,14 @@ import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.chat.components.artifact.LocalInlineArtifactPrefs
+import com.garfiec.librechat.feature.chat.components.artifact.LocalMermaidRenderCache
+import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
+import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
+import com.garfiec.librechat.feature.chat.components.artifact.mermaidCacheKey
 import com.garfiec.librechat.feature.chat.util.buildActiveMessagePath
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.json.JsonPrimitive
@@ -126,6 +132,27 @@ class MessageBubbleTest {
 
         composeRule.onNodeWithContentDescription("Expand tool call lookup").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
+    }
+
+    /** The web view of an inline preview takes its own taps, so only a card beside it opens the artifact. */
+    @Test
+    fun anInlineArtifactKeepsACardThatOpensIt() {
+        var opened: String? = null
+        val drawn = InlineArtifactRenderer(drawsWebGl = true) { _, _, _, _, header, _ -> header?.invoke() }
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalInlineArtifactPrefs provides InlineArtifactPrefs(html = true),
+                LocalChatContentRenderers provides ChatContentRenderers(inlineArtifact = drawn),
+                LocalOpenArtifact provides { artifact, _ -> opened = artifact.title },
+            ) {
+                LibreChatTheme {
+                    TextContentPart(":::artifact{identifier=\"a\" type=\"text/html\" title=\"Chart page\"}\n<p>x</p>\n:::")
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Chart page").performClick()
+        assertThat(opened).isEqualTo("Chart page")
     }
 
     private fun showThread(
@@ -276,5 +303,56 @@ class MessageBubbleTest {
                 MessageContentPart(type = ContentType.TEXT, text = LAST_TEXT),
             ),
         )
+    }
+
+    @Test
+    fun aDrawnFlowchartKeepsItsCard() {
+        var opened: String? = null
+        val source = "graph TD\nA-->B"
+        val cache = MermaidRenderCache().apply {
+            listOf(true, false).forEach { put(mermaidCacheKey(source, it), "<svg viewBox=\"0 0 10 10\"/>") }
+        }
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalInlineArtifactPrefs provides InlineArtifactPrefs(mermaid = true),
+                LocalMermaidRenderCache provides cache,
+                LocalOpenArtifact provides { artifact, _ -> opened = artifact.title },
+            ) {
+                LibreChatTheme {
+                    TextContentPart(":::artifact{identifier=\"a\" type=\"application/vnd.mermaid\" title=\"Flow\"}\n$source\n:::")
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Flow").performClick()
+        assertThat(opened).isEqualTo("Flow")
+    }
+
+    /** A group's own calls have the card that opens beside the group; a subagent's have no other. */
+    @Test
+    fun anArtifactMadeInASubagentsActivityOpensFromItsCard() {
+        val opened = mutableListOf<String>()
+        fun call(id: String, title: String) = MessageContentPart(
+            type = ContentType.TOOL_CALL,
+            toolCall = AgentToolCall(
+                id = id,
+                name = "create_artifact",
+                output = """{"artifact_id":"$id","version":1,"kind":"html","title":"$title"}""",
+            ),
+        )
+        composeRule.setContent {
+            CompositionLocalProvider(LocalOpenLibraryArtifact provides { id, _ -> opened += id }) {
+                LibreChatTheme {
+                    Column {
+                        ContentPartDispatcher(part = call("grouped", "Plan"), hideAttachments = true)
+                        ContentPartDispatcher(part = call("nested", "Map"), hideAttachments = true, allowSubagentCard = false)
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Plan", substring = true).performClick()
+        composeRule.onNodeWithText("Map", substring = true).performClick()
+        assertThat(opened).containsExactly("nested")
     }
 }

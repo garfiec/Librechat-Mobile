@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artifacts</string>
-    <string name="artifacts_description">启用 artifact 生成</string>
+    <string name="artifacts_description">智能体制作的页面、文档和图表。</string>
     <string name="artifacts_mode_off">关闭</string>
     <string name="artifacts_mode_default">默认</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -510,4 +510,47 @@
     <string name="listing_error_removed">此上架项已被移除。</string>
     <string name="listing_error_disabled">此类上架项的市场已关闭。</string>
     <string name="listing_error_server">无法设置服务器。请稍后重试。</string>
+    <string name="agent_remote_badge">远程智能体</string>
+    <string name="agent_runs_on">运行于</string>
+    <string name="agent_runs_on_model">你在此设置的模型</string>
+    <string name="agent_remote_checking">正在检查 %1$s…</string>
+    <string name="agent_remote_failed">无法连接 %1$s，或其拒绝了连接。你仍可保存此智能体。</string>
+    <string name="agent_remote_missing">%1$s（不可用）</string>
+    <string name="agent_remote_note">远程智能体使用它自己的模型、指令和工具。在此设置的模型、指令和文件会保留，但不会被使用。</string>
+    <string name="agent_remote_clears">保存后将从智能体中移除这些设置：%1$s。</string>
+    <string name="agent_remote_refused">此智能体仍有远程智能体无法使用的设置：%1$s。请移除后再保存。</string>
+    <string name="agent_remote_unlisted">“%1$s”不在你可在此选择的远程智能体之列。在你选择其他选项前，它会保留。</string>
+    <string name="agent_remote_conflict_handoffs">交接</string>
+    <string name="agent_remote_conflict_chain">链</string>
+    <string name="agent_model_missing">选择模型</string>
+    <string name="subagent_remote_note">%1$s 在 LibreChat 之外运行，会收到此智能体发给它的内容。</string>
+    <string name="agent_a2a_address">A2A 地址</string>
+    <string name="agent_a2a_address_copy">复制 A2A 地址</string>
+    <string name="agent_a2a_address_description">其他应用可凭智能体 API 密钥，通过 A2A 在此地址调用此智能体。</string>
+    <string name="agent_callers_title">使用此智能体的人可以</string>
+    <string name="agent_callers_parameters">更改模型参数</string>
+    <string name="agent_callers_parameters_description">针对自己的聊天或 API 请求：在聊天中可调整推理强度，通过 API 还可调整温度、top P、惩罚项和更低的输出上限。</string>
+    <string name="agent_callers_instructions">添加自己的指令</string>
+    <string name="agent_callers_instructions_description">附加在此智能体的指令之后，不会取代它们。附加的指令仍可能改变智能体的行为。包括项目的指令和通过 API 发送的指令。</string>
+    <string name="builtin_memory">记忆</string>
+    <string name="builtin_memory_desc">让此智能体在聊天中记住有关你的有用信息，并在信息变化时更新或忘记。</string>
+    <string name="agent_memory_title">此智能体如何处理记忆</string>
+    <string name="agent_memory_info">记忆是一个人的智能体保存的关于此人的信息。选择此智能体可对记忆做什么。</string>
+    <string name="agent_memory_unset">尚未选择。在聊天和计划运行中，智能体会读取记忆，除非是由其他智能体调用。在你选择之前，通过 API 密钥发送的 API 调用和事件不会获得记忆。</string>
+    <string name="agent_memory_update">读取和更新</string>
+    <string name="agent_memory_update_description">了解记忆，并可保存、更改或删除。</string>
+    <string name="agent_memory_read">只读</string>
+    <string name="agent_memory_read_description">了解记忆，但不能更改。</string>
+    <string name="agent_memory_none">从不</string>
+    <string name="agent_memory_none_description">不获取记忆，也不保存记忆。</string>
+    <string name="agent_memory_scope_title">记忆的保存位置</string>
+    <string name="agent_memory_scope_user">共享记忆</string>
+    <string name="agent_memory_scope_user_description">使用保存到你账号的记忆，与你的其他智能体共享。</string>
+    <string name="agent_memory_scope_agent">仅此智能体</string>
+    <string name="agent_memory_scope_agent_description">此智能体拥有自己的记忆，与你的共享记忆和其他智能体分开。它看不到你已保存的记忆。</string>
+    <string name="artifacts_choice_in_chat">对话中</string>
+    <string name="artifacts_choice_library">Artifact 库</string>
+    <string name="artifacts_in_chat_note">Artifact 保留在生成它的消息中。</string>
+    <string name="artifacts_library_title">保存到你的 Artifact 库</string>
+    <string name="artifacts_library_note">智能体之后可以再次更改它们。每个版本都会保留，你也可以分享它们。</string>
 </resources>

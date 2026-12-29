@@ -14,8 +14,11 @@ import com.garfiec.librechat.core.model.files.FileExclusionRequest
 import com.garfiec.librechat.core.model.files.FileExclusionResponse
 import com.garfiec.librechat.core.model.request.ArchiveConversationArg
 import com.garfiec.librechat.core.model.request.ArchiveConversationRequest
+import com.garfiec.librechat.core.model.request.ConvoClearArg
+import com.garfiec.librechat.core.model.request.ConvoClearBody
 import com.garfiec.librechat.core.model.request.ConvoDeleteArg
 import com.garfiec.librechat.core.model.request.ConvoDeleteBody
+import com.garfiec.librechat.core.model.request.ConvoDeleteResponse
 import com.garfiec.librechat.core.model.request.ConvoPinArg
 import com.garfiec.librechat.core.model.request.ConvoPinBody
 import com.garfiec.librechat.core.model.request.ConvoSeenArg
@@ -124,7 +127,7 @@ class ConversationsApi constructor(
         checkNotNull(fetchConversation(conversationId, ifSaved = false))
 
     /**
-     * [getConversation] with `?missing=empty` (0.8.10-rc1): a chat the server has not saved yet
+     * [getConversation] with `?missing=empty` (0.9.0-rc1): a chat the server has not saved yet
      * (its first run starts before its record is written) answers 204, returned as null, not 404.
      */
     suspend fun getConversationIfSaved(conversationId: String): Conversation? =
@@ -191,23 +194,29 @@ class ConversationsApi constructor(
             )
         }.body()
 
-    suspend fun deleteConversation(conversationId: String) {
-        client.delete {
+    /** Whether files are still moving to Trash; always false without [trashFiles]. */
+    suspend fun deleteConversation(conversationId: String, trashFiles: Boolean = false): Boolean {
+        val response = client.delete {
             url { path("api/convos") }
             setBody(
                 ConvoDeleteBody(
                     arg = ConvoDeleteArg(
                         conversationId = conversationId,
+                        trashFiles = true.takeIf { trashFiles },
                     ),
                 ),
             )
         }
+        return trashFiles && response.body<ConvoDeleteResponse>().filesPending
     }
 
-    suspend fun deleteAllConversations() {
-        client.delete {
+    /** Same answer as [deleteConversation]. */
+    suspend fun deleteAllConversations(trashFiles: Boolean = false): Boolean {
+        val response = client.delete {
             url { path("api/convos/all") }
+            if (trashFiles) setBody(ConvoClearBody(ConvoClearArg(trashFiles = true)))
         }
+        return trashFiles && response.body<ConvoDeleteResponse>().filesPending
     }
 
     /** The legacy import: written at once, answering how many were imported and how many failed. */
@@ -221,7 +230,7 @@ class ConversationsApi constructor(
         }.body()
 
     /**
-     * `POST /api/convos/import/jobs` (0.8.10-rc1) → 202 with the job, which inspects the export in
+     * `POST /api/convos/import/jobs` (0.9.0-rc1) → 202 with the job, which inspects the export in
      * the background. 409 `{error: "busy"}` while another import is active; 413 over the size limit.
      */
     suspend fun startImportJob(fileBytes: ByteArray, filename: String, contentType: String): ConversationImportJob =
@@ -284,7 +293,7 @@ class ConversationsApi constructor(
         }.body()
 
     /**
-     * POST /api/convos/:conversationId/code-approval-mode (0.8.10-rc1): stores the chat's mode, which
+     * POST /api/convos/:conversationId/code-approval-mode (0.9.0-rc1): stores the chat's mode, which
      * a running response reads before its next gated call. `404` while the chat is not saved yet.
      */
     suspend fun setCodeApprovalMode(conversationId: String, mode: String) {
@@ -295,7 +304,7 @@ class ConversationsApi constructor(
     }
 
     /**
-     * The files [conversationId] leaves out of later turns (0.8.10-rc1). Another user's or a missing
+     * The files [conversationId] leaves out of later turns (0.9.0-rc1). Another user's or a missing
      * conversation answers as one that leaves nothing out.
      */
     suspend fun getFileExclusion(conversationId: String): FileExclusionResponse =

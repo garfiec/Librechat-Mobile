@@ -55,6 +55,7 @@ import com.garfiec.librechat.feature.chat.resources.library_load_failed
 import com.garfiec.librechat.feature.chat.resources.library_load_more_failed
 import com.garfiec.librechat.feature.chat.resources.library_no_matches
 import com.garfiec.librechat.feature.chat.resources.library_row_meta
+import com.garfiec.librechat.feature.chat.resources.library_row_meta_live
 import com.garfiec.librechat.feature.chat.resources.library_search
 import com.garfiec.librechat.feature.chat.resources.library_tab_mine
 import com.garfiec.librechat.feature.chat.resources.library_tab_shared
@@ -154,10 +155,12 @@ private fun LibraryList(state: ArtifactLibraryUiState, actions: ArtifactLibraryA
     val current by rememberUpdatedState(state)
     val onLoadMore by rememberUpdatedState(actions.onLoadMore)
     LaunchedEffect(listState) {
+        // The count and the reload, so that a list replaced while its end stays in view asks again.
         snapshotFlow {
-            val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            last >= listState.layoutInfo.totalItemsCount - LOAD_MORE_THRESHOLD
-        }.collect { nearEnd -> if (nearEnd && current.hasMore) onLoadMore() }
+            val layout = listState.layoutInfo
+            val last = layout.visibleItemsInfo.lastOrNull()?.index
+            layout.totalItemsCount.takeIf { !current.loading && last != null && last >= it - LOAD_MORE_THRESHOLD }
+        }.collect { countNearEnd -> if (countNearEnd != null && current.hasMore) onLoadMore() }
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(state.rows, key = { it.artifactId }) { row ->
@@ -195,7 +198,11 @@ private fun LibraryRow(row: LibraryArtifactRow, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = stringResource(Res.string.library_row_meta, libraryKindLabel(row.kind), row.version),
+            text = stringResource(
+                if (row.live) Res.string.library_row_meta_live else Res.string.library_row_meta,
+                libraryKindLabel(row.kind),
+                row.version,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

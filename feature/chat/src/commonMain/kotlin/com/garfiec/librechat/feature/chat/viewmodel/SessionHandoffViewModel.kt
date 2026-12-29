@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Session handoff from a chat (0.8.10-rc1, upstream `Chat/Handoff/Dialog.tsx`): pick a saved agent
+ * Session handoff from a chat (0.9.0-rc1, upstream `Chat/Handoff/Dialog.tsx`): pick a saved agent
  * and write its input, review the transcript the server will copy, confirm once, then follow the
  * receipt until the copy exists and open it.
  *

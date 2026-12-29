@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
@@ -19,11 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ApiKey
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
+import com.garfiec.librechat.core.ui.components.AdaptiveCheckbox
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
@@ -43,7 +46,8 @@ import org.jetbrains.compose.resources.stringResource
 fun ApiKeyCreateDialog(
     createdKey: ApiKey?,
     isCreating: Boolean,
-    onCreateKey: (name: String) -> Unit,
+    canLimitToOwnChats: Boolean,
+    onCreateKey: (name: String, ownChatsOnly: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     if (createdKey != null) {
@@ -54,6 +58,7 @@ fun ApiKeyCreateDialog(
     } else {
         CreateKeyFormDialog(
             isCreating = isCreating,
+            canLimitToOwnChats = canLimitToOwnChats,
             onCreateKey = onCreateKey,
             onDismiss = onDismiss,
         )
@@ -63,10 +68,12 @@ fun ApiKeyCreateDialog(
 @Composable
 private fun CreateKeyFormDialog(
     isCreating: Boolean,
-    onCreateKey: (name: String) -> Unit,
+    canLimitToOwnChats: Boolean,
+    onCreateKey: (name: String, ownChatsOnly: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
+    var ownChatsOnly by remember { mutableStateOf(false) }
 
     AdaptiveAlertDialog(
         modifier = Modifier.clearFocusOnTap(),
@@ -88,11 +95,14 @@ private fun CreateKeyFormDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (canLimitToOwnChats) {
+                    OwnChatsOption(checked = ownChatsOnly, onCheckedChange = { ownChatsOnly = it })
+                }
             }
         },
         confirmButton = {
             AdaptiveTextButton(
-                onClick = { onCreateKey(name.trim()) },
+                onClick = { onCreateKey(name.trim(), ownChatsOnly) },
                 enabled = name.isNotBlank() && !isCreating,
             ) {
                 Text(stringResource(if (isCreating) Res.string.action_creating else Res.string.action_create))
@@ -104,6 +114,29 @@ private fun CreateKeyFormDialog(
             }
         },
     )
+}
+
+@Composable
+private fun OwnChatsOption(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AdaptiveCheckbox(checked = checked, onCheckedChange = null)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(Res.string.api_key_own_chats),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(Res.string.api_key_own_chats_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable

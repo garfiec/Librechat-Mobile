@@ -142,6 +142,8 @@
     <string name="search_footer_cached">Cached chats only</string>
     <string name="search_footer_server">Server only</string>
     <string name="search_idle_hint">Type at least 2 characters to search every cached chat on this device, plus the server.</string>
+    <string name="search_idle_hint_filtered">Type at least 2 characters to search the chats that match your filters.</string>
+    <string name="search_chat_filters_failed">Couldn't check which chats match your filters.</string>
     <string name="cd_expand_group">Expand</string>
     <string name="cd_collapse_group">Collapse</string>
     <string name="cd_from_server">From server</string>
@@ -422,7 +424,7 @@
     <string name="event_chat_source_linear">Linear event</string>
     <string name="event_chat_source_webhook">Webhook event</string>
     <string name="event_chat_source_other">Event</string>
-    <!-- Shared projects (v0.8.10-rc1) -->
+    <!-- Shared projects (v0.9.0-rc1) -->
     <string name="projects_shared_with_you">Shared with you</string>
     <string name="projects_shared_cut">Not every project shared with you is listed. Search to find the others.</string>
     <string name="project_shared_by">Shared by %1$s</string>

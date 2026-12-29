@@ -92,12 +92,11 @@ fun ArtifactViewer(
     modifier: Modifier = Modifier,
     onCollapse: (() -> Unit)? = null,
 ) {
-    var currentVersionIndex by remember {
-        mutableIntStateOf(
-            versions.indexOfFirst {
-                it.identifier == artifact.identifier && it.version == artifact.version
-            }.coerceAtLeast(0),
-        )
+    // Found as the instance tapped, never by number: models rarely write one, so versions share it.
+    // An equal one stands in when the message was parsed again since.
+    var currentVersionIndex by remember(artifact, versions) {
+        val tapped = versions.indexOfFirst { it === artifact }
+        mutableIntStateOf(if (tapped >= 0) tapped else versions.indexOf(artifact).coerceAtLeast(0))
     }
     val currentArtifact = versions.getOrElse(currentVersionIndex) { artifact }
     val renderers = LocalChatContentRenderers.current

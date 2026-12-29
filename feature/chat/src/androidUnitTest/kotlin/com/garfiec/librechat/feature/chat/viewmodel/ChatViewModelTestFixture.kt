@@ -270,6 +270,10 @@ internal class ChatViewModelTestFixture {
         every { settingsDataStore.chatHeaderContent } returns MutableStateFlow(ChatHeaderContent.MODEL)
         every { settingsDataStore.chatHeaderAlignment } returns MutableStateFlow(ChatHeaderAlignment.CENTER)
         every { settingsDataStore.contextBarPlacement } returns MutableStateFlow(ContextBarPlacement.HIDDEN)
+        every { settingsDataStore.autoSendAfterStt } returns MutableStateFlow(false)
+        every { settingsDataStore.sttEndOfSpeech } returns MutableStateFlow(false)
+        every { settingsDataStore.autoReadEnabled } returns MutableStateFlow(false)
+        every { settingsDataStore.sttEngine } returns MutableStateFlow("")
         every { settingsDataStore.contextGaugeExpanded } returns MutableStateFlow(false)
         // The context prefs pre-fold reads these; an unstubbed relaxed Flow never emits and would
         // stall the whole uiState combine.
@@ -279,6 +283,8 @@ internal class ChatViewModelTestFixture {
         every { preferenceStore.observe(AppPreferences.SiteIcons) } returns MutableStateFlow(null)
         every { preferenceStore.observe(AppPreferences.PreferLastUsedModel) } returns MutableStateFlow(false)
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.FollowResponse) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.HandsFreeConversation) } returns MutableStateFlow(false)
         every { composerToolPinsStore.observe() } returns toolPins
         every { preferenceStore.initial(AppPreferences.SiteIcons) } returns null
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirst
@@ -364,4 +370,11 @@ internal class ChatViewModelTestFixture {
         applicationScope = CoroutineScope(SupervisorJob() + defaultDispatcher),
         clock = clock,
     )
+}
+
+/** Quotes [passage], with [reply] written to it when there is one. */
+internal fun ChatViewModel.quote(passage: String, reply: String = "") {
+    openQuoteReply(passage)
+    if (reply.isNotEmpty()) editQuoteReply(reply)
+    submitQuoteReply()
 }

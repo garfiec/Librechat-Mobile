@@ -425,7 +425,7 @@ class MessageQueueDelegate(
      * unfence the very boundary it exists for.
      *
      * A successor that finished while the client was away is proved the same way by the inactive
-     * status's `terminalOutcome` epoch (0.8.10-rc1). An inactive status without one proves nothing:
+     * status's `terminalOutcome` epoch (0.9.0-rc1). An inactive status without one proves nothing:
      * the server can hold an admitted turn it has not started yet, and retiring then is how the same
      * words get sent twice.
      */

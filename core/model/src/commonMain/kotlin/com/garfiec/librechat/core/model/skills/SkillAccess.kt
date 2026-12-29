@@ -40,7 +40,7 @@ private const val ADMIN_ROLE = "ADMIN"
  *   skill whose source is not inline (`upload.ts`).
  * - Any non-VIEW route on a deployment skill answers 403 "Deployment skills are read-only", ahead
  *   of the ACL and of admin (`canAccessSkillResource.js`).
- * - From 0.8.10-rc1 `PATCH /:id` on any non-inline skill (synced from GitHub, Notion…) answers 403
+ * - From 0.9.0-rc1 `PATCH /:id` on any non-inline skill (synced from GitHub, Notion…) answers 403
  *   "Externally managed skills are read-only" ([externalReadOnly]).
  * - `PUT /api/permissions/skill/:id` needs the ACL SHARE bit AND role SKILLS.SHARE
  *   (`accessPermissions.js` + `checkShareAccess`).

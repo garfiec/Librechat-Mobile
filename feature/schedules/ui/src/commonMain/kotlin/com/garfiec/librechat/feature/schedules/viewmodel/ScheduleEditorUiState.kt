@@ -40,7 +40,7 @@ data class InConversationTarget(
 
 /**
  * What the schedule may use while its owner is away, chosen in the same save that creates or edits
- * it (0.8.10-rc1, web `Authorize`): where consent is on, an edit ends the grant the schedule had.
+ * it (0.9.0-rc1, web `Authorize`): where consent is on, an edit ends the grant the schedule had.
  */
 @Immutable
 data class EditorAuthorization(
@@ -111,7 +111,7 @@ data class ScheduleEditorUiState(
     /** Set when the editor creates a schedule in a chat it was opened from. */
     val inConversation: InConversationTarget? = null,
     val notice: ScheduleEditorNotice? = null,
-    /** The server takes `mcpStrict` (0.8.10-rc1): the editor offers the switch. */
+    /** The server takes `mcpStrict` (0.9.0-rc1): the editor offers the switch. */
     val offersMcpStrict: Boolean = false,
     /** Null where the deployment asks for no consent, or the server predates the choice. */
     val authorization: EditorAuthorization? = null,

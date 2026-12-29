@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.TrashFilesOption
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.feature.chat.components.ConversationInfoSheet
 import com.garfiec.librechat.feature.chat.components.PresetPicker
@@ -111,6 +113,7 @@ fun ChatScreenDialogs(
             conversationTitle = uiState.conversationTitle?.takeIf { it.isNotBlank() },
             onDismiss = actions::dismissDeleteConfirmation,
             onConfirm = actions::deleteConversation,
+            canTrashFiles = uiState.gates.canTrashFiles,
         )
     }
 
@@ -191,8 +194,11 @@ fun ChatRenameDialog(
 private fun ChatDeleteConfirmationDialog(
     conversationTitle: String?,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
+    onConfirm: (trashFiles: Boolean) -> Unit,
+    canTrashFiles: Boolean,
 ) {
+    var trashFiles by remember { mutableStateOf(false) }
+
     AdaptiveAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_delete_conversation)) },
@@ -206,10 +212,17 @@ private fun ChatDeleteConfirmationDialog(
                     text = stringResource(Res.string.dialog_delete_conversation_message),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (canTrashFiles) {
+                    TrashFilesOption(
+                        checked = trashFiles,
+                        onCheckedChange = { trashFiles = it },
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(onClick = { onConfirm(trashFiles && canTrashFiles) }) {
                 Text(
                     text = stringResource(Res.string.delete),
                     color = MaterialTheme.colorScheme.error,

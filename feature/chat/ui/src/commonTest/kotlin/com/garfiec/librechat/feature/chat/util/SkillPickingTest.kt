@@ -16,6 +16,7 @@ class SkillPickingTest {
         id: String,
         name: String = id,
         active: Boolean = true,
+        activeWhenSelected: Boolean = active,
         userInvocable: Boolean? = null,
         title: String = name,
     ) = CatalogSkill(
@@ -24,6 +25,7 @@ class SkillPickingTest {
         title = title,
         description = null,
         isActive = active,
+        isActiveWhenSelected = activeWhenSelected,
         userInvocable = userInvocable,
     )
 
@@ -133,6 +135,20 @@ class SkillPickingTest {
         assertEquals(listOf("a"), agentChat(agent(enabled = true, skills = listOf("id-a"), scope = "selected")))
         // Selected with nothing selected offers nothing, unlike the legacy empty allowlist.
         assertEquals(emptyList(), agentChat(agent(enabled = true, skills = emptyList(), scope = "selected")))
+    }
+
+    @Test
+    fun aSkillTheAgentSelectedIsOfferedOnlyInThatAgentsChat() {
+        val shared = listOf(skill("id-s", name = "s", active = false, activeWhenSelected = true))
+        fun offered(agent: Agent) = names(
+            shared,
+            endpoint = EndpointConstants.AGENTS,
+            selectedModel = "agent_1",
+            agents = listOf(agent),
+        )
+        assertEquals(listOf("s"), offered(agent(enabled = true, skills = listOf("id-s"), scope = "selected")))
+        assertEquals(emptyList(), offered(agent(enabled = true, scope = "all")))
+        assertEquals(emptyList(), names(shared))
     }
 
     @Test
@@ -249,10 +265,11 @@ class SkillPickingTest {
     @Test
     fun theRowShowsTheDisplayTitleAndStagesTheName() {
         val summary = SkillSummary(id = "id-1", name = "pdf-tools", displayTitle = "PDF tools", description = " ")
-        val row = summary.toCatalogSkill(active = true)
+        val row = summary.toCatalogSkill(active = true, activeWhenSelected = true)
         assertEquals("PDF tools", row.title)
         assertEquals("pdf-tools", row.name)
         assertNull(row.description)
-        assertEquals("pdf-tools", SkillSummary(id = "id-2", name = "pdf-tools", displayTitle = "").toCatalogSkill(true).title)
+        val untitled = SkillSummary(id = "id-2", name = "pdf-tools", displayTitle = "")
+        assertEquals("pdf-tools", untitled.toCatalogSkill(active = true, activeWhenSelected = true).title)
     }
 }

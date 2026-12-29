@@ -264,7 +264,7 @@ class QueueOrchestrationDelegate(
 
     /**
      * Swaps the composer over to [item]. The skill and quote chips go with it: the draft's are
-     * stashed and the item's own shown, so a `$` pick or an "Add to chat" during the edit lands on
+     * stashed and the item's own shown, so a `$` pick or a "Quote" during the edit lands on
      * this message and the draft's chips come back untouched when the edit ends.
      */
     private fun beginQueuedEdit(item: QueuedMessage, index: Int) {
@@ -284,7 +284,7 @@ class QueueOrchestrationDelegate(
             reportQueueBusy()
             return
         }
-        uploadIntakeDelegate.withUploadGate(handle.state.inputText.trim()) {
+        uploadIntakeDelegate.withUploadGate(handle.state.composer.messageText) {
             // The upload wait is async — bail if the edit was cancelled (or replaced) meanwhile.
             if (handle.state.editingQueuedItem != session) return@withUploadGate
             if (withdrawingForEdit != null) {
@@ -292,7 +292,7 @@ class QueueOrchestrationDelegate(
                 return@withUploadGate
             }
             // Read at fire time: the field stays editable while the upload wait runs.
-            val edited = sendDispatchDelegate.buildSendSpec(handle.state.inputText.trim())?.let { spec ->
+            val edited = sendDispatchDelegate.buildSendSpec(handle.state.composer.messageText)?.let { spec ->
                 spec.copy(
                     localId = session.original.localId,
                     quotes = handle.state.pendingQuotes.takeIf { quotesSupportedOn(spec.endpoint) }.orEmpty(),
@@ -572,6 +572,7 @@ class QueueOrchestrationDelegate(
             skillsToggle = state.skillsToggle,
             reasoningOverride = state.composer.pendingReasoningOverride,
             quotes = state.pendingQuotes,
+            replies = state.composer.pendingReplies,
         )
     }
 
@@ -610,6 +611,7 @@ class QueueOrchestrationDelegate(
             modelParameters = parameters
             pendingManualSkills = snapshot.manualSkills
             pendingQuotes = snapshot.quotes
+            pendingReplies = snapshot.replies
             // An Undo pending from before the swap would restore into the other draft.
             pendingDraftUndo = null
             pendingReasoningOverride = snapshot.reasoningOverride
@@ -651,7 +653,7 @@ internal fun ChatUiState.serverCanOwn(spec: QueuedMessage): Boolean {
 }
 
 /**
- * A model-only chat queues on servers that freeze the running turn's settings for it (0.8.10-rc1).
+ * A model-only chat queues on servers that freeze the running turn's settings for it (0.9.0-rc1).
  * The server holds the turn only behind this user's own live run, named by
  * `expectedPredecessorCreatedAt`; an Assistants thread never queues.
  */

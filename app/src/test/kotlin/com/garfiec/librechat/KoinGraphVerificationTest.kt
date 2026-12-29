@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
+import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
 import com.garfiec.librechat.core.data.repository.McpAppsRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
@@ -103,6 +104,7 @@ import com.garfiec.librechat.core.data.util.SessionTask
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
 import com.garfiec.librechat.core.logging.DiagnosticLogRepository
 import com.garfiec.librechat.core.logging.PlatformInfo
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
@@ -145,6 +147,7 @@ import com.garfiec.librechat.core.network.api.TracesApi
 import com.garfiec.librechat.core.network.api.UserApi
 import com.garfiec.librechat.core.network.client.AccountReadyGate
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.GateCredentialProvider
 import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.ServerTrustStore
@@ -217,6 +220,7 @@ class KoinGraphVerificationTest {
             SwitchGate::class,
             CertificateTrustRegistry::class,
             ServerTrustStore::class,
+            ClientCertificateStore::class,
             SseClient::class,
             AgentToolsApi::class,
             AgentsApi::class,
@@ -337,6 +341,7 @@ class KoinGraphVerificationTest {
             ProjectChatShareRepository::class,
             MarketplacePublishControllerFactory::class,
             ArtifactsRepository::class,
+            LiveArtifactsRepository::class,
             MarketplaceRepository::class,
             PermissionGate::class,
             BookmarksGate::class,
@@ -360,6 +365,8 @@ class KoinGraphVerificationTest {
             Boolean::class,
             // FixedRunReviewViewModel's run, injected via parametersOf
             FixedRunTarget::class,
+            // SharedArtifactViewModel's artifact, injected via parametersOf
+            SharedArtifactSource::class,
         )
 
         // Types whose libraries aren't on the app test classpath (transitive

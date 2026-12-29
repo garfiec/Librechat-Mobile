@@ -124,7 +124,7 @@ internal open class NoOpChatActions : ChatActions {
     override fun renameConversation(newTitle: String) {}
     override fun showDeleteConfirmation() {}
     override fun dismissDeleteConfirmation() {}
-    override fun deleteConversation() {}
+    override fun deleteConversation(trashFiles: Boolean) {}
     override fun archiveConversation() {}
     override fun duplicateConversation() {}
     override fun shareConversation() {}
@@ -142,7 +142,13 @@ internal open class NoOpChatActions : ChatActions {
     override fun retryUpload(file: AttachedFile) {}
     override fun submitPdfPassword(password: String) {}
     override fun dismissPdfPassword() {}
-    override fun addPendingQuote(text: String) {}
+    override fun openQuoteReply(passage: String) = false
+    override fun editQuoteReply(text: String) {}
+    override fun dictateQuoteReply() {}
+    override fun submitQuoteReply() {}
+    override fun closeQuoteReply() {}
+    override fun askBeside(passage: String) {}
+    override fun removeSideChatQuote(quote: String) {}
     override fun removeDraftItem(item: DraftItem) {}
     override fun undoDraftRemoval(id: Long) {}
     override fun dropDraftUndo(id: Long) {}

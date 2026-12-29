@@ -28,7 +28,8 @@ data class InterfaceConfig(
     val webSearch: Boolean = true,
     val fileSearch: Boolean = true,
     val fileCitations: Boolean = true,
-    val customWelcome: String? = null,
+    /** Greeting for the new-chat screen, one text or one per language. Decoded only: mobile doesn't show it. */
+    val customWelcome: LocalizedString? = null,
     val remoteAgents: JsonElement? = null,
     // --- v0.8.6 detection (parse-surface only; no gating UI yet) ---
     /** Skills feature toggle. `bool | { use, create, share, public, defaultActiveOnShare }`.
@@ -135,13 +136,13 @@ data class InterfaceConfig(
     /** False hides each conversation row's endpoint icon; a running or unread status still shows. */
     val conversationIcons: Boolean = true,
     /**
-     * The conversation Playground (0.8.10-rc1): owners may write turns into their history. The
+     * The conversation Playground (0.9.0-rc1): owners may write turns into their history. The
      * schema defaults it on, so a server with the routes sends `true`; absent means an older server
      * without them.
      */
     val playground: Boolean? = null,
     /**
-     * The deployment's own images (0.8.10-rc1, also from `APP_LOGO_URL` / `APP_LOGO_DARK_URL` /
+     * The deployment's own images (0.9.0-rc1, also from `APP_LOGO_URL` / `APP_LOGO_DARK_URL` /
      * `APP_ICON_URL`), served before sign-in. Read each through [deploymentImageUrl].
      */
     val logo: LogoConfig? = null,

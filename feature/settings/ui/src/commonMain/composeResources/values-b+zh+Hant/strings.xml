@@ -849,7 +849,7 @@
     <string name="code_execution_title">程式碼執行</string>
     <string name="code_execution_summary">機器、配對與工作區預設值</string>
     <string name="code_environments">程式碼環境</string>
-    <string name="code_environments_description">連接在您自行控管的 VM 上執行、已沙箱化的 librechat-code Worker。Worker 會主動向外連線，且必須自行設定沙箱與網路政策。</string>
+    <string name="code_environments_description">讓代理在您自己的電腦或伺服器上的資料夾中工作，並置於沙箱內。電腦無需開放連接埠。</string>
     <string name="default_stateful_workspace">預設的有狀態工作區</string>
     <string name="default_stateful_workspace_description">建立新代理時套用。現有代理會保留目前的工作區範圍。</string>
     <string name="stateful_code_environment_user">使用者工作區（建議）</string>
@@ -925,7 +925,7 @@
     <string name="code_setup_commands">工作區指令</string>
     <string name="code_setup_enabled">已啟用</string>
     <string name="code_setup_disabled">已停用</string>
-    <string name="code_setup_plane">已授權的控制平面</string>
+    <string name="code_setup_plane">將這台電腦新增到哪裡</string>
     <string name="code_setup_plane_unavailable">所選的控制平面已無法使用。</string>
     <string name="code_setup_verify">請只核准您自己發起的設定。請比對驗證碼和公開金鑰指紋是否與機器上顯示的相同。</string>
     <string name="code_setup_command_warning">指令可以修改檔案，不受工作區檔案寫入設定限制。停用檔案寫入不會讓指令變成唯讀。</string>
@@ -1053,8 +1053,8 @@
     <string name="notifications_system_settings_description">音效、鎖定畫面等，在裝置設定中調整</string>
     <string name="notifications_scheduled">排程對話</string>
     <string name="notifications_scheduled_description">排程對話執行，或伺服器將其暫停時</string>
-    <string name="server_certificates">伺服器憑證</string>
-    <string name="server_certificates_subtitle">每個已儲存伺服器的安全性憑證如何受信任</string>
+    <string name="server_certificates">憑證</string>
+    <string name="server_certificates_subtitle">每個已儲存伺服器的伺服器信任與用戶端憑證</string>
     <string name="server_certificates_cleartext">未加密連線 (http)，沒有憑證</string>
     <string name="server_certificates_change_warning">伺服器的憑證機構變更時發出警告</string>
     <string name="server_certificates_change_warning_hint">可察覺公司網路或 App 檢查流量</string>
@@ -1096,4 +1096,18 @@
     <string name="import_error_update">無法更新匯入，請再試一次。</string>
     <string name="import_error_read">無法讀取所選的檔案。</string>
     <string name="import_error_previews">此匯出檔包含截短的工具輸出，匯入後內容會不完整。請從網頁版重新匯出這些對話。</string>
+    <string name="follow_response">回覆產生時跟隨新文字</string>
+    <string name="follow_response_desc">關閉後，聊天會停留在您捲動到的位置</string>
+    <string name="hands_free_conversation">免持對話</string>
+    <string name="hands_free_conversation_desc">您說的話得到的回覆朗讀完後，麥克風會再次開啟。您不說話、離開聊天或點一下「停止」時，它會關閉。需要開啟「說完後自動傳送」、「停頓時自動停止」和「朗讀回覆」。</string>
+    <string name="hands_free_conversation_missing">要使其生效，還需要：%1$s</string>
+    <string name="api_key_own_chats">僅此金鑰參與過的聊天</string>
+    <string name="api_key_own_chats_label">僅限自己的聊天</string>
+    <string name="api_key_own_chats_note">此金鑰可以從它收到的最後一個回答繼續聊天，並能看到該回答之前的內容。您的其他聊天以及之後新增的內容，它都無法存取。建立金鑰後無法變更。</string>
+    <string name="code_environment_connect">連線電腦</string>
+    <string name="code_environment_connect_description">在那台電腦（macOS、Linux 或 WSL2）上執行這些指令。設定過程會詢問代理可使用哪個資料夾以及可在其中做什麼，然後在其瀏覽器中開啟核准頁面。請在那裡核准，或在下方貼上該頁面的連結，在此核准。</string>
+    <string name="code_environment_connect_bun">如果用 Bun 而不是 npm，請這樣安裝：%1$s</string>
+    <string name="code_environment_use_pairing_code">改用配對碼</string>
+    <string name="code_setup_only_plane">這台電腦將新增到 %1$s。</string>
+    <string name="server_certificates_with_client_cert">%1$s · 用戶端憑證</string>
 </resources>

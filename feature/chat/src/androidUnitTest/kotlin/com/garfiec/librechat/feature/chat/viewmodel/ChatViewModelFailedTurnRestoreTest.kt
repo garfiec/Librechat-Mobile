@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.error.StreamErrorType
+import com.garfiec.librechat.core.model.response.ChatStatusResponse
 import com.garfiec.librechat.feature.chat.components.AttachedFile
 import com.garfiec.librechat.feature.chat.util.AbortFrameFixtures
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformFileHandler
@@ -20,12 +21,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -38,7 +42,7 @@ import org.junit.Test
  * ends a created turn the server never recorded. The post-error reload drops the optimistic
  * bubble and the composer is already cleared, so only the restore keeps the user's text.
  *
- * Also the un-send for a turn that ends before `created` (a failure or an early abort), which
+ * Also the un-send for a turn that ends before `created` (a failure or a Stop), which
  * `StreamingManagerDelegate` decides on and the ViewModel performs.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -136,6 +140,7 @@ class ChatViewModelFailedTurnRestoreTest {
         conversationId: String? = CONVERSATION_ID,
         temporary: Boolean = false,
         tray: List<AttachedFile> = emptyList(),
+        settle: () -> Unit = { advanceUntilIdle() },
     ): ChatViewModel {
         every { fileHandler.attachedFiles } returns MutableStateFlow(tray)
         every {
@@ -163,7 +168,35 @@ class ChatViewModelFailedTurnRestoreTest {
         if (conversationId == null) vm.onModelSelected(ENDPOINT, MODEL)
         vm.onInputChanged(TYPED)
         vm.sendMessage()
-        advanceUntilIdle()
+        settle()
+        return vm
+    }
+
+    /** An open stream keeps ticking, so the clock moves by a fixed step: it never goes idle. */
+    private fun kotlinx.coroutines.test.TestScope.settleOpenStream() {
+        advanceTimeBy(1_000)
+        runCurrent()
+    }
+
+    /** Stop while the start is unanswered: the server has no job to abort and reports none running. */
+    private fun kotlinx.coroutines.test.TestScope.stopUnanswered(
+        conversationId: String? = CONVERSATION_ID,
+        tray: List<AttachedFile> = emptyList(),
+    ): ChatViewModel {
+        val vm = send(
+            MutableSharedFlow(),
+            serverAfterFailure = listOf(user, reply),
+            conversationId = conversationId,
+            tray = tray,
+            settle = { settleOpenStream() },
+        )
+        // Only now: opening the chat reads the status too.
+        coEvery { fixture.chatRepository.abortChat(any(), any(), any(), any()) } returns
+            Result.Error(message = "Job not found")
+        coEvery { fixture.chatRepository.checkStreamStatus(any(), any()) } returns ChatStatusResponse(active = false)
+        assertThat(vm.uiState.value.isStreaming).isTrue()
+        vm.stopGeneration()
+        settleOpenStream()
         return vm
     }
 
@@ -483,6 +516,63 @@ class ChatViewModelFailedTurnRestoreTest {
             serverAfterFailure = listOf(user, reply),
             tray = listOf(FILE),
         )
+        try {
+            assertFileHandedBack(vm)
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a stop the server refused before created un-sends the turn and hands its text back`() =
+        runTest(testDispatcher) {
+            val vm = stopUnanswered()
+            try {
+                val state = vm.uiState.value
+                assertThat(state.isStreaming).isFalse()
+                assertThat(state.displayMessages.map { it.message.text }).doesNotContain(TYPED)
+                assertThat(state.inputText).isEqualTo(TYPED)
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
+
+    @Test
+    fun `the send after an unanswered stop follows the last saved reply`() = runTest(testDispatcher) {
+        val vm = stopUnanswered()
+        try {
+            val parents = mutableListOf<String?>()
+            every {
+                fixture.chatRepository.startChat(
+                    any(), any(), any(), any(), any(), any(), any(), any(), captureNullable(parents), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(),
+                )
+            } returns MutableSharedFlow()
+            vm.onInputChanged("Another question")
+            vm.sendMessage()
+            settleOpenStream()
+
+            assertThat(parents).containsExactly("assistant-1")
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a failed stop of an unanswered new chat hands its text back`() = runTest(testDispatcher) {
+        val vm = stopUnanswered(conversationId = null)
+        try {
+            assertThat(vm.uiState.value.isStreaming).isFalse()
+            assertThat(vm.uiState.value.inputText).isEqualTo(TYPED)
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a stop the server refused before created hands the files back`() = runTest(testDispatcher) {
+        val vm = stopUnanswered(tray = listOf(FILE))
         try {
             assertFileHandedBack(vm)
         } finally {

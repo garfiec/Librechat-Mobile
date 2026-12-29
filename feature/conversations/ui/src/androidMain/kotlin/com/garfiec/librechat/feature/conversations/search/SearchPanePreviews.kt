@@ -49,6 +49,7 @@ private fun SearchPanesHost() = ProvideDateTimeFormat(DateTimeFormatPrefs()) {
                 onConversationClick = {},
                 onToggleGroup = {},
                 onScanMore = {},
+                onRetryChatFilters = {},
                 listState = listState,
                 modifier = modifier,
             )

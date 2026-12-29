@@ -100,7 +100,7 @@ private fun BackupCodesHost(style: UiStyle, height: Dp = 640.dp) = DialogPreview
 
 @Composable
 private fun ApiKeyCreateHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHost(style, height = height) {
-    ApiKeyCreateDialog(createdKey = null, isCreating = false, onCreateKey = {}, onDismiss = {})
+    ApiKeyCreateDialog(createdKey = null, isCreating = false, canLimitToOwnChats = true, onCreateKey = { _, _ -> }, onDismiss = {})
 }
 
 @Composable
@@ -108,7 +108,8 @@ private fun ApiKeyCreatedHost(style: UiStyle, height: Dp = 640.dp) = DialogPrevi
     ApiKeyCreateDialog(
         createdKey = ApiKey(name = "Home automation", keyValue = "sk-lc-9f3a7c21e4b84d0a96f1c2e7b5d8a4f0"),
         isCreating = false,
-        onCreateKey = {},
+        canLimitToOwnChats = true,
+        onCreateKey = { _, _ -> },
         onDismiss = {},
     )
 }

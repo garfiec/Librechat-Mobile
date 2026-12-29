@@ -11,10 +11,20 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.garfiec.librechat.core.notifications.ScheduledChatsNotificationAsk
 import com.garfiec.librechat.feature.schedules.resources.Res
+import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_agent
+import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_permission
+import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_project
+import com.garfiec.librechat.feature.schedules.resources.schedule_disabled_project_required
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_now_failed
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_balance
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_capacity
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_overlap
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_rate_limited
 import com.garfiec.librechat.feature.schedules.resources.schedule_sign_in_required
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListNotice
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListViewModel
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -46,16 +56,9 @@ fun SchedulesListScreen(
         }
     }
     LaunchedEffect(uiState.notice) {
-        when (uiState.notice) {
-            SchedulesListNotice.CLUSTERED -> {
-                snackbarHostState.showSnackbar(getString(Res.string.schedules_unavailable_clustered))
-                viewModel.clearError()
-            }
-            SchedulesListNotice.SIGN_IN_REQUIRED -> {
-                snackbarHostState.showSnackbar(getString(Res.string.schedule_sign_in_required))
-                viewModel.clearError()
-            }
-            null -> Unit
+        uiState.notice?.let {
+            snackbarHostState.showSnackbar(getString(it.message()))
+            viewModel.clearError()
         }
     }
 
@@ -82,4 +85,18 @@ fun SchedulesListScreen(
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
+}
+
+private fun SchedulesListNotice.message(): StringResource = when (this) {
+    SchedulesListNotice.CLUSTERED -> Res.string.schedules_unavailable_clustered
+    SchedulesListNotice.SIGN_IN_REQUIRED -> Res.string.schedule_sign_in_required
+    SchedulesListNotice.RUN_OVERLAP -> Res.string.schedule_run_skipped_overlap
+    SchedulesListNotice.RUN_BALANCE -> Res.string.schedule_run_skipped_balance
+    SchedulesListNotice.RUN_CAPACITY -> Res.string.schedule_run_skipped_capacity
+    SchedulesListNotice.RUN_RATE_LIMITED -> Res.string.schedule_run_skipped_rate_limited
+    SchedulesListNotice.RUN_FAILED -> Res.string.schedule_run_now_failed
+    SchedulesListNotice.AGENT_DELETED -> Res.string.schedule_disabled_agent
+    SchedulesListNotice.PERMISSION_REVOKED -> Res.string.schedule_disabled_permission
+    SchedulesListNotice.PROJECT_DELETED -> Res.string.schedule_disabled_project
+    SchedulesListNotice.PROJECT_REQUIRED -> Res.string.schedule_disabled_project_required
 }

@@ -168,8 +168,8 @@ private fun QuickPicker(
     paneHeight: Dp,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val specs = remember(uiState.modelSpecs, uiState.agents, uiState.agentsLoaded) {
-        uiState.modelSpecs.visibleSpecs(uiState.agents, uiState.agentsLoaded)
+    val specs = remember(uiState.modelSpecs, uiState.agents, uiState.agentsLoaded, uiState.endpointConfigs) {
+        uiState.modelSpecs.visibleSpecs(uiState.agents, uiState.agentsLoaded, uiState.endpointConfigs)
     }
     // Off the main thread: a query fuzzy-matches every agent and model on each keystroke. The last
     // list stays up while the next one is worked out.

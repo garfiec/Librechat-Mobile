@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.content.Compaction
+import com.garfiec.librechat.core.model.content.SkillLearningStamp
 import com.garfiec.librechat.core.model.mcp.isMcpOAuthPromptCall
 import com.garfiec.librechat.core.model.usage.ContextUsage
 import com.garfiec.librechat.core.model.usage.TokenUsage
@@ -24,6 +25,8 @@ import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.RetryInfo
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
 import com.garfiec.librechat.feature.chat.viewmodel.SubagentTrace
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * Projects the stream events that only describe the reply in progress — tool calls, attachments,
@@ -231,7 +234,8 @@ class LiveReplyDelegate(
                 ActiveToolCall(
                     id = tc.id.orEmpty(),
                     name = tc.name.orEmpty(),
-                    input = tc.args?.toString(),
+                    // String arguments as their text, which may still be half-written; `toString` would quote them.
+                    input = tc.args?.let { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() },
                     // A rejected call never runs, so it has no output to wait for.
                     isComplete = !tc.output.isNullOrBlank() || tc.rejectedByReviewer,
                     output = tc.output,
@@ -239,6 +243,7 @@ class LiveReplyDelegate(
                     rejectedByReviewer = tc.rejectedByReviewer,
                     inputValidationError = tc.inputValidationError == true,
                     executor = tc.executor,
+                    suggestedChange = tc.skillLearning?.verdict == SkillLearningStamp.VERDICT_SUGGESTED,
                 )
             }
         // A boot flag survives only on a call the snapshot still shows running: the snapshot
@@ -300,8 +305,7 @@ class LiveReplyDelegate(
 
     /**
      * Eager mid-stream title reveal (v0.8.7 `titleTiming: immediate`). Updates the
-     * in-memory title only — writing to Room mid-stream would re-emit the
-     * loadConversation observer and clobber the in-place streaming view (see the
+     * in-memory title only — nothing writes to Room mid-stream (see the
      * streaming-anchor invariant). The post-stream title refetch persists it.
      */
     private fun onTitleUpdate(event: StreamEvent.TitleUpdate) {
@@ -421,6 +425,7 @@ internal fun ActiveToolCall.completedBy(event: StreamEvent.ToolCallComplete) =
         input = event.input ?: input,
         inputValidationError = event.inputValidationError,
         executor = event.executor ?: executor,
+        suggestedChange = event.suggestedChange,
     )
 
 /** A call's streamed arguments, unless it already completed with its own. Shared with the comparison panes. */

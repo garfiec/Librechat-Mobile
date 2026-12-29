@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * The model specs an agent can hand a chat to (`GET /api/agents/handoff-targets`, 0.8.10-rc1), read
+ * The model specs an agent can hand a chat to (`GET /api/agents/handoff-targets`, 0.9.0-rc1), read
  * once and only when a shown message hands off to one (`lc_transfer_to_model_spec__…`), so such a
  * card names the spec instead of the generic "Agent" (upstream `useTranscriptAgent`). A spec's graph
  * id is a server-side hash of its name, which the client cannot derive. A failed read is asked again

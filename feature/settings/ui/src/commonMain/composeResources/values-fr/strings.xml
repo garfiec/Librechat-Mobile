@@ -949,7 +949,7 @@
     <string name="code_execution_title">Exécution de code</string>
     <string name="code_execution_summary">Machines, appairage et espace de travail par défaut</string>
     <string name="code_environments">Environnements de code</string>
-    <string name="code_environments_description">Connectez un worker librechat-code isolé exécuté sur une VM que vous contrôlez. Le worker établit une connexion sortante et doit être configuré avec son propre sandbox et sa propre politique réseau.</string>
+    <string name="code_environments_description">Laissez les agents travailler dans un dossier de votre propre ordinateur ou serveur, dans un bac à sable. L'ordinateur n'a besoin d'aucun port ouvert.</string>
     <string name="default_stateful_workspace">Espace de travail persistant par défaut</string>
     <string name="default_stateful_workspace_description">Appliqué lorsque vous créez un nouvel agent. Les agents existants conservent leur portée d'espace de travail actuelle.</string>
     <string name="stateful_code_environment_user">Espace de travail utilisateur (recommandé)</string>
@@ -1025,7 +1025,7 @@
     <string name="code_setup_commands">Commandes dans l'espace de travail</string>
     <string name="code_setup_enabled">Activé</string>
     <string name="code_setup_disabled">Désactivé</string>
-    <string name="code_setup_plane">Plan de contrôle autorisé</string>
+    <string name="code_setup_plane">Où ajouter cet ordinateur</string>
     <string name="code_setup_plane_unavailable">Le plan de contrôle sélectionné n'est plus disponible.</string>
     <string name="code_setup_verify">N'approuvez qu'une configuration que vous avez lancée. Comparez le code de vérification et l'empreinte de la clé publique avec ceux affichés sur votre machine.</string>
     <string name="code_setup_command_warning">Les commandes peuvent modifier des fichiers indépendamment du paramètre d'écriture de fichiers de l'espace de travail. Désactiver l'écriture de fichiers ne rend pas les commandes en lecture seule.</string>
@@ -1153,8 +1153,8 @@
     <string name="notifications_system_settings_description">Son, écran de verrouillage et plus, dans les réglages de l'appareil</string>
     <string name="notifications_scheduled">Discussions planifiées</string>
     <string name="notifications_scheduled_description">Quand une discussion planifiée s’exécute ou que votre serveur en met une en pause</string>
-    <string name="server_certificates">Certificats des serveurs</string>
-    <string name="server_certificates_subtitle">Comment le certificat de sécurité de chaque serveur enregistré est approuvé</string>
+    <string name="server_certificates">Certificats</string>
+    <string name="server_certificates_subtitle">Confiance serveur et certificats client pour chaque serveur enregistré</string>
     <string name="server_certificates_cleartext">Connexion non chiffrée (http), sans certificat</string>
     <string name="server_certificates_change_warning">Avertir si l'autorité d'un serveur change</string>
     <string name="server_certificates_change_warning_hint">Détecte l'inspection par un réseau d'entreprise ou une app</string>
@@ -1198,4 +1198,18 @@
     <string name="import_error_update">Impossible de mettre à jour l’importation. Réessayez.</string>
     <string name="import_error_read">Impossible de lire le fichier choisi.</string>
     <string name="import_error_previews">Cet export contient des sorties d’outils raccourcies, qui seraient importées incomplètes. Exportez à nouveau les discussions depuis le web.</string>
+    <string name="follow_response">Suivre le nouveau texte pendant la rédaction d'une réponse</string>
+    <string name="follow_response_desc">Désactivé, la discussion reste là où vous l'avez fait défiler</string>
+    <string name="hands_free_conversation">Conversation mains libres</string>
+    <string name="hands_free_conversation_desc">Une fois la réponse à ce que vous avez dit lue à voix haute, le micro se réactive. Il s'éteint si vous ne dites rien, quittez la discussion ou touchez Arrêter. Nécessite Envoyer dès que j'arrête de parler, Arrêter quand je fais une pause et Lire les réponses à voix haute.</string>
+    <string name="hands_free_conversation_missing">Pour fonctionner, cela nécessite aussi : %1$s</string>
+    <string name="api_key_own_chats">Uniquement les discussions auxquelles cette clé a participé</string>
+    <string name="api_key_own_chats_label">Discussions propres uniquement</string>
+    <string name="api_key_own_chats_note">La clé peut poursuivre une discussion à partir de la dernière réponse reçue et voir ce qui précède. Vos autres discussions, et tout ce que vous ajouterez plus tard, restent hors de sa portée. Vous ne pourrez plus le modifier après la création de la clé.</string>
+    <string name="code_environment_connect">Connecter un ordinateur</string>
+    <string name="code_environment_connect_description">Exécutez ces commandes sur cet ordinateur (macOS, Linux ou WSL2). La configuration demande quel dossier les agents peuvent utiliser et ce qu'ils peuvent y faire, puis ouvre une page d'approbation dans son navigateur. Approuvez-y, ou collez ci-dessous le lien de la page pour approuver ici.</string>
+    <string name="code_environment_connect_bun">Avec Bun plutôt que npm, installez avec : %1$s</string>
+    <string name="code_environment_use_pairing_code">Utiliser plutôt un code d'appairage</string>
+    <string name="code_setup_only_plane">Cet ordinateur sera ajouté sous %1$s.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certificat client</string>
 </resources>

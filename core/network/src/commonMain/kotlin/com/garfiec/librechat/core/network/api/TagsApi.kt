@@ -76,7 +76,7 @@ class TagsApi(
     companion object {
         /**
          * The name to pass to [updateTag]/[deleteTag] on a server that runs `decodeURIComponent` on
-         * `:tag` after Express has already decoded it (before 0.8.10-rc1). Only a name with `%` needs
+         * `:tag` after Express has already decoded it (before 0.9.0-rc1). Only a name with `%` needs
          * it there; any other name decodes to itself the second time. Registered in
          * `scripts/mirrors.json` (`tag-route-double-decode`).
          */

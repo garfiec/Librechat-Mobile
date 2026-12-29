@@ -80,7 +80,7 @@ private fun isAgentsEndpoint(name: String): Boolean = name == EModelEndpoint.AGE
 
 /**
  * Upstream `isRetiredEndpoint`: `assistants` or `azureAssistants`, trimmed and ignoring case. A chat
- * on one is read-only from 0.8.10-rc1 (the Assistants API is gone).
+ * on one is read-only from 0.9.0-rc1 (the Assistants API is gone).
  */
 fun isRetiredEndpoint(name: String?): Boolean =
     name?.trim()?.lowercase().let { it == "assistants" || it == "azureassistants" }

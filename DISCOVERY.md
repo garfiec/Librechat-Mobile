@@ -119,7 +119,8 @@ Build a native mobile app (Switchboard) with full feature parity to the LibreCha
 ### Authentication
 ```
 POST /api/auth/login        → { token, user } or { twoFAPending, tempToken }
-POST /api/auth/register     → { status, message }
+POST /api/auth/register     → { message, code? } (0.9.0-rc1: 503 REGISTRATION_NOT_READY while the first
+                                       account's lock indexes are still building; retryable)
 POST /api/auth/logout       → { status }
 POST /api/auth/refresh      → { token, user } (refresh token in cookies)
 POST /api/auth/requestPasswordReset   (0.8.9: no link at all while /api/config emailEnabled is false)
@@ -212,6 +213,9 @@ GET  /api/prompts/groups/:id/resolve[?version=N] → a group's live text (v0.8.9
   (`feature/chat/CLAUDE.md` "Brand art"). Since v0.8.9-rc1 web draws every provider as an inline
   mark and no longer references `/assets/`; the files still ship, each watched by a
   `provider-asset-*` mirror.
+- `GET /api/endpoints` marks a custom endpoint whose `baseURL` the server's address rules refuse with
+  `addressBlocked: true` (v0.9.0-rc1+) and serves it no models; a send to it fails with
+  `endpoint_address_blocked`. The model sheet lists it greyed with the reason (`PickerRow.Header.blocked`).
 - Favorites schema: each entry has exactly one of `{ agentId }`, `{ model, endpoint }`,
   or `{ spec }` — three mutually exclusive variants enforced by the server
   (`FavoritesController.js`: "Each favorite must have either agentId, model+endpoint, or spec";
@@ -233,7 +237,7 @@ Admin panel is a web-only surface in upstream; mobile intentionally does not imp
 ```
 GET    /api/convos                          → { conversations, nextCursor }
 GET    /api/convos/:conversationId          → single conversation
-GET    /api/convos/:conversationId?missing=empty → the same, or 204 while a running chat is unsaved (0.8.10-rc1)
+GET    /api/convos/:conversationId?missing=empty → the same, or 204 while a running chat is unsaved (0.9.0-rc1)
 POST   /api/convos/update                   → update title
 POST   /api/convos/archive                  → archive/unarchive
 DELETE /api/convos                           → delete conversation(s)
@@ -269,7 +273,7 @@ PUT    /api/messages/:conversationId/:messageId → update message
 DELETE /api/messages/:conversationId/:messageId
 PUT    /api/messages/:conversationId/:messageId/feedback
 ```
-- `DELETE /api/messages/:conversationId/:messageId` (0.8.10-rc1, eda73496affa): 204, and the message's
+- `DELETE /api/messages/:conversationId/:messageId` (0.9.0-rc1, eda73496affa): 204, and the message's
   children are re-parented onto its parent (the root for a self-parented row) under the history lease.
   409 `{ error, code }` with the same value in both: `agent_history_locked` (a subagent thread, or the
   history an agent event actor holds), `assistants_history_locked` (retired endpoint),
@@ -288,17 +292,17 @@ GET  /api/agents/chat/stream/:streamId?resume=true → SSE stream
 POST /api/agents/chat/abort   → abort generation
 GET  /api/agents/chat/active  → { activeJobIds }
 GET  /api/agents/chat/status/:conversationId → job status
-     0.8.10-rc1: an inactive status adds terminalOutcome { createdAt, status: complete|aborted|error,
+     0.9.0-rc1: an inactive status adds terminalOutcome { createdAt, status: complete|aborted|error,
      userMessageId, responseMessageId, clientRequestId? } once the run's end is persisted
-POST /api/agents/chat/compact { conversationId, generationCreatedAt } (0.8.10-rc1, startup
+POST /api/agents/chat/compact { conversationId, generationCreatedAt } (0.9.0-rc1, startup
      queuedCompactionEnabled) → 202 { queued: true }; 400 COMPACTION_DISABLED / INVALID_COMPACTION_REQUEST,
      404 NO_ACTIVE_RUN, 403 UNAUTHORIZED / FORBIDDEN, 409 RUN_REPLACED / COMPACTION_NOT_AVAILABLE
-GET  /api/convos/:conversationId/title/stream (0.8.10-rc1) → SSE: data {event:'title', data:{conversationId,
+GET  /api/convos/:conversationId/title/stream (0.9.0-rc1) → SSE: data {event:'title', data:{conversationId,
      title, titleSetByUser?, titleRevision?}} then data {final:true, titleSettled}; `: keep-alive` every 15 s.
      Answers at once when the row has a title or no attempt owns it (titleSettled false → ask
      /gen_title, which still serves for 15.5 s). Agent titles no longer ride the chat stream.
 ```
-Frames (0.8.10-rc1): `created` adds `turn { responseMessageId, isRegenerate, compact, sourceMessageId,
+Frames (0.9.0-rc1): `created` adds `turn { responseMessageId, isRegenerate, compact, sourceMessageId,
 isContinued, editedContent }`; the terminal error frame and a stopped final carry
 `conversation { conversationId, lastResponseAt, lastResponseMessageId }` for the saved reply. Messages
 carry `trigger { event{type,occurredAt}, subject{kind,id}, detail, notice }` on a turn no person sent
@@ -309,7 +313,7 @@ carry `trigger { event{type,occurredAt}, subject{kind,id}, detail, notice }` on 
 GET    /api/files              → user's files
 POST   /api/files              → upload (multipart)
 GET    /api/files/download/:userId/:file_id
-                               (0.8.10-rc1: an archived Assistants file with no usable key → 503 text/plain
+                               (0.9.0-rc1: an archived Assistants file with no usable key → 503 text/plain
                                 "Archived file storage is unavailable"; mobile names the archiveFileKeys slot)
 DELETE /api/files              → delete file(s)  (with agent_id: unlink on rc1–rc3, may DELETE on rc4 — see v0.8.8-rc4 sync)
 POST   /api/files/speech/stt   → speech-to-text
@@ -317,20 +321,20 @@ POST   /api/files/speech/tts   → text-to-speech
 POST   /api/files/images/avatar → profile picture (multipart `file` + `manual=true`) → { url }
 ```
 
-- `GET /api/files?paged=true` (0.8.10-rc1, 0d4861084ddf) → `{ files, nextCursor, total?, facets? }`,
+- `GET /api/files?paged=true` (0.9.0-rc1, 0d4861084ddf) → `{ files, nextCursor, total?, facets? }`,
   `sortBy=updatedAt|filename|bytes` (default `updatedAt`), `sortOrder=asc|desc` (default `desc`),
   `cursor` (opaque, bound to its sort: another sort's cursor is a 400), `search`, `source`, `context`,
   `limit` (default and cap `fileListLimit`, 100). Any bad value is a bare 400; trashed files are left
   out. Without `paged` and page params the route answers the bare array as before (no `limit` = every
   file). An older server ignores `paged` and answers the array. (BUILT: the Files screen pages behind
-  `supportsFeature(0.8.10-rc1, 2026-12-03)`, reading an array as one last page.)
-- `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.8.10-rc1, e6509de42d) →
+  `supportsFeature(0.9.0-rc1, 2026-12-03)`, reading an array as one last page.)
+- `GET /api/files/catalog?view=all|images|documents&search=&cursor=` (0.9.0-rc1, e6509de42d) →
   `{ files, nextCursor }`, newest `updatedAt` first, `fileListLimit` per page; `search` matches the
   filename case-insensitively; `documents` = not image, audio or video; a bad `view` or cursor is a
   bare 400. Web's composer file picker. (BUILT: the attach picker searches through it, one list per
-  All / Images / Documents tab, behind `supportsFeature(0.8.10-rc1, 2026-11-29)`; older servers keep
+  All / Images / Documents tab, behind `supportsFeature(0.9.0-rc1, 2026-11-29)`; older servers keep
   the picker filtering the loaded Files list.)
-- File Trash (0.8.10-rc1, routes mounted in 6bae83181723; service 0e200c9d9a9b). Bodies are bare,
+- File Trash (0.9.0-rc1, routes mounted in 6bae83181723; service 0e200c9d9a9b). Bodies are bare,
   not `arg`-wrapped. `POST /api/files/trash {fileIds}` and `POST /api/files/trash/actions/restore
   {fileIds}` → 200 `{ changed, failed }` (partial answers 200); an empty or non-string id list is a
   bare 400, over `fileTrashBatchSize` (default 100) is 413 `{ maxFiles }`. Single-file forms `POST
@@ -343,7 +347,7 @@ POST   /api/files/images/avatar → profile picture (multipart `file` + `manual=
   A trashed file leaves `GET /api/files`, and its `/images/…` path and code-output download answer
   404. (BUILT: a delete on a gated server trashes with an Undo; Trash is a Files pager page with
   Restore and Delete permanently. Older servers keep the confirmed `DELETE /api/files`.)
-- Upload types (0.8.10-rc1, cf9ddeafb058): `.xlsm` (`application/vnd.ms-excel.sheet.macroEnabled.12`)
+- Upload types (0.9.0-rc1, cf9ddeafb058): `.xlsm` (`application/vnd.ms-excel.sheet.macroEnabled.12`)
   and `.xlsb` (`…sheet.binary.macroenabled.12`) join `excelFileTypes` and the parser; SVG joins
   `fullMimeTypesList`; `mimeTypeAliases` gains VBScript, reST, `.reg`, JSON Lines and `.msg` rows.
   An older parser reads an `.xlsm` as UTF-8, so the router sends one to text only on rc1+. (BUILT)
@@ -377,7 +381,9 @@ DELETE /api/skills/:id/files/:relPath    → delete file
 POST   /api/skills/import                → import skill (atomic from rc4 — see v0.8.8-rc4 sync)
 GET    /api/user/settings/skills/active  → per-user active-skill states (BUILT: SkillsApi)
 POST   /api/user/settings/skills/active  → set active-skill states (BUILT: SkillsApi)
-PUT    /api/roles/:roleName/skills       → admin skill-permission grant (BUILT; admin, Settings → Account → Skill permissions)
+PUT    /api/roles/:roleName/skills       → admin skill-permission grant (BUILT; admin, Settings → Account → Skill permissions).
+                                            Mobile sends only the changed flags, and the stored SHARE_GROUPS beside a
+                                            changed SHARE: SHARE sent alone moves groups with it. /memories likewise
 
 # Deferred-preview poll for inline office-doc rendering (BUILT: FilesApi — pairs with TFile.status/text)
 GET    /api/files/:file_id/preview       → { file_id, status: pending|ready|failed,
@@ -431,7 +437,7 @@ POST   /api/projects/:projectId/files    { file_id } → ChatProject
   the upload must come back embedded:true. The attach clears the upload's temporary hold.
 DELETE /api/projects/:projectId/files/:fileId → ChatProject
   Every add/remove/instructions change bumps contextRevision; the response is the updated project.
-# 0.8.10-rc1: every /api/projects route needs role PROJECTS USE, POST / also CREATE (a role with no
+# 0.9.0-rc1: every /api/projects route needs role PROJECTS USE, POST / also CREATE (a role with no
 # PROJECTS entry, or a missing field, is allowed). startup.projects limits may be 0 (= that part off;
 # a description or instructions sent anyway 400s, so a rename must omit description), plus
 # files.enabled (false = files off) and maxProjectsPerUser (unset = no cap).
@@ -491,7 +497,7 @@ GET    /api/share?cursor&pageSize&sortBy&sortDirection&search   (NO isPublic —
 - `url_context` conversation toggle (Google URL Context) — since BUILT: a parameter-sheet control
   (`EndpointParameterRegistry`), shown where `supportsUrlContext` passes.
 - per-message `quotes[]` round-trip (selected-text quote-reply context) — since BUILT (v0.8.8-rc1 sync);
-  Android-only capture, iOS deferred — see the Quotes block below.
+  see the Quotes block below.
 
 ### v0.8.8-line partial sync (untagged dev commit 6c97a7f4, 2026-07-23) — endpoint / shape changes
 These landed upstream on the post-v0.8.7 `dev` branch (package.json still reports 0.8.7; the
@@ -822,9 +828,10 @@ PATCH  /api/schedules/:id             → a bare schedule. Every field optional;
                                             `cadence` is sent whole. A no-op update is a 400.
                                             `chatProjectId: null` CLEARS the scope. (BUILT)
 DELETE /api/schedules/:id             → { id }. 200 erased, **202 still draining a live run**. (BUILT)
-POST   /api/schedules/:id/run         → { scheduleId, conversationId, status:'started' }. 409 when a run is
-                                            already in progress, 429 when the caller's own message limiter
-                                            refuses, 400/503 with a `code` when the unattended MCP preflight
+POST   /api/schedules/:id/run         → { scheduleId, conversationId, status:'started' }. 409
+                                            `{ skipped }` names why nothing started (`overlap`, `balance`,
+                                            `capacity`, a deleted agent or project, …), 429 `rate_limited`
+                                            when the caller's own message limiter refuses, 400/503 with a `code` when the unattended MCP preflight
                                             fails. (BUILT)
 
 Scheduled chats: three things that are easy to get backwards.
@@ -992,7 +999,7 @@ PORTED (v0.8.8-rc2 read-only child-thread viewing):
   for a single execution boundary and `?cursor=` for the next older page. **The two are mutually
   exclusive: sending both is a 404**, which is why the client exposes them as two methods.
 - A sheet off the existing subagent trace card, opening on the child LIST and then one child.
-- From v0.8.10-rc1 (`supportsFeature(…, "0.8.10-rc1", landedDate = "2026-11-18")`) a child opens
+- From v0.9.0-rc1 (`supportsFeature(…, "0.9.0-rc1", landedDate = "2026-11-18")`) a child opens
   whole in the chat's panel (the artifact host: a sheet, or the pane beside the chat on a wide
   window) from `GET …/:threadId/messages`, paged back with `earlier`, its previewed calls read from
   `…/messages/:mid/parts/:idx`. The ordinary `/api/messages/:threadId` answers 404 for a child, so
@@ -1334,8 +1341,8 @@ Uploads / files:
 Quotes (v0.8.7 feature, capture newly built):
 - `ChatRequest.quotes: string[]` (5eb1c2c1 #13868, first tag v0.8.7 — NOT in 0.8.7-rc1): the server
   merges the excerpts into the user message as Markdown blockquotes and persists/echoes
-  `message.quotes`. Mobile now CAPTURES quotes too — Android selection-toolbar "Add to chat" →
-  pending chips → drained onto the next fresh send (or composer-origin queue item).
+  `message.quotes`. Mobile captures them from a selection ("Quote") → pending chips → drained onto
+  the next fresh send (or composer-origin queue item).
   Regenerate/edit-assistant replay the parent user message's persisted quotes (web `overrideQuotes`
   parity); continue/edit-user send none; assistants endpoints are skipped. Gated
   `isCompatibleOrNewer(v, "0.8.7")`, fail-closed. (BUILT)
@@ -1388,10 +1395,13 @@ Three parts of the rc2 steer surface are deliberately NOT ported:
   draws them with the same component normal message quotes use. Mobile renders the part's text as a
   user turn and ignores the excerpts — a display gap on a persisted part, separable from the
   send/recovery contract above.
-- iOS capture is DEFERRED (deliberate): the chips display/removal plumbing is commonMain and renders
-  on iOS, but nothing stages a quote there — the capture affordance is the Android text-context-menu
-  provider (`AddToChatSelectionMenu.kt`), and CMP's iOS text-context-menu API surface differs and
-  needs its own investigation. Android-only until then; do not re-flag as a gap.
+- Capture on iOS is the app's own bar over the composer (`SelectionActionBar`, reading foundation's
+  `SelectionState`): Compose Multiplatform keeps `isNewContextMenuEnabled` off there, so menu
+  components never reach the iOS edit menu.
+- Replies to quoted passages (0.9.0-rc1, 4d37c5aec #21296): client-only, no request field. Each goes
+  into the message text as a blockquote with the reply under it, before the typed text
+  (`mergeReplies`, mirrored in `core/model/.../steer/QuoteReplies.kt`). "Ask in side chat" sends the
+  passage as `quotes` on the side question. (BUILT)
 
 Server-side queued turns (v0.8.8-rc2) reverse a mobile invariant, deliberately:
 
@@ -1845,7 +1855,7 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   (`pullRequestsAvailable`); the drawer's batch also needs `pullRequestsBatchVersion == 1`
   (`pullRequestBatchAvailable`). `pullRequestsMaxConcurrentLookups` (default 4) bounds batch chunks in
   flight; `pullRequestsConnect` (the provider users may connect) gates the Settings account row.
-- `GET /api/convos/:id` (0.8.10-rc1, f9d2e1ab1): a chat on a removed endpoint whose `spec` names a
+- `GET /api/convos/:id` (0.9.0-rc1, f9d2e1ab1): a chat on a removed endpoint whose `spec` names a
   served replacement answers with the spec's current `endpoint`/`endpointType`/`model`; when that
   lookup fails it answers the stored record plus `targetResolutionFailed: true`, `Cache-Control:
   no-store`. `?missing=empty` answers 204 instead of 404 for a chat not written yet. (BUILT: the flag
@@ -2078,7 +2088,7 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   `{code:"consent_not_found"}`. Offered when `limits.mcpConsent` or `schedule.hasMCPConsent`. (BUILT:
   `SchedulesApi.getMcpConsent/confirmMcpConsent/revokeMcpConsent`; the confirm body is a JsonObject so
   the null revision survives `explicitNulls = false`.)
-- Schedules run grants (0.8.10-rc1, `packages/data-provider/src/types/runGrant.ts`): `GET` now needs
+- Schedules run grants (0.9.0-rc1, `packages/data-provider/src/types/runGrant.ts`): `GET` now needs
   SCHEDULES USE and `DELETE` USE + CREATE. The view (`RunGrantView`) adds `allowed`/`changed`/`asking`
   (tools by server), `tools{offered,allowed,servers?}` (non-MCP tools; an MCP key there is
   `<tool>_mcp_<server>`, `sys__all__sys` = every tool on the server), `everything`, `approval` (a run
@@ -2091,15 +2101,15 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   one (any field but `enabled`), has its MCP tools refused until confirmed. A refused choice writes
   nothing: 403 `{code:"consent_forbidden"}`, else 409 `{code:"consent_*"}`. An `authorization` alone is
   not an edit (400). (BUILT: `GrantChoice`, `confirmRunGrantBody`, `SchedulesApi.getMcpOffer`, the
-  editor's `EditorAuthorization`; gated `supportsFeature 0.8.10-rc1, 2026-11-19`.)
-- Schedules, 0.8.10-rc1: `lastRun.mcp[].skipped: true` marks a server the run went without (not a
+  editor's `EditorAuthorization`; gated `supportsFeature 0.9.0-rc1, 2026-11-19`.)
+- Schedules, 0.9.0-rc1: `lastRun.mcp[].skipped: true` marks a server the run went without (not a
   failure); a failed run keeps its `conversationId` unless refused before generating. `target: "fixed"`
   + `targetConversationId` appends every run to one chat; its agent and project can't change (409
   `fixed_schedule_target_immutable`), and its private `fixed-schedule:` job ids 404 on
   `/chat/stream|status|abort` and never appear in `/chat/active`. `startupConfig.automationsUnavailable:
   "clustered"` → every schedule write but DELETE is 501 `{code:"SCHEDULES_NOT_SUPPORTED"}`. An approval
   a schedule's owner asked for has `description: "schedule_owner_approval"` (a code). (BUILT)
-- Schedule run history (0.8.10-rc1, 921880cce980): `GET /api/schedules/runs?before=&limit=` (SCHEDULES
+- Schedule run history (0.9.0-rc1, 921880cce980): `GET /api/schedules/runs?before=&limit=` (SCHEDULES
   USE) → `{ runs: [{ id, scheduleId, scheduledFor, firedAt?, status, conversationId?, durationMs? }],
   next? }`, the caller's runs across every schedule, newest first by `firedAt` then id; only fired runs.
   `next` is present only on a full page; a cursor the server did not issue is 400 `invalid_cursor`; a
@@ -2108,7 +2118,7 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   pages). `status` adds `skipped_cap` and `refused`; only `started|requires_action|success|error|
   interrupted` have a chat worth opening. (BUILT: Activity screen, the editor's Recent runs, and the
   watcher's catch-up notification, which keeps the newest run it counted per account.)
-- Fixed-chat schedules (0.8.10-rc1): `POST /api/schedules` with `target: "fixed", targetConversationId`
+- Fixed-chat schedules (0.9.0-rc1): `POST /api/schedules` with `target: "fixed", targetConversationId`
   (both or neither, else 400), offered where `interface.schedules.fixed === true` and the list's
   `limits.fixed` is true for this user (403 `fixed_schedule_disabled` otherwise). The chat must be the
   caller's agents chat on the schedule's `agent_id` and `chatProjectId` (null for none), not temporary,
@@ -2116,12 +2126,12 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   `fixed_schedule_target_unavailable`. A PATCH may not change target, agent or project (409
   `fixed_schedule_target_immutable`). (BUILT: "Schedule in this chat…" opens the editor with the
   chat's agent and project locked.)
-- `mcpStrict` (0.8.10-rc1, 037474763318 #18632): a boolean on the schedule, on create (sent only as
+- `mcpStrict` (0.9.0-rc1, 037474763318 #18632): a boolean on the schedule, on create (sent only as
   `true`, as web does) and on PATCH (counts as an edit). Unset, a server that isn't ready is left out
   of the run (`lastRun.mcp[].skipped: true`) and the rest runs; set, the run waits for every server.
   Older servers strip the key. (BUILT: the editor's "Only run when every MCP server is ready" switch,
   gated `SCHEDULE_MCP_STRICT_MIN_VERSION`/`_LANDED`.)
-- Fixed-chat run review (0.8.10-rc1, 3fecfb922858): `GET /api/schedules/runs/:runId/pause` → `{
+- Fixed-chat run review (0.9.0-rc1, 3fecfb922858): `GET /api/schedules/runs/:runId/pause` → `{
   conversationId, scheduledFor, agentId, generationCreatedAt, actionId, expiresAt, payload, approvalRef,
   streamRef }` with fresh references on every read, 404 `FIXED_PAUSE_NOT_FOUND` once the run isn't paused,
   503 `FIXED_PAUSE_UNAVAILABLE`. The decision goes to the ordinary `POST /api/agents/chat/resume` (`{
@@ -2137,30 +2147,30 @@ DELETE /api/pull-requests/oauth                                204, removes ever
   policy and arguments under 200 characters carries Approve / Reject; each re-reads the pause for a
   fresh `approvalRef` and sends the same resume. Android 12+ and iOS only, both requiring an unlocked
   device.)
-- Assistants removed (0.8.10-rc1): `/api/assistants/*` is unmounted. A chat whose saved `endpoint` or
+- Assistants removed (0.9.0-rc1): `/api/assistants/*` is unmounted. A chat whose saved `endpoint` or
   `endpointType` is `assistants`/`azureAssistants` answers every new turn (start, queued turn, steer)
   and every message write with 409 `{code:"CONVERSATION_ENDPOINT_RETIRED", error}`; a chat start whose
   body names such an endpoint gets 410 `{message:"This chat endpoint has been retired"}`, an upload 410
   `{message:"This upload endpoint has been retired"}`. (BUILT: read-only chat, gated `supportsFeature
-  0.8.10-rc1, 2026-12-09`; both codes mapped unconditionally.)
-- Agent permission refusals on the chat start (0.8.10-rc1): 403 `{error:"Forbidden", message,
+  0.9.0-rc1, 2026-12-09`; both codes mapped unconditionally.)
+- Agent permission refusals on the chat start (0.9.0-rc1): 403 `{error:"Forbidden", message,
   type:"agent_access"}`, 404 `{error:"Not Found", message, type:"agent_not_found"}`. (BUILT)
-- `GET /api/agents/:id` (VIEW, 0.8.10-rc1, 93608c8216b3): `tools` holds the agent's upload tools only
+- `GET /api/agents/:id` (VIEW, 0.9.0-rc1, 93608c8216b3): `tools` holds the agent's upload tools only
   (`file_search`, `execute_code`), and `model_parameters` the scalar chat settings (`useResponsesApi`,
   `web_search`, `thinking`, `reasoning_effort`/`effort`/`thinkingLevel`/`thinkingBudget`,
   `maxContextTokens`); before, `{useResponsesApi}` alone and no `tools`. The LIST route still cuts
   `tools` to `execute_code`. (BUILT: the upload offers read the VIEW `tools`, else the list's, as web's
   `useAgentToolPermissions`; reasoning defaults already read the VIEW parameters.)
-- Temporary turns (0.8.10-rc1, c23d6ce28e4c; `isTemporary`, or any chat under `retentionMode:
+- Temporary turns (0.9.0-rc1, c23d6ce28e4c; `isTemporary`, or any chat under `retentionMode:
   "ephemeral"`) read memories but never write them: no `set_memory`/`delete_memory` tools and no memory
   processor. Server-only; no response field. (NO CHANGE: no mobile copy promises a write there.)
-- `POST /api/auth/refresh` (local, 0.8.10-rc1): a missing user answers 401 `{message:"Refresh token
+- `POST /api/auth/refresh` (local, 0.9.0-rc1): a missing user answers 401 `{message:"Refresh token
   expired or not found for this user"}` (was a 302 to `/login`); an expired token with no session can 403
   with the same body (`jwt.verify` usually answers 403 "Invalid refresh token" first); a failed session lookup 503 `{code:"AUTH_SESSION_CHECK_UNAVAILABLE"}` (BUILT: ends the refresh ladder, keeps the
   session, the failed request reads "We couldn't check your session"). A 2xx with
   no `refreshToken` cookie means another refresh already rotated the token; the presented one is
   accepted for `REFRESH_TOKEN_GRACE_MS` (60 s). (BUILT)
-- `GET /api/api-keys` → `{keys, grants?: true}` (0.8.10-rc1): `grants` = remote integrations run in
+- `GET /api/api-keys` → `{keys, grants?: true}` (0.9.0-rc1): `grants` = remote integrations run in
   delegated mode, so a key's runs use an agent's MCP tools only as granted per agent. Keys may carry
   `bound: true` (issued to an integration; holds no grants). Grants: `GET /api/api-keys/agents` →
   `{agents:[{id,name}]}`, then `GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent` (the
@@ -2181,7 +2191,9 @@ on the 0.8.8 line. Gated on config fields and exact capability versions, never o
 ```
 GET    /api/code-environments/:id/status          machine state + registered workspaces (BUILT, CodeEnvironmentsApi.status)
 PATCH  /api/code-environments/conversations/:id/decision   move/attach/detach/recover a saved chat (BUILT)
-GET    /api/code-environments                     the user's machines + pairable control planes (BUILT, Settings)
+GET    /api/code-environments                     the user's machines + pairable control planes (BUILT, Settings);
+                                                  0.9.0-rc1 adds `setupInstance?`, the address `lc-code setup` takes (absent
+                                                  when this user can't approve a computer)
 POST   /api/code-environments/pairings            pair a personal machine; one-time worker command (BUILT, Settings)
 PATCH  /api/code-environments/:id/settings        File changes / Commands and code permissions (BUILT, Settings)
 DELETE /api/code-environments/:id                 revoke and remove a machine (BUILT, Settings)
@@ -2234,11 +2246,11 @@ POST   /api/code-environments                     admin register (MANAGE_CODE_EN
   in reach; `acceptEdits` / `fullAccess` also need each machine's `configSchema.permissions` to offer
   `allow` (`CodeApproval`). Saved conversations carry `codeApprovalMode`; a chat without one opens on
   the device's last pick.
-- `POST /api/convos/:id/code-approval-mode` (0.8.10-rc1, 4da18bf62) body `{mode}` (NOT `arg`-wrapped)
+- `POST /api/convos/:id/code-approval-mode` (0.9.0-rc1, 4da18bf62) body `{mode}` (NOT `arg`-wrapped)
   → 200 `{conversationId, codeApprovalMode}`; 400 unknown mode, 404 not the caller's chat or not saved
   yet. A run reads the stored mode before each gated call, so it reaches a reply already running.
   (BUILT: a pick in a saved chat, in order; the code-approval card's "Allow edits in this chat".)
-- Multiple workspaces (0.8.10-rc1, 6cd9b6777): a selection may carry `additionalWorkspaceIds` (1–8,
+- Multiple workspaces (0.9.0-rc1, 6cd9b6777): a selection may carry `additionalWorkspaceIds` (1–8,
   other roots on the same machine; `workspaceId` stays the default) where the machine's
   `configSchema.workspaces.allowAdditionalWorkspaces` is true; agents carry
   `code_additional_workspace_ids` (LIST route). A server code action's args name its `workspace`.
@@ -2457,8 +2469,8 @@ Gemini Hydrogen (isGeminiHydrogen, gemini-4-hydrogen in google defaultModels)  n
 ### v0.8.9 +dev partial sync (untagged dev commit 0688779b, 2026-12-10) — endpoint index
 
 Range `d4e85d22..0688779b` (1,178 commits); `package.json` still reports v0.8.9, so every build in the
-range does too. The next line is assumed to be 0.8.10-rc1: every new gate is
-`supportsFeature(detected, "0.8.10-rc1", landedDate)` (VERSION_GATES.md). Built in wave 1 of this sync
+range does too. The release that followed is 0.9.0-rc1: every new gate is
+`supportsFeature(detected, "0.9.0-rc1", landedDate)` (VERSION_GATES.md). Built in wave 1 of this sync
 unless marked otherwise; wave 2 items are marked NOT BUILT. Entries already detailed above (paged
 files and catalog, upload types, projects, schedule run grants, Assistants removal, agent VIEW summary,
 temporary-chat memories, refresh bodies, API key grants, code approval mode, additional workspaces,
@@ -2639,8 +2651,8 @@ GET  /api/config                  modelSpecs.list[].vision (BUILT: false hides C
 
 ### v0.8.9 +dev partial sync (untagged dev commit 64f26ef0, 2026-12-22) — endpoint index
 
-Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The next line is assumed to be
-0.8.10-rc1. Entries marked "no change" needed none on mobile. Gated paths and config opt-ins have
+Range `0688779b..64f26ef0`; `package.json` still reports v0.8.9. The release that followed is
+0.9.0-rc1. Entries marked "no change" needed none on mobile. Gated paths and config opt-ins have
 their rows in VERSION_GATES.md; everything else is announced by the response itself.
 
 **Removed endpoints**
@@ -2660,10 +2672,34 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 reports findings (not_in_artifact explained), asks
                                                 before opening a link; rename, delete, versions
                                                 with restore, public link on/off and copy with
-                                                SHARE + exhibitsPublicLinks. Not built: archive and
+                                                SHARE + exhibitsPublicLinks. A live page's
+                                                tools/call is served on Android (next entry) and
+                                                answered {ok:false, code:'off'} elsewhere, where
+                                                the viewer offers the web client instead; its
+                                                exhibit/link-refused shows a notice. isLive marks a
+                                                library row while config exhibitsLive is set, and the
+                                                link sheet lists version.live's tools; <server>/a/<id>
+                                                ?v=N links open in the viewer. Not built: archive and
                                                 the Archived tab, copy and create, editing, ACL
                                                 sharing, draft previews, the 8 s silence timeout
                                                 report, and live auto-open of a version a run saves)
+POST /api/artifacts/embeds {ticket}             artifacts inside artifacts (0.9.0-rc1, BUILT): what a
+                                                place in a page shows, {isShown, title, url, scope,
+                                                isPlain?, links?, artifactId?, version?, live?}; 404
+                                                absent, 429 too_many_embeds
+GET /api/artifacts/:id/versions/:n|live/embeds  places a public link's visitors would see empty,
+                                                {places:[{name, title?, reason}]} (0.9.0-rc1, BUILT:
+                                                link sheet, when the link state has hasEmbeds)
+GET|POST /api/artifacts/:id/versions/:n/consent what a live page may read, and the user's answer
+                                                {allowed, asked, digest} (0.9.0-rc1, BUILT on
+                                                Android 0.9.0-rc1+ with config exhibitsLive: native
+                                                sheet, review and withdraw from the bar)
+DELETE /api/artifacts/:id/consent               withdraws it, for every version (BUILT, as above)
+POST /api/artifacts/:id/versions/:n/calls       runs a live page's tool calls, one NDJSON line per
+                                                answer in any order (BUILT, as above). Served only
+                                                where the browser enforces Connection-Allowlist:
+                                                Chromium 152+ and /exhibit/check/open reached while
+                                                /exhibit/check/closed is not
 /api/share/artifact/:linkId, /share/artifact    public artifact links (BUILT: the viewer makes,
                                                 keeps and withdraws the link and copies
                                                 <server>/share/artifact/<linkId>; opening one in
@@ -2685,7 +2721,8 @@ GET /api/share/link/:conversationId/artifacts   artifacts a chat showed (BUILT: 
                                                 (MARKETPLACE PUBLISH + SHARE on the source): dry-run
                                                 review with warnings to acknowledge, a source
                                                 already listed publishes a new version, "All users"
-                                                is a listing ACL write after publish. Not built:
+                                                is the publish's `audience` (0.9.0-rc1) or, on
+                                                an older server, a listing ACL write after it. Not built:
                                                 the moderator queue, a "Selected people" audience,
                                                 and connecting an installed MCP server that needs
                                                 sign-in from the listing page)
@@ -2698,27 +2735,27 @@ GET|PUT /api/projects/:id/chats, DELETE …/chats/:chatId, GET …/chats/:chatId
                                                 Share with project (SHARE_CHATS); files show who
                                                 added them; owner-only actions hidden by
                                                 permissions bits. Chat routes gated supportsFeature
-                                                0.8.10-rc1 / 2026-12-20. A chat in no project is
+                                                0.9.0-rc1 / 2026-12-20. A chat in no project is
                                                 not offered a project to share into)
 /api/skills/:id/revisions*, /api/skills/suggestions*
                                                 adaptive skills (BUILT: skill page › Self-improve,
                                                 Suggestions, History for the author; skill
                                                 approvals read "Improve skill …" with a diff;
-                                                gated featureSupport 0.8.10-rc1 / 2026-12-18,
+                                                gated featureSupport 0.9.0-rc1 / 2026-12-18,
                                                 probed once per page on an unplaced server)
 POST /api/skills/import/github                  install a skill from GitHub (BUILT: skills list ›
                                                 More › Install from GitHub; gated supportsFeature
-                                                0.8.10-rc1 / 2026-12-22 and
+                                                0.9.0-rc1 / 2026-12-22 and
                                                 interface.skills.githubImport != false)
 GET|POST /api/convos/import/jobs[/:id]          background import jobs (BUILT: Settings › Privacy &
                                                 data › Import conversations, preview then confirm,
-                                                polled; gated supportsFeature 0.8.10-rc1 /
+                                                polled; gated supportsFeature 0.9.0-rc1 /
                                                 2026-12-21); older servers use the legacy import,
                                                 which now answers {imported, failed}
 GET /api/schedules/runs/:runId/stream           reattach to a private scheduled run (BUILT: the
                                                 fixed-run review follows a generating run read-only;
                                                 404 = the run ended or changed; gated
-                                                supportsFeature 0.8.10-rc1 / 2026-12-11)
+                                                supportsFeature 0.9.0-rc1 / 2026-12-11)
 /api/integrations/*                             GitHub accounts in Settings (BUILT: list, add for
                                                 pulls, default, reconnect, disconnect; the connect
                                                 response's oauth_csrf cookie seeds the in-app sign-in;
@@ -2809,13 +2846,69 @@ KnownEndpoints                    + scaleway (BUILT)
 /api/agents/v1/*                  upstream-flagged breaking changes; mobile does not call these
 ```
 
+### v0.9.0-rc1 sync (`94707095c46a`, 2026-12-25) — endpoint index
+
+Range `64f26ef0..94707095`. The artifact routes added here (embeds, consent, calls) are described with
+the artifact library in the section above.
+
+**Built**
+```
+POST /api/auth/register           503 code REGISTRATION_NOT_READY (worded, retryable)
+PUT  /api/keys                    an OpenAI endpoint with a user-provided address needs the user's own
+                                  key with it (gated, VERSION_GATES.md)
+GET  /api/config                  + exhibitsLive; interface.customWelcome may be a map of language tag
+                                  to text (decoded, not shown)
+artifact types                    + isLive, version.live / embeds, hasEmbeds on the link state; codes
+                                  live_*, embeds_*, too_many_*; the tool result's `live` list of
+                                  [server, tool]
+sync frame                        unfinished calls carry their arguments so far, and later argument
+                                  deltas name only their step's index
+DELETE /api/convos, /convos/all   + arg.trashFiles: the deleted chats' files that nothing else uses move
+                                  to Trash; the response adds filesPending while some still move (gated,
+                                  VERSION_GATES.md)
+GET  /api/mcp/:server/auth-values + authValues (non-sensitive) and signedIn; fails when the stored values
+                                  can't be read, instead of answering them unset
+customUserVars                    + optional: true: not needed to connect
+schedules run now                 further skipped codes (worded)
+endpointsConfig.agents            + defaultDeferLoading: a newly added MCP tool starts deferred
+POST /api/api-keys                + ownChatsOnly: true: the key reaches only the chats it received an
+                                  answer in, fixed at creation; the list returns it (gated,
+                                  VERSION_GATES.md)
+Marketplace publish               + audience (private | tenant), shared once approved: the preview's
+                                  `published` says whether the author still chooses it, the response's
+                                  `shared` whether it is now shared
+agent, listing, spec descriptions {{user.name}} is filled with the reader's name on the client; without a
+                                  name it goes, with its comma (core/common insertUserName)
+stream error types                + endpoint_address_blocked, code_environment_refused, sdk_runtime_*, a2a_*
+custom endpoints                  + addressBlocked: true
+tool cards                        a2a_step, a2a_files; error part a2a_answer_revised is a note
+GET  /api/agents/a2a/:id          what a remote A2A agent the role may pick says about itself -> {name,
+                                  description, host}; 404 sdk_runtime_unavailable, 503 a2a_unavailable.
+                                  Needs AGENTS CREATE; read when one is picked in the editor
+endpointsConfig.agents            + a2aAgents: [{id, label}] the role may pick (absent when none),
+                                  a2aServing: true: the editor shows the agent's A2A address
+agent create, update, /expanded   + sdk_runtime: {id, protocolVersion: 1} | null, memory_access: read | none
+                                  | null (writing is the `memory` tool), allow_parameter_overrides,
+                                  allow_caller_instructions: boolean | null (both on until chosen). All sent
+                                  only when changed (gated, VERSION_GATES.md)
+GET  /api/agents                  rows + runtime: a2a | other, in place of sdk_runtime; a handoff takes
+                                  neither, a subagent only a2a. GET /api/agents/:id carries neither field
+```
+
+**Not built yet**
+```
+/api/share/artifact/:linkId/embeds, /api/share/:shareId/artifacts/embeds
+                                  places in public artifacts and shared chats (neither opens in the app)
+/api/agents/a2a/v1/*              the A2A server: API-key routes, not for the app
+```
+
 ### Other
 ```
 GET/POST/DELETE /api/presets
 GET/POST/PUT/DELETE /api/prompts
 GET/POST/DELETE /api/tags
 GET/POST/PATCH/DELETE /api/share
-GET /api/balance            (0.8.9 adds allotment + allottedAt, always sends lastRefill; 0.8.10-rc1 adds
+GET /api/balance            (0.8.9 adds allotment + allottedAt, always sends lastRefill; 0.9.0-rc1 adds
                             refillAnchor: ISO with offset, periods aligned to it, or null). Read only while
                             balance.enabled; besides Settings, the drawer's Usage row (re-read on open after
                             30 s), the chat (on open, after each turn, on a token_balance refusal) and a

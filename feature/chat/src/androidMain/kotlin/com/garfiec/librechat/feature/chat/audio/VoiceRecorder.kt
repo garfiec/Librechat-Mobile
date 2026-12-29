@@ -30,6 +30,9 @@ class VoiceRecorder(
     val isRecording: Boolean
         get() = isCurrentlyRecording
 
+    /** The loudest sample since the last call, 0–32767; 0 when nothing is recording. */
+    fun peakAmplitude(): Int = runCatching { mediaRecorder?.maxAmplitude }.getOrNull() ?: 0
+
     val mimeType: String
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "audio/ogg"

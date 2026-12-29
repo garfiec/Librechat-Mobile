@@ -170,11 +170,16 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artifacts</string>
-    <string name="artifacts_description">Enable artifact generation</string>
+    <string name="artifacts_description">Pages, documents and diagrams the agent makes.</string>
     <string name="artifacts_mode_off">Off</string>
     <string name="artifacts_mode_default">Default</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
     <string name="artifacts_mode_custom">Custom</string>
+    <string name="artifacts_choice_in_chat">In chat</string>
+    <string name="artifacts_choice_library">Library</string>
+    <string name="artifacts_in_chat_note">Artifacts live in the message that made them.</string>
+    <string name="artifacts_library_title">Saved to your Artifact Library</string>
+    <string name="artifacts_library_note">The agent can come back and change them. Every version is kept, and you can share them.</string>
     <string name="label_end_after_tools">End After Tools</string>
     <string name="end_after_tools_description">Stop after tool execution completes</string>
     <string name="label_hide_sequential_outputs">Hide Sequential Outputs</string>
@@ -517,4 +522,44 @@
     <string name="listing_error_removed">This listing was removed.</string>
     <string name="listing_error_disabled">The marketplace is turned off for this kind of listing.</string>
     <string name="listing_error_server">The server could not be set up. Try again later.</string>
+
+    <!-- What an agent runs on, who may change it, and its memories (0.9.0-rc1) -->
+    <string name="agent_remote_badge">Remote agent</string>
+    <string name="agent_runs_on">Runs on</string>
+    <string name="agent_runs_on_model">A model you set up here</string>
+    <string name="agent_remote_checking">Checking %1$s…</string>
+    <string name="agent_remote_failed">%1$s could not be reached, or refused the connection. You can still save this agent.</string>
+    <string name="agent_remote_missing">%1$s (not available)</string>
+    <string name="agent_remote_note">The remote agent uses its own model, instructions and tools. The model, instructions and files set here stay saved, but are not used.</string>
+    <string name="agent_remote_clears">Saving removes these settings from the agent: %1$s.</string>
+    <string name="agent_remote_refused">This agent still has settings that a remote agent cannot run with: %1$s. Remove them and save.</string>
+    <string name="agent_remote_unlisted">“%1$s” is not one of the remote agents you can choose here. It stays until you choose something else.</string>
+    <string name="agent_remote_conflict_handoffs">Handoffs</string>
+    <string name="agent_remote_conflict_chain">Chain</string>
+    <string name="agent_model_missing">Choose a model</string>
+    <string name="subagent_remote_note">%1$s runs outside LibreChat and receives what this agent writes to it.</string>
+    <string name="agent_a2a_address">A2A address</string>
+    <string name="agent_a2a_address_copy">Copy A2A address</string>
+    <string name="agent_a2a_address_description">Other apps can call this agent over A2A at this address, with an agent API key.</string>
+    <string name="agent_callers_title">People who use this agent may</string>
+    <string name="agent_callers_parameters">Change model parameters</string>
+    <string name="agent_callers_parameters_description">For their own chat or API request: reasoning effort in chat, and also temperature, top P, penalties and a lower output limit through the API.</string>
+    <string name="agent_callers_instructions">Add their own instructions</string>
+    <string name="agent_callers_instructions_description">Added after this agent’s instructions, never in place of them. Added instructions can still change how the agent behaves. This covers the instructions of a project and those sent through the API.</string>
+    <string name="builtin_memory">Memory</string>
+    <string name="builtin_memory_desc">Lets this agent remember useful details about you as you chat, and update or forget them when they change.</string>
+    <string name="agent_memory_title">What this agent does with memories</string>
+    <string name="agent_memory_info">Memories are details that a person’s agents keep about them. Choose what this agent may do with them.</string>
+    <string name="agent_memory_unset">Nothing chosen yet. In chats and scheduled runs, the agent reads memories unless another agent called it. API calls and events sent with an API key get none until you choose.</string>
+    <string name="agent_memory_update">Read and update</string>
+    <string name="agent_memory_update_description">Knows the memories and can save, change or delete them.</string>
+    <string name="agent_memory_read">Read only</string>
+    <string name="agent_memory_read_description">Knows the memories but can’t change them.</string>
+    <string name="agent_memory_none">Never</string>
+    <string name="agent_memory_none_description">Gets no memories and saves none.</string>
+    <string name="agent_memory_scope_title">Where memories are kept</string>
+    <string name="agent_memory_scope_user">Shared memory</string>
+    <string name="agent_memory_scope_user_description">Uses the memories saved to your account, shared with your other agents.</string>
+    <string name="agent_memory_scope_agent">This agent only</string>
+    <string name="agent_memory_scope_agent_description">This agent keeps its own memories, apart from your shared memories and from other agents. It won’t see the memories you’ve already saved.</string>
 </resources>

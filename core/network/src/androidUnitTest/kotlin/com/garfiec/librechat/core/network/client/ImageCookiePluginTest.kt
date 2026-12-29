@@ -280,9 +280,8 @@ class ImageCookiePluginTest {
     }
 
     /**
-     * `HttpRedirect` copies every header to the new target and strips only `Authorization`, and
-     * `stripCustomHeaders` unpicks only the *user's* cookie segments — so without the plugin's own
-     * `HttpSend` guard a `/images/` 302 off-domain hands the refresh token to a foreign host.
+     * The refresh token must never reach a foreign host, and must be back on the request when the
+     * chain returns to a secured image.
      */
     @Test
     fun `strips the cookie on a cross-authority redirect and re-applies on return`() = runTest {
@@ -474,7 +473,7 @@ class ImageCookiePluginTest {
      * The one-shot retry has to be one shot per SEND, not per call chain.
      *
      * Ktor copies request attributes onto every redirect hop (`takeFromWithExecutionContext` ends
-     * in `putAll`, and only `Authorization` is stripped), and `HttpRedirect` is installed outside
+     * in `putAll`), and `HttpRedirect` is installed outside
      * this plugin — so each hop re-enters here carrying the previous hop's flag. A boolean burns
      * the budget for the whole chain; keyed by the token it was burned for, a genuinely different
      * cookie on the wire re-arms exactly one more.

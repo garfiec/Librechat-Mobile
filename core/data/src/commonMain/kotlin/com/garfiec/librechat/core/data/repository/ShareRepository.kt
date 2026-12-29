@@ -2,7 +2,10 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactAddress
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
@@ -94,6 +97,12 @@ interface ShareRepository {
      * can't use the owner's download route). A `text`-source file comes back as its text.
      */
     suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String? = null): Result<ByteArray>
+
+    /** The address of an artifact shared with a chat or by a public link; 404 for every reason it can't be read. */
+    suspend fun getSharedArtifact(source: SharedArtifactSource): Result<SharedArtifactAddress>
+
+    /** What a reader of [source] may see in the place of its page that holds [ticket]. */
+    suspend fun openSharedPlace(source: SharedArtifactSource, ticket: String): Result<ArtifactPlace>
 
     /**
      * Copies a shared conversation into the caller's account so they can carry it on

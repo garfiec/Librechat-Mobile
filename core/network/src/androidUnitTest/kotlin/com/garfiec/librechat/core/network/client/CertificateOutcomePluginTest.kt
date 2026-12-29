@@ -7,6 +7,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.IOException
@@ -22,9 +26,14 @@ class CertificateOutcomePluginTest {
 
     private val registry = CertificateTrustRegistry(now = { 1L })
 
-    private fun client(failure: Throwable?) = HttpClient(
-        MockEngine { if (failure != null) throw failure else respond("ok") },
-    ) {
+    private fun client(failure: Throwable?) =
+        client(MockEngine { if (failure != null) throw failure else respond("ok") })
+
+    private fun clientAnswering400(page: String) = client(
+        MockEngine { respond(page, HttpStatusCode.BadRequest, headersOf(HttpHeaders.ContentType, "text/html")) },
+    )
+
+    private fun client(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = false
         install(CertificateOutcomePlugin) { registry = this@CertificateOutcomePluginTest.registry }
     }
@@ -66,6 +75,30 @@ class CertificateOutcomePluginTest {
         assertThat((thrown as CertificateRejectedException).problem).isEqualTo(CertificateProblem.WrongHost)
         assertThat(registry.endpoints.value.getValue("chat.example.com:8443").failure?.problem)
             .isEqualTo(CertificateProblem.WrongHost)
+    }
+
+    @Test
+    fun `nginx's 400 page for a client certificate is a certificate failure`() = runTest {
+        val pages = mapOf(
+            "<title>400 No required SSL certificate was sent</title>" to CertificateProblem.ClientCertificateRequired,
+            "<title>400 The SSL certificate error</title>" to CertificateProblem.ClientCertificateRejected,
+        )
+        pages.forEach { (page, problem) ->
+            val thrown = runCatching {
+                clientAnswering400(page).get("https://chat.example.com/api/config")
+            }.exceptionOrNull()
+
+            assertThat((thrown as CertificateRejectedException).problem).isEqualTo(problem)
+            assertThat(registry.endpoints.value.getValue("chat.example.com:443").failure?.problem).isEqualTo(problem)
+        }
+    }
+
+    @Test
+    fun `any other 400 page is left for the caller to read`() = runTest {
+        val response = clientAnswering400("<h1>Bad Request</h1>").get("https://chat.example.com/api/config")
+
+        assertThat(response.bodyAsText()).isEqualTo("<h1>Bad Request</h1>")
+        assertThat(registry.endpoints.value["chat.example.com:443"]?.failure).isNull()
     }
 
     @Test

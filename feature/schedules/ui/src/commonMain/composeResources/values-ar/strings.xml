@@ -168,4 +168,9 @@
     <string name="fixed_run_live_reconcile">تغيّر هذا التشغيل. تحقّق من وجود مراجعة جديدة أو اطّلع على نتيجته في النشاط.</string>
     <string name="fixed_run_live_interrupted">انتهى البث الخاص مبكرًا. تحقّق من هذا التشغيل قبل اتخاذ إجراء آخر.</string>
     <string name="fixed_run_live_reconnect">إعادة الاتصال بهذا التشغيل</string>
+    <string name="schedule_run_skipped_overlap">هناك تشغيل جارٍ بالفعل. حاول مرة أخرى عندما ينتهي.</string>
+    <string name="schedule_run_skipped_balance">تم تخطي التشغيل: الرصيد غير كافٍ.</string>
+    <string name="schedule_run_skipped_capacity">عدد التشغيلات الجارية كبير جدًا الآن. حاول مرة أخرى بعد قليل.</string>
+    <string name="schedule_run_skipped_rate_limited">عدد الرسائل كبير جدًا. حاول مرة أخرى بعد قليل.</string>
+    <string name="schedule_run_now_failed">تعذّر بدء التشغيل. حاول مرة أخرى.</string>
 </resources>

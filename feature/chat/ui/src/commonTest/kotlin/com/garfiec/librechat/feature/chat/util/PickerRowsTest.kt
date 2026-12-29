@@ -267,4 +267,44 @@ class PickerRowsTest {
         assertFalse(rows.header("hdr:ep:openAI").expanded)
         assertTrue(rows.none { it is PickerRow.Model })
     }
+
+    // Models are listed for the blocked endpoint too: a cached list can predate the block.
+    private val blocked = PickerInputs(
+        endpointConfigs = mapOf(
+            "openAI" to EndpointConfig(),
+            "Gateway" to EndpointConfig(modelDisplayLabel = "Our gateway", addressBlocked = true),
+        ),
+        availableModels = mapOf("openAI" to listOf("gpt-4o"), "Gateway" to listOf("m1")),
+        expandAll = true,
+    )
+
+    @Test
+    fun aBlockedEndpointIsOneDisabledHeaderWithNothingUnderIt() {
+        val rows = pickerRows(
+            blocked.copy(
+                modelSpecs = ModelSpecs(list = listOf(spec("Fast", group = "Gateway", endpoint = "Gateway"))),
+                endpointKeyStates = mapOf("Gateway" to KeyState.Unset),
+                favoriteModelKeys = setOf("Gateway::m1"),
+            ),
+        )
+        assertEquals(listOf("hdr:ep:openAI", "model:openAI::gpt-4o", "hdr:ep:Gateway"), rows.map { it.key })
+        val header = rows.header("hdr:ep:Gateway")
+        assertTrue(header.blocked)
+        assertEquals(HeaderLabel.Text("Our gateway"), header.label)
+        assertEquals(null, header.expandKey)
+        assertEquals(null, header.keyHint)
+    }
+
+    @Test
+    fun aSpecOnABlockedEndpointIsNotListed() {
+        val specs = ModelSpecs(list = listOf(spec("Fast", endpoint = "Gateway"), spec("Plain", endpoint = "openAI")))
+        val listed = pickerRows(blocked.copy(modelSpecs = specs)).filterIsInstance<PickerRow.Spec>()
+        assertEquals(listOf("spec:Plain"), listed.map { it.key })
+    }
+
+    @Test
+    fun aBlockedEndpointIsNotListedWhereItsRowsWouldNotBe() {
+        assertTrue(pickerRows(blocked.copy(modelSelect = false)).none { "Gateway" in it.key })
+        assertTrue(pickerRows(blocked.copy(searchQuery = "gate")).none { "Gateway" in it.key })
+    }
 }

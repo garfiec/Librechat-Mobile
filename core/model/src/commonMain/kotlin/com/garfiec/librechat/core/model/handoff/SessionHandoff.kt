@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * Session handoff (0.8.10-rc1, `/api/agents/session-handoff`): the chat's selected branch up to
+ * Session handoff (0.9.0-rc1, `/api/agents/session-handoff`): the chat's selected branch up to
  * [anchor] is copied into a new chat that [targetAgent] continues from [input]. Strict on the server:
  * [lineage] is the branch from its first row to [anchor] (at most 64 UUIDs, no repeats, ending at the
  * anchor), [targetAgent] a saved agent's id, and [input] at most 64 KiB and not blank.
@@ -83,7 +83,7 @@ object HandoffErrorCode {
     const val UNAVAILABLE = "HANDOFF_UNAVAILABLE"
 }
 
-/** `GET /api/agents/handoff-targets` (0.8.10-rc1): a model spec offered as an agent's handoff target. */
+/** `GET /api/agents/handoff-targets` (0.9.0-rc1): a model spec offered as an agent's handoff target. */
 @Serializable
 data class HandoffTarget(
     /** `model_spec__<hash>`, the id an agent's handoff edge names. */

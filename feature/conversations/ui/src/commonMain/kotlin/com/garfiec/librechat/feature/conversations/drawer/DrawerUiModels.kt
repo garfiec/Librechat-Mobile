@@ -136,6 +136,8 @@ data class DrawerUiState(
     // Version-gated (v0.8.7+): whether the pin/unpin action is offered. Older servers lack
     // POST /api/convos/pin, so the action is hidden there.
     val pinEnabled: Boolean = false,
+    /** The delete dialog offers to move the chat's files to Trash. */
+    val canTrashFiles: Boolean = false,
     // Version-gated (v0.8.7+) and PROJECTS USE: whether the Projects tab and move-to-project are offered.
     val projectsEnabled: Boolean = false,
     /** PROJECTS CREATE on top of [projectsEnabled]: the Projects tab's + and the picker's new-project row. */

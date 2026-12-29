@@ -949,7 +949,7 @@
     <string name="code_execution_title">Execução de código</string>
     <string name="code_execution_summary">Máquinas, pareamento e padrões do espaço de trabalho</string>
     <string name="code_environments">Ambientes de código</string>
-    <string name="code_environments_description">Conecte um worker librechat-code isolado em execução em uma VM que você controla. O worker se conecta de saída e deve ser configurado com seu próprio sandbox e política de rede.</string>
+    <string name="code_environments_description">Deixe os agentes trabalharem em uma pasta do seu próprio computador ou servidor, dentro de um sandbox. O computador não precisa de nenhuma porta aberta.</string>
     <string name="default_stateful_workspace">Espaço de trabalho persistente padrão</string>
     <string name="default_stateful_workspace_description">Aplicado ao criar um novo agente. Agentes existentes mantêm o escopo de espaço de trabalho atual.</string>
     <string name="stateful_code_environment_user">Espaço de trabalho do usuário (recomendado)</string>
@@ -1025,7 +1025,7 @@
     <string name="code_setup_commands">Comandos no espaço de trabalho</string>
     <string name="code_setup_enabled">Ativado</string>
     <string name="code_setup_disabled">Desativado</string>
-    <string name="code_setup_plane">Plano de controle autorizado</string>
+    <string name="code_setup_plane">Onde adicionar este computador</string>
     <string name="code_setup_plane_unavailable">O plano de controle selecionado não está mais disponível.</string>
     <string name="code_setup_verify">Aprove apenas uma configuração que você iniciou. Compare o código de verificação e a impressão digital da chave pública com os exibidos na sua máquina.</string>
     <string name="code_setup_command_warning">Comandos podem modificar arquivos independentemente da configuração de gravação de arquivos do espaço de trabalho. Desativar a gravação de arquivos não torna os comandos somente leitura.</string>
@@ -1153,8 +1153,8 @@
     <string name="notifications_system_settings_description">Som, tela de bloqueio e mais, nas configurações do dispositivo</string>
     <string name="notifications_scheduled">Conversas agendadas</string>
     <string name="notifications_scheduled_description">Quando uma conversa agendada é executada ou o seu servidor pausa uma</string>
-    <string name="server_certificates">Certificados dos servidores</string>
-    <string name="server_certificates_subtitle">Como o certificado de segurança de cada servidor salvo é considerado confiável</string>
+    <string name="server_certificates">Certificados</string>
+    <string name="server_certificates_subtitle">Confiança do servidor e certificados de cliente para cada servidor salvo</string>
     <string name="server_certificates_cleartext">Conexão não criptografada (http), sem certificado</string>
     <string name="server_certificates_change_warning">Avisar se a autoridade de um servidor mudar</string>
     <string name="server_certificates_change_warning_hint">Detecta inspeção por uma rede de trabalho ou um app</string>
@@ -1198,4 +1198,18 @@
     <string name="import_error_update">Não foi possível atualizar a importação. Tente novamente.</string>
     <string name="import_error_read">Não foi possível ler o arquivo escolhido.</string>
     <string name="import_error_previews">Esta exportação contém saídas de ferramentas encurtadas, que seriam importadas incompletas. Exporte as conversas novamente pela web.</string>
+    <string name="follow_response">Acompanhar o texto novo enquanto uma resposta é escrita</string>
+    <string name="follow_response_desc">Quando desativado, o chat fica onde você rolar</string>
+    <string name="hands_free_conversation">Conversa com as mãos livres</string>
+    <string name="hands_free_conversation_desc">Depois que a resposta ao que você disse é lida em voz alta, o microfone é ligado de novo. Ele desliga se você não disser nada, sair do chat ou tocar em Parar. Requer Enviar quando eu parar de falar, Parar quando eu pausar e Ler as respostas em voz alta.</string>
+    <string name="hands_free_conversation_missing">Para funcionar, também requer: %1$s</string>
+    <string name="api_key_own_chats">Apenas chats de que esta chave já participou</string>
+    <string name="api_key_own_chats_label">Apenas chats próprios</string>
+    <string name="api_key_own_chats_note">A chave pode continuar um chat a partir da última resposta que recebeu e ver o que veio antes dela. Seus outros chats, e tudo o que você adicionar depois, ficam fora do alcance dela. Você não pode alterar isto depois de criar a chave.</string>
+    <string name="code_environment_connect">Conectar um computador</string>
+    <string name="code_environment_connect_description">Execute estes comandos nesse computador (macOS, Linux ou WSL2). A configuração pergunta qual pasta os agentes podem usar e o que podem fazer nela, e depois abre uma página de aprovação no navegador dele. Aprove lá ou cole abaixo o link da página para aprovar aqui.</string>
+    <string name="code_environment_connect_bun">Com Bun em vez de npm, instale com: %1$s</string>
+    <string name="code_environment_use_pairing_code">Usar um código de pareamento</string>
+    <string name="code_setup_only_plane">Este computador será adicionado em %1$s.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Certificado de cliente</string>
 </resources>

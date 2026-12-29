@@ -37,6 +37,7 @@ class ArchivedConversationsViewModelTest {
     private val conversationRepository = mockk<ConversationRepository>()
     private val configRepository = mockk<ConfigRepository> {
         every { endpointConfigs } returns MutableStateFlow(emptyMap())
+        every { detectedBackend } returns MutableStateFlow(null)
         every { startupConfig } returns MutableStateFlow(null)
         every { serverUrl } returns flowOf("https://srv")
     }
@@ -226,13 +227,13 @@ class ArchivedConversationsViewModelTest {
 
     @Test
     fun `a failed delete is reported`() = runTest(testDispatcher) {
-        coEvery { conversationRepository.delete("c1") } returns Result.Error(message = "boom")
+        coEvery { conversationRepository.delete("c1", trashFiles = true) } returns Result.Error(message = "boom")
         val viewModel = viewModel()
         advanceUntilIdle()
         val event = backgroundScope.async { viewModel.events.first() }
         advanceUntilIdle()
 
-        viewModel.deleteConversation("c1")
+        viewModel.deleteConversation("c1", trashFiles = true)
         advanceUntilIdle()
 
         assertThat(event.await())

@@ -112,6 +112,10 @@
     <string name="skill_toggle_rendered">Show rendered</string>
     <string name="skill_share">Share</string>
     <string name="skill_use_in_chats">Use in my chats</string>
+    <!-- Under "Use in my chats" while it is off -->
+    <string name="skill_use_in_chats_off_info">While off, only agents whose creator selected this skill can use it.</string>
+    <string name="skill_selected_agents">Allow in agents that selected it</string>
+    <string name="skill_selected_agents_info">An agent's creator can pick this skill for that agent. Turn this off to keep the skill out of those agents too.</string>
     <string name="skill_sharing">Sharing</string>
     <string name="skill_share_private">Private</string>
     <string name="skill_share_load_failed">Couldn't load sharing</string>

@@ -53,6 +53,7 @@ import com.garfiec.librechat.core.network.api.TagsApi
 import com.garfiec.librechat.core.network.api.TracesApi
 import com.garfiec.librechat.core.network.api.UserApi
 import com.garfiec.librechat.core.network.client.CertificateTrustRegistry
+import com.garfiec.librechat.core.network.client.ClientCertificateStore
 import com.garfiec.librechat.core.network.client.PermissionDeniedSignal
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.SwitchGate
@@ -77,6 +78,7 @@ class DataModuleVerificationTest {
                 HttpClient::class,
                 CertificateTrustRegistry::class,
                 ServerTrustStore::class,
+                ClientCertificateStore::class,
                 Json::class,
                 CoroutineDispatcher::class,
                 CoroutineScope::class,

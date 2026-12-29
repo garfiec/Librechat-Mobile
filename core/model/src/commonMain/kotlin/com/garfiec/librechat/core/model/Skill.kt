@@ -31,9 +31,9 @@ data class Skill(
     val fileCount: Int = 0,
     val alwaysApply: Boolean? = null,
     val isPublic: Boolean? = null,
-    /** How agent edits to it are handled (`SkillLearningModes`, 0.8.10-rc1); absent means off. */
+    /** How agent edits to it are handled (`SkillLearningModes`, 0.9.0-rc1); absent means off. */
     val learning: String? = null,
-    /** Set on a copy installed from a Marketplace listing (0.8.10-rc1). */
+    /** Set on a copy installed from a Marketplace listing (0.9.0-rc1). */
     val marketplace: MarketplaceCopy? = null,
     val tenantId: String? = null,
     val createdAt: String? = null,

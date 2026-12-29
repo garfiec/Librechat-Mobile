@@ -157,6 +157,8 @@
     <string name="search_footer_cached">캐시된 채팅만</string>
     <string name="search_footer_server">서버만</string>
     <string name="search_idle_hint">2자 이상 입력하면 이 기기에 캐시된 모든 채팅과 서버를 검색합니다.</string>
+    <string name="search_idle_hint_filtered">2자 이상 입력하면 필터와 일치하는 채팅을 검색합니다.</string>
+    <string name="search_chat_filters_failed">필터와 일치하는 채팅을 확인하지 못했습니다.</string>
     <string name="cd_expand_group">펼치기</string>
     <string name="cd_collapse_group">접기</string>
     <string name="cd_from_server">서버에서</string>

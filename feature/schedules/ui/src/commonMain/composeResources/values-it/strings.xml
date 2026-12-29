@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">Questa esecuzione è cambiata. Controlla se c'è una nuova revisione o guarda il risultato in Attività.</string>
     <string name="fixed_run_live_interrupted">Lo stream privato è terminato in anticipo. Controlla questa esecuzione prima di fare altro.</string>
     <string name="fixed_run_live_reconnect">Riconnetti a questa esecuzione</string>
+    <string name="schedule_run_skipped_overlap">Un'esecuzione è già in corso. Riprova quando sarà terminata.</string>
+    <string name="schedule_run_skipped_balance">Esecuzione saltata: saldo insufficiente.</string>
+    <string name="schedule_run_skipped_capacity">Al momento ci sono troppe esecuzioni in corso. Riprova tra poco.</string>
+    <string name="schedule_run_skipped_rate_limited">Troppi messaggi. Riprova tra poco.</string>
+    <string name="schedule_run_now_failed">Impossibile avviare l'esecuzione. Riprova.</string>
 </resources>

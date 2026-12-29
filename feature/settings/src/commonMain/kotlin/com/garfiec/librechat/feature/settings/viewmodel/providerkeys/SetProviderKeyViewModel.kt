@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.settings.viewmodel.providerkeys
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.BackendVersion
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
@@ -122,8 +123,7 @@ class SetProviderKeyViewModel(
     private fun settleForm(): Boolean {
         val configs = configRepository.endpointConfigs.value
         if (configs.isEmpty()) return false
-        val config = providerKeyConfig(endpointName, configs, configRepository.startupConfig.value)
-            ?: EndpointConfig(name = endpointName)
+        val config = resolveEndpoint()
         mutate {
             val settled = it.settledOn(config)
             settled.copy(form = it.heldDraft?.let { draft -> mergeDraft(settled.form, draft) } ?: settled.form)
@@ -217,9 +217,16 @@ class SetProviderKeyViewModel(
     }
 
     /** Re-reads the endpoint config on every call — config can change after `fetchEndpoints()`. */
-    private fun resolveEndpoint(): EndpointConfig =
-        providerKeyConfig(endpointName, configRepository.endpointConfigs.value, configRepository.startupConfig.value)
-            ?: EndpointConfig(name = endpointName)
+    private fun resolveEndpoint(): EndpointConfig {
+        val config =
+            providerKeyConfig(endpointName, configRepository.endpointConfigs.value, configRepository.startupConfig.value)
+                ?: EndpointConfig(name = endpointName)
+        // From 0.9.0-rc1 the server reads the key and the base URL as a pair from the user's record;
+        // before it, a base-URL-only OpenAI endpoint uses the server's own key.
+        val urlNeedsKey = config.userProvideURL == true &&
+            BackendVersion.supportsFeature(configRepository.detectedBackend.value, URL_NEEDS_KEY_MIN_VERSION, URL_NEEDS_KEY_LANDED)
+        return if (urlNeedsKey) config.copy(userProvide = true) else config
+    }
 
     /** [config]'s form, empty. */
     private fun blankForm(config: EndpointConfig): ProviderKeyFormState = when (val kind = resolveFormKind(endpointName, config)) {
@@ -587,9 +594,9 @@ class SetProviderKeyViewModel(
      * ([ProviderKeyFormState.ApiKeyAndOptionalBaseUrl]): the key whenever it is shown, the base
      * URL when a custom endpoint asks for it or it is an OpenAI-base endpoint's only field.
      *
-     * Deliberate divergence from web, which always requires the key: for a base-URL-only
-     * OpenAI-base endpoint the server reads the key from its own environment and only the base URL
-     * from the stored value, so the key is neither asked for nor sent.
+     * Deliberate divergence from web, which always requires the key: before 0.9.0-rc1 a base-URL-only
+     * OpenAI-base endpoint reads the key from the server's environment and only the base URL from the
+     * stored value, so there the key is neither asked for nor sent.
      */
     private fun apiKeyAndOptionalBaseUrl(form: ProviderKeyFormState.ApiKeyAndOptionalBaseUrl): BuildResult {
         val apiKey = if (form.showsApiKey) form.apiKey else ""
@@ -637,6 +644,9 @@ class SetProviderKeyViewModel(
 
     companion object {
         private const val KEY_DRAFT = "provider_key_draft"
+
+        private const val URL_NEEDS_KEY_MIN_VERSION = "0.9.0-rc1"
+        private const val URL_NEEDS_KEY_LANDED = "2026-12-23"
 
         private val GOOGLE_FIELDS = setOf(ProviderKeyField.GOOGLE_SERVICE_KEY, ProviderKeyField.GOOGLE_API_KEY)
         private val BEDROCK_FIELDS = setOf(

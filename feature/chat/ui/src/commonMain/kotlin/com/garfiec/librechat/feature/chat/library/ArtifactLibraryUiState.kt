@@ -13,6 +13,8 @@ data class LibraryArtifactRow(
     /** `html`, `react`, `document` or `diagram`. */
     val kind: String,
     val version: Int,
+    /** Its page reads live data on the web, on a server that has this turned on. */
+    val live: Boolean = false,
 )
 
 @Immutable
@@ -30,14 +32,10 @@ data class ArtifactLibraryUiState(
 )
 
 /** What went wrong with an action on the viewer, worded by the screen. */
-enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK, OUTDATED }
+enum class LibraryActionError { RENAME, DELETE, RESTORE, VERSIONS, LINK_REFUSED, OUTDATED, CONNECT }
 
 @Immutable
 data class LibraryVersionRow(val number: Int, val label: String?, val fileCount: Int)
-
-/** The public link: [url] when there is one. */
-@Immutable
-data class LibraryLinkUi(val url: String?, val busy: Boolean = false)
 
 @Immutable
 data class LibraryArtifactViewerUiState(
@@ -48,21 +46,23 @@ data class LibraryArtifactViewerUiState(
     val currentVersion: Int? = null,
     /** The signed address the frame loads; null while it is being read. */
     val url: String? = null,
+    /** Raised to load the page at [url] again. */
+    val round: Int = 0,
     val loading: Boolean = true,
     val failed: Boolean = false,
-    /** The page could not draw the artifact. */
+    /** The page could not draw the artifact, or did not answer. */
     val frameFailed: Boolean = false,
+    /** The artifact's address on the web, set once its page asked for live data, which is answered `off` here. */
+    val liveDataWebUrl: String? = null,
     val canRename: Boolean = false,
     val canDelete: Boolean = false,
     val canRestore: Boolean = false,
-    /** Public links are offered: the server allows them and the user may share the artifact. */
     val canShare: Boolean = false,
     val versions: List<LibraryVersionRow>? = null,
-    val link: LibraryLinkUi? = null,
     /** A link the artifact asked to open, waiting for the user's answer. */
     val pendingLink: String? = null,
     val actionError: LibraryActionError? = null,
-    /** Set once the artifact is deleted; the screen leaves. */
+    /** Set once the artifact is deleted, or the user gave up their access to it; the screen leaves. */
     val deleted: Boolean = false,
     val busy: Boolean = false,
 ) {

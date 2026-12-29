@@ -14,6 +14,8 @@ data class ApiKeysUiState(
     val isCreating: Boolean = false,
     val createdKey: ApiKey? = null,
     val deletingKeyId: String? = null,
+    /** The server can limit a new key to the chats it takes part in; the create dialog offers it. */
+    val canLimitToOwnChats: Boolean = false,
     /**
      * The server limits a key's runs to the MCP tools its owner granted per agent (`grants: true`):
      * the page says so, and each key offers its grants.

@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.request.MAX_MANUAL_SKILLS
 import com.garfiec.librechat.core.model.response.UploadRoute
+import com.garfiec.librechat.core.model.steer.QuoteReply
+import com.garfiec.librechat.core.model.steer.mergeReplies
 import com.garfiec.librechat.core.model.steer.mergeRestagedQuotes
 import com.garfiec.librechat.core.ui.components.ModelParameters
 import com.garfiec.librechat.feature.chat.components.AttachedFile
@@ -52,13 +54,19 @@ data class ComposerState(
      */
     val resolvingPickCount: Int = 0,
     /**
-     * Verbatim excerpts staged via the selection toolbar's "Add to chat" (v0.8.7, upstream
-     * #13868), one item each in the composer's attachment strip until a fresh send or a
+     * Verbatim excerpts staged with "Quote" on a selection (v0.8.7), one item each in the composer's attachment strip until a fresh send or a
      * composer-origin queue takes them. During a queued edit these are the edited item's own; the
      * draft's are stashed in `ComposerSnapshot`. Taken atomically at spec-mint time (`SendDispatchDelegate.takePendingQuotes`);
      * composer-origin steers leave them staged, and assistants endpoints never take them.
      */
     val pendingQuotes: List<String> = emptyList(),
+    /**
+     * Quoted passages with a reply written to each, one item each in the attachment strip. They go
+     * out inside the message's text ([messageText]), not in the request's `quotes`.
+     */
+    val pendingReplies: List<QuoteReply> = emptyList(),
+    /** The reply being written to a passage, while its sheet is open (`QuoteReplyDelegate`). */
+    val quoteReply: QuoteReplyDraft? = null,
     /**
      * Skill names picked for the next turn, one item each in the composer's attachment strip (deduped by name,
      * at most `MAX_MANUAL_SKILLS`). Taken with the quote chips by a fresh send or a composer-origin
@@ -90,7 +98,30 @@ data class ComposerState(
 ) {
     /** True while at least one intake is still in flight. See [resolvingPickCount]. */
     val isResolvingPickedFiles: Boolean get() = resolvingPickCount > 0
+
+    /** Something is being typed for the next message. */
+    val isBeingWritten: Boolean get() = inputText.isNotBlank() || quoteReply != null
+
+    /** What a send of this composer says: the staged replies, then the field's text. */
+    val messageText: String get() = mergeReplies(inputText.trim(), pendingReplies)
+
+    /** The text dictation writes to: the open reply while its mic is in use, else the field's. */
+    val dictationText: String get() = quoteReply?.takeIf { it.dictating }?.text ?: inputText
+
+    fun withDictation(text: String): ComposerState {
+        val reply = quoteReply?.takeIf { it.dictating } ?: return copy(inputText = text)
+        return copy(quoteReply = reply.copy(text = text))
+    }
 }
+
+/** A reply being written to [quote]. */
+@Immutable
+data class QuoteReplyDraft(
+    val quote: String,
+    val text: String = "",
+    /** Its mic was tapped, so what is dictated goes to [text]. */
+    val dictating: Boolean = false,
+)
 
 /** See [ComposerState.draftRestore]. [text] is set only when the draft had none. */
 @Immutable
@@ -132,7 +163,8 @@ sealed interface RemovedDraftItem {
     /** A picked skill; [heldBack] keeps a chip a new chat's first send held back waiting on the catalog. */
     data class Skill(val name: String, override val index: Int, val heldBack: Boolean) : RemovedDraftItem
 
-    data class Quote(val text: String, override val index: Int) : RemovedDraftItem
+    /** [reply] is null for a passage quoted without one; [index] is within its own kind. */
+    data class Quote(val text: String, override val index: Int, val reply: String? = null) : RemovedDraftItem
 }
 
 /**
@@ -225,6 +257,8 @@ data class ComposerSnapshot(
     val reasoningOverride: ReasoningOverride? = null,
     /** The staged quote chips: the draft's while stashed, the queued item's own while editing. */
     val quotes: List<String> = emptyList(),
+    /** The staged replies to passages, with the quote chips. A queued item has its own in its text. */
+    val replies: List<QuoteReply> = emptyList(),
 ) {
     val endpoint: String get() = choice.endpoint
     val model: String? get() = choice.model

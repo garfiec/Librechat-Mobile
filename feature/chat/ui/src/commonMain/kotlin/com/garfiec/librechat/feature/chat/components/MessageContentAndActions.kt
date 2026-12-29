@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -93,7 +92,7 @@ private const val DISABLED_ALPHA = 0.38f
 internal val LocalFeedbackEnabled = compositionLocalOf { true }
 
 /**
- * Delete for the thread's messages (v0.8.10-rc1), provided by `MessageList` only where it is
+ * Delete for the thread's messages (v0.9.0-rc1), provided by `MessageList` only where it is
  * offered; null in comparison panes, shared links and chats that can't delete. A local rather than
  * a bubble parameter because both platforms' bubbles reach the action row through
  * [MessageContentAndActions].
@@ -298,10 +297,10 @@ private fun ActionOverflowMenu(actions: List<MessageAction>) {
 
 private val ACTION_BUTTON_SIZE = 40.dp
 
-/** [SelectionContainer] when [enabled]; the content alone otherwise. See the call site for why. */
+/** [ThreadSelectionContainer] when [enabled]; the content alone otherwise. See the call site for why. */
 @Composable
 private fun SelectionScope(enabled: Boolean, content: @Composable () -> Unit) {
-    if (enabled) SelectionContainer(content = content) else content()
+    if (enabled) ThreadSelectionContainer(content) else content()
 }
 
 /**
@@ -425,7 +424,7 @@ internal fun MessageContentAndActions(
             SelectionScope(enabled = !editingParts) {
                 Column {
                     // Verbatim excerpts the user referenced on this turn (v0.8.7), above the user's
-                    // text. Created on web and via Android's selection-toolbar "Add to chat".
+                    // text.
                     // Selectable: a quote is conversation text the user pulled forward, not chrome.
                     val quotes = message.quotes
                     if (isUser && !quotes.isNullOrEmpty()) {
@@ -664,6 +663,9 @@ internal fun MessageContentAndActions(
                                                                 inlineAttachments.filter { it.toolCallId in ids },
                                                             )
                                                         }
+                                                        val groupParts = remember(group) {
+                                                            group.entries.map { it.part }
+                                                        }
                                                         ActivityGroup(
                                                             group = group,
                                                             outcome = groupOutcome,
@@ -685,6 +687,10 @@ internal fun MessageContentAndActions(
                                                                         verticals = groupVerticals,
                                                                         stateKey = "${message.messageId}:${group.key}",
                                                                         modifier = Modifier.padding(top = 8.dp),
+                                                                    )
+                                                                    GroupedArtifactCards(
+                                                                        parts = groupParts,
+                                                                        modifier = Modifier.padding(top = 4.dp),
                                                                     )
                                                                     // Never inside the fold: an App row stays
                                                                     // reachable with the group collapsed.

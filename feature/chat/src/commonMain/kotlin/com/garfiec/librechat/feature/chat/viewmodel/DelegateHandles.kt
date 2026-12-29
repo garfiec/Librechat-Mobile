@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.viewmodel
 import com.garfiec.librechat.core.model.PendingAction
 import com.garfiec.librechat.core.model.ReasoningOverride
 import com.garfiec.librechat.core.model.endpoint.KeyState
+import com.garfiec.librechat.core.model.steer.QuoteReply
 import com.garfiec.librechat.core.model.usage.ContextUsage
 import com.garfiec.librechat.core.model.usage.ContextUsageTotals
 import com.garfiec.librechat.core.ui.components.ModelParameters
@@ -57,6 +58,12 @@ class StreamingWrites internal constructor(state: ChatUiState) {
 class StreamingHandle(root: ChatStateHandle) : DelegateHandle(root) {
     fun update(block: StreamingWrites.() -> Unit) =
         root.update { StreamingWrites(this).apply(block).applyTo(this) }
+}
+
+// ── HandsFreeDelegate ─────────────────────────────────────────────────────
+/** Reads the live state; writes nothing but the shared notice. */
+class HandsFreeHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    val stateFlow: StateFlow<ChatUiState> get() = root.stateFlow
 }
 
 // ── JumpToMessageDelegate ─────────────────────────────────────────────────
@@ -550,6 +557,7 @@ class SendDispatchWrites internal constructor(state: ChatUiState) {
     var content: MessagesState = state.content
     var inputText: String = state.composer.inputText
     var pendingQuotes: List<String> = state.composer.pendingQuotes
+    var pendingReplies: List<QuoteReply> = state.composer.pendingReplies
     var pendingManualSkills: List<String> = state.composer.pendingManualSkills
     var pendingReasoningOverride: ReasoningOverride? = state.composer.pendingReasoningOverride
     var pendingUploadRouting: PendingUploadRouting? = state.composer.pendingUploadRouting
@@ -561,6 +569,7 @@ class SendDispatchWrites internal constructor(state: ChatUiState) {
         composer = s.composer.copy(
             inputText = inputText,
             pendingQuotes = pendingQuotes,
+            pendingReplies = pendingReplies,
             pendingManualSkills = pendingManualSkills,
             pendingReasoningOverride = pendingReasoningOverride,
             pendingUploadRouting = pendingUploadRouting,
@@ -589,6 +598,7 @@ class QueueOrchestrationWrites internal constructor(state: ChatUiState) {
     var editingQueuedItem: QueuedEditSession? = state.composer.editingQueuedItem
     var pendingManualSkills: List<String> = state.composer.pendingManualSkills
     var pendingQuotes: List<String> = state.composer.pendingQuotes
+    var pendingReplies: List<QuoteReply> = state.composer.pendingReplies
     var pendingDraftUndo: DraftUndo? = state.composer.pendingDraftUndo
     var pendingReasoningOverride: ReasoningOverride? = state.composer.pendingReasoningOverride
     var draftRestore: DraftRestore = state.composer.draftRestore
@@ -606,6 +616,7 @@ class QueueOrchestrationWrites internal constructor(state: ChatUiState) {
             editingQueuedItem = editingQueuedItem,
             pendingManualSkills = pendingManualSkills,
             pendingQuotes = pendingQuotes,
+            pendingReplies = pendingReplies,
             pendingDraftUndo = pendingDraftUndo,
             pendingReasoningOverride = pendingReasoningOverride,
             draftRestore = draftRestore,
@@ -625,6 +636,26 @@ class QueueOrchestrationWrites internal constructor(state: ChatUiState) {
 class QueueOrchestrationHandle(root: ChatStateHandle) : DelegateHandle(root) {
     fun update(block: QueueOrchestrationWrites.() -> Unit) =
         root.update { QueueOrchestrationWrites(this).apply(block).applyTo(this) }
+}
+
+// ── QuoteReplyDelegate ────────────────────────────────────────────────────
+// Owns the open reply, and moves its passage between the plain quotes and the replies.
+class QuoteReplyWrites internal constructor(state: ChatUiState) {
+    var quoteReply: QuoteReplyDraft? = state.composer.quoteReply
+    var pendingQuotes: List<String> = state.composer.pendingQuotes
+    var pendingReplies: List<QuoteReply> = state.composer.pendingReplies
+    internal fun applyTo(s: ChatUiState) = s.copy(
+        composer = s.composer.copy(
+            quoteReply = quoteReply,
+            pendingQuotes = pendingQuotes,
+            pendingReplies = pendingReplies,
+        ),
+    )
+}
+
+class QuoteReplyHandle(root: ChatStateHandle) : DelegateHandle(root) {
+    fun update(block: QuoteReplyWrites.() -> Unit) =
+        root.update { QuoteReplyWrites(this).apply(block).applyTo(this) }
 }
 
 // ── DraftItemsDelegate ────────────────────────────────────────────────────

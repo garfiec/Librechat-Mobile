@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.feature.agents.AgentContactDisplayData
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,6 +33,17 @@ class AgentDisplayMappersTest {
 
         assertThat(page.id).isEqualTo("agent_abc")
         assertThat(page.dbId).isEqualTo("65f0c0ffee")
+    }
+
+    @Test
+    fun `a card fills in the reader's name, and the page keeps the text publishing sends`() {
+        val agent = Agent(id = "a", description = "<p>Hi, {{user.name}}!</p>")
+
+        assertThat(agent.toCardDisplayData(BASE, "Ana <3").description).isEqualTo("Hi, Ana <3!")
+        assertThat(agent.toCardDisplayData(BASE).description).isEqualTo("Hi!")
+        val page = agent.toDetailDisplayData(BASE, "Ana")
+        assertThat(page.description).isEqualTo("<p>Hi, {{user.name}}!</p>")
+        assertThat(page.profileName).isEqualTo("Ana")
     }
 
     @Test
@@ -74,5 +86,17 @@ class AgentDisplayMappersTest {
 
     private companion object {
         const val BASE = "https://chat.example.com"
+    }
+
+    @Test
+    fun `a remote agent is marked, and its unused model is not shown`() {
+        val listed = Agent(id = "a", runtime = "a2a")
+        val expanded = Agent(id = "a", model = "gpt-5", sdkRuntime = AgentRuntimeBinding("travel"))
+
+        assertThat(listed.toCardDisplayData(BASE).isRemote).isTrue()
+        assertThat(expanded.toDetailDisplayData(BASE).isRemote).isTrue()
+        assertThat(expanded.toDetailDisplayData(BASE).model).isNull()
+        assertThat(expanded.copy(runtime = "other").toDetailDisplayData(BASE).isRemote).isFalse()
+        assertThat(Agent(id = "a", model = "gpt-5").toDetailDisplayData(BASE).isRemote).isFalse()
     }
 }

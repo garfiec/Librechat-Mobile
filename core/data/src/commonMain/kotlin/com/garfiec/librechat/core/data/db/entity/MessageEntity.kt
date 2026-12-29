@@ -47,7 +47,7 @@ data class MessageEntity(
      * cached: the author's original text is read on demand and never stored.
      */
     val privacyRevision: String? = null,
-    /** JSON-encoded `MessageTrigger`: what started a turn no person sent (0.8.10-rc1). Null when absent. */
+    /** JSON-encoded `MessageTrigger`: what started a turn no person sent (0.9.0-rc1). Null when absent. */
     val trigger: String? = null,
     val createdAt: Long,
     val updatedAt: Long,

@@ -948,7 +948,7 @@
     <string name="code_execution_title">Codeausführung</string>
     <string name="code_execution_summary">Maschinen, Kopplung und Standards für Arbeitsbereiche</string>
     <string name="code_environments">Code-Umgebungen</string>
-    <string name="code_environments_description">Verbinde einen abgeschotteten librechat-code-Worker, der auf einer VM unter deiner Kontrolle läuft. Der Worker baut die Verbindung ausgehend auf und muss mit eigener Sandbox- und Netzwerkrichtlinie konfiguriert sein.</string>
+    <string name="code_environments_description">Lass Agenten in einem Ordner auf deinem eigenen Computer oder Server arbeiten, in einer Sandbox. Der Computer braucht keinen offenen Port.</string>
     <string name="default_stateful_workspace">Standardmäßiger persistenter Arbeitsbereich</string>
     <string name="default_stateful_workspace_description">Gilt beim Erstellen eines neuen Agenten. Bestehende Agenten behalten ihren aktuellen Arbeitsbereich.</string>
     <string name="stateful_code_environment_user">Benutzer-Arbeitsbereich (empfohlen)</string>
@@ -1024,7 +1024,7 @@
     <string name="code_setup_commands">Befehle im Arbeitsbereich</string>
     <string name="code_setup_enabled">Aktiviert</string>
     <string name="code_setup_disabled">Deaktiviert</string>
-    <string name="code_setup_plane">Autorisierte Steuerungsebene</string>
+    <string name="code_setup_plane">Wo dieser Computer hinzugefügt wird</string>
     <string name="code_setup_plane_unavailable">Die ausgewählte Steuerungsebene ist nicht mehr verfügbar.</string>
     <string name="code_setup_verify">Genehmige nur eine Einrichtung, die du selbst gestartet hast. Vergleiche den Bestätigungscode und den Fingerabdruck des öffentlichen Schlüssels mit den Angaben auf deiner Maschine.</string>
     <string name="code_setup_command_warning">Befehle können Dateien unabhängig von der Schreibeinstellung des Arbeitsbereichs ändern. Das Deaktivieren von Dateischreibzugriffen macht Befehle nicht schreibgeschützt.</string>
@@ -1152,8 +1152,8 @@
     <string name="notifications_system_settings_description">Ton, Sperrbildschirm und mehr in den Geräteeinstellungen</string>
     <string name="notifications_scheduled">Geplante Chats</string>
     <string name="notifications_scheduled_description">Wenn ein geplanter Chat läuft oder dein Server einen pausiert</string>
-    <string name="server_certificates">Serverzertifikate</string>
-    <string name="server_certificates_subtitle">Wie dem Sicherheitszertifikat jedes gespeicherten Servers vertraut wird</string>
+    <string name="server_certificates">Zertifikate</string>
+    <string name="server_certificates_subtitle">Serververtrauen und Clientzertifikate für jeden gespeicherten Server</string>
     <string name="server_certificates_cleartext">Unverschlüsselte Verbindung (http), kein Zertifikat</string>
     <string name="server_certificates_change_warning">Warnen, wenn sich die Zertifizierungsstelle eines Servers ändert</string>
     <string name="server_certificates_change_warning_hint">Erkennt Prüfung durch ein Firmennetzwerk oder eine App</string>
@@ -1196,4 +1196,18 @@
     <string name="import_error_update">Der Import konnte nicht aktualisiert werden. Versuche es erneut.</string>
     <string name="import_error_read">Die gewählte Datei konnte nicht gelesen werden.</string>
     <string name="import_error_previews">Dieser Export enthält gekürzte Tool-Ausgaben, die unvollständig importiert würden. Exportiere die Chats erneut aus dem Web.</string>
+    <string name="follow_response">Neuem Text folgen, während eine Antwort entsteht</string>
+    <string name="follow_response_desc">Wenn aus, bleibt der Chat dort, wo du ihn hingescrollt hast</string>
+    <string name="hands_free_conversation">Freihand-Unterhaltung</string>
+    <string name="hands_free_conversation_desc">Nachdem die Antwort auf etwas, das du gesagt hast, vorgelesen wurde, schaltet sich das Mikrofon wieder ein. Es schaltet sich aus, wenn du nichts sagst, den Chat verlässt oder auf Stopp tippst. Erfordert „Senden, wenn ich aufhöre zu sprechen“, „Anhalten, wenn ich pausiere“ und „Antworten vorlesen“.</string>
+    <string name="hands_free_conversation_missing">Dafür wird zusätzlich benötigt: %1$s</string>
+    <string name="api_key_own_chats">Nur Chats, an denen dieser Schlüssel beteiligt war</string>
+    <string name="api_key_own_chats_label">Nur eigene Chats</string>
+    <string name="api_key_own_chats_note">Der Schlüssel kann einen Chat ab der letzten erhaltenen Antwort fortsetzen und sehen, was davor war. Deine anderen Chats und alles, was du später hinzufügst, bleiben außerhalb seiner Reichweite. Du kannst das nach dem Erstellen des Schlüssels nicht mehr ändern.</string>
+    <string name="code_environment_connect">Computer verbinden</string>
+    <string name="code_environment_connect_description">Führe diese Befehle auf dem Computer aus (macOS, Linux oder WSL2). Die Einrichtung fragt, welchen Ordner Agenten nutzen dürfen und was sie dort tun dürfen, und öffnet dann eine Freigabeseite in seinem Browser. Gib dort frei oder füge unten den Link der Seite ein, um hier freizugeben.</string>
+    <string name="code_environment_connect_bun">Mit Bun statt npm installierst du so: %1$s</string>
+    <string name="code_environment_use_pairing_code">Stattdessen einen Kopplungscode verwenden</string>
+    <string name="code_setup_only_plane">Dieser Computer wird unter %1$s hinzugefügt.</string>
+    <string name="server_certificates_with_client_cert">%1$s · Client-Zertifikat</string>
 </resources>

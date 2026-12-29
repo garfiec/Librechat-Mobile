@@ -1,9 +1,11 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.AgentCategory
 import com.garfiec.librechat.core.model.AgentFile
+import com.garfiec.librechat.core.model.AgentRuntimeBinding
 import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.EndpointToolApproval
 import com.garfiec.librechat.core.model.HandoffEdge
@@ -21,6 +23,7 @@ import com.garfiec.librechat.feature.agents.AgentToolDisplayData
 import com.garfiec.librechat.feature.agents.components.ModelOption
 import com.garfiec.librechat.feature.agents.components.WebSearchKeysAction
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.AgentVersion
@@ -186,8 +189,31 @@ data class AgentEditorUiState(
     val isThinkingDisplayUpdatesAvailable: Boolean = false,
     /** Whether Gemini Hydrogen's `thinkingLevel` list (with `xhigh`) may be offered (v0.8.9+); see AgentCapabilitiesDelegate. */
     val isThinkingLevelXhighAvailable: Boolean = false,
-    /** The "Text-only model" switch may be offered (`text_only`, v0.8.10-rc1); see AgentCapabilitiesDelegate. */
+    /** The "Text-only model" switch may be offered (`text_only`, v0.9.0-rc1); see AgentCapabilitiesDelegate. */
     val isTextOnlyAvailable: Boolean = false,
+    /** The server can run an agent on a remote A2A agent (0.9.0-rc1); see AgentCapabilitiesDelegate. */
+    val isRemoteRuntimeSupported: Boolean = false,
+    /** Form: `sdk_runtime`; null for a model set up here. */
+    val runtimeBinding: AgentRuntimeBinding? = null,
+    /** The picked remote agent's own description; null while none is picked. */
+    val remoteSummary: RemoteAgentSummary? = null,
+    /** Save found an agent switched back to a model set up here with no model picked. */
+    val modelMissingError: Boolean = false,
+    /** Startup `serverDomain`, the base of [a2aAddress]. */
+    val serverDomain: String = "",
+    /** The server knows the two caller switches (0.9.0-rc1). */
+    val isCallerSettingsSupported: Boolean = false,
+    /** Form: what people who use the agent may change; null when the owner never touched the switch. */
+    val allowParameterOverrides: Boolean? = null,
+    val allowCallerInstructions: Boolean? = null,
+    /** The memory choice shows: `memory_access` (0.9.0-rc1), the capability, the role and the user's opt-out. */
+    val isMemoryOffered: Boolean = false,
+    /** The agents endpoint's `artifact_tools` (no fail-open) and the role's ARTIFACTS `USE`. See [artifactsChoices]. */
+    val isArtifactLibraryOffered: Boolean = false,
+    /** Form: `memory_access`; the `memory` entry in [selectedTools] is the other half. See [memoryChoice]. */
+    val memoryAccess: String? = null,
+    /** Form: `memory_scope`; null is the shared pool. */
+    val memoryScope: String? = null,
     /** A removal waiting on the user's confirmation; see [agentFileRemovalDeletes]. */
     val pendingFileRemoval: PendingAgentFileRemoval? = null,
     /** `/api/config.endpointsDropParamsMap` (v0.8.8-rc3), unresolved; hides advanced-parameter
@@ -366,6 +392,48 @@ data class AgentEditorUiState(
     val webSearchKeysAction: WebSearchKeysAction?
         get() = webSearchKeys?.takeIf { it.offered }?.let { if (it.authenticated) WebSearchKeysAction.MANAGE else WebSearchKeysAction.ADD }
     val isFileSearchOffered: Boolean get() = isFileSearchAvailable && canUseFileSearch
+
+    /** Null until the owner chose: the server then goes by how the agent is called. */
+    val memoryChoice: AgentMemoryChoice?
+        get() = when {
+            memoryAccess == MEMORY_ACCESS_NONE -> AgentMemoryChoice.NONE
+            ToolConstants.MEMORY in selectedTools -> AgentMemoryChoice.UPDATE
+            memoryAccess == MEMORY_ACCESS_READ -> AgentMemoryChoice.READ
+            else -> null
+        }
+
+    /** An agent stored with both the library and a mode runs with the library, and with the mode where that isn't offered. */
+    val artifactsChoice: AgentArtifactsChoice
+        get() {
+            val hasMode = capabilities.artifactsMode != null
+            return when {
+                ToolConstants.ARTIFACT_TOOLS in selectedTools && (isArtifactLibraryOffered || !hasMode) -> AgentArtifactsChoice.LIBRARY
+                hasMode -> AgentArtifactsChoice.IN_CHAT
+                else -> AgentArtifactsChoice.OFF
+            }
+        }
+
+    /** An agent that has the library shows it, and keeps it on save, where it isn't offered. */
+    val artifactsChoices: List<AgentArtifactsChoice>
+        get() = AgentArtifactsChoice.entries.filter {
+            it != AgentArtifactsChoice.LIBRARY || isArtifactLibraryOffered || artifactsChoice == it
+        }
+
+    /** [selectedTools] as rows, without the ones a section of their own shows. */
+    val listedTools: List<String>
+        get() = selectedTools - setOfNotNull(ToolConstants.ARTIFACT_TOOLS, ToolConstants.MEMORY.takeIf { isMemoryOffered })
+
+    /**
+     * Where other apps call this saved agent over A2A, or null when they can't: the server isn't
+     * serving, or the agent itself runs elsewhere. MIRRORED from upstream `useA2ACard` (scripts/mirrors.json).
+     */
+    val a2aAddress: String?
+        get() {
+            val stored = loadedAgent ?: return null
+            val isServed = endpointConfigs["agents"]?.a2aServing == true && stored.sdkRuntime == null
+            if (!isServed || serverDomain.isBlank() || stored.id.isBlank()) return null
+            return "${serverDomain.trimEnd('/')}/api/agents/a2a/v1/${stored.id}/agent-card.json"
+        }
 
     /**
      * The code interpreter's "Background execution" switch (web `Code/Background.tsx`): whether its

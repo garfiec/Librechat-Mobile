@@ -36,6 +36,7 @@ fun ChatsSettingsPage(
             ChatsSettingsActions(
                 onThinkingOpenByDefault = viewModel::setThinkingOpenByDefault,
                 onCollapseLongUserMessages = viewModel::setCollapseLongUserMessages,
+                onFollowResponse = viewModel::setFollowResponse,
                 onShowImageDescriptions = viewModel::setShowImageDescriptions,
                 onDismissKeyboardOnSend = viewModel::setDismissKeyboardOnSend,
                 onArtifactDisplayMode = viewModel::setArtifactDisplayMode,

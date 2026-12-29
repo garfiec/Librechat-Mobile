@@ -8,8 +8,9 @@ import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorStateHandle
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorUiState
 import com.garfiec.librechat.feature.agents.viewmodel.applyAgentData
 import com.garfiec.librechat.feature.agents.viewmodel.inferenceParameterRejection
-import com.garfiec.librechat.feature.agents.viewmodel.isCodeGitIdentityShown
-import com.garfiec.librechat.feature.agents.viewmodel.isGitIdentityValid
+import com.garfiec.librechat.feature.agents.viewmodel.isGitIdentityRefused
+import com.garfiec.librechat.feature.agents.viewmodel.isInstructionsPromptRefused
+import com.garfiec.librechat.feature.agents.viewmodel.isModelMissing
 import com.garfiec.librechat.feature.agents.viewmodel.toCreateAgentRequest
 import com.garfiec.librechat.feature.agents.viewmodel.toUpdateAgentRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -57,9 +58,10 @@ class AgentSaveDelegate(
             else -> null
         }
         // Web: a valid Git name and email, or both blank. Only checked while the field shows.
-        val gitIdentityError = state.isCodeGitIdentityShown() && !state.code.isGitIdentityValid()
-        val instructionsPromptError = state.isInstructionsPromptMissing
-        val hasErrors = gitIdentityError || instructionsPromptError ||
+        val gitIdentityError = state.isGitIdentityRefused()
+        val instructionsPromptError = state.isInstructionsPromptRefused()
+        val modelMissingError = state.isModelMissing()
+        val hasErrors = gitIdentityError || instructionsPromptError || modelMissingError ||
             listOfNotNull(nameError, descriptionError, supportContactNameError, supportContactEmailError).isNotEmpty()
         if (hasErrors) {
             stateHandle.update {
@@ -70,6 +72,7 @@ class AgentSaveDelegate(
                     supportContactEmailError = supportContactEmailError,
                     codeGitIdentityError = gitIdentityError,
                     instructionsPromptError = instructionsPromptError,
+                    modelMissingError = modelMissingError,
                 )
             }
             return

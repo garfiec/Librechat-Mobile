@@ -34,10 +34,17 @@ data class CodeSetupUiState(
     /** Approve / Deny are offered (pending, or a retryable failure, and not expired). */
     val decisionOpen: Boolean = false,
     val planes: List<CodeControlPlaneOption> = emptyList(),
+    /** The user's own pick, kept when its plane goes away so approval never moves to another. */
     val selectedPlaneId: String? = null,
     val deciding: Boolean = false,
     /** A decision failed for a reason that leaves the attempt as it was. */
     val decisionFailed: Boolean = false,
 ) {
-    val canApprove: Boolean get() = decisionOpen && !deciding && planes.any { it.id == selectedPlaneId }
+    /** The one place this computer can go, when there is no choice to make. */
+    val onlyPlane: CodeControlPlaneOption? get() = planes.singleOrNull().takeIf { selectedPlaneId == null }
+
+    /** What Approve names; null while a choice is open or the picked plane is gone. */
+    val approvalPlaneId: String? get() = (onlyPlane ?: planes.firstOrNull { it.id == selectedPlaneId })?.id
+
+    val canApprove: Boolean get() = decisionOpen && !deciding && approvalPlaneId != null
 }

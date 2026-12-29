@@ -41,7 +41,7 @@ data class AgentToolCall(
      */
     val inputValidationError: Boolean? = null,
     /**
-     * The id of the skill a `skill` call loaded (0.8.10-rc1): names the skill that ran, where its
+     * The id of the skill a `skill` call loaded (0.9.0-rc1): names the skill that ran, where its
      * name could match a different one of the reader's. Public share links leave it out.
      */
     val skillId: String? = null,
@@ -121,10 +121,12 @@ data class AgentToolCall(
      */
     val subagentIdentity: SubagentIdentity? = null,
     /**
-     * The human review this call paused for (0.8.10-rc1 stamps the reviewer's [ToolCallApproval.decision]
+     * The human review this call paused for (0.9.0-rc1 stamps the reviewer's [ToolCallApproval.decision]
      * onto the saved part). A recorded decision resolves the review even when [output] is empty.
      */
     val approval: ToolCallApproval? = null,
+    /** What became of an agent's `create_file`/`edit_file` on a skill it may improve (0.9.0-rc1). */
+    val skillLearning: SkillLearningStamp? = null,
 ) {
     /** The reviewer rejected this call, so it never ran (upstream `output-denied`). */
     val rejectedByReviewer: Boolean
@@ -197,6 +199,15 @@ data class AgentToolCall(
         const val EXECUTOR_ATTACHED_WORKSPACE = "attached_workspace"
 
         private const val PREVIEW_KEY_SEPARATOR = "\u0000"
+    }
+}
+
+/** Upstream `TSkillLearningStamp`, of which only [verdict] is read. */
+@Serializable
+data class SkillLearningStamp(val verdict: String? = null) {
+    companion object {
+        /** The edit was held for the skill's author to review, so the file did not change. */
+        const val VERDICT_SUGGESTED = "suggested"
     }
 }
 

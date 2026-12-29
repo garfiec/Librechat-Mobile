@@ -34,7 +34,7 @@ class ProjectChatShareControllerTest {
     private val projects = mockk<ProjectRepository>(relaxed = true) {
         coEvery { getProject("p1") } returns Result.Success(ChatProject(id = "p1", name = "Thesis", sharedWith = 2))
     }
-    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.8.10-rc1", BackendBuildClass.RC))
+    private val detected = MutableStateFlow<DetectedBackend?>(DetectedBackend("0.9.0-rc1", BackendBuildClass.RC))
     private val config = mockk<ConfigRepository>(relaxed = true) { every { detectedBackend } returns detected }
     private val role = MutableStateFlow<UserRolePermissions?>(
         UserRolePermissions(name = "USER", permissions = mapOf("PROJECTS" to mapOf("USE" to true, "SHARE_CHATS" to true))),
@@ -100,6 +100,25 @@ class ProjectChatShareControllerTest {
 
         val failed = controller.state.first { it is ProjectChatShareState.Ready && it.error != null } as ProjectChatShareState.Ready
         assertThat(failed.error).isEqualTo(ProjectChatShareError.TEMPORARY)
+    }
+
+    @Test
+    fun `a refused update drops the last share's notice`() = runTest {
+        coEvery { repository.getStatus("c1") } returns Result.Success(
+            unshared.copy(shared = ProjectChat(chatId = "s1", projectId = "p1")),
+        )
+        coEvery { repository.share(any(), any()) } returns Result.Success(ProjectChat(chatId = "s1", projectId = "p1"))
+        val controller = controller()
+        controller.open("c1", target = null)
+        controller.awaitReady()
+        controller.share()
+        controller.state.first { it is ProjectChatShareState.Ready && it.notice == ProjectChatShareNotice.UPDATED }
+
+        coEvery { repository.share(any(), any()) } returns Result.Error(ApiException(429, "x"))
+        controller.share()
+
+        val failed = controller.state.first { it is ProjectChatShareState.Ready && it.error != null } as ProjectChatShareState.Ready
+        assertThat(failed.notice).isNull()
     }
 
     @Test

@@ -60,7 +60,7 @@ object WakeupMessage {
 
     /**
      * The wake-up [message] renders as. Its trigger decides where the server recorded one
-     * (0.8.10-rc1): a turn a task's completion started is a wake-up whatever its header says, and
+     * (0.9.0-rc1): a turn a task's completion started is a wake-up whatever its header says, and
      * one anything else started is not. A message stored before that record is matched by [parse].
      * The caller has already excluded messages that are not user-authored or are user-submitted.
      */

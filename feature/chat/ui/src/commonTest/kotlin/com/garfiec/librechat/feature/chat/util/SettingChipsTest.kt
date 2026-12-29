@@ -502,6 +502,15 @@ class SettingChipsTest {
     }
 
     @Test
+    fun anAgentThatLocksItsParametersShowsNoThinkingChip() {
+        val state = agentChat(emptyMap())
+        val locked = state.copy(selection = state.selection.copy(selectedAgentAllowsParameters = false))
+        assertNotNull(state.reasoningSetting)
+        assertNull(locked.reasoningSetting)
+        assertNull(locked.settingChipInputs.thinking)
+    }
+
+    @Test
     fun aMessageReloadWithTheSameBranchLevelGathersNoInputs() {
         val memo = SettingChipsMemo()
         val state = agentChat(emptyMap())

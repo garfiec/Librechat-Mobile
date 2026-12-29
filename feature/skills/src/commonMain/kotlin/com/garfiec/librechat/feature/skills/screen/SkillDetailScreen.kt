@@ -174,6 +174,7 @@ fun SkillDetailScreen(
             onDismissDelete = viewModel::dismissDelete,
             onRetryLoad = viewModel::load,
             onToggleActive = viewModel::toggleActive,
+            onToggleSelectedAgents = viewModel::toggleActiveInSelectedAgents,
             onRetryActive = viewModel::retryActiveState,
             onOpenSharing = aclViewModel::openSheet,
             onConfirmRemoveFile = filesViewModel::confirmRemove,

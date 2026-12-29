@@ -538,7 +538,7 @@ private fun LoadMoreFailedRow(onRetry: () -> Unit) {
     }
 }
 
-/** One agent: tile, name, a two-line description, and a meta row (Top pick, category, contact). */
+/** One agent: tile, name, a two-line description, and a meta row (Top pick, remote, category, contact). */
 @Composable
 internal fun AgentCard(
     agent: AgentCardDisplayData,
@@ -574,7 +574,14 @@ internal fun AgentCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 4.dp),
                 )
-                AgentMetaRow(isPromoted = agent.isPromoted, details = listOfNotNull(categoryLabel, agent.contactName))
+                AgentMetaRow(
+                    isPromoted = agent.isPromoted,
+                    details = listOfNotNull(
+                        stringResource(Res.string.agent_remote_badge).takeIf { agent.isRemote },
+                        categoryLabel,
+                        agent.contactName,
+                    ),
+                )
             }
         }
     }

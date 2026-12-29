@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">Bu çalıştırma değişti. Yeni bir inceleme olup olmadığına bakın veya sonucunu Etkinlik'te görün.</string>
     <string name="fixed_run_live_interrupted">Özel akış erken sona erdi. Başka bir işlem yapmadan önce bu çalıştırmayı kontrol edin.</string>
     <string name="fixed_run_live_reconnect">Bu çalıştırmaya yeniden bağlan</string>
+    <string name="schedule_run_skipped_overlap">Zaten bir çalıştırma sürüyor. Bitince tekrar deneyin.</string>
+    <string name="schedule_run_skipped_balance">Çalıştırma atlandı: bakiye yetersiz.</string>
+    <string name="schedule_run_skipped_capacity">Şu anda çok fazla çalıştırma sürüyor. Birazdan tekrar deneyin.</string>
+    <string name="schedule_run_skipped_rate_limited">Çok fazla mesaj. Birazdan tekrar deneyin.</string>
+    <string name="schedule_run_now_failed">Çalıştırma başlatılamadı. Tekrar deneyin.</string>
 </resources>

@@ -168,4 +168,9 @@
     <string name="fixed_run_live_reconcile">Cette exécution a changé. Vérifiez s’il y a un nouvel examen ou consultez son résultat dans Activité.</string>
     <string name="fixed_run_live_interrupted">Le flux privé s’est arrêté prématurément. Vérifiez cette exécution avant toute autre action.</string>
     <string name="fixed_run_live_reconnect">Se reconnecter à cette exécution</string>
+    <string name="schedule_run_skipped_overlap">Une exécution est déjà en cours. Réessayez quand elle sera terminée.</string>
+    <string name="schedule_run_skipped_balance">Exécution ignorée : solde insuffisant.</string>
+    <string name="schedule_run_skipped_capacity">Trop d'exécutions sont en cours actuellement. Réessayez dans un instant.</string>
+    <string name="schedule_run_skipped_rate_limited">Trop de messages. Réessayez dans un instant.</string>
+    <string name="schedule_run_now_failed">Impossible de lancer l'exécution. Réessayez.</string>
 </resources>

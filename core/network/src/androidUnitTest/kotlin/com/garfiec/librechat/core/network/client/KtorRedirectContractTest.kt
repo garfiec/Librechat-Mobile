@@ -26,7 +26,7 @@ import org.junit.Test
 class KtorRedirectContractTest {
 
     @Test
-    fun `ktor forwards custom headers across a cross-authority redirect and strips only Authorization`() = runTest {
+    fun `ktor forwards custom headers across a cross-authority redirect and strips its own credential headers`() = runTest {
         val seen = mutableListOf<HttpRequestData>()
         val engine = MockEngine { request ->
             seen += request
@@ -45,13 +45,17 @@ class KtorRedirectContractTest {
         HttpClient(engine).get("https://chat.example.com/api/files/download/1") {
             header("CF-Access-Client-Id", "id-value")
             header(HttpHeaders.Authorization, "Bearer session-token")
+            header(HttpHeaders.ProxyAuthorization, "Bearer gate-token")
+            header(HttpHeaders.Cookie, "gateway=keep")
         }
 
         assertThat(seen).hasSize(2)
         val redirected = seen[1]
         assertThat(redirected.url.host).isEqualTo("evil.example.net")
-        // Ktor's HttpRedirect strips exactly one header...
+        // Ktor's HttpRedirect strips the standard credential headers...
         assertThat(redirected.headers[HttpHeaders.Authorization]).isNull()
+        assertThat(redirected.headers[HttpHeaders.ProxyAuthorization]).isNull()
+        assertThat(redirected.headers[HttpHeaders.Cookie]).isNull()
         // ...and forwards everything else, including a credential it has no way to recognise as one.
         assertThat(redirected.headers["CF-Access-Client-Id"]).isEqualTo("id-value")
     }

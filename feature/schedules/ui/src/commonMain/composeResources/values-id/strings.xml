@@ -165,4 +165,9 @@
     <string name="fixed_run_live_reconcile">Proses ini berubah. Periksa apakah ada tinjauan baru atau lihat hasilnya di Aktivitas.</string>
     <string name="fixed_run_live_interrupted">Stream pribadi berakhir lebih awal. Periksa proses ini sebelum mengambil tindakan lain.</string>
     <string name="fixed_run_live_reconnect">Hubungkan ulang ke proses ini</string>
+    <string name="schedule_run_skipped_overlap">Satu proses sedang berjalan. Coba lagi setelah selesai.</string>
+    <string name="schedule_run_skipped_balance">Proses dilewati: saldo tidak cukup.</string>
+    <string name="schedule_run_skipped_capacity">Terlalu banyak proses yang berjalan saat ini. Coba lagi sebentar lagi.</string>
+    <string name="schedule_run_skipped_rate_limited">Terlalu banyak pesan. Coba lagi sebentar lagi.</string>
+    <string name="schedule_run_now_failed">Tidak dapat memulai proses. Coba lagi.</string>
 </resources>

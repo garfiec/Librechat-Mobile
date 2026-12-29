@@ -105,6 +105,11 @@
     <string name="schedule_disabled_project_required">Paused: this server now requires a project, and this schedule has none.</string>
     <string name="schedule_disabled_sign_in_required">Paused: this schedule acts as you and needs a background sign-in. Sign in on the web under Settings, Integrations, Background sign-in.</string>
     <string name="schedule_sign_in_required">This schedule acts as you, so it needs a background sign-in. Sign in on the web under Settings, Integrations, then run it.</string>
+    <string name="schedule_run_skipped_overlap">A run is already going. Try again when it finishes.</string>
+    <string name="schedule_run_skipped_balance">Run skipped: not enough balance.</string>
+    <string name="schedule_run_skipped_capacity">Too many runs are going right now. Try again shortly.</string>
+    <string name="schedule_run_skipped_rate_limited">Too many messages. Try again shortly.</string>
+    <string name="schedule_run_now_failed">Couldn't start the run. Try again.</string>
     <string name="schedule_disabled_unknown">Paused by the server.</string>
     <string name="schedule_weekday_sun">Sun</string>
     <string name="schedule_weekday_mon">Mon</string>

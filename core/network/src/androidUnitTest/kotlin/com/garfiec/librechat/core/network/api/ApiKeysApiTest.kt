@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.request.CreateApiKeyRequest
 import com.garfiec.librechat.core.model.schedule.RevokeScheduleMcpConsentRequest
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.confirmRunGrantBody
@@ -23,7 +24,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-/** Wire shapes of the API keys' per-agent MCP grant routes (0.8.10-rc1). None is `arg`-wrapped. */
+/** Wire shapes of the API keys' per-agent MCP grant routes (0.9.0-rc1). None is `arg`-wrapped. */
 class ApiKeysApiTest {
 
     private val requests = mutableListOf<HttpRequestData>()
@@ -74,5 +75,15 @@ class ApiKeysApiTest {
         api("").revokeMcpGrant("k1", "agent_a", RevokeScheduleMcpConsentRequest("rev-1"))
         assertThat(requests.last().method).isEqualTo(HttpMethod.Delete)
         assertThat(requests.last().bodyText()).isEqualTo("""{"expectedRevision":"rev-1"}""")
+    }
+
+    @Test
+    fun `a key sends the own-chats limit only when chosen, and reads it back`() = runTest {
+        val answer = """{"id":"k1","name":"CI","keyPrefix":"sk-1","ownChatsOnly":true}"""
+        api(answer).createApiKey(CreateApiKeyRequest(name = "CI"))
+        assertThat(requests.last().bodyText()).isEqualTo("""{"name":"CI"}""")
+        val created = api(answer).createApiKey(CreateApiKeyRequest(name = "CI", ownChatsOnly = true))
+        assertThat(requests.last().bodyText()).isEqualTo("""{"name":"CI","ownChatsOnly":true}""")
+        assertThat(created.ownChatsOnly).isTrue()
     }
 }

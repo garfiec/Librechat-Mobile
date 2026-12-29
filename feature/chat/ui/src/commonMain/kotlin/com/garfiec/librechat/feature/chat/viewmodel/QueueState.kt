@@ -55,7 +55,7 @@ data class QueueState(
     val serverReply: ServerReply? = null,
 )
 
-/** A queued turn's run as its admitted receipt names it (0.8.10-rc1 `responseMessageId`, `generationCreatedAt`). */
+/** A queued turn's run as its admitted receipt names it (0.9.0-rc1 `responseMessageId`, `generationCreatedAt`). */
 @Immutable
 data class ServerReply(val messageId: String, val generationCreatedAt: Long)
 
@@ -110,8 +110,8 @@ data class QueuedMessage(
     val modelParamsPayload: JsonObject? = null,
     val ephemeralAgent: EphemeralAgent? = null,
     /**
-     * Quoted excerpts taken from the pending-quote chips when this spec was minted (v0.8.7
-     * "Add to chat"). They ride the spec — not the composer — so a queued follow-up, a drained
+     * Quoted excerpts taken from the pending-quote chips when this spec was minted (v0.8.7).
+     * They ride the spec — not the composer — so a queued follow-up, a drained
      * item, and a degraded steer that re-homes here all send the excerpts they were composed
      * with.
      *

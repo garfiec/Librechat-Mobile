@@ -3,7 +3,7 @@ package com.garfiec.librechat.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * A background conversation import (`/api/convos/import/jobs`, 0.8.10-rc1): the server inspects an
+ * A background conversation import (`/api/convos/import/jobs`, 0.9.0-rc1): the server inspects an
  * uploaded export into a preview, then imports it on confirm. One job per user; MIRRORED from
  * upstream `ConversationImportJob` (`packages/data-provider/src/types.ts`).
  */

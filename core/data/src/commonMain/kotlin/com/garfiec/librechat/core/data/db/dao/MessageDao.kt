@@ -140,11 +140,18 @@ interface MessageDao {
     // Only the rows the fresh list no longer holds are deleted; the rest are upserted in place.
     // Deleting them all would cascade their side rows away, so every refresh would tokenize the whole
     // conversation out of the index and back in, past upsertAllIndexed's unchanged-row skip.
+    //
+    // A non-null [deletable] limits the delete to those ids; null means every cached row.
     @CrossAccount
     @Transaction
-    suspend fun replaceAllForConversation(conversationId: String, accountId: String, messages: List<MessageEntity>) {
+    suspend fun replaceAllForConversation(
+        conversationId: String,
+        accountId: String,
+        messages: List<MessageEntity>,
+        deletable: Collection<String>? = null,
+    ) {
         val kept = messages.mapTo(HashSet()) { it.messageId }
-        messageIdsForConversation(conversationId, accountId)
+        (deletable ?: messageIdsForConversation(conversationId, accountId))
             .filterNot { it in kept }
             .chunked(REPLACE_DELETE_CHUNK)
             .forEach { deleteMessages(accountId, it) }

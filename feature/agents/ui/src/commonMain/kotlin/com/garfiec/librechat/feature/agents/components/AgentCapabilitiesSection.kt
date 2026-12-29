@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.agents.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,14 +21,19 @@ import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AgentCapabilitiesSection(
     capabilities: AgentCapabilities,
+    artifactsChoice: AgentArtifactsChoice,
+    artifactsChoices: List<AgentArtifactsChoice>,
+    onArtifactsChoiceChange: (AgentArtifactsChoice) -> Unit,
     onCapabilitiesChange: (AgentCapabilities) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -37,25 +44,13 @@ fun AgentCapabilitiesSection(
         )
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Artifacts: 4-option SegmentedButton (Off / Default / shadcnui / Custom)
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Text(
-                text = stringResource(Res.string.label_artifacts),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = stringResource(Res.string.artifacts_description),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            ArtifactsModePicker(
-                selected = capabilities.artifactsMode,
-                onSelect = { mode ->
-                    onCapabilitiesChange(capabilities.copy(artifactsMode = mode))
-                },
-            )
-        }
+        ArtifactsSection(
+            choice = artifactsChoice,
+            choices = artifactsChoices,
+            mode = capabilities.artifactsMode,
+            onChoiceChange = onArtifactsChoiceChange,
+            onModeChange = { onCapabilitiesChange(capabilities.copy(artifactsMode = it)) },
+        )
 
         CapabilityToggle(
             label = stringResource(Res.string.label_end_after_tools),
@@ -106,24 +101,79 @@ fun AgentCapabilitiesSection(
 }
 
 @Composable
-private fun ArtifactsModePicker(
-    selected: ArtifactsMode?,
-    onSelect: (ArtifactsMode?) -> Unit,
+private fun ArtifactsSection(
+    choice: AgentArtifactsChoice,
+    choices: List<AgentArtifactsChoice>,
+    mode: ArtifactsMode?,
+    onChoiceChange: (AgentArtifactsChoice) -> Unit,
+    onModeChange: (ArtifactsMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Order: Off (null), Default, shadcnui, Custom
-    val options: List<Pair<ArtifactsMode?, String>> = listOf(
-        null to stringResource(Res.string.artifacts_mode_off),
-        ArtifactsMode.DEFAULT to stringResource(Res.string.artifacts_mode_default),
-        ArtifactsMode.SHADCN_UI to stringResource(Res.string.artifacts_mode_shadcnui),
-        ArtifactsMode.CUSTOM to stringResource(Res.string.artifacts_mode_custom),
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(
+            text = stringResource(Res.string.label_artifacts),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        SectionNote(stringResource(Res.string.artifacts_description))
+        Spacer(modifier = Modifier.height(8.dp))
+        AdaptiveSegmentedChoice(
+            options = choices.map { stringResource(it.labelRes()) },
+            selectedIndex = choices.indexOf(choice),
+            onSelect = { onChoiceChange(choices[it]) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        when (choice) {
+            AgentArtifactsChoice.OFF -> Unit
+            AgentArtifactsChoice.IN_CHAT -> {
+                Spacer(modifier = Modifier.height(12.dp))
+                AdaptiveSegmentedChoice(
+                    options = ArtifactsMode.entries.map { stringResource(it.labelRes()) },
+                    selectedIndex = ArtifactsMode.entries.indexOf(mode),
+                    onSelect = { onModeChange(ArtifactsMode.entries[it]) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                SectionNote(stringResource(Res.string.artifacts_in_chat_note))
+            }
+            AgentArtifactsChoice.LIBRARY -> {
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.artifacts_library_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    SectionNote(stringResource(Res.string.artifacts_library_note))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionNote(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    AdaptiveSegmentedChoice(
-        options = options.map { it.second },
-        selectedIndex = options.indexOfFirst { it.first == selected },
-        onSelect = { onSelect(options[it].first) },
-        modifier = modifier.fillMaxWidth(),
-    )
+}
+
+private fun AgentArtifactsChoice.labelRes(): StringResource = when (this) {
+    AgentArtifactsChoice.OFF -> Res.string.artifacts_mode_off
+    AgentArtifactsChoice.IN_CHAT -> Res.string.artifacts_choice_in_chat
+    AgentArtifactsChoice.LIBRARY -> Res.string.artifacts_choice_library
+}
+
+private fun ArtifactsMode.labelRes(): StringResource = when (this) {
+    ArtifactsMode.DEFAULT -> Res.string.artifacts_mode_default
+    ArtifactsMode.SHADCN_UI -> Res.string.artifacts_mode_shadcnui
+    ArtifactsMode.CUSTOM -> Res.string.artifacts_mode_custom
 }
 
 @Composable

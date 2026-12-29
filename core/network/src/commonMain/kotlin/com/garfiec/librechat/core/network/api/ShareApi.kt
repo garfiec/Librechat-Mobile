@@ -1,7 +1,11 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
+import com.garfiec.librechat.core.model.exhibits.OpenArtifactPlaceRequest
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactAddress
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.request.CreateShareRequest
 import com.garfiec.librechat.core.model.request.ForkSharedConversationRequest
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
@@ -17,6 +21,8 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.http.URLBuilder
+import io.ktor.http.appendPathSegments
 import io.ktor.http.path
 
 class ShareApi constructor(
@@ -71,7 +77,7 @@ class ShareApi constructor(
         }.body()
 
     /**
-     * GET /api/share/link/:conversationId/artifacts (0.8.10-rc1): how many library artifacts the
+     * GET /api/share/link/:conversationId/artifacts (0.9.0-rc1): how many library artifacts the
      * chat shows up to [targetMessageId], and how many of them the caller may share with a link.
      */
     suspend fun getChatArtifacts(conversationId: String, targetMessageId: String?): ChatArtifacts =
@@ -158,8 +164,39 @@ class ShareApi constructor(
         }.body()
 
     /**
+     * The signed address of an artifact read through a shared chat or a public link (0.9.0-rc1).
+     * 404 for every reason it can't be read. A public link is opened without the session.
+     */
+    suspend fun getSharedArtifact(source: SharedArtifactSource): SharedArtifactAddress =
+        client.get {
+            url {
+                when (source) {
+                    is SharedArtifactSource.Chat ->
+                        share(source.shareId, "artifacts", source.artifactId, "versions", source.version.toString())
+                    is SharedArtifactSource.PublicLink -> share("artifact", source.linkId)
+                }
+            }
+        }.body()
+
+    /** What a reader of [source] may see in the place of its page that holds [ticket] (0.9.0-rc1). */
+    suspend fun openSharedPlace(source: SharedArtifactSource, ticket: String): ArtifactPlace =
+        client.post {
+            url {
+                when (source) {
+                    is SharedArtifactSource.Chat -> share(source.shareId, "artifacts", "embeds")
+                    is SharedArtifactSource.PublicLink -> share("artifact", source.linkId, "embeds")
+                }
+            }
+            setBody(OpenArtifactPlaceRequest(ticket))
+        }.body()
+
+    private fun URLBuilder.share(vararg segments: String) {
+        appendPathSegments(listOf("api", "share") + segments, encodeSlash = true)
+    }
+
+    /**
      * Where a shared chat is read: its link, or, with [projectId], the project it is shared with
-     * (v0.8.10-rc1), whose routes answer the same snapshot, files and copy under the project's ACL.
+     * (v0.9.0-rc1), whose routes answer the same snapshot, files and copy under the project's ACL.
      * A project chat's copy is `continue`, refused with 409 `changing` after an update.
      */
     private fun sharedChatPath(shareId: String, projectId: String?): String =

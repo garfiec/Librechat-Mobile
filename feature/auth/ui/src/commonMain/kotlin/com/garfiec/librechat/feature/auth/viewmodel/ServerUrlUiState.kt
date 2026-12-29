@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.auth.viewmodel
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.result.CertificateProblem
 import com.garfiec.librechat.core.model.auth.DEFAULT_GATE_CLIENT_ID
+import com.garfiec.librechat.core.model.server.ClientCertificate
 import com.garfiec.librechat.core.model.server.HeaderRejection
 import com.garfiec.librechat.core.model.server.HeaderWriteFailure
 import com.garfiec.librechat.core.ui.certificates.CertificateDetails
@@ -52,6 +53,10 @@ data class ServerUrlUiState(
     val knownServers: List<KnownServer> = emptyList(),
     /** The server sits behind a sign-in gate (Authelia) that turned Connect away; null otherwise. */
     val gate: GateUi? = null,
+    /** Resolved `host:port` for the typed HTTPS URL, used to configure a client certificate. */
+    val clientCertEndpoint: String? = null,
+    /** Configured mTLS client certificate for [clientCertEndpoint], if any. */
+    val clientCertificate: ClientCertificate? = null,
 )
 
 /** A forward-auth gate in front of the server, as the server screen shows it. */

@@ -103,6 +103,7 @@ fun SecondaryMessageList(
         state = follower,
         isNearBottom = isNearBottom,
         isStreaming = isStreaming,
+        lastUserMessageId = displayMessages.lastOrNull { it.message.isCreatedByUser }?.message?.messageId,
         syncHold = syncHold,
         extraEndPx = extraEndPx,
     )

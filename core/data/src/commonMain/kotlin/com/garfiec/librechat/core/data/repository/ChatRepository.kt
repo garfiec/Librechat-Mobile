@@ -114,7 +114,7 @@ interface ChatRepository {
      */
     suspend fun steerChat(request: SteerRequest): Result<SteerResponse>
 
-    /** Queues a compaction into the live run at [generationCreatedAt] (0.8.10-rc1). */
+    /** Queues a compaction into the live run at [generationCreatedAt] (0.9.0-rc1). */
     suspend fun queueCompaction(conversationId: String, generationCreatedAt: Long): Result<Unit>
 
     /**
@@ -152,7 +152,7 @@ interface ChatRepository {
     fun resumeStream(conversationId: String): Flow<StreamEvent>
 
     /**
-     * Follows a new conversation's pending title (0.8.10-rc1), ending with [TitleStreamEvent.Ended].
+     * Follows a new conversation's pending title (0.9.0-rc1), ending with [TitleStreamEvent.Ended].
      * `Ended(settled = false)` means nothing told the title: ask `/gen_title`.
      */
     fun followTitle(conversationId: String): Flow<TitleStreamEvent>

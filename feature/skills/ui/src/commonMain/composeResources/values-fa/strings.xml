@@ -227,4 +227,7 @@
     <string name="skill_revision_name_taken">مهارت دیگری از نامی که این نسخه داشت استفاده می‌کند، بنابراین قابل بازیابی نیست.</string>
     <string name="skill_revision_load_error">بارگیری این نسخه ممکن نشد.</string>
     <string name="skill_revision_unchanged">دستورالعمل‌ها با این نسخه یکسان هستند.</string>
+    <string name="skill_use_in_chats_off_info">وقتی خاموش است، فقط ایجنت‌هایی که سازنده‌شان این مهارت را انتخاب کرده می‌توانند از آن استفاده کنند.</string>
+    <string name="skill_selected_agents">مجاز در ایجنت‌هایی که آن را انتخاب کرده‌اند</string>
+    <string name="skill_selected_agents_info">سازنده یک ایجنت می‌تواند این مهارت را برای ایجنتش انتخاب کند. برای اینکه مهارت در آن ایجنت‌ها هم کنار گذاشته شود، این را خاموش کنید.</string>
 </resources>

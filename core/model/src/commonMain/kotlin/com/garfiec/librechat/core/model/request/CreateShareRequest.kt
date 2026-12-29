@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 data class CreateShareRequest(
     val targetMessageId: String? = null,
     val snapshotFiles: Boolean? = null,
-    /** True shares the chat's library artifacts with it (0.8.10-rc1); anything else shares none. */
+    /** True shares the chat's library artifacts with it (0.9.0-rc1); anything else shares none. */
     val includeArtifacts: Boolean? = null,
 )
 

@@ -84,6 +84,7 @@ import com.garfiec.librechat.core.ui.resources.marketplace_summary
 import com.garfiec.librechat.core.ui.resources.marketplace_tags
 import com.garfiec.librechat.core.ui.resources.marketplace_tags_hint
 import com.garfiec.librechat.core.ui.resources.marketplace_tags_invalid
+import com.garfiec.librechat.core.ui.resources.marketplace_tenant_after_approval
 import com.garfiec.librechat.core.ui.resources.marketplace_visibility_label
 import com.garfiec.librechat.core.ui.resources.marketplace_visibility_private
 import com.garfiec.librechat.core.ui.resources.marketplace_visibility_private_desc
@@ -326,6 +327,7 @@ private fun DoneStep(state: MarketplacePublishState.Open) {
             PublishSharing.PENDING -> AdaptiveCircularProgressIndicator()
             PublishSharing.APPLIED -> Text(stringResource(Res.string.marketplace_shared_tenant))
             PublishSharing.FAILED -> ErrorText(stringResource(Res.string.marketplace_share_failed))
+            PublishSharing.AFTER_APPROVAL -> Text(stringResource(Res.string.marketplace_tenant_after_approval))
             PublishSharing.NONE -> Unit
         }
     }

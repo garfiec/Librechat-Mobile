@@ -2,12 +2,15 @@ package com.garfiec.librechat.feature.agents.marketplace
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.garfiec.librechat.core.common.extensions.insertUserName
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ListingQuery
 import com.garfiec.librechat.core.data.repository.MarketplaceRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.model.marketplace.ListingKind
 import com.garfiec.librechat.core.model.marketplace.ListingSort
 import com.garfiec.librechat.core.model.marketplace.ListingSummary
+import com.garfiec.librechat.feature.agents.util.ProfileNameReader
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +26,12 @@ import kotlinx.coroutines.launch
  * the v1 agent marketplace; nothing is read until it is true. Every list-replacing read goes
  * through [reload], which cancels the one before it; an older answer is dropped.
  */
-class ListingsViewModel(private val repository: MarketplaceRepository) : ViewModel() {
+class ListingsViewModel(
+    private val repository: MarketplaceRepository,
+    userRepository: UserRepository,
+) : ViewModel() {
+    private val profileName = ProfileNameReader(userRepository)
+
     val available: StateFlow<Boolean?> = repository.available.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _uiState = MutableStateFlow(ListingsUiState())
@@ -40,7 +48,10 @@ class ListingsViewModel(private val repository: MarketplaceRepository) : ViewMod
         started = true
         viewModelScope.launch {
             val promoted = repository.promoted()
-            if (promoted is Result.Success) _uiState.update { it.copy(promoted = promoted.data.items.map(::row)) }
+            if (promoted is Result.Success) {
+                val rows = rows(promoted.data.items)
+                _uiState.update { it.copy(promoted = rows) }
+            }
         }
         reload()
     }
@@ -81,13 +92,14 @@ class ListingsViewModel(private val repository: MarketplaceRepository) : ViewMod
         _uiState.update { it.copy(loadingMore = true) }
         loadJob = viewModelScope.launch {
             val result = repository.list(query(), next)
+            val rows = (result as? Result.Success)?.let { rows(it.data.items) }.orEmpty()
             if (gen != generation) return@launch
             when (result) {
                 is Result.Success -> {
                     cursor = result.data.nextCursor?.takeIf { it != next }
                     _uiState.update {
                         it.copy(
-                            items = (it.items + result.data.items.map(::row)).distinctBy { row -> row.id },
+                            items = (it.items + rows).distinctBy { row -> row.id },
                             loadingMore = false,
                             canLoadMore = cursor != null,
                         )
@@ -106,13 +118,14 @@ class ListingsViewModel(private val repository: MarketplaceRepository) : ViewMod
         loadJob = viewModelScope.launch {
             if (delayMs > 0) delay(delayMs)
             val result = repository.list(query())
+            val rows = (result as? Result.Success)?.let { rows(it.data.items) }.orEmpty()
             if (gen != generation) return@launch
             when (result) {
                 is Result.Success -> {
                     cursor = result.data.nextCursor
                     _uiState.update {
                         it.copy(
-                            items = result.data.items.map(::row),
+                            items = rows,
                             loading = false,
                             canLoadMore = cursor != null,
                             truncated = result.data.truncated,
@@ -123,6 +136,11 @@ class ListingsViewModel(private val repository: MarketplaceRepository) : ViewMod
                 Result.Loading -> Unit
             }
         }
+    }
+
+    private suspend fun rows(listings: List<ListingSummary>): List<ListingRow> {
+        val name = profileName.nameFor(listings.map { it.card.summary })
+        return listings.map { row(it, name) }
     }
 
     private fun query(): ListingQuery {
@@ -140,12 +158,16 @@ class ListingsViewModel(private val repository: MarketplaceRepository) : ViewMod
     }
 }
 
-internal fun row(listing: ListingSummary) = ListingRow(
+/** An agent listing's summary comes from its description, so it may address the reader; no other kind's does. */
+internal fun ListingSummary.summaryFor(profileName: String?): String =
+    if (listingKind == ListingKind.AGENT) card.summary.insertUserName(profileName) else card.summary
+
+internal fun row(listing: ListingSummary, profileName: String?) = ListingRow(
     id = listing.id,
     slug = listing.slug,
     kind = listing.listingKind,
     name = listing.card.name,
-    summary = listing.card.summary,
+    summary = listing.summaryFor(profileName),
     author = listing.author?.name,
     installs = listing.installs,
     installed = listing.installed == true,

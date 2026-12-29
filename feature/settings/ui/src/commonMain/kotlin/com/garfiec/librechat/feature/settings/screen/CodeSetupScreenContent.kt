@@ -209,8 +209,11 @@ private fun Warnings() {
 @Composable
 private fun Decision(state: CodeSetupUiState, onSelectPlane: (String) -> Unit, onApprove: () -> Unit, onDeny: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val onlyPlane = state.onlyPlane
         if (state.planes.isEmpty()) {
             Hint(stringResource(Res.string.code_setup_no_planes))
+        } else if (onlyPlane != null) {
+            Text(stringResource(Res.string.code_setup_only_plane, onlyPlane.name), style = MaterialTheme.typography.bodyMedium)
         } else {
             Text(stringResource(Res.string.code_setup_plane), style = MaterialTheme.typography.titleSmall)
             state.planes.forEach { plane ->

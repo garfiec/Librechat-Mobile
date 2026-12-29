@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.di
 
 import com.garfiec.librechat.core.common.di.KoinQualifiers
+import com.garfiec.librechat.feature.chat.library.LivePageSupport
 import com.garfiec.librechat.feature.chat.viewmodel.ChatViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.IosDelegateFactory
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformDelegateFactory
@@ -17,6 +18,9 @@ actual val chatPlatformModule: Module = module {
             ioDispatcher = get(KoinQualifiers.IO),
         )
     }
+
+    // WebKit ignores the header that keeps a page from passing on what it has read.
+    single<LivePageSupport> { LivePageSupport { false } }
 
     viewModel { params ->
         ChatViewModel(

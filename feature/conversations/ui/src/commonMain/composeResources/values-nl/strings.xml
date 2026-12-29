@@ -126,6 +126,8 @@
     <string name="search_footer_cached">Alleen chats in de cache</string>
     <string name="search_footer_server">Alleen server</string>
     <string name="search_idle_hint">Typ minstens 2 tekens om alle chats in de cache op dit apparaat te doorzoeken, plus de server.</string>
+    <string name="search_idle_hint_filtered">Typ minstens 2 tekens om de chats te doorzoeken die bij je filters passen.</string>
+    <string name="search_chat_filters_failed">Kon niet controleren welke chats bij je filters passen.</string>
     <string name="cd_expand_group">Uitklappen</string>
     <string name="cd_collapse_group">Inklappen</string>
     <string name="cd_from_server">Van server</string>

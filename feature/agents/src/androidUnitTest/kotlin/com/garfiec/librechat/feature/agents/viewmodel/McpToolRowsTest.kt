@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.EndpointConfig
 import com.garfiec.librechat.core.model.EndpointToolApproval
 import com.garfiec.librechat.core.model.mcp.McpTool
 import com.garfiec.librechat.feature.agents.util.ToolApprovalConstraint
@@ -79,5 +80,34 @@ class McpToolRowsTest {
         assertThat(approval.canReset).isFalse()
         // Default policy: every unlisted tool is constrained to ask.
         assertThat(approval.constraint).isEqualTo(ToolApprovalConstraint.ASK)
+    }
+
+    private fun agentsConfig(defaultDefer: Boolean?, vararg capabilities: String) =
+        mapOf("agents" to EndpointConfig(capabilities = capabilities.toList(), defaultDeferLoading = defaultDefer))
+
+    @Test
+    fun `an added MCP tool starts deferred where the server says so`() {
+        val empty = AgentEditorUiState(mcpTools = catalog)
+
+        val on = empty.copy(endpointConfigs = agentsConfig(true, "deferred_tools")).withMcpToolToggled(toolId)
+        assertThat(on.selectedMcpTools).containsExactly(toolId)
+        assertThat(on.toolOptions).isEqualTo(JsonObject(mapOf(toolId to buildJsonObject { put("defer_loading", true) })))
+        assertThat(on.withMcpToolToggled(toolId).selectedMcpTools).isEmpty()
+
+        assertThat(empty.copy(endpointConfigs = agentsConfig(true, "tools")).withMcpToolToggled(toolId).toolOptions).isNull()
+        assertThat(empty.copy(endpointConfigs = agentsConfig(null, "deferred_tools")).withMcpToolToggled(toolId).toolOptions)
+            .isNull()
+    }
+
+    @Test
+    fun `a picked tool is not deferred when the server wildcard already granted it, but is under a server pin`() {
+        fun picked(attached: String) = editing(Agent(id = "agent-1", tools = listOf(attached)), policy = null)
+            .copy(endpointConfigs = agentsConfig(true, "deferred_tools"))
+            .withMcpToolToggled(toolId)
+            .toolOptions
+
+        assertThat(picked("sys__all__sys_mcp_My_GitHub")).isNull()
+        assertThat(picked("sys__server__sys_mcp_My_GitHub"))
+            .isEqualTo(JsonObject(mapOf(toolId to buildJsonObject { put("defer_loading", true) })))
     }
 }

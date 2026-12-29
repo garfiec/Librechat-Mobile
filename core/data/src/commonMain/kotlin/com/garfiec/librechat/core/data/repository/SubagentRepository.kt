@@ -46,7 +46,7 @@ interface SubagentRepository {
     ): Result<SubagentThreadView>
 
     /**
-     * Whether the server reads a child's own messages a page at a time (v0.8.10-rc1). PRESENT only:
+     * Whether the server reads a child's own messages a page at a time (v0.9.0-rc1). PRESENT only:
      * anything else keeps the bounded thread view.
      */
     fun supportsThreadMessages(): Boolean

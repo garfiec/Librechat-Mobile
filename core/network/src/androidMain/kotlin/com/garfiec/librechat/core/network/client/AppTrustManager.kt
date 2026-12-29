@@ -167,29 +167,34 @@ internal fun platformTrustManager(): X509TrustManager {
 }
 
 /**
- * Sockets for [trustManager] from a TLS context replaced whenever trust is taken away: a resumed
- * session skips the certificate check, and Conscrypt can't list its cached sessions to drop them.
+ * Sockets for [trustManager] and [keyManager] from a TLS context replaced whenever trust is taken
+ * away or a client certificate changes: a resumed session skips both the server certificate check
+ * and client authentication, and Conscrypt can't list its cached sessions to drop them.
  */
 internal class AppTrustSocketFactory(
-    private val trustManager: AppTrustManager,
+    private val trustManager: X509TrustManager,
     store: ServerTrustStore,
+    private val keyManager: AppKeyManager? = null,
+    clientCertStore: ClientCertificateStore? = null,
 ) : SSLSocketFactory() {
     @Volatile
     private var current: SSLSocketFactory = newFactory()
 
     init {
         store.onTrustRemoved { current = newFactory() }
+        clientCertStore?.onChanged { current = newFactory() }
     }
 
-    private fun newFactory(): SSLSocketFactory =
-        SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustManager), SecureRandom()) }.socketFactory
+    private fun newFactory(): SSLSocketFactory = SSLContext.getInstance("TLS").apply {
+        init(keyManager?.let { arrayOf(it) }, arrayOf(trustManager), SecureRandom())
+    }.socketFactory
 
     override fun getDefaultCipherSuites(): Array<String> = current.defaultCipherSuites
 
     override fun getSupportedCipherSuites(): Array<String> = current.supportedCipherSuites
 
     override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket =
-        current.createSocket(s, host, port, autoClose)
+        current.createSocket(s, host, port, autoClose).also { if (host != null) keyManager?.rememberPeer(it, host, port) }
 
     override fun createSocket(): Socket = current.createSocket()
 

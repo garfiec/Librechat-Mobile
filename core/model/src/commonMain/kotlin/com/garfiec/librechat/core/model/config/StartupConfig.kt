@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.config
 
+import com.garfiec.librechat.core.model.exhibits.LiveSettings
 import com.garfiec.librechat.core.model.mcp.McpAppsPolicy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -106,7 +107,7 @@ data class StartupConfig(
      */
     val compactionEnabled: Boolean? = null,
     /**
-     * Compaction can be queued into a live reply (`POST /api/agents/chat/compact`, 0.8.10-rc1): it
+     * Compaction can be queued into a live reply (`POST /api/agents/chat/compact`, 0.9.0-rc1): it
      * runs at the reply's next safe point. Null on older servers, which offer Compact only when idle.
      */
     val queuedCompactionEnabled: Boolean? = null,
@@ -178,22 +179,22 @@ data class StartupConfig(
      */
     val pullRequestsEnabled: Boolean? = null,
     /**
-     * `endpoints.agents.events.enabled` (0.8.10-rc1, post-login only): agent event subscriptions
+     * `endpoints.agents.events.enabled` (0.9.0-rc1, post-login only): agent event subscriptions
      * run here. With `AGENT_EVENTS` USE it lets a chat list the pull requests it follows.
      */
     val agentEventsEnabled: Boolean? = null,
     /**
-     * Session handoff (0.8.10-rc1, post-login only): `true` when the server copies a chat into a new
+     * Session handoff (0.9.0-rc1, post-login only): `true` when the server copies a chat into a new
      * one with another agent. Sent only while `modelSpecs.enforce` is off; absent otherwise.
      */
     val sessionHandoff: Boolean? = null,
     /**
-     * `marketplace.enabled` (0.8.10-rc1, post-login only): Marketplace v2 lists prompts, skills, MCP
+     * `marketplace.enabled` (0.9.0-rc1, post-login only): Marketplace v2 lists prompts, skills, MCP
      * servers and agents, and offers publishing. False or absent keeps the v1 agent marketplace.
      */
     val marketplaceV2: Boolean? = null,
     /**
-     * `exhibits.enabled` (0.8.10-rc1, post-login only): the artifact library and the agent
+     * `exhibits.enabled` (0.9.0-rc1, post-login only): the artifact library and the agent
      * artifact tools. False or absent: no library, and nothing calls those tools.
      */
     val exhibitsEnabled: Boolean? = null,
@@ -201,6 +202,8 @@ data class StartupConfig(
     val exhibitsFileSizeLimit: Long? = null,
     /** Artifacts may have public links that open without an account. */
     val exhibitsPublicLinks: Boolean? = null,
+    /** Set while pages may read live data (`exhibits.live`, 0.9.0-rc1). */
+    val exhibitsLive: LiveSettings? = null,
     /** The batch lookup route's version; the drawer asks in batches only when it is 1. */
     val pullRequestsBatchVersion: Int? = null,
     /** How many lookups the server runs at once (default 4); bounds the batch chunks in flight. */
