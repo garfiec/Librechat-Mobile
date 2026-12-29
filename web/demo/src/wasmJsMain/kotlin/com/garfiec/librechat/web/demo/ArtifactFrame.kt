@@ -38,7 +38,8 @@ import org.w3c.dom.HTMLIFrameElement
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun ArtifactFrame(content: String, type: String, isDarkTheme: Boolean, modifier: Modifier, allowedLibraries: Set<String>) {
+internal fun ArtifactFrame(artifact: Artifact, content: String, isDarkTheme: Boolean, modifier: Modifier, allowedLibraries: Set<String>) {
+    val type = artifact.type
     val page = remember(content, type, isDarkTheme, allowedLibraries) {
         val dark = isDarkTheme && !ArtifactWebContent.bringsOwnLook(type)
         forTheSite(ArtifactWebContent.buildHtml(content, type, isDarkTheme, allowedLibraries = allowedLibraries), dark)

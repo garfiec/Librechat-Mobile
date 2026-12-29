@@ -7,6 +7,7 @@ import android.net.http.SslError
 import android.view.ViewGroup
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -70,6 +72,9 @@ actual fun InlineArtifactView(
     var contentHeight by remember { mutableStateOf<Float?>(null) }
 
     val assetBase = rememberWebAssetBaseUrl() ?: return
+    val origin = rememberInChatOrigin(artifact) ?: return
+    val assets = LocalContext.current.assets
+    val site = remember(origin, assetBase) { ArtifactSite(origin, assetBase, assets) }
 
     val cache = LocalMermaidRenderCache.current
 
@@ -107,20 +112,21 @@ actual fun InlineArtifactView(
             factory = { context ->
                 createInlineWebView(
                     context = context,
+                    site = site,
                     bgArgb = bgArgb,
-                    // Must be bound before loadDataWithBaseURL so MermaidBridge is
+                    // Must be bound before the page loads so MermaidBridge is
                     // bound when mermaid's IIFE executes.
                     mermaidReceiver = mermaidKey?.let { MermaidBridgeReceiver(cache, it) },
                     onContentHeight = if (fitContent) ({ contentHeight = it }) else null,
                 ).apply {
-                    loadDataWithBaseURL(assetBase, html, "text/html", "UTF-8", null)
+                    site.show(this, html)
                     loadedHtml = html
                 }
             },
             update = { webView ->
                 webView.setBackgroundColor(bgArgb)
                 if (html != loadedHtml) {
-                    webView.loadDataWithBaseURL(assetBase, html, "text/html", "UTF-8", null)
+                    site.show(webView, html)
                     loadedHtml = html
                 }
             },
@@ -131,21 +137,10 @@ actual fun InlineArtifactView(
     ArtifactCardSurface(onTap = onTap, modifier = modifier) {
         Column {
             header?.invoke()
-            if (mermaidKey != null) key(mermaidKey) { androidViewBlock() } else androidViewBlock()
+            key(origin, mermaidKey) { androidViewBlock() }
         }
     }
 }
-
-private val LOCAL_NAVIGATION_SCHEMES = setOf("about", "data", "blob", "file")
-
-/**
- * SECURITY: whether to refuse [request], a navigation started from a preview. A link in one (a docx
- * hyperlink, an HTML artifact's <a>) would otherwise replace the page with a remote one, running its
- * script with any bridges bound. A form POST never reaches `shouldOverrideUrlLoading`; the
- * artifact CSPs' `form-action 'none'` covers it.
- */
-internal fun isRemoteMainFrameNavigation(request: WebResourceRequest): Boolean =
-    request.isForMainFrame && request.url.scheme?.lowercase() !in LOCAL_NAVIGATION_SCHEMES
 
 /**
  * A WebView configured for an inline preview. With [onContentHeight], the page reports its body
@@ -154,6 +149,7 @@ internal fun isRemoteMainFrameNavigation(request: WebResourceRequest): Boolean =
 @SuppressLint("SetJavaScriptEnabled")
 private fun createInlineWebView(
     context: Context,
+    site: ArtifactSite,
     bgArgb: Int,
     mermaidReceiver: MermaidBridgeReceiver?,
     onContentHeight: ((cssPx: Float) -> Unit)?,
@@ -178,7 +174,10 @@ private fun createInlineWebView(
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-            isRemoteMainFrameNavigation(request)
+            site.refuses(request)
+
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            site.answer(request)
 
         override fun onReceivedSslError(
             view: WebView?,

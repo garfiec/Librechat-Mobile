@@ -6,6 +6,9 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import com.garfiec.librechat.core.data.db.converter.Converters
 import com.garfiec.librechat.core.data.db.dao.AccountClaimDao
 import com.garfiec.librechat.core.data.db.dao.AgentDao
@@ -20,6 +23,7 @@ import com.garfiec.librechat.core.data.db.dao.PresetDao
 import com.garfiec.librechat.core.data.db.dao.ProjectOrderDao
 import com.garfiec.librechat.core.data.db.dao.ServerDao
 import com.garfiec.librechat.core.data.db.dao.ToolCallPartDao
+import com.garfiec.librechat.core.data.db.dao.WebStoreDao
 import com.garfiec.librechat.core.data.db.entity.AgentEntity
 import com.garfiec.librechat.core.data.db.entity.ArtifactShortcutEntity
 import com.garfiec.librechat.core.data.db.entity.ConversationEntity
@@ -33,6 +37,8 @@ import com.garfiec.librechat.core.data.db.entity.PresetEntity
 import com.garfiec.librechat.core.data.db.entity.ProjectOrderEntity
 import com.garfiec.librechat.core.data.db.entity.ServerEntity
 import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
+import com.garfiec.librechat.core.data.db.entity.WebStoreEntity
+import com.garfiec.librechat.core.data.repository.UNNOTED_STORES
 
 @Database(
     entities = [
@@ -49,8 +55,9 @@ import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
         MessageSearchFtsEntity::class,
         ProjectOrderEntity::class,
         ToolCallPartEntity::class,
+        WebStoreEntity::class,
     ],
-    version = 17,
+    version = 18,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -96,6 +103,9 @@ import com.garfiec.librechat.core.data.db.entity.ToolCallPartEntity
         // 16 -> 17 adds nullable `trigger` on messages, so a wake-up or an event-started turn opened
         // from the cache still renders as the system row its trigger decides.
         AutoMigration(from = 16, to = 17),
+        // 17 -> 18 adds nullable `storage_origin` on artifact_shortcuts, NULL for every existing pin so
+        // it keeps the store it has used so far, and the web_stores table, marked as incomplete.
+        AutoMigration(from = 17, to = 18, spec = MarkUnnotedWebStores::class),
     ],
 )
 @TypeConverters(Converters::class)
@@ -114,6 +124,12 @@ abstract class LibreChatDatabase : RoomDatabase() {
     abstract fun messageSearchDao(): MessageSearchDao
     abstract fun projectOrderDao(): ProjectOrderDao
     abstract fun toolCallPartDao(): ToolCallPartDao
+    abstract fun webStoreDao(): WebStoreDao
+}
+
+internal class MarkUnnotedWebStores : AutoMigrationSpec {
+    override fun onPostMigrate(connection: SQLiteConnection) =
+        connection.execSQL("INSERT INTO web_stores (name, last_opened_at) VALUES ('$UNNOTED_STORES', 0)")
 }
 
 // Room KSP auto-generates the actual implementations for each platform

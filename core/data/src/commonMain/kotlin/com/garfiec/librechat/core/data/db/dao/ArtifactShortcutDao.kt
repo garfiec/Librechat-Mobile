@@ -18,6 +18,12 @@ interface ArtifactShortcutDao {
     @Query("SELECT * FROM artifact_shortcuts ORDER BY created_at DESC")
     fun observeAll(): Flow<List<ArtifactShortcutEntity>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM artifact_shortcuts WHERE storage_origin = :origin)")
+    suspend fun usesStorage(origin: String): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM artifact_shortcuts)")
+    suspend fun any(): Boolean
+
     @Query("DELETE FROM artifact_shortcuts WHERE id = :id")
     suspend fun deleteById(id: String)
 }

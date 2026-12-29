@@ -27,9 +27,11 @@ import com.garfiec.librechat.core.data.prefetch.CoilAttachmentWarmer
 import com.garfiec.librechat.core.data.prefetch.PrefetchScheduler
 import com.garfiec.librechat.core.data.prefetch.WorkManagerPrefetchScheduler
 import com.garfiec.librechat.core.data.repository.AndroidSwitchCacheCleaner
+import com.garfiec.librechat.core.data.repository.AndroidWebStoreEraser
 import com.garfiec.librechat.core.data.repository.CommonSessionCacheCleaner
 import com.garfiec.librechat.core.data.repository.SessionCacheCleaner
 import com.garfiec.librechat.core.data.repository.SwitchCacheCleaner
+import com.garfiec.librechat.core.data.repository.WebStoreEraser
 import com.garfiec.librechat.core.data.update.AndroidAppInstallSource
 import com.garfiec.librechat.core.data.update.AppInstallSource
 import com.garfiec.librechat.core.data.update.AppUpdateRepository
@@ -124,5 +126,6 @@ actual val dataPlatformModule: Module = module {
     }
 
     // --- Switch Cache Cleaner (account switch, non-partitionable caches) ---
-    single<SwitchCacheCleaner> { AndroidSwitchCacheCleaner() }
+    single<WebStoreEraser> { AndroidWebStoreEraser(androidContext()) }
+    single<SwitchCacheCleaner> { AndroidSwitchCacheCleaner(webStores = get()) }
 }

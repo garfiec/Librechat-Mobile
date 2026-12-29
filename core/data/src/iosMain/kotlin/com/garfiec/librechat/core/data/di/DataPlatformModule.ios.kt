@@ -28,10 +28,12 @@ import com.garfiec.librechat.core.data.prefetch.AttachmentWarmer
 import com.garfiec.librechat.core.data.prefetch.IosPrefetchScheduler
 import com.garfiec.librechat.core.data.prefetch.NoopAttachmentWarmer
 import com.garfiec.librechat.core.data.prefetch.PrefetchScheduler
+import com.garfiec.librechat.core.data.repository.ArtifactDataStores
 import com.garfiec.librechat.core.data.repository.CommonSessionCacheCleaner
 import com.garfiec.librechat.core.data.repository.IosSwitchCacheCleaner
 import com.garfiec.librechat.core.data.repository.SessionCacheCleaner
 import com.garfiec.librechat.core.data.repository.SwitchCacheCleaner
+import com.garfiec.librechat.core.data.repository.WebStoreEraser
 import com.garfiec.librechat.core.data.update.AppInstallSource
 import com.garfiec.librechat.core.data.update.AppUpdateRepository
 import com.garfiec.librechat.core.data.update.AppUpdateRepositoryImpl
@@ -45,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import okio.Path.Companion.toPath
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import platform.Foundation.NSCachesDirectory
@@ -135,5 +138,6 @@ actual val dataPlatformModule: Module = module {
     }
 
     // --- Switch Cache Cleaner (account switch, non-partitionable caches) ---
-    single<SwitchCacheCleaner> { IosSwitchCacheCleaner() }
+    single { ArtifactDataStores() } bind WebStoreEraser::class
+    single<SwitchCacheCleaner> { IosSwitchCacheCleaner(webStores = get()) }
 }

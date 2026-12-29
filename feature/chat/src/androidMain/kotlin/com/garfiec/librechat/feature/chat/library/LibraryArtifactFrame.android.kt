@@ -37,7 +37,7 @@ internal actual fun LibraryArtifactFrame(
                 setLayerType(View.LAYER_TYPE_NONE, null)
                 setBackgroundColor(Color.TRANSPARENT)
                 settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
+                settings.domStorageEnabled = false
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
                 settings.setSupportMultipleWindows(false)

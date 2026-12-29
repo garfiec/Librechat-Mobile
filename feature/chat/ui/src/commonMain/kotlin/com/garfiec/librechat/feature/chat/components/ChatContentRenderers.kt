@@ -43,11 +43,11 @@ class ChatContentRenderers(
     val pdf: (@Composable (bytes: ByteArray, onRenderError: () -> Unit, modifier: Modifier) -> Unit)? = null,
     /** An artifact drawn inside a message. Null: the tap-to-open card (an office preview: its header). */
     val inlineArtifact: InlineArtifactRenderer? = null,
-    /** The artifact panel's Preview tab. Null: the artifact is not previewable and shows its code. */
+    /** The artifact panel's Preview tab, drawing `content` for `artifact`. Null: the artifact is not previewable and shows its code. */
     val artifactPreview: (
         @Composable (
+            artifact: Artifact,
             content: String,
-            type: String,
             isDarkTheme: Boolean,
             modifier: Modifier,
             allowedLibraries: Set<String>,

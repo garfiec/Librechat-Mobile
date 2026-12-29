@@ -8,12 +8,13 @@ import androidx.compose.ui.Modifier
  * or an iOS `WKWebView`. Everything else about the artifact viewer (shell,
  * header, selector, code body) is shared in [ArtifactViewer].
  *
+ * [content] is what the page shows of [artifact], which decides whose storage the page gets.
  * [allowedLibraries] go to [ArtifactWebContent.buildHtml]; [ArtifactLibraryGate] decides them.
  */
 @Composable
 expect fun ArtifactPreviewSurface(
+    artifact: Artifact,
     content: String,
-    type: String,
     isDarkTheme: Boolean,
     modifier: Modifier = Modifier,
     allowedLibraries: Set<String> = emptySet(),

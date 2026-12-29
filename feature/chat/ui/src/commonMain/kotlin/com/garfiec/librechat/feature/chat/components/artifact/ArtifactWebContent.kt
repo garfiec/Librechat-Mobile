@@ -18,13 +18,21 @@ object ArtifactWebContent {
 
     /**
      * What runs in the web's preview frame, minus the network: `eval`, blob scripts and workers, and
-     * embedded media and fonts. No remote origin but images', and no `connect-src`: a page that could
-     * fetch could send out what it holds.
+     * embedded media and fonts. `worker-src`: a service worker's requests pass the app by. No remote
+     * origin but images', and no `connect-src`: a page that could fetch could send out what it holds.
      */
     private const val HTML_ARTIFACT_CSP =
         "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; " +
             "style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; " +
-            "font-src data: blob:; form-action 'none';"
+            "font-src data: blob:; worker-src blob:; form-action 'none';"
+
+    /**
+     * The page's cookies would go in the app's one jar, which sign-ins and account switches empty. It gets
+     * none, as at a `file://` address, so what it keeps goes where it lasts.
+     */
+    private const val NO_COOKIES_SCRIPT =
+        "Object.defineProperty(document, 'cookie', { get: () => '', set: () => {} });" +
+            "Object.defineProperty(window, 'cookieStore', { value: undefined });"
 
     /**
      * font-src: the document carries this policy beside its own, and both are enforced, so without it
@@ -191,6 +199,7 @@ object ArtifactWebContent {
             <script src="tailwind/tailwind.min.js"></script>
             <script>$TAILWIND_ORDER_SCRIPT</script>
             <script>$MINIMUM_SCALE_SCRIPT</script>
+            <script>$NO_COOKIES_SCRIPT</script>
             <script>$ARTIFACT_DOWNLOAD_SCRIPT</script>
         """.trimIndent()
         val isFullPage = content.contains("<html", ignoreCase = true) ||
@@ -308,7 +317,8 @@ object ArtifactWebContent {
             <html>
             <head>
                 $OWN_LOOK_VIEWPORT
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; font-src data: file:; form-action 'none';">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; font-src data: file:; worker-src blob:; form-action 'none';">
+                <script>$NO_COOKIES_SCRIPT</script>
                 <script>$ARTIFACT_DOWNLOAD_SCRIPT</script>
                 <script src="react/react.production.min.js"></script>
                 <script src="react-dom/react-dom.production.min.js"></script>

@@ -264,6 +264,7 @@ class GateProbeDeviceTest {
 
     private class FakeConfig(detected: DetectedBackend?) : ConfigRepository {
         override val startupConfig = MutableStateFlow<StartupConfig?>(null)
+        override val startupConfigForServer = MutableStateFlow<ServerStartupConfig?>(null)
         override val startupConfigRefreshes = MutableSharedFlow<StartupConfig>()
         override val endpointConfigs = MutableStateFlow<Map<String, EndpointConfig>>(emptyMap())
         override val availableModels = MutableStateFlow<Map<String, List<String>>>(emptyMap())

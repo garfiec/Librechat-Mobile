@@ -72,6 +72,7 @@ class ArtifactWebContentTest {
             assertEquals("'none'", csp["default-src"], name)
             assertContains(csp.getValue("script-src"), "'unsafe-eval'", message = name)
             assertEquals("data: blob:", csp["media-src"], name)
+            assertEquals("blob:", csp["worker-src"], name)
             assertEquals("'none'", csp["form-action"], name)
             assertFalse("connect-src" in csp, name)
             assertEquals(setOf("img-src"), csp.filterValues { "http" in it || "*" in it }.keys, name)

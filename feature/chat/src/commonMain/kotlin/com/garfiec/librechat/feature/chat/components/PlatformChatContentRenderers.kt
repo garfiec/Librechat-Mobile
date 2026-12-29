@@ -30,8 +30,8 @@ fun rememberPlatformChatContentRenderers(): ChatContentRenderers {
                     artifact, onTap, modifier, fitContent, header, allowedLibraries ->
                 InlineArtifactView(artifact, onTap, modifier, fitContent, header, allowedLibraries)
             },
-            artifactPreview = { content, type, isDarkTheme, modifier, allowedLibraries ->
-                ArtifactPreviewSurface(content, type, isDarkTheme, modifier, allowedLibraries)
+            artifactPreview = { artifact, content, isDarkTheme, modifier, allowedLibraries ->
+                ArtifactPreviewSurface(artifact, content, isDarkTheme, modifier, allowedLibraries)
             },
             artifactLibraryGate = ArtifactLibraryGateRenderer { content, type, modifier, fillHeight, blockSheetDrag, onOpen, preview ->
                 ArtifactLibraryGate(content, type, modifier, fillHeight, blockSheetDrag, onOpen, preview)

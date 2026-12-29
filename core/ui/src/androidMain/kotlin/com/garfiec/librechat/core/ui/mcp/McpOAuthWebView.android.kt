@@ -16,13 +16,16 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
+import com.garfiec.librechat.core.ui.web.LocalSignInPageStorage
 import com.garfiec.librechat.core.ui.web.LocalWebViewTls
 import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
+import kotlinx.coroutines.launch
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -35,6 +38,8 @@ internal actual fun McpOAuthWebView(
     val currentOnOutcome by rememberUpdatedState(onOutcome)
     val currentOnLocationChange by rememberUpdatedState(onLocationChange)
     val tls = LocalWebViewTls.current
+    val storageOf = LocalSignInPageStorage.current
+    val scope = rememberCoroutineScope()
     val gate = remember(launch) { McpOAuthNavigationGate(launch.serverUrl, launch.authorizationUrl) }
     val origins = remember(launch) { mcpOAuthCookieOrigins(launch.serverUrl, launch.authorizationUrl) }
     val serverHosts = remember(origins) { origins.mapNotNull { Uri.parse(it).host?.lowercase() }.toSet() }
@@ -53,6 +58,8 @@ internal actual fun McpOAuthWebView(
                 settings.domStorageEnabled = true
                 settings.allowContentAccess = false
                 settings.allowFileAccess = false
+
+                val storage = storageOf?.invoke(this)
 
                 // Its own latch: stopLoading() inside a client callback can still let a later
                 // callback for the stopped load arrive.
@@ -86,6 +93,7 @@ internal actual fun McpOAuthWebView(
                     // And the committed url, in case neither saw it.
                     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                         super.doUpdateVisitedHistory(view, url, isReload)
+                        storage?.opened(url)
                         if (finished || url.startsWith("about:")) return
                         val outcome = gate.decide(url)
                         if (outcome != null) {
@@ -97,7 +105,12 @@ internal actual fun McpOAuthWebView(
 
                     // The provider's redirect lands on the LibreChat server, which may need either.
                     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
-                        if (tls?.accepts(error) == true) handler.proceed() else handler.cancel()
+                        if (tls?.accepts(error) == true) {
+                            handler.proceed()
+                        } else {
+                            storage?.failed(error.url)
+                            handler.cancel()
+                        }
                     }
 
                     override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
@@ -107,7 +120,10 @@ internal actual fun McpOAuthWebView(
                     // A main-frame load that never arrives would otherwise leave a dead error page.
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                         super.onReceivedError(view, request, error)
-                        if (request.isForMainFrame) finish(view, McpOAuthOutcome.Abandoned)
+                        if (request.isForMainFrame) {
+                            storage?.failed(request.url.toString())
+                            finish(view, McpOAuthOutcome.Abandoned)
+                        }
                     }
 
                     // Only the server's own status is a dead end: a provider answering 401 with a
@@ -137,7 +153,14 @@ internal actual fun McpOAuthWebView(
                     if (index == seeds.size) {
                         // loadUrl is never offered to shouldOverrideUrlLoading.
                         val refused = gate.decide(launch.authorizationUrl)
-                        if (refused != null) finish(this, refused) else loadUrl(launch.authorizationUrl)
+                        if (refused != null) {
+                            finish(this, refused)
+                        } else {
+                            scope.launch {
+                                storage?.prepare()
+                                loadUrl(launch.authorizationUrl)
+                            }
+                        }
                         return
                     }
                     val (origin, cookie) = seeds[index]

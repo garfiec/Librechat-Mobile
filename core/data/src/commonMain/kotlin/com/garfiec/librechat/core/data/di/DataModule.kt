@@ -160,6 +160,8 @@ import com.garfiec.librechat.core.data.repository.TraceRepositoryImpl
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.UserRepositoryImpl
 import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
+import com.garfiec.librechat.core.data.repository.WebStores
+import com.garfiec.librechat.core.data.repository.WebStoresImpl
 import com.garfiec.librechat.core.data.search.LocalSearchActivity
 import com.garfiec.librechat.core.data.search.MessageScanEngine
 import com.garfiec.librechat.core.data.search.MessageSearchRepository
@@ -211,6 +213,7 @@ val dataModule = module {
     single { get<LibreChatDatabase>().draftDao() }
     single { get<LibreChatDatabase>().accountClaimDao() }
     single { get<LibreChatDatabase>().artifactShortcutDao() }
+    single { get<LibreChatDatabase>().webStoreDao() }
     single { get<LibreChatDatabase>().serverDao() }
     single { get<LibreChatDatabase>().prefetchWatermarkDao() }
     single { get<LibreChatDatabase>().projectOrderDao() }
@@ -687,9 +690,19 @@ val dataModule = module {
         )
     }
 
+    single<WebStores> {
+        WebStoresImpl(
+            dao = get(),
+            pins = get(),
+            eraser = get(),
+            appScope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+        )
+    }
+
     single<ArtifactShortcutRepository> {
         ArtifactShortcutRepositoryImpl(
             dao = get(),
+            webStores = get(),
             ioDispatcher = get(KoinQualifiers.IO),
         )
     }

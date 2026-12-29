@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 
 class ArtifactShortcutRepositoryImpl(
     private val dao: ArtifactShortcutDao,
+    private val webStores: WebStores,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ArtifactShortcutRepository {
 
@@ -26,7 +27,9 @@ class ArtifactShortcutRepositoryImpl(
         dao.observeAll().map { entities -> entities.map { it.toModel() } }.flowOn(ioDispatcher)
 
     override suspend fun delete(id: String) = withContext(ioDispatcher) {
+        val storageOrigin = dao.getById(id)?.storageOrigin
         dao.deleteById(id)
+        if (storageOrigin != null) webStores.pinRemoved(storageOrigin)
     }
 }
 
@@ -41,6 +44,7 @@ private fun ArtifactShortcutEntity.toModel() = ArtifactShortcut(
     content = content,
     version = version,
     createdAt = createdAt,
+    storageOrigin = storageOrigin,
 )
 
 private fun ArtifactShortcut.toEntity() = ArtifactShortcutEntity(
@@ -54,4 +58,5 @@ private fun ArtifactShortcut.toEntity() = ArtifactShortcutEntity(
     content = content,
     version = version,
     createdAt = createdAt,
+    storageOrigin = storageOrigin,
 )
