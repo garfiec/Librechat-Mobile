@@ -304,6 +304,8 @@
     <string name="latex_native_desc">Shows raw LaTeX source for better scroll performance</string>
     <string name="thinking_open_by_default">Open thinking by default</string>
     <string name="thinking_open_by_default_desc">Start a reply's reasoning expanded instead of collapsed</string>
+    <string name="collapse_actions">Collapse actions by default</string>
+    <string name="collapse_actions_desc">Group thoughts and tool calls into one row</string>
     <string name="collapse_long_user_messages">Collapse long user messages</string>
     <string name="collapse_long_user_messages_desc">Show long messages you sent as a preview with Show more</string>
     <string name="client_image_resize">Resize images before upload</string>

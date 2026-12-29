@@ -273,6 +273,8 @@
     <string name="latex_native_desc">Menampilkan sumber LaTeX mentah agar pengguliran lebih lancar</string>
     <string name="thinking_open_by_default">Buka penalaran secara default</string>
     <string name="thinking_open_by_default_desc">Tampilkan penalaran balasan dalam keadaan diluaskan, bukan diciutkan</string>
+    <string name="collapse_actions">Ciutkan tindakan secara default</string>
+    <string name="collapse_actions_desc">Kelompokkan pemikiran dan panggilan alat dalam satu baris</string>
     <string name="collapse_long_user_messages">Ciutkan pesan pengguna yang panjang</string>
     <string name="collapse_long_user_messages_desc">Tampilkan pesan panjang yang Anda kirim sebagai pratinjau dengan “Tampilkan lebih banyak”</string>
     <string name="client_image_resize">Ubah ukuran gambar sebelum diunggah</string>

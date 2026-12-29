@@ -320,6 +320,8 @@
     <string name="latex_native_desc">يعرض مصدر LaTeX الخام لأداء تمرير أفضل</string>
     <string name="thinking_open_by_default">فتح التفكير افتراضيًا</string>
     <string name="thinking_open_by_default_desc">عرض استدلال الرد موسّعًا بدلًا من مطويًا</string>
+    <string name="collapse_actions">طي الإجراءات افتراضيًا</string>
+    <string name="collapse_actions_desc">جمّع الأفكار واستدعاءات الأدوات في صف واحد</string>
     <string name="collapse_long_user_messages">طي رسائل المستخدم الطويلة</string>
     <string name="collapse_long_user_messages_desc">عرض الرسائل الطويلة التي أرسلتها كمعاينة مع زر عرض المزيد</string>
     <string name="client_image_resize">تغيير حجم الصور قبل الرفع</string>

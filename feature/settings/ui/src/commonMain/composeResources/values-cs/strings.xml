@@ -291,6 +291,8 @@
     <string name="latex_native_desc">Zobrazuje nezpracovaný zdroj LaTeXu pro plynulejší posouvání</string>
     <string name="thinking_open_by_default">Rozbalovat přemýšlení</string>
     <string name="thinking_open_by_default_desc">Zobrazit uvažování v odpovědi rozbalené místo sbalené</string>
+    <string name="collapse_actions">Sbalovat akce ve výchozím nastavení</string>
+    <string name="collapse_actions_desc">Seskupí myšlenky a volání nástrojů do jednoho řádku</string>
     <string name="collapse_long_user_messages">Sbalovat dlouhé zprávy uživatele</string>
     <string name="collapse_long_user_messages_desc">Zobrazit dlouhé odeslané zprávy jako náhled s možností „Zobrazit více“</string>
     <string name="client_image_resize">Zmenšovat obrázky před nahráním</string>

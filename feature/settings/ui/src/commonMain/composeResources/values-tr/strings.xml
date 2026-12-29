@@ -279,6 +279,8 @@
     <string name="latex_native_desc">Daha akıcı kaydırma için ham LaTeX kaynağını gösterir</string>
     <string name="thinking_open_by_default">Akıl yürütmeyi açık başlat</string>
     <string name="thinking_open_by_default_desc">Bir yanıtın akıl yürütme bölümünü daraltılmış yerine genişletilmiş olarak başlatır</string>
+    <string name="collapse_actions">Eylemleri varsayılan olarak daralt</string>
+    <string name="collapse_actions_desc">Düşünceleri ve araç çağrılarını tek satırda gruplar</string>
     <string name="collapse_long_user_messages">Uzun kullanıcı mesajlarını daralt</string>
     <string name="collapse_long_user_messages_desc">Gönderdiğiniz uzun mesajları “Daha fazla göster” seçeneğiyle önizleme olarak gösterir</string>
     <string name="client_image_resize">Yüklemeden önce görselleri yeniden boyutlandır</string>

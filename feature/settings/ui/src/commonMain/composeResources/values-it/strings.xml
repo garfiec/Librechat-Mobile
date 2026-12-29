@@ -285,6 +285,8 @@
     <string name="latex_native_desc">Mostra il sorgente LaTeX grezzo per uno scorrimento più fluido</string>
     <string name="thinking_open_by_default">Apri sempre il ragionamento</string>
     <string name="thinking_open_by_default_desc">Mostra il ragionamento di una risposta espanso anziché compresso</string>
+    <string name="collapse_actions">Comprimi azioni per impostazione predefinita</string>
+    <string name="collapse_actions_desc">Raggruppa pensieri e chiamate agli strumenti in una riga</string>
     <string name="collapse_long_user_messages">Comprimi i messaggi utente lunghi</string>
     <string name="collapse_long_user_messages_desc">Mostra i messaggi lunghi che hai inviato come anteprima con «Mostra altro»</string>
     <string name="client_image_resize">Ridimensiona le immagini prima del caricamento</string>

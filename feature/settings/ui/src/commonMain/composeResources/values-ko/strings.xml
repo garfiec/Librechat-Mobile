@@ -290,6 +290,8 @@
     <string name="latex_native_desc">스크롤 성능 향상을 위해 LaTeX 원본을 그대로 표시</string>
     <string name="thinking_open_by_default">사고 과정을 기본으로 펼치기</string>
     <string name="thinking_open_by_default_desc">답변의 추론을 접힌 상태 대신 펼친 상태로 표시</string>
+    <string name="collapse_actions">기본적으로 작업 접기</string>
+    <string name="collapse_actions_desc">사고와 도구 호출을 한 줄로 묶습니다</string>
     <string name="collapse_long_user_messages">긴 사용자 메시지 접기</string>
     <string name="collapse_long_user_messages_desc">보낸 긴 메시지를 미리보기로 표시하고 더 보기로 펼칩니다</string>
     <string name="client_image_resize">업로드 전에 이미지 크기 조정</string>

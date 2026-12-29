@@ -291,6 +291,8 @@
     <string name="latex_native_desc">Показує вихідний код LaTeX для плавнішого прокручування</string>
     <string name="thinking_open_by_default">Розгортати міркування</string>
     <string name="thinking_open_by_default_desc">Показувати міркування у відповіді розгорнутими, а не згорнутими</string>
+    <string name="collapse_actions">Згортати дії за замовчуванням</string>
+    <string name="collapse_actions_desc">Групує думки та виклики інструментів в один рядок</string>
     <string name="collapse_long_user_messages">Згортати довгі повідомлення користувача</string>
     <string name="collapse_long_user_messages_desc">Показувати довгі надіслані вами повідомлення скорочено, з кнопкою «Показати більше»</string>
     <string name="client_image_resize">Зменшувати зображення перед завантаженням</string>

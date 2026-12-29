@@ -21,6 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 @Immutable
 class ChatsSettingsActions(
     val onThinkingOpenByDefault: (Boolean) -> Unit,
+    val onCollapseActions: (Boolean) -> Unit,
     val onCollapseLongUserMessages: (Boolean) -> Unit,
     val onShowImageDescriptions: (Boolean) -> Unit,
     val onDismissKeyboardOnSend: (Boolean) -> Unit,
@@ -52,6 +53,14 @@ fun ChatsSettingsContent(
                     description = stringResource(Res.string.thinking_open_by_default_desc),
                     checked = uiState.thinkingOpenByDefault,
                     onCheckedChange = actions.onThinkingOpenByDefault,
+                )
+            }
+            row(key = "collapse_actions") {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.collapse_actions),
+                    description = stringResource(Res.string.collapse_actions_desc),
+                    checked = uiState.collapseActions,
+                    onCheckedChange = actions.onCollapseActions,
                 )
             }
             row(key = "collapse_long_user_messages") {

@@ -76,6 +76,8 @@ fun ChatRoot(
     legacyUiResources: LegacyUiResources?,
     /** Required, not defaulted, so a screen cannot quietly leave the setting unread again (#586). */
     thinkingOpenByDefault: Boolean,
+    /** Backs [LocalCollapseActionsByDefault]. Required for the same reason as [thinkingOpenByDefault]. */
+    collapseActionsByDefault: Boolean,
     /** Backs [LocalCollapseLongUserMessages]. Required for the same reason as [thinkingOpenByDefault]. */
     collapseLongUserMessages: Boolean,
     /** Backs [LocalToolContent]: fetches previewed tool calls in full. Null where nothing is previewed. */
@@ -110,6 +112,7 @@ fun ChatRoot(
             agentNames = agentNames,
             mcpSignIn = mcpSignIn,
             thinkingOpenByDefault = thinkingOpenByDefault,
+            collapseActionsByDefault = collapseActionsByDefault,
             collapseLongUserMessages = collapseLongUserMessages,
             toolContent = toolContent,
             subagentThreadsSheet = { parentConversationId, focusParentToolCallId, focusThreadId, onDismiss ->

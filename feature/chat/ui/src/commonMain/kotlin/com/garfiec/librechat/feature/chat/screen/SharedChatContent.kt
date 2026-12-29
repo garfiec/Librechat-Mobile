@@ -97,6 +97,7 @@ data class SharedChatDisplay(
     val inlineArtifactPrefs: InlineArtifactPrefs = InlineArtifactPrefs(),
     val siteIcons: SiteIconsState = SiteIconsState.OFF,
     val thinkingOpenByDefault: Boolean = false,
+    val collapseActions: Boolean = true,
     val collapseLongUserMessages: Boolean = true,
 )
 

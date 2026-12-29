@@ -54,6 +54,7 @@ private data class AdditionalPreferences(
     val preferLastUsedModel: Boolean = false,
     val webSearchFirst: WebSearchPreference = WebSearchPreference.LIBRECHAT_FIRST,
     val collapseLongUserMessages: Boolean = true,
+    val collapseActions: Boolean = true,
     val clientImageResize: Boolean = true,
 )
 
@@ -154,6 +155,8 @@ class ChatPreferencesController(
         additional.copy(webSearchFirst = webSearchFirst)
     }.combine(preferenceStore.observe(AppPreferences.CollapseLongUserMessages)) { additional, collapse ->
         additional.copy(collapseLongUserMessages = collapse)
+    }.combine(preferenceStore.observe(AppPreferences.CollapseActions)) { additional, collapseActions ->
+        additional.copy(collapseActions = collapseActions)
     }.combine(preferenceStore.observe(AppPreferences.ClientImageResize)) { additional, resize ->
         additional.copy(clientImageResize = resize)
     }.stateIn(
@@ -173,6 +176,7 @@ class ChatPreferencesController(
     ) { state, thinkingOpen, extra, deviceTts, additional ->
         state.copy(
             thinkingOpenByDefault = thinkingOpen,
+            collapseActions = additional.collapseActions,
             autoReadEnabled = extra.autoRead,
             selectedVoice = state.availableVoices.voiceFor(extra.selectedVoiceId),
             showImageDescriptions = extra.showImageDescriptions,
@@ -233,6 +237,10 @@ class ChatPreferencesController(
 
     fun setCollapseLongUserMessages(collapse: Boolean) {
         scope.launch { preferenceStore.set(AppPreferences.CollapseLongUserMessages, collapse) }
+    }
+
+    fun setCollapseActions(collapse: Boolean) {
+        scope.launch { preferenceStore.set(AppPreferences.CollapseActions, collapse) }
     }
 
     fun setPreferLastUsedModel(prefer: Boolean) {

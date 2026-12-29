@@ -128,6 +128,12 @@ object AppPreferences {
     val CollapseLongUserMessages = boolPreference("collapse_long_user_messages", default = always(true))
 
     /**
+     * Whether activity groups (thoughts plus tool calls) start collapsed into one row
+     * (Settings › Chat, on by default). Off keeps the grouping but starts each group expanded.
+     */
+    val CollapseActions = boolPreference("collapse_actions", default = always(true))
+
+    /**
      * Whether large images are scaled down before upload (web's `clientImageResize`, on by default as
      * on web). An admin's `fileConfig.clientImageResize.enabled` overrides it either way.
      */
@@ -188,6 +194,7 @@ object AppPreferences {
             WatchedServers,
             CertificateChangeWarning,
             CollapseLongUserMessages,
+            CollapseActions,
             ClientImageResize,
             ReplyNotifications,
             ScheduledChatNotifications,

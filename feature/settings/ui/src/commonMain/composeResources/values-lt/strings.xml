@@ -285,6 +285,8 @@
     <string name="latex_native_desc">Rodo neapdorotą „LaTeX“ šaltinį, kad slinkimas būtų spartesnis</string>
     <string name="thinking_open_by_default">Rodyti samprotavimą pagal numatytuosius nustatymus</string>
     <string name="thinking_open_by_default_desc">Samprotavimą atsakyme iškart rodyti išskleistą</string>
+    <string name="collapse_actions">Suskleisti veiksmus pagal numatytuosius nustatymus</string>
+    <string name="collapse_actions_desc">Sutraukia mintis ir įrankių iškvietimus į vieną eilutę</string>
     <string name="collapse_long_user_messages">Suskleisti ilgas naudotojo žinutes</string>
     <string name="collapse_long_user_messages_desc">Rodyti tik ilgų jūsų žinučių pradžią ir mygtuką „Rodyti daugiau“</string>
     <string name="client_image_resize">Keisti vaizdų dydį prieš įkeliant</string>

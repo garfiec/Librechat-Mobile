@@ -291,6 +291,8 @@
     <string name="latex_native_desc">Pokazuje surowe źródło LaTeX dla płynniejszego przewijania</string>
     <string name="thinking_open_by_default">Domyślnie rozwijaj rozumowanie</string>
     <string name="thinking_open_by_default_desc">Pokazuj rozumowanie w odpowiedzi jako rozwinięte zamiast zwiniętego</string>
+    <string name="collapse_actions">Zwijaj akcje domyślnie</string>
+    <string name="collapse_actions_desc">Grupuje myśli i wywołania narzędzi w jednym wierszu</string>
     <string name="collapse_long_user_messages">Zwijaj długie wiadomości użytkownika</string>
     <string name="collapse_long_user_messages_desc">Pokazuj długie wysłane przez ciebie wiadomości jako podgląd z opcją „Pokaż więcej”</string>
     <string name="client_image_resize">Zmniejszaj obrazy przed przesłaniem</string>

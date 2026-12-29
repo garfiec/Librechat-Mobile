@@ -279,6 +279,8 @@
     <string name="latex_native_desc">Toont de ruwe LaTeX-broncode voor soepeler scrollen</string>
     <string name="thinking_open_by_default">Redenering standaard uitklappen</string>
     <string name="thinking_open_by_default_desc">De redenering van een antwoord uitgeklapt tonen in plaats van ingeklapt</string>
+    <string name="collapse_actions">Acties standaard samenvouwen</string>
+    <string name="collapse_actions_desc">Groepeert gedachten en tool-aanroepen in één rij</string>
     <string name="collapse_long_user_messages">Lange gebruikersberichten inklappen</string>
     <string name="collapse_long_user_messages_desc">Lange berichten die je hebt verzonden als voorbeeld tonen, met “Meer tonen”</string>
     <string name="client_image_resize">Afbeeldingen verkleinen vóór uploaden</string>

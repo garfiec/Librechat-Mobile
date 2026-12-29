@@ -279,6 +279,8 @@
     <string name="latex_native_desc">کد خام LaTeX را برای پیمایش روان‌تر نشان می‌دهد</string>
     <string name="thinking_open_by_default">باز بودن استدلال به‌طور پیش‌فرض</string>
     <string name="thinking_open_by_default_desc">بخش استدلال پاسخ‌ها به‌جای حالت جمع‌شده، باز نمایش داده شود</string>
+    <string name="collapse_actions">جمع کردن اقدامات به‌طور پیش‌فرض</string>
+    <string name="collapse_actions_desc">اندیشه‌ها و فراخوانی ابزارها را در یک ردیف گروه‌بندی کنید</string>
     <string name="collapse_long_user_messages">جمع کردن پیام‌های طولانی کاربر</string>
     <string name="collapse_long_user_messages_desc">پیام‌های طولانی ارسالی شما به‌صورت پیش‌نمایش همراه با «نمایش بیشتر» نشان داده شوند</string>
     <string name="client_image_resize">تغییر اندازه تصاویر پیش از آپلود</string>

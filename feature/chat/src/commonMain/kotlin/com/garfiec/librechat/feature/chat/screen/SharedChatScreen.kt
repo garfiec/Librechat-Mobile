@@ -134,6 +134,7 @@ fun SharedChatScreen(
         onRefreshPrompts = {},
         siteIcons = display.siteIcons,
         thinkingOpenByDefault = display.thinkingOpenByDefault,
+        collapseActionsByDefault = display.collapseActions,
         collapseLongUserMessages = display.collapseLongUserMessages,
         onSiteIconsChoice = rememberSiteIconsChoice(),
         onSiteIconsPromptDismiss = koinInject<SiteIconPromptSession>()::dismiss,
@@ -182,6 +183,8 @@ internal fun rememberSharedChatDisplay(): SharedChatDisplay {
     val promptDismissed by promptSession.dismissed.collectAsStateWithLifecycle()
     val collapseLong by preferences.observe(AppPreferences.CollapseLongUserMessages)
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.CollapseLongUserMessages))
+    val collapseActions by preferences.observe(AppPreferences.CollapseActions)
+        .collectAsStateWithLifecycle(preferences.initial(AppPreferences.CollapseActions))
     return SharedChatDisplay(
         fontSizeMultiplier = when (fontSize) {
             ChatFontSize.SMALL -> 0.85f
@@ -195,6 +198,7 @@ internal fun rememberSharedChatDisplay(): SharedChatDisplay {
         useKatex = latex == LatexRenderer.KATEX,
         inlineArtifactPrefs = inlineArtifacts,
         thinkingOpenByDefault = thinkingOpen,
+        collapseActions = collapseActions,
         collapseLongUserMessages = collapseLong,
         siteIcons = when (siteIconsChoice) {
             true -> SiteIconsState.ON

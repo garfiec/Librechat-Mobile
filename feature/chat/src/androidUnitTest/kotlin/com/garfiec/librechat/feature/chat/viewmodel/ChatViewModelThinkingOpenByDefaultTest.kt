@@ -75,6 +75,19 @@ class ChatViewModelThinkingOpenByDefaultTest {
     }
 
     @Test
+    fun `collapse actions is on until the setting turns it off`() = runTest(testDispatcher) {
+        val collapse = MutableStateFlow(true)
+        every { fixture.preferenceStore.observe(AppPreferences.CollapseActions) } returns collapse
+        val viewModel = fixture.build(testDispatcher)
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.collapseActions).isTrue()
+
+        collapse.value = false
+        advanceUntilIdle()
+        assertThat(viewModel.chatPreferences.value.collapseActions).isFalse()
+    }
+
+    @Test
     fun `collapse long user messages is on until the setting turns it off`() = runTest(testDispatcher) {
         val collapse = MutableStateFlow(true)
         every { fixture.preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns collapse

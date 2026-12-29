@@ -35,6 +35,7 @@ fun ChatsSettingsPage(
         actions = remember(viewModel) {
             ChatsSettingsActions(
                 onThinkingOpenByDefault = viewModel::setThinkingOpenByDefault,
+                onCollapseActions = viewModel::setCollapseActions,
                 onCollapseLongUserMessages = viewModel::setCollapseLongUserMessages,
                 onShowImageDescriptions = viewModel::setShowImageDescriptions,
                 onDismissKeyboardOnSend = viewModel::setDismissKeyboardOnSend,

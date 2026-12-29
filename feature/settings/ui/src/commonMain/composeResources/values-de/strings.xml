@@ -296,6 +296,8 @@
     <string name="latex_native_desc">Zeigt rohen LaTeX-Quelltext für bessere Scroll-Leistung</string>
     <string name="thinking_open_by_default">Denkblöcke standardmäßig öffnen</string>
     <string name="thinking_open_by_default_desc">Das Reasoning einer Antwort ausgeklappt statt eingeklappt anzeigen</string>
+    <string name="collapse_actions">Aktionen standardmäßig einklappen</string>
+    <string name="collapse_actions_desc">Gruppiert Gedanken und Tool-Aufrufe in einer Zeile</string>
     <string name="collapse_long_user_messages">Lange Nutzernachrichten einklappen</string>
     <string name="collapse_long_user_messages_desc">Lange Nachrichten von dir als Vorschau mit „Mehr anzeigen“ darstellen</string>
     <string name="client_image_resize">Bilder vor dem Hochladen verkleinern</string>

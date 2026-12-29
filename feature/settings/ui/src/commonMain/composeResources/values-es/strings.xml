@@ -296,6 +296,8 @@
     <string name="latex_native_desc">Muestra el código fuente de LaTeX para un mejor rendimiento de desplazamiento</string>
     <string name="thinking_open_by_default">Abrir el razonamiento por defecto</string>
     <string name="thinking_open_by_default_desc">Mostrar el razonamiento de la respuesta expandido en lugar de contraído</string>
+    <string name="collapse_actions">Contraer acciones por defecto</string>
+    <string name="collapse_actions_desc">Agrupa pensamientos y llamadas a herramientas en una fila</string>
     <string name="collapse_long_user_messages">Contraer mensajes largos del usuario</string>
     <string name="collapse_long_user_messages_desc">Mostrar los mensajes largos que enviaste como vista previa con Mostrar más</string>
     <string name="client_image_resize">Redimensionar imágenes antes de subirlas</string>

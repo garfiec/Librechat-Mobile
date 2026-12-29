@@ -84,6 +84,8 @@ data class ChatPreferences(
     val inlineArtifactPrefs: InlineArtifactPrefs = InlineArtifactPrefs(),
     /** Whether a reply's reasoning block starts expanded (Settings → Chat). Read by [ThinkingContentPart]. */
     val thinkingOpenByDefault: Boolean = false,
+    /** Settings › Chat "Collapse actions by default". Read by [ActivityGroup]. */
+    val collapseActions: Boolean = true,
     /** Settings › Chat "Collapse long user messages" (web's `collapseLongUserMessages`). */
     val collapseLongUserMessages: Boolean = true,
     /**

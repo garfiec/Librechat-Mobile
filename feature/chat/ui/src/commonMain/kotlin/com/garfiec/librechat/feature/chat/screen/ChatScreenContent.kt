@@ -448,6 +448,7 @@ fun ChatScreenContent(
         agentAvatars = agentAvatars,
         mcpSignIn = mcpSignIn,
         thinkingOpenByDefault = prefs.thinkingOpenByDefault,
+        collapseActionsByDefault = prefs.collapseActions,
         collapseLongUserMessages = prefs.collapseLongUserMessages,
         toolContent = toolContent,
         subagentThreadsSheet = slots.subagentThreadsSheet,

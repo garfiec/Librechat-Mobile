@@ -570,6 +570,12 @@ class ChatViewModel(
         val inlineArtifactPrefs: com.garfiec.librechat.core.model.preferences.InlineArtifactPrefs,
     )
 
+    private data class ChatDisplayDefaults(
+        val thinkingOpenByDefault: Boolean,
+        val collapseActions: Boolean,
+        val collapseLongUserMessages: Boolean,
+    )
+
     // Combined in stages because Kotlin's `combine` maxes out at 5 args. Each stage
     // produces a typed sub-record, and they're folded into `ChatPreferences` at the end.
     // Adding a new pref: extend a sub-record (or add a third combine) — no positional casts.
@@ -593,6 +599,14 @@ class ChatViewModel(
         SttAndRendererPrefs(latex, autoSendStt, sttEngine, sttLang, inlineArtifacts)
     }
 
+    private val chatDisplayDefaults = combine(
+        settingsDataStore.thinkingOpenByDefault,
+        preferenceStore.observe(AppPreferences.CollapseActions),
+        preferenceStore.observe(AppPreferences.CollapseLongUserMessages),
+    ) { thinkingOpen, collapseActions, collapseLong ->
+        ChatDisplayDefaults(thinkingOpen, collapseActions, collapseLong)
+    }
+
     // Third stage: a stored choice wins; with none, ask unless the prompt was already closed
     // this process (see SiteIconPromptSession).
     private val siteIconsState = combine(
@@ -610,9 +624,8 @@ class ChatViewModel(
         baseChatPrefs,
         sttAndRendererPrefs,
         siteIconsState,
-        settingsDataStore.thinkingOpenByDefault,
-        preferenceStore.observe(AppPreferences.CollapseLongUserMessages),
-    ) { base, sttRenderer, siteIcons, thinkingOpen, collapseLong ->
+        chatDisplayDefaults,
+    ) { base, sttRenderer, siteIcons, defaults ->
         ChatPreferences(
             showImageDescriptions = base.showImageDescriptions,
             dismissKeyboardOnSend = base.dismissKeyboardOnSend,
@@ -624,8 +637,9 @@ class ChatViewModel(
             sttEngine = sttRenderer.sttEngine,
             sttLanguage = sttRenderer.sttLanguage,
             inlineArtifactPrefs = sttRenderer.inlineArtifactPrefs,
-            thinkingOpenByDefault = thinkingOpen,
-            collapseLongUserMessages = collapseLong,
+            thinkingOpenByDefault = defaults.thinkingOpenByDefault,
+            collapseActions = defaults.collapseActions,
+            collapseLongUserMessages = defaults.collapseLongUserMessages,
             siteIcons = siteIcons,
         )
     }.stateIn(

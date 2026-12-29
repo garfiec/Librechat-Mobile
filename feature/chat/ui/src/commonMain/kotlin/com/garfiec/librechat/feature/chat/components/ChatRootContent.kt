@@ -89,6 +89,8 @@ fun ChatRootContent(
     mcpSignIn: McpSignIn?,
     /** Required, not defaulted, so a screen cannot quietly leave the setting unread again (#586). */
     thinkingOpenByDefault: Boolean,
+    /** Backs [LocalCollapseActionsByDefault]. Required for the same reason as [thinkingOpenByDefault]. */
+    collapseActionsByDefault: Boolean,
     /** Backs [LocalCollapseLongUserMessages]. Required for the same reason as [thinkingOpenByDefault]. */
     collapseLongUserMessages: Boolean,
     /** The child-thread viewer, hosted here so the card that opens it can scroll away. */
@@ -175,6 +177,7 @@ fun ChatRootContent(
         LocalAgentAvatars provides agentAvatars,
         LocalMcpSignIn provides mcpSignIn,
         LocalThinkingOpenByDefault provides thinkingOpenByDefault,
+        LocalCollapseActionsByDefault provides collapseActionsByDefault,
         LocalCollapseLongUserMessages provides collapseLongUserMessages,
     ) {
         PdfOverlayHost(onDownload = onDownloadAttachment) {

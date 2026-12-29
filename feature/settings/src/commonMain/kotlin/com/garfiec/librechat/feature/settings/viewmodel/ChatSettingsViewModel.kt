@@ -174,6 +174,10 @@ class ChatSettingsViewModel(
         prefsController.setCollapseLongUserMessages(collapse)
     }
 
+    fun setCollapseActions(collapse: Boolean) {
+        prefsController.setCollapseActions(collapse)
+    }
+
     fun setPreferLastUsedModel(prefer: Boolean) {
         prefsController.setPreferLastUsedModel(prefer)
     }

@@ -21,6 +21,8 @@ data class ChatSettingsUiState(
     // Chat preferences
     /** Whether a reply's reasoning block starts expanded; the block itself is always shown. */
     val thinkingOpenByDefault: Boolean = false,
+    /** Whether activity groups start collapsed into one row (mobile; on by default). */
+    val collapseActions: Boolean = true,
     /** What the composer's send does mid-run (v0.8.8 steering): inject into the running reply,
      *  or queue for after it. Honoured only where the server supports steering. */
     val duringRunAction: DuringRunAction = DuringRunAction.STEER,

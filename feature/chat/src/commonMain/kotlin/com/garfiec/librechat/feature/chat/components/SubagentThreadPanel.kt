@@ -103,6 +103,7 @@ internal fun SubagentThreadPanel(
         mcpApps = McpApps.ReadOnly,
         legacyUiResources = null,
         thinkingOpenByDefault = display.thinkingOpenByDefault,
+        collapseActionsByDefault = display.collapseActions,
         collapseLongUserMessages = display.collapseLongUserMessages,
         toolContent = toolContent,
     ) {

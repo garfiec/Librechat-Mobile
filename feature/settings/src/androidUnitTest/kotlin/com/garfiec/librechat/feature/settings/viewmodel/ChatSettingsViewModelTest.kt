@@ -99,6 +99,7 @@ class ChatSettingsViewModelTest {
         every { preferenceStore.observe(AppPreferences.WebSearchFirst) } returns webSearchFirstFlow
         coEvery { preferenceStore.set(AppPreferences.WebSearchFirst, any()) } answers { webSearchFirstFlow.value = secondArg() }
         every { preferenceStore.observe(AppPreferences.CollapseLongUserMessages) } returns MutableStateFlow(true)
+        every { preferenceStore.observe(AppPreferences.CollapseActions) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.ClientImageResize) } returns MutableStateFlow(true)
         every { preferenceStore.observe(AppPreferences.ArtifactDisplay) } returns MutableStateFlow(ArtifactDisplayMode.AUTOMATIC)
         every { preferenceStore.initial(AppPreferences.ArtifactDisplay) } returns ArtifactDisplayMode.AUTOMATIC
@@ -214,6 +215,18 @@ class ChatSettingsViewModelTest {
 
         coVerify { preferenceStore.set(AppPreferences.WebSearchFirst, WebSearchPreference.BUILT_IN_FIRST) }
         assertThat(viewModel.uiState.value.webSearchFirst).isEqualTo(WebSearchPreference.BUILT_IN_FIRST)
+    }
+
+    @Test
+    fun `collapse actions starts on and persists when turned off`() = runTest {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.collapseActions).isTrue()
+
+        viewModel.setCollapseActions(false)
+        advanceUntilIdle()
+
+        coVerify { preferenceStore.set(AppPreferences.CollapseActions, false) }
     }
 
     @Test
