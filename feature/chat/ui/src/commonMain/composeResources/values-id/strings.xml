@@ -1338,7 +1338,6 @@
     <string name="side_chat_ended_placeholder">Obrolan samping ini telah berakhir</string>
     <string name="side_chat_changed">Obrolan telah berubah sejak obrolan samping ini dimulai. Mulai obrolan samping baru untuk terus bertanya.</string>
     <string name="side_chat_placeholder">Tanya di samping</string>
-    <string name="side_chat_experimental">Obrolan samping adalah fitur eksperimental.</string>
     <string name="side_chat_empty">Tanyakan apa saja tentang obrolan ini. Ia melihat obrolan sampai balasan terakhirnya. Jawabannya tetap di sini dan tidak ditambahkan ke obrolan.</string>
     <string name="side_chat_empty_saved">Tanyakan apa saja tentang obrolan ini. Ia melihat obrolan sampai balasan terakhirnya. Obrolan samping ini disimpan di daftar Anda sebagai obrolan terpisah.</string>
     <string name="side_chat_open_main">Buka sebagai obrolan utama</string>

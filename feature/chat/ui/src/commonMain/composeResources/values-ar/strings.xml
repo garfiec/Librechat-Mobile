@@ -1585,7 +1585,6 @@
     <string name="side_chat_ended_placeholder">انتهت هذه المحادثة الجانبية</string>
     <string name="side_chat_changed">تغيّرت المحادثة منذ بدء هذه المحادثة الجانبية. ابدأ محادثة جانبية جديدة لمتابعة الأسئلة.</string>
     <string name="side_chat_placeholder">اسأل جانبيًا</string>
-    <string name="side_chat_experimental">المحادثة الجانبية ميزة تجريبية.</string>
     <string name="side_chat_empty">اسأل أي شيء عن هذه المحادثة. ترى المحادثة حتى آخر رد فيها. تبقى الإجابة هنا ولا تُضاف إلى المحادثة.</string>
     <string name="side_chat_empty_saved">اسأل أي شيء عن هذه المحادثة. ترى المحادثة حتى آخر رد فيها. تُحفظ هذه المحادثة الجانبية في قائمة محادثاتك كمحادثة منفصلة.</string>
     <string name="side_chat_open_main">فتح كمحادثة رئيسية</string>

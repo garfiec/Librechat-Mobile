@@ -1400,7 +1400,6 @@
     <string name="side_chat_ended_placeholder">Šis šoninis pokalbis baigtas</string>
     <string name="side_chat_changed">Pokalbis pasikeitė nuo šio šoninio pokalbio pradžios. Norėdami toliau klausti, pradėkite naują šoninį pokalbį.</string>
     <string name="side_chat_placeholder">Klausti šalia</string>
-    <string name="side_chat_experimental">Šoninis pokalbis yra eksperimentinė funkcija.</string>
     <string name="side_chat_empty">Klauskite bet ko apie šį pokalbį. Mato pokalbį iki paskutinio atsakymo. Atsakymas lieka čia ir nepridedamas prie pokalbio.</string>
     <string name="side_chat_empty_saved">Klauskite bet ko apie šį pokalbį. Mato pokalbį iki paskutinio atsakymo. Šis šoninis pokalbis įrašomas į sąrašą kaip atskiras pokalbis.</string>
     <string name="side_chat_open_main">Atverti kaip pagrindinį pokalbį</string>

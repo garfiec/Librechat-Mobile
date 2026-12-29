@@ -1430,7 +1430,6 @@
     <string name="side_chat_ended_placeholder">이 사이드 채팅은 종료되었습니다</string>
     <string name="side_chat_changed">이 사이드 채팅을 시작한 후 채팅이 변경되었습니다. 계속 질문하려면 새 사이드 채팅을 시작하세요.</string>
     <string name="side_chat_placeholder">옆에서 질문</string>
-    <string name="side_chat_experimental">사이드 채팅은 실험적 기능입니다.</string>
     <string name="side_chat_empty">이 채팅에 대해 무엇이든 물어보세요. 마지막 답변까지의 채팅 내용을 참고합니다. 답변은 여기에 남고 채팅에는 추가되지 않습니다.</string>
     <string name="side_chat_empty_saved">이 채팅에 대해 무엇이든 물어보세요. 마지막 답변까지의 채팅 내용을 참고합니다. 이 사이드 채팅은 별도 채팅으로 목록에 저장됩니다.</string>
     <string name="side_chat_open_main">기본 채팅으로 열기</string>

@@ -1482,7 +1482,6 @@
     <string name="side_chat_ended_placeholder">Este chat aparte ha terminado</string>
     <string name="side_chat_changed">El chat ha cambiado desde que empezó este chat aparte. Inicia un nuevo chat aparte para seguir preguntando.</string>
     <string name="side_chat_placeholder">Pregunta aparte</string>
-    <string name="side_chat_experimental">El chat aparte es una función experimental.</string>
     <string name="side_chat_empty">Pregunta lo que quieras sobre este chat. Ve el chat hasta su última respuesta. La respuesta se queda aquí y no se añade al chat.</string>
     <string name="side_chat_empty_saved">Pregunta lo que quieras sobre este chat. Ve el chat hasta su última respuesta. Este chat aparte se guarda en tu lista como un chat independiente.</string>
     <string name="side_chat_open_main">Abrir como chat principal</string>

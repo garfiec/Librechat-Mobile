@@ -1369,7 +1369,6 @@
     <string name="side_chat_ended_placeholder">Deze zijchat is beëindigd</string>
     <string name="side_chat_changed">De chat is gewijzigd sinds deze zijchat begon. Start een nieuwe zijchat om verder te vragen.</string>
     <string name="side_chat_placeholder">Vraag tussendoor</string>
-    <string name="side_chat_experimental">Zijchat is een experimentele functie.</string>
     <string name="side_chat_empty">Vraag iets over deze chat. Hij ziet de chat tot het laatste antwoord. Het antwoord blijft hier en wordt niet aan de chat toegevoegd.</string>
     <string name="side_chat_empty_saved">Vraag iets over deze chat. Hij ziet de chat tot het laatste antwoord. Deze zijchat wordt als aparte chat in je lijst opgeslagen.</string>
     <string name="side_chat_open_main">Openen als hoofdchat</string>

@@ -1461,7 +1461,6 @@
     <string name="side_chat_ended_placeholder">Dieser Nebenchat ist beendet</string>
     <string name="side_chat_changed">Der Chat hat sich geändert, seit dieser Nebenchat begonnen hat. Starte einen neuen Nebenchat, um weiter zu fragen.</string>
     <string name="side_chat_placeholder">Nebenbei fragen</string>
-    <string name="side_chat_experimental">Der Nebenchat ist eine experimentelle Funktion.</string>
     <string name="side_chat_empty">Frag etwas zu diesem Chat. Er kennt den Chat bis zur letzten Antwort. Die Antwort bleibt hier und wird dem Chat nicht hinzugefügt.</string>
     <string name="side_chat_empty_saved">Frag etwas zu diesem Chat. Er kennt den Chat bis zur letzten Antwort. Dieser Nebenchat wird als eigener Chat in deiner Chatliste gespeichert.</string>
     <string name="side_chat_open_main">Als Hauptchat öffnen</string>

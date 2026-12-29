@@ -1338,7 +1338,6 @@
     <string name="side_chat_ended_placeholder">此旁聊已結束</string>
     <string name="side_chat_changed">此旁聊開始後，聊天已有變更。請開始新的旁聊以繼續提問。</string>
     <string name="side_chat_placeholder">旁邊問一句</string>
-    <string name="side_chat_experimental">旁聊是實驗性功能。</string>
     <string name="side_chat_empty">可以就此聊天提出任何問題。它能看到此聊天直到最後一則回覆。回答留在這裡，不會加入聊天。</string>
     <string name="side_chat_empty_saved">可以就此聊天提出任何問題。它能看到此聊天直到最後一則回覆。此旁聊會以獨立聊天的形式存入聊天清單。</string>
     <string name="side_chat_open_main">開啟為主聊天</string>
