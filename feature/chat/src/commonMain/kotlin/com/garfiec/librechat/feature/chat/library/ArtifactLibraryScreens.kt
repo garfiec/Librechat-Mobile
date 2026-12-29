@@ -10,10 +10,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.LocalServerUrl
+import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.components.share.LocalExternalUriHandler
 import com.garfiec.librechat.core.ui.glass.OpaqueOverlays
 import com.garfiec.librechat.core.ui.mcp.McpVariablesSheet
@@ -23,7 +27,6 @@ import com.garfiec.librechat.feature.chat.components.rememberMcpSignIn
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.library_error_connect
 import com.garfiec.librechat.feature.chat.resources.library_error_delete
-import com.garfiec.librechat.feature.chat.resources.library_error_link
 import com.garfiec.librechat.feature.chat.resources.library_error_link_refused
 import com.garfiec.librechat.feature.chat.resources.library_error_outdated
 import com.garfiec.librechat.feature.chat.resources.library_error_rename
@@ -48,6 +51,7 @@ fun ArtifactLibraryScreen(
     viewModel: ArtifactLibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshOnReturn() }
     val actions = remember(viewModel, onBack, onOpen) {
         ArtifactLibraryActions(
             onBack = onBack,
@@ -107,12 +111,7 @@ fun LibraryArtifactViewerScreen(
             onCloseVersions = viewModel::closeVersions,
             onRename = viewModel::rename,
             onDelete = viewModel::delete,
-            sharing = LibraryLinkActions(
-                onOpen = viewModel::openSharing,
-                onClose = viewModel::closeSharing,
-                onPublicLinkChange = viewModel::setPublicLink,
-                onCopy = { url -> clipboard.copy(url, "") },
-            ),
+            sharing = sharingActions(viewModel, onCopy = { url -> clipboard.copy(url, "") }),
             links = LibraryPageLinkActions(
                 onOpen = { url -> runCatching { uriHandler.openUri(url) } },
                 onDismiss = viewModel::dismissLink,
@@ -120,7 +119,74 @@ fun LibraryArtifactViewerScreen(
             ),
         )
     }
-    val serverUrl = LocalServerUrl.current
+    val live by viewModel.live.ui.collectAsStateWithLifecycle()
+    val sharing by viewModel.sharing.ui.collectAsStateWithLifecycle()
+    OpaqueOverlays {
+        LibraryArtifactViewerContent(
+            state = state,
+            actions = actions,
+            modifier = modifier,
+            live = live,
+            liveActions = rememberLiveDataActions(viewModel, onSignInAgain),
+            sharing = sharing,
+            snackbarHost = { AdaptiveSnackbarHost(snackbar) },
+            frame = { url, frameModifier ->
+                LibraryArtifactPageFrame(
+                    url = url,
+                    round = state.round,
+                    live = viewModel.live.isServed,
+                    onMessage = viewModel::onFrameMessage,
+                    onPageEnd = viewModel.live::cancelCalls,
+                    modifier = frameModifier,
+                )
+            },
+        )
+        LiveConnectionHost(viewModel.connector, snackbar)
+    }
+}
+
+@Composable
+fun SharedArtifactScreen(
+    source: SharedArtifactSource,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SharedArtifactViewModel = koinViewModel(key = "shared:$source") { parametersOf(source) },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(state.linkRefused) {
+        if (!state.linkRefused) return@LaunchedEffect
+        snackbar.showSnackbar(getString(Res.string.library_error_link_refused))
+        viewModel.consumeRefusal()
+    }
+    OpaqueOverlays {
+        SharedArtifactContent(
+            state = state,
+            onBack = onBack,
+            onRetry = viewModel::load,
+            onOpenLink = { url -> runCatching { uriHandler.openUri(url) } },
+            onDismissLink = viewModel::dismissLink,
+            modifier = modifier,
+            snackbarHost = { AdaptiveSnackbarHost(snackbar) },
+            frame = { url, frameModifier ->
+                LibraryArtifactPageFrame(url = url, round = state.round, onMessage = viewModel::onFrameMessage, modifier = frameModifier)
+            },
+        )
+    }
+}
+
+/** The page at the signed [url], in a web view on the server's origin. */
+@Composable
+private fun LibraryArtifactPageFrame(
+    url: String,
+    round: Int,
+    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+    live: Boolean = false,
+    onPageEnd: () -> Unit = {},
+) {
+    val origin = LocalServerUrl.current?.let(LibraryArtifactPage::originOf) ?: return
     val dark = isSurfaceDark()
     val words = LibraryPlaceWords(
         absent = stringResource(Res.string.library_place_absent),
@@ -129,32 +195,44 @@ fun LibraryArtifactViewerScreen(
         strict = stringResource(Res.string.library_place_strict),
         nested = stringResource(Res.string.library_place_nested),
     )
-    val live by viewModel.live.ui.collectAsStateWithLifecycle()
-    OpaqueOverlays {
-        LibraryArtifactViewerContent(
-            state = state,
-            actions = actions,
+    val currentOnPageEnd by rememberUpdatedState(onPageEnd)
+    // A new address (another version) or round is a new page in a new web view.
+    key(url, origin, dark, round) {
+        DisposableEffect(Unit) { onDispose { currentOnPageEnd() } }
+        LibraryArtifactFrame(
+            page = remember { LibraryArtifactPage(url, origin, dark, words, live) },
+            onMessage = onMessage,
             modifier = modifier,
-            live = live,
-            liveActions = rememberLiveDataActions(viewModel, onSignInAgain),
-            snackbarHost = { AdaptiveSnackbarHost(snackbar) },
-            frame = { url, frameModifier ->
-                val origin = serverUrl?.let(LibraryArtifactPage::originOf)
-                if (origin != null) {
-                    // A new address (another version) or round is a new page in a new web view.
-                    key(url, origin, dark, state.round) {
-                        DisposableEffect(Unit) { onDispose { viewModel.live.cancelCalls() } }
-                        LibraryArtifactFrame(
-                            page = remember { LibraryArtifactPage(url, origin, dark, words, live = viewModel.live.isServed) },
-                            onMessage = viewModel::onFrameMessage,
-                            modifier = frameModifier,
-                        )
-                    }
-                }
-            },
         )
-        LiveConnectionHost(viewModel.connector, snackbar)
     }
+}
+
+private fun sharingActions(viewModel: LibraryArtifactViewerViewModel, onCopy: (String) -> Unit): LibrarySharingActions {
+    val sharing = viewModel.sharing
+    val access = sharing.access
+    return LibrarySharingActions(
+        onOpen = viewModel::openSharing,
+        onClose = sharing::close,
+        onPage = sharing::showPage,
+        onCopy = onCopy,
+        onRetryLink = sharing::retryLink,
+        onDraftVersionChange = sharing::setDraftVersion,
+        onDraftEndChange = sharing::setDraftEnd,
+        onCreateLink = sharing::createLink,
+        onVersionChange = sharing::changeVersion,
+        onEndChange = sharing::changeEnd,
+        onReplaceAddress = sharing::replaceAddress,
+        onTurnOffLink = sharing::turnOffLink,
+        people = AclSharingActions(
+            onPublicChange = access::setPublic,
+            onSearchQueryChange = access::onSearchQueryChange,
+            onGrant = access::grant,
+            onRevoke = sharing::revoke,
+            onRoleChange = sharing::setRole,
+            onGrantRoleChange = access::setGrantRole,
+            onRetry = access::retry,
+        ),
+    )
 }
 
 @Composable
@@ -214,7 +292,6 @@ private fun LibraryActionError.message() = when (this) {
     LibraryActionError.DELETE -> Res.string.library_error_delete
     LibraryActionError.RESTORE -> Res.string.library_error_restore
     LibraryActionError.VERSIONS -> Res.string.library_error_versions
-    LibraryActionError.LINK -> Res.string.library_error_link
     LibraryActionError.LINK_REFUSED -> Res.string.library_error_link_refused
     LibraryActionError.OUTDATED -> Res.string.library_error_outdated
     LibraryActionError.CONNECT -> Res.string.library_error_connect

@@ -86,6 +86,16 @@ class OpenIdCookiePluginTest {
     }
 
     @Test
+    fun `a public artifact link is opened with the gateway's cookie alone`() = runTest {
+        val engine = MockEngine { request ->
+            assertThat(request.cookies()).containsExactly("gateway=keep")
+            assertThat(request.headers[HttpHeaders.Authorization]).isNull()
+            respond("{}")
+        }
+        client(engine).use { it.get("$SERVER/api/share/artifact/L1") { attributes.put(RequestIdentityKey, identity()) } }
+    }
+
+    @Test
     fun `normal and pending probes never inherit pasted OpenId markers`() = runTest {
         val engine = MockEngine { request ->
             assertThat(request.cookies()).containsExactly("gateway=keep")

@@ -150,7 +150,7 @@
     <string name="table_path">路徑</string>
     <string name="advanced_settings">模型設定</string>
     <string name="label_artifacts">成品</string>
-    <string name="artifacts_description">啟用成品生成</string>
+    <string name="artifacts_description">代理製作的網頁、文件和圖表。</string>
     <string name="artifacts_mode_off">關閉</string>
     <string name="artifacts_mode_default">預設</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -493,4 +493,9 @@
     <string name="agent_memory_scope_user_description">使用儲存到您帳號的記憶，與您的其他代理共用。</string>
     <string name="agent_memory_scope_agent">僅此代理</string>
     <string name="agent_memory_scope_agent_description">此代理擁有自己的記憶，與您的共用記憶和其他代理分開。它看不到您已儲存的記憶。</string>
+    <string name="artifacts_choice_in_chat">對話中</string>
+    <string name="artifacts_choice_library">成品庫</string>
+    <string name="artifacts_in_chat_note">成品保留在產生它的訊息中。</string>
+    <string name="artifacts_library_title">儲存到您的成品庫</string>
+    <string name="artifacts_library_note">代理之後可以再次變更。每個版本都會保留，您也可以分享。</string>
 </resources>

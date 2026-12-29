@@ -180,4 +180,5 @@ private val SHARE_SCOPE_TYPES = setOf(
     PermissionType.REMOTE_AGENTS,
     PermissionType.SKILLS,
     PermissionType.PROJECTS,
+    PermissionType.ARTIFACTS,
 )

@@ -252,10 +252,10 @@ class MainActivity : ComponentActivity() {
 
         val fileUris = if (sharedUri != null) listOf(sharedUri) else emptyList()
 
-        // Text that is exactly one shared-chat link goes to the nav host: only it can tell whether a
+        // Text that is exactly one shared link goes to the nav host: only it can tell whether a
         // signed-in account is on that server, and it sends anything it can't open to the composer.
         if (sharedText != null && fileUris.isEmpty() && ShareLinkMatcher.parse(sharedText) != null) {
-            Logger.d { "Share intent received: a shared-chat link" }
+            Logger.d { "Share intent received: a shared link" }
             sharedLinkText = sharedText
             return
         }

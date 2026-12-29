@@ -15,19 +15,16 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -36,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -53,12 +51,13 @@ import com.garfiec.librechat.core.model.acl.AclError
 import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
-import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
+import com.garfiec.librechat.core.ui.components.AdaptiveFilledTonalButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.core.ui.resources.Res
+import com.garfiec.librechat.core.ui.resources.acl_add
 import com.garfiec.librechat.core.ui.resources.acl_error_audit_unavailable
 import com.garfiec.librechat.core.ui.resources.acl_error_busy
 import com.garfiec.librechat.core.ui.resources.acl_error_directory_unavailable
@@ -69,20 +68,20 @@ import com.garfiec.librechat.core.ui.resources.acl_error_not_found
 import com.garfiec.librechat.core.ui.resources.acl_error_owner_protected
 import com.garfiec.librechat.core.ui.resources.acl_error_principal_preparation_failed
 import com.garfiec.librechat.core.ui.resources.acl_error_unavailable
+import com.garfiec.librechat.core.ui.resources.acl_people_and_groups
 import com.garfiec.librechat.core.ui.resources.acl_people_empty
 import com.garfiec.librechat.core.ui.resources.acl_people_title
 import com.garfiec.librechat.core.ui.resources.acl_public_off_hint
+import com.garfiec.librechat.core.ui.resources.acl_public_only_owner
 import com.garfiec.librechat.core.ui.resources.acl_remove
-import com.garfiec.librechat.core.ui.resources.acl_role_editor
 import com.garfiec.librechat.core.ui.resources.acl_role_label
-import com.garfiec.librechat.core.ui.resources.acl_role_owner
-import com.garfiec.librechat.core.ui.resources.acl_role_viewer
 import com.garfiec.librechat.core.ui.resources.acl_search_failed
 import com.garfiec.librechat.core.ui.resources.acl_search_label
 import com.garfiec.librechat.core.ui.resources.acl_search_no_matches
 import com.garfiec.librechat.core.ui.resources.acl_type_group
 import com.garfiec.librechat.core.ui.resources.acl_type_role
 import com.garfiec.librechat.core.ui.resources.acl_type_user
+import com.garfiec.librechat.core.ui.resources.acl_you
 import com.garfiec.librechat.core.ui.resources.cd_loading
 import com.garfiec.librechat.core.ui.resources.error_banner_retry
 import com.garfiec.librechat.core.ui.resources.share_sheet_error_network
@@ -95,6 +94,7 @@ class AclSharingActions(
     val onSearchQueryChange: (String) -> Unit = {},
     val onGrant: (Principal) -> Unit = {},
     val onRevoke: (Principal) -> Unit = {},
+    val onRoleChange: (principal: Principal, accessRoleId: String) -> Unit = { _, _ -> },
     val onGrantRoleChange: (String) -> Unit = {},
     val onRetry: () -> Unit = {},
 ) {
@@ -111,7 +111,9 @@ class AclSharingActions(
  *
  * The owner's row is locked; a role picker for new grants shows only when the resource offers more
  * than one role. [publicLabel] names who the public switch lets in, which depends on the resource
- * and the server's policy.
+ * and the server's policy, and [publicHint] what the switch does. Where a resource lets a role change in place ([AclState.Ready.changesRoles])
+ * each grant's role is a menu, and the new grant's role sits in the search field. [selfId] is the
+ * signed-in user, whose own row says so and who is asked before it changes.
  */
 @Composable
 fun AclSharingSection(
@@ -119,13 +121,15 @@ fun AclSharingSection(
     publicLabel: String,
     actions: AclSharingActions,
     modifier: Modifier = Modifier,
+    selfId: String? = null,
+    publicHint: String = stringResource(Res.string.acl_public_off_hint),
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         when (state) {
             AclState.Closed -> Unit
             AclState.Loading -> LoadingBody()
             is AclState.Failed -> FailedBody(state.error, actions.onRetry)
-            is AclState.Ready -> ReadyBody(state, publicLabel, actions)
+            is AclState.Ready -> ReadyBody(state, publicLabel, publicHint, actions, selfId)
         }
     }
 }
@@ -157,15 +161,22 @@ private fun FailedBody(error: AclError, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun ReadyBody(state: AclState.Ready, publicLabel: String, actions: AclSharingActions) {
+private fun ReadyBody(
+    state: AclState.Ready,
+    publicLabel: String,
+    publicHint: String,
+    actions: AclSharingActions,
+    selfId: String?,
+) {
     val enabled = !state.busy
     Column(modifier = Modifier.fillMaxWidth()) {
         state.error?.let { ErrorLine(it) }
         if (state.canSharePublic) {
             PublicRow(
-                label = publicLabel,
+                label = aclPublicLabel(publicLabel, state.publicRoleId.takeIf { state.changesRoles && state.isPublic }),
+                hint = if (state.publicLocked) stringResource(Res.string.acl_public_only_owner) else publicHint,
                 checked = state.isPublic,
-                enabled = enabled,
+                enabled = enabled && !state.publicLocked,
                 onChange = actions.onPublicChange,
             )
         }
@@ -174,7 +185,7 @@ private fun ReadyBody(state: AclState.Ready, publicLabel: String, actions: AclSh
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(Res.string.acl_people_title),
+                text = stringResource(if (state.changesRoles) Res.string.acl_people_and_groups else Res.string.acl_people_title),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f).semantics { heading() },
@@ -183,8 +194,37 @@ private fun ReadyBody(state: AclState.Ready, publicLabel: String, actions: AclSh
                 AdaptiveCircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             }
         }
+        var ownChange by remember { mutableStateOf<OwnAccessChange?>(null) }
         state.entries.forEach { entry ->
-            EntryRow(entry = entry, enabled = enabled, onRevoke = { actions.onRevoke(entry.principal) })
+            val principal = entry.principal
+            val isSelf = principal.type == PrincipalType.USER && principal.id != null && principal.id == selfId
+            EntryRow(
+                entry = entry,
+                enabled = enabled,
+                isSelf = isSelf,
+                onRevoke = { if (isSelf) ownChange = OwnAccessChange(principal, null) else actions.onRevoke(principal) },
+                onRoleChange = { role ->
+                    when {
+                        role == principal.accessRoleId -> Unit
+                        isSelf -> ownChange = OwnAccessChange(principal, role)
+                        else -> actions.onRoleChange(principal, role)
+                    }
+                },
+            )
+        }
+        ownChange?.let { change ->
+            OwnAccessDialog(
+                change = change,
+                onConfirm = {
+                    ownChange = null
+                    if (change.accessRoleId == null) {
+                        actions.onRevoke(change.principal)
+                    } else {
+                        actions.onRoleChange(change.principal, change.accessRoleId)
+                    }
+                },
+                onDismiss = { ownChange = null },
+            )
         }
         if (state.entries.none { !it.locked }) {
             Text(
@@ -201,7 +241,7 @@ private fun ReadyBody(state: AclState.Ready, publicLabel: String, actions: AclSh
 }
 
 @Composable
-private fun PublicRow(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun PublicRow(label: String, hint: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -219,7 +259,7 @@ private fun PublicRow(label: String, checked: Boolean, enabled: Boolean, onChang
         Column(modifier = Modifier.weight(1f)) {
             Text(text = label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(
-                text = stringResource(Res.string.acl_public_off_hint),
+                text = hint,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -230,25 +270,35 @@ private fun PublicRow(label: String, checked: Boolean, enabled: Boolean, onChang
 }
 
 @Composable
-private fun EntryRow(entry: AclEntry, enabled: Boolean, onRevoke: () -> Unit) {
+private fun EntryRow(
+    entry: AclEntry,
+    enabled: Boolean,
+    isSelf: Boolean,
+    onRevoke: () -> Unit,
+    onRoleChange: (String) -> Unit,
+) {
     val principal = entry.principal
     val name = principal.displayName()
     PrincipalRow(
         principal = principal,
-        subtitle = listOfNotNull(
-            principalTypeLabel(principal.type),
-            principal.accessRoleId?.let { roleLabel(it) },
-        ).joinToString(" · "),
+        subtitle = when {
+            isSelf -> stringResource(Res.string.acl_you)
+            entry.roles.isNotEmpty() -> principal.emailOrType()
+            else -> listOfNotNull(
+                principalTypeLabel(principal.type),
+                principal.accessRoleId?.let { roleLabel(it) },
+            ).joinToString(" · ")
+        },
     ) {
-        if (entry.locked) {
-            Icon(
+        when {
+            entry.locked -> Icon(
                 imageVector = Icons.Outlined.Lock,
-                contentDescription = null,
+                contentDescription = principal.accessRoleId?.let { roleLabel(it) },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(12.dp).size(20.dp),
             )
-        } else {
-            IconButton(onClick = onRevoke, enabled = enabled) {
+            entry.roles.isNotEmpty() -> RoleMenu(entry, name, enabled, onRoleChange, onRevoke)
+            else -> IconButton(onClick = onRevoke, enabled = enabled) {
                 Icon(
                     imageVector = Icons.Outlined.Close,
                     contentDescription = stringResource(Res.string.acl_remove, name),
@@ -258,23 +308,32 @@ private fun EntryRow(entry: AclEntry, enabled: Boolean, onRevoke: () -> Unit) {
     }
 }
 
+private const val LARGE_TEXT = 1.3f
+
 @Composable
 private fun SearchBlock(state: AclState.Ready, enabled: Boolean, actions: AclSharingActions) {
     val search = state.search
     val focusManager = LocalFocusManager.current
+    // Large text leaves no room to type beside the role.
+    val rolesInField = state.changesRoles && LocalDensity.current.fontScale < LARGE_TEXT
     Column(modifier = Modifier.fillMaxWidth()) {
         AdaptiveOutlinedTextField(
             value = search.query,
             onValueChange = actions.onSearchQueryChange,
             label = { Text(stringResource(Res.string.acl_search_label)) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            trailingIcon = if (rolesInField && state.roles.size > 1) {
+                { GrantRoleMenu(state, enabled, actions.onGrantRoleChange, inField = true) }
+            } else {
+                null
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             // Search runs as you type; the key only closes the keyboard (iOS has no Back to do it).
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
-        if (state.roles.size > 1) {
+        if (!rolesInField && state.roles.size > 1) {
             GrantRolePicker(state = state, enabled = enabled, onChange = actions.onGrantRoleChange)
         }
         when {
@@ -286,18 +345,25 @@ private fun SearchBlock(state: AclState.Ready, enabled: Boolean, actions: AclSha
             search.results.isEmpty() -> SearchNote(stringResource(Res.string.acl_search_no_matches), isError = false)
             else -> Column(modifier = Modifier.padding(top = 8.dp)) {
                 search.results.forEach { principal ->
+                    val grant = { actions.onGrant(principal) }
                     PrincipalRow(
                         principal = principal,
-                        subtitle = principal.email?.takeIf { it.isNotBlank() } ?: principalTypeLabel(principal.type),
-                        onClick = { actions.onGrant(principal) },
+                        subtitle = principal.emailOrType(),
+                        onClick = grant.takeIf { !state.changesRoles },
                         enabled = enabled,
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.PersonAdd,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(12.dp),
-                        )
+                        if (state.changesRoles) {
+                            AdaptiveFilledTonalButton(onClick = grant, enabled = enabled) {
+                                Text(stringResource(Res.string.acl_add))
+                            }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.PersonAdd,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(12.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -307,7 +373,6 @@ private fun SearchBlock(state: AclState.Ready, enabled: Boolean, actions: AclSha
 
 @Composable
 private fun GrantRolePicker(state: AclState.Ready, enabled: Boolean, onChange: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -318,23 +383,7 @@ private fun GrantRolePicker(state: AclState.Ready, enabled: Boolean, onChange: (
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        Box {
-            TextButton(onClick = { expanded = true }, enabled = enabled) {
-                Text(state.grantRoleId?.let { roleLabel(it) }.orEmpty())
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-            }
-            AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                state.roles.forEach { role ->
-                    DropdownMenuItem(
-                        text = { Text(roleLabel(role.accessRoleId)) },
-                        onClick = {
-                            expanded = false
-                            onChange(role.accessRoleId)
-                        },
-                    )
-                }
-            }
-        }
+        GrantRoleMenu(state, enabled, onChange)
     }
 }
 
@@ -376,7 +425,8 @@ private fun PrincipalRow(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    // Addresses that start alike are told apart by their ends.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -443,17 +493,8 @@ fun permissionUpdateFailureText(failure: PermissionUpdateFailure): String = stri
     },
 )
 
-/**
- * A role's name by its id's suffix (`sharedLink_viewer`, `agent_editor`, …): the roles route sends
- * i18n keys, not text, as names. An unknown role shows its id.
- */
 @Composable
-private fun roleLabel(accessRoleId: String): String = when {
-    accessRoleId.endsWith("_owner") -> stringResource(Res.string.acl_role_owner)
-    accessRoleId.endsWith("_editor") -> stringResource(Res.string.acl_role_editor)
-    accessRoleId.endsWith("_viewer") -> stringResource(Res.string.acl_role_viewer)
-    else -> accessRoleId
-}
+private fun Principal.emailOrType(): String = email?.takeIf { it.isNotBlank() } ?: principalTypeLabel(type)
 
 @Composable
 private fun principalTypeLabel(type: String): String = stringResource(

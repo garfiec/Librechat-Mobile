@@ -171,12 +171,16 @@ class ArtifactsApi(private val client: HttpClient) {
     }
 }
 
-/** The strict link body: `seen` and `version` stay even when null, which the shared `Json` would drop. */
+/**
+ * The strict link body: `seen` and `version` stay even when null, which the shared `Json` would drop,
+ * and so does `days`, where null means no end and an absent one keeps it.
+ */
 internal fun saveLinkBody(request: SaveLibraryArtifactLinkRequest): JsonObject = buildJsonObject {
     put(
         "seen",
         request.seen?.let { buildJsonObject { put("linkId", it.linkId); put("revision", it.revision) } } ?: JsonNull,
     )
     put("version", request.version?.let(::JsonPrimitive) ?: JsonNull)
-    request.days?.let { put("days", it) }
+    request.end?.let { put("days", it.days?.let(::JsonPrimitive) ?: JsonNull) }
+    if (request.replace) put("replace", true)
 }

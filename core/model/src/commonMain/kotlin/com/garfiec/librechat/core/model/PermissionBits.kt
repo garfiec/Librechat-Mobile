@@ -23,6 +23,7 @@ object ResourceType {
     const val SKILL = "skill"
     const val SHARED_LINK = "sharedLink"
     const val PROJECT = "project"
+    const val ARTIFACT = "artifact"
 
     /** A Marketplace v2 listing: who can find and install it, never anything on its source. */
     const val LISTING = "listing"

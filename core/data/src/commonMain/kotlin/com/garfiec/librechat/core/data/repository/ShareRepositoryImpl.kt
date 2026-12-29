@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.common.result.toSafeError
 import com.garfiec.librechat.core.model.SharedLink
 import com.garfiec.librechat.core.model.exhibits.ChatArtifacts
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.request.UpdateShareRequest
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
@@ -133,6 +134,11 @@ class ShareRepositoryImpl(
 
     override suspend fun downloadSharedFile(shareId: String, fileId: String, projectId: String?): Result<ByteArray> =
         safeApiCall { shareApi.downloadSharedFile(shareId, fileId, projectId) }
+
+    override suspend fun getSharedArtifact(source: SharedArtifactSource) = safeApiCall { shareApi.getSharedArtifact(source) }
+
+    override suspend fun openSharedPlace(source: SharedArtifactSource, ticket: String) =
+        safeApiCall { shareApi.openSharedPlace(source, ticket) }
 
     override suspend fun forkSharedConversation(
         shareId: String,

@@ -18,6 +18,7 @@ import com.garfiec.librechat.feature.auth.navigation.TwoFactorSetup
 import com.garfiec.librechat.feature.auth.navigation.isAddAccountFlowRoute
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.NewChat
+import com.garfiec.librechat.feature.chat.navigation.PublicArtifact
 import com.garfiec.librechat.feature.chat.navigation.SharedChat
 import com.garfiec.librechat.feature.chat.navigation.isPlainLanding
 import com.garfiec.librechat.feature.conversations.navigation.Search
@@ -203,6 +204,15 @@ class Navigator(
     fun navigateToSharedChat(shareId: String) = changing {
         val route = SharedChat(shareId)
         if (backStack.lastOrNull() != route) backStack.add(route)
+    }
+
+    /** Opens what a shared link on the active server leads to: a chat, or an artifact by its public link. */
+    fun navigateToSharedLink(link: SharedLinkRoute.Open) {
+        if (!link.isArtifact) return navigateToSharedChat(link.shareId)
+        changing {
+            val route = PublicArtifact(link.shareId)
+            if (backStack.lastOrNull() != route) backStack.add(route)
+        }
     }
 
     /**

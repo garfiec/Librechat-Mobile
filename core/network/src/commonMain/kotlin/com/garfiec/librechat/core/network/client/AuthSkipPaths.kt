@@ -28,13 +28,20 @@ private val AUTH_SKIP_PATHS = setOf(
     "auth/2fa/setup/acknowledge", "auth/2fa/setup/finalize", "auth/2fa/setup/cancel",
 )
 
+private const val PUBLIC_ARTIFACTS = "/api/share/artifact/"
+
 /**
- * True when [url] addresses one of [AUTH_SKIP_PATHS].
+ * True when [url] addresses one of [AUTH_SKIP_PATHS], or [isPublicArtifactPath].
  *
  * Matched on whole path segments, not as a substring of the URL, so a path-prefixed deployment (e.g.
  * `/apps/auth/login-x`) doesn't match every request it serves.
  */
 internal fun isAuthSkipPath(url: URLBuilder): Boolean {
-    val path = url.encodedPathSegments.filter { it.isNotEmpty() }.joinToString("/")
-    return AUTH_SKIP_PATHS.any { path == it || path.endsWith("/$it") }
+    val path = pathOf(url)
+    return AUTH_SKIP_PATHS.any { path == it || path.endsWith("/$it") } || isPublicArtifactPath(url)
 }
+
+/** The routes behind an artifact's public link. Nothing that names the user goes to them. */
+internal fun isPublicArtifactPath(url: URLBuilder): Boolean = "/${pathOf(url)}/".contains(PUBLIC_ARTIFACTS)
+
+private fun pathOf(url: URLBuilder): String = url.encodedPathSegments.filter { it.isNotEmpty() }.joinToString("/")

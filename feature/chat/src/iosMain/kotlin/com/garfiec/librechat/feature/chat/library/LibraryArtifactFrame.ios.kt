@@ -43,7 +43,7 @@ internal actual fun LibraryArtifactFrame(
             val controller = WKUserContentController()
             controller.addUserScript(
                 WKUserScript(
-                    source = LibraryArtifactPage.NO_PEER_CONNECTIONS,
+                    source = LibraryArtifactPage.AT_DOCUMENT_START,
                     injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart,
                     forMainFrameOnly = false,
                 ),

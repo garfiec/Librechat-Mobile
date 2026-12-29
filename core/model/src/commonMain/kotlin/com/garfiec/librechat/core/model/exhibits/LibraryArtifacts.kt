@@ -111,6 +111,24 @@ data class LibraryArtifactAddress(
     val expiresAt: String? = null,
 )
 
+/** Where an artifact is read by someone it was not given to in the library. */
+sealed interface SharedArtifactSource {
+    /** Included in the shared chat [shareId], at the version its card names. */
+    data class Chat(val shareId: String, val artifactId: String, val version: Int) : SharedArtifactSource
+
+    /** By its public link, at the version its owner chose. */
+    data class PublicLink(val linkId: String) : SharedArtifactSource
+}
+
+/** All that the server tells such a reader: no id, version or person. */
+@Serializable
+data class SharedArtifactAddress(
+    val title: String = "",
+    val kind: String = "",
+    val url: String,
+    val expiresAt: String? = null,
+)
+
 /** `PATCH /api/artifacts/:id`. An empty [description] clears it. */
 @Serializable
 data class UpdateLibraryArtifactRequest(
@@ -173,15 +191,19 @@ data class OpenArtifactPlaceRequest(val ticket: String)
 @Serializable
 data class SeenLink(val linkId: String, val revision: Int)
 
+/** When a public link ends: [days] from now, or never when null. */
+data class LibraryLinkEnd(val days: Int?)
+
 /**
  * `PUT /api/artifacts/:id/link`. [seen] is the link on the person's screen, null when there was
- * none; [version] null follows the newest. [days] is left out to keep the end as it is.
+ * none; [version] null follows the newest. [end] null keeps the end of a link, and gives a new one
+ * the server's default (30 days, or its limit when that is shorter). [replace] moves it to a new address.
  */
-@Serializable
 data class SaveLibraryArtifactLinkRequest(
     val seen: SeenLink?,
     val version: Int?,
-    val days: Int? = null,
+    val end: LibraryLinkEnd? = null,
+    val replace: Boolean = false,
 )
 
 /**
@@ -198,6 +220,7 @@ data class ChatArtifacts(val shown: Int = 0, val allowed: Int = 0)
 @Serializable
 data class LibraryArtifactError(
     val code: String = "",
+    /** With `invalid_end`: the longest a link may last on this server. */
     val maxDays: Int? = null,
     /** With `live_changed`: what there is to allow now. */
     val question: LiveQuestion? = null,

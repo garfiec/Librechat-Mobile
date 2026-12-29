@@ -6,7 +6,10 @@ import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.LiveCallEvent
+import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.model.PermissionBits
+import com.garfiec.librechat.core.model.Principal
+import com.garfiec.librechat.core.model.ResourcePermissions
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactFile
@@ -14,12 +17,10 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLive
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersion
-import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
-import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlace
-import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.exhibits.LibraryLiveCall
 import com.garfiec.librechat.core.model.exhibits.LiveCallLine
 import com.garfiec.librechat.core.model.exhibits.LiveSettings
+import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -32,6 +33,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -74,15 +76,21 @@ class LibraryArtifactViewerViewModelTest {
         coEvery { userId() } returns "u1"
     }
     private var mayServe = false
+    private val role = MutableStateFlow<UserRolePermissions?>(null)
+
+    private val permissionsRepository = mockk<PermissionsRepository>(relaxed = true)
 
     private fun viewModel(version: Int?) = LibraryArtifactViewerViewModel(
         repository = repository,
         liveRepository = liveRepository,
         mcpRepository = mockk(relaxed = true),
+        permissionsRepository = permissionsRepository,
+        roleRepository = mockk { every { userPermissions } returns role },
         support = { mayServe },
         era = LiveEra(),
         artifactId = "a1",
         version = version,
+        clock = testDispatcher.scheduler.timeSource,
     )
 
     private fun livePage() = address(3).let {
@@ -220,20 +228,66 @@ class LibraryArtifactViewerViewModelTest {
     }
 
     @Test
-    fun `a public link the server refuses stops the spinner and says so outside the sheet`() = runTest(testDispatcher) {
-        coEvery { repository.link("a1") } returns Result.Success(LibraryArtifactLinkState(link = null))
-        coEvery { repository.saveLink("a1", null) } returns
-            Result.Error(ApiException(400, "Bad Request", body = """{"error":{"code":"invalid_request"}}"""))
-        val viewModel = viewModel(null)
-        advanceUntilIdle()
-        viewModel.openSharing()
-        advanceUntilIdle()
+    fun `Share needs the SHARE right, and a public link or a role that may share`() = runTest(testDispatcher) {
+        fun role(share: Boolean, sharePublic: Boolean) = UserRolePermissions(
+            "USER",
+            permissions = mapOf(
+                "ARTIFACTS" to mapOf("SHARE" to share, "SHARE_PUBLIC" to sharePublic),
+                "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true),
+            ),
+        )
+        suspend fun offered(
+            permissions: Int = PermissionBits.SHARE,
+            links: Boolean = false,
+            share: Boolean = false,
+            sharePublic: Boolean = false,
+            link: LibraryArtifactLink? = null,
+        ): Boolean {
+            coEvery { repository.link("a1") } returns Result.Success(LibraryArtifactLinkState(link))
+            coEvery { repository.view("a1", null) } returns Result.Success(address(3, permissions = permissions))
+            every { repository.publicLinks } returns flowOf(links)
+            role.value = role(share, sharePublic)
+            return viewModel(null).also { advanceUntilIdle() }.state.value.canShare
+        }
 
-        viewModel.setPublicLink(true)
-        advanceUntilIdle()
+        assertThat(offered(PermissionBits.VIEW, links = true, share = true)).isFalse()
+        assertThat(offered(share = true)).isTrue()
+        assertThat(offered(links = true, sharePublic = true)).isTrue()
+        assertThat(offered()).isFalse()
+        val link = LibraryArtifactLink("L1", revision = 1)
+        assertThat(offered(links = true)).isFalse()
+        assertThat(offered(links = true, link = link)).isTrue()
+        assertThat(offered(links = false, link = link)).isFalse()
+    }
 
-        assertThat(viewModel.state.value.link).isNull()
-        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.LINK)
+    @Test
+    fun `giving up one's own role reads the artifact again, and leaves when it can't be read`() = runTest(testDispatcher) {
+        val me = Principal("user", id = "u1", accessRoleId = "artifact_editor")
+        coEvery { permissionsRepository.getResourcePermissions(any(), any()) } returns
+            Result.Success(ResourcePermissions(principals = listOf(me)))
+        coEvery { permissionsRepository.updateResourcePermissions(any(), any(), any()) } returns Result.Success(ResourcePermissions())
+        val mine = address(3, permissions = PermissionBits.EDIT or PermissionBits.SHARE)
+        coEvery { repository.view("a1", null) } returns Result.Success(mine.copy(artifact = mine.artifact.copy(resourceId = "r1")))
+        suspend fun revokeMine(): LibraryArtifactViewerUiState {
+            val viewModel = viewModel(null)
+            advanceUntilIdle()
+            viewModel.openSharing()
+            advanceUntilIdle()
+            viewModel.sharing.revoke(me)
+            advanceUntilIdle()
+            return viewModel.state.value
+        }
+
+        coEvery { repository.view("a1", 3) } returns Result.Success(address(3))
+        val reader = revokeMine()
+        assertThat(reader.canRename).isFalse()
+        assertThat(reader.canShare).isFalse()
+        assertThat(reader.deleted).isFalse()
+
+        coEvery { repository.view("a1", 3) } returns Result.Error(ApiException(500, "Down"))
+        assertThat(revokeMine().deleted).isFalse()
+        coEvery { repository.view("a1", 3) } returns Result.Error(ApiException(404, "Not found"))
+        assertThat(revokeMine().deleted).isTrue()
     }
 
     @Test
@@ -245,6 +299,48 @@ class LibraryArtifactViewerViewModelTest {
         viewModel.onFrameMessage("""{"method":"ui/open-link","params":{"url":"https://example.com/b"}}""")
 
         assertThat(viewModel.state.value.pendingLink).isEqualTo("https://example.com/a")
+    }
+
+    @Test
+    fun `an answered link question is not followed by another within a second`() = runTest(testDispatcher) {
+        val viewModel = viewModel(null)
+        advanceUntilIdle()
+        val ask = """{"method":"ui/open-link","params":{"url":"https://example.com/a"}}"""
+        viewModel.onFrameMessage(ask)
+        viewModel.dismissLink()
+
+        advanceTimeBy(999)
+        viewModel.onFrameMessage(ask)
+        assertThat(viewModel.state.value.pendingLink).isNull()
+
+        advanceTimeBy(1)
+        viewModel.onFrameMessage(ask)
+        assertThat(viewModel.state.value.pendingLink).isEqualTo("https://example.com/a")
+    }
+
+    @Test
+    fun `a page that says nothing is loaded from a new address once, then can be retried`() = runTest(testDispatcher) {
+        coEvery { repository.view("a1", 3) } returns Result.Success(address(3))
+        val silent = """{"method":"exhibit/silent","params":null}"""
+        val viewModel = viewModel(null)
+        advanceUntilIdle()
+        val round = viewModel.state.value.round
+
+        viewModel.onFrameMessage(silent)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.frameFailed).isFalse()
+        assertThat(viewModel.state.value.round).isEqualTo(round + 1)
+        viewModel.onFrameMessage(silent)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.frameFailed).isTrue()
+        coVerify(exactly = 1) { repository.view("a1", 3) }
+
+        viewModel.retry()
+        advanceUntilIdle()
+        viewModel.onFrameMessage("""{"method":"ui/notifications/initialized","params":null}""")
+        viewModel.onFrameMessage(silent)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.frameFailed).isFalse()
     }
 
     @Test
@@ -289,54 +385,6 @@ class LibraryArtifactViewerViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { repository.view("a1", 3) }
-    }
-
-    @Test
-    fun `the link sheet names what visitors won't see in the version the link shows`() = runTest(testDispatcher) {
-        coEvery { repository.link("a1") } returns
-            Result.Success(LibraryArtifactLinkState(link = LibraryArtifactLink("L1", version = 2), hasEmbeds = true))
-        coEvery { repository.hiddenPlaces("a1", 2) } returns Result.Success(
-            LibraryHiddenPlaces(
-                listOf(
-                    LibraryHiddenPlace("sales", title = "Sales", reason = "no_link"),
-                    LibraryHiddenPlace("stock", reason = "not_shared"),
-                ),
-            ),
-        )
-        val viewModel = viewModel(null)
-        advanceUntilIdle()
-
-        viewModel.openSharing()
-        advanceUntilIdle()
-
-        assertThat(viewModel.state.value.link?.hidden).containsExactly(
-            LibraryHiddenRow("\u2068Sales\u2069", LibraryHiddenReason.NO_LINK),
-            LibraryHiddenRow("\u2068stock\u2069", LibraryHiddenReason.NOT_SHARED),
-        ).inOrder()
-    }
-
-    @Test
-    fun `the link sheet lists a live page's tools only where live data is on`() = runTest(testDispatcher) {
-        val live = address(3).let { it.copy(artifact = it.artifact.copy(isLive = true)) }
-        val calls = mapOf("a" to LibraryLiveCall("store", "stock"), "b" to LibraryLiveCall("store", "stock"))
-        coEvery { repository.view("a1", null) } returns Result.Success(live)
-        coEvery { repository.link("a1") } returns Result.Success(LibraryArtifactLinkState())
-        coEvery { repository.get("a1") } returns Result.Success(
-            LibraryArtifactView(live.artifact, live.version.copy(live = LibraryArtifactLive(calls))),
-        )
-        val liveData = MutableStateFlow(false)
-        every { repository.liveData } returns liveData
-        val viewModel = viewModel(null)
-        advanceUntilIdle()
-
-        viewModel.openSharing()
-        advanceUntilIdle()
-        assertThat(viewModel.state.value.link?.reads).isEmpty()
-
-        liveData.value = true
-        viewModel.openSharing()
-        advanceUntilIdle()
-        assertThat(viewModel.state.value.link?.reads).containsExactly("\u2068stock\u2069 (\u2068store\u2069)")
     }
 
     @Test

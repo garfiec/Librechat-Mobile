@@ -36,6 +36,9 @@ object ToolConstants {
     /** The `artifacts` agent capability key and the chat's Artifacts toggle, sent as
      *  `ephemeralAgent.artifacts` with a mode, not a boolean. */
     const val ARTIFACTS = "artifacts"
+
+    /** The Artifact Library's agent capability key and its marker in `agent.tools`. */
+    const val ARTIFACT_TOOLS = "artifact_tools"
     const val FILE_SEARCH = "file_search"
     const val EXECUTE_CODE = "execute_code"
     const val PROGRAMMATIC_TOOLS = "programmatic_tools"

@@ -663,6 +663,9 @@ internal fun MessageContentAndActions(
                                                                 inlineAttachments.filter { it.toolCallId in ids },
                                                             )
                                                         }
+                                                        val groupParts = remember(group) {
+                                                            group.entries.map { it.part }
+                                                        }
                                                         ActivityGroup(
                                                             group = group,
                                                             outcome = groupOutcome,
@@ -684,6 +687,10 @@ internal fun MessageContentAndActions(
                                                                         verticals = groupVerticals,
                                                                         stateKey = "${message.messageId}:${group.key}",
                                                                         modifier = Modifier.padding(top = 8.dp),
+                                                                    )
+                                                                    GroupedArtifactCards(
+                                                                        parts = groupParts,
+                                                                        modifier = Modifier.padding(top = 4.dp),
                                                                     )
                                                                     // Never inside the fold: an App row stays
                                                                     // reachable with the group collapsed.

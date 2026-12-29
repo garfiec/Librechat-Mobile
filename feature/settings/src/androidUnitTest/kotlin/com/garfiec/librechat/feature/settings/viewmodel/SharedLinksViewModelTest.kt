@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.share.ShareLinkController
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.model.SharedLink
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.response.ForkConversationResponse
 import com.garfiec.librechat.core.model.response.ShareLinkLookup
 import com.garfiec.librechat.core.model.response.SharedConversationSnapshot
@@ -552,6 +553,10 @@ class SharedLinksViewModelTest {
         ): Result<SharedLink> = error("unused")
 
         override suspend fun chatArtifacts(conversationId: String, targetMessageId: String?) = error("unused")
+
+        override suspend fun getSharedArtifact(source: SharedArtifactSource) = error("unused")
+
+        override suspend fun openSharedPlace(source: SharedArtifactSource, ticket: String) = error("unused")
 
         override suspend fun getSharedSnapshot(shareId: String, projectId: String?): Result<SharedConversationSnapshot> =
             error("unused")

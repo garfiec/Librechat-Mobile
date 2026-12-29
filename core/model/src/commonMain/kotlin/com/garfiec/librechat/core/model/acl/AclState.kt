@@ -21,11 +21,14 @@ sealed interface AclState {
      *
      * @param entries the people, groups and roles with access, the owner first and locked.
      * @param isPublic the resource is open to everyone the server's policy allows.
+     * @param publicRoleId the role everyone has while [isPublic].
+     * @param publicLocked everyone is the only owner: public access can't be turned off until
+     *   someone else is one.
      * @param canSharePublic the user's role may change public access; false hides the switch.
      * @param canSearch the user's role may search people or groups to add (the people picker);
      *   false hides the search.
-     * @param roles the roles a new grant may take, never the owner's. A picker shows only when
-     *   there is a choice.
+     * @param roles the roles a new grant may take. A picker shows only when there is a choice.
+     * @param changesRoles a grant's role can be changed in place; see [AclEntry.roles].
      * @param busy a change is in flight; every control holds until it lands.
      * @param error why the last change failed, shown until the next one.
      */
@@ -36,16 +39,23 @@ sealed interface AclState {
         val canSearch: Boolean,
         val roles: List<AccessRole>,
         val grantRoleId: String?,
+        val changesRoles: Boolean = false,
+        val publicRoleId: String? = null,
+        val publicLocked: Boolean = false,
         val search: AclSearch = AclSearch(),
         val busy: Boolean = false,
         val error: AclError? = null,
     ) : AclState
 }
 
-/** One grant. A [locked] entry is the owner's: shown, never removable or changeable. */
+/**
+ * One grant. A [locked] entry is the owner's: shown, never removable or changeable. [roles] is what
+ * its role can be changed to; an entry with none may still be removed.
+ */
 data class AclEntry(
     val principal: Principal,
     val locked: Boolean,
+    val roles: List<AccessRole> = emptyList(),
 )
 
 /**

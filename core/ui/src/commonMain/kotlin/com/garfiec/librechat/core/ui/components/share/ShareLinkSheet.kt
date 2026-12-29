@@ -435,7 +435,7 @@ private fun LinkedBody(
             controls.reducedNote -> NoteLine(stringResource(Res.string.share_sheet_reduced_note))
         }
         controls.error?.let { ErrorLine(it) }
-        UrlField(url = url, enabled = controls.enabled, onCopy = { actions.onCopy(url) })
+        ShareUrlField(url = url, enabled = controls.enabled, onCopy = { actions.onCopy(url) })
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -536,8 +536,9 @@ private fun LinkedBody(
 
 private enum class Confirm { UPDATE, DELETE }
 
+/** A shared address with its Copy, which says so in place: a sheet covers the screen's snackbar. */
 @Composable
-private fun UrlField(url: String, enabled: Boolean, onCopy: () -> Unit) {
+fun ShareUrlField(url: String, enabled: Boolean, onCopy: () -> Unit, modifier: Modifier = Modifier) {
     var copyTaps by remember { mutableIntStateOf(0) }
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copyTaps) {
@@ -552,7 +553,7 @@ private fun UrlField(url: String, enabled: Boolean, onCopy: () -> Unit) {
         onValueChange = {},
         readOnly = true,
         singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
         trailingIcon = {
             // Held mid-change: on servers where Update issues a new URL, the old one is about to stop working.
             IconButton(

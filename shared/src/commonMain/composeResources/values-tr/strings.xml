@@ -21,4 +21,5 @@
     <string name="shared_link_switch_message">Bu paylaşılan sohbet %1$s sunucusunda; orada %2$s olarak giriş yaptınız. Burada açmak için o hesaba geçin.</string>
     <string name="shared_link_switch_confirm">Geç</string>
     <string name="shared_link_open_in_browser">Tarayıcıda aç</string>
+    <string name="shared_link_switch_artifact">Bu paylaşılan yapıt %1$s sunucusunda; orada %2$s olarak giriş yaptınız. Burada açmak için o hesaba geçin.</string>
 </resources>

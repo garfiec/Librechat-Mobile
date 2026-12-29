@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">アーティファクト</string>
-    <string name="artifacts_description">アーティファクトの生成を有効にする</string>
+    <string name="artifacts_description">エージェントが作成するページ、ドキュメント、図。</string>
     <string name="artifacts_mode_off">オフ</string>
     <string name="artifacts_mode_default">デフォルト</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -548,4 +548,9 @@
     <string name="agent_memory_scope_user_description">アカウントに保存されたメモリを使い、ほかのエージェントと共有します。</string>
     <string name="agent_memory_scope_agent">このエージェントのみ</string>
     <string name="agent_memory_scope_agent_description">このエージェントは、共有メモリやほかのエージェントとは別に、独自のメモリを持ちます。すでに保存したメモリは参照できません。</string>
+    <string name="artifacts_choice_in_chat">チャット内</string>
+    <string name="artifacts_choice_library">ライブラリ</string>
+    <string name="artifacts_in_chat_note">アーティファクトは、作成されたメッセージの中に残ります。</string>
+    <string name="artifacts_library_title">アーティファクトライブラリに保存</string>
+    <string name="artifacts_library_note">エージェントは後から変更できます。すべてのバージョンが保存され、共有もできます。</string>
 </resources>

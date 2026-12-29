@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">아티팩트</string>
-    <string name="artifacts_description">아티팩트 생성 사용</string>
+    <string name="artifacts_description">에이전트가 만드는 페이지, 문서, 다이어그램입니다.</string>
     <string name="artifacts_mode_off">끔</string>
     <string name="artifacts_mode_default">기본값</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -548,4 +548,9 @@
     <string name="agent_memory_scope_user_description">내 계정에 저장된 메모리를 사용하며, 다른 에이전트와 공유됩니다.</string>
     <string name="agent_memory_scope_agent">이 에이전트만</string>
     <string name="agent_memory_scope_agent_description">이 에이전트는 공유 메모리 및 다른 에이전트와 별개로 자체 메모리를 보관합니다. 이미 저장한 메모리는 볼 수 없습니다.</string>
+    <string name="artifacts_choice_in_chat">채팅 내</string>
+    <string name="artifacts_choice_library">라이브러리</string>
+    <string name="artifacts_in_chat_note">아티팩트는 아티팩트를 만든 메시지 안에 있습니다.</string>
+    <string name="artifacts_library_title">내 아티팩트 라이브러리에 저장됨</string>
+    <string name="artifacts_library_note">에이전트가 나중에 다시 변경할 수 있습니다. 모든 버전이 보관되며, 공유할 수 있습니다.</string>
 </resources>

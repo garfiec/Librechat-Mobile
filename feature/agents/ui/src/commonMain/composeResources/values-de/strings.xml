@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artefakte</string>
-    <string name="artifacts_description">Artefakt-Generierung aktivieren</string>
+    <string name="artifacts_description">Seiten, Dokumente und Diagramme, die der Agent erstellt.</string>
     <string name="artifacts_mode_off">Aus</string>
     <string name="artifacts_mode_default">Standard</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -550,4 +550,9 @@
     <string name="agent_memory_scope_user_description">Nutzt die in deinem Konto gespeicherten Erinnerungen, die du mit deinen anderen Agenten teilst.</string>
     <string name="agent_memory_scope_agent">Nur dieser Agent</string>
     <string name="agent_memory_scope_agent_description">Dieser Agent führt eigene Erinnerungen, getrennt von deinen gemeinsamen Erinnerungen und von anderen Agenten. Er sieht die Erinnerungen nicht, die du schon gespeichert hast.</string>
+    <string name="artifacts_choice_in_chat">Im Chat</string>
+    <string name="artifacts_choice_library">Bibliothek</string>
+    <string name="artifacts_in_chat_note">Artefakte bleiben in der Nachricht, in der sie erstellt wurden.</string>
+    <string name="artifacts_library_title">In deiner Artefaktbibliothek gespeichert</string>
+    <string name="artifacts_library_note">Der Agent kann sie später wieder ändern. Jede Version bleibt erhalten, und du kannst sie teilen.</string>
 </resources>

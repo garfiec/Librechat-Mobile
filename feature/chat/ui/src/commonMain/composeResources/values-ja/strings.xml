@@ -1456,7 +1456,7 @@
     <string name="exhibit_untitled">アーティファクト</string>
     <string name="exhibit_version">バージョン %1$d</string>
     <string name="exhibit_open">アーティファクトを開く</string>
-    <string name="exhibit_locked">このチャットとは共有されていません。</string>
+    <string name="exhibit_locked">このチャットとは共有されていません</string>
     <plurals name="exhibit_problems">
         <item quantity="other">%1$d 件の問題</item>
     </plurals>
@@ -1502,9 +1502,6 @@
     <string name="library_viewer_restore">復元</string>
     <string name="library_viewer_show_newest">最新を表示</string>
     <string name="library_viewer_public_link">公開リンク</string>
-    <string name="library_viewer_public_link_switch">リンクを知っている全員が閲覧可能</string>
-    <string name="library_viewer_public_link_description">リンクは常に最新バージョンを表示し、アカウントなしで開けます。</string>
-    <string name="library_viewer_copy_link">リンクをコピー</string>
     <string name="library_viewer_link_copied">リンクをコピーしました</string>
     <string name="library_viewer_open_link_title">このリンクを開きますか？</string>
     <string name="library_viewer_open_link_body">アーティファクトが %1$s を開こうとしています</string>
@@ -1560,7 +1557,6 @@
     <string name="exhibit_refused_embeds">保存されていません。含まれているアーティファクトは使用できません</string>
     <string name="exhibit_refused_embeds_off">保存されていません。ここでは他のアーティファクトを表示できません</string>
     <string name="library_row_meta_live">%1$s · ライブデータ · バージョン %2$d</string>
-    <string name="library_viewer_hidden">公開リンクでは、訪問者に次のアーティファクトは表示されません：</string>
     <string name="library_viewer_hidden_failed">訪問者に表示されないアーティファクトを確認できませんでした。</string>
     <string name="library_viewer_hidden_no_link">%1$s：公開リンクがありません</string>
     <string name="library_viewer_hidden_not_shared">%1$s：公開にすることはできません</string>
@@ -1633,6 +1629,77 @@
     <string name="live_close">閉じる</string>
     <string name="live_allow">許可</string>
     <string name="live_save">保存</string>
+    <string name="exhibit_tap_to_open">タップして開く</string>
+    <string name="library_share_title">共有</string>
+    <string name="library_share_people">アクセスできるユーザー</string>
+    <string name="library_share_everyone">このサーバーにサインインしている全員</string>
+    <string name="library_share_everyone_info">オンにすると、このサーバーのアカウントを持つ全員が開けます。</string>
+    <string name="library_share_everyone_editor">このサーバーのアカウントを持つ全員が、開いて変更できます。</string>
+    <string name="library_share_everyone_owner">このサーバーのアカウントを持つ全員が、開く、変更、共有、削除のすべてを行えます。</string>
+    <string name="library_share_you">あなた</string>
+    <string name="library_share_only_you">あなたのみ</string>
+    <string name="library_share_two">%1$s、%2$s</string>
+    <string name="library_share_three">%1$s、%2$s、%3$s</string>
+    <plurals name="library_share_more">
+        <item quantity="other">%1$s、%2$s、ほか %3$d 件</item>
+    </plurals>
+    <string name="library_share_link_off">オフ。外部の人は誰も開けません。</string>
+    <string name="library_share_link_ended">%1$s に期限が切れました。外部の人は誰も開けません。</string>
+    <string name="library_share_link_on_version">オン。バージョン %1$d を表示します。</string>
+    <string name="library_share_link_on_version_until">オン。%2$s までバージョン %1$d を表示します。</string>
+    <string name="library_share_link_on_newest">オン。常に最新バージョンを表示します。</string>
+    <string name="library_share_link_on_newest_until">オン。%1$s まで最新バージョンを表示します。</string>
+    <string name="library_share_copy">公開リンクをコピー</string>
+    <string name="library_share_copies_note">このアーティファクトを閲覧できる人は全員、自分用のコピーも作成できます。</string>
+    <string name="library_link_audience">リンクを知っている人なら誰でも、アカウントなしでこのアーティファクトを閲覧できます。</string>
+    <string name="library_link_visitors_files">訪問者は、リンクで表示されるバージョンのすべてのファイルを見ることができます。</string>
+    <string name="library_link_visitors_built">訪問者に表示されるのは完成したページで、ソースコードは含まれません。</string>
+    <string name="library_link_shows_title">リンクで表示する内容</string>
+    <string name="library_link_version">バージョン %1$d</string>
+    <string name="library_link_version_shown">現在見ているバージョン</string>
+    <string name="library_link_newest">常に最新</string>
+    <string name="library_link_newest_info">エージェントによる変更も含め、すべての変更が30秒以内に公開されます。</string>
+    <string name="library_link_ends_label">リンクの有効期限</string>
+    <string name="library_link_end_default">デフォルト（通常は30日後）</string>
+    <plurals name="library_link_end_default_max">
+        <item quantity="other">デフォルト（最長 %1$d 日）</item>
+    </plurals>
+    <plurals name="library_link_end_days">
+        <item quantity="other">%1$d 日後</item>
+    </plurals>
+    <string name="library_link_no_end">期限なし</string>
+    <string name="library_link_hidden_title">訪問者には非表示</string>
+    <string name="library_link_create">リンクを作成</string>
+    <string name="library_link_share">リンクを共有</string>
+    <string name="library_link_shows_version">バージョン %1$d を表示</string>
+    <string name="library_link_shows_newest">常に最新バージョンを表示</string>
+    <string name="library_link_newer">より新しいバージョン %1$d があります</string>
+    <string name="library_link_ends_on">%1$s に期限切れ</string>
+    <string name="library_link_change">変更</string>
+    <string name="library_link_replace">アドレスを置き換える</string>
+    <string name="library_link_replace_info">古いアドレスは機能しなくなります。</string>
+    <string name="library_link_turn_off">リンクをオフにする</string>
+    <string name="library_link_turn_off_title">公開リンクをオフにしますか？</string>
+    <string name="library_link_turn_off_body">アドレスは、開いているページも含めて30秒以内に機能しなくなります。新しいリンクは別のアドレスになります。</string>
+    <string name="library_link_turn_off_confirm">オフにする</string>
+    <string name="library_link_ended">このリンクは %1$s に期限が切れました。現在は誰も開けません。</string>
+    <string name="library_link_ended_again">もう一度作成しても、アドレスは変わりません。</string>
+    <string name="library_link_ended_new">新しいリンクは別のアドレスになることがあります。</string>
+    <string name="library_link_no_role">あなたのアカウントでは公開リンクを作成、変更できません。このリンクをオフにすることはできます。</string>
+    <string name="library_link_no_role_off">オフ。あなたのアカウントでは公開リンクを作成できません。</string>
+    <string name="library_link_load_failed">公開リンクを読み込めませんでした。</string>
+    <string name="library_link_error_conflict">ほかの人がこのリンクを変更しました。現在の設定を表示しています。</string>
+    <string name="library_link_error_ended">このリンクは期限が切れています。アーティファクトをもう一度共有するには、新しいリンクを作成してください。</string>
+    <string name="library_link_error_too_many">リンクの変更が多すぎます。1分後にもう一度お試しください。</string>
+    <plurals name="library_link_error_too_long">
+        <item quantity="other">このサーバーでは、リンクの有効期間は最長 %1$d 日です。</item>
+    </plurals>
+    <string name="library_link_error_switched_off">このサーバーでは公開リンクがオフになっています。</string>
+    <string name="library_link_error_forbidden">あなたのアカウントでは公開リンクを作成、変更できません。</string>
+    <string name="shared_artifact_title">共有アーティファクト</string>
+    <string name="shared_artifact_notice">%1$s のユーザーが作成しました。%1$s による確認は受けていません。</string>
+    <string name="shared_artifact_gone">このアーティファクトは利用できなくなりました。</string>
+    <string name="shared_artifact_link_gone">このリンクは機能しなくなりました。</string>
     <string name="artifact_dialog_ok">OK</string>
     <string name="artifact_dialog_stop">このページからのメッセージを停止</string>
 </resources>

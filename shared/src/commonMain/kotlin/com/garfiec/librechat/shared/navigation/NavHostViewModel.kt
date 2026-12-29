@@ -472,6 +472,8 @@ class NavHostViewModel(
         switchAccount = accountSwitcher::switch,
         // A refusal means the row was stale: re-read which accounts still hold a session.
         onSwitchRefused = { sessionRevision.update { it + 1 } },
+        // Null (not loaded yet, on a cold start) opens it: the viewer asks the server itself.
+        opensArtifacts = { configRepository.startupConfig.value?.let { it.exhibitsEnabled == true } ?: true },
         ioDispatcher = Dispatchers.IO,
     )
 
@@ -497,8 +499,8 @@ class NavHostViewModel(
     /** See [SharedLinkStateHolder.acceptSwitch]. */
     fun acceptSharedLinkSwitch() = sharedLinks.acceptSwitch()
 
-    /** See [SharedLinkStateHolder.takePendingSharedChat]. Call on every account flip. */
-    fun takePendingSharedChat(accountId: String?): String? = sharedLinks.takePendingSharedChat(accountId)
+    /** See [SharedLinkStateHolder.takePendingLink]. Call on every account flip. */
+    fun takePendingSharedLink(accountId: String?): SharedLinkRoute.Open? = sharedLinks.takePendingLink(accountId)
 
     /** Switch the active account (no-op for the already-active one). Post-switch refresh and the
      *  back-stack reset ride on the [accountTransitions] collectors, not this call. An account whose

@@ -150,7 +150,7 @@
     <string name="table_path">Pad</string>
     <string name="advanced_settings">Modelinstellingen</string>
     <string name="label_artifacts">Artefacten</string>
-    <string name="artifacts_description">Artefacten genereren inschakelen</string>
+    <string name="artifacts_description">Pagina’s, documenten en diagrammen die de agent maakt.</string>
     <string name="artifacts_mode_off">Uit</string>
     <string name="artifacts_mode_default">Standaard</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -495,4 +495,9 @@
     <string name="agent_memory_scope_user_description">Gebruikt de herinneringen die in je account zijn opgeslagen en die je met je andere agents deelt.</string>
     <string name="agent_memory_scope_agent">Alleen deze agent</string>
     <string name="agent_memory_scope_agent_description">Deze agent bewaart zijn eigen herinneringen, los van je gedeelde herinneringen en van andere agents. Hij ziet de herinneringen die je al hebt opgeslagen niet.</string>
+    <string name="artifacts_choice_in_chat">In de chat</string>
+    <string name="artifacts_choice_library">Bibliotheek</string>
+    <string name="artifacts_in_chat_note">Artefacten blijven in het bericht waarin ze zijn gemaakt.</string>
+    <string name="artifacts_library_title">Opgeslagen in je artefactbibliotheek</string>
+    <string name="artifacts_library_note">De agent kan ze later nog wijzigen. Elke versie wordt bewaard en je kunt ze delen.</string>
 </resources>

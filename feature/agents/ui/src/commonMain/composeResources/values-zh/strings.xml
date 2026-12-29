@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">Artifacts</string>
-    <string name="artifacts_description">启用 artifact 生成</string>
+    <string name="artifacts_description">智能体制作的页面、文档和图表。</string>
     <string name="artifacts_mode_off">关闭</string>
     <string name="artifacts_mode_default">默认</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -548,4 +548,9 @@
     <string name="agent_memory_scope_user_description">使用保存到你账号的记忆，与你的其他智能体共享。</string>
     <string name="agent_memory_scope_agent">仅此智能体</string>
     <string name="agent_memory_scope_agent_description">此智能体拥有自己的记忆，与你的共享记忆和其他智能体分开。它看不到你已保存的记忆。</string>
+    <string name="artifacts_choice_in_chat">对话中</string>
+    <string name="artifacts_choice_library">Artifact 库</string>
+    <string name="artifacts_in_chat_note">Artifact 保留在生成它的消息中。</string>
+    <string name="artifacts_library_title">保存到你的 Artifact 库</string>
+    <string name="artifacts_library_note">智能体之后可以再次更改它们。每个版本都会保留，你也可以分享它们。</string>
 </resources>

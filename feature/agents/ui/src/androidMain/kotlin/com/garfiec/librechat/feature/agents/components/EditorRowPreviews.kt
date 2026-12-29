@@ -15,10 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.A2aAgentOption
+import com.garfiec.librechat.core.model.ArtifactsMode
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
+import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
+import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
 import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.screen.InstructionsField
 import com.garfiec.librechat.feature.agents.screen.SelectedToolRow
@@ -118,5 +121,28 @@ private fun RuntimeHost() {
             address = "https://chat.example.com/api/agents/a2a/v1/agent_a1b2c3d4e5f6/agent-card.json",
             onCopy = {},
         )
+    }
+}
+
+@PreviewNarrowScreens
+@Composable
+private fun ArtifactsChoiceMaterialPreview() = EditorRowSurface(UiStyle.MATERIAL) { ArtifactsChoiceHost() }
+
+@PreviewNarrowScreens
+@Composable
+private fun ArtifactsChoiceGlassPreview() = EditorRowSurface(UiStyle.LIQUID_GLASS) { ArtifactsChoiceHost() }
+
+@Composable
+private fun ArtifactsChoiceHost() {
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
+        listOf(AgentArtifactsChoice.LIBRARY, AgentArtifactsChoice.IN_CHAT).forEach { choice ->
+            AgentCapabilitiesSection(
+                capabilities = AgentCapabilities(artifactsMode = ArtifactsMode.DEFAULT),
+                artifactsChoice = choice,
+                artifactsChoices = AgentArtifactsChoice.entries,
+                onArtifactsChoiceChange = {},
+                onCapabilitiesChange = {},
+            )
+        }
     }
 }

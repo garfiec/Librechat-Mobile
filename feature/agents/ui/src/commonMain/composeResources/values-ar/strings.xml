@@ -170,7 +170,7 @@
 
     <!-- Capabilities section -->
     <string name="label_artifacts">العناصر التفاعلية</string>
-    <string name="artifacts_description">تفعيل إنشاء العناصر التفاعلية</string>
+    <string name="artifacts_description">الصفحات والمستندات والمخططات التي ينشئها الوكيل.</string>
     <string name="artifacts_mode_off">إيقاف</string>
     <string name="artifacts_mode_default">افتراضي</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -558,4 +558,9 @@
     <string name="agent_memory_scope_user_description">يستخدم الذكريات المحفوظة في حسابك، وهي مشتركة مع وكلائك الآخرين.</string>
     <string name="agent_memory_scope_agent">هذا الوكيل فقط</string>
     <string name="agent_memory_scope_agent_description">يحتفظ هذا الوكيل بذكرياته الخاصة، بمعزل عن ذاكرتك المشتركة وعن الوكلاء الآخرين. ولن يرى الذكريات التي حفظتها بالفعل.</string>
+    <string name="artifacts_choice_in_chat">في المحادثة</string>
+    <string name="artifacts_choice_library">المكتبة</string>
+    <string name="artifacts_in_chat_note">تبقى العناصر التفاعلية في الرسالة التي أنشأتها.</string>
+    <string name="artifacts_library_title">تُحفظ في مكتبة عناصرك التفاعلية</string>
+    <string name="artifacts_library_note">يمكن للوكيل الرجوع إليها وتغييرها. يُحتفظ بكل إصدار، ويمكنك مشاركتها.</string>
 </resources>

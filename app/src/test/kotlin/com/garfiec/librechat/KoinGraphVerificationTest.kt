@@ -104,6 +104,7 @@ import com.garfiec.librechat.core.data.util.SessionTask
 import com.garfiec.librechat.core.data.util.SessionTaskRunner
 import com.garfiec.librechat.core.logging.DiagnosticLogRepository
 import com.garfiec.librechat.core.logging.PlatformInfo
+import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
@@ -364,6 +365,8 @@ class KoinGraphVerificationTest {
             Boolean::class,
             // FixedRunReviewViewModel's run, injected via parametersOf
             FixedRunTarget::class,
+            // SharedArtifactViewModel's artifact, injected via parametersOf
+            SharedArtifactSource::class,
         )
 
         // Types whose libraries aren't on the app test classpath (transitive

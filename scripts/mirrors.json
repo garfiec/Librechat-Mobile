@@ -2830,7 +2830,7 @@
         "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/ShareLinkMatcher.kt",
         "symbol": "ShareLinkMatcher.parse"
       },
-      "why": "A tapped or shared-in link opens the in-app viewer only when it reads as `<server>/share/<shareId>`: the web client's `share/:shareId` route under the deployment's base path, one id segment. Anything else goes to the browser (taps) or the composer (share-to).",
+      "why": "A tapped or shared-in link opens an in-app viewer only when it reads as `<server>/share/<shareId>` or `<server>/share/artifact/<linkId>`: the web client's `share/:shareId` and `share/artifact/:linkId` routes under the deployment's base path, one id segment. Anything else goes to the browser (taps) or the composer (share-to).",
       "failure_mode": "Web moves or renames the viewer route and links to it stop opening in the app (they go to the browser instead), or the app opens a path web no longer treats as a share. Nothing errors."
     },
     {
@@ -8138,6 +8138,20 @@
       "failure_mode": "Edit, delete or Share show on a project the user may not change (the server refuses), or hide on their own. No error."
     },
     {
+      "id": "artifact-public-link-end",
+      "upstream": {
+        "file": "packages/api/src/exhibit/public.ts",
+        "symbol": "chooseEnd",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactSharing.kt",
+        "symbol": "DEFAULT_DAYS"
+      },
+      "why": "An omitted `days` gives a new public link the server's default end (publicLinks.defaultDays, 30 unless changed) and leaves the end of an existing link alone, null means no end, and maxDays refuses both with invalid_end.",
+      "failure_mode": "A link that ended is saved again without a new end and stays dead, or the sheet names an end the server does not give. No error."
+    },
+    {
       "id": "share-scope-types",
       "upstream": {
         "file": "packages/data-provider/src/sharing.ts",
@@ -8344,6 +8358,20 @@
       },
       "why": "The handshake with the server's view page: exhibit/hello from the frame at the address's origin, exhibit/connect with a channel port, host-context-changed with theme, then initialized, exhibit/failed, exhibit/report, exhibit/link-refused and ui/open-link (https, http, mailto, at most 64k characters). A live page's tools/call goes to LibraryLiveData with primitive arguments only and is answered {id, answer, refresh?}, or {ok: false, code: 'off'} where live data is not served; notifications/cancelled drops one.",
       "failure_mode": "A changed method name or handshake leaves the viewer blank with no error, never reporting, so a run waiting on a display is only ever declined. An unanswered tools/call leaves a live page waiting for good."
+    },
+    {
+      "id": "artifact-frame-questions",
+      "upstream": {
+        "file": "client/src/components/Exhibit/Frame.tsx",
+        "symbol": "ASK_AGAIN_MS",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactViewerViewModel.kt",
+        "symbol": "ASK_AGAIN, RENEW_INTERVAL, retrySilent (+ SharedArtifactViewModel.kt)"
+      },
+      "why": "What a page may ask for by itself: a link question only on a tap and not within a second of the last answer, a new address once a minute, and one new address when it doesn't answer.",
+      "failure_mode": "The viewer asks more or less often than the web does, or gives up on a page the web would load again. No error."
     },
     {
       "id": "artifact-places-bridge",

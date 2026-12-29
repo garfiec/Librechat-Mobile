@@ -150,7 +150,7 @@
     <string name="table_path">مسیر</string>
     <string name="advanced_settings">تنظیمات مدل</string>
     <string name="label_artifacts">آرتیفکت‌ها</string>
-    <string name="artifacts_description">فعال‌سازی تولید آرتیفکت</string>
+    <string name="artifacts_description">صفحه‌ها، سندها و نمودارهایی که ایجنت می‌سازد.</string>
     <string name="artifacts_mode_off">غیرفعال</string>
     <string name="artifacts_mode_default">پیش‌فرض</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -495,4 +495,9 @@
     <string name="agent_memory_scope_user_description">از خاطره‌های ذخیره‌شده در حساب شما استفاده می‌کند که با دیگر ایجنت‌هایتان مشترک است.</string>
     <string name="agent_memory_scope_agent">فقط این ایجنت</string>
     <string name="agent_memory_scope_agent_description">این ایجنت خاطره‌های خودش را جدا از حافظه مشترک شما و از دیگر ایجنت‌ها نگه می‌دارد. خاطره‌هایی را که قبلاً ذخیره کرده‌اید نمی‌بیند.</string>
+    <string name="artifacts_choice_in_chat">در چت</string>
+    <string name="artifacts_choice_library">کتابخانه</string>
+    <string name="artifacts_in_chat_note">آرتیفکت‌ها در همان پیامی می‌مانند که آن‌ها را ساخته است.</string>
+    <string name="artifacts_library_title">در کتابخانه آرتیفکت شما ذخیره می‌شوند</string>
+    <string name="artifacts_library_note">ایجنت می‌تواند بعداً برگردد و آن‌ها را تغییر دهد. همه نسخه‌ها نگه داشته می‌شوند و می‌توانید آن‌ها را به اشتراک بگذارید.</string>
 </resources>

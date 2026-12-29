@@ -150,7 +150,7 @@
     <string name="table_path">Kelias</string>
     <string name="advanced_settings">Modelio nustatymai</string>
     <string name="label_artifacts">Artefaktai</string>
-    <string name="artifacts_description">Leisti kurti artefaktus</string>
+    <string name="artifacts_description">Agento kuriami puslapiai, dokumentai ir diagramos.</string>
     <string name="artifacts_mode_off">Išjungta</string>
     <string name="artifacts_mode_default">Numatytasis</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -497,4 +497,9 @@
     <string name="agent_memory_scope_user_description">Naudoja jūsų paskyroje išsaugotus prisiminimus, bendrus su kitais jūsų agentais.</string>
     <string name="agent_memory_scope_agent">Tik šis agentas</string>
     <string name="agent_memory_scope_agent_description">Šis agentas saugo savo prisiminimus, atskirai nuo jūsų bendros atminties ir kitų agentų. Jis nematys jau išsaugotų jūsų prisiminimų.</string>
+    <string name="artifacts_choice_in_chat">Pokalbyje</string>
+    <string name="artifacts_choice_library">Biblioteka</string>
+    <string name="artifacts_in_chat_note">Artefaktai yra žinutėje, kurioje buvo sukurti.</string>
+    <string name="artifacts_library_title">Įrašomi į jūsų artefaktų biblioteką</string>
+    <string name="artifacts_library_note">Agentas gali prie jų grįžti ir juos pakeisti. Kiekviena versija išsaugoma, o jūs galite juos bendrinti.</string>
 </resources>

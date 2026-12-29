@@ -150,7 +150,7 @@
     <string name="table_path">Jalur</string>
     <string name="advanced_settings">Pengaturan model</string>
     <string name="label_artifacts">Artefak</string>
-    <string name="artifacts_description">Aktifkan pembuatan artefak</string>
+    <string name="artifacts_description">Halaman, dokumen, dan diagram yang dibuat agen.</string>
     <string name="artifacts_mode_off">Nonaktif</string>
     <string name="artifacts_mode_default">Default</string>
     <string name="artifacts_mode_shadcnui">shadcn/ui</string>
@@ -493,4 +493,9 @@
     <string name="agent_memory_scope_user_description">Memakai memori yang tersimpan di akun Anda, dibagikan dengan agen Anda yang lain.</string>
     <string name="agent_memory_scope_agent">Agen ini saja</string>
     <string name="agent_memory_scope_agent_description">Agen ini menyimpan memorinya sendiri, terpisah dari memori bersama Anda dan dari agen lain. Agen ini tidak akan melihat memori yang sudah Anda simpan.</string>
+    <string name="artifacts_choice_in_chat">Di chat</string>
+    <string name="artifacts_choice_library">Pustaka</string>
+    <string name="artifacts_in_chat_note">Artefak berada di pesan yang membuatnya.</string>
+    <string name="artifacts_library_title">Disimpan ke Pustaka Artefak Anda</string>
+    <string name="artifacts_library_note">Agen dapat kembali dan mengubahnya. Setiap versi disimpan, dan Anda dapat membagikannya.</string>
 </resources>
