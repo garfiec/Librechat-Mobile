@@ -64,7 +64,6 @@ import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.accepts
 import com.garfiec.librechat.core.network.client.credentialFor
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
-import com.garfiec.librechat.core.ui.platform.currentTopmostViewController
 import com.garfiec.librechat.core.ui.theme.chatColors
 import com.garfiec.librechat.core.ui.theme.themeShapes
 import com.garfiec.librechat.feature.chat.components.web.loadVendoredHtml
@@ -102,7 +101,6 @@ import platform.Foundation.create
 import platform.Foundation.credentialForTrust
 import platform.Foundation.serverTrust
 import platform.Security.SecTrustEvaluateWithError
-import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
 import platform.WebKit.WKNavigation
@@ -712,15 +710,6 @@ private fun buildMermaidHtml(escapedCode: String, theme: String, errorPrefix: St
         </body>
         </html>
     """.trimIndent()
-}
-
-internal fun shareArtifact(content: String) {
-    val viewController = currentTopmostViewController() ?: return
-    val activityVC = UIActivityViewController(
-        activityItems = listOf(content),
-        applicationActivities = null,
-    )
-    viewController.presentViewController(activityVC, animated = true, completion = null)
 }
 
 private fun formatDurationIos(seconds: Int): String {

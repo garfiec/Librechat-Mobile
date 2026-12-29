@@ -1808,4 +1808,6 @@
     <string name="live_close">إغلاق</string>
     <string name="live_allow">سماح</string>
     <string name="live_save">حفظ</string>
+    <string name="artifact_dialog_ok">حسنًا</string>
+    <string name="artifact_dialog_stop">إيقاف الرسائل من هذه الصفحة</string>
 </resources>

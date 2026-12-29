@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.components.artifact
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -74,3 +75,7 @@ internal fun fitInlineHeight(contentHeightCssPx: Float, maxHeight: Dp): Dp {
     val min = INLINE_FIT_MIN_HEIGHT.coerceAtMost(maxHeight)
     return contentHeightCssPx.dp.coerceIn(min, maxHeight)
 }
+
+/** Keeps the page off the card's 1dp border, and flush with a header above it. */
+internal fun inlinePageInset(hasHeader: Boolean): PaddingValues =
+    PaddingValues(start = 1.dp, top = if (hasHeader) 0.dp else 1.dp, end = 1.dp, bottom = 1.dp)

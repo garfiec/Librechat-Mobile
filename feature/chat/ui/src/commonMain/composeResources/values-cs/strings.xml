@@ -1646,4 +1646,6 @@
     <string name="live_close">Zavřít</string>
     <string name="live_allow">Povolit</string>
     <string name="live_save">Uložit</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Vypnout zprávy z této stránky</string>
 </resources>

@@ -1541,4 +1541,6 @@
     <string name="live_close">Tutup</string>
     <string name="live_allow">Izinkan</string>
     <string name="live_save">Simpan</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">Hentikan pesan dari halaman ini</string>
 </resources>

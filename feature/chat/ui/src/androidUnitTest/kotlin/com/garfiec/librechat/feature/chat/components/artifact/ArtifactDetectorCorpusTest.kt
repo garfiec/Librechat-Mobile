@@ -71,6 +71,12 @@ class ArtifactDetectorCorpusTest {
         // DELIBERATE DIVERGENCE: web demotes a tab-indented fence to an indented code block and
         // produces garbage (```mdhello); we render the artifact.
         Case("25 tab-indented fence", art("\t```md\nhello\n```"), 1, "hello"),
+        // Not measured: read from the pinned web and server sources (`isSingleFencedCode`,
+        // `getSearchRange`), which take the whole body when text follows the first closing fence.
+        Case("26 text after an inner fence", art("```md\n# T\n```bash\nls\n```\nmore\n```"),
+            1, "```md\n# T\n```bash\nls\n```\nmore\n```"),
+        Case("27 unfenced body opening with a code block", art("```bash\nls\n```\n\nRun it."),
+            1, "```bash\nls\n```\n\nRun it."),
     )
 
     @Test
@@ -199,7 +205,7 @@ class ArtifactDetectorCorpusTest {
         val artifact = detectArtifacts(text)
             .filterIsInstance<ArtifactSegment.ArtifactReference>()
             .single().artifact
-        assertEquals("hello", artifact.content)
+        assertEquals("```md\nhello\n```\n:::\nstill inside", artifact.content)
     }
 
     // ─── attribute grammar, verified against micromark's factory-attributes.js ───

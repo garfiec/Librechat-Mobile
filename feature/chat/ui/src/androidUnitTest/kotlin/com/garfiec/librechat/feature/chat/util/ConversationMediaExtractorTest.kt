@@ -132,4 +132,10 @@ class ConversationMediaExtractorTest {
         assertEquals(chart, tagged[0].attachment)
         assertEquals(null, tagged[1].attachment)
     }
+
+    @Test
+    fun `an artifact typed as an office preview is listed as a web page`() {
+        val text = artifact("a").replace("text/html", "application/vnd.librechat.docx-preview")
+        assertEquals("text/html", extractConversationArtifacts(listOf(message(text = text)))[0][0].type)
+    }
 }

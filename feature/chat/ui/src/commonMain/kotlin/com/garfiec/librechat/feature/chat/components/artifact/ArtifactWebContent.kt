@@ -17,6 +17,78 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 object ArtifactWebContent {
 
     /**
+     * What runs in the web's preview frame, minus the network: `eval`, blob scripts and workers, and
+     * embedded media and fonts. No remote origin but images', and no `connect-src`: a page that could
+     * fetch could send out what it holds.
+     */
+    private const val HTML_ARTIFACT_CSP =
+        "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; " +
+            "style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; " +
+            "font-src data: blob:; form-action 'none';"
+
+    /**
+     * font-src: the document carries this policy beside its own, and both are enforced, so without it
+     * docx-preview's embedded (blob:) fonts fall to default-src and are blocked.
+     */
+    private const val OFFICE_PREVIEW_POLICY =
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; " +
+            "script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; " +
+            "img-src data: blob: https:; font-src data: blob:; form-action 'none';\">"
+
+    /**
+     * minimum-scale: on a rotation Chromium keeps the zoom relative to the smallest allowed, which by
+     * default fits all of a page wider than the screen, so without it such a page comes up magnified.
+     */
+    private const val OWN_LOOK_VIEWPORT =
+        """<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">"""
+
+    /**
+     * The same minimum for a page whose own tag opens it at the screen's width and actual size but names
+     * none. Added as the tag is parsed: once the page is laid out Chromium applies it only at the next resize.
+     */
+    private val MINIMUM_SCALE_SCRIPT = """
+        new MutationObserver(() => {
+          const tag = [...document.querySelectorAll('meta[name="viewport" i]')].pop();
+          const content = tag ? tag.content : '';
+          const atActualSize = /width\s*=\s*device-width/i.test(content) &&
+            /initial-scale\s*=\s*1(\.0*)?(?![\d.])/i.test(content);
+          if (atActualSize && !/minimum-scale/i.test(content)) tag.content = content + ', minimum-scale=1.0';
+        }).observe(document.head, { childList: true });
+    """.trimIndent()
+
+    /**
+     * Mirror of upstream's `TAILWIND_ORDER_SCRIPT` (`client/src/utils/artifacts.ts`): moves Tailwind's
+     * styles, which it adds last, ahead of the page's own so its resets don't beat them. A page that
+     * asks for the CDN itself is left alone; ours is never that host's copy, so one such script is enough.
+     */
+    private val TAILWIND_ORDER_SCRIPT = """
+        (() => {
+          const head = document.head;
+          if (!head || typeof MutationObserver === 'undefined') return;
+          const isSheet = (node) =>
+            (node.tagName === 'STYLE' && node.type !== 'text/tailwindcss') ||
+            (node.tagName === 'LINK' && node.relList.contains('stylesheet'));
+          const isTailwind = (node) =>
+            node.tagName === 'STYLE' &&
+            node.attributes.length === 0 &&
+            node.textContent.includes('! tailwindcss v');
+          const isCdn = (script) => script.src.split('/')[2] === 'cdn.tailwindcss.com';
+          const order = () => {
+            if ([...document.scripts].some(isCdn)) return;
+            let first = null;
+            for (const node of head.children) {
+              if (isTailwind(node)) {
+                if (first) head.insertBefore(node, first);
+                return;
+              }
+              if (!first && isSheet(node)) first = node;
+            }
+          };
+          new MutationObserver(order).observe(head, { childList: true });
+        })();
+    """.trimIndent()
+
+    /**
      * [allowedLibraries] are the flagged libraries ([libraryAdvisories]) the user agreed to load.
      * Any other flagged library a React artifact imports gets a stub that says so instead of the
      * bundle, so a caller that never asked (and passes nothing) loads none of them.
@@ -35,13 +107,11 @@ object ArtifactWebContent {
         // would inject `content` as raw HTML unconditionally, bypassing the
         // textFormat==html security gate. The office card pre-builds the safe,
         // complete document via [buildOfficePreviewHtml] (which honors the gate)
-        // and passes it here as `content`; return it unchanged.
-        // SECURITY: office-MIME artifacts are pre-gated by OfficePreviewCard (the only
-        // producer; previews arrive as attachments, not :::artifact directives). Any
-        // future raw-text office-MIME artifact MUST gate via buildOfficePreviewHtml
-        // before reaching here, or it would pass through unescaped.
+        // and passes it here as `content`; its markup is returned as it is.
+        // SECURITY: a pinned artifact's content is whatever was saved, so the policy is put ahead
+        // of it here too. A page the card built already carries the same one.
         if (ArtifactType.isOfficePreviewMime(type)) {
-            return content
+            return withShell(content, OFFICE_PREVIEW_POLICY)
         }
 
         return when (ArtifactType.from(type)) {
@@ -55,9 +125,9 @@ object ArtifactWebContent {
             // Escaped, never through marked: marked hands raw HTML in the text straight to
             // innerHTML, so a file's or a reply's "plain text" would render as live markup.
             ArtifactType.PLAIN, ArtifactType.CODE -> buildPlainHtml(content, bgColor, fgColor, inline)
-            ArtifactType.REACT -> buildReactHtml(content, bgColor, fgColor, allowedLibraries)
+            ArtifactType.REACT -> buildReactHtml(content, allowedLibraries)
             ArtifactType.SVG -> buildSvgHtml(content, bgColor, inline)
-            ArtifactType.HTML -> buildEnhancedHtml(content, bgColor, fgColor)
+            ArtifactType.HTML -> buildHtmlArtifact(content)
         }
     }
 
@@ -95,61 +165,59 @@ object ArtifactWebContent {
         val bgColor = if (isDarkTheme) "#1C1B1F" else "#FFFBFE"
         val fgColor = if (isDarkTheme) "#E6E1E5" else "#1C1B1F"
         return if (textFormat == TextFormat.HTML) {
-            buildEnhancedHtml(localizeOfficePreviewHtml(text), bgColor, fgColor)
+            buildOfficeHtml(localizeOfficePreviewHtml(text), bgColor, fgColor)
         } else {
             buildPlainHtml(text, bgColor, fgColor, inline)
         }
     }
 
+    /**
+     * Whether the page gets no colours from us, as on the web. The host must paint its web view white
+     * behind it in either theme: in CSS, that white would cover an author's background set on the other
+     * of `html` and `body`.
+     */
+    fun bringsOwnLook(type: String): Boolean =
+        !ArtifactType.isOfficePreviewMime(type) &&
+            ArtifactType.from(type).let { it == ArtifactType.HTML || it == ArtifactType.REACT }
+
     // Security note: HTML artifacts intentionally render unsanitized HTML content.
     // This is by design — HTML artifacts are meant to be rendered as-is. The WebView
     // is sandboxed with a Content Security Policy restricting script/resource origins.
-    private fun buildEnhancedHtml(content: String, bgColor: String, fgColor: String): String {
-        val hasHtmlTag = content.contains("<html", ignoreCase = true) ||
-            content.contains("<!DOCTYPE", ignoreCase = true)
-
-        if (hasHtmlTag) {
-            // font-src: an office preview carries this policy beside its own, and both are enforced,
-            // so without it docx-preview's embedded (blob:) fonts fall to default-src and are blocked.
-            val themeStyle = """
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data: blob: https:; font-src data: blob:; form-action 'none';">
-                <style>:root { --bg: $bgColor; --fg: $fgColor; } html, body { max-width: 100%; overflow-x: hidden; } body { background: var(--bg); color: var(--fg); margin: 0; padding: 0; } img, svg, video, iframe { max-width: 100%; height: auto; }</style>
-                <script src="tailwind/tailwind.min.js"></script>
-            """.trimIndent()
-            return if (content.contains("<head>", ignoreCase = true)) {
-                content.replaceFirst(
-                    Regex("<head>", RegexOption.IGNORE_CASE),
-                    "<head>$themeStyle",
-                )
-            } else if (content.contains("<head ", ignoreCase = true)) {
-                val headMatch = Regex("<head\\s[^>]*>", RegexOption.IGNORE_CASE).find(content)
-                if (headMatch != null) {
-                    content.replaceRange(headMatch.range.last + 1, headMatch.range.last + 1, themeStyle)
-                } else {
-                    "$themeStyle\n$content"
-                }
-            } else {
-                "$themeStyle\n$content"
-            }
-        }
-
-        return """
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data: blob: https:; form-action 'none';">
-                <script src="tailwind/tailwind.min.js"></script>
-                <style>
-                    :root { --bg: $bgColor; --fg: $fgColor; }
-                    html, body { max-width: 100%; overflow-x: hidden; }
-                    body { background: var(--bg); color: var(--fg); margin: 0; padding: 0; }
-                    img, svg, video, iframe { max-width: 100%; height: auto; }
-                </style>
-            </head>
-            <body>$content</body>
-            </html>
+    private fun buildHtmlArtifact(content: String): String {
+        // The viewport goes first: a page's own tag, coming later, replaces it.
+        val shell = """
+            $OWN_LOOK_VIEWPORT
+            <meta http-equiv="Content-Security-Policy" content="$HTML_ARTIFACT_CSP">
+            <script src="tailwind/tailwind.min.js"></script>
+            <script>$TAILWIND_ORDER_SCRIPT</script>
+            <script>$MINIMUM_SCALE_SCRIPT</script>
         """.trimIndent()
+        val isFullPage = content.contains("<html", ignoreCase = true) ||
+            content.contains("<!DOCTYPE", ignoreCase = true)
+        return if (isFullPage) {
+            withShell(content, shell)
+        } else {
+            "<!DOCTYPE html>\n<html>\n<head>$shell</head>\n<body>$content</body>\n</html>"
+        }
+    }
+
+    private fun buildOfficeHtml(content: String, bgColor: String, fgColor: String): String {
+        val shell = """
+            $OFFICE_PREVIEW_POLICY
+            <style>:root { --bg: $bgColor; --fg: $fgColor; } html, body { max-width: 100%; overflow-x: hidden; } body { background: var(--bg); color: var(--fg); margin: 0; padding: 0; } img, svg, video, iframe { max-width: 100%; height: auto; }</style>
+            <script src="tailwind/tailwind.min.js"></script>
+        """.trimIndent()
+        return withShell(content, shell)
+    }
+
+    /**
+     * SECURITY: [shell] carries the policy, so it goes ahead of all of [page]'s markup and never at a
+     * `<head>` found in it, which can sit after a script or inside a comment. The parser folds the
+     * page's own `<html>` and `<head>` tags into the ones this opens.
+     */
+    private fun withShell(page: String, shell: String): String {
+        val at = insertionPointAfterDoctype(page)
+        return page.substring(0, at) + "<head>" + shell + page.substring(at)
     }
 
     // Security note: SVG content is rendered unsanitized because SVG artifacts are
@@ -204,8 +272,6 @@ object ArtifactWebContent {
     @OptIn(ExperimentalEncodingApi::class)
     private fun buildReactHtml(
         content: String,
-        bgColor: String,
-        fgColor: String,
         allowedLibraries: Set<String>,
     ): String {
         val imports = ReactArtifactImports.plan(content, allowedLibraries)
@@ -240,18 +306,14 @@ object ArtifactWebContent {
             <!DOCTYPE html>
             <html>
             <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; style-src 'unsafe-inline'; img-src data: blob: https:; font-src data: file:; form-action 'none';">
+                $OWN_LOOK_VIEWPORT
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: file:; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; font-src data: file:; form-action 'none';">
                 <script src="react/react.production.min.js"></script>
                 <script src="react-dom/react-dom.production.min.js"></script>
                 $moduleScripts
                 <script src="babel/babel.min.js"></script>
                 <script src="tailwind/tailwind.min.js"></script>
                 <style>
-                    :root { --bg: $bgColor; --fg: $fgColor; }
-                    html, body { max-width: 100%; overflow-x: hidden; }
-                    body { background: var(--bg); color: var(--fg); margin: 0; padding: 0; }
-                    img, svg, video, iframe { max-width: 100%; height: auto; }
                     #error-display {
                         display: none;
                         padding: 16px;
@@ -262,7 +324,7 @@ object ArtifactWebContent {
                         font-family: monospace;
                         font-size: 13px;
                         white-space: pre-wrap;
-                        color: $fgColor;
+                        color: #1C1B1F;
                     }
                 </style>
             </head>

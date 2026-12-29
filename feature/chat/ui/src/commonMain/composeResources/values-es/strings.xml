@@ -1691,4 +1691,6 @@
     <string name="live_close">Cerrar</string>
     <string name="live_allow">Permitir</string>
     <string name="live_save">Guardar</string>
+    <string name="artifact_dialog_ok">Aceptar</string>
+    <string name="artifact_dialog_stop">Detener los mensajes de esta página</string>
 </resources>

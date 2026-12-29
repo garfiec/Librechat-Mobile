@@ -40,7 +40,8 @@ import org.w3c.dom.HTMLIFrameElement
 @Composable
 internal fun ArtifactFrame(content: String, type: String, isDarkTheme: Boolean, modifier: Modifier, allowedLibraries: Set<String>) {
     val page = remember(content, type, isDarkTheme, allowedLibraries) {
-        forTheSite(ArtifactWebContent.buildHtml(content, type, isDarkTheme, allowedLibraries = allowedLibraries), isDarkTheme)
+        val dark = isDarkTheme && !ArtifactWebContent.bringsOwnLook(type)
+        forTheSite(ArtifactWebContent.buildHtml(content, type, isDarkTheme, allowedLibraries = allowedLibraries), dark)
     }
     HtmlElementView(
         factory = {
@@ -51,6 +52,7 @@ internal fun ArtifactFrame(content: String, type: String, isDarkTheme: Boolean, 
         },
         modifier = modifier,
         update = { frame ->
+            frame.style.background = if (ArtifactWebContent.bringsOwnLook(type)) "white" else "transparent"
             if (frame.getAttribute("srcdoc") != page) frame.setAttribute("srcdoc", page)
         },
     )

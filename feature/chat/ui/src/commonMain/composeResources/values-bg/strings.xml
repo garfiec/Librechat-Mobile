@@ -1576,4 +1576,6 @@
     <string name="live_close">Затваряне</string>
     <string name="live_allow">Разрешаване</string>
     <string name="live_save">Запазване</string>
+    <string name="artifact_dialog_ok">Добре</string>
+    <string name="artifact_dialog_stop">Спиране на съобщенията от тази страница</string>
 </resources>

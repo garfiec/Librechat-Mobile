@@ -1633,4 +1633,6 @@
     <string name="live_close">閉じる</string>
     <string name="live_allow">許可</string>
     <string name="live_save">保存</string>
+    <string name="artifact_dialog_ok">OK</string>
+    <string name="artifact_dialog_stop">このページからのメッセージを停止</string>
 </resources>

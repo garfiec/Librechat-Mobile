@@ -23,6 +23,8 @@ package com.garfiec.librechat.feature.chat.components.artifact
  *  - An unclosed directive whose fence *did* close ends its segment at the fence, with the trailing
  *    text emitted as ordinary text. Micromark runs the container to EOF and folds that tail into the
  *    card's content instead. Both keep the tail visible — ours keeps prose out of the artifact.
+ *  - Prose after the only fence of a React, HTML, SVG or Mermaid artifact is left out of it. The web
+ *    takes the whole body, fences included, and the preview fails on it.
  *
  * Line endings are normalised to `\n`, so [ArtifactSegment.Text] from a CRLF message loses its `\r`.
  * Harmless for markdown rendering.
@@ -173,13 +175,24 @@ private fun readArtifactAt(source: String, lineStart: Int, lineEnd: Int): Scanne
         findClosingCodeFenceStart(source, it.contentStart, contentEnd, it.fence)
     } ?: -1
 
-    val content = if (opening == null) {
+    // More than a stray fence after the first closing one means the body holds code blocks rather than
+    // being one: all of it is the content, as on web. In an artifact that runs, a tail with no fence
+    // is only a remark about the code.
+    val tail = if (close == null || fenceClose < 0) "" else source.substring(lineEndAt(source, fenceClose), contentEnd).trim()
+    val runs = when (ArtifactType.from(ArtifactType.normalize(attrs["type"].orEmpty()))) {
+        ArtifactType.REACT, ArtifactType.HTML, ArtifactType.SVG, ArtifactType.MERMAID -> true
+        ArtifactType.MARKDOWN, ArtifactType.PLAIN, ArtifactType.CODE -> false
+    }
+    val hasTextAfterFence = tail.isNotEmpty() && codeFenceOf(tail)?.length != tail.length &&
+        (!runs || tail.lineSequence().any { codeFenceOf(it) != null })
+
+    val content = if (opening == null || hasTextAfterFence) {
         source.substring(contentStart, contentEnd).trim()
     } else {
         val end = if (fenceClose < 0) contentEnd else fenceClose
         source.substring(opening.contentStart, end).trimEnd()
     }
-    val language = opening?.info?.trim()?.takeWhile { !it.isWhitespace() }?.ifEmpty { null }
+    val language = opening?.takeUnless { hasTextAfterFence }?.info?.trim()?.takeWhile { !it.isWhitespace() }?.ifEmpty { null }
 
     // Where the artifact *segment* ends must never run past where its content ends, or the text in
     // between belongs to neither and vanishes from the screen entirely. That happens for an unclosed
@@ -209,7 +222,7 @@ private fun buildArtifact(
     // Offset into the normalised string. Must stay an offset, not a line index: this key groups
     // versions across a whole conversation, so a line index would collide across messages.
     identifier = attrs["identifier"] ?: attrs["id"] ?: "artifact-$directiveStart",
-    type = attrs["type"] ?: "text/plain",
+    type = attrs["type"]?.let(ArtifactType::normalize) ?: "text/plain",
     title = attrs["title"] ?: "Artifact",
     language = language ?: attrs["language"],
     content = content,
@@ -279,14 +292,17 @@ private fun indentWidth(line: String, index: Int): Int {
 /**
  * Attribute parser mirroring `micromark-extension-directive`'s `factory-attributes.js`. Returns null
  * when the attribute block is invalid upstream, in which case the whole directive does not parse.
+ * One comma may follow each attribute, as in upstream's own `artifactDirective` extension.
  */
 @Suppress("CyclomaticComplexMethod") // debt: complexity 31
 private fun parseAttributes(attrString: String): Map<String, String>? {
     val attrs = mutableMapOf<String, String>()
     var i = 0
+    var canComma = false
     while (i < attrString.length) {
         val c = attrString[i]
-        if (c.isWhitespace()) {
+        if (c.isWhitespace() || c == ',' && canComma) {
+            if (c == ',') canComma = false
             i++
             continue
         }
@@ -302,6 +318,7 @@ private fun parseAttributes(attrString: String): Map<String, String>? {
             // An empty shortcut (`{# …}`) is `nok` upstream — it voids the entire block.
             if (end == start) return null
             attrs[if (c == '#') "id" else "class"] = attrString.substring(start, end)
+            canComma = true
             i = end
             continue
         }
@@ -310,6 +327,7 @@ private fun parseAttributes(attrString: String): Map<String, String>? {
         if (!isAttrNameStart(c)) return null
         while (i < attrString.length && isAttrNameChar(attrString[i])) i++
         val name = attrString.substring(nameStart, i)
+        canComma = true
 
         var j = i
         while (j < attrString.length && attrString[j].isWhitespace()) j++
@@ -330,8 +348,10 @@ private fun parseAttributes(attrString: String): Map<String, String>? {
             i = valueEnd + 1
         } else {
             var end = j
-            // Unquoted values terminate ONLY on whitespace or `}`; `{` is consumed into the value.
-            while (end < attrString.length && !attrString[end].isWhitespace() && attrString[end] != '}') {
+            // Unquoted values terminate ONLY on whitespace, a comma or `}`; `{` is consumed into the value.
+            while (end < attrString.length && !attrString[end].isWhitespace() && attrString[end] != ',' &&
+                attrString[end] != '}'
+            ) {
                 if (attrString[end] in ATTR_ABORT_CHARS) return null
                 end++
             }

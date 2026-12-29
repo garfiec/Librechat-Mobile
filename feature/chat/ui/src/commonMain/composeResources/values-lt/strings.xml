@@ -1613,4 +1613,6 @@
     <string name="live_close">Uždaryti</string>
     <string name="live_allow">Leisti</string>
     <string name="live_save">Išsaugoti</string>
+    <string name="artifact_dialog_ok">Gerai</string>
+    <string name="artifact_dialog_stop">Išjungti šio puslapio pranešimus</string>
 </resources>

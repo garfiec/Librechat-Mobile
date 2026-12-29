@@ -1576,4 +1576,6 @@
     <string name="live_close">Kapat</string>
     <string name="live_allow">İzin ver</string>
     <string name="live_save">Kaydet</string>
+    <string name="artifact_dialog_ok">Tamam</string>
+    <string name="artifact_dialog_stop">Bu sayfadan gelen mesajları durdur</string>
 </resources>
