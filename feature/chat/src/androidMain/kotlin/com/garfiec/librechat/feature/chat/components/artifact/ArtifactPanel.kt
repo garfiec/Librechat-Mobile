@@ -7,7 +7,6 @@ import android.net.http.SslError
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.webkit.SslErrorHandler
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,7 +31,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.identity.currentAccountId
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepository
+import com.garfiec.librechat.core.data.repository.WebStores
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.components.web.rememberWebAssetBaseUrl
 import com.garfiec.librechat.feature.chat.resources.Res
@@ -39,7 +42,6 @@ import com.garfiec.librechat.feature.chat.resources.artifact_preview_failed
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -50,20 +52,35 @@ import kotlin.uuid.Uuid
  */
 @Composable
 actual fun ArtifactPreviewSurface(
+    artifact: Artifact,
     content: String,
-    type: String,
     isDarkTheme: Boolean,
     modifier: Modifier,
     allowedLibraries: Set<String>,
-) = ArtifactWebPage(content, type, isDarkTheme, allowedLibraries, backThroughHistory = false, modifier = modifier)
+) {
+    val origin = rememberInChatOrigin(artifact) ?: return
+    key(origin) {
+        ArtifactWebPage(
+            origin = origin,
+            content = content,
+            type = artifact.type,
+            isDarkTheme = isDarkTheme,
+            allowedLibraries = allowedLibraries,
+            backThroughHistory = false,
+            modifier = modifier,
+        )
+    }
+}
 
 /**
- * The preview `WebView`. With [backThroughHistory], Back steps through the page's own history
- * (`pushState`, hash links) before it reaches the screen: only where the page is the whole screen.
+ * The preview `WebView`, at [origin] (see [ArtifactSite]). With [backThroughHistory], Back steps through
+ * the page's own history (`pushState`, hash links) before it reaches the screen: only where the page is
+ * the whole screen.
  */
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
 internal fun ArtifactWebPage(
+    origin: String?,
     content: String,
     type: String,
     isDarkTheme: Boolean,
@@ -85,19 +102,8 @@ internal fun ArtifactWebPage(
     BackHandler(enabled = backThroughHistory && canGoBack) { webView?.goBack() }
     val downloads = LocalArtifactDownloads.current
     val assetBase = rememberWebAssetBaseUrl() ?: return
-    // Loaded from a string, the page loses its fragment and history state whenever Back returns to
-    // an entry, so a page that walks its history is served at a URL beside the vendored assets
-    // (same origin, same relative paths).
-    val pageUrl = if (backThroughHistory) assetBase + HISTORY_PAGE else null
-    val servedHtml = remember { AtomicReference("") }
-    fun WebView.show(html: String) {
-        if (pageUrl == null) {
-            loadDataWithBaseURL(assetBase, html, "text/html", "UTF-8", null)
-        } else {
-            servedHtml.set(html)
-            loadUrl(pageUrl)
-        }
-    }
+    val assets = LocalContext.current.assets
+    val site = remember(origin, assetBase) { ArtifactSite(origin, assetBase, assets) }
 
     val html = remember(content, type, isDarkTheme, allowedLibraries) {
         ArtifactWebContent.buildHtml(content, type, isDarkTheme, inline = false, allowedLibraries = allowedLibraries)
@@ -136,7 +142,7 @@ internal fun ArtifactWebPage(
                     settings.useWideViewPort = true
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
-                    webChromeClient = object : WebChromeClient() {
+                    webChromeClient = object : ArtifactScriptDialogs() {
                         override fun onProgressChanged(view: WebView?, newProgress: Int) {
                             if (newProgress >= 80) isLoading = false
                         }
@@ -147,16 +153,12 @@ internal fun ArtifactWebPage(
                         }
 
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                            isRemoteMainFrameNavigation(request)
+                            site.refuses(request)
 
                         override fun shouldInterceptRequest(
                             view: WebView,
                             request: WebResourceRequest,
-                        ): WebResourceResponse? {
-                            val url = request.url.toString().substringBefore('#').substringBefore('?')
-                            if (pageUrl == null || !request.isForMainFrame || url != pageUrl) return null
-                            return WebResourceResponse("text/html", "UTF-8", servedHtml.get().byteInputStream())
-                        }
+                        ): WebResourceResponse? = site.answer(request)
 
                         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                             canGoBack = view.canGoBack()
@@ -187,7 +189,7 @@ internal fun ArtifactWebPage(
                             Logger.w { "SSL error in artifact WebView: ${error?.primaryError}" }
                         }
                     }
-                    show(html)
+                    site.show(this, html)
                     loadedHtml = html
                     webView = this
                 }
@@ -195,7 +197,7 @@ internal fun ArtifactWebPage(
             update = { webView ->
                 webView.setBackgroundColor(bgColor)
                 if (html != loadedHtml) {
-                    webView.show(html)
+                    site.show(webView, html)
                     loadedHtml = html
                 }
             },
@@ -229,14 +231,21 @@ actual fun rememberShareArtifact(): (Artifact) -> Unit {
 actual fun rememberAddArtifactToHomeScreen(): ((artifact: Artifact, label: String, emoji: String?) -> Unit)? {
     val context = LocalContext.current
     val repository = koinInject<ArtifactShortcutRepository>()
+    val webStores = koinInject<WebStores>()
+    val accounts = koinInject<ActiveAccountProvider>()
+    val home = LocalArtifactHome.current
     val scope = rememberCoroutineScope()
-    return remember(context, repository) {
+    return remember(context, repository, webStores, accounts, home) {
         { artifact, label, emoji ->
+            // The chat's own, so the pin carries on with what the artifact saved there.
+            val storageOrigin = artifactOrigin(artifactStoreKey(accounts.currentAccountId(), home, artifact))
+            webStores.pinRequested(storageOrigin)
             val shortcut = buildArtifactShortcut(
                 id = Uuid.random().toString(),
                 label = label,
                 emoji = emoji,
                 artifact = artifact,
+                storageOrigin = storageOrigin,
             )
             // The snapshot is persisted from the launcher's pin-confirmation callback (see
             // requestPinArtifactShortcut), so declining the system prompt leaves no orphan row.
@@ -246,9 +255,6 @@ actual fun rememberAddArtifactToHomeScreen(): ((artifact: Artifact, label: Strin
         }
     }
 }
-
-/** Served from memory by [ArtifactWebPage]; no such asset exists. */
-private const val HISTORY_PAGE = "artifact-page.html"
 
 /** The app theme's colours as ARGB, so the error page matches light and dark mode. */
 private class ErrorPageColors(val background: Int, val text: Int, val secondaryText: Int, val error: Int)

@@ -10,21 +10,23 @@ import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.WebKit.WKWebsiteDataStore
 
 /**
- * iOS switch-cache clear: WKWebView website data (localStorage etc. behind inline artifacts, plus
- * WK's own cookies). The Darwin engine keeps no cookie storage and the SSO WebView's store is
- * non-persistent, so nothing else holds a session. WebKit requires main-thread access. Best-effort:
- * a clear failure must never abort the switch itself.
+ * iOS switch-cache clear: WKWebView website data (the in-chat artifacts' own stores, [WebStores], and
+ * the default one with WK's cookies). The Darwin engine keeps no cookie storage and the SSO WebView's
+ * store is non-persistent, so nothing else holds a session. WebKit requires main-thread access.
+ * Best-effort: a clear failure must never abort the switch itself.
  */
-class IosSwitchCacheCleaner : SwitchCacheCleaner {
+class IosSwitchCacheCleaner(private val webStores: WebStores) : SwitchCacheCleaner {
     override suspend fun clearOnSwitch() {
         runCatching {
             withContext(Dispatchers.Main) { clearWebKitData() }
         }.onFailure { Logger.w(it) { "Switch cache clear failed" } }
+        webStores.eraseAll()
     }
 
     override suspend fun clearOnIdentityChange() {
         runCatching { withContext(Dispatchers.Main) { clearWebKitData() } }
             .onFailure { Logger.w(it) { "Identity-change cache clear failed" } }
+        webStores.eraseAll()
     }
 
     private suspend fun clearWebKitData() {

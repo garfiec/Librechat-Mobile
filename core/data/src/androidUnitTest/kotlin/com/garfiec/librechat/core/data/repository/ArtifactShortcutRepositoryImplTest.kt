@@ -8,6 +8,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -30,14 +31,16 @@ class ArtifactShortcutRepositoryImplTest {
         content = "graph TD; A-->B",
         version = 2,
         createdAt = 1_700_000_000_000L,
+        storageOrigin = "https://0123.invalid",
     )
+    private val webStores = mockk<WebStores>(relaxed = true)
 
     @Test
     fun save_mapsModelToEntity() = runTest {
         val dao = mockk<ArtifactShortcutDao>(relaxed = true)
         val captured = slot<ArtifactShortcutEntity>()
         coEvery { dao.upsert(capture(captured)) } returns Unit
-        val repo = ArtifactShortcutRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
+        val repo = ArtifactShortcutRepositoryImpl(dao, webStores, StandardTestDispatcher(testScheduler))
 
         repo.save(model)
         testScheduler.advanceUntilIdle()
@@ -51,13 +54,14 @@ class ArtifactShortcutRepositoryImplTest {
         assertThat(entity.language).isNull()
         assertThat(entity.version).isEqualTo(2)
         assertThat(entity.createdAt).isEqualTo(1_700_000_000_000L)
+        assertThat(entity.storageOrigin).isEqualTo("https://0123.invalid")
     }
 
     @Test
     fun get_mapsEntityToModel() = runTest {
         val dao = mockk<ArtifactShortcutDao>()
         coEvery { dao.getById(model.id) } returns model.toEntity()
-        val repo = ArtifactShortcutRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
+        val repo = ArtifactShortcutRepositoryImpl(dao, webStores, StandardTestDispatcher(testScheduler))
 
         val result = repo.get(model.id)
         testScheduler.advanceUntilIdle()
@@ -69,11 +73,25 @@ class ArtifactShortcutRepositoryImplTest {
     fun observeAll_mapsEachEntity() = runTest {
         val dao = mockk<ArtifactShortcutDao>()
         every { dao.observeAll() } returns flowOf(listOf(model.toEntity()))
-        val repo = ArtifactShortcutRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
+        val repo = ArtifactShortcutRepositoryImpl(dao, webStores, StandardTestDispatcher(testScheduler))
 
         val result = repo.observeAll().first()
 
         assertThat(result).containsExactly(model)
+    }
+
+    @Test
+    fun delete_handsBackThePinsOwnStorage_neverTheSharedOne() = runTest {
+        val dao = mockk<ArtifactShortcutDao>(relaxed = true)
+        coEvery { dao.getById("own") } returns model.toEntity()
+        coEvery { dao.getById("shared") } returns model.copy(storageOrigin = null).toEntity()
+        val repo = ArtifactShortcutRepositoryImpl(dao, webStores, StandardTestDispatcher(testScheduler))
+
+        repo.delete("own")
+        repo.delete("shared")
+
+        verify(exactly = 1) { webStores.pinRemoved(any()) }
+        verify { webStores.pinRemoved("https://0123.invalid") }
     }
 }
 
@@ -88,4 +106,5 @@ private fun ArtifactShortcut.toEntity() = ArtifactShortcutEntity(
     content = content,
     version = version,
     createdAt = createdAt,
+    storageOrigin = storageOrigin,
 )

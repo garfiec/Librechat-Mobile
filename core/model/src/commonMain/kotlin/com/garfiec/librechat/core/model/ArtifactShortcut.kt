@@ -12,6 +12,9 @@ import kotlinx.serialization.Serializable
  *
  * [id] is the snapshot's stable identifier: the primary key, the pinned shortcut id, and the
  * `librechat://artifact/{id}` deep-link path segment.
+ *
+ * [storageOrigin] is the web origin its page runs at, which owns what the page saves. Null for a pin
+ * made before artifacts had one: it stays in the `file://` store those pins share, where its data is.
  */
 @Serializable
 data class ArtifactShortcut(
@@ -25,4 +28,5 @@ data class ArtifactShortcut(
     val content: String,
     val version: Int,
     val createdAt: Long,
+    val storageOrigin: String?,
 )

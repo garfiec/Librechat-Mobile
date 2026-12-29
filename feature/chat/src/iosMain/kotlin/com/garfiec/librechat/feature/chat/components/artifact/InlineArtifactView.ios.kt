@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -76,6 +77,7 @@ actual fun InlineArtifactView(
     }
 
     val assetBase = rememberWebAssetBaseUrl() ?: return
+    val dataStore = rememberArtifactDataStore(artifact) ?: return
     val navigationPolicy = remember { LocalOnlyNavigationPolicy() }
 
     val uiKitViewBlock: @Composable () -> Unit = {
@@ -90,6 +92,7 @@ actual fun InlineArtifactView(
                 modifier = Modifier.fillMaxWidth().height(slotHeight),
                 factory = {
                     val config = WKWebViewConfiguration().apply {
+                        websiteDataStore = dataStore
                         defaultWebpagePreferences.allowsContentJavaScript = true
                         if (fitContent) installContentHeightReporter(userContentController) { contentHeight = it }
                     }
@@ -122,7 +125,7 @@ actual fun InlineArtifactView(
     ArtifactCardSurface(onTap = onTap, modifier = modifier) {
         Column {
             header?.invoke()
-            uiKitViewBlock()
+            key(dataStore) { uiKitViewBlock() }
         }
     }
 }

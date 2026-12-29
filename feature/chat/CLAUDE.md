@@ -887,7 +887,9 @@ A hard requirement (F-Droid); see the root `CLAUDE.md`. Never edit a vendored fi
 don't change this:** the relay page loads no script, and no renderer may take a remote script because
 Apps run third-party code.
 - Pages reference assets relatively; only the base URL is per platform (`webAssetBaseUrl()`). Android
-  serves `file:///android_asset/…`, readable with `allowFileAccess = false`: keep that off. iOS can't
+  serves `file:///android_asset/…`, readable with `allowFileAccess = false`: keep that off. An
+  artifact's page is served beside the same assets at an `https` origin of its own (`ArtifactSite`), so
+  it has its own storage; only a pin with a null `storageOrigin` may still run at `file://`. iOS can't
   load local subresources for `loadHTMLString`, so assets are copied to caches (completion marker
   written last) and pages load via `loadFileURL` (`loadVendoredHtml`). Render nothing until the base
   URL resolves.

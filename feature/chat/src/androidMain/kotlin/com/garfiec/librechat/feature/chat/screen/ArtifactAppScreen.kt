@@ -112,6 +112,7 @@ private fun ArtifactAppContent(shortcut: ArtifactShortcut, modifier: Modifier = 
             fillHeight = true,
         ) { allowed, previewModifier ->
             ArtifactWebPage(
+                origin = shortcut.storageOrigin,
                 content = shortcut.content,
                 type = shortcut.type,
                 isDarkTheme = isDarkTheme,

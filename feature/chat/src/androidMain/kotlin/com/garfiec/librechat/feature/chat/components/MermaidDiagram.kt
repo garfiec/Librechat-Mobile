@@ -236,7 +236,7 @@ private fun MermaidWebView(
                 )
                 setBackgroundColor(bgColor)
                 settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
+                settings.domStorageEnabled = false
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
                 settings.allowFileAccess = false

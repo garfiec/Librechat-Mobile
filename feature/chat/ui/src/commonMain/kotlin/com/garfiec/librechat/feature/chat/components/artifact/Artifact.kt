@@ -34,6 +34,8 @@ data class Artifact(
      * so the panel can save and share the original file instead of its rendered text.
      */
     val source: ArtifactFileSource? = null,
+    /** False when the reply gave none and [identifier] is a stand-in, which another message's artifact can have too. */
+    val hasIdentifier: Boolean = true,
 )
 
 /** Identifies a generated file well enough to download it again: by id, or by sandbox path. */

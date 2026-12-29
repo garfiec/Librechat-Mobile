@@ -32,4 +32,6 @@ data class ArtifactShortcutEntity(
     val version: Int,
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
+    @ColumnInfo(name = "storage_origin")
+    val storageOrigin: String?,
 )

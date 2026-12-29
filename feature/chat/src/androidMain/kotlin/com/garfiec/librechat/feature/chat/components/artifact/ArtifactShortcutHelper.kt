@@ -174,6 +174,7 @@ fun buildArtifactShortcut(
     label: String,
     emoji: String?,
     artifact: Artifact,
+    storageOrigin: String,
 ): ArtifactShortcut = ArtifactShortcut(
     id = id,
     label = label,
@@ -185,6 +186,7 @@ fun buildArtifactShortcut(
     content = artifact.previewContent,
     version = artifact.version,
     createdAt = Clock.System.now().toEpochMilliseconds(),
+    storageOrigin = storageOrigin,
 )
 
 /**

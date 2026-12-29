@@ -412,6 +412,26 @@ class RoomMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun migrateV17ToV18_pinsKeptOnTheSharedStore() {
+        val db = helper.createDatabase(testDbName, 17)
+        db.execSQL(
+            "INSERT INTO artifact_shortcuts (id, shortcut_label, identifier, type, title, content, version, created_at) " +
+                "VALUES ('p', 'Game', 'game', 'text/html', 'Game', '<p>', 2, 5)",
+        )
+        db.close()
+
+        val migratedDb = helper.runMigrationsAndValidate(testDbName, 18, true)
+
+        migratedDb.query("SELECT content, storage_origin FROM artifact_shortcuts WHERE id = 'p'").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("<p>")
+            assertThat(cursor.isNull(1)).isTrue()
+        }
+        migratedDb.query("SELECT name FROM web_stores").use { cursor -> assertThat(cursor.count).isEqualTo(1) }
+        migratedDb.close()
+    }
+
     private fun insertLegacyConversation(
         db: SupportSQLiteDatabase,
         id: String,

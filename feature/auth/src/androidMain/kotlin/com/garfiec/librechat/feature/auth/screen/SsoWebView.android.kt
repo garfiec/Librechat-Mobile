@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
+import com.garfiec.librechat.core.data.repository.SignInPages
+import com.garfiec.librechat.core.data.repository.WebStores
 import com.garfiec.librechat.core.model.auth.AuthCookies
 import com.garfiec.librechat.core.network.client.AppKeyManager
 import com.garfiec.librechat.core.network.client.CookieHelper
@@ -67,6 +69,7 @@ actual fun SsoWebView(
     val trustStore = koinInject<ServerTrustStore>()
     val keyManager = koinInject<AppKeyManager>()
     val ioDispatcher = koinInject<CoroutineDispatcher>(KoinQualifiers.IO)
+    val webStores = koinInject<WebStores>()
     val currentOnTokenCapture by rememberUpdatedState(onTokenCapture)
     val currentOnOAuthError by rememberUpdatedState(onOAuthError)
     val currentOnCaptureFail by rememberUpdatedState(onCaptureFail)
@@ -92,6 +95,8 @@ actual fun SsoWebView(
                 settings.userAgentString = SSO_ANDROID_USER_AGENT
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+
+                val signInPages = SignInPages(webStores, this)
 
                 // Its own latch, not the ViewModel's. stopLoading() from inside a WebViewClient
                 // callback can still let a later onPageFinished fire for the stopped URL and
@@ -160,6 +165,7 @@ actual fun SsoWebView(
                     // it properly; that wants an Apple device to verify.
                     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                         super.doUpdateVisitedHistory(view, url, isReload)
+                        signInPages.opened(url)
                         if (finished || url.startsWith("about:")) return
                         if (gate.decide(url) == SsoNavigationDecision.STOP) {
                             finish(view, ssoFailureCode(url))
@@ -187,13 +193,21 @@ actual fun SsoWebView(
                         error: WebResourceError,
                     ) {
                         super.onReceivedError(view, request, error)
-                        if (request.isForMainFrame) finish(view, null)
+                        if (request.isForMainFrame) {
+                            signInPages.failed(request.url.toString())
+                            finish(view, null)
+                        }
                     }
 
                     // A certificate the user trusted in the app for a host applies to its pages
                     // here too; any other certificate error cancels the load.
                     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
-                        if (trustStore.acceptsWebViewError(error)) handler.proceed() else handler.cancel()
+                        if (trustStore.acceptsWebViewError(error)) {
+                            handler.proceed()
+                        } else {
+                            signInPages.failed(error.url)
+                            handler.cancel()
+                        }
                     }
 
                     override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
@@ -234,6 +248,12 @@ actual fun SsoWebView(
                 cookies.setAcceptCookie(true)
                 cookies.setAcceptThirdPartyCookies(this, true)
                 val startUrl = "${cleanServerUrl(serverUrl)}/oauth/$provider"
+                fun start() {
+                    scope.launch {
+                        signInPages.prepare()
+                        loadUrl(startUrl)
+                    }
+                }
                 // Both clears are asynchronous, so the load is issued from their callbacks: that
                 // ordering is the only thing keeping a stale token from being read back before the
                 // round-trip has even reached the provider.
@@ -243,17 +263,17 @@ actual fun SsoWebView(
                     // on its own origin and stay.
                     val names = CookieHelper.names(cookies.getCookie(serverUrl))
                     var pending = names.size
-                    if (pending == 0) loadUrl(startUrl)
+                    if (pending == 0) start()
                     names.forEach { name ->
                         cookies.setCookie(serverUrl, expiredCookie(serverUrl, name)) {
-                            if (--pending == 0) loadUrl(startUrl)
+                            if (--pending == 0) start()
                         }
                     }
                 } else {
                     // The whole jar: the provider's own session cookie survives our sign-out, and
                     // leaving it lets the flow re-select whoever was last signed in at the provider
                     // and complete as them with no chooser and no error.
-                    cookies.removeAllCookies { loadUrl(startUrl) }
+                    cookies.removeAllCookies { start() }
                 }
             }
         },

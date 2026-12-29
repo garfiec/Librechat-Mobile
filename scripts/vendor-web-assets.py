@@ -281,7 +281,7 @@ def render_manifest_kt(reg, lock):
         " * iOS copies these out of the framework bundle on first use: WKWebView refuses to",
         " * load local subresources for a page handed to `loadHTMLString`, so the HTML and the",
         " * scripts it references must sit together in one directory it has read access to.",
-        " * Android serves them straight from `file:///android_asset/` and never reads this.",
+        " * Android reads them in place and uses this only to find the asset an artifact page asks for.",
         " */",
         "object VendoredWebAssets {",
         "    const val ROOT: String = \"files/web\"",

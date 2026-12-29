@@ -225,7 +225,7 @@ private fun ArtifactViewerBody(
                     fillHeight = true,
                     blockSheetDrag = inSheet,
                 ) { allowed, previewModifier ->
-                    preview?.invoke(previewContent, artifact.type, isDarkTheme, previewModifier, allowed)
+                    preview?.invoke(artifact, previewContent, isDarkTheme, previewModifier, allowed)
                 }
             }
             if (!isPreviewable || selectedTab == ArtifactTab.CODE) {

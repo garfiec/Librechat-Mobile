@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.components.artifact
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,12 +30,13 @@ import platform.WebKit.WKWebViewConfiguration
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 actual fun ArtifactPreviewSurface(
+    artifact: Artifact,
     content: String,
-    type: String,
     isDarkTheme: Boolean,
     modifier: Modifier,
     allowedLibraries: Set<String>,
 ) {
+    val type = artifact.type
     val html = remember(content, type, isDarkTheme, allowedLibraries) {
         ArtifactWebContent.buildHtml(content, type, isDarkTheme, inline = false, allowedLibraries = allowedLibraries)
     }
@@ -52,34 +54,39 @@ actual fun ArtifactPreviewSurface(
     val stopLabel = stringResource(Res.string.artifact_dialog_stop)
     val scriptDialogs = remember { ArtifactScriptDialogs(okLabel, cancelLabel, stopLabel) }
 
-    UIKitView(
-        modifier = modifier.fillMaxSize(),
-        factory = {
-            val config = WKWebViewConfiguration().apply {
-                defaultWebpagePreferences.allowsContentJavaScript = true
-                installArtifactDownloads(userContentController, downloads)
-            }
-            val webView = WKWebView(
-                frame = cValue { },
-                configuration = config,
-            )
-            webView.showPageBackground(type)
-            webView.navigationDelegate = navigationPolicy
-            webView.UIDelegate = scriptDialogs
-            webView.loadVendoredHtml(html, assetBase)
-            loadedHtml = html
-            webView
-        },
-        update = { webView ->
-            webView.showPageBackground(type)
-            if (html != loadedHtml) {
-                scriptDialogs.limit.onPageLoaded()
+    val dataStore = rememberArtifactDataStore(artifact) ?: return
+
+    key(dataStore) {
+        UIKitView(
+            modifier = modifier.fillMaxSize(),
+            factory = {
+                val config = WKWebViewConfiguration().apply {
+                    websiteDataStore = dataStore
+                    defaultWebpagePreferences.allowsContentJavaScript = true
+                    installArtifactDownloads(userContentController, downloads)
+                }
+                val webView = WKWebView(
+                    frame = cValue { },
+                    configuration = config,
+                )
+                webView.showPageBackground(type)
+                webView.navigationDelegate = navigationPolicy
+                webView.UIDelegate = scriptDialogs
                 webView.loadVendoredHtml(html, assetBase)
                 loadedHtml = html
-            }
-        },
-        onRelease = { webView -> removeArtifactDownloads(webView.configuration.userContentController) },
-    )
+                webView
+            },
+            update = { webView ->
+                webView.showPageBackground(type)
+                if (html != loadedHtml) {
+                    scriptDialogs.limit.onPageLoaded()
+                    webView.loadVendoredHtml(html, assetBase)
+                    loadedHtml = html
+                }
+            },
+            onRelease = { webView -> removeArtifactDownloads(webView.configuration.userContentController) },
+        )
+    }
 }
 
 internal fun WKWebView.showPageBackground(type: String) {

@@ -27,10 +27,12 @@ import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPresentati
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactSheetHalfOpenBelowWidth
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewer
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
+import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactHome
 import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactOrigin
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.components.artifact.ProvideAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.artifact.ProvideArtifactDownloads
+import com.garfiec.librechat.feature.chat.components.artifact.artifactHome
 import com.garfiec.librechat.feature.chat.components.artifact.rememberAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryScreen
@@ -126,6 +128,8 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
     val version: Int,
     /** The shared chat it was opened from, whose files only that chat's route serves. */
     val sharedChat: SharedChat? = null,
+    /** The user's own chat it was opened from. */
+    val conversationId: String? = null,
 ) : ChatRoute
 
 /** The artifact library (0.9.0-rc1 exhibits). */
@@ -213,7 +217,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
         )
     }
     entry<Chat> { key ->
-        ProvideOpenArtifact(onNavigate) {
+        ProvideOpenArtifact(onNavigate, conversationId = key.conversationId) {
             ChatScreen(
                 conversationId = key.conversationId,
                 // A restored temp Chat(id) entry carries isTemporary=true so the VM re-initializes
@@ -239,25 +243,24 @@ fun EntryProviderScope<NavKey>.chatEntries(
         }
     }
     entry<ConversationMedia> { key ->
-        ProvideOpenArtifact(onNavigate) {
-            ConversationMediaScreen(
-                conversationId = key.conversationId,
-                onNavigateBack = onBack,
-            )
+        ProvideOpenArtifact(onNavigate, conversationId = key.conversationId) {
+            ConversationMediaScreen(conversationId = key.conversationId, onNavigateBack = onBack)
         }
     }
     sharedChatEntry(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
     entry<ArtifactFullscreen> { key ->
         // Provider present so the fullscreen viewer's toolbar can pin the artifact too.
-        ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
-            ProvideFileNotice {
-                ProvideAttachmentDownloader(key.sharedChat) {
-                    ProvideArtifactDownloads {
-                        ArtifactFullscreenScreen(
-                            identifier = key.identifier,
-                            version = key.version,
-                            onBack = onBack,
-                        )
+        ProvideArtifactHome(key.conversationId, key.sharedChat) {
+            ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
+                ProvideFileNotice {
+                    ProvideAttachmentDownloader(key.sharedChat) {
+                        ProvideArtifactDownloads {
+                            ArtifactFullscreenScreen(
+                                identifier = key.identifier,
+                                version = key.version,
+                                onBack = onBack,
+                            )
+                        }
                     }
                 }
             }
@@ -324,7 +327,7 @@ private fun EntryProviderScope<NavKey>.sharedChatEntry(
             }
             open.takeIf { key.projectId == null }
         }
-        ProvideOpenArtifact(onNavigate, sharedChat = key) {
+        ProvideOpenArtifact(onNavigate, conversationId = null, sharedChat = key) {
             CompositionLocalProvider(LocalOpenLibraryArtifact provides openArtifact) {
                 SharedChatScreen(
                     shareId = key.shareId,
@@ -357,12 +360,13 @@ private fun EntryProviderScope<NavKey>.sharedChatEntry(
  * deep in the message list just fire an event. Under the Full screen choice it pushes the
  * [ArtifactFullscreen] route (payload staged in [ArtifactViewerHandoff]); otherwise it opens the
  * artifact in an [ArtifactPresentationHost] around [content], which survives the tapped item
- * scrolling off-screen and keeps the page across rotation and folding. [sharedChat] is the shared
- * chat shown, if it is one, so its files download through it.
+ * scrolling off-screen and keeps the page across rotation and folding. [conversationId] is the user's
+ * chat shown; [sharedChat] is the shared chat shown, if it is one, so its files download through it.
  */
 @Composable
 internal fun ProvideOpenArtifact(
     onNavigate: (NavKey) -> Unit,
+    conversationId: String?,
     sharedChat: SharedChat? = null,
     content: @Composable () -> Unit,
 ) {
@@ -381,11 +385,11 @@ internal fun ProvideOpenArtifact(
     val currentMode by rememberUpdatedState(displayMode)
     val currentWindowWidth by rememberUpdatedState(windowWidth)
 
-    val openArtifact = remember(onNavigate, handoff, presentation, sharedChat) {
+    val openArtifact = remember(onNavigate, handoff, presentation, sharedChat, conversationId) {
         { artifact: Artifact, versions: List<Artifact> ->
             if (currentMode == ArtifactDisplayMode.FULLSCREEN) {
                 handoff.put(artifact, versions)
-                onNavigate(ArtifactFullscreen(artifact.identifier, artifact.version, sharedChat))
+                onNavigate(ArtifactFullscreen(artifact.identifier, artifact.version, sharedChat, conversationId))
             } else {
                 presentation.show(
                     ChatPanel.Artifact(ArtifactViewerHandoff.Entry(artifact, versions)),
@@ -401,58 +405,65 @@ internal fun ProvideOpenArtifact(
 
     // Wraps the content and the viewer alike, so the pin action reaches inline cards and the viewer
     // (no-op on platforms without a pin action).
-    ProvideFileNotice {
-        ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
-            CompositionLocalProvider(
-                LocalOpenArtifact provides openArtifact,
-                LocalArtifactOrigin provides origin,
-                LocalOpenSubagentThreadPanel provides openSubagentThread,
-            ) {
-                ArtifactPresentationHost(
-                    state = presentation,
-                    // The artifact display choice is about artifacts: a child thread always takes the
-                    // pane beside the chat where the window is wide enough.
-                    automatic = displayMode == ArtifactDisplayMode.AUTOMATIC || presentation.entry is ChatPanel.SubagentThread,
-                    splitFraction = splitFraction,
-                    onSplitFractionChange = { fraction ->
-                        scope.launch { preferences.set(AppPreferences.ArtifactSplitFraction, fraction) }
-                    },
-                    origin = origin,
-                    panelScope = { panel ->
-                        ProvideAttachmentDownloader(sharedChat) {
-                            // The host's lifetime, not one opening's: a save picker's result or a
-                            // download can land after the viewer closed.
-                            val fileActions = rememberAttachmentFileActions()
-                            CompositionLocalProvider(LocalArtifactFileActions provides fileActions) {
-                                ProvideArtifactDownloads(panel)
+    ProvideArtifactHome(conversationId, sharedChat) {
+        ProvideFileNotice {
+            ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
+                CompositionLocalProvider(
+                    LocalOpenArtifact provides openArtifact,
+                    LocalArtifactOrigin provides origin,
+                    LocalOpenSubagentThreadPanel provides openSubagentThread,
+                ) {
+                    ArtifactPresentationHost(
+                        state = presentation,
+                        // The artifact display choice is about artifacts: a child thread always takes the
+                        // pane beside the chat where the window is wide enough.
+                        automatic = displayMode == ArtifactDisplayMode.AUTOMATIC || presentation.entry is ChatPanel.SubagentThread,
+                        splitFraction = splitFraction,
+                        onSplitFractionChange = { fraction ->
+                            scope.launch { preferences.set(AppPreferences.ArtifactSplitFraction, fraction) }
+                        },
+                        origin = origin,
+                        panelScope = { panel ->
+                            ProvideAttachmentDownloader(sharedChat) {
+                                // The host's lifetime, not one opening's: a save picker's result or a
+                                // download can land after the viewer closed.
+                                val fileActions = rememberAttachmentFileActions()
+                                CompositionLocalProvider(LocalArtifactFileActions provides fileActions) {
+                                    ProvideArtifactDownloads(panel)
+                                }
                             }
-                        }
-                    },
-                    viewer = { shown, controls, viewerModifier ->
-                        when (shown) {
-                            is ChatPanel.Artifact -> ArtifactViewer(
-                                artifact = shown.entry.artifact,
-                                versions = shown.entry.versions,
-                                inSheet = controls.inSheet,
-                                onClose = presentation::close,
-                                onExpand = controls.onExpand,
-                                onCollapse = controls.onCollapse,
-                                modifier = viewerModifier,
-                            )
-                            is ChatPanel.SubagentThread -> SubagentThreadPanel(
-                                thread = shown.thread,
-                                controls = controls,
-                                onClose = presentation::close,
-                                modifier = viewerModifier,
-                            )
-                        }
-                    },
-                    content = content,
-                )
+                        },
+                        viewer = { shown, controls, viewerModifier ->
+                            when (shown) {
+                                is ChatPanel.Artifact -> ArtifactViewer(
+                                    artifact = shown.entry.artifact,
+                                    versions = shown.entry.versions,
+                                    inSheet = controls.inSheet,
+                                    onClose = presentation::close,
+                                    onExpand = controls.onExpand,
+                                    onCollapse = controls.onCollapse,
+                                    modifier = viewerModifier,
+                                )
+                                is ChatPanel.SubagentThread -> SubagentThreadPanel(
+                                    thread = shown.thread,
+                                    controls = controls,
+                                    onClose = presentation::close,
+                                    modifier = viewerModifier,
+                                )
+                            }
+                        },
+                        content = content,
+                    )
+                }
             }
         }
     }
 }
+
+/** Provides [LocalArtifactHome] to an artifact's viewer and its pin action alike. */
+@Composable
+private fun ProvideArtifactHome(conversationId: String?, sharedChat: SharedChat?, content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalArtifactHome provides artifactHome(conversationId, sharedChat?.shareId), content = content)
 
 /** What the chat's panel shows beside or over it. */
 internal sealed interface ChatPanel {

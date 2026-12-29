@@ -17,12 +17,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.garfiec.librechat.core.common.di.KoinQualifiers
+import com.garfiec.librechat.core.data.repository.SignInPages
+import com.garfiec.librechat.core.data.repository.WebStores
 import com.garfiec.librechat.core.network.client.AppKeyManager
 import com.garfiec.librechat.core.network.client.ServerTrustStore
 import com.garfiec.librechat.core.network.client.acceptsWebViewError
 import com.garfiec.librechat.core.network.client.handleWebViewClientCertRequest
 import com.garfiec.librechat.core.ui.web.SSO_ANDROID_USER_AGENT
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -39,6 +42,7 @@ internal actual fun GatePageWebView(
     val trustStore = koinInject<ServerTrustStore>()
     val keyManager = koinInject<AppKeyManager>()
     val ioDispatcher = koinInject<CoroutineDispatcher>(KoinQualifiers.IO)
+    val webStores = koinInject<WebStores>()
     val currentOnSignedIn by rememberUpdatedState(onSignInComplete)
     val currentOnFailed by rememberUpdatedState(onFail)
 
@@ -54,6 +58,7 @@ internal actual fun GatePageWebView(
                 settings.userAgentString = SSO_ANDROID_USER_AGENT
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                val signInPages = SignInPages(webStores, this)
                 var finished = false
                 val completion = GatePageCompletion(serverUrl)
 
@@ -84,12 +89,18 @@ internal actual fun GatePageWebView(
 
                     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                         super.doUpdateVisitedHistory(view, url, isReload)
+                        signInPages.opened(url)
                         // A redirect the page commits without asking shouldOverrideUrlLoading.
                         if (!finished && completion.endsSignIn(url)) finish(view)
                     }
 
                     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
-                        if (trustStore.acceptsWebViewError(error)) handler.proceed() else handler.cancel()
+                        if (trustStore.acceptsWebViewError(error)) {
+                            handler.proceed()
+                        } else {
+                            signInPages.failed(error.url)
+                            handler.cancel()
+                        }
                     }
 
                     override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
@@ -98,6 +109,7 @@ internal actual fun GatePageWebView(
 
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                         super.onReceivedError(view, request, error)
+                        if (request.isForMainFrame) signInPages.failed(request.url.toString())
                         if (request.isForMainFrame && !finished) {
                             finished = true
                             CookieManager.getInstance().removeAllCookies(null)
@@ -107,7 +119,12 @@ internal actual fun GatePageWebView(
                 }
                 // Start from an empty jar, and load only once the clear has landed: setCookie and
                 // removeAllCookies are asynchronous.
-                CookieManager.getInstance().removeAllCookies { loadUrl(portalUrl) }
+                CookieManager.getInstance().removeAllCookies {
+                    scope.launch {
+                        signInPages.prepare()
+                        loadUrl(portalUrl)
+                    }
+                }
             }
         },
     )

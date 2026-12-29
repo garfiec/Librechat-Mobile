@@ -528,4 +528,15 @@ export default () => <div>Hello</div>
         }
         assertEquals("```\ncode\n```\nNotes.", content("text/markdown", "Notes."))
     }
+
+    @Test
+    fun `an artifact says whether its identifier is its own`() {
+        fun detected(attrs: String) =
+            (detectArtifacts(":::artifact{$attrs}\n```html\n<p>\n```\n:::").single() as ArtifactSegment.ArtifactReference).artifact
+
+        assertTrue(detected("identifier=\"game\" type=\"text/html\"").hasIdentifier)
+        assertTrue(detected("id=\"artifact-0\" type=\"text/html\"").hasIdentifier)
+        assertFalse(detected("type=\"text/html\"").hasIdentifier)
+        assertFalse(detected("identifier=\"\" type=\"text/html\"").hasIdentifier)
+    }
 }

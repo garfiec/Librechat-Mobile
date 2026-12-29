@@ -113,6 +113,7 @@ private fun ArtifactShortcutRowHost() {
             content = "",
             version = 1,
             createdAt = 0,
+            storageOrigin = null,
         ),
         onDelete = {},
     )

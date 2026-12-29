@@ -228,6 +228,7 @@ private fun buildArtifact(
     content = content,
     version = attrs["version"]?.toIntOrNull() ?: 1,
     isComplete = isComplete,
+    hasIdentifier = !(attrs["identifier"] ?: attrs["id"]).isNullOrBlank(),
 )
 
 /** Parses `:::artifact[optional label]{attrs}`, or null when the line isn't an artifact directive. */

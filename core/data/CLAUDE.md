@@ -182,6 +182,16 @@ Drawer order keyed by `(accountId, projectId)`, purged by `AccountDataPurger`.
   captured at the drop, not the active one, and bumps `orderRevision`, not `revision`.
 - If upstream ships ordering: `@DeleteTable` AutoMigrationSpec and read the server's order.
 
+## Web page storage (`WebStores`)
+
+- On Android a sign-in WebView loads its first page only after `SignInPages.prepare()` and tells it each
+  address it commits (`opened`); an in-chat HTML or React artifact's page tells it its origin
+  (`opened`). Once anything is pinned, an account switch erases only those. A WebView whose pages save
+  nothing keeps DOM storage off or tells nobody.
+- Only `WebStores` may call `WebStorage.deleteAllData()`: it takes what pinned artifacts saved. An `artifact_shortcuts` row with a null `storage_origin` uses the shared
+  `file://` store; nothing erases that one.
+- iOS: an in-chat artifact's data store comes from `ArtifactDataStores` (persistent from iOS 17).
+
 ## Stored full tool calls (`tool_call_parts`, v0.8.9-rc1 previews)
 
 Full content of previewed tool calls for finished messages, written by `ToolPartHydrationDelegate` and

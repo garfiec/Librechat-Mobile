@@ -42,6 +42,7 @@ private fun SettingsLabelsHost(style: UiStyle) {
                         shortcut = ArtifactShortcut(
                             id = type, label = "", emoji = null, identifier = type, type = type,
                             title = "Quarterly revenue", language = null, content = "", version = 1, createdAt = 0,
+                            storageOrigin = null,
                         ),
                         onDelete = {},
                     )
