@@ -169,7 +169,7 @@ class StreamingCursorAnnotateTest {
     }
 
     @Test
-    fun `a newline is one break with an indent, a quote marker, a hard break or a br beside it`() {
+    fun `a newline is one break beside an indent or a quote marker or a hard break or a br`() {
         assertEquals("one\ntwo", displayed("one\n   two"))
         assertEquals("one\ntwo", displayed("one  \ntwo"))
         assertEquals("one\ntwo", displayed("one<br>\ntwo"))
