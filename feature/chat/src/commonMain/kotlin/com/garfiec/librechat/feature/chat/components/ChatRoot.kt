@@ -59,6 +59,8 @@ fun ChatRoot(
      * defaulted, so neither platform's `ChatScreen` can quietly drop the wiring.
      */
     onOpenMemories: (() -> Unit)?,
+    /** Backs [LocalOpenEventAutomation]; null hides the event card's link. */
+    onOpenEventAutomation: ((automationId: String) -> Unit)?,
     /** Backs [LocalUserKeyErrors]; null where the keys aren't the reader's (the shared-chat viewer). */
     userKeyErrors: UserKeyErrors?,
     /** Backs [LocalAgentNames]; empty where the reader has no agents list (the shared-chat viewer). */
@@ -113,6 +115,7 @@ fun ChatRoot(
             onSiteIconsChoice = onSiteIconsChoice,
             onSiteIconsPromptDismiss = onSiteIconsPromptDismiss,
             onOpenMemories = onOpenMemories,
+            onOpenEventAutomation = onOpenEventAutomation,
             userKeyErrors = userKeyErrors,
             agentNames = agentNames,
             mcpSignIn = mcpSignIn,

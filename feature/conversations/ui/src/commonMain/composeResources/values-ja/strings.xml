@@ -278,6 +278,8 @@
     <string name="workspace_hint_skills">エージェント用の再利用できる指示</string>
     <string name="workspace_hint_prompts">保存したプロンプトとテンプレート</string>
     <string name="workspace_hint_mcp_servers">ツールやサービスを接続</string>
+    <string name="workspace_automations">自動化</string>
+    <string name="workspace_hint_automations">自動で作業するエージェント</string>
     <string name="workspace_hint_schedules">スケジュールで実行するチャット</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="other">対応が必要なスケジュール %1$d 件</item>

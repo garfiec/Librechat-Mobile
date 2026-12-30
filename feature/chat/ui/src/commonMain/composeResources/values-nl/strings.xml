@@ -759,6 +759,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s over meerdere items</string>
     <string name="event_origin_open">%1$s openen</string>
+    <string name="event_origin_automation">Gebeurtenistrigger openen</string>
     <string name="event_origin_instructions">Instructies die de agent kreeg</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d gebeurtenis</item>

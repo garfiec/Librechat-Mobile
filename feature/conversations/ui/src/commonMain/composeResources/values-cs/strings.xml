@@ -277,6 +277,8 @@
     <string name="workspace_hint_skills">Hotové instrukce</string>
     <string name="workspace_hint_prompts">Výzvy a šablony</string>
     <string name="workspace_hint_mcp_servers">Externí služby</string>
+    <string name="workspace_automations">Automatizace</string>
+    <string name="workspace_hint_automations">Agenti, kteří pracují sami</string>
     <string name="workspace_hint_schedules">Chaty podle plánu</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d plán vyžaduje pozornost</item>

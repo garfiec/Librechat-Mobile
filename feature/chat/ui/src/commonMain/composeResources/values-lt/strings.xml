@@ -765,6 +765,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s keliuose elementuose</string>
     <string name="event_origin_open">Atverti %1$s</string>
+    <string name="event_origin_automation">Atverti įvykio paleidiklį</string>
     <string name="event_origin_instructions">Agentui duoti nurodymai</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d įvykis</item>

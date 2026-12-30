@@ -278,6 +278,8 @@
     <string name="workspace_hint_skills">에이전트용 재사용 지침</string>
     <string name="workspace_hint_prompts">저장된 프롬프트와 템플릿</string>
     <string name="workspace_hint_mcp_servers">도구와 서비스 연결</string>
+    <string name="workspace_automations">자동화</string>
+    <string name="workspace_hint_automations">스스로 작업하는 에이전트</string>
     <string name="workspace_hint_schedules">예약된 채팅</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="other">확인이 필요한 예약 %1$d개</item>

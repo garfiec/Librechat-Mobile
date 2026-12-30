@@ -55,6 +55,7 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
+import com.garfiec.librechat.core.data.repository.EventAutomationRepository
 import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepository
@@ -108,6 +109,7 @@ import com.garfiec.librechat.core.data.util.SessionTaskRunner
 import com.garfiec.librechat.core.logging.DiagnosticLogRepository
 import com.garfiec.librechat.core.logging.PlatformInfo
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
+import com.garfiec.librechat.core.network.api.AgentEventsApi
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
@@ -227,6 +229,7 @@ class KoinGraphVerificationTest {
             ServerTrustStore::class,
             ClientCertificateStore::class,
             SseClient::class,
+            AgentEventsApi::class,
             AgentToolsApi::class,
             AgentsApi::class,
             ApiKeysApi::class,
@@ -320,6 +323,7 @@ class KoinGraphVerificationTest {
             PromptRepository::class,
             PullRequestConnectionRepository::class,
             PullRequestRepository::class,
+            EventAutomationRepository::class,
             EventWatchRepository::class,
             FileExclusionRepository::class,
             CodeRunRepository::class,

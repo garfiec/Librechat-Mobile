@@ -759,6 +759,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s в няколко елемента</string>
     <string name="event_origin_open">Отваряне на %1$s</string>
+    <string name="event_origin_automation">Отваряне на тригера за събитие</string>
     <string name="event_origin_instructions">Инструкции, дадени на агента</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d събитие</item>

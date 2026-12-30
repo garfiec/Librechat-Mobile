@@ -753,6 +753,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s trên nhiều mục</string>
     <string name="event_origin_open">Mở %1$s</string>
+    <string name="event_origin_automation">Mở trình kích hoạt sự kiện</string>
     <string name="event_origin_instructions">Hướng dẫn đã đưa cho tác nhân</string>
     <plurals name="event_origin_batch">
         <item quantity="other">%1$d sự kiện</item>

@@ -191,6 +191,8 @@ fun ChatScreenContent(
     onOpenWhatsNew: () -> Unit = {},
     /** Opens the Memories page from a memory card's Manage action. Null hides the action. */
     onOpenMemories: (() -> Unit)? = null,
+    /** Opens an event automation's page from the card of an event. Null hides the link. */
+    onOpenEventAutomation: ((automationId: String) -> Unit)? = null,
     /** The chat's side chat, read by its sheet only; null offers none (no pull, no sheet). */
     sideChatState: StateFlow<SideChatState>? = null,
 ) {
@@ -479,6 +481,7 @@ fun ChatScreenContent(
         onSiteIconsChoice = actions::setShowSiteIcons,
         onSiteIconsPromptDismiss = actions::dismissSiteIconPrompt,
         onOpenMemories = onOpenMemories?.takeIf { uiState.gates.memoriesPageEnabled },
+        onOpenEventAutomation = onOpenEventAutomation?.takeIf { uiState.gates.eventWatchesEnabled },
         userKeyErrors = userKeyErrors,
         agentNames = agentNames,
         agentAvatars = agentAvatars,

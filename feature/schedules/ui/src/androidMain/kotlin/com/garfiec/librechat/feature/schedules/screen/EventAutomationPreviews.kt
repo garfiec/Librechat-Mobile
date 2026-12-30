@@ -1,0 +1,125 @@
+package com.garfiec.librechat.feature.schedules.screen
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import com.garfiec.librechat.core.model.events.EventAction
+import com.garfiec.librechat.core.model.events.EventActors
+import com.garfiec.librechat.core.model.events.EventCap
+import com.garfiec.librechat.core.model.events.EventConnection
+import com.garfiec.librechat.core.model.events.EventFilters
+import com.garfiec.librechat.core.model.events.EventGroup
+import com.garfiec.librechat.core.model.events.EventProviders
+import com.garfiec.librechat.core.model.events.EventRun
+import com.garfiec.librechat.core.model.events.EventSubscription
+import com.garfiec.librechat.core.model.events.EventSuspension
+import com.garfiec.librechat.core.model.schedule.RunGrantTools
+import com.garfiec.librechat.core.model.schedule.Schedule
+import com.garfiec.librechat.core.model.schedule.ScheduleCadence
+import com.garfiec.librechat.core.model.schedule.ScheduleFrequency
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
+import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import com.garfiec.librechat.core.model.ui.UiStyle
+import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
+import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.schedules.viewmodel.EventAttention
+import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationRow
+import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsUiState
+import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
+
+@PreviewNarrowScreens
+@Composable
+private fun AutomationsMaterialPreview() = AutomationsHost(UiStyle.MATERIAL)
+
+@PreviewNarrowScreens
+@Composable
+private fun AutomationsGlassPreview() = AutomationsHost(UiStyle.LIQUID_GLASS)
+
+@PreviewNarrowScreens
+@Composable
+private fun EventAutomationMaterialPreview() = EventAutomationHost(UiStyle.MATERIAL)
+
+@PreviewNarrowScreens
+@Composable
+private fun EventAutomationGlassPreview() = EventAutomationHost(UiStyle.LIQUID_GLASS)
+
+private val github = EventConnection("c1", EventProviders.GITHUB, "acme")
+
+private val review = EventSubscription(
+    id = "e1",
+    connection = "c1",
+    agentId = "a1",
+    events = listOf("github.pull_request_review.submitted", "github.check_suite.completed"),
+    filters = EventFilters(repositories = listOf("acme/storefront", "acme/api"), branches = listOf("main")),
+    group = EventGroup(by = "item"),
+    after = listOf(EventAction("reply")),
+    prompt = "Read the review, fix what it asks for, and answer each comment.",
+    actors = EventActors.WRITE,
+    cap = EventCap(perHour = 10),
+    enabled = true,
+)
+
+private val paused = review.copy(
+    id = "e2",
+    events = listOf("github.issues.opened"),
+    suspended = EventSuspension(reason = "failures", failures = 5),
+)
+
+private val events = EventAutomationsUiState(
+    usable = true,
+    canWrite = true,
+    isLoaded = true,
+    agentNames = mapOf("a1" to "Support helper", "a2" to "Notes writer"),
+    rows = listOf(
+        EventAutomationRow(review, github, "Support helper"),
+        EventAutomationRow(paused, github, "Support helper", EventAttention.FAILURES),
+    ),
+)
+
+/** A schedule and two event automations, one of which the server turned off. */
+@Composable
+private fun AutomationsHost(style: UiStyle) = LibreChatTheme(darkTheme = true, uiStyle = style) {
+    SchedulesListScreenContent(
+        uiState = SchedulesListUiState(
+            schedules = listOf(
+                Schedule(
+                    id = "s1",
+                    name = "Morning digest",
+                    agentId = "a2",
+                    cadence = ScheduleCadence.structured(ScheduleFrequency.DAILY, hour = 8, minute = 0),
+                    timezone = "America/Chicago",
+                ),
+            ),
+            isLoading = false,
+        ),
+        actions = SchedulesListActions(),
+        snackbarHostState = SnackbarHostState(),
+        events = events,
+    )
+}
+
+/** Tool access not allowed yet, and a run that went without it. */
+@Composable
+private fun EventAutomationHost(style: UiStyle) = LibreChatTheme(darkTheme = true, uiStyle = style) {
+    EventAutomationContent(
+        automationId = "e1",
+        uiState = events.copy(
+            rows = listOf(EventAutomationRow(review, github, "Support helper", EventAttention.TOOLS_NOT_ALLOWED)),
+            grant = ScheduleMcpConsentView(tools = RunGrantTools(offered = listOf("execute_code"))),
+            runs = listOf(
+                EventRun(
+                    key = "k1",
+                    status = ScheduleRunStatus.SUCCESS,
+                    firedAt = "2026-12-30T20:28:40.249Z",
+                    withheld = "consent_missing",
+                    conversationId = "chat",
+                ),
+            ),
+            webUrl = "https://chat.example.com",
+        ),
+        actions = EventAutomationActions(),
+        onBack = {},
+        onOpenConversation = {},
+        onOpenWeb = {},
+        snackbarHostState = SnackbarHostState(),
+    )
+}

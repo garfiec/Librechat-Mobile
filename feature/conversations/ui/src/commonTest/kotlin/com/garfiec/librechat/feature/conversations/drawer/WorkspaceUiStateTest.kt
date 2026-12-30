@@ -15,4 +15,10 @@ class WorkspaceUiStateTest {
         assertEquals(emptyMap(), hidden.badges)
         assertEquals(emptyMap(), workspaceUiState(WorkspaceDestination.entries, storedIds = emptyList()).badges)
     }
+
+    @Test
+    fun eventAutomationsShowTheirEntryWithoutScheduledChats() {
+        val eventsOnly = DrawerUiState(schedulesEnabled = false, eventAutomationsEnabled = true)
+        assertEquals(true, WorkspaceDestination.SCHEDULES in eventsOnly.visibleWorkspace)
+    }
 }

@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.schedules.navigation
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.garfiec.librechat.feature.schedules.screen.EventAutomationScreen
 import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleEditorScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleRunHistoryScreen
@@ -39,6 +40,9 @@ data class FixedRunReview(
     val runId: String? = null,
 ) : SchedulesRoute
 
+/** One event automation (0.9.0-rc1), by its server id. */
+@Serializable data class EventAutomation(val automationId: String) : SchedulesRoute
+
 /**
  * [runHistoryReloads] fires when a link opens the run history while it is already on top;
  * [reviewReopens] carries a review's route when a link opens it while it is already on top.
@@ -63,6 +67,14 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onOpenConversation = onOpenConversation,
             onOpenRuns = { onNavigate(ScheduleRunHistory()) },
             onOpenAgent = onOpenAgent,
+            onOpenEvent = { id -> onNavigate(EventAutomation(id)) },
+        )
+    }
+    entry<EventAutomation> { key ->
+        EventAutomationScreen(
+            automationId = key.automationId,
+            onBack = onBack,
+            onOpenConversation = onOpenConversation,
         )
     }
     entry<ScheduleEditor> { key ->
@@ -101,5 +113,6 @@ val schedulesSerializersModule = SerializersModule {
         subclass(ScheduleEditor::class, ScheduleEditor.serializer())
         subclass(ScheduleRunHistory::class, ScheduleRunHistory.serializer())
         subclass(FixedRunReview::class, FixedRunReview.serializer())
+        subclass(EventAutomation::class, EventAutomation.serializer())
     }
 }

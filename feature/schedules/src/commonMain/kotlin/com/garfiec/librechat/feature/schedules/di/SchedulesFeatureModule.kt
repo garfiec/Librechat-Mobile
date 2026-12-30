@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.schedules.di
 
+import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunReviewViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorOpening
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorViewModel
@@ -34,6 +35,15 @@ val schedulesFeatureModule = module {
             scheduleRepository = get(),
             configRepository = get(),
             scheduleId = params.getOrNull(),
+        )
+    }
+    viewModel { params ->
+        EventAutomationsViewModel(
+            repository = get(),
+            agentRepository = get(),
+            configRepository = get(),
+            roleRepository = get(),
+            automationId = params.getOrNull(),
         )
     }
     viewModel { params ->

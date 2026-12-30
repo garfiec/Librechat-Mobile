@@ -10,15 +10,16 @@ import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
+import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_LANDED
 import com.garfiec.librechat.core.model.schedule.SCHEDULE_RUN_HISTORY_MIN_VERSION
 import com.garfiec.librechat.core.model.schedule.Schedule
-import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.UpdateScheduleRequest
-import com.garfiec.librechat.core.ui.grant.ConsentMessage
-import com.garfiec.librechat.core.ui.grant.GrantChoice
+import com.garfiec.librechat.core.ui.grant.RunGrantActions
+import com.garfiec.librechat.core.ui.grant.RunGrantController
 import com.garfiec.librechat.core.ui.grant.RunGrantSheetState
+import com.garfiec.librechat.core.ui.grant.RunGrantSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,6 +38,31 @@ class SchedulesListViewModel(
 
     /** The schedule the user is signing in for, turned on once the sign-in is stored. */
     private var turnOnAfterSignIn: String? = null
+
+    private val consent = RunGrantController(
+        scope = viewModelScope,
+        source = RunGrantSource(
+            read = scheduleRepository::getMcpConsent,
+            confirm = { sheet, authorization ->
+                if (sheet.grantChoices) {
+                    scheduleRepository.confirmMcpGrant(sheet.subjectId, authorization)
+                } else {
+                    scheduleRepository.confirmMcpConsent(
+                        id = sheet.subjectId,
+                        offerDigest = authorization.offerDigest,
+                        expectedRevision = authorization.expectedRevision,
+                        lifetimeHours = authorization.lifetimeHours,
+                    )
+                }.map { }
+            },
+            revoke = scheduleRepository::revokeMcpConsent,
+            // The list's `hasMcpConsent` follows the enrollment.
+            onWritten = ::refreshAndSettle,
+        ),
+        sheet = { _uiState.value.consent },
+        setSheet = { _uiState.value = _uiState.value.copy(consent = it) },
+    )
+    val consentActions: RunGrantActions get() = consent.actions
 
     init {
         observeGates()
@@ -75,7 +101,9 @@ class SchedulesListViewModel(
             ) { role, config, consentRoutes, (grantChoices, runHistory) ->
                 Gates(
                     canCreate = role.hasAccessStrictOrDenied(PermissionType.SCHEDULES, Permission.CREATE),
-                    enabled = isSchedulesEnabled(config?.interfaceConfig?.schedules),
+                    // A role without schedules can still open this page for its event automations.
+                    enabled = isSchedulesEnabled(config?.interfaceConfig?.schedules) &&
+                        role.hasAccessOrPermissive(PermissionType.SCHEDULES, Permission.USE),
                     writesUnavailable = config?.automationsUnavailable != null,
                     consentRoutes = consentRoutes,
                     grantChoices = grantChoices,
@@ -124,7 +152,7 @@ class SchedulesListViewModel(
                 is Result.Error -> _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isRefreshing = false,
-                    error = result.message,
+                    error = result.message.takeUnless { _uiState.value.isDisabledOnServer },
                 )
                 is Result.Loading -> Unit
             }
@@ -242,112 +270,14 @@ class SchedulesListViewModel(
     /** Opens the MCP consent sheet for [schedule] and reads its current state. */
     fun openConsent(schedule: Schedule) {
         if (!_uiState.value.offersConsent(schedule)) return
-        _uiState.value = _uiState.value.copy(
-            consent = RunGrantSheetState(
+        consent.open(
+            RunGrantSheetState(
                 subjectId = schedule.id,
                 subjectName = schedule.name,
                 canConfirm = _uiState.value.canWrite,
                 grantChoices = _uiState.value.grantChoices,
             ),
         )
-        loadConsent(schedule.id, keepMessage = false)
-    }
-
-    fun closeConsent() {
-        _uiState.value = _uiState.value.copy(consent = null)
-    }
-
-    /** Retry after a failed read, and the reload after every write. */
-    fun reloadConsent() {
-        val consent = _uiState.value.consent ?: return
-        loadConsent(consent.subjectId, keepMessage = false)
-    }
-
-    fun onConsentHoursChanged(text: String) {
-        updateConsent(_uiState.value.consent?.subjectId ?: return) { it.copy(hoursText = text) }
-    }
-
-    fun onConsentChoiceChanged(choice: GrantChoice) {
-        updateConsent(_uiState.value.consent?.subjectId ?: return) { it.copy(choice = choice) }
-    }
-
-    fun confirmConsent() {
-        val consent = _uiState.value.consent ?: return
-        val view = consent.view ?: return
-        val offer = view.offer ?: return
-        val hours = consent.validHours ?: return
-        if (!consent.canSubmitConfirm) return
-        val choice = consent.choice
-        writeConsent(consent.subjectId, ConsentMessage.CONFIRMED) {
-            if (consent.grantChoices && choice != null) {
-                val base = ScheduleAuthorization(
-                    offerDigest = offer.digest,
-                    workspaceDigest = offer.workspaceDigest,
-                    expectedRevision = view.revision,
-                    lifetimeHours = hours,
-                    allow = emptyMap(),
-                )
-                scheduleRepository.confirmMcpGrant(consent.subjectId, choice.applyTo(base)).map { }
-            } else {
-                scheduleRepository.confirmMcpConsent(
-                    id = consent.subjectId,
-                    offerDigest = offer.digest,
-                    expectedRevision = view.revision,
-                    lifetimeHours = hours,
-                ).map { }
-            }
-        }
-    }
-
-    fun revokeConsent() {
-        val consent = _uiState.value.consent ?: return
-        val revision = consent.view?.revision ?: return
-        if (!consent.showsRevoke || consent.isWriting) return
-        writeConsent(consent.subjectId, ConsentMessage.REVOKED) {
-            scheduleRepository.revokeMcpConsent(consent.subjectId, revision)
-        }
-    }
-
-    private fun writeConsent(scheduleId: String, success: ConsentMessage, block: suspend () -> Result<Unit>) {
-        updateConsent(scheduleId) { it.copy(isWriting = true, message = null) }
-        viewModelScope.launch {
-            val result = block()
-            val message = if (result is Result.Success) success else ConsentMessage.FAILED
-            updateConsent(scheduleId) { it.copy(isWriting = false, message = message) }
-            // Re-read either way: a refused write (a stale revision, a changed binding) leaves the
-            // server's view authoritative, and a successful one moves its state and deadline.
-            loadConsent(scheduleId, keepMessage = true)
-            // The list's `hasMcpConsent` follows the enrollment.
-            refreshAndSettle()
-        }
-    }
-
-    private fun loadConsent(scheduleId: String, keepMessage: Boolean) {
-        updateConsent(scheduleId) {
-            it.copy(isLoading = true, loadFailed = false, message = if (keepMessage) it.message else null)
-        }
-        viewModelScope.launch {
-            val result = scheduleRepository.getMcpConsent(scheduleId)
-            updateConsent(scheduleId) {
-                when (result) {
-                    // The ticks start again from each read: after a write the stored grant is what moved.
-                    is Result.Success -> it.copy(
-                        view = result.data,
-                        choice = GrantChoice.from(result.data).takeIf { _ -> it.grantChoices },
-                        isLoading = false,
-                    )
-                    is Result.Error -> it.copy(isLoading = false, loadFailed = it.view == null)
-                    is Result.Loading -> it
-                }
-            }
-        }
-    }
-
-    /** Applies [transform] only while the sheet for [scheduleId] is the one open, so a late answer can't land in another. */
-    private fun updateConsent(scheduleId: String, transform: (RunGrantSheetState) -> RunGrantSheetState) {
-        val current = _uiState.value.consent ?: return
-        if (current.subjectId != scheduleId) return
-        _uiState.value = _uiState.value.copy(consent = transform(current))
     }
 
     fun clearError() {

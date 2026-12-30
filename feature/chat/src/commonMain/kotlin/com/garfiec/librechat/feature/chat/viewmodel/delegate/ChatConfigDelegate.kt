@@ -142,7 +142,7 @@ class ChatConfigDelegate(
                     config?.compactionEnabled,
                     config.hidesSelectedAuthor,
                     config?.queuedCompactionEnabled == true,
-                    config?.agentEventsEnabled == true,
+                    config?.agentEventsEnabled == true && config.automationsUnavailable == null,
                     config?.sessionHandoff == true && config.modelSpecs?.enforce != true,
                 )
             }.distinctUntilChanged().collect { inputs ->

@@ -865,6 +865,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s عبر عناصر متعددة</string>
     <string name="event_origin_open">فتح %1$s</string>
+    <string name="event_origin_automation">فتح مشغّل الحدث</string>
     <string name="event_origin_instructions">التعليمات التي تلقّاها الوكيل</string>
     <plurals name="event_origin_batch">
         <item quantity="zero">لا أحداث</item>

@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.network.NetworkConditionObserver
 import com.garfiec.librechat.core.common.network.RequestActivityTracker
 import com.garfiec.librechat.core.common.power.PowerStateObserver
+import com.garfiec.librechat.core.network.api.AgentEventsApi
 import com.garfiec.librechat.core.network.api.AgentToolsApi
 import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
@@ -110,6 +111,7 @@ class DataModuleVerificationTest {
                 FavoritesApi::class,
                 FilesApi::class,
                 FilesExtApi::class,
+                AgentEventsApi::class,
                 AgentToolsApi::class,
                 AgentsApi::class,
                 PermissionsApi::class,

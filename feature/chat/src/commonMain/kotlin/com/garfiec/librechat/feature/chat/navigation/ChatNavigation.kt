@@ -195,6 +195,8 @@ fun EntryProviderScope<NavKey>.chatEntries(
      * read memories.
      */
     onOpenMemories: () -> Unit,
+    /** Opens an event automation's page (owned by schedules) from the card of an event. */
+    onOpenEventAutomation: (automationId: String) -> Unit,
     /** Ends the session and signs the same account in again, for data that needs its company sign-in renewed. */
     onSignInAgain: () -> Unit,
     /** Opens What's new (owned by settings) from the update banner on an empty chat. */
@@ -231,6 +233,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
             onAttachFromServer = onAttachFromServer,
             onOpenWhatsNew = onOpenWhatsNew,
             onOpenMemories = onOpenMemories,
+            onOpenEventAutomation = onOpenEventAutomation,
         )
     }
     entry<Chat> { key ->
@@ -255,6 +258,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
                 onAttachFromServer = onAttachFromServer,
                 onOpenWhatsNew = onOpenWhatsNew,
                 onOpenMemories = onOpenMemories,
+                onOpenEventAutomation = onOpenEventAutomation,
                 onScheduleInChat = onScheduleInChat,
             )
         }
@@ -265,24 +269,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
         }
     }
     sharedChatEntry(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
-    entry<ArtifactFullscreen> { key ->
-        // Provider present so the fullscreen viewer's toolbar can pin the artifact too.
-        ProvideArtifactHome(key.conversationId, key.sharedChat) {
-            ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
-                ProvideFileNotice {
-                    ProvideAttachmentDownloader(key.sharedChat) {
-                        ProvideArtifactDownloads {
-                            ArtifactFullscreenScreen(
-                                identifier = key.identifier,
-                                version = key.version,
-                                onBack = onBack,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    artifactFullscreenEntry(onBack = onBack)
     artifactLibraryEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove, onSignInAgain = onSignInAgain)
     entry<PromptsLibrary> {
         // The chat entry is off-composition while the library is up, so the text is staged here and
@@ -304,6 +291,27 @@ fun EntryProviderScope<NavKey>.chatEntries(
             onBack = onBack,
             groupId = key.groupId,
         )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.artifactFullscreenEntry(onBack: () -> Unit) {
+    entry<ArtifactFullscreen> { key ->
+        // Provider present so the fullscreen viewer's toolbar can pin the artifact too.
+        ProvideArtifactHome(key.conversationId, key.sharedChat) {
+            ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
+                ProvideFileNotice {
+                    ProvideAttachmentDownloader(key.sharedChat) {
+                        ProvideArtifactDownloads {
+                            ArtifactFullscreenScreen(
+                                identifier = key.identifier,
+                                version = key.version,
+                                onBack = onBack,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

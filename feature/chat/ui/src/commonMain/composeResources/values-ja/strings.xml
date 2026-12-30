@@ -835,6 +835,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s（複数の項目）</string>
     <string name="event_origin_open">%1$s を開く</string>
+    <string name="event_origin_automation">イベントトリガーを開く</string>
     <string name="event_origin_instructions">エージェントへの指示</string>
     <plurals name="event_origin_batch">
         <item quantity="other">%1$d 件のイベント</item>

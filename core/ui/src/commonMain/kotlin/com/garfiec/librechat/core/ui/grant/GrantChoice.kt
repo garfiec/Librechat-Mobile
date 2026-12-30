@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.ui.grant
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.schedule.MCP_ALL
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.model.schedule.ScheduledMcpTarget
 
@@ -89,8 +90,18 @@ data class GrantChoice(
          * that was, starts whole with every box ticked, so choosing tool by tool takes away only what
          * the owner unticks. Otherwise it starts from what the stored grant allows and is still on
          * offer; a tool whose definition changed starts unticked, so allowing it again is a decision.
+         * [startsEmpty] ticks nothing for a new grant or a revoked one, which the server still
+         * describes: other people's words start those runs.
          */
-        fun from(view: ScheduleMcpConsentView): GrantChoice {
+        fun from(view: ScheduleMcpConsentView, startsEmpty: Boolean = false): GrantChoice {
+            if (startsEmpty && (view.revision == null || view.state == ScheduleMcpConsentState.REVOKED)) {
+                return GrantChoice(
+                    everything = false,
+                    allow = view.targets.associate { it.resource.serverName to emptyList() },
+                    other = emptyList(),
+                    asking = emptyMap(),
+                )
+            }
             val standing = view.offer?.everything == true
             val whole = standing && (view.revision == null || view.everything)
             val allow = view.targets.associate { target ->

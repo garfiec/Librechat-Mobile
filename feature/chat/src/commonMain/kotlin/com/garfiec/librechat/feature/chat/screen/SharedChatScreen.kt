@@ -142,6 +142,7 @@ fun SharedChatScreen(
         onSiteIconsPromptDismiss = koinInject<SiteIconPromptSession>()::dismiss,
         // The memories shown are the sharer's, not the viewer's: no Manage.
         onOpenMemories = null,
+        onOpenEventAutomation = null,
         // The sharer's keys: nothing for the viewer to add.
         userKeyErrors = null,
         agentNames = emptyMap(),

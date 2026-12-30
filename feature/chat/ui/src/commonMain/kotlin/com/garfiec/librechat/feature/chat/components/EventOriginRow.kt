@@ -69,6 +69,19 @@ internal fun EventOriginRow(
                     .clickable(role = Role.Button) { links.open(url) },
             )
         }
+        val openAutomation = LocalOpenEventAutomation.current
+        val automationId = origin.automationId
+        if (openAutomation != null && automationId != null) {
+            Text(
+                stringResource(Res.string.event_origin_automation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .clickable(role = Role.Button) { openAutomation(automationId) },
+            )
+        }
         if (message.text.isNotBlank()) {
             Text(
                 stringResource(Res.string.event_origin_instructions),

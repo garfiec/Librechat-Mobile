@@ -40,6 +40,7 @@ class EventOriginTest {
                 url = "https://github.com/acme/app/pull/12",
                 count = null,
                 mixed = false,
+                automationId = "sub-1",
             ),
             origin,
         )
@@ -80,7 +81,7 @@ class EventOriginTest {
                 ),
             ),
         )
-        assertEquals(EventOrigin.Posted("webhook.received", "2026-11-21T10:00:00Z", "invoice.paid"), origin)
+        assertEquals(EventOrigin.Posted("webhook.received", "2026-11-21T10:00:00Z", "invoice.paid", automationId = "sub-1"), origin)
     }
 
     @Test

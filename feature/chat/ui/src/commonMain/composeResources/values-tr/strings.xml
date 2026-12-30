@@ -759,6 +759,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">Birden çok öğede %1$s</string>
     <string name="event_origin_open">%1$s aç</string>
+    <string name="event_origin_automation">Olay tetikleyicisini aç</string>
     <string name="event_origin_instructions">Ajana verilen talimatlar</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d olay</item>

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.EditNote
@@ -46,7 +47,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -56,6 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -109,6 +113,7 @@ import com.garfiec.librechat.feature.conversations.resources.skills
 import com.garfiec.librechat.feature.conversations.resources.workspace
 import com.garfiec.librechat.feature.conversations.resources.workspace_archived
 import com.garfiec.librechat.feature.conversations.resources.workspace_artifacts
+import com.garfiec.librechat.feature.conversations.resources.workspace_automations
 import com.garfiec.librechat.feature.conversations.resources.workspace_collapsed
 import com.garfiec.librechat.feature.conversations.resources.workspace_current
 import com.garfiec.librechat.feature.conversations.resources.workspace_expanded
@@ -117,6 +122,7 @@ import com.garfiec.librechat.feature.conversations.resources.workspace_group_dat
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_agents
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_archived
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_artifacts
+import com.garfiec.librechat.feature.conversations.resources.workspace_hint_automations
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_bookmarks
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_files
 import com.garfiec.librechat.feature.conversations.resources.workspace_hint_mcp_servers
@@ -140,13 +146,17 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.garfiec.librechat.core.ui.resources.Res as CoreRes
 
-internal val WorkspaceDestination.icon: ImageVector
+/** [WorkspaceUiState.automations], for the names, hints and icons drawn anywhere under the footer. */
+private val LocalAutomations = staticCompositionLocalOf { false }
+
+private val WorkspaceDestination.icon: ImageVector
+    @Composable @ReadOnlyComposable
     get() = when (this) {
         WorkspaceDestination.AGENTS -> Icons.Default.SmartToy
         WorkspaceDestination.SKILLS -> Icons.Default.Extension
         WorkspaceDestination.PROMPTS -> Icons.Default.EditNote
         WorkspaceDestination.MCP_SERVERS -> Icons.Default.Hub
-        WorkspaceDestination.SCHEDULES -> Icons.Default.Schedule
+        WorkspaceDestination.SCHEDULES -> if (LocalAutomations.current) Icons.Default.Bolt else Icons.Default.Schedule
         WorkspaceDestination.MEMORIES -> Icons.Default.AutoStories
         WorkspaceDestination.BOOKMARKS -> Icons.Default.Bookmark
         WorkspaceDestination.FILES -> Icons.Default.Folder
@@ -156,12 +166,13 @@ internal val WorkspaceDestination.icon: ImageVector
     }
 
 private val WorkspaceDestination.labelRes: StringResource
+    @Composable @ReadOnlyComposable
     get() = when (this) {
         WorkspaceDestination.AGENTS -> Res.string.agents
         WorkspaceDestination.SKILLS -> Res.string.skills
         WorkspaceDestination.PROMPTS -> Res.string.workspace_prompts
         WorkspaceDestination.MCP_SERVERS -> Res.string.workspace_mcp_servers
-        WorkspaceDestination.SCHEDULES -> Res.string.schedules
+        WorkspaceDestination.SCHEDULES -> if (LocalAutomations.current) Res.string.workspace_automations else Res.string.schedules
         WorkspaceDestination.MEMORIES -> Res.string.workspace_memories
         WorkspaceDestination.BOOKMARKS -> CoreRes.string.bookmarks
         WorkspaceDestination.FILES -> Res.string.files
@@ -171,12 +182,14 @@ private val WorkspaceDestination.labelRes: StringResource
     }
 
 private val WorkspaceDestination.hintRes: StringResource
+    @Composable @ReadOnlyComposable
     get() = when (this) {
         WorkspaceDestination.AGENTS -> Res.string.workspace_hint_agents
         WorkspaceDestination.SKILLS -> Res.string.workspace_hint_skills
         WorkspaceDestination.PROMPTS -> Res.string.workspace_hint_prompts
         WorkspaceDestination.MCP_SERVERS -> Res.string.workspace_hint_mcp_servers
-        WorkspaceDestination.SCHEDULES -> Res.string.workspace_hint_schedules
+        WorkspaceDestination.SCHEDULES ->
+            if (LocalAutomations.current) Res.string.workspace_hint_automations else Res.string.workspace_hint_schedules
         WorkspaceDestination.MEMORIES -> Res.string.workspace_hint_memories
         WorkspaceDestination.BOOKMARKS -> Res.string.workspace_hint_bookmarks
         WorkspaceDestination.FILES -> Res.string.workspace_hint_files
@@ -206,28 +219,31 @@ internal fun WorkspaceFooterRows(
     onReorderPins: (List<WorkspaceDestination>) -> Unit,
     isOpen: Boolean = true,
 ) {
-    val pinned = workspace.pinned
-    val pins = pinned.orEmpty()
-    WorkspaceRow(
-        sections = workspace.sections,
-        badges = workspace.badges,
-        pinned = pins,
-        current = current?.takeIf { it !in pins },
-        onOpen = onOpen,
-        onPin = onPin,
-        onUnpin = onUnpin,
-        onReorderPins = onReorderPins,
-        isOpen = isOpen,
-    )
-    if (pinned == null) return
-    AnimatedRows(pinned) { destination ->
-        DrawerFooterItem(
-            icon = destination.icon,
-            label = destination.label(),
-            onClick = { onOpen(destination) },
-            selected = current == destination,
-            badge = workspace.badges[destination] ?: 0,
+    CompositionLocalProvider(LocalAutomations provides workspace.automations) {
+        val pinned = workspace.pinned
+        val pins = pinned.orEmpty()
+        WorkspaceRow(
+            sections = workspace.sections,
+            badges = workspace.badges,
+            pinned = pins,
+            current = current?.takeIf { it !in pins },
+            onOpen = onOpen,
+            onPin = onPin,
+            onUnpin = onUnpin,
+            onReorderPins = onReorderPins,
+            isOpen = isOpen,
         )
+        if (pinned != null) {
+            AnimatedRows(pinned) { destination ->
+                DrawerFooterItem(
+                    icon = destination.icon,
+                    label = destination.label(),
+                    onClick = { onOpen(destination) },
+                    selected = current == destination,
+                    badge = workspace.badges[destination] ?: 0,
+                )
+            }
+        }
     }
 }
 

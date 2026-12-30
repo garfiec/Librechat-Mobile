@@ -97,6 +97,7 @@ internal fun SubagentThreadPanel(
         onSiteIconsChoice = rememberSiteIconsChoice(),
         onSiteIconsPromptDismiss = koinInject<SiteIconPromptSession>()::dismiss,
         onOpenMemories = null,
+        onOpenEventAutomation = null,
         userKeyErrors = null,
         agentNames = emptyMap(),
         mcpSignIn = null,

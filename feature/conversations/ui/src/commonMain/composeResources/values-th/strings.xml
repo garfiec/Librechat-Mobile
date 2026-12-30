@@ -262,6 +262,8 @@
     <string name="workspace_hint_skills">คำสั่งที่ใช้ซ้ำได้</string>
     <string name="workspace_hint_prompts">พรอมต์และเทมเพลต</string>
     <string name="workspace_hint_mcp_servers">เชื่อมต่อเครื่องมือ</string>
+    <string name="workspace_automations">ระบบอัตโนมัติ</string>
+    <string name="workspace_hint_automations">เอเจนต์ที่ทำงานได้เอง</string>
     <string name="workspace_hint_schedules">แชทที่ตั้งเวลาไว้</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="other">แชทตั้งเวลา %1$d รายการต้องตรวจสอบ</item>

@@ -844,6 +844,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s sur plusieurs éléments</string>
     <string name="event_origin_open">Ouvrir %1$s</string>
+    <string name="event_origin_automation">Ouvrir le déclencheur par événement</string>
     <string name="event_origin_instructions">Instructions données à l'agent</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d événement</item>

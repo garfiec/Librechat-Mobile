@@ -753,6 +753,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s（多個項目）</string>
     <string name="event_origin_open">開啟 %1$s</string>
+    <string name="event_origin_automation">開啟事件觸發器</string>
     <string name="event_origin_instructions">代理收到的指示</string>
     <plurals name="event_origin_batch">
         <item quantity="other">%1$d 個事件</item>

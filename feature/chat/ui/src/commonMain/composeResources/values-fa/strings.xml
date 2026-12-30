@@ -759,6 +759,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s در چند مورد</string>
     <string name="event_origin_open">باز کردن %1$s</string>
+    <string name="event_origin_automation">باز کردن محرک رویداد</string>
     <string name="event_origin_instructions">دستورالعمل‌هایی که به ایجنت داده شد</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d رویداد</item>

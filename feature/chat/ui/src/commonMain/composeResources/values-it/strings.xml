@@ -765,6 +765,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s su più elementi</string>
     <string name="event_origin_open">Apri %1$s</string>
+    <string name="event_origin_automation">Apri trigger da eventi</string>
     <string name="event_origin_instructions">Istruzioni date all'agente</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d evento</item>

@@ -8810,6 +8810,90 @@
       },
       "why": "The cookie, query parameter and values by which the callback says whether a background sign-in was stored.",
       "failure_mode": "The in-app page boots the web app after a sign-in instead of closing, or every start fails for want of its cookie."
+    },
+    {
+      "id": "event-type-labels",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "eventLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventAutomationLabels.kt",
+        "symbol": "EVENT_TYPE_LABELS"
+      },
+      "why": "The event type ids the server's catalog lists, each with the words that name an automation. An automation has no other name.",
+      "failure_mode": "A new event type names its automation by its raw id."
+    },
+    {
+      "id": "event-attention",
+      "upstream": {
+        "file": "client/src/components/Automations/items.ts",
+        "symbol": "eventItem",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/EventAutomationsUiState.kt",
+        "symbol": "EventSubscription.attention"
+      },
+      "why": "Which event automations need their owner, and why. The app also flags a gone connection, and asks nothing of one the user turned off.",
+      "failure_mode": "An automation that stopped working sits in the list as if it ran, or one that works asks for attention."
+    },
+    {
+      "id": "event-grant-shown-state",
+      "upstream": {
+        "file": "packages/api/src/agents/events/subject.ts",
+        "symbol": "shownState",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/schedule/ScheduleMcpConsent.kt",
+        "symbol": "ScheduleMcpConsentView.shownState"
+      },
+      "why": "The server's list of grant states turns a missing grant into unsupported for an agent with no tools; one automation's own view doesn't, so the app applies the same rule.",
+      "failure_mode": "An automation's page asks for tool access its agent has no use for, or hides that it runs without its tools."
+    },
+    {
+      "id": "event-run-reasons",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "reasonLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventAutomationLabels.kt",
+        "symbol": "eventRunReason"
+      },
+      "why": "The codes for why an event's run ended as it did.",
+      "failure_mode": "A run that failed for a new reason shows no reason."
+    },
+    {
+      "id": "event-run-withheld",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "withheldLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventAutomationLabels.kt",
+        "symbol": "eventRunReason"
+      },
+      "why": "The codes for why an event's run went without its agent's tools.",
+      "failure_mode": "A run that went without tools for a new reason doesn't say why."
+    },
+    {
+      "id": "event-write-errors",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "errorLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSubscription.kt",
+        "symbol": "EventErrorCode"
+      },
+      "why": "The refusal codes of the event automation routes that have words of their own.",
+      "failure_mode": "A refused change says only that it didn't work."
     }
   ]
 }

@@ -771,6 +771,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s у кількох елементах</string>
     <string name="event_origin_open">Відкрити %1$s</string>
+    <string name="event_origin_automation">Відкрити тригер події</string>
     <string name="event_origin_instructions">Інструкції, які отримав агент</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d подія</item>
