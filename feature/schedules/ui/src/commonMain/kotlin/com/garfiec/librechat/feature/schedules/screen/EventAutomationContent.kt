@@ -47,6 +47,7 @@ import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.schedules.components.eventActorsLabel
 import com.garfiec.librechat.feature.schedules.components.eventAutomationTitle
 import com.garfiec.librechat.feature.schedules.components.eventGroupLabel
+import com.garfiec.librechat.feature.schedules.components.eventReplyLabel
 import com.garfiec.librechat.feature.schedules.components.eventRunLabel
 import com.garfiec.librechat.feature.schedules.components.eventRunReason
 import com.garfiec.librechat.feature.schedules.components.eventToolAccessAction
@@ -67,6 +68,7 @@ fun EventAutomationContent(
     actions: EventAutomationActions,
     onBack: () -> Unit,
     onOpenConversation: (conversationId: String) -> Unit,
+    onSeeAllActivity: () -> Unit,
     onOpenWeb: (url: String) -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
@@ -100,7 +102,7 @@ fun EventAutomationContent(
                 row != null -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
-                ) { page(row, uiState, actions, onOpenConversation, onOpenWeb) }
+                ) { page(row, uiState, actions, onOpenConversation, onSeeAllActivity, onOpenWeb) }
                 uiState.isLoaded -> CenteredMessage(stringResource(Res.string.event_gone))
                 uiState.loadFailed -> LoadFailed(actions.onRetry, Modifier.align(Alignment.Center).padding(32.dp))
                 else -> LoadingIndicator()
@@ -124,6 +126,7 @@ private fun LazyListScope.page(
     uiState: EventAutomationsUiState,
     actions: EventAutomationActions,
     onOpenConversation: (String) -> Unit,
+    onSeeAllActivity: () -> Unit,
     onOpenWeb: (String) -> Unit,
 ) {
     val automation = row.automation
@@ -138,7 +141,11 @@ private fun LazyListScope.page(
         Section(stringResource(Res.string.schedule_tool_access)) { ToolAccess(automation, uiState, actions) }
     }
     item(key = "runs") {
-        Section(stringResource(Res.string.schedule_runs_recent)) { RecentRuns(uiState, onOpenConversation) }
+        Section(stringResource(Res.string.schedule_runs_recent)) {
+            RecentRuns(uiState, onOpenConversation)
+            // Events that started no run are only there.
+            AdaptiveTextButton(onClick = onSeeAllActivity) { Text(stringResource(Res.string.event_activity_see_all)) }
+        }
     }
     uiState.webUrl?.let { url ->
         item(key = "web") {
@@ -250,6 +257,7 @@ private fun RunRow(run: EventRun, onOpenConversation: (String) -> Unit) {
             val color = if (run.ranWithoutTools) statusColors().warning else runStatusColor(run.status)
             Text(eventRunLabel(run), style = MaterialTheme.typography.bodyMedium, color = color)
             eventRunReason(run)?.let { Body(stringResource(it), quiet = true) }
+            run.reply?.let { Body(stringResource(eventReplyLabel(it)), quiet = true) }
             run.firedAt?.let { Body(it.asScheduleTimestamp(LocalDateTimeFormat.current), quiet = true) }
         }
         if (chat != null) {

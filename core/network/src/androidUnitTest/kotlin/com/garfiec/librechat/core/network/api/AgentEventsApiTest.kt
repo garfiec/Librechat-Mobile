@@ -73,4 +73,23 @@ class AgentEventsApiTest {
             "DELETE /api/agents/events/subscriptions/s1",
         ).inOrder()
     }
+
+    @Test
+    fun `activity asks for a page by its cursor and reads a run that names no delivery`() = runTest {
+        val api = api(
+            """{"activity":[{"id":"d1","type":"github.issues.opened","receivedAt":"2026-12-30T10:00:00.000Z",
+            "label":"acme/app#12","url":"https://github.com/acme/app/issues/12","actor":"octocat","outcome":"queued",
+            "run":{"status":"success","reply":{"status":"failed","code":"gone"}},"agentId":"a1","subscription":"s1"}],
+            "next":"b=1&c"}""",
+        )
+
+        val page = api.activity(id = null, before = null)
+        api.activity(id = "s1", before = page.next)
+
+        assertThat(page.activity.single().run?.reply?.code).isEqualTo("gone")
+        assertThat(sent).containsExactly(
+            "GET /api/agents/events/activity",
+            "GET /api/agents/events/subscriptions/s1/activity?before=b%3D1%26c",
+        ).inOrder()
+    }
 }

@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
+import com.garfiec.librechat.core.ui.platform.rememberAppLinkOpener
+import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
 import kotlinx.coroutines.flow.Flow
@@ -21,21 +23,22 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The run history of every schedule, or of [scheduleId]'s. [reloads] fires when a link opens this
+ * Activity of everything, or of one [subject]. [reloads] fires when a link opens this
  * screen while it is already on top.
  */
 @Composable
 fun ScheduleRunHistoryScreen(
-    scheduleId: String?,
+    subject: ActivitySubject,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
     onReview: (ScheduleRunRow) -> Unit,
     modifier: Modifier = Modifier,
     reloads: Flow<Unit> = emptyFlow(),
-    viewModel: ScheduleRunsViewModel = koinViewModel { parametersOf(scheduleId) },
+    viewModel: ScheduleRunsViewModel = koinViewModel { parametersOf(subject) },
     foregroundSignal: ForegroundSignal = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val links = rememberAppLinkOpener()
     // Nav3 retains this ViewModel and runs move without this client: read again on a return inside
     // the app (ON_RESUME), on the app's return to the front (this entry's lifecycle doesn't follow
     // it), and on a notification's link to this entry already on top.
@@ -53,6 +56,7 @@ fun ScheduleRunHistoryScreen(
             onLoadMore = viewModel::loadMore,
             onOpenConversation = onOpenConversation,
             onReview = onReview,
+            onOpenLink = links::open,
             onResultFilterChange = viewModel::setResultFilter,
         ),
         modifier = modifier,
@@ -66,7 +70,9 @@ fun ScheduleRecentRunsSection(
     onOpenConversation: (String) -> Unit,
     onReview: (ScheduleRunRow) -> Unit,
     onSeeAll: () -> Unit,
-    viewModel: ScheduleRunsViewModel = koinViewModel(key = "recent-runs:$scheduleId") { parametersOf(scheduleId) },
+    viewModel: ScheduleRunsViewModel = koinViewModel(key = "recent-runs:$scheduleId") {
+        parametersOf(ActivitySubject(scheduleId = scheduleId))
+    },
 ) {
     val uiState by viewModel.uiState.collectAsState()
     LaunchedEffect(Unit) { viewModel.refresh() }

@@ -64,7 +64,7 @@ internal fun EventAutomationCard(row: EventAutomationRow, canWrite: Boolean, isB
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    eventIcon(automation),
+                    eventIcon(automation.events.firstOrNull()),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),

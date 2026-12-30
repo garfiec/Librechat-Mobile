@@ -8826,6 +8826,61 @@
       "failure_mode": "A new event type names its automation by its raw id."
     },
     {
+      "id": "event-skip-labels",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "skipLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventAutomationLabels.kt",
+        "symbol": "EVENT_SKIP_LABELS"
+      },
+      "why": "The reason ids the server logs for an event that started nothing, each with its sentence. condition and manual_unconfirmed are worded apart from these; any other reason is named by its id.",
+      "failure_mode": "A new or renamed reason reads as a generic sentence holding its raw id."
+    },
+    {
+      "id": "event-outcome-labels",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "outcomeLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventAutomationLabels.kt",
+        "symbol": "eventActivityLabel"
+      },
+      "why": "What the server did with an event that has no run, each with its label.",
+      "failure_mode": "A new outcome is labelled as something else in Activity."
+    },
+    {
+      "id": "event-reply-label",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "replyLabel",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventAutomationLabels.kt",
+        "symbol": "eventReplyLabel"
+      },
+      "why": "How a run's answer went back to its GitHub or Linear item, from the reply's status and code.",
+      "failure_mode": "Activity gives the wrong cause for an answer that never arrived."
+    },
+    {
+      "id": "event-activity-result",
+      "upstream": {
+        "file": "client/src/components/Automations/activityRows.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/ScheduleRunsUiState.kt",
+        "symbol": "EventActivityRow.result, runResult"
+      },
+      "why": "Which result chip an event or run is listed under, and which parts of a row Activity shows.",
+      "failure_mode": "A chip hides rows the web lists under it."
+    },
+    {
       "id": "event-attention",
       "upstream": {
         "file": "client/src/components/Automations/items.ts",

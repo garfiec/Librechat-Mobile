@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.events.EventActivityPage
 import com.garfiec.librechat.core.model.events.EventConnectionsResponse
 import com.garfiec.librechat.core.model.events.EventGrantStates
 import com.garfiec.librechat.core.model.events.EventRunsResponse
@@ -67,6 +68,13 @@ class AgentEventsApi(private val client: HttpClient) {
 
     /** The latest five, or fewer where the admin allows fewer: a `limit` above that is refused, so none is sent. */
     suspend fun runs(id: String): EventRunsResponse = client.get { url { subscription(id, "runs") } }.body()
+
+    /** What events did for [id], or for every automation of the caller; [before] is a page's `next`, unchanged. */
+    suspend fun activity(id: String?, before: String?): EventActivityPage =
+        client.get {
+            url { if (id == null) path("api/agents/events/activity") else subscription(id, "activity") }
+            parameter("before", before)
+        }.body()
 
     suspend fun grant(id: String): ScheduleMcpConsentView = client.get { url { subscription(id, "grant") } }.body()
 

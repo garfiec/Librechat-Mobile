@@ -2,8 +2,8 @@ package com.garfiec.librechat.feature.schedules.screen
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +17,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,10 +48,23 @@ import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
+import com.garfiec.librechat.feature.schedules.components.eventActivityColor
+import com.garfiec.librechat.feature.schedules.components.eventActivityLabel
+import com.garfiec.librechat.feature.schedules.components.eventActivityReason
+import com.garfiec.librechat.feature.schedules.components.eventIcon
+import com.garfiec.librechat.feature.schedules.components.eventReplyLabel
+import com.garfiec.librechat.feature.schedules.components.eventTypeLabel
 import com.garfiec.librechat.feature.schedules.components.runDurationLabel
 import com.garfiec.librechat.feature.schedules.components.runStatusColor
 import com.garfiec.librechat.feature.schedules.components.runStatusLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
+import com.garfiec.librechat.feature.schedules.resources.event_activity_by
+import com.garfiec.librechat.feature.schedules.resources.event_activity_empty_body
+import com.garfiec.librechat.feature.schedules.resources.event_activity_looked_back
+import com.garfiec.librechat.feature.schedules.resources.event_activity_partial
+import com.garfiec.librechat.feature.schedules.resources.event_error_connection
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_skipped
+import com.garfiec.librechat.feature.schedules.resources.event_runs_none
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_at_duration
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_deleted_schedule
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_empty_body
@@ -65,6 +82,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_runs_retry
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_review
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_see_all
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_title
+import com.garfiec.librechat.feature.schedules.viewmodel.EventActivityRow
 import com.garfiec.librechat.feature.schedules.viewmodel.RunResultFilter
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsUiState
@@ -79,10 +97,12 @@ class ScheduleRunsActions(
     val onLoadMore: () -> Unit = {},
     val onOpenConversation: (conversationId: String) -> Unit = {},
     val onReview: (ScheduleRunRow) -> Unit = {},
+    /** The page of what an event is about. */
+    val onOpenLink: (url: String) -> Unit = {},
     val onResultFilterChange: (RunResultFilter) -> Unit = {},
 )
 
-/** Every run of the user's schedules, newest first (web Automations "Activity"). */
+/** What the user's schedules and event automations did, newest first (web Automations "Activity"). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleRunHistoryContent(
@@ -122,29 +142,29 @@ fun ScheduleRunHistoryContent(
             ) {
                 when {
                     uiState.isLoading && uiState.rows.isEmpty() -> LoadingIndicator()
-                    uiState.loadFailed && uiState.rows.isEmpty() -> CenteredNotice(
+                    uiState.connectionGone && !uiState.hasRuns -> CenteredNotice(
+                        title = stringResource(Res.string.event_error_connection),
+                        body = null,
+                        onRetry = null,
+                    )
+                    uiState.loadFailed && !uiState.hasRuns -> CenteredNotice(
                         title = stringResource(Res.string.schedule_runs_load_failed),
                         body = null,
                         onRetry = actions.onRetry,
                     )
-                    uiState.rows.isEmpty() && !uiState.hasMore && uiState.hasRuns -> CenteredNotice(
+                    uiState.rows.isEmpty() && !uiState.hasMore && !uiState.loadFailed && uiState.hasRuns -> CenteredNotice(
                         title = stringResource(Res.string.schedule_runs_none_match),
                         body = null,
                         onRetry = null,
                     )
-                    uiState.rows.isEmpty() && !uiState.hasMore -> CenteredNotice(
-                        title = stringResource(
-                            if (uiState.filtered) Res.string.schedule_runs_empty_filtered else Res.string.schedule_runs_empty_title,
-                        ),
-                        body = if (uiState.filtered) null else stringResource(Res.string.schedule_runs_empty_body),
-                        onRetry = null,
-                    )
+                    uiState.rows.isEmpty() && !uiState.hasMore && !uiState.loadFailed -> NothingYet(uiState)
                     else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        if (uiState.loadFailed) item(key = "failed") { PartlyLoaded(actions.onRetry) }
                         // Older pages may still hold matches, so Load more stays under the notice.
                         if (uiState.rows.isEmpty() && uiState.hasRuns) {
                             item(key = "none_match") {
@@ -158,24 +178,80 @@ fun ScheduleRunHistoryContent(
                             }
                         }
                         items(uiState.rows, key = { it.id }) { row ->
-                            ScheduleRunCard(row, onOpenConversation = actions.onOpenConversation, onReview = actions.onReview)
+                            when (row) {
+                                is ScheduleRunRow -> ScheduleRunCard(row, actions.onOpenConversation, actions.onReview)
+                                is EventActivityRow -> EventActivityCard(row, actions.onOpenConversation, actions.onOpenLink)
+                            }
                         }
                         if (uiState.hasMore || uiState.isLoadingMore) {
                             item(key = "more") {
-                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                    if (uiState.isLoadingMore) {
-                                        AdaptiveCircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        AdaptiveTextButton(onClick = actions.onLoadMore) {
-                                            Text(stringResource(Res.string.schedule_runs_load_more))
-                                        }
-                                    }
-                                }
+                                LoadMore(uiState, actions.onLoadMore)
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NothingYet(uiState: ScheduleRunsUiState) = CenteredNotice(
+    title = stringResource(
+        when {
+            !uiState.filtered -> Res.string.schedule_runs_empty_title
+            uiState.hasEvents -> Res.string.event_runs_none
+            else -> Res.string.schedule_runs_empty_filtered
+        },
+    ),
+    body = when {
+        uiState.filtered -> null
+        uiState.hasEvents -> stringResource(Res.string.event_activity_empty_body)
+        else -> stringResource(Res.string.schedule_runs_empty_body)
+    },
+    onRetry = null,
+)
+
+@Composable
+private fun PartlyLoaded(onRetry: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(Res.string.event_activity_partial),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f),
+        )
+        AdaptiveTextButton(onClick = onRetry) { Text(stringResource(Res.string.schedule_runs_retry)) }
+    }
+}
+
+/** With a filter on, also how far back it has looked: a page can hold no match while older ones do. */
+@Composable
+private fun LoadMore(uiState: ScheduleRunsUiState, onLoadMore: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        uiState.lookedBackTo?.let {
+            Text(
+                text = stringResource(
+                    Res.string.event_activity_looked_back,
+                    it.asScheduleTimestamp(LocalDateTimeFormat.current),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        if (uiState.moreFailed) {
+            Text(
+                text = stringResource(Res.string.schedule_runs_load_failed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+        if (uiState.isLoadingMore) {
+            AdaptiveCircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+        } else {
+            AdaptiveTextButton(onClick = onLoadMore) { Text(stringResource(Res.string.schedule_runs_load_more)) }
         }
     }
 }
@@ -201,6 +277,7 @@ private val RunResultFilter.label: StringResource
         RunResultFilter.ALL -> Res.string.schedule_runs_filter_all
         RunResultFilter.FAILED -> Res.string.schedule_runs_filter_failed
         RunResultFilter.SUCCEEDED -> Res.string.schedule_runs_filter_succeeded
+        RunResultFilter.SKIPPED -> Res.string.event_outcome_skipped
         RunResultFilter.NEEDS_YOU -> Res.string.schedule_runs_filter_needs_you
     }
 
@@ -217,7 +294,7 @@ fun ScheduleRecentRuns(
     modifier: Modifier = Modifier,
 ) {
     if (!uiState.supported) return
-    val shown = uiState.rows.take(RECENT_RUNS)
+    val shown = uiState.rows.filterIsInstance<ScheduleRunRow>().take(RECENT_RUNS)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -272,24 +349,17 @@ internal fun ScheduleRunCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (showsName) {
-                    Text(
-                        text = row.scheduleName ?: stringResource(Res.string.schedule_runs_deleted_schedule),
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.size(8.dp))
-                }
-                Text(
-                    text = runStatusLabel(row.status),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = runStatusColor(row.status),
-                    modifier = if (showsName) Modifier else Modifier.weight(1f),
+            if (showsName) {
+                ActivityTitle(
+                    icon = Icons.Outlined.Schedule,
+                    title = row.scheduleName ?: stringResource(Res.string.schedule_runs_deleted_schedule),
                 )
             }
+            Text(
+                text = runStatusLabel(row.status),
+                style = MaterialTheme.typography.labelMedium,
+                color = runStatusColor(row.status),
+            )
             val detail = when {
                 at != null && duration != null -> stringResource(Res.string.schedule_run_at_duration, at, duration)
                 else -> at ?: duration
@@ -309,6 +379,63 @@ internal fun ScheduleRunCard(
             }
         }
     }
+}
+
+@Composable
+private fun EventActivityCard(row: EventActivityRow, onOpenConversation: (String) -> Unit, onOpenLink: (String) -> Unit) {
+    val event = row.event
+    val chat = event.run?.chatId
+    val url = event.url
+    AdaptiveCard(
+        onClick = { chat?.let(onOpenConversation) },
+        enabled = chat != null,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            ActivityTitle(eventIcon(event.type), eventTypeLabel(event.type))
+            Text(
+                text = eventActivityLabel(event),
+                style = MaterialTheme.typography.labelMedium,
+                color = eventActivityColor(row),
+            )
+            Spacer(Modifier.height(4.dp))
+            ActivityDetail(eventActivityReason(event))
+            ActivityDetail(event.run?.reply?.let { stringResource(eventReplyLabel(it)) })
+            val about = listOfNotNull(
+                event.label.takeIf { url == null },
+                event.actor?.let { stringResource(Res.string.event_activity_by, it) },
+                row.agentName,
+            )
+            ActivityDetail(about.joinToString(" · ").ifEmpty { null })
+            FlowRow(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                ActivityDetail(event.receivedAt.asScheduleTimestamp(LocalDateTimeFormat.current))
+                if (url != null) {
+                    AdaptiveTextButton(onClick = { onOpenLink(url) }) {
+                        Text(event.label ?: url, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActivityTitle(icon: ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.size(8.dp))
+        Text(text = title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun ActivityDetail(text: String?) {
+    if (text == null) return
+    Text(text = text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

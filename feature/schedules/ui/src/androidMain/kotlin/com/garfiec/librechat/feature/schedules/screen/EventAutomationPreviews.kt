@@ -119,6 +119,7 @@ private fun EventAutomationHost(style: UiStyle) = LibreChatTheme(darkTheme = tru
         actions = EventAutomationActions(),
         onBack = {},
         onOpenConversation = {},
+        onSeeAllActivity = {},
         onOpenWeb = {},
         snackbarHostState = SnackbarHostState(),
     )

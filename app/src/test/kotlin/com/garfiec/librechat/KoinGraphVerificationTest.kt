@@ -165,7 +165,9 @@ import com.garfiec.librechat.core.network.sse.SseClient
 import com.garfiec.librechat.core.notifications.NotificationPermission
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.files.platform.FileReader
+import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
 import com.garfiec.librechat.shared.di.sharedKoinModules
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -401,7 +403,10 @@ class KoinGraphVerificationTest {
                 extraTypes = extraTypes,
                 // Exempt for ChannelPolicy alone: DistributionChannel is deliberately not in the
                 // graph, so a definition that injects it must still fail here.
-                injections = injectedParameters(definition<ChannelPolicy>(DistributionChannel::class)),
+                injections = injectedParameters(
+                    definition<ChannelPolicy>(DistributionChannel::class),
+                    definition<ScheduleRunsViewModel>(ActivitySubject::class),
+                ),
             )
         }
     }

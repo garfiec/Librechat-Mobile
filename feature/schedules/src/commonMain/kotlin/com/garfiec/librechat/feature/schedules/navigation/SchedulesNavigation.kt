@@ -8,6 +8,7 @@ import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleEditorScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleRunHistoryScreen
 import com.garfiec.librechat.feature.schedules.screen.SchedulesListScreen
+import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import kotlinx.coroutines.flow.Flow
@@ -29,8 +30,8 @@ import kotlinx.serialization.modules.subclass
  */
 @Serializable data class ScheduleEditor(val scheduleId: String? = null, val inConversationId: String? = null) : SchedulesRoute
 
-/** The run history; [scheduleId] narrows it to one schedule. */
-@Serializable data class ScheduleRunHistory(val scheduleId: String? = null) : SchedulesRoute
+/** Activity; [scheduleId] or [automationId] narrows it to one schedule or event automation. */
+@Serializable data class ScheduleRunHistory(val scheduleId: String? = null, val automationId: String? = null) : SchedulesRoute
 
 /** The review of [scheduleId]'s fixed-chat run in [conversationId]; [runId] when already known. */
 @Serializable
@@ -75,6 +76,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             automationId = key.automationId,
             onBack = onBack,
             onOpenConversation = onOpenConversation,
+            onSeeAllActivity = { onNavigate(ScheduleRunHistory(automationId = key.automationId)) },
         )
     }
     entry<ScheduleEditor> { key ->
@@ -90,7 +92,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
     }
     entry<ScheduleRunHistory> { key ->
         ScheduleRunHistoryScreen(
-            scheduleId = key.scheduleId,
+            subject = ActivitySubject(key.scheduleId, key.automationId),
             onBack = onBack,
             onOpenConversation = onOpenConversation,
             onReview = review,
