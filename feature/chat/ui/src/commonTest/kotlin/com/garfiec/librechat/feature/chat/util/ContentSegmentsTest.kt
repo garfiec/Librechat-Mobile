@@ -171,16 +171,22 @@ class ContentSegmentsTest {
     }
 
     @Test
-    fun pureReasoningStaysStandalone() {
+    fun pureReasoningFormsAThinkingGroup() {
         val segment = onlySegment(listOf(think("planning"), think("more planning"), text("answer")))
-        assertEquals(3, segment.groups.size)
-        assertTrue(segment.groups.all { it is ContentGroup.Single })
+        assertEquals(2, segment.groups.size)
+        val group = segment.groups[0] as ContentGroup.Activity
+        assertEquals(listOf(0, 1), group.entries.map { it.index })
+        assertEquals(0, group.toolCount)
+        assertTrue(group.collapsedByDefault)
+        assertTrue(segment.groups[1] is ContentGroup.Single)
     }
 
     @Test
-    fun asingleUnlabeledToolCallDoesNotGroup() {
-        val segment = onlySegment(listOf(tool("t1")))
-        assertTrue(segment.groups.single() is ContentGroup.Single)
+    fun aSingleToolCallFormsAnActivityGroup() {
+        val group = onlySegment(listOf(tool("t1"))).groups.single() as ContentGroup.Activity
+        assertEquals(listOf(0), group.entries.map { it.index })
+        assertEquals(1, group.toolCount)
+        assertTrue(group.collapsedByDefault)
     }
 
     @Test
@@ -206,14 +212,12 @@ class ContentSegmentsTest {
     }
 
     @Test
-    fun aPendingLabelIsInvisibleAndDoesNotFormAGroup() {
-        // The reservation publishes at the batch boundary, before the text exists. Rendering it
-        // would wrap a lone tool call under an empty header mid-run.
+    fun aPendingLabelStaysInvisible() {
         val segment = onlySegment(listOf(tool("t1"), label(null, pending = true)))
 
-        assertEquals(1, segment.groups.size)
-        assertTrue(segment.groups.single() is ContentGroup.Single)
-        assertTrue(segment.groups.none { g -> g.entries.any { it.part.type == ContentType.ACTIVITY_LABEL } })
+        val group = segment.groups.single() as ContentGroup.Activity
+        assertEquals(listOf(0), group.entries.map { it.index })
+        assertTrue(group.entries.none { it.part.type == ContentType.ACTIVITY_LABEL })
     }
 
     @Test
@@ -232,7 +236,9 @@ class ContentSegmentsTest {
         val segment = onlySegment(listOf(tool("t1"), label(""), tool("t2"), label("Ran the second batch")))
 
         assertEquals(2, segment.groups.size)
-        assertTrue(segment.groups[0] is ContentGroup.Single, "the blank-labeled batch renders legacy-style")
+        val blank = segment.groups[0] as ContentGroup.Activity
+        assertEquals("", blank.labelText)
+        assertEquals(listOf(0), blank.entries.map { it.index })
         val labeled = segment.groups[1] as ContentGroup.Activity
         assertEquals(listOf(2), labeled.entries.map { it.index })
         assertEquals("Ran the second batch", labeled.labelText)
@@ -465,11 +471,12 @@ class ContentSegmentsTest {
 
     @Test
     fun phaseLabelRendersNothingEvenWhenItIsTheOnlyLabel() {
-        // With no per-batch label the block re-splits legacy-style. A phase label must not
-        // resurrect grouping, and must not render as a stray orphan line either.
         val segment = onlySegment(listOf(tool("t1"), text("done"), phaseLabel("Researching")))
         assertEquals(2, segment.groups.size)
-        assertTrue(segment.groups.all { it is ContentGroup.Single })
+        val group = segment.groups[0] as ContentGroup.Activity
+        assertEquals(listOf(0), group.entries.map { it.index })
+        assertTrue(segment.groups[1] is ContentGroup.Single)
+        assertTrue(segment.groups.none { g -> g.entries.any { it.part.type == ContentType.ACTIVITY_LABEL } })
     }
 
     @Test

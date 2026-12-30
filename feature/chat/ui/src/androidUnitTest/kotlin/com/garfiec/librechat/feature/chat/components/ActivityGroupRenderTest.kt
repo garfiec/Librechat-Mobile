@@ -40,6 +40,8 @@ class ActivityGroupRenderTest {
         toolCall = AgentToolCall(id = id, name = name, output = output, runStepStatus = status),
     )
 
+    private fun think(text: String) = MessageContentPart(type = ContentType.THINK, think = text)
+
     private fun group(parts: List<MessageContentPart>, completed: Boolean = true) = ContentGroup.Activity(
         key = "g",
         entries = parts.mapIndexed { index, part -> IndexedContentPart(index, part) },
@@ -68,6 +70,14 @@ class ActivityGroupRenderTest {
         composeRule.setContent { Show(group, collapseActions = false) }
 
         composeRule.onNodeWithText("Steps").assertExists()
+    }
+
+    @Test
+    fun aReasoningOnlyGroupUsesTheThinkingHeader() {
+        composeRule.setContent { Show(group(listOf(think("Planning")))) }
+
+        composeRule.onNodeWithText("Thinking").assertExists()
+        composeRule.onNodeWithText("Steps").assertDoesNotExist()
     }
 
     @Test

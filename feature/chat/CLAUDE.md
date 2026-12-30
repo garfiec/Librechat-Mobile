@@ -962,8 +962,8 @@ Retry keeps the turn's quotes, skills and reasoning choice.
 segmentation and activity grouping. Don't split it into two passes: they would disagree on a
 boundary and put the user's words inside a tool block.
 - A blank `activity_label` is a reservation: invisible, it only moves the claim boundary. Without a
-  label, reasoning still folds into its tool run: a group forms for >= 2 calls or one call with
-  reasoning; pure reasoning stays standalone and commentary text splits unlabeled runs.
+  label, every reasoning or tool run forms an activity group, including pure reasoning headed
+  `Thinking` and a single tool call. Commentary text still splits unlabeled runs.
 - Completed groups collapse by default while "Collapse actions by default" is on (the default;
   off keeps the groups but starts them expanded). The header is the server's label when present,
   else `Ran N actions · <distinct tool names>`. A single-call group uses its tool label; the code

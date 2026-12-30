@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.model.Attachment
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.RunStepStatus
 import com.garfiec.librechat.core.model.background.BackgroundTaskOutcome
 import com.garfiec.librechat.core.model.background.BackgroundTaskOutput
@@ -77,8 +78,8 @@ internal val LocalSuppressGroupAutoCollapse = compositionLocalOf { false }
  * A reasoning + tool-call block under one collapsible header, including a live tool run.
  *
  * The header is the model's own one-line summary of the batch when the server generated one;
- * otherwise it reads "Ran N actions" with the tool names beside it ("Ran 2 actions · Code"), or
- * the single tool's label when the group holds one call with its reasoning.
+ * otherwise it reads "Thinking" for reasoning alone, "Ran N actions" with the tool names beside
+ * it ("Ran 2 actions · Code"), or the single tool's label.
  *
  * Deliberately not a [CollapsibleDisclosureCard]: this wraps tool cards, which are themselves
  * surfaces, and nesting one card inside another reads as a rendering bug. It reuses that card's
@@ -178,6 +179,8 @@ internal fun ActivityGroup(
             else -> singleLabel
         }
         singleLabel != null -> singleLabel
+        group.toolCount == 0 && group.entries.any { it.part.type == ContentType.THINK } ->
+            stringResource(Res.string.label_thinking)
         group.toolCount > 1 -> stringResource(
             if (groupDone) Res.string.activity_ran_n_actions else Res.string.activity_running_n_actions,
             group.toolCount,

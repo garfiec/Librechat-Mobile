@@ -124,8 +124,8 @@ sealed interface ContentGroup {
     }
 
     /**
-     * A reasoning + tool-call block rendered under one collapsible header. Labeled blocks carry
-     * the model's own summary; unlabeled ones are the legacy run-of-two-or-more-tools grouping.
+     * A reasoning or tool-call block rendered under one collapsible header. Labeled blocks carry
+     * the model's own summary; unlabeled ones use the default header for what they hold.
      */
     data class Activity(
         override val key: String,
@@ -145,8 +145,7 @@ sealed interface ContentGroup {
         val completed: Boolean,
     ) : ContentGroup {
         /**
-         * Every completed group is summarized by its header, so it starts collapsed whether the
-         * server labelled it, it holds a pair of calls, or one call carried reasoning.
+         * Every completed group is summarized by its header, so it starts collapsed.
          */
         val collapsedByDefault: Boolean
             get() = completed
@@ -273,13 +272,7 @@ private fun groupSequentially(
     fun flushUnlabeled() {
         var run = mutableListOf<IndexedContentPart>()
         fun emitRun() {
-            val toolCount = run.count { it.part.isGroupableToolCall() }
-            val hasReasoning = run.any { it.part.type == ContentType.THINK }
-            when {
-                toolCount >= 2 || (toolCount >= 1 && hasReasoning) ->
-                    result += activityGroup(run.toList(), label = null)
-                else -> run.forEach { result += ContentGroup.Single(it) }
-            }
+            if (run.isNotEmpty()) result += activityGroup(run.toList(), label = null)
             run = mutableListOf()
         }
         block.forEach { entry ->
@@ -310,11 +303,9 @@ private fun groupSequentially(
         }
         if (part.type == ContentType.ACTIVITY_LABEL) {
             if (part.activityLabelText().isEmpty()) {
-                // A reserved-but-unfilled slot is INVISIBLE. Every batch publishes its
-                // reservation immediately, so forming a group here would wrap a single tool call
-                // and swallow reasoning while the label is still being written. Flushing is just
-                // as wrong: two consecutive one-call batches would then render as two standalone
-                // cards where the feature-off path merges them. It only moves the claim boundary.
+                // A reserved-but-unfilled slot is INVISIBLE. Flushing here would split two
+                // consecutive one-call batches into two groups where the feature-off path merges
+                // them. It only moves the claim boundary.
                 claimStart = block.size
                 return@forEach
             }

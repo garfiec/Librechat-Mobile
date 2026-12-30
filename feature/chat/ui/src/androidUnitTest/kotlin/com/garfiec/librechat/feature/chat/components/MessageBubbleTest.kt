@@ -106,6 +106,7 @@ class MessageBubbleTest {
     fun anExecuteNamedMcpToolKeepsTheGenericCardWithItsNameAndArgs() {
         showThread(SQL_TOOL_THREAD, userKeyErrors = null)
 
+        composeRule.onNodeWithText("Postgres").performClick()
         composeRule.onNodeWithContentDescription("Expand tool call $SQL_TOOL").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
         composeRule.onNodeWithText("SELECT count(*) FROM users", substring = true).assertExists()
@@ -115,6 +116,7 @@ class MessageBubbleTest {
     fun aLogNamedToolKeepsTheGenericCardWithItsArgsAndFailure() {
         showThread(BLOG_TOOL_THREAD, userKeyErrors = null)
 
+        composeRule.onNodeWithText(BLOG_TOOL.replaceFirstChar { it.uppercase() }).performClick()
         composeRule.onNodeWithContentDescription("Failed").assertExists()
         composeRule.onNodeWithContentDescription("Expand tool call $BLOG_TOOL").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
@@ -124,6 +126,7 @@ class MessageBubbleTest {
     fun aSavedAgentToolCallShowsItsInput() {
         showThread(LOOKUP_TOOL_THREAD, userKeyErrors = null)
 
+        composeRule.onNodeWithText("Lookup").performClick()
         composeRule.onNodeWithContentDescription("Expand tool call lookup").performClick()
         composeRule.onNodeWithText("Input:").assertExists()
     }
