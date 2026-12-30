@@ -90,8 +90,7 @@ private fun closed(text: String, at: Int, until: Int, delimiter: Delimiter): Com
     val symbol = delimiter.marker[0]
     val content = at + size
     val run = text.endOfRun(at, until)
-    // `***a* b**` opens bold and, inside it, italic. Any other longer run is no opening.
-    val opensBoth = symbol == '*' && run - at == BOTH && size < BOTH
+    val opensBoth = delimiter.opensBoth(run - at)
     if (run - at != size && !opensBoth) return null
     if (run >= until || text[run].isWhitespace()) return null
     val afterLetter = delimiter.style == ComposerStyle.ITALIC && text.isLetterAt(at - 1)
@@ -106,14 +105,30 @@ private fun closed(text: String, at: Int, until: Int, delimiter: Delimiter): Com
         // `2*3*4` is arithmetic.
         val arithmetic = afterLetter && beforeLetter
         if (closes && fits && !arithmetic) return ComposerSpan(delimiter.style, at, content, end - size, end)
+        if (closes && !innerOpen && text.opensNext(from, size, length, until)) {
+            return ComposerSpan(delimiter.style, at, content, from, from + size)
+        }
         // `***a* b**` again: its first closing marker says the opening is two.
         if (size == BOTH && closes && !innerOpen && !beforeLetter) return null
-        val inner = symbol == '*' && (length == BOTH - size || size == BOTH)
-        if (inner && (closes || !text.isSpaceAt(end))) innerOpen = !innerOpen
+        if (delimiter.isInner(length) && (closes || !text.isSpaceAt(end))) innerOpen = !innerOpen
         from = text.nextIn(symbol, end, until)
     }
     return null
 }
+
+/**
+ * Whether the run of [length] at [from] closes with its first [size] symbols and opens other formatting
+ * with the rest, as in `**a***b*`. Markdown never splits a run where the two add up to a multiple of 3.
+ */
+private fun String.opensNext(from: Int, size: Int, length: Int, until: Int): Boolean =
+    length > size && (length + size) % BOTH != 0 && delimited(this, from + size, until) != null
+
+/** `***a* b**` opens bold and, inside it, italic. Any other run longer than the marker is no opening. */
+private fun Delimiter.opensBoth(length: Int): Boolean = marker[0] == '*' && length == BOTH && marker.length < BOTH
+
+/** Whether a run of [length] inside this formatting is the marker of the other one that `***` holds. */
+private fun Delimiter.isInner(length: Int): Boolean =
+    marker[0] == '*' && (length == BOTH - marker.length || marker.length == BOTH)
 
 private fun String.isLetterAt(index: Int): Boolean = index in indices && this[index].isLetterOrDigit()
 

@@ -201,7 +201,7 @@ private class MarkdownWriter(private val classes: Map<String, String>) {
                 nested("> ") { blocks(node, style) }
             }
             "pre" -> fence(node)
-            "table" -> table(node)
+            "table" -> table(node, style)
             "hr" -> {
                 endBlock()
                 line("---")
@@ -233,8 +233,12 @@ private class MarkdownWriter(private val classes: Map<String, String>) {
         parent.children.forEach { node ->
             when (node) {
                 is HtmlNode.Text -> runs += Run(node.text, style)
-                is HtmlNode.Element ->
+                is HtmlNode.Element -> {
+                    val apart = node.tag in BLOCK_TAGS || node.tag in BLOCK_CONTAINERS
+                    if (apart) runs += Run(" ", style)
                     if (node.tag == "br") runs += Run(LINE_BREAK, style) else collectInline(node, style.within(node, classes))
+                    if (apart) runs += Run(" ", style)
+                }
             }
         }
     }
@@ -289,20 +293,24 @@ private class MarkdownWriter(private val classes: Map<String, String>) {
         line("$ticks\n$code\n$ticks")
     }
 
-    private fun table(node: HtmlNode.Element) {
+    private fun table(node: HtmlNode.Element, style: InlineStyle) {
         endBlock()
         val rows = node.descendants("tr").map { row ->
-            row.children.filterIsInstance<HtmlNode.Element>().filter { it.tag == "td" || it.tag == "th" }.map(::cell)
+            row.children.filterIsInstance<HtmlNode.Element>().filter { it.tag == "td" || it.tag == "th" }
         }.filter { it.isNotEmpty() }
         val columns = rows.maxOfOrNull { it.size } ?: return
         // A one-column table is a page's layout, not data.
         if (columns < 2) {
-            rows.forEach { row -> row.single().takeIf { it.isNotEmpty() }?.let(::line) }
+            rows.forEach { row ->
+                blocks(row.single(), style.within(row.single(), classes))
+                endBlock()
+            }
             return
         }
         formatted = true
         fun row(cells: List<String>) = (0 until columns).joinToString(" | ", "| ", " |") { cells.getOrElse(it) { "" } }
-        val lines = listOf(row(rows.first()), row(List(columns) { "---" })) + rows.drop(1).map(::row)
+        val cells = rows.map { it.map(::cell) }
+        val lines = listOf(row(cells.first()), row(List(columns) { "---" })) + cells.drop(1).map(::row)
         line(lines.joinToString("\n"))
     }
 

@@ -68,6 +68,13 @@ class HtmlToMarkdownTest {
     }
 
     @Test
+    fun `a layout table is only its content and a cell's paragraphs stay apart`() {
+        val layout = "<table><tr><td><h2>T</h2><p>one</p><p>two</p></td></tr><tr><td>end</td></tr></table>"
+        assertEquals("## T\n\none\n\ntwo\n\nend", htmlToMarkdown(layout))
+        assertEquals("| a b | c |\n| --- | --- |", htmlToMarkdown("<table><tr><td><p>a</p><p>b</p></td><td>c</td></tr></table>"))
+    }
+
+    @Test
     fun `a clip with nothing to format is left to its plain text`() {
         assertNull(htmlToMarkdown("""<span style="color:red">hello</span> world"""))
         assertNull(htmlToMarkdown("<p>one</p><p>two</p>"))
