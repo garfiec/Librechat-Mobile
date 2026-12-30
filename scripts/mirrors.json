@@ -3210,9 +3210,9 @@
       },
       "kotlin": {
         "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentAclViewModel.kt",
-        "symbol": "resolveAgentCanShare (role half) / observeRole (canSharePublic)"
+        "symbol": "resolveAgentCanShare (role half) / shareScopes (ADMIN on AGENTS, core/model UserRolePermissions.kt) / AclController.gates (canSharePublic, core/data)"
       },
-      "why": "`PUT /api/permissions/agent/:id` runs checkShareAccess, which needs role AGENTS.SHARE (ResourceType.AGENT maps to PermissionTypes.AGENTS here) before the owner's ACL SHARE bit is even read, and checkSharePublicAccess, which needs AGENTS.SHARE_PUBLIC only for `public: true`. The agent editor's sharing section is drawn only with SHARE (or ADMIN, which skips checkShareAccess via checkShareAccessUnlessAgentAdmin) and its public switch only with SHARE_PUBLIC.",
+      "why": "`PUT /api/permissions/agent/:id` runs checkShareAccess, which needs role AGENTS.SHARE (ResourceType.AGENT maps to PermissionTypes.AGENTS here) before the owner's ACL SHARE bit is even read, and checkSharePublicAccess, which needs AGENTS.SHARE_PUBLIC only for `public: true`. The agent editor's sharing section is drawn only with SHARE (or ADMIN, which skips checkShareAccess via checkShareAccessUnlessAgentAdmin) and its public switch only with SHARE_PUBLIC, or while the agent is public, since turning it off needs none.",
       "failure_mode": "The agent sharing section offers a public switch, grants and revokes that 403 for a stock USER role, or hides them from a role upstream newly lets share."
     },
     {
@@ -3225,7 +3225,7 @@
         "file": "feature/agents/src/commonMain/kotlin/com/garfiec/librechat/feature/agents/viewmodel/AgentAclViewModel.kt",
         "symbol": "resolveAgentCanShare"
       },
-      "why": "Web offers an agent's share dialog only when `(agent.author === user.id || isAdmin || hasPermission(SHARE)) && (hasAccessToShareAgents || isAdmin)`, the SHARE bit read from the viewer's effective permissions on the agent's `_id`. The agent editor's sharing section copies that condition, because GET and PUT /api/permissions/agent/:id both run checkResourcePermissionAccess(SHARE). Watched as a whole file because the component is a default export the block extractor can't anchor on.",
+      "why": "Web offers an agent's share dialog only when `(agent.author === user.id || isAdmin || hasPermission(SHARE)) && (hasAccessToShareAgents || isAdmin)`, the SHARE bit read from the viewer's effective permissions on the agent's `_id`. The agent editor's sharing section copies that condition, except that the author counts only when the bits can't be read, because GET and PUT /api/permissions/agent/:id both run checkResourcePermissionAccess(SHARE). Watched as a whole file because the component is a default export the block extractor can't anchor on.",
       "failure_mode": "An editor without the SHARE bit is shown a sharing section whose grants fetch and every change 403, or a viewer upstream newly lets share sees no section. Nothing errors in the client."
     },
     {

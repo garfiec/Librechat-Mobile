@@ -288,6 +288,7 @@
     <string name="acl_search_label">Thêm người hoặc nhóm</string>
     <string name="acl_search_no_matches">Không có kết quả phù hợp</string>
     <string name="acl_search_failed">Không thể tìm kiếm. Hãy thử lại.</string>
+    <string name="acl_search_unavailable">Vai trò của bạn không thể tìm người dùng hoặc nhóm. Hãy nhờ quản trị viên bật bộ chọn người cho vai trò của bạn.</string>
     <string name="acl_remove">Gỡ %1$s</string>
     <string name="acl_role_label">Vai trò</string>
     <string name="acl_role_viewer">Người xem</string>

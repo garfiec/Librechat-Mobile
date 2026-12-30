@@ -302,6 +302,7 @@
     <string name="acl_search_label">Adicionar pessoas ou grupos</string>
     <string name="acl_search_no_matches">Nenhum resultado</string>
     <string name="acl_search_failed">Não foi possível pesquisar. Tente novamente.</string>
+    <string name="acl_search_unavailable">Sua função não pode pesquisar pessoas ou grupos. Peça a um administrador para ativar o seletor de pessoas para sua função.</string>
     <string name="acl_remove">Remover %1$s</string>
     <string name="acl_role_label">Função</string>
     <string name="acl_role_viewer">Leitor</string>

@@ -7,7 +7,6 @@ import com.garfiec.librechat.core.model.SupportContact
 import com.garfiec.librechat.core.model.request.CreateAgentRequest
 import com.garfiec.librechat.core.model.request.UpdateAgentRequest
 import com.garfiec.librechat.feature.agents.components.agentModelRemovedOptions
-import com.garfiec.librechat.feature.agents.components.model.AgentVisibility
 import com.garfiec.librechat.feature.agents.components.withoutModelRemovedValues
 import com.garfiec.librechat.feature.agents.viewmodel.delegate.soleProviderModel
 import kotlinx.serialization.json.JsonElement
@@ -61,8 +60,6 @@ internal fun AgentEditorUiState.toUpdateAgentRequest(): UpdateAgentRequest {
         // Empty lists are sent, not omitted: the update route keeps any key it isn't sent.
         tools = fields.tools,
         conversationStarters = conversationStarters,
-        isPublic = fields.isPublic,
-        isCollaborative = fields.isCollaborative,
         supportContact = fields.supportContact,
         agentIds = fields.chainAgentIds,
         edges = fields.handoffEdges,
@@ -107,8 +104,6 @@ internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
         category = category.ifBlank { null },
         tools = fields.tools.ifEmpty { null },
         conversationStarters = conversationStarters.ifEmpty { null },
-        isPublic = fields.isPublic,
-        isCollaborative = fields.isCollaborative,
         supportContact = fields.supportContact,
         agentIds = fields.chainAgentIds,
         edges = fields.handoffEdges,
@@ -136,8 +131,6 @@ internal fun AgentEditorUiState.toCreateAgentRequest(): CreateAgentRequest {
 /** The request fields that take more than a straight copy, shared by create and update. */
 @Suppress("LongParameterList") // debt: constructor dependencies
 private class AgentWriteFields(
-    val isPublic: Boolean,
-    val isCollaborative: Boolean?,
     val supportContact: SupportContact?,
     val tools: List<String>,
     val toolOptions: JsonObject?,
@@ -152,16 +145,6 @@ private class AgentWriteFields(
 
 private fun AgentEditorUiState.writeFields(): AgentWriteFields {
     val state = this
-    val isPublic = state.sharingState.visibility == AgentVisibility.PUBLIC
-    // On v0.8.5+ the server dropped `isCollaborative` / `projectIds` in favor
-    // of ACL permissions. When the toggle is hidden we omit the field so the
-    // server doesn't silently ignore it. See VERSION_GATES.md.
-    val isCollaborative = if (state.showCollaborativeToggle) {
-        state.sharingState.isCollaborative
-    } else {
-        null
-    }
-
     val supportContact = if (state.supportContact.name.isNotBlank() ||
         state.supportContact.email.isNotBlank()
     ) {
@@ -284,8 +267,6 @@ private fun AgentEditorUiState.writeFields(): AgentWriteFields {
     }
 
     return AgentWriteFields(
-        isPublic = isPublic,
-        isCollaborative = isCollaborative,
         supportContact = supportContact,
         tools = allTools,
         toolOptions = prunedToolOptions,

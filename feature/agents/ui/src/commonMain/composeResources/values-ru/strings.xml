@@ -239,17 +239,6 @@
     <string name="select_model_hint">Выберите модель…</string>
     <string name="no_models_found">Модели не найдены</string>
 
-    <!-- Sharing section -->
-    <string name="sharing_and_permissions">Доступ и разрешения</string>
-    <string name="label_visibility">Видимость</string>
-    <string name="label_collaborative">Совместный</string>
-    <string name="collaborative_description">Разрешить другим пользователям изменять этого агента</string>
-    <string name="collaborative_managed_server_side">В этой версии разрешения доступа управляются на стороне сервера.</string>
-
-    <!-- Visibility labels -->
-    <string name="visibility_private">Приватный</string>
-    <string name="visibility_public">Публичный</string>
-
     <!-- Support contact section -->
     <string name="label_support_contact">Контакт поддержки</string>
     <string name="label_name">Имя</string>
@@ -268,27 +257,12 @@
     <string name="version_snapshot_capabilities">Возможности</string>
     <string name="version_snapshot_tools">Инструменты</string>
     <string name="version_snapshot_empty">—</string>
-    <!-- ACL sharing (v0.8.5+) -->
+    <!-- Sharing -->
     <string name="acl_sharing_title">Доступ и совместное использование</string>
-    <string name="acl_add_principal">Добавить пользователя или группу</string>
-    <string name="acl_no_grants">Доступ пока никому не предоставлен.</string>
     <string name="acl_public_label">Публичный</string>
     <string name="acl_public_description">Разрешить всем, у кого есть доступ к серверу</string>
-    <string name="acl_role">Роль</string>
-    <string name="acl_revoke_principal">Отозвать доступ для %1$s</string>
-    <string name="acl_search_hint">Поиск пользователей или групп…</string>
-    <string name="acl_search_empty">Совпадений нет</string>
-    <string name="acl_search_failed">Сейчас не удаётся выполнить поиск.</string>
-    <string name="acl_search_unavailable">Ваша роль не может искать людей или группы. Попросите администратора включить выбор людей для вашей роли.</string>
-    <string name="acl_roles_failed">Не удалось загрузить роли, поэтому пока никого нельзя добавить.</string>
-    <string name="acl_load_failed">Не удалось загрузить, у кого есть доступ.</string>
     <string name="acl_share_check_failed">Не удалось проверить, можете ли вы поделиться этим агентом.</string>
     <string name="acl_retry">Повторить</string>
-    <string name="acl_grant_dialog_title">Добавить пользователя или группу</string>
-    <string name="acl_principal_user">Пользователь</string>
-    <string name="acl_principal_group">Группа</string>
-    <string name="acl_principal_role">Роль</string>
-    <string name="acl_principal_unknown">Неизвестно</string>
     <string name="acl_create_mode_notice">Управление доступом и совместным использованием доступно после сохранения агента.</string>
 
     <!-- Tool select dialog -->
@@ -366,7 +340,6 @@
     <string name="agent_category_code">Код</string>
     <string name="agent_category_misc">Разное</string>
     <string name="agent_category_roleplay">Ролевые игры</string>
-    <string name="visibility_team">Команда</string>
     <string name="agent_contact_line">Контакт: %1$s</string>
     <string name="agent_pin">Закрепить в меню моделей</string>
     <string name="agent_unpin">Открепить из меню моделей</string>

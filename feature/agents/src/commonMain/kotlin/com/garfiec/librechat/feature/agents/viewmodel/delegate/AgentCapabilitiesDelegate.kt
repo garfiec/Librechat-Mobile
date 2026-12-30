@@ -141,15 +141,11 @@ class AgentCapabilitiesDelegate(
     }
 
     /**
-     * Observes the detected backend version and hides the Collaborative toggle
-     * on v0.8.5-rc1+ where the server no longer honors `isCollaborative`/`projectIds`.
      * See VERSION_GATES.md at the repo root.
      */
     private fun observeServerVersion() {
         stateHandle.scope.launch {
             configRepository.detectedBackendVersion.collect { version ->
-                val show = version == null ||
-                    !BackendVersion.isCompatibleOrNewer(version, "0.8.5-rc1")
                 // Handoffs (graph edges) require v0.8.5-rc1+; on older servers the field is ignored.
                 val handoffsAvailable = version != null &&
                     BackendVersion.isCompatibleOrNewer(version, "0.8.5-rc1")
@@ -157,9 +153,7 @@ class AgentCapabilitiesDelegate(
                     copy(
                         filtersInferenceParameters = version != null &&
                             BackendVersion.isCompatibleOrNewer(version, "0.8.9-rc1"),
-                        showCollaborativeToggle = show,
                         isHandoffsAvailable = handoffsAvailable,
-                        isAclAvailable = handoffsAvailable,
                         isAgentFileUnlinkAvailable = version != null &&
                             BackendVersion.isCompatibleOrNewer(version, "0.8.8-rc1"),
                         isToolApprovalVersionSupported = version != null &&

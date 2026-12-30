@@ -296,6 +296,7 @@
     <string name="acl_search_label">Aggiungi persone o gruppi</string>
     <string name="acl_search_no_matches">Nessun risultato</string>
     <string name="acl_search_failed">Impossibile cercare. Riprova.</string>
+    <string name="acl_search_unavailable">Il tuo ruolo non può cercare persone o gruppi. Chiedi a un amministratore di attivare il selettore di persone per il tuo ruolo.</string>
     <string name="acl_remove">Rimuovi %1$s</string>
     <string name="acl_role_label">Ruolo</string>
     <string name="acl_role_viewer">Visualizzatore</string>

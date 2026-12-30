@@ -138,6 +138,8 @@ private val PEOPLE_PICKER_LOOKUPS = mapOf(
  * (`packages/data-provider/src/sharing.ts`, mirrored). People need SHARE, groups and roles
  * SHARE_GROUPS (inherited from SHARE while absent), everyone SHARE_PUBLIC; each principal type also
  * needs its people-picker lookup. A type outside the scope model shares with anyone it can look up.
+ * An ADMIN shares any agent with anyone, whatever the role's switches say (upstream
+ * `checkShareAccessUnlessAgentAdmin`), but opening one to everyone still needs SHARE_PUBLIC.
  * A null role grants nothing.
  */
 data class ShareScopes(
@@ -171,7 +173,9 @@ fun UserRolePermissions?.shareScopes(type: PermissionType): ShareScopes {
         if (admin || role.hasAccessStrict(PermissionType.PEOPLE_PICKER, Permission.VIEW_ROLES)) add(PrincipalType.ROLE)
     }
     val everyone = flags?.get(Permission.SHARE_PUBLIC.serverKey) == true
-    if (type !in SHARE_SCOPE_TYPES) return ShareScopes(people = true, groups = true, everyone = everyone, lookups = lookups)
+    if (type !in SHARE_SCOPE_TYPES || (admin && type == PermissionType.AGENTS)) {
+        return ShareScopes(people = true, groups = true, everyone = everyone, lookups = lookups)
+    }
     val people = flags?.get(Permission.SHARE.serverKey) == true
     val groups = flags?.get(Permission.SHARE_GROUPS.serverKey) ?: people
     return ShareScopes(people = people, groups = groups, everyone = everyone, lookups = lookups)

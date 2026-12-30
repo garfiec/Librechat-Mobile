@@ -239,7 +239,7 @@ class SkillAclViewModel(
 
     /** Changes an existing grant's role; the server replaces the principal's role in place. */
     fun changeRole(principal: Principal, accessRoleId: String) {
-        if (!_uiState.value.canGrant || principal.accessRoleId == accessRoleId) return
+        if (!_uiState.value.canGrant || principal.accessRoleId == accessRoleId || _uiState.value.isLastOwner(principal)) return
         grant(principal, accessRoleId, clearSearch = false)
     }
 
@@ -258,6 +258,7 @@ class SkillAclViewModel(
 
     fun revoke(principal: Principal) {
         val skillId = currentSkillId ?: return
+        if (_uiState.value.isLastOwner(principal)) return
         submit(
             skillId,
             UpdateResourcePermissionsRequest(removed = listOf(principal)),

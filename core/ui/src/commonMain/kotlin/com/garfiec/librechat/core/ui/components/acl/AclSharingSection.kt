@@ -79,6 +79,7 @@ import com.garfiec.librechat.core.ui.resources.acl_role_label
 import com.garfiec.librechat.core.ui.resources.acl_search_failed
 import com.garfiec.librechat.core.ui.resources.acl_search_label
 import com.garfiec.librechat.core.ui.resources.acl_search_no_matches
+import com.garfiec.librechat.core.ui.resources.acl_search_unavailable
 import com.garfiec.librechat.core.ui.resources.acl_type_group
 import com.garfiec.librechat.core.ui.resources.acl_type_role
 import com.garfiec.librechat.core.ui.resources.acl_type_user
@@ -92,6 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 @Immutable
 class AclSharingActions(
     val onPublicChange: (Boolean) -> Unit = {},
+    val onPublicRoleChange: (String) -> Unit = {},
     val onSearchQueryChange: (String) -> Unit = {},
     val onGrant: (Principal) -> Unit = {},
     val onRevoke: (Principal) -> Unit = {},
@@ -106,9 +108,7 @@ class AclSharingActions(
 
 /**
  * Who can open one resource: a public switch, the people and groups with access, and a search to
- * add more. Stateless: it renders [state] and reports taps through [actions]. Lifted from the
- * agent and skill editors' sharing sections so any resource's access page can use it; those
- * editors still carry their own copies (their migration is a follow-up).
+ * add more. Stateless: it renders [state] and reports taps through [actions].
  *
  * The owner's row is locked; a role picker for new grants shows only when the resource offers more
  * than one role. [publicLabel] names who the public switch lets in, which depends on the resource
@@ -174,12 +174,20 @@ private fun ReadyBody(
         state.error?.let { ErrorLine(it) }
         if (state.canSharePublic) {
             PublicRow(
-                label = aclPublicLabel(publicLabel, state.publicRoleId.takeIf { state.changesRoles && state.isPublic }),
+                label = aclPublicLabel(
+                    publicLabel,
+                    state.publicRoleId.takeIf { state.changesRoles && state.isPublic && state.publicRoles.isEmpty() },
+                ),
                 hint = if (state.publicLocked) stringResource(Res.string.acl_public_only_owner) else publicHint,
                 checked = state.isPublic,
                 enabled = enabled && !state.publicLocked,
                 onChange = actions.onPublicChange,
             )
+            if (state.publicRoles.isNotEmpty()) {
+                RoleRow {
+                    RolePicker(state.publicRoleId, state.publicRoles, enabled, actions.onPublicRoleChange)
+                }
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
@@ -237,6 +245,8 @@ private fun ReadyBody(
         }
         if (state.canSearch) {
             SearchBlock(state = state, enabled = enabled, actions = actions)
+        } else if (state.changesRoles || state.search.refused) {
+            SearchNote(stringResource(Res.string.acl_search_unavailable), isError = false)
         }
     }
 }
@@ -335,7 +345,7 @@ private fun SearchBlock(state: AclState.Ready, enabled: Boolean, actions: AclSha
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
         if (!rolesInField && state.roles.size > 1) {
-            GrantRolePicker(state = state, enabled = enabled, onChange = actions.onGrantRoleChange)
+            RoleRow { GrantRoleMenu(state, enabled, actions.onGrantRoleChange) }
         }
         when {
             !search.isSendable -> Unit
@@ -373,7 +383,7 @@ private fun SearchBlock(state: AclState.Ready, enabled: Boolean, actions: AclSha
 }
 
 @Composable
-private fun GrantRolePicker(state: AclState.Ready, enabled: Boolean, onChange: (String) -> Unit) {
+private fun RoleRow(menu: @Composable () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -384,7 +394,7 @@ private fun GrantRolePicker(state: AclState.Ready, enabled: Boolean, onChange: (
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        GrantRoleMenu(state, enabled, onChange)
+        menu()
     }
 }
 

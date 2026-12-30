@@ -292,6 +292,7 @@
     <string name="acl_search_label">Mensen of groepen toevoegen</string>
     <string name="acl_search_no_matches">Geen resultaten</string>
     <string name="acl_search_failed">Kan niet zoeken. Probeer het opnieuw.</string>
+    <string name="acl_search_unavailable">Met je rol kun je niet naar personen of groepen zoeken. Vraag een beheerder om de personenkiezer voor je rol in te schakelen.</string>
     <string name="acl_remove">%1$s verwijderen</string>
     <string name="acl_role_label">Rol</string>
     <string name="acl_role_viewer">Lezer</string>

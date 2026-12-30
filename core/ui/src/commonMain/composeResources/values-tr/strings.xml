@@ -292,6 +292,7 @@
     <string name="acl_search_label">Kişi veya grup ekle</string>
     <string name="acl_search_no_matches">Eşleşme bulunamadı</string>
     <string name="acl_search_failed">Arama yapılamadı. Tekrar deneyin.</string>
+    <string name="acl_search_unavailable">Rolünüz kişi veya grup arayamıyor. Bir yöneticiden rolünüz için kişi seçiciyi açmasını isteyin.</string>
     <string name="acl_remove">Kaldır: %1$s</string>
     <string name="acl_role_label">Rol</string>
     <string name="acl_role_viewer">Görüntüleyici</string>

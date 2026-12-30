@@ -97,7 +97,6 @@ from `backendTargetVersion` in the root `version.properties` by core/common's
 
 | Feature | Gated since | Behavior on older | Behavior on newer | File:line | Safe to remove when min supported server ≥ |
 |---|---|---|---|---|---|
-| `isCollaborative` agent toggle | v0.8.5-rc1 (2026-04-09) | Toggle visible; mobile sends `isCollaborative` + `projectIds` to server | Toggle hidden; inline hint "Access permissions are managed server-side in this version" rendered instead; fields not sent | `feature/agents/.../components/AgentSharingSection.kt` + `feature/agents/.../viewmodel/delegate/AgentCapabilitiesDelegate.kt` (`observeServerVersion`) | v0.8.5-rc1 |
 | `xhigh` reasoning-effort dropdown value | v0.8.5-rc1 (2026-04-09) | `xhigh` filtered out of `reasoning_effort` and `effort` dropdowns (older Anthropic/Bedrock/OpenAI schemas reject the unknown enum) | `xhigh` shown alongside `low/medium/high/max` | `core/ui/.../components/EndpointParameterRegistry.kt` (`getDefinitions(xhighEffortSupported)`) + `feature/chat/.../viewmodel/ChatViewModel.kt` (xhigh observer in `init`) | v0.8.5-rc1 |
 | Pin/unpin conversation action | v0.8.7 (2026-06-26) | Pin action hidden (older servers lack `POST /api/convos/pin` → would 404) | Pin/unpin in the drawer long-press menu + a Pinned section atop the drawer | `feature/conversations/.../drawer/DrawerViewModel.kt` (`drawerActionMenuState` → `pinSupported`) + `feature/conversations/.../drawer/DrawerContent.kt` | v0.8.7 |
 | Move-to-project action (Chat Projects) | v0.8.7-rc1 (2026-06-15) | Move-to-project action hidden (older servers lack `/api/projects`) | Move-to-project picker in the drawer long-press menu (create/assign/unassign) | `feature/conversations/.../drawer/DrawerViewModel.kt` (`drawerActionMenuState` → `projectsSupported`) + `feature/conversations/.../drawer/DrawerContent.kt` | v0.8.7-rc1 |
@@ -364,7 +363,7 @@ from `backendTargetVersion` in the root `version.properties` by core/common's
   build-metadata (`+build`) suffixes before splitting. This affects ALL existing gates: previously a
   prerelease server footer (e.g. `0.8.6-rc1`) parsed as `0.8.0`, which would have **falsely failed**
   every `isCompatibleOrNewer` check and hidden 0.8.5+ features. After the fix, `0.8.6-rc1` correctly
-  evaluates as `0.8.6`, so the `isCollaborative` and `xhigh` gates above now behave correctly against
+  evaluates as `0.8.6`, so the `xhigh` gate above now behaves correctly against
   prerelease servers. No gate threshold changed — only the version-string parsing feeding them.
 - **Prerelease-aware ordering (2026-07-24):** `parse()` now RETAINS the prerelease suffix and
   `isCompatibleOrNewer` orders it (`rc1 < rc2 < final`), enabling rc-granularity gates for rc/partial

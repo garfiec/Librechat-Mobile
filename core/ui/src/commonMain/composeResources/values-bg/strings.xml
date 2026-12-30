@@ -292,6 +292,7 @@
     <string name="acl_search_label">Добавяне на хора или групи</string>
     <string name="acl_search_no_matches">Няма съвпадения</string>
     <string name="acl_search_failed">Неуспешно търсене. Опитайте отново.</string>
+    <string name="acl_search_unavailable">Вашата роля не може да търси хора или групи. Помолете администратор да включи избора на хора за вашата роля.</string>
     <string name="acl_remove">Премахване на %1$s</string>
     <string name="acl_role_label">Роля</string>
     <string name="acl_role_viewer">Зрител</string>

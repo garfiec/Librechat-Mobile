@@ -306,6 +306,7 @@
     <string name="acl_search_label">Добавить пользователей или группы</string>
     <string name="acl_search_no_matches">Ничего не найдено</string>
     <string name="acl_search_failed">Не удалось выполнить поиск. Повторите попытку.</string>
+    <string name="acl_search_unavailable">Ваша роль не может искать людей или группы. Попросите администратора включить выбор людей для вашей роли.</string>
     <string name="acl_remove">Удалить: %1$s</string>
     <string name="acl_role_label">Роль</string>
     <string name="acl_role_viewer">Читатель</string>

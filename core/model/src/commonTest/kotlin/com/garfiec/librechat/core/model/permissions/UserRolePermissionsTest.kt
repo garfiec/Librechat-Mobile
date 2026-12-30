@@ -235,10 +235,16 @@ class UserRolePermissionsTest {
         assertFalse(null.shareScopes(PermissionType.PROMPTS).canShare)
     }
 
-    private fun agentSharer(name: String = "USER", people: Boolean, groups: Boolean, views: Array<String>) = UserRolePermissions(
+    private fun agentSharer(
+        name: String = "USER",
+        people: Boolean,
+        groups: Boolean,
+        views: Array<String>,
+        type: String = "AGENTS",
+    ) = UserRolePermissions(
         name = name,
         permissions = mapOf(
-            "AGENTS" to mapOf("SHARE" to people, "SHARE_GROUPS" to groups),
+            type to mapOf("SHARE" to people, "SHARE_GROUPS" to groups),
             "PEOPLE_PICKER" to views.associateWith { true },
         ),
     )
@@ -260,9 +266,16 @@ class UserRolePermissionsTest {
     /** Servers up to v0.8.7 check an admin's own lookups, so naming a type without one is a 403. */
     @Test
     fun anAdminsSearchNamesNoTypeItsOwnPickerFlagsLeaveOut() {
-        val narrowed = agentSharer("ADMIN", people = true, groups = false, views = arrayOf("VIEW_USERS"))
-        assertEquals(listOf("user"), narrowed.grantableSearchTypes(PermissionType.AGENTS))
-        val groupsOnly = agentSharer("ADMIN", people = true, groups = false, views = arrayOf("VIEW_GROUPS"))
-        assertNull(groupsOnly.grantableSearchTypes(PermissionType.AGENTS))
+        fun types(view: String) = agentSharer("ADMIN", people = true, groups = false, views = arrayOf(view), type = "SKILLS")
+            .grantableSearchTypes(PermissionType.SKILLS)
+        assertEquals(listOf("user"), types("VIEW_USERS"))
+        assertNull(types("VIEW_GROUPS"))
+    }
+
+    @Test
+    fun anAdminSharesAgentsWithAnyoneButStillNeedsSharePublic() {
+        val scopes = agentSharer("ADMIN", people = false, groups = false, views = emptyArray()).shareScopes(PermissionType.AGENTS)
+        assertTrue(listOf("user", "group", "role").all(scopes::allows))
+        assertFalse(scopes.everyone)
     }
 }

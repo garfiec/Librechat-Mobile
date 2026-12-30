@@ -292,6 +292,7 @@
     <string name="acl_search_label">افزودن افراد یا گروه‌ها</string>
     <string name="acl_search_no_matches">موردی یافت نشد</string>
     <string name="acl_search_failed">جستجو ممکن نشد. دوباره امتحان کنید.</string>
+    <string name="acl_search_unavailable">نقش شما امکان جستجوی افراد یا گروه‌ها را ندارد. از مدیر بخواهید انتخابگر افراد را برای نقش شما فعال کند.</string>
     <string name="acl_remove">حذف %1$s</string>
     <string name="acl_role_label">نقش</string>
     <string name="acl_role_viewer">بیننده</string>

@@ -294,6 +294,7 @@
     <string name="acl_search_label">ユーザーまたはグループを追加</string>
     <string name="acl_search_no_matches">一致する結果はありません</string>
     <string name="acl_search_failed">検索できませんでした。もう一度お試しください。</string>
+    <string name="acl_search_unavailable">あなたのロールではユーザーやグループを検索できません。管理者にロールのユーザー選択を有効にするよう依頼してください。</string>
     <string name="acl_remove">%1$s を削除</string>
     <string name="acl_role_label">ロール</string>
     <string name="acl_role_viewer">閲覧者</string>

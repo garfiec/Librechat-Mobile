@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.ShareScopes
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.model.permissions.canSearchPeople
 import com.garfiec.librechat.core.model.permissions.grantableSearchTypes
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.permissions.shareScopes
@@ -47,6 +48,7 @@ import kotlinx.serialization.json.Json
  * @param defaultRoleId the role a new grant and public access take.
  * @param coOwned any number of people may own it, and a grant's role can be changed in place. The
  *   server lets the last owner go, so the only owner's grant is the one shown locked.
+ * @param choosesPublicRole the role everyone has can be picked while it is public.
  */
 class AclPolicy(
     val resourceType: String,
@@ -54,6 +56,7 @@ class AclPolicy(
     val ownerRoleId: String?,
     val defaultRoleId: String?,
     val coOwned: Boolean = false,
+    val choosesPublicRole: Boolean = false,
 ) {
     companion object {
         /** A Chat Project (v0.9.0-rc1): its owner shares it as viewer or editor. */
@@ -80,6 +83,15 @@ class AclPolicy(
             defaultRoleId = "${ResourceType.ARTIFACT}_viewer",
             coOwned = true,
         )
+
+        val Agent = AclPolicy(
+            resourceType = ResourceType.AGENT,
+            permissionType = PermissionType.AGENTS,
+            ownerRoleId = "${ResourceType.AGENT}_owner",
+            defaultRoleId = "${ResourceType.AGENT}_viewer",
+            coOwned = true,
+            choosesPublicRole = true,
+        )
     }
 }
 
@@ -89,9 +101,10 @@ class AclPolicy(
  * access on request. [state] is what the `:core:ui` `AclSharingSection` renders.
  *
  * Gates follow the server, fail-closed: public access needs the role's [AclPolicy.permissionType]
- * SHARE_PUBLIC, and people search needs any of PEOPLE_PICKER VIEW_USERS, VIEW_GROUPS or VIEW_ROLES:
- * the server searches only the types the role may see and answers `search-principals` with a 403
- * when it may see none. Who may open the editor at all is the host's call.
+ * SHARE_PUBLIC, and people search needs an ADMIN, or any of PEOPLE_PICKER VIEW_USERS, VIEW_GROUPS or
+ * VIEW_ROLES: the server searches only the types the role may see and answers `search-principals`
+ * with a 403 when it may see none. Servers up to v0.8.7 send that 403 to an ADMIN too, which ends the
+ * search until the editor opens again. Who may open the editor at all is the host's call.
  *
  * Writes send `public` only when public access is what changes: the server checks SHARE_PUBLIC
  * whenever `public` is true, so echoing it on a grant would refuse anyone without SHARE_PUBLIC on
@@ -151,7 +164,8 @@ class AclController(
         }
     }
 
-    fun setPublic(enabled: Boolean) {
+    /** See [revoke] for [onLanded]. */
+    fun setPublic(enabled: Boolean, onLanded: () -> Unit = {}) {
         val current = phase.value as? Phase.Ready ?: return
         if (current.busy || enabled == current.isPublic || !canChangePublic(current, currentGates())) return
         if (!enabled && current.isPublicOnlyOwner()) return
@@ -161,7 +175,15 @@ class AclController(
         } else {
             UpdateResourcePermissionsRequest(public = false)
         }
-        write(current, body)
+        write(current, body, onLanded)
+    }
+
+    /** Changes the role everyone has; only where the policy [AclPolicy.choosesPublicRole]. */
+    fun setPublicRole(accessRoleId: String) {
+        val current = phase.value as? Phase.Ready ?: return
+        if (current.busy || accessRoleId == current.publicRoleId) return
+        if (current.publicRoleChoices(currentGates()).none { it.accessRoleId == accessRoleId }) return
+        write(current, UpdateResourcePermissionsRequest(public = true, publicAccessRoleId = accessRoleId))
     }
 
     fun grant(principal: Principal) {
@@ -196,6 +218,7 @@ class AclController(
     fun onSearchQueryChange(query: String) {
         searchJob?.cancel()
         // The server answers 400 to a too-short query, so one is never sent.
+        if (search.value.refused) return
         if (!AclSearch.isSendable(query) || resourceId == null || !currentGates().canSearch) {
             search.value = AclSearch(query = query)
             return
@@ -209,7 +232,10 @@ class AclController(
             if (search.value.query != query) return@launch
             search.value = when (result) {
                 is Result.Success -> AclSearch(query = query, results = result.data)
-                is Result.Error -> AclSearch(query = query, failed = true)
+                is Result.Error -> {
+                    val refused = (result.exception as? ApiException)?.statusCode == HTTP_FORBIDDEN
+                    if (refused) AclSearch(refused = true) else AclSearch(query = query, failed = true)
+                }
                 is Result.Loading -> return@launch
             }
         }
@@ -303,6 +329,9 @@ class AclController(
     private fun Phase.Ready.roleChoices(principal: Principal, gates: Gates): List<AccessRole> =
         if (policy.coOwned && !isLocked(principal) && gates.scopes.allows(principal.type)) roles else emptyList()
 
+    private fun Phase.Ready.publicRoleChoices(gates: Gates): List<AccessRole> =
+        if (policy.choosesPublicRole && isPublic && gates.canSharePublic && !isPublicOnlyOwner()) roles else emptyList()
+
     /** Turning public access off needs no SHARE_PUBLIC. Links and projects keep their switch hidden without it. */
     private fun canChangePublic(current: Phase.Ready, gates: Gates): Boolean =
         gates.canSharePublic || (policy.coOwned && current.isPublic)
@@ -314,9 +343,7 @@ class AclController(
 
     private fun gates(role: UserRolePermissions?) = Gates(
         canSharePublic = role.hasAccessStrictOrDenied(policy.permissionType, Permission.SHARE_PUBLIC),
-        canSearch = role.hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, Permission.VIEW_USERS) ||
-            role.hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, Permission.VIEW_GROUPS) ||
-            role.hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, Permission.VIEW_ROLES),
+        canSearch = role.canSearchPeople(),
         scopes = role.shareScopes(policy.permissionType),
     )
 
@@ -331,9 +358,10 @@ class AclController(
                     .map { AclEntry(principal = it, locked = phase.isLocked(it), roles = phase.roleChoices(it, gates)) },
                 isPublic = phase.isPublic,
                 publicRoleId = phase.publicRoleId,
+                publicRoles = phase.publicRoleChoices(gates),
                 publicLocked = phase.isPublicOnlyOwner(),
                 canSharePublic = canChangePublic(phase, gates),
-                canSearch = gates.canSearch,
+                canSearch = gates.canSearch && !search.refused,
                 roles = phase.roles,
                 grantRoleId = phase.grantRoleId,
                 changesRoles = policy.coOwned,

@@ -666,6 +666,33 @@ class SkillAclViewModelTest {
     }
 
     @Test
+    fun `the only owner keeps the role until someone else has it`() = runTest(testDispatcher) {
+        val roles = listOf("skill_owner", "skill_viewer").map { AccessRole(accessRoleId = it) }
+        val ann = Principal(type = "user", id = "u1", accessRoleId = "skill_owner")
+        val bo = ann.copy(id = "u2")
+        coEvery { permissionsRepository.getResourceRoles(ResourceType.SKILL) } returns Result.Success(roles)
+        coEvery { permissionsRepository.getResourcePermissions(ResourceType.SKILL, "sk-1") } returns
+            Result.Success(ResourcePermissions(principals = listOf(ann)))
+        coEvery { permissionsRepository.updateResourcePermissions(any(), any(), any()) } returns Result.Success(ResourcePermissions())
+        val viewModel = vm()
+        viewModel.load("sk-1")
+        advanceUntilIdle()
+
+        viewModel.revoke(ann)
+        viewModel.changeRole(ann, "skill_viewer")
+        advanceUntilIdle()
+        coVerify(exactly = 0) { permissionsRepository.updateResourcePermissions(any(), any(), any()) }
+
+        coEvery { permissionsRepository.getResourcePermissions(ResourceType.SKILL, "sk-1") } returns
+            Result.Success(ResourcePermissions(principals = listOf(ann, bo)))
+        viewModel.load("sk-1")
+        advanceUntilIdle()
+        viewModel.revoke(ann)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { permissionsRepository.updateResourcePermissions(any(), any(), any()) }
+    }
+
+    @Test
     fun `a role change the server skipped keeps its reason and drops whoever is gone`() = runTest(testDispatcher) {
         val viewModel = loadedVm(grants = ResourcePermissions(principals = listOf(ada, bob)))
         coEvery { permissionsRepository.updateResourcePermissions(ResourceType.SKILL, "sk-1", any()) } returns

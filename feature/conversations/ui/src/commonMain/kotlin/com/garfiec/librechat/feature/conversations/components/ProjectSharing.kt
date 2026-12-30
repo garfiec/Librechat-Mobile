@@ -1,27 +1,21 @@
 package com.garfiec.librechat.feature.conversations.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.StopCircle
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,10 +34,9 @@ import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
-import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
-import com.garfiec.librechat.core.ui.components.acl.AclSharingSection
+import com.garfiec.librechat.core.ui.components.acl.AclSharingSheet
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
@@ -188,37 +181,14 @@ private fun StopSharingDialog(row: ProjectSharedChatRow, onConfirm: () -> Unit, 
 }
 
 /** The owner's Share sheet for a project: who can open it, as viewer or editor (web `GenericGrantAccessDialog`). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectShareSheet(state: AclState, actions: AclSharingActions, onDismiss: () -> Unit) {
-    if (state == AclState.Closed) return
-    AdaptiveModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.project_share),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(Res.string.project_share_notice),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AclSharingSection(
-                state = state,
-                publicLabel = stringResource(Res.string.project_share_everyone),
-                actions = actions,
-            )
-        }
-    }
+    AclSharingSheet(
+        state = state,
+        title = stringResource(Res.string.project_share),
+        notice = stringResource(Res.string.project_share_notice),
+        publicLabel = stringResource(Res.string.project_share_everyone),
+        actions = actions,
+        onDismiss = onDismiss,
+    )
 }

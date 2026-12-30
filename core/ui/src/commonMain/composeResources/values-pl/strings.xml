@@ -300,6 +300,7 @@
     <string name="acl_search_label">Dodaj osoby lub grupy</string>
     <string name="acl_search_no_matches">Brak wyników</string>
     <string name="acl_search_failed">Nie udało się wyszukać. Spróbuj ponownie.</string>
+    <string name="acl_search_unavailable">Twoja rola nie pozwala wyszukiwać osób ani grup. Poproś administratora o włączenie wyboru osób dla twojej roli.</string>
     <string name="acl_remove">Usuń: %1$s</string>
     <string name="acl_role_label">Rola</string>
     <string name="acl_role_viewer">Przeglądający</string>

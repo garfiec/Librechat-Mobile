@@ -24,8 +24,8 @@ Material 3 theme and shared Compose components for all feature modules. Purely p
   "Brand art".
 - `ShareLinkSheet` (`components/share/`): the one conversation share sheet; which controls show is
   decided in `ShareSheetControls`. The host owns the clipboard write (`onCopy`).
-- `AclSharingSection` (`components/acl/`): driven by `:core:data` `AclController(AclPolicy)`; the agent
-  and skill editors still carry their own copies until they migrate.
+- `AclSharingSection` (`components/acl/`): driven by `:core:data` `AclController(AclPolicy)`;
+  `AclSharingSheet` wraps it in a bottom sheet. The skill editor has its own copy.
 - `BookmarkPickerSheet` / `BookmarkEditorSheet` (`components/bookmarks/`): driven by `:core:data`
   `BookmarkPickerController` (each tap saves).
 

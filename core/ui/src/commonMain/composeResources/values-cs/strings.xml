@@ -300,6 +300,7 @@
     <string name="acl_search_label">Přidat lidi nebo skupiny</string>
     <string name="acl_search_no_matches">Žádné shody</string>
     <string name="acl_search_failed">Vyhledávání se nezdařilo. Zkuste to znovu.</string>
+    <string name="acl_search_unavailable">Vaše role nemůže vyhledávat osoby ani skupiny. Požádejte správce, aby vaší roli zapnul výběr osob.</string>
     <string name="acl_remove">Odebrat: %1$s</string>
     <string name="acl_role_label">Role</string>
     <string name="acl_role_viewer">Čtenář</string>

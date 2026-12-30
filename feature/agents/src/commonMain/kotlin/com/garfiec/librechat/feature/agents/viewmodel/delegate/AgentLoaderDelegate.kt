@@ -73,7 +73,6 @@ class AgentLoaderDelegate(
                             "conversationStarters=${agent.conversationStarters.size}, avatarUrl=${agent.avatarUrl}, " +
                             "artifacts=${agent.artifacts}, recursionLimit=${agent.recursionLimit}, " +
                             "hideSequentialOutputs=${agent.hideSequentialOutputs}, endAfterTools=${agent.endAfterTools}, " +
-                            "isPublic=${agent.isPublic}, isCollaborative=${agent.isCollaborative}, " +
                             "agentIds=${agent.agentIds}, supportContact=${agent.supportContact}, " +
                             "modelParameters=${agent.modelParameters}"
                     }
@@ -94,7 +93,7 @@ class AgentLoaderDelegate(
                             "conversationStarters=${newState.conversationStarters.size}, avatarUrl=${newState.avatarUrl}, " +
                             "codeInterpreterEnabled=${newState.codeInterpreterEnabled}, fileSearchEnabled=${newState.fileSearchEnabled}, " +
                             "capabilities=${newState.capabilities}, advancedSettings=${newState.advancedSettings}, " +
-                            "sharingState=${newState.sharingState}, chainAgentIds=${newState.chainAgentIds}, " +
+                            "chainAgentIds=${newState.chainAgentIds}, " +
                             "handoffEdges=${newState.handoffEdges.size} edges, " +
                             "supportContact=${newState.supportContact}"
                     }

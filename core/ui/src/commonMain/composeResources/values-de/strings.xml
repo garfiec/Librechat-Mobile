@@ -298,6 +298,7 @@
     <string name="acl_search_label">Personen oder Gruppen hinzufügen</string>
     <string name="acl_search_no_matches">Keine Treffer</string>
     <string name="acl_search_failed">Suche fehlgeschlagen. Versuche es erneut.</string>
+    <string name="acl_search_unavailable">Deine Rolle kann nicht nach Personen oder Gruppen suchen. Bitte einen Admin, die Personenauswahl für deine Rolle zu aktivieren.</string>
     <string name="acl_remove">%1$s entfernen</string>
     <string name="acl_role_label">Rolle</string>
     <string name="acl_role_viewer">Betrachter</string>

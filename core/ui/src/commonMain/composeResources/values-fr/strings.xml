@@ -302,6 +302,7 @@
     <string name="acl_search_label">Ajouter des personnes ou des groupes</string>
     <string name="acl_search_no_matches">Aucun résultat</string>
     <string name="acl_search_failed">Recherche impossible. Réessayez.</string>
+    <string name="acl_search_unavailable">Votre rôle ne permet pas de rechercher des personnes ou des groupes. Demandez à un administrateur d'activer le sélecteur de personnes pour votre rôle.</string>
     <string name="acl_remove">Retirer %1$s</string>
     <string name="acl_role_label">Rôle</string>
     <string name="acl_role_viewer">Lecteur</string>

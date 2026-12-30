@@ -94,8 +94,7 @@
 
 ## Agent Editor
 - `AgentEditorViewModel` uses `AgentRepository` and `McpRepository`. **Gotcha**: MCP tools need a separate
-  `McpRepository.getTools()`; not bundled with agent data. `isPublic`/`isCollaborative` belong to
-  `AgentSharingSection`.
+  `McpRepository.getTools()`; not bundled with agent data.
 - **Exits**: edit sits on the detail page — Save pops to it, Duplicate replaces the editor with the copy's
   page, Delete pops editor and page; Create replaces itself with the new page. None push. The detail page
   refreshes on `AgentRepository.revision`.

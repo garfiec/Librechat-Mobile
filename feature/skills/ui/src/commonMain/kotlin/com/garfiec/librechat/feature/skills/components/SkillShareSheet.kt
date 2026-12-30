@@ -371,7 +371,7 @@ private fun GrantsList(state: SkillAclUiState, authorId: String?, viewerIsAuthor
                 val isAuthor = principal.isAuthor(authorId)
                 GrantRow(
                     principal = principal,
-                    isAuthor = isAuthor,
+                    isLocked = isAuthor || state.isLastOwner(principal),
                     isViewer = isAuthor && viewerIsAuthor,
                     roles = state.availableRoles,
                     // Removing needs no roles, so a failed roles fetch leaves "Remove access" reachable.
@@ -396,7 +396,7 @@ private fun GrantsList(state: SkillAclUiState, authorId: String?, viewerIsAuthor
 @Composable
 private fun GrantRow(
     principal: Principal,
-    isAuthor: Boolean,
+    isLocked: Boolean,
     isViewer: Boolean,
     roles: List<AccessRole>,
     enabled: Boolean,
@@ -407,7 +407,7 @@ private fun GrantRow(
     val subtitle = if (isViewer) stringResource(Res.string.skills_owner_you) else principalSubtitle(principal)
     val role = GrantRole(
         principal = principal,
-        isAuthor = isAuthor,
+        isLocked = isLocked,
         roles = roles,
         enabled = enabled,
         canChangeRole = canChangeRole,
@@ -436,7 +436,7 @@ private fun GrantRow(
 /** What a grant row's role control needs. */
 private class GrantRole(
     val principal: Principal,
-    val isAuthor: Boolean,
+    val isLocked: Boolean,
     val roles: List<AccessRole>,
     val enabled: Boolean,
     /** The roles are known, so the menu offers them; without them it offers only "Remove access". */
@@ -445,12 +445,13 @@ private class GrantRole(
     val onRevoke: () -> Unit,
 )
 
-/** The grant's role: a menu, or plain text on the author's row. Uncapped when [stacked] under the name. */
+/** The grant's role: a menu, or plain text on a locked row. Uncapped when [stacked] under the name. */
 @Composable
 private fun GrantRoleControl(role: GrantRole, stacked: Boolean, modifier: Modifier = Modifier) {
     val roleId = role.principal.accessRoleId ?: return
-    if (role.isAuthor) {
-        // The author's own grant isn't offered for change: losing it would lock them out.
+    if (role.isLocked) {
+        // The author's own grant and the last owner's aren't offered for change: losing the one locks
+        // the author out, losing the other leaves the skill without an owner.
         Text(
             text = skillRoleLabel(roleId, role.roles),
             style = MaterialTheme.typography.labelLarge,

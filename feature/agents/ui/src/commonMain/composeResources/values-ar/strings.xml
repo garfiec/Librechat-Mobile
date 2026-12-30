@@ -239,17 +239,6 @@
     <string name="select_model_hint">اختر نموذجًا…</string>
     <string name="no_models_found">لم يتم العثور على نماذج</string>
 
-    <!-- Sharing section -->
-    <string name="sharing_and_permissions">المشاركة والأذونات</string>
-    <string name="label_visibility">الظهور</string>
-    <string name="label_collaborative">تعاوني</string>
-    <string name="collaborative_description">السماح للمستخدمين الآخرين بتعديل هذا الوكيل</string>
-    <string name="collaborative_managed_server_side">تُدار أذونات الوصول على جانب الخادم في هذا الإصدار.</string>
-
-    <!-- Visibility labels -->
-    <string name="visibility_private">خاص</string>
-    <string name="visibility_public">عام</string>
-
     <!-- Support contact section -->
     <string name="label_support_contact">جهة اتصال الدعم</string>
     <string name="label_name">الاسم</string>
@@ -268,27 +257,12 @@
     <string name="version_snapshot_capabilities">الإمكانات</string>
     <string name="version_snapshot_tools">الأدوات</string>
     <string name="version_snapshot_empty">—</string>
-    <!-- ACL sharing (v0.8.5+) -->
+    <!-- Sharing -->
     <string name="acl_sharing_title">المشاركة والوصول</string>
-    <string name="acl_add_principal">إضافة مستخدم أو مجموعة</string>
-    <string name="acl_no_grants">لم يُمنح أحد الوصول بعد.</string>
     <string name="acl_public_label">عام</string>
     <string name="acl_public_description">السماح لأي شخص لديه وصول إلى الخادم</string>
-    <string name="acl_role">الدور</string>
-    <string name="acl_revoke_principal">إبطال وصول %1$s</string>
-    <string name="acl_search_hint">البحث عن المستخدمين أو المجموعات…</string>
-    <string name="acl_search_empty">لا توجد تطابقات</string>
-    <string name="acl_search_failed">تعذّر البحث الآن.</string>
-    <string name="acl_search_unavailable">لا يمكن لدورك البحث عن أشخاص أو مجموعات. اطلب من المسؤول تفعيل أداة اختيار الأشخاص لدورك.</string>
-    <string name="acl_roles_failed">تعذّر تحميل الأدوار، لذا لا يمكن إضافة أحد بعد.</string>
-    <string name="acl_load_failed">تعذّر تحميل من لديه حق الوصول.</string>
     <string name="acl_share_check_failed">تعذّر التحقق مما إذا كان بإمكانك مشاركة هذا الوكيل.</string>
     <string name="acl_retry">إعادة المحاولة</string>
-    <string name="acl_grant_dialog_title">إضافة مستخدم أو مجموعة</string>
-    <string name="acl_principal_user">مستخدم</string>
-    <string name="acl_principal_group">مجموعة</string>
-    <string name="acl_principal_role">دور</string>
-    <string name="acl_principal_unknown">غير معروف</string>
     <string name="acl_create_mode_notice">تتوفر عناصر التحكم في المشاركة والوصول بعد حفظ الوكيل.</string>
 
     <!-- Tool select dialog -->
@@ -366,7 +340,6 @@
     <string name="agent_category_code">البرمجة</string>
     <string name="agent_category_misc">متفرقات</string>
     <string name="agent_category_roleplay">لعب الأدوار</string>
-    <string name="visibility_team">الفريق</string>
     <string name="agent_contact_line">جهة الاتصال: %1$s</string>
     <string name="agent_pin">تثبيت في قائمة النماذج</string>
     <string name="agent_unpin">إلغاء التثبيت من قائمة النماذج</string>

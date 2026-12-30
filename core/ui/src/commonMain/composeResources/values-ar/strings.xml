@@ -314,6 +314,7 @@
     <string name="acl_search_label">إضافة أشخاص أو مجموعات</string>
     <string name="acl_search_no_matches">لا توجد نتائج مطابقة</string>
     <string name="acl_search_failed">تعذّر البحث. حاول مرة أخرى.</string>
+    <string name="acl_search_unavailable">لا يمكن لدورك البحث عن أشخاص أو مجموعات. اطلب من المسؤول تفعيل أداة اختيار الأشخاص لدورك.</string>
     <string name="acl_remove">إزالة %1$s</string>
     <string name="acl_role_label">الدور</string>
     <string name="acl_role_viewer">مشاهد</string>
