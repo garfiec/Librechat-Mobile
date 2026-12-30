@@ -8,16 +8,16 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * A permission update refused with one of the server's retryable codes. Carried as the
+ * A permission update the server did not make, for one of [PermissionUpdateFailure]'s reasons. Carried as the
  * [Result.Error] exception of `PermissionsRepository.updateResourcePermissions`; read it through
  * [permissionUpdateFailure].
  */
 class PermissionUpdateRefusedException(
     val failure: PermissionUpdateFailure,
     cause: Throwable? = null,
-) : Exception(failure.code, cause)
+) : Exception(failure.name, cause)
 
-/** The retryable reason a permission update was refused, or null for any other failure. */
+/** The known reason a permission update was refused, or null for any other failure. */
 fun Result.Error.permissionUpdateFailure(): PermissionUpdateFailure? =
     (exception as? PermissionUpdateRefusedException)?.failure
 

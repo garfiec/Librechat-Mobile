@@ -309,6 +309,7 @@
     <string name="acl_error_audit_unavailable">De toegang is niet gewijzigd, omdat de server de wijziging niet kon vastleggen. Probeer het straks opnieuw.</string>
     <string name="acl_error_principal_preparation_failed">Kan de mensen of groepen om mee te delen niet voorbereiden. Probeer het opnieuw.</string>
     <string name="acl_error_directory_unavailable">De gebruikersmap is niet beschikbaar. Probeer het straks opnieuw.</string>
+    <string name="acl_error_not_granted">Kan geen toegang geven. Deze persoon of groep is mogelijk niet meer beschikbaar.</string>
     <string name="acl_error_load">Kan niet laden wie toegang heeft.</string>
     <string name="bookmarks">Bladwijzers</string>
     <string name="bookmark_new">Nieuwe bladwijzer</string>

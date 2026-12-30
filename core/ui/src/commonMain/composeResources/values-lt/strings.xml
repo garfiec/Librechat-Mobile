@@ -313,6 +313,7 @@
     <string name="acl_error_audit_unavailable">Prieiga nepakeista, nes serveris negalėjo užregistruoti pakeitimo. Netrukus bandykite dar kartą.</string>
     <string name="acl_error_principal_preparation_failed">Nepavyko paruošti pasirinktų žmonių ar grupių sąrašo bendrinimui. Bandykite dar kartą.</string>
     <string name="acl_error_directory_unavailable">Katalogas nepasiekiamas. Netrukus bandykite dar kartą.</string>
+    <string name="acl_error_not_granted">Nepavyko suteikti prieigos. Šis žmogus ar grupė gali būti nebepasiekiami.</string>
     <string name="acl_error_load">Nepavyko įkelti prieigos sąrašo.</string>
     <string name="bookmarks">Žymelės</string>
     <string name="bookmark_new">Nauja žymelė</string>

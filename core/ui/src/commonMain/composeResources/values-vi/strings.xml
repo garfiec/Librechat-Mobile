@@ -305,6 +305,7 @@
     <string name="acl_error_audit_unavailable">Chưa thay đổi quyền truy cập vì máy chủ không ghi nhận được thay đổi. Hãy thử lại sau ít phút.</string>
     <string name="acl_error_principal_preparation_failed">Không thể chuẩn bị danh sách người hoặc nhóm để chia sẻ. Hãy thử lại.</string>
     <string name="acl_error_directory_unavailable">Danh bạ hiện không khả dụng. Hãy thử lại sau ít phút.</string>
+    <string name="acl_error_not_granted">Không thể cấp quyền truy cập. Người hoặc nhóm này có thể không còn nữa.</string>
     <string name="acl_error_load">Không thể tải danh sách người có quyền truy cập.</string>
     <string name="bookmarks">Dấu trang</string>
     <string name="bookmark_new">Dấu trang mới</string>

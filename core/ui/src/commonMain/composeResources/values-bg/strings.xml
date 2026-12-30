@@ -309,6 +309,7 @@
     <string name="acl_error_audit_unavailable">Достъпът не беше променен, защото сървърът не успя да запише промяната. Опитайте отново скоро.</string>
     <string name="acl_error_principal_preparation_failed">Неуспешно подготвяне на хората или групите за споделяне. Опитайте отново.</string>
     <string name="acl_error_directory_unavailable">Директорията не е достъпна. Опитайте отново скоро.</string>
+    <string name="acl_error_not_granted">Достъпът не можа да бъде предоставен. Този човек или група може вече да не са налични.</string>
     <string name="acl_error_load">Неуспешно зареждане на списъка с достъп.</string>
     <string name="bookmarks">Отметки</string>
     <string name="bookmark_new">Нова отметка</string>

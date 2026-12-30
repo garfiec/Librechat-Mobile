@@ -95,5 +95,8 @@ enum class AclError {
     AUDIT_UNAVAILABLE,
     PRINCIPAL_PREPARATION_FAILED,
     DIRECTORY_VERIFICATION_UNAVAILABLE,
+
+    /** The server granted no one; see [PermissionUpdateFailure.NOT_GRANTED]. */
+    NOT_GRANTED,
     GENERIC,
 }

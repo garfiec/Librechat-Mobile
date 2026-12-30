@@ -138,6 +138,8 @@ fun AgentAclSharingSection(
         return
     }
 
+    val updateError = uiState.updateFailure?.let { permissionUpdateFailureText(it) } ?: uiState.error
+
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -233,8 +235,7 @@ fun AgentAclSharingSection(
                     Text(stringResource(Res.string.acl_add_principal))
                 }
 
-                val failureText = uiState.updateFailure?.let { permissionUpdateFailureText(it) }
-                (failureText ?: uiState.error)?.let { err ->
+                updateError?.let { err ->
                     Text(
                         text = err,
                         style = MaterialTheme.typography.bodySmall,
@@ -251,6 +252,7 @@ fun AgentAclSharingSection(
             results = uiState.newSearchResults(),
             isSearching = uiState.isSearching,
             searchFailed = uiState.searchFailed,
+            updateError = updateError,
             canSearchPeople = uiState.canSearchPeople,
             roles = uiState.availableRoles,
             rolesFailed = uiState.rolesFailed,
@@ -378,6 +380,8 @@ internal fun GrantAccessDialog(
     results: List<Principal>,
     isSearching: Boolean,
     searchFailed: Boolean,
+    /** Why the last grant failed; the section's own copy is behind the dialog. */
+    updateError: String?,
     canSearchPeople: Boolean,
     roles: List<AccessRole>,
     rolesFailed: Boolean,
@@ -433,6 +437,14 @@ internal fun GrantAccessDialog(
                                 selected = role.accessRoleId == selectedRole,
                             )
                         }
+                    }
+
+                    if (updateError != null) {
+                        Text(
+                            text = updateError,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
 
                     if (isSearching) {

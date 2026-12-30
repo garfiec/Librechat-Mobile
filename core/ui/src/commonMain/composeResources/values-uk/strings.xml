@@ -317,6 +317,7 @@
     <string name="acl_error_audit_unavailable">Доступ не змінено, бо сервер не зміг записати зміну. Спробуйте трохи згодом.</string>
     <string name="acl_error_principal_preparation_failed">Не вдалося підготувати людей або групи для надання доступу. Спробуйте ще раз.</string>
     <string name="acl_error_directory_unavailable">Каталог недоступний. Спробуйте трохи згодом.</string>
+    <string name="acl_error_not_granted">Не вдалося надати доступ. Можливо, ця людина або група більше недоступна.</string>
     <string name="acl_error_load">Не вдалося завантажити список тих, хто має доступ.</string>
     <string name="bookmarks">Закладки</string>
     <string name="bookmark_new">Нова закладка</string>

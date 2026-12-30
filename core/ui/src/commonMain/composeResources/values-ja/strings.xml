@@ -311,6 +311,7 @@
     <string name="acl_error_audit_unavailable">サーバーが変更を記録できなかったため、アクセスは変更されませんでした。しばらくしてからもう一度お試しください。</string>
     <string name="acl_error_principal_preparation_failed">共有先のユーザーまたはグループを準備できませんでした。もう一度お試しください。</string>
     <string name="acl_error_directory_unavailable">ディレクトリを利用できません。しばらくしてからもう一度お試しください。</string>
+    <string name="acl_error_not_granted">アクセス権を付与できませんでした。このユーザーまたはグループは、もう利用できない可能性があります。</string>
     <string name="acl_error_load">アクセスできるユーザーを読み込めませんでした。</string>
     <string name="bookmarks">ブックマーク</string>
     <string name="bookmark_new">新しいブックマーク</string>

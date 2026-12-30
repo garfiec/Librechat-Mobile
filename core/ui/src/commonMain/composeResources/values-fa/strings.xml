@@ -309,6 +309,7 @@
     <string name="acl_error_audit_unavailable">دسترسی تغییر نکرد، زیرا سرور نتوانست این تغییر را ثبت کند. کمی بعد دوباره امتحان کنید.</string>
     <string name="acl_error_principal_preparation_failed">آماده‌سازی افراد یا گروه‌ها برای اشتراک‌گذاری ممکن نشد. دوباره امتحان کنید.</string>
     <string name="acl_error_directory_unavailable">فهرست کاربران در دسترس نیست. کمی بعد دوباره امتحان کنید.</string>
+    <string name="acl_error_not_granted">دادن دسترسی ممکن نشد. شاید این شخص یا گروه دیگر در دسترس نباشد.</string>
     <string name="acl_error_load">بارگیری فهرست افراد دارای دسترسی ممکن نشد.</string>
     <string name="bookmarks">نشانک‌ها</string>
     <string name="bookmark_new">نشانک جدید</string>

@@ -41,6 +41,7 @@ private fun GrantAccessHost(style: UiStyle, height: Dp = 640.dp, results: Int = 
         results = List(results) { Principal(type = "user", id = "u$it", name = PrincipalNames[it % PrincipalNames.size]) },
         isSearching = false,
         searchFailed = false,
+        updateError = null,
         canSearchPeople = true,
         roles = listOf(AccessRole(accessRoleId = "agent_viewer", name = "com_ui_role_viewer")),
         rolesFailed = false,

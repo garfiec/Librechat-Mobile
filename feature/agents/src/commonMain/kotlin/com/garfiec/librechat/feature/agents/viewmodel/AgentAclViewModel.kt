@@ -3,7 +3,9 @@ package com.garfiec.librechat.feature.agents.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
@@ -13,11 +15,13 @@ import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.ResourcePermissions
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.UpdateResourcePermissionsRequest
+import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.model.isSearchablePrincipalQuery
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.canSearchPeople
+import com.garfiec.librechat.core.model.permissions.grantableSearchTypes
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.permissions.shareScopes
 import com.garfiec.librechat.core.model.skills.SkillViewer
@@ -39,6 +43,7 @@ class AgentAclViewModel(
     private val permissionsRepository: PermissionsRepository,
     private val roleRepository: RoleRepository,
     private val userRepository: UserRepository,
+    private val agentRepository: AgentRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AgentAclUiState())
@@ -243,6 +248,7 @@ class AgentAclViewModel(
     /** Opens the dialog on a fresh search (a search still on its way is dropped), refetching failed roles. */
     fun openGrantDialog() {
         if (!_uiState.value.canShare) return
+        dismissError()
         clearSearch(showGrantDialog = true)
         retryRoles()
     }
@@ -298,18 +304,29 @@ class AgentAclViewModel(
     }
 
     private suspend fun runSearch(trimmed: String) {
-        when (val r = permissionsRepository.searchPrincipals(trimmed)) {
+        // The server lets an admin share an agent with anyone, whatever the role's sharing switches say.
+        val isAdmin = viewer?.isAdmin == true
+        val types = if (isAdmin) null else roleRepository.userPermissions.value.grantableSearchTypes(PermissionType.AGENTS)
+        when (val r = permissionsRepository.searchPrincipals(trimmed, types)) {
             is Result.Success -> _uiState.value = _uiState.value.copy(
                 // Only the principal types this role may grant on agents (SHARE vs SHARE_GROUPS).
                 searchResults = r.data.filter {
-                    roleRepository.userPermissions.value.shareScopes(PermissionType.AGENTS).allows(it.type)
+                    isAdmin || roleRepository.userPermissions.value.shareScopes(PermissionType.AGENTS).allows(it.type)
                 },
                 isSearching = false,
                 searchFailed = false,
             )
             is Result.Error -> {
                 Logger.d(r.exception) { "searchPrincipals failed: ${r.message}" }
-                _uiState.value = _uiState.value.copy(searchResults = emptyList(), isSearching = false, searchFailed = true)
+                // A 403 is the role's: Retry can't pass, and servers up to v0.8.7 send it to an admin too.
+                val forbidden = (r.exception as? ApiException)?.statusCode == HTTP_FORBIDDEN
+                _uiState.value = _uiState.value.copy(
+                    canSearchPeople = !forbidden,
+                    searchQuery = if (forbidden) "" else _uiState.value.searchQuery,
+                    searchResults = emptyList(),
+                    isSearching = false,
+                    searchFailed = !forbidden,
+                )
             }
             is Result.Loading -> Unit
         }
@@ -373,6 +390,8 @@ class AgentAclViewModel(
         viewModelScope.launch {
             when (val r = permissionsRepository.updateResourcePermissions(ResourceType.AGENT, agentId, body)) {
                 is Result.Success -> {
+                    // The agent's page and the model picker mark a public agent.
+                    if (body.public != null) agentRepository.invalidateAgents()
                     _uiState.value = _uiState.value.copy(
                         showGrantDialog = if (dismissDialogOnSuccess) false else _uiState.value.showGrantDialog,
                     )
@@ -393,7 +412,9 @@ class AgentAclViewModel(
                 }
                 is Result.Error -> {
                     _uiState.value = _uiState.value.copy(isUpdating = false, error = r.message, updateFailure = r.permissionUpdateFailure())
-                    if (interruptedLoad || !_uiState.value.loaded) loadGrants(agentId, keepError = true)
+                    // The server answered this one with a 200, so the rest of the change may have landed.
+                    val mayHaveChanged = r.permissionUpdateFailure() == PermissionUpdateFailure.NOT_GRANTED
+                    if (mayHaveChanged || interruptedLoad || !_uiState.value.loaded) loadGrants(agentId, keepError = true)
                 }
                 is Result.Loading -> _uiState.value = _uiState.value.copy(isUpdating = false)
             }
@@ -402,6 +423,7 @@ class AgentAclViewModel(
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L
+        const val HTTP_FORBIDDEN = 403
     }
 }
 

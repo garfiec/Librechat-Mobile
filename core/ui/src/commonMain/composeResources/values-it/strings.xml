@@ -313,6 +313,7 @@
     <string name="acl_error_audit_unavailable">L'accesso non è stato modificato perché il server non ha potuto registrare la modifica. Riprova a breve.</string>
     <string name="acl_error_principal_preparation_failed">Impossibile preparare le persone o i gruppi con cui condividere. Riprova.</string>
     <string name="acl_error_directory_unavailable">La directory non è disponibile. Riprova a breve.</string>
+    <string name="acl_error_not_granted">Impossibile concedere l'accesso. Questa persona o questo gruppo potrebbe non essere più disponibile.</string>
     <string name="acl_error_load">Impossibile caricare chi ha accesso.</string>
     <string name="bookmarks">Segnalibri</string>
     <string name="bookmark_new">Nuovo segnalibro</string>

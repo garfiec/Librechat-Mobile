@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.skills.viewmodel
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -103,5 +104,46 @@ class SkillAclSearchTest {
         coVerify(exactly = 2) { permissionsRepository.searchPrincipals("ada", any()) }
         assertThat(viewModel.uiState.value.searchResults).containsExactly(ada)
         assertThat(viewModel.uiState.value.searchFailed).isFalse()
+    }
+
+    @Test
+    fun `the search names the types the role may grant`() = runTest(testDispatcher) {
+        val viewModel = sharing()
+        viewModel.onSearchQueryChanged("ada")
+        advanceUntilIdle()
+        coVerify { permissionsRepository.searchPrincipals("ada", listOf("user")) }
+    }
+
+    @Test
+    fun `a search the server forbids reads as unavailable, not as a failure to retry`() = runTest(testDispatcher) {
+        coEvery { permissionsRepository.searchPrincipals("ada", any()) } returns
+            Result.Error(exception = ApiException(403, "Forbidden"), message = "Forbidden")
+        val viewModel = sharing()
+        viewModel.onSearchQueryChanged("ada")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.canSearchPeople).isFalse()
+        assertThat(state.searchFailed).isFalse()
+        assertThat(state.isSearching).isFalse()
+        assertThat(state.searchQuery).isEmpty()
+    }
+
+    @Test
+    fun `a directory hit for someone already listed is neither offered nor added`() = runTest(testDispatcher) {
+        coEvery { permissionsRepository.getResourcePermissions(ResourceType.SKILL, "sk-1") } returns Result.Success(
+            ResourcePermissions(principals = listOf(ada.copy(idOnTheSource = "oid-ada", accessRoleId = "skill_editor"))),
+        )
+        val directoryAda = Principal(type = "user", name = "Ada L", source = "entra", idOnTheSource = "oid-ada")
+        coEvery { permissionsRepository.searchPrincipals("ada", any()) } returns Result.Success(listOf(directoryAda))
+        val viewModel = sharing()
+        viewModel.onSearchQueryChanged("ada")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.newSearchResults()).isEmpty()
+        assertThat(viewModel.uiState.value.allResultsAlreadyShared).isTrue()
+        viewModel.add(directoryAda)
+        advanceUntilIdle()
+        coVerify(exactly = 0) { permissionsRepository.updateResourcePermissions(any(), any(), any()) }
     }
 }

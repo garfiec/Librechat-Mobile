@@ -305,6 +305,7 @@
     <string name="acl_error_audit_unavailable">Akses tidak diubah karena server tidak dapat mencatat perubahan. Coba lagi nanti.</string>
     <string name="acl_error_principal_preparation_failed">Tidak dapat menyiapkan orang atau grup untuk berbagi. Coba lagi.</string>
     <string name="acl_error_directory_unavailable">Direktori tidak tersedia. Coba lagi nanti.</string>
+    <string name="acl_error_not_granted">Tidak dapat memberikan akses. Orang atau grup ini mungkin sudah tidak tersedia.</string>
     <string name="acl_error_load">Tidak dapat memuat daftar orang yang memiliki akses.</string>
     <string name="bookmarks">Penanda</string>
     <string name="bookmark_new">Penanda baru</string>

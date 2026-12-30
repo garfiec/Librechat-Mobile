@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.PrincipalType
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
+import com.garfiec.librechat.core.model.isListed
 import com.garfiec.librechat.core.ui.sharing.defaultAccessRoleId
 
 data class AgentAclUiState(
@@ -15,7 +16,7 @@ data class AgentAclUiState(
     val loadFailed: Boolean = false,
     /** The last change failed, with the server's text. A failed grants fetch is [loadFailed]. */
     val error: String? = null,
-    /** The last change was refused for a reason that passes; worded by the sheet, over [error]. */
+    /** The last change was refused for a known reason; worded by the sheet, over [error]. */
     val updateFailure: PermissionUpdateFailure? = null,
     /** A change is on its way; the section's controls wait for it, so changes can't land out of order. */
     val isUpdating: Boolean = false,
@@ -66,10 +67,7 @@ data class AgentAclUiState(
      * [principal] can be added from the grant dialog: not the author, and not already listed. A
      * grant is an upsert on the server, so either would silently replace that person's role.
      */
-    fun isGrantable(principal: Principal): Boolean {
-        val key = principal.aclKey()
-        return !isAuthor(principal) && principals.none { it.aclKey() == key }
-    }
+    fun isGrantable(principal: Principal): Boolean = !isAuthor(principal) && !principals.isListed(principal)
 
     /** The role a new grant or the public switch starts at: web's viewer default, never just the first listed. */
     val defaultRoleId: String? get() = defaultAccessRoleId(ResourceType.AGENT, availableRoles)
