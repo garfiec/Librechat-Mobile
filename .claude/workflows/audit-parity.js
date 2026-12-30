@@ -1,12 +1,13 @@
 export const meta = {
   name: 'audit-parity',
-  description: 'Audit Switchboard area by area against the pinned server and a reference client: scope each area, three-lens finders looped until dry, adversarial verify (a second lens on doubt), per-area critic and triage, then a cross-area ranking and report',
+  description: 'Audit Switchboard area by area against the pinned server and a reference client: scope each area, three-lens finders looped until dry, adversarial verify (a second lens on doubt), per-area critic, missing-feature specs and triage, then a cross-area ranking and report',
   whenToUse: 'Launched by the audit-parity skill after the lead has written areas.json and known.md into the run directory. Read-only on the repo; agents write only into the run directory.',
   phases: [
     { title: 'Scope', detail: 'one agent per area maps our files, the endpoints, the server handlers at the pin and the reference client' },
-    { title: 'Find', detail: 'contract, behaviour-parity and dead-wiring finders per area; later rounds aimed at what earlier ones left untraced, until a round adds fewer than 3 survivors' },
-    { title: 'Verify', detail: 'one refuter per new finding, a second when it does not confirm or the finding is high; a split goes to a judge' },
-    { title: 'Critic', detail: 'per area: what did the rounds not check? its findings are verified the same way' },
+    { title: 'Find', detail: 'contract, behaviour-parity and dead-wiring finders per area; later rounds aimed at what earlier ones left untraced, until a round adds fewer than 3 survivors; missing features are left to the parity finder and the critic' },
+    { title: 'Verify', detail: 'one refuter per 4 findings, neighbours by file (a high one gets its own), a second when it does not confirm or the finding is high; a split goes to a judge' },
+    { title: 'Critic', detail: 'per area: what did the rounds not check? repeated while it adds 3+ survivors; its findings are verified the same way' },
+    { title: 'Features', detail: 'per area: what each missing feature needs to be built, areas/<id>/features.json' },
     { title: 'Triage', detail: 'per area: merge, mark known issues, rank, write areas/<id>/findings.json' },
     { title: 'Report', detail: 'cross-area merge groups, shared roots and report.md (last batch only)' },
   ],
@@ -20,7 +21,10 @@ const RUN = A.run
 const PIN = A.pin
 const REF = A.ref || 'web'
 const AREAS = parse(A.areas) || []
-const MAX_ROUNDS = A.maxRounds || 3
+// A narrow run can afford to go until it is dry; a sweep shares its agents between many areas.
+const MAX_ROUNDS = A.maxRounds || (AREAS.length <= 3 ? 5 : 3)
+const MAX_CRITICS = 3
+const VERIFY_BATCH = 4
 // A complete round with fewer surviving findings than this counts as dry.
 const DRY_BELOW = A.dryBelow || 3
 const CAP = A.agentCap || 950
@@ -60,7 +64,7 @@ if (A.expectFingerprint && A.expectFingerprint !== FINGERPRINT) {
 // count: each area gets an equal share and the cross-area report keeps a reserve.
 const REPORT_RESERVE = REPORT ? 2 : 0
 const SHARE = AREAS.length ? Math.floor((CAP - REPORT_RESERVE) / AREAS.length) : 0
-const TAIL = 8 // critic, its dedupe, triage, and verification of up to three critic findings
+const TAIL = 8 // a critic, its dedupe, features, triage, and verification of its findings
 const SKIP = { skipped: true }
 const HALTED = { halted: true }
 const spent = {}
@@ -106,7 +110,7 @@ const WORK_STYLE = `Work in few turns: put several independent Bash/Read calls i
 function context(area, opts = {}) {
   const role = opts.role || 'finder'
   const method = role === 'verifier'
-    ? `Read only these sections of ${METHOD}: sed -n '/^## Evidence rules/,/^## Not findings/p;/^## Severity/,/^## Ticket format/p' ${METHOD}`
+    ? `Read only these sections of ${METHOD}: sed -n '/^## Evidence rules/,/^## Ticket format/p' ${METHOD}`
     : `First read ${METHOD} completely: lenses, scope, evidence rules, known issues, what is not a finding, severity.`
   const scope = role !== 'finder' ? '' : opts.noScope
     ? `The scoper for this area failed, so there is no scope.md. Build your own map from the seeds before you start.\n`
@@ -182,9 +186,45 @@ const CHECK_SCHEMA = {
   properties: {
     result: { type: 'string', enum: ['CONFIRMED', 'PLAUSIBLE', 'REFUTED'] },
     reason: { type: 'string', description: 'what you found, with path:line' },
-    corrected: { ...FINDING, description: 'the finding with line numbers, severity, trigger and kind fixed; copy unchanged fields' },
+    changes: { type: 'object', properties: FINDING_PROPS, description: 'only the fields that are wrong, with their corrected value (line numbers, severity, trigger, kind); {} when the finding is right as written' },
   },
-  required: ['result', 'reason', 'corrected'],
+  required: ['result', 'reason', 'changes'],
+}
+
+const BATCH_SCHEMA = {
+  type: 'object',
+  properties: {
+    checks: {
+      type: 'array',
+      items: { type: 'object', properties: { index: { type: 'integer', description: 'the finding\'s number in the list' }, ...CHECK_SCHEMA.properties }, required: ['index', ...CHECK_SCHEMA.required] },
+      description: 'one entry per finding, none left out',
+    },
+  },
+  required: ['checks'],
+}
+
+const FEATURES_SCHEMA = {
+  type: 'object',
+  properties: {
+    index: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: '<area>-m<n>, as written in the file' },
+          title: { type: 'string', description: 'what the user can\'t do' },
+          slice: { type: 'string', description: 'the features that belong in one PR share a slice name' },
+          actions: { type: 'integer', description: 'how many user actions the file lists for it' },
+          theirs: { type: 'string', description: 'the main reference path:line' },
+          duplicate_of: { type: 'string' },
+          covers: { type: 'integer', description: 'how many of the reported entries this one covers; 0 for one you added' },
+        },
+        required: ['id', 'title', 'slice', 'actions', 'theirs', 'duplicate_of', 'covers'],
+      },
+    },
+    dropped: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, reason: { type: 'string', description: 'where we have it, path:line' } }, required: ['title', 'reason'] }, description: 'reported entries left out because we do have the feature' },
+  },
+  required: ['index', 'dropped'],
 }
 
 const INDEX_ITEM = {
@@ -260,19 +300,51 @@ Work log: ${RUN}/areas/${area.id}/log/${label.replace(/:/g, '-')}-${fnv(prompt)}
 ` : prompt)
 const short = (s, n) => (s && s.length > n ? `${s.slice(0, n)}…` : s || '')
 
-// One verifier first; a second angle only when it does not confirm, or for a high-severity finding.
+const anglesFor = f => (f.theirs && f.theirs.trim() ? VERIFIERS : OURS_ONLY)
+const apply = (f, check) => ({ ...f, ...Object.fromEntries(Object.entries(check.changes || {}).filter(([k, v]) => k in FINDING_PROPS && v !== '' && v != null)) })
+const REFUTE = 'Default to REFUTED when the evidence is not solid; PLAUSIBLE when it hinges on runtime data you cannot see. When the stated trigger cannot happen, the finding is REFUTED, unless users reach the same defect as easily another way: do not save it with a rarer trigger. Anything under "Not findings" is REFUTED too. Judge the severity afresh against its definitions: finders often rate too high. Return only the fields you correct in "changes".'
+
+// Findings are sorted by file so that a verifier's four mostly share files. A high one gets its own. Batches never mix the two angle sets.
+function verifyBatches(findings) {
+  const file = f => (f.ours || '').trim().split(/[:;,\s]/)[0]
+  const items = findings.map((f, i) => ({ f, i }))
+  const batches = items.filter(x => x.f.severity === 'high').map(x => [x])
+  for (const angles of [VERIFIERS, OURS_ONLY]) {
+    const group = items.filter(x => x.f.severity !== 'high' && anglesFor(x.f) === angles)
+      .sort((a, b) => (file(a.f) < file(b.f) ? -1 : file(a.f) > file(b.f) ? 1 : a.i - b.i))
+    for (let n = 0; n < group.length; n += VERIFY_BATCH) batches.push(group.slice(n, n + VERIFY_BATCH))
+  }
+  return batches
+}
+
+async function verifyBatch(area, ctx, batch, prefix) {
+  const angle = anglesFor(batch[0].f)[0]
+  const r = await call(area.id, `${ctx}
+You are an adversarial VERIFIER. ${angle.focus}
+Try to REFUTE each of these ${batch.length} finding(s). Judge each on its own evidence, with its own cited lines opened: one being right says nothing about the next. ${REFUTE}
+
+${batch.map((x, n) => `Finding ${n + 1} (JSON):\n${JSON.stringify(x.f, null, 1)}`).join('\n\n')}`, { label: `verify:${prefix}-${batch.map(x => x.i + 1).join('+')}:${angle.key}`, phase: 'Verify', schema: BATCH_SCHEMA })
+  if (halt) return []
+  // A finding the verifier left out goes to the second angle, like one it could not confirm.
+  return parallel(batch.map((x, n) => async () => {
+    const first = got(r) ? r.checks.find(c => c.index === n + 1) || null : r
+    return { i: x.i, judged: await settle(area, ctx, x.f, first, `${prefix}-${x.i + 1}`) }
+  }))
+}
+
+// A second angle only when the first check does not confirm, or for a high-severity finding.
 // A refutation needs the second angle's agreement, and a split goes to a judge.
-async function verify(area, ctx, f, label) {
-  const angles = f.theirs && f.theirs.trim() ? VERIFIERS : OURS_ONLY
+async function settle(area, ctx, f, first, label) {
+  const angles = anglesFor(f)
+  // The second angle judges the finding as the first corrected it, so it can undo a raised severity.
+  const now = got(first) && first.result === 'CONFIRMED' ? apply(f, first) : f
   const ask = v => call(area.id, `${ctx}
 You are an adversarial VERIFIER. ${v.focus}
-Try to REFUTE this finding. Default to REFUTED when the evidence is not solid; PLAUSIBLE when it hinges on runtime data you cannot see.
+Try to REFUTE this finding. ${REFUTE}
 
 Finding (JSON):
-${JSON.stringify(f, null, 1)}`, { label: `verify:${label}:${v.key}`, phase: 'Verify', schema: CHECK_SCHEMA })
-  const first = await ask(angles[0])
-  if (halt) return null
-  const needSecond = !got(first) || first.result !== 'CONFIRMED' || f.severity === 'high'
+${JSON.stringify(now, null, 1)}`, { label: `verify:${label}:${v.key}`, phase: 'Verify', schema: CHECK_SCHEMA })
+  const needSecond = !got(first) || first.result !== 'CONFIRMED' || now.severity === 'high' || f.severity === 'high'
   const votes = needSecond ? [first, await ask(angles[1])] : [first]
   if (halt) return null
   const ok = votes.filter(got)
@@ -281,7 +353,7 @@ ${JSON.stringify(f, null, 1)}`, { label: `verify:${label}:${v.key}`, phase: 'Ver
   const refuted = ok.filter(v => v.result === 'REFUTED').length
   if (ok.length === 2 && refuted === 1) {
     const judge = await call(area.id, `${ctx}
-Two verifiers disagree about a finding. Read the code yourself and decide. Default to REFUTED if neither side is solid.
+Two verifiers disagree about a finding. Read the code yourself and decide. Default to REFUTED if neither side is solid. Return only the fields you correct in "changes".
 
 Finding (JSON):
 ${JSON.stringify(f, null, 1)}
@@ -289,13 +361,14 @@ ${JSON.stringify(f, null, 1)}
 Verifier (${angles[0].key}): ${JSON.stringify(votes[0])}
 Verifier (${angles[1].key}): ${JSON.stringify(votes[1])}`, { label: `judge:${label}`, phase: 'Verify', schema: CHECK_SCHEMA, effort: 'high' })
     if (!got(judge)) return { ...f, verdict: 'PLAUSIBLE', reason: `verifiers split and the judge ${judge === SKIP ? 'had no budget' : 'failed'}: ${reasons}` }
-    return { ...judge.corrected, verdict: judge.result, reason: judge.reason }
+    return { ...apply(f, judge), verdict: judge.result, reason: judge.reason }
   }
   // A lone refutation stands only when the second angle could not run.
   if (refuted >= 1) return { ...f, verdict: 'REFUTED', reason: reasons }
-  const keep = ok.find(v => v.result === 'CONFIRMED') || ok[0]
+  const agreed = ok.filter(v => v.result === 'CONFIRMED')
+  const kept = (agreed.length ? agreed : ok.slice(0, 1)).reduce(apply, f)
   const verdict = ok.every(v => v.result === 'CONFIRMED') ? 'CONFIRMED' : 'PLAUSIBLE'
-  return { ...keep.corrected, verdict, reason: ok.length < votes.length ? `one verifier only: ${reasons}` : reasons }
+  return { ...kept, verdict, reason: ok.length < votes.length ? `one verifier only: ${reasons}` : reasons }
 }
 
 async function fresh(area, candidates, seen, label, phase) {
@@ -318,11 +391,15 @@ Return the indexes of candidates that are new (not in Seen, and not a repeat of 
 
 // Verify what the area's budget allows; the rest is kept as UNVERIFIED rather than dropped.
 async function verifyAll(area, ctx, news, prefix, reserve) {
-  const fits = Math.max(0, Math.floor((left(area.id) - reserve) / 1.5))
+  // A high finding always takes two agents and sometimes a judge.
+  let budget = left(area.id) - reserve
+  const cut = news.findIndex(f => (budget -= f.severity === 'high' ? 2.25 : 0.75) < 0)
+  const fits = cut < 0 ? news.length : cut
   const now = news.slice(0, fits)
   const later = news.slice(fits)
   if (later.length) log(`${area.id}: ${later.length} finding(s) left UNVERIFIED, agent budget`)
-  const judged = (await parallel(now.map((f, i) => () => verify(area, ctx, f, `${prefix}-${i + 1}`)))).filter(Boolean)
+  const settled = (await parallel(verifyBatches(now).map(b => () => verifyBatch(area, ctx, b, prefix)))).filter(Boolean).flat().filter(x => x && x.judged)
+  const judged = settled.sort((a, b) => a.i - b.i).map(x => x.judged)
   return [...judged, ...later.map(f => ({ ...f, verdict: 'UNVERIFIED', reason: 'agent budget spent' }))]
 }
 
@@ -377,6 +454,7 @@ ${seen.map((f, i) => `${i + 1}. ${brief(f)}`).join('\n') || '(nothing)'}`, { lab
     const raw = await parallel(lenses.map(l => () =>
       call(area.id, withLog(area, `find:${area.id}:r${round}:${l.key}`, `${ctx}
 Your lens is ${l.focus}
+${l.key === 'parity' ? 'You also own missing features: report each thing the reference lets a user do that we have no version of as its own missing-feature finding, one per user action, never one lump. The other finders leave these to you.' : 'Leave features we lack entirely to the parity finder: do not report missing-feature findings.'}
 This is round ${round}. ${seen.length ? `These are already found (some were refuted); do NOT report them again, look for what they missed:\n${seen.map((f, i) => `${i + 1}. ${brief(f)}`).join('\n')}` : 'Nothing has been found yet.'}
 ${targets ? `Earlier rounds already traced the rest of the area. Trace these targets, and follow them wherever they lead:\n${targets[l.key].map(t => `- ${t}`).join('\n')}\n` : ''}Report every defect that survives your own check against the evidence rules. There is no cap. In "checked", list what you traced, including things that were fine, so later rounds know what was covered.`),
       { label: `find:${area.id}:r${round}:${l.key}`, phase: 'Find', schema: FIND_SCHEMA })))
@@ -399,24 +477,61 @@ ${targets ? `Earlier rounds already traced the rest of the area. Trace these tar
   const exhausted = dry
   if (!exhausted && !budgetStop) log(`${area.id}: stopped at the ${MAX_ROUNDS}-round cap while rounds still added ${DRY_BELOW}+ findings`)
 
-  if (pauseHere(`${area.id} critic`)) return paused()
-  const critic = await call(area.id, withLog(area, `critic:${area.id}`, `${ctx}
-You are the completeness critic for this area. ${round} rounds of finders have run. What they traced:
+  let criticDry = false
+  let criticPass = 0
+  while (!criticDry && criticPass < MAX_CRITICS) {
+    if (pauseHere(`${area.id} critic ${criticPass + 1}`)) return paused()
+    if (left(area.id) < TAIL) { budgetStop = true; log(`${area.id}: no budget for critic ${criticPass + 1}`); break }
+    criticPass++
+    const critic = await call(area.id, withLog(area, `critic:${area.id}:${criticPass}`, `${ctx}
+You are the completeness critic for this area. ${round} rounds of finders${criticPass > 1 ? ` and ${criticPass - 1} critic(s)` : ''} have run. What they traced:
 ${coverage.map(c => `[r${c.round} ${c.lens}] ${c.checked.join('; ')}`).join('\n')}
 
 What they found:
 ${seen.map((f, i) => `${i + 1}. ${brief(f)}`).join('\n') || '(nothing)'}
 
-Ask what is missing: calls in the scope nobody traced, status codes or error codes nobody checked, reference flows nobody walked, states (loading, error, offline, session expired) nobody looked at, the iOS side of anything checked only on Android. Check those yourself and report every defect you confirm. Do not repeat the list above.`), { label: `critic:${area.id}`, phase: 'Critic', schema: FIND_SCHEMA, effort: 'high' })
-  if (!got(critic) && critic !== HALTED) log(`critic:${area.id} ${critic === SKIP ? 'skipped' : 'failed'}`)
-  if (halt) return paused()
-  const criticNew = got(critic) ? await fresh(area, critic.findings, seen, `${area.id}:critic`, 'Critic') : []
-  if (halt) return paused()
-  seen.push(...criticNew)
-  leads.push(...criticNew.filter(f => f.kind === 'missing-feature'))
-  const criticJudged = await verifyAll(area, vctx, criticNew.filter(f => f.kind !== 'missing-feature'), `${area.id}:c`, 1)
-  if (halt) return paused()
-  results.push(...criticJudged)
+Ask what is missing: calls in the scope nobody traced, status codes or error codes nobody checked, reference flows nobody walked, states (loading, error, offline, session expired) nobody looked at, the iOS side of anything checked only on Android. Check those yourself and report every defect you confirm. Do not repeat the list above.`), { label: `critic:${area.id}:${criticPass}`, phase: 'Critic', schema: FIND_SCHEMA, effort: 'high' })
+    if (!got(critic) && critic !== HALTED) log(`critic:${area.id}:${criticPass} ${critic === SKIP ? 'skipped' : 'failed'}`)
+    if (halt) return paused()
+    const criticNew = got(critic) ? await fresh(area, critic.findings, seen, `${area.id}:critic${criticPass}`, 'Critic') : []
+    if (halt) return paused()
+    seen.push(...criticNew)
+    leads.push(...criticNew.filter(f => f.kind === 'missing-feature'))
+    const criticJudged = await verifyAll(area, vctx, criticNew.filter(f => f.kind !== 'missing-feature'), `${area.id}:c${criticPass}`, 2)
+    if (halt) return paused()
+    results.push(...criticJudged)
+    if (!got(critic)) break
+    coverage.push({ round: `${round}+critic`, lens: String(criticPass), checked: critic.checked })
+    const added = criticJudged.filter(j => j.verdict !== 'REFUTED').length
+    log(`${area.id} critic ${criticPass}: ${criticNew.length} new, ${added} survived`)
+    if (added < DRY_BELOW) criticDry = true
+  }
+
+  // Missing features are what gets built next, so they need more than a title.
+  let features = null
+  let featuresUnaccounted = 0
+  if (leads.length) {
+    if (pauseHere(`${area.id} features`)) return paused()
+    const spec = await call(area.id, `${tctx}
+You are specifying the features this area lacks, so they can be planned and built without reading the reference client again. ${scoped.ok ? `Read ${RUN}/areas/${area.id}/scope.md for the file map. ` : ''}Write ${RUN}/areas/${area.id}/features.json (the ONLY file you may write): a JSON array, one object per feature, saved again after every few features so a cut-off run loses little.
+Fields: id ("${area.id}-m1", "${area.id}-m2", ...), area "${area.id}", title (what the user can't do), actions (every separate thing the reference lets a user do in it, including filters, sorting, empty, error and no-access states; each {action, theirs: path:line, ours: what we already have for it with path:line, or "none"}), endpoints (METHOD path, request, response and error codes; whether one of our Api files already calls it), gates (config flags, role permissions, who sees it), min_version (the first upstream tag that has it: git -C ${REPO}/upstream log -S or tag --contains; name the commit), reuse (our screens, components and repositories to build on, path:line), depends_on (ids), slice (features that belong in one PR share a slice name), duplicate_of (the same rules as for findings, else "").
+- Read the reference component by component. Do not stop at the list below: add what it lacks, and merge entries that are the same feature.
+- Drop an entry only when we do have the feature, and return it in dropped. Every other reported entry must be covered.
+
+Reported as missing (JSON):
+${JSON.stringify(leads.map(l => ({ title: l.title, theirs: l.theirs, evidence: l.evidence })))}`, { label: `features:${area.id}`, phase: 'Features', schema: FEATURES_SCHEMA, effort: 'high' })
+    if (halt) return paused()
+    if (got(spec)) {
+      features = spec.index.map(x => ({ ...x, area: area.id }))
+      if (spec.dropped.length) log(`features:${area.id}: dropped as already ours: ${spec.dropped.map(x => `${x.title} (${x.reason})`).join('; ')}`)
+      featuresUnaccounted = Math.max(0, leads.length - spec.dropped.length - spec.index.reduce((n, x) => n + x.covers, 0))
+      // The titles come back too, so nothing reported is lost.
+      if (featuresUnaccounted) {
+        log(`features:${area.id}: ${featuresUnaccounted} of ${leads.length} reported features not accounted for`)
+        features.push(...leads.map(l => ({ area: area.id, title: l.title, theirs: short(l.theirs, 200) })))
+      }
+    } else log(`features:${area.id} ${spec === SKIP ? 'skipped' : 'failed'}; the ${leads.length} leads come back as titles only`)
+  }
 
   const kept = results.filter(r => r.verdict !== 'REFUTED')
   const refuted = results.filter(r => r.verdict === 'REFUTED')
@@ -452,6 +567,9 @@ Coverage: ${coverage.map(c => c.checked.join('; ')).join(' | ')}`, { label: `tri
     name: area.name,
     rounds: round,
     exhausted,
+    criticPasses: criticPass,
+    criticDry,
+    featuresSpecified: !leads.length || (!!features && !featuresUnaccounted),
     budgetStop,
     agents: spent[area.id] || 0,
     found: seen.length,
@@ -464,7 +582,7 @@ Coverage: ${coverage.map(c => c.checked.join('; ')).join(' | ')}`, { label: `tri
     triaged: triageOk,
     index,
     unmerged: triageOk ? [] : kept.map((k, i) => ({ ...k, id: `${area.id}-${i + 1}`, area: area.id })),
-    leads: leads.map(l => ({ area: area.id, title: l.title, theirs: short(l.theirs, 200) })),
+    leads: features || leads.map(l => ({ area: area.id, title: l.title, theirs: short(l.theirs, 200) })),
     refuted: refuted.map(r => ({ area: area.id, title: r.title, reason: short(r.reason, 300) })),
     coverage: short(coverage.map(c => c.checked.join('; ')).join(' | '), 2000),
   }
@@ -506,7 +624,7 @@ if (REPORT && !pauseHere('report')) {
 
 Do two things:
 1. Decide cross-area merges (two areas reported the same defect, or one fix closes both), shared roots (defects in several areas with one underlying cause, such as a repository pattern or a shared component) and a rank order (non-duplicates first, by severity, then by reach). Return them in the schema.
-2. Write ${RUN}/report.md (the ONLY file you may write): plain, terse English for a solo dev who is a Kotlin/Android expert. Sections: Totals (AFTER your merges: by kind, severity, verdict, area; duplicates; refuted count; per-area rounds, agents, and whether each was exhausted or stopped on budget); Shared roots; Findings (one table in rank order: rank | id | sev | kind | area | title | ours | duplicate_of); Missing features (one line each, by area); Refuted (one line each with the reason); Coverage (per area, condensed); Gaps (areas that failed, were not triaged, hit the round cap or ran out of budget, and any UNVERIFIED findings). The totals in report.md must equal the totals you return.
+2. Write ${RUN}/report.md (the ONLY file you may write): plain, terse English for a solo dev who is a Kotlin/Android expert. Sections: Totals (AFTER your merges: by kind, severity, verdict, area; duplicates; refuted count; per-area rounds, agents, and whether each was exhausted or stopped on budget); Shared roots; Findings (one table in rank order: rank | id | sev | kind | area | title | ours | duplicate_of); Missing features (by area and slice, one line each with its id and number of user actions; the detail is in areas/<area>/features.json); Refuted (one line each with the reason); Coverage (per area, condensed); Gaps (areas that failed, were not triaged, hit the round cap, whose critic did not run dry (criticDry false: it still added findings, failed or had no budget), whose missing features were not specified, or that ran out of budget, and any UNVERIFIED findings). The totals in report.md must equal the totals you return.
 
 Index of every finding (JSON):
 ${JSON.stringify(index)}
