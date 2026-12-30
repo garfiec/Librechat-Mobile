@@ -36,10 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
@@ -74,7 +76,8 @@ internal fun GlassConfirmationPopover(
     text: @Composable (() -> Unit)? = null,
 ) {
     val style = rememberGlassStyle() ?: return
-    CoversNativeBars()
+    var frame by remember { mutableStateOf<Rect?>(null) }
+    CoversNativeBars(bounds = { frame })
     val backdrop = LocalGlassBackdrop.current
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     PlatformBackHandler(enabled = true) { currentOnDismiss() }
@@ -100,6 +103,7 @@ internal fun GlassConfirmationPopover(
             content = {
                 Column(
                     modifier = modifier
+                        .onPlaced { frame = it.boundsInRoot() }
                         .graphicsLayer {
                             alpha = shown.value.coerceIn(0f, 1f)
                             val scale = START_SCALE + (1f - START_SCALE) * shown.value

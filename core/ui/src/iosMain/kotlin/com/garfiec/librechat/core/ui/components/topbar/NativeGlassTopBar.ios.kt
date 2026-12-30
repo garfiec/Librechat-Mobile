@@ -10,15 +10,25 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.uikit.LocalUIViewController
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
@@ -52,6 +62,7 @@ import platform.UIKit.UIFont
 import platform.UIKit.UIFontWeightSemibold
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageSymbolConfiguration
+import platform.UIKit.UIKeyInputProtocol
 import platform.UIKit.UILargeContentViewerInteraction
 import platform.UIKit.UIMenu
 import platform.UIKit.UIMenuElementAttributesDestructive
@@ -98,7 +109,14 @@ private const val INTEROP_WRAPPER_MAX_DEPTH = 4
 internal actual fun NativeGlassTopBar(spec: AdaptiveTopBarSpec, modifier: Modifier) {
     val host = LocalUIViewController.current
     val latestSpec = rememberUpdatedState(spec)
-    val suppressed = LocalNativeOverlayGate.current.suppressed
+    val gate = LocalNativeOverlayGate.current
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    val hidden by remember(gate) { derivedStateOf { gate.hides(bounds) } }
+    val touchable = !gate.suppressed
+    val page = LocalSlidingPage.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val view = remember { NativeBarRef() }
+    var clipShift by remember { mutableIntStateOf(0) }
     val dark = LocalDarkTheme.current
     val accent = MaterialTheme.colorScheme.primary
     val snapshot = remember(spec) { spec.snapshot() }
@@ -107,12 +125,34 @@ internal actual fun NativeGlassTopBar(spec: AdaptiveTopBarSpec, modifier: Modifi
     Column(modifier = modifier) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         UIKitView(
-            factory = { NativeBarContainer(latestSpec, host) { barHeight = it } },
-            update = { it.apply(snapshot, suppressed, dark, accent) },
-            modifier = Modifier.fillMaxWidth().height(barHeight.dp),
+            factory = { NativeBarContainer(latestSpec, host) { barHeight = it }.also { bar -> view.bar = bar } },
+            update = { it.apply(snapshot, hidden, touchable, dark, accent) },
+            // The two offsets cancel out, moving only the clip between them. Read while placing, so
+            // the clip keeps up with the sliding page.
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(barHeight.dp)
+                .onGloballyPositioned { bounds = it.boundsInRoot() }
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) {
+                        coordinates?.let { clipShift = page?.barClipShift(it, rtl) ?: 0 }
+                        view.bar?.setClipped(clipShift != 0)
+                        placeable.place(clipShift, 0)
+                    }
+                }
+                .clipToBounds()
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) { placeable.place(-clipShift, 0) }
+                },
             properties = UIKitInteropProperties(isNativeAccessibilityEnabled = true, placedAsOverlay = true),
         )
     }
+}
+
+private class NativeBarRef {
+    var bar: NativeBarContainer? = null
 }
 
 /**
@@ -220,14 +260,19 @@ private class NativeBarContainer(
         }
     }
 
-    fun apply(snapshot: BarSnapshot, suppressed: Boolean, dark: Boolean, accent: Color) {
-        val targetAlpha = if (suppressed) 0.0 else 1.0
+    /** CMP sizes an overlay's wrapper to its Compose clip but lets the view draw past it. */
+    fun setClipped(clipped: Boolean) {
+        interopWrapper()?.clipsToBounds = clipped
+    }
+
+    fun apply(snapshot: BarSnapshot, hidden: Boolean, touchable: Boolean, dark: Boolean, accent: Color) {
+        val targetAlpha = if (hidden) 0.0 else 1.0
         if (alpha != targetAlpha) UIView.animateWithDuration(0.2) { alpha = targetAlpha }
-        userInteractionEnabled = !suppressed
+        userInteractionEnabled = touchable
         // Overlay interop views are UIKit subviews above the canvas, hit-tested by UIKit alone, so
         // Compose z-order can't route a touch past them. Disabling only this view still leaves CMP's
         // wrapper catching taps over the bar's strip — dead buttons on whatever covers the bar.
-        interopWrapper()?.userInteractionEnabled = !suppressed
+        interopWrapper()?.userInteractionEnabled = touchable
         if (dark != appliedDark) {
             overrideUserInterfaceStyle = if (dark) {
                 UIUserInterfaceStyle.UIUserInterfaceStyleDark
@@ -349,6 +394,7 @@ private class NativeBarContainer(
                     title = "",
                     children = listOf(
                         UIDeferredMenuElement.elementWithUncachedProvider { completion ->
+                            releaseIdleFocus()
                             completion?.invoke(menuChildren(action.id))
                         },
                     ),
@@ -414,6 +460,22 @@ private class NativeBarContainer(
             is BarAction.Menu, is BarAction.Custom, null -> Unit
         }
     }
+
+    /**
+     * iOS 27 reloads the first responder's keyboard as a menu opens, and Compose always leaves one of
+     * its own views as first responder, so the menu would bring up a keyboard nobody asked for. A
+     * text field keeps its focus. Twice, because resigning can hand focus to Compose's root view.
+     */
+    private fun releaseIdleFocus() {
+        repeat(2) {
+            val focused = window?.firstResponder() ?: return
+            if (focused is UIKeyInputProtocol) return
+            focused.resignFirstResponder()
+        }
+    }
+
+    private fun UIView.firstResponder(): UIView? =
+        if (isFirstResponder()) this else subviews.firstNotNullOfOrNull { (it as? UIView)?.firstResponder() }
 
     private fun menuChildren(menuId: String): List<Any?> {
         val menu = spec.value.actions.firstOrNull { it.id == menuId } as? BarAction.Menu ?: return emptyList()

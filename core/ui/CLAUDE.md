@@ -156,9 +156,10 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
   Material `belowBar` sits inside the scrim, so give it a transparent container
   (`AdaptiveTabRow(containerColor = …)`).
 - **Native bars sit above the whole Compose canvas**, so a Compose surface meant to cover them draws
-  under them. Such surfaces call `CoversNativeBars(active)` (no-op off the native tier). The adaptive
-  sheet and dialogs already do — never gate them again; only other canvas overlays (drawer, chat
-  media/PDF overlays) call it.
+  under them. Such surfaces call `CoversNativeBars(active)`. The adaptive sheet, dialogs, menus and
+  delete popover already do — never gate them again; only other canvas overlays (drawer, chat
+  media/PDF overlays) call it. A panel that leaves the page around it as it was passes `bounds`, and
+  hides only a bar it reaches.
 - **Overlays in glass.** A separate window can't be sampled by the backdrop, so in glass
   `AdaptiveAlertDialog`, `AdaptiveModalBottomSheet` and `AdaptiveDropdownMenu` portal (`GlassPortal`)
   into `GlassSheetHost`, which `LibreChatNavHost` must wrap around **every** layout, including a

@@ -22,6 +22,7 @@ import androidx.compose.animation.veilOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -36,7 +38,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.navigation3.runtime.NavEntry
@@ -47,6 +51,9 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import com.garfiec.librechat.core.ui.components.topbar.LocalSlidingPage
+import com.garfiec.librechat.core.ui.components.topbar.PAGE_PARALLAX
+import com.garfiec.librechat.core.ui.components.topbar.SlidingPage
 import com.garfiec.librechat.core.ui.theme.LocalDarkTheme
 import kotlin.math.abs
 import kotlin.math.max
@@ -100,9 +107,8 @@ private val GestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
 private val CommitEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 // Liquid Glass moves pages as a UIKit navigation stack does: the top page covers and uncovers the
-// one below, which drifts PARALLAX of the width behind it.
+// one below, which drifts PAGE_PARALLAX of the width behind it.
 private const val SLIDE_MS = 400
-private const val PARALLAX = 0.3f
 private const val SLIDE_DIM = 0.1f
 private val SlideVeil = Color.Black.copy(alpha = SLIDE_DIM)
 private val SlideEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
@@ -111,7 +117,7 @@ private val SlideEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.slidePushTransform(): ContentTransform =
     slideIntoContainer(SlideDirection.Start, tween(SLIDE_MS, easing = SlideEasing)) togetherWith
         (
-            slideOutOfContainer(SlideDirection.Start, tween(SLIDE_MS, easing = SlideEasing)) { (it * PARALLAX).toInt() } +
+            slideOutOfContainer(SlideDirection.Start, tween(SLIDE_MS, easing = SlideEasing)) { (it * PAGE_PARALLAX).toInt() } +
                 veilOut(tween(SLIDE_MS, easing = SlideEasing), targetColor = SlideVeil)
             )
 
@@ -119,7 +125,7 @@ internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.slidePushTransfo
 @OptIn(ExperimentalAnimationApi::class)
 internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.slidePopTransform(): ContentTransform =
     (
-        slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = SlideEasing)) { (it * PARALLAX).toInt() } +
+        slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = SlideEasing)) { (it * PAGE_PARALLAX).toInt() } +
             unveilIn(tween(SLIDE_MS, easing = SlideEasing), initialColor = SlideVeil)
         ) togetherWith
         slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = SlideEasing))
@@ -130,7 +136,7 @@ internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.slidePopTransfor
  */
 internal fun slideBackOffset(front: Boolean, pose: Float, commit: Float): Float {
     val travelled = lerp(pose, 1f, commit)
-    return if (front) travelled else PARALLAX * (travelled - 1f)
+    return if (front) travelled else PAGE_PARALLAX * (travelled - 1f)
 }
 
 /** Button / programmatic back: the commit half of the predictive animation, without the drag. */
@@ -165,6 +171,7 @@ internal fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.predictivePopTra
 internal fun <T : NavKey> rememberPredictiveBackCardDecorator(
     backStack: List<T>,
     slide: Boolean,
+    container: () -> LayoutCoordinates?,
 ): NavEntryDecorator<T> {
     val finger = remember { FingerTracker() }
     val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
@@ -179,9 +186,11 @@ internal fun <T : NavKey> rememberPredictiveBackCardDecorator(
     val scrimAlpha = if (LocalDarkTheme.current) SCRIM_ALPHA_DARK else SCRIM_ALPHA_LIGHT
     // Derived once for every entry.
     val stackKeys = remember(backStack) { derivedStateOf { backStack.map(::defaultContentKey) } }
+    val currentContainer by rememberUpdatedState(container)
     return remember(stackKeys, scrimAlpha, slide) {
         NavEntryDecorator { entry ->
-            PredictiveBackCard(entry.contentKey, stackKeys, finger, scrimAlpha, slide) { entry.Content() }
+            val page = remember { SlidingPage { currentContainer() } }
+            PredictiveBackCard(entry.contentKey, stackKeys, finger, scrimAlpha, page.takeIf { slide }) { entry.Content() }
         }
     }
 }
@@ -199,9 +208,10 @@ private fun PredictiveBackCard(
     stackKeys: State<List<Any>>,
     finger: FingerTracker,
     scrimAlpha: Float,
-    slide: Boolean,
+    slidingPage: SlidingPage?,
     content: @Composable () -> Unit,
 ) {
+    val slide = slidingPage != null
     val transition = LocalNavAnimatedContentScope.current.transition
     val keys = stackKeys.value
     val isTop = keys.lastOrNull() == key
@@ -266,7 +276,8 @@ private fun PredictiveBackCard(
             if (latch.role == Role.Back) {
                 val pose = latch.pose(finger, settle.value, committed)
                 if (slide) {
-                    val left = -slideBackOffset(front = false, pose, SlideEasing.transform(commitProgress(committed, commit))) / PARALLAX
+                    val commitShare = SlideEasing.transform(commitProgress(committed, commit))
+                    val left = -slideBackOffset(front = false, pose, commitShare) / PAGE_PARALLAX
                     drawRect(Color.Black, alpha = SLIDE_DIM * left)
                     return@drawWithContent
                 }
@@ -307,7 +318,9 @@ private fun PredictiveBackCard(
                 }
             }
         }
-        Box(motion, propagateMinConstraints = true) { content() }
+        Box(motion.onPlaced { slidingPage?.coordinates = it }, propagateMinConstraints = true) {
+            CompositionLocalProvider(LocalSlidingPage provides slidingPage, content = content)
+        }
     }
 }
 
